@@ -211,8 +211,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Refresh(Session.Replay);
     }
 
+    // Execute runs a command whatever its canExecute says
     private async Task ChangeAsync(Func<ProjectSession, ReplayResult> change)
     {
+        if (ReadOnly)
+        {
+            ShowProblems([Strings.ProjectReadOnly]);
+            return;
+        }
         var session = Session!;
         var replay = await Task.Run(() => change(session)).ConfigureAwait(true);
         Refresh(replay);

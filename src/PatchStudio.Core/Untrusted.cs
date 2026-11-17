@@ -10,7 +10,7 @@ internal static class Untrusted
 {
     [SuppressMessage("Design", "CA1031", Justification = "Third-party files and code can throw anything; the caller reports the failure")]
     public static T? Try<T>(Func<T> read, out Exception? error)
-        where T : class
+        where T : class?
     {
         try
         {
@@ -25,5 +25,5 @@ internal static class Untrusted
     }
 
     public static T? Try<T>(Func<T> read)
-        where T : class => Try(read, out _);
+        where T : class? => Try(read, out _);
 }

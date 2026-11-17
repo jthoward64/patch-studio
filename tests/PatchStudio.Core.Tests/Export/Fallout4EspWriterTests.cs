@@ -1,0 +1,68 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Games;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Records;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Export;
+
+public sealed class Fallout4EspWriterTests
+{
+    [Fact]
+    public void WritesFieldsKeywordsAndDistribution()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var armor = master.Armors.AddNew("Vest");
+        armor.Name = "Vest";
+        armor.Weight = 5;
+        armor.Value = 10;
+        var weapon = master.Weapons.AddNew("Pipe");
+        var list = master.LeveledItems.AddNew("LL_Armor");
+        var npc = master.Npcs.AddNew("Raider");
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Base.esm"));
+        tree.File("plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        Edit[] edits =
+        [
+            new AddKeyword(armor.FormKey, new RuntimeKeyword("PS_Tag")),
+            new SetField(armor.FormKey, RecordField.Value, 99),
+            new SetField(armor.FormKey, RecordField.ArmorRating, 7),
+            new SetField(weapon.FormKey, RecordField.Damage, 30),
+            new SetName(weapon.FormKey, "Pipe Gun"),
+            new DistributeItem(list.FormKey, armor.FormKey, Level: 3),
+            new DistributeItem(npc.FormKey, weapon.FormKey),
+        ];
+        var records = resolver.Resolve(edits.Select(e => e.Target), [])
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind));
+        var writer = new EspWriter(GameRelease.Fallout4, data.LoadOrder, GameLanguage.Of(data.Source));
+
+        var plan = ExportPlan.Make(edits.Select(e => new AppliedEdit(e, new ManualOrigin())), [writer], records);
+        var result = Exporter.Export(plan, records, modlist, tree.Path("out"), "Studio");
+
+        result.Problems.ShouldBeEmpty();
+        plan.Unexpressed.ShouldBeEmpty();
+        using var patch = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Studio.esp"), Fallout4Release.Fallout4);
+        var written = patch.Armors.ShouldHaveSingleItem();
+        written.Value.ShouldBe(99);
+        written.ArmorRating.ShouldBe((ushort)7);
+        written.Keywords!.ShouldHaveSingleItem().FormKey.ShouldBe(patch.Keywords.ShouldHaveSingleItem().FormKey);
+        var gun = patch.Weapons.ShouldHaveSingleItem();
+        gun.BaseDamage.ShouldBe((ushort)30);
+        gun.Name!.String.ShouldBe("Pipe Gun");
+        patch.LeveledItems.ShouldHaveSingleItem().Entries!.ShouldHaveSingleItem().Data!.Level.ShouldBe((short)3);
+        patch.Npcs.ShouldHaveSingleItem().Items!.ShouldHaveSingleItem().Item.Item.FormKey.ShouldBe(weapon.FormKey);
+    }
+}

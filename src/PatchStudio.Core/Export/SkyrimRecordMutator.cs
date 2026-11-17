@@ -1,0 +1,128 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
+
+namespace PatchStudio.Core.Export;
+
+internal sealed class SkyrimRecordMutator : IRecordMutator
+{
+    public bool CanSet(IMajorRecordGetter record, RecordField field) => (record, field) switch
+    {
+        (IArmorGetter, RecordField.Weight or RecordField.Value or RecordField.ArmorRating) => true,
+        (IWeaponGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
+        (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
+        (IIngestibleGetter or IIngredientGetter or IBookGetter or IMiscItemGetter or ISoulGemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
+        _ => false,
+    };
+
+    public void Set(IMajorRecord record, RecordField field, double value)
+    {
+        switch (record, field)
+        {
+            case (IArmor armor, RecordField.Weight):
+                armor.Weight = (float)value;
+                break;
+            case (IArmor armor, RecordField.Value):
+                armor.Value = (uint)value;
+                break;
+            case (IArmor armor, RecordField.ArmorRating):
+                armor.ArmorRating = (float)value;
+                break;
+            case (IWeapon weapon, _):
+                weapon.BasicStats ??= new WeaponBasicStats();
+                _ = field switch
+                {
+                    RecordField.Weight => weapon.BasicStats.Weight = (float)value,
+                    RecordField.Value => weapon.BasicStats.Value = (uint)value,
+                    RecordField.Damage => weapon.BasicStats.Damage = (ushort)value,
+                    _ => throw new NotSupportedException(field.ToString()),
+                };
+                break;
+            case (IAmmunition ammo, RecordField.Weight):
+                ammo.Weight = (float)value;
+                break;
+            case (IAmmunition ammo, RecordField.Value):
+                ammo.Value = (uint)value;
+                break;
+            case (IAmmunition ammo, RecordField.Damage):
+                ammo.Damage = (float)value;
+                break;
+            case (IIngestible item, RecordField.Weight):
+                item.Weight = (float)value;
+                break;
+            case (IIngestible item, RecordField.Value):
+                item.Value = (uint)value;
+                break;
+            case (IIngredient item, RecordField.Weight):
+                item.Weight = (float)value;
+                break;
+            case (IIngredient item, RecordField.Value):
+                item.Value = (uint)value;
+                break;
+            case (IBook item, RecordField.Weight):
+                item.Weight = (float)value;
+                break;
+            case (IBook item, RecordField.Value):
+                item.Value = (uint)value;
+                break;
+            case (IMiscItem item, RecordField.Weight):
+                item.Weight = (float)value;
+                break;
+            case (IMiscItem item, RecordField.Value):
+                item.Value = (uint)value;
+                break;
+            case (ISoulGem item, RecordField.Weight):
+                item.Weight = (float)value;
+                break;
+            case (ISoulGem item, RecordField.Value):
+                item.Value = (uint)value;
+                break;
+            case (IKey item, RecordField.Weight):
+                item.Weight = (float)value;
+                break;
+            case (IKey item, RecordField.Value):
+                item.Value = (uint)value;
+                break;
+            default:
+                throw new NotSupportedException($"{field} on {record.GetType().Name}");
+        }
+    }
+
+    public bool CanDistributeTo(IMajorRecordGetter record) => record is ILeveledItemGetter or IContainerGetter or IOutfitGetter or INpcGetter;
+
+    public void Distribute(IMajorRecord record, FormKey item, short level, short count)
+    {
+        switch (record)
+        {
+            case ILeveledItem list:
+                (list.Entries ??= []).Add(new LeveledItemEntry
+                {
+                    Data = new LeveledItemEntryData { Level = level, Count = count, Reference = new FormLink<IItemGetter>(item) },
+                });
+                break;
+            case IContainer container:
+                (container.Items ??= []).Add(new ContainerEntry { Item = new ContainerItem { Item = new FormLink<IItemGetter>(item), Count = count } });
+                break;
+            case IOutfit outfit:
+                (outfit.Items ??= []).Add(new FormLink<IOutfitTargetGetter>(item));
+                break;
+            case INpc npc:
+                (npc.Items ??= []).Add(new ContainerEntry { Item = new ContainerItem { Item = new FormLink<IItemGetter>(item), Count = count } });
+                break;
+            default:
+                throw new NotSupportedException($"Distribution to {record.GetType().Name}");
+        }
+    }
+
+    public bool IsFormList(IMajorRecordGetter record) => record is IFormListGetter;
+
+    public void AddToFormList(IMajorRecord record, FormKey item) =>
+        ((IFormList)record).Items.Add(new FormLink<ISkyrimMajorRecordGetter>(item));
+
+    public FormKey DefineKeyword(IMod patch, string editorId) => ((ISkyrimMod)patch).Keywords.AddNew(editorId).FormKey;
+}

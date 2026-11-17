@@ -1,0 +1,100 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Patching;
+
+public sealed class ProjectReplayTests
+{
+    private static readonly FormKey Heavy = FakeRecords.Keyword("ArmorHeavy");
+    private static readonly FormKey Light = FakeRecords.Keyword("ArmorLight");
+
+    private static readonly PatcherSessions Sessions = PatcherSessions.Open(
+        [
+            new FakePatcher("vanilla", [
+                new FakeTrait("heavy", r => [new AddKeyword(r.FormKey, new KeywordForm(Heavy))], group: "weight"),
+                new FakeTrait("light", r => [new AddKeyword(r.FormKey, new KeywordForm(Light))], group: "weight"),
+                new FakeTrait("tag", r => [new AddNameTag(r.FormKey, NameTagPosition.Prefix, "[A]")]),
+            ], [new FakeRecipe("byName", r => r.Name!.Contains("Iron", StringComparison.Ordinal) ? ["vanilla:heavy", "vanilla:tag"] : [])]),
+        ],
+        null!);
+
+    private readonly Core.Records.RecordContext _cuirass = FakeRecords.Armor("Cuirass", "Iron Cuirass");
+    private readonly Core.Records.RecordContext _robe = FakeRecords.Armor("Robe", "Mage Robe");
+
+    [Fact]
+    public void AppliedTraitsExpandToTheirEditsWithTheirOrigin()
+    {
+        var result = Replay(new ApplyTrait("vanilla:heavy", [_cuirass.FormKey, _robe.FormKey]));
+
+        result.Edits.ShouldBe(
+        [
+            new AppliedEdit(new AddKeyword(_cuirass.FormKey, new KeywordForm(Heavy)), new TraitOrigin("vanilla:heavy")),
+            new AppliedEdit(new AddKeyword(_robe.FormKey, new KeywordForm(Heavy)), new TraitOrigin("vanilla:heavy")),
+        ]);
+        result.Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ATraitReplacesTheOthersInItsExclusiveGroup()
+    {
+        var result = Replay(new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]), new ApplyTrait("vanilla:light", [_cuirass.FormKey]));
+
+        result.Edits.Select(e => e.Edit).ShouldBe([new AddKeyword(_cuirass.FormKey, new KeywordForm(Light))]);
+        result.Traits[_cuirass.FormKey].Keys.ShouldBe(["vanilla:light"]);
+    }
+
+    [Fact]
+    public void RemovingATraitDropsItsEdits()
+    {
+        var result = Replay(new ApplyTrait("vanilla:heavy", [_cuirass.FormKey, _robe.FormKey]), new RemoveTrait("vanilla:heavy", [_robe.FormKey]));
+
+        result.Edits.Select(e => e.Edit.Target).ShouldBe([_cuirass.FormKey]);
+        result.Traits.ContainsKey(_robe.FormKey).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void RecipesApplyTheTraitsTheyPickAndAreRecorded()
+    {
+        var result = Replay(new ApplyRecipe("vanilla:byName", [_cuirass.FormKey, _robe.FormKey]));
+
+        result.Edits.Select(e => e.Origin).Distinct().ShouldBe([new TraitOrigin("vanilla:heavy", "vanilla:byName"), new TraitOrigin("vanilla:tag", "vanilla:byName")]);
+        result.Edits.ShouldAllBe(e => e.Edit.Target == _cuirass.FormKey);
+    }
+
+    [Fact]
+    public void ManualEditsComeAndGo()
+    {
+        var name = new SetName(_robe.FormKey, "Robe of Testing");
+        var other = new SetName(_cuirass.FormKey, "Other");
+
+        var result = Replay(new AddManualEdit(name), new AddManualEdit(other), new RemoveManualEdit(other));
+
+        result.Edits.ShouldBe([new AppliedEdit(name, new ManualOrigin())]);
+    }
+
+    [Fact]
+    public void MissingTraitsRecipesAndRecordsAreReportedNotDropped()
+    {
+        var gone = new FormKey(FakeRecords.Mod.ModKey, 0xFFFF);
+
+        var result = Replay(
+            new ApplyTrait("removed:trait", [_cuirass.FormKey]),
+            new ApplyRecipe("removed:recipe", [_cuirass.FormKey]),
+            new ApplyTrait("vanilla:tag", [gone]));
+
+        result.Edits.ShouldBeEmpty();
+        result.Traits[_cuirass.FormKey].Keys.ShouldBe(["removed:trait"]);
+        result.Problems.ShouldBe(
+            ["Recipe removed:recipe is not installed", "Trait removed:trait is not installed", $"Record {gone} is no longer in the modlist"],
+            ignoreOrder: true);
+    }
+
+    private ReplayResult Replay(params ProjectAction[] actions) =>
+        ProjectReplay.Replay(actions, Sessions, k => k == _cuirass.FormKey ? _cuirass : k == _robe.FormKey ? _robe : null);
+}

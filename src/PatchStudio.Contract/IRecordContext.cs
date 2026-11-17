@@ -1,0 +1,32 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+
+namespace PatchStudio.Contract;
+
+/// <summary>One record as the load order leaves it, before any Edit.</summary>
+public interface IRecordContext
+{
+    /// <summary>The record.</summary>
+    FormKey FormKey { get; }
+
+    /// <summary>The record type's name, such as <c>Armor</c>.</summary>
+    string RecordType { get; }
+
+    /// <summary>The record's editor ID, if it has one.</summary>
+    string? EditorId { get; }
+
+    /// <summary>The in-game name, in the game's language.</summary>
+    string? Name { get; }
+
+    /// <summary>The keywords the winning record carries.</summary>
+    IReadOnlySet<FormKey> Keywords { get; }
+
+    /// <summary>The winning record itself, for fields this view does not lift out.</summary>
+    IMajorRecordGetter Record { get; }
+
+    /// <summary>Whether the record carries the keyword with this editor ID.</summary>
+    bool HasKeyword(string editorId);
+}

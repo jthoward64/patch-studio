@@ -21,6 +21,8 @@ public sealed class PatcherLoaderTests
         var patcher = result.Loaded.ShouldHaveSingleItem().Patcher;
         patcher.Manifest.Id.ShouldBe("test");
         AssemblyLoadContext.GetLoadContext(patcher.GetType().Assembly).ShouldNotBe(AssemblyLoadContext.Default);
+        patcher.Manifest.Name.ShouldBe("Test");
+        patcher.Open(null!).ShouldNotBeNull().Traits.ShouldHaveSingleItem().Info.Name.ShouldBe("tag");
     }
 
     [Fact]
@@ -30,6 +32,7 @@ public sealed class PatcherLoaderTests
 
         patcher.GetType().GetInterfaces().ShouldContain(typeof(IPatcher));
         File.Exists(Path.Combine(Root, "PatchStudio.Tests.Patcher", "PatchStudio.Contract.dll")).ShouldBeFalse();
+        File.Exists(Path.Combine(Root, "PatchStudio.Tests.Patcher", "Mutagen.Bethesda.Core.dll")).ShouldBeFalse();
     }
 
     [Fact]

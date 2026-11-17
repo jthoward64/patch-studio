@@ -1,0 +1,57 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Records;
+
+namespace PatchStudio.Core.Patching;
+
+/// <summary>The modlist as patchers see it.</summary>
+public sealed class ModlistContext : IModlistContext
+{
+    private readonly HashSet<ModKey> _active;
+    private readonly Dictionary<string, FormKey> _keywords;
+    private readonly Dictionary<FormKey, string> _keywordIds;
+
+    /// <param name="data">The modlist's data.</param>
+    /// <param name="keywords">Every keyword record in the load order.</param>
+    public ModlistContext(GameData data, RecordCatalog keywords)
+    {
+        Data = data;
+        _active = [.. data.LoadOrder.Active.Select(p => p.ModKey)];
+        _keywords = [with(StringComparer.OrdinalIgnoreCase)];
+        _keywordIds = [];
+        foreach (var keyword in keywords.Records.Where(k => k.EditorId is not null))
+        {
+            _keywords[keyword.EditorId!] = keyword.FormKey;
+            _keywordIds[keyword.FormKey] = keyword.EditorId!;
+        }
+    }
+
+    public GameRelease Release => Data.Source.Release;
+
+    public GameData Data { get; }
+
+    public bool IsActive(ModKey plugin) => _active.Contains(plugin);
+
+    public FormKey? FindKeyword(string editorId) => _keywords.TryGetValue(editorId, out var keyword) ? keyword : null;
+
+    public string? KeywordEditorId(FormKey keyword) => _keywordIds.GetValueOrDefault(keyword);
+
+    public bool FileExists(string path) => Data.TryGet(path, out _);
+
+    public Stream? OpenFile(string path) => Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;
+
+    public IEnumerable<string> FilesUnder(string folder)
+    {
+        var prefix = DataPath.Normalize(folder).TrimEnd('/') + "/";
+        return Data.Files.Select(f => f.Path).Where(p => p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>A context for a record, resolving keywords against this load order.</summary>
+    public RecordContext ContextOf(Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record, RecordKind kind) =>
+        new(record, kind.Name, FindKeyword);
+}

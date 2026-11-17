@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+
+namespace PatchStudio.Contract;
+
+/// <summary>The modlist a patcher is opened for: its game, load order and data folder.</summary>
+public interface IModlistContext
+{
+    /// <summary>The game.</summary>
+    GameRelease Release { get; }
+
+    /// <summary>Whether the plugin is in the active load order.</summary>
+    bool IsActive(ModKey plugin);
+
+    /// <summary>The keyword with this editor ID that wins the load order, if any.</summary>
+    FormKey? FindKeyword(string editorId);
+
+    /// <summary>The keyword's editor ID, if the load order defines it.</summary>
+    string? KeywordEditorId(FormKey keyword);
+
+    /// <param name="path">Relative to the data folder, either separator, any case.</param>
+    bool FileExists(string path);
+
+    /// <param name="path">Relative to the data folder, either separator, any case.</param>
+    /// <returns>The winning loose or archived file; null when there is none.</returns>
+    Stream? OpenFile(string path);
+
+    /// <summary>Paths of the files under a folder of the data folder, at any depth.</summary>
+    IEnumerable<string> FilesUnder(string folder);
+}

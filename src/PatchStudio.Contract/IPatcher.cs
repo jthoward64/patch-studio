@@ -8,4 +8,8 @@ public interface IPatcher
 {
     /// <summary>Identity and compatibility of this patcher.</summary>
     PatcherManifest Manifest { get; }
+
+    /// <summary>What the patcher offers for one modlist.</summary>
+    /// <returns>Null when the patcher does not apply: another game, or the mod it targets is not loaded.</returns>
+    IPatcherSession? Open(IModlistContext modlist);
 }

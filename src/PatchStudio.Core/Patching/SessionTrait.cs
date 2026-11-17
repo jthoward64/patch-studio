@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract;
+
+namespace PatchStudio.Core.Patching;
+
+/// <param name="QualifiedName">The Trait's name, qualified by its patcher.</param>
+/// <param name="Patcher">The patcher offering it.</param>
+/// <param name="Trait">The Trait.</param>
+public sealed record SessionTrait(string QualifiedName, PatcherManifest Patcher, ITrait Trait);
+
+/// <param name="QualifiedName">The Recipe's name, qualified by its patcher.</param>
+/// <param name="Patcher">The patcher offering it.</param>
+/// <param name="Recipe">The Recipe.</param>
+public sealed record SessionRecipe(string QualifiedName, PatcherManifest Patcher, IRecipe Recipe);
+
+/// <param name="Patcher">The patcher whose session failed to open.</param>
+/// <param name="Error">Why.</param>
+public sealed record SessionFailure(PatcherManifest Patcher, Exception Error);

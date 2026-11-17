@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Aspects;
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
+
+namespace PatchStudio.Core.Records;
+
+/// <summary>A record as the load order leaves it, for Traits, Recipes and writers.</summary>
+/// <param name="record">The winning record.</param>
+/// <param name="recordType">The record type's name.</param>
+/// <param name="findKeyword">Resolves a keyword editor ID in the load order.</param>
+public sealed class RecordContext(IMajorRecordGetter record, string recordType, Func<string, FormKey?> findKeyword) : IRecordContext
+{
+    public FormKey FormKey => record.FormKey;
+
+    public string RecordType => recordType;
+
+    public string? EditorId => record.EditorID;
+
+    public string? Name => (record as INamedGetter)?.Name;
+
+    public IReadOnlySet<FormKey> Keywords { get; } =
+        (record as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [];
+
+    public IMajorRecordGetter Record => record;
+
+    public bool HasKeyword(string editorId) => findKeyword(editorId) is { } keyword && Keywords.Contains(keyword);
+}

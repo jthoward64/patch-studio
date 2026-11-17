@@ -26,7 +26,7 @@ public static class ModelFiles
         ],
         Fallout4.IArmorGetter armor =>
         [
-            .. armor.Armatures.Select(m => resolve(m.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>()
+            .. DefaultTier(armor, resolve).Select(m => resolve(m.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>()
                 .Where(a => Wears(wearer, a.Race.FormKey, a.AdditionalRaces.Select(r => r.FormKey)) && ((uint)(a.BodyTemplate?.FirstPersonFlags ?? 0) & covered) == 0)
                 .SelectMany(a => Addon(a.EditorID, Meshes(a.WorldModel?.Male?.File), Meshes(a.WorldModel?.Female?.File), resolve(wearer ?? a.Race.FormKey) is Fallout4.IRaceGetter r ? (Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)) : default))
                 .Select(f => f with { Attachments = DefaultModMeshes(armor, resolve) }),
@@ -47,7 +47,24 @@ public static class ModelFiles
         }).OfType<string>().Where(p => p.Length > 0).Select(p => p.Replace('\\', '/'));
 
     // the meshes of the mods an armor's default object template builds it from, as power armor pieces are built
-    private static List<string> DefaultModMeshes(Fallout4.IArmorGetter armor, Func<FormKey, IMajorRecordGetter?> resolve)
+    private static List<string> DefaultModMeshes(Fallout4.IArmorGetter armor, Func<FormKey, IMajorRecordGetter?> resolve) =>
+        [.. DefaultMods(armor, resolve).Select(m => Meshes(m.Model?.File)).OfType<string>().Select(p => p.Replace('\\', '/'))];
+
+    // the armatures of the tier an armor is drawn at by default, as light, sturdy and heavy pieces pick one by index; all when none has it
+    private static IReadOnlyList<Fallout4.IArmorAddonModelGetter> DefaultTier(Fallout4.IArmorGetter armor, Func<FormKey, IMajorRecordGetter?> resolve)
+    {
+        var index = DefaultMods(armor, resolve).OfType<Fallout4.IArmorModificationGetter>()
+            .SelectMany(m => m.Properties)
+            .OfType<Fallout4.IObjectModIntPropertyGetter<Fallout4.Armor.Property>>()
+            .Where(p => p.Property == Fallout4.Armor.Property.AddonIndex)
+            .Select(p => (ushort?)p.Value)
+            .LastOrDefault() ?? armor.BaseAddonIndex;
+        List<Fallout4.IArmorAddonModelGetter> tier = [.. armor.Armatures.Where(m => m.AddonIndex == index)];
+        return tier.Count > 0 ? tier : armor.Armatures;
+    }
+
+    // the mods an armor's default object template builds it from, includes after the mod that includes them
+    private static List<Fallout4.IAObjectModificationGetter> DefaultMods(Fallout4.IArmorGetter armor, Func<FormKey, IMajorRecordGetter?> resolve)
     {
         var templates = armor.ObjectTemplates ?? [];
         if ((templates.FirstOrDefault(t => t.Default) ?? (templates.Count > 0 ? templates[0] : null)) is not { } template)
@@ -55,17 +72,14 @@ public static class ModelFiles
             return [];
         }
         var seen = new HashSet<FormKey>();
-        var meshes = new List<string>();
+        var mods = new List<Fallout4.IAObjectModificationGetter>();
         void Add(FormKey key)
         {
             if (!seen.Add(key) || resolve(key) is not Fallout4.IAObjectModificationGetter mod)
             {
                 return;
             }
-            if (Meshes(mod.Model?.File) is { } path)
-            {
-                meshes.Add(path.Replace('\\', '/'));
-            }
+            mods.Add(mod);
             foreach (var include in mod.Includes.Where(i => !i.Optional))
             {
                 Add(include.Mod.FormKey);
@@ -75,7 +89,7 @@ public static class ModelFiles
         {
             Add(include.Mod.FormKey);
         }
-        return meshes;
+        return mods;
     }
 
     private static bool Wears(FormKey? wearer, FormKey race, IEnumerable<FormKey> additional) =>

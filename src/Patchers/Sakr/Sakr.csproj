@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- SakrCatalog.cs comes from SAKR Tagger, MIT licensed -->
+    <None Include="SAKR-Tagger.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -14,14 +14,14 @@ public sealed class KeywordPacksPatcherTests
     [Fact]
     public void OffersAFrameworksKeywordsOnlyFromItsOwnPlugin()
     {
-        var sakr = new Fallout4.Fallout4Mod(ModKey.FromFileName("SkimpyArmorKeywordResource.esm"), Fallout4.Fallout4Release.Fallout4);
-        sakr.Keywords.AddNew("sakr_kwd_Bra");
+        var devices = new Fallout4.Fallout4Mod(ModKey.FromFileName("Devious Devices.esm"), Fallout4.Fallout4Release.Fallout4);
+        devices.Keywords.AddNew("DD_kwCollar");
         var other = new Fallout4.Fallout4Mod(ModKey.FromFileName("Other.esp"), Fallout4.Fallout4Release.Fallout4);
-        other.Keywords.AddNew("sakr_kwd_Lookalike");
+        other.Keywords.AddNew("DD_kwLookalike");
 
-        var traits = Patchers.Open("packs", new TestModlist(GameRelease.Fallout4, sakr, other)).Traits;
+        var traits = Patchers.Open("packs", new TestModlist(GameRelease.Fallout4, devices, other)).Traits;
 
-        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category)).ShouldBe([("sakr_kwd_Bra", "Bra", "Skimpy Armor Keyword Resource")]);
+        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category)).ShouldBe([("DD_kwCollar", "Collar", "Devious Devices")]);
     }
 
     [Fact]

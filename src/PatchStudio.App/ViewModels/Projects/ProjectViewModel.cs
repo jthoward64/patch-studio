@@ -65,7 +65,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Inspector = new InspectorViewModel(InspectAsync);
             Previews = new PreviewsViewModel(PreviewAsync);
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
-            Mesh3D = new Mesh3DViewModel(MeshAsync);
+            Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync);
             Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe());
             Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
             _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => Editor.HasSelection = rows.Count > 0));
@@ -340,15 +340,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return await Task.Run(() => ModelAssets.Of(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
     }
 
-    private async Task<(string? Label, IReadOnlyList<RenderPart> Parts)> MeshAsync(RecordKind kind, RecordSummary record)
+    private async Task<IReadOnlyList<ModelFile>> MeshFilesAsync(RecordKind kind, RecordSummary record)
     {
         var session = await _session!.ConfigureAwait(false);
-        var files = await Task.Run(() => ModelAssets.Files(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
-        if (files.Count == 0)
-        {
-            return (null, []);
-        }
-        var file = files[0];
+        return await Task.Run(() => ModelAssets.Files(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file)
+    {
+        var session = await _session!.ConfigureAwait(false);
         var parts = await Task.Run(() => ModelAssets.Geometry(session, file)).ConfigureAwait(false);
         var rendered = new List<RenderPart>();
         foreach (var part in parts)
@@ -357,7 +357,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? await Texture(n).ConfigureAwait(false) : null;
             rendered.Add(new RenderPart(part, diffuse, normal));
         }
-        return (file.Label, rendered);
+        return rendered;
 
         // a missing or unreadable texture leaves the shape untextured
         async Task<DdsImage?> Texture(string path)

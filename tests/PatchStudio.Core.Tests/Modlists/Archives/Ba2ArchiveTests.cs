@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Assets;
 using PatchStudio.Core.Modlists.Archives;
 using Shouldly;
 
@@ -23,16 +24,19 @@ public sealed class Ba2ArchiveTests
     }
 
     [Fact]
-    public void TextureArchivesListButDoNotOpenYet()
+    public void TextureArchivesOpenTheirTexturesAsDds()
     {
         using var tree = new TempTree();
         var path = tree.Path("textures.ba2");
-        TestBa2.Write(path, [("textures/t.dds", "")], type: "DX10");
+        byte[] pixels = [.. Enumerable.Repeat<byte[]>([10, 20, 30, 255], 16).SelectMany(p => p)];
+        TestBa2.WriteTextures(path, [(@"Textures\a_d.dds", 4, 4, 87, 1, pixels)]);
 
         var archive = new Ba2Archive(path);
+        var image = DdsImage.Decode(archive.Open("textures/A_D.dds"));
 
-        archive.Files.ShouldBe(["textures/t.dds"]);
-        Should.Throw<NotSupportedException>(() => archive.Open("textures/t.dds"));
+        archive.Files.ShouldBe(["Textures/a_d.dds"]);
+        (image.Width, image.Height).ShouldBe((4, 4));
+        image.Bgra.ToArray().ShouldBe(pixels);
     }
 
     [Fact]

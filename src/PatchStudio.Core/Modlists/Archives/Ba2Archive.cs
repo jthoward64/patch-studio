@@ -6,7 +6,7 @@ using System.Text;
 
 namespace PatchStudio.Core.Modlists.Archives;
 
-/// <summary>A Fallout 4 BA2 (versions 1, 7 and 8). Files in texture (DX10) archives can be listed but not yet opened.</summary>
+/// <summary>A Fallout 4 BA2 (versions 1, 7 and 8): general archives, and texture (DX10) archives, whose files open as DDS.</summary>
 internal sealed class Ba2Archive : IGameArchive
 {
     private const uint Magic = 0x58445442; // "BTDX"
@@ -17,6 +17,7 @@ internal sealed class Ba2Archive : IGameArchive
     private readonly string _path;
     private readonly bool _general;
     private readonly Dictionary<string, int> _indices = [with(StringComparer.OrdinalIgnoreCase)];
+    private readonly List<Ba2Texture> _textures = [];
 
     public Ba2Archive(string path)
     {
@@ -34,6 +35,13 @@ internal sealed class Ba2Archive : IGameArchive
         {
             throw new InvalidDataException($"{path} has no name table");
         }
+        if (!_general)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                _textures.Add(Ba2Texture.Read(reader));
+            }
+        }
         reader.BaseStream.Position = nameTable;
         var files = new string[count];
         for (var i = 0; i < count; i++)
@@ -50,7 +58,8 @@ internal sealed class Ba2Archive : IGameArchive
     {
         if (!_general)
         {
-            throw new NotSupportedException($"Opening files in texture archive {_path} is not supported yet");
+            using var file = File.OpenRead(_path);
+            return _textures[_indices[DataPath.Normalize(path)]].ToDds(file);
         }
         using var reader = new BinaryReader(File.OpenRead(_path));
         reader.BaseStream.Position = HeaderSize + ((long)_indices[DataPath.Normalize(path)] * GeneralEntrySize) + 16;

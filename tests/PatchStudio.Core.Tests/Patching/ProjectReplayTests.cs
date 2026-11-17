@@ -20,7 +20,7 @@ public sealed class ProjectReplayTests
                 new FakeTrait("heavy", r => [new AddKeyword(r.FormKey, new KeywordForm(Heavy))], group: "weight"),
                 new FakeTrait("light", r => [new AddKeyword(r.FormKey, new KeywordForm(Light))], group: "weight"),
                 new FakeTrait("tag", r => [new AddNameTag(r.FormKey, NameTagPosition.Prefix, "[A]")]),
-            ], [new FakeRecipe("byName", r => r.Name!.Contains("Iron", StringComparison.Ordinal) ? ["vanilla:heavy", "vanilla:tag"] : [])]),
+            ], [new FakeRecipe("byName", r => r.Name!.Contains("Iron", StringComparison.Ordinal) ? ["vanilla:heavy", "absent:trait", "vanilla:tag"] : [])]),
         ],
         null!);
 
@@ -65,6 +65,7 @@ public sealed class ProjectReplayTests
 
         result.Edits.Select(e => e.Origin).Distinct().ShouldBe([new TraitOrigin("vanilla:heavy", "vanilla:byName"), new TraitOrigin("vanilla:tag", "vanilla:byName")]);
         result.Edits.ShouldAllBe(e => e.Edit.Target == _cuirass.FormKey);
+        result.Problems.ShouldBeEmpty();
     }
 
     [Fact]

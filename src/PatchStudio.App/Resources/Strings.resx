@@ -297,4 +297,10 @@
   <data name="PatchersFailed" xml:space="preserve">
     <value>{0} patchers failed to open: {1}</value>
   </data>
+  <data name="RecipesTitle" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="RecipeSummary" xml:space="preserve">
+    <value>{0} ({1} Traits on {2} records)</value>
+  </data>
 </root>

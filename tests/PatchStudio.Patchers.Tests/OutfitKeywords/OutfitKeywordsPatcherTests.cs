@@ -1,0 +1,79 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.OutfitKeywords;
+
+public sealed class OutfitKeywordsPatcherTests
+{
+    private const string Caekd = "CAEKD - Clothing & Armor Exposure Keyword Distribution.esp";
+
+    private readonly SkyrimMod _update = Plugin("Update.esm", (0x2ED8, "Survival_ArmorCold"));
+    private readonly SkyrimMod _andd = Plugin("Advanced Nudity Detection.esp", (0x804, "AND_Bra"), (0x81F, "AND_Thong"));
+    private readonly SkyrimMod _caekd = Plugin(Caekd, (0x800, "ExposedNavel"), (0x801, "ExposedNipples"), (0x806, "CoveredNavel"), (0x807, "CoveredNipples"));
+    private readonly SkyrimMod _armors = new(ModKey.FromFileName("Armors.esp"), SkyrimRelease.SkyrimSE);
+
+    [Fact]
+    public void OffersTheLoadedKeywordsOfEachTargetMod()
+    {
+        var traits = Patchers.Open("okt", Modlist()).Traits;
+
+        var bra = traits.Single(t => t.Info.Name == "AND_Bra");
+        (bra.Info.DisplayName, bra.Info.Category).ShouldBe(("Bra", "ANDD Female"));
+        traits.ShouldNotContain(t => t.Info.Name.StartsWith("SLA_", StringComparison.Ordinal));
+        traits.ShouldNotContain(t => t.Info.Name == "Survival_ArmorCold");
+    }
+
+    [Fact]
+    public void OppositesReplaceEachOther()
+    {
+        var covered = _caekd.Keywords.Single(k => k.EditorID == "CoveredNipples");
+        var top = _armors.Armors.AddNew("Top");
+        top.Keywords = [covered.ToLink()];
+        var modlist = Modlist();
+        var exposed = Patchers.Open("okt", modlist).Traits.Single(t => t.Info.Name == "ExposedNipples");
+
+        exposed.Info.ExclusiveGroup.ShouldBe("CoveredNipples/ExposedNipples");
+        exposed.Expand(modlist.Context(top)).ShouldBe(
+        [
+            new RemoveKeyword(top.FormKey, new KeywordForm(covered.FormKey)),
+            new AddKeyword(top.FormKey, new KeywordForm(_caekd.Keywords.Single(k => k.EditorID == "ExposedNipples").FormKey)),
+        ]);
+    }
+
+    [Fact]
+    public void SuggestsFromWholeWordsInTheNameAndFollowsLinks()
+    {
+        var bikini = _armors.Armors.AddNew("Bikini");
+        bikini.Name = "Steel Bikini";
+        var plural = _armors.Armors.AddNew("Plural");
+        plural.Name = "Bikinis";
+        var modlist = Modlist();
+        var recipe = Patchers.Open("okt", modlist).Recipes.ShouldHaveSingleItem();
+
+        var suggested = recipe.TraitsFor(modlist.Context(bikini)).ToList();
+
+        suggested.ShouldBeSubsetOf(["okt:AND_Bra", "okt:AND_Thong", "okt:ExposedNavel", "vanilla:Survival_ArmorCold", "okt:CoveredNipples", "okt:ExposedNipples", "okt:CoveredNavel"]);
+        suggested.ShouldContain("okt:AND_Bra");
+        suggested.ShouldContain("vanilla:Survival_ArmorCold");
+        suggested.ShouldContain("okt:CoveredNipples");
+        recipe.TraitsFor(modlist.Context(plural)).ShouldBeEmpty();
+    }
+
+    private TestModlist Modlist() => new(GameRelease.SkyrimSE, _update, _andd, _caekd, _armors);
+
+    private static SkyrimMod Plugin(string name, params (uint Id, string EditorId)[] keywords)
+    {
+        var mod = new SkyrimMod(ModKey.FromFileName(name), SkyrimRelease.SkyrimSE);
+        foreach (var (id, editorId) in keywords)
+        {
+            mod.Keywords.Add(new Keyword(new FormKey(mod.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
+        }
+        return mod;
+    }
+}

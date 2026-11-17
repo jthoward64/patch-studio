@@ -63,10 +63,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var states = Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
-                .Select(rows => Observable.FromAsync(() => TraitStatesAsync(Records.Kind, rows)).Select(s => (States: s, rows.Count)));
+                .Select(rows => Observable.FromAsync(() => SelectionStatesAsync(Records.Kind, rows)).Select(s => (s.Traits, s.Recipes, rows.Count)));
             _subscriptions.Add(Observable.Switch(states)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(s => Traits.Show(s.States, s.Count), e => Problems = e.Message));
+                .Subscribe(s => Traits.Show(s.Traits, s.Recipes, DisplayName, s.Count), e => Problems = e.Message));
         }
     }
 
@@ -195,14 +195,23 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return joined.Length == 0 ? null : joined;
     }
 
-    private async Task<IReadOnlyList<TraitState>> TraitStatesAsync(RecordKind? kind, IReadOnlyList<RecordRowViewModel> rows)
+    private string DisplayName(string trait) => Session?.Patchers.FindTrait(trait)?.Trait.Info.DisplayName ?? trait;
+
+    private async Task<(IReadOnlyList<TraitState> Traits, IReadOnlyList<RecipeState> Recipes)> SelectionStatesAsync(
+        RecordKind? kind, IReadOnlyList<RecordRowViewModel> rows)
     {
         if (kind is null || rows.Count == 0 || _session is null)
         {
-            return [];
+            return ([], []);
         }
         var session = await _session.ConfigureAwait(false);
-        return await Task.Run(() => TraitStates.For(session.Patchers, session.Replay, session.Contexts(kind, rows.Select(r => r.Record)), session.Modlist)).ConfigureAwait(false);
+        return await Task.Run(() =>
+        {
+            var replay = session.Replay;
+            var records = session.Contexts(kind, rows.Select(r => r.Record));
+            return (TraitStates.For(session.Patchers, replay, records, session.Modlist),
+                RecipeStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist)));
+        }).ConfigureAwait(false);
     }
 
     private async Task<InspectedRecord> InspectAsync(RecordKind kind, RecordSummary record)

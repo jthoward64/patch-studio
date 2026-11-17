@@ -1,0 +1,4607 @@
+{
+	"version": 1,
+	"groups": [
+		{
+			"name": "바닐라",
+			"name_en": "Vanilla",
+			"description": "Skyrim 기본 키워드 - 부위, 무게 등급, 옷의 격, 판매, 재질 (DLC 재질 포함)",
+			"description_en": "Skyrim's own keywords - slot, weight class, quality, vendor, material (DLC materials included)",
+			"plugin": "Skyrim.esm",
+			"help": "이 탭 사용 시 주의 (눌러서 보기)\n- 게임과 많은 모드가 쓰는 바닐라 키워드입니다. 모드 의상에 빠져 있거나 잘못 붙은 것을 고칠 때 쓰세요\n- 부위 키워드(Cuirass, Boots, Body, Feet 등)는 그 장비를 어느 부위로 볼지 정합니다. 마법부여 종류, 세트 퍽, PASH 같은 모드가 읽습니다. 몸통이 아닌 장비에 ArmorCuirass나 ClothingBody가 붙어 있으면 빼고, 몸을 가리는 몸통 옷인데 둘 다 없으면 넣으세요 (갑옷이면 ArmorCuirass, 천 옷이면 ClothingBody)\n- 일부 모드 작가는 몸통 마법부여를 다른 장비에 넣으려고 몸통 키워드를 일부러 붙이기도 합니다. 빼면 그 장비에 몸통 마법부여를 할 수 없게 될 수 있습니다\n- 재질 키워드(ArmorMaterial)는 해당 재질 대장 퍽의 강화 보너스와 재질을 읽는 모드에 쓰입니다. 보통 한 장비에 하나만 붙입니다\n- 키워드는 표시일 뿐입니다. 방어력, 무게, 실제 방어구 종류(중갑/경갑 스킬)는 바뀌지 않습니다",
+			"help_en": "Before you change these (click to open)\n- These are vanilla keywords the game and many mods use. Use them to fix modded outfits that lack them or carry wrong ones\n- Slot keywords (Cuirass, Boots, Body, Feet...) say which body part the item counts as. Enchantment types, matching set perks and mods such as PASH read them. Remove ArmorCuirass or ClothingBody from items that are not body wear, and add one to a covering body outfit that has neither (ArmorCuirass for armor, ClothingBody for clothing)\n- Some authors add a body keyword on purpose so another item can take body enchantments; removing it may stop that\n- Material keywords (ArmorMaterial) are used by the matching smithing perk's tempering bonus and by mods that read materials. An item normally has just one\n- A keyword is only a label: armor rating, weight and the real armor type (heavy or light skill) do not change",
+			"keywords": [
+				{
+					"editorID": "ArmorCuirass",
+					"formID": "0x6C0EC",
+					"note": "갑옷 몸통으로 취급. PASH는 이게 있으면 갑옷을 입은 것으로 봄. 몸통 갑옷이 아닌 장비에 붙어 있으면 빼고, 몸통 갑옷인데 없으면 넣으세요",
+					"note_en": "Counts as body armor. PASH treats it as armor being worn. Remove it from items that are not body armor; add it to body armor that lacks it"
+				},
+				{
+					"editorID": "ArmorBoots",
+					"formID": "0x6C0ED",
+					"note": "갑옷 신발로 취급",
+					"note_en": "Counts as armor boots"
+				},
+				{
+					"editorID": "ArmorGauntlets",
+					"formID": "0x6C0EF",
+					"note": "갑옷 장갑으로 취급",
+					"note_en": "Counts as armor gauntlets"
+				},
+				{
+					"editorID": "ArmorHelmet",
+					"formID": "0x6C0EE",
+					"note": "갑옷 투구로 취급",
+					"note_en": "Counts as an armor helmet"
+				},
+				{
+					"editorID": "ArmorShield",
+					"formID": "0x965B2",
+					"note": "방패로 취급",
+					"note_en": "Counts as a shield"
+				},
+				{
+					"editorID": "ClothingBody",
+					"formID": "0xA8657",
+					"note": "옷 몸통으로 취급. PASH는 이게 있으면 옷을 입은 것으로 봄. 몸통 옷이 아닌 장비(부츠 등)에 붙어 있으면 빼고, 몸통 옷인데 없으면 넣으세요",
+					"note_en": "Counts as body clothing. PASH treats it as clothing being worn. Remove it from items that are not body clothing (boots etc.); add it to body clothing that lacks it"
+				},
+				{
+					"editorID": "ClothingFeet",
+					"formID": "0x10CD12",
+					"note": "옷 신발로 취급",
+					"note_en": "Counts as clothing shoes"
+				},
+				{
+					"editorID": "ClothingHands",
+					"formID": "0x10CD13",
+					"note": "옷 장갑으로 취급",
+					"note_en": "Counts as clothing gloves"
+				},
+				{
+					"editorID": "ClothingHead",
+					"formID": "0x10CD11",
+					"note": "옷 모자/두건으로 취급",
+					"note_en": "Counts as clothing headwear"
+				},
+				{
+					"editorID": "ClothingCirclet",
+					"formID": "0x10CD08",
+					"note": "서클릿으로 취급",
+					"note_en": "Counts as a circlet"
+				},
+				{
+					"editorID": "ClothingRing",
+					"formID": "0x10CD09",
+					"note": "반지로 취급",
+					"note_en": "Counts as a ring"
+				},
+				{
+					"editorID": "ClothingNecklace",
+					"formID": "0x10CD0A",
+					"note": "목걸이로 취급",
+					"note_en": "Counts as a necklace"
+				},
+				{
+					"editorID": "ArmorHeavy",
+					"formID": "0x6BBD2",
+					"note": "중갑 표시. 퍽과 모드가 조건으로 읽음. 장비의 실제 방어구 종류(스킬)는 바뀌지 않음",
+					"note_en": "Marks heavy armor. Read by perk and mod conditions. Does not change the item's real armor type (skill)"
+				},
+				{
+					"editorID": "ArmorLight",
+					"formID": "0x6BBD3",
+					"note": "경갑 표시. 퍽과 모드가 조건으로 읽음. 장비의 실제 방어구 종류(스킬)는 바뀌지 않음",
+					"note_en": "Marks light armor. Read by perk and mod conditions. Does not change the item's real armor type (skill)"
+				},
+				{
+					"editorID": "ArmorClothing",
+					"formID": "0x6BBE8",
+					"note": "천 옷 표시. 퍽과 모드가 조건으로 읽음",
+					"note_en": "Marks clothing. Read by perk and mod conditions"
+				},
+				{
+					"editorID": "ArmorJewelry",
+					"formID": "0x6BBE9",
+					"note": "장신구 표시",
+					"note_en": "Marks jewelry"
+				},
+				{
+					"editorID": "ClothingRich",
+					"formID": "0xA865D",
+					"note": "고급 옷. NPC가 좋은 옷으로 반응",
+					"note_en": "Fine clothes. NPCs react to them as expensive clothing"
+				},
+				{
+					"editorID": "ClothingPoor",
+					"formID": "0xA865C",
+					"note": "허름한 옷. NPC가 초라한 옷으로 반응",
+					"note_en": "Poor clothes. NPCs react to them as shabby clothing"
+				},
+				{
+					"editorID": "JewelryExpensive",
+					"formID": "0xA8664",
+					"note": "비싼 장신구 표시",
+					"note_en": "Marks expensive jewelry"
+				},
+				{
+					"editorID": "VendorItemArmor",
+					"formID": "0x8F959",
+					"note": "갑옷을 사는 상인에게 팔 수 있음",
+					"note_en": "Can be sold to merchants who buy armor"
+				},
+				{
+					"editorID": "VendorItemClothing",
+					"formID": "0x8F95B",
+					"note": "옷을 사는 상인에게 팔 수 있음",
+					"note_en": "Can be sold to merchants who buy clothing"
+				},
+				{
+					"editorID": "VendorItemJewelry",
+					"formID": "0x8F95A",
+					"note": "장신구를 사는 상인에게 팔 수 있음",
+					"note_en": "Can be sold to merchants who buy jewelry"
+				},
+				{
+					"editorID": "VendorNoSale",
+					"formID": "0xFF9FB",
+					"note": "상인에게 팔 수 없음",
+					"note_en": "Cannot be sold to merchants"
+				},
+				{
+					"editorID": "MagicDisallowEnchanting",
+					"formID": "0xC27BD",
+					"note": "마법부여와 마법 분해를 할 수 없음",
+					"note_en": "Cannot be enchanted or disenchanted"
+				},
+				{
+					"editorID": "ArmorMaterialIron",
+					"formID": "0x6BBE3",
+					"note": "재질: 철",
+					"note_en": "Material: iron"
+				},
+				{
+					"editorID": "ArmorMaterialIronBanded",
+					"formID": "0x6BBE4",
+					"note": "재질: 띠 두른 철",
+					"note_en": "Material: banded iron"
+				},
+				{
+					"editorID": "ArmorMaterialSteel",
+					"formID": "0x6BBE6",
+					"note": "재질: 강철",
+					"note_en": "Material: steel"
+				},
+				{
+					"editorID": "ArmorMaterialSteelPlate",
+					"formID": "0x6BBE7",
+					"note": "재질: 강철 판금",
+					"note_en": "Material: steel plate"
+				},
+				{
+					"editorID": "ArmorMaterialLeather",
+					"formID": "0x6BBDB",
+					"note": "재질: 가죽",
+					"note_en": "Material: leather"
+				},
+				{
+					"editorID": "ArmorMaterialHide",
+					"formID": "0x6BBDD",
+					"note": "재질: 생가죽",
+					"note_en": "Material: hide"
+				},
+				{
+					"editorID": "ArmorMaterialStudded",
+					"formID": "0x6BBDF",
+					"note": "재질: 징 박은 가죽",
+					"note_en": "Material: studded"
+				},
+				{
+					"editorID": "ArmorMaterialScaled",
+					"formID": "0x6BBDE",
+					"note": "재질: 비늘",
+					"note_en": "Material: scaled"
+				},
+				{
+					"editorID": "ArmorMaterialElven",
+					"formID": "0x6BBD9",
+					"note": "재질: 엘프",
+					"note_en": "Material: elven"
+				},
+				{
+					"editorID": "ArmorMaterialElvenGilded",
+					"formID": "0x6BBDA",
+					"note": "재질: 도금 엘프",
+					"note_en": "Material: gilded elven"
+				},
+				{
+					"editorID": "ArmorMaterialGlass",
+					"formID": "0x6BBDC",
+					"note": "재질: 유리",
+					"note_en": "Material: glass"
+				},
+				{
+					"editorID": "ArmorMaterialDwarven",
+					"formID": "0x6BBD7",
+					"note": "재질: 드워프",
+					"note_en": "Material: dwarven"
+				},
+				{
+					"editorID": "ArmorMaterialOrcish",
+					"formID": "0x6BBE5",
+					"note": "재질: 오크",
+					"note_en": "Material: orcish"
+				},
+				{
+					"editorID": "ArmorMaterialEbony",
+					"formID": "0x6BBD8",
+					"note": "재질: 에보니",
+					"note_en": "Material: ebony"
+				},
+				{
+					"editorID": "ArmorMaterialDaedric",
+					"formID": "0x6BBD4",
+					"note": "재질: 데이드릭",
+					"note_en": "Material: daedric"
+				},
+				{
+					"editorID": "ArmorMaterialDragonscale",
+					"formID": "0x6BBD6",
+					"note": "재질: 용비늘",
+					"note_en": "Material: dragonscale"
+				},
+				{
+					"editorID": "ArmorMaterialDragonplate",
+					"formID": "0x6BBD5",
+					"note": "재질: 용뼈 판금",
+					"note_en": "Material: dragonplate"
+				},
+				{
+					"editorID": "ArmorMaterialImperialLight",
+					"formID": "0x6BBE0",
+					"note": "재질: 제국군 경갑",
+					"note_en": "Material: Imperial light"
+				},
+				{
+					"editorID": "ArmorMaterialImperialStudded",
+					"formID": "0x6BBE1",
+					"note": "재질: 제국군 징 박은 갑옷",
+					"note_en": "Material: Imperial studded"
+				},
+				{
+					"editorID": "ArmorMaterialImperialHeavy",
+					"formID": "0x6BBE2",
+					"note": "재질: 제국군 중갑",
+					"note_en": "Material: Imperial heavy"
+				},
+				{
+					"editorID": "DLC2ArmorMaterialStalhrimLight",
+					"plugin": "Dragonborn.esm",
+					"formID": "0x24107",
+					"note": "재질: 스탈림 경갑",
+					"note_en": "Material: stalhrim light"
+				},
+				{
+					"editorID": "DLC2ArmorMaterialStalhrimHeavy",
+					"plugin": "Dragonborn.esm",
+					"formID": "0x24106",
+					"note": "재질: 스탈림 중갑",
+					"note_en": "Material: stalhrim heavy"
+				},
+				{
+					"editorID": "DLC2ArmorMaterialNordicLight",
+					"plugin": "Dragonborn.esm",
+					"formID": "0x24104",
+					"note": "재질: 노르딕 경갑",
+					"note_en": "Material: Nordic light"
+				},
+				{
+					"editorID": "DLC2ArmorMaterialNordicHeavy",
+					"plugin": "Dragonborn.esm",
+					"formID": "0x24105",
+					"note": "재질: 노르딕 중갑",
+					"note_en": "Material: Nordic heavy"
+				},
+				{
+					"editorID": "DLC2ArmorMaterialChitinLight",
+					"plugin": "Dragonborn.esm",
+					"formID": "0x24102",
+					"note": "재질: 키틴 경갑",
+					"note_en": "Material: chitin light"
+				},
+				{
+					"editorID": "DLC2ArmorMaterialChitinHeavy",
+					"plugin": "Dragonborn.esm",
+					"formID": "0x24103",
+					"note": "재질: 키틴 중갑",
+					"note_en": "Material: chitin heavy"
+				},
+				{
+					"editorID": "DLC2ArmorMaterialBonemoldLight",
+					"plugin": "Dragonborn.esm",
+					"formID": "0x24100",
+					"note": "재질: 본몰드 경갑",
+					"note_en": "Material: bonemold light"
+				},
+				{
+					"editorID": "DLC2ArmorMaterialBonemoldHeavy",
+					"plugin": "Dragonborn.esm",
+					"formID": "0x24101",
+					"note": "재질: 본몰드 중갑",
+					"note_en": "Material: bonemold heavy"
+				},
+				{
+					"editorID": "DLC1ArmorMaterialDawnguard",
+					"plugin": "Dawnguard.esm",
+					"formID": "0x12CCD",
+					"note": "재질: 던가드",
+					"note_en": "Material: Dawnguard"
+				},
+				{
+					"editorID": "DLC1ArmorMaterialVampire",
+					"plugin": "Dawnguard.esm",
+					"formID": "0x1463E",
+					"note": "재질: 뱀파이어",
+					"note_en": "Material: vampire"
+				},
+				{
+					"editorID": "DLC1ArmorMaterialFalmerHardened",
+					"plugin": "Dawnguard.esm",
+					"formID": "0x12CCE",
+					"note": "재질: 단단한 팔머",
+					"note_en": "Material: hardened Falmer"
+				}
+			]
+		},
+		{
+			"name": "서바이벌",
+			"name_en": "Survival",
+			"description": "서바이벌 모드의 따뜻함 키워드",
+			"description_en": "Survival Mode warmth keywords",
+			"plugin": "Update.esm",
+			"help": "서바이벌 키워드 사용법 (눌러서 보기)\n- Skyrim의 서바이벌 모드(Creation Club)와 이 키워드를 읽는 추위 모드가 장비의 따뜻함을 계산할 때 씁니다\n- 둘 다 없으면 보통 따뜻함으로 계산됩니다. 털옷, 두꺼운 갑옷에는 Warm, 노출이 많은 옷에는 Cold를 붙이세요\n- 한 장비에 둘을 함께 붙이지 마세요",
+			"help_en": "How the Survival keywords work (click to open)\n- Skyrim's Survival Mode (Creation Club) and cold-weather mods that read these keywords use them to work out an item's warmth\n- With neither, an item has normal warmth. Give furs and thick armor Warm, and revealing outfits Cold\n- Do not put both on one item",
+			"keywords": [
+				{
+					"editorID": "Survival_ArmorWarm",
+					"formID": "0x2ED9",
+					"note": "따뜻한 장비. 서바이벌 모드에서 따뜻함이 더 높게 계산됨",
+					"note_en": "Warm item. Counts for more warmth in Survival Mode"
+				},
+				{
+					"editorID": "Survival_ArmorCold",
+					"formID": "0x2ED8",
+					"note": "추운 장비. 서바이벌 모드에서 따뜻함이 더 낮게 계산됨",
+					"note_en": "Cold item. Counts for less warmth in Survival Mode"
+				},
+				{
+					"editorID": "Survival_BodyAndHead",
+					"formID": "0x2EDB",
+					"note": "몸과 머리를 함께 덮는 장비(후드 달린 로브 등). 서바이벌 모드가 몸통과 머리 두 부위의 따뜻함으로 계산",
+					"note_en": "Covers body and head together (a hooded robe, for example). Survival Mode counts it for both the body and the head"
+				}
+			]
+		},
+		{
+			"name": "Modesty",
+			"description": "Dynamic Feminine Female Modesty Animations",
+			"plugin": "Modesty_Keyword.esp",
+			"keywords": [
+				{
+					"editorID": "Modesty",
+					"formID": "0xD59",
+					"note": "몸을 가리는 옷으로 취급(바닐라 몸통 옷에 기본 부여)",
+					"note_en": "Counts as covering clothes (given to vanilla body pieces by default)",
+					"if_loaded": [
+						{
+							"plugin": "Advanced Nudity Detection.esp",
+							"note": "(고급 누드 감지 사용 중: 동작 여부는 고급 누드 감지 판정이 먼저)",
+							"note_en": "(With ANDD: ANDD decides first whether anything plays)"
+						}
+					]
+				},
+				{
+					"editorID": "NoModesty",
+					"formID": "0xD99",
+					"note": "32/49/52번 슬롯 옷이지만 가리지 않는 것으로 취급 -> 부끄러움 동작이 나올 수 있음",
+					"note_en": "A slot 32/49/52 piece that counts as not covering -> modesty animations can play",
+					"if_loaded": [
+						{
+							"plugin": "Advanced Nudity Detection.esp",
+							"note": "(고급 누드 감지 사용 중: 동작은 고급 누드 감지가 노출로 판정할 때만)",
+							"note_en": "(With ANDD: animations still need ANDD to judge exposure)"
+						}
+					]
+				},
+				{
+					"editorID": "NoModestyAll",
+					"formID": "0xD87",
+					"note": "입고 있으면 모든 부끄러움 동작을 막음",
+					"note_en": "While worn, blocks all modesty animations",
+					"if_loaded": [
+						{
+							"plugin": "Advanced Nudity Detection.esp",
+							"note": "(고급 누드 감지 사용 중: 작동 안 함)",
+							"note_en": "(With ANDD: has no effect)"
+						}
+					]
+				},
+				{
+					"editorID": "NoModestyBottom",
+					"formID": "0xD86",
+					"note": "입고 있으면 하의 쪽 부끄러움 동작을 막음",
+					"note_en": "While worn, blocks bottom modesty animations",
+					"if_loaded": [
+						{
+							"plugin": "Advanced Nudity Detection.esp",
+							"note": "(고급 누드 감지 사용 중: 작동 안 함)",
+							"note_en": "(With ANDD: has no effect)"
+						}
+					]
+				},
+				{
+					"editorID": "NoModestyTop",
+					"formID": "0xD85",
+					"note": "입고 있으면 상의 쪽 부끄러움(가슴 가리기) 동작을 막음",
+					"note_en": "While worn, blocks top modesty animations (covering the chest)",
+					"if_loaded": [
+						{
+							"plugin": "Advanced Nudity Detection.esp",
+							"note": "(고급 누드 감지 사용 중: 작동 안 함)",
+							"note_en": "(With ANDD: has no effect)"
+						}
+					]
+				}
+			],
+			"name_en": "Modesty",
+			"description_en": "Dynamic Feminine Female Modesty Animations",
+			"if_loaded": [
+				{
+					"plugin": "Advanced Nudity Detection.esp",
+					"help": "고급 누드 감지가 켜져 있을 때 (눌러서 보기)\n- 고급 누드 감지가 DFFMA 동작 조건을 덮어씀: 고급 누드 감지가 노출(속옷 노출/하의 탈의/음부 노출 등)로 판정해야 부끄러움 동작이 나옴\n- NoModestyTop / NoModestyBottom / NoModestyAll 막기 키워드는 작동하지 않음(고급 누드 감지가 이 조건을 꺼 둠)\n- 동작이 나오게 하려면 ANDD 탭 키워드(AND_Bra, AND_Thong 등)를 붙일 것. ANDD 키워드가 없는 32번 슬롯 옷은 다 가린 것으로 판정됨",
+					"help_en": "When Advanced Nudity Detection is installed (click to open)\n- ANDD overrides the DFFMA animation conditions: a modesty animation plays only when ANDD judges the character exposed (underwear, bottomless, genitals...)\n- The block keywords NoModestyTop / NoModestyBottom / NoModestyAll do nothing (ANDD turns those conditions off)\n- To get animations, add ANDD tab keywords (AND_Bra, AND_Thong...). A slot 32 item with no ANDD keyword counts as fully covering"
+				}
+			]
+		},
+		{
+			"name": "ANDD 여성",
+			"description": "Advanced Nudity Detection - 여성용",
+			"plugin": "Advanced Nudity Detection.esp",
+			"keywords": [
+				{
+					"editorID": "AND_ChestCurtain",
+					"formID": "0x806",
+					"note": "가슴 커튼: 움직이면 흘러내릴 수 있는 가슴 천(SMP 의상용). ChestFlashRisk 키워드가 없으면 항상 들춰진 것으로 봐서 가리지 못함 [ORF가 ORF_Cleavage(으)로 자동 인식]",
+					"note_en": "Chest curtain: chest cloth that can slip while moving (SMP outfits). Without a ChestFlashRisk keyword it always counts as flashing and covers nothing [ORF reads it as ORF_Cleavage]",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 2단계(가슴 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 2 (showing chest)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ChestCurtainT",
+					"formID": "0x80B",
+					"note": "비치는 가슴 커튼. 같은 FlashRisk 키워드라도 들춰질 확률이 더 높음",
+					"note_en": "See-through chest curtain. Flashes more often with the same FlashRisk keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_AssCurtain",
+					"formID": "0x80C",
+					"note": "엉덩이 커튼: 뒤쪽으로 늘어진 천. AssFlashRisk 키워드 필요",
+					"note_en": "Rear curtain: cloth hanging at the back. Needs an AssFlashRisk keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_AssCurtainT",
+					"formID": "0x815",
+					"note": "비치는 엉덩이 커튼. 같은 FlashRisk 키워드라도 들춰질 확률이 더 높음",
+					"note_en": "See-through rear curtain. Flashes more often with the same FlashRisk keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_PelvicCurtain",
+					"formID": "0x822",
+					"note": "골반 커튼: 앞쪽으로 늘어진 천. PelvicFlashRisk 키워드 필요",
+					"note_en": "Pelvic curtain: cloth hanging at the front. Needs a PelvicFlashRisk keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_PelvicCurtainT",
+					"formID": "0x816",
+					"note": "비치는 골반 커튼. 같은 FlashRisk 키워드라도 들춰질 확률이 더 높음",
+					"note_en": "See-through pelvic curtain. Flashes more often with the same FlashRisk keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_Miniskirt",
+					"formID": "0x821",
+					"note": "미니스커트: 골반 커튼과 엉덩이 커튼을 합친 것. Pelvic/AssFlashRisk 키워드 필요 [ORF가 ORF_ShortSkirt(으)로 자동 인식]",
+					"note_en": "Miniskirt: pelvic curtain and rear curtain in one. Needs Pelvic/AssFlashRisk keywords [ORF reads it as ORF_ShortSkirt]",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_MiniskirtT",
+					"formID": "0x818",
+					"note": "비치는 미니스커트. 같은 FlashRisk 키워드라도 들춰질 확률이 더 높음",
+					"note_en": "See-through miniskirt. Flashes more often with the same FlashRisk keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ChestFlashRiskLow",
+					"formID": "0x801",
+					"note": "가슴 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the chest curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 1 (showing bra)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ChestFlashRisk",
+					"formID": "0x800",
+					"note": "가슴 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the chest curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 1 (showing bra)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ChestFlashRiskHigh",
+					"formID": "0x802",
+					"note": "가슴 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the chest curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 1 (showing bra)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ChestFlashRiskExtreme",
+					"formID": "0x803",
+					"note": "가슴 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the chest curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 1 (showing bra)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ChestFlashRiskUltra",
+					"formID": "0x81B",
+					"note": "가슴 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the chest curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_PelvicFlashRiskLow",
+					"formID": "0x810",
+					"note": "골반 앞 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the front pelvic curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_PelvicFlashRisk",
+					"formID": "0x80D",
+					"note": "골반 앞 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the front pelvic curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_PelvicFlashRiskHigh",
+					"formID": "0x80F",
+					"note": "골반 앞 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the front pelvic curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_PelvicFlashRiskExtreme",
+					"formID": "0x80E",
+					"note": "골반 앞 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the front pelvic curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_PelvicFlashRiskUltra",
+					"formID": "0x81A",
+					"note": "골반 앞 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the front pelvic curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_AssFlashRiskLow",
+					"formID": "0x814",
+					"note": "엉덩이 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the rear curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_AssFlashRisk",
+					"formID": "0x811",
+					"note": "엉덩이 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the rear curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_AssFlashRiskHigh",
+					"formID": "0x812",
+					"note": "엉덩이 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the rear curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_AssFlashRiskExtreme",
+					"formID": "0x813",
+					"note": "엉덩이 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the rear curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_AssFlashRiskUltra",
+					"formID": "0x81C",
+					"note": "엉덩이 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the rear curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ArmorTop",
+					"formID": "0x82A",
+					"note": "일반 상의(갑옷/옷). 가슴과 브라를 가림",
+					"note_en": "Regular top (armor/clothes). Covers the chest and bra",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)부터 벗김",
+							"note_en": "\nBARE: top taken off from stage 1 (showing bra)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ArmorTopT_Low",
+					"formID": "0x843",
+					"note": "일반 상의(갑옷/옷) (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular top (armor/clothes) (hard to see through): 30% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)부터 벗김",
+							"note_en": "\nBARE: top taken off from stage 1 (showing bra)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ArmorTopT",
+					"formID": "0x82B",
+					"note": "일반 상의(갑옷/옷) (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular top (armor/clothes) (see-through): 50% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)부터 벗김",
+							"note_en": "\nBARE: top taken off from stage 1 (showing bra)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ArmorTopT_High",
+					"formID": "0x844",
+					"note": "일반 상의(갑옷/옷) (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular top (armor/clothes) (easy to see through): 70% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 2단계(가슴 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 2 (showing chest)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ArmorTop_NoCover",
+					"formID": "0x83B",
+					"note": "일반 상의(갑옷/옷): 입은 것으로는 치지만 아무것도 가리지 않음",
+					"note_en": "Regular top (armor/clothes): counts as worn but covers nothing",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 2단계(가슴 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 2 (showing chest)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_Bra",
+					"formID": "0x804",
+					"note": "브라(비키니 상의 등). 겉옷이 없으면 \"브라 노출\" 판정 [ORF가 ORF_Bra(으)로 자동 인식]",
+					"note_en": "Bra (bikini top etc.). Without anything over it you get \"Showing Bra\" [ORF reads it as ORF_Bra]",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 1 (showing bra)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_BraT_Low",
+					"formID": "0x849",
+					"note": "브라(비키니 상의 등) (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Bra (hard to see through): 30% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 1 (showing bra)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_BraT",
+					"formID": "0x81D",
+					"note": "브라(비키니 상의 등) (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Bra (see-through): 50% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 1 (showing bra)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_BraT_High",
+					"formID": "0x84A",
+					"note": "브라(비키니 상의 등) (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Bra (easy to see through): 70% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 2단계(가슴 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 2 (showing chest)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_Bra_NoCover",
+					"formID": "0x839",
+					"note": "브라(비키니 상의 등): 입은 것으로는 치지만 아무것도 가리지 않음",
+					"note_en": "Bra: counts as worn but covers nothing",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 2단계(가슴 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 2 (showing chest)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ArmorBottom",
+					"formID": "0x82C",
+					"note": "일반 하의. 음부와 엉덩이를 가림",
+					"note_en": "Regular bottom. Covers the genitals and rear",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)부터 벗김",
+							"note_en": "\nBARE: bottom taken off from stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ArmorBottomT_Low",
+					"formID": "0x83F",
+					"note": "일반 하의 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular bottom (hard to see through): 30% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)부터 벗김",
+							"note_en": "\nBARE: bottom taken off from stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ArmorBottomT",
+					"formID": "0x82D",
+					"note": "일반 하의 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular bottom (see-through): 50% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)부터 벗김",
+							"note_en": "\nBARE: bottom taken off from stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ArmorBottomT_High",
+					"formID": "0x840",
+					"note": "일반 하의 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular bottom (easy to see through): 70% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ArmorBottom_NoCover",
+					"formID": "0x83C",
+					"note": "일반 하의: 입은 것으로는 치지만 아무것도 가리지 않음",
+					"note_en": "Regular bottom: counts as worn but covers nothing",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_Hotpants",
+					"formID": "0x828",
+					"note": "끈팬티형 핫팬츠. Thong/CString 위를 가리지만 혼자서는 엉덩이를 못 가림",
+					"note_en": "Thong-like hotpants. Covers a thong or C-string but not the rear on its own",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)부터 벗김",
+							"note_en": "\nBARE: bottom taken off from stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_HotpantsT_Low",
+					"formID": "0x851",
+					"note": "끈팬티형 핫팬츠 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Hotpants (hard to see through): 30% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)부터 벗김",
+							"note_en": "\nBARE: bottom taken off from stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_HotpantsT",
+					"formID": "0x829",
+					"note": "끈팬티형 핫팬츠 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Hotpants (see-through): 50% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)부터 벗김",
+							"note_en": "\nBARE: bottom taken off from stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_HotpantsT_High",
+					"formID": "0x852",
+					"note": "끈팬티형 핫팬츠 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Hotpants (easy to see through): 70% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ShowgirlSkirt",
+					"formID": "0x817",
+					"note": "쇼걸 스커트: 뒤(엉덩이)만 가리는 치마",
+					"note_en": "Showgirl skirt: a skirt covering only the back (rear)",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ShowgirlSkirtT_Low",
+					"formID": "0x859",
+					"note": "쇼걸 스커트 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Showgirl skirt (hard to see through): 30% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ShowgirlSkirtT",
+					"formID": "0x819",
+					"note": "쇼걸 스커트 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Showgirl skirt (see-through): 50% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ShowgirlSkirtT_High",
+					"formID": "0x85A",
+					"note": "쇼걸 스커트 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Showgirl skirt (easy to see through): 70% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_Underwear",
+					"formID": "0x805",
+					"note": "일반 팬티. 음부와 엉덩이를 가림 [ORF가 ORF_Underwear(으)로 자동 인식]",
+					"note_en": "Regular panties. Covers the genitals and rear [ORF reads it as ORF_Underwear]",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_UnderwearT_Low",
+					"formID": "0x85F",
+					"note": "일반 팬티 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Panties (hard to see through): 30% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_UnderwearT",
+					"formID": "0x81E",
+					"note": "일반 팬티 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Panties (see-through): 50% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_UnderwearT_High",
+					"formID": "0x860",
+					"note": "일반 팬티 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Panties (easy to see through): 70% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_Underwear_NoCover",
+					"formID": "0x83A",
+					"note": "일반 팬티: 입은 것으로는 치지만 아무것도 가리지 않음",
+					"note_en": "Panties: counts as worn but covers nothing",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_Thong",
+					"formID": "0x81F",
+					"note": "끈팬티: 음부만 가리고 엉덩이는 못 가림(비키니 하의 등)",
+					"note_en": "Thong: covers only the genitals, not the rear (bikini bottoms etc.)",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ThongT_Low",
+					"formID": "0x85B",
+					"note": "끈팬티 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Thong (hard to see through): 30% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ThongT",
+					"formID": "0x820",
+					"note": "끈팬티 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Thong (see-through): 50% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_ThongT_High",
+					"formID": "0x85C",
+					"note": "끈팬티 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Thong (easy to see through): 70% default chance to show what is underneath",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_Thong_NoCover",
+					"formID": "0x83D",
+					"note": "끈팬티: 입은 것으로는 치지만 아무것도 가리지 않음",
+					"note_en": "Thong: counts as worn but covers nothing",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_CString",
+					"formID": "0x80A",
+					"note": "C스트링: 끈 없는 초소형 하의. 기본 60% 확률로 \"안 입음\"으로 보여 알몸 판정이 날 수 있음",
+					"note_en": "C-string: strapless micro bottom. 60% default chance to look like nothing is worn, so you can count as nude",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 1단계(팬티 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_CStringT_Low",
+					"formID": "0x84D",
+					"note": "비치는 C스트링: 기본 70% 확률로 \"안 입음\" 판정",
+					"note_en": "See-through C-string: 70% default chance to count as \"nothing worn\"",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_CStringT",
+					"formID": "0x808",
+					"note": "비치는 C스트링: 기본 80% 확률로 \"안 입음\" 판정",
+					"note_en": "See-through C-string: 80% default chance to count as \"nothing worn\"",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_CStringT_High",
+					"formID": "0x84E",
+					"note": "비치는 C스트링: 기본 90% 확률로 \"안 입음\" 판정",
+					"note_en": "See-through C-string: 90% default chance to count as \"nothing worn\"",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_CoversAll",
+					"formID": "0x807",
+					"note": "전신을 가림(전신 망토 등). 모든 노출 판정을 막음",
+					"note_en": "Covers the whole body (full cloaks etc.). Prevents every nudity condition",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 1단계(브라 노출)부터 벗김, 하체 1단계(팬티 노출)부터 벗김",
+							"note_en": "\nBARE: top taken off from stage 1 (showing bra), bottom taken off from stage 1 (showing panties)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_NearlyNaked",
+					"formID": "0x825",
+					"note": "거의 아무것도 못 가리는 옷. 알몸 판정만 막고 나머지 노출 판정은 그대로 [ORF가 ORF_NearlyNaked(으)로 자동 인식]",
+					"note_en": "Covers almost nothing. Only prevents counting as nude; other conditions still apply [ORF reads it as ORF_NearlyNaked]",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 2단계(가슴 노출)까지 착용, 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 2 (showing chest), bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_Microskirt",
+					"formID": "0x824",
+					"note": "마이크로스커트(아주 짧은 치마)",
+					"note_en": "Microskirt (very short skirt)",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_NipplePasties",
+					"formID": "0x826",
+					"note": "니플 패치: \"상의 탈의\" 판정만 막음(알몸 판정도 막음)",
+					"note_en": "Nipple pasties: only prevents \"Topless\" (and counting as nude)",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 상체 2단계(가슴 노출)까지 착용",
+							"note_en": "\nBARE: top kept through stage 2 (showing chest)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_VaginaPasties",
+					"formID": "0x827",
+					"note": "음부 패치: \"하의 탈의\" 판정만 막음(알몸 판정도 막음)",
+					"note_en": "Vagina pasties: only prevents \"Bottomless\" (and counting as nude)",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 하체 2단계(음부 노출)까지 착용",
+							"note_en": "\nBARE: bottom kept through stage 2 (showing genitals)"
+						}
+					]
+				},
+				{
+					"editorID": "AND_Ignore",
+					"formID": "0x838",
+					"note": "착용/해제 때 즉시 스캔을 건너뜀(무기/방패/반지용). 완전히 무시하는 것은 아님",
+					"note_en": "Skips the instant scan on equip/unequip (for weapons, shields, rings). Not a full ignore",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				},
+				{
+					"editorID": "AND_EffectivelyNaked",
+					"formID": "0x876",
+					"note": "입고 있어도 알몸 판정 허용. 32번 슬롯 옷을 ANDD가 무시하게 할 때 사용",
+					"note_en": "Lets you count as nude while wearing it. Use it to make ANDD ignore a slot 32 piece",
+					"if_loaded": [
+						{
+							"plugin": "BARE_ArousalUndress.esp",
+							"note": "\nBARE: 단계별 탈의로는 벗기지 않음",
+							"note_en": "\nBARE: not taken off by staged undressing"
+						}
+					]
+				}
+			],
+			"name_en": "ANDD Female",
+			"description_en": "Advanced Nudity Detection - female",
+			"if_loaded": [
+				{
+					"plugin": "BARE_ArousalUndress.esp",
+					"help": "BARE가 설치돼 있을 때 (눌러서 보기)\n- BARE는 흥분하면 수치심 단계에 맞지 않는 옷을 벗깁니다. 단계는 고급 누드 감지의 수치심 상태로 정해집니다\n- 상체: 1단계 브라 노출, 2단계 가슴 노출, 3단계 상의 탈의 / 하체: 1단계 팬티 노출, 2단계 음부 노출, 3단계 하의 탈의 / 4단계는 지정 슬롯을 모두 벗김\n- 각 키워드 아래 \"BARE: ...\"는 그 키워드가 붙은 옷을 몇 단계까지 입고 있는지입니다\n- ANDD 키워드가 없는 옷은 1단계부터 벗깁니다. 키워드가 여럿이면 하나라도 단계에 맞지 않으면 벗깁니다\n- BARE MCM에서 고른 슬롯의 옷만 해당합니다. 아예 벗기지 않으려면 BARE 탭의 BARE_Ignore를 쓰세요",
+					"help_en": "When BARE is installed (click to open)\n- When aroused, BARE takes off clothes that do not fit the current modesty stage. The stage comes from Advanced Nudity Detection's modesty state\n- Top: stage 1 showing bra, 2 showing chest, 3 topless / Bottom: stage 1 showing panties, 2 showing genitals, 3 bottomless / stage 4 removes everything in the chosen slots\n- \"BARE: ...\" under each keyword is how long an item with that keyword stays on\n- Items without ANDD keywords come off from stage 1. With several keywords, the item comes off as soon as one of them does not fit\n- Only the slots chosen in BARE's MCM are affected. To never take an item off, use BARE_Ignore in the BARE tab"
+				}
+			]
+		},
+		{
+			"name": "ANDD 남성",
+			"description": "Advanced Nudity Detection - 남성용",
+			"plugin": "Advanced Nudity Detection.esp",
+			"keywords": [
+				{
+					"editorID": "AND_ChestCurtain_Male",
+					"formID": "0x87D",
+					"note": "가슴 커튼: 움직이면 흘러내릴 수 있는 가슴 천(SMP 의상용). ChestFlashRisk 키워드가 없으면 항상 들춰진 것으로 봐서 가리지 못함",
+					"note_en": "Chest curtain: chest cloth that can slip while moving (SMP outfits). Without a ChestFlashRisk keyword it always counts as flashing and covers nothing"
+				},
+				{
+					"editorID": "AND_ChestCurtainT_Male",
+					"formID": "0x87E",
+					"note": "비치는 가슴 커튼. 같은 FlashRisk 키워드라도 들춰질 확률이 더 높음",
+					"note_en": "See-through chest curtain. Flashes more often with the same FlashRisk keyword"
+				},
+				{
+					"editorID": "AND_AssCurtain_Male",
+					"formID": "0x878",
+					"note": "엉덩이 커튼: 뒤쪽으로 늘어진 천. AssFlashRisk 키워드 필요",
+					"note_en": "Rear curtain: cloth hanging at the back. Needs an AssFlashRisk keyword"
+				},
+				{
+					"editorID": "AND_AssCurtainT_Male",
+					"formID": "0x879",
+					"note": "비치는 엉덩이 커튼. 같은 FlashRisk 키워드라도 들춰질 확률이 더 높음",
+					"note_en": "See-through rear curtain. Flashes more often with the same FlashRisk keyword"
+				},
+				{
+					"editorID": "AND_PelvicCurtain_Male",
+					"formID": "0x889",
+					"note": "골반 커튼: 앞쪽으로 늘어진 천. PelvicFlashRisk 키워드 필요",
+					"note_en": "Pelvic curtain: cloth hanging at the front. Needs a PelvicFlashRisk keyword"
+				},
+				{
+					"editorID": "AND_PelvicCurtainT_Male",
+					"formID": "0x88A",
+					"note": "비치는 골반 커튼. 같은 FlashRisk 키워드라도 들춰질 확률이 더 높음",
+					"note_en": "See-through pelvic curtain. Flashes more often with the same FlashRisk keyword"
+				},
+				{
+					"editorID": "AND_Miniskirt_Male",
+					"formID": "0x885",
+					"note": "미니스커트: 골반 커튼과 엉덩이 커튼을 합친 것. Pelvic/AssFlashRisk 키워드 필요",
+					"note_en": "Miniskirt: pelvic curtain and rear curtain in one. Needs Pelvic/AssFlashRisk keywords"
+				},
+				{
+					"editorID": "AND_MiniskirtT_Male",
+					"formID": "0x886",
+					"note": "비치는 미니스커트. 같은 FlashRisk 키워드라도 들춰질 확률이 더 높음",
+					"note_en": "See-through miniskirt. Flashes more often with the same FlashRisk keyword"
+				},
+				{
+					"editorID": "AND_ChestFlashRiskLow_Male",
+					"formID": "0x863",
+					"note": "가슴 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the chest curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_ChestFlashRisk_Male",
+					"formID": "0x864",
+					"note": "가슴 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the chest curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_ChestFlashRiskHigh_Male",
+					"formID": "0x865",
+					"note": "가슴 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the chest curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_ChestFlashRiskExtreme_Male",
+					"formID": "0x866",
+					"note": "가슴 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the chest curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_ChestFlashRiskUltra_Male",
+					"formID": "0x867",
+					"note": "가슴 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the chest curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_PelvicFlashRiskLow_Male",
+					"formID": "0x868",
+					"note": "골반 앞 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the front pelvic curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_PelvicFlashRisk_Male",
+					"formID": "0x869",
+					"note": "골반 앞 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the front pelvic curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_PelvicFlashRiskHigh_Male",
+					"formID": "0x86A",
+					"note": "골반 앞 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the front pelvic curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_PelvicFlashRiskExtreme_Male",
+					"formID": "0x86B",
+					"note": "골반 앞 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the front pelvic curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_PelvicFlashRiskUltra_Male",
+					"formID": "0x86C",
+					"note": "골반 앞 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the front pelvic curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_AssFlashRiskLow_Male",
+					"formID": "0x855",
+					"note": "엉덩이 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the rear curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_AssFlashRisk_Male",
+					"formID": "0x856",
+					"note": "엉덩이 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the rear curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_AssFlashRiskHigh_Male",
+					"formID": "0x857",
+					"note": "엉덩이 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the rear curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_AssFlashRiskExtreme_Male",
+					"formID": "0x858",
+					"note": "엉덩이 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the rear curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_AssFlashRiskUltra_Male",
+					"formID": "0x862",
+					"note": "엉덩이 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
+					"note_en": "Chance the rear curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword"
+				},
+				{
+					"editorID": "AND_ArmorTop_Male",
+					"formID": "0x897",
+					"note": "일반 상의(갑옷/옷). 가슴과 브라를 가림",
+					"note_en": "Regular top (armor/clothes). Covers the chest and bra"
+				},
+				{
+					"editorID": "AND_ArmorTopT_Low_Male",
+					"formID": "0x845",
+					"note": "일반 상의(갑옷/옷) (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular top (armor/clothes) (hard to see through): 30% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_ArmorTopT_Male",
+					"formID": "0x877",
+					"note": "일반 상의(갑옷/옷) (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular top (armor/clothes) (see-through): 50% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_ArmorTopT_High_Male",
+					"formID": "0x846",
+					"note": "일반 상의(갑옷/옷) (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular top (armor/clothes) (easy to see through): 70% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_ArmorTop_NoCover_Male",
+					"formID": "0x898",
+					"note": "일반 상의(갑옷/옷): 입은 것으로는 치지만 아무것도 가리지 않음",
+					"note_en": "Regular top (armor/clothes): counts as worn but covers nothing"
+				},
+				{
+					"editorID": "AND_Bra_Male",
+					"formID": "0x87A",
+					"note": "브라(비키니 상의 등). 겉옷이 없으면 \"브라 노출\" 판정",
+					"note_en": "Bra (bikini top etc.). Without anything over it you get \"Showing Bra\""
+				},
+				{
+					"editorID": "AND_BraT_Low_Male",
+					"formID": "0x84B",
+					"note": "브라(비키니 상의 등) (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Bra (hard to see through): 30% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_BraT_Male",
+					"formID": "0x87C",
+					"note": "브라(비키니 상의 등) (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Bra (see-through): 50% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_BraT_High_Male",
+					"formID": "0x84C",
+					"note": "브라(비키니 상의 등) (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Bra (easy to see through): 70% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_Bra_NoCover_Male",
+					"formID": "0x87B",
+					"note": "브라(비키니 상의 등): 입은 것으로는 치지만 아무것도 가리지 않음",
+					"note_en": "Bra: counts as worn but covers nothing"
+				},
+				{
+					"editorID": "AND_ArmorBottom_Male",
+					"formID": "0x894",
+					"note": "일반 하의. 음부와 엉덩이를 가림",
+					"note_en": "Regular bottom. Covers the genitals and rear"
+				},
+				{
+					"editorID": "AND_ArmorBottomT_Low_Male",
+					"formID": "0x841",
+					"note": "일반 하의 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular bottom (hard to see through): 30% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_ArmorBottomT_Male",
+					"formID": "0x896",
+					"note": "일반 하의 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular bottom (see-through): 50% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_ArmorBottomT_High_Male",
+					"formID": "0x842",
+					"note": "일반 하의 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Regular bottom (easy to see through): 70% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_ArmorBottom_NoCover_Male",
+					"formID": "0x895",
+					"note": "일반 하의: 입은 것으로는 치지만 아무것도 가리지 않음",
+					"note_en": "Regular bottom: counts as worn but covers nothing"
+				},
+				{
+					"editorID": "AND_Hotpants_Male",
+					"formID": "0x882",
+					"note": "끈팬티형 핫팬츠. Thong/CString 위를 가리지만 혼자서는 엉덩이를 못 가림",
+					"note_en": "Thong-like hotpants. Covers a thong or C-string but not the rear on its own"
+				},
+				{
+					"editorID": "AND_HotpantsT_Low_Male",
+					"formID": "0x853",
+					"note": "끈팬티형 핫팬츠 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Hotpants (hard to see through): 30% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_HotpantsT_Male",
+					"formID": "0x883",
+					"note": "끈팬티형 핫팬츠 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Hotpants (see-through): 50% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_HotpantsT_High_Male",
+					"formID": "0x854",
+					"note": "끈팬티형 핫팬츠 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Hotpants (easy to see through): 70% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_HimboSkirt",
+					"formID": "0x88B",
+					"note": "쇼걸 스커트: 뒤(엉덩이)만 가리는 치마",
+					"note_en": "Showgirl skirt: a skirt covering only the back (rear)"
+				},
+				{
+					"editorID": "AND_HimboSkirtT_Low",
+					"formID": "0x84F",
+					"note": "쇼걸 스커트 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Showgirl skirt (hard to see through): 30% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_HimboSkirtT",
+					"formID": "0x88C",
+					"note": "쇼걸 스커트 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Showgirl skirt (see-through): 50% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_HimboSkirtT_High",
+					"formID": "0x850",
+					"note": "쇼걸 스커트 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Showgirl skirt (easy to see through): 70% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_Underwear_Male",
+					"formID": "0x890",
+					"note": "일반 팬티. 음부와 엉덩이를 가림",
+					"note_en": "Regular panties. Covers the genitals and rear"
+				},
+				{
+					"editorID": "AND_UnderwearT_Low_Male",
+					"formID": "0x861",
+					"note": "일반 팬티 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Panties (hard to see through): 30% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_UnderwearT_Male",
+					"formID": "0x892",
+					"note": "일반 팬티 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Panties (see-through): 50% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_UnderwearT_High_Male",
+					"formID": "0x83E",
+					"note": "일반 팬티 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Panties (easy to see through): 70% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_Underwear_NoCover_Male",
+					"formID": "0x891",
+					"note": "일반 팬티: 입은 것으로는 치지만 아무것도 가리지 않음",
+					"note_en": "Panties: counts as worn but covers nothing"
+				},
+				{
+					"editorID": "AND_Thong_Male",
+					"formID": "0x88D",
+					"note": "끈팬티: 음부만 가리고 엉덩이는 못 가림(비키니 하의 등)",
+					"note_en": "Thong: covers only the genitals, not the rear (bikini bottoms etc.)"
+				},
+				{
+					"editorID": "AND_ThongT_Low_Male",
+					"formID": "0x85D",
+					"note": "끈팬티 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Thong (hard to see through): 30% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_ThongT_Male",
+					"formID": "0x88F",
+					"note": "끈팬티 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Thong (see-through): 50% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_ThongT_High_Male",
+					"formID": "0x85E",
+					"note": "끈팬티 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Thong (easy to see through): 70% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_Thong_NoCover_Male",
+					"formID": "0x88E",
+					"note": "끈팬티: 입은 것으로는 치지만 아무것도 가리지 않음",
+					"note_en": "Thong: counts as worn but covers nothing"
+				},
+				{
+					"editorID": "AND_BananaHammock",
+					"formID": "0x893",
+					"note": "초소형 하의(음부만 가림)",
+					"note_en": "Tiny bottom (covers only the genitals)"
+				},
+				{
+					"editorID": "AND_BananaHammockT_Low",
+					"formID": "0x847",
+					"note": "초소형 하의 (잘 안 비침): 기본 30% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Tiny bottom (hard to see through): 30% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_BananaHammockT",
+					"formID": "0x880",
+					"note": "초소형 하의 (비침): 기본 50% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Tiny bottom (see-through): 50% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_BananaHammockT_High",
+					"formID": "0x848",
+					"note": "초소형 하의 (잘 비침): 기본 70% 확률로 비쳐 보여 아래가 노출된 것으로 판정",
+					"note_en": "Tiny bottom (easy to see through): 70% default chance to show what is underneath"
+				},
+				{
+					"editorID": "AND_CoversAll_Male",
+					"formID": "0x87F",
+					"note": "전신을 가림(전신 망토 등). 모든 노출 판정을 막음",
+					"note_en": "Covers the whole body (full cloaks etc.). Prevents every nudity condition"
+				},
+				{
+					"editorID": "AND_NearlyNaked_Male",
+					"formID": "0x887",
+					"note": "거의 아무것도 못 가리는 옷. 알몸 판정만 막고 나머지 노출 판정은 그대로",
+					"note_en": "Covers almost nothing. Only prevents counting as nude; other conditions still apply"
+				},
+				{
+					"editorID": "AND_Microskirt_Male",
+					"formID": "0x884",
+					"note": "마이크로스커트(아주 짧은 치마)",
+					"note_en": "Microskirt (very short skirt)"
+				},
+				{
+					"editorID": "AND_NipplePasties_Male",
+					"formID": "0x888",
+					"note": "니플 패치: \"상의 탈의\" 판정만 막음(알몸 판정도 막음)",
+					"note_en": "Nipple pasties: only prevents \"Topless\" (and counting as nude)"
+				},
+				{
+					"editorID": "AND_Ignore",
+					"formID": "0x838",
+					"note": "착용/해제 때 즉시 스캔을 건너뜀(무기/방패/반지용). 완전히 무시하는 것은 아님",
+					"note_en": "Skips the instant scan on equip/unequip (for weapons, shields, rings). Not a full ignore"
+				},
+				{
+					"editorID": "AND_EffectivelyNaked_Male",
+					"formID": "0x881",
+					"note": "입고 있어도 알몸 판정 허용. 32번 슬롯 옷을 ANDD가 무시하게 할 때 사용",
+					"note_en": "Lets you count as nude while wearing it. Use it to make ANDD ignore a slot 32 piece"
+				}
+			],
+			"name_en": "ANDD Male",
+			"description_en": "Advanced Nudity Detection - male"
+		},
+		{
+			"name": "ORF",
+			"description": "Outfit Recognition Framework - 몸통 주 의상에만 붙이는 것을 권장, 여러 개 붙일수록 대사가 다양해짐",
+			"plugin": "Outfit Recognition Framework.esp",
+			"keywords": [
+				{
+					"editorID": "ORF_Red",
+					"formID": "0x800",
+					"note": "빨간 옷",
+					"note_en": "Red outfit"
+				},
+				{
+					"editorID": "ORF_Blue",
+					"formID": "0x801",
+					"note": "파란 옷",
+					"note_en": "Blue outfit"
+				},
+				{
+					"editorID": "ORF_Green",
+					"formID": "0x802",
+					"note": "초록 옷",
+					"note_en": "Green outfit"
+				},
+				{
+					"editorID": "ORF_Yellow",
+					"formID": "0x803",
+					"note": "노란 옷",
+					"note_en": "Yellow outfit"
+				},
+				{
+					"editorID": "ORF_Black",
+					"formID": "0x804",
+					"note": "검은 옷",
+					"note_en": "Black outfit"
+				},
+				{
+					"editorID": "ORF_Grey",
+					"formID": "0x805",
+					"note": "회색 옷",
+					"note_en": "Grey outfit"
+				},
+				{
+					"editorID": "ORF_Brown",
+					"formID": "0x806",
+					"note": "갈색 옷",
+					"note_en": "Brown outfit"
+				},
+				{
+					"editorID": "ORF_White",
+					"formID": "0x807",
+					"note": "흰 옷",
+					"note_en": "White outfit"
+				},
+				{
+					"editorID": "ORF_Pink",
+					"formID": "0x808",
+					"note": "분홍 옷",
+					"note_en": "Pink outfit"
+				},
+				{
+					"editorID": "ORF_Purple",
+					"formID": "0x809",
+					"note": "보라색 옷",
+					"note_en": "Purple outfit"
+				},
+				{
+					"editorID": "ORF_Silver",
+					"formID": "0x80A",
+					"note": "은색 옷",
+					"note_en": "Silver outfit"
+				},
+				{
+					"editorID": "ORF_Gold",
+					"formID": "0x80B",
+					"note": "금색 옷",
+					"note_en": "Gold outfit"
+				},
+				{
+					"editorID": "ORF_Colourful",
+					"formID": "0x80C",
+					"note": "여러 색이 섞인 옷",
+					"note_en": "Many colours"
+				},
+				{
+					"editorID": "ORF_Dress",
+					"formID": "0xAF0",
+					"note": "여성이 입으면 드레스로 취급",
+					"note_en": "Counts as a dress on women"
+				},
+				{
+					"editorID": "ORF_Robes",
+					"formID": "0xAF1",
+					"note": "로브로 취급",
+					"note_en": "Counts as robes"
+				},
+				{
+					"editorID": "ORF_Hooded",
+					"formID": "0x816",
+					"note": "후드 달린 옷",
+					"note_en": "Has a hood"
+				},
+				{
+					"editorID": "ORF_Bra",
+					"formID": "0x81D",
+					"note": "브라가 보임. 위에 아무것도 안 걸치는 물건에 쓰는 게 좋음",
+					"note_en": "Bra is visible. Best on items worn with nothing over them"
+				},
+				{
+					"editorID": "ORF_Underwear",
+					"formID": "0x81E",
+					"note": "속옷이 보임",
+					"note_en": "Underwear is visible"
+				},
+				{
+					"editorID": "ORF_Leather",
+					"formID": "0x80D",
+					"note": "가죽으로 만든 옷",
+					"note_en": "Made of leather"
+				},
+				{
+					"editorID": "ORF_Tight",
+					"formID": "0x80E",
+					"note": "몸에 꽉 끼는 옷",
+					"note_en": "Tight fitting"
+				},
+				{
+					"editorID": "ORF_Sturdy",
+					"formID": "0x817",
+					"note": "튼튼한 옷. 보통 방어력 40 이상, 갑옷에만 권장",
+					"note_en": "Sturdy. Usually 40+ armor rating; armor only"
+				},
+				{
+					"editorID": "ORF_Flimsy",
+					"formID": "0x818",
+					"note": "보호력이 거의 없어 보이는 허술한 옷",
+					"note_en": "Flimsy, gives little protection"
+				},
+				{
+					"editorID": "ORF_Transparent",
+					"formID": "0x819",
+					"note": "비쳐서 안이 보이는 옷",
+					"note_en": "See-through, shows what is underneath"
+				},
+				{
+					"editorID": "ORF_Cleavage",
+					"formID": "0x80F",
+					"note": "여성이 입으면 가슴골이 드러나는 상의",
+					"note_en": "Top shows cleavage on women"
+				},
+				{
+					"editorID": "ORF_ShortSkirt",
+					"formID": "0x811",
+					"note": "다리가 드러나는 짧은 치마",
+					"note_en": "Short skirt that shows the legs"
+				},
+				{
+					"editorID": "ORF_Revealing",
+					"formID": "0x810",
+					"note": "노출이 있는 옷",
+					"note_en": "Revealing outfit"
+				},
+				{
+					"editorID": "ORF_NearlyNaked",
+					"formID": "0x812",
+					"note": "노출이 아주 심한 옷",
+					"note_en": "Very revealing outfit"
+				},
+				{
+					"editorID": "ORF_Classy",
+					"formID": "0x813",
+					"note": "고급스럽고 우아한 옷",
+					"note_en": "Classy, elegant"
+				},
+				{
+					"editorID": "ORF_Scruffy",
+					"formID": "0x814",
+					"note": "허름하고 더러운 옷(거지 옷 등)",
+					"note_en": "Scruffy, dirty (beggar clothes etc.)"
+				},
+				{
+					"editorID": "ORF_Intimidating",
+					"formID": "0x815",
+					"note": "위압적이고 무서운 옷",
+					"note_en": "Intimidating, scary"
+				},
+				{
+					"editorID": "ORF_OutOfPlace",
+					"formID": "0x81A",
+					"note": "어울리지 않는 옷(너무 현대적인 것 등)",
+					"note_en": "Does not fit in (too modern etc.)"
+				},
+				{
+					"editorID": "ORF_FromOtherGame",
+					"formID": "0x81B",
+					"note": "다른 게임에서 온 의상(위쳐 등)",
+					"note_en": "From another game (The Witcher etc.)"
+				},
+				{
+					"editorID": "ORF_Inappropriate",
+					"formID": "0x81C",
+					"note": "현재 장소에 부적절한 옷. 장소에도 같은 키워드가 있을 때(신전/묘지/고아원 등) 주로 대사가 나옴",
+					"note_en": "Not appropriate for the location. Comments mostly when the location has this keyword too (temples, cemeteries, orphanage)"
+				},
+				{
+					"editorID": "ORF_Ignore",
+					"formID": "0x827",
+					"note": "ORF가 이 의상을 무시",
+					"note_en": "ORF ignores this outfit"
+				}
+			],
+			"name_en": "ORF",
+			"description_en": "Outfit Recognition Framework - best on the main body piece; more keywords give more varied comments"
+		},
+		{
+			"name": "SLA",
+			"description": "OSL Aroused / BaboDialogue",
+			"plugin": "SexLabAroused.esm",
+			"keywords": [
+				{
+					"editorID": "EroticArmor",
+					"formID": "0x8C7F6",
+					"note": "몸통 의상(32번, 하나만 붙임): 야한 옷. Licenses 기본 설정에서 비키니로 취급 [ORF가 ORF_Revealing(으)로 자동 인식]",
+					"note_en": "Body outfit (slot 32, use only one): erotic outfit. Licenses treats it as a bikini by default [ORF reads it as ORF_Revealing]"
+				},
+				{
+					"editorID": "SLA_ArmorPretty",
+					"formID": "0x8E853",
+					"note": "몸통 의상(32번, 하나만 붙임): 예쁘고 단정한 옷(노출 적음)",
+					"note_en": "Body outfit (slot 32, use only one): pretty, modest outfit (little skin)"
+				},
+				{
+					"editorID": "SLA_ArmorHalfNaked",
+					"formID": "0x8E855",
+					"note": "몸통 의상(32번, 하나만 붙임): 반쯤 벗은 듯한 노출 옷",
+					"note_en": "Body outfit (slot 32, use only one): half-naked, revealing outfit"
+				},
+				{
+					"editorID": "SLA_ArmorHalfNakedBikini",
+					"formID": "0x8E854",
+					"note": "몸통 의상(32번, 하나만 붙임): 비키니 아머",
+					"note_en": "Body outfit (slot 32, use only one): bikini armor"
+				},
+				{
+					"editorID": "SLA_ArmorLewdLeotard",
+					"formID": "0x8F401",
+					"note": "몸통 의상(32번, 하나만 붙임): 야한 레오타드(몸통 한 벌형)",
+					"note_en": "Body outfit (slot 32, use only one): lewd leotard (one-piece body)"
+				},
+				{
+					"editorID": "SLA_ArmorSpendex",
+					"formID": "0x8E858",
+					"note": "몸통 의상(32번, 하나만 붙임): 몸에 딱 붙는 스판덱스/바디슈트 (원래 철자가 Spendex)",
+					"note_en": "Body outfit (slot 32, use only one): skin-tight spandex / bodysuit (the original spelling is Spendex)"
+				},
+				{
+					"editorID": "SLA_ArmorTransparent",
+					"formID": "0x8F3FD",
+					"note": "몸통 의상(32번, 하나만 붙임): 비치는 옷",
+					"note_en": "Body outfit (slot 32, use only one): see-through outfit"
+				},
+				{
+					"editorID": "SLA_ArmorCurtain",
+					"formID": "0x8F40C",
+					"note": "몸통 의상(32번, 하나만 붙임): 천이 늘어진 커튼형 옷",
+					"note_en": "Body outfit (slot 32, use only one): curtain-style outfit with hanging cloth"
+				},
+				{
+					"editorID": "SLA_ArmorRubber",
+					"formID": "0x8FEA4",
+					"note": "고무/라텍스 옷",
+					"note_en": "Rubber / latex outfit"
+				},
+				{
+					"editorID": "SLA_ArmorBondage",
+					"formID": "0x8FEA5",
+					"note": "본디지 의상",
+					"note_en": "Bondage outfit"
+				},
+				{
+					"editorID": "SLA_ArmorHarness",
+					"formID": "0x8F3FC",
+					"note": "끈으로 된 하네스",
+					"note_en": "Strap harness"
+				},
+				{
+					"editorID": "SLA_ArmorPartTop",
+					"formID": "0x8FEA0",
+					"note": "보조: 상의 부분이 있는 장비",
+					"note_en": "Support: the item has a top part"
+				},
+				{
+					"editorID": "SLA_ArmorPartBottom",
+					"formID": "0x8FEA1",
+					"note": "보조: 하의 부분이 있는 장비",
+					"note_en": "Support: the item has a bottom part"
+				},
+				{
+					"editorID": "SLA_ArmorFemaleOnly",
+					"formID": "0x8F90C",
+					"note": "보조: 여성 전용 의상",
+					"note_en": "Support: female-only outfit"
+				},
+				{
+					"editorID": "SLA_HasSleeves",
+					"formID": "0x8FEA2",
+					"note": "보조: 소매가 있음",
+					"note_en": "Support: has sleeves"
+				},
+				{
+					"editorID": "SLA_Brabikini",
+					"formID": "0x8E856",
+					"note": "가슴: 비키니 브라",
+					"note_en": "Chest: bikini bra"
+				},
+				{
+					"editorID": "SLA_PastiesNipple",
+					"formID": "0x8F40A",
+					"note": "가슴: 니플 패치",
+					"note_en": "Chest: nipple pasties"
+				},
+				{
+					"editorID": "SLA_PantsNormal",
+					"formID": "0x8F3F3",
+					"note": "하의: 일반 바지",
+					"note_en": "Bottom: regular pants"
+				},
+				{
+					"editorID": "SLA_MicroHotpants",
+					"formID": "0x8F3F4",
+					"note": "하의: 아주 짧은 핫팬츠",
+					"note_en": "Bottom: very short hotpants"
+				},
+				{
+					"editorID": "SLA_FullSkirt",
+					"formID": "0x8F40D",
+					"note": "치마: 긴 치마",
+					"note_en": "Skirt: long skirt"
+				},
+				{
+					"editorID": "SLA_MiniSkirt",
+					"formID": "0x8F40E",
+					"note": "치마: 미니스커트",
+					"note_en": "Skirt: miniskirt"
+				},
+				{
+					"editorID": "SLA_MicroSkirt",
+					"formID": "0x8F40F",
+					"note": "치마: 아주 짧은 마이크로스커트",
+					"note_en": "Skirt: very short microskirt"
+				},
+				{
+					"editorID": "SLA_ShowgirlSkirt",
+					"formID": "0x8F403",
+					"note": "치마: 뒤(엉덩이)만 가리는 쇼걸 스커트 - OSL 미등록",
+					"note_en": "Skirt: showgirl skirt covering only the back - not registered in OSL"
+				},
+				{
+					"editorID": "SLA_PelvicCurtain",
+					"formID": "0x8F402",
+					"note": "하의: 앞쪽으로 늘어진 골반 천",
+					"note_en": "Bottom: cloth hanging at the front of the pelvis"
+				},
+				{
+					"editorID": "SLA_PantiesNormal",
+					"formID": "0x8EDC1",
+					"note": "팬티: 일반 팬티",
+					"note_en": "Panties: regular panties"
+				},
+				{
+					"editorID": "SLA_ThongT",
+					"formID": "0x8E857",
+					"note": "팬티: T팬티",
+					"note_en": "Panties: T-back thong"
+				},
+				{
+					"editorID": "SLA_ThongLowleg",
+					"formID": "0x8EDC2",
+					"note": "팬티: 옆이 깊게 파인 로우레그 팬티",
+					"note_en": "Panties: low-leg panties with deep side cuts"
+				},
+				{
+					"editorID": "SLA_ThongGstring",
+					"formID": "0x8F3F5",
+					"note": "팬티: G스트링(가는 끈팬티)",
+					"note_en": "Panties: G-string"
+				},
+				{
+					"editorID": "SLA_ThongCString",
+					"formID": "0x8EDC3",
+					"note": "팬티: C스트링(끈 없는 초소형)",
+					"note_en": "Panties: C-string (strapless micro)"
+				},
+				{
+					"editorID": "SLA_PastiesCrotch",
+					"formID": "0x8F409",
+					"note": "팬티: 음부 패치",
+					"note_en": "Panties: crotch pasties"
+				},
+				{
+					"editorID": "SLA_HasLeggings",
+					"formID": "0x8FE9F",
+					"note": "다리: 레깅스",
+					"note_en": "Legs: leggings"
+				},
+				{
+					"editorID": "SLA_HasStockings",
+					"formID": "0x8FEA3",
+					"note": "다리: 스타킹",
+					"note_en": "Legs: stockings"
+				},
+				{
+					"editorID": "SLA_BootsHeels",
+					"formID": "0x8F410",
+					"note": "신발: 굽 있는 부츠",
+					"note_en": "Shoes: heeled boots"
+				},
+				{
+					"editorID": "SLA_KillerHeels",
+					"formID": "0x8F326",
+					"note": "신발: 하이힐 (Conditional High Heel Walk 패치가 하이힐로 인식)",
+					"note_en": "Shoes: high heels (the Conditional High Heel Walk patch treats them as heels)"
+				},
+				{
+					"editorID": "SLA_ArmorCapeFull",
+					"formID": "0x8F3FE",
+					"note": "망토: 긴 망토",
+					"note_en": "Cape: long cape"
+				},
+				{
+					"editorID": "SLA_ArmorCapeMini",
+					"formID": "0x8F3FF",
+					"note": "망토: 짧은 망토",
+					"note_en": "Cape: short cape"
+				},
+				{
+					"editorID": "SLA_Earrings",
+					"formID": "0x8F3FB",
+					"note": "장신구: 귀걸이",
+					"note_en": "Jewelry: earrings"
+				},
+				{
+					"editorID": "SLA_PiercingNose",
+					"formID": "0x8F3FA",
+					"note": "피어싱: 코",
+					"note_en": "Piercing: nose"
+				},
+				{
+					"editorID": "SLA_PiercingLips",
+					"formID": "0x8F3F9",
+					"note": "피어싱: 입술",
+					"note_en": "Piercing: lips"
+				},
+				{
+					"editorID": "SLA_PiercingNipple",
+					"formID": "0x8F3F8",
+					"note": "피어싱: 유두",
+					"note_en": "Piercing: nipples"
+				},
+				{
+					"editorID": "SLA_PiercingBelly",
+					"formID": "0x8F3F7",
+					"note": "피어싱: 배꼽",
+					"note_en": "Piercing: navel"
+				},
+				{
+					"editorID": "SLA_PiercingVulva",
+					"formID": "0x8F3F6",
+					"note": "피어싱: 음부",
+					"note_en": "Piercing: vulva"
+				},
+				{
+					"editorID": "SLA_PiercingClit",
+					"formID": "0x8F40B",
+					"note": "피어싱: 클리토리스",
+					"note_en": "Piercing: clitoris"
+				},
+				{
+					"editorID": "SLA_AnalPlug",
+					"formID": "0x8F404",
+					"note": "성인용품: 애널 플러그",
+					"note_en": "Toy: anal plug"
+				},
+				{
+					"editorID": "SLA_AnalPlugTail",
+					"formID": "0x8F405",
+					"note": "성인용품: 꼬리 달린 애널 플러그",
+					"note_en": "Toy: anal plug with tail"
+				},
+				{
+					"editorID": "SLA_AnalPlugBeads",
+					"formID": "0x8F406",
+					"note": "성인용품: 애널 비즈",
+					"note_en": "Toy: anal beads"
+				},
+				{
+					"editorID": "SLA_VaginalBeads",
+					"formID": "0x8F407",
+					"note": "성인용품: 질 비즈",
+					"note_en": "Toy: vaginal beads"
+				},
+				{
+					"editorID": "SLA_VaginalDildo",
+					"formID": "0x8F408",
+					"note": "성인용품: 딜도",
+					"note_en": "Toy: dildo"
+				}
+			],
+			"name_en": "SLA",
+			"description_en": "OSL Aroused / BaboDialogue"
+		},
+		{
+			"name": "Licenses",
+			"description": "Licenses - Player Oppression",
+			"plugin": "Licenses.esp",
+			"keywords": [
+				{
+					"editorID": "BM_LicensesArmorItem",
+					"formID": "0x045",
+					"note": "갑옷 면허가 필요한 물건으로 취급",
+					"note_en": "Needs the armor license"
+				},
+				{
+					"editorID": "BM_LicensesClothingItem",
+					"formID": "0x044",
+					"note": "의복 면허가 필요한 물건으로 취급",
+					"note_en": "Needs the clothing license"
+				},
+				{
+					"editorID": "BM_LicensesBikiniItem",
+					"formID": "0x032",
+					"note": "비키니 면허 대상(비키니 갑옷)",
+					"note_en": "Bikini license item (bikini armor)"
+				},
+				{
+					"editorID": "BM_LicensesJewelryItem",
+					"formID": "0x049",
+					"note": "장신구로 취급",
+					"note_en": "Counts as jewelry"
+				},
+				{
+					"editorID": "BM_LicensesMagicItem",
+					"formID": "0x048",
+					"note": "마법(인챈트) 물건으로 취급",
+					"note_en": "Counts as a magic (enchanted) item"
+				},
+				{
+					"editorID": "BM_LicensesBarterItem",
+					"formID": "0x043",
+					"note": "거래 면허 대상 물건으로 취급",
+					"note_en": "Needs the trading license"
+				},
+				{
+					"editorID": "BM_LicensesWeaponItem",
+					"formID": "0x046",
+					"note": "무기 면허 대상으로 취급",
+					"note_en": "Needs the weapon license"
+				},
+				{
+					"editorID": "BM_LicensesAmmoItem",
+					"formID": "0x047",
+					"note": "탄약으로 취급",
+					"note_en": "Counts as ammo"
+				},
+				{
+					"editorID": "BM_LicensesIgnoreItem",
+					"formID": "0x962",
+					"note": "Licenses 검사에서 제외",
+					"note_en": "Excluded from Licenses checks"
+				}
+			],
+			"name_en": "Licenses",
+			"description_en": "Licenses - Player Oppression"
+		},
+		{
+			"name": "BARE",
+			"description": "BARE - Brimming Arousal Reveals Everything",
+			"plugin": "BARE_ArousalUndress.esp",
+			"keywords": [
+				{
+					"editorID": "BARE_Ignore",
+					"formID": "0xD70",
+					"note": "BARE가 이 장비는 벗기지 않음 (단계와 상관없이)",
+					"note_en": "BARE never takes this item off, at any stage"
+				}
+			],
+			"name_en": "BARE",
+			"description_en": "BARE - Brimming Arousal Reveals Everything"
+		},
+		{
+			"name": "CAEKD",
+			"name_en": "CAEKD",
+			"description": "CAEKD - Clothing and Armor Exposure Keyword Distribution",
+			"description_en": "CAEKD - Clothing and Armor Exposure Keyword Distribution",
+			"plugin": "CAEKD - Clothing & Armor Exposure Keyword Distribution.esp",
+			"help": "CAEKD 키워드 사용법 (눌러서 보기)\n- 장비가 유두/배꼽/성기/허리를 드러내는지(Exposed) 가리는지(Covered) 표시합니다. M으로 끝나면 남성용\n- CAEKD 자체는 아무 동작도 하지 않습니다. PASH(피어싱 자동 숨김) 같은 다른 모드가 읽습니다\n- 기본: 몸통 키워드(ArmorCuirass 또는 ClothingBody)가 있는 옷은 CAEKD 키워드가 없으면 전부 가리는 옷으로 봅니다. 가리는 옷에는 아무것도 붙일 필요가 없습니다\n- 한 벌짜리 노출 의상(몸통 키워드 있음): 드러나는 부위마다 Exposed\n- 여러 조각 의상(비키니 갑옷처럼 겉옷으로 같이 입는 세트): 가리는 조각에 Covered, 각 조각에 드러나는 부위의 Exposed (CAEKD 목록 기준: 상의는 CoveredNipples + ExposedNavel/Genitals, 하의는 CoveredGenitals + ExposedNipples/Navel)\n- 옷 안에 받쳐 입는 속옷: Covered만 (CAEKD 목록의 Panties of Skyrim은 CoveredGenitals만 붙음)\n- 주의: Exposed는 입고 있는 장비 중 하나에만 있어도 적용됩니다. 옷 안에 입는 브라나 팬티에 Exposed를 붙이면 그 위에 옷을 입어도 피어싱이 보입니다\n- UW로 시작하는 키워드는 ClothingUnderwear 키워드가 있는 속옷을 몸통 옷 없이 입었을 때만 쓰입니다. CAEKD는 ClothingUnderwear를 Equippable Underwear for NPCs, NPC Underwear Engine, NUDE-ULC 2.0 Addon 장비에만 붙입니다. 다른 속옷에는 이 탭에서 ClothingUnderwear를 직접 켜세요. 회색으로 꺼져 있으면 KID 키워드 다시 찾기 버튼을 누르세요\n- 중요: ClothingUnderwear는 어떤 플러그인에도 정의가 없어서 KID가 게임 시작 때 만듭니다. 시험해 보니 PASH 2.19(Dynamic Armor Variants)는 그렇게 만들어진 키워드를 인식하지 못해서, 켜도 속옷으로 판정되지 않았습니다. 에디터 ID가 ClothingUnderwear인 키워드를 정의한 플러그인(esp)이 로드 순서에 있으면 정상으로 인식했습니다. 이 모드는 esp를 넣지 않으므로 그런 플러그인은 직접 준비해야 합니다\n- PASH가 피어싱을 숨기는 조건: 몸통 키워드가 있는 장비를 입었고 그 부위에 Exposed가 없음 / 몸통 옷 없이 속옷만 입었고 UWExposed가 없음 / 입은 장비 중 하나라도 그 부위 Covered가 있음(Exposed보다 우선)\n- PASH 2.19 기준: 전신 피어싱은 몸통 옷이나 속옷을 입으면 Exposed와 상관없이 숨겨지고, 남성 허리 키워드(WaistM)는 쓰이지 않습니다\n- 몸통 키워드가 틀리면 PASH가 오작동합니다. 부츠나 장갑에 잘못 붙어 있으면 피어싱이 잘못 숨겨지고, 가리는 몸통 옷에 빠져 있으면 옷 위로 피어싱이 보입니다. 바닐라 탭에서 고치세요\n- 부위 기준(CAEKD 작가 글): 유두는 유륜 포함 / 배꼽은 배꼽보다 조금 넓은 영역, 아래쪽이 더 넓음 / 성기는 여성 음핵+음순, 남성 음경+음낭(음모 부위는 상관없음) / 허리는 몸을 한 바퀴 두르는 띠",
+			"help_en": "How CAEKD keywords work (click to open)\n- They mark whether an item exposes (Exposed) or covers (Covered) the nipples, navel, genitals or waist. Keywords ending in M are for males\n- CAEKD does nothing by itself; other mods such as PASH (Piercings Auto Show and Hide) read it\n- Basic: an item with a body keyword (ArmorCuirass or ClothingBody) and no CAEKD keyword counts as covering everything. Covering outfits need no keyword at all\n- One-piece revealing outfit (has a body keyword): Exposed for each area it shows\n- Modular outfit (a set worn together as outer wear, like bikini armor): Covered on the pieces that cover, and on each piece Exposed for the areas it shows (CAEKD's list: tops CoveredNipples + ExposedNavel/Genitals, bottoms CoveredGenitals + ExposedNipples/Navel)\n- Underwear worn under clothes: Covered only (CAEKD's list gives Panties of Skyrim just CoveredGenitals)\n- Careful: Exposed counts when any worn item has it. On a bra or panties worn under clothes it makes piercings show through the clothes on top\n- Keywords starting with UW are used only when underwear with the ClothingUnderwear keyword is worn without a body item. CAEKD gives ClothingUnderwear only to items from Equippable Underwear for NPCs, NPC Underwear Engine and NUDE-ULC 2.0 Addon. For other underwear, turn ClothingUnderwear on in this tab. If it is greyed out press the Find KID keywords again button\n- Important: no plugin defines ClothingUnderwear, so KID creates it while the game starts. In testing, PASH 2.19 (Dynamic Armor Variants) did not recognise a keyword created that way: turning it on did not make the item count as underwear. With a plugin (esp) in the load order that defines a keyword whose editor ID is ClothingUnderwear, it was recognised. This mod ships no esp, so you have to provide such a plugin yourself\n- PASH hides a piercing when: an item with a body keyword is worn and nothing worn has Exposed for that area / only underwear is worn and nothing has UWExposed / any worn item has Covered for that area (Covered beats Exposed)\n- As of PASH 2.19: full-body piercings hide whenever a body item or underwear is worn, whatever is Exposed, and the male waist keywords (WaistM) are not used\n- Wrong body keywords break PASH: on boots or gloves they hide piercings by mistake, and a covering body outfit without one lets piercings show through. Fix them in the Vanilla tab\n- Areas (CAEKD author's article): nipples include the areola / navel is a bit wider than the navel, larger below / genitals are clitoris+labia (female) or penis+scrotum (male), pubic hair area does not matter / waist is a band all the way around",
+			"keywords": [
+				{
+					"editorID": "ExposedNipples",
+					"formID": "0x801",
+					"note": "여성: 이 장비가 유두(유륜 포함)를 드러냄",
+					"note_en": "female: this item leaves the nipples (areola included) exposed"
+				},
+				{
+					"editorID": "ExposedNavel",
+					"formID": "0x800",
+					"note": "여성: 이 장비가 배꼽 주변(배꼽보다 조금 넓고 아래쪽이 더 넓음)을 드러냄",
+					"note_en": "female: this item leaves the navel area (a bit wider than the navel, larger below it) exposed"
+				},
+				{
+					"editorID": "ExposedGenitals",
+					"formID": "0x802",
+					"note": "여성: 이 장비가 성기(음핵과 음순, 음모 부위는 상관없음)를 드러냄",
+					"note_en": "female: this item leaves the genitals (clitoris and labia; the pubic hair area does not matter) exposed"
+				},
+				{
+					"editorID": "ExposedWaist",
+					"formID": "0x812",
+					"note": "여성: 이 장비가 허리를 한 바퀴 두르는 띠(벨리 체인 자리)를 드러냄",
+					"note_en": "female: this item leaves the waist, a band all the way around (where a belly chain sits) exposed"
+				},
+				{
+					"editorID": "ClothingUnderwear",
+					"runtime": true,
+					"note": "이 장비를 속옷으로 표시 (남녀 공용). PASH는 몸통 옷 없이 이 키워드가 있는 장비를 입었을 때 UW 키워드로 판단합니다. 주의: 이 키워드를 정의한 플러그인이 없으면 PASH가 인식하지 못합니다 (위 사용법 참고). 회색이면 위의 KID 키워드 다시 찾기 버튼을 누르세요",
+					"note_en": "Marks this item as underwear (both sexes). PASH uses the UW keywords when an item with this keyword is worn without a body item. Note: PASH does not recognise it unless a plugin defines this keyword (see the how-to above). If it is greyed out press the Find KID keywords again button above"
+				},
+				{
+					"editorID": "UWExposedNipples",
+					"formID": "0x804",
+					"note": "여성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 유두(유륜 포함)를 드러냄",
+					"note_en": "female: underwear (an item with the ClothingUnderwear keyword) leaves the nipples (areola included) exposed"
+				},
+				{
+					"editorID": "UWExposedNavel",
+					"formID": "0x803",
+					"note": "여성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 배꼽 주변(배꼽보다 조금 넓고 아래쪽이 더 넓음)을 드러냄",
+					"note_en": "female: underwear (an item with the ClothingUnderwear keyword) leaves the navel area (a bit wider than the navel, larger below it) exposed"
+				},
+				{
+					"editorID": "UWExposedGenitals",
+					"formID": "0x805",
+					"note": "여성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 성기(음핵과 음순, 음모 부위는 상관없음)를 드러냄",
+					"note_en": "female: underwear (an item with the ClothingUnderwear keyword) leaves the genitals (clitoris and labia; the pubic hair area does not matter) exposed"
+				},
+				{
+					"editorID": "UWExposedWaist",
+					"formID": "0x813",
+					"note": "여성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 허리를 한 바퀴 두르는 띠(벨리 체인 자리)를 드러냄",
+					"note_en": "female: underwear (an item with the ClothingUnderwear keyword) leaves the waist, a band all the way around (where a belly chain sits) exposed"
+				},
+				{
+					"editorID": "CoveredNipples",
+					"formID": "0x807",
+					"note": "여성: 이 장비가 유두(유륜 포함)를 가림 (Exposed보다 우선. 여러 조각 의상의 가리는 조각, 옷 안에 입는 브라나 팬티)",
+					"note_en": "female: this item covers the nipples (areola included) (beats Exposed. For covering pieces of modular outfits, and bras or panties worn under clothes)"
+				},
+				{
+					"editorID": "CoveredNavel",
+					"formID": "0x806",
+					"note": "여성: 이 장비가 배꼽 주변(배꼽보다 조금 넓고 아래쪽이 더 넓음)을 가림 (Exposed보다 우선. 여러 조각 의상의 가리는 조각, 옷 안에 입는 브라나 팬티)",
+					"note_en": "female: this item covers the navel area (a bit wider than the navel, larger below it) (beats Exposed. For covering pieces of modular outfits, and bras or panties worn under clothes)"
+				},
+				{
+					"editorID": "CoveredGenitals",
+					"formID": "0x808",
+					"note": "여성: 이 장비가 성기(음핵과 음순, 음모 부위는 상관없음)를 가림 (Exposed보다 우선. 여러 조각 의상의 가리는 조각, 옷 안에 입는 브라나 팬티)",
+					"note_en": "female: this item covers the genitals (clitoris and labia; the pubic hair area does not matter) (beats Exposed. For covering pieces of modular outfits, and bras or panties worn under clothes)"
+				},
+				{
+					"editorID": "CoveredWaist",
+					"formID": "0x814",
+					"note": "여성: 이 장비가 허리를 한 바퀴 두르는 띠(벨리 체인 자리)를 가림 (Exposed보다 우선. 여러 조각 의상의 가리는 조각, 옷 안에 입는 브라나 팬티)",
+					"note_en": "female: this item covers the waist, a band all the way around (where a belly chain sits) (beats Exposed. For covering pieces of modular outfits, and bras or panties worn under clothes)"
+				},
+				{
+					"editorID": "ExposedNipplesM",
+					"formID": "0x80A",
+					"note": "남성: 이 장비가 유두(유륜 포함)를 드러냄",
+					"note_en": "male: this item leaves the nipples (areola included) exposed"
+				},
+				{
+					"editorID": "ExposedNavelM",
+					"formID": "0x809",
+					"note": "남성: 이 장비가 배꼽 주변(배꼽보다 조금 넓고 아래쪽이 더 넓음)을 드러냄",
+					"note_en": "male: this item leaves the navel area (a bit wider than the navel, larger below it) exposed"
+				},
+				{
+					"editorID": "ExposedGenitalsM",
+					"formID": "0x80B",
+					"note": "남성: 이 장비가 성기(음경과 음낭, 음모 부위는 상관없음)를 드러냄",
+					"note_en": "male: this item leaves the genitals (penis and scrotum; the pubic hair area does not matter) exposed"
+				},
+				{
+					"editorID": "ExposedWaistM",
+					"formID": "0x815",
+					"note": "남성: 이 장비가 허리를 한 바퀴 두르는 띠(벨리 체인 자리)를 드러냄. PASH 2.19는 쓰지 않음",
+					"note_en": "male: this item leaves the waist, a band all the way around (where a belly chain sits) exposed. Not used by PASH 2.19"
+				},
+				{
+					"editorID": "UWExposedNipplesM",
+					"formID": "0x80D",
+					"note": "남성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 유두(유륜 포함)를 드러냄",
+					"note_en": "male: underwear (an item with the ClothingUnderwear keyword) leaves the nipples (areola included) exposed"
+				},
+				{
+					"editorID": "UWExposedNavelM",
+					"formID": "0x80C",
+					"note": "남성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 배꼽 주변(배꼽보다 조금 넓고 아래쪽이 더 넓음)을 드러냄",
+					"note_en": "male: underwear (an item with the ClothingUnderwear keyword) leaves the navel area (a bit wider than the navel, larger below it) exposed"
+				},
+				{
+					"editorID": "UWExposedGenitalsM",
+					"formID": "0x80E",
+					"note": "남성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 성기(음경과 음낭, 음모 부위는 상관없음)를 드러냄",
+					"note_en": "male: underwear (an item with the ClothingUnderwear keyword) leaves the genitals (penis and scrotum; the pubic hair area does not matter) exposed"
+				},
+				{
+					"editorID": "UWExposedWaistM",
+					"formID": "0x816",
+					"note": "남성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 허리를 한 바퀴 두르는 띠(벨리 체인 자리)를 드러냄. PASH 2.19는 쓰지 않음",
+					"note_en": "male: underwear (an item with the ClothingUnderwear keyword) leaves the waist, a band all the way around (where a belly chain sits) exposed. Not used by PASH 2.19"
+				},
+				{
+					"editorID": "CoveredNipplesM",
+					"formID": "0x810",
+					"note": "남성: 이 장비가 유두(유륜 포함)를 가림 (Exposed보다 우선. 여러 조각 의상의 가리는 조각, 옷 안에 입는 브라나 팬티)",
+					"note_en": "male: this item covers the nipples (areola included) (beats Exposed. For covering pieces of modular outfits, and bras or panties worn under clothes)"
+				},
+				{
+					"editorID": "CoveredNavelM",
+					"formID": "0x80F",
+					"note": "남성: 이 장비가 배꼽 주변(배꼽보다 조금 넓고 아래쪽이 더 넓음)을 가림 (Exposed보다 우선. 여러 조각 의상의 가리는 조각, 옷 안에 입는 브라나 팬티)",
+					"note_en": "male: this item covers the navel area (a bit wider than the navel, larger below it) (beats Exposed. For covering pieces of modular outfits, and bras or panties worn under clothes)"
+				},
+				{
+					"editorID": "CoveredGenitalsM",
+					"formID": "0x811",
+					"note": "남성: 이 장비가 성기(음경과 음낭, 음모 부위는 상관없음)를 가림 (Exposed보다 우선. 여러 조각 의상의 가리는 조각, 옷 안에 입는 브라나 팬티)",
+					"note_en": "male: this item covers the genitals (penis and scrotum; the pubic hair area does not matter) (beats Exposed. For covering pieces of modular outfits, and bras or panties worn under clothes)"
+				},
+				{
+					"editorID": "CoveredWaistM",
+					"formID": "0x817",
+					"note": "남성: 이 장비가 허리를 한 바퀴 두르는 띠(벨리 체인 자리)를 가림 (Exposed보다 우선. 여러 조각 의상의 가리는 조각, 옷 안에 입는 브라나 팬티). PASH 2.19는 쓰지 않음",
+					"note_en": "male: this item covers the waist, a band all the way around (where a belly chain sits) (beats Exposed. For covering pieces of modular outfits, and bras or panties worn under clothes). Not used by PASH 2.19"
+				}
+			]
+		}
+	],
+	"links": [
+		{
+			"set": [
+				"AND_Bra",
+				"SLA_Brabikini",
+				"ORF_Bra"
+			],
+			"reason": "같은 종류(브라)",
+			"reason_en": "Same kind (bra)"
+		},
+		{
+			"set": [
+				"AND_Underwear",
+				"SLA_PantiesNormal",
+				"ORF_Underwear"
+			],
+			"reason": "같은 종류(팬티)",
+			"reason_en": "Same kind (panties)"
+		},
+		{
+			"set": [
+				"AND_ArmorTop",
+				"SLA_ArmorPartTop"
+			],
+			"reason": "같은 종류",
+			"reason_en": "Same kind"
+		},
+		{
+			"set": [
+				"AND_ArmorBottom",
+				"SLA_ArmorPartBottom"
+			],
+			"reason": "같은 종류",
+			"reason_en": "Same kind"
+		},
+		{
+			"set": [
+				"AND_Thong",
+				"SLA_ThongT"
+			],
+			"reason": "같은 종류",
+			"reason_en": "Same kind"
+		},
+		{
+			"set": [
+				"AND_CString",
+				"SLA_ThongCString"
+			],
+			"reason": "같은 종류",
+			"reason_en": "Same kind"
+		},
+		{
+			"set": [
+				"AND_PelvicCurtain",
+				"SLA_PelvicCurtain"
+			],
+			"reason": "같은 종류",
+			"reason_en": "Same kind"
+		},
+		{
+			"set": [
+				"AND_Miniskirt",
+				"SLA_MiniSkirt"
+			],
+			"reason": "같은 종류",
+			"reason_en": "Same kind"
+		},
+		{
+			"set": [
+				"AND_Microskirt",
+				"SLA_MicroSkirt"
+			],
+			"reason": "같은 종류(마이크로스커트)",
+			"reason_en": "Same kind (microskirt)"
+		},
+		{
+			"set": [
+				"AND_ShowgirlSkirt",
+				"SLA_ShowgirlSkirt"
+			],
+			"reason": "같은 종류(쇼걸 스커트)",
+			"reason_en": "Same kind (showgirl skirt)"
+		},
+		{
+			"set": [
+				"AND_Hotpants",
+				"SLA_MicroHotpants"
+			],
+			"reason": "같은 종류(핫팬츠)",
+			"reason_en": "Same kind (hotpants)"
+		},
+		{
+			"set": [
+				"AND_NipplePasties",
+				"SLA_PastiesNipple"
+			],
+			"reason": "같은 종류(니플 패치)",
+			"reason_en": "Same kind (nipple pasties)"
+		},
+		{
+			"set": [
+				"AND_VaginaPasties",
+				"SLA_PastiesCrotch"
+			],
+			"reason": "같은 종류",
+			"reason_en": "Same kind"
+		},
+		{
+			"set": [
+				"AND_ChestCurtain",
+				"SLA_ArmorCurtain"
+			],
+			"reason": "같은 종류",
+			"reason_en": "Same kind"
+		},
+		{
+			"set": [
+				"SLA_ArmorTransparent",
+				"ORF_Transparent"
+			],
+			"reason": "같은 뜻(비치는 옷)",
+			"reason_en": "Same meaning (see-through)"
+		},
+		{
+			"set": [
+				"AND_NearlyNaked",
+				"ORF_NearlyNaked"
+			],
+			"reason": "ORF 자동 변환 규칙(ORF 가이드)",
+			"reason_en": "ORF's own conversion rule (ORF guide)"
+		},
+		{
+			"when": [
+				"EroticArmor"
+			],
+			"add": [
+				"ORF_Revealing"
+			],
+			"reason": "ORF 자동 변환 규칙(ORF 가이드)",
+			"reason_en": "ORF's own conversion rule (ORF guide)"
+		},
+		{
+			"when": [
+				"AND_ChestCurtain",
+				"AND_ChestCurtainT"
+			],
+			"add": [
+				"ORF_Cleavage"
+			],
+			"reason": "ORF 자동 변환 규칙(ORF 가이드)",
+			"reason_en": "ORF's own conversion rule (ORF guide)"
+		},
+		{
+			"when": [
+				"AND_Miniskirt"
+			],
+			"add": [
+				"ORF_ShortSkirt"
+			],
+			"reason": "ORF 자동 변환 규칙(ORF 가이드)",
+			"reason_en": "ORF's own conversion rule (ORF guide)"
+		},
+		{
+			"when": [
+				"AND_MiniskirtT",
+				"AND_Microskirt",
+				"SLA_MiniSkirt",
+				"SLA_MicroSkirt"
+			],
+			"add": [
+				"ORF_ShortSkirt"
+			],
+			"reason": "짧은 치마",
+			"reason_en": "Short skirt"
+		},
+		{
+			"when": [
+				"AND_BraT",
+				"AND_BraT_Low",
+				"AND_BraT_High",
+				"AND_Bra_NoCover"
+			],
+			"add": [
+				"SLA_Brabikini",
+				"ORF_Bra"
+			],
+			"reason": "브라 변형(비침/NoCover)",
+			"reason_en": "Bra variant (see-through/NoCover)"
+		},
+		{
+			"when": [
+				"AND_UnderwearT",
+				"AND_UnderwearT_Low",
+				"AND_UnderwearT_High",
+				"AND_Underwear_NoCover"
+			],
+			"add": [
+				"SLA_PantiesNormal",
+				"ORF_Underwear"
+			],
+			"reason": "팬티 변형(비침/NoCover)",
+			"reason_en": "Panties variant (see-through/NoCover)"
+		},
+		{
+			"when": [
+				"AND_ThongT",
+				"AND_ThongT_Low",
+				"AND_ThongT_High",
+				"AND_Thong_NoCover"
+			],
+			"add": [
+				"SLA_ThongT"
+			],
+			"reason": "끈팬티 변형",
+			"reason_en": "Thong variant"
+		},
+		{
+			"when": [
+				"AND_CStringT",
+				"AND_CStringT_Low",
+				"AND_CStringT_High"
+			],
+			"add": [
+				"SLA_ThongCString"
+			],
+			"reason": "C스트링 변형",
+			"reason_en": "C-string variant"
+		},
+		{
+			"when": [
+				"AND_ArmorTopT",
+				"AND_ArmorTopT_Low",
+				"AND_ArmorTopT_High",
+				"AND_ArmorTop_NoCover"
+			],
+			"add": [
+				"SLA_ArmorPartTop"
+			],
+			"reason": "상의 변형",
+			"reason_en": "Top variant"
+		},
+		{
+			"when": [
+				"AND_ArmorBottomT",
+				"AND_ArmorBottomT_Low",
+				"AND_ArmorBottomT_High",
+				"AND_ArmorBottom_NoCover"
+			],
+			"add": [
+				"SLA_ArmorPartBottom"
+			],
+			"reason": "하의 변형",
+			"reason_en": "Bottom variant"
+		},
+		{
+			"when": [
+				"AND_HotpantsT",
+				"AND_HotpantsT_Low",
+				"AND_HotpantsT_High"
+			],
+			"add": [
+				"SLA_MicroHotpants"
+			],
+			"reason": "핫팬츠 변형",
+			"reason_en": "Hotpants variant"
+		},
+		{
+			"when": [
+				"AND_ShowgirlSkirtT",
+				"AND_ShowgirlSkirtT_Low",
+				"AND_ShowgirlSkirtT_High"
+			],
+			"add": [
+				"SLA_ShowgirlSkirt"
+			],
+			"reason": "쇼걸 스커트 변형",
+			"reason_en": "Showgirl skirt variant"
+		},
+		{
+			"when": [
+				"AND_PelvicCurtainT"
+			],
+			"add": [
+				"SLA_PelvicCurtain"
+			],
+			"reason": "골반 커튼 변형",
+			"reason_en": "Pelvic curtain variant"
+		},
+		{
+			"when": [
+				"AND_ChestCurtainT"
+			],
+			"add": [
+				"SLA_ArmorCurtain",
+				"SLA_ArmorTransparent"
+			],
+			"reason": "비치는 가슴 커튼",
+			"reason_en": "See-through chest curtain"
+		},
+		{
+			"when": [
+				"AND_MiniskirtT"
+			],
+			"add": [
+				"SLA_MiniSkirt"
+			],
+			"reason": "미니스커트 변형",
+			"reason_en": "Miniskirt variant"
+		},
+		{
+			"when": [
+				"AND_ChestCurtain",
+				"AND_ChestCurtainT"
+			],
+			"add": [
+				"AND_ChestFlashRisk"
+			],
+			"reason": "ANDD 가이드: 커튼은 FlashRisk 키워드가 있어야 가림(기본 보통)",
+			"reason_en": "ANDD guide: curtains cover only with a FlashRisk keyword (normal by default)"
+		},
+		{
+			"when": [
+				"AND_PelvicCurtain",
+				"AND_PelvicCurtainT"
+			],
+			"add": [
+				"AND_PelvicFlashRisk"
+			],
+			"reason": "ANDD 가이드: 커튼은 FlashRisk 키워드가 있어야 가림(기본 보통)",
+			"reason_en": "ANDD guide: curtains cover only with a FlashRisk keyword (normal by default)"
+		},
+		{
+			"when": [
+				"AND_AssCurtain",
+				"AND_AssCurtainT"
+			],
+			"add": [
+				"AND_AssFlashRisk"
+			],
+			"reason": "ANDD 가이드: 커튼은 FlashRisk 키워드가 있어야 가림(기본 보통)",
+			"reason_en": "ANDD guide: curtains cover only with a FlashRisk keyword (normal by default)"
+		},
+		{
+			"when": [
+				"AND_Miniskirt",
+				"AND_MiniskirtT"
+			],
+			"add": [
+				"AND_PelvicFlashRisk",
+				"AND_AssFlashRisk"
+			],
+			"reason": "ANDD 가이드: 커튼은 FlashRisk 키워드가 있어야 가림(기본 보통)",
+			"reason_en": "ANDD guide: curtains cover only with a FlashRisk keyword (normal by default)"
+		},
+		{
+			"when": [
+				"AND_ChestCurtain_Male",
+				"AND_ChestCurtainT_Male"
+			],
+			"add": [
+				"AND_ChestFlashRisk_Male"
+			],
+			"reason": "ANDD 가이드: 커튼은 FlashRisk 키워드가 있어야 가림(기본 보통)",
+			"reason_en": "ANDD guide: curtains cover only with a FlashRisk keyword (normal by default)"
+		},
+		{
+			"when": [
+				"AND_PelvicCurtain_Male",
+				"AND_PelvicCurtainT_Male"
+			],
+			"add": [
+				"AND_PelvicFlashRisk_Male"
+			],
+			"reason": "ANDD 가이드: 커튼은 FlashRisk 키워드가 있어야 가림(기본 보통)",
+			"reason_en": "ANDD guide: curtains cover only with a FlashRisk keyword (normal by default)"
+		},
+		{
+			"when": [
+				"AND_AssCurtain_Male",
+				"AND_AssCurtainT_Male"
+			],
+			"add": [
+				"AND_AssFlashRisk_Male"
+			],
+			"reason": "ANDD 가이드: 커튼은 FlashRisk 키워드가 있어야 가림(기본 보통)",
+			"reason_en": "ANDD guide: curtains cover only with a FlashRisk keyword (normal by default)"
+		},
+		{
+			"when": [
+				"AND_Miniskirt_Male",
+				"AND_MiniskirtT_Male"
+			],
+			"add": [
+				"AND_PelvicFlashRisk_Male",
+				"AND_AssFlashRisk_Male"
+			],
+			"reason": "ANDD 가이드: 커튼은 FlashRisk 키워드가 있어야 가림(기본 보통)",
+			"reason_en": "ANDD guide: curtains cover only with a FlashRisk keyword (normal by default)"
+		},
+		{
+			"when": [
+				"EroticArmor",
+				"SLA_ArmorHalfNakedBikini",
+				"SLA_Brabikini"
+			],
+			"add": [
+				"BM_LicensesBikiniItem"
+			],
+			"reason": "Licenses 비키니 면허 대상 (Licenses 기본 설정은 EroticArmor를 비키니로 취급)",
+			"reason_en": "Licenses bikini item (Licenses treats EroticArmor as a bikini by default)"
+		},
+		{
+			"when": [
+				"ORF_Sturdy"
+			],
+			"add": [
+				"BM_LicensesArmorItem"
+			],
+			"reason": "튼튼한 갑옷 -> Licenses 갑옷 면허 대상",
+			"reason_en": "Sturdy armor -> needs the Licenses armor license"
+		},
+		{
+			"when": [
+				"ORF_Dress",
+				"ORF_Robes"
+			],
+			"add": [
+				"BM_LicensesClothingItem"
+			],
+			"reason": "드레스/로브 -> Licenses 의복 면허 대상",
+			"reason_en": "Dress/robes -> needs the Licenses clothing license"
+		},
+		{
+			"when": [
+				"AND_Bra",
+				"AND_BraT_Low",
+				"SLA_Brabikini",
+				"ORF_Bra"
+			],
+			"add": [
+				"CoveredNipples"
+			],
+			"reason": "가리는 조각: Covered (CAEKD 목록 방식)",
+			"reason_en": "A covering piece: Covered (as in CAEKD's list)"
+		},
+		{
+			"when": [
+				"AND_Underwear",
+				"AND_Thong",
+				"AND_CString",
+				"AND_Hotpants",
+				"SLA_PantiesNormal",
+				"SLA_ThongT",
+				"SLA_ThongGstring",
+				"SLA_ThongCString",
+				"ORF_Underwear",
+				"AND_UnderwearT_Low",
+				"AND_ThongT_Low",
+				"AND_CStringT_Low",
+				"AND_HotpantsT_Low"
+			],
+			"add": [
+				"CoveredGenitals"
+			],
+			"reason": "가리는 조각: Covered (CAEKD 목록 방식)",
+			"reason_en": "A covering piece: Covered (as in CAEKD's list)"
+		},
+		{
+			"when": [
+				"AND_Bra_Male",
+				"AND_BraT_Low_Male"
+			],
+			"add": [
+				"CoveredNipplesM"
+			],
+			"reason": "가리는 조각: Covered (CAEKD 목록 방식)",
+			"reason_en": "A covering piece: Covered (as in CAEKD's list)"
+		},
+		{
+			"when": [
+				"AND_Underwear_Male",
+				"AND_Thong_Male",
+				"AND_BananaHammock",
+				"AND_Hotpants_Male",
+				"AND_UnderwearT_Low_Male",
+				"AND_ThongT_Low_Male",
+				"AND_HotpantsT_Low_Male",
+				"AND_BananaHammockT_Low"
+			],
+			"add": [
+				"CoveredGenitalsM"
+			],
+			"reason": "가리는 조각: Covered (CAEKD 목록 방식)",
+			"reason_en": "A covering piece: Covered (as in CAEKD's list)"
+		},
+		{
+			"when": [
+				"SLA_ArmorHalfNakedBikini"
+			],
+			"add": [
+				"ExposedNavel"
+			],
+			"reason": "비키니 갑옷: 배꼽이 드러남 (CAEKD 목록 방식)",
+			"reason_en": "Bikini armor: navel exposed (as in CAEKD's list)"
+		},
+		{
+			"when": [
+				"UWExposedNipples",
+				"UWExposedNavel",
+				"UWExposedGenitals",
+				"UWExposedWaist",
+				"UWExposedNipplesM",
+				"UWExposedNavelM",
+				"UWExposedGenitalsM",
+				"UWExposedWaistM"
+			],
+			"add": [
+				"ClothingUnderwear"
+			],
+			"reason": "UW 키워드는 ClothingUnderwear가 있는 장비에서만 쓰임",
+			"reason_en": "UW keywords only count on an item with ClothingUnderwear"
+		},
+		{
+			"set": [
+				"ORF_Classy",
+				"ClothingRich"
+			],
+			"reason": "같은 뜻(고급 옷)",
+			"reason_en": "Same meaning (fine clothes)"
+		},
+		{
+			"set": [
+				"ORF_Scruffy",
+				"ClothingPoor"
+			],
+			"reason": "같은 뜻(허름한 옷)",
+			"reason_en": "Same meaning (shabby clothes)"
+		},
+		{
+			"when": [
+				"SLA_ArmorHalfNakedBikini",
+				"AND_NearlyNaked",
+				"AND_NearlyNaked_Male",
+				"ORF_NearlyNaked",
+				"SLA_ArmorTransparent"
+			],
+			"add": [
+				"Survival_ArmorCold"
+			],
+			"reason": "노출이 많은 옷: 추움",
+			"reason_en": "Revealing outfit: cold"
+		},
+		{
+			"when": [
+				"SLA_ArmorCapeFull"
+			],
+			"add": [
+				"Survival_ArmorWarm"
+			],
+			"reason": "긴 망토: 따뜻함",
+			"reason_en": "Full cape: warm"
+		},
+		{
+			"when": [
+				"AND_NipplePasties",
+				"SLA_PastiesNipple"
+			],
+			"add": [
+				"CoveredNipples"
+			],
+			"reason": "유두를 가리는 조각: Covered",
+			"reason_en": "A piece that covers the nipples: Covered"
+		},
+		{
+			"when": [
+				"AND_VaginaPasties",
+				"SLA_PastiesCrotch"
+			],
+			"add": [
+				"CoveredGenitals"
+			],
+			"reason": "성기를 가리는 조각: Covered",
+			"reason_en": "A piece that covers the genitals: Covered"
+		},
+		{
+			"when": [
+				"AND_CoversAll"
+			],
+			"add": [
+				"CoveredNipples",
+				"CoveredNavel",
+				"CoveredGenitals",
+				"CoveredWaist"
+			],
+			"reason": "전신을 가리는 옷: 모든 부위 Covered",
+			"reason_en": "Covers the whole body: Covered for every area"
+		},
+		{
+			"when": [
+				"AND_CoversAll_Male"
+			],
+			"add": [
+				"CoveredNipplesM",
+				"CoveredNavelM",
+				"CoveredGenitalsM"
+			],
+			"reason": "전신을 가리는 옷: 모든 부위 Covered",
+			"reason_en": "Covers the whole body: Covered for every area"
+		}
+	],
+	"name_rules": [
+		{
+			"words": [
+				"비키니",
+				"bikini"
+			],
+			"add": [
+				"SLA_ArmorHalfNakedBikini",
+				"AND_Bra",
+				"AND_Thong",
+				"ExposedNavel",
+				"Survival_ArmorCold"
+			]
+		},
+		{
+			"words": [
+				"브라",
+				"bra",
+				"브래지어",
+				"브라자"
+			],
+			"add": [
+				"AND_Bra",
+				"SLA_Brabikini",
+				"ORF_Bra"
+			],
+			"not": [
+				"브라운",
+				"코브라",
+				"브라더후드",
+				"브라이든",
+				"브라이들",
+				"브라이덜",
+				"지브라",
+				"에브라"
+			]
+		},
+		{
+			"words": [
+				"팬티",
+				"속옷",
+				"panties",
+				"panty",
+				"underwear",
+				"lingerie",
+				"란제리",
+				"렌제리",
+				"언더웨어"
+			],
+			"add": [
+				"AND_Underwear",
+				"SLA_PantiesNormal",
+				"ORF_Underwear"
+			],
+			"not": [
+				"끈팬티",
+				"티팬티",
+				"팬티스타킹",
+				"팬티 스타킹",
+				"끈 팬티"
+			]
+		},
+		{
+			"words": [
+				"끈팬티",
+				"티팬티",
+				"thong",
+				"끈 팬티"
+			],
+			"add": [
+				"AND_Thong",
+				"SLA_ThongT"
+			]
+		},
+		{
+			"words": [
+				"레오타드",
+				"leotard",
+				"리오타드"
+			],
+			"add": [
+				"SLA_ArmorLewdLeotard",
+				"ORF_Tight",
+				"AND_Bra",
+				"AND_Underwear"
+			]
+		},
+		{
+			"words": [
+				"바디슈트",
+				"쫄쫄이",
+				"bodysuit",
+				"catsuit",
+				"바디수트",
+				"캣슈트",
+				"캣수트"
+			],
+			"add": [
+				"SLA_ArmorSpendex",
+				"ORF_Tight"
+			]
+		},
+		{
+			"words": [
+				"비치는",
+				"시스루",
+				"sheer",
+				"see-through",
+				"transparent",
+				"씨스루"
+			],
+			"add": [
+				"SLA_ArmorTransparent",
+				"ORF_Transparent",
+				"AND_ArmorTopT",
+				"AND_ArmorBottomT"
+			]
+		},
+		{
+			"words": [
+				"미니스커트",
+				"miniskirt",
+				"미니 스커트"
+			],
+			"add": [
+				"AND_Miniskirt",
+				"SLA_MiniSkirt",
+				"ORF_ShortSkirt",
+				"AND_PelvicFlashRisk",
+				"AND_AssFlashRisk"
+			]
+		},
+		{
+			"words": [
+				"스커트",
+				"치마",
+				"skirt"
+			],
+			"add": [
+				"SLA_FullSkirt"
+			],
+			"not": [
+				"미니스커트",
+				"미니 스커트",
+				"마이크로스커트",
+				"마이크로 스커트",
+				"미니치마",
+				"미니 치마",
+				"mini skirt",
+				"micro skirt",
+				"앞치마"
+			]
+		},
+		{
+			"words": [
+				"드레스",
+				"dress",
+				"gown"
+			],
+			"add": [
+				"ORF_Dress"
+			]
+		},
+		{
+			"words": [
+				"로브",
+				"robe",
+				"robes"
+			],
+			"add": [
+				"ORF_Robes"
+			],
+			"not": [
+				"글로브"
+			]
+		},
+		{
+			"words": [
+				"가죽",
+				"leather",
+				"레더"
+			],
+			"add": [
+				"ORF_Leather",
+				"ArmorMaterialLeather"
+			]
+		},
+		{
+			"words": [
+				"후드",
+				"hood",
+				"hooded",
+				"후디",
+				"hoodie"
+			],
+			"add": [
+				"ORF_Hooded"
+			],
+			"not": [
+				"브라더후드"
+			]
+		},
+		{
+			"words": [
+				"망토",
+				"cloak",
+				"cape",
+				"케이프",
+				"클로크"
+			],
+			"add": [
+				"SLA_ArmorCapeFull",
+				"Survival_ArmorWarm"
+			]
+		},
+		{
+			"words": [
+				"스타킹",
+				"stocking",
+				"stockings",
+				"스토킹",
+				"타이츠",
+				"tights",
+				"pantyhose",
+				"팬티스타킹",
+				"팬티 스타킹"
+			],
+			"add": [
+				"SLA_HasStockings"
+			]
+		},
+		{
+			"words": [
+				"하이힐",
+				"heels",
+				"하이 힐",
+				"스틸레토",
+				"stiletto",
+				"펌프스",
+				"pumps"
+			],
+			"add": [
+				"SLA_KillerHeels"
+			]
+		},
+		{
+			"words": [
+				"하네스",
+				"harness",
+				"하니스"
+			],
+			"add": [
+				"SLA_ArmorHarness",
+				"AND_NearlyNaked"
+			]
+		},
+		{
+			"words": [
+				"라텍스",
+				"고무",
+				"latex",
+				"rubber",
+				"레이텍스"
+			],
+			"add": [
+				"SLA_ArmorRubber",
+				"ORF_Tight"
+			],
+			"not": [
+				"고무신"
+			]
+		},
+		{
+			"words": [
+				"누더기",
+				"거지",
+				"넝마",
+				"rags",
+				"beggar",
+				"ragged",
+				"찢어진",
+				"torn",
+				"tattered"
+			],
+			"add": [
+				"ORF_Scruffy",
+				"ORF_Flimsy",
+				"ClothingPoor"
+			]
+		},
+		{
+			"words": [
+				"고귀한",
+				"귀족",
+				"왕실",
+				"noble",
+				"royal",
+				"fine"
+			],
+			"add": [
+				"ORF_Classy",
+				"ClothingRich"
+			]
+		},
+		{
+			"words": [
+				"빨간",
+				"붉은",
+				"red",
+				"crimson"
+			],
+			"add": [
+				"ORF_Red"
+			]
+		},
+		{
+			"words": [
+				"검은",
+				"흑색",
+				"black"
+			],
+			"add": [
+				"ORF_Black"
+			]
+		},
+		{
+			"words": [
+				"파란",
+				"푸른",
+				"blue"
+			],
+			"add": [
+				"ORF_Blue"
+			]
+		},
+		{
+			"words": [
+				"초록",
+				"녹색",
+				"green"
+			],
+			"add": [
+				"ORF_Green"
+			]
+		},
+		{
+			"words": [
+				"노란",
+				"yellow"
+			],
+			"add": [
+				"ORF_Yellow"
+			]
+		},
+		{
+			"words": [
+				"황금",
+				"gold",
+				"golden"
+			],
+			"add": [
+				"ORF_Gold"
+			]
+		},
+		{
+			"words": [
+				"은색",
+				"은빛",
+				"silver"
+			],
+			"add": [
+				"ORF_Silver"
+			],
+			"not": [
+				"검은색",
+				"짙은색",
+				"붉은색",
+				"밝은색"
+			]
+		},
+		{
+			"words": [
+				"흰",
+				"하얀",
+				"백색",
+				"white"
+			],
+			"add": [
+				"ORF_White"
+			]
+		},
+		{
+			"words": [
+				"회색",
+				"grey",
+				"gray"
+			],
+			"add": [
+				"ORF_Grey"
+			]
+		},
+		{
+			"words": [
+				"갈색",
+				"brown"
+			],
+			"add": [
+				"ORF_Brown"
+			]
+		},
+		{
+			"words": [
+				"분홍",
+				"핑크",
+				"pink"
+			],
+			"add": [
+				"ORF_Pink"
+			]
+		},
+		{
+			"words": [
+				"보라",
+				"purple",
+				"violet"
+			],
+			"add": [
+				"ORF_Purple"
+			]
+		},
+		{
+			"words": [
+				"수영복",
+				"swimsuit",
+				"swimwear"
+			],
+			"add": [
+				"SLA_ArmorLewdLeotard",
+				"ORF_Tight",
+				"ORF_OutOfPlace",
+				"AND_Bra",
+				"AND_Underwear",
+				"Survival_ArmorCold"
+			]
+		},
+		{
+			"words": [
+				"바니",
+				"버니",
+				"bunny"
+			],
+			"add": [
+				"SLA_ArmorLewdLeotard",
+				"SLA_HasStockings",
+				"ORF_OutOfPlace",
+				"AND_Bra",
+				"AND_Underwear"
+			],
+			"not": [
+				"텔바니",
+				"라바니",
+				"오버니"
+			]
+		},
+		{
+			"words": [
+				"코르셋",
+				"corset",
+				"콜셋",
+				"코르셰"
+			],
+			"add": [
+				"ORF_Tight",
+				"ORF_Cleavage"
+			]
+		},
+		{
+			"words": [
+				"메이드",
+				"하녀",
+				"maid",
+				"메이드복"
+			],
+			"add": [
+				"ORF_Dress"
+			]
+		},
+		{
+			"words": [
+				"기모노",
+				"유카타",
+				"치파오",
+				"kimono",
+				"yukata",
+				"qipao",
+				"cheongsam",
+				"차이나 드레스"
+			],
+			"add": [
+				"ORF_Dress",
+				"ORF_OutOfPlace"
+			]
+		},
+		{
+			"words": [
+				"교복",
+				"school uniform",
+				"학생복",
+				"세일러",
+				"sailor"
+			],
+			"add": [
+				"ORF_OutOfPlace"
+			]
+		},
+		{
+			"words": [
+				"사제",
+				"수녀",
+				"무녀",
+				"priest",
+				"nun",
+				"shrine"
+			],
+			"add": [
+				"ORF_Robes"
+			]
+		},
+		{
+			"words": [
+				"망사",
+				"fishnet",
+				"피쉬넷"
+			],
+			"add": [
+				"SLA_ArmorTransparent",
+				"ORF_Transparent"
+			]
+		},
+		{
+			"words": [
+				"핫팬츠",
+				"반바지",
+				"hotpants",
+				"shorts",
+				"핫 팬츠",
+				"숏팬츠"
+			],
+			"add": [
+				"AND_Hotpants",
+				"SLA_MicroHotpants"
+			]
+		},
+		{
+			"words": [
+				"레깅스",
+				"leggings"
+			],
+			"add": [
+				"SLA_HasLeggings"
+			]
+		},
+		{
+			"words": [
+				"스판",
+				"spandex"
+			],
+			"add": [
+				"SLA_ArmorSpendex",
+				"ORF_Tight"
+			]
+		},
+		{
+			"words": [
+				"니플 패치",
+				"패스티",
+				"pasties",
+				"니플패치"
+			],
+			"add": [
+				"AND_NipplePasties",
+				"SLA_PastiesNipple"
+			]
+		},
+		{
+			"words": [
+				"귀걸이",
+				"earring",
+				"earrings",
+				"이어링"
+			],
+			"add": [
+				"SLA_Earrings",
+				"AND_Ignore"
+			]
+		},
+		{
+			"words": [
+				"크롭",
+				"crop"
+			],
+			"add": [
+				"ORF_Revealing",
+				"ExposedNavel"
+			]
+		},
+		{
+			"words": [
+				"섹시",
+				"야한",
+				"sexy",
+				"slutty",
+				"lewd"
+			],
+			"add": [
+				"ORF_Revealing",
+				"EroticArmor"
+			]
+		},
+		{
+			"words": [
+				"위쳐",
+				"니어",
+				"엘든",
+				"원신",
+				"파이널 판타지",
+				"witcher",
+				"nier",
+				"elden",
+				"genshin",
+				"final fantasy"
+			],
+			"add": [
+				"ORF_FromOtherGame"
+			],
+			"not": [
+				"데니어",
+				"미르물니어",
+				"샬로크니어"
+			]
+		},
+		{
+			"words": [
+				"steel",
+				"강철"
+			],
+			"add": [
+				"ArmorMaterialSteel"
+			],
+			"not": [
+				"steel plate"
+			]
+		},
+		{
+			"words": [
+				"steel plate"
+			],
+			"add": [
+				"ArmorMaterialSteelPlate"
+			]
+		},
+		{
+			"words": [
+				"iron"
+			],
+			"add": [
+				"ArmorMaterialIron"
+			],
+			"not": [
+				"iron banded",
+				"banded iron"
+			]
+		},
+		{
+			"words": [
+				"hide"
+			],
+			"add": [
+				"ArmorMaterialHide"
+			]
+		},
+		{
+			"words": [
+				"studded"
+			],
+			"add": [
+				"ArmorMaterialStudded"
+			]
+		},
+		{
+			"words": [
+				"scaled"
+			],
+			"add": [
+				"ArmorMaterialScaled"
+			]
+		},
+		{
+			"words": [
+				"elven",
+				"엘프제"
+			],
+			"add": [
+				"ArmorMaterialElven"
+			]
+		},
+		{
+			"words": [
+				"glass"
+			],
+			"add": [
+				"ArmorMaterialGlass"
+			]
+		},
+		{
+			"words": [
+				"dwarven",
+				"dwemer",
+				"드워프제",
+				"드웨머"
+			],
+			"add": [
+				"ArmorMaterialDwarven"
+			]
+		},
+		{
+			"words": [
+				"orcish",
+				"오크제"
+			],
+			"add": [
+				"ArmorMaterialOrcish"
+			]
+		},
+		{
+			"words": [
+				"ebony",
+				"에보니"
+			],
+			"add": [
+				"ArmorMaterialEbony"
+			]
+		},
+		{
+			"words": [
+				"daedric",
+				"데이드릭"
+			],
+			"add": [
+				"ArmorMaterialDaedric"
+			]
+		},
+		{
+			"words": [
+				"dragonscale",
+				"용비늘"
+			],
+			"add": [
+				"ArmorMaterialDragonscale"
+			]
+		},
+		{
+			"words": [
+				"dragonplate",
+				"용뼈"
+			],
+			"add": [
+				"ArmorMaterialDragonplate"
+			]
+		},
+		{
+			"words": [
+				"fur",
+				"모피",
+				"털옷",
+				"winter",
+				"겨울"
+			],
+			"add": [
+				"Survival_ArmorWarm"
+			]
+		},
+		{
+			"words": [
+				"피어싱",
+				"piercing",
+				"반지",
+				"ring",
+				"목걸이",
+				"necklace",
+				"amulet",
+				"아뮬렛"
+			],
+			"add": [
+				"AND_Ignore"
+			]
+		},
+		{
+			"words": [
+				"웨딩",
+				"wedding"
+			],
+			"add": [
+				"ORF_Dress",
+				"ORF_Classy"
+			]
+		},
+		{
+			"words": [
+				"무지개",
+				"rainbow",
+				"colorful",
+				"colourful"
+			],
+			"add": [
+				"ORF_Colourful"
+			]
+		},
+		{
+			"words": [
+				"마이크로스커트",
+				"마이크로 스커트",
+				"microskirt",
+				"micro skirt"
+			],
+			"add": [
+				"AND_Microskirt",
+				"SLA_MicroSkirt",
+				"ORF_ShortSkirt"
+			]
+		},
+		{
+			"words": [
+				"지스트링",
+				"g-string",
+				"gstring",
+				"g string"
+			],
+			"add": [
+				"AND_Thong",
+				"SLA_ThongGstring"
+			]
+		},
+		{
+			"words": [
+				"c스트링",
+				"씨스트링",
+				"c-string",
+				"cstring",
+				"c string"
+			],
+			"add": [
+				"AND_CString",
+				"SLA_ThongCString"
+			]
+		},
+		{
+			"words": [
+				"로인클로스",
+				"loincloth",
+				"앞가리개",
+				"tabard"
+			],
+			"add": [
+				"AND_PelvicCurtain",
+				"SLA_PelvicCurtain",
+				"AND_PelvicFlashRisk"
+			]
+		},
+		{
+			"words": [
+				"본디지",
+				"bondage",
+				"결박",
+				"밧줄",
+				"rope",
+				"shibari"
+			],
+			"add": [
+				"SLA_ArmorBondage"
+			]
+		},
+		{
+			"words": [
+				"바지",
+				"pants",
+				"trousers"
+			],
+			"add": [
+				"SLA_PantsNormal"
+			],
+			"not": [
+				"반바지",
+				"hot pants",
+				"short pants"
+			]
+		},
+		{
+			"words": [
+				"유두 피어싱",
+				"니플 피어싱",
+				"nipple piercing",
+				"nipple ring",
+				"nipple rings"
+			],
+			"add": [
+				"SLA_PiercingNipple"
+			]
+		},
+		{
+			"words": [
+				"배꼽 피어싱",
+				"navel piercing",
+				"belly piercing",
+				"belly ring"
+			],
+			"add": [
+				"SLA_PiercingBelly"
+			]
+		},
+		{
+			"words": [
+				"청바지",
+				"jeans",
+				"티셔츠",
+				"t-shirt",
+				"운동화",
+				"sneakers",
+				"현대",
+				"modern"
+			],
+			"add": [
+				"ORF_OutOfPlace"
+			]
+		},
+		{
+			"words": [
+				"실크",
+				"silk",
+				"비단",
+				"레이스",
+				"lace"
+			],
+			"add": [
+				"ORF_Flimsy"
+			],
+			"not": [
+				"실크햇",
+				"레이스가드"
+			]
+		},
+		{
+			"words": [
+				"해골",
+				"skull",
+				"악마",
+				"demon",
+				"가시",
+				"spiked"
+			],
+			"add": [
+				"ORF_Intimidating"
+			]
+		},
+		{
+			"words": [
+				"죄수",
+				"prisoner",
+				"노예",
+				"slave",
+				"더러운",
+				"dirty"
+			],
+			"add": [
+				"ORF_Scruffy",
+				"ClothingPoor"
+			]
+		},
+		{
+			"words": [
+				"안경",
+				"glasses",
+				"가발",
+				"wig",
+				"뿔",
+				"horns",
+				"날개",
+				"wings",
+				"꼬리",
+				"tail",
+				"배낭",
+				"backpack"
+			],
+			"add": [
+				"AND_Ignore"
+			],
+			"not": [
+				"코뿔소",
+				"원뿔",
+				"뿔 투구",
+				"뿔 갑옷"
+			]
+		},
+		{
+			"words": [
+				"코트",
+				"coat",
+				"양모",
+				"wool"
+			],
+			"add": [
+				"Survival_ArmorWarm"
+			],
+			"not": [
+				"페티코트"
+			]
+		}
+	],
+	"type_rules": [
+		{
+			"has_any": [
+				"Skyrim.esm|0x965B2"
+			],
+			"add": [
+				"AND_Ignore"
+			],
+			"reason": "방패 (ANDD 가이드: 방패/반지/목걸이에는 Ignore)",
+			"reason_en": "Shield (ANDD guide: Ignore for shields, rings, necklaces)"
+		},
+		{
+			"has_any": [
+				"Skyrim.esm|0x10CD09",
+				"Skyrim.esm|0x10CD0A"
+			],
+			"add": [
+				"AND_Ignore"
+			],
+			"reason": "반지/목걸이 (ANDD 가이드: 방패/반지/목걸이에는 Ignore)",
+			"reason_en": "Ring/necklace (ANDD guide: Ignore for shields, rings, necklaces)"
+		},
+		{
+			"has_all": [
+				"Skyrim.esm|0x6BBD2",
+				"Skyrim.esm|0x6C0EC"
+			],
+			"min_rating": 40,
+			"add": [
+				"ORF_Sturdy"
+			],
+			"reason": "중갑 몸통, 방어력 40 이상 (ORF 가이드)",
+			"reason_en": "Heavy cuirass, armor rating 40+ (ORF guide)"
+		},
+		{
+			"has_any": [
+				"Skyrim.esm|0x6BBE8"
+			],
+			"has_none": [
+				"Skyrim.esm|0x8F95B"
+			],
+			"add": [
+				"BM_LicensesClothingItem"
+			],
+			"reason": "천 옷인데 의복 판매 키워드 없음 (Licenses 의복 면허 대상)",
+			"reason_en": "Clothing without VendorItemClothing (Licenses clothing license)"
+		},
+		{
+			"has_any": [
+				"Skyrim.esm|0x6BBD3",
+				"Skyrim.esm|0x6BBD2"
+			],
+			"has_none": [
+				"Skyrim.esm|0x8F959"
+			],
+			"add": [
+				"BM_LicensesArmorItem"
+			],
+			"reason": "갑옷인데 갑옷 판매 키워드 없음 (Licenses 갑옷 면허 대상)",
+			"reason_en": "Armor without VendorItemArmor (Licenses armor license)"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x804",
+				"Advanced Nudity Detection.esp|0x849",
+				"SexLabAroused.esm|0x8E856",
+				"Outfit Recognition Framework.esp|0x81D",
+				"Advanced Nudity Detection.esp|0x81D",
+				"Advanced Nudity Detection.esp|0x84A",
+				"Advanced Nudity Detection.esp|0x839"
+			],
+			"also_any": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"ExposedNavel",
+				"ExposedGenitals",
+				"ExposedWaist"
+			],
+			"reason": "몸통 키워드가 있는 상의 조각: 배꼽/성기/허리는 드러남 (CAEKD 목록 방식)",
+			"reason_en": "Top piece with a body keyword: navel, genitals and waist exposed (as in CAEKD's list)"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x805",
+				"Advanced Nudity Detection.esp|0x81F",
+				"Advanced Nudity Detection.esp|0x80A",
+				"Advanced Nudity Detection.esp|0x828",
+				"SexLabAroused.esm|0x8EDC1",
+				"SexLabAroused.esm|0x8E857",
+				"SexLabAroused.esm|0x8F3F5",
+				"SexLabAroused.esm|0x8EDC3",
+				"Outfit Recognition Framework.esp|0x81E",
+				"Advanced Nudity Detection.esp|0x85F",
+				"Advanced Nudity Detection.esp|0x81E",
+				"Advanced Nudity Detection.esp|0x860",
+				"Advanced Nudity Detection.esp|0x85B",
+				"Advanced Nudity Detection.esp|0x820",
+				"Advanced Nudity Detection.esp|0x85C",
+				"Advanced Nudity Detection.esp|0x851",
+				"Advanced Nudity Detection.esp|0x829",
+				"Advanced Nudity Detection.esp|0x852",
+				"Advanced Nudity Detection.esp|0x83A",
+				"Advanced Nudity Detection.esp|0x83D",
+				"Advanced Nudity Detection.esp|0x84D",
+				"Advanced Nudity Detection.esp|0x808",
+				"Advanced Nudity Detection.esp|0x84E"
+			],
+			"also_any": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"ExposedNipples",
+				"ExposedNavel"
+			],
+			"reason": "몸통 키워드가 있는 하의 조각: 유두/배꼽은 드러남 (CAEKD 목록 방식)",
+			"reason_en": "Bottom piece with a body keyword: nipples/navel exposed (as in CAEKD's list)"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x839",
+				"Advanced Nudity Detection.esp|0x83B",
+				"Advanced Nudity Detection.esp|0x84A",
+				"Advanced Nudity Detection.esp|0x844"
+			],
+			"also_any": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"ExposedNipples"
+			],
+			"reason": "몸통 키워드가 있는데 가리지 못하는 옷: 드러남",
+			"reason_en": "Has a body keyword but covers nothing: exposed"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x83A",
+				"Advanced Nudity Detection.esp|0x83C",
+				"Advanced Nudity Detection.esp|0x83D",
+				"Advanced Nudity Detection.esp|0x860",
+				"Advanced Nudity Detection.esp|0x85C",
+				"Advanced Nudity Detection.esp|0x84E",
+				"Advanced Nudity Detection.esp|0x852",
+				"Advanced Nudity Detection.esp|0x840"
+			],
+			"also_any": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"ExposedGenitals"
+			],
+			"reason": "몸통 키워드가 있는데 가리지 못하는 옷: 드러남",
+			"reason_en": "Has a body keyword but covers nothing: exposed"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x825",
+				"Advanced Nudity Detection.esp|0x876"
+			],
+			"also_any": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"ExposedNipples",
+				"ExposedNavel",
+				"ExposedGenitals",
+				"ExposedWaist"
+			],
+			"reason": "몸통 키워드가 있는데 가리지 못하는 옷: 드러남",
+			"reason_en": "Has a body keyword but covers nothing: exposed"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x87A",
+				"Advanced Nudity Detection.esp|0x84B",
+				"Advanced Nudity Detection.esp|0x87C",
+				"Advanced Nudity Detection.esp|0x84C",
+				"Advanced Nudity Detection.esp|0x87B"
+			],
+			"also_any": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"ExposedNavelM",
+				"ExposedGenitalsM"
+			],
+			"reason": "몸통 키워드가 있는 상의 조각: 배꼽/성기는 드러남 (CAEKD 목록 방식)",
+			"reason_en": "Top piece with a body keyword: navel/genitals exposed (as in CAEKD's list)"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x890",
+				"Advanced Nudity Detection.esp|0x88D",
+				"Advanced Nudity Detection.esp|0x893",
+				"Advanced Nudity Detection.esp|0x882",
+				"Advanced Nudity Detection.esp|0x861",
+				"Advanced Nudity Detection.esp|0x892",
+				"Advanced Nudity Detection.esp|0x83E",
+				"Advanced Nudity Detection.esp|0x85D",
+				"Advanced Nudity Detection.esp|0x88F",
+				"Advanced Nudity Detection.esp|0x85E",
+				"Advanced Nudity Detection.esp|0x853",
+				"Advanced Nudity Detection.esp|0x883",
+				"Advanced Nudity Detection.esp|0x854",
+				"Advanced Nudity Detection.esp|0x891",
+				"Advanced Nudity Detection.esp|0x88E",
+				"Advanced Nudity Detection.esp|0x847",
+				"Advanced Nudity Detection.esp|0x880",
+				"Advanced Nudity Detection.esp|0x848"
+			],
+			"also_any": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"ExposedNipplesM",
+				"ExposedNavelM"
+			],
+			"reason": "몸통 키워드가 있는 하의 조각: 유두/배꼽은 드러남 (CAEKD 목록 방식)",
+			"reason_en": "Bottom piece with a body keyword: nipples/navel exposed (as in CAEKD's list)"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x87B",
+				"Advanced Nudity Detection.esp|0x898",
+				"Advanced Nudity Detection.esp|0x84C",
+				"Advanced Nudity Detection.esp|0x846"
+			],
+			"also_any": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"ExposedNipplesM"
+			],
+			"reason": "몸통 키워드가 있는데 가리지 못하는 옷: 드러남",
+			"reason_en": "Has a body keyword but covers nothing: exposed"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x891",
+				"Advanced Nudity Detection.esp|0x895",
+				"Advanced Nudity Detection.esp|0x88E",
+				"Advanced Nudity Detection.esp|0x83E",
+				"Advanced Nudity Detection.esp|0x85E",
+				"Advanced Nudity Detection.esp|0x854",
+				"Advanced Nudity Detection.esp|0x842",
+				"Advanced Nudity Detection.esp|0x848"
+			],
+			"also_any": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"ExposedGenitalsM"
+			],
+			"reason": "몸통 키워드가 있는데 가리지 못하는 옷: 드러남",
+			"reason_en": "Has a body keyword but covers nothing: exposed"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x887",
+				"Advanced Nudity Detection.esp|0x881"
+			],
+			"also_any": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"ExposedNipplesM",
+				"ExposedNavelM",
+				"ExposedGenitalsM"
+			],
+			"reason": "몸통 키워드가 있는데 가리지 못하는 옷: 드러남",
+			"reason_en": "Has a body keyword but covers nothing: exposed"
+		},
+		{
+			"has_any": [
+				"Skyrim.esm|0x6BBE8"
+			],
+			"has_none": [
+				"Skyrim.esm|0x8F95B"
+			],
+			"add": [
+				"VendorItemClothing"
+			],
+			"reason": "천 옷인데 의복 판매 키워드 없음 (옷 상인에게 팔 수 있게)",
+			"reason_en": "Clothing without VendorItemClothing (so clothing merchants buy it)"
+		},
+		{
+			"has_any": [
+				"Skyrim.esm|0x6BBD3",
+				"Skyrim.esm|0x6BBD2"
+			],
+			"has_none": [
+				"Skyrim.esm|0x8F959"
+			],
+			"add": [
+				"VendorItemArmor"
+			],
+			"reason": "갑옷인데 갑옷 판매 키워드 없음 (갑옷 상인에게 팔 수 있게)",
+			"reason_en": "Armor without VendorItemArmor (so armor merchants buy it)"
+		},
+		{
+			"has_any": [
+				"Skyrim.esm|0x10CD09",
+				"Skyrim.esm|0x10CD0A",
+				"Skyrim.esm|0x10CD08"
+			],
+			"has_none": [
+				"Skyrim.esm|0x8F95A"
+			],
+			"add": [
+				"VendorItemJewelry"
+			],
+			"reason": "반지/목걸이/서클릿인데 장신구 판매 키워드 없음 (장신구 상인에게 팔 수 있게)",
+			"reason_en": "Ring, necklace or circlet without VendorItemJewelry (so jewelry merchants buy it)"
+		},
+		{
+			"has_any": [
+				"Skyrim.esm|0x10CD09",
+				"Skyrim.esm|0x10CD0A"
+			],
+			"has_none": [
+				"Skyrim.esm|0x8F95A"
+			],
+			"add": [
+				"BM_LicensesJewelryItem"
+			],
+			"reason": "반지/목걸이인데 장신구 판매 키워드 없음 (Licenses 장신구 대상)",
+			"reason_en": "Ring or necklace without VendorItemJewelry (Licenses jewelry item)"
+		},
+		{
+			"has_all": [
+				"Outfit Recognition Framework.esp|0x816",
+				"Outfit Recognition Framework.esp|0xAF1"
+			],
+			"add": [
+				"Survival_BodyAndHead"
+			],
+			"reason": "후드 달린 로브: 몸과 머리를 함께 덮음",
+			"reason_en": "Hooded robe: covers body and head"
+		},
+		{
+			"has_any": [
+				"Skyrim.esm|0x6BBDB",
+				"Skyrim.esm|0x6BBDD",
+				"Skyrim.esm|0x6BBDF"
+			],
+			"add": [
+				"ORF_Leather"
+			],
+			"reason": "가죽 재질",
+			"reason_en": "Leather material"
+		},
+		{
+			"has_any": [
+				"Skyrim.esm|0x10CD09",
+				"Skyrim.esm|0x10CD0A",
+				"Skyrim.esm|0x10CD08"
+			],
+			"has_none": [
+				"Skyrim.esm|0x6BBE9"
+			],
+			"add": [
+				"ArmorJewelry"
+			],
+			"reason": "반지/목걸이/서클릿인데 장신구 표시 없음",
+			"reason_en": "Ring, necklace or circlet without ArmorJewelry"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x82A",
+				"Advanced Nudity Detection.esp|0x843"
+			],
+			"has_none": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"CoveredNipples"
+			],
+			"reason": "몸통 키워드가 없는 가리는 조각: Covered가 있어야 PASH가 가린 것으로 봄",
+			"reason_en": "A covering piece without a body keyword: PASH needs Covered to treat it as covering"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x82C",
+				"Advanced Nudity Detection.esp|0x83F"
+			],
+			"has_none": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"CoveredGenitals"
+			],
+			"reason": "몸통 키워드가 없는 가리는 조각: Covered가 있어야 PASH가 가린 것으로 봄",
+			"reason_en": "A covering piece without a body keyword: PASH needs Covered to treat it as covering"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x897",
+				"Advanced Nudity Detection.esp|0x845"
+			],
+			"has_none": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"CoveredNipplesM"
+			],
+			"reason": "몸통 키워드가 없는 가리는 조각: Covered가 있어야 PASH가 가린 것으로 봄",
+			"reason_en": "A covering piece without a body keyword: PASH needs Covered to treat it as covering"
+		},
+		{
+			"has_any": [
+				"Advanced Nudity Detection.esp|0x894",
+				"Advanced Nudity Detection.esp|0x841"
+			],
+			"has_none": [
+				"Skyrim.esm|0x6C0EC",
+				"Skyrim.esm|0xA8657"
+			],
+			"add": [
+				"CoveredGenitalsM"
+			],
+			"reason": "몸통 키워드가 없는 가리는 조각: Covered가 있어야 PASH가 가린 것으로 봄",
+			"reason_en": "A covering piece without a body keyword: PASH needs Covered to treat it as covering"
+		}
+	],
+	"opposites": [
+		[
+			"CoveredNipples",
+			"ExposedNipples"
+		],
+		[
+			"CoveredNavel",
+			"ExposedNavel"
+		],
+		[
+			"CoveredGenitals",
+			"ExposedGenitals"
+		],
+		[
+			"CoveredWaist",
+			"ExposedWaist"
+		],
+		[
+			"CoveredNipplesM",
+			"ExposedNipplesM"
+		],
+		[
+			"CoveredNavelM",
+			"ExposedNavelM"
+		],
+		[
+			"CoveredGenitalsM",
+			"ExposedGenitalsM"
+		],
+		[
+			"CoveredWaistM",
+			"ExposedWaistM"
+		]
+	]
+}

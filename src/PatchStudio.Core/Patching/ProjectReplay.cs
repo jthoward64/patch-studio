@@ -46,7 +46,8 @@ public static class ProjectReplay
                     {
                         if (records(record) is { } context)
                         {
-                            foreach (var trait in found.Recipe.TraitsFor(context))
+                            // a Recipe may suggest Traits of patchers that are not installed
+                            foreach (var trait in found.Recipe.TraitsFor(context).Where(t => sessions.FindTrait(t) is not null))
                             {
                                 Apply(traits, sessions, record, trait, recipe.Recipe);
                             }

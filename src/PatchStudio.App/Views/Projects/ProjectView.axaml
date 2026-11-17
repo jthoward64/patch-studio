@@ -35,7 +35,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </ContentControl.DataTemplates>
         </ContentControl>
         <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
-        <Grid Grid.Column="2" RowDefinitions="2*,12,3*">
+        <Grid Grid.Column="2" RowDefinitions="3*,12,2*">
           <ContentControl Content="{Binding Traits}">
             <ContentControl.DataTemplates>
               <DataTemplate DataType="tvm:TraitsViewModel"><tv:TraitsView /></DataTemplate>

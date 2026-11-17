@@ -29,8 +29,7 @@ public static class TraitStates
     /// <param name="modlist">Resolves keywords named by editor ID.</param>
     public static IReadOnlyList<TraitState> For(PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist)
     {
-        var edits = replay.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
-        var effective = records.Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, edits[r.FormKey]), modlist)).ToList();
+        var effective = Effective(replay, records, modlist);
         var states = new List<TraitState>();
         foreach (var trait in sessions.Traits)
         {
@@ -44,5 +43,12 @@ public static class TraitStates
             }
         }
         return states;
+    }
+
+    /// <summary>The records as the project's Edits leave them.</summary>
+    public static IReadOnlyList<IRecordContext> Effective(ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist)
+    {
+        var edits = replay.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
+        return [.. records.Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, edits[r.FormKey]), modlist))];
     }
 }

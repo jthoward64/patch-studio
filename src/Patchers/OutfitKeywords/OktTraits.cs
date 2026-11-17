@@ -1,0 +1,57 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Patchers.Kit;
+
+namespace PatchStudio.Patchers.OutfitKeywords;
+
+internal static class OktTraits
+{
+    private static readonly IReadOnlySet<string> Armor = new HashSet<string> { "Armor" };
+
+    /// <summary>A Trait per loaded keyword of the groups this patcher owns; opposites exclude each other.</summary>
+    public static IReadOnlyList<ITrait> Build(Catalog catalog, IReadOnlyDictionary<string, OktKeyword> keywords, IModlistContext modlist)
+    {
+        var opposite = new Dictionary<string, (string Group, string Other)>(StringComparer.Ordinal);
+        foreach (var pair in catalog.Opposites.Where(p => p.Count == 2))
+        {
+            opposite[pair[0]] = ($"{pair[0]}/{pair[1]}", pair[1]);
+            opposite[pair[1]] = ($"{pair[0]}/{pair[1]}", pair[0]);
+        }
+        var prefixes = catalog.Groups.ToDictionary(g => g.Name, g => SharedPrefix(g.Keywords.Select(k => k.EditorId)));
+        return
+        [
+            .. keywords.Values.Where(k => k.Owned && k.Form is not null).Select(k =>
+            {
+                var (group, other) = opposite.GetValueOrDefault(k.EditorId);
+                FormKey[] others = other is not null && keywords.TryGetValue(other, out var o) && o.Form is { } form ? [form] : [];
+                return new KeywordTrait(
+                    new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), k.Group.Name, group),
+                    k.Form!.Value,
+                    Armor,
+                    others);
+            }),
+        ];
+    }
+
+    private static string? Description(OktKeyword keyword, IModlistContext modlist)
+    {
+        var notes = (keyword.Entry.IfLoaded ?? [])
+            .Where(n => n.Note is not null && modlist.IsActive(ModKey.FromFileName(n.Plugin)))
+            .Select(n => n.Note);
+        var text = string.Join(' ', new[] { keyword.Entry.Note }.OfType<string>().Concat(notes));
+        return text.Length == 0 ? keyword.EditorId : $"{text} ({keyword.EditorId})";
+    }
+
+    // "AND_" when most of a group's editor IDs start with it, so names read "Bra" under "ANDD Female"
+    private static string SharedPrefix(IEnumerable<string> editorIds)
+    {
+        var ids = editorIds.ToList();
+        var top = ids.Where(i => i.Contains('_', StringComparison.Ordinal))
+            .GroupBy(i => i[..(i.IndexOf('_', StringComparison.Ordinal) + 1)])
+            .MaxBy(g => g.Count());
+        return top is not null && top.Count() * 2 > ids.Count ? top.Key : "";
+    }
+}

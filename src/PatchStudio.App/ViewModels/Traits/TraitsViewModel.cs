@@ -44,6 +44,12 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
+    public IReadOnlyList<RecipeRowViewModel> Recipes
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
     public bool Empty
     {
         get;
@@ -51,10 +57,13 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     } = true;
 
     /// <param name="states">The Traits for the selection.</param>
+    /// <param name="recipes">The Recipes that would change the selection.</param>
+    /// <param name="displayName">A Trait's display name from its qualified name.</param>
     /// <param name="selected">How many records are selected.</param>
-    public void Show(IReadOnlyList<TraitState> states, int selected)
+    public void Show(IReadOnlyList<TraitState> states, IReadOnlyList<RecipeState> recipes, Func<string, string> displayName, int selected)
     {
         Summary = selected == 0 ? null : Formats.Format(Formats.TraitsSelection, selected);
+        Recipes = [.. recipes.Select(r => new RecipeRowViewModel(r, displayName, _act))];
         _rows = [.. states.Select(s => new TraitRowViewModel(s, _act))];
         Rebuild();
     }

@@ -15,6 +15,17 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock Text="{x:Static res:Strings.TraitsTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
       </DockPanel>
       <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.TraitsFilter}" AutomationProperties.Name="{x:Static res:Strings.TraitsFilter}" />
+      <ItemsControl ItemsSource="{Binding Recipes}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:RecipeRowViewModel">
+            <Button Content="{Binding Title}" Command="{Binding Apply}" ToolTip.Tip="{Binding Details}" Margin="0,0,8,4"
+                    AutomationProperties.Name="{Binding Title}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
     </StackPanel>
     <Panel>
       <TextBlock Text="{x:Static res:Strings.TraitsEmpty}" Opacity="0.6" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center"

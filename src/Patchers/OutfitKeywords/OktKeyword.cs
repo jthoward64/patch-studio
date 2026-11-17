@@ -1,0 +1,53 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Globalization;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+
+namespace PatchStudio.Patchers.OutfitKeywords;
+
+/// <summary>A catalogue keyword as this load order has it.</summary>
+/// <param name="EditorId">Its editor ID, which the catalogue's rules name it by.</param>
+/// <param name="Trait">The qualified name of the Trait that adds it.</param>
+/// <param name="Form">The keyword; null when no loaded plugin defines it.</param>
+/// <param name="Group">The catalogue group it is listed in first.</param>
+/// <param name="Entry">Its catalogue entry.</param>
+internal sealed record OktKeyword(string EditorId, string Trait, FormKey? Form, CatalogGroup Group, CatalogKeyword Entry)
+{
+    // groups the Vanilla patcher offers already, so their keywords are its Traits
+    private static readonly HashSet<string> VanillaGroups = ["Vanilla", "Survival"];
+
+    public bool Owned => !VanillaGroups.Contains(Group.Name);
+
+    /// <summary>Every catalogue keyword by editor ID; one listed in two groups is kept once.</summary>
+    public static IReadOnlyDictionary<string, OktKeyword> Resolve(Catalog catalog, IModlistContext modlist, string patcherId)
+    {
+        var keywords = new Dictionary<string, OktKeyword>(StringComparer.Ordinal);
+        foreach (var group in catalog.Groups)
+        {
+            foreach (var entry in group.Keywords)
+            {
+                var owner = VanillaGroups.Contains(group.Name) ? "vanilla" : patcherId;
+                keywords.TryAdd(entry.EditorId, new OktKeyword(entry.EditorId, $"{owner}:{entry.EditorId}", Loaded(entry, group, modlist), group, entry));
+            }
+        }
+        return keywords;
+    }
+
+    /// <summary>A <c>Plugin|0xID</c> reference as the catalogue's type rules write it.</summary>
+    public static FormKey? Parse(string reference) =>
+        reference.Split('|') is [var plugin, var id] && uint.TryParse(id.Replace("0x", "", StringComparison.OrdinalIgnoreCase), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var local)
+            ? new FormKey(ModKey.FromFileName(plugin), local)
+            : null;
+
+    private static FormKey? Loaded(CatalogKeyword entry, CatalogGroup group, IModlistContext modlist)
+    {
+        if (entry.Runtime)
+        {
+            return modlist.FindKeyword(entry.EditorId);
+        }
+        var form = entry.FormId is { } id ? Parse($"{entry.Plugin ?? group.Plugin}|{id}") : null;
+        return form is { } key && modlist.KeywordEditorId(key) is not null ? key : null;
+    }
+}

@@ -22,6 +22,7 @@ internal static class Formats
     public static readonly CompositeFormat PluginMissing = CompositeFormat.Parse(Strings.PluginMissing);
     public static readonly CompositeFormat PluginUnreadable = CompositeFormat.Parse(Strings.PluginUnreadable);
     public static readonly CompositeFormat PluginMasterNotLoaded = CompositeFormat.Parse(Strings.PluginMasterNotLoaded);
+    public static readonly CompositeFormat RecipeSummary = CompositeFormat.Parse(Strings.RecipeSummary);
     public static readonly CompositeFormat TraitsSelection = CompositeFormat.Parse(Strings.TraitsSelection);
     public static readonly CompositeFormat ProjectProblems = CompositeFormat.Parse(Strings.ProjectProblems);
     public static readonly CompositeFormat ExportPlanWriter = CompositeFormat.Parse(Strings.ExportPlanWriter);

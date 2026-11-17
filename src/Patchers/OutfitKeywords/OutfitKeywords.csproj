@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Keywords.json is Outfit Keyword Tagger 1.9.1's catalogue, MIT licensed -->
+    <EmbeddedResource Include="Data/Keywords.json" LogicalName="Keywords.json" />
+    <None Include="Data/Keywords.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

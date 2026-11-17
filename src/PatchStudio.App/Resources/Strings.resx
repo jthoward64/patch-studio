@@ -441,4 +441,10 @@
   <data name="RecordsPlugin" xml:space="preserve">
     <value>Plugin</value>
   </data>
+  <data name="RecordsSameMeshes" xml:space="preserve">
+    <value>Same meshes</value>
+  </data>
+  <data name="RecordsSameMeshesTip" xml:space="preserve">
+    <value>Only records built from the same meshes as the selection; select them all with Ctrl+A</value>
+  </data>
 </root>

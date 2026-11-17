@@ -43,4 +43,11 @@ internal sealed class Fallout4RecordReader : IRecordReader
 
     public IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record) =>
         record is IFormListGetter list ? [.. list.Items.Select(i => i.FormKey)] : [];
+
+    public string? Meshes(IMajorRecordGetter record) => record switch
+    {
+        IArmorGetter a => a.Armatures.Count == 0 ? null : string.Join(',', a.Armatures.Select(m => m.ArmorAddon.FormKey.ToString()).Order(StringComparer.Ordinal)),
+        IModeledGetter { Model.File: { } file } => file,
+        _ => null,
+    };
 }

@@ -23,11 +23,18 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="kinds">The types to choose from.</param>
     /// <param name="initial">The type shown first.</param>
     /// <param name="read">Reads, or returns the cached, records of a type.</param>
-    public RecordListViewModel(IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read)
+    /// <param name="sameMeshes">The records of a type built from the same meshes as some of them.</param>
+    public RecordListViewModel(
+        IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read,
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlySet<FormKey>>> sameMeshes)
     {
         Kinds = kinds;
+        var meshes = this.WhenAnyValue(l => l.SameMeshesOnly)
+            .Select(on => on && Kind is { } kind && SelectedRows.Count > 0
+                ? Observable.FromAsync(() => sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)])).Select(s => (IReadOnlySet<FormKey>?)s)
+                : Observable.Return<IReadOnlySet<FormKey>?>(null));
         var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
-            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), Matching);
+            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), Observable.Switch(meshes), Matching);
         _subscriptions.Add(_rows.Connect()
             .AutoRefresh(r => r.Changes)
             .Filter(filters)
@@ -86,6 +93,13 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
+    /// <summary>Only records built from the same meshes as the selection when this was turned on.</summary>
+    public bool SameMeshesOnly
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Only records the project changes.</summary>
     public bool ChangedOnly
     {
@@ -137,8 +151,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _rows.Dispose();
     }
 
-    private static Func<RecordRowViewModel, bool> Matching(string search, bool changedOnly, PluginChoice? plugin) => row =>
+    private static Func<RecordRowViewModel, bool> Matching(string search, bool changedOnly, PluginChoice? plugin, IReadOnlySet<FormKey>? meshes) => row =>
         (search.Length == 0 || row.Matches(search))
+        && (meshes is null || meshes.Contains(row.Record.FormKey))
         && (!changedOnly || row.Changes is not null)
         && (plugin?.Plugin is not { } only || row.Record.Origin == only);
 
@@ -156,6 +171,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                 .Select(g => new PluginChoice(g.Key, Formats.Format(Formats.RecordsPluginChoice, g.Key.FileName.String, g.Count()))),
         ];
         Plugin = all;
+        SameMeshesOnly = false;
         _rows.Edit(rows =>
         {
             rows.Clear();

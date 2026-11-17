@@ -47,4 +47,11 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record) =>
         record is IFormListGetter list ? [.. list.Items.Select(i => i.FormKey)] : [];
+
+    public string? Meshes(IMajorRecordGetter record) => record switch
+    {
+        IArmorGetter a => a.Armature.Count == 0 ? null : string.Join(',', a.Armature.Select(l => l.FormKey.ToString()).Order(StringComparer.Ordinal)),
+        IModeledGetter { Model.File: var file } => file.DataRelativePath.Path,
+        _ => null,
+    };
 }

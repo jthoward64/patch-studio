@@ -56,7 +56,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), project, patchers));
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
             var kinds = RecordKinds.For(game);
-            Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync);
+            Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync);
             Inspector = new InspectorViewModel(InspectAsync);
             Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe());
             Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
@@ -294,6 +294,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             return RecordInspector.Read(
                 session.Records.Data, kind, record, session.Layers(record.FormKey, Strings.RuntimeLayer, Strings.EditsLayer), session.Modlist.KeywordEditorId);
         }).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlySet<FormKey>> SameMeshesAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        return await Task.Run(() => SameMeshes.As(session.Records, kind, records)).ConfigureAwait(false);
     }
 
     private async Task<RecordCatalog> ReadAsync(RecordKind kind)

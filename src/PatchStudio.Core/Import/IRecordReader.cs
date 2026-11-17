@@ -18,4 +18,7 @@ internal interface IRecordReader
 
     /// <summary>A form list's forms; empty for other records.</summary>
     IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record);
+
+    /// <summary>What the record is built from: an armor's addons, another item's model; null when it has none.</summary>
+    string? Meshes(IMajorRecordGetter record);
 }

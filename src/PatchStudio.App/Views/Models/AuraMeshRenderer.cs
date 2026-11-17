@@ -161,9 +161,20 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         _view.RequestNextFrameRendering();
     }
 
-    private void Pressed(object? sender, PointerPressedEventArgs e) => _drag = e.GetPosition(_view);
+    private void Pressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(_view).Properties.IsLeftButtonPressed)
+        {
+            _drag = e.GetPosition(_view);
+            e.Pointer.Capture(_view);
+        }
+    }
 
-    private void Released(object? sender, PointerReleasedEventArgs e) => _drag = null;
+    private void Released(object? sender, PointerReleasedEventArgs e)
+    {
+        _drag = null;
+        e.Pointer.Capture(null);
+    }
 
     private void Moved(object? sender, PointerEventArgs e)
     {

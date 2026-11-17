@@ -3,6 +3,7 @@
 
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
@@ -15,25 +16,33 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
     private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
+    private readonly Subject<ModelFile?> _draws = new();
+    private string? _listError;
 
     /// <param name="files">The meshes a record is drawn from.</param>
     /// <param name="draw">A mesh's shapes with their textures.</param>
     public Mesh3DViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> files, Func<ModelFile, Task<IReadOnlyList<RenderPart>>> draw)
     {
         var lists = _requests.Requests.Select(r => Observable.FromAsync(() => files(r.Kind, r.Record))
-            .Catch((Exception e) => Observable.Return<IReadOnlyList<ModelFile>>([])));
+            .Select(f => (Files: f, Error: (string?)null))
+            .Catch((Exception e) => Observable.Return<(IReadOnlyList<ModelFile> Files, string? Error)>(([], e.Message))));
         _subscriptions.Add(Observable.Switch(lists).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(f =>
         {
-            Files = f;
-            Selected = f.Count > 0 ? f[0] : null;
-            if (f.Count == 0)
+            _listError = f.Error;
+            Files = f.Files;
+            Selected = f.Files.Count > 0 ? f.Files[0] : null;
+            if (f.Files.Count == 0)
             {
-                (Parts, Message) = ([], Strings.ModelNone);
+                _draws.OnNext(null);
             }
         }));
-        var drawings = this.WhenAnyValue(m => m.Selected).Where(f => f is not null).Select(f => Observable.FromAsync(() => draw(f!))
-            .Select(parts => (Parts: parts, Error: (string?)null))
-            .Catch((Exception e) => Observable.Return<(IReadOnlyList<RenderPart> Parts, string? Error)>(([], e.Message))));
+        _subscriptions.Add(this.WhenAnyValue(m => m.Selected).Skip(1).Subscribe(_draws.OnNext));
+        // no mesh is a drawing too, so it replaces a draw still running for the record before
+        var drawings = _draws.Select(f => f is null
+            ? Observable.Return<(IReadOnlyList<RenderPart> Parts, string? Error)>(([], _listError))
+            : Observable.FromAsync(() => draw(f))
+                .Select(parts => (Parts: parts, Error: (string?)null))
+                .Catch((Exception e) => Observable.Return<(IReadOnlyList<RenderPart> Parts, string? Error)>(([], e.Message))));
         _subscriptions.Add(Observable.Switch(drawings).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(d =>
         {
             Parts = d.Parts;
@@ -81,5 +90,6 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
     {
         _subscriptions.Dispose();
         _requests.Dispose();
+        _draws.Dispose();
     }
 }

@@ -19,6 +19,7 @@ internal sealed partial class Mesh3DView : UserControl
         InitializeComponent();
         _renderer = MeshRenderers.For(Scene);
         DataContextChanged += (_, _) => Attach(DataContext as Mesh3DViewModel);
+        AttachedToVisualTree += (_, _) => Attach(DataContext as Mesh3DViewModel);
         DetachedFromVisualTree += (_, _) => Attach(null);
     }
 

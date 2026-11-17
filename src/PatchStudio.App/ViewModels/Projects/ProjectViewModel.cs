@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
@@ -33,6 +34,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private IReadOnlyList<ProjectAction> _saved;
     private readonly Subject<Unit> _changed = new();
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _thumbnails = [];
+    private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _textures = [];
 
     /// <param name="path">The project file, if saved.</param>
     /// <param name="project">The project as loaded.</param>
@@ -350,37 +352,38 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         var session = await _session!.ConfigureAwait(false);
         var parts = await Task.Run(() => ModelAssets.Geometry(session, file)).ConfigureAwait(false);
-        var rendered = new List<RenderPart>();
-        foreach (var part in parts)
+        return await Task.WhenAll(parts.Select(async part =>
         {
-            var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? await Texture(d).ConfigureAwait(false) : null;
-            var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? await Texture(n).ConfigureAwait(false) : null;
-            rendered.Add(new RenderPart(part, diffuse, normal));
-        }
-        return rendered;
+            var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(d) : Task.FromResult<DdsImage?>(null);
+            var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? DrawnTexture(n) : Task.FromResult<DdsImage?>(null);
+            return new RenderPart(part, await diffuse.ConfigureAwait(false), await normal.ConfigureAwait(false));
+        })).ConfigureAwait(false);
+    }
 
-        // a missing or unreadable texture leaves the shape untextured
-        async Task<DdsImage?> Texture(string path)
+    // a texture that is missing or does not decode, for whatever reason, leaves its shape untextured
+    [SuppressMessage("Design", "CA1031", Justification = "Third-party texture data can fail to decode in any way; the shape is drawn without it")]
+    private async Task<DdsImage?> DrawnTexture(string path)
+    {
+        try
         {
-            try
-            {
-                return await TextureAsync(path, 1024).ConfigureAwait(false);
-            }
-            catch (Exception e) when (e is NotSupportedException or InvalidDataException or IOException)
-            {
-                return null;
-            }
+            return await TextureAsync(path, 1024).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            return null;
         }
     }
 
     // thumbnails repeat across shapes and records, so each is decoded once while few are kept
     private Task<DdsImage?> TextureAsync(string path, int maxSize)
     {
-        if (_thumbnails.Count > 512)
+        // thumbnails are small and many; textures for the 3D view are 64 times larger, so few are kept
+        var (cache, limit) = maxSize <= 256 ? (_thumbnails, 512) : (_textures, 48);
+        if (cache.Count > limit)
         {
-            _thumbnails.Clear();
+            cache.Clear();
         }
-        return _thumbnails.GetOrAdd((path.ToUpperInvariant(), maxSize), async key =>
+        return cache.GetOrAdd((path.ToUpperInvariant(), maxSize), async key =>
         {
             var session = await _session!.ConfigureAwait(false);
             return await Task.Run(() => ModelAssets.Texture(session, path, maxSize)).ConfigureAwait(false);

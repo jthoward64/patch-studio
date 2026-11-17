@@ -6,7 +6,7 @@ using System.IO.Compression;
 namespace PatchStudio.Core.Modlists.Archives;
 
 /// <summary>A texture in a DX10 BA2: its size, mip levels, DXGI format, and the chunks holding its mips in order.</summary>
-internal sealed record Ba2Texture(int Width, int Height, int Mips, uint Format, IReadOnlyList<Ba2Chunk> Chunks)
+internal sealed record Ba2Texture(int Width, int Height, int Mips, uint Format, bool Cubemap, IReadOnlyList<Ba2Chunk> Chunks)
 {
     private const uint Dx10 = 0x30315844; // "DX10"
 
@@ -23,7 +23,7 @@ internal sealed record Ba2Texture(int Width, int Height, int Mips, uint Format, 
         var width = reader.ReadUInt16();
         var mips = reader.ReadByte();
         var format = reader.ReadByte();
-        reader.ReadUInt16();
+        var cubemap = (reader.ReadUInt16() & 1) != 0;
         var chunks = new List<Ba2Chunk>(chunkCount);
         for (var i = 0; i < chunkCount; i++)
         {
@@ -35,7 +35,7 @@ internal sealed record Ba2Texture(int Width, int Height, int Mips, uint Format, 
             reader.ReadUInt32(); // 0xBAADF00D
             chunks.Add(new Ba2Chunk(offset, packed, size));
         }
-        return new Ba2Texture(width, height, Math.Max((int)mips, 1), format, chunks);
+        return new Ba2Texture(width, height, Math.Max((int)mips, 1), format, cubemap, chunks);
     }
 
     /// <summary>The texture as a DDS file with a DX10 header, its chunks unpacked.</summary>
@@ -57,11 +57,12 @@ internal sealed record Ba2Texture(int Width, int Height, int Mips, uint Format, 
             writer.Write(0x4);
             writer.Write(Dx10);
             writer.Write(new byte[20]);
-            writer.Write(0x1000 | (Mips > 1 ? 0x8 | 0x400000 : 0));
-            writer.Write(new byte[16]);
+            writer.Write(0x1000 | (Mips > 1 || Cubemap ? 0x8 : 0) | (Mips > 1 ? 0x400000 : 0));
+            writer.Write(Cubemap ? 0x200 | 0xFC00 : 0); // a cubemap with all six faces
+            writer.Write(new byte[12]);
             writer.Write(Format);
             writer.Write(3); // a 2D texture
-            writer.Write(0);
+            writer.Write(Cubemap ? 0x4 : 0);
             writer.Write(1);
             writer.Write(0);
         }

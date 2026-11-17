@@ -26,6 +26,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 {
     private readonly Task<ProjectSession>? _session;
     private readonly CompositeDisposable _subscriptions = [];
+    private IReadOnlyList<ProjectAction> _saved;
     private readonly Subject<Unit> _changed = new();
 
     /// <param name="path">The project file, if saved.</param>
@@ -37,6 +38,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         Path = path;
         Project = project;
+        _saved = project.Actions;
         ReadOnly = readOnly;
         var modlist = library.Find(project.ModlistId);
         ModlistName = modlist?.Name;
@@ -69,7 +71,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                 .Select(rows => Observable.FromAsync(() => SelectionStatesAsync(Records.Kind, rows)).Select(s => (s.Traits, s.Recipes, rows.Count)));
             _subscriptions.Add(Observable.Switch(states)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(s => Traits.Show(s.Traits, s.Recipes, DisplayName, s.Count), e => Problems = e.Message));
+                .Subscribe(s => Traits.Show(s.Traits, s.Recipes, TraitDisplayName, s.Count), e => Problems = e.Message));
         }
     }
 
@@ -135,6 +137,24 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Whether the actions differ from the file's.</summary>
+    public bool IsDirty
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>What the window and prompts call the project.</summary>
+    public string DisplayName => Path is { } saved ? System.IO.Path.GetFileNameWithoutExtension(saved) : ModlistName ?? Strings.UntitledProject;
+
+    /// <summary>Records that the project as it stands is what the file holds.</summary>
+    public void MarkSaved()
+    {
+        _saved = Project.Actions;
+        IsDirty = false;
+        this.RaisePropertyChanged(nameof(DisplayName));
+    }
+
     public bool CanRedo
     {
         get;
@@ -192,6 +212,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private void Refresh(ReplayResult replay)
     {
         var session = Session!;
+        IsDirty = !session.Project.Actions.SequenceEqual(_saved);
         CanUndo = session.CanUndo;
         CanRedo = session.CanRedo;
         string[] problems =
@@ -231,7 +252,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         await Act.Execute(ManualEdits.Clear(Session!.Replay, records));
     }
 
-    private string DisplayName(string trait) => Session?.Patchers.FindTrait(trait)?.Trait.Info.DisplayName ?? trait;
+    private string TraitDisplayName(string trait) => Session?.Patchers.FindTrait(trait)?.Trait.Info.DisplayName ?? trait;
 
     private async Task<(IReadOnlyList<TraitState> Traits, IReadOnlyList<RecipeState> Recipes)> SelectionStatesAsync(
         RecordKind? kind, IReadOnlyList<RecordRowViewModel> rows)

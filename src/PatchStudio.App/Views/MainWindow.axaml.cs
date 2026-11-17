@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -18,9 +19,12 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 {
     private static readonly FilePickerFileType ProjectFiles = new(Strings.ProjectFileType) { Patterns = ["*" + ProjectFile.Extension] };
 
+    private bool _closing;
+
     public MainWindow()
     {
         InitializeComponent();
+        Closing += AskBeforeClosing;
         this.WhenActivated(disposables =>
         {
             disposables(ViewModel!.ShowModlists.RegisterHandler(async context =>
@@ -28,6 +32,8 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 await new ModlistsWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
                 context.SetOutput(Unit.Default);
             }));
+            disposables(ViewModel.AskToSave.RegisterHandler(async context =>
+                context.SetOutput(await new SaveChangesWindow(context.Input).ShowDialog<bool?>(this).ConfigureAwait(true))));
             disposables(ViewModel.ShowExport.RegisterHandler(async context =>
             {
                 await new ExportWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
@@ -51,5 +57,20 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 context.SetOutput(picked?.TryGetLocalPath());
             }));
         });
+    }
+
+    // a closing window cannot wait, so cancel, ask, then close again
+    private async void AskBeforeClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (_closing || ViewModel?.Project is not { IsDirty: true })
+        {
+            return;
+        }
+        e.Cancel = true;
+        if (await ViewModel.ResolveUnsavedAsync().ConfigureAwait(true))
+        {
+            _closing = true;
+            Close();
+        }
     }
 }

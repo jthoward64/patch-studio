@@ -40,6 +40,15 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public string PatcherSummary { get; }
 
+    public string Title
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = "PatchStudio";
+
+    /// <summary>Asks the user whether to save a project's changes; null to cancel, true to save, false to discard.</summary>
+    public Interaction<string, bool?> AskToSave { get; } = new();
+
     public string? Status
     {
         get;
@@ -54,6 +63,39 @@ internal sealed class MainWindowViewModel : ReactiveObject
             var previous = field;
             this.RaiseAndSetIfChanged(ref field, value);
             previous?.Dispose();
+            _title?.Dispose();
+            _title = null;
+            if (value is null)
+            {
+                Title = "PatchStudio";
+            }
+            else
+            {
+                _title = value.WhenAnyValue(p => p.IsDirty, p => p.DisplayName, (dirty, name) => Formats.Format(Formats.WindowTitle, name, dirty ? " *" : ""))
+                    .Subscribe(t => Title = t);
+            }
+        }
+    }
+
+    private IDisposable? _title;
+
+    /// <summary>Saves or discards unsaved changes as the user chooses.</summary>
+    /// <returns>False when the user cancels.</returns>
+    public async Task<bool> ResolveUnsavedAsync()
+    {
+        if (Project is not { IsDirty: true } project)
+        {
+            return true;
+        }
+        switch (await AskToSave.Handle(Formats.Format(Formats.UnsavedMessage, project.DisplayName)).ConfigureAwait(true))
+        {
+            case null:
+                return false;
+            case true:
+                await SaveAsync(saveAs: false).ConfigureAwait(true);
+                return !project.IsDirty;
+            default:
+                return true;
         }
     }
 
@@ -95,6 +137,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     private async Task NewProjectAsync()
     {
+        if (!await ResolveUnsavedAsync().ConfigureAwait(true))
+        {
+            return;
+        }
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         if (await ChooseModlist.Handle(new ModlistPickerViewModel(library)).ConfigureAwait(true) is { } modlist)
         {
@@ -104,6 +150,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     private async Task OpenProjectAsync()
     {
+        if (!await ResolveUnsavedAsync().ConfigureAwait(true))
+        {
+            return;
+        }
         if (await PickProjectToOpen.Handle(Unit.Default).ConfigureAwait(true) is not { } path)
         {
             return;
@@ -132,6 +182,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             ProjectFile.Save(path, project.Project);
             project.Path = path;
+            project.MarkSaved();
         }
     }
 }

@@ -354,4 +354,22 @@
   <data name="BaselineProblems" xml:space="preserve">
     <value>{0} rules not reproduced: {1}</value>
   </data>
+  <data name="UnsavedTitle" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="UnsavedMessage" xml:space="preserve">
+    <value>{0} has changes that are not saved.</value>
+  </data>
+  <data name="UnsavedSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="UnsavedDiscard" xml:space="preserve">
+    <value>Don't save</value>
+  </data>
+  <data name="WindowTitle" xml:space="preserve">
+    <value>{0}{1} - PatchStudio</value>
+  </data>
+  <data name="UntitledProject" xml:space="preserve">
+    <value>Untitled</value>
+  </data>
 </root>

@@ -18,6 +18,10 @@ project whose name ends in `.Tests`.
 - `PatchStudio.Patchers.Tests`: each built patcher, against in-memory plugins.
 - `PatchStudio.EndToEnd.Tests`: a modlist written to disk, every built patcher, actions, export, and the exported files
   read back, through the same entry points the app uses.
+- `PatchStudio.Tests`: the app's view models and views, on Avalonia's headless platform over the real `App`, driven
+  as a user would against a modlist on disk. Each test body runs through `Headless.Run`, and `Ui.Until` pumps the
+  dispatcher until what it waits for is on screen. One app serves the whole run, since ReactiveUI's main thread
+  scheduler is static. `BindingErrors` fails a view test on any binding error Avalonia logs.
 - `PatchStudio.Tests.Support`: shared helpers and fakes; excluded from coverage, like the fixture patcher.
 
 Where a test host does not ship Kit itself, each patcher loads its own copy and coverlet instruments only one of them,

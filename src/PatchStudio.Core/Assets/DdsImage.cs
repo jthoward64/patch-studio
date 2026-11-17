@@ -10,6 +10,18 @@ namespace PatchStudio.Core.Assets;
 /// <param name="Bgra">Four bytes a pixel, blue first, rows top to bottom.</param>
 public sealed record DdsImage(int Width, int Height, ReadOnlyMemory<byte> Bgra)
 {
+    /// <summary>The texture's dimensions, read from its header alone.</summary>
+    /// <exception cref="InvalidDataException">The file is not a DDS texture.</exception>
+    public static (int Width, int Height) Size(Stream dds)
+    {
+        Span<byte> header = stackalloc byte[20];
+        if (dds.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) < header.Length || !header[..4].SequenceEqual("DDS "u8))
+        {
+            throw new InvalidDataException("Not a DDS texture.");
+        }
+        return (BitConverter.ToInt32(header[16..]), BitConverter.ToInt32(header[12..]));
+    }
+
     /// <summary>The texture as BGRA pixels, no wider or taller than asked: the first mip level that fits, sampled down when none does.</summary>
     /// <exception cref="NotSupportedException">A pixel format this does not convert.</exception>
     public static DdsImage Decode(Stream dds, int maxSize = int.MaxValue)

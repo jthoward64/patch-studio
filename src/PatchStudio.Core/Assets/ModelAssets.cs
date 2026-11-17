@@ -49,14 +49,23 @@ public static class ModelAssets
         return race.IsNull || skin.IsNull || Resolve(skin) is not { } armorSkin ? [] : ModelFiles.Of(armorSkin, Resolve, race);
     }
 
+    /// <summary>A texture's dimensions, from its header alone; null when the data folder lacks it.</summary>
+    /// <param name="session">The project, for the data folder.</param>
+    /// <param name="path">Relative to <c>Textures</c>, as a texture set names it.</param>
+    /// <exception cref="InvalidDataException">The file is not a DDS texture.</exception>
+    public static (int Width, int Height)? TextureSize(ProjectSession session, string path)
+    {
+        using var stream = OpenTexture(session, path);
+        return stream is null ? null : DdsImage.Size(stream);
+    }
+
     /// <summary>A texture, decoded; null when the data folder lacks it.</summary>
     /// <param name="session">The project, for the data folder.</param>
     /// <param name="path">Relative to <c>Textures</c>, as a texture set names it.</param>
     /// <param name="maxSize">The largest width or height wanted.</param>
     public static DdsImage? Texture(ProjectSession session, string path, int maxSize = int.MaxValue)
     {
-        var relative = path.Replace('\\', '/').TrimStart('/');
-        using var stream = session.Modlist.OpenFile(relative.StartsWith("textures/", StringComparison.OrdinalIgnoreCase) ? relative : "Textures/" + relative);
+        using var stream = OpenTexture(session, path);
         return stream is null ? null : DdsImage.Decode(stream, maxSize);
     }
 
@@ -66,6 +75,12 @@ public static class ModelAssets
     {
         using var stream = session.Modlist.OpenFile(file.Path);
         return stream is null ? [] : NifGeometry.Read(stream, file.Skeleton is { } skeleton ? session.Skeletons.Get(skeleton) : null);
+    }
+
+    private static Stream? OpenTexture(ProjectSession session, string path)
+    {
+        var relative = path.Replace('\\', '/').TrimStart('/');
+        return session.Modlist.OpenFile(relative.StartsWith("textures/", StringComparison.OrdinalIgnoreCase) ? relative : "Textures/" + relative);
     }
 
     private static ModelInfo Read(ProjectSession session, ModelFile file)

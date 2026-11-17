@@ -42,10 +42,10 @@ public static class ModelFiles
 
     private static IEnumerable<ModelFile> Addon(string? editorId, string? male, string? female, (string? Male, string? Female) skeletons) =>
     [
-        .. Model($"Male, armor addon {editorId}", male, skeletons.Male),
-        .. Model($"Female, armor addon {editorId}", female, skeletons.Female),
+        .. Model($"Male, armor addon {editorId}", male, skeletons.Male, MaleFemaleGender.Male),
+        .. Model($"Female, armor addon {editorId}", female, skeletons.Female, MaleFemaleGender.Female),
     ];
 
-    private static IEnumerable<ModelFile> Model(string label, string? path, string? skeleton = null) =>
-        string.IsNullOrWhiteSpace(path) ? [] : [new ModelFile(label, path.Replace('\\', '/'), string.IsNullOrWhiteSpace(skeleton) ? null : skeleton.Replace('\\', '/'))];
+    private static IEnumerable<ModelFile> Model(string label, string? path, string? skeleton = null, MaleFemaleGender? sex = null) =>
+        string.IsNullOrWhiteSpace(path) ? [] : [new ModelFile(label, path.Replace('\\', '/'), string.IsNullOrWhiteSpace(skeleton) ? null : skeleton.Replace('\\', '/'), sex)];
 }

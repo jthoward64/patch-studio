@@ -22,6 +22,27 @@ public sealed class DdsImageTests
         image.Bgra.ToArray().Take(4).ShouldBe([blue, 1, 2, 255]);
     }
 
+    [Fact]
+    public void ReadsTheSizeFromTheHeaderAlone()
+    {
+        using var dds = new MemoryStream();
+        using (var writer = new BinaryWriter(dds, System.Text.Encoding.ASCII, leaveOpen: true))
+        {
+            writer.Write("DDS "u8);
+            writer.Write(124);
+            writer.Write(0x1 | 0x2 | 0x4 | 0x1000);
+            writer.Write(256);
+            writer.Write(512);
+        }
+        dds.Position = 0;
+
+        DdsImage.Size(dds).ShouldBe((512, 256));
+    }
+
+    [Fact]
+    public void RejectsAFileThatIsNotATexture() =>
+        Should.Throw<InvalidDataException>(() => DdsImage.Size(new MemoryStream("not a texture at all"u8.ToArray())));
+
     // a 32-bit BGRA DDS with square mip levels, each filled with one colour
     private static byte[] Uncompressed((int Size, byte Blue)[] levels)
     {

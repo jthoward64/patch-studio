@@ -441,6 +441,9 @@
   <data name="Mesh3DChoice" xml:space="preserve">
     <value>Mesh to draw</value>
   </data>
+  <data name="Mesh3DShowBody" xml:space="preserve">
+    <value>Show body</value>
+  </data>
   <data name="PanelMesh3D" xml:space="preserve">
     <value>3D</value>
   </data>

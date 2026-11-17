@@ -69,7 +69,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Inspector = new InspectorViewModel(InspectAsync);
             Previews = new PreviewsViewModel(PreviewAsync, new IconFiles(MovieAsync, SvgAsync));
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
-            Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync);
+            Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, DrawBodyAsync);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
             Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe());
             Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
@@ -354,6 +354,35 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         var session = await _session!.ConfigureAwait(false);
         return await Task.Run(() => ModelAssets.Files(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<ModelFile>> BodyFilesAsync(RecordKind kind, RecordSummary record)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        return await Task.Run(() => ModelAssets.Body(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
+    }
+
+    // the body's skin is never read: a pattern the size of its texture stands in
+    private async Task<IReadOnlyList<RenderPart>> DrawBodyAsync(ModelFile file)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        return await Task.Run(() => ModelAssets.Geometry(session, file).Select(part =>
+            new RenderPart(part, part.Shape.Textures is [{ Length: > 0 } d, ..] && Untrusted(() => ModelAssets.TextureSize(session, d)) is var (w, h)
+                ? TestPattern.Checker(w, h, 1024)
+                : null, null)).ToList()).ConfigureAwait(false);
+    }
+
+    [SuppressMessage("Design", "CA1031", Justification = "A texture header that does not read leaves the shape untextured")]
+    private static (int Width, int Height)? Untrusted(Func<(int Width, int Height)?> read)
+    {
+        try
+        {
+            return read();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private async Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file)

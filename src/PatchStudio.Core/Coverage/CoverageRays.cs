@@ -18,9 +18,10 @@ public static class CoverageRays
     /// <param name="origin">Where the rays start.</param>
     /// <param name="axis">The direction the origin's region runs, which the aim is framed on.</param>
     /// <param name="inset">How far back each ray starts behind the origin; it reaches as far past the origin as without.</param>
-    public static IReadOnlyList<CoverageRay> For(CoverageCheck check, Vector3 origin, Vector3 axis, float inset = 0)
+    /// <param name="normal">Whether the axis is a surface's outward normal, along which an elevation of 90 casts whichever way it points.</param>
+    public static IReadOnlyList<CoverageRay> For(CoverageCheck check, Vector3 origin, Vector3 axis, float inset = 0, bool normal = false)
     {
-        var frame = Frame.Of(Vector3.Normalize(axis));
+        var frame = normal ? Frame.Normal(Vector3.Normalize(axis)) : Frame.Of(Vector3.Normalize(axis));
         var aim = frame.Direction(check.Aim);
         var directions = check.Pattern switch
         {
@@ -94,6 +95,13 @@ public static class CoverageRays
             var side = Vector3.Normalize(Flatten(second, axis) - (Vector3.Dot(second, front) * front));
             var along = sideways ? axis : axis * MathF.Sign(Vector3.Dot(axis, Up));
             return new Frame(front, side, along);
+        }
+
+        // elevation 90 straight out; azimuth 0 as near the body's front as the normal allows
+        public static Frame Normal(Vector3 normal)
+        {
+            var front = Vector3.Normalize(Flatten(MathF.Abs(Vector3.Dot(normal, CoverageRays.Front)) < 0.99f ? CoverageRays.Front : Up, normal));
+            return new Frame(front, Vector3.Cross(normal, front), normal);
         }
 
         public Vector3 Direction(Aim aim)

@@ -25,15 +25,17 @@ public static class CoverageAssets
         DdsImage? Diffuse(MeshPart part) => part.Shape.Textures is [{ Length: > 0 } path, ..]
             ? textures.TryGetValue(path, out var image) ? image : textures[path] = Untrusted.Try(() => ModelAssets.Texture(session, path, 1024), out _)
             : null;
-        var caster = new CoverageCaster([.. parts, .. body.SelectMany(f => ModelAssets.Geometry(session, f))], Diffuse);
+        List<MeshPart> naked = [.. body.SelectMany(f => ModelAssets.Geometry(session, f))];
+        var caster = new CoverageCaster([.. parts, .. naked], Diffuse);
+        var wearer = new Wearer(b => skeleton is not null && skeleton.TryGet(b, out var t) ? t.Translation : null, [.. naked.Where(p => p.Shape.Skin)]);
         var game = session.Records.Data.Source.Release.ToCategory();
         return
         [
             .. checks.Select(check =>
             {
-                var origin = skeleton is null ? null : RegionBones.Of(game, check.Origin.Region).Select(o => o.Locate(b => skeleton.TryGet(b, out var t) ? t.Translation : null, check.Origin.Along)).FirstOrDefault(o => o is not null);
+                var origin = RegionBones.Of(game, check.Origin.Region).Select(o => o.Locate(wearer, check.Origin.Along)).FirstOrDefault(o => o is not null);
                 return origin is { } start
-                    ? new CoverageResult(check, [.. start.Points.SelectMany(p => CoverageRays.For(check, p, start.Axis, start.Inset)).Select(ray => caster.Cast(ray, RegionBones.OtherSide(game, check.Origin.Region), RegionBones.OtherSideAt(check.Origin.Region)))])
+                    ? new CoverageResult(check, [.. start.Starts.SelectMany(s => CoverageRays.For(check, s.Point, s.Axis, start.Inset, start.Normal)).Select(ray => caster.Cast(ray, RegionBones.OtherSide(game, check.Origin.Region), RegionBones.OtherSideAt(check.Origin.Region)))])
                     : new CoverageResult(check, null);
             }),
         ];

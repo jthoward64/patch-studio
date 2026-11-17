@@ -20,16 +20,15 @@ public sealed class BoneSetTests
     [Fact]
     public void RaysStartFromEachBoneTheSkeletonHasFramedUpright()
     {
-        var located = new BoneSet(3, "Penis_00", "Penis_Balls_01", "Penis_Balls_02").Locate(Bone, 0.5f);
+        var located = new BoneSet(3, "Penis_00", "Penis_Balls_01", "Penis_Balls_02").Locate(Wearer, 0.5f);
 
         located.ShouldNotBeNull();
-        located.Points.ShouldBe([Bones["Penis_00"], Bones["Penis_Balls_02"]]);
-        located.Axis.ShouldBe(Vector3.UnitZ);
+        located.Starts.ShouldBe([(Bones["Penis_00"], Vector3.UnitZ), (Bones["Penis_Balls_02"], Vector3.UnitZ)]);
         located.Inset.ShouldBe(3);
     }
 
     [Fact]
-    public void ASkeletonWithNoneOfTheBonesHasNoOrigin() => new BoneSet(3, "Vagina_00").Locate(Bone, 0.5f).ShouldBeNull();
+    public void ASkeletonWithNoneOfTheBonesHasNoOrigin() => new BoneSet(3, "Vagina_00").Locate(Wearer, 0.5f).ShouldBeNull();
 
     [Theory]
     [InlineData(GameCategory.Skyrim, BodyRegion.Groin, "NPC Pelvis [Pelv]")]
@@ -39,5 +38,5 @@ public sealed class BoneSetTests
     public void GenitalsFallBackToThePelvis(GameCategory game, BodyRegion region, string pelvis) =>
         RegionBones.Of(game, region)[^1].ShouldBeOfType<BoneSet>().Bones.ShouldBe([pelvis]);
 
-    private static Vector3? Bone(string name) => Bones.TryGetValue(name, out var at) ? at : null;
+    private static readonly Wearer Wearer = new(name => Bones.TryGetValue(name, out var at) ? at : null, []);
 }

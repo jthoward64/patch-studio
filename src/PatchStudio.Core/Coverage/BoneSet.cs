@@ -10,9 +10,9 @@ namespace PatchStudio.Core.Coverage;
 /// <param name="Bones">The bones, any of which a skeleton may lack.</param>
 public sealed record BoneSet(float Inset, params IReadOnlyList<string> Bones) : RegionOrigin
 {
-    public override RayOrigins? Locate(Func<string, Vector3?> bone, float along)
+    public override RayOrigins? Locate(Wearer wearer, float along)
     {
-        List<Vector3> points = [.. Bones.Select(bone).OfType<Vector3>()];
-        return points.Count > 0 ? new RayOrigins(points, Vector3.UnitZ, Inset) : null;
+        List<(Vector3, Vector3)> starts = [.. Bones.Select(wearer.Bone).OfType<Vector3>().Select(p => (p, Vector3.UnitZ))];
+        return starts.Count > 0 ? new RayOrigins(starts, Inset) : null;
     }
 }

@@ -13,6 +13,8 @@ public static class RegionBones
     // genital bones at rest sit at the skin, on some bodies just outside the cloth over it
     private const float GenitalInset = 3;
 
+    private static readonly SkinSurface SkinSamples = new(Samples: 500, Inset: 0.5f);
+
     private static readonly Dictionary<BodyRegion, RegionOrigin[]> Skyrim = new()
     {
         [BodyRegion.Pelvis] = [new BonePair("NPC Pelvis [Pelv]", "NPC Spine [Spn0]")],
@@ -31,6 +33,7 @@ public static class RegionBones
         [BodyRegion.RightBreast] = [new BonePair("NPC R Breast", "NPC R Breast01"), new BonePair("R Breast00", "R Breast03")],
         // Schlongs of Skyrim and TNG: at rest the shaft reaches out in front and the scrotum hangs below where outfits shape the crotch
         [BodyRegion.Groin] = [new BoneSet(GenitalInset, "NPC GenitalsBase [GenBase]"), new BoneSet(0, "NPC Pelvis [Pelv]")],
+        [BodyRegion.Skin] = [SkinSamples],
         [BodyRegion.Vulva] =
         [
             new BoneSet(GenitalInset, "NPC L Vagina01", "NPC L Vagina02", "NPC L Vagina03", "NPC R Vagina01", "NPC R Vagina02", "NPC R Vagina03", "ClitoralGlans1",
@@ -56,6 +59,7 @@ public static class RegionBones
         [BodyRegion.LeftBreast] = [new BonePair("Breast_L_00", "Breast_L_02"), new BonePair("Breast_CBP_L_00", "Breast_CBP_L_02")],
         [BodyRegion.RightBreast] = [new BonePair("Breast_R_00", "Breast_R_02"), new BonePair("Breast_CBP_R_00", "Breast_CBP_R_02")],
         [BodyRegion.Groin] = [new BoneSet(GenitalInset, "Penis_00", "Penis_Balls_01"), new BoneSet(0, "Pelvis")],
+        [BodyRegion.Skin] = [SkinSamples],
         [BodyRegion.Vulva] = [new BoneSet(GenitalInset, "Vagina_00", "Vagina_L_01", "Vagina_L_02", "Vagina_R_01", "Vagina_R_02"), new BoneSet(0, "Pelvis")],
     };
 

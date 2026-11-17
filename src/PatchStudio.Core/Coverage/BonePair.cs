@@ -10,6 +10,6 @@ namespace PatchStudio.Core.Coverage;
 /// <param name="To">The bone it runs to.</param>
 public sealed record BonePair(string From, string To) : RegionOrigin
 {
-    public override RayOrigins? Locate(Func<string, Vector3?> bone, float along) =>
-        bone(From) is { } from && bone(To) is { } to ? new RayOrigins([Vector3.Lerp(from, to, along)], Vector3.Normalize(to - from)) : null;
+    public override RayOrigins? Locate(Wearer wearer, float along) =>
+        wearer.Bone(From) is { } from && wearer.Bone(To) is { } to ? new RayOrigins([(Vector3.Lerp(from, to, along), Vector3.Normalize(to - from))]) : null;
 }

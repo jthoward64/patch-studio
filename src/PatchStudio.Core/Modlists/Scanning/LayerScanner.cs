@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using System.IO.Enumeration;
 
 namespace PatchStudio.Core.Modlists.Scanning;
@@ -11,7 +12,6 @@ internal sealed class LayerScanner(IEnumerable<string> managedRoots)
 {
     private static readonly EnumerationOptions Enumeration = new()
     {
-        RecurseSubdirectories = true,
         IgnoreInaccessible = true,
         AttributesToSkip = FileAttributes.None,
     };
@@ -25,13 +25,39 @@ internal sealed class LayerScanner(IEnumerable<string> managedRoots)
             return [];
         }
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(layer.Root));
-        var map = layer.Map;
-        var paths = new FileSystemEnumerable<string>(root, (ref entry) => LayerPath(ref entry, root), Enumeration)
+        var files = new ConcurrentBag<string>();
+        ScanDirectory(root, root, layer.Map, files);
+        return
+        [
+            .. files.Order(StringComparer.Ordinal)
+                .Select(path => layer.Map.ToDataPath(path) is { } dataPath ? new DataFile(dataPath, layer, path) : (DataFile?)null)
+                .OfType<DataFile>(),
+        ];
+    }
+
+    // one folder at a time, its subfolders in parallel: a deployed data folder can hold hundreds of thousands of links
+    private void ScanDirectory(string directory, string root, IDataPathMap map, ConcurrentBag<string> files)
+    {
+        var subdirectories = new List<string>();
+        var entries = new FileSystemEnumerable<(string Path, bool IsDirectory)>(
+            directory, (ref entry) => (entry.ToFullPath(), entry.IsDirectory), Enumeration)
         {
-            ShouldIncludePredicate = (ref entry) => !entry.IsDirectory && IncludesFile(ref entry, map),
-            ShouldRecursePredicate = (ref entry) => map.EntersDirectory(LayerPath(ref entry, root)) && EntersDirectory(ref entry, map, root),
+            ShouldIncludePredicate = (ref entry) => entry.IsDirectory
+                ? map.EntersDirectory(LayerPath(ref entry, root)) && EntersDirectory(ref entry, map, root)
+                : IncludesFile(ref entry, map),
         };
-        return [.. paths.Select(path => map.ToDataPath(path) is { } dataPath ? new DataFile(dataPath, layer, path) : (DataFile?)null).OfType<DataFile>()];
+        foreach (var (path, isDirectory) in entries)
+        {
+            if (isDirectory)
+            {
+                subdirectories.Add(path);
+            }
+            else
+            {
+                files.Add(DataPath.Normalize(path[(root.Length + 1)..]));
+            }
+        }
+        Parallel.ForEach(subdirectories, subdirectory => ScanDirectory(subdirectory, root, map, files));
     }
 
     private bool IncludesFile(ref FileSystemEntry entry, IDataPathMap map)

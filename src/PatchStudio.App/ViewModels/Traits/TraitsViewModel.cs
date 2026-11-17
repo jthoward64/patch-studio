@@ -76,6 +76,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         Groups =
         [
             .. _rows.Where(r => search.Length == 0 || r.Matches(search))
+                .OrderBy(r => r.State.Trait.Patcher.Id == "vanilla" ? 0 : 1)
+                .ThenBy(r => r.State.Trait.Patcher.Name, StringComparer.CurrentCulture)
                 .GroupBy(r => Title(r.State.Trait))
                 .Select(g => new TraitGroupViewModel(g.Key, [.. g])),
         ];

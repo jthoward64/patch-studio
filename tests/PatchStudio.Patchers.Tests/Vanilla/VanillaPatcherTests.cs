@@ -79,4 +79,34 @@ public sealed class VanillaPatcherTests
             ("Has Barrel Long", "Instance naming"),
         ]);
     }
+
+    [Fact]
+    public void SuggestsFromTheItemsDataAndNameButNotAgainstItsKeywords()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "ArmorHeavy", "ArmorClothing", "ArmorCuirass", "ClothingBody", "ArmorMaterialIron", "ArmorMaterialIronBanded", "VendorItemArmor",
+            "WeapTypeWarhammer", "WeapTypeBattleaxe", "WeapMaterialSteel", "VendorItemWeapon" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        var light = master.Keywords.AddNew("ArmorLight");
+        var cuirass = master.Armors.AddNew("Cuirass");
+        cuirass.Name = "Iron Banded Cuirass";
+        cuirass.BodyTemplate = new Skyrim.BodyTemplate { ArmorType = Skyrim.ArmorType.HeavyArmor, FirstPersonFlags = Skyrim.BipedObjectFlag.Body };
+        cuirass.Keywords = [light.ToLink()];
+        var hammer = master.Weapons.AddNew("Hammer");
+        hammer.Name = "Steel Warhammer";
+        hammer.Data = new Skyrim.WeaponData { AnimationType = Skyrim.WeaponAnimationType.TwoHandAxe };
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var recipe = Patchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
+
+        recipe.Suggest(modlist.Context(cuirass), new HashSet<string>()).Select(s => (s.Trait, s.Reason)).ShouldBe(
+        [
+            ("vanilla:ArmorCuirass", "Covers the Body slot"),
+            ("vanilla:ArmorMaterialIronBanded", "Name contains \"Iron Banded\""),
+            ("vanilla:VendorItemArmor", "Armor"),
+        ]);
+        recipe.Suggest(modlist.Context(hammer), new HashSet<string> { "vanilla:VendorItemWeapon" }).Select(s => s.Trait).ShouldBe(
+            ["vanilla:WeapTypeWarhammer", "vanilla:WeapMaterialSteel"]);
+    }
 }

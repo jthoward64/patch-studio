@@ -26,7 +26,8 @@ public sealed class VanillaPatcher : IPatcher
             return null;
         }
         var masters = BaseMasters(modlist.Release);
-        return new PatcherSession(KeywordTraits.Build(modlist, families, masters.Contains));
+        var traits = KeywordTraits.Build(modlist, families, masters.Contains);
+        return new PatcherSession(traits, modlist.Release.ToCategory() == GameCategory.Skyrim ? [new SkyrimSuggestions(traits)] : []);
     }
 
     private static HashSet<ModKey> BaseMasters(GameRelease release) =>

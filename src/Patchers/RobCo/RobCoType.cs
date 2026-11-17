@@ -23,6 +23,7 @@ internal enum RobCoDistribution
 /// <param name="Fields">The key for each field it sets.</param>
 /// <param name="Distribution">How items are added to it.</param>
 /// <param name="FormList">Parses <c>formsToAdd</c>.</param>
+/// <param name="Excluded">The key excluding records by form, if the type has one.</param>
 internal sealed record RobCoType(
     string Folder,
     string Filter,
@@ -32,19 +33,20 @@ internal sealed record RobCoType(
     bool Names = false,
     IReadOnlyDictionary<RecordField, string>? Fields = null,
     RobCoDistribution Distribution = RobCoDistribution.None,
-    bool FormList = false)
+    bool FormList = false,
+    string? Excluded = null)
 {
     // keys as object_*.cpp in Zzyxz/RobCo-Patcher 3d1fe66 parse them
     private static readonly Dictionary<string, RobCoType> ByRecordType = new(StringComparer.Ordinal)
     {
         ["Armor"] = new("armor", "filterByArmors", "iEnableArmorPatching", true, true, true,
-            new Dictionary<RecordField, string> { [RecordField.Weight] = "weight", [RecordField.ArmorRating] = "damageResist" }),
+            new Dictionary<RecordField, string> { [RecordField.Weight] = "weight", [RecordField.ArmorRating] = "damageResist" }, Excluded: "filterByArmorsExcluded"),
         ["Weapon"] = new("weapon", "filterByWeapons", "iEnableWeaponPatching", true, true, true,
-            new Dictionary<RecordField, string> { [RecordField.Weight] = "weight", [RecordField.Value] = "value", [RecordField.Damage] = "attackDamage" }),
+            new Dictionary<RecordField, string> { [RecordField.Weight] = "weight", [RecordField.Value] = "value", [RecordField.Damage] = "attackDamage" }, Excluded: "filterByWeaponsExcluded"),
         ["Ammunition"] = new("ammo", "filterByAmmos", "iEnableAmmoPatching", true, false, true,
             new Dictionary<RecordField, string> { [RecordField.Weight] = "weight", [RecordField.Value] = "value", [RecordField.Damage] = "attackDamage" }),
         ["Ingestible"] = new("ingestible", "filterByAlchs", "iEnableIngestiblePatching", true, true, true,
-            new Dictionary<RecordField, string> { [RecordField.Weight] = "weight", [RecordField.Value] = "value" }),
+            new Dictionary<RecordField, string> { [RecordField.Weight] = "weight", [RecordField.Value] = "value" }, Excluded: "filterByAlchsExcluded"),
         ["MiscItem"] = new("misc", "filterByMiscs", "iEnableMiscPatching", true, true, true,
             new Dictionary<RecordField, string> { [RecordField.Weight] = "weight", [RecordField.Value] = "value" }),
         ["Npc"] = new("npc", "filterByNpcs", "iEnableNPCPatching", true, true, true, Distribution: RobCoDistribution.Npc),
@@ -55,4 +57,29 @@ internal sealed record RobCoType(
     };
 
     public static RobCoType? Of(string recordType) => ByRecordType.GetValueOrDefault(recordType);
+
+    public static IEnumerable<RobCoType> All => ByRecordType.Values;
+
+    private static HashSet<string> Keys(params string[] keys) => new(keys, StringComparer.OrdinalIgnoreCase);
+
+    // filter keys each item patcher parses, per object_*.cpp; any other filter key it never reads
+    private static readonly Dictionary<string, HashSet<string>> ParsedFilterKeys = new(StringComparer.Ordinal)
+    {
+        ["armor"] = Keys("filterByArmors", "filterByArmorsExcluded", "filterByKeywords", "filterByKeywordsOr", "filterByKeywordsExcluded",
+            "filterByBipedSlots", "filterByBipedSlotsOr", "filterByBipedSlotsExcluded", "filterByModNames"),
+        ["weapon"] = Keys("filterByWeapons", "filterByFlagsExcluded", "filterByWeaponsExcluded", "filterByAmmos", "filterByKeywords",
+            "filterByKeywordsOr", "filterByKeywordsExcluded", "filterByHasAmmoFromWeaponList", "filterByModNames"),
+        ["ammo"] = Keys("filterByAmmos", "filterByNameContainsAnd", "filterByNameContainsOr", "filterByNameContainsExclude",
+            "filterByWeightLessThan", "filterByModNames"),
+        ["ingestible"] = Keys("filterByAlchs", "filterByAlchsExcluded", "filterByKeywords", "filterByKeywordsOr", "filterByKeywordsExcluded",
+            "filterByMgefs", "filterByMgefsOr", "filterByMgefsExcluded", "filterByType", "filterByModNames"),
+        ["misc"] = Keys("filterByMiscs", "filterByHasComponent", "filterByHasNoComponent", "filterByKeywords", "filterByKeywordsOr",
+            "filterByKeywordsExcluded", "filterByModNames"),
+    };
+
+    /// <summary>Whether RobCo Patcher's patcher for this type reads the filter key at all.</summary>
+    public bool ParsesFilter(string key) => ParsedFilterKeys.TryGetValue(Folder, out var keys) && keys.Contains(key);
+
+    /// <summary>Whether the runtime layer reproduces this type's lines: items whose patchers match by form and keyword.</summary>
+    public bool Evaluated => Folder is "armor" or "weapon" or "ammo" or "misc" or "ingestible";
 }

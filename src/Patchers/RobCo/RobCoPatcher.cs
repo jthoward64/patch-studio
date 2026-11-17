@@ -13,5 +13,7 @@ public sealed class RobCoPatcher : IPatcher
     public PatcherManifest Manifest { get; } = new("robco", "RobCo Patcher", new Version(1, 0), HostContract.Version);
 
     public IPatcherSession? Open(IModlistContext modlist) =>
-        modlist.Release.ToCategory() == GameCategory.Fallout4 ? new PatcherSession([], writers: [new RobCoWriter(modlist)]) : null;
+        modlist.Release.ToCategory() == GameCategory.Fallout4
+            ? new PatcherSession([], writers: [new RobCoWriter(modlist)], runtimeLayers: [new RobCoRuntimeLayer(RobCoConfig.Read(modlist, RobCoType.All))])
+            : null;
 }

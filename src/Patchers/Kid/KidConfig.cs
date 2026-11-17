@@ -4,26 +4,25 @@
 using System.Globalization;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Kid;
 
 /// <summary>The installed <c>_KID.ini</c> files, read as KID 4.1 reads them (<c>src/LookupConfigs.cpp</c>).</summary>
 internal sealed class KidConfig
 {
-    private const int ProblemExamples = 20;
     private const string Unevaluated = "filters this reproduction does not evaluate (absolute form IDs, unreadable plugin names, model paths)";
 
     private readonly List<KidRule> _rules = [];
     private readonly List<IReadOnlySet<KidKeyword>> _groups = [];
-    private readonly Dictionary<string, (int Count, List<string> Examples)> _problems = [];
+    private readonly ProblemLog _problems = new();
 
     public IReadOnlyList<KidRule> Rules => _rules;
 
     /// <summary>Keyword sets of which a record holds one at most.</summary>
     public IReadOnlyList<IReadOnlySet<KidKeyword>> ExclusiveGroups => _groups;
 
-    public IReadOnlyList<string> Problems =>
-        [.. _problems.Select(p => $"{p.Key}: {p.Value.Count} lines, such as {string.Join("; ", p.Value.Examples)}")];
+    public IReadOnlyList<string> Problems => _problems.Lines;
 
     /// <summary>Every <c>Data\\*_KID.ini</c>, sorted by path as KID sorts them.</summary>
     public static KidConfig Read(IModlistContext modlist)
@@ -210,16 +209,5 @@ internal sealed class KidConfig
 
     private static string Hex(string text) => text.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? text[2..] : text;
 
-    private void Problem(string reason, string source)
-    {
-        if (!_problems.TryGetValue(reason, out var problem))
-        {
-            _problems[reason] = problem = (0, []);
-        }
-        if (problem.Examples.Count < ProblemExamples)
-        {
-            problem.Examples.Add(source);
-        }
-        _problems[reason] = (problem.Count + 1, problem.Examples);
-    }
+    private void Problem(string reason, string source) => _problems.Add(reason, source);
 }

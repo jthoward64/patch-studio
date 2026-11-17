@@ -12,8 +12,8 @@ namespace PatchStudio.Patchers.RobCo;
 /// <summary>Writes Edits as RobCo Patcher lines, one per record, filtered to it by form.</summary>
 public sealed class RobCoWriter(IModlistContext modlist) : IWriter
 {
-    private const string Root = "F4SE/Plugins/RobCo_Patcher";
-    private const string Settings = "F4SE/Plugins/RobCo_Patcher.ini";
+    private const string Root = RobCoConfig.Root;
+    private const string Settings = RobCoConfig.Settings;
 
     public WriterInfo Info { get; } = new("robco", "RobCo Patcher", "INI files RobCo Patcher applies at runtime, one folder per record type.");
 
@@ -47,7 +47,7 @@ public sealed class RobCoWriter(IModlistContext modlist) : IWriter
             folder.Lines.Add(Line(type, target, [.. edits]));
         }
 
-        var settings = ReadSettings();
+        var settings = RobCoConfig.ReadSettings(modlist);
         var files = new List<string>();
         var name = SafeName(request.Name);
         foreach (var (folder, (@switch, lines)) in folders)
@@ -114,15 +114,4 @@ public sealed class RobCoWriter(IModlistContext modlist) : IWriter
         name.Replace(".esp", "_esp", StringComparison.OrdinalIgnoreCase)
             .Replace(".esm", "_esm", StringComparison.OrdinalIgnoreCase)
             .Replace(".esl", "_esl", StringComparison.OrdinalIgnoreCase);
-
-    private IniValues? ReadSettings()
-    {
-        using var stream = modlist.OpenFile(Settings);
-        if (stream is null)
-        {
-            return null;
-        }
-        using var reader = new StreamReader(stream);
-        return IniValues.Read(reader);
-    }
 }

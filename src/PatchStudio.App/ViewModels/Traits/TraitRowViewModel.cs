@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using System.Reactive.Linq;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using ReactiveUI.Reactive;
@@ -16,8 +17,8 @@ internal sealed class TraitRowViewModel
     public TraitRowViewModel(TraitState state, Action<ProjectAction> act)
     {
         State = state;
-        var name = state.Trait.QualifiedName;
-        Toggle = ReactiveCommand.Create(() => act(state.AppliedToAll ? new RemoveTrait(name, state.Records) : new ApplyTrait(name, state.Records)));
+        var toggle = state.Toggle();
+        Toggle = ReactiveCommand.Create(() => act(toggle!), Observable.Return(toggle is not null));
     }
 
     public TraitState State { get; }

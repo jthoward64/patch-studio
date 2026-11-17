@@ -29,6 +29,21 @@ public sealed class TraitStatesTests
         state.Present.ShouldBe(1);
     }
 
+    [Theory]
+    [InlineData(2, 0, 1, "apply")]
+    [InlineData(2, 1, 1, "apply")]
+    [InlineData(2, 1, 2, "remove")]
+    [InlineData(2, 0, 2, null)]
+    public void TogglingAppliesUnlessEveryRecordHasItAndRemovesOnlyWhatTheProjectApplied(int records, int applied, int present, string? expected)
+    {
+        var trait = new SessionTrait("p:t", new FakePatcher("p", []).Manifest, new FakeTrait("t", _ => []));
+        var keys = Enumerable.Range(1, records).Select(i => FakeRecords.Armor($"Toggle{i}", "T").FormKey).ToList();
+
+        var action = new TraitState(trait, keys, applied, present).Toggle();
+
+        (action switch { ApplyTrait => "apply", RemoveTrait => "remove", _ => null }).ShouldBe(expected);
+    }
+
     private sealed class ThrowingTrait : ITrait
     {
         public TraitInfo Info { get; } = new("throws", "Throws");

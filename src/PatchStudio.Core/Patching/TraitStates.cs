@@ -4,6 +4,7 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
 
@@ -18,6 +19,13 @@ public sealed record TraitState(SessionTrait Trait, IReadOnlyList<FormKey> Recor
     public bool PresentOnAll => Present == Records.Count;
 
     public bool PresentOnNone => Present == 0;
+
+    /// <summary>What toggling the Trait records: remove it where the project applied it when every record has it, else apply it.</summary>
+    /// <returns>Null when every record has it from the load order alone, which the project cannot take away.</returns>
+    public ProjectAction? Toggle() =>
+        !PresentOnAll ? new ApplyTrait(Trait.QualifiedName, Records)
+        : Applied > 0 ? new RemoveTrait(Trait.QualifiedName, Records)
+        : null;
 }
 
 public static class TraitStates

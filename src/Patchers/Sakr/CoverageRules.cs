@@ -28,6 +28,9 @@ internal static class CoverageRules
     // see-through enough to read as sheer
     private const double Sheer = 0.3;
 
+    // the buttocks' skin this covered is all of it, the bottom not showing
+    private const double ButtocksCovered = 0.8;
+
     // the armor layer: pieces of armor rather than clothes
     private static readonly string[] Armor = ["ObjectTypeArmor"];
 
@@ -59,17 +62,20 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_armorBottomFull", (_, leg) => [Within(leg.Hem(Worn), 0.5, 1)], Armor),
         .. EitherLeg("sakr_kwd_armorBottomButt", (sex, leg) => [Covered("crotch", Genitals(sex), 0.6), Covered("rear", Rear, 0.8), Within(leg.Hem(Worn), 0, 0.3)], Armor),
         .. EitherLeg("sakr_kwd_armorBottomLewd", (sex, leg) => [Covered("crotch", Genitals(sex), 0.3), Open("buttocks", ButtSkin, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15)], Armor),
-        .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.85, 1)]),
-        .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 0.5)]),
-        .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0, 0.15)]),
+        // as SAKR describes them: long to the knee or below; shorts bare much of the thigh but cover the buttocks; hot pants
+        // so short the bottom of the buttocks shows; the hem in steps of 0.1 from 0.05, the knee at 0.5
+        .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.45, 1)]),
+        .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0, 0.35), Covered("buttocks", ButtSkin, ButtocksCovered, Worn)]),
+        .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0, 0.15), Within(new CoverageShare("buttocks", ButtSkin, Worn), 0.2, ButtocksCovered)]),
         // cover in front and none behind
         .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered("crotch", Genitals(sex), 0.8, Worn), Open("rear", Rear, 0.3, Worn), Within(leg.Hem(Worn), 0, 0.15)]),
         .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin($"{leg.Name} mid thigh", leg.AroundThigh(0.5f), 0, Tight)]),
         .. EitherLeg("sakr_kwd_pantsTagSheer", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), SeeThrough($"{leg.Name} mid thigh", leg.AroundThigh(0.5f), Sheer, 1)]),
-        .. EitherLeg("sakr_kwd_skirtLong", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.75, 1)]),
-        .. EitherLeg("sakr_kwd_skirtShort", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.4, 0.75)]),
-        .. EitherLeg("sakr_kwd_skirtMini", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 0.4)]),
-        .. EitherLeg("sakr_kwd_skirtMicro", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.15)]),
+        // long to the knee or below; short well below the buttocks; mini barely covering them; micro showing their bottom
+        .. EitherLeg("sakr_kwd_skirtLong", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.45, 1)]),
+        .. EitherLeg("sakr_kwd_skirtShort", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 0.35)]),
+        .. EitherLeg("sakr_kwd_skirtMini", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.05), Covered("buttocks", ButtSkin, ButtocksCovered, Worn)]),
+        .. EitherLeg("sakr_kwd_skirtMicro", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.05), Open("buttocks", ButtSkin, ButtocksCovered, Worn)]),
         .. EitherLeg("sakr_kwd_skirtTagTight", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 1), OffSkin($"{leg.Name} high thigh", leg.AroundThigh(0.1f), 0, Tight)]),
         .. EitherLeg("sakr_kwd_skirtTagSheer", (_, leg) => [.. Skirt(leg, Worn), Within(leg.Hem(Worn), 0.15, 1), SeeThrough($"{leg.Name} high thigh", leg.AroundThigh(0.1f), Sheer, 1)]),
         // how much of the breasts' skin is covered, and not the belly as a top would
@@ -82,8 +88,9 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_pantyThong", (sex, leg) => [.. Panty(sex, leg, Worn), .. ThongBack(Worn)]),
         .. EitherLeg("sakr_kwd_pantyGString", (sex, leg) => [.. Panty(sex, leg, Worn), .. StringBack(Worn)]),
         .. EitherLeg("sakr_kwd_pantyTagSheer", (sex, leg) => [.. Panty(sex, leg, Worn), SeeThrough("crotch", Genitals(sex), Sheer, 1)]),
-        .. EitherLeg("sakr_kwd_stockingsLong", (_, leg) => Stockings(leg)),
-        .. EitherLeg("sakr_kwd_stockingsTagSheer", (_, leg) => Stockings(leg)),
+        // knee-high, boots included as SAKR's own example has it, with nothing between the thighs as pantyhose, which are pants, have
+        .. EitherLeg("sakr_kwd_stockingsLong", (_, leg) => KneeHigh(leg)),
+        .. EitherLeg("sakr_kwd_stockingsTagSheer", (_, leg) => [.. KneeHigh(leg), SeeThrough($"{leg.Name} calf", leg.AroundCalf(0.5f), Sheer, 1)]),
         // by the shoe's shape and by what a heels framework records, each given beside the other so a mismatch shows
         .. Heels("sakr_kwd_shoesHighHeels", (2, 7.9), (2, 7.9)),
         .. Heels("sakr_kwd_shoesKillerHeels", (8, double.PositiveInfinity), (8, double.PositiveInfinity)),
@@ -104,6 +111,9 @@ internal static class CoverageRules
         from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
         where Catalogued.Contains(Sexed(keyword, sex))
         select new CoverageRule(Sexed(keyword, sex), sex, terms(sex), requires);
+
+    private static CoverageTerm[] KneeHigh(Leg leg) =>
+        [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6, Stocking), Open("between thighs", BetweenThighs, 0.3, Worn)];
 
     // how high a heel is by its shape, and how far a framework raises the wearer
     private static IEnumerable<CoverageRule> Heels(string keyword, (double From, double To) lift, (double From, double To) raised)

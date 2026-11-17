@@ -29,11 +29,11 @@ public static class Garments
     public static CoverageTerm[] Front(MaleFemaleGender sex, ClothFilter? cloth = null) =>
         sex == MaleFemaleGender.Female ? [Covered("breasts", BreastSkin, 0.4, cloth)] : [Covered("chest front", ChestFront, 0.8, cloth)];
 
-    /// <summary>The crotch, rear and hips, and a trouser leg's inner wall close by; the length is the caller's.</summary>
+    /// <summary>The crotch, rear and hips, and a trouser leg's inner wall close by; the length is the caller's. Low-slung or string-sided pants leave much of the hips bare.</summary>
     public static CoverageTerm[] Pants(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
     [
         Covered("crotch", Genitals(sex), 0.8, cloth), Covered("rear", Rear, 0.8, cloth), Covered("between thighs", BetweenThighs, 0.8, cloth),
-        Covered("left hip", LeftHip, 0.8, cloth), Covered("right hip", RightHip, 0.8, cloth), Covered($"{leg.Name} inner thigh", leg.InnerThigh, 0.6, cloth),
+        Covered("left hip", LeftHip, 0.4, cloth), Covered("right hip", RightHip, 0.4, cloth), Covered($"{leg.Name} inner thigh", leg.InnerThigh, 0.6, cloth),
     ];
 
     /// <summary>At the hips and hanging clear of the inner thigh; the length is the caller's. A low-slung skirt leaves much of the hips bare.</summary>

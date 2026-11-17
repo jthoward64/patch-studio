@@ -31,6 +31,7 @@ public static class ExportRun
             }
             if (!zip)
             {
+                ReplaceManifest(folder, files);
                 return new ExportResult(files, problems);
             }
             Directory.CreateDirectory(folder);
@@ -47,6 +48,29 @@ public static class ExportRun
             }
         }
     }
+
+    /// <summary>Lists the files a folder export wrote, so the next export to that folder removes those it no longer writes.</summary>
+    public const string Manifest = ".patchstudio-export";
+
+    // only files an earlier export listed are removed, never anything else in the folder
+    private static void ReplaceManifest(string folder, IReadOnlyList<string> written)
+    {
+        var manifest = Path.Combine(folder, Manifest);
+        var kept = written.Select(Normal).ToHashSet(StringComparer.Ordinal);
+        if (File.Exists(manifest))
+        {
+            foreach (var stale in File.ReadAllLines(manifest).Select(Normal).Where(f => f.Length > 0 && !kept.Contains(f) && Inside(f)))
+            {
+                File.Delete(Path.Combine(folder, stale));
+            }
+        }
+        Directory.CreateDirectory(folder);
+        File.WriteAllLines(manifest, kept.Order(StringComparer.Ordinal));
+    }
+
+    private static string Normal(string path) => path.Trim().Replace('\\', '/');
+
+    private static bool Inside(string path) => !Path.IsPathRooted(path) && !path.Split('/').Contains("..");
 
     private static string SafeFolder(string name) => string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
 }

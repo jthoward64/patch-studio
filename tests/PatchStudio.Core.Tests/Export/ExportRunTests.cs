@@ -17,9 +17,40 @@ namespace PatchStudio.Core.Tests.Export;
 public sealed class ExportRunTests
 {
     [Fact]
+    public void AFolderExportRemovesOnlyTheFilesAnEarlierExportWroteThatItNoLongerWrites()
+    {
+        using var tree = new TempTree();
+        var session = Session(tree);
+        var output = tree.Path("out");
+        ExportRun.Write(session, [ExportPresets.Plugin], output, "Old", zip: false);
+        tree.File("out/keep.txt", "mine");
+        tree.File("escape.txt", "outside");
+        File.AppendAllLines(Path.Combine(output, ExportRun.Manifest), ["../escape.txt", "keep.txt.missing"]);
+
+        var result = ExportRun.Write(session, [ExportPresets.Plugin], output, "New", zip: false);
+
+        result.Files.ShouldBe(["New.esp"]);
+        Directory.GetFiles(output).Select(Path.GetFileName).Order(StringComparer.Ordinal).ShouldBe([ExportRun.Manifest, "New.esp", "keep.txt"]);
+        File.Exists(tree.Path("escape.txt")).ShouldBeTrue();
+        File.ReadAllLines(Path.Combine(output, ExportRun.Manifest)).ShouldBe(["New.esp"]);
+    }
+
+    [Fact]
     public void WritesSeveralPresetsIntoOneArchive()
     {
         using var tree = new TempTree();
+        var session = Session(tree);
+
+        var result = ExportRun.Write(session, [ExportPresets.Plugin, ExportPresets.Frameworks], tree.Path("out"), "Mine", zip: true);
+
+        result.Files.ShouldBe(["Mine.zip"]);
+        using var archive = ZipFile.OpenRead(tree.Path("out/Mine.zip"));
+        archive.Entries.Select(e => e.FullName.Replace('\\', '/')).Order(StringComparer.Ordinal)
+            .ShouldBe(["Frameworks, then plugin/Mine.esp", "Plugin only/Mine.esp"]);
+    }
+
+    private static ProjectSession Session(TempTree tree)
+    {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var cuirass = master.Armors.AddNew("IronCuirass");
@@ -30,12 +61,6 @@ public sealed class ExportRunTests
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var session = new ProjectSession(data, new Project(Guid.Empty, []), []);
         session.Do([new AddManualEdit(new SetName(cuirass.FormKey, "Plate"))]);
-
-        var result = ExportRun.Write(session, [ExportPresets.Plugin, ExportPresets.Frameworks], tree.Path("out"), "Mine", zip: true);
-
-        result.Files.ShouldBe(["Mine.zip"]);
-        using var archive = ZipFile.OpenRead(tree.Path("out/Mine.zip"));
-        archive.Entries.Select(e => e.FullName.Replace('\\', '/')).Order(StringComparer.Ordinal)
-            .ShouldBe(["Frameworks, then plugin/Mine.esp", "Plugin only/Mine.esp"]);
+        return session;
     }
 }

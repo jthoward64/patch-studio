@@ -12,4 +12,6 @@ namespace PatchStudio.Core.Modlists.Sources;
 public sealed record GameDataFolder(GameRelease Release, string GameDirectory, string PluginsFile, string? IniDirectory = null) : ModlistSource
 {
     public override DataSource Open() => DataSource.FromGameData(Release, GameDirectory, PluginsFile, IniDirectory);
+
+    public override GameRelease? ReadGame() => Release;
 }

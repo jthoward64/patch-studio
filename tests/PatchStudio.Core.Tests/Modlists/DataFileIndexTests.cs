@@ -60,4 +60,24 @@ public sealed class DataFileIndexTests
 
         DataFileIndex.Build(DataSource.FromGameData(GameRelease.SkyrimSE, tree.Path("game"), "plugins.txt")).TryGet("deployed.esp", out _).ShouldBeTrue();
     }
+
+    [Fact]
+    public void ForLayersOfRestoresWhatExcludedModsOverrode()
+    {
+        using var tree = new TempTree();
+        tree.File("game/Data/meshes/a.nif", "game");
+        tree.File("Skyrim Special Edition/profiles/P/mods/Low/meshes/a.nif", "low");
+        tree.File("Skyrim Special Edition/profiles/P/mods/High/meshes/a.nif", "high");
+        tree.File("Skyrim Special Edition/profiles/P/mods/High/only.esp", "high");
+        var source = TestAmethyst.Profile(tree, "+High\n+Low\n");
+        var index = DataFileIndex.Build(source);
+
+        var without = index.ForLayersOf(source.Excluding(["High"]));
+
+        without.TryGet("meshes/a.nif", out var mesh).ShouldBeTrue();
+        mesh.Layer.Name.ShouldBe("Low");
+        without.TryGet("only.esp", out _).ShouldBeFalse();
+        index.TryGet("meshes/a.nif", out var full).ShouldBeTrue();
+        full.Layer.Name.ShouldBe("High");
+    }
 }

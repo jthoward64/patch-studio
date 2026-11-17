@@ -1,0 +1,200 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Collections.ObjectModel;
+using System.Reactive.Disposables;
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
+using DynamicData;
+using DynamicData.Binding;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Games;
+using PatchStudio.Core.Modlists.LoadOrder;
+using PatchStudio.Core.Modlists.Sources;
+using PatchStudio.Resources;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Modlists;
+
+/// <summary>One modlist in the dialog: its name, source, mods and exclusions.</summary>
+internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
+{
+    private static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(300);
+
+    private readonly CompositeDisposable _subscriptions = [];
+    private readonly HashSet<string> _excluded;
+    private readonly BehaviorSubject<IReadOnlyCollection<string>> _exclusions;
+    private readonly BehaviorSubject<ModlistContents?> _contents = new(null);
+    private readonly SourceList<ModRowViewModel> _mods = new();
+    private readonly ReadOnlyObservableCollection<ModRowViewModel> _visibleMods;
+
+    public ModlistItemViewModel(Guid id, string name, bool discovered, IEnumerable<string> excluded, SourceEditorViewModel source)
+    {
+        Id = id;
+        Name = name;
+        Discovered = discovered;
+        Source = source;
+        SourceLabel = discovered ? Formats.Format(Formats.SourceDiscovered, source.Kind) : source.Kind;
+        _excluded = new HashSet<string>(excluded, StringComparer.OrdinalIgnoreCase);
+        _exclusions = new BehaviorSubject<IReadOnlyCollection<string>>([.. _excluded]);
+
+        _subscriptions.Add(source.Sources.Subscribe(s => GameName = s?.ReadGame() is { } game ? SupportedGames.Name(game) : Strings.UnknownGame));
+        _subscriptions.Add(_mods.Connect()
+            .Filter(this.WhenAnyValue(i => i.Filter).Throttle(Settle).Select(Matching))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Bind(out _visibleMods)
+            .Subscribe());
+        _subscriptions.Add(_mods.Connect()
+            .WhenPropertyChanged(r => r.Excluded, notifyOnInitialValue: false)
+            .Subscribe(change => SetExcluded(change.Sender, change.Value)));
+        var sources = this.WhenAnyValue(i => i.IsActive)
+            .Where(active => active)
+            .Take(1)
+            .SelectMany(_ => source.Sources.Throttle(Settle))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Do(_ => IsLoading = true);
+        _subscriptions.Add(Observable.Switch(sources.Select(Load))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(Loaded));
+        var dropped = _contents.CombineLatest(_exclusions.Throttle(Settle), (contents, exclusions) =>
+            contents is null ? Observable.Return<IReadOnlyList<Plugin>>([]) : Observable.Start(() => contents.DroppedBy(exclusions)));
+        _subscriptions.Add(Observable.Switch(dropped)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(plugins => DroppedPlugins = [.. plugins.Select(Describe)]));
+    }
+
+    public Guid Id { get; }
+
+    public bool Discovered { get; }
+
+    public SourceEditorViewModel Source { get; }
+
+    /// <summary>The kind of source, and whether it was found on this computer.</summary>
+    public string SourceLabel { get; }
+
+    public string Name
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The game the source is for, by name; the dialog groups modlists by it.</summary>
+    public string GameName
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = Strings.UnknownGame;
+
+    /// <summary>Set once the user first selects it; nothing is read before.</summary>
+    public bool IsActive
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public string Filter
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = "";
+
+    public bool IsLoading
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public string? LoadError
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public bool PluginsFileMissing
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public string ModsSummary
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = "";
+
+    public IReadOnlyList<string> DroppedPlugins
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(DroppedHeader));
+            this.RaisePropertyChanged(nameof(HasDroppedPlugins));
+        }
+    } = [];
+
+    public string DroppedHeader => Formats.Format(Formats.DroppedPluginsHeader, DroppedPlugins.Count);
+
+    public bool HasDroppedPlugins => DroppedPlugins.Count > 0;
+
+    public ReadOnlyObservableCollection<ModRowViewModel> Mods => _visibleMods;
+
+    /// <returns>Null while the source is incomplete.</returns>
+    public Modlist? ToModlist() =>
+        Source.Current is { } source ? new Modlist(Id, Name, source, [.. _excluded.Order(StringComparer.OrdinalIgnoreCase)]) : null;
+
+    public void Dispose()
+    {
+        _subscriptions.Dispose();
+        _exclusions.Dispose();
+        _contents.Dispose();
+        _mods.Dispose();
+    }
+
+    private static Func<ModRowViewModel, bool> Matching(string filter) =>
+        row => row.Name.Contains(filter, StringComparison.OrdinalIgnoreCase);
+
+    private static IObservable<(ModlistContents? Contents, string? Error)> Load(ModlistSource? source) =>
+        source is null
+            ? Observable.Return<(ModlistContents?, string?)>((null, null))
+            : Observable.Start(() => ((ModlistContents?)ModlistContents.Load(source), (string?)null))
+                .Catch((Exception e) => Observable.Return<(ModlistContents?, string?)>((null, Formats.Format(Formats.ModsLoadFailed, e.Message))));
+
+    private static string Describe(Plugin plugin) => plugin.Problem switch
+    {
+        PluginProblem.Unreadable => Formats.Format(Formats.PluginUnreadable, plugin.ModKey.FileName),
+        PluginProblem.MasterNotLoaded => Formats.Format(Formats.PluginMasterNotLoaded, plugin.ModKey.FileName, plugin.Master?.FileName),
+        _ => Formats.Format(Formats.PluginMissing, plugin.ModKey.FileName),
+    };
+
+    private void Loaded((ModlistContents? Contents, string? Error) result)
+    {
+        IsLoading = false;
+        LoadError = result.Error;
+        PluginsFileMissing = result.Contents?.Source.PluginsFileMissing ?? false;
+        var mods = result.Contents?.Source.Mods.Select(m => new ModRowViewModel(m.Name, m.Mod, _excluded.Contains(m.Name), missing: false)) ?? [];
+        var missing = result.Contents?.Source.UnknownMods(_excluded).Select(m => new ModRowViewModel(m, null, excluded: true, missing: true)) ?? [];
+        _mods.Edit(rows =>
+        {
+            rows.Clear();
+            rows.AddRange(mods.Concat(missing));
+        });
+        _contents.OnNext(result.Contents);
+        Summarize();
+    }
+
+    private void SetExcluded(ModRowViewModel row, bool excluded)
+    {
+        if (excluded ? _excluded.Add(row.Name) : _excluded.Remove(row.Name))
+        {
+            if (row.Missing && !excluded)
+            {
+                _mods.Remove(row);
+            }
+            _exclusions.OnNext([.. _excluded]);
+            Summarize();
+        }
+    }
+
+    private void Summarize() => ModsSummary = Formats.Format(Formats.ModsSummary, _mods.Items.Count(r => !r.Missing), _excluded.Count);
+}

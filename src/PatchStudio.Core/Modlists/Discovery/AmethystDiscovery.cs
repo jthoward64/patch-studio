@@ -17,6 +17,6 @@ internal static class AmethystDiscovery
         let settings = Untrusted.Try(() => AmethystConfig.Load(game.ManagerName, config))
         where settings is not null
         let staging = settings.StagingDirectory(config, game.ManagerName)
-        from profile in ProfileFolders.In(Path.Combine(staging, "profiles"))
+        from profile in ProfileFolders.ForAmethyst(staging)
         select Modlist.Discovered(profile, new AmethystProfile(staging, profile, config));
 }

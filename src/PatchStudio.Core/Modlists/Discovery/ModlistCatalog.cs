@@ -16,4 +16,11 @@ public static class ModlistCatalog
             .. discovered.Where(m => !kept.Contains(m.Id)).Select(m => new ModlistEntry(m, Discovered: true)),
         ];
     }
+
+    /// <returns>Those worth storing: the user's own, and discovered ones the user renamed or excluded mods from.</returns>
+    public static IReadOnlyList<Modlist> Storable(IEnumerable<Modlist> modlists, IReadOnlyList<Modlist> discovered)
+    {
+        var found = discovered.ToDictionary(m => m.Id);
+        return [.. modlists.Where(m => !found.TryGetValue(m.Id, out var original) || original.Name != m.Name || m.ExcludedMods.Count > 0)];
+    }
 }

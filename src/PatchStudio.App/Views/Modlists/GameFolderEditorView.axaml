@@ -1,0 +1,28 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PatchStudio.ViewModels.Modlists"
+             xmlns:res="using:PatchStudio.Resources"
+             x:Class="PatchStudio.Views.Modlists.GameFolderEditorView"
+             x:DataType="vm:GameFolderEditorViewModel">
+  <StackPanel Spacing="6">
+    <Grid ColumnDefinitions="170,*">
+      <TextBlock Text="{x:Static res:Strings.FieldGame}" Opacity="0.75" VerticalAlignment="Center" />
+      <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:GameFolderEditorViewModel.Games}" SelectedItem="{Binding Game}" IsVisible="{Binding Editable}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:GameOption">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <SelectableTextBlock Grid.Column="1" Text="{Binding Game.Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsVisible="{Binding !Editable}" />
+    </Grid>
+    <ContentControl Content="{Binding GameDirectory}" />
+    <ContentControl Content="{Binding PluginsFile}" />
+    <ContentControl Content="{Binding IniDirectory}" />
+    <ContentControl Content="{Binding WinePrefix}" />
+  </StackPanel>
+</UserControl>

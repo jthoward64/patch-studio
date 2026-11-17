@@ -6,10 +6,19 @@ SPDX-License-Identifier: GPL-3.0-only
                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                      xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
                      xmlns:vm="using:PatchStudio.ViewModels"
+                     xmlns:res="using:PatchStudio.Resources"
                      x:Class="PatchStudio.Views.MainWindow"
                      x:TypeArguments="vm:MainWindowViewModel"
                      x:DataType="vm:MainWindowViewModel"
                      Title="PatchStudio"
                      Width="1280" Height="800">
-  <TextBlock Text="{Binding PatcherSummary}" Margin="16" />
+  <DockPanel>
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="{x:Static res:Strings.MenuModlists}" Command="{Binding ManageModlists}" />
+    </Menu>
+    <StackPanel Margin="16" Spacing="8">
+      <TextBlock Text="{Binding PatcherSummary}" />
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+    </StackPanel>
+  </DockPanel>
 </rxui:ReactiveWindow>

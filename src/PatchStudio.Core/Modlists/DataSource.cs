@@ -21,6 +21,16 @@ public sealed record DataSource(
 
     public IEnumerable<DataLayer> Mods => Layers.Where(l => l.Kind == DataLayerKind.Mod);
 
+    /// <summary>No <c>plugins.txt</c>, so only the game's implicit and Creation Club plugins load.</summary>
+    public bool PluginsFileMissing => !File.Exists(PluginsFile);
+
+    /// <returns>The names that match none of the mods.</returns>
+    public IReadOnlyList<string> UnknownMods(IEnumerable<string> modNames)
+    {
+        var known = Mods.Select(m => m.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return [.. modNames.Where(m => !known.Contains(m))];
+    }
+
     /// <summary>The same data without the named mods; files they deployed stay ignored.</summary>
     public DataSource Excluding(IEnumerable<string> modNames)
     {

@@ -8,9 +8,18 @@ namespace PatchStudio.Core.Modlists;
 /// <summary>The data folder as the game sees it: every loose file, resolved to the layer that wins it.</summary>
 public sealed class DataFileIndex
 {
+    private readonly IReadOnlyList<(DataLayer Layer, IReadOnlyList<DataFile> Files)> _layers;
     private readonly Dictionary<string, DataFile> _files;
 
-    private DataFileIndex(Dictionary<string, DataFile> files) => _files = files;
+    private DataFileIndex(IReadOnlyList<(DataLayer Layer, IReadOnlyList<DataFile> Files)> layers)
+    {
+        _layers = layers;
+        _files = new Dictionary<string, DataFile>(layers.Sum(l => l.Files.Count), StringComparer.OrdinalIgnoreCase);
+        foreach (var file in layers.SelectMany(l => l.Files))
+        {
+            _files[file.Path] = file;
+        }
+    }
 
     public int Count => _files.Count;
 
@@ -21,13 +30,14 @@ public sealed class DataFileIndex
         var scanner = new LayerScanner(source.ManagedRoots);
         var perLayer = new IReadOnlyList<DataFile>[source.Layers.Count];
         Parallel.For(0, perLayer.Length, i => perLayer[i] = scanner.Scan(source.Layers[i]));
+        return new DataFileIndex([.. source.Layers.Zip(perLayer)]);
+    }
 
-        var files = new Dictionary<string, DataFile>(perLayer.Sum(p => p.Count), StringComparer.OrdinalIgnoreCase);
-        foreach (var file in perLayer.SelectMany(layer => layer))
-        {
-            files[file.Path] = file;
-        }
-        return new DataFileIndex(files);
+    /// <summary>The index of a source with only some of this index's layers, without rescanning them.</summary>
+    public DataFileIndex ForLayersOf(DataSource subset)
+    {
+        var kept = subset.Layers.ToHashSet();
+        return new DataFileIndex([.. _layers.Where(l => kept.Contains(l.Layer))]);
     }
 
     /// <param name="path">Relative to the data folder; either separator, any case.</param>

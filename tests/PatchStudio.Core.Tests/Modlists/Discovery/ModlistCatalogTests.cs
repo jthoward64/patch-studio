@@ -24,4 +24,18 @@ public sealed class ModlistCatalogTests
         entries.Select(e => (e.Modlist.Name, e.Discovered)).ShouldBe(
             [("Own", false), ("Renamed", true), ("Gone", false), ("Other", true)]);
     }
+
+    [Fact]
+    public void StoresOnlyWhatDiscoveryCannotRecreate()
+    {
+        var plain = Modlist.Discovered("Plain", new AmethystProfile("/staging", "Plain"));
+        var renamed = Modlist.Discovered("Renamed", new AmethystProfile("/staging", "Renamed"));
+        var excluding = Modlist.Discovered("Excluding", new AmethystProfile("/staging", "Excluding"));
+        var own = new Modlist(Guid.NewGuid(), "Own", new Mo2Profile("/portable/ModOrganizer.ini", "P"), []);
+
+        var stored = ModlistCatalog.Storable(
+            [plain, renamed with { Name = "Mine" }, excluding with { ExcludedMods = ["x"] }, own], [plain, renamed, excluding]);
+
+        stored.Select(m => m.Name).ShouldBe(["Mine", "Excluding", "Own"]);
+    }
 }

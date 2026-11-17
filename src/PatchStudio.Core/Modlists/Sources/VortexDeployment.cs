@@ -15,4 +15,6 @@ public sealed record VortexDeployment(
     GameRelease Release, string GameDirectory, string PluginsFile, string? WinePrefix = null, string? IniDirectory = null) : ModlistSource
 {
     public override DataSource Open() => VortexSource.FromManifests(Release, GameDirectory, PluginsFile, WinePrefix, IniDirectory);
+
+    public override GameRelease? ReadGame() => Release;
 }

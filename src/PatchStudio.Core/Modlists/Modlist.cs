@@ -19,7 +19,6 @@ public sealed record Modlist(Guid Id, string Name, ModlistSource Source, IReadOn
     public OpenedModlist Open()
     {
         var source = Source.Open();
-        var mods = source.Mods.Select(m => m.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return new OpenedModlist(source.Excluding(ExcludedMods), [.. ExcludedMods.Where(m => !mods.Contains(m))]);
+        return new OpenedModlist(source.Excluding(ExcludedMods), source.UnknownMods(ExcludedMods));
     }
 }

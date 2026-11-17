@@ -24,7 +24,7 @@ public sealed class ModlistTests
 
         opened.Source.Mods.Select(m => m.Name).ShouldBe(["B"]);
         opened.MissingExclusions.ShouldBe(["Gone"]);
-        opened.PluginsFileMissing.ShouldBeTrue();
+        opened.Source.PluginsFileMissing.ShouldBeTrue();
     }
 
     [Fact]
@@ -35,6 +35,6 @@ public sealed class ModlistTests
         var plugins = tree.File("plugins.txt");
         var modlist = Modlist.Discovered("Vanilla", new GameDataFolder(GameRelease.SkyrimSE, tree.Path("game"), plugins));
 
-        modlist.Open().PluginsFileMissing.ShouldBeFalse();
+        modlist.Open().Source.PluginsFileMissing.ShouldBeFalse();
     }
 }

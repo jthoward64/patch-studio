@@ -15,4 +15,124 @@
   <data name="PatcherSummary" xml:space="preserve">
     <value>Patchers loaded: {0}, failed: {1}</value>
   </data>
+  <data name="MenuModlists" xml:space="preserve">
+    <value>_Modlists…</value>
+  </data>
+  <data name="ModlistsTitle" xml:space="preserve">
+    <value>Modlists</value>
+  </data>
+  <data name="ModlistsNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="ModlistsDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ModlistsOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ModlistsCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ModlistsReadOnly" xml:space="preserve">
+    <value>This modlists file was written by a newer PatchStudio. Changes cannot be saved.</value>
+  </data>
+  <data name="ModlistsIncomplete" xml:space="preserve">
+    <value>Fill in the source of every modlist before saving.</value>
+  </data>
+  <data name="ModlistNewName" xml:space="preserve">
+    <value>New modlist</value>
+  </data>
+  <data name="ModlistName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SourceMo2" xml:space="preserve">
+    <value>Mod Organizer 2</value>
+  </data>
+  <data name="SourceAmethyst" xml:space="preserve">
+    <value>Amethyst</value>
+  </data>
+  <data name="SourceVortex" xml:space="preserve">
+    <value>Vortex</value>
+  </data>
+  <data name="SourceGameData" xml:space="preserve">
+    <value>Game data</value>
+  </data>
+  <data name="FieldMo2Instance" xml:space="preserve">
+    <value>ModOrganizer.ini</value>
+  </data>
+  <data name="FieldProfile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="FieldStaging" xml:space="preserve">
+    <value>Staging folder</value>
+  </data>
+  <data name="FieldAmethystConfig" xml:space="preserve">
+    <value>Config folder (optional)</value>
+  </data>
+  <data name="FieldGame" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="FieldGameDirectory" xml:space="preserve">
+    <value>Game folder</value>
+  </data>
+  <data name="FieldPluginsFile" xml:space="preserve">
+    <value>plugins.txt</value>
+  </data>
+  <data name="FieldIniDirectory" xml:space="preserve">
+    <value>INI folder (optional)</value>
+  </data>
+  <data name="FieldWinePrefix" xml:space="preserve">
+    <value>Wine prefix (optional)</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="ModsFilter" xml:space="preserve">
+    <value>Filter mods</value>
+  </data>
+  <data name="ModsSummary" xml:space="preserve">
+    <value>{0} mods, {1} excluded</value>
+  </data>
+  <data name="ModsLoading" xml:space="preserve">
+    <value>Reading the modlist…</value>
+  </data>
+  <data name="ModsLoadFailed" xml:space="preserve">
+    <value>Could not read this modlist: {0}</value>
+  </data>
+  <data name="PluginsFileMissing" xml:space="preserve">
+    <value>plugins.txt not found, so only the game's own and Creation Club plugins load.</value>
+  </data>
+  <data name="ColumnExclude" xml:space="preserve">
+    <value>Exclude</value>
+  </data>
+  <data name="ColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="ColumnVersion" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="ColumnNexus" xml:space="preserve">
+    <value>Nexus ID</value>
+  </data>
+  <data name="PluginMissing" xml:space="preserve">
+    <value>{0}: its mod is excluded</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>{0}: unreadable</value>
+  </data>
+  <data name="PluginMasterNotLoaded" xml:space="preserve">
+    <value>{0}: needs {1}</value>
+  </data>
+  <data name="SourceDiscovered" xml:space="preserve">
+    <value>{0} - discovered</value>
+  </data>
+  <data name="ModNotInModlist" xml:space="preserve">
+    <value>not in this modlist</value>
+  </data>
+  <data name="DroppedPluginsHeader" xml:space="preserve">
+    <value>Plugins the exclusions take out of the load order: {0}</value>
+  </data>
+  <data name="UnknownGame" xml:space="preserve">
+    <value>Unknown game</value>
+  </data>
 </root>

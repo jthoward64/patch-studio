@@ -36,7 +36,6 @@ public sealed class OutfitKeywordsCoverageTests
     [InlineData("3ba")]
     public void AFullCuirassIsAnArmorTop(string body)
     {
-        Assert.SkipWhen(body == "cbbe", "on the CBBE body, nothing is read as covering the top, not even a full cuirass");
         using var game = new SkyrimMo2();
         var outfits = Outfits(game, body);
         var session = Open(game);

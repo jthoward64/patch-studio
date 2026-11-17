@@ -13,7 +13,8 @@ namespace PatchStudio.Core.Coverage;
 /// </summary>
 /// <remarks>
 /// A point's normal is its triangle's face, turned to agree with the vertex normals where the shape has them; bodies with
-/// model space normal maps have none, and their winding faces out.
+/// model space normal maps have none, and their winding faces out. On a body that weights its breasts to the chest, the
+/// chest's skin round its most forward point on each side stands in for them.
 /// </remarks>
 public sealed class SkinSamples
 {
@@ -45,6 +46,7 @@ public sealed class SkinSamples
                 }
             }
         }
+        raw = StandInBreasts(raw);
         var heights = raw.Where(r => r.Part is not null).GroupBy(r => r.Part!.Value).ToDictionary(g => g.Key, g => (Top: g.Max(r => r.Point.Z), Bottom: g.Min(r => r.Point.Z)));
         return new SkinSamples([.. raw.Select(r => new Sample(r.Point, r.Normal, r.Part, Facing(r.Point, r.Normal), r.Point.X < 0 ? BodySide.Left : BodySide.Right,
             r.Part is { } part && heights[part] is var (top, bottom) && top - bottom > 1e-3f ? (top - r.Point.Z) / (top - bottom) : 0))]);
@@ -57,6 +59,20 @@ public sealed class SkinSamples
     {
         List<(Vector3, Vector3)> starts = [.. Matching(area).Select(s => (s.Point, s.Normal))];
         return starts.Count > 0 ? new RayOrigins(starts, Inset, Normal: true) : null;
+    }
+
+    // bodies that leave the breasts to the chest bone: the chest's skin round its most forward point on each side, within
+    // half its half-width
+    private static List<(Vector3 Point, Vector3 Normal, BodyPart? Part)> StandInBreasts(List<(Vector3 Point, Vector3 Normal, BodyPart? Part)> raw)
+    {
+        var chest = raw.Where(r => r.Part == BodyPart.Chest).ToList();
+        if (chest.Count == 0 || raw.Any(r => r.Part == BodyPart.Breast))
+        {
+            return raw;
+        }
+        var reach = chest.Select(r => MathF.Abs(r.Point.X)).Order().ElementAt(chest.Count * 95 / 100) / 2;
+        var apexes = chest.Where(r => Facing(r.Point, r.Normal) == SkinFacing.Front).GroupBy(r => r.Point.X < 0).Select(g => g.MaxBy(r => r.Point.Y).Point).ToList();
+        return [.. raw.Select(r => r.Part == BodyPart.Chest && apexes.Any(a => (a.X < 0) == (r.Point.X < 0) && Vector3.Distance(a, r.Point) <= reach) ? r with { Part = BodyPart.Breast } : r)];
     }
 
     // bodies that leave the buttocks or genitals to the pelvis bone have its skin facing back, or down, stand in

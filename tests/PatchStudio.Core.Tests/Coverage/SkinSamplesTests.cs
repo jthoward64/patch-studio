@@ -82,6 +82,26 @@ public sealed class SkinSamplesTests
     }
 
     [Fact]
+    public void BodiesWithoutBreastBonesStandInTheChestRoundItsMostForwardPoints()
+    {
+        var samples = SkinSamples.Of(
+        [
+            Square("Back", "Spine2", new Vector3(0, -6, 0), -Vector3.UnitY, 8),
+            Square("LeftBust", "Spine2", new Vector3(-5, 4, 0), Vector3.UnitY, 1),
+            Square("RightBust", "Spine2", new Vector3(5, 4, 0), Vector3.UnitY, 1),
+            Square("LeftSide", "Spine2", new Vector3(-12, 0, 0), -Vector3.UnitX, 4),
+            Square("RightSide", "Spine2", new Vector3(12, 0, 0), Vector3.UnitX, 4),
+        ], 400);
+
+        var breasts = samples.In(new SkinArea(BodyPart.Breast))!.Starts;
+        breasts.ShouldNotBeEmpty();
+        breasts.ShouldAllBe(s => s.Point.Y == 4);
+        samples.In(new SkinArea(BodyPart.Breast, Side: BodySide.Left))!.Starts.ShouldAllBe(s => s.Point.X < 0);
+        samples.In(new SkinArea(BodyPart.Chest, SkinFacing.Front)).ShouldBeNull();
+        samples.In(new SkinArea(BodyPart.Chest, SkinFacing.Back)).ShouldNotBeNull();
+    }
+
+    [Fact]
     public void NoSkinIsNoOrigin() => SkinSamples.Of([], 100).In(new SkinArea(null)).ShouldBeNull();
 
     [Theory]

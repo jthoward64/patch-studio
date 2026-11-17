@@ -24,7 +24,12 @@ internal sealed class ExportViewModel : ReactiveObject
         Folder = folder;
         Name = name;
         Presets = [.. ExportPresets.BuiltIn.Select((p, i) => new PresetChoice(p, i == 0))];
-        Presets.Select(c => c.WhenAnyValue(x => x.IsChecked)).Merge().Subscribe(_ => Plan = PlanLines(session, Chosen()));
+        var plans = Presets.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
+            .Select(_ => Chosen())
+            .Select(chosen => Observable.FromAsync(() => Task.Run(() => PlanLines(session, chosen))));
+        Observable.Switch(plans)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(p => Plan = p, e => Plan = new PlanSummary([e.Message], false));
         var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, (f, n, p) => f.Length > 0 && n.Length > 0 && p.CanWrite);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, e.Message), []));

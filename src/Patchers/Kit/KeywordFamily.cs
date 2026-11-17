@@ -13,6 +13,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Only">The family's editor IDs, when not every one with the prefix.</param>
 /// <param name="Plugins">The plugins that define the family's keywords, when not any plugin.</param>
 /// <param name="Notes">Names and descriptions for keywords whose editor IDs do not explain them, by editor ID.</param>
+/// <param name="Group">The Traits' <see cref="Contract.TraitInfo.Group"/>.</param>
 public sealed record KeywordFamily(
     string Category,
     string Prefix,
@@ -20,7 +21,8 @@ public sealed record KeywordFamily(
     string? ExclusiveGroup = null,
     IReadOnlySet<string>? Only = null,
     IReadOnlySet<string>? Plugins = null,
-    IReadOnlyDictionary<string, KeywordNote>? Notes = null)
+    IReadOnlyDictionary<string, KeywordNote>? Notes = null,
+    string? Group = null)
 {
     public bool Contains(string editorId, ModKey plugin) =>
         editorId.StartsWith(Prefix, StringComparison.Ordinal)

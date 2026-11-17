@@ -77,6 +77,16 @@ public sealed class PatcherSessions
 
     public SessionRecipe? FindRecipe(string qualifiedName) => _recipes.GetValueOrDefault(qualifiedName);
 
+    /// <summary>The group of Edits the user made directly.</summary>
+    public const string ManualGroup = "Manual";
+
+    /// <summary>The group an Edit belongs to: its Trait's, or <see cref="ManualGroup"/>; a Trait no patcher offers now is its patcher ID.</summary>
+    public string GroupOf(EditOrigin origin) => origin switch
+    {
+        TraitOrigin trait => FindTrait(trait.Trait)?.Group ?? QualifiedNames.PatcherOf(trait.Trait),
+        ManualOrigin => ManualGroup,
+    };
+
     /// <summary>The Edits the Traits applied to a record make, each patcher's expanded together, with the Trait each is attributed to.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
     /// <param name="applied">The Traits applied to it, in the order applied.</param>

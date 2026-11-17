@@ -25,11 +25,11 @@ public sealed class SakrPatcherTests
 
         var traits = BuiltPatchers.Open("sakr", modlist).Traits;
 
-        traits.Select(t => (t.Info.DisplayName, t.Info.Category, t.Info.ExclusiveGroup)).ShouldBe(
+        traits.Select(t => (t.Info.DisplayName, t.Info.Category, t.Info.ExclusiveGroup, t.Info.Group)).ShouldBe(
         [
-            ("Normal", "Female: Bra", "Female/bra"),
-            ("Bikini", "Female: Bra", "Female/bra"),
-            ("Sheer", "Female: Bra", null),
+            ("Normal", "Female: Bra", "Female/bra", "SAKR"),
+            ("Bikini", "Female: Bra", "Female/bra", "SAKR"),
+            ("Sheer", "Female: Bra", null, "SAKR"),
         ]);
         traits.Single(t => t.Info.Name == "sakr_kwd_braBikini").Expand(modlist.Context(top)).ShouldBe(
         [

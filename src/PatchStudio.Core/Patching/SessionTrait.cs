@@ -8,7 +8,11 @@ namespace PatchStudio.Core.Patching;
 /// <param name="QualifiedName">The Trait's name, qualified by its patcher.</param>
 /// <param name="Patcher">The patcher offering it.</param>
 /// <param name="Trait">The Trait.</param>
-public sealed record SessionTrait(string QualifiedName, PatcherManifest Patcher, ITrait Trait);
+public sealed record SessionTrait(string QualifiedName, PatcherManifest Patcher, ITrait Trait)
+{
+    /// <summary>The Trait's group, or its patcher's name when it names none.</summary>
+    public string Group => Trait.Info.Group ?? Patcher.Name;
+}
 
 /// <param name="QualifiedName">The Recipe's name, qualified by its patcher.</param>
 /// <param name="Patcher">The patcher offering it.</param>

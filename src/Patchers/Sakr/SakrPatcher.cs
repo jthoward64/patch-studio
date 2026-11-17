@@ -30,7 +30,7 @@ public sealed class SakrPatcher : IPatcher
         return loaded.Count == 0 ? null : new PatcherSession(
         [
             .. loaded.Select(k => new KeywordTrait(
-                new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, k.Keyword.EditorId, $"{k.Keyword.Sex}: {k.Keyword.GroupLabel}", k.Keyword.Radio ? Group(k.Keyword) : null),
+                new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, k.Keyword.EditorId, $"{k.Keyword.Sex}: {k.Keyword.GroupLabel}", k.Keyword.Radio ? Group(k.Keyword) : null, Group: "SAKR"),
                 k.Form!.Value,
                 Armor,
                 k.Keyword.Radio ? [.. groups[Group(k.Keyword)].Where(f => f != k.Form)] : Array.Empty<FormKey>())),

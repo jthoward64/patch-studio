@@ -48,7 +48,7 @@ public sealed class FisTraitTests
 
         var traits = BuiltPatchers.Open("fis", modlist).Traits;
 
-        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category)).ShouldBe([("Pistol", "[Pistol]", "Pistols"), ("Rifle", "[Rifle]", "FIS")]);
+        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category, t.Info.Group)).ShouldBe([("Pistol", "[Pistol]", "Pistols", "FIS"), ("Rifle", "[Rifle]", "FIS", "FIS")]);
         var context = modlist.Context(rifle);
         traits[1].IsPresent(context).ShouldBeTrue();
         traits[0].IsPresent(context).ShouldBeFalse();

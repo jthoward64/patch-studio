@@ -21,8 +21,8 @@ public sealed class KeywordPacksPatcherTests
 
         var traits = BuiltPatchers.Open("packs", new TestModlist(GameRelease.SkyrimSE, update, other)).Traits;
 
-        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category))
-            .ShouldBe([("WAF_ClothingCloak", "Clothing Cloak", "Weapons Armor Clothing & Clutter Fixes (WACCF)")]);
+        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category, t.Info.Group))
+            .ShouldBe([("WAF_ClothingCloak", "Clothing Cloak", "Weapons Armor Clothing & Clutter Fixes (WACCF)", "WACCF")]);
     }
 
     [Fact]

@@ -7,4 +7,6 @@ namespace PatchStudio.Core.Patching;
 public static class QualifiedNames
 {
     public static string Of(string patcherId, string name) => $"{patcherId}:{name}";
+
+    public static string PatcherOf(string qualifiedName) => qualifiedName[..Math.Max(0, qualifiedName.IndexOf(':', StringComparison.Ordinal))];
 }

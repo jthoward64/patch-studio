@@ -17,8 +17,8 @@ public sealed class ProjectReplayTests
     private static readonly PatcherSessions Sessions = PatcherSessions.Open(
         [
             new FakePatcher("vanilla", [
-                new FakeTrait("heavy", r => [new AddKeyword(r.FormKey, new KeywordForm(Heavy))], group: "weight"),
-                new FakeTrait("light", r => [new AddKeyword(r.FormKey, new KeywordForm(Light))], group: "weight"),
+                new FakeTrait("heavy", r => [new AddKeyword(r.FormKey, new KeywordForm(Heavy))], exclusiveGroup: "weight"),
+                new FakeTrait("light", r => [new AddKeyword(r.FormKey, new KeywordForm(Light))], exclusiveGroup: "weight"),
                 new FakeTrait("tag", r => [new AddNameTag(r.FormKey, NameTagPosition.Prefix, "[A]")]),
             ], [new FakeRecipe("byName", r => r.Name!.Contains("Iron", StringComparison.Ordinal) ? ["vanilla:heavy", "absent:trait", "vanilla:tag"] : [])]),
         ],
@@ -40,6 +40,31 @@ public sealed class ProjectReplayTests
         result.Problems.ShouldBeEmpty();
         Replay(new DismissSuggestion("vanilla:byName", "vanilla:heavy", [_cuirass.FormKey]), new ApplyRecipe("vanilla:byName", [_cuirass.FormKey]))
             .Edits.Select(e => e.Origin).Distinct().ShouldBe([new TraitOrigin("vanilla:tag", "vanilla:byName")]);
+    }
+
+    [Fact]
+    public void EachEditIsInItsTraitsGroupItsPatchersOrManual()
+    {
+        var sessions = PatcherSessions.Open(
+            [
+                new FakePatcher("outfit", [new FakeTrait("pretty", r => [new AddKeyword(r.FormKey, new KeywordForm(Light))], group: "SLA")]),
+                new FakePatcher("vanilla", [new FakeTrait("heavy", r => [new AddKeyword(r.FormKey, new KeywordForm(Heavy))])]),
+            ],
+            null!);
+        var name = new SetName(_cuirass.FormKey, "Plate");
+
+        var result = ProjectReplay.Replay(
+            [new ApplyTrait("outfit:pretty", [_cuirass.FormKey]), new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]), new AddManualEdit(name)],
+            sessions,
+            _ => _cuirass);
+
+        result.Edits.Select(e => (e.Edit, sessions.GroupOf(e.Origin))).ShouldBe(
+        [
+            (new AddKeyword(_cuirass.FormKey, new KeywordForm(Light)), "SLA"),
+            (new AddKeyword(_cuirass.FormKey, new KeywordForm(Heavy)), "vanilla"),
+            (name, PatcherSessions.ManualGroup),
+        ], ignoreOrder: true);
+        sessions.GroupOf(new TraitOrigin("gone:trait")).ShouldBe("gone");
     }
 
     [Fact]

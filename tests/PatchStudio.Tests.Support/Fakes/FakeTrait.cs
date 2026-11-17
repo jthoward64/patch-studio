@@ -6,9 +6,10 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Tests.Support.Fakes;
 
-public sealed class FakeTrait(string name, Func<IRecordContext, IEnumerable<Edit>> expand, string? group = null, string? category = null) : ITrait
+public sealed class FakeTrait(
+    string name, Func<IRecordContext, IEnumerable<Edit>> expand, string? exclusiveGroup = null, string? category = null, string? group = null) : ITrait
 {
-    public TraitInfo Info { get; } = new(name, name, Category: category, ExclusiveGroup: group);
+    public TraitInfo Info { get; } = new(name, name, Category: category, ExclusiveGroup: exclusiveGroup, Group: group);
 
     public bool AppliesTo(IRecordContext record) => true;
 

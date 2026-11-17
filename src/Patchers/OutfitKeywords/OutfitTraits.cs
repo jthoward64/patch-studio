@@ -28,7 +28,7 @@ internal static class OutfitTraits
                 var (group, other) = opposite.GetValueOrDefault(k.EditorId);
                 FormKey[] others = other is not null && keywords.TryGetValue(other, out var o) && o.Form is { } form ? [form] : [];
                 return new KeywordTrait(
-                    new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), GroupNames.Of(k.Group.Name), group),
+                    new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), GroupNames.Of(k.Group.Name), group, Group: GroupNames.ShortOf(k.Group.Name)),
                     k.Form!.Value,
                     Armor,
                     others);

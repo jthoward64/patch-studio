@@ -53,3 +53,5 @@ dotnet_style_prefer_conditional_expression_over_assignment = false:warning
 dotnet_diagnostic.IDE0058.severity = none
 # nullable reference types already reject null arguments at compile time
 dotnet_diagnostic.CA1062.severity = none
+# a discard arm already covers the enum members a switch expression does not name
+dotnet_diagnostic.IDE0072.severity = none

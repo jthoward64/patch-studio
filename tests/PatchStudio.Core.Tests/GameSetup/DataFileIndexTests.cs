@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using PatchStudio.Core.GameSetup;
 using Shouldly;
 
@@ -13,10 +14,10 @@ public sealed class DataFileIndexTests
     {
         using var tree = new TempTree();
         tree.File("game/Data/Meshes/Armor/a.nif", "game");
-        tree.File("staging/profiles/P/mods/Mod/meshes/armor/A.NIF", "mod");
-        tree.File("staging/profiles/P/overwrite/textures/t.dds", "overwrite");
+        tree.File("Skyrim Special Edition/profiles/P/mods/Mod/meshes/armor/A.NIF", "mod");
+        tree.File("Skyrim Special Edition/profiles/P/overwrite/textures/t.dds", "overwrite");
 
-        var index = DataFileIndex.Build(Profile(tree, "+Mod\n"));
+        var index = DataFileIndex.Build(TestAmethyst.Profile(tree, "+Mod\n"));
 
         index.Count.ShouldBe(2);
         index.TryGet(@"MESHES\Armor\a.nif", out var mesh).ShouldBeTrue();
@@ -34,16 +35,16 @@ public sealed class DataFileIndexTests
         tree.File("store/Mod/deployed.esp");
         tree.File("store/Mod/resolved.esp");
         tree.File("elsewhere/user.esp");
-        tree.Dir("staging/profiles/P");
-        Directory.CreateSymbolicLink(tree.Path("staging/profiles/P/mods"), tree.Path("store"));
+        tree.Dir("Skyrim Special Edition/profiles/P");
+        Directory.CreateSymbolicLink(tree.Path("Skyrim Special Edition/profiles/P/mods"), tree.Path("store"));
         tree.File("game/Data/real.esp");
         tree.File("game/Data/Textures/t.dds");
-        File.CreateSymbolicLink(tree.Path("game/Data/deployed.esp"), tree.Path("staging/profiles/P/mods/Mod/deployed.esp"));
+        File.CreateSymbolicLink(tree.Path("game/Data/deployed.esp"), tree.Path("Skyrim Special Edition/profiles/P/mods/Mod/deployed.esp"));
         File.CreateSymbolicLink(tree.Path("game/Data/resolved.esp"), tree.Path("store/Mod/resolved.esp"));
         File.CreateSymbolicLink(tree.Path("game/Data/user.esp"), tree.Path("elsewhere/user.esp"));
         Directory.CreateSymbolicLink(tree.Path("game/Data/textures"), "Textures");
 
-        var index = DataFileIndex.Build(Profile(tree, "-Mod\n"));
+        var index = DataFileIndex.Build(TestAmethyst.Profile(tree, "-Mod\n"));
 
         index.Files.Select(f => f.Path).ShouldBe(["real.esp", "Textures/t.dds", "user.esp"], ignoreOrder: true);
     }
@@ -57,14 +58,6 @@ public sealed class DataFileIndexTests
         tree.Dir("game/Data");
         File.CreateSymbolicLink(tree.Path("game/Data/deployed.esp"), tree.Path("staging/Mod/deployed.esp"));
 
-        DataFileIndex.Build(DataSource.FromGameData(tree.Path("game"), "plugins.txt")).TryGet("deployed.esp", out _).ShouldBeTrue();
-    }
-
-    private static DataSource Profile(TempTree tree, string modList)
-    {
-        tree.File("staging/profiles/P/modlist.txt", modList);
-        tree.File("staging/profiles/P/profile_state.json",
-            $$$"""{"profile_settings": {"game_path": "{{{tree.Path("game")}}}", "profile_specific_mods": true}}""");
-        return DataSource.FromAmethyst(tree.Path("staging"), "P", tree.Path("config"));
+        DataFileIndex.Build(DataSource.FromGameData(GameRelease.SkyrimSE, tree.Path("game"), "plugins.txt")).TryGet("deployed.esp", out _).ShouldBeTrue();
     }
 }

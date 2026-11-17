@@ -1,21 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Diagnostics.CodeAnalysis;
 using PatchStudio.Contract;
 
 namespace PatchStudio.Core.Patchers;
 
-public sealed record LoadedPatcher(IPatcher Patcher, string Directory);
-
-public sealed record PatcherLoadFailure(string Directory, Exception Error);
-
-public sealed record PatcherLoadResult(IReadOnlyList<LoadedPatcher> Loaded, IReadOnlyList<PatcherLoadFailure> Failed);
-
 public static class PatcherLoader
 {
     /// <summary>Loads every <c>&lt;root&gt;/&lt;Name&gt;/&lt;Name&gt;.dll</c>, each in its own load context.</summary>
-    [SuppressMessage("Design", "CA1031", Justification = "Patcher code can throw anything; a failure is reported per patcher")]
     public static PatcherLoadResult LoadAll(string root)
     {
         var loaded = new List<LoadedPatcher>();
@@ -27,13 +19,13 @@ public static class PatcherLoader
 
         foreach (var dir in Directory.EnumerateDirectories(root).Order(StringComparer.Ordinal))
         {
-            try
+            if (Untrusted.Try(() => Load(dir), out var error) is { } patcher)
             {
-                loaded.Add(new LoadedPatcher(Load(dir), dir));
+                loaded.Add(new LoadedPatcher(patcher, dir));
             }
-            catch (Exception e)
+            else
             {
-                failed.Add(new PatcherLoadFailure(dir, e));
+                failed.Add(new PatcherLoadFailure(dir, error!));
             }
         }
         return new PatcherLoadResult(loaded, failed);

@@ -9,8 +9,6 @@ namespace PatchStudio.Core.GameSetup;
 /// <param name="Name">The mod's name in the mod manager.</param>
 public sealed record ModMetadata(string Name)
 {
-    internal const string FileName = "meta.ini";
-
     public int? NexusId { get; init; }
 
     public int? NexusFileId { get; init; }
@@ -38,33 +36,8 @@ public sealed record ModMetadata(string Name)
             ? new Uri($"https://www.nexusmods.com/{nexusGameDomain}/mods/{id.ToString(CultureInfo.InvariantCulture)}")
             : null);
 
-    /// <summary>Reads a Mod Organizer 2 style <c>meta.ini</c> from the mod's folder, when there is one.</summary>
-    internal static ModMetadata Read(string name, string modRoot)
-    {
-        var path = Path.Combine(modRoot, FileName);
-        if (!File.Exists(path))
-        {
-            return new ModMetadata(name);
-        }
-        var ini = QtIni.Load(path);
-        string? Text(string key) => ini.Get("General/" + key) is { Length: > 0 } value ? value : null;
-        int? Id(string key) => int.TryParse(ini.Get(key), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
-
-        var customUrl = string.Equals(ini.Get("General/hasCustomURL"), "true", StringComparison.OrdinalIgnoreCase)
-            && Uri.TryCreate(Text("url"), UriKind.Absolute, out var url)
-                ? url
-                : null;
-        return new ModMetadata(name)
-        {
-            NexusId = Id("General/modid"),
-            NexusFileId = Id("installedFiles/1/fileid"),
-            Version = Text("version"),
-            NewestVersion = Text("newestVersion"),
-            Repository = Text("repository"),
-            InstallationFile = Text("installationFile"),
-            CustomUrl = customUrl,
-            Comments = Text("comments"),
-            Notes = Text("notes"),
-        };
-    }
+    public Uri? DownloadUrl =>
+        CustomUrl ?? (NexusFileId is { } id
+            ? new Uri($"https://www.nexusmods.com/api/files/{id.ToString(CultureInfo.InvariantCulture)}/download")
+            : null);
 }

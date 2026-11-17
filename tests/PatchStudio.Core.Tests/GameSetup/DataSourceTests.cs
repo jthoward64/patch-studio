@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using PatchStudio.Core.GameSetup;
 using Shouldly;
 
@@ -11,7 +12,7 @@ public sealed class DataSourceTests
     [Fact]
     public void GameDataIsSingleLayer()
     {
-        var source = DataSource.FromGameData("/games/Fallout 4", "/prefix/plugins.txt");
+        var source = DataSource.FromGameData(GameRelease.SkyrimSE, "/games/Fallout 4", "/prefix/plugins.txt");
 
         var layer = source.Layers.ShouldHaveSingleItem();
         layer.Kind.ShouldBe(DataLayerKind.Game);
@@ -28,7 +29,7 @@ public sealed class DataSourceTests
         tree.File("game/Data/.hidden");
         tree.File("game/Data/Root/x.dll");
 
-        var index = DataFileIndex.Build(DataSource.FromGameData(tree.Path("game"), "plugins.txt"));
+        var index = DataFileIndex.Build(DataSource.FromGameData(GameRelease.SkyrimSE, tree.Path("game"), "plugins.txt"));
 
         index.Files.Select(f => f.Path).ShouldBe(["meta.ini", ".hidden", "Root/x.dll"], ignoreOrder: true);
     }

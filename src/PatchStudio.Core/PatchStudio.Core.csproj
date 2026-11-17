@@ -3,6 +3,8 @@
     <PackageReference Include="Mutagen.Bethesda.Core" />
     <PackageReference Include="Mutagen.Bethesda.Fallout4" />
     <PackageReference Include="Mutagen.Bethesda.Skyrim" />
+    <PackageReference Include="Nifly" />
+    <PackageReference Include="Pfim" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Contract\PatchStudio.Contract.csproj" />

@@ -13,9 +13,11 @@ namespace PatchStudio.Patchers.InventoryInjector;
 internal sealed record InjectorRule(string File, int Index, IReadOnlyDictionary<string, IMatch> Matches, IReadOnlyDictionary<string, object> Data)
 {
     /// <summary>The entry members the preview models; a rule that tests another cannot be reproduced.</summary>
+    /// <remarks>Entries have no <c>parts</c> or <c>mainPart</c>, so an <c>anyOf</c> stored under those names never holds.</remarks>
     public static readonly IReadOnlySet<string> Modelled = new HashSet<string>(StringComparer.Ordinal)
     {
         "formType", "formId", "keywords", "partMask", "weightClass", "weightClassDisplay", "weaponType", "subType", "subTypeDisplay", "materialDisplay",
+        "parts", "mainPart",
     };
 
     public string Name => $"{File} rule {Index}";

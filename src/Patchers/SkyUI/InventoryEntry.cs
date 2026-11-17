@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyUI;
 
@@ -39,15 +40,7 @@ internal sealed class InventoryEntry
     /// <param name="modlist">Names the keywords.</param>
     public static InventoryEntry? Of(IRecordContext record, EffectiveRecord effective, IModlistContext modlist)
     {
-        var keywords = effective.Keywords
-            .Select(k => k switch
-            {
-                KeywordForm form => modlist.KeywordEditorId(form.FormKey),
-                RuntimeKeyword runtime => runtime.EditorId,
-                _ => null,
-            })
-            .OfType<string>()
-            .ToHashSet(StringComparer.Ordinal);
+        var keywords = EffectiveKeywords.EditorIds(effective, modlist, StringComparer.Ordinal);
         var entry = new InventoryEntry(record.FormKey, keywords);
         switch (record.Record)
         {

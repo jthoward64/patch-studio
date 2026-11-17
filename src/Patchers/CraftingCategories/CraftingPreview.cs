@@ -22,15 +22,7 @@ internal sealed class CraftingPreview(IModlistContext modlist, CategoryManager m
         {
             return [];
         }
-        var keywords = effective.Keywords
-            .Select(k => k switch
-            {
-                KeywordForm form => modlist.KeywordEditorId(form.FormKey),
-                RuntimeKeyword runtime => runtime.EditorId,
-                _ => null,
-            })
-            .OfType<string>()
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var keywords = EffectiveKeywords.EditorIds(effective, modlist, StringComparer.OrdinalIgnoreCase);
         var (section, sectionKeyword, category, categoryKeyword) = manager.Assign(keywords);
         var (sectionText, sectionSource) = Text(section.Label);
         var (categoryText, categorySource) = Text(category?.Label ?? CategoryManager.OtherLabel);

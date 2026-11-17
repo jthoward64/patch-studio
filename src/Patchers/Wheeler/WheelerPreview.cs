@@ -23,15 +23,7 @@ internal sealed class WheelerPreview(IModlistContext modlist, CustomIcons icons)
             return [new PreviewRow("Icon", file, "Its form ID")];
         }
         // BGSKeywordForm::HasKeywordString compares editor IDs without case
-        var keywords = effective.Keywords
-            .Select(k => k switch
-            {
-                KeywordForm form => modlist.KeywordEditorId(form.FormKey),
-                RuntimeKeyword runtime => runtime.EditorId,
-                _ => null,
-            })
-            .OfType<string>()
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var keywords = EffectiveKeywords.EditorIds(effective, modlist, StringComparer.OrdinalIgnoreCase);
         foreach (var (keyword, icon) in icons.Keywords)
         {
             if (keywords.Contains(keyword))

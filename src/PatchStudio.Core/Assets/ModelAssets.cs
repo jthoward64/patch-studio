@@ -20,11 +20,8 @@ public static class ModelAssets
     /// <summary>The meshes an item is drawn from, its armor addons resolved to their winning versions.</summary>
     /// <param name="session">The project.</param>
     /// <param name="record">The item, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
-    public static IReadOnlyList<ModelFile> Files(ProjectSession session, Contract.IRecordContext record)
-    {
-        var kinds = session.Records.Kinds.Where(k => k.Name is "ArmorAddon" or "Race").ToList();
-        return ModelFiles.Of(record.Record, key => session.Records.Resolve([key], kinds).GetValueOrDefault(key)?.Record);
-    }
+    public static IReadOnlyList<ModelFile> Files(ProjectSession session, Contract.IRecordContext record) =>
+        ModelFiles.Of(record.Record, key => Find(session, key));
 
     /// <summary>The naked body an armor is worn over: its race's skin, as the game gives that race its addons, less the parts in the armor's slots.</summary>
     /// <param name="session">The project.</param>
@@ -32,8 +29,7 @@ public static class ModelAssets
     /// <returns>Empty for a record that is not an armor, or whose race has no skin.</returns>
     public static IReadOnlyList<ModelFile> Body(ProjectSession session, Contract.IRecordContext record)
     {
-        var kinds = session.Records.Kinds.Where(k => k.Name is "ArmorAddon" or "Race" or "Armor").ToList();
-        IMajorRecordGetter? Resolve(FormKey key) => session.Records.Resolve([key], kinds).GetValueOrDefault(key)?.Record;
+        IMajorRecordGetter? Resolve(FormKey key) => Find(session, key);
         var (race, slots) = record.Record switch
         {
             Skyrim.IArmorGetter armor => (armor.Race.FormKey, (uint)(armor.BodyTemplate?.FirstPersonFlags ?? 0)),
@@ -69,12 +65,26 @@ public static class ModelAssets
         return stream is null ? null : DdsImage.Decode(stream, maxSize);
     }
 
-    /// <summary>A mesh's triangles, placed on the skeleton the game wears it on; empty when the data folder lacks it.</summary>
-    /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
+    /// <summary>A mesh's triangles and its attachments', placed on the skeleton the game wears it on; empty for files the data folder lacks.</summary>
+    /// <exception cref="InvalidDataException">A mesh does not parse.</exception>
     public static IReadOnlyList<MeshPart> Geometry(ProjectSession session, ModelFile file)
     {
-        using var stream = session.Modlist.OpenFile(file.Path);
-        return stream is null ? [] : NifGeometry.Read(stream, file.Skeleton is { } skeleton ? session.Skeletons.Get(skeleton) : null);
+        Skeleton? Skeleton(IReadOnlyList<string> bones) => session.Skeletons.For([.. bones], file.Skeleton);
+        return
+        [
+            .. new[] { file.Path }.Concat(file.Attachments).SelectMany(mesh =>
+            {
+                using var stream = session.Modlist.OpenFile(mesh);
+                return stream is null ? [] : NifGeometry.Read(stream, Skeleton);
+            }),
+        ];
+    }
+
+    // the record types a model's files are found through
+    private static IMajorRecordGetter? Find(ProjectSession session, FormKey key)
+    {
+        var kinds = session.Records.Kinds.Where(k => k.Name is "ArmorAddon" or "Race" or "Armor" || k.Getter.IsAssignableTo(typeof(Fallout4.IAObjectModificationGetter))).ToList();
+        return session.Records.Resolve([key], kinds).GetValueOrDefault(key)?.Record;
     }
 
     private static Stream? OpenTexture(ProjectSession session, string path)
@@ -85,13 +95,20 @@ public static class ModelAssets
 
     private static ModelInfo Read(ProjectSession session, ModelFile file)
     {
-        using var stream = session.Modlist.OpenFile(file.Path);
-        if (stream is null)
+        var shapes = new List<NifShape>();
+        foreach (var mesh in new[] { file.Path }.Concat(file.Attachments))
         {
-            return new ModelInfo(file, [], "Not in the data folder.");
+            using var stream = session.Modlist.OpenFile(mesh);
+            if (stream is null)
+            {
+                return new ModelInfo(file, shapes, $"Not in the data folder: {mesh}");
+            }
+            if (Untrusted.Try(() => NifShapes.Read(stream), out var error) is not { } read)
+            {
+                return new ModelInfo(file, shapes, error?.Message);
+            }
+            shapes.AddRange(read);
         }
-        return Untrusted.Try(() => NifShapes.Read(stream), out var error) is { } shapes
-            ? new ModelInfo(file, shapes, null)
-            : new ModelInfo(file, [], error?.Message);
+        return new ModelInfo(file, shapes, null);
     }
 }

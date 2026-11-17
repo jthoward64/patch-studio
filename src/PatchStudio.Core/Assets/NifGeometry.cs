@@ -11,9 +11,9 @@ namespace PatchStudio.Core.Assets;
 public static class NifGeometry
 {
     /// <param name="nif">The mesh.</param>
-    /// <param name="skeleton">The skeleton the game uses for the mesh, when known.</param>
+    /// <param name="skeleton">The skeleton a skinned shape is placed on, given the bones it is weighted to.</param>
     /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
-    public static IReadOnlyList<MeshPart> Read(Stream nif, Skeleton? skeleton = null)
+    public static IReadOnlyList<MeshPart> Read(Stream nif, Func<IReadOnlyList<string>, Skeleton?>? skeleton = null)
     {
         var file = new NifFile();
         if (file.Load(nif, new NifFileLoadOptions()) != 0)
@@ -33,7 +33,8 @@ public static class NifGeometry
             {
                 continue;
             }
-            var toGlobal = shape.IsSkinned ? SkinPlacement.ToGlobal(file, shape, skeleton) : NodeChain(file, shape);
+            var bones = shape.IsSkinned ? file.GetShapeBoneNames(shape) : [];
+            var toGlobal = shape.IsSkinned ? SkinPlacement.ToGlobal(file, shape, skeleton?.Invoke(bones)) : NodeChain(file, shape);
             parts.Add(new MeshPart(
                 shape.Name?.String ?? "",
                 positions.SelectMany(p => Components(toGlobal.Apply(p))).ToArray(),
@@ -42,7 +43,7 @@ public static class NifGeometry
                 triangles.SelectMany(t => new uint[] { t.V1, t.V2, t.V3 }).ToArray(),
                 NifShapes.Describe(file, shape))
             {
-                Bones = shape.IsSkinned ? file.GetShapeBoneNames(shape) : [],
+                Bones = bones,
                 VertexBones = VertexBones.Strongest(file, shape, positions.Count),
             });
         }

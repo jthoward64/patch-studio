@@ -9,7 +9,8 @@ namespace PatchStudio.Core.Assets;
 /// <summary>Skeletons in a data folder, each read once.</summary>
 /// <param name="open">Opens a data file; null when it is absent.</param>
 /// <param name="release">The game, which names the skeletons' root bone.</param>
-public sealed class Skeletons(Func<string, Stream?> open, GameRelease release)
+/// <param name="races">The skeletons the load order's races use, relative to the data folder, in load order.</param>
+public sealed class Skeletons(Func<string, Stream?> open, GameRelease release, Func<IEnumerable<string>> races)
 {
     private readonly ConcurrentDictionary<string, Lazy<Skeleton?>> _read = new(StringComparer.OrdinalIgnoreCase);
     private readonly string _root = release.ToCategory() == GameCategory.Fallout4 ? "Root" : "NPC Root [Root]";
@@ -21,4 +22,20 @@ public sealed class Skeletons(Func<string, Stream?> open, GameRelease release)
         using var stream = open(p);
         return stream is null ? null : Untrusted.Try(() => Skeleton.Read(stream, _root), out _);
     })).Value;
+
+    /// <summary>The skeleton a skinned shape is placed on: the preferred one when it has every bone the shape is weighted to, else the first race's that does.</summary>
+    /// <param name="bones">The shape's bones.</param>
+    /// <param name="preferred">The skeleton of the race that wears the shape, relative to the data folder.</param>
+    /// <returns>The preferred skeleton when no race's has every bone.</returns>
+    public Skeleton? For(IReadOnlyCollection<string> bones, string? preferred)
+    {
+        var first = preferred is null ? null : Get(preferred);
+        if (bones.Count == 0 || Has(first, bones))
+        {
+            return first;
+        }
+        return races().Distinct(StringComparer.OrdinalIgnoreCase).Select(Get).FirstOrDefault(s => Has(s, bones)) ?? first;
+    }
+
+    private static bool Has(Skeleton? skeleton, IEnumerable<string> bones) => skeleton is not null && bones.All(b => skeleton.TryGet(b, out _));
 }

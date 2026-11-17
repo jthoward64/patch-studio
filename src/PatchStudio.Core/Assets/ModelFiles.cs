@@ -12,7 +12,7 @@ namespace PatchStudio.Core.Assets;
 public static class ModelFiles
 {
     /// <param name="record">The item.</param>
-    /// <param name="resolve">The winning version of an armor addon or race, if loaded.</param>
+    /// <param name="resolve">The winning version of an armor addon, race or object modification, if loaded.</param>
     /// <param name="wearer">The race wearing an armor: only the addons the game gives that race, on its skeleton, and no ground model.</param>
     /// <param name="covered">Biped slots other armor fills: addons in any of them are left out, as the game leaves a body part undrawn.</param>
     public static IReadOnlyList<ModelFile> Of(IMajorRecordGetter record, Func<FormKey, IMajorRecordGetter?> resolve, FormKey? wearer = null, uint covered = 0) => record switch
@@ -28,12 +28,55 @@ public static class ModelFiles
         [
             .. armor.Armatures.Select(m => resolve(m.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>()
                 .Where(a => Wears(wearer, a.Race.FormKey, a.AdditionalRaces.Select(r => r.FormKey)) && ((uint)(a.BodyTemplate?.FirstPersonFlags ?? 0) & covered) == 0)
-                .SelectMany(a => Addon(a.EditorID, Meshes(a.WorldModel?.Male?.File), Meshes(a.WorldModel?.Female?.File), resolve(wearer ?? a.Race.FormKey) is Fallout4.IRaceGetter r ? (Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)) : default)),
+                .SelectMany(a => Addon(a.EditorID, Meshes(a.WorldModel?.Male?.File), Meshes(a.WorldModel?.Female?.File), resolve(wearer ?? a.Race.FormKey) is Fallout4.IRaceGetter r ? (Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)) : default))
+                .Select(f => f with { Attachments = DefaultModMeshes(armor, resolve) }),
         ],
         Skyrim.IModeledGetter { Model.File: var file } => [.. Model("Model", file.DataRelativePath.Path)],
         Fallout4.IModeledGetter { Model.File: var file } => [.. Model("Model", Meshes(file))],
         _ => [],
     };
+
+    /// <summary>A race's male and female skeletons, relative to the data folder.</summary>
+    /// <param name="race">The race.</param>
+    public static IEnumerable<string> SkeletonsOf(IMajorRecordGetter race) =>
+        (race switch
+        {
+            Skyrim.IRaceGetter r => new[] { r.SkeletalModel?.Male?.File.DataRelativePath.Path, r.SkeletalModel?.Female?.File.DataRelativePath.Path },
+            Fallout4.IRaceGetter r => [Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)],
+            _ => [],
+        }).OfType<string>().Where(p => p.Length > 0).Select(p => p.Replace('\\', '/'));
+
+    // the meshes of the mods an armor's default object template builds it from, as power armor pieces are built
+    private static List<string> DefaultModMeshes(Fallout4.IArmorGetter armor, Func<FormKey, IMajorRecordGetter?> resolve)
+    {
+        var templates = armor.ObjectTemplates ?? [];
+        if ((templates.FirstOrDefault(t => t.Default) ?? (templates.Count > 0 ? templates[0] : null)) is not { } template)
+        {
+            return [];
+        }
+        var seen = new HashSet<FormKey>();
+        var meshes = new List<string>();
+        void Add(FormKey key)
+        {
+            if (!seen.Add(key) || resolve(key) is not Fallout4.IAObjectModificationGetter mod)
+            {
+                return;
+            }
+            if (Meshes(mod.Model?.File) is { } path)
+            {
+                meshes.Add(path.Replace('\\', '/'));
+            }
+            foreach (var include in mod.Includes.Where(i => !i.Optional))
+            {
+                Add(include.Mod.FormKey);
+            }
+        }
+        foreach (var include in template.Includes)
+        {
+            Add(include.Mod.FormKey);
+        }
+        return meshes;
+    }
 
     private static bool Wears(FormKey? wearer, FormKey race, IEnumerable<FormKey> additional) =>
         wearer is not { } w || race == w || additional.Contains(w);

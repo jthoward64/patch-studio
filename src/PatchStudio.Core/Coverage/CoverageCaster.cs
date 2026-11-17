@@ -12,6 +12,10 @@ namespace PatchStudio.Core.Coverage;
 /// <param name="diffuse">A shape's diffuse texture, for its alpha where a ray hits a cut-out shape; null when it is not known.</param>
 public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, DdsImage?> diffuse)
 {
+    // nearer than this is the same surface met twice, as at a seam; further, another layer
+    private const float MinThickness = 0.02f;
+    private const float MaxThickness = 15;
+
     private readonly List<(MeshPart Part, TriangleTree Tree)> _parts =
         [.. parts.Where(p => p.Shape.Drawn && !p.Shape.Skin && p.Indices.Length >= 3).Select(p => (p, new TriangleTree(p.Positions.Span, p.Indices.Span)))];
 
@@ -43,7 +47,26 @@ public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, D
             });
         }
         var skin = Skin(ray);
-        return best is { } hit ? new RayHit(ray, nearest, hit.Part.Name, Alpha(hit.Part, hit.Triangle, hit.U, hit.V), skin) : new RayHit(ray, null, null, null, skin);
+        return best is { } hit && nearest is { } met
+            ? new RayHit(ray, met, hit.Part.Name, Alpha(hit.Part, hit.Triangle, hit.U, hit.V), skin, Exit(ray, hit.Part, met))
+            : new RayHit(ray, null, null, null, skin);
+    }
+
+    // the same shape's next surface past where the ray met it, within a plate's thickness
+    private float? Exit(CoverageRay ray, MeshPart part, float met)
+    {
+        var tree = _parts.First(p => ReferenceEquals(p.Part, part)).Tree;
+        float? exit = null;
+        tree.Visit(ray.Origin, ray.Direction, met + MaxThickness, (triangle, limit) =>
+        {
+            if (Intersect(ray, part, triangle * 3) is var (distance, _, _) && distance > met + MinThickness && distance <= limit)
+            {
+                exit = distance;
+                return distance;
+            }
+            return limit;
+        });
+        return exit;
     }
 
     // the nearest crossing of any skin shape, from the ray's start to its reach

@@ -20,13 +20,13 @@ public sealed class FlmWriterTests
         var a = master.Armors.AddNew("A");
         var b = master.Armors.AddNew("B");
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
-        var writer = Patchers.Open("flm", modlist).Writers.ShouldHaveSingleItem();
+        var writer = BuiltPatchers.Open("flm", modlist).Writers.ShouldHaveSingleItem();
         Edit[] edits = [new AddToFormList(list.FormKey, b.FormKey), new AddToFormList(list.FormKey, a.FormKey)];
         var records = new Dictionary<FormKey, IRecordContext> { [list.FormKey] = modlist.Context(list) };
-        using var output = new TempDirectory();
+        using var output = new TempTree();
 
         writer.CanExpress(edits[0], records[list.FormKey]).ShouldBeTrue();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Path, "Out")).Files.ShouldBe(["Out_FLM.ini"]);
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out")).Files.ShouldBe(["Out_FLM.ini"]);
 
         output.Lines("Out_FLM.ini").ShouldBe(
         [

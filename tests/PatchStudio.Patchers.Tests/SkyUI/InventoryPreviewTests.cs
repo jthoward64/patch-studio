@@ -69,7 +69,7 @@ public sealed class InventoryPreviewTests
 
     [Fact]
     public void OpensOnlyWhenSkyUIIsLoaded() =>
-        Patchers.Get("skyui").Open(new TestModlist(GameRelease.SkyrimSE, _items)).ShouldBeNull();
+        BuiltPatchers.Get("skyui").Open(new TestModlist(GameRelease.SkyrimSE, _items)).ShouldBeNull();
 
     private static EffectiveRecord Effective(IEnumerable<IFormLinkGetter<IKeywordGetter>> keywords) =>
         new(keywords.Select(k => (KeywordRef)new KeywordForm(k.FormKey)).ToHashSet(), null, new Dictionary<RecordField, double>());
@@ -77,6 +77,6 @@ public sealed class InventoryPreviewTests
     private (TestModlist Modlist, IRecordPreview Preview) Open()
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, _skyui, _items);
-        return (modlist, Patchers.Open("skyui", modlist).Previews.ShouldHaveSingleItem());
+        return (modlist, BuiltPatchers.Open("skyui", modlist).Previews.ShouldHaveSingleItem());
     }
 }

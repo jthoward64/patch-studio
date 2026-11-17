@@ -24,6 +24,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/PatchStudio.Core.Tests/PatchStudio.Core.Tests.csproj" />
     <Project Path="tests/PatchStudio.Patchers.Tests/PatchStudio.Patchers.Tests.csproj" />
+    <Project Path="tests/PatchStudio.Tests.Support/PatchStudio.Tests.Support.csproj" />
   </Folder>
   <Folder Name="/tests/fixtures/">
     <Project Path="tests/fixtures/PatchStudio.Tests.Patcher/PatchStudio.Tests.Patcher.csproj" />

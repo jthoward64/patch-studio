@@ -36,7 +36,7 @@ public sealed class SkyPatcherRuntimeLayerTests
             filterByAnimationTypeOr=Bow:keywordsToAdd={Pipe(c.FormKey)}
             """;
 
-        var layer = Patchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         layer.Expand(modlist.Context(helmet)).ShouldBe(
         [

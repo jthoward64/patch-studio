@@ -23,7 +23,7 @@ public sealed class VanillaPatcherTests
         var other = new Skyrim.SkyrimMod(ModKey.FromFileName("Mod.esp"), Skyrim.SkyrimRelease.SkyrimSE);
         other.Keywords.AddNew("ArmorMaterialMod");
 
-        var session = Patchers.Open("vanilla", new TestModlist(GameRelease.SkyrimSE, master, other));
+        var session = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.SkyrimSE, master, other));
 
         session.Traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category)).ShouldBe(
         [
@@ -49,11 +49,11 @@ public sealed class VanillaPatcherTests
         armor.Keywords = [light.ToLink(), vendor.ToLink()];
         var sword = master.Weapons.AddNew("Sword");
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
-        var trait = Patchers.Open("vanilla", modlist).Traits.Single(t => t.Info.Name == "ArmorHeavy");
+        var trait = BuiltPatchers.Open("vanilla", modlist).Traits.Single(t => t.Info.Name == "ArmorHeavy");
 
         trait.Info.ExclusiveGroup.ShouldBe("WeightClass");
         trait.IsPresent(modlist.Context(armor)).ShouldBeFalse();
-        Patchers.Open("vanilla", modlist).Traits.Single(t => t.Info.Name == "ArmorLight").IsPresent(modlist.Context(armor)).ShouldBeTrue();
+        BuiltPatchers.Open("vanilla", modlist).Traits.Single(t => t.Info.Name == "ArmorLight").IsPresent(modlist.Context(armor)).ShouldBeTrue();
         trait.AppliesTo(modlist.Context(sword)).ShouldBeFalse();
         trait.Expand(modlist.Context(armor)).ShouldBe(
         [
@@ -70,7 +70,7 @@ public sealed class VanillaPatcherTests
         master.Keywords.AddNew("dn_HasBarrel_Long");
         master.Keywords.AddNew("ma_armor_Leather_Arm");
 
-        var session = Patchers.Open("vanilla", new TestModlist(GameRelease.Fallout4, master));
+        var session = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.Fallout4, master));
 
         session.Traits.Select(t => (t.Info.DisplayName, t.Info.Category)).ShouldBe(
         [
@@ -98,7 +98,7 @@ public sealed class VanillaPatcherTests
         hammer.Name = "Steel Warhammer";
         hammer.Data = new Skyrim.WeaponData { AnimationType = Skyrim.WeaponAnimationType.TwoHandAxe };
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
-        var recipe = Patchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
+        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
 
         recipe.Suggest(modlist.Context(cuirass), new HashSet<string>()).Select(s => (s.Trait, s.Reason)).ShouldBe(
         [
@@ -123,7 +123,7 @@ public sealed class VanillaPatcherTests
         pistol.Name = "10mm Pistol";
         var hidden = master.Weapons.AddNew("CreatureClaw");
         var modlist = new TestModlist(GameRelease.Fallout4, master);
-        var recipe = Patchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
+        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
 
         recipe.TraitsFor(modlist.Context(ring)).ShouldBeEmpty();
         recipe.TraitsFor(modlist.Context(pistol)).ShouldBe(["vanilla:ObjectTypeWeapon"]);

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace PatchStudio.Core.Tests;
+namespace PatchStudio.Tests.Support;
 
-internal sealed class TempTree : IDisposable
+public sealed class TempTree : IDisposable
 {
     public TempTree() => Root = Directory.CreateTempSubdirectory("patchstudio-").FullName;
 
@@ -20,6 +20,8 @@ internal sealed class TempTree : IDisposable
     }
 
     public string Dir(string relative) => Directory.CreateDirectory(Path(relative)).FullName;
+
+    public string[] Lines(string relative) => System.IO.File.ReadAllLines(Path(relative));
 
     public void Dispose() => Directory.Delete(Root, recursive: true);
 }

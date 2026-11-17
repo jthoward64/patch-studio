@@ -192,6 +192,6 @@ public sealed class FisSessionTests
         modlist.Files["Interface/ItemSorter/FIS/FIS Categories.xml"] = Categories;
         modlist.Files["Interface/ItemSorter/FIS/Translation/FISCategories_en.txt"] = "$Pistols\tPistols\r\n";
         modlist.Files["Interface/Translations/Fallout4_en.txt"] = "$Weapons\tWeapons\r\n";
-        return (modlist, Patchers.Open("fis", modlist));
+        return (modlist, BuiltPatchers.Open("fis", modlist));
     }
 }

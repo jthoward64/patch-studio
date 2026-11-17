@@ -7,7 +7,6 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
-using PatchStudio.Core.Tests.Patching;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Export;

@@ -46,7 +46,7 @@ public sealed class FisTraitTests
         rifle.Name = "[Rifle] Hunting Rifle";
         var modlist = Modlist(Config);
 
-        var traits = Patchers.Open("fis", modlist).Traits;
+        var traits = BuiltPatchers.Open("fis", modlist).Traits;
 
         traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category)).ShouldBe([("Pistol", "[Pistol]", "Pistols"), ("Rifle", "[Rifle]", "FIS")]);
         var context = modlist.Context(rifle);
@@ -67,8 +67,8 @@ public sealed class FisTraitTests
         var square = Modlist(Config);
         var any = Modlist(Config.Replace("SQUARE_BRACKET", "BRACKETS", StringComparison.Ordinal));
 
-        Patchers.Open("fis", square).Traits[1].IsPresent(square.Context(rifle)).ShouldBeFalse();
-        var traits = Patchers.Open("fis", any).Traits;
+        BuiltPatchers.Open("fis", square).Traits[1].IsPresent(square.Context(rifle)).ShouldBeFalse();
+        var traits = BuiltPatchers.Open("fis", any).Traits;
         traits[1].IsPresent(any.Context(rifle)).ShouldBeTrue();
         traits[0].Expand(any.Context(rifle)).ShouldBe(
         [

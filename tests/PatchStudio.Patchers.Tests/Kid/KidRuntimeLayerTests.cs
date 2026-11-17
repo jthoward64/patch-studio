@@ -38,7 +38,7 @@ public sealed class KidRuntimeLayerTests
             Keyword = ArmorHeavy|Armor|*helmet
             """;
         modlist.Files["Sub/B_KID.ini"] = "Keyword = PS_Ignored|Armor|NONE";
-        var layer = Patchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         Added(layer, modlist.Context(iron)).ShouldBe(["Marker", "PS_Created", "PS_IronAndLight", "PS_Heavy", "PS_Chained"], ignoreOrder: true);
         Added(layer, modlist.Context(bikini)).ShouldBe(["PS_Swim"]);
@@ -65,7 +65,7 @@ public sealed class KidRuntimeLayerTests
             Keyword = PS_FromPlugin|Armor|skyrim.esm
             """;
 
-        var layer = Patchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         layer.Expand(modlist.Context(helmet)).ShouldBe([new AddKeyword(helmet.FormKey, new RuntimeKeyword("PS_FromPlugin"))]);
         layer.Problems.ShouldHaveSingleItem().ShouldContain("unreadable plugin names");
@@ -81,7 +81,7 @@ public sealed class KidRuntimeLayerTests
             Keyword = 0xBee|Armor|NONE
             """;
 
-        var layer = Patchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         layer.Expand(modlist.Context(helmet)).ShouldBe([new AddKeyword(helmet.FormKey, new RuntimeKeyword("Bee"))]);
         layer.Problems.ShouldHaveSingleItem().ShouldContain("bare form ID");

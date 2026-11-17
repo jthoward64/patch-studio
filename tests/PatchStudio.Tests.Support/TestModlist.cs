@@ -7,10 +7,10 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Core.Records;
 
-namespace PatchStudio.Patchers.Tests;
+namespace PatchStudio.Tests.Support;
 
 /// <summary>A modlist of in-memory plugins, without a data folder.</summary>
-internal sealed class TestModlist(GameRelease release, params IModGetter[] plugins) : IModlistContext
+public sealed class TestModlist(GameRelease release, params IModGetter[] plugins) : IModlistContext
 {
     private readonly Dictionary<FormKey, string> _keywords = plugins
         .SelectMany(p => p.EnumerateMajorRecords().Where(r => r.GetType().Name is "Keyword"))

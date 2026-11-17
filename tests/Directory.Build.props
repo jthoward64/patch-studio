@@ -8,5 +8,7 @@
     <PackageReference Include="Shouldly" />
     <PackageReference Include="coverlet.MTP" />
     <Using Include="Xunit" />
+    <Using Include="PatchStudio.Tests.Support" />
+    <Using Include="PatchStudio.Tests.Support.Fakes" />
   </ItemGroup>
 </Project>

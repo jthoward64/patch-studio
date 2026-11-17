@@ -21,7 +21,7 @@ public sealed class OutfitKeywordsPatcherTests
     [Fact]
     public void OffersTheLoadedKeywordsOfEachTargetMod()
     {
-        var traits = Patchers.Open("okt", Modlist()).Traits;
+        var traits = BuiltPatchers.Open("okt", Modlist()).Traits;
 
         var bra = traits.Single(t => t.Info.Name == "AND_Bra");
         (bra.Info.DisplayName, bra.Info.Category).ShouldBe(("Bra", "ANDD Female"));
@@ -36,7 +36,7 @@ public sealed class OutfitKeywordsPatcherTests
         var top = _armors.Armors.AddNew("Top");
         top.Keywords = [covered.ToLink()];
         var modlist = Modlist();
-        var exposed = Patchers.Open("okt", modlist).Traits.Single(t => t.Info.Name == "ExposedNipples");
+        var exposed = BuiltPatchers.Open("okt", modlist).Traits.Single(t => t.Info.Name == "ExposedNipples");
 
         exposed.Info.ExclusiveGroup.ShouldBe("CoveredNipples/ExposedNipples");
         exposed.Expand(modlist.Context(top)).ShouldBe(
@@ -54,7 +54,7 @@ public sealed class OutfitKeywordsPatcherTests
         var plural = _armors.Armors.AddNew("Plural");
         plural.Name = "Bikinis";
         var modlist = Modlist();
-        var recipe = Patchers.Open("okt", modlist).Recipes.ShouldHaveSingleItem();
+        var recipe = BuiltPatchers.Open("okt", modlist).Recipes.ShouldHaveSingleItem();
 
         var suggested = recipe.TraitsFor(modlist.Context(bikini)).ToList();
 

@@ -4,7 +4,7 @@
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.ModManagers.Amethyst;
 using Shouldly;
-using static PatchStudio.Core.Tests.TestAmethyst;
+using static PatchStudio.Tests.Support.TestAmethyst;
 
 namespace PatchStudio.Core.Tests.Modlists.ModManagers.Amethyst;
 

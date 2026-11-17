@@ -4,10 +4,10 @@
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.ModManagers.Amethyst;
 
-namespace PatchStudio.Core.Tests;
+namespace PatchStudio.Tests.Support;
 
 /// <summary>Amethyst staging folders and config for tests: profile <c>P</c>, config in <c>config</c>.</summary>
-internal static class TestAmethyst
+public static class TestAmethyst
 {
     public const string Skyrim = "Skyrim Special Edition";
 

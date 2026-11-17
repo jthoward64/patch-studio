@@ -25,7 +25,7 @@ public sealed class SkyPatcherWriterTests
         var outfit = master.Outfits.AddNew("Outfit");
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
         modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableArmorPatching=1\niEnableLeveledListPatching=2\n";
-        var writer = Patchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
         static string Pipe(FormKey k) => $"Skyrim.esm|{k.ID:X}";
         Edit[] edits =
         [
@@ -36,11 +36,11 @@ public sealed class SkyPatcherWriterTests
             new DistributeItem(outfit.FormKey, helmet.FormKey),
         ];
         var records = new IRecordContext[] { modlist.Context(helmet), modlist.Context(list), modlist.Context(outfit) }.ToDictionary(r => r.FormKey);
-        using var output = new TempDirectory();
+        using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new SetName(helmet.FormKey, "Helm: Steel"), records[helmet.FormKey]).ShouldBeFalse();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Path, "Out"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
 
         const string Root = "SKSE/Plugins/SkyPatcher";
         result.Files.ShouldBe([$"{Root}/armor/Out.ini", $"{Root}/leveledList/Out.ini", $"{Root}/outfit/Out.ini"]);

@@ -28,7 +28,7 @@ public sealed class RobCoWriterTests
         var forms = master.FormLists.AddNew("Forms");
         var modlist = new TestModlist(GameRelease.Fallout4, master);
         modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableArmorPatching=1\niEnableLeveledListPatching = 1\n";
-        var writer = Patchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
+        var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
         Edit[] edits =
         [
             new AddKeyword(vest.FormKey, new KeywordForm(added.FormKey)),
@@ -41,14 +41,14 @@ public sealed class RobCoWriterTests
             new AddToFormList(forms.FormKey, gun.FormKey),
         ];
         var records = new[] { vest, gun, list, chest, raider, (Fallout4MajorRecord)forms }.Select(modlist.Context).ToDictionary(r => r.FormKey);
-        using var output = new TempDirectory();
+        using var output = new TempTree();
         static string Pipe(FormKey key) => $"Fallout4.esm|{key.ID:X}";
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new SetField(vest.FormKey, RecordField.Value, 10), records[vest.FormKey]).ShouldBeFalse();
         writer.CanExpress(new AddKeyword(vest.FormKey, new RuntimeKeyword("Missing")), records[vest.FormKey]).ShouldBeFalse();
         writer.CanExpress(new SetName(vest.FormKey, "A~B"), records[vest.FormKey]).ShouldBeFalse();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Path, "Out.esp"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out.esp"));
 
         const string Root = "F4SE/Plugins/RobCo_Patcher";
         result.Files.ShouldBe([$"{Root}/armor/Out_esp.ini", $"{Root}/formList/Out_esp.ini", $"{Root}/leveledList/Out_esp.ini", $"{Root}/npc/Out_esp.ini"]);

@@ -78,7 +78,7 @@ public sealed class FisAddonTests
         var modlist = Modlist(mod);
         modlist.Files[AddonFolder + "Pipes.xml"] = """<TagConfiguration><config tagWrapper="BRACKETS_PIPE" /></TagConfiguration>""";
 
-        Patchers.Open("fis", modlist).Traits.Single(t => t.Info.Name == "Rifle").IsPresent(modlist.Context(rifle)).ShouldBeTrue();
+        BuiltPatchers.Open("fis", modlist).Traits.Single(t => t.Info.Name == "Rifle").IsPresent(modlist.Context(rifle)).ShouldBeTrue();
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public sealed class FisAddonTests
     }
 
     private static List<(string Tag, string? Category)> Placed(TestModlist modlist) =>
-        [.. Patchers.Open("fis", modlist).Traits.Select(t => (t.Info.Name, t.Info.Category))];
+        [.. BuiltPatchers.Open("fis", modlist).Traits.Select(t => (t.Info.Name, t.Info.Category))];
 
     private static string Tags(string tags) => $"""<TagConfiguration><tags iconLibraryFile="Mine.swf">{tags}</tags></TagConfiguration>""";
 

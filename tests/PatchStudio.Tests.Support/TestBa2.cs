@@ -4,9 +4,9 @@
 using System.IO.Compression;
 using System.Text;
 
-namespace PatchStudio.Core.Tests;
+namespace PatchStudio.Tests.Support;
 
-internal static class TestBa2
+public static class TestBa2
 {
     /// <summary>Writes a version 8 BA2; general unless <paramref name="type"/> says otherwise.</summary>
     /// <param name="path">Where to write the archive.</param>

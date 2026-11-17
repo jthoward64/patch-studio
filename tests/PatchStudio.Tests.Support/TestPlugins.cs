@@ -6,9 +6,9 @@ using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 
-namespace PatchStudio.Core.Tests;
+namespace PatchStudio.Tests.Support;
 
-internal static class TestPlugins
+public static class TestPlugins
 {
     /// <summary>Writes an empty Skyrim plugin with the given masters, named after its file.</summary>
     public static void Write(TempTree tree, string relative, params string[] masters)

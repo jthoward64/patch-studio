@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace PatchStudio.Core.Tests;
+namespace PatchStudio.Tests.Support;
 
 /// <summary>Mod Organizer 2 instances for tests: instance in <c>MO2</c> unless given, profile <c>P</c>, game in <c>game</c>.</summary>
-internal static class TestMo2
+public static class TestMo2
 {
     /// <returns>The instance's <c>ModOrganizer.ini</c>.</returns>
     public static string Instance(TempTree tree, string modList, string extraIni = "", string directory = "MO2")

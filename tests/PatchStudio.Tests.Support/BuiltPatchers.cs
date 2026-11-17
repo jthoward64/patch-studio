@@ -5,10 +5,10 @@ using PatchStudio.Contract;
 using PatchStudio.Core.Patchers;
 using Shouldly;
 
-namespace PatchStudio.Patchers.Tests;
+namespace PatchStudio.Tests.Support;
 
 /// <summary>The built patchers, loaded as the app loads them.</summary>
-internal static class Patchers
+public static class BuiltPatchers
 {
     private static readonly Lazy<PatcherLoadResult> Loaded = new(() => PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")));
 

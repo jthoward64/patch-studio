@@ -23,7 +23,7 @@ public sealed class SakrPatcherTests
         top.Keywords = [normal.ToLink()];
         var modlist = new TestModlist(GameRelease.Fallout4, sakr);
 
-        var traits = Patchers.Open("sakr", modlist).Traits;
+        var traits = BuiltPatchers.Open("sakr", modlist).Traits;
 
         traits.Select(t => (t.Info.DisplayName, t.Info.Category, t.Info.ExclusiveGroup)).ShouldBe(
         [

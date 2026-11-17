@@ -38,7 +38,7 @@ public sealed class WheelerPreviewTests
             modlist.Files[$"{Folder}/{name}"] = "<svg/>";
         }
         modlist.Archived.Add($"{Folder}/KWD_Archived.svg");
-        var preview = Patchers.Open("wheeler", modlist).Previews.ShouldHaveSingleItem();
+        var preview = BuiltPatchers.Open("wheeler", modlist).Previews.ShouldHaveSingleItem();
 
         preview.Show(modlist.Context(sword), Effective("WeapTypeSword")).ShouldHaveSingleItem().Value.ShouldBe($"FID_Items.esp_0x{sword.FormKey.ID:X}.svg");
         var row = preview.Show(modlist.Context(plain), Effective("weaptypesword", "WeapMaterialIron", "Archived", "WeapTypeDagger", "WeapTypeMace")).ShouldHaveSingleItem();

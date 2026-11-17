@@ -111,7 +111,7 @@ public sealed class CraftingPreviewTests
     private static EffectiveRecord Effective(params FormKey[] keywords) =>
         new(keywords.Select(k => (KeywordRef)new KeywordForm(k)).ToHashSet(), null, new Dictionary<RecordField, double>());
 
-    private static IRecordPreview Preview(TestModlist modlist) => Patchers.Open("craftingcategories", modlist).Previews.ShouldHaveSingleItem();
+    private static IRecordPreview Preview(TestModlist modlist) => BuiltPatchers.Open("craftingcategories", modlist).Previews.ShouldHaveSingleItem();
 
     private TestModlist Modlist()
     {

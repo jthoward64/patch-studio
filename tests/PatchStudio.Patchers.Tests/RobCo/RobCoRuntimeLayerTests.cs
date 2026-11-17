@@ -40,7 +40,7 @@ public sealed class RobCoRuntimeLayerTests
         modlist.Files[$"{Root}/armor/Missing.esp.ini"] = $"filterByArmors={Pipe(coat)}:keywordsToAdd={Pipe(b)}";
         modlist.Files[$"{Root}/misc/m.ini"] = $"filterByMiscs={Pipe(junk)}:weight=3";
 
-        var layer = Patchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        var layer = BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         layer.Expand(modlist.Context(vest)).ShouldBe(
         [

@@ -21,7 +21,7 @@ public sealed class KidWriterTests
         var b = master.Armors.AddNew("B");
         var book = master.Books.AddNew("Book");
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
-        var writer = Patchers.Open("kid", modlist).Writers.ShouldHaveSingleItem();
+        var writer = BuiltPatchers.Open("kid", modlist).Writers.ShouldHaveSingleItem();
         Edit[] edits =
         [
             new AddKeyword(b.FormKey, new KeywordForm(heavy.FormKey)),
@@ -30,13 +30,13 @@ public sealed class KidWriterTests
             new AddKeyword(book.FormKey, new KeywordForm(heavy.FormKey)),
         ];
         var records = new IRecordContext[] { modlist.Context(a), modlist.Context(b), modlist.Context(book) }.ToDictionary(r => r.FormKey);
-        using var output = new TempDirectory();
+        using var output = new TempTree();
 
         writer.CanExpress(new RemoveKeyword(a.FormKey, new KeywordForm(heavy.FormKey)), records[a.FormKey]).ShouldBeFalse();
         writer.CanExpress(edits[0], modlist.Context(heavy)).ShouldBeFalse();
         writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("0xBEE")), records[a.FormKey]).ShouldBeFalse();
         writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("Bee")), records[a.FormKey]).ShouldBeTrue();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Path, "Out"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
 
         result.Problems.ShouldBeEmpty();
         result.Files.ShouldBe(["Out_KID.ini"]);

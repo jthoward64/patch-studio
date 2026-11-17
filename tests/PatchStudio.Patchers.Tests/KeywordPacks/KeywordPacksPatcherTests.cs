@@ -19,7 +19,7 @@ public sealed class KeywordPacksPatcherTests
         var other = new Fallout4.Fallout4Mod(ModKey.FromFileName("Other.esp"), Fallout4.Fallout4Release.Fallout4);
         other.Keywords.AddNew("DD_kwLookalike");
 
-        var traits = Patchers.Open("packs", new TestModlist(GameRelease.Fallout4, devices, other)).Traits;
+        var traits = BuiltPatchers.Open("packs", new TestModlist(GameRelease.Fallout4, devices, other)).Traits;
 
         traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category)).ShouldBe([("DD_kwCollar", "Collar", "Devious Devices")]);
     }
@@ -34,7 +34,7 @@ public sealed class KeywordPacksPatcherTests
         var armor = body.Armors.AddNew("Wig");
         var modlist = new TestModlist(GameRelease.SkyrimSE, sexlab, body);
 
-        var trait = Patchers.Open("packs", modlist).Traits.ShouldHaveSingleItem();
+        var trait = BuiltPatchers.Open("packs", modlist).Traits.ShouldHaveSingleItem();
 
         trait.Expand(modlist.Context(armor)).ShouldHaveSingleItem()
             .ShouldBe(new Contract.Edits.AddKeyword(armor.FormKey, new Contract.Edits.KeywordForm(copy.FormKey)));

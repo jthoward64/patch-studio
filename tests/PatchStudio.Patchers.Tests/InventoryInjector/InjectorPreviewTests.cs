@@ -100,7 +100,7 @@ public sealed class InjectorPreviewTests
             ] }
             """;
 
-        var trait = Patchers.Open("inventoryinjector", modlist).Traits.ShouldHaveSingleItem();
+        var trait = BuiltPatchers.Open("inventoryinjector", modlist).Traits.ShouldHaveSingleItem();
 
         trait.Info.Name.ShouldBe("ClothingCirclet");
         trait.Info.DisplayName.ShouldBe("Circlet (ClothingCirclet)");
@@ -111,16 +111,16 @@ public sealed class InjectorPreviewTests
     [Fact]
     public void OpensOnlyWithTheDllAndSkyUI()
     {
-        Patchers.Get("inventoryinjector").Open(new TestModlist(GameRelease.SkyrimSE, _skyui, _first)).ShouldBeNull();
+        BuiltPatchers.Get("inventoryinjector").Open(new TestModlist(GameRelease.SkyrimSE, _skyui, _first)).ShouldBeNull();
         var withoutSkyUI = new TestModlist(GameRelease.SkyrimSE, _first);
         withoutSkyUI.Files["SKSE/Plugins/InventoryInjector.dll"] = "";
-        Patchers.Get("inventoryinjector").Open(withoutSkyUI).ShouldBeNull();
+        BuiltPatchers.Get("inventoryinjector").Open(withoutSkyUI).ShouldBeNull();
     }
 
     private static EffectiveRecord Effective(IEnumerable<IFormLinkGetter<IKeywordGetter>>? keywords) =>
         new((keywords ?? []).Select(k => (KeywordRef)new KeywordForm(k.FormKey)).ToHashSet(), null, new Dictionary<RecordField, double>());
 
-    private static IRecordPreview Preview(TestModlist modlist) => Patchers.Open("inventoryinjector", modlist).Previews.ShouldHaveSingleItem();
+    private static IRecordPreview Preview(TestModlist modlist) => BuiltPatchers.Open("inventoryinjector", modlist).Previews.ShouldHaveSingleItem();
 
     private TestModlist Modlist()
     {

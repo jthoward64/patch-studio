@@ -34,7 +34,7 @@ public sealed class EditsFileTests
               "Other.esp|0x900": {"name": "Other", "add": [], "remove": []}}
             }
             """;
-        var session = Patchers.Open("okt", modlist);
+        var session = BuiltPatchers.Open("okt", modlist);
 
         session.RuntimeLayers.ShouldHaveSingleItem().Expand(modlist.Context(top)).ShouldBe(
         [
@@ -43,10 +43,10 @@ public sealed class EditsFileTests
         ]);
 
         var writer = session.Writers.ShouldHaveSingleItem();
-        using var output = new TempDirectory();
+        using var output = new TempTree();
         var records = new Dictionary<FormKey, IRecordContext> { [top.FormKey] = modlist.Context(top) };
         Edit[] edits = [new AddKeyword(top.FormKey, new RuntimeKeyword("PS_X")), new RemoveKeyword(top.FormKey, new KeywordForm(bra.FormKey))];
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Path, "Out"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
 
         result.Files.ShouldBe([Path]);
         result.Problems.ShouldHaveSingleItem().ShouldContain("2 armors");

@@ -5,6 +5,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
     <ProjectReference Include="..\fixtures\PatchStudio.Tests.Patcher\PatchStudio.Tests.Patcher.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 

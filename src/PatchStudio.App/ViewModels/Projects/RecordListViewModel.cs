@@ -4,6 +4,7 @@
 using System.Collections.ObjectModel;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using DynamicData;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Records;
@@ -17,6 +18,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
     private readonly SourceList<RecordRowViewModel> _rows = new();
+    // refilters after changes are marked; refreshing the rows instead would replace them, losing the grid's selection
+    private readonly BehaviorSubject<int> _marks = new(0);
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, string?> _changes = _ => null;
     private readonly Func<Task<IReadOnlyList<OutfitGroup>>> _readOutfits;
@@ -41,9 +44,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                 ? Observable.FromAsync(() => sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)])).Select(s => (IReadOnlySet<FormKey>?)s)
                 : Observable.Return<IReadOnlySet<FormKey>?>(null));
         var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
-            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), Observable.Switch(meshes), Matching);
+            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), Observable.Switch(meshes), _marks, (search, changedOnly, plugin, outfit, meshes, _) => Matching(search, changedOnly, plugin, outfit, meshes));
         _subscriptions.Add(_rows.Connect()
-            .AutoRefresh(r => r.Changes)
             .Filter(filters)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Bind(out _visibleRows)
@@ -164,6 +166,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         {
             row.Changes = changes(row.Record.FormKey);
         }
+        _marks.OnNext(_marks.Value + 1);
     }
 
     public void Dispose()
@@ -171,6 +174,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _subscriptions.Dispose();
         _outfitChoices?.Dispose();
         _rows.Dispose();
+        _marks.Dispose();
     }
 
     private static Func<RecordRowViewModel, bool> Matching(string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes) => row =>

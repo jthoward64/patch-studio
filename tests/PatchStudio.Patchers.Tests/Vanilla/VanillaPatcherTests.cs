@@ -209,6 +209,26 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
+    public void SuggestsFromTheSlotsTheProjectGivesAnArmorNotTheOnesItsPluginGave()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "ClothingBody", "ClothingRing", "VendorItemClothing", "VendorItemJewelry" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        var ring = master.Armors.AddNew("Band");
+        ring.BodyTemplate = new Skyrim.BodyTemplate { ArmorType = Skyrim.ArmorType.Clothing, FirstPersonFlags = Skyrim.BipedObjectFlag.Ring };
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
+        var context = modlist.Context(ring);
+        var moved = new Core.Patching.EffectiveContext(
+            context, EffectiveRecord.Of(context, [new AddBipedSlot(ring.FormKey, 32), new RemoveBipedSlot(ring.FormKey, 36)]), modlist);
+
+        recipe.Suggest(context, new HashSet<string>()).Select(s => s.Trait).ShouldContain("vanilla:ClothingRing");
+        recipe.Suggest(moved, new HashSet<string>()).Select(s => s.Trait).ShouldBe(["vanilla:ClothingBody", "vanilla:VendorItemClothing"]);
+    }
+
+    [Fact]
     public void SuggestsFallout4ObjectTypesOnlyWhereVanillaUsesThemConsistently()
     {
         var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);

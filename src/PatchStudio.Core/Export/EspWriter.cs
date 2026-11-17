@@ -10,6 +10,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.LoadOrder;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Export;
 
@@ -17,7 +18,10 @@ namespace PatchStudio.Core.Export;
 /// <param name="release">The game the plugin is for.</param>
 /// <param name="loadOrder">Orders the plugin's masters.</param>
 /// <param name="language">The language names are written in.</param>
-public sealed class EspWriter(GameRelease release, PluginLoadOrder loadOrder, Language language) : IWriter
+/// <param name="resolve">Finds records' winning versions, for the armor addons that follow an armor's biped slots; null leaves addons alone.</param>
+public sealed class EspWriter(
+    GameRelease release, PluginLoadOrder loadOrder, Language language, Func<IReadOnlyCollection<FormKey>, IReadOnlyDictionary<FormKey, ResolvedRecord>>? resolve = null)
+    : IWriter
 {
     public const string Id = "esp";
 
@@ -34,6 +38,7 @@ public sealed class EspWriter(GameRelease release, PluginLoadOrder loadOrder, La
         var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => _mutator.DefineKeyword(patch, editorId)));
         var problems = new List<string>();
         var winners = new HashSet<ModKey>();
+        var addons = new Dictionary<FormKey, IMajorRecord>();
         foreach (var edits in request.Edits.GroupBy(e => e.Target))
         {
             if (!request.Records.TryGetValue(edits.Key, out var target))
@@ -49,6 +54,7 @@ public sealed class EspWriter(GameRelease release, PluginLoadOrder loadOrder, La
             }
             group.AddUntyped(record);
             winners.Add(target.Plugin);
+            Follow(target, [.. edits], patch, addons, winners);
         }
         _mutator.SetMasters(patch, Masters(patch, winners));
 
@@ -64,6 +70,27 @@ public sealed class EspWriter(GameRelease release, PluginLoadOrder loadOrder, La
             TargetLanguageOverride = language,
         });
         return new WriteResult([fileName], problems);
+    }
+
+    // an armor's addons take and lose the same slots, as runtime patchers change them
+    private void Follow(IRecordContext armor, IReadOnlyList<Edit> edits, IMod patch, Dictionary<FormKey, IMajorRecord> addons, HashSet<ModKey> winners)
+    {
+        var (added, removed) = RecordPatcher.SlotChange(armor, edits);
+        if (resolve is null || added.Count + removed.Count == 0)
+        {
+            return;
+        }
+        foreach (var (key, found) in resolve([.. _mutator.Addons(armor.Record)]))
+        {
+            if (!addons.TryGetValue(key, out var addon))
+            {
+                addon = addons[key] = found.Record.DeepCopy();
+                patch.TryGetTopLevelGroup(addon.GetType())!.AddUntyped(addon);
+                winners.Add(found.Plugin);
+            }
+            var slots = (BipedSlotMask.Of(addon) ?? new HashSet<int>()).Union(added).Except(removed);
+            _mutator.SetBipedSlots(addon, BipedSlotFlags.Of(slots));
+        }
     }
 
     // what the records reference, plus each overridden record's winner so the patch sorts after it

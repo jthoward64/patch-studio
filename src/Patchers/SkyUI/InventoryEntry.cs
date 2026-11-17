@@ -45,7 +45,7 @@ internal sealed class InventoryEntry
         switch (record.Record)
         {
             case IArmorGetter armor:
-                ArmorEntry.Fill(entry, armor, record.FormKey.ID);
+                ArmorEntry.Fill(entry, armor, record.FormKey.ID, BipedSlotFlags.Of(effective.BipedSlots ?? record.BipedSlots ?? new HashSet<int>()));
                 break;
             case IWeaponGetter weapon:
                 WeaponEntry.Fill(entry, weapon, record.FormKey.ID);

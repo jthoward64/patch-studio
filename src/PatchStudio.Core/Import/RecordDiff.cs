@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Inspection.Filters;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Import;
 
@@ -34,6 +35,13 @@ internal static class RecordDiff
         if (after is INamedGetter { Name: { } name } && name != (before as INamedGetter)?.Name)
         {
             edits.Add(new SetName(target, name));
+        }
+        var slotsOnly = false;
+        if (BipedSlotMask.Of(before) is { } slotsWere && BipedSlotMask.Of(after) is { } slots && after is Mutagen.Bethesda.Skyrim.IArmorGetter or Mutagen.Bethesda.Fallout4.IArmorGetter)
+        {
+            edits.AddRange(slots.Except(slotsWere).Order().Select(s => new AddBipedSlot(target, s)));
+            edits.AddRange(slotsWere.Except(slots).Order().Select(s => new RemoveBipedSlot(target, s)));
+            slotsOnly = BipedSlotMask.OnlySlotsDiffer(before, after);
         }
         foreach (var field in Enum.GetValues<RecordField>())
         {
@@ -84,7 +92,7 @@ internal static class RecordDiff
         carried =
         [
             .. RecordInspection.Compare([RecordFields.Read(before), RecordFields.Read(after)])
-                .Where(f => f.Changed && !Covered.Contains(f.Name) && !Housekeeping.Matches(f))
+                .Where(f => f.Changed && !Covered.Contains(f.Name) && !(slotsOnly && f.Name is "BodyTemplate" or "BipedBodyTemplate") && !Housekeeping.Matches(f))
                 .Select(f => f.Name),
             .. removed.Distinct(StringComparer.Ordinal),
         ];

@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Patching;
+
+public sealed class BipedSlotEffectTests
+{
+    [Fact]
+    public void ARecordTakesTheSlotsItsEditsAddAndLosesTheOnesTheyRemove()
+    {
+        var armor = FakeRecords.Armor("SlotEffect", "Cuirass");
+        ((Armor)armor.Record).BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([32, 33]) };
+        var context = new PatchStudio.Core.Records.RecordContext(armor.Record, "Armor", armor.Plugin, _ => null);
+
+        var effective = EffectiveRecord.Of(context, [new AddBipedSlot(armor.FormKey, 52), new RemoveBipedSlot(armor.FormKey, 33)]);
+
+        effective.BipedSlots!.Order().ShouldBe([32, 52]);
+    }
+
+    [Fact]
+    public void ASlotBothAddedAndRemovedCollides()
+    {
+        var armor = FakeRecords.Armor("SlotCollision", "Cuirass").FormKey;
+
+        var collision = Collisions.Find([new AppliedEdit(new AddBipedSlot(armor, 52), new ManualOrigin()), new AppliedEdit(new RemoveBipedSlot(armor, 52), new ManualOrigin())])
+            .ShouldHaveSingleItem();
+
+        collision.Edits.Count.ShouldBe(2);
+    }
+}

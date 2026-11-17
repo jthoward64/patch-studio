@@ -28,6 +28,8 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
     public IReadOnlySet<FormKey> Keywords { get; } =
         (record as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [];
 
+    public IReadOnlySet<int>? BipedSlots { get; } = BipedSlotMask.Of(record);
+
     public IMajorRecordGetter Record => record;
 
     public bool HasKeyword(string editorId) => findKeyword(editorId) is { } keyword && Keywords.Contains(keyword);

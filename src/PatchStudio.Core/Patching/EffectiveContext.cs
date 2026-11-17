@@ -34,6 +34,8 @@ public sealed class EffectiveContext(IRecordContext record, EffectiveRecord effe
         .OfType<FormKey>()
         .ToHashSet();
 
+    public IReadOnlySet<int>? BipedSlots => effective.BipedSlots;
+
     public IMajorRecordGetter Record => record.Record;
 
     public bool HasKeyword(string editorId) => modlist.FindKeyword(editorId) is { } keyword && Keywords.Contains(keyword);

@@ -35,9 +35,8 @@ internal static class ArmorEntry
         .. Enumerable.Range(14, 18).Select(i => (1u << i, (double?)null, (string?)null, (double?)null)),
     ];
 
-    public static void Fill(InventoryEntry entry, IArmorGetter armor, uint baseId)
+    public static void Fill(InventoryEntry entry, IArmorGetter armor, uint baseId, uint mask)
     {
-        var mask = (uint)(armor.BodyTemplate?.FirstPersonFlags ?? 0);
         entry.Set("formType", InventoryEntry.ArmorForm, "Armor");
         entry.Set("partMask", (double)mask, $"Slots 0x{mask:X}");
 

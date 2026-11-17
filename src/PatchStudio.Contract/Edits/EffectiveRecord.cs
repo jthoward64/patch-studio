@@ -9,7 +9,9 @@ namespace PatchStudio.Contract.Edits;
 /// <param name="Keywords">Its keywords.</param>
 /// <param name="Name">Its name, tags included.</param>
 /// <param name="Fields">The fields Edits set, with their last values.</param>
-public sealed record EffectiveRecord(IReadOnlySet<KeywordRef> Keywords, string? Name, IReadOnlyDictionary<RecordField, double> Fields)
+/// <param name="BipedSlots">Its biped slots; null for a record without them.</param>
+public sealed record EffectiveRecord(
+    IReadOnlySet<KeywordRef> Keywords, string? Name, IReadOnlyDictionary<RecordField, double> Fields, IReadOnlySet<int>? BipedSlots = null)
 {
     /// <summary>Applies the Edits that target the record, in order.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
@@ -21,6 +23,7 @@ public sealed record EffectiveRecord(IReadOnlySet<KeywordRef> Keywords, string? 
         var prefixes = new List<string>();
         var suffixes = new List<string>();
         var fields = new Dictionary<RecordField, double>();
+        var slots = record.BipedSlots?.ToHashSet();
         foreach (var edit in edits.Where(e => e.Target == record.FormKey))
         {
             switch (edit)
@@ -43,12 +46,18 @@ public sealed record EffectiveRecord(IReadOnlySet<KeywordRef> Keywords, string? 
                 case SetField field:
                     fields[field.Field] = field.Value;
                     break;
+                case AddBipedSlot add:
+                    slots?.Add(add.Slot);
+                    break;
+                case RemoveBipedSlot remove:
+                    slots?.Remove(remove.Slot);
+                    break;
                 case DistributeItem or AddToFormList:
                     break;
                 default:
                     throw new UnreachableException();
             }
         }
-        return new EffectiveRecord(keywords, NameTags.Compose(name, prefixes, suffixes), fields);
+        return new EffectiveRecord(keywords, NameTags.Compose(name, prefixes, suffixes), fields, slots);
     }
 }

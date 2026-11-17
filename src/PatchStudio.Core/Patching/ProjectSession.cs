@@ -51,7 +51,8 @@ public sealed class ProjectSession
         var races = Kind("Race");
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         Patchers = PatcherSessions.Open(patchers, Modlist);
-        var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source));
+        var addons = Kind("ArmorAddon");
+        var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]));
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
         _history = new ActionHistory(project.Actions);
         _formats = [with(project.Formats)];

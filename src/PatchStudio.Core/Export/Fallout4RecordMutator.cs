@@ -103,6 +103,24 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         }
     }
 
+    public IEnumerable<FormKey> Addons(IMajorRecordGetter record) =>
+        record is IArmorGetter armor ? armor.Armatures.Select(a => a.ArmorAddon.FormKey).Where(k => !k.IsNull) : [];
+
+    public void SetBipedSlots(IMajorRecord record, uint flags)
+    {
+        switch (record)
+        {
+            case IArmor armor:
+                (armor.BipedBodyTemplate ??= new BipedBodyTemplate()).FirstPersonFlags = (BipedObjectFlag)flags;
+                break;
+            case IArmorAddon addon:
+                (addon.BodyTemplate ??= new BodyTemplate()).FirstPersonFlags = (BipedObjectFlag)flags;
+                break;
+            default:
+                throw new NotSupportedException($"Biped slots on {record.GetType().Name}");
+        }
+    }
+
     public bool IsFormList(IMajorRecordGetter record) => record is IFormListGetter;
 
     public void AddToFormList(IMajorRecord record, FormKey item) =>

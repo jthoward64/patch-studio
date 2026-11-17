@@ -23,6 +23,12 @@ internal interface IRecordMutator
 
     void AddToFormList(IMajorRecord record, FormKey item);
 
+    /// <summary>The armor addons an armor is built from; none for other records.</summary>
+    IEnumerable<FormKey> Addons(IMajorRecordGetter record);
+
+    /// <summary>Sets an armor's or armor addon's biped slots, as a flag per slot from 30.</summary>
+    void SetBipedSlots(IMajorRecord record, uint flags);
+
     /// <summary>Defines a keyword with this editor ID in the patch.</summary>
     FormKey DefineKeyword(IMod patch, string editorId);
 

@@ -333,6 +333,12 @@
   <data name="ExportKindAddToFormList" xml:space="preserve">
     <value>Form list entries</value>
   </data>
+  <data name="ExportKindAddBipedSlot" xml:space="preserve">
+    <value>Slots added</value>
+  </data>
+  <data name="ExportKindRemoveBipedSlot" xml:space="preserve">
+    <value>Slots removed</value>
+  </data>
   <data name="PatchersFailed" xml:space="preserve">
     <value>{0} patchers failed to open: {1}</value>
   </data>

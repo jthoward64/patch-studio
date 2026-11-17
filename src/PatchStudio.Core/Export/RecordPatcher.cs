@@ -20,8 +20,17 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         SetField set => mutator.CanSet(target.Record, set.Field),
         DistributeItem => mutator.CanDistributeTo(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
+        AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
         _ => throw new UnreachableException(),
     };
+
+    /// <summary>The biped slots the Edits give a record and take off it, which its addons follow.</summary>
+    public static (IReadOnlySet<int> Added, IReadOnlySet<int> Removed) SlotChange(IRecordContext target, IReadOnlyList<Edit> edits)
+    {
+        var before = target.BipedSlots ?? new HashSet<int>();
+        var after = EffectiveRecord.Of(target, edits).BipedSlots ?? new HashSet<int>();
+        return (after.Except(before).ToHashSet(), before.Except(after).ToHashSet());
+    }
 
     /// <param name="target">The record as the load order leaves it.</param>
     /// <param name="edits">Edits targeting the record, in order.</param>
@@ -55,6 +64,10 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         if (record is INamed named && effective.Name != target.Name)
         {
             named.Name = effective.Name;
+        }
+        if (effective.BipedSlots is { } slots && !slots.SetEquals(target.BipedSlots ?? new HashSet<int>()))
+        {
+            mutator.SetBipedSlots(record, BipedSlotFlags.Of(slots));
         }
         foreach (var (field, value) in effective.Fields)
         {

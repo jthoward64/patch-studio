@@ -27,6 +27,9 @@ public interface IRecordContext
     /// <summary>The keywords the winning record carries.</summary>
     IReadOnlySet<FormKey> Keywords { get; }
 
+    /// <summary>The biped slots it takes, by number from 30; null for a record without them.</summary>
+    IReadOnlySet<int>? BipedSlots => null;
+
     /// <summary>The winning record itself, for fields this view does not lift out.</summary>
     IMajorRecordGetter Record { get; }
 

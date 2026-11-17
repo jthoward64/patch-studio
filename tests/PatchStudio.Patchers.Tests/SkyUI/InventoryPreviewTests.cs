@@ -44,6 +44,19 @@ public sealed class InventoryPreviewTests
     }
 
     [Fact]
+    public void ShowsTheSlotTheProjectGivesAnArmor()
+    {
+        var armor = _items.Armors.AddNew("Band");
+        armor.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.Clothing, FirstPersonFlags = BipedObjectFlag.Ring };
+        var (modlist, preview) = Open();
+        var context = modlist.Context(armor);
+
+        var rows = preview.Show(context, EffectiveRecord.Of(context, [new AddBipedSlot(armor.FormKey, 32), new RemoveBipedSlot(armor.FormKey, 36)]));
+
+        rows.Single(r => r.Label == "Slot").Value.ShouldBe("Body");
+    }
+
+    [Fact]
     public void ShowsTwoHandedAxesWithTheWarhammerKeywordAsWarhammers()
     {
         var hammer = _items.Weapons.AddNew("Hammer");

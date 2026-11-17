@@ -91,11 +91,24 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:attribute name="trait" type="p:QualifiedName" use="required"/>
   </xs:complexType>
 
+  <xs:complexType name="BipedSlotEdit">
+    <xs:attribute name="target" type="p:Form" use="required"/>
+    <xs:attribute name="slot" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:int">
+          <xs:minInclusive value="30"/>
+          <xs:maxInclusive value="61"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
 
   <xs:complexType name="EditAction">
     <xs:choice>
       <xs:element name="addKeyword" type="p:KeywordEdit"/>
       <xs:element name="removeKeyword" type="p:KeywordEdit"/>
+      <xs:element name="addBipedSlot" type="p:BipedSlotEdit"/>
+      <xs:element name="removeBipedSlot" type="p:BipedSlotEdit"/>
       <xs:element name="setName">
         <xs:complexType>
           <xs:attribute name="target" type="p:Form" use="required"/>

@@ -34,12 +34,12 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
 
     private IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record) => record.Record switch
     {
-        IArmorGetter armor => Armor(armor, record.Name),
+        IArmorGetter armor => Armor(armor, record.Name, (BipedObjectFlag)BipedSlotFlags.Of(record.BipedSlots ?? new HashSet<int>())),
         IWeaponGetter weapon => Weapon(weapon, record.Name),
         _ => [],
     };
 
-    private IEnumerable<(string EditorId, string Reason)> Armor(IArmorGetter armor, string? name)
+    private IEnumerable<(string EditorId, string Reason)> Armor(IArmorGetter armor, string? name, BipedObjectFlag slots)
     {
         var type = armor.BodyTemplate?.ArmorType;
         var clothing = type == ArmorType.Clothing;
@@ -47,7 +47,6 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
         {
             yield return (weight switch { ArmorType.HeavyArmor => "ArmorHeavy", ArmorType.LightArmor => "ArmorLight", _ => "ArmorClothing" }, $"Armor type is {weight}");
         }
-        var slots = armor.BodyTemplate?.FirstPersonFlags ?? default;
         (BipedObjectFlag Slot, string Armor, string Clothing)[] bySlot =
         [
             (BipedObjectFlag.Shield, "ArmorShield", "ArmorShield"),

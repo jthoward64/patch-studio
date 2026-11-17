@@ -16,9 +16,16 @@ internal sealed class TraitSelectViewModel(string? name) : TraitNodeViewModel(na
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public TraitSelectViewModel Update(TraitNodeViewModel? refinement)
+    /// <summary>What its value replaced that the records' plugins gave, when it warns of that.</summary>
+    public string? Warning
     {
-        Refinement = refinement;
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public TraitSelectViewModel Update(TraitNodeViewModel? refinement, string? warning = null)
+    {
+        (Refinement, Warning) = (refinement, warning);
         return this;
     }
 }

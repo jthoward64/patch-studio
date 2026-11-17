@@ -129,6 +129,7 @@ internal sealed class SearchComboBox : TemplatedControl
             if (open)
             {
                 Search = "";
+                Filter();
                 Highlight(SelectedItem ?? First());
                 // the search box exists once the popup has opened
                 Dispatcher.UIThread.Post(() => _search?.Focus(NavigationMethod.Tab));

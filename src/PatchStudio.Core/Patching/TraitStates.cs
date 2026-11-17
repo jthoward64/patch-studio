@@ -12,7 +12,9 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Records">The selected records it applies to.</param>
 /// <param name="AppliedOn">Those that have it applied.</param>
 /// <param name="PresentOn">Those that have what it gives once the project's Edits apply, applied or not.</param>
-public sealed record TraitState(SessionTrait Trait, IReadOnlyList<FormKey> Records, IReadOnlySet<FormKey> AppliedOn, IReadOnlySet<FormKey> PresentOn)
+/// <param name="OriginalOn">Those that have what it gives as the load order leaves them, before any Edit.</param>
+public sealed record TraitState(
+    SessionTrait Trait, IReadOnlyList<FormKey> Records, IReadOnlySet<FormKey> AppliedOn, IReadOnlySet<FormKey> PresentOn, IReadOnlySet<FormKey> OriginalOn)
 {
     /// <summary>How many of the records have it applied.</summary>
     public int Applied => AppliedOn.Count;
@@ -25,6 +27,9 @@ public sealed record TraitState(SessionTrait Trait, IReadOnlyList<FormKey> Recor
     public bool PresentOnAll => Present == Records.Count;
 
     public bool PresentOnNone => Present == 0;
+
+    /// <summary>Whether a record's plugin gave it and the project's Edits have taken it away there.</summary>
+    public bool Replaced => OriginalOn.Any(r => !PresentOn.Contains(r));
 
     /// <summary>What toggling the Trait records: remove it where the project applied it when every record has it, else apply it.</summary>
     /// <returns>Null when every record has it from the load order alone, which the project cannot take away.</returns>
@@ -46,6 +51,7 @@ public static class TraitStates
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<Edit>> baseline)
     {
         var effective = Effective(replay, records, modlist, baseline);
+        var original = records.ToDictionary(r => r.FormKey);
         var states = new List<TraitState>();
         foreach (var trait in sessions.Traits)
         {
@@ -55,7 +61,8 @@ public static class TraitStates
                 bool Applied(IRecordContext r) => replay.Traits.TryGetValue(r.FormKey, out var on) && on.ContainsKey(trait.QualifiedName);
                 var present = applicable.Where(r => Applied(r) || Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
                 var applied = applicable.Where(Applied).Select(r => r.FormKey).ToHashSet();
-                states.Add(new TraitState(trait, [.. applicable.Select(r => r.FormKey)], applied, present));
+                var given = applicable.Select(r => original[r.FormKey]).Where(r => Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
+                states.Add(new TraitState(trait, [.. applicable.Select(r => r.FormKey)], applied, present, given));
             }
         }
         return states;

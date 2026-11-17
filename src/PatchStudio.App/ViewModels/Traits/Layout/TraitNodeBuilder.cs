@@ -50,6 +50,7 @@ internal sealed class TraitNodeBuilder(
         TraitSection section => Section(section, path, enabled, fallback),
         TraitCheckboxes checkboxes => Checks(checkboxes.Name, checkboxes.Traits, false, path),
         TraitRadios radios => Checks(radios.Name, radios.Traits, true, path),
+        TraitList list => List(list, path),
         TraitSelect select => Select(select, path, enabled, fallback),
         TraitPair pair => Pair(pair, path, enabled, fallback),
         TraitChoice choice => Choice(choice, path, enabled, fallback),
@@ -58,7 +59,13 @@ internal sealed class TraitNodeBuilder(
     private TraitSectionViewModel? Section(TraitSection section, string path, bool enabled, TraitState? fallback)
     {
         var children = section.Children.Select((c, i) => Build(c, $"{path}/{i}", enabled, fallback)).OfType<TraitNodeViewModel>().ToList();
-        return children.Count > 0 ? cache.Node(path, () => new TraitSectionViewModel(section.Name)).Update(children) : null;
+        if (children.Count == 0)
+        {
+            return null;
+        }
+        return section.Collapsed
+            ? cache.Node(path, () => new TraitFoldViewModel(section.Name)).Update(children)
+            : cache.Node(path, () => new TraitSectionViewModel(section.Name)).Update(children);
     }
 
     private TraitChecksViewModel? Checks(string? name, IReadOnlyList<string> traits, bool radio, string path)
@@ -98,8 +105,29 @@ internal sealed class TraitNodeBuilder(
         var node = cache.Node(path, () => new TraitSelectViewModel(select.Name));
         node.Dropdown.Update(
             entries, value, e => act(e.Key is { } key ? [Apply(states[key])] : fallback is not null ? [Apply(fallback)] : [.. Remove(options)]), enabled, sidecar);
-        return node.Update(refinement);
+        return node.Update(refinement, Warning(select.WarnOnReplace, options));
     }
+
+    // the Traits some of the records have as chips, the rest to add
+    private TraitListViewModel? List(TraitList list, string path)
+    {
+        var options = list.Traits.Select(State).OfType<TraitState>().ToList();
+        if (options.Count == 0)
+        {
+            return null;
+        }
+        return cache.Node(path, () => new TraitListViewModel(list.Name)).Update(
+            [.. options.Where(s => !s.PresentOnNone).Select(row)],
+            [.. options.Where(s => s.PresentOnNone).Select(Entry)],
+            key => act([Apply(states[key])]),
+            Warning(list.WarnOnReplace, options));
+    }
+
+    // what the records' plugins gave that the project has taken away
+    private static string? Warning(bool warns, IEnumerable<TraitState> options) =>
+        warns && options.Where(s => s.Replaced).Select(s => s.Trait.Trait.Info.DisplayName).ToList() is { Count: > 0 } replaced
+            ? Formats.Format(Formats.TraitsReplaces, string.Join(", ", replaced))
+            : null;
 
     // a Trait of the options' exclusive group the records have and the patcher's layout lists nowhere
     private TraitState? Other(List<TraitState> options) =>

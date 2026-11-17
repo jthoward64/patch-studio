@@ -38,6 +38,7 @@ internal static class Formats
     public static readonly CompositeFormat IconNoFrame = CompositeFormat.Parse(Strings.IconNoFrame);
     public static readonly CompositeFormat IconNoClass = CompositeFormat.Parse(Strings.IconNoClass);
     public static readonly CompositeFormat TraitsOther = CompositeFormat.Parse(Strings.TraitsOther);
+    public static readonly CompositeFormat TraitsReplaces = CompositeFormat.Parse(Strings.TraitsReplaces);
     public static readonly CompositeFormat TraitsSelection = CompositeFormat.Parse(Strings.TraitsSelection);
     public static readonly CompositeFormat ProjectProblems = CompositeFormat.Parse(Strings.ProjectProblems);
     public static readonly CompositeFormat ExportPlanWriter = CompositeFormat.Parse(Strings.ExportPlanWriter);

@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -29,6 +31,21 @@ public sealed class TraitStatesTests
         state.Present.ShouldBe(1);
     }
 
+    [Fact]
+    public void KnowsWhatThePluginGaveThatTheProjectsEditsTookAway()
+    {
+        var pistol = FakeRecords.Keyword("StatesPistol");
+        var rifle = FakeRecords.Keyword("StatesRifle");
+        var gun = FakeRecords.Armor("StatesGun", "Gun", pistol);
+        var sessions = PatcherSessions.Open([new FakePatcher("p", [new KeywordFake("pistol", pistol, rifle), new KeywordFake("rifle", rifle, pistol)])], null!);
+        var replay = ProjectReplay.Replay([new ApplyTrait("p:rifle", [gun.FormKey])], sessions, _ => gun);
+
+        var states = TraitStates.For(sessions, replay, [gun], null!, _ => []).ToDictionary(s => s.Trait.QualifiedName);
+
+        (states["p:pistol"].OriginalOn.Count, states["p:pistol"].Present, states["p:pistol"].Replaced).ShouldBe((1, 0, true));
+        (states["p:rifle"].OriginalOn.Count, states["p:rifle"].Present, states["p:rifle"].Replaced).ShouldBe((0, 1, false));
+    }
+
     [Theory]
     [InlineData(2, 0, 1, "apply")]
     [InlineData(2, 1, 1, "apply")]
@@ -39,9 +56,20 @@ public sealed class TraitStatesTests
         var trait = new SessionTrait("p:t", new FakePatcher("p", []).Manifest, new FakeTrait("t", _ => []));
         var keys = Enumerable.Range(1, records).Select(i => FakeRecords.Armor($"Toggle{i}", "T").FormKey).ToList();
 
-        var action = new TraitState(trait, keys, keys.Take(applied).ToHashSet(), keys.Take(present).ToHashSet()).Toggle();
+        var action = new TraitState(trait, keys, keys.Take(applied).ToHashSet(), keys.Take(present).ToHashSet(), new HashSet<FormKey>()).Toggle();
 
         (action switch { ApplyTrait => "apply", RemoveTrait => "remove", _ => null }).ShouldBe(expected);
+    }
+
+    private sealed class KeywordFake(string name, FormKey keyword, FormKey other) : ITrait
+    {
+        public TraitInfo Info { get; } = new(name, name, ExclusiveGroup: "type");
+
+        public bool AppliesTo(IRecordContext record) => true;
+
+        public bool IsPresent(IRecordContext record) => record.Keywords.Contains(keyword);
+
+        public IEnumerable<Edit> Expand(IRecordContext record) => [new RemoveKeyword(record.FormKey, new KeywordForm(other)), new AddKeyword(record.FormKey, new KeywordForm(keyword))];
     }
 
     private sealed class ThrowingTrait : ITrait

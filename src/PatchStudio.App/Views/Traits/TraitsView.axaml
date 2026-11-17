@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:vm="using:PatchStudio.ViewModels.Traits"
              xmlns:lvm="using:PatchStudio.ViewModels.Traits.Layout"
              xmlns:previews="using:PatchStudio.Views.Previews"
+             xmlns:c="using:PatchStudio.Views.Controls"
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Traits.TraitsView"
              x:DataType="vm:TraitsViewModel">
@@ -16,6 +17,22 @@ SPDX-License-Identifier: GPL-3.0-only
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <Style Selector="TextBlock.warning">
+      <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.chip">
+      <Setter Property="Background" Value="#22888888" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="8,1,2,1" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+    </Style>
+    <Style Selector="Border.chip Button">
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
     <Style Selector="TextBlock.label">
       <Setter Property="Opacity" Value="0.7" />
       <Setter Property="VerticalAlignment" Value="Center" />
@@ -23,6 +40,15 @@ SPDX-License-Identifier: GPL-3.0-only
     </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
+    <DataTemplate DataType="lvm:TraitFoldViewModel">
+      <Expander Header="{Binding Name}" HorizontalAlignment="Stretch">
+        <ItemsControl ItemsSource="{Binding Children}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </Expander>
+    </DataTemplate>
     <DataTemplate DataType="lvm:TraitSectionViewModel">
       <StackPanel Spacing="4">
         <TextBlock Classes="subheader" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -53,18 +79,15 @@ SPDX-License-Identifier: GPL-3.0-only
         </ItemsControl>
       </StackPanel>
     </DataTemplate>
+    <DataTemplate DataType="lvm:TraitSidecarViewModel">
+      <Button Content="{Binding Label}" Command="{Binding Pick}" ToolTip.Tip="{Binding Description}" Margin="4,0,0,0" />
+    </DataTemplate>
     <DataTemplate DataType="lvm:TraitDropdownViewModel">
       <DockPanel>
-        <Button DockPanel.Dock="Right" Content="{Binding Sidecar.Label}" Command="{Binding Sidecar.Pick}" ToolTip.Tip="{Binding Sidecar.Description}"
-                IsVisible="{Binding Sidecar, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4,0,0,0" />
-        <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsEnabled}" HorizontalAlignment="Stretch" MaxDropDownHeight="400">
-          <ComboBox.ItemContainerTheme>
-            <ControlTheme TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}" x:DataType="lvm:TraitOptionViewModel">
-              <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
-              <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
-            </ControlTheme>
-          </ComboBox.ItemContainerTheme>
-          <ComboBox.ItemTemplate>
+        <ContentControl DockPanel.Dock="Right" Content="{Binding Sidecar}" />
+        <c:SearchComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsEnabled}" HorizontalAlignment="Stretch"
+                          MaxDropDownHeight="400" TextSearch.TextBinding="{Binding Label, DataType=lvm:TraitOptionViewModel}">
+          <c:SearchComboBox.ItemTemplate>
             <DataTemplate x:DataType="lvm:TraitOptionViewModel">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <Border Width="18" Height="18" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -73,8 +96,8 @@ SPDX-License-Identifier: GPL-3.0-only
                 <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
               </StackPanel>
             </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
       </DockPanel>
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitSelectViewModel">
@@ -84,9 +107,47 @@ SPDX-License-Identifier: GPL-3.0-only
                      IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ContentControl Content="{Binding Dropdown}" />
         </DockPanel>
+        <TextBlock Classes="warning" Text="{Binding Warning, StringFormat='⚠ {0}'}" Margin="128,0,0,0"
+                   IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ContentControl Content="{Binding Refinement}" Margin="16,0,0,0"
                         IsVisible="{Binding Refinement, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="lvm:TraitListViewModel">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="120" VerticalAlignment="Top" Margin="0,4,8,0"
+                   IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel Spacing="4">
+          <ItemsControl ItemsSource="{Binding Chips}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TraitRowViewModel">
+                <Border Classes="chip" ToolTip.Tip="{Binding Description}">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+                    <Button Content="×" Command="{Binding Toggle}" IsVisible="{Binding !IsPartial}"
+                            AutomationProperties.Name="{Binding DisplayName, StringFormat='Remove {0}'}" />
+                    <Button Content="+" Command="{Binding Toggle}" IsVisible="{Binding IsPartial}"
+                            AutomationProperties.Name="{Binding DisplayName, StringFormat='Give {0} to every selected record'}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" HorizontalAlignment="Stretch" MaxDropDownHeight="400"
+                            PlaceholderText="{x:Static res:Strings.TraitsAdd}" TextSearch.TextBinding="{Binding Label, DataType=lvm:TraitOptionViewModel}"
+                            AutomationProperties.Name="{x:Static res:Strings.TraitsAdd}">
+            <c:SearchComboBox.ItemTemplate>
+              <DataTemplate x:DataType="lvm:TraitOptionViewModel">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </c:SearchComboBox.ItemTemplate>
+          </c:SearchComboBox>
+          <TextBlock Classes="warning" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </DockPanel>
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitPairViewModel">
       <DockPanel>

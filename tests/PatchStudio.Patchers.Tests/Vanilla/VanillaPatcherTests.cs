@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Layout;
 using Shouldly;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Skyrim = Mutagen.Bethesda.Skyrim;
@@ -57,6 +58,51 @@ public sealed class VanillaPatcherTests
         Offered("ma_Armor_Combat_Torso", gun).ShouldBeFalse();
         Offered("ma_Unused", armor).ShouldBeTrue();
         Offered("ma_Unused", gun).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void LaysOutTypesAsWarningSelectsLongFamiliesAsListsAndInstanceNamingAsAdvanced()
+    {
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
+        foreach (var id in new[] { "ObjectTypeArmor", "ObjectTypeWeapon", "ArmorTypePower", "ArmorTypeHat", "dn_PowerArmor" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        for (var i = 1; i <= Patchers.Kit.KeywordLayout.ListAbove + 1; i++)
+        {
+            master.Keywords.AddNew($"ma_Mod{i}");
+        }
+
+        var root = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.Fallout4, master)).Layout.ShouldBeOfType<TraitSection>();
+
+        var type = root.Children[0].ShouldBeOfType<TraitSelect>();
+        (type.Name, type.WarnOnReplace, type.Traits.Count).ShouldBe(("Object type", true, 2));
+        root.Children[1].ShouldBeOfType<TraitCheckboxes>().Name.ShouldBe("Armor type");
+        var mods = root.Children[2].ShouldBeOfType<TraitList>();
+        (mods.Name, mods.WarnOnReplace, mods.Traits.Count).ShouldBe(("Mod association", false, Patchers.Kit.KeywordLayout.ListAbove + 1));
+        var advanced = root.Children[^1].ShouldBeOfType<TraitSection>();
+        (advanced.Name, advanced.Collapsed).ShouldBe(("Advanced", true));
+        advanced.Children.ShouldHaveSingleItem().ShouldBeOfType<TraitCheckboxes>().Name.ShouldBe("Instance naming");
+    }
+
+    [Fact]
+    public void PutsACategorysExclusiveKeywordsInASelectAndTheRestBesideIt()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "VendorItemArmor", "VendorItemClothing", "VendorNoSale" })
+        {
+            master.Keywords.AddNew(id);
+        }
+
+        var root = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.SkyrimSE, master)).Layout.ShouldBeOfType<TraitSection>();
+
+        var vendor = root.Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSection>();
+        var select = vendor.Children[0].ShouldBeOfType<TraitSelect>();
+        select.Name.ShouldBe("Vendor");
+        select.Traits.ShouldBe(["VendorItemArmor", "VendorItemClothing"]);
+        var rest = vendor.Children[1].ShouldBeOfType<TraitCheckboxes>();
+        rest.Name.ShouldBeNull();
+        rest.Traits.ShouldBe(["VendorNoSale"]);
     }
 
     [Fact]

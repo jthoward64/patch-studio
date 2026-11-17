@@ -28,6 +28,7 @@ internal sealed class TraitRowViewModel : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsChecked));
+            this.RaisePropertyChanged(nameof(IsPartial));
         }
     }
 
@@ -37,6 +38,9 @@ internal sealed class TraitRowViewModel : ReactiveObject
 
     /// <summary>True when all the selected records it applies to have what it gives, null when some do.</summary>
     public bool? IsChecked => State.PresentOnAll ? true : State.PresentOnNone ? false : null;
+
+    /// <summary>Whether only some of the selected records it applies to have what it gives.</summary>
+    public bool IsPartial => IsChecked is null;
 
     public ReactiveCommand<Unit, Unit> Toggle { get; }
 

@@ -6,7 +6,7 @@ using System.Collections.ObjectModel;
 namespace PatchStudio.ViewModels.Traits.Layout;
 
 /// <summary>Nodes shown one after another.</summary>
-internal sealed class TraitSectionViewModel(string? name) : TraitNodeViewModel(name)
+internal class TraitSectionViewModel(string? name) : TraitNodeViewModel(name)
 {
     /// <summary>Updated in place, so children kept keep their controls.</summary>
     public ObservableCollection<TraitNodeViewModel> Children { get; } = [];

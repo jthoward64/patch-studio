@@ -8,7 +8,10 @@ namespace PatchStudio.Contract.Layout;
 public closed record TraitNode(string? Name);
 
 /// <summary>Nodes shown one after another.</summary>
-public sealed record TraitSection(string? Name, IReadOnlyList<TraitNode> Children) : TraitNode(Name);
+/// <param name="Name">Shown as a subheader.</param>
+/// <param name="Children">The nodes.</param>
+/// <param name="Collapsed">Folded away under its name until opened, for what is rarely changed.</param>
+public sealed record TraitSection(string? Name, IReadOnlyList<TraitNode> Children, bool Collapsed = false) : TraitNode(Name);
 
 /// <summary>Traits any number of which can be on at once.</summary>
 public sealed record TraitCheckboxes(string? Name, IReadOnlyList<string> Traits) : TraitNode(Name);
@@ -16,12 +19,20 @@ public sealed record TraitCheckboxes(string? Name, IReadOnlyList<string> Traits)
 /// <summary>Traits at most one of which is on; they should share an exclusive group.</summary>
 public sealed record TraitRadios(string? Name, IReadOnlyList<string> Traits) : TraitNode(Name);
 
+/// <summary>Traits any number of which can be on, too many for checkboxes: the records' own as removable chips, and a search to add more.</summary>
+/// <param name="Name">Shown as a label before it.</param>
+/// <param name="Traits">Its options.</param>
+/// <param name="WarnOnReplace">Warns when a Trait the records' plugins gave has been taken off.</param>
+public sealed record TraitList(string? Name, IReadOnlyList<string> Traits, bool WarnOnReplace = false) : TraitNode(Name);
+
 /// <summary>A dropdown choosing one Trait or none; they should share an exclusive group.</summary>
 /// <param name="Name">Shown as a label before it.</param>
 /// <param name="Traits">Its options.</param>
 /// <param name="Sidecar">A button beside it whose pick is a Trait name.</param>
 /// <param name="Refinement">More specific choices shown under it, enabled while it is set to none.</param>
-public sealed record TraitSelect(string? Name, IReadOnlyList<string> Traits, TraitSidecar? Sidecar = null, TraitNode? Refinement = null) : TraitNode(Name);
+/// <param name="WarnOnReplace">Warns when its value replaces one the records' plugins gave, such as an item's type.</param>
+public sealed record TraitSelect(string? Name, IReadOnlyList<string> Traits, TraitSidecar? Sidecar = null, TraitNode? Refinement = null, bool WarnOnReplace = false)
+    : TraitNode(Name);
 
 /// <summary>
 /// Two dropdowns writing the two slots of an ordered pair, with a button between them swapping which list fills the

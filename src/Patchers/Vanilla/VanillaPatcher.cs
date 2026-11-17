@@ -27,8 +27,15 @@ public sealed class VanillaPatcher : IPatcher
         }
         var masters = BaseMasters(modlist.Release);
         var traits = KeywordTraits.Build(modlist, families, masters.Contains);
-        return new PatcherSession(traits, [modlist.Release.ToCategory() == GameCategory.Skyrim ? new SkyrimSuggestions(traits) : new Fallout4Suggestions(traits)]);
+        return new PatcherSession(
+            traits,
+            [modlist.Release.ToCategory() == GameCategory.Skyrim ? new SkyrimSuggestions(traits) : new Fallout4Suggestions(traits)],
+            layout: KeywordLayout.Build(traits, WarnOn, Advanced));
     }
+
+    private static readonly HashSet<string> WarnOn = ["Object type", "Armor type", "Weapon type", "Weight class"];
+
+    private static readonly HashSet<string> Advanced = ["Instance naming"];
 
     private static HashSet<ModKey> BaseMasters(GameRelease release) =>
     [

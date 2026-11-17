@@ -14,7 +14,7 @@ namespace PatchStudio.Tests.Traits;
 public sealed class TraitLayoutTests
 {
     [Fact]
-    public Task TickingAWeightClassInItsCategorySwapsItAndUndoSwapsItBack() => Headless.Run(async () =>
+    public Task PickingAWeightClassInItsSelectSwapsItAndUndoSwapsItBack() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
@@ -25,7 +25,8 @@ public sealed class TraitLayoutTests
         ProjectSetup.Select(project, project.Records!.Rows.Single());
         await Shows(project, "Light").ConfigureAwait(true);
 
-        await TraitTree.Row(project.Traits!, "Heavy")!.Toggle.Execute().ToTask().ConfigureAwait(true);
+        var weight = TraitTree.Select(project.Traits!, "Heavy")!;
+        weight.Selected = weight.Options.Single(o => o.Label == "Heavy");
         await Shows(project, "Heavy").ConfigureAwait(true);
 
         project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<ApplyTrait>().Trait.ShouldBe("vanilla:ArmorHeavy");
@@ -34,10 +35,9 @@ public sealed class TraitLayoutTests
         project.Project.Actions.ShouldBeEmpty();
     });
 
-    // the one weight class ticked in the layout, the other not
-    private static Task Shows(ViewModels.Projects.ProjectViewModel project, string ticked) =>
+    private static Task Shows(ViewModels.Projects.ProjectViewModel project, string weight) =>
         Ui.Until(
-            () => TraitTree.Row(project.Traits!, ticked)?.IsChecked == true && TraitTree.Row(project.Traits!, ticked == "Heavy" ? "Light" : "Heavy")?.IsChecked == false,
-            $"only {ticked} to show ticked",
-            () => $"Heavy {TraitTree.Row(project.Traits!, "Heavy")?.IsChecked}, Light {TraitTree.Row(project.Traits!, "Light")?.IsChecked}");
+            () => TraitTree.Select(project.Traits!, weight)?.Selected?.Label == weight,
+            $"the weight class select to show {weight}",
+            () => $"it shows {TraitTree.Select(project.Traits!, weight)?.Selected?.Label ?? "nothing"}");
 }

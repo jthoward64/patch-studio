@@ -630,6 +630,12 @@
   <data name="TraitsSlots" xml:space="preserve">
     <value>Slots</value>
   </data>
+  <data name="TraitsReplaces" xml:space="preserve">
+    <value>Replaces the plugin's {0}</value>
+  </data>
+  <data name="TraitsAdd" xml:space="preserve">
+    <value>Add…</value>
+  </data>
   <data name="TraitsSwap" xml:space="preserve">
     <value>Swap</value>
   </data>

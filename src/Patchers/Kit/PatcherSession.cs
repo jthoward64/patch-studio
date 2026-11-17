@@ -11,9 +11,12 @@ public sealed class PatcherSession(
     IReadOnlyList<IRecipe>? recipes = null,
     IReadOnlyList<IWriter>? writers = null,
     IReadOnlyList<IRuntimeLayer>? runtimeLayers = null,
-    IReadOnlyList<IRecordPreview>? previews = null) : IPatcherSession
+    IReadOnlyList<IRecordPreview>? previews = null,
+    Contract.Layout.TraitNode? layout = null) : IPatcherSession
 {
     public IReadOnlyList<ITrait> Traits => traits;
+
+    public Contract.Layout.TraitNode Layout => layout ?? Contract.Layout.TraitLayouts.ByCategory(traits);
 
     public IReadOnlyList<IRecipe> Recipes => recipes ?? [];
 

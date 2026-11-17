@@ -38,7 +38,7 @@ public sealed class ViewBindingTests
         };
 
         window.Show();
-        await Ui.Until(() => Shows(window, "Plate Cuirass") && Shows(window, "Heavy"), "the armor and its Traits on screen").ConfigureAwait(true);
+        await Ui.Until(() => Shows(window, "Plate Cuirass") && Shows(window, "Light"), "the armor and its Traits on screen").ConfigureAwait(true);
         window.Close();
 
         errors.Logged.ShouldBeEmpty();

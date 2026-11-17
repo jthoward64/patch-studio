@@ -83,7 +83,8 @@ public sealed class TraitPairStateTests
                 new SessionTrait("p:" + name, manifest, new FakeTrait(name, _ => [])),
                 records,
                 (applied ?? []).Where(a => a.Trait == name).Select(a => a.Record).ToHashSet(),
-                present.Concat(applied ?? []).Where(p => p.Trait == name).Select(p => p.Record).ToHashSet()));
+                present.Concat(applied ?? []).Where(p => p.Trait == name).Select(p => p.Record).ToHashSet(),
+                new HashSet<FormKey>()));
         return new TraitPairState([S1, S2], [P1, P2], states.GetValueOrDefault, null);
     }
 }

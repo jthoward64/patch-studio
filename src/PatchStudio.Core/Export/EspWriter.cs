@@ -32,6 +32,7 @@ public sealed class EspWriter(GameRelease release, PluginLoadOrder loadOrder, La
         var patch = ModFactory.Activator(ModKey.FromFileName(fileName), release);
         var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => _mutator.DefineKeyword(patch, editorId)));
         var problems = new List<string>();
+        var winners = new HashSet<ModKey>();
         foreach (var edits in request.Edits.GroupBy(e => e.Target))
         {
             if (!request.Records.TryGetValue(edits.Key, out var target))
@@ -46,14 +47,27 @@ public sealed class EspWriter(GameRelease release, PluginLoadOrder loadOrder, La
                 continue;
             }
             group.AddUntyped(record);
+            winners.Add(target.Plugin);
         }
+        _mutator.SetMasters(patch, Masters(patch, winners));
 
         Directory.CreateDirectory(request.OutputDirectory);
         patch.WriteToBinary(Path.Combine(request.OutputDirectory, fileName), new BinaryWriteParameters
         {
+            MastersListContent = MastersListContentOption.NoCheck,
             MastersListOrdering = new MastersListOrderingByLoadOrder(loadOrder.Active.Select(p => p.ModKey)),
             TargetLanguageOverride = language,
         });
         return new WriteResult([fileName], problems);
     }
+
+    // what the records reference, plus each overridden record's winner so the patch sorts after it
+    private static IEnumerable<ModKey> Masters(IMod patch, IEnumerable<ModKey> winners) =>
+        patch.EnumerateMajorRecords()
+            .SelectMany(r => r.EnumerateFormLinks().Select(l => l.FormKey).Append(r.FormKey))
+            .Where(k => !k.IsNull)
+            .Select(k => k.ModKey)
+            .Concat(winners)
+            .Where(m => m != patch.ModKey)
+            .Distinct();
 }

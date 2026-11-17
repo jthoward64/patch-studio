@@ -54,6 +54,9 @@ public sealed class ModlistContext : IModlistContext
     }
 
     /// <summary>A context for a record, resolving keywords against this load order.</summary>
-    public RecordContext ContextOf(Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record, RecordKind kind) =>
-        new(record, kind.Name, FindKeyword);
+    /// <param name="record">The winning version.</param>
+    /// <param name="kind">Its type.</param>
+    /// <param name="plugin">The plugin it comes from.</param>
+    public RecordContext ContextOf(Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record, RecordKind kind, ModKey plugin) =>
+        new(record, kind.Name, plugin, FindKeyword);
 }

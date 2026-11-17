@@ -1,0 +1,47 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+
+namespace PatchStudio.Core.Patching;
+
+/// <param name="Trait">The Trait.</param>
+/// <param name="Records">The selected records it applies to.</param>
+/// <param name="Applied">How many of those have it applied.</param>
+/// <param name="Present">How many of those have what it gives once the project's Edits apply, applied or not.</param>
+public sealed record TraitState(SessionTrait Trait, IReadOnlyList<FormKey> Records, int Applied, int Present)
+{
+    public bool AppliedToAll => Applied == Records.Count;
+
+    public bool PresentOnAll => Present == Records.Count;
+
+    public bool PresentOnNone => Present == 0;
+}
+
+public static class TraitStates
+{
+    /// <summary>The Traits that apply to any of the records, with how many have each; a Trait that throws is left out.</summary>
+    /// <param name="sessions">The installed patchers.</param>
+    /// <param name="replay">The project's Edits and applied Traits.</param>
+    /// <param name="records">The selected records, as the load order leaves them.</param>
+    /// <param name="modlist">Resolves keywords named by editor ID.</param>
+    public static IReadOnlyList<TraitState> For(PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist)
+    {
+        var edits = replay.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
+        var effective = records.Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, edits[r.FormKey]), modlist)).ToList();
+        var states = new List<TraitState>();
+        foreach (var trait in sessions.Traits)
+        {
+            var applicable = effective.Where(r => Untrusted.Try(() => trait.Trait.AppliesTo(r) ? r : null) is not null).ToList();
+            if (applicable.Count > 0)
+            {
+                bool Applied(IRecordContext r) => replay.Traits.TryGetValue(r.FormKey, out var on) && on.ContainsKey(trait.QualifiedName);
+                var present = applicable.Count(r => Applied(r) || Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null);
+                var applied = applicable.Count(Applied);
+                states.Add(new TraitState(trait, [.. applicable.Select(r => r.FormKey)], applied, present));
+            }
+        }
+        return states;
+    }
+}

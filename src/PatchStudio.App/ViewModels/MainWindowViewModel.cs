@@ -3,12 +3,14 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
+using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.Projects;
 using ReactiveUI.Reactive;
@@ -17,8 +19,11 @@ namespace PatchStudio.ViewModels;
 
 internal sealed class MainWindowViewModel : ReactiveObject
 {
+    private readonly IReadOnlyList<IPatcher> _patchers;
+
     public MainWindowViewModel(PatcherLoadResult patchers)
     {
+        _patchers = [.. patchers.Loaded.Select(p => p.Patcher)];
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false });
         ManageModlists = ReactiveCommand.CreateFromTask(ShowModlistsAsync);
@@ -26,9 +31,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
         OpenProject = ReactiveCommand.CreateFromTask(OpenProjectAsync);
         SaveProject = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: false), canSave);
         SaveProjectAs = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: true), canSave);
+        Export = ReactiveCommand.CreateFromTask(ExportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         Observable.Merge(
                 ManageModlists.ThrownExceptions, NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions)
             .Subscribe(e => Status = e.Message);
     }
 
@@ -63,6 +69,11 @@ internal sealed class MainWindowViewModel : ReactiveObject
     /// <summary>Asks the view where to save the project, suggesting a name.</summary>
     public Interaction<string, string?> PickProjectToSave { get; } = new();
 
+    /// <summary>Asks the view to show the export dialog until it closes.</summary>
+    public Interaction<ExportViewModel, Unit> ShowExport { get; } = new();
+
+    public ReactiveCommand<Unit, Unit> Export { get; }
+
     public ReactiveCommand<Unit, Unit> ManageModlists { get; }
 
     public ReactiveCommand<Unit, Unit> NewProject { get; }
@@ -87,7 +98,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         if (await ChooseModlist.Handle(new ModlistPickerViewModel(library)).ConfigureAwait(true) is { } modlist)
         {
-            Project = new ProjectViewModel(null, new Project(modlist.Id, []), readOnly: false, library);
+            Project = new ProjectViewModel(null, new Project(modlist.Id, []), readOnly: false, library, _patchers);
         }
     }
 
@@ -98,7 +109,17 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var (loaded, library) = await Task.Run(() => (ProjectFile.Load(path), ModlistLibrary.Load(ModlistStore.DefaultPath))).ConfigureAwait(true);
-        Project = new ProjectViewModel(path, loaded.Project, loaded.ReadOnly, library);
+        Project = new ProjectViewModel(path, loaded.Project, loaded.ReadOnly, library, _patchers);
+    }
+
+    private async Task ExportAsync()
+    {
+        var project = Project!;
+        var name = project.Path is { } path ? Path.GetFileNameWithoutExtension(path) : project.ModlistName ?? "PatchStudio";
+        var folder = project.Path is { } saved
+            ? Path.Combine(Path.GetDirectoryName(saved)!, name + " Export")
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PatchStudio", name);
+        await ShowExport.Handle(new ExportViewModel(project.Session!, folder, name)).ConfigureAwait(true);
     }
 
     private async Task SaveAsync(bool saveAs)

@@ -225,4 +225,76 @@
   <data name="ModlistChoiceName" xml:space="preserve">
     <value>{0}, {1}</value>
   </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>_Edit</value>
+  </data>
+  <data name="MenuUndo" xml:space="preserve">
+    <value>_Undo</value>
+  </data>
+  <data name="MenuRedo" xml:space="preserve">
+    <value>_Redo</value>
+  </data>
+  <data name="MenuExport" xml:space="preserve">
+    <value>_Export…</value>
+  </data>
+  <data name="TraitsTitle" xml:space="preserve">
+    <value>Traits</value>
+  </data>
+  <data name="TraitsFilter" xml:space="preserve">
+    <value>Filter Traits</value>
+  </data>
+  <data name="TraitsEmpty" xml:space="preserve">
+    <value>Select records to see the Traits that apply to them.</value>
+  </data>
+  <data name="TraitsSelection" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
+  <data name="EditsLayer" xml:space="preserve">
+    <value>Edits</value>
+  </data>
+  <data name="ProjectProblems" xml:space="preserve">
+    <value>{0} problems: {1}</value>
+  </data>
+  <data name="OpeningPatchers" xml:space="preserve">
+    <value>Opening patchers…</value>
+  </data>
+  <data name="ColumnChanges" xml:space="preserve">
+    <value>Changes</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="ExportPreset" xml:space="preserve">
+    <value>Formats</value>
+  </data>
+  <data name="ExportFolder" xml:space="preserve">
+    <value>Output folder</value>
+  </data>
+  <data name="ExportName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ExportPlanWriter" xml:space="preserve">
+    <value>{0}: {1} Edits</value>
+  </data>
+  <data name="ExportUnexpressed" xml:space="preserve">
+    <value>{0} Edits no chosen format can express</value>
+  </data>
+  <data name="ExportRun" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="ExportClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ExportDone" xml:space="preserve">
+    <value>Wrote {0}</value>
+  </data>
+  <data name="ExportNothing" xml:space="preserve">
+    <value>The project has no Edits yet.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Export failed: {0}</value>
+  </data>
+  <data name="PatchersFailed" xml:space="preserve">
+    <value>{0} patchers failed to open: {1}</value>
+  </data>
 </root>

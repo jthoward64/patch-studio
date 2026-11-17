@@ -1,0 +1,46 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PatchStudio.ViewModels.Traits"
+             xmlns:res="using:PatchStudio.Resources"
+             x:Class="PatchStudio.Views.Traits.TraitsView"
+             x:DataType="vm:TraitsViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" />
+        <TextBlock Text="{x:Static res:Strings.TraitsTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </DockPanel>
+      <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.TraitsFilter}" AutomationProperties.Name="{x:Static res:Strings.TraitsFilter}" />
+    </StackPanel>
+    <Panel>
+      <TextBlock Text="{x:Static res:Strings.TraitsEmpty}" Opacity="0.6" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center"
+                 TextAlignment="Center" IsVisible="{Binding Empty}" />
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Groups}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TraitGroupViewModel">
+              <StackPanel Margin="0,0,0,12" Spacing="2">
+                <TextBlock Text="{Binding Title}" Opacity="0.7" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,2" />
+                <ItemsControl ItemsSource="{Binding Rows}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TraitRowViewModel">
+                      <CheckBox Content="{Binding DisplayName}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}"
+                                ToolTip.Tip="{Binding Description}" MinWidth="150" Margin="0,0,12,0" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

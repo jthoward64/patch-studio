@@ -12,6 +12,9 @@ public interface IRecordContext
     /// <summary>The record.</summary>
     FormKey FormKey { get; }
 
+    /// <summary>The last plugin in the load order to change it, whose version this is.</summary>
+    ModKey Plugin { get; }
+
     /// <summary>The record type's name, such as <c>Armor</c>.</summary>
     string RecordType { get; }
 

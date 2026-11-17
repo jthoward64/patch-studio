@@ -1,0 +1,60 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<rxui:ReactiveWindow xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
+                     xmlns:vm="using:PatchStudio.ViewModels.Export"
+                     xmlns:ex="using:PatchStudio.Core.Export"
+                     xmlns:res="using:PatchStudio.Resources"
+                     x:Class="PatchStudio.Views.Export.ExportWindow"
+                     x:TypeArguments="vm:ExportViewModel"
+                     x:DataType="vm:ExportViewModel"
+                     Title="{x:Static res:Strings.ExportTitle}"
+                     Width="620" Height="520"
+                     WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ExportRun}" Command="{Binding Export}" IsDefault="True" MinWidth="88" />
+      <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="88" />
+    </StackPanel>
+    <StackPanel Spacing="12">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{x:Static res:Strings.ExportPreset}" Opacity="0.7" />
+        <ComboBox ItemsSource="{x:Static ex:ExportPresets.BuiltIn}" SelectedItem="{Binding Preset}" HorizontalAlignment="Stretch"
+                  AutomationProperties.Name="{x:Static res:Strings.ExportPreset}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="ex:ExportPreset"><TextBlock Text="{Binding Name}" /></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Text="{x:Static res:Strings.ExportFolder}" Opacity="0.7" />
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Browse}" Command="{Binding Browse}" Margin="8,0,0,0" />
+          <TextBox Text="{Binding Folder}" AutomationProperties.Name="{x:Static res:Strings.ExportFolder}" />
+        </DockPanel>
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Text="{x:Static res:Strings.ExportName}" Opacity="0.7" />
+        <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ExportName}" />
+      </StackPanel>
+      <Border Classes="card" Padding="10,8">
+        <ItemsControl ItemsSource="{Binding Plan.Lines}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+      <TextBlock Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ScrollViewer MaxHeight="120">
+        <ItemsControl ItemsSource="{Binding Problems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Opacity="0.8" FontSize="12" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </StackPanel>
+  </DockPanel>
+</rxui:ReactiveWindow>

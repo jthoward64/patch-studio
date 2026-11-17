@@ -109,4 +109,11 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         ((IFormList)record).Items.Add(new FormLink<IFallout4MajorRecordGetter>(item));
 
     public FormKey DefineKeyword(IMod patch, string editorId) => ((IFallout4Mod)patch).Keywords.AddNew(editorId).FormKey;
+
+    public void SetMasters(IMod patch, IEnumerable<ModKey> masters)
+    {
+        var references = ((IFallout4Mod)patch).ModHeader.MasterReferences;
+        references.Clear();
+        references.AddRange(masters.Select(m => new MasterReference { Master = m }));
+    }
 }

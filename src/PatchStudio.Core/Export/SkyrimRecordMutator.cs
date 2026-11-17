@@ -125,4 +125,11 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         ((IFormList)record).Items.Add(new FormLink<ISkyrimMajorRecordGetter>(item));
 
     public FormKey DefineKeyword(IMod patch, string editorId) => ((ISkyrimMod)patch).Keywords.AddNew(editorId).FormKey;
+
+    public void SetMasters(IMod patch, IEnumerable<ModKey> masters)
+    {
+        var references = ((ISkyrimMod)patch).ModHeader.MasterReferences;
+        references.Clear();
+        references.AddRange(masters.Select(m => new MasterReference { Master = m }));
+    }
 }

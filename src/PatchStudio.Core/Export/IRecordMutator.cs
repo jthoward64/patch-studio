@@ -25,4 +25,6 @@ internal interface IRecordMutator
 
     /// <summary>Defines a keyword with this editor ID in the patch.</summary>
     FormKey DefineKeyword(IMod patch, string editorId);
+
+    void SetMasters(IMod patch, IEnumerable<ModKey> masters);
 }

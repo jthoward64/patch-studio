@@ -34,13 +34,23 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         if (record is IKeywordedGetter)
         {
             var wanted = effective.Keywords.Select(keywords.Resolve).ToHashSet();
-            foreach (var removed in target.Keywords.Where(k => !wanted.Contains(k)))
+            var removed = target.Keywords.Where(k => !wanted.Contains(k)).ToList();
+            var added = edits.OfType<AddKeyword>().Select(a => keywords.Resolve(a.Keyword))
+                .Where(k => wanted.Contains(k) && !target.Keywords.Contains(k))
+                .Distinct()
+                .ToList();
+            // pairs replace in place, so a swapped keyword does not shift the rest of the list
+            foreach (var (old, keyword) in removed.Zip(added))
             {
-                KeywordLists.Remove(record, removed);
+                KeywordLists.Replace(record, old, keyword);
             }
-            foreach (var added in wanted.Where(k => !target.Keywords.Contains(k)))
+            foreach (var old in removed.Skip(added.Count))
             {
-                KeywordLists.Add(record, added);
+                KeywordLists.Remove(record, old);
+            }
+            foreach (var keyword in added.Skip(removed.Count))
+            {
+                KeywordLists.Add(record, keyword);
             }
         }
         if (record is INamed named && effective.Name != target.Name)

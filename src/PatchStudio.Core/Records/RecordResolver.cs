@@ -42,9 +42,10 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
                 break;
             }
             var summaries = Catalog(kind).Records.Where(r => missing.Contains(r.FormKey)).ToList();
+            var plugins = summaries.ToDictionary(s => s.FormKey, s => s.Plugin);
             foreach (var (key, record) in _store.Get(kind, summaries))
             {
-                found[key] = new ResolvedRecord(kind, record);
+                found[key] = new ResolvedRecord(kind, record, plugins[key]);
                 missing.Remove(key);
             }
         }
@@ -57,4 +58,5 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
 
 /// <param name="Kind">The record's type.</param>
 /// <param name="Record">The winning copy.</param>
-public sealed record ResolvedRecord(RecordKind Kind, IMajorRecordGetter Record);
+/// <param name="Plugin">The plugin it comes from.</param>
+public sealed record ResolvedRecord(RecordKind Kind, IMajorRecordGetter Record, ModKey Plugin);

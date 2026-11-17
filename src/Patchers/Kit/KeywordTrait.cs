@@ -16,6 +16,8 @@ public sealed class KeywordTrait(TraitInfo info, FormKey keyword, IReadOnlySet<s
 
     public bool AppliesTo(IRecordContext record) => recordTypes.Contains(record.RecordType);
 
+    public bool IsPresent(IRecordContext record) => record.Keywords.Contains(keyword);
+
     public IEnumerable<Edit> Expand(IRecordContext record) =>
     [
         .. othersInGroup.Where(record.Keywords.Contains).Select(k => new RemoveKeyword(record.FormKey, new KeywordForm(k))),

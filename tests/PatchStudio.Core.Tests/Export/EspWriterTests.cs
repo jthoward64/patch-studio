@@ -43,7 +43,7 @@ public sealed class EspWriterTests
             new SetName(FormKey.Factory("000FFF:Base.esm"), "Ghost"),
         ];
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
-            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind));
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source));
 
         var plan = ExportPlan.Make(edits.Select(e => new AppliedEdit(e, new ManualOrigin())), [writer], records);
@@ -53,7 +53,7 @@ public sealed class EspWriterTests
         result.Files.ShouldBe(["Studio.esp"]);
         result.Problems.Count.ShouldBe(2);
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Studio.esp"), SkyrimRelease.SkyrimSE);
-        patch.ModHeader.MasterReferences.Select(m => m.Master).ShouldBe([Base, Late]);
+        patch.ModHeader.MasterReferences.Select(m => m.Master).ShouldBe([Base, ModKey.FromFileName("Patch.esp"), Late]);
         var armor = patch.Armors.ShouldHaveSingleItem();
         armor.FormKey.ShouldBe(cuirass);
         armor.Name!.String.ShouldBe("Rusty Cuirass [Heavy]");
@@ -62,7 +62,7 @@ public sealed class EspWriterTests
         armor.Value.ShouldBe(125u);
         var defined = patch.Keywords.ShouldHaveSingleItem();
         defined.EditorID.ShouldBe("PS_Defined");
-        armor.Keywords!.Select(k => k.FormKey).ShouldBe([ids.Light, ids.LateKeyword, defined.FormKey], ignoreOrder: true);
+        armor.Keywords!.Select(k => k.FormKey).ShouldBe([defined.FormKey, ids.Light, ids.LateKeyword]);
         var entry = patch.LeveledItems.ShouldHaveSingleItem().Entries!.Select(e => e.Data!).Single(e => e.Reference.FormKey == cuirass);
         entry.Level.ShouldBe((short)5);
         patch.Containers.ShouldHaveSingleItem().Items!.Single(i => i.Item.Item.FormKey == cuirass).Item.Count.ShouldBe(2);

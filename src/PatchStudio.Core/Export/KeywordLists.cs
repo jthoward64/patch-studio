@@ -23,6 +23,21 @@ internal static class KeywordLists
         }
     }
 
+    /// <summary>Puts one keyword where another was, keeping the list's order.</summary>
+    public static void Replace(IMajorRecord record, FormKey old, FormKey keyword)
+    {
+        var type = KeywordType(record)!;
+        var list = List(record, type);
+        var index = list.Cast<IFormLinkGetter>().ToList().FindIndex(l => l.FormKey == old);
+        if (index < 0 || Contains(list, keyword))
+        {
+            Remove(record, old);
+            Add(record, keyword);
+            return;
+        }
+        list[index] = Activator.CreateInstance(typeof(FormLink<>).MakeGenericType(type), keyword);
+    }
+
     public static void Remove(IMajorRecord record, FormKey keyword)
     {
         var list = List(record, KeywordType(record)!);

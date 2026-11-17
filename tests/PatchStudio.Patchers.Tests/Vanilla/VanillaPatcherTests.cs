@@ -51,6 +51,8 @@ public sealed class VanillaPatcherTests
         var trait = Patchers.Open("vanilla", modlist).Traits.Single(t => t.Info.Name == "ArmorHeavy");
 
         trait.Info.ExclusiveGroup.ShouldBe("WeightClass");
+        trait.IsPresent(modlist.Context(armor)).ShouldBeFalse();
+        Patchers.Open("vanilla", modlist).Traits.Single(t => t.Info.Name == "ArmorLight").IsPresent(modlist.Context(armor)).ShouldBeTrue();
         trait.AppliesTo(modlist.Context(sword)).ShouldBeFalse();
         trait.Expand(modlist.Context(armor)).ShouldBe(
         [

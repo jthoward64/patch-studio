@@ -33,7 +33,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Unreadable}" TextWrapping="Wrap" IsVisible="{Binding Unreadable, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
-    <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,10,0,0"
+    <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="SelectionChanged" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,10,0,0"
               GridLinesVisibility="None" HeadersVisibility="Column" CanUserSortColumns="True" CanUserResizeColumns="True">
       <DataGrid.Columns>
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnName}" Binding="{Binding Name}" Width="2*" x:DataType="vm:RecordRowViewModel" />
@@ -41,6 +41,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnFormId}" Binding="{Binding FormId}" Width="90" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnPlugin}" Binding="{Binding Plugin}" Width="*" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnOrigin}" Binding="{Binding Origin}" Width="*" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnChanges}" Binding="{Binding Changes}" Width="2*" x:DataType="vm:RecordRowViewModel" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

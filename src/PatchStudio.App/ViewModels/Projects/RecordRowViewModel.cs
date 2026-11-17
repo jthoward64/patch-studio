@@ -3,11 +3,12 @@
 
 using System.Globalization;
 using PatchStudio.Core.Records;
+using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
 /// <summary>A record in a record list.</summary>
-internal sealed class RecordRowViewModel(RecordSummary record)
+internal sealed class RecordRowViewModel(RecordSummary record) : ReactiveObject
 {
     public RecordSummary Record => record;
 
@@ -20,6 +21,13 @@ internal sealed class RecordRowViewModel(RecordSummary record)
     public string Plugin { get; } = record.Plugin.FileName;
 
     public string Origin { get; } = record.Origin.FileName;
+
+    /// <summary>What the project changes on it, such as the Traits applied.</summary>
+    public string? Changes
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Whether the search matches its name, form ID or plugins.</summary>
     public bool Matches(string search) =>

@@ -1,27 +1,38 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Collections.Concurrent;
+using System.Reactive;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Inspection;
+using PatchStudio.ViewModels.Traits;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <summary>An open project: its file, its modlist, and the records it shows.</summary>
+/// <summary>An open project: its file, its modlist, the records it shows and the Traits applied to them.</summary>
 internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 {
-    private readonly ConcurrentDictionary<RecordKind, Lazy<Task<RecordCatalog>>> _catalogs = [];
-    private readonly Task<GameData>? _data;
-    private readonly IDisposable? _selection;
+    private readonly Task<ProjectSession>? _session;
+    private readonly CompositeDisposable _subscriptions = [];
+    private readonly Subject<Unit> _changed = new();
 
-    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library)
+    /// <param name="path">The project file, if saved.</param>
+    /// <param name="project">The project as loaded.</param>
+    /// <param name="readOnly">The file is from a newer version and cannot be saved.</param>
+    /// <param name="library">The modlists.</param>
+    /// <param name="patchers">The installed patchers.</param>
+    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers)
     {
         Path = path;
         Project = project;
@@ -29,19 +40,42 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         var modlist = library.Find(project.ModlistId);
         ModlistName = modlist?.Name;
         Error = modlist is null ? Strings.ModlistNotFound : null;
+
+        var canAct = this.WhenAnyValue(p => p.Session).Select(s => s is not null && !readOnly);
+        Act = ReactiveCommand.CreateFromTask<ProjectAction>(a => ChangeAsync(s => s.Do(a)), canAct);
+        Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Undo()), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canAct, (u, a) => u && a));
+        Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Redo()), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canAct, (r, a) => r && a));
+        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions).Subscribe(e => Problems = e.Message));
+
         if (modlist?.Source.ReadGame() is { } game)
         {
-            _data = Task.Run(() => GameData.Load(modlist.Open().Source));
+            Status = Strings.OpeningPatchers;
+            _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), project, patchers));
+            _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
             var kinds = RecordKinds.For(game);
             Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync);
             Inspector = new InspectorViewModel(InspectAsync);
-            _selection = Records.WhenAnyValue(r => r.Selected)
+            Traits = new TraitsViewModel(a => Act.Execute(a).Subscribe());
+            _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
+                .Merge(_changed.Select(_ => Records.Selected))
                 .Where(row => row is not null && Records.Kind is not null)
-                .Subscribe(row => Inspector.Show(Records.Kind!, row!.Record));
+                .Subscribe(row => Inspector.Show(Records.Kind!, row!.Record)));
+            var states = Records.WhenAnyValue(r => r.SelectedRows)
+                .Merge(_changed.Select(_ => Records.SelectedRows))
+                .Throttle(TimeSpan.FromMilliseconds(100))
+                .Select(rows => Observable.FromAsync(() => TraitStatesAsync(Records.Kind, rows)).Select(s => (States: s, rows.Count)));
+            _subscriptions.Add(Observable.Switch(states)
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(s => Traits.Show(s.States, s.Count), e => Problems = e.Message));
         }
     }
 
-    public Project Project { get; }
+    /// <summary>The project as it stands, actions included.</summary>
+    public Project Project
+    {
+        get => Session?.Project ?? field;
+        private init;
+    }
 
     /// <summary>Where the project was last saved; null until it is.</summary>
     public string? Path
@@ -56,30 +90,135 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 
     public string? Error { get; }
 
+    /// <summary>The open project; null while it opens or when its modlist cannot be read.</summary>
+    public ProjectSession? Session
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>What is happening, while something is.</summary>
+    public string? Status
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Traits, Recipes or records the project names that are gone, and failures.</summary>
+    public string? Problems
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public bool CanUndo
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public bool CanRedo
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Records an action and replays the project.</summary>
+    public ReactiveCommand<ProjectAction, Unit> Act { get; }
+
+    public ReactiveCommand<Unit, Unit> Undo { get; }
+
+    public ReactiveCommand<Unit, Unit> Redo { get; }
+
     /// <summary>The record list; null when the modlist cannot be read.</summary>
     public RecordListViewModel? Records { get; }
 
     /// <summary>The selected record's fields; null when the modlist cannot be read.</summary>
     public InspectorViewModel? Inspector { get; }
 
+    /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
+    public TraitsViewModel? Traits { get; }
+
     public void Dispose()
     {
-        _selection?.Dispose();
+        _subscriptions.Dispose();
+        _changed.Dispose();
+        Traits?.Dispose();
         Inspector?.Dispose();
         Records?.Dispose();
     }
 
-    private async Task<InspectedRecord> InspectAsync(RecordKind kind, RecordSummary record)
+    private void Opened(Task<ProjectSession> opened)
     {
-        var data = await _data!.ConfigureAwait(false);
-        return await Task.Run(() => RecordInspector.Read(data, kind, record)).ConfigureAwait(false);
+        Status = null;
+        if (opened.IsFaulted)
+        {
+            Problems = opened.Exception.GetBaseException().Message;
+            return;
+        }
+        Session = opened.Result;
+        Refresh(Session.Replay);
     }
 
-    /// <returns>The type's records, read once per project.</returns>
-    private Task<RecordCatalog> ReadAsync(RecordKind kind) =>
-        _catalogs.GetOrAdd(kind, k => new Lazy<Task<RecordCatalog>>(async () =>
+    private async Task ChangeAsync(Func<ProjectSession, ReplayResult> change)
+    {
+        var session = Session!;
+        var replay = await Task.Run(() => change(session)).ConfigureAwait(true);
+        Refresh(replay);
+        _changed.OnNext(Unit.Default);
+    }
+
+    private void Refresh(ReplayResult replay)
+    {
+        var session = Session!;
+        CanUndo = session.CanUndo;
+        CanRedo = session.CanRedo;
+        string[] problems =
+        [
+            .. session.Patchers.Failures.Select(f => Formats.Format(Formats.PatchersFailed, f.Patcher.Name, f.Error.Message)),
+            .. replay.Problems,
+        ];
+        Problems = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length, string.Join("; ", problems));
+        var manual = replay.Edits.Where(e => e.Origin is ManualOrigin).Select(e => e.Edit.Target).ToHashSet();
+        Records?.MarkChanges(record => Changes(session, replay, manual, record));
+    }
+
+    private static string? Changes(ProjectSession session, ReplayResult replay, HashSet<FormKey> manual, FormKey record)
+    {
+        var applied = replay.Traits.TryGetValue(record, out var traits) ? traits.Keys : [];
+        var names = applied.Select(t => session.Patchers.FindTrait(t)?.Trait.Info.DisplayName ?? t);
+        if (manual.Contains(record))
         {
-            var data = await _data!.ConfigureAwait(false);
-            return await Task.Run(() => RecordCatalog.Read(data, k)).ConfigureAwait(false);
-        })).Value;
+            names = names.Append(Strings.EditsLayer);
+        }
+        var joined = string.Join(", ", names);
+        return joined.Length == 0 ? null : joined;
+    }
+
+    private async Task<IReadOnlyList<TraitState>> TraitStatesAsync(RecordKind? kind, IReadOnlyList<RecordRowViewModel> rows)
+    {
+        if (kind is null || rows.Count == 0 || _session is null)
+        {
+            return [];
+        }
+        var session = await _session.ConfigureAwait(false);
+        return await Task.Run(() => TraitStates.For(session.Patchers, session.Replay, session.Contexts(kind, rows.Select(r => r.Record)), session.Modlist)).ConfigureAwait(false);
+    }
+
+    private async Task<InspectedRecord> InspectAsync(RecordKind kind, RecordSummary record)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        return await Task.Run(() =>
+        {
+            session.Contexts(kind, [record]);
+            var edited = session.Edited(record.FormKey);
+            return RecordInspector.Read(session.Records.Data, kind, record, edited is null ? null : (Strings.EditsLayer, edited));
+        }).ConfigureAwait(false);
+    }
+
+    private async Task<RecordCatalog> ReadAsync(RecordKind kind)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        return await Task.Run(() => session.Records.Catalog(kind)).ConfigureAwait(false);
+    }
 }

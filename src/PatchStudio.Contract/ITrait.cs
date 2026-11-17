@@ -16,4 +16,8 @@ public interface ITrait
 
     /// <summary>The Edits applying the Trait makes; derived each time, so a new patcher version can change them.</summary>
     IEnumerable<Edit> Expand(IRecordContext record);
+
+    /// <summary>Whether the record already has what the Trait gives, such as its keyword.</summary>
+    /// <param name="record">The record with the project's Edits applied.</param>
+    bool IsPresent(IRecordContext record) => false;
 }

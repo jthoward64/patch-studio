@@ -92,12 +92,14 @@ public sealed class ProjectSession
     /// <summary>Contexts for records of one type, as Traits see them.</summary>
     public IReadOnlyList<IRecordContext> Contexts(RecordKind kind, IEnumerable<RecordSummary> records)
     {
-        var found = Records.Records(kind, records);
+        var summaries = records.ToList();
+        var plugins = summaries.ToDictionary(s => s.FormKey, s => s.Plugin);
+        var found = Records.Records(kind, summaries);
         lock (_lock)
         {
             foreach (var (key, record) in found)
             {
-                _contexts[key] = Modlist.ContextOf(record, kind);
+                _contexts[key] = Modlist.ContextOf(record, kind, plugins[key]);
             }
             return [.. found.Keys.Select(k => _contexts[k]!)];
         }
@@ -161,7 +163,7 @@ public sealed class ProjectSession
         var found = Records.Resolve(missing, Records.Kinds.Where(k => LikelyTargets.Contains(k.Name)));
         foreach (var key in missing)
         {
-            _contexts[key] = found.TryGetValue(key, out var record) ? Modlist.ContextOf(record.Record, record.Kind) : null;
+            _contexts[key] = found.TryGetValue(key, out var record) ? Modlist.ContextOf(record.Record, record.Kind, record.Plugin) : null;
         }
     }
 }

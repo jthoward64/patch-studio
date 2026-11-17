@@ -46,7 +46,7 @@ public sealed class Fallout4EspWriterTests
             new DistributeItem(npc.FormKey, weapon.FormKey),
         ];
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
-            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind));
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.Fallout4, data.LoadOrder, GameLanguage.Of(data.Source));
 
         var plan = ExportPlan.Make(edits.Select(e => new AppliedEdit(e, new ManualOrigin())), [writer], records);

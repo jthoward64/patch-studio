@@ -11,10 +11,13 @@ namespace PatchStudio.Core.Records;
 /// <summary>A record as the load order leaves it, for Traits, Recipes and writers.</summary>
 /// <param name="record">The winning record.</param>
 /// <param name="recordType">The record type's name.</param>
+/// <param name="plugin">The plugin whose version wins.</param>
 /// <param name="findKeyword">Resolves a keyword editor ID in the load order.</param>
-public sealed class RecordContext(IMajorRecordGetter record, string recordType, Func<string, FormKey?> findKeyword) : IRecordContext
+public sealed class RecordContext(IMajorRecordGetter record, string recordType, ModKey plugin, Func<string, FormKey?> findKeyword) : IRecordContext
 {
     public FormKey FormKey => record.FormKey;
+
+    public ModKey Plugin => plugin;
 
     public string RecordType => recordType;
 

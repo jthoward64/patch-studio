@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using DynamicData;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
@@ -17,6 +18,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly CompositeDisposable _subscriptions = [];
     private readonly SourceList<RecordRowViewModel> _rows = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
+    private Func<FormKey, string?> _changes = _ => null;
 
     /// <param name="kinds">The types to choose from.</param>
     /// <param name="initial">The type shown first.</param>
@@ -74,6 +76,13 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Every selected row; <see cref="Selected"/> is the one focused.</summary>
+    public IReadOnlyList<RecordRowViewModel> SelectedRows
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
     public string Search
     {
         get;
@@ -88,6 +97,16 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     public ReadOnlyObservableCollection<RecordRowViewModel> Rows => _visibleRows;
 
+    /// <param name="changes">What the project changes on a record; null for nothing.</param>
+    public void MarkChanges(Func<FormKey, string?> changes)
+    {
+        _changes = changes;
+        foreach (var row in _rows.Items)
+        {
+            row.Changes = changes(row.Record.FormKey);
+        }
+    }
+
     public void Dispose()
     {
         _subscriptions.Dispose();
@@ -100,11 +119,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     {
         Status = null;
         Error = result.Error;
+        SelectedRows = [];
         Unreadable = result.Catalog is { Unreadable.Count: > 0 } catalog ? Formats.Format(Formats.UnreadablePlugins, catalog.Unreadable.Count) : null;
         _rows.Edit(rows =>
         {
             rows.Clear();
-            rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r)) ?? []);
+            rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r) { Changes = _changes(r.FormKey) }) ?? []);
         });
     }
 }

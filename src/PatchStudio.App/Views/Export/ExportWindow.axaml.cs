@@ -1,0 +1,27 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Avalonia.Platform.Storage;
+using PatchStudio.ViewModels.Export;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.Views.Export;
+
+internal sealed partial class ExportWindow : ReactiveWindow<ExportViewModel>
+{
+    public ExportWindow()
+    {
+        InitializeComponent();
+        this.WhenActivated(disposables =>
+        {
+            disposables(ViewModel!.Close.Subscribe(_ => Close()));
+            disposables(ViewModel.PickFolder.RegisterHandler(async context =>
+            {
+                var start = await StorageProvider.TryGetFolderFromPathAsync(context.Input).ConfigureAwait(true);
+                var picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { SuggestedStartLocation = start }).ConfigureAwait(true);
+                context.SetOutput(picked is [var folder, ..] ? folder.TryGetLocalPath() : null);
+            }));
+        });
+    }
+}

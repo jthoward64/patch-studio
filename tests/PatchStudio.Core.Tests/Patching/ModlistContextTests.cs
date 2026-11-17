@@ -50,7 +50,7 @@ public sealed class ModlistContextTests
         }
         var copy = records.ShouldHaveSingleItem().Value.ShouldBeOfType<Armor>();
         copy.Name!.String.ShouldBe("Rusty Cuirass");
-        var context = modlist.ContextOf(copy, kinds["Armor"]);
+        var context = modlist.ContextOf(copy, kinds["Armor"], ModKey.FromFileName("Patch.esp"));
         context.HasKeyword("ArmorHeavy").ShouldBeTrue();
         context.RecordType.ShouldBe("Armor");
     }

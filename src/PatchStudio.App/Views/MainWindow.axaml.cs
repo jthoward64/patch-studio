@@ -6,6 +6,7 @@ using Avalonia.Platform.Storage;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels;
+using PatchStudio.Views.Export;
 using PatchStudio.Views.Modlists;
 using PatchStudio.Views.Projects;
 using ReactiveUI.Avalonia.Reactive;
@@ -25,6 +26,11 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             disposables(ViewModel!.ShowModlists.RegisterHandler(async context =>
             {
                 await new ModlistsWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
+                context.SetOutput(Unit.Default);
+            }));
+            disposables(ViewModel.ShowExport.RegisterHandler(async context =>
+            {
+                await new ExportWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
                 context.SetOutput(Unit.Default);
             }));
             disposables(ViewModel.ChooseModlist.RegisterHandler(async context =>

@@ -1,0 +1,78 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Linq;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Traits;
+
+/// <summary>The Traits that apply to the selected records, grouped by patcher and category.</summary>
+internal sealed class TraitsViewModel : ReactiveObject, IDisposable
+{
+    private readonly Action<ProjectAction> _act;
+    private readonly IDisposable _search;
+    private IReadOnlyList<TraitRowViewModel> _rows = [];
+
+    /// <param name="act">Records a project action.</param>
+    public TraitsViewModel(Action<ProjectAction> act)
+    {
+        _act = act;
+        _search = this.WhenAnyValue(t => t.Search).Throttle(TimeSpan.FromMilliseconds(200))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(_ => Rebuild());
+    }
+
+    public string Search
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = "";
+
+    /// <summary>How many records are selected; null when none are.</summary>
+    public string? Summary
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public IReadOnlyList<TraitGroupViewModel> Groups
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    public bool Empty
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = true;
+
+    /// <param name="states">The Traits for the selection.</param>
+    /// <param name="selected">How many records are selected.</param>
+    public void Show(IReadOnlyList<TraitState> states, int selected)
+    {
+        Summary = selected == 0 ? null : Formats.Format(Formats.TraitsSelection, selected);
+        _rows = [.. states.Select(s => new TraitRowViewModel(s, _act))];
+        Rebuild();
+    }
+
+    public void Dispose() => _search.Dispose();
+
+    private void Rebuild()
+    {
+        var search = Search.Trim();
+        Groups =
+        [
+            .. _rows.Where(r => search.Length == 0 || r.Matches(search))
+                .GroupBy(r => Title(r.State.Trait))
+                .Select(g => new TraitGroupViewModel(g.Key, [.. g])),
+        ];
+        Empty = Groups.Count == 0;
+    }
+
+    private static string Title(SessionTrait trait) =>
+        trait.Trait.Info.Category is { } category ? $"{trait.Patcher.Name}: {category}" : trait.Patcher.Name;
+}

@@ -51,7 +51,7 @@ internal static class FakeRecords
             var armor = Mod.Armors.AddNew(editorId);
             armor.Name = name;
             armor.Keywords = [.. keywords.Select(k => new FormLink<IKeywordGetter>(k))];
-            return new RecordContext(armor, "Armor", _ => null);
+            return new RecordContext(armor, "Armor", armor.FormKey.ModKey, _ => null);
         }
     }
 

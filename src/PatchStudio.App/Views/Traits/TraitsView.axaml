@@ -11,10 +11,9 @@ SPDX-License-Identifier: GPL-3.0-only
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
       <DockPanel>
-        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" />
-        <TextBlock Text="{x:Static res:Strings.TraitsTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" Margin="12,0,0,0" />
+        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.TraitsFilter}" AutomationProperties.Name="{x:Static res:Strings.TraitsFilter}" />
       </DockPanel>
-      <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.TraitsFilter}" AutomationProperties.Name="{x:Static res:Strings.TraitsFilter}" />
       <ItemsControl ItemsSource="{Binding Recipes}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>

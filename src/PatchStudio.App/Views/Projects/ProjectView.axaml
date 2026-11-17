@@ -10,6 +10,8 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:iv="using:PatchStudio.Views.Inspection"
              xmlns:tvm="using:PatchStudio.ViewModels.Traits"
              xmlns:tv="using:PatchStudio.Views.Traits"
+             xmlns:evm="using:PatchStudio.ViewModels.Editing"
+             xmlns:ev="using:PatchStudio.Views.Editing"
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Projects.ProjectView"
              x:DataType="vm:ProjectViewModel">
@@ -36,11 +38,22 @@ SPDX-License-Identifier: GPL-3.0-only
         </ContentControl>
         <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
         <Grid Grid.Column="2" RowDefinitions="3*,12,2*">
-          <ContentControl Content="{Binding Traits}">
-            <ContentControl.DataTemplates>
-              <DataTemplate DataType="tvm:TraitsViewModel"><tv:TraitsView /></DataTemplate>
-            </ContentControl.DataTemplates>
-          </ContentControl>
+          <TabControl Padding="0,4,0,0">
+            <TabItem Header="{x:Static res:Strings.TraitsTitle}" AutomationProperties.Name="{x:Static res:Strings.TraitsTitle}">
+              <ContentControl Content="{Binding Traits}">
+                <ContentControl.DataTemplates>
+                  <DataTemplate DataType="tvm:TraitsViewModel"><tv:TraitsView /></DataTemplate>
+                </ContentControl.DataTemplates>
+              </ContentControl>
+            </TabItem>
+            <TabItem Header="{x:Static res:Strings.EditTitle}" AutomationProperties.Name="{x:Static res:Strings.EditTitle}">
+              <ContentControl Content="{Binding Editor}">
+                <ContentControl.DataTemplates>
+                  <DataTemplate DataType="evm:ManualEditViewModel"><ev:ManualEditView /></DataTemplate>
+                </ContentControl.DataTemplates>
+              </ContentControl>
+            </TabItem>
+          </TabControl>
           <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="Transparent" />
           <ContentControl Grid.Row="2" Content="{Binding Inspector}">
             <ContentControl.DataTemplates>

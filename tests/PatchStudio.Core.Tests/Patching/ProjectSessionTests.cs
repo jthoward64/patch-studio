@@ -35,7 +35,7 @@ public sealed class ProjectSessionTests
         var summary = session.Records.Catalog(armor).Records.Single();
         session.Contexts(armor, [summary]).ShouldHaveSingleItem().Name.ShouldBe("Iron Cuirass");
 
-        session.Do(new ApplyTrait("t:tag", [cuirass.FormKey])).Edits.Count.ShouldBe(2);
+        session.Do([new ApplyTrait("t:tag", [cuirass.FormKey])]).Edits.Count.ShouldBe(2);
 
         var edited = session.Edited(cuirass.FormKey).ShouldBeOfType<Armor>();
         edited.Name!.String.ShouldBe("Iron Cuirass [X]");

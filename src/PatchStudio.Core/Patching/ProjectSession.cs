@@ -83,7 +83,8 @@ public sealed class ProjectSession
         }
     }
 
-    public ReplayResult Do(ProjectAction action) => Change(() => _history.Do(action));
+    /// <summary>Records actions as one undo step.</summary>
+    public ReplayResult Do(IReadOnlyList<ProjectAction> step) => Change(() => _history.Do(step));
 
     public ReplayResult Undo() => Change(_history.Undo);
 

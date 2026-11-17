@@ -14,6 +14,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Editing;
 using PatchStudio.ViewModels.Inspection;
 using PatchStudio.ViewModels.Traits;
 using ReactiveUI.Reactive;
@@ -42,7 +43,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Error = modlist is null ? Strings.ModlistNotFound : null;
 
         var canAct = this.WhenAnyValue(p => p.Session).Select(s => s is not null && !readOnly);
-        Act = ReactiveCommand.CreateFromTask<ProjectAction>(a => ChangeAsync(s => s.Do(a)), canAct);
+        Act = ReactiveCommand.CreateFromTask<IReadOnlyList<ProjectAction>>(step => ChangeAsync(s => s.Do(step)), canAct);
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Undo()), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canAct, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Redo()), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canAct, (r, a) => r && a));
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions).Subscribe(e => Problems = e.Message));
@@ -55,7 +56,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var kinds = RecordKinds.For(game);
             Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync);
             Inspector = new InspectorViewModel(InspectAsync);
-            Traits = new TraitsViewModel(a => Act.Execute(a).Subscribe());
+            Traits = new TraitsViewModel(a => Act.Execute([a]).Subscribe());
+            Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
+            _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => Editor.HasSelection = rows.Count > 0));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
                 .Where(row => row is not null && Records.Kind is not null)
@@ -123,8 +126,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Records an action and replays the project.</summary>
-    public ReactiveCommand<ProjectAction, Unit> Act { get; }
+    /// <summary>Records actions as one undo step and replays the project.</summary>
+    public ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> Act { get; }
 
     public ReactiveCommand<Unit, Unit> Undo { get; }
 
@@ -138,6 +141,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
     public TraitsViewModel? Traits { get; }
+
+    /// <summary>Direct changes to the selected records; null when the modlist cannot be read.</summary>
+    public ManualEditViewModel? Editor { get; }
 
     public void Dispose()
     {
@@ -193,6 +199,20 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         }
         var joined = string.Join(", ", names);
         return joined.Length == 0 ? null : joined;
+    }
+
+    private async Task<int> ApplyEditsAsync(EditRequest request)
+    {
+        var (session, kind, rows) = (Session!, Records!.Kind!, Records.SelectedRows);
+        var step = await Task.Run(() => ManualEdits.For(session.Contexts(kind, rows.Select(r => r.Record)), request, session.Writers)).ConfigureAwait(true);
+        await Act.Execute(step.Actions);
+        return step.Skipped;
+    }
+
+    private async Task ClearEditsAsync()
+    {
+        var records = Records!.SelectedRows.Select(r => r.Record.FormKey).ToHashSet();
+        await Act.Execute(ManualEdits.Clear(Session!.Replay, records));
     }
 
     private string DisplayName(string trait) => Session?.Patchers.FindTrait(trait)?.Trait.Info.DisplayName ?? trait;

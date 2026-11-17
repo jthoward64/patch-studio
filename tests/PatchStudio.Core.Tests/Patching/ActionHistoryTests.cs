@@ -17,17 +17,32 @@ public sealed class ActionHistoryTests
         var c = new ApplyTrait("p:c", []);
         var history = new ActionHistory([a]);
 
-        history.Do(b);
+        history.Do([b]);
         history.Undo();
         history.CanRedo.ShouldBeTrue();
         history.Actions.ShouldBe([a]);
         history.Redo();
         history.Actions.ShouldBe([a, b]);
         history.Undo();
-        history.Do(c);
+        history.Do([c]);
 
         history.Actions.ShouldBe([a, c]);
         history.CanRedo.ShouldBeFalse();
         history.CanUndo.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void AStepUndoesAsOne()
+    {
+        var a = new ApplyTrait("p:a", []);
+        var b = new ApplyTrait("p:b", []);
+        var history = new ActionHistory([]);
+
+        history.Do([a, b]);
+        history.Undo();
+
+        history.Actions.ShouldBeEmpty();
+        history.Redo();
+        history.Actions.ShouldBe([a, b]);
     }
 }

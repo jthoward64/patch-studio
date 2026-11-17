@@ -5,22 +5,28 @@ using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>A project's actions with undo and redo; an undone action is kept until a new one replaces it.</summary>
+/// <summary>A project's actions with undo and redo; an undone step is kept until a new one replaces it.</summary>
+/// <remarks>A step is the actions one user command records; the loaded actions are one step each.</remarks>
 public sealed class ActionHistory(IEnumerable<ProjectAction> actions)
 {
-    private readonly List<ProjectAction> _done = [.. actions];
-    private readonly Stack<ProjectAction> _undone = [];
+    private readonly List<IReadOnlyList<ProjectAction>> _done = [.. actions.Select(a => (IReadOnlyList<ProjectAction>)[a])];
+    private readonly Stack<IReadOnlyList<ProjectAction>> _undone = [];
 
     /// <summary>The actions in effect, oldest first.</summary>
-    public IReadOnlyList<ProjectAction> Actions => _done;
+    public IReadOnlyList<ProjectAction> Actions => [.. _done.SelectMany(s => s)];
 
     public bool CanUndo => _done.Count > 0;
 
     public bool CanRedo => _undone.Count > 0;
 
-    public void Do(ProjectAction action)
+    /// <summary>Records actions as one step.</summary>
+    public void Do(IReadOnlyList<ProjectAction> step)
     {
-        _done.Add(action);
+        if (step.Count == 0)
+        {
+            return;
+        }
+        _done.Add(step);
         _undone.Clear();
     }
 

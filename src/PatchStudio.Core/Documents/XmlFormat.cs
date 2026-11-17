@@ -21,7 +21,15 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
     /// <exception cref="InvalidDataException">The file is not this format or fails its schema.</exception>
     public LoadedXml Load(string path)
     {
-        var element = XDocument.Load(path).Root!;
+        XElement element;
+        try
+        {
+            element = XDocument.Load(path).Root!;
+        }
+        catch (XmlException e)
+        {
+            throw new InvalidDataException($"{path}: {e.Message}", e);
+        }
         if (element.Name != root)
         {
             throw new InvalidDataException($"{path}: expected <{root.LocalName}>, found <{element.Name.LocalName}>");

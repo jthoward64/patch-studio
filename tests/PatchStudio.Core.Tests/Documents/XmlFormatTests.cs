@@ -38,6 +38,7 @@ public sealed class XmlFormatTests
     [InlineData($"""<item version="2" new="x"/>""")]
     [InlineData($"""<item xmlns="{Ns}" new="x"/>""")]
     [InlineData($"""<item xmlns="{Ns}" version="0" new="x"/>""")]
+    [InlineData("<item not well-formed")]
     public void RejectsFilesNotInTheFormat(string xml)
     {
         using var tree = new TempTree();

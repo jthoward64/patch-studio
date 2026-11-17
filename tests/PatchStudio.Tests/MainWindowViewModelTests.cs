@@ -67,6 +67,50 @@ public sealed class MainWindowViewModelTests
         main.Project.Dispose();
     });
 
+    [Fact]
+    public Task AProjectFromANewerVersionOpensReadOnlyAndCannotBeChangedOrSaved() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var modlist = game.Write();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        var file = game.Tree.File("Newer" + ProjectFile.Extension, $"""
+            <project xmlns="urn:patchstudio:project" version="9"><modlist id="{modlist.Id}"/><actions/></project>
+            """);
+        main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
+        bool? canSave = null;
+        using var watch = main.SaveProject.CanExecute.Subscribe(c => canSave = c);
+
+        await main.OpenProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the project to open").ConfigureAwait(true);
+        bool? canAct = null;
+        using var acting = main.Project!.Act.CanExecute.Subscribe(c => canAct = c);
+
+        main.Project.ReadOnly.ShouldBeTrue();
+        canSave.ShouldBe(false);
+        canAct.ShouldBe(false);
+        await main.Project.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        main.Project.Project.Actions.ShouldBeEmpty();
+        main.Project.Problems.ShouldContain(Resources.Strings.ProjectReadOnly);
+        main.Project.Dispose();
+    });
+
+    [Fact]
+    public Task AFileThatIsNotAProjectSaysWhyAndOpensNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        var file = game.Tree.File("Broken" + ProjectFile.Extension, "<not a project");
+        main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
+
+        // as the menu runs it, so a failure goes where the window shows it
+        ((System.Windows.Input.ICommand)main.OpenProject).Execute(null);
+        await Ui.Until(() => main.Status is not null, "the failure to show").ConfigureAwait(true);
+
+        main.Project.ShouldBeNull();
+        main.Status!.ShouldContain(file);
+    });
+
     // the user's files in the test's own folder, with the modlist stored and nothing discovered
     private static UserData Data(SkyrimMo2 game, Modlist modlist)
     {

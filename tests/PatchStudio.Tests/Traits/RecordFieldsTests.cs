@@ -5,7 +5,9 @@ using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Tests.Projects;
+using Mutagen.Bethesda.Skyrim;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Traits;
 using Shouldly;
 
 namespace PatchStudio.Tests.Traits;
@@ -78,6 +80,34 @@ public sealed class RecordFieldsTests
 
         await Ui.Until(() => name.Text == "Plate Cuirass", "the plugin's name back").ConfigureAwait(true);
         project.Session!.Replay.Edits.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task SlotsShowAsChipsThatFillRemoveAndAddOnEverySelectedArmor() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var plate = armory.Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.BodyTemplate) = ("Plate Cuirass", new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body });
+        var helmet = armory.Armors.AddNew("IronHelmet");
+        (helmet.Name, helmet.BodyTemplate) = ("Iron Helmet", new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Head | BipedObjectFlag.Hair });
+        using var project = await Opened(game).ConfigureAwait(true);
+        ProjectSetup.Select(project, [.. project.Records!.Rows]);
+        var slots = project.Traits!.Record.Slots;
+        await Ui.Until(() => slots.Chips.Count == 3, "the three slots the armors hold").ConfigureAwait(true);
+        slots.Chips.Select(c => (c.Slot, c.IsPartial)).ShouldBe([(30, true), (31, true), (32, true)]);
+        slots.Chips[0].Label.ShouldBe("30 Head");
+
+        await slots.Change.Execute(slots.Chips.Single(c => c.Slot == 32).Fill).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => slots.Chips.Any(c => c is { Slot: 32, IsPartial: false }), "body on both").ConfigureAwait(true);
+        await slots.Change.Execute(new SlotChange(31, false)).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => slots.Chips.All(c => c.Slot != 31), "hair taken off").ConfigureAwait(true);
+        slots.Adding = slots.Choices.Single(c => c.Slot == 52);
+        await Ui.Until(() => slots.Chips.Any(c => c is { Slot: 52, IsPartial: false }), "slot 52 added to both").ConfigureAwait(true);
+
+        project.Session!.Replay.Edits.Select(e => e.Edit).Count(e => e is AddBipedSlot or RemoveBipedSlot).ShouldBe(4);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => slots.Chips.All(c => c.Slot != 52), "undo to take slot 52 back off").ConfigureAwait(true);
     });
 
     private static List<double> ManualWeights(ProjectViewModel project) =>

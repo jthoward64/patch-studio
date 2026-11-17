@@ -272,6 +272,38 @@ SPDX-License-Identifier: GPL-3.0-only
             <ContentControl Content="{Binding Record.Name}" />
             <ContentControl Content="{Binding Record.Prefix}" />
             <ContentControl Content="{Binding Record.Suffix}" />
+            <DockPanel IsVisible="{Binding Record.Slots.Applies}">
+              <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditSlots}" MinWidth="120" VerticalAlignment="Top" Margin="0,4,8,0" />
+              <StackPanel Spacing="4">
+                <ItemsControl ItemsSource="{Binding Record.Slots.Chips}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RecordSlotViewModel">
+                      <Border Classes="chip">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                          <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                          <Button Content="×" Command="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Remove}"
+                                  IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Remove slot {0}'}" />
+                          <Button Content="+" Command="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Fill}"
+                                  IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Give slot {0} to every selected armor'}" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <c:SearchComboBox ItemsSource="{Binding Record.Slots.Choices}" SelectedItem="{Binding Record.Slots.Adding}" HorizontalAlignment="Stretch"
+                                  MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
+                                  TextSearch.TextBinding="{Binding Label, DataType=vm:SlotChoice}" AutomationProperties.Name="{x:Static res:Strings.EditSlots}">
+                  <c:SearchComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SlotChoice">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </c:SearchComboBox.ItemTemplate>
+                </c:SearchComboBox>
+              </StackPanel>
+            </DockPanel>
             <ItemsControl ItemsSource="{Binding Record.Numbers}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>

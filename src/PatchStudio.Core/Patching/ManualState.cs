@@ -10,8 +10,21 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Prefixes">The tag their manual Edits put before the name; null where they put none.</param>
 /// <param name="Suffixes">The tag their manual Edits put after the name; null where they put none.</param>
 /// <param name="Fields">Each field's values among the records that have it; a field none of them has is left out.</param>
+/// <param name="Slots">Every biped slot, with how many of the records that take biped slots hold it.</param>
+/// <param name="SlotRecords">How many of the records take biped slots.</param>
 public sealed record ManualState(
-    IReadOnlySet<string?> Names, IReadOnlySet<string?> Prefixes, IReadOnlySet<string?> Suffixes, IReadOnlyDictionary<RecordField, IReadOnlySet<double>> Fields)
+    IReadOnlySet<string?> Names,
+    IReadOnlySet<string?> Prefixes,
+    IReadOnlySet<string?> Suffixes,
+    IReadOnlyDictionary<RecordField, IReadOnlySet<double>> Fields,
+    IReadOnlyList<SlotHolding> Slots,
+    int SlotRecords)
 {
-    public static ManualState None { get; } = new(new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>());
+    public static ManualState None { get; } =
+        new(new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>(), [], 0);
 }
+
+/// <param name="Slot">The slot's number, 30 to 61.</param>
+/// <param name="Name">What it is for.</param>
+/// <param name="Holding">How many of the records hold it.</param>
+public sealed record SlotHolding(int Slot, string Name, int Holding);

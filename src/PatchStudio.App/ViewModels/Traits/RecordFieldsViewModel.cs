@@ -32,8 +32,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
             Number(RecordField.ArmorRating, Strings.EditArmorRating),
             Number(RecordField.Damage, Strings.EditDamage),
         ];
+        Slots = new RecordSlotsViewModel(SetSlotAsync);
         Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasSelection));
-        Observable.Merge([Clear.ThrownExceptions, .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
+        Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
             .Subscribe(e => Message = e.Message);
     }
 
@@ -48,6 +49,8 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
     public RecordFieldViewModel Prefix { get; }
 
     public RecordFieldViewModel Suffix { get; }
+
+    public RecordSlotsViewModel Slots { get; }
 
     /// <summary>Weight, value, armor rating and damage.</summary>
     public IReadOnlyList<RecordFieldViewModel> Numbers { get; }
@@ -69,6 +72,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
         Name.Show(selected, Only(state.Names), state.Names.Count > 1);
         Prefix.Show(selected, Only(state.Prefixes), state.Prefixes.Count > 1);
         Suffix.Show(selected, Only(state.Suffixes), state.Suffixes.Count > 1);
+        Slots.Show(state);
         foreach (var (kind, field) in _numbers)
         {
             var values = state.Fields.GetValueOrDefault(kind);
@@ -101,6 +105,8 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
         Message = skipped > 0 ? Formats.Format(Formats.EditSkipped, skipped) : null;
         return true;
     }
+
+    private Task<bool> SetSlotAsync(SlotChange change) => ChangeAsync((r, p, w) => ManualEdits.SetSlot(r, p, change.Slot, change.Held, w));
 
     private static string? Only(IReadOnlySet<string?> values) => values.Count == 1 ? values.Single() : null;
 

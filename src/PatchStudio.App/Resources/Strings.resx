@@ -360,6 +360,9 @@
   <data name="EditArmorRating" xml:space="preserve">
     <value>Armor rating</value>
   </data>
+  <data name="EditSlots" xml:space="preserve">
+    <value>Slots</value>
+  </data>
   <data name="EditDamage" xml:space="preserve">
     <value>Damage</value>
   </data>

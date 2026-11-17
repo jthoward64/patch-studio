@@ -68,6 +68,41 @@ public sealed class ManualEditsTests
         state.Fields.ContainsKey(RecordField.Damage).ShouldBeFalse();
     }
 
+    [Fact]
+    public void TakingOffASlotThePluginGaveAddsARemovalAndGivingItBackOnlyTakesThatRemovalAway()
+    {
+        var armor = Slotted("ManualSlot", 32);
+
+        var off = ManualEdits.SetSlot([armor], Replay(armor), 32, false, [Writer]);
+        var on = ManualEdits.SetSlot([armor], Replay(armor, new RemoveBipedSlot(armor.FormKey, 32)), 32, true, [Writer]);
+
+        off.Actions.ShouldBe([new AddManualEdit(new RemoveBipedSlot(armor.FormKey, 32))]);
+        on.Actions.ShouldBe([new RemoveManualEdit(new RemoveBipedSlot(armor.FormKey, 32))]);
+    }
+
+    [Fact]
+    public void CountsTheArmorsHoldingEachSlotLeavingOutRecordsWithoutSlots()
+    {
+        var plate = Slotted("ManualSlotsPlate", 32, 33);
+        var helmet = Slotted("ManualSlotsHelmet", 30);
+        var sword = new PatchStudio.Core.Records.RecordContext(FakeRecords.Mod.Weapons.AddNew("ManualSlotsSword"), "Weapon", FakeRecords.Mod.ModKey, _ => null);
+        var replay = ProjectReplay.Replay([new AddManualEdit(new AddBipedSlot(helmet.FormKey, 32))], PatcherSessions.Open([], null!), r => r == plate.FormKey ? plate : helmet);
+
+        var state = ManualEdits.State([plate, helmet, sword], replay, GameRelease.SkyrimSE);
+
+        state.SlotRecords.ShouldBe(2);
+        state.Slots.Where(s => s.Holding > 0).Select(s => (s.Slot, s.Name, s.Holding)).ShouldBe([(30, "Head", 1), (32, "Body", 2), (33, "Hands", 1)]);
+        state.Slots.Count.ShouldBe(32);
+    }
+
+    // made after its slots are set, as a record context reads them once
+    private static PatchStudio.Core.Records.RecordContext Slotted(string editorId, params int[] slots)
+    {
+        var armor = (Armor)FakeRecords.Armor(editorId, editorId).Record;
+        armor.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)Contract.BipedSlotFlags.Of(slots) };
+        return new PatchStudio.Core.Records.RecordContext(armor, "Armor", armor.FormKey.ModKey, _ => null);
+    }
+
     private static ReplayResult Replay(Contract.IRecordContext record, params Edit[] edits) =>
         ProjectReplay.Replay([.. edits.Select(e => new AddManualEdit(e))], PatcherSessions.Open([], null!), _ => record);
 }

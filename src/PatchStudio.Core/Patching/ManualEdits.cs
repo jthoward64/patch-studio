@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Import;
+using PatchStudio.Core.Records;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
@@ -37,26 +38,42 @@ public static class ManualEdits
                 fields[field] = values;
             }
         }
+        var slotted = records.Where(r => r.BipedSlots is not null).Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).BipedSlots!).ToList();
         return new ManualState(
             records.Select(r => edits[r.FormKey].Select(e => e.Edit).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Prefix)).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Suffix)).ToHashSet(),
-            fields);
+            fields,
+            [.. BipedSlotNames.For(release).Select(n => new SlotHolding(n.Key, n.Value, slotted.Count(s => s.Contains(n.Key))))],
+            slotted.Count);
     }
 
     /// <summary>Gives the records a name in place of their manual one; null takes the manual one back.</summary>
     public static ManualEditStep SetName(IReadOnlyList<IRecordContext> records, ReplayResult replay, string? name, IReadOnlyList<IWriter> writers) =>
-        Replace(records, replay, e => e is SetName, r => name is null ? null : new SetName(r, name), writers);
+        Replace(records, replay, e => e is SetName, r => name is null ? null : new SetName(r.FormKey, name), writers);
 
     /// <summary>Gives the records a tag on one side of the name in place of their manual one; null takes the manual one back.</summary>
     public static ManualEditStep SetTag(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, NameTagPosition position, string? text, IReadOnlyList<IWriter> writers) =>
-        Replace(records, replay, e => e is AddNameTag tag && tag.Position == position, r => text is null ? null : new AddNameTag(r, position, text), writers);
+        Replace(records, replay, e => e is AddNameTag tag && tag.Position == position, r => text is null ? null : new AddNameTag(r.FormKey, position, text), writers);
 
     /// <summary>Sets a field on the records in place of their manual value; null takes the manual value back.</summary>
     public static ManualEditStep SetField(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordField field, double? value, IReadOnlyList<IWriter> writers) =>
-        Replace(records, replay, e => e is SetField set && set.Field == field, r => value is { } v ? new SetField(r, field, v) : null, writers);
+        Replace(records, replay, e => e is SetField set && set.Field == field, r => value is { } v ? new SetField(r.FormKey, field, v) : null, writers);
+
+    /// <summary>Gives the records a biped slot or takes it off, in place of their manual change to it; records without slots are left out.</summary>
+    public static ManualEditStep SetSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, int slot, bool held, IReadOnlyList<IWriter> writers)
+    {
+        var edits = replay.Edits.ToLookup(e => e.Edit.Target);
+        bool Same(Edit e) => (e is AddBipedSlot a && a.Slot == slot) || (e is RemoveBipedSlot r && r.Slot == slot);
+        // an Edit only where the record would otherwise not be as asked
+        Edit? Make(IRecordContext record) =>
+            EffectiveRecord.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit)).BipedSlots!.Contains(slot) == held
+                ? null
+                : held ? new AddBipedSlot(record.FormKey, slot) : new RemoveBipedSlot(record.FormKey, slot);
+        return Replace([.. records.Where(r => r.BipedSlots is not null)], replay, Same, Make, writers);
+    }
 
     /// <summary>Takes back every manual Edit on the records.</summary>
     public static IReadOnlyList<ProjectAction> Clear(ReplayResult replay, IReadOnlySet<FormKey> records) =>
@@ -64,14 +81,14 @@ public static class ManualEdits
 
     // a record no writer can express the new Edit on keeps its old ones
     private static ManualEditStep Replace(
-        IReadOnlyList<IRecordContext> records, ReplayResult replay, Func<Edit, bool> same, Func<FormKey, Edit?> make, IReadOnlyList<IWriter> writers)
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, Func<Edit, bool> same, Func<IRecordContext, Edit?> make, IReadOnlyList<IWriter> writers)
     {
         var manual = replay.Edits.Where(e => e.Origin is ManualOrigin && same(e.Edit)).Select(e => e.Edit).ToLookup(e => e.Target);
         var actions = new List<ProjectAction>();
         var skipped = 0;
         foreach (var record in records)
         {
-            var edit = make(record.FormKey);
+            var edit = make(record);
             if (edit is not null && !writers.Any(w => Untrusted.Try(() => w.CanExpress(edit, record) ? w : null) is not null))
             {
                 skipped++;

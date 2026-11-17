@@ -42,6 +42,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <MenuItem Header="{x:Static res:Strings.MenuResetLayout}" Command="{Binding Project.ResetLayout, FallbackValue={x:Null}}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuModlists}" Command="{Binding ManageModlists}" />
+      <MenuItem Header="{x:Static res:Strings.MenuPatchers}" Command="{Binding ManagePatchers}" />
     </Menu>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="16" Margin="16,4,16,8">
       <TextBlock Text="{Binding PatcherSummary}" Opacity="0.6" />

@@ -13,6 +13,7 @@ using PatchStudio.Resources;
 using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Import;
 using PatchStudio.ViewModels.Modlists;
+using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.Projects;
 using ReactiveUI.Reactive;
 
@@ -20,11 +21,13 @@ namespace PatchStudio.ViewModels;
 
 internal sealed class MainWindowViewModel : ReactiveObject
 {
-    private readonly IReadOnlyList<IPatcher> _patchers;
+    private readonly PatcherLoadResult _loaded;
+    private readonly PatcherSettings _settings = PatcherSettings.Load(PatcherSettings.DefaultPath);
 
     public MainWindowViewModel(PatcherLoadResult patchers)
     {
-        _patchers = [.. patchers.Loaded.Select(p => p.Patcher)];
+        _loaded = patchers;
+        ManagePatchers = ReactiveCommand.CreateFromTask(async () => await ShowPatchers.Handle(new PatchersViewModel(_loaded, _settings)).ConfigureAwait(true));
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false });
         ManageModlists = ReactiveCommand.CreateFromTask(ShowModlistsAsync);
@@ -125,6 +128,11 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> ManageModlists { get; }
 
+    /// <summary>Asks the view to show the patchers dialog until it closes.</summary>
+    public Interaction<PatchersViewModel, Unit> ShowPatchers { get; } = new();
+
+    public ReactiveCommand<Unit, Unit> ManagePatchers { get; }
+
     public ReactiveCommand<Unit, Unit> NewProject { get; }
 
     public ReactiveCommand<Unit, Unit> OpenProject { get; }
@@ -151,7 +159,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         if (await ChooseModlist.Handle(new ModlistPickerViewModel(library)).ConfigureAwait(true) is { } modlist)
         {
-            Project = new ProjectViewModel(null, new Project(modlist.Id, []), readOnly: false, library, _patchers);
+            Project = new ProjectViewModel(null, new Project(modlist.Id, []), readOnly: false, library, EnabledPatchers());
         }
     }
 
@@ -166,7 +174,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var (loaded, library) = await Task.Run(() => (ProjectFile.Load(path), ModlistLibrary.Load(ModlistStore.DefaultPath))).ConfigureAwait(true);
-        Project = new ProjectViewModel(path, loaded.Project, loaded.ReadOnly, library, _patchers);
+        Project = new ProjectViewModel(path, loaded.Project, loaded.ReadOnly, library, EnabledPatchers());
     }
 
     private async Task ExportAsync()
@@ -178,6 +186,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PatchStudio", name);
         await ShowExport.Handle(new ExportViewModel(project.Session!, folder, name)).ConfigureAwait(true);
     }
+
+    private IReadOnlyList<IPatcher> EnabledPatchers() => [.. _settings.Enabled(_loaded).Select(p => p.Patcher)];
 
     private async Task ImportAsync()
     {

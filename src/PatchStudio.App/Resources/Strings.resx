@@ -414,4 +414,19 @@
   <data name="ExportPresetHeader" xml:space="preserve">
     <value>{0}:</value>
   </data>
+  <data name="MenuPatchers" xml:space="preserve">
+    <value>_Patchers…</value>
+  </data>
+  <data name="PatchersTitle" xml:space="preserve">
+    <value>Patchers</value>
+  </data>
+  <data name="PatchersHint" xml:space="preserve">
+    <value>Changes apply to projects opened from now on.</value>
+  </data>
+  <data name="PatchersFailedHeader" xml:space="preserve">
+    <value>Could not load:</value>
+  </data>
+  <data name="PatcherDetails" xml:space="preserve">
+    <value>{0} {1}, {2}</value>
+  </data>
 </root>

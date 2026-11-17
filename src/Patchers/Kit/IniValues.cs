@@ -28,7 +28,7 @@ public sealed class IniValues
     }
 
     /// <summary>An INI in the data folder; null when there is none.</summary>
-    public static IniValues? Open(PatchStudio.Contract.IModlistContext modlist, string path)
+    public static IniValues? Open(Contract.IModlistContext modlist, string path)
     {
         using var stream = modlist.OpenFile(path);
         if (stream is null)

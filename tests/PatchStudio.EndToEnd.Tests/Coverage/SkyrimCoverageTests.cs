@@ -32,9 +32,9 @@ public sealed class SkyrimCoverageTests
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
         var coverage = new SessionCoverage(session);
-        double Share(Armor armor, BodyRegion region) => Covered.Share(coverage, ListedArmor.Of(session, armor.FormKey), region);
+        double Share(Armor armor, BodyRegion region) => Covered.Share(coverage, ListedRecord.Of(session, armor.FormKey), region);
 
-        Covered.Skin(coverage, ListedArmor.Of(session, executioner.FormKey), BodyRegion.Chest).ShouldBe(1);
+        Covered.Skin(coverage, ListedRecord.Of(session, executioner.FormKey), BodyRegion.Chest).ShouldBe(1);
         Share(executioner, BodyRegion.Chest).ShouldBe(1);
         Share(executioner, BodyRegion.Belly).ShouldBe(1);
         Share(executioner, BodyRegion.LeftThigh).ShouldBeGreaterThan(0.9);

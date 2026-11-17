@@ -18,8 +18,8 @@ public sealed class Fallout4CoverageTests
         using var tree = new TempTree();
         var (session, armors) = Fallout4Wearers.Open(tree, body, skeleton);
         var coverage = new SessionCoverage(session);
-        var highschool = ListedArmor.Of(session, armors[1]);
-        double Share(int outfit, BodyRegion region) => Covered.Share(coverage, ListedArmor.Of(session, armors[outfit]), region);
+        var highschool = ListedRecord.Of(session, armors[1]);
+        double Share(int outfit, BodyRegion region) => Covered.Share(coverage, ListedRecord.Of(session, armors[outfit]), region);
 
         Covered.Skin(coverage, highschool, BodyRegion.Chest).ShouldBe(1);
         Share(1, BodyRegion.Chest).ShouldBe(1);
@@ -43,9 +43,9 @@ public sealed class Fallout4CoverageTests
         var (session, armors) = Fallout4Wearers.Open(tree, "cbbe", "zex");
         var coverage = new SessionCoverage(session);
 
-        Covered.Share(coverage, ListedArmor.Of(session, armors[1]), BodyRegion.LeftBreast).ShouldBe(1);
-        Covered.Share(coverage, ListedArmor.Of(session, armors[0]), BodyRegion.LeftBreast).ShouldBe(0);
-        Covered.Share(coverage, ListedArmor.Of(session, armors[0]), BodyRegion.Vulva).ShouldBe(1);
+        Covered.Share(coverage, ListedRecord.Of(session, armors[1]), BodyRegion.LeftBreast).ShouldBe(1);
+        Covered.Share(coverage, ListedRecord.Of(session, armors[0]), BodyRegion.LeftBreast).ShouldBe(0);
+        Covered.Share(coverage, ListedRecord.Of(session, armors[0]), BodyRegion.Vulva).ShouldBe(1);
     }
 
 }

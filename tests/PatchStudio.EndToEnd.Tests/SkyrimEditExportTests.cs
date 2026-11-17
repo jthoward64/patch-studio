@@ -1,0 +1,155 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using Shouldly;
+
+namespace PatchStudio.EndToEnd.Tests;
+
+/// <summary>Each kind of Edit a project makes, written to a Skyrim plugin and read back.</summary>
+public sealed class SkyrimEditExportTests
+{
+    public static TheoryData<string, RecordField, double> Fields { get; } = new()
+    {
+        { "Armor", RecordField.Weight, 12.5 }, { "Armor", RecordField.Value, 300 }, { "Armor", RecordField.ArmorRating, 42 },
+        { "Weapon", RecordField.Weight, 9.5 }, { "Weapon", RecordField.Value, 250 }, { "Weapon", RecordField.Damage, 17 },
+        { "Ammunition", RecordField.Weight, 0.5 }, { "Ammunition", RecordField.Value, 3 }, { "Ammunition", RecordField.Damage, 11 },
+        { "Ingestible", RecordField.Weight, 0.25 }, { "Ingestible", RecordField.Value, 40 },
+        { "Ingredient", RecordField.Weight, 0.1 }, { "Ingredient", RecordField.Value, 7 },
+        { "Book", RecordField.Weight, 1 }, { "Book", RecordField.Value, 60 },
+        { "MiscItem", RecordField.Weight, 2 }, { "MiscItem", RecordField.Value, 15 },
+        { "SoulGem", RecordField.Weight, 0.5 }, { "SoulGem", RecordField.Value, 100 },
+        { "Key", RecordField.Weight, 0 }, { "Key", RecordField.Value, 5 },
+    };
+
+    [Theory]
+    [MemberData(nameof(Fields))]
+    public void ASetFieldIsWrittenOnEveryKindThatHasIt(string kind, RecordField field, double value)
+    {
+        using var game = new SkyrimMo2();
+        var record = Add(game.Mod("Goods"), kind);
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        ListedRecord.Of(session, record.FormKey, kind);
+
+        using var written = Export(game, session, [new SetField(record.FormKey, field, value)]);
+
+        Read(written.EnumerateMajorRecords().Single(r => r.FormKey == record.FormKey), field).ShouldBe(value, 0.001);
+    }
+
+    [Fact]
+    public void AnItemIsDistributedIntoLeveledListsContainersOutfitsAndNpcs()
+    {
+        using var game = new SkyrimMo2();
+        var goods = game.Mod("Goods");
+        var helmet = goods.Armors.AddNew("Helmet");
+        var list = goods.LeveledItems.AddNew("LItemHelmets");
+        list.Entries = [];
+        var chest = goods.Containers.AddNew("Chest");
+        var outfit = goods.Outfits.AddNew("GuardOutfit");
+        outfit.Items = [];
+        var guard = goods.Npcs.AddNew("Guard");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        foreach (var (key, kind) in new[] { (helmet.FormKey, "Armor"), (list.FormKey, "LeveledItem"), (chest.FormKey, "Container"), (outfit.FormKey, "Outfit"), (guard.FormKey, "Npc") })
+        {
+            ListedRecord.Of(session, key, kind);
+        }
+
+        using var written = Export(game, session,
+        [
+            new DistributeItem(list.FormKey, helmet.FormKey, 5, 2),
+            new DistributeItem(chest.FormKey, helmet.FormKey, 1, 3),
+            new DistributeItem(outfit.FormKey, helmet.FormKey),
+            new DistributeItem(guard.FormKey, helmet.FormKey, 1, 1),
+        ]);
+
+        var entry = written.LeveledItems.Single().Entries!.ShouldHaveSingleItem().Data!;
+        (entry.Reference.FormKey, entry.Level, entry.Count).ShouldBe((helmet.FormKey, (short)5, (short)2));
+        var item = written.Containers.Single().Items!.ShouldHaveSingleItem().Item;
+        (item.Item.FormKey, item.Count).ShouldBe((helmet.FormKey, 3));
+        written.Outfits.Single().Items!.Select(i => i.FormKey).ShouldBe([helmet.FormKey]);
+        written.Npcs.Single().Items!.ShouldHaveSingleItem().Item.Item.FormKey.ShouldBe(helmet.FormKey);
+    }
+
+    [Fact]
+    public void NamesTagsAndKeywordsAreWrittenAndARuntimeKeywordIsDefinedInThePlugin()
+    {
+        using var game = new SkyrimMo2("ArmorLight");
+        var cuirass = game.Mod("Goods").Armors.AddNew("Cuirass");
+        cuirass.Name = "Old Cuirass";
+        cuirass.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))];
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        ListedRecord.Of(session, cuirass.FormKey);
+
+        using var written = Export(game, session,
+        [
+            new SetName(cuirass.FormKey, "Cuirass"),
+            new AddNameTag(cuirass.FormKey, NameTagPosition.Suffix, "[Light]"),
+            new RemoveKeyword(cuirass.FormKey, new KeywordForm(game.Keyword("ArmorLight"))),
+            new AddKeyword(cuirass.FormKey, new RuntimeKeyword("PS_Tested")),
+        ]);
+
+        var armor = written.Armors.Single();
+        armor.Name!.String.ShouldBe("Cuirass [Light]");
+        var defined = written.Keywords.ShouldHaveSingleItem();
+        defined.EditorID.ShouldBe("PS_Tested");
+        armor.Keywords!.Select(k => k.FormKey).ShouldBe([defined.FormKey]);
+    }
+
+    private static ISkyrimModDisposableGetter Export(SkyrimMo2 game, ProjectSession session, IReadOnlyList<Edit> edits)
+    {
+        session.Do([.. edits.Select(e => new AddManualEdit(e))]).Problems.ShouldBeEmpty();
+        var result = ExportRun.Write(session, [ExportPresets.Plugin], game.Tree.Path("out"), "Out", zip: false);
+        result.Problems.ShouldBeEmpty();
+        return SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
+    }
+
+    private static SkyrimMajorRecord Add(SkyrimMod mod, string kind) => kind switch
+    {
+        "Armor" => mod.Armors.AddNew("Thing"),
+        "Weapon" => mod.Weapons.AddNew("Thing"),
+        "Ammunition" => mod.Ammunitions.AddNew("Thing"),
+        "Ingestible" => mod.Ingestibles.AddNew("Thing"),
+        "Ingredient" => mod.Ingredients.AddNew("Thing"),
+        "Book" => mod.Books.AddNew("Thing"),
+        "MiscItem" => mod.MiscItems.AddNew("Thing"),
+        "SoulGem" => mod.SoulGems.AddNew("Thing"),
+        "Key" => mod.Keys.AddNew("Thing"),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+    };
+
+    private static double Read(IMajorRecordGetter record, RecordField field) => (record, field) switch
+    {
+        (IArmorGetter a, RecordField.Weight) => a.Weight,
+        (IArmorGetter a, RecordField.Value) => a.Value,
+        (IArmorGetter a, RecordField.ArmorRating) => a.ArmorRating,
+        (IWeaponGetter w, RecordField.Weight) => w.BasicStats!.Weight,
+        (IWeaponGetter w, RecordField.Value) => w.BasicStats!.Value,
+        (IWeaponGetter w, RecordField.Damage) => w.BasicStats!.Damage,
+        (IAmmunitionGetter a, RecordField.Weight) => a.Weight,
+        (IAmmunitionGetter a, RecordField.Value) => a.Value,
+        (IAmmunitionGetter a, RecordField.Damage) => a.Damage,
+        (IIngestibleGetter i, RecordField.Weight) => i.Weight,
+        (IIngestibleGetter i, RecordField.Value) => i.Value,
+        (IIngredientGetter i, RecordField.Weight) => i.Weight,
+        (IIngredientGetter i, RecordField.Value) => i.Value,
+        (IBookGetter b, RecordField.Weight) => b.Weight,
+        (IBookGetter b, RecordField.Value) => b.Value,
+        (IMiscItemGetter m, RecordField.Weight) => m.Weight,
+        (IMiscItemGetter m, RecordField.Value) => m.Value,
+        (ISoulGemGetter s, RecordField.Weight) => s.Weight,
+        (ISoulGemGetter s, RecordField.Value) => s.Value,
+        (IKeyGetter k, RecordField.Weight) => k.Weight,
+        (IKeyGetter k, RecordField.Value) => k.Value,
+        _ => throw new ArgumentOutOfRangeException(nameof(field)),
+    };
+}

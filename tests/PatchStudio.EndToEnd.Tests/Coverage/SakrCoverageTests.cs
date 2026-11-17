@@ -29,7 +29,7 @@ public sealed class SakrCoverageTests
         using var tree = new TempTree();
         var (session, armors) = Fallout4Wearers.Open(tree, body, skeleton, Keywords);
         IReadOnlyList<string> Suggested(int outfit) =>
-            [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedArmor.Of(session, armors[outfit])]).Where(s => s.Recipe.QualifiedName == "sakr:coverage").Select(s => s.Trait.QualifiedName)];
+            [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armors[outfit])]).Where(s => s.Recipe.QualifiedName == "sakr:coverage").Select(s => s.Trait.QualifiedName)];
 
         var bikini = Suggested(0);
         var leggings = Suggested(2);
@@ -45,7 +45,7 @@ public sealed class SakrCoverageTests
         using var tree = new TempTree();
         var (session, armors) = Fallout4Wearers.Open(tree, "cbbe", "zex", Keywords);
         var leggings = armors[2];
-        ListedArmor.Of(session, leggings);
+        ListedRecord.Of(session, leggings);
 
         var replay = session.Do([new ApplyRecipe("sakr:coverage", [leggings])]);
         var result = ExportRun.Write(session, [ExportPresets.Plugin], tree.Path("out"), "Out", zip: false);

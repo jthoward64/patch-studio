@@ -1,0 +1,16 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PatchStudio.ViewModels.Previews"
+             xmlns:local="using:PatchStudio.Views.Previews"
+             x:Class="PatchStudio.Views.Previews.IconView"
+             x:DataType="vm:IconViewModel"
+             ToolTip.Tip="{Binding Error}">
+  <Panel>
+    <Image Source="{Binding Paths, Converter={x:Static local:SwfDrawingConverter.Instance}}" Stretch="Uniform" />
+    <Image Source="{Binding Svg, Converter={x:Static local:SvgTextConverter.Instance}}" Stretch="Uniform" />
+  </Panel>
+</UserControl>

@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Traits.Layout;
+
+/// <summary>Part of a patcher's Traits as laid out for the selected records.</summary>
+/// <param name="name">Shown as a subheader or label; null for none.</param>
+internal abstract class TraitNodeViewModel(string? name) : ReactiveObject
+{
+    public string? Name => name;
+}

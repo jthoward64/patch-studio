@@ -609,4 +609,25 @@
   <data name="RecordsInvertSelection" xml:space="preserve">
     <value>_Invert selection</value>
   </data>
+  <data name="IconNoClass" xml:space="preserve">
+    <value>{0} exports no class {1}.</value>
+  </data>
+  <data name="TraitsNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="TraitsMixed" xml:space="preserve">
+    <value>Mixed</value>
+  </data>
+  <data name="TraitsOther" xml:space="preserve">
+    <value>Other: {0}</value>
+  </data>
+  <data name="TraitsSlots" xml:space="preserve">
+    <value>Slots</value>
+  </data>
+  <data name="TraitsSwap" xml:space="preserve">
+    <value>Swap</value>
+  </data>
+  <data name="TraitsSwapTip" xml:space="preserve">
+    <value>Swap which list fills the first slot</value>
+  </data>
 </root>

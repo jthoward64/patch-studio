@@ -1,0 +1,237 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract;
+using PatchStudio.Contract.Layout;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Previews;
+
+namespace PatchStudio.ViewModels.Traits.Layout;
+
+/// <summary>
+/// Brings a patcher's node view models in line with the selection, each value taken from the selection's Trait states;
+/// nodes are kept in <paramref name="cache"/> by path and updated in place, and a choice's content is made only for the chosen branch.
+/// </summary>
+/// <param name="patcher">The patcher laid out.</param>
+/// <param name="cache">The patcher's nodes, kept across selections.</param>
+/// <param name="states">The selection's Trait states, by qualified name; a Trait without one applies to none of the records.</param>
+/// <param name="records">The selected records, for sidecars.</param>
+/// <param name="act">Records project actions as one undo step.</param>
+/// <param name="row">A Trait's row, kept across selections.</param>
+/// <param name="traitIcon">A Trait's icon.</param>
+/// <param name="branchIcon">A choice branch's icon, by its path.</param>
+/// <param name="chosen">The branch the user last chose for each choice, by its path; kept across selections.</param>
+internal sealed class TraitNodeBuilder(
+    PatcherManifest patcher,
+    TraitLayoutCache cache,
+    IReadOnlyDictionary<string, TraitState> states,
+    IReadOnlyList<IRecordContext> records,
+    Action<IReadOnlyList<ProjectAction>> act,
+    Func<TraitState, TraitRowViewModel> row,
+    Func<SessionTrait, IconViewModel?> traitIcon,
+    Func<string, PreviewIcon, IconViewModel> branchIcon,
+    IDictionary<string, string> chosen)
+{
+    private List<TraitState> _unlisted = [];
+
+    /// <returns>Null when none of its Traits apply to the records.</returns>
+    public TraitNodeViewModel? Build(TraitNode layout)
+    {
+        var listed = Traits(layout);
+        _unlisted = [.. states.Values.Where(s => s.Trait.Patcher.Id == patcher.Id && !s.PresentOnNone && !listed.Contains(s.Trait.QualifiedName))];
+        return Build(layout, patcher.Id, true, null);
+    }
+
+    // fallback: the nearest enclosing branch default, applied when a dropdown under it is cleared
+    private TraitNodeViewModel? Build(TraitNode node, string path, bool enabled, TraitState? fallback) => node switch
+    {
+        TraitSection section => Section(section, path, enabled, fallback),
+        TraitCheckboxes checkboxes => Checks(checkboxes.Name, checkboxes.Traits, false, path),
+        TraitRadios radios => Checks(radios.Name, radios.Traits, true, path),
+        TraitSelect select => Select(select, path, enabled, fallback),
+        TraitPair pair => Pair(pair, path, enabled, fallback),
+        TraitChoice choice => Choice(choice, path, enabled, fallback),
+    };
+
+    private TraitSectionViewModel? Section(TraitSection section, string path, bool enabled, TraitState? fallback)
+    {
+        var children = section.Children.Select((c, i) => Build(c, $"{path}/{i}", enabled, fallback)).OfType<TraitNodeViewModel>().ToList();
+        return children.Count > 0 ? cache.Node(path, () => new TraitSectionViewModel(section.Name)).Update(children) : null;
+    }
+
+    private TraitChecksViewModel? Checks(string? name, IReadOnlyList<string> traits, bool radio, string path)
+    {
+        var rows = traits.Select(State).OfType<TraitState>().Select(row).ToList();
+        return rows.Count > 0 ? cache.Node(path, () => new TraitChecksViewModel(name, radio)).Update(rows) : null;
+    }
+
+    private TraitNodeViewModel? Select(TraitSelect select, string path, bool enabled, TraitState? fallback)
+    {
+        var options = select.Traits.Select(State).OfType<TraitState>().ToList();
+        var on = options.FirstOrDefault(s => s.PresentOnAll);
+        var mixed = on is null && options.Any(s => !s.PresentOnNone);
+        var other = on is null && !mixed ? Other(options) : null;
+        var refinement = select.Refinement is { } r ? Build(r, path + "/r", enabled && on is null && !mixed && other is null, fallback) : null;
+        if (options.Count == 0)
+        {
+            return refinement;
+        }
+        var entries = new List<TraitOptionViewModel> { None() };
+        entries.AddRange(options.Select(Entry));
+        var value = on is not null ? entries.First(e => e.Key == on.Trait.QualifiedName)
+            : mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false))
+            : other is not null ? Add(entries, new TraitOptionViewModel(null, Formats.Format(Formats.TraitsOther, other.Trait.Trait.Info.DisplayName), enabled: false))
+            : entries[0];
+        TraitSidecarViewModel? sidecar = null;
+        if (select.Sidecar is { } side)
+        {
+            sidecar = new(side.Label, side.Description, () =>
+            {
+                if (TraitSidecars.Pick(side, records) is { } pick && State(pick) is { } picked)
+                {
+                    act([Apply(picked)]);
+                }
+            });
+        }
+        var node = cache.Node(path, () => new TraitSelectViewModel(select.Name));
+        node.Dropdown.Update(
+            entries, value, e => act(e.Key is { } key ? [Apply(states[key])] : fallback is not null ? [Apply(fallback)] : [.. Remove(options)]), enabled, sidecar);
+        return node.Update(refinement);
+    }
+
+    // a Trait of the options' exclusive group the records have and the patcher's layout lists nowhere
+    private TraitState? Other(List<TraitState> options) =>
+        options.FirstOrDefault()?.Trait.Trait.Info.ExclusiveGroup is { } group ? _unlisted.FirstOrDefault(s => s.Trait.Trait.Info.ExclusiveGroup == group) : null;
+
+    private TraitPairViewModel? Pair(TraitPair pair, string path, bool enabled, TraitState? fallback)
+    {
+        var first = pair.First.Where(o => State(o.FirstSlot) is not null).ToList();
+        var second = pair.Second.Where(o => State(o.FirstSlot) is not null).ToList();
+        if (first.Count + second.Count == 0)
+        {
+            return null;
+        }
+        var all = first.Concat(second).ToList();
+        var main = all.FirstOrDefault(o => !State(o.FirstSlot)!.PresentOnNone);
+        var badge = all.FirstOrDefault(o => State(o.SecondSlot) is { PresentOnNone: false });
+        var swapped = main is not null ? second.Contains(main) : badge is not null && first.Contains(badge);
+        var firstValue = first.FirstOrDefault(o => o == (swapped ? badge : main));
+        var secondValue = second.FirstOrDefault(o => o == (swapped ? main : badge));
+
+        // both slots, in one step; the second empties with the first, which falls back to the enclosing default
+        void Write(SlotOption? f, SlotOption? s, bool swap)
+        {
+            var (m, b) = swap ? (s, f) : (f, s);
+            var actions = new List<ProjectAction>();
+            actions.AddRange(m is not null ? [Apply(State(m.FirstSlot)!)] : fallback is not null ? [Apply(fallback)] : Remove(all.Select(o => State(o.FirstSlot))));
+            actions.AddRange(m is not null && b is not null && State(b.SecondSlot) is { } badgeState ? [Apply(badgeState)] : Remove(all.Select(o => State(o.SecondSlot))));
+            act(actions);
+        }
+        void Fill(TraitDropdownViewModel dropdown, List<SlotOption> options, SlotOption? value, Action<SlotOption?> pick, bool canPick)
+        {
+            var entries = new List<TraitOptionViewModel> { None() };
+            entries.AddRange(options.Select(o => Entry(State(o.FirstSlot)!)));
+            dropdown.Update(
+                entries,
+                value is null ? entries[0] : entries.First(e => e.Key == State(value.FirstSlot)!.Trait.QualifiedName),
+                e => pick(options.FirstOrDefault(o => State(o.FirstSlot)!.Trait.QualifiedName == e.Key)),
+                canPick);
+        }
+        var node = cache.Node(path, () => new TraitPairViewModel(pair.Name));
+        Fill(node.First, first, firstValue, o => Write(o, secondValue, swapped), enabled && (!swapped || main is not null));
+        Fill(node.Second, second, secondValue, o => Write(firstValue, o, swapped), enabled && (swapped || main is not null));
+        return node.Update(
+            pair.FirstName,
+            pair.SecondName,
+            swapped,
+            enabled && firstValue is not null && secondValue is not null ? () => Write(firstValue, secondValue, !swapped) : null);
+    }
+
+    private TraitChoiceViewModel? Choice(TraitChoice choice, string path, bool enabled, TraitState? fallback)
+    {
+        var shown = new List<(TraitBranch Branch, TraitState? Preset)>();
+        string? holding = null;
+        foreach (var branch in choice.Branches)
+        {
+            var preset = branch.Default is { } name ? State(name) : null;
+            var traits = Traits(branch.Content);
+            if (preset is null && !traits.Any(states.ContainsKey))
+            {
+                continue;
+            }
+            shown.Add((branch, preset));
+            if (holding is null && (preset is { PresentOnNone: false } || traits.Any(t => states.GetValueOrDefault(t) is { PresentOnNone: false })))
+            {
+                holding = branch.Name;
+            }
+        }
+        if (shown.Count == 0)
+        {
+            return null;
+        }
+        var options = new List<TraitOptionViewModel> { None() };
+        options.AddRange(shown.Select(s => new TraitOptionViewModel(
+            s.Branch.Name, s.Branch.Name, s.Branch.Icon is { } icon ? () => branchIcon($"{path}/{s.Branch.Name}", icon) : null)));
+        // a branch with a default and nothing under it still shows, empty
+        TraitNodeViewModel? Content(string name) =>
+            shown.FirstOrDefault(s => s.Branch.Name == name) is ({ } branch, var preset)
+                ? Build(branch.Content, $"{path}/{name}", enabled, preset ?? fallback)
+                    ?? (preset is null ? null : cache.Node($"{path}/{name}#", () => new TraitSectionViewModel(null)))
+                : null;
+        // none takes off what the project put under the choice, back to the enclosing default
+        void Choose(string? name)
+        {
+            if (name is null)
+            {
+                chosen.Remove(path);
+                List<ProjectAction> clear = [.. Remove(Traits(choice).Select(states.GetValueOrDefault)), .. fallback is null ? [] : new[] { Apply(fallback) }];
+                if (clear.Count > 0)
+                {
+                    act(clear);
+                }
+                return;
+            }
+            chosen[path] = name;
+            if (shown.FirstOrDefault(s => s.Branch.Name == name).Preset is { } preset)
+            {
+                act([Apply(preset)]);
+            }
+        }
+        Func<Action<string>, TraitSidecarViewModel>? sidecar = null;
+        if (choice.Sidecar is { } side)
+        {
+            sidecar = pick => new TraitSidecarViewModel(side.Label, side.Description, () =>
+            {
+                if (TraitSidecars.Pick(side, records) is { } branch)
+                {
+                    pick(branch);
+                }
+            });
+        }
+        var last = chosen.TryGetValue(path, out var remembered) && shown.Any(s => s.Branch.Name == remembered) ? remembered : null;
+        return cache.Node(path, () => new TraitChoiceViewModel(choice.Name)).Update(options, holding ?? last, Content, Choose, sidecar);
+    }
+
+    private IReadOnlySet<string> Traits(TraitNode node) =>
+        cache.Traits(node, n => TraitLayouts.Traits(n).Select(t => QualifiedNames.Of(patcher.Id, t)).ToHashSet(StringComparer.Ordinal));
+
+    private TraitState? State(string name) => states.GetValueOrDefault(QualifiedNames.Of(patcher.Id, name));
+
+    private TraitOptionViewModel Entry(TraitState state) =>
+        new(state.Trait.QualifiedName, state.Trait.Trait.Info.DisplayName, state.Trait.Trait.Info.Icon is null ? null : () => traitIcon(state.Trait));
+
+    private static TraitOptionViewModel None() => new(null, Strings.TraitsNone);
+
+    private static TraitOptionViewModel Add(List<TraitOptionViewModel> entries, TraitOptionViewModel entry)
+    {
+        entries.Add(entry);
+        return entry;
+    }
+
+    private static ApplyTrait Apply(TraitState state) => new(state.Trait.QualifiedName, state.Records);
+
+    private static IEnumerable<ProjectAction> Remove(IEnumerable<TraitState?> options) =>
+        options.OfType<TraitState>().Where(s => s.Applied > 0).Select(s => new RemoveTrait(s.Trait.QualifiedName, s.Records));
+}

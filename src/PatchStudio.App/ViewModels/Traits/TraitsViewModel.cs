@@ -3,27 +3,39 @@
 
 using System.Collections.ObjectModel;
 using System.Reactive.Linq;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Previews;
+using PatchStudio.ViewModels.Traits.Layout;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Traits;
 
-/// <summary>The Traits that apply to the selected records, grouped by patcher and category.</summary>
+/// <summary>The Traits that apply to the selected records, laid out by their patchers, or listed flat while searching.</summary>
 internal sealed class TraitsViewModel : ReactiveObject, IDisposable
 {
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
+    private readonly IconFiles _files;
     private readonly IDisposable _search;
-    // rows and groups are reused across selections, so the panel only builds controls for what changes
+    // rows, groups and layouts are reused across selections, so the panel only builds controls for what changes
     private readonly Dictionary<string, TraitRowViewModel> _knownRows = [];
     private readonly Dictionary<string, TraitGroupViewModel> _knownGroups = [];
+    private readonly Dictionary<string, TraitLayoutCache> _layouts = [];
+    private readonly Dictionary<string, IconViewModel?> _traitIcons = [];
+    private readonly Dictionary<string, IconViewModel> _branchIcons = [];
+    private readonly Dictionary<string, string> _chosen = [];
     private IReadOnlyList<TraitRowViewModel> _rows = [];
+    private IReadOnlyList<FormKey> _records = [];
+    private IReadOnlyList<FormKey> _suggested = [];
 
     /// <param name="act">Records project actions as one undo step.</param>
-    public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act)
+    /// <param name="files">Reads icons.</param>
+    public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act, IconFiles files)
     {
-        _act = act;
+        (_act, _files) = (act, files);
         _search = this.WhenAnyValue(t => t.Search).Throttle(TimeSpan.FromMilliseconds(200))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ => Rebuild());
@@ -35,6 +47,13 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
 
+    /// <summary>Whether the search is set, so the panel lists matches flat.</summary>
+    public bool Searching
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>How many records are selected; null when none are.</summary>
     public string? Summary
     {
@@ -42,7 +61,10 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>The shown groups; updated in place.</summary>
+    /// <summary>Each patcher's Traits as it lays them out; updated in place.</summary>
+    public ObservableCollection<TraitLayoutViewModel> Layouts { get; } = [];
+
+    /// <summary>The search's matches, grouped; updated in place.</summary>
     public ObservableCollection<TraitGroupViewModel> Groups { get; } = [];
 
     public IReadOnlyList<SuggestionGroupViewModel> Suggestions
@@ -57,27 +79,67 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
 
-    /// <param name="states">The Traits for the selection.</param>
-    /// <param name="suggestions">What Recipes suggest for the selection.</param>
+    /// <param name="selection">The Traits and layouts for the selection.</param>
     /// <param name="selected">How many records are selected.</param>
-    public void Show(IReadOnlyList<TraitState> states, IReadOnlyList<SuggestionState> suggestions, int selected)
+    public void Show(TraitSelection selection, int selected)
     {
         Summary = selected == 0 ? null : Formats.Format(Formats.TraitsSelection, selected);
+        var records = selection.Records.Select(r => r.FormKey).ToList();
+        if (!records.SequenceEqual(_records))
+        {
+            // a branch chosen by hand belongs to the records it was chosen for
+            _chosen.Clear();
+        }
+        _records = records;
+        if (!_records.SequenceEqual(_suggested))
+        {
+            Suggestions = [];
+        }
+        _rows = [.. selection.Traits.Select(Row)];
+        var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
+        var layouts = new List<TraitLayoutViewModel>();
+        foreach (var (patcher, layout) in selection.Layouts.OrderBy(l => l.Patcher.Id == "vanilla" ? 0 : 1).ThenBy(l => l.Patcher.Name, StringComparer.CurrentCulture))
+        {
+            if (!_layouts.TryGetValue(patcher.Id, out var cache))
+            {
+                _layouts[patcher.Id] = cache = new TraitLayoutCache(patcher.Name);
+            }
+            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _act, Row, TraitIcon, BranchIcon, _chosen).Build(layout);
+            if (cache.Layout.Root is not null)
+            {
+                layouts.Add(cache.Layout);
+            }
+        }
+        CollectionSync.To(Layouts, layouts);
+        Rebuild();
+    }
+
+    /// <param name="records">The records the suggestions were made for.</param>
+    /// <param name="suggestions">What Recipes suggest for them.</param>
+    public void ShowSuggestions(IReadOnlyList<FormKey> records, IReadOnlyList<SuggestionState> suggestions)
+    {
+        _suggested = records;
         Suggestions =
         [
             .. suggestions.GroupBy(s => s.Recipe.QualifiedName).Select(g => new SuggestionGroupViewModel(
                 g.First().Recipe.Recipe.Info.DisplayName, [.. g.Select(s => new SuggestionRowViewModel(s, _act))], _act)),
         ];
-        _rows = [.. states.Select(Row)];
-        Rebuild();
     }
 
-    public void Dispose() => _search.Dispose();
+    public void Dispose()
+    {
+        _search.Dispose();
+        foreach (var cache in _layouts.Values)
+        {
+            cache.Dispose();
+        }
+    }
 
     private void Rebuild()
     {
         var search = Search.Trim();
-        var groups = _rows.Where(r => search.Length == 0 || r.Matches(search))
+        Searching = search.Length > 0;
+        var groups = _rows.Where(r => Searching && r.Matches(search))
             .OrderBy(r => r.State.Trait.Patcher.Id == "vanilla" ? 0 : 1)
             .ThenBy(r => r.State.Trait.Patcher.Name, StringComparer.CurrentCulture)
             .GroupBy(r => Title(r.State.Trait))
@@ -92,7 +154,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             })
             .ToList();
         CollectionSync.To(Groups, groups);
-        Empty = Groups.Count == 0;
+        Empty = Searching ? Groups.Count == 0 : Layouts.Count == 0;
     }
 
     private TraitRowViewModel Row(TraitState state)
@@ -103,6 +165,24 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             return row;
         }
         return _knownRows[state.Trait.QualifiedName] = new TraitRowViewModel(state, a => _act([a]));
+    }
+
+    private IconViewModel? TraitIcon(SessionTrait trait)
+    {
+        if (!_traitIcons.TryGetValue(trait.QualifiedName, out var icon))
+        {
+            _traitIcons[trait.QualifiedName] = icon = trait.Trait.Info.Icon is { } preview ? new IconViewModel(preview, _files) : null;
+        }
+        return icon;
+    }
+
+    private IconViewModel BranchIcon(string path, PreviewIcon icon)
+    {
+        if (!_branchIcons.TryGetValue(path, out var made))
+        {
+            _branchIcons[path] = made = new IconViewModel(icon, _files);
+        }
+        return made;
     }
 
     private static string Title(SessionTrait trait) =>

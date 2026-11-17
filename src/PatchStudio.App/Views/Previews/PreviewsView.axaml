@@ -27,18 +27,15 @@ SPDX-License-Identifier: GPL-3.0-only
                     <Grid ColumnDefinitions="160,Auto,*" Margin="0,2">
                       <TextBlock Text="{Binding Row.Label}" Opacity="0.7" />
                       <Border Grid.Column="1" Width="32" Height="32" Margin="0,0,8,0" VerticalAlignment="Top" Background="#33000000" CornerRadius="4"
-                              IsVisible="{Binding Row.Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <Panel>
-                          <Image Source="{Binding Icon, Converter={x:Static local:SwfDrawingConverter.Instance}}" Stretch="Uniform" />
-                          <Image Source="{Binding Svg, Converter={x:Static local:SvgTextConverter.Instance}}" Stretch="Uniform" />
-                        </Panel>
+                              IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <local:IconView DataContext="{Binding Icon}" />
                       </Border>
                       <StackPanel Grid.Column="2">
                         <SelectableTextBlock Text="{Binding Row.Value}" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding Row.Source}" Opacity="0.55" FontSize="11" TextWrapping="Wrap"
                                    IsVisible="{Binding Row.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <TextBlock Text="{Binding IconError}" FontSize="11" TextWrapping="Wrap"
-                                   IsVisible="{Binding IconError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Text="{Binding Icon.Error}" FontSize="11" TextWrapping="Wrap"
+                                   IsVisible="{Binding Icon.Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       </StackPanel>
                     </Grid>
                   </DataTemplate>

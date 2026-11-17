@@ -69,11 +69,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var kinds = RecordKinds.For(game);
             Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync, OutfitsAsync, step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);
-            Previews = new PreviewsViewModel(PreviewAsync, new IconFiles(MovieAsync, SvgAsync));
+            var icons = new IconFiles(MovieAsync, SvgAsync);
+            Previews = new PreviewsViewModel(PreviewAsync, icons);
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
             Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, RaysAsync);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
-            Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe());
+            Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe(), icons);
             Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
             _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => Editor.HasSelection = rows.Count > 0));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
@@ -83,17 +84,30 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                 {
                     Inspector.Show(Records.Kind!, row!.Record);
                     Previews!.Show(Records.Kind!, row.Record);
-                    Model!.Show(Records.Kind!, row.Record);
+                }));
+            // models and textures come from the load order alone, so project changes leave them be
+            _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
+                .Where(row => row is not null && Records.Kind is not null)
+                .DistinctUntilChanged(row => (Records.Kind, row!.Record.FormKey))
+                .Subscribe(row =>
+                {
+                    Model!.Show(Records.Kind!, row!.Record);
                     Mesh3D!.Show(Records.Kind!, row.Record);
                     Texture!.Show(Records.Kind!, row.Record);
                 }));
-            var states = Records.WhenAnyValue(r => r.SelectedRows)
+            var selections = Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
-                .Select(rows => Observable.FromAsync(() => SelectionStatesAsync(Records.Kind, rows)).Select(s => (s.Traits, s.Recipes, rows.Count)));
-            _subscriptions.Add(Observable.Switch(states)
+                .Publish()
+                .RefCount();
+            // suggestions can take seconds on records not seen before, so the Traits show without waiting for them
+            _subscriptions.Add(Observable.Switch(selections
+                    .Select(rows => Observable.FromAsync(() => SelectionAsync(Records.Kind, rows)).Select(s => (Selection: s, rows.Count))))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(s => Traits.Show(s.Traits, s.Recipes, s.Count), e => ShowProblems([e.Message])));
+                .Subscribe(s => Traits.Show(s.Selection, s.Count), e => ShowProblems([e.Message])));
+            _subscriptions.Add(Observable.Switch(selections.Select(rows => Observable.FromAsync(() => SuggestionsAsync(Records.Kind, rows))))
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(s => Traits.ShowSuggestions(s.Records, s.Suggestions), e => ShowProblems([e.Message])));
         }
     }
 
@@ -318,7 +332,21 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         ProblemSummary = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length);
     }
 
-    private async Task<(IReadOnlyList<TraitState> Traits, IReadOnlyList<SuggestionState> Recipes)> SelectionStatesAsync(
+    private async Task<TraitSelection> SelectionAsync(RecordKind? kind, IReadOnlyList<RecordRowViewModel> rows)
+    {
+        if (kind is null || rows.Count == 0 || _session is null)
+        {
+            return TraitSelection.None;
+        }
+        var session = await _session.ConfigureAwait(false);
+        return await Task.Run(() =>
+        {
+            var records = session.Contexts(kind, rows.Select(r => r.Record));
+            return new TraitSelection(TraitStates.For(session.Patchers, session.Replay, records, session.Modlist, session.Baseline), session.Patchers.Layouts, records);
+        }).ConfigureAwait(false);
+    }
+
+    private async Task<(IReadOnlyList<FormKey> Records, IReadOnlyList<SuggestionState> Suggestions)> SuggestionsAsync(
         RecordKind? kind, IReadOnlyList<RecordRowViewModel> rows)
     {
         if (kind is null || rows.Count == 0 || _session is null)
@@ -330,7 +358,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             var replay = session.Replay;
             var records = session.Contexts(kind, rows.Select(r => r.Record));
-            return (TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline),
+            return ((IReadOnlyList<FormKey>)[.. records.Select(r => r.FormKey)],
                 SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline)));
         }).ConfigureAwait(false);
     }

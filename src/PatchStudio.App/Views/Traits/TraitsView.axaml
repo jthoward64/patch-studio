@@ -5,9 +5,113 @@ SPDX-License-Identifier: GPL-3.0-only
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Traits"
+             xmlns:lvm="using:PatchStudio.ViewModels.Traits.Layout"
+             xmlns:previews="using:PatchStudio.Views.Previews"
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Traits.TraitsView"
              x:DataType="vm:TraitsViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.subheader">
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="lvm:TraitSectionViewModel">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="subheader" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <ItemsControl ItemsSource="{Binding Children}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="lvm:TraitChecksViewModel">
+      <StackPanel Spacing="2">
+        <TextBlock Classes="subheader" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <ItemsControl ItemsSource="{Binding Rows}" Tag="{Binding Radio}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TraitRowViewModel">
+              <Panel MinWidth="150" Margin="0,0,8,0">
+                <CheckBox Content="{Binding DisplayName}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Description}"
+                          IsVisible="{Binding !$parent[ItemsControl].((lvm:TraitChecksViewModel)DataContext).Radio}" />
+                <RadioButton Content="{Binding DisplayName}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Description}"
+                             IsVisible="{Binding $parent[ItemsControl].((lvm:TraitChecksViewModel)DataContext).Radio}" GroupName="{x:Null}" />
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="lvm:TraitDropdownViewModel">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{Binding Sidecar.Label}" Command="{Binding Sidecar.Pick}" ToolTip.Tip="{Binding Sidecar.Description}"
+                IsVisible="{Binding Sidecar, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4,0,0,0" />
+        <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsEnabled}" HorizontalAlignment="Stretch" MaxDropDownHeight="400">
+          <ComboBox.ItemContainerTheme>
+            <ControlTheme TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}" x:DataType="lvm:TraitOptionViewModel">
+              <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+              <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+            </ControlTheme>
+          </ComboBox.ItemContainerTheme>
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="lvm:TraitOptionViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Border Width="18" Height="18" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <previews:IconView DataContext="{Binding Icon}" />
+                </Border>
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate DataType="lvm:TraitSelectViewModel">
+      <StackPanel Spacing="6">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="120"
+                     IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <ContentControl Content="{Binding Dropdown}" />
+        </DockPanel>
+        <ContentControl Content="{Binding Refinement}" Margin="16,0,0,0"
+                        IsVisible="{Binding Refinement, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="lvm:TraitPairViewModel">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="120" VerticalAlignment="Bottom" Margin="0,0,8,6" />
+        <Grid ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto">
+          <TextBlock Classes="subheader" Text="{Binding Left.Name}" />
+          <TextBlock Grid.Column="2" Classes="subheader" Text="{Binding Right.Name}" />
+          <ContentControl Grid.Row="1" Content="{Binding Left.Dropdown}" />
+          <Button Grid.Row="1" Grid.Column="1" Content="{x:Static res:Strings.TraitsSwap}" Command="{Binding Swap}" Margin="4,0"
+                  ToolTip.Tip="{x:Static res:Strings.TraitsSwapTip}" AutomationProperties.Name="{x:Static res:Strings.TraitsSwapTip}" />
+          <ContentControl Grid.Row="1" Grid.Column="2" Content="{Binding Right.Dropdown}" />
+        </Grid>
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate DataType="lvm:TraitChoiceViewModel">
+      <StackPanel Spacing="6">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="120"
+                     IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <ContentControl Content="{Binding Dropdown}" />
+        </DockPanel>
+        <ContentControl Content="{Binding Content}" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,6">
       <DockPanel>
@@ -52,26 +156,38 @@ SPDX-License-Identifier: GPL-3.0-only
       <TextBlock Text="{x:Static res:Strings.TraitsEmpty}" Opacity="0.6" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center"
                  TextAlignment="Center" IsVisible="{Binding Empty}" />
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <ItemsControl ItemsSource="{Binding Groups}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:TraitGroupViewModel">
-              <StackPanel Margin="0,0,0,8" Spacing="2">
-                <TextBlock Text="{Binding Title}" Opacity="0.7" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2" />
-                <ItemsControl ItemsSource="{Binding Rows}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:TraitRowViewModel">
-                      <CheckBox Content="{Binding DisplayName}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}"
-                                ToolTip.Tip="{Binding Description}" MinWidth="150" Margin="0,0,8,0" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <Panel>
+          <ItemsControl ItemsSource="{Binding Layouts}" IsVisible="{Binding !Searching}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="lvm:TraitLayoutViewModel">
+                <StackPanel Margin="0,0,0,12" Spacing="4">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                  <ContentControl Content="{Binding Root}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding Searching}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TraitGroupViewModel">
+                <StackPanel Margin="0,0,0,8" Spacing="2">
+                  <TextBlock Classes="subheader" Text="{Binding Title}" Margin="0,0,0,2" />
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:TraitRowViewModel">
+                        <CheckBox Content="{Binding DisplayName}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}"
+                                  ToolTip.Tip="{Binding Description}" MinWidth="150" Margin="0,0,8,0" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Panel>
       </ScrollViewer>
     </Panel>
   </DockPanel>

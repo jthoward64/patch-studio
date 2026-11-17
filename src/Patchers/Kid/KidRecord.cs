@@ -11,7 +11,7 @@ internal sealed class KidRecord(IRecordContext record, IModlistContext modlist)
 {
     private readonly HashSet<FormKey> _keywords = [.. record.Keywords];
     private readonly HashSet<string> _runtime = [with(StringComparer.OrdinalIgnoreCase)];
-    private List<string>? _editorIds;
+    private string? _searchText;
 
     public IRecordContext Record => record;
 
@@ -23,12 +23,14 @@ internal sealed class KidRecord(IRecordContext record, IModlistContext modlist)
 
     public bool HasRuntime(string editorId) => _runtime.Contains(editorId);
 
-    /// <summary>Keyword editor IDs as the game has them, original case.</summary>
-    public IReadOnlyList<string> KeywordEditorIds => _editorIds ??= [.. _keywords.Select(modlist.KeywordEditorId).OfType<string>().Concat(_runtime)];
+    /// <summary>The lower-case editor ID and name, then keyword editor IDs as the game has them, one per line.</summary>
+    /// <remarks>A partial filter's lower-case needle holds no line break, so one search covers all three.</remarks>
+    public string SearchText() =>
+        _searchText ??= string.Join('\n', [EditorId, Name, .. _keywords.Select(modlist.KeywordEditorId).OfType<string>(), .. _runtime]);
 
     public bool Add(KidKeyword keyword)
     {
-        _editorIds = null;
+        _searchText = null;
         return keyword.Form is { } form ? _keywords.Add(form) : _runtime.Add(keyword.EditorId!);
     }
 

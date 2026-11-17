@@ -52,6 +52,7 @@ public static class TraitStates
         ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<Edit>> baseline)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
-        return [.. records.Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, baseline(r).Concat(edits[r.FormKey])), modlist))];
+        // runtime layers evaluate each record on its own, so large selections spread across cores
+        return [.. records.AsParallel().AsOrdered().Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, baseline(r).Concat(edits[r.FormKey])), modlist))];
     }
 }

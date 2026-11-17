@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
@@ -14,13 +15,21 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
 
     private readonly IModlistContext _modlist;
     private readonly KidConfig _config;
-    private readonly ILookup<string, KidRule> _rules;
+    private readonly Dictionary<string, IndexedRule[]> _general;
+    private readonly ILookup<FormKey, IndexedRule> _byRecord;
+    private readonly ILookup<KidKeyword, IReadOnlySet<KidKeyword>> _groups;
 
     internal KidRuntimeLayer(IModlistContext modlist, KidConfig config)
     {
         _modlist = modlist;
         _config = config;
-        _rules = config.Rules.ToLookup(r => r.RecordType, StringComparer.Ordinal);
+        _groups = config.ExclusiveGroups.SelectMany(g => g.Select(k => (Keyword: k, Group: g))).ToLookup(p => p.Keyword, p => p.Group);
+        bool IsKeyword(FormKey form) => modlist.KeywordEditorId(form) is not null;
+        var rules = config.Rules.Select((r, i) => (Indexed: new IndexedRule(i, r, r.Filters.WatchesKeywords(IsKeyword)), Records: r.Filters.OnlyRecords(IsKeyword))).ToList();
+        // a rule naming only records by form can match only those, so it is looked up by record
+        _general = rules.Where(r => r.Records is null).GroupBy(r => r.Indexed.Rule.RecordType, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(r => r.Indexed).ToArray(), StringComparer.Ordinal);
+        _byRecord = rules.Where(r => r.Records is not null).SelectMany(r => r.Records!.Select(k => (Key: k, r.Indexed))).ToLookup(p => p.Key, p => p.Indexed);
     }
 
     public RuntimeLayerInfo Info { get; } = new("KID", "Keywords Keyword Item Distributor adds from the _KID.ini files installed");
@@ -29,19 +38,23 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
 
     public IEnumerable<Edit> Expand(IRecordContext record)
     {
-        var rules = _rules[record.RecordType].ToList();
-        if (rules.Count == 0)
+        var general = _general.GetValueOrDefault(record.RecordType) ?? [];
+        var named = _byRecord[record.FormKey].Where(r => r.Rule.RecordType == record.RecordType).ToList();
+        if (general.Length == 0 && named.Count == 0)
         {
             return [];
         }
+        var rules = named.Count == 0 ? general : [.. general.Concat(named).OrderBy(r => r.Order)];
         var state = new KidRecord(record, _modlist);
         var added = new List<KidKeyword>();
         for (var pass = 0; pass < MaxPasses; pass++)
         {
             var changed = false;
-            foreach (var rule in rules)
+            foreach (var (_, rule, watchesKeywords) in rules)
             {
-                if (state.Holds(rule.Keyword) || Excluded(state, rule.Keyword) || (rule.Traits is { } traits && !traits(record.Record)) || !rule.Filters.Matches(state))
+                // after the first pass only rules that look at keywords can newly match
+                if ((pass > 0 && !watchesKeywords) || state.Holds(rule.Keyword) || Excluded(state, rule.Keyword)
+                    || (rule.Traits is { } traits && !traits(record.Record)) || !rule.Filters.Matches(state))
                 {
                     continue;
                 }
@@ -58,5 +71,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
     }
 
     private bool Excluded(KidRecord state, KidKeyword keyword) =>
-        _config.ExclusiveGroups.Any(g => g.Contains(keyword) && g.Any(other => other != keyword && state.Holds(other)));
+        _groups[keyword].Any(g => g.Any(other => other != keyword && state.Holds(other)));
+
+    private sealed record IndexedRule(int Order, KidRule Rule, bool WatchesKeywords);
 }

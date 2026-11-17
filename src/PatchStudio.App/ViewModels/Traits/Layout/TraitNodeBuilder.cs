@@ -113,40 +113,22 @@ internal sealed class TraitNodeBuilder(
         {
             return null;
         }
-        var all = first.Concat(second).ToList();
-        var main = all.FirstOrDefault(o => !State(o.FirstSlot)!.PresentOnNone);
-        var badge = all.FirstOrDefault(o => State(o.SecondSlot) is { PresentOnNone: false });
-        var swapped = main is not null ? second.Contains(main) : badge is not null && first.Contains(badge);
-        var firstValue = first.FirstOrDefault(o => o == (swapped ? badge : main));
-        var secondValue = second.FirstOrDefault(o => o == (swapped ? main : badge));
-
-        // both slots, in one step; the second empties with the first, which falls back to the enclosing default
-        void Write(SlotOption? f, SlotOption? s, bool swap)
-        {
-            var (m, b) = swap ? (s, f) : (f, s);
-            var actions = new List<ProjectAction>();
-            actions.AddRange(m is not null ? [Apply(State(m.FirstSlot)!)] : fallback is not null ? [Apply(fallback)] : Remove(all.Select(o => State(o.FirstSlot))));
-            actions.AddRange(m is not null && b is not null && State(b.SecondSlot) is { } badgeState ? [Apply(badgeState)] : Remove(all.Select(o => State(o.SecondSlot))));
-            act(actions);
-        }
-        void Fill(TraitDropdownViewModel dropdown, List<SlotOption> options, SlotOption? value, Action<SlotOption?> pick, bool canPick)
+        var held = new TraitPairState(first, second, State, fallback);
+        // each list shows the tag every record holds from it, in whichever slot
+        void Fill(TraitDropdownViewModel dropdown, List<SlotOption> options, bool secondList)
         {
             var entries = new List<TraitOptionViewModel> { None() };
             entries.AddRange(options.Select(o => Entry(State(o.FirstSlot)!)));
-            dropdown.Update(
-                entries,
-                value is null ? entries[0] : entries.First(e => e.Key == State(value.FirstSlot)!.Trait.QualifiedName),
-                e => pick(options.FirstOrDefault(o => State(o.FirstSlot)!.Trait.QualifiedName == e.Key)),
-                canPick);
+            var value = held.Value(secondList, out var mixed);
+            var shown = mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false))
+                : value is null ? entries[0]
+                : entries.First(e => e.Key == State(value.FirstSlot)!.Trait.QualifiedName);
+            dropdown.Update(entries, shown, e => act(held.Pick(secondList, options.FirstOrDefault(o => State(o.FirstSlot)!.Trait.QualifiedName == e.Key))), enabled);
         }
         var node = cache.Node(path, () => new TraitPairViewModel(pair.Name));
-        Fill(node.First, first, firstValue, o => Write(o, secondValue, swapped), enabled && (!swapped || main is not null));
-        Fill(node.Second, second, secondValue, o => Write(firstValue, o, swapped), enabled && (swapped || main is not null));
-        return node.Update(
-            pair.FirstName,
-            pair.SecondName,
-            swapped,
-            enabled && firstValue is not null && secondValue is not null ? () => Write(firstValue, secondValue, !swapped) : null);
+        Fill(node.First, first, false);
+        Fill(node.Second, second, true);
+        return node.Update(pair.FirstName, pair.SecondName, held.Swapped, enabled && held.CanSwap ? () => act(held.Swap()) : null);
     }
 
     private TraitChoiceViewModel? Choice(TraitChoice choice, string path, bool enabled, TraitState? fallback)

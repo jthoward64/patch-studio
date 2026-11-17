@@ -39,7 +39,7 @@ public sealed class TraitStatesTests
         var trait = new SessionTrait("p:t", new FakePatcher("p", []).Manifest, new FakeTrait("t", _ => []));
         var keys = Enumerable.Range(1, records).Select(i => FakeRecords.Armor($"Toggle{i}", "T").FormKey).ToList();
 
-        var action = new TraitState(trait, keys, applied, present).Toggle();
+        var action = new TraitState(trait, keys, keys.Take(applied).ToHashSet(), keys.Take(present).ToHashSet()).Toggle();
 
         (action switch { ApplyTrait => "apply", RemoveTrait => "remove", _ => null }).ShouldBe(expected);
     }

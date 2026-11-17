@@ -10,10 +10,16 @@ namespace PatchStudio.Core.Patching;
 
 /// <param name="Trait">The Trait.</param>
 /// <param name="Records">The selected records it applies to.</param>
-/// <param name="Applied">How many of those have it applied.</param>
-/// <param name="Present">How many of those have what it gives once the project's Edits apply, applied or not.</param>
-public sealed record TraitState(SessionTrait Trait, IReadOnlyList<FormKey> Records, int Applied, int Present)
+/// <param name="AppliedOn">Those that have it applied.</param>
+/// <param name="PresentOn">Those that have what it gives once the project's Edits apply, applied or not.</param>
+public sealed record TraitState(SessionTrait Trait, IReadOnlyList<FormKey> Records, IReadOnlySet<FormKey> AppliedOn, IReadOnlySet<FormKey> PresentOn)
 {
+    /// <summary>How many of the records have it applied.</summary>
+    public int Applied => AppliedOn.Count;
+
+    /// <summary>How many of the records have what it gives.</summary>
+    public int Present => PresentOn.Count;
+
     public bool AppliedToAll => Applied == Records.Count;
 
     public bool PresentOnAll => Present == Records.Count;
@@ -47,8 +53,8 @@ public static class TraitStates
             if (applicable.Count > 0)
             {
                 bool Applied(IRecordContext r) => replay.Traits.TryGetValue(r.FormKey, out var on) && on.ContainsKey(trait.QualifiedName);
-                var present = applicable.Count(r => Applied(r) || Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null);
-                var applied = applicable.Count(Applied);
+                var present = applicable.Where(r => Applied(r) || Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
+                var applied = applicable.Where(Applied).Select(r => r.FormKey).ToHashSet();
                 states.Add(new TraitState(trait, [.. applicable.Select(r => r.FormKey)], applied, present));
             }
         }

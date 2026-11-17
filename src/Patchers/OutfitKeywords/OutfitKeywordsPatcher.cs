@@ -22,6 +22,10 @@ public sealed class OutfitKeywordsPatcher : IPatcher
         }
         var catalog = Catalog.Value;
         var keywords = OktKeyword.Resolve(catalog, modlist, Manifest.Id);
-        return new PatcherSession(OktTraits.Build(catalog, keywords, modlist), [new SuggestRecipe(new Suggestions(catalog, keywords, modlist))]);
+        return new PatcherSession(
+            OktTraits.Build(catalog, keywords, modlist),
+            [new SuggestRecipe(new Suggestions(catalog, keywords, modlist))],
+            [new EditsWriter(modlist)],
+            [new EditsLayer(modlist)]);
     }
 }

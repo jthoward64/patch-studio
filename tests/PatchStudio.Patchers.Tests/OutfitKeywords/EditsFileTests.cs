@@ -1,0 +1,60 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Text.Json.Nodes;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.OutfitKeywords;
+
+public sealed class EditsFileTests
+{
+    private const string Path = "SKSE/Plugins/OutfitKeywordTagger/Edits.json";
+
+    private readonly SkyrimMod _andd = new(ModKey.FromFileName("Advanced Nudity Detection.esp"), SkyrimRelease.SkyrimSE);
+    private readonly SkyrimMod _armors = new(ModKey.FromFileName("Armors.esp"), SkyrimRelease.SkyrimSE);
+
+    [Fact]
+    public void TheInstalledEditsAreARuntimeLayerAndExportsMergeIntoThem()
+    {
+        var bra = _andd.Keywords.AddNew("AND_Bra");
+        var old = _armors.Keywords.AddNew("Old");
+        var top = _armors.Armors.AddNew("Top");
+        top.Name = "Top";
+        top.Keywords = [old.ToLink()];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _andd, _armors);
+        static string Key(FormKey k) => $"{k.ModKey.FileName}|0x{k.ID:X}";
+        modlist.Files[Path] = $$$"""
+            {"version": 1, "extra": "kept", "armors": {
+              "{{{Key(top.FormKey)}}}": {"name": "Top", "add": ["{{{Key(bra.FormKey)}}}", "*|Nobody"], "remove": ["{{{Key(old.FormKey)}}}"]},
+              "Other.esp|0x900": {"name": "Other", "add": [], "remove": []}}
+            }
+            """;
+        var session = Patchers.Open("okt", modlist);
+
+        session.RuntimeLayers.ShouldHaveSingleItem().Expand(modlist.Context(top)).ShouldBe(
+        [
+            new AddKeyword(top.FormKey, new KeywordForm(bra.FormKey)),
+            new RemoveKeyword(top.FormKey, new KeywordForm(old.FormKey)),
+        ]);
+
+        var writer = session.Writers.ShouldHaveSingleItem();
+        using var output = new TempDirectory();
+        var records = new Dictionary<FormKey, IRecordContext> { [top.FormKey] = modlist.Context(top) };
+        Edit[] edits = [new AddKeyword(top.FormKey, new RuntimeKeyword("PS_X")), new RemoveKeyword(top.FormKey, new KeywordForm(bra.FormKey))];
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Path, "Out"));
+
+        result.Files.ShouldBe([Path]);
+        result.Problems.ShouldHaveSingleItem().ShouldContain("2 armors");
+        var written = JsonNode.Parse(string.Join('\n', output.Lines(Path)))!;
+        written["extra"]!.GetValue<string>().ShouldBe("kept");
+        written["armors"]!["Other.esp|0x900"].ShouldNotBeNull();
+        var entry = written["armors"]![Key(top.FormKey)]!;
+        entry["add"]!.AsArray().Select(n => n!.GetValue<string>()).ShouldBe(["*|Nobody", "*|PS_X"]);
+        entry["remove"]!.AsArray().Select(n => n!.GetValue<string>()).ShouldBe([Key(old.FormKey), Key(bra.FormKey)]);
+    }
+}

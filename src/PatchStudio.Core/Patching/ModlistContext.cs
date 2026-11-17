@@ -41,6 +41,8 @@ public sealed class ModlistContext : IModlistContext
 
     public string? KeywordEditorId(FormKey keyword) => _keywordIds.GetValueOrDefault(keyword);
 
+    public IEnumerable<FormKey> Keywords => _keywordIds.Keys;
+
     public bool FileExists(string path) => Data.TryGet(path, out _);
 
     public Stream? OpenFile(string path) => Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;

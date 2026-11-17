@@ -1,0 +1,79 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+using Fallout4 = Mutagen.Bethesda.Fallout4;
+using Skyrim = Mutagen.Bethesda.Skyrim;
+
+namespace PatchStudio.Patchers.Tests.Vanilla;
+
+public sealed class VanillaPatcherTests
+{
+    [Fact]
+    public void OffersTheMastersKeywordFamiliesAsTraits()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "ArmorHeavy", "ArmorLight", "ArmorMaterialIronBanded", "ArmorMaterialMS02Forsworn", "WeapTypeBattleaxe", "VendorItemArmor", "MagicDisallowEnchanting", "LocTypeCity" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        var other = new Skyrim.SkyrimMod(ModKey.FromFileName("Mod.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        other.Keywords.AddNew("ArmorMaterialMod");
+
+        var session = Patchers.Open("vanilla", new TestModlist(GameRelease.SkyrimSE, master, other));
+
+        session.Traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category)).ShouldBe(
+        [
+            ("ArmorHeavy", "Heavy", "Weight class"),
+            ("ArmorLight", "Light", "Weight class"),
+            ("ArmorMaterialIronBanded", "Iron Banded", "Armor material"),
+            ("ArmorMaterialMS02Forsworn", "MS02 Forsworn", "Armor material"),
+            ("WeapTypeBattleaxe", "Battleaxe", "Weapon type"),
+            ("VendorItemArmor", "Armor", "Vendor"),
+            ("MagicDisallowEnchanting", "Magic Disallow Enchanting", "Other"),
+        ]);
+    }
+
+    [Fact]
+    public void ApplyingAKeywordReplacesTheOthersOfItsGroup()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        var heavy = master.Keywords.AddNew("ArmorHeavy");
+        var light = master.Keywords.AddNew("ArmorLight");
+        var vendor = master.Keywords.AddNew("VendorItemArmor");
+        var armor = master.Armors.AddNew("Cuirass");
+        armor.Keywords = [light.ToLink(), vendor.ToLink()];
+        var sword = master.Weapons.AddNew("Sword");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var trait = Patchers.Open("vanilla", modlist).Traits.Single(t => t.Info.Name == "ArmorHeavy");
+
+        trait.Info.ExclusiveGroup.ShouldBe("WeightClass");
+        trait.AppliesTo(modlist.Context(sword)).ShouldBeFalse();
+        trait.Expand(modlist.Context(armor)).ShouldBe(
+        [
+            new RemoveKeyword(armor.FormKey, new KeywordForm(light.FormKey)),
+            new AddKeyword(armor.FormKey, new KeywordForm(heavy.FormKey)),
+        ]);
+    }
+
+    [Fact]
+    public void OffersFallout4Families()
+    {
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
+        master.Keywords.AddNew("ObjectTypeArmor");
+        master.Keywords.AddNew("dn_HasBarrel_Long");
+        master.Keywords.AddNew("ma_armor_Leather_Arm");
+
+        var session = Patchers.Open("vanilla", new TestModlist(GameRelease.Fallout4, master));
+
+        session.Traits.Select(t => (t.Info.DisplayName, t.Info.Category)).ShouldBe(
+        [
+            ("Armor", "Object type"),
+            ("Armor Leather Arm", "Mod association"),
+            ("Has Barrel Long", "Instance naming"),
+        ]);
+    }
+}

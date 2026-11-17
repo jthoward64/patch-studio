@@ -1,0 +1,22 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <!-- patchers load into their own context; the host supplies the contract and Mutagen -->
+  <PropertyGroup>
+    <RootNamespace>PatchStudio.Patchers.$(MSBuildProjectName)</RootNamespace>
+    <PatcherOutput>$(MSBuildThisFileDirectory)../../artifacts/patchers/</PatcherOutput>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Kit'">
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <OutDir>$(PatcherOutput)$(MSBuildProjectName)/</OutDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Kit'">
+    <AssemblyName>PatchStudio.Patchers.Kit</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../PatchStudio.Contract/PatchStudio.Contract.csproj" Private="false" ExcludeAssets="runtime" />
+    <PackageReference Include="Mutagen.Bethesda.Core" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Kit'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Kit/Kit.csproj" />
+  </ItemGroup>
+</Project>

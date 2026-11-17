@@ -4,8 +4,13 @@
     <Project Path="src/PatchStudio.Contract/PatchStudio.Contract.csproj" />
     <Project Path="src/PatchStudio.Core/PatchStudio.Core.csproj" />
   </Folder>
+  <Folder Name="/src/Patchers/">
+    <Project Path="src/Patchers/Kit/Kit.csproj" />
+    <Project Path="src/Patchers/Vanilla/Vanilla.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PatchStudio.Core.Tests/PatchStudio.Core.Tests.csproj" />
+    <Project Path="tests/PatchStudio.Patchers.Tests/PatchStudio.Patchers.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/fixtures/">
     <Project Path="tests/fixtures/PatchStudio.Tests.Patcher/PatchStudio.Tests.Patcher.csproj" />

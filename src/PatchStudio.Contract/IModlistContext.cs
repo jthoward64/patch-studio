@@ -21,6 +21,9 @@ public interface IModlistContext
     /// <summary>The keyword's editor ID, if the load order defines it.</summary>
     string? KeywordEditorId(FormKey keyword);
 
+    /// <summary>Every keyword in the load order with an editor ID.</summary>
+    IEnumerable<FormKey> Keywords { get; }
+
     /// <param name="path">Relative to the data folder, either separator, any case.</param>
     bool FileExists(string path);
 

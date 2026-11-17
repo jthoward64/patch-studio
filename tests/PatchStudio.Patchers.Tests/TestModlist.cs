@@ -1,0 +1,44 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
+using PatchStudio.Core.Records;
+
+namespace PatchStudio.Patchers.Tests;
+
+/// <summary>A modlist of in-memory plugins, without a data folder.</summary>
+internal sealed class TestModlist(GameRelease release, params IModGetter[] plugins) : IModlistContext
+{
+    private readonly Dictionary<FormKey, string> _keywords = plugins
+        .SelectMany(p => p.EnumerateMajorRecords().Where(r => r.GetType().Name is "Keyword"))
+        .Where(k => k.EditorID is not null)
+        .ToDictionary(k => k.FormKey, k => k.EditorID!);
+
+    public Dictionary<string, string> Files { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
+    public GameRelease Release => release;
+
+    public IEnumerable<FormKey> Keywords => _keywords.Keys;
+
+    public bool IsActive(ModKey plugin) => plugins.Any(p => p.ModKey == plugin);
+
+    public FormKey? FindKeyword(string editorId) =>
+        _keywords.FirstOrDefault(k => string.Equals(k.Value, editorId, StringComparison.OrdinalIgnoreCase)) is { Value: not null } found ? found.Key : null;
+
+    public string? KeywordEditorId(FormKey keyword) => _keywords.GetValueOrDefault(keyword);
+
+    public bool FileExists(string path) => Files.ContainsKey(Normalize(path));
+
+    public Stream? OpenFile(string path) =>
+        Files.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)) : null;
+
+    public IEnumerable<string> FilesUnder(string folder) =>
+        Files.Keys.Where(p => p.StartsWith(Normalize(folder).TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase));
+
+    public IRecordContext Context(IMajorRecordGetter record) => new RecordContext(record, record.GetType().Name, FindKeyword);
+
+    private static string Normalize(string path) => path.Replace('\\', '/');
+}

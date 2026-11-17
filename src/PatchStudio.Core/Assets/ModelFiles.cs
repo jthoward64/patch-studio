@@ -81,8 +81,16 @@ public static class ModelFiles
     private static bool Wears(FormKey? wearer, FormKey race, IEnumerable<FormKey> additional) =>
         wearer is not { } w || race == w || additional.Contains(w);
 
-    // Fallout 4 model paths are relative to Meshes
-    private static string? Meshes(string? file) => string.IsNullOrWhiteSpace(file) ? null : "Meshes/" + file;
+    // Fallout 4 model paths are relative to Meshes, though some name it too
+    private static string? Meshes(string? file)
+    {
+        if (string.IsNullOrWhiteSpace(file))
+        {
+            return null;
+        }
+        var path = file.Replace('\\', '/').TrimStart('/');
+        return "Meshes/" + (path.StartsWith("meshes/", StringComparison.OrdinalIgnoreCase) ? path["meshes/".Length..] : path);
+    }
 
     private static IEnumerable<ModelFile> Addon(string? editorId, string? male, string? female, (string? Male, string? Female) skeletons) =>
     [

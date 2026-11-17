@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Patching;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Patching;

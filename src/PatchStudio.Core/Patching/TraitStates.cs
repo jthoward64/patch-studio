@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Core.Patching;
 

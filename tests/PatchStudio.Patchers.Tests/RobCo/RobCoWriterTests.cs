@@ -1,0 +1,70 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.RobCo;
+
+public sealed class RobCoWriterTests
+{
+    [Fact]
+    public void WritesOneLinePerRecordInItsTypesFolder()
+    {
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var old = master.Keywords.AddNew("Old");
+        var added = master.Keywords.AddNew("New");
+        var vest = master.Armors.AddNew("Vest");
+        vest.Name = "Vest";
+        vest.Keywords = [old.ToLink()];
+        var gun = master.Weapons.AddNew("Gun");
+        var list = master.LeveledItems.AddNew("LL");
+        var chest = master.Containers.AddNew("Chest");
+        var raider = master.Npcs.AddNew("Raider");
+        var forms = master.FormLists.AddNew("Forms");
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+        modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableArmorPatching=1\niEnableLeveledListPatching = 1\n";
+        var writer = Patchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
+        Edit[] edits =
+        [
+            new AddKeyword(vest.FormKey, new KeywordForm(added.FormKey)),
+            new RemoveKeyword(vest.FormKey, new KeywordForm(old.FormKey)),
+            new SetField(vest.FormKey, RecordField.Weight, 2.5),
+            new AddNameTag(vest.FormKey, NameTagPosition.Suffix, "[X]"),
+            new DistributeItem(list.FormKey, gun.FormKey, 5, 2),
+            new DistributeItem(chest.FormKey, gun.FormKey, Count: 3),
+            new DistributeItem(raider.FormKey, gun.FormKey),
+            new AddToFormList(forms.FormKey, gun.FormKey),
+        ];
+        var records = new[] { vest, gun, list, chest, raider, (Fallout4MajorRecord)forms }.Select(modlist.Context).ToDictionary(r => r.FormKey);
+        using var output = new TempDirectory();
+        static string Pipe(FormKey key) => $"Fallout4.esm|{key.ID:X}";
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new SetField(vest.FormKey, RecordField.Value, 10), records[vest.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new AddKeyword(vest.FormKey, new RuntimeKeyword("Missing")), records[vest.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new SetName(vest.FormKey, "A~B"), records[vest.FormKey]).ShouldBeFalse();
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Path, "Out.esp"));
+
+        const string Root = "F4SE/Plugins/RobCo_Patcher";
+        result.Files.ShouldBe([$"{Root}/armor/Out_esp.ini", $"{Root}/formList/Out_esp.ini", $"{Root}/leveledList/Out_esp.ini", $"{Root}/npc/Out_esp.ini"]);
+        result.Problems.Count.ShouldBe(2);
+        result.Problems.ShouldContain(p => p.StartsWith("npc: iEnableNPCPatching", StringComparison.Ordinal));
+        output.Lines($"{Root}/armor/Out_esp.ini").ShouldBe(
+        [
+            "// Written by PatchStudio",
+            $"filterByArmors={Pipe(vest.FormKey)}:keywordsToAdd={Pipe(added.FormKey)}:keywordsToRemove={Pipe(old.FormKey)}:weight=2.5:fullName=~Vest [X]~",
+        ]);
+        output.Lines($"{Root}/leveledList/Out_esp.ini").Skip(1).ShouldBe(
+        [
+            $"filterByLLs={Pipe(list.FormKey)}:addToLLs={Pipe(gun.FormKey)}~5~2~0",
+            $"filterByContainers={Pipe(chest.FormKey)}:addToContainers={Pipe(gun.FormKey)}~3",
+        ]);
+        output.Lines($"{Root}/npc/Out_esp.ini").Skip(1).ShouldBe([$"filterByNpcs={Pipe(raider.FormKey)}:objectsToAdd={Pipe(gun.FormKey)}=1"]);
+        output.Lines($"{Root}/formList/Out_esp.ini").Skip(1).ShouldBe([$"filterByFormLists={Pipe(forms.FormKey)}:formsToAdd={Pipe(gun.FormKey)}"]);
+    }
+}

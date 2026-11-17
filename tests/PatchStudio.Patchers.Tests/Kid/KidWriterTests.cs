@@ -1,0 +1,49 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.Kid;
+
+public sealed class KidWriterTests
+{
+    [Fact]
+    public void WritesOneRulePerKeywordAndTypeFilteredByForm()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var heavy = master.Keywords.AddNew("ArmorHeavy");
+        var a = master.Armors.AddNew("A");
+        var b = master.Armors.AddNew("B");
+        var book = master.Books.AddNew("Book");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var writer = Patchers.Open("kid", modlist).Writers.ShouldHaveSingleItem();
+        Edit[] edits =
+        [
+            new AddKeyword(b.FormKey, new KeywordForm(heavy.FormKey)),
+            new AddKeyword(a.FormKey, new KeywordForm(heavy.FormKey)),
+            new AddKeyword(a.FormKey, new RuntimeKeyword("PS_New")),
+            new AddKeyword(book.FormKey, new KeywordForm(heavy.FormKey)),
+        ];
+        var records = new IRecordContext[] { modlist.Context(a), modlist.Context(b), modlist.Context(book) }.ToDictionary(r => r.FormKey);
+        using var output = new TempDirectory();
+
+        writer.CanExpress(new RemoveKeyword(a.FormKey, new KeywordForm(heavy.FormKey)), records[a.FormKey]).ShouldBeFalse();
+        writer.CanExpress(edits[0], modlist.Context(heavy)).ShouldBeFalse();
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Path, "Out"));
+
+        result.Problems.ShouldBeEmpty();
+        result.Files.ShouldBe(["Out_KID.ini"]);
+        output.Lines("Out_KID.ini").ShouldBe(
+        [
+            "; Written by PatchStudio",
+            $"Keyword = ArmorHeavy|Armor|0x{a.FormKey.ID:X}~Skyrim.esm,0x{b.FormKey.ID:X}~Skyrim.esm|NONE|100",
+            $"Keyword = PS_New|Armor|0x{a.FormKey.ID:X}~Skyrim.esm|NONE|100",
+            $"Keyword = ArmorHeavy|Book|0x{book.FormKey.ID:X}~Skyrim.esm|NONE|100",
+        ]);
+    }
+}

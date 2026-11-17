@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics;
-using PatchStudio.Contract;
-using PatchStudio.Contract.Edits;
 
-namespace PatchStudio.Core.Patching;
+namespace PatchStudio.Contract.Edits;
 
 /// <summary>A record's keywords, name and fields once Edits apply on top of the load order.</summary>
+/// <param name="Keywords">Its keywords.</param>
+/// <param name="Name">Its name, tags included.</param>
+/// <param name="Fields">The fields Edits set, with their last values.</param>
 public sealed record EffectiveRecord(IReadOnlySet<KeywordRef> Keywords, string? Name, IReadOnlyDictionary<RecordField, double> Fields)
 {
+    /// <summary>Applies the Edits that target the record, in order.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
     /// <param name="edits">Edits targeting the record, in order; later ones win.</param>
     public static EffectiveRecord Of(IRecordContext record, IEnumerable<Edit> edits)

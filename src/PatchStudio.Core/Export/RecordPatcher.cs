@@ -6,7 +6,6 @@ using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
 

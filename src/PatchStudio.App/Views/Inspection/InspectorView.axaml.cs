@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -13,7 +12,6 @@ using PatchStudio.ViewModels.Inspection;
 
 namespace PatchStudio.Views.Inspection;
 
-[SuppressMessage("Performance", "CA1812", Justification = "Created by the data template in ProjectView.axaml")]
 internal sealed partial class InspectorView : UserControl
 {
     private const int FixedColumns = 2;

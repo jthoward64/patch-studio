@@ -1,32 +1,46 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Dock.Controls.DeferredContentControl;
 using Dock.Model.Inpc.Controls;
 
 namespace PatchStudio.Views.Projects.Panels;
 
-// each panel's Context holds its view model
+// each panel's Context holds its view model; panels are shown at once, as Dock's deferred presentation can leave a
+// switched tab showing the previous panel's view
+
+/// <summary>A panel docked as a tool.</summary>
+internal abstract class PanelTool : Tool, IDeferredContentPresentation
+{
+    bool IDeferredContentPresentation.DeferContentPresentation => false;
+}
+
+/// <summary>A panel docked as a document.</summary>
+internal abstract class PanelDocument : Document, IDeferredContentPresentation
+{
+    bool IDeferredContentPresentation.DeferContentPresentation => false;
+}
 
 /// <summary>The record list.</summary>
-internal sealed class RecordsPanel : Document;
+internal sealed class RecordsPanel : PanelDocument;
 
 /// <summary>The Traits and suggestions for the selection.</summary>
-internal sealed class TraitsPanel : Tool;
+internal sealed class TraitsPanel : PanelTool;
 
 /// <summary>Direct changes to the selection.</summary>
-internal sealed class EditPanel : Tool;
+internal sealed class EditPanel : PanelTool;
 
 /// <summary>The focused record's fields across its layers.</summary>
-internal sealed class InspectorPanel : Tool;
+internal sealed class InspectorPanel : PanelTool;
 
 /// <summary>How installed mods show the focused record.</summary>
-internal sealed class PreviewsPanel : Tool;
+internal sealed class PreviewsPanel : PanelTool;
 
 /// <summary>The meshes and textures the focused record is drawn from.</summary>
-internal sealed class ModelPanel : Tool;
+internal sealed class ModelPanel : PanelTool;
 
 /// <summary>The focused record's first mesh, drawn in 3D.</summary>
-internal sealed class Mesh3DPanel : Tool;
+internal sealed class Mesh3DPanel : PanelTool;
 
 /// <summary>One of the focused record's textures at full size.</summary>
-internal sealed class TexturePanel : Tool;
+internal sealed class TexturePanel : PanelTool;

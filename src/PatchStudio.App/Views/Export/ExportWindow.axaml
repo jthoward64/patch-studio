@@ -43,6 +43,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ExportName}" />
       </StackPanel>
       <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" />
+      <CheckBox Content="{x:Static res:Strings.ExportPerPlugin}" IsChecked="{Binding PerPlugin}" />
       <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" Foreground="{DynamicResource SemiColorWarning}"
                  IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <Border Classes="card" Padding="10,8">

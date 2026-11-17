@@ -68,6 +68,33 @@ public sealed class ExportPlanTests
     }
 
     [Fact]
+    public void WritesAFileForEachPluginWhoseRecordsChangeWhenAsked()
+    {
+        var a = FormKey.Factory("000801:A.esp");
+        var b = FormKey.Factory("000802:B.esm");
+        var armor = FakeRecords.Armor("PerPlugin", "P");
+        var records = new Dictionary<FormKey, IRecordContext> { [a] = armor, [b] = armor };
+        var names = new List<(string Name, int Edits)>();
+        var writer = new FakeWriter("x", _ => true, r =>
+        {
+            names.Add((r.Name, r.Edits.Count));
+            return new WriteResult([r.Name + ".txt"], []);
+        });
+        AppliedEdit[] edits =
+        [
+            new(new SetName(b, "Two"), new ManualOrigin()),
+            new(new SetName(a, "One"), new ManualOrigin()),
+            new(new AddKeyword(b, new RuntimeKeyword("K")), new ManualOrigin()),
+        ];
+        var plan = new ExportPlan([new WriterAssignment(writer, edits)], []);
+
+        var result = Exporter.Export(plan, records, null!, "out", "Mine", perPlugin: true);
+
+        names.ShouldBe([("Mine - A", 1), ("Mine - B", 2)]);
+        result.Files.ShouldBe(["Mine - A.txt", "Mine - B.txt"]);
+    }
+
+    [Fact]
     public void PresetsPickWritersInTheirOrderSkippingUnknownIds()
     {
         var a = new FakeWriter("a", _ => true);

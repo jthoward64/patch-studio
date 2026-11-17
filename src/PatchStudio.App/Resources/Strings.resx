@@ -471,6 +471,9 @@
   <data name="SpriggitMissing" xml:space="preserve">
     <value>Spriggit is not installed: neither spriggit nor Spriggit.CLI is on the PATH.</value>
   </data>
+  <data name="ExportPerPlugin" xml:space="preserve">
+    <value>One file for each plugin whose records change</value>
+  </data>
   <data name="ExportModFolder" xml:space="preserve">
     <value>Into a mod folder</value>
   </data>

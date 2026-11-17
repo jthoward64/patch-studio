@@ -16,7 +16,8 @@ public static class ExportRun
     /// <param name="name">Base name for the files written, and the archive's name.</param>
     /// <param name="zip">Whether to write one <c>.zip</c> laid out like the data folder instead of loose files.</param>
     /// <returns>Paths relative to <paramref name="folder"/>, and what was not written.</returns>
-    public static ExportResult Write(ProjectSession session, IReadOnlyList<ExportPreset> presets, string folder, string name, bool zip)
+    /// <param name="perPlugin">A file for each plugin whose records the export changes.</param>
+    public static ExportResult Write(ProjectSession session, IReadOnlyList<ExportPreset> presets, string folder, string name, bool zip, bool perPlugin = false)
     {
         var staging = zip ? Directory.CreateTempSubdirectory("patchstudio-export-").FullName : folder;
         try
@@ -27,7 +28,7 @@ public static class ExportRun
             foreach (var preset in presets)
             {
                 var sub = presets.Count > 1 ? SafeFolder(preset.Name) : "";
-                var result = session.Export(preset, Path.Combine(staging, sub), name);
+                var result = session.Export(preset, Path.Combine(staging, sub), name, perPlugin);
                 files.AddRange(result.Files.Select(f => Path.Combine(sub, f)));
                 problems.AddRange(result.Problems.Select(p => presets.Count > 1 ? $"{preset.Name}: {p}" : p));
                 complete &= result.Complete;

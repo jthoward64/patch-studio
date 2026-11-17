@@ -78,6 +78,13 @@ internal sealed class ExportViewModel : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>A file for each plugin whose records the export changes, rather than one for all.</summary>
+    public bool PerPlugin
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     public string Folder
     {
         get;
@@ -162,8 +169,8 @@ internal sealed class ExportViewModel : ReactiveObject
 
     private async Task ExportAsync()
     {
-        var (presets, folder, name, zip) = (Chosen(), Folder, Name, Zip);
-        var result = await Task.Run(() => ExportRun.Write(_session, presets, folder, name, zip)).ConfigureAwait(true);
+        var (presets, folder, name, zip, perPlugin) = (Chosen(), Folder, Name, Zip, PerPlugin);
+        var result = await Task.Run(() => ExportRun.Write(_session, presets, folder, name, zip, perPlugin)).ConfigureAwait(true);
         Result = Formats.Format(Formats.ExportDone, string.Join(", ", result.Files.Select(f => Path.Combine(folder, f))));
         Problems = result.Problems;
     }

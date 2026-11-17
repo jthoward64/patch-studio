@@ -174,8 +174,9 @@ public sealed class ProjectSession
     /// <param name="preset">Which formats to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="name">Base name for the files written.</param>
-    public ExportResult Export(ExportPreset preset, string outputDirectory, string name) =>
-        Exporter.Export(Plan(preset), KnownRecords(), Modlist, outputDirectory, name);
+    /// <param name="perPlugin">A file for each plugin whose records an export changes.</param>
+    public ExportResult Export(ExportPreset preset, string outputDirectory, string name, bool perPlugin = false) =>
+        Exporter.Export(Plan(preset), KnownRecords(), Modlist, outputDirectory, name, perPlugin);
 
     private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record) =>
         _baseline.GetOrAdd(record.FormKey, _ => [.. Patchers.RuntimeLayers.SelectMany(l => Untrusted.Try(() => l.Expand(record).ToList()) ?? [])]);

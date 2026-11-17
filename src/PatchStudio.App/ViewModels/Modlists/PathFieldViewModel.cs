@@ -31,7 +31,11 @@ internal sealed class PathFieldViewModel : ReactiveObject
     public string Value
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(OrNull));
+        }
     }
 
     public string? OrNull => string.IsNullOrWhiteSpace(Value) ? null : Value;

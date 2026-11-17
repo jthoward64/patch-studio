@@ -22,6 +22,8 @@ public sealed class RecordInspectorTests
         var cuirass = master.Armors.AddNew("IronCuirass");
         cuirass.Name = "Iron Cuirass";
         cuirass.Value = 125;
+        var heavy = master.Keywords.AddNew("ArmorHeavy");
+        cuirass.Keywords = [heavy.ToLink()];
         tree.Dir($"{mods}/Base");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
@@ -40,5 +42,7 @@ public sealed class RecordInspectorTests
         fields["Name"].Values.ShouldBe(["Iron Cuirass", "Rusty Cuirass"]);
         fields["Name"].SetBy.ShouldBe(1);
         fields["Value"].SetBy.ShouldBe(0);
+        RecordInspector.Read(data, armor, summary, name: k => k == heavy.FormKey ? "ArmorHeavy" : null)
+            .Fields.Single(f => f.Name == "Keywords").Children.ShouldHaveSingleItem().Values.ShouldAllBe(v => v == $"ArmorHeavy ({heavy.FormKey})");
     }
 }

@@ -16,7 +16,9 @@ public static class RecordInspector
     /// <param name="kind">The record's type.</param>
     /// <param name="record">The record.</param>
     /// <param name="after">Layers after the plugins, such as the record with runtime frameworks and with the project's Edits.</param>
-    public static InspectedRecord Read(GameData data, RecordKind kind, RecordSummary record, IReadOnlyList<(string Name, IMajorRecordGetter Record)>? after = null)
+    /// <param name="name">Names a form, such as a keyword's editor ID; values naming one show it.</param>
+    public static InspectedRecord Read(
+        GameData data, RecordKind kind, RecordSummary record, IReadOnlyList<(string Name, IMajorRecordGetter Record)>? after = null, Func<FormKey, string?>? name = null)
     {
         after ??= [];
         var reader = new PluginReader(data);
@@ -29,8 +31,15 @@ public static class RecordInspector
         return new InspectedRecord(
             record.FormKey,
             [.. record.Overrides.Select(p => p.FileName.String), .. after.Select(a => a.Name)],
-            RecordInspection.Compare(layers));
+            [.. RecordInspection.Compare(layers).Select(f => Named(f, name))]);
     }
+
+    private static InspectedField Named(InspectedField field, Func<FormKey, string?>? name) =>
+        name is null ? field : field with
+        {
+            Values = [.. field.Values.Select(v => FormKey.TryFactory(v) is { } form && name(form) is { } named ? $"{named} ({v})" : v)],
+            Children = [.. field.Children.Select(c => Named(c, name))],
+        };
 
     private static IReadOnlyList<FieldNode>? ReadLayer(PluginReader reader, ModKey plugin, RecordKind kind, FormKey key)
     {

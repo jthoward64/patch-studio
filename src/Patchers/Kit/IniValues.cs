@@ -27,5 +27,17 @@ public sealed class IniValues
         return ini;
     }
 
+    /// <summary>An INI in the data folder; null when there is none.</summary>
+    public static IniValues? Open(PatchStudio.Contract.IModlistContext modlist, string path)
+    {
+        using var stream = modlist.OpenFile(path);
+        if (stream is null)
+        {
+            return null;
+        }
+        using var reader = new StreamReader(stream);
+        return Read(reader);
+    }
+
     public string? Get(string section, string key) => _values.GetValueOrDefault((section.ToUpperInvariant(), key.ToUpperInvariant()));
 }

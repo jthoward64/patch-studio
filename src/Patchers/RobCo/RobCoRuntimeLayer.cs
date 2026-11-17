@@ -20,7 +20,7 @@ public sealed class RobCoRuntimeLayer : IRuntimeLayer
     // each line applies at once, so a keyword one line adds counts for the lines after it
     public IEnumerable<Edit> Expand(IRecordContext record)
     {
-        if (RobCoType.Of(record.RecordType) is not { Evaluated: true } type)
+        if (RobCoFormat.Of(record.RecordType) is not { } type || !RobCoFormat.Evaluated(type))
         {
             return [];
         }

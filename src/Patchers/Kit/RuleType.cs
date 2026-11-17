@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract.Edits;
+
+namespace PatchStudio.Patchers.Kit;
+
+public enum RuleDistribution
+{
+    None,
+    LeveledList,
+    Container,
+    Npc,
+
+    /// <summary>A plain list of forms, such as an outfit's.</summary>
+    FormsToAdd,
+}
+
+/// <summary>How a line-based runtime patcher handles one record type: its folder, filter key and the actions it parses.</summary>
+/// <param name="Folder">The folder under the patcher's root.</param>
+/// <param name="Filter">The key naming records by form.</param>
+/// <param name="Switch">The <c>[Patcher]</c> switch that enables the folder; off when missing.</param>
+/// <param name="AddsKeywords">Parses <c>keywordsToAdd</c>.</param>
+/// <param name="RemovesKeywords">Parses <c>keywordsToRemove</c>.</param>
+/// <param name="Names">Parses <c>fullName</c>.</param>
+/// <param name="Fields">The key for each field it sets.</param>
+/// <param name="Distribution">How items are added to it.</param>
+/// <param name="FormList">Parses <c>formsToAdd</c> for form lists.</param>
+/// <param name="Excluded">The key excluding records by form, if the type has one.</param>
+public sealed record RuleType(
+    string Folder,
+    string Filter,
+    string Switch,
+    bool AddsKeywords = false,
+    bool RemovesKeywords = false,
+    bool Names = false,
+    IReadOnlyDictionary<RecordField, string>? Fields = null,
+    RuleDistribution Distribution = RuleDistribution.None,
+    bool FormList = false,
+    string? Excluded = null);

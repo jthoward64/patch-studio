@@ -10,9 +10,6 @@ namespace PatchStudio.Patchers.RobCo;
 /// <summary>The installed RobCo Patcher lines for the item patchers, as RobCo Patcher 6 reads them.</summary>
 internal sealed class RobCoConfig
 {
-    public const string Root = "F4SE/Plugins/RobCo_Patcher";
-    public const string Settings = "F4SE/Plugins/RobCo_Patcher.ini";
-
     private readonly ProblemLog _problems = new();
     private static readonly string[] PluginExtensions = [".esp", ".esm", ".esl"];
 
@@ -23,13 +20,13 @@ internal sealed class RobCoConfig
     /// <summary>A folder's lines in the order RobCo applies them.</summary>
     public IReadOnlyList<RobCoLine> Lines(string folder) => _lines.GetValueOrDefault(folder) ?? [];
 
-    public static RobCoConfig Read(IModlistContext modlist, IEnumerable<RobCoType> types)
+    public static RobCoConfig Read(IModlistContext modlist, IEnumerable<RuleType> types)
     {
         var config = new RobCoConfig();
-        var settings = ReadSettings(modlist);
-        foreach (var type in types.Where(t => t.Evaluated).DistinctBy(t => t.Folder))
+        var settings = IniValues.Open(modlist, RobCoFormat.Settings);
+        foreach (var type in types.Where(RobCoFormat.Evaluated).DistinctBy(t => t.Folder))
         {
-            if (settings?.Get("Patcher", type.Switch) is not "1")
+            if (!RuleFormat.Enabled(settings, type.Switch))
             {
                 continue;
             }
@@ -70,7 +67,7 @@ internal sealed class RobCoConfig
 
     // breadth first; a file named for a plugin is read only while that plugin is loaded
     private static IEnumerable<string> Files(IModlistContext modlist, string folder) =>
-        modlist.FilesUnder($"{Root}/{folder}")
+        modlist.FilesUnder($"{RobCoFormat.Root}/{folder}")
             .Where(p => p.EndsWith(".ini", StringComparison.OrdinalIgnoreCase) && ForLoadedPlugin(modlist, Path.GetFileNameWithoutExtension(p)))
             .OrderBy(p => p.Count(c => c == '/'))
             .ThenBy(p => p, StringComparer.OrdinalIgnoreCase);
@@ -79,17 +76,5 @@ internal sealed class RobCoConfig
     {
         var at = PluginExtensions.Select(e => name.IndexOf(e, StringComparison.Ordinal)).Where(i => i >= 0).DefaultIfEmpty(-1).Min();
         return at < 0 || (ModKey.TryFromNameAndExtension(name[..(at + 4)]) is { } plugin && modlist.IsActive(plugin));
-    }
-
-    /// <summary><c>RobCo_Patcher.ini</c>; null when not installed.</summary>
-    public static IniValues? ReadSettings(IModlistContext modlist)
-    {
-        using var stream = modlist.OpenFile(Settings);
-        if (stream is null)
-        {
-            return null;
-        }
-        using var reader = new StreamReader(stream);
-        return IniValues.Read(reader);
     }
 }

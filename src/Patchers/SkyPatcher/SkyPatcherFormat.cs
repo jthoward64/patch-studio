@@ -1,0 +1,51 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
+
+namespace PatchStudio.Patchers.SkyPatcher;
+
+/// <summary>SkyPatcher's files and keys, as the parse tables in Zzyxz/SkyPatcher 48d1779 define them.</summary>
+internal static class SkyPatcherFormat
+{
+    private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
+    {
+        ["Armor"] = Item("armor", "filterByArmors", "Armor", ("damageResist", RecordField.ArmorRating)),
+        ["Weapon"] = Item("weapon", "filterByWeapons", "Weapon", ("attackDamage", RecordField.Damage)),
+        ["Ammunition"] = new("ammo", "filterByAmmos", "iEnableAmmoPatching", true, false, true,
+            Fields(("weight", RecordField.Weight), ("value", RecordField.Value), ("attackDamage", RecordField.Damage))),
+        ["Book"] = Item("book", "filterByBooks", "Book"),
+        ["Ingestible"] = Item("ingestible", "filterByAlchs", "Ingestible"),
+        ["Ingredient"] = Item("ingredient", "filterByIngs", "Ingredient"),
+        ["MiscItem"] = Item("misc", "filterByMiscs", "Misc"),
+        ["SoulGem"] = Item("soulGem", "filterBySoulGems", "SoulGem"),
+        ["Scroll"] = Item("scroll", "filterByScrolls", "Scroll"),
+        ["Location"] = new("location", "filterByLocations", "iEnableLocationPatching", true, true, true),
+        ["MagicEffect"] = new("magicEffect", "filterByMgefs", "iEnableMagicEffectPatching", true, true, true),
+        ["Spell"] = new("spell", "filterBySpells", "iEnableSpellPatching", true, true, true),
+        ["ObjectEffect"] = new("enchantment", "filterByEnchs", "iEnableEnchantmentPatching", true, true, true),
+        ["Race"] = new("race", "filterByRaces", "iEnableRacePatching", true, true),
+        ["Npc"] = new("npc", "filterByNpcs", "iEnableNPCPatching", true, true, true, Distribution: RuleDistribution.Npc),
+        ["LeveledItem"] = new("leveledList", "filterByLLs", "iEnableLeveledListPatching", Distribution: RuleDistribution.LeveledList),
+        ["Container"] = new("container", "filterByContainers", "iEnableContainerPatching", Distribution: RuleDistribution.Container),
+        ["Outfit"] = new("outfit", "filterByOutfits", "iEnableOutfitPatching", Distribution: RuleDistribution.FormsToAdd),
+        ["FormList"] = new("formList", "filterByFormLists", "iEnableFormListPatching", FormList: true),
+    };
+
+    // a name cannot hold the tilde that ends it, the colon that splits clauses, or " ;" that starts a comment
+    public static readonly RuleFormat Format = new(
+        "SKSE/Plugins/SkyPatcher",
+        "SKSE/Plugins/SkyPatcher.ini",
+        ";",
+        Types,
+        i => $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}",
+        n => !n.Contains('~', StringComparison.Ordinal) && !n.Contains(':', StringComparison.Ordinal)
+            && !n.Contains(" ;", StringComparison.Ordinal) && !n.Contains("\t;", StringComparison.Ordinal));
+
+    // an inventory item with keywords both ways, a name, weight and value
+    private static RuleType Item(string folder, string filter, string @switch, params (string Key, RecordField Field)[] extra) =>
+        new(folder, filter, $"iEnable{@switch}Patching", true, true, true, Fields([("weight", RecordField.Weight), ("value", RecordField.Value), .. extra]));
+
+    private static Dictionary<RecordField, string> Fields(params (string Key, RecordField Field)[] fields) => fields.ToDictionary(f => f.Field, f => f.Key);
+}

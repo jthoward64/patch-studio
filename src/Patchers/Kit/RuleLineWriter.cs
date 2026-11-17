@@ -5,26 +5,24 @@ using System.Globalization;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Patchers.Kit;
 
-namespace PatchStudio.Patchers.RobCo;
+namespace PatchStudio.Patchers.Kit;
 
-/// <summary>Writes Edits as RobCo Patcher lines, one per record, filtered to it by form.</summary>
-public sealed class RobCoWriter(IModlistContext modlist) : IWriter
+/// <summary>Writes Edits as one rule line per record, filtered to it by form, in its type's folder.</summary>
+public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistContext modlist) : IWriter
 {
-    private const string Root = RobCoConfig.Root;
-    private const string Settings = RobCoConfig.Settings;
+    private static readonly string[] PluginExtensions = [".esp", ".esm", ".esl"];
 
-    public WriterInfo Info { get; } = new("robco", "RobCo Patcher", "INI files RobCo Patcher applies at runtime, one folder per record type.");
+    public WriterInfo Info => info;
 
-    public bool CanExpress(Edit edit, IRecordContext target) => RobCoType.Of(target.RecordType) is { } type && edit switch
+    public bool CanExpress(Edit edit, IRecordContext target) => format.Types.GetValueOrDefault(target.RecordType) is { } type && edit switch
     {
         AddKeyword add => type.AddsKeywords && FormRefs.Resolve(modlist, add.Keyword) is not null,
         RemoveKeyword remove => type.RemovesKeywords && FormRefs.Resolve(modlist, remove.Keyword) is not null,
-        SetName set => type.Names && Nameable(set.Name) && Nameable(target.Name),
-        AddNameTag tag => type.Names && Nameable(tag.Text) && Nameable(target.Name),
+        SetName set => type.Names && format.Nameable(set.Name) && (target.Name is null || format.Nameable(target.Name)),
+        AddNameTag tag => type.Names && format.Nameable(tag.Text) && (target.Name is null || format.Nameable(target.Name)),
         SetField field => type.Fields?.ContainsKey(field.Field) ?? false,
-        DistributeItem => type.Distribution != RobCoDistribution.None,
+        DistributeItem => type.Distribution != RuleDistribution.None,
         AddToFormList => type.FormList,
         _ => false,
     };
@@ -35,9 +33,9 @@ public sealed class RobCoWriter(IModlistContext modlist) : IWriter
         var folders = new SortedDictionary<string, (string Switch, List<string> Lines)>(StringComparer.Ordinal);
         foreach (var edits in request.Edits.GroupBy(e => e.Target))
         {
-            if (!request.Records.TryGetValue(edits.Key, out var target) || RobCoType.Of(target.RecordType) is not { } type)
+            if (!request.Records.TryGetValue(edits.Key, out var target) || format.Types.GetValueOrDefault(target.RecordType) is not { } type)
             {
-                problems.Add($"{edits.Key}: not a record RobCo Patcher patches");
+                problems.Add($"{edits.Key}: not a record {info.DisplayName} patches");
                 continue;
             }
             if (!folders.TryGetValue(type.Folder, out var folder))
@@ -47,26 +45,26 @@ public sealed class RobCoWriter(IModlistContext modlist) : IWriter
             folder.Lines.Add(Line(type, target, [.. edits]));
         }
 
-        var settings = RobCoConfig.ReadSettings(modlist);
+        var settings = IniValues.Open(modlist, format.Settings);
         var files = new List<string>();
         var name = SafeName(request.Name);
         foreach (var (folder, (@switch, lines)) in folders)
         {
-            var path = $"{Root}/{folder}/{name}.ini";
+            var path = $"{format.Root}/{folder}/{name}.ini";
             var full = Path.Combine(request.OutputDirectory, path);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-            File.WriteAllLines(full, ["// Written by PatchStudio", .. lines]);
+            File.WriteAllLines(full, [$"{format.Comment} Written by PatchStudio", .. lines]);
             files.Add(path);
-            if (settings?.Get("Patcher", @switch) is not "1")
+            if (!RuleFormat.Enabled(settings, @switch))
             {
-                problems.Add($"{folder}: {@switch} is not 1 in {Settings}, so RobCo Patcher skips this folder");
+                problems.Add($"{folder}: {@switch} is not on in {format.Settings}, so {info.DisplayName} skips this folder");
             }
         }
         return new WriteResult(files, problems);
     }
 
     // filter first, the name last: every other value runs to the next ':'
-    private string Line(RobCoType type, IRecordContext target, IReadOnlyList<Edit> edits)
+    private string Line(RuleType type, IRecordContext target, IReadOnlyList<Edit> edits)
     {
         var effective = EffectiveRecord.Of(target, edits);
         var keywords = effective.Keywords.Select(k => FormRefs.Resolve(modlist, k)).OfType<FormKey>().ToHashSet();
@@ -80,14 +78,16 @@ public sealed class RobCoWriter(IModlistContext modlist) : IWriter
         var items = edits.OfType<DistributeItem>().ToList();
         AddList(parts, type.Distribution switch
         {
-            RobCoDistribution.LeveledList => "addToLLs",
-            RobCoDistribution.Container => "addToContainers",
-            _ => "objectsToAdd",
+            RuleDistribution.LeveledList => "addToLLs",
+            RuleDistribution.Container => "addToContainers",
+            RuleDistribution.Npc => "objectsToAdd",
+            _ => "formsToAdd",
         }, items.Select(i => type.Distribution switch
         {
-            RobCoDistribution.LeveledList => $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}~0",
-            RobCoDistribution.Container => $"{FormRefs.Pipe(i.Item)}~{i.Count}",
-            _ => $"{FormRefs.Pipe(i.Item)}={i.Count}",
+            RuleDistribution.LeveledList => format.LeveledListEntry(i),
+            RuleDistribution.Container => $"{FormRefs.Pipe(i.Item)}~{i.Count}",
+            RuleDistribution.Npc => $"{FormRefs.Pipe(i.Item)}={i.Count}",
+            _ => FormRefs.Pipe(i.Item),
         }));
         AddList(parts, "formsToAdd", edits.OfType<AddToFormList>().Select(a => FormRefs.Pipe(a.Item)));
         if (edits.Any(e => e is SetName or AddNameTag) && effective.Name is { } name)
@@ -106,12 +106,7 @@ public sealed class RobCoWriter(IModlistContext modlist) : IWriter
         }
     }
 
-    // fullName=~...~ cannot carry a tilde
-    private static bool Nameable(string? name) => name is null || !name.Contains('~', StringComparison.Ordinal);
-
-    // RobCo Patcher skips a file whose name holds a plugin extension unless that plugin is loaded
+    // both patchers skip a file whose name holds a plugin extension unless that plugin is loaded
     private static string SafeName(string name) =>
-        name.Replace(".esp", "_esp", StringComparison.OrdinalIgnoreCase)
-            .Replace(".esm", "_esm", StringComparison.OrdinalIgnoreCase)
-            .Replace(".esl", "_esl", StringComparison.OrdinalIgnoreCase);
+        PluginExtensions.Aggregate(name, (n, e) => n.Replace(e, "_" + e[1..], StringComparison.OrdinalIgnoreCase));
 }

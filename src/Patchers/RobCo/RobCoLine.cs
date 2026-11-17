@@ -4,6 +4,7 @@
 using System.Globalization;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.RobCo;
 
@@ -39,7 +40,7 @@ internal sealed class RobCoLine
     public IReadOnlyList<string> Ignored { get; private init; } = [];
 
     /// <returns>The line; null with a reason when a filter cannot be reproduced.</returns>
-    public static RobCoLine? Parse(string line, RobCoType type, out string? unsupported)
+    public static RobCoLine? Parse(string line, RuleType type, out string? unsupported)
     {
         unsupported = null;
         var keys = RobCoKeys.All(line).ToList();
@@ -56,7 +57,7 @@ internal sealed class RobCoLine
         // the weapon patcher reads this key as "none" when absent
         var unknown = keys.Where(k => !known.Contains(k) && !(k.Equals("filterByHasAmmoFromWeaponList", StringComparison.OrdinalIgnoreCase) && RobCoKeys.Value(line, k) is "none")).ToList();
         // a filter RobCo reads but this does not evaluate makes the line unknowable; one RobCo never reads is just ignored
-        if (unknown.FirstOrDefault(k => k.StartsWith("filter", StringComparison.OrdinalIgnoreCase) && type.ParsesFilter(k)) is { } filter)
+        if (unknown.FirstOrDefault(k => k.StartsWith("filter", StringComparison.OrdinalIgnoreCase) && RobCoFormat.ParsesFilter(type, k)) is { } filter)
         {
             unsupported = $"filters this reproduction does not evaluate ({filter})";
             return null;

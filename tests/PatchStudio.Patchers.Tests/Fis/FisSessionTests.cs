@@ -1,0 +1,185 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Layout;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.Fis;
+
+public sealed class FisSessionTests
+{
+    private const string Main = """
+        <?xml version="1.0"?>
+        <TagConfiguration>
+          <config tagWrapper="SQUARE_BRACKET" />
+          <uses>
+            <tagCategories path="ItemSorter/FIS/FIS Categories.xml" translation="ItemSorter/FIS/Translation/FISCategories_${LANGUAGE_CODE}.txt" />
+          </uses>
+          <colors>
+            <color name="steel" hex="8090a0" />
+            <color name="fire" rgb="255,128,0" />
+          </colors>
+          <tags iconLibraryFile="FallUI_IconLib.swf">
+            <tag keyword="PowerArmor" icon="M8r.PA" colorname="steel" />
+            <tag keyword="T45" icon="M8r.T45" colorname="steel,unknown" />
+            <tag keyword="PowerLegL" icon="M8r.LegL" colorname="steel,fire" subicon="M8r.Fire" />
+            <tag keyword="Pistol" icon="M8r.Pistol" />
+            <tag keyword="Melee" icon="M8r.Melee" />
+            <tag keyword="Food" icon="M8r.Food" />
+            <tag keyword="Stew" icon="M8r.Stew" />
+            <tag keyword="Quest" icon="M8r.Quest" />
+            <tag keyword="Odd" icon="M8r.Odd" />
+          </tags>
+        </TagConfiguration>
+        """;
+
+    private const string Categories = """
+        <?xml version="1.0" ?>
+        <TagCategories>
+          <taggroups>
+            <taggroup id="pistols" name="«${Pistols}»" tags="Pistol" />
+            <taggroup id="melee" name="«Melee»" tags="Melee" />
+            <taggroup id="guns" name="«Guns»" taggroups="pistols,melee" />
+            <taggroup id="powerarmors" name="«Power Armor»" tags="PowerArmor,T45,PowerLegL" />
+            <taggroup id="foods" name="«Food»" tags="Food,Stew" />
+          </taggroups>
+          <container>
+            <tab id="con_weapons" src="WEAPONS" icontag="Pistol" name="$Weapons" taggroups="guns" />
+            <tab id="con_apparel" src="APPAREL" name="«Apparel»" taggroups="powerarmors" />
+            <tab id="con_aid" src="AID" name="«Aid»" taggroups="foods" />
+          </container>
+        </TagCategories>
+        """;
+
+    private readonly Fallout4Mod _mod = new(ModKey.FromFileName("Gear.esp"), Fallout4Release.Fallout4);
+
+    [Fact]
+    public void BothSlotsAreWrittenTogetherInOrder()
+    {
+        var leg = Leg("[PowerArmor] [Pistol] Leg");
+        var (modlist, session) = Open();
+
+        var edits = session.Expand(modlist.Context(leg), [Trait(session, "T45#2"), Trait(session, "PowerLegL")]).ToList();
+
+        edits.Select(e => e.Edit).ShouldBe(
+        [
+            new SetName(leg.FormKey, "Leg"),
+            new AddNameTag(leg.FormKey, NameTagPosition.Prefix, "[PowerLegL]"),
+            new AddNameTag(leg.FormKey, NameTagPosition.Prefix, "[T45]"),
+        ]);
+        edits.Select(e => e.Trait.Info.Name).ShouldBe(["PowerLegL", "PowerLegL", "T45#2"]);
+    }
+
+    [Fact]
+    public void ASlotLeftUnappliedKeepsTheNamesTagUnlessTheFirstReplacesBoth()
+    {
+        var leg = Leg("[PowerLegL] [PowerArmor] Leg");
+        var (modlist, session) = Open();
+        var context = modlist.Context(leg);
+
+        Name(session.Expand(context, [Trait(session, "T45#2")]), "Leg").ShouldBe("[PowerLegL] [T45] Leg");
+        Name(session.Expand(context, [Trait(session, "Pistol")]), "Leg").ShouldBe("[Pistol] Leg");
+        var badged = modlist.Context(Leg("[PowerLegL] [T45] Leg"));
+        Trait(session, "PowerLegL").IsPresent(badged).ShouldBeTrue();
+        Trait(session, "T45#2").IsPresent(badged).ShouldBeTrue();
+        Trait(session, "T45").IsPresent(badged).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void OnlyPairedTagsHaveASecondSlot()
+    {
+        var (_, session) = Open();
+
+        session.Traits.Select(t => t.Info.Name).ShouldBe(["PowerArmor", "T45", "PowerLegL", "Pistol", "Melee", "Food", "Stew", "Quest", "Odd", "T45#2", "PowerLegL#2"]);
+        session.Traits.Select(t => t.Info.ExclusiveGroup).Distinct().ShouldBe(["first", "second"]);
+    }
+
+    [Fact]
+    public void LaysTagsOutByContainerTabAndTaggroupWithTheOverlay()
+    {
+        var (_, session) = Open();
+
+        var root = session.Layout.ShouldBeOfType<TraitChoice>();
+
+        root.Branches.Select(b => b.Name).ShouldBe(["Weapons", "Apparel", "Aid", "Other"]);
+        root.Branches[0].Icon.ShouldNotBeNull().Class.ShouldBe("m_M8r.Pistol");
+        var guns = root.Branches[0].Content.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSection>();
+        guns.Name.ShouldBe("Guns");
+        guns.Children.Cast<TraitSelect>().Select(s => (s.Name, s.Traits.Single())).ShouldBe([("Pistols", "Pistol"), ("Melee", "Melee")]);
+
+        var armor = root.Branches[1].Content.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSelect>();
+        armor.Traits.ShouldBe(["PowerArmor"]);
+        var pair = armor.Refinement.ShouldBeOfType<TraitPair>();
+        (pair.FirstName, pair.SecondName).ShouldBe(("Type", "Parts"));
+        pair.First.ShouldBe([new SlotOption("T45", "T45#2")]);
+        pair.Second.ShouldBe([new SlotOption("PowerLegL", "PowerLegL#2")]);
+
+        var food = root.Branches[2].Content.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSelect>();
+        (food.Traits.Single(), food.Refinement.ShouldBeOfType<TraitSelect>().Traits.Single()).ShouldBe(("Food", "Stew"));
+
+        root.Branches[3].Content.ShouldBeOfType<TraitSection>().Children.Cast<TraitSelect>().Select(s => (s.Name, s.Traits.Single()))
+            .ShouldBe([("Quests", "Quest"), ("Unlisted", "Odd")]);
+    }
+
+    [Fact]
+    public void GuessPicksTheTabForTheRecordType()
+    {
+        var (modlist, session) = Open();
+        var gun = _mod.Weapons.AddNew("Gun");
+        var ammo = _mod.Ammunitions.AddNew("Ammo");
+
+        var guess = session.Layout.ShouldBeOfType<TraitChoice>().Sidecar.ShouldNotBeNull();
+
+        guess.Pick(modlist.Context(gun)).ShouldBe("Weapons");
+        guess.Pick(modlist.Context(Leg("Leg"))).ShouldBe("Apparel");
+        guess.Pick(modlist.Context(ammo)).ShouldBeNull();
+    }
+
+    [Fact]
+    public void IconsTakeTheirColoursAsFallUiDoes()
+    {
+        var (_, session) = Open();
+
+        var t45 = Trait(session, "T45").Info.Icon.ShouldNotBeNull();
+        var leg = Trait(session, "PowerLegL").Info.Icon.ShouldNotBeNull();
+
+        (t45.Path, t45.Class, t45.Badge).ShouldBe(("Interface/FallUI_IconLib.swf", "m_M8r.T45", null));
+        t45.Layers.ShouldBe([0x8090a0, 0x8090a0]);
+        leg.Badge.ShouldNotBeNull().Class.ShouldBe("m_M8r.Fire");
+        leg.Badge.Layers.ShouldBe([0xFF8000]);
+        Trait(session, "Pistol").Info.Icon.ShouldNotBeNull().Layers.ShouldBeNull();
+    }
+
+    private static string? Name(IEnumerable<TraitEdit> edits, string name)
+    {
+        var list = edits.Select(e => e.Edit).ToList();
+        return NameTags.Compose(
+            list.OfType<SetName>().LastOrDefault()?.Name ?? name,
+            list.OfType<AddNameTag>().Where(t => t.Position == NameTagPosition.Prefix).Select(t => t.Text),
+            []);
+    }
+
+    private static ITrait Trait(IPatcherSession session, string name) => session.Traits.Single(t => t.Info.Name == name);
+
+    private Armor Leg(string name)
+    {
+        var leg = _mod.Armors.AddNew("Leg" + _mod.Armors.Count);
+        leg.Name = name;
+        return leg;
+    }
+
+    private (TestModlist Modlist, IPatcherSession Session) Open()
+    {
+        var modlist = new TestModlist(GameRelease.Fallout4, _mod);
+        modlist.Files["Interface/ItemSorter/FIS (FallUI Item Sorter).xml"] = Main;
+        modlist.Files["Interface/ItemSorter/FIS/FIS Categories.xml"] = Categories;
+        modlist.Files["Interface/ItemSorter/FIS/Translation/FISCategories_en.txt"] = "$Pistols\tPistols\r\n";
+        modlist.Files["Interface/Translations/Fallout4_en.txt"] = "$Weapons\tWeapons\r\n";
+        return (modlist, Patchers.Open("fis", modlist));
+    }
+}

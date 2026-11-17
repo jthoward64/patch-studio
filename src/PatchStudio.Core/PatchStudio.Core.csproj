@@ -6,6 +6,9 @@
     <ProjectReference Include="..\PatchStudio.Contract\PatchStudio.Contract.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="**/*.xsd" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
   </ItemGroup>
 </Project>

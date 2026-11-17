@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using PatchStudio.Core.Modlists.Games;
+using PatchStudio.Core.Modlists.Scanning;
 
 namespace PatchStudio.Core.Modlists;
 
@@ -18,11 +19,20 @@ public sealed record DataSource(
     /// <summary>The game's install folder, holding its <c>Data</c> folder.</summary>
     public string GameDirectory => Path.GetDirectoryName(Layers[0].Root)!;
 
+    public IEnumerable<DataLayer> Mods => Layers.Where(l => l.Kind == DataLayerKind.Mod);
+
     /// <summary>The same data without the named mods; files they deployed stay ignored.</summary>
     public DataSource Excluding(IEnumerable<string> modNames)
     {
         var excluded = modNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return this with { Layers = [.. Layers.Where(l => l.Kind != DataLayerKind.Mod || !excluded.Contains(l.Name))] };
+        return Without(l => excluded.Contains(l.Name));
+    }
+
+    /// <summary>The same data without the mods in the given folders; files they deployed stay ignored.</summary>
+    public DataSource ExcludingFolders(IEnumerable<string> folders)
+    {
+        var excluded = folders.Select(FullFolder).ToHashSet(SymbolicLinks.PathComparer);
+        return Without(l => excluded.Contains(FullFolder(l.Root)));
     }
 
     /// <summary>The game's own <c>Data</c> folder, including whatever a mod manager deployed into it.</summary>
@@ -32,6 +42,11 @@ public sealed record DataSource(
     /// <param name="iniDirectory">Folder holding the user's INIs, such as <c>My Games/Skyrim Special Edition</c>.</param>
     public static DataSource FromGameData(GameRelease release, string gameDirectory, string pluginsFile, string? iniDirectory = null) =>
         new(release, [GameLayer(gameDirectory, IdentityMap.Instance)], pluginsFile, [], GameIniFiles.Find(release, gameDirectory, iniDirectory));
+
+    private DataSource Without(Func<DataLayer, bool> excluded) =>
+        this with { Layers = [.. Layers.Where(l => l.Kind != DataLayerKind.Mod || !excluded(l))] };
+
+    private static string FullFolder(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
 
     internal static DataLayer GameLayer(string gameDirectory, IDataPathMap map) =>
         new(DataLayerKind.Game, Path.Combine(gameDirectory, "Data"), null, map);

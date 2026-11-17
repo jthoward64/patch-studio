@@ -1,0 +1,69 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Xml;
+using System.Xml.Linq;
+using System.Xml.Schema;
+
+namespace PatchStudio.Core.Documents;
+
+/// <summary>A versioned XML file format: its root element, its schema, and the steps that bring older files up to date.</summary>
+/// <param name="root">The root element's name.</param>
+/// <param name="schema">The schema files of the current version must satisfy.</param>
+/// <param name="migrations">The step at index <c>i</c> turns a version <c>i + 1</c> root into a version <c>i + 2</c> one.</param>
+public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Func<XElement, XElement>> migrations)
+{
+    private const string VersionAttribute = "version";
+
+    public int CurrentVersion => migrations.Count + 1;
+
+    /// <returns>The root at the current version, or as written when a newer version wrote it.</returns>
+    /// <exception cref="InvalidDataException">The file is not this format or fails its schema.</exception>
+    public LoadedXml Load(string path)
+    {
+        var element = XDocument.Load(path).Root!;
+        if (element.Name != root)
+        {
+            throw new InvalidDataException($"{path}: expected <{root.LocalName}>, found <{element.Name.LocalName}>");
+        }
+        var version = VersionOf(element) ?? throw new InvalidDataException($"{path}: no valid {VersionAttribute} attribute");
+        if (version > CurrentVersion)
+        {
+            return new LoadedXml(element, FromNewerVersion: true);
+        }
+        foreach (var migrate in migrations.Skip(version - 1))
+        {
+            element = migrate(element);
+            element.SetAttributeValue(VersionAttribute, ++version);
+        }
+        new XDocument(element).Validate(schema, (_, e) =>
+        {
+            if (e.Severity == XmlSeverityType.Error)
+            {
+                throw new InvalidDataException($"{path}: {e.Message}", e.Exception);
+            }
+        });
+        return new LoadedXml(element, FromNewerVersion: false);
+    }
+
+    /// <exception cref="InvalidOperationException">The file on disk was written by a newer version.</exception>
+    public void Save(string path, XElement content)
+    {
+        if (File.Exists(path) && VersionOnDisk(path) > CurrentVersion)
+        {
+            throw new InvalidOperationException($"{path} was written by a newer PatchStudio");
+        }
+        content.SetAttributeValue(VersionAttribute, CurrentVersion);
+        AtomicFile.Write(path, new XDocument(content).Save);
+    }
+
+    private static int? VersionOf(XElement element) =>
+        int.TryParse((string?)element.Attribute(VersionAttribute), out var version) && version >= 1 ? version : null;
+
+    private static int? VersionOnDisk(string path)
+    {
+        using var reader = XmlReader.Create(path);
+        reader.MoveToContent();
+        return int.TryParse(reader.GetAttribute(VersionAttribute), out var version) ? version : null;
+    }
+}

@@ -33,4 +33,16 @@ public sealed class DataSourceTests
 
         index.Files.Select(f => f.Path).ShouldBe(["meta.ini", ".hidden", "Root/x.dll"], ignoreOrder: true);
     }
+
+    [Fact]
+    public void ExcludingFoldersDropsTheModsInThem()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        tree.Dir($"{mods}/A");
+        tree.Dir($"{mods}/B");
+        var source = TestAmethyst.Profile(tree, "+B\n+A\n");
+
+        source.ExcludingFolders([tree.Path($"{mods}/B/../A/")]).Mods.Select(m => m.Name).ShouldBe(["B"]);
+    }
 }

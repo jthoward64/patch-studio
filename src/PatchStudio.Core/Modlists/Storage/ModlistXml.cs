@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Xml.Linq;
+
+namespace PatchStudio.Core.Modlists.Storage;
+
+internal static class ModlistXml
+{
+    public static readonly XNamespace Namespace = "urn:patchstudio:modlists";
+
+    private static readonly XName Exclude = Namespace + "exclude";
+
+    public static XElement ToXml(Modlist modlist) => new(
+        Namespace + "modlist",
+        new XAttribute("id", modlist.Id),
+        new XAttribute("name", modlist.Name),
+        ModlistSourceXml.ToXml(modlist.Source),
+        modlist.ExcludedMods.Select(m => new XElement(Exclude, new XAttribute("mod", m))));
+
+    /// <returns>Null when the element holds anything this version cannot read.</returns>
+    public static Modlist? FromXml(XElement e) =>
+        Guid.TryParse((string?)e.Attribute("id"), out var id)
+        && (string?)e.Attribute("name") is { } name
+        && e.Elements().FirstOrDefault() is { } first
+        && ModlistSourceXml.FromXml(first) is { } source
+            ? new Modlist(id, name, source, [.. e.Elements(Exclude).Select(x => (string?)x.Attribute("mod")).OfType<string>()])
+            : null;
+}

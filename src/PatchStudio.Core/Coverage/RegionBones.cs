@@ -42,6 +42,27 @@ public static class RegionBones
         [BodyRegion.RightCalf] = ("RLeg_Calf", "RLeg_Foot"),
     };
 
+    /// <summary>Whether a bone belongs to the body's other side from a left or right region: cloth weighted to it is the other limb's.</summary>
+    /// <param name="game">The game whose skeletons name the bones.</param>
+    /// <param name="region">The region.</param>
+    /// <returns>Null for a region on the body's middle.</returns>
+    public static Func<string, bool>? OtherSide(GameCategory game, BodyRegion region)
+    {
+        var right = region is BodyRegion.LeftShoulder or BodyRegion.LeftUpperArm or BodyRegion.LeftThigh or BodyRegion.LeftCalf;
+        var left = region is BodyRegion.RightShoulder or BodyRegion.RightUpperArm or BodyRegion.RightThigh or BodyRegion.RightCalf;
+        if (!right && !left)
+        {
+            return null;
+        }
+        var side = right ? "R" : "L";
+        return game switch
+        {
+            GameCategory.Skyrim => bone => bone.Contains($"NPC {side} ", StringComparison.Ordinal) || bone.StartsWith($"{side} ", StringComparison.Ordinal),
+            GameCategory.Fallout4 => bone => bone.StartsWith($"{side}Leg_", StringComparison.Ordinal) || bone.StartsWith($"{side}Arm_", StringComparison.Ordinal),
+            _ => throw new NotSupportedException($"Unsupported game: {game}"),
+        };
+    }
+
     /// <param name="game">The game whose skeletons name the bones.</param>
     /// <param name="region">The region.</param>
     public static (string From, string To) Of(GameCategory game, BodyRegion region) => game switch

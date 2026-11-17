@@ -56,6 +56,18 @@ public sealed class CoverageRecipeTests
     }
 
     [Fact]
+    public void ReportedTermsAreGivenButNotRequiredAndAKeywordIsSuggestedOnce()
+    {
+        var coverage = new FakeCoverage { [Front] = 1, [Back] = 0.25 };
+        var left = Top with { Reported = [new CoverageTerm("other", Back)] };
+        var right = Top with { Reported = [new CoverageTerm("other", Front)] };
+
+        var suggestions = Recipe(coverage, [left, right]).Suggest(Armor(), new HashSet<string>()).ToList();
+
+        suggestions.ShouldBe([new Suggestion("test:Top", "front 100% covered, back 25% covered (also: other 25% covered)")]);
+    }
+
+    [Fact]
     public void ARecordWithNoMeshForTheSexSuggestsNothing() =>
         Recipe(new FakeCoverage(), [Top]).Suggest(Armor(), new HashSet<string>()).ShouldBeEmpty();
 

@@ -15,7 +15,9 @@ public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, D
     private readonly List<(MeshPart Part, Vector3 Min, Vector3 Max)> _parts =
         [.. parts.Where(p => !p.Shape.Skin && p.Indices.Length >= 3).Select(p => (p, Bounds(p).Min, Bounds(p).Max))];
 
-    public RayHit Cast(CoverageRay ray)
+    /// <param name="ray">The ray.</param>
+    /// <param name="ignored">Bones whose cloth the ray passes through: a triangle mostly weighted to one is not met.</param>
+    public RayHit Cast(CoverageRay ray, Func<string, bool>? ignored = null)
     {
         var nearest = float.MaxValue;
         (MeshPart Part, int Triangle, float U, float V)? best = null;
@@ -27,8 +29,13 @@ public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, D
             }
             var positions = part.Positions.Span;
             var indices = part.Indices.Span;
+            var skipped = ignored is not null && part.VertexBones.Length > 0 ? part.Bones.Select(ignored).ToArray() : null;
             for (var t = 0; t + 2 < indices.Length; t += 3)
             {
+                if (skipped is not null && Skipped(part.VertexBones.Span, skipped, indices[t], indices[t + 1], indices[t + 2]))
+                {
+                    continue;
+                }
                 if (Intersect(ray, Vertex(positions, indices[t]), Vertex(positions, indices[t + 1]), Vertex(positions, indices[t + 2])) is var (distance, u, v)
                     && distance >= ray.MinDistance && distance <= ray.MaxDistance && distance < nearest)
                 {
@@ -59,6 +66,13 @@ public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, D
         }
         return new HitAlpha(alpha.Blend, alpha.Test, alpha.Threshold, texture);
     }
+
+    // at least two of its corners weighted most to ignored bones
+    private static bool Skipped(ReadOnlySpan<ushort> vertexBones, bool[] skipped, uint a, uint b, uint c) =>
+        (Ignored(vertexBones, skipped, a) ? 1 : 0) + (Ignored(vertexBones, skipped, b) ? 1 : 0) + (Ignored(vertexBones, skipped, c) ? 1 : 0) >= 2;
+
+    private static bool Ignored(ReadOnlySpan<ushort> vertexBones, bool[] skipped, uint vertex) =>
+        vertex < vertexBones.Length && vertexBones[(int)vertex] < skipped.Length && skipped[vertexBones[(int)vertex]];
 
     // Möller-Trumbore, both faces
     private static (float Distance, float U, float V)? Intersect(CoverageRay ray, Vector3 a, Vector3 b, Vector3 c)

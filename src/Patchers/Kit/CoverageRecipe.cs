@@ -28,15 +28,16 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
         }
         foreach (var sexRules in rules.GroupBy(r => r.Sex))
         {
-            var checks = sexRules.SelectMany(r => r.Terms).Select(t => t.Check).Distinct().ToList();
+            var checks = sexRules.SelectMany(r => r.Terms.Concat(r.Reported ?? [])).Select(t => t.Check).Distinct().ToList();
             if (coverage.Check(record, sexRules.Key, checks) is not { } results)
             {
                 continue;
             }
             var blocked = checks.Zip(results).ToDictionary(p => p.First, p => CoverageTerm.Blocked(p.Second));
+            var suggested = new HashSet<string>();
             foreach (var rule in sexRules)
             {
-                if (trait(rule.Keyword) is not { } name || dismissed.Contains(name) || record.HasKeyword(rule.Keyword)
+                if (trait(rule.Keyword) is not { } name || suggested.Contains(name) || dismissed.Contains(name) || record.HasKeyword(rule.Keyword)
                     || (rule.Requires is { Count: > 0 } requires && !requires.Any(record.HasKeyword)))
                 {
                     continue;
@@ -44,9 +45,14 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 var shares = rule.Terms.Select(t => (Term: t, Share: blocked[t.Check])).ToList();
                 if (shares.All(s => s.Share is { } share && share >= s.Term.AtLeast && share <= s.Term.AtMost))
                 {
-                    yield return new Suggestion(name, string.Join(", ", shares.Select(s => $"{s.Term.Name} {(s.Share!.Value * 100).ToString("F0", CultureInfo.InvariantCulture)}% covered")));
+                    suggested.Add(name);
+                    var also = (rule.Reported ?? []).Select(t => Share(t.Name, blocked[t.Check])).ToList();
+                    yield return new Suggestion(name, string.Join(", ", shares.Select(s => Share(s.Term.Name, s.Share))) + (also.Count > 0 ? $" (also: {string.Join(", ", also)})" : ""));
                 }
             }
         }
     }
+
+    private static string Share(string name, double? share) =>
+        $"{name} {(share is { } value ? (value * 100).ToString("F0", CultureInfo.InvariantCulture) + "%" : "unknown")} covered";
 }

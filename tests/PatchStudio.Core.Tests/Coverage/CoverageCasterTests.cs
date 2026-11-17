@@ -54,6 +54,17 @@ public sealed class CoverageCasterTests
         hit.Alpha!.Opaque.ShouldBeFalse();
     }
 
+    [Fact]
+    public void ClothWeightedToIgnoredBonesIsPassedThrough()
+    {
+        var otherLeg = Wall("Trousers", 10) with { Bones = ["RLeg_Thigh"], VertexBones = new ushort[] { 0, 0, 0, 0 } };
+        var caster = new CoverageCaster([otherLeg], _ => null);
+
+        caster.Cast(Forward, bone => bone.StartsWith("RLeg_", StringComparison.Ordinal)).Blocked.ShouldBeFalse();
+        caster.Cast(Forward, bone => bone.StartsWith("LLeg_", StringComparison.Ordinal)).Blocked.ShouldBeTrue();
+        caster.Cast(Forward).Blocked.ShouldBeTrue();
+    }
+
     // a 20 by 20 square facing the ray, y units in front
     private static MeshPart Wall(string name, float y, bool skin = false, ShapeAlpha? alpha = null) => new(
         name,

@@ -34,11 +34,14 @@ public sealed class SkyrimMo2 : IDisposable
     public FormKey Keyword(string editorId) => Master.Keywords.Single(k => k.EditorID == editorId).FormKey;
 
     /// <summary>A plugin of its own mod, written by <see cref="Write"/>; later mods win.</summary>
-    public SkyrimMod Mod(string name)
+    public SkyrimMod Mod(string name) => Plugin(ModKey.FromFileName(name + ".esp"));
+
+    /// <summary>A plugin of any name in a mod named after it, written by <see cref="Write"/>; later mods win.</summary>
+    public SkyrimMod Plugin(ModKey key)
     {
-        var mod = new SkyrimMod(ModKey.FromFileName(name + ".esp"), SkyrimRelease.SkyrimSE);
+        var mod = new SkyrimMod(key, SkyrimRelease.SkyrimSE);
         _plugins.Add(mod);
-        _mods.Add(name);
+        _mods.Add(key.Name);
         return mod;
     }
 

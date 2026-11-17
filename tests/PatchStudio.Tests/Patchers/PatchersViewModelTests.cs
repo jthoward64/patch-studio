@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Core.Patchers;
+using PatchStudio.ViewModels.Patchers;
+using Shouldly;
+
+namespace PatchStudio.Tests.Patchers;
+
+// turning a patcher on or off saves to the user's own settings file, so these only read
+public sealed class PatchersViewModelTests
+{
+    [Fact]
+    public void ListsTheInstalledPatchersByNameAndShowsThoseTurnedOffAsOff()
+    {
+        using var tree = new TempTree();
+        var settings = PatcherSettings.Load(tree.File("patchers.xml", """<patchers version="1"><disabled id="kid" /></patchers>"""));
+
+        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), settings);
+
+        patchers.HasFailures.ShouldBeFalse();
+        patchers.Patchers.Select(p => p.Name).ShouldBe(patchers.Patchers.Select(p => p.Name).Order(StringComparer.CurrentCulture));
+        patchers.Patchers.Count.ShouldBe(BuiltPatchers.All.Count);
+        patchers.Patchers.Single(p => p.Name == BuiltPatchers.Get("kid").Manifest.Name).Enabled.ShouldBeFalse();
+        patchers.Patchers.Count(p => !p.Enabled).ShouldBe(1);
+        patchers.Patchers.ShouldAllBe(p => p.Details.Length > 0);
+    }
+
+    [Fact]
+    public void APatcherFolderThatFailsToLoadIsListedAsAFailure()
+    {
+        using var tree = new TempTree();
+        tree.File("patchers/Broken/Broken.dll", "not an assembly");
+
+        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(tree.Path("patchers")), PatcherSettings.Load(tree.Path("none.xml")));
+
+        patchers.Patchers.ShouldBeEmpty();
+        patchers.HasFailures.ShouldBeTrue();
+        patchers.Failures.ShouldHaveSingleItem().ShouldStartWith("Broken: ");
+    }
+}

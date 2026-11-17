@@ -27,7 +27,7 @@ internal sealed class PanelViews : IDataTemplate
     {
         Control? view = param switch
         {
-            RecordsPanel => new RecordListView(),
+            RecordsPanel records => new RecordListView(records),
             TraitsPanel => new TraitsView(),
             EditPanel => new ManualEditView(),
             InspectorPanel => new InspectorView(),

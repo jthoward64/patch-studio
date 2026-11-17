@@ -16,7 +16,15 @@ internal abstract class PanelTool : Tool, IDeferredContentPresentation
 }
 
 /// <summary>The record list.</summary>
-internal sealed class RecordsPanel : PanelTool;
+internal sealed class RecordsPanel : PanelTool
+{
+    /// <summary>The ids of the record list's hidden columns.</summary>
+    public IReadOnlySet<string> HiddenColumns
+    {
+        get;
+        set => SetProperty(ref field, value);
+    } = new HashSet<string>();
+}
 
 /// <summary>The Traits and suggestions for the selection.</summary>
 internal sealed class TraitsPanel : PanelTool;

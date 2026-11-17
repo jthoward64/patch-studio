@@ -7,6 +7,7 @@ using System.Xml.Linq;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Model.Inpc.Controls;
+using PatchStudio.Views.Projects.Panels;
 
 namespace PatchStudio.Views.Projects;
 
@@ -72,6 +73,8 @@ internal static class LayoutStore
         IProportionalDockSplitter => new XElement("splitter"),
         IProportionalDock dock => Dock("split", dock, new XAttribute("orientation", dock.Orientation)),
         IToolDock dock => Dock("tools", dock),
+        RecordsPanel { HiddenColumns.Count: > 0 } records =>
+            new XElement("panel", new XAttribute("id", dockable.Id), new XAttribute("hidden", string.Join(' ', records.HiddenColumns.Order(StringComparer.Ordinal)))),
         _ => new XElement("panel", new XAttribute("id", dockable.Id)),
     };
 
@@ -88,7 +91,12 @@ internal static class LayoutStore
     {
         if (e.Name.LocalName == "panel")
         {
-            return ProjectDockFactory.Panel((string?)e.Attribute("id") ?? "");
+            var panel = ProjectDockFactory.Panel((string?)e.Attribute("id") ?? "");
+            if (panel is RecordsPanel records && (string?)e.Attribute("hidden") is { } hidden)
+            {
+                records.HiddenColumns = hidden.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+            }
+            return panel;
         }
         if (e.Name.LocalName == "splitter")
         {

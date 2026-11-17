@@ -25,6 +25,14 @@ internal static class TraitTree
     public static TraitChoiceViewModel? Choice(TraitsViewModel traits, string name) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitChoiceViewModel>().FirstOrDefault(c => c.Name == name);
 
+    /// <returns>The select with that name, anywhere in the panel's layouts.</returns>
+    public static TraitSelectViewModel? SelectNamed(TraitsViewModel traits, string name) =>
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitSelectViewModel>().FirstOrDefault(s => s.Name == name);
+
+    /// <returns>The chip list with that name, anywhere in the panel's layouts.</returns>
+    public static TraitListViewModel? ListNamed(TraitsViewModel traits, string name) =>
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitListViewModel>().FirstOrDefault(l => l.Name == name);
+
     private static IEnumerable<TraitNodeViewModel> Nodes(TraitNodeViewModel? node) => node switch
     {
         null => [],

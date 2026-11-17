@@ -10,4 +10,11 @@ namespace PatchStudio.Core.Assets;
 /// <param name="Uvs">u, v for each vertex; empty when the shape has none.</param>
 /// <param name="Indices">Three vertex indices for each triangle.</param>
 /// <param name="Shape">The shape's textures and material.</param>
-public sealed record MeshPart(string Name, ReadOnlyMemory<float> Positions, ReadOnlyMemory<float> Normals, ReadOnlyMemory<float> Uvs, ReadOnlyMemory<uint> Indices, NifShape Shape);
+public sealed record MeshPart(string Name, ReadOnlyMemory<float> Positions, ReadOnlyMemory<float> Normals, ReadOnlyMemory<float> Uvs, ReadOnlyMemory<uint> Indices, NifShape Shape)
+{
+    /// <summary>The bones the shape is skinned to; empty when it is not skinned.</summary>
+    public IReadOnlyList<string> Bones { get; init; } = [];
+
+    /// <summary>For each vertex, its most heavily weighted bone as an index into <see cref="Bones"/>; empty when the shape is not skinned.</summary>
+    public ReadOnlyMemory<ushort> VertexBones { get; init; }
+}

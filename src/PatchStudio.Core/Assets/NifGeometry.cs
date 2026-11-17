@@ -40,7 +40,11 @@ public static class NifGeometry
                 normals is { Count: > 0 } && normals.Count == positions.Count ? normals.SelectMany(n => Components(toGlobal.Turn(n))).ToArray() : [],
                 uvs is { Count: > 0 } && uvs.Count == positions.Count ? uvs.SelectMany(t => new[] { t.U, t.V }).ToArray() : [],
                 triangles.SelectMany(t => new uint[] { t.V1, t.V2, t.V3 }).ToArray(),
-                NifShapes.Describe(file, shape)));
+                NifShapes.Describe(file, shape))
+            {
+                Bones = shape.IsSkinned ? file.GetShapeBoneNames(shape) : [],
+                VertexBones = VertexBones.Strongest(file, shape, positions.Count),
+            });
         }
         return parts;
     }

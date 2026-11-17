@@ -13,25 +13,29 @@ public static class ModelFiles
 {
     /// <param name="record">The item.</param>
     /// <param name="resolve">The winning version of an armor addon or race, if loaded.</param>
-    public static IReadOnlyList<ModelFile> Of(IMajorRecordGetter record, Func<FormKey, IMajorRecordGetter?> resolve) => record switch
+    /// <param name="wearer">The race wearing an armor: only the addons the game gives that race, on its skeleton, and no ground model.</param>
+    public static IReadOnlyList<ModelFile> Of(IMajorRecordGetter record, Func<FormKey, IMajorRecordGetter?> resolve, FormKey? wearer = null) => record switch
     {
         Skyrim.IArmorGetter armor =>
         [
-            .. armor.Armature.SelectMany(link => resolve(link.FormKey) is Skyrim.IArmorAddonGetter a
-                ? Addon(a.EditorID, a.WorldModel?.Male?.File.DataRelativePath.Path, a.WorldModel?.Female?.File.DataRelativePath.Path, resolve(a.Race.FormKey) is Skyrim.IRaceGetter r ? (r.SkeletalModel?.Male?.File.DataRelativePath.Path, r.SkeletalModel?.Female?.File.DataRelativePath.Path) : default)
-                : []),
-            .. Model("Ground", armor.WorldModel?.Male?.Model?.File.DataRelativePath.Path),
+            .. armor.Armature.Select(link => resolve(link.FormKey)).OfType<Skyrim.IArmorAddonGetter>()
+                .Where(a => Wears(wearer, a.Race.FormKey, a.AdditionalRaces.Select(r => r.FormKey)))
+                .SelectMany(a => Addon(a.EditorID, a.WorldModel?.Male?.File.DataRelativePath.Path, a.WorldModel?.Female?.File.DataRelativePath.Path, resolve(wearer ?? a.Race.FormKey) is Skyrim.IRaceGetter r ? (r.SkeletalModel?.Male?.File.DataRelativePath.Path, r.SkeletalModel?.Female?.File.DataRelativePath.Path) : default)),
+            .. wearer is null ? Model("Ground", armor.WorldModel?.Male?.Model?.File.DataRelativePath.Path) : [],
         ],
         Fallout4.IArmorGetter armor =>
         [
-            .. armor.Armatures.SelectMany(m => resolve(m.ArmorAddon.FormKey) is Fallout4.IArmorAddonGetter a
-                ? Addon(a.EditorID, Meshes(a.WorldModel?.Male?.File), Meshes(a.WorldModel?.Female?.File), resolve(a.Race.FormKey) is Fallout4.IRaceGetter r ? (Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)) : default)
-                : []),
+            .. armor.Armatures.Select(m => resolve(m.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>()
+                .Where(a => Wears(wearer, a.Race.FormKey, a.AdditionalRaces.Select(r => r.FormKey)))
+                .SelectMany(a => Addon(a.EditorID, Meshes(a.WorldModel?.Male?.File), Meshes(a.WorldModel?.Female?.File), resolve(wearer ?? a.Race.FormKey) is Fallout4.IRaceGetter r ? (Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)) : default)),
         ],
         Skyrim.IModeledGetter { Model.File: var file } => [.. Model("Model", file.DataRelativePath.Path)],
         Fallout4.IModeledGetter { Model.File: var file } => [.. Model("Model", Meshes(file))],
         _ => [],
     };
+
+    private static bool Wears(FormKey? wearer, FormKey race, IEnumerable<FormKey> additional) =>
+        wearer is not { } w || race == w || additional.Contains(w);
 
     // Fallout 4 model paths are relative to Meshes
     private static string? Meshes(string? file) => string.IsNullOrWhiteSpace(file) ? null : "Meshes/" + file;

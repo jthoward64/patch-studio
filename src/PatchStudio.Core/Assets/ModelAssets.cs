@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Patching;
+using Fallout4 = Mutagen.Bethesda.Fallout4;
+using Skyrim = Mutagen.Bethesda.Skyrim;
 
 namespace PatchStudio.Core.Assets;
 
@@ -20,6 +24,29 @@ public static class ModelAssets
     {
         var kinds = session.Records.Kinds.Where(k => k.Name is "ArmorAddon" or "Race").ToList();
         return ModelFiles.Of(record.Record, key => session.Records.Resolve([key], kinds).GetValueOrDefault(key)?.Record);
+    }
+
+    /// <summary>The naked body an armor is worn over: its race's skin, as the game gives that race its addons.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
+    /// <returns>Empty for a record that is not an armor, or whose race has no skin.</returns>
+    public static IReadOnlyList<ModelFile> Body(ProjectSession session, Contract.IRecordContext record)
+    {
+        var kinds = session.Records.Kinds.Where(k => k.Name is "ArmorAddon" or "Race" or "Armor").ToList();
+        IMajorRecordGetter? Resolve(FormKey key) => session.Records.Resolve([key], kinds).GetValueOrDefault(key)?.Record;
+        var race = record.Record switch
+        {
+            Skyrim.IArmorGetter armor => armor.Race.FormKey,
+            Fallout4.IArmorGetter armor => armor.Race.FormKey,
+            _ => FormKey.Null,
+        };
+        var skin = Resolve(race) switch
+        {
+            Skyrim.IRaceGetter r => r.Skin.FormKey,
+            Fallout4.IRaceGetter r => r.Skin.FormKey,
+            _ => FormKey.Null,
+        };
+        return race.IsNull || skin.IsNull || Resolve(skin) is not { } armorSkin ? [] : ModelFiles.Of(armorSkin, Resolve, race);
     }
 
     /// <summary>A texture, decoded; null when the data folder lacks it.</summary>

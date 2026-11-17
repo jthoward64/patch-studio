@@ -35,8 +35,20 @@ public sealed class CoverageCasterTests
         new CoverageCaster([Wall("Body", 10, skin: true)], _ => null).Cast(Forward).Blocked.ShouldBeFalse();
 
     [Fact]
-    public void TheNearestSurfaceIsTheOneMet() =>
+    public void TheNearestSurfaceIsTheOneMet()
+    {
         new CoverageCaster([Wall("Cloak", 20), Wall("Shirt", 8)], _ => null).Cast(Forward).Shape.ShouldBe("Shirt");
+        new CoverageCaster([Wall("Shirt", 8), Wall("Cloak", 20)], _ => null).Cast(Forward).Shape.ShouldBe("Shirt");
+    }
+
+    [Fact]
+    public void WhereTheRayCrossesTheSkinIsGivenBesideTheCloth()
+    {
+        var hit = new CoverageCaster([Wall("Shirt", 8), Wall("Body", 7.5f, skin: true)], _ => null).Cast(Forward);
+
+        hit.Distance.ShouldBe(8);
+        hit.Skin.ShouldBe(7.5f);
+    }
 
     [Fact]
     public void AnOpaqueSurfaceSaysSo() =>

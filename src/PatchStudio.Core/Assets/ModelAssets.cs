@@ -27,7 +27,15 @@ public static class ModelAssets
     /// <param name="session">The project.</param>
     /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
     /// <returns>Empty for a record that is not an armor, or whose race has no skin.</returns>
-    public static IReadOnlyList<ModelFile> Body(ProjectSession session, Contract.IRecordContext record)
+    public static IReadOnlyList<ModelFile> Body(ProjectSession session, Contract.IRecordContext record) => RaceSkin(session, record, whole: false);
+
+    /// <summary>The whole naked body an armor is worn over, the parts in its slots included.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
+    /// <returns>Empty for a record that is not an armor, or whose race has no skin.</returns>
+    public static IReadOnlyList<ModelFile> Naked(ProjectSession session, Contract.IRecordContext record) => RaceSkin(session, record, whole: true);
+
+    private static IReadOnlyList<ModelFile> RaceSkin(ProjectSession session, Contract.IRecordContext record, bool whole)
     {
         IMajorRecordGetter? Resolve(FormKey key) => Find(session, key);
         var (race, slots) = record.Record switch
@@ -42,7 +50,7 @@ public static class ModelAssets
             Fallout4.IRaceGetter r => r.Skin.FormKey,
             _ => FormKey.Null,
         };
-        return race.IsNull || skin.IsNull || Resolve(skin) is not { } armorSkin ? [] : ModelFiles.Of(armorSkin, Resolve, race, slots);
+        return race.IsNull || skin.IsNull || Resolve(skin) is not { } armorSkin ? [] : ModelFiles.Of(armorSkin, Resolve, race, whole ? 0 : slots);
     }
 
     /// <summary>A texture's dimensions, from its header alone; null when the data folder lacks it.</summary>

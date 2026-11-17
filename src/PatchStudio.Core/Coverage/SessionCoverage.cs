@@ -24,7 +24,7 @@ public sealed class SessionCoverage(ProjectSession session) : ICoverage
         return _results.GetOrAdd(key, _ => new Lazy<IReadOnlyList<CoverageResult>?>(() =>
         {
             var files = ModelAssets.Files(session, record).Where(f => f.Sex == sex).ToList();
-            return files.Count == 0 ? null : CoverageAssets.Check(session, files, checks);
+            return files.Count == 0 ? null : CoverageAssets.Check(session, files, [.. ModelAssets.Naked(session, record).Where(f => f.Sex == sex)], checks);
         })).Value;
     }
 

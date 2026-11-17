@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract.Coverage;
+
+namespace PatchStudio.Patchers.Kit;
+
+/// <summary>Which cloth a ray must meet to count.</summary>
+/// <param name="Opacity">Which cloth counts by how much it hides.</param>
+/// <param name="MinGap">The least it stands off the skin, in game units.</param>
+/// <param name="MaxGap">The most it stands off the skin, in game units.</param>
+/// <remarks>Where a ray crosses no skin its gap is unknown, and counts only when no gap is asked for.</remarks>
+public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, double MinGap = 0, double MaxGap = double.PositiveInfinity)
+{
+    /// <summary>Opaque cloth at any distance.</summary>
+    public static ClothFilter Opaque { get; } = new();
+
+    /// <summary>Whether a ray met cloth that counts.</summary>
+    /// <param name="hit">The ray's hit.</param>
+    public bool Counts(RayHit hit) =>
+        hit.Distance is { } distance
+        && Opacity switch
+        {
+            ClothOpacity.Opaque => hit.Alpha is not { Opaque: false },
+            ClothOpacity.SeeThrough => hit.Alpha is { Opaque: false },
+            _ => true,
+        }
+        && (hit.Skin is { } skin ? distance - skin >= MinGap && distance - skin <= MaxGap : MinGap <= 0 && double.IsPositiveInfinity(MaxGap));
+
+    /// <summary>The share of a result's rays that met cloth that counts; null when the skeleton lacks the region's bones.</summary>
+    /// <param name="result">The check's result.</param>
+    public double? Share(CoverageResult result) => result.Hits is { Count: > 0 } hits ? hits.Count(Counts) / (double)hits.Count : null;
+}

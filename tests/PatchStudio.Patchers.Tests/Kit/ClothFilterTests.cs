@@ -1,0 +1,54 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Numerics;
+using PatchStudio.Contract.Coverage;
+using PatchStudio.Patchers.Kit;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.Kit;
+
+public sealed class ClothFilterTests
+{
+    private static readonly CoverageCheck Thigh = new(new BodyPoint(BodyRegion.LeftThigh), new Aim(), new Fan(90, 4));
+
+    [Fact]
+    public void OpacityPicksOpaqueSeeThroughOrEither()
+    {
+        var (opaque, sheer) = (Hit(5, 4.8f, opaque: true), Hit(5, 4.8f, opaque: false));
+
+        new ClothFilter().Counts(opaque).ShouldBeTrue();
+        new ClothFilter().Counts(sheer).ShouldBeFalse();
+        new ClothFilter(ClothOpacity.SeeThrough).Counts(opaque).ShouldBeFalse();
+        new ClothFilter(ClothOpacity.SeeThrough).Counts(sheer).ShouldBeTrue();
+        new ClothFilter(ClothOpacity.Any).Counts(sheer).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void AGapBoundsHowFarOffTheSkinClothSits()
+    {
+        var hugging = new ClothFilter(MaxGap: 1);
+
+        hugging.Counts(Hit(5, 4.5f)).ShouldBeTrue();
+        hugging.Counts(Hit(5, 2f)).ShouldBeFalse();
+        new ClothFilter(MinGap: 1).Counts(Hit(5, 4.5f)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void WithNoSkinCrossedOnlyAFilterWithoutAGapCounts()
+    {
+        new ClothFilter().Counts(Hit(5, null)).ShouldBeTrue();
+        new ClothFilter(MaxGap: 1).Counts(Hit(5, null)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AGapIsTheMedianOverRaysThatMeetClothBeyondTheSkin()
+    {
+        var result = new CoverageResult(Thigh, [Hit(5, 4.8f), Hit(5, 4f), Hit(5, 2f), Hit(null, 4f)]);
+
+        new CoverageGap("thigh", Thigh).Value(_ => result)!.Value.ShouldBe(1, tolerance: 1e-5);
+    }
+
+    private static RayHit Hit(float? distance, float? skin, bool opaque = true) =>
+        new(new CoverageRay(Vector3.Zero, Vector3.UnitX, 0, 40), distance, distance is null ? null : "Cloth", distance is null ? null : new HitAlpha(!opaque, false, 0, null), skin);
+}

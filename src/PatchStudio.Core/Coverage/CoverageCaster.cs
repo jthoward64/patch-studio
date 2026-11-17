@@ -7,43 +7,62 @@ using PatchStudio.Core.Assets;
 
 namespace PatchStudio.Core.Coverage;
 
-/// <summary>Finds the first armor surface along a ray. The wearer's skin, which outfits carry under their cloth, is not a surface.</summary>
-/// <param name="parts">The armor's shapes, placed.</param>
+/// <summary>Finds the first armor surface along a ray, and where it crosses the wearer's skin, which is not a surface that covers.</summary>
+/// <param name="parts">The armor's shapes and the wearer's body, placed; skin shapes are the skin.</param>
 /// <param name="diffuse">A shape's diffuse texture, for its alpha where a ray hits a cut-out shape; null when it is not known.</param>
 public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, DdsImage?> diffuse)
 {
-    private readonly List<(MeshPart Part, Vector3 Min, Vector3 Max)> _parts =
-        [.. parts.Where(p => !p.Shape.Skin && p.Indices.Length >= 3).Select(p => (p, Bounds(p).Min, Bounds(p).Max))];
+    private readonly List<(MeshPart Part, TriangleTree Tree)> _parts =
+        [.. parts.Where(p => !p.Shape.Skin && p.Indices.Length >= 3).Select(p => (p, new TriangleTree(p.Positions.Span, p.Indices.Span)))];
+
+    private readonly List<(MeshPart Part, TriangleTree Tree)> _skin =
+        [.. parts.Where(p => p.Shape.Skin && p.Indices.Length >= 3).Select(p => (p, new TriangleTree(p.Positions.Span, p.Indices.Span)))];
 
     /// <param name="ray">The ray.</param>
     /// <param name="ignored">Bones whose cloth the ray passes through: a triangle mostly weighted to one is not met.</param>
     /// <param name="ignoredAt">Where that cloth is passed through; elsewhere, as at the body's middle where both legs' cloth meets, it is met.</param>
     public RayHit Cast(CoverageRay ray, Func<string, bool>? ignored = null, Func<Vector3, bool>? ignoredAt = null)
     {
-        var nearest = float.MaxValue;
+        float? nearest = null;
         (MeshPart Part, int Triangle, float U, float V)? best = null;
-        foreach (var (part, min, max) in _parts)
+        foreach (var (part, tree) in _parts)
         {
-            if (!Meets(ray, min, max))
-            {
-                continue;
-            }
-            var positions = part.Positions.Span;
-            var indices = part.Indices.Span;
             var skipped = ignored is not null && part.VertexBones.Length > 0 ? part.Bones.Select(ignored).ToArray() : null;
-            for (var t = 0; t + 2 < indices.Length; t += 3)
+            tree.Visit(ray.Origin, ray.Direction, nearest ?? ray.MaxDistance, (triangle, limit) =>
             {
-                if (Intersect(ray, Vertex(positions, indices[t]), Vertex(positions, indices[t + 1]), Vertex(positions, indices[t + 2])) is var (distance, u, v)
-                    && distance >= ray.MinDistance && distance <= ray.MaxDistance && distance < nearest
+                var indices = part.Indices.Span;
+                var t = triangle * 3;
+                if (Intersect(ray, part, t) is var (distance, u, v) && distance >= ray.MinDistance && distance <= limit
                     && !(skipped is not null && Skipped(part.VertexBones.Span, skipped, indices[t], indices[t + 1], indices[t + 2])
                         && (ignoredAt is null || ignoredAt(ray.Origin + (ray.Direction * distance)))))
                 {
-                    nearest = distance;
-                    best = (part, t, u, v);
+                    (nearest, best) = (distance, (part, t, u, v));
+                    return distance;
                 }
-            }
+                return limit;
+            });
         }
-        return best is { } hit ? new RayHit(ray, nearest, hit.Part.Name, Alpha(hit.Part, hit.Triangle, hit.U, hit.V)) : new RayHit(ray, null, null, null);
+        var skin = Skin(ray);
+        return best is { } hit ? new RayHit(ray, nearest, hit.Part.Name, Alpha(hit.Part, hit.Triangle, hit.U, hit.V), skin) : new RayHit(ray, null, null, null, skin);
+    }
+
+    // the nearest crossing of any skin shape, from the ray's start to its reach
+    private float? Skin(CoverageRay ray)
+    {
+        float? nearest = null;
+        foreach (var (part, tree) in _skin)
+        {
+            tree.Visit(ray.Origin, ray.Direction, nearest ?? ray.MaxDistance, (triangle, limit) =>
+            {
+                if (Intersect(ray, part, triangle * 3) is var (distance, _, _) && distance >= 0 && distance <= limit)
+                {
+                    nearest = distance;
+                    return distance;
+                }
+                return limit;
+            });
+        }
+        return nearest;
     }
 
     private HitAlpha Alpha(MeshPart part, int triangle, float u, float v)
@@ -73,6 +92,14 @@ public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, D
     private static bool Ignored(ReadOnlySpan<ushort> vertexBones, bool[] skipped, uint vertex) =>
         vertex < vertexBones.Length && vertexBones[(int)vertex] < skipped.Length && skipped[vertexBones[(int)vertex]];
 
+    // the triangle whose first index is at the given place in the shape's indices
+    private static (float Distance, float U, float V)? Intersect(CoverageRay ray, MeshPart part, int first)
+    {
+        var positions = part.Positions.Span;
+        var indices = part.Indices.Span;
+        return Intersect(ray, Vertex(positions, indices[first]), Vertex(positions, indices[first + 1]), Vertex(positions, indices[first + 2]));
+    }
+
     // Möller-Trumbore, both faces
     private static (float Distance, float U, float V)? Intersect(CoverageRay ray, Vector3 a, Vector3 b, Vector3 c)
     {
@@ -101,42 +128,6 @@ public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, D
     }
 
     // slab test against the part's box, within the ray's range
-    private static bool Meets(CoverageRay ray, Vector3 min, Vector3 max)
-    {
-        var (near, far) = (0f, ray.MaxDistance);
-        for (var axis = 0; axis < 3; axis++)
-        {
-            var (o, d, lo, hi) = (ray.Origin[axis], ray.Direction[axis], min[axis], max[axis]);
-            if (MathF.Abs(d) < 1e-9f)
-            {
-                if (o < lo || o > hi)
-                {
-                    return false;
-                }
-                continue;
-            }
-            var (t1, t2) = ((lo - o) / d, (hi - o) / d);
-            (near, far) = (MathF.Max(near, MathF.Min(t1, t2)), MathF.Min(far, MathF.Max(t1, t2)));
-            if (near > far)
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static (Vector3 Min, Vector3 Max) Bounds(MeshPart part)
-    {
-        var positions = part.Positions.Span;
-        var (min, max) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
-        for (var i = 0; i + 2 < positions.Length; i += 3)
-        {
-            var p = new Vector3(positions[i], positions[i + 1], positions[i + 2]);
-            (min, max) = (Vector3.Min(min, p), Vector3.Max(max, p));
-        }
-        return (min, max);
-    }
-
     private static Vector3 Vertex(ReadOnlySpan<float> positions, uint index) => new(positions[(int)index * 3], positions[((int)index * 3) + 1], positions[((int)index * 3) + 2]);
 
     private static Vector2 Uv(ReadOnlySpan<float> uvs, uint index) => new(uvs[(int)index * 2], uvs[((int)index * 2) + 1]);

@@ -13,9 +13,10 @@ public static class CoverageAssets
 {
     /// <param name="session">The project, for the data folder, skeletons and textures.</param>
     /// <param name="files">An armor's meshes for one wearer, as <see cref="ModelAssets.Files"/> lists them, checked together.</param>
+    /// <param name="body">The wearer's whole naked body, as <see cref="ModelAssets.Naked"/> lists it, for where rays cross the skin.</param>
     /// <param name="checks">The checks to run.</param>
     /// <exception cref="InvalidDataException">A mesh does not parse.</exception>
-    public static IReadOnlyList<CoverageResult> Check(ProjectSession session, IReadOnlyList<ModelFile> files, IReadOnlyList<CoverageCheck> checks)
+    public static IReadOnlyList<CoverageResult> Check(ProjectSession session, IReadOnlyList<ModelFile> files, IReadOnlyList<ModelFile> body, IReadOnlyList<CoverageCheck> checks)
     {
         var parts = files.SelectMany(f => ModelAssets.Geometry(session, f)).ToList();
         // the bones the armor is placed on: a power armor piece stands on the frame's, not the wearer race's
@@ -24,7 +25,7 @@ public static class CoverageAssets
         DdsImage? Diffuse(MeshPart part) => part.Shape.Textures is [{ Length: > 0 } path, ..]
             ? textures.TryGetValue(path, out var image) ? image : textures[path] = Untrusted.Try(() => ModelAssets.Texture(session, path, 1024), out _)
             : null;
-        var caster = new CoverageCaster(parts, Diffuse);
+        var caster = new CoverageCaster([.. parts, .. body.SelectMany(f => ModelAssets.Geometry(session, f))], Diffuse);
         var game = session.Records.Data.Source.Release.ToCategory();
         return
         [

@@ -5,7 +5,7 @@ using PatchStudio.Contract.Coverage;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>A value from 0 to 1 a coverage rule reads from one or more checks.</summary>
+/// <summary>A value a coverage rule reads from one or more checks.</summary>
 /// <param name="Name">How a reason names it, such as "chest front".</param>
 public abstract record CoverageMeasure(string Name)
 {

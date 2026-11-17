@@ -5,9 +5,9 @@ namespace PatchStudio.Patchers.Kit;
 
 /// <summary>A measure and the range its value must fall in.</summary>
 /// <param name="Measure">The measure.</param>
-/// <param name="AtLeast">The least value, 0 to 1.</param>
-/// <param name="AtMost">The most value, 0 to 1.</param>
-public sealed record CoverageTerm(CoverageMeasure Measure, double AtLeast = 0, double AtMost = 1)
+/// <param name="AtLeast">The least value, in the measure's units.</param>
+/// <param name="AtMost">The most value, in the measure's units.</param>
+public sealed record CoverageTerm(CoverageMeasure Measure, double AtLeast = 0, double AtMost = double.PositiveInfinity)
 {
     /// <summary>Whether a value falls in the range; an unknown one never does.</summary>
     /// <param name="value">The measure's value.</param>

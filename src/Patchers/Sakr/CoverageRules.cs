@@ -11,6 +11,9 @@ namespace PatchStudio.Patchers.Sakr;
 internal static class CoverageRules
 {
     private static readonly CoverageCheck ChestFront = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(0), new Cone(25, 9));
+    // out along each breast's bones; a ray from the breastbone leaves through a cleavage opening
+    private static readonly CoverageCheck LeftBreast = new(new BodyPoint(BodyRegion.LeftBreast, 0.6f), new Aim(), new Cone(15, 7));
+    private static readonly CoverageCheck RightBreast = new(new BodyPoint(BodyRegion.RightBreast, 0.6f), new Aim(), new Cone(15, 7));
     private static readonly CoverageCheck ChestBack = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(180), new Cone(25, 9));
     private static readonly CoverageCheck BackCross = new(new BodyPoint(BodyRegion.Chest, 0.4f), new Aim(180), new Fan(35, 7, Fans: 2));
     private static readonly CoverageCheck ChestLeftSide = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(75), new Cone(12, 5));
@@ -23,15 +26,22 @@ internal static class CoverageRules
     private static readonly CoverageCheck RightShoulderTop = new(new BodyPoint(BodyRegion.RightShoulder, 0.6f), new Aim(90), new Fan(30, 5), MaxDistance: 15);
     private static readonly float[] Steps = [0.1f, 0.3f, 0.5f, 0.7f, 0.9f];
 
-    // five steps down each of thigh and calf: 0 is the hip, 0.5 the knee, 1 the ankle
+    // five steps down each of thigh and calf: 0 is the hip, 0.5 the knee, 1 the ankle; opaque cloth, so stockings do not count
     private static CoverageHem Hem(Leg leg) => new(
         $"{leg.Name} leg",
-        [
-            .. Steps.Select(a => (a / 2d, new CoverageCheck(new BodyPoint(leg.Thigh, a), new Aim(-leg.Inward), AroundLeg))),
-            .. Steps.Select(a => (0.5 + (a / 2d), new CoverageCheck(new BodyPoint(leg.Calf, a), new Aim(-leg.Inward), AroundLeg))),
-        ],
-        Covered: 0.5,
-        SeeThrough: true);
+        [.. Steps.Select(a => (a / 2d, AroundThigh(leg, a))), .. Steps.Select(a => (0.5 + (a / 2d), AroundCalf(leg, a)))],
+        Covered: 0.5);
+
+    private static CoverageCheck AroundThigh(Leg leg, float along) => new(new BodyPoint(leg.Thigh, along), new Aim(-leg.Inward), AroundLeg);
+
+    private static CoverageCheck AroundCalf(Leg leg, float along) => new(new BodyPoint(leg.Calf, along), new Aim(-leg.Inward), AroundLeg);
+
+    // see-through cloth hugging the leg
+    private static readonly ClothFilter Stocking = new(ClothOpacity.SeeThrough, MaxGap: 1);
+
+    // cloth this close to the skin all round is worn tight; over the breasts even a tight top stands a little off
+    private const double Tight = 0.6;
+    private const double TightOverBreasts = 1;
 
     // round the leg from its outer side, short of the quarter facing the other leg: at the top of the thigh a ray that
     // way crosses into the other leg, whose cloth is not this leg's; the inner thigh check covers that side
@@ -53,10 +63,10 @@ internal static class CoverageRules
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
-        .. Both("sakr_kwd_topTagTankTop", Covered("chest front", ChestFront), Covered("chest back", ChestBack), Open("left upper arm", LeftUpperArm, 0.2), Open("right upper arm", RightUpperArm, 0.2), Covered("left shoulder top", LeftShoulderTop, 0.2), Covered("right shoulder top", RightShoulderTop, 0.2)),
-        .. Both("sakr_kwd_topTagHalterTop", Covered("chest front", ChestFront), Open("back", BackCross, 0.3), Open("left shoulder top", LeftShoulderTop, 0.2), Open("right shoulder top", RightShoulderTop, 0.2)),
-        .. Both("sakr_kwd_topTagCropTop", Covered("chest front", ChestFront), Open("belly", BellyFront, 0.3)),
-        new CoverageRule("sakr_kwd_topTagSideBoob", MaleFemaleGender.Female, [Covered("chest front", ChestFront, 0.7), Open("left side", ChestLeftSide, 0.3), Open("right side", ChestRightSide, 0.3)]),
+        .. Both("sakr_kwd_topTagTankTop", sex => [.. Front(sex), Covered("chest back", ChestBack), Open("left upper arm", LeftUpperArm, 0.2), Open("right upper arm", RightUpperArm, 0.2), Covered("left shoulder top", LeftShoulderTop, 0.2), Covered("right shoulder top", RightShoulderTop, 0.2)]),
+        .. Both("sakr_kwd_topTagHalterTop", sex => [.. Front(sex), Open("back", BackCross, 0.3), Open("left shoulder top", LeftShoulderTop, 0.2), Open("right shoulder top", RightShoulderTop, 0.2)]),
+        .. Both("sakr_kwd_topTagCropTop", sex => [.. Front(sex), Open("belly", BellyFront, 0.3)]),
+        new CoverageRule("sakr_kwd_topTagSideBoob", MaleFemaleGender.Female, [.. Front(MaleFemaleGender.Female), Open("left side", ChestLeftSide, 0.3), Open("right side", ChestRightSide, 0.3)]),
         .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg), Reaches(leg, 0.85, 1)]),
         .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Pants(sex, leg), Reaches(leg, 0.25, 0.5)]),
         .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => [.. Pants(sex, leg), Reaches(leg, 0, 0.15)]),
@@ -66,7 +76,15 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_skirtShort", (_, leg) => [.. Skirt(leg), Reaches(leg, 0.4, 0.75)]),
         .. EitherLeg("sakr_kwd_skirtMini", (_, leg) => [.. Skirt(leg), Reaches(leg, 0.15, 0.4)]),
         .. EitherLeg("sakr_kwd_skirtMicro", (_, leg) => [.. Skirt(leg), Reaches(leg, 0, 0.15)]),
+        .. EitherLeg("sakr_kwd_stockingsLong", (_, leg) => [Covered($"{leg.Name} low thigh stocking", AroundThigh(leg, 0.9f), 0.6, Stocking), Covered($"{leg.Name} calf stocking", AroundCalf(leg, 0.5f), 0.6, Stocking)]),
+        .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg), Reaches(leg, 0.25, 1), Snug($"{leg.Name} mid thigh", AroundThigh(leg, 0.5f))]),
+        .. EitherLeg("sakr_kwd_skirtTagTight", (_, leg) => [.. Skirt(leg), Reaches(leg, 0.15, 1), Snug($"{leg.Name} high thigh", AroundThigh(leg, 0.1f))]),
+        .. Both("sakr_kwd_topTagTight", sex => [.. Front(sex), Covered("chest back", ChestBack), .. sex == MaleFemaleGender.Female ? [Snug("left breast", LeftBreast, TightOverBreasts), Snug("right breast", RightBreast, TightOverBreasts)] : new[] { Snug("chest front", ChestFront), Snug("chest back", ChestBack) }]),
     ];
+
+    // the breasts, or a man's chest
+    private static CoverageTerm[] Front(MaleFemaleGender sex) =>
+        sex == MaleFemaleGender.Female ? [Covered("left breast", LeftBreast, 0.5), Covered("right breast", RightBreast, 0.5)] : [Covered("chest front", ChestFront)];
 
     private static CoverageCheck Genitals(MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? MaleCrotch : Crotch;
 
@@ -79,10 +97,11 @@ internal static class CoverageRules
 
     private static CoverageTerm Reaches(Leg leg, double atLeast, double atMost) => new(Hem(leg), atLeast, atMost);
 
-    // SAKR tags a garment's shape and its sheerness apart, so see-through cloth counts
-    private static CoverageTerm Covered(string name, CoverageCheck check, double atLeast = 0.8) => new(new CoverageShare(name, check, SeeThrough: true), AtLeast: atLeast);
+    private static CoverageTerm Snug(string name, CoverageCheck check, double atMost = Tight) => new(new CoverageGap(name, check), AtMost: atMost);
 
-    private static CoverageTerm Open(string name, CoverageCheck check, double atMost) => new(new CoverageShare(name, check, SeeThrough: true), AtMost: atMost);
+    private static CoverageTerm Covered(string name, CoverageCheck check, double atLeast = 0.8, ClothFilter? cloth = null) => new(new CoverageShare(name, check, cloth), AtLeast: atLeast);
+
+    private static CoverageTerm Open(string name, CoverageCheck check, double atMost) => new(new CoverageShare(name, check), AtMost: atMost);
 
     // either leg decides; the other's measurements are given beside it, so a mismatch shows
     private static IEnumerable<CoverageRule> EitherLeg(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms) =>
@@ -91,10 +110,10 @@ internal static class CoverageRules
         select new CoverageRule(sex == MaleFemaleGender.Male ? keyword + "_MALE" : keyword, sex, terms(sex, pair.Measured), Reported: terms(sex, pair.Other));
 
     // SAKR's male keywords end in _MALE
-    private static IEnumerable<CoverageRule> Both(string keyword, params CoverageTerm[] terms) =>
+    private static IEnumerable<CoverageRule> Both(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms) =>
     [
-        new CoverageRule(keyword, MaleFemaleGender.Female, terms),
-        new CoverageRule(keyword + "_MALE", MaleFemaleGender.Male, terms),
+        new CoverageRule(keyword, MaleFemaleGender.Female, terms(MaleFemaleGender.Female)),
+        new CoverageRule(keyword + "_MALE", MaleFemaleGender.Male, terms(MaleFemaleGender.Male)),
     ];
 
     // the inward aim points toward the other leg: the body's right from the left leg, its left from the right

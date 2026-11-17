@@ -7,36 +7,48 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
-/// <summary>Outfit Keyword Tagger's suggestions for an armor: name rules, links from its keywords, type rules, then what those suggest in turn.</summary>
+/// <summary>Outfit Keyword Tagger's suggestions for an armor, as <c>Store::ArmorSuggestions</c> makes them.</summary>
+/// <remarks>Name rules, links from its keywords, type rules, then what those suggest in turn; opposites dropped last.</remarks>
 internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, OktKeyword> keywords, IModlistContext modlist)
 {
     private const int FollowUpPasses = 8;
 
-    public IReadOnlyList<OktKeyword> For(IRecordContext record)
+    /// <param name="record">The armor.</param>
+    /// <param name="declined">Qualified Trait names the user dismissed: not offered, and assumed absent for follow-ups.</param>
+    public IReadOnlyList<(OktKeyword Keyword, string Reason)> For(IRecordContext record, IReadOnlySet<string> declined)
     {
         var current = record.Keywords;
-        var found = new List<OktKeyword>();
-        void Add(string editorId)
+        var found = new List<(OktKeyword Keyword, string Reason)>();
+        void Add(string editorId, string reason)
         {
-            if (keywords.TryGetValue(editorId, out var keyword) && keyword.Form is { } form && !current.Contains(form) && !found.Contains(keyword))
+            if (keywords.TryGetValue(editorId, out var keyword) && keyword.Form is { } form && !current.Contains(form) && !found.Any(f => f.Keyword == keyword))
             {
-                found.Add(keyword);
+                found.Add((keyword, reason));
             }
         }
 
         if (record.Name is { Length: > 0 } name)
         {
-            foreach (var rule in catalog.NameRules.Where(r => NameWords.Find(name, r) is not null))
+            foreach (var rule in catalog.NameRules)
             {
-                rule.Add.ToList().ForEach(Add);
+                if (NameWords.Find(name, rule) is { } word)
+                {
+                    rule.Add.ToList().ForEach(k => Add(k, $"Name contains \"{word}\""));
+                }
             }
         }
         foreach (var keyword in keywords.Values.Where(k => k.Form is { } form && current.Contains(form)))
         {
-            Linked(keyword.EditorId).ToList().ForEach(Add);
+            foreach (var (linked, reason) in Linked(keyword.EditorId))
+            {
+                Add(linked, $"Already has {keyword.EditorId} - {reason}");
+            }
         }
         var rating = (record.Record as IArmorGetter)?.ArmorRating ?? 0;
-        TypeRules(current, rating).ToList().ForEach(Add);
+        foreach (var (add, reason) in TypeRules(current, rating))
+        {
+            Add(add, reason);
+        }
 
         // bounded: each pass looks only at what the one before added
         var assumed = current.ToHashSet();
@@ -44,24 +56,51 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
         for (var pass = 0; pass < FollowUpPasses && done < found.Count; pass++)
         {
             var end = found.Count;
-            assumed.UnionWith(found.Skip(done).Select(k => k.Form!.Value));
-            foreach (var keyword in found.Skip(done).Take(end - done).ToList())
+            var fresh = found.Skip(done).Take(end - done).Where(f => !declined.Contains(f.Keyword.Trait)).ToList();
+            assumed.UnionWith(fresh.Select(f => f.Keyword.Form!.Value));
+            foreach (var (keyword, _) in fresh)
             {
-                Linked(keyword.EditorId).ToList().ForEach(Add);
+                foreach (var (linked, reason) in Linked(keyword.EditorId))
+                {
+                    Add(linked, $"With {keyword.EditorId} - {reason}");
+                }
             }
-            TypeRules(assumed, rating).ToList().ForEach(Add);
+            foreach (var (add, reason) in TypeRules(assumed, rating))
+            {
+                Add(add, $"With the suggestions above - {reason}");
+            }
             done = end;
         }
-        return found;
+        return [.. DropOpposed(found, current).Where(f => !declined.Contains(f.Keyword.Trait))];
     }
 
-    private IEnumerable<string> Linked(string editorId) =>
+    // a suggestion goes when its opposite is on the armor, or it is the second of a pair whose first is suggested
+    private List<(OktKeyword Keyword, string Reason)> DropOpposed(List<(OktKeyword Keyword, string Reason)> found, IReadOnlySet<FormKey> current)
+    {
+        var listed = found.Select(f => f.Keyword.EditorId).ToHashSet(StringComparer.Ordinal);
+        return
+        [
+            .. found.Where(f => !catalog.Opposites.Where(p => p.Count == 2).Any(pair =>
+            {
+                var isFirst = pair[0] == f.Keyword.EditorId;
+                var isSecond = pair[1] == f.Keyword.EditorId;
+                if (!isFirst && !isSecond)
+                {
+                    return false;
+                }
+                var other = isFirst ? pair[1] : pair[0];
+                return (keywords.TryGetValue(other, out var o) && o.Form is { } form && current.Contains(form)) || (isSecond && listed.Contains(pair[0]));
+            })),
+        ];
+    }
+
+    private IEnumerable<(string Keyword, string Reason)> Linked(string editorId) =>
         catalog.Links
             .Where(l => (l.Set ?? l.When ?? []).Contains(editorId))
-            .SelectMany(l => l.Set ?? l.Add ?? [])
-            .Where(k => k != editorId);
+            .SelectMany(l => (l.Set ?? l.Add ?? []).Select(k => (k, l.Reason ?? "")))
+            .Where(k => k.k != editorId);
 
-    private IEnumerable<string> TypeRules(IReadOnlySet<FormKey> has, float rating)
+    private IEnumerable<(string Keyword, string Reason)> TypeRules(IReadOnlySet<FormKey> has, float rating)
     {
         foreach (var rule in catalog.TypeRules)
         {
@@ -84,7 +123,7 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
             }
             foreach (var add in rule.Add)
             {
-                yield return add;
+                yield return (add, rule.Reason ?? "");
             }
         }
     }

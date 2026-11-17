@@ -8,5 +8,13 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Edits">Every Edit the project's actions produce, in action order.</param>
 /// <param name="Traits">The Traits applied to each record, by qualified name, with the Recipe that applied each.</param>
 /// <param name="Problems">Traits, Recipes or records the installed patchers and modlist no longer provide.</param>
+/// <param name="Dismissed">The suggested Traits the user dismissed, per record.</param>
 public sealed record ReplayResult(
-    IReadOnlyList<AppliedEdit> Edits, IReadOnlyDictionary<FormKey, IReadOnlyDictionary<string, string?>> Traits, IReadOnlyList<string> Problems);
+    IReadOnlyList<AppliedEdit> Edits,
+    IReadOnlyDictionary<FormKey, IReadOnlyDictionary<string, string?>> Traits,
+    IReadOnlyList<string> Problems,
+    IReadOnlyDictionary<FormKey, IReadOnlySet<string>> Dismissed)
+{
+    /// <summary>The Traits dismissed for a record.</summary>
+    public IReadOnlySet<string> DismissedFor(FormKey record) => Dismissed.GetValueOrDefault(record) ?? new HashSet<string>();
+}

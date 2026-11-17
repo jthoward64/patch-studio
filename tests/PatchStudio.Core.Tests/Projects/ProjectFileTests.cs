@@ -23,6 +23,8 @@ public sealed class ProjectFileTests
         ProjectAction[] actions =
         [
             new ApplyTrait("vanilla:heavy", [Cuirass, Boots]),
+            new ApplyTrait("okt:AND_Bra", [Cuirass], "okt:suggest"),
+            new DismissSuggestion("okt:suggest", "okt:AND_Thong", [Cuirass, Boots]),
             new RemoveTrait("vanilla:heavy", [Boots]),
             new ApplyRecipe("vanilla:byName", [Cuirass]),
             new AddManualEdit(new AddKeyword(Cuirass, new KeywordForm(Heavy))),
@@ -92,10 +94,11 @@ public sealed class ProjectFileTests
     // actions hold lists, so compare their contents rather than the records
     private static string Describe(ProjectAction action) => action switch
     {
-        ApplyTrait a => $"apply {a.Trait} {string.Join(',', a.Records)}",
+        ApplyTrait a => $"apply {a.Trait} {string.Join(',', a.Records)} {a.Recipe}",
         RemoveTrait a => $"remove {a.Trait} {string.Join(',', a.Records)}",
         ApplyRecipe a => $"recipe {a.Recipe} {string.Join(',', a.Records)}",
         AddManualEdit a => $"add {a.Edit}",
         RemoveManualEdit a => $"undo {a.Edit}",
+        DismissSuggestion a => $"dismiss {a.Recipe} {a.Trait} {string.Join(',', a.Records)}",
     };
 }

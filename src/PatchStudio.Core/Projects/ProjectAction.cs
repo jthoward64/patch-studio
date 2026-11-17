@@ -11,7 +11,8 @@ public closed record ProjectAction;
 
 /// <param name="Trait">The Trait's qualified name.</param>
 /// <param name="Records">The records it was applied to.</param>
-public sealed record ApplyTrait(string Trait, IReadOnlyList<FormKey> Records) : ProjectAction;
+/// <param name="Recipe">The Recipe whose suggestion the user accepted, if any.</param>
+public sealed record ApplyTrait(string Trait, IReadOnlyList<FormKey> Records, string? Recipe = null) : ProjectAction;
 
 /// <param name="Trait">The Trait's qualified name.</param>
 /// <param name="Records">The records it was taken off.</param>
@@ -26,3 +27,8 @@ public sealed record AddManualEdit(Edit Edit) : ProjectAction;
 
 /// <param name="Edit">A manual Edit taken back.</param>
 public sealed record RemoveManualEdit(Edit Edit) : ProjectAction;
+
+/// <param name="Recipe">The Recipe that suggested it.</param>
+/// <param name="Trait">The suggested Trait's qualified name, no longer offered for these records.</param>
+/// <param name="Records">The records it was dismissed for.</param>
+public sealed record DismissSuggestion(string Recipe, string Trait, IReadOnlyList<FormKey> Records) : ProjectAction;

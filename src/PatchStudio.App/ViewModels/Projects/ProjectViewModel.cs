@@ -58,7 +58,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var kinds = RecordKinds.For(game);
             Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync);
             Inspector = new InspectorViewModel(InspectAsync);
-            Traits = new TraitsViewModel(a => Act.Execute([a]).Subscribe());
+            Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe());
             Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
             _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => Editor.HasSelection = rows.Count > 0));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
@@ -71,7 +71,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                 .Select(rows => Observable.FromAsync(() => SelectionStatesAsync(Records.Kind, rows)).Select(s => (s.Traits, s.Recipes, rows.Count)));
             _subscriptions.Add(Observable.Switch(states)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(s => Traits.Show(s.Traits, s.Recipes, TraitDisplayName, s.Count), e => ShowProblems([e.Message])));
+                .Subscribe(s => Traits.Show(s.Traits, s.Recipes, s.Count), e => ShowProblems([e.Message])));
         }
     }
 
@@ -265,9 +265,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         ProblemSummary = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length);
     }
 
-    private string TraitDisplayName(string trait) => Session?.Patchers.FindTrait(trait)?.Trait.Info.DisplayName ?? trait;
-
-    private async Task<(IReadOnlyList<TraitState> Traits, IReadOnlyList<RecipeState> Recipes)> SelectionStatesAsync(
+    private async Task<(IReadOnlyList<TraitState> Traits, IReadOnlyList<SuggestionState> Recipes)> SelectionStatesAsync(
         RecordKind? kind, IReadOnlyList<RecordRowViewModel> rows)
     {
         if (kind is null || rows.Count == 0 || _session is null)
@@ -280,7 +278,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var replay = session.Replay;
             var records = session.Contexts(kind, rows.Select(r => r.Record));
             return (TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline),
-                RecipeStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline)));
+                SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline)));
         }).ConfigureAwait(false);
     }
 

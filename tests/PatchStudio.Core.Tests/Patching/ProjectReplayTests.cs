@@ -38,6 +38,8 @@ public sealed class ProjectReplayTests
             new AppliedEdit(new AddKeyword(_robe.FormKey, new KeywordForm(Heavy)), new TraitOrigin("vanilla:heavy")),
         ]);
         result.Problems.ShouldBeEmpty();
+        Replay(new DismissSuggestion("vanilla:byName", "vanilla:heavy", [_cuirass.FormKey]), new ApplyRecipe("vanilla:byName", [_cuirass.FormKey]))
+            .Edits.Select(e => e.Origin).Distinct().ShouldBe([new TraitOrigin("vanilla:tag", "vanilla:byName")]);
     }
 
     [Fact]

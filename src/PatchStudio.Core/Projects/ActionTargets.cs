@@ -16,6 +16,7 @@ public static class ActionTargets
         ApplyRecipe recipe => recipe.Records,
         AddManualEdit add => [add.Edit.Target],
         RemoveManualEdit remove => [remove.Edit.Target],
+        DismissSuggestion dismiss => dismiss.Records,
         _ => throw new UnreachableException(),
     };
 }

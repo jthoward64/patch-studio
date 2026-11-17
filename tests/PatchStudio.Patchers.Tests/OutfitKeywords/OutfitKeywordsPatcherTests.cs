@@ -63,6 +63,12 @@ public sealed class OutfitKeywordsPatcherTests
         suggested.ShouldContain("vanilla:Survival_ArmorCold");
         suggested.ShouldContain("okt:CoveredNipples");
         recipe.TraitsFor(modlist.Context(plural)).ShouldBeEmpty();
+        suggested.ShouldNotContain("okt:ExposedNipples");
+        var context = modlist.Context(bikini);
+        recipe.Suggest(context, new HashSet<string>()).Single(s => s.Trait == "okt:AND_Bra").Reason.ShouldBe("Name contains \"bikini\"");
+        var withoutBra = recipe.Suggest(context, new HashSet<string> { "okt:AND_Bra" }).Select(s => s.Trait).ToList();
+        withoutBra.ShouldNotContain("okt:AND_Bra");
+        withoutBra.ShouldNotContain("okt:CoveredNipples");
     }
 
     private TestModlist Modlist() => new(GameRelease.SkyrimSE, _update, _andd, _caekd, _armors);

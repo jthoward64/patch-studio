@@ -297,12 +297,6 @@
   <data name="PatchersFailed" xml:space="preserve">
     <value>{0} patchers failed to open: {1}</value>
   </data>
-  <data name="RecipesTitle" xml:space="preserve">
-    <value>Suggestions</value>
-  </data>
-  <data name="RecipeSummary" xml:space="preserve">
-    <value>{0} ({1} Traits on {2} records)</value>
-  </data>
   <data name="EditTitle" xml:space="preserve">
     <value>Edit</value>
   </data>
@@ -371,5 +365,17 @@
   </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>Untitled</value>
+  </data>
+  <data name="SuggestionAccept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="SuggestionDismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="SuggestionAcceptAll" xml:space="preserve">
+    <value>Accept all</value>
+  </data>
+  <data name="SuggestionRecords" xml:space="preserve">
+    <value>on {0}</value>
   </data>
 </root>

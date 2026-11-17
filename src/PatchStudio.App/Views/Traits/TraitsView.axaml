@@ -14,17 +14,39 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" Margin="12,0,0,0" />
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.TraitsFilter}" AutomationProperties.Name="{x:Static res:Strings.TraitsFilter}" />
       </DockPanel>
-      <ItemsControl ItemsSource="{Binding Recipes}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:RecipeRowViewModel">
-            <Button Content="{Binding Title}" Command="{Binding Apply}" ToolTip.Tip="{Binding Details}" Margin="0,0,8,4"
-                    AutomationProperties.Name="{Binding Title}" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Suggestions}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SuggestionGroupViewModel">
+              <Border Classes="card" Padding="8,6" Margin="0,0,0,6">
+                <StackPanel Spacing="4">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionAcceptAll}" Command="{Binding AcceptAll}" />
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SuggestionRowViewModel">
+                        <DockPanel Margin="0,2">
+                          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionDismiss}" Command="{Binding Dismiss}" Margin="4,0,0,0"
+                                  AutomationProperties.Name="{Binding DisplayName, StringFormat='Dismiss {0}'}" />
+                          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionAccept}" Command="{Binding Accept}" Margin="8,0,0,0"
+                                  AutomationProperties.Name="{Binding DisplayName, StringFormat='Accept {0}'}" />
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Records}" Opacity="0.6" VerticalAlignment="Center" Margin="8,0,0,0" />
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DisplayName}" />
+                            <TextBlock Text="{Binding Reason}" Opacity="0.6" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reason}" />
+                          </StackPanel>
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
     </StackPanel>
     <Panel>
       <TextBlock Text="{x:Static res:Strings.TraitsEmpty}" Opacity="0.6" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center"

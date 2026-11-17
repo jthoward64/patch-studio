@@ -12,12 +12,12 @@ namespace PatchStudio.ViewModels.Traits;
 /// <summary>The Traits that apply to the selected records, grouped by patcher and category.</summary>
 internal sealed class TraitsViewModel : ReactiveObject, IDisposable
 {
-    private readonly Action<ProjectAction> _act;
+    private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly IDisposable _search;
     private IReadOnlyList<TraitRowViewModel> _rows = [];
 
-    /// <param name="act">Records a project action.</param>
-    public TraitsViewModel(Action<ProjectAction> act)
+    /// <param name="act">Records project actions as one undo step.</param>
+    public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act)
     {
         _act = act;
         _search = this.WhenAnyValue(t => t.Search).Throttle(TimeSpan.FromMilliseconds(200))
@@ -44,7 +44,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
-    public IReadOnlyList<RecipeRowViewModel> Recipes
+    public IReadOnlyList<SuggestionGroupViewModel> Suggestions
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
@@ -57,14 +57,17 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     } = true;
 
     /// <param name="states">The Traits for the selection.</param>
-    /// <param name="recipes">The Recipes that would change the selection.</param>
-    /// <param name="displayName">A Trait's display name from its qualified name.</param>
+    /// <param name="suggestions">What Recipes suggest for the selection.</param>
     /// <param name="selected">How many records are selected.</param>
-    public void Show(IReadOnlyList<TraitState> states, IReadOnlyList<RecipeState> recipes, Func<string, string> displayName, int selected)
+    public void Show(IReadOnlyList<TraitState> states, IReadOnlyList<SuggestionState> suggestions, int selected)
     {
         Summary = selected == 0 ? null : Formats.Format(Formats.TraitsSelection, selected);
-        Recipes = [.. recipes.Select(r => new RecipeRowViewModel(r, displayName, _act))];
-        _rows = [.. states.Select(s => new TraitRowViewModel(s, _act))];
+        Suggestions =
+        [
+            .. suggestions.GroupBy(s => s.Recipe.QualifiedName).Select(g => new SuggestionGroupViewModel(
+                g.First().Recipe.Recipe.Info.DisplayName, [.. g.Select(s => new SuggestionRowViewModel(s, _act))], _act)),
+        ];
+        _rows = [.. states.Select(s => new TraitRowViewModel(s, a => _act([a])))];
         Rebuild();
     }
 

@@ -19,6 +19,7 @@ public static class ProjectReplay
     {
         var traits = new Dictionary<FormKey, Dictionary<string, string?>>();
         var manual = new List<Edit>();
+        var dismissed = new Dictionary<FormKey, HashSet<string>>();
         var problems = new List<string>();
         foreach (var action in actions)
         {
@@ -27,7 +28,7 @@ public static class ProjectReplay
                 case ApplyTrait apply:
                     foreach (var record in apply.Records)
                     {
-                        Apply(traits, sessions, record, apply.Trait, recipe: null);
+                        Apply(traits, sessions, record, apply.Trait, apply.Recipe);
                     }
                     break;
                 case RemoveTrait remove:
@@ -47,7 +48,8 @@ public static class ProjectReplay
                         if (records(record) is { } context)
                         {
                             // a Recipe may suggest Traits of patchers that are not installed
-                            foreach (var trait in found.Recipe.TraitsFor(context).Where(t => sessions.FindTrait(t) is not null))
+                            var skip = dismissed.GetValueOrDefault(record) ?? [];
+                            foreach (var trait in found.Recipe.Suggest(context, skip).Select(s => s.Trait).Where(t => sessions.FindTrait(t) is not null))
                             {
                                 Apply(traits, sessions, record, trait, recipe.Recipe);
                             }
@@ -59,6 +61,16 @@ public static class ProjectReplay
                     break;
                 case RemoveManualEdit remove:
                     manual.Remove(remove.Edit);
+                    break;
+                case DismissSuggestion dismiss:
+                    foreach (var record in dismiss.Records)
+                    {
+                        if (!dismissed.TryGetValue(record, out var set))
+                        {
+                            dismissed[record] = set = [with(StringComparer.Ordinal)];
+                        }
+                        set.Add(dismiss.Trait);
+                    }
                     break;
                 default:
                     throw new UnreachableException();
@@ -88,7 +100,8 @@ public static class ProjectReplay
         return new ReplayResult(
             edits,
             traits.Where(t => t.Value.Count > 0).ToDictionary(t => t.Key, t => (IReadOnlyDictionary<string, string?>)t.Value),
-            [.. problems.Distinct(StringComparer.Ordinal)]);
+            [.. problems.Distinct(StringComparer.Ordinal)],
+            dismissed.ToDictionary(d => d.Key, d => (IReadOnlySet<string>)d.Value));
     }
 
     // applying a Trait takes off the others in its exclusive group

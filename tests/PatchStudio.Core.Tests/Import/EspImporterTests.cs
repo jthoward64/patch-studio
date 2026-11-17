@@ -29,6 +29,8 @@ public sealed class EspImporterTests
         cuirass.Keywords = [heavy.ToLink()];
         var list = master.LeveledItems.AddNew("LItemArmor");
         list.Entries = [];
+        var chest = master.Containers.AddNew("Chest");
+        chest.Items = [new ContainerEntry { Item = new ContainerItem { Item = cuirass.ToLink<IItemGetter>(), Count = 1 } }];
         var forms = master.FormLists.AddNew("ArmorList");
         Write(tree, master, $"{mods}/Base/Base.esm");
 
@@ -44,6 +46,7 @@ public sealed class EspImporterTests
         mine.LeveledItems.GetOrAddAsOverride(list).Entries =
             [new LeveledItemEntry { Data = new LeveledItemEntryData { Level = 4, Count = 1, Reference = cuirass.ToLink<IItemGetter>() } }];
         mine.FormLists.GetOrAddAsOverride(forms).Items.Add(cuirass.ToLink<ISkyrimMajorRecordGetter>());
+        mine.Containers.GetOrAddAsOverride(chest).Items![0].Item.Count = 5;
         mine.Keywords.AddNew("NewKeyword");
         Write(tree, mine, $"{mods}/Mine/Mine.esp");
 
@@ -61,7 +64,7 @@ public sealed class EspImporterTests
             new AddToFormList(forms.FormKey, cuirass.FormKey),
             new DistributeItem(list.FormKey, cuirass.FormKey, 4, 1),
         ], ignoreOrder: true);
-        result.Carried.ShouldBe(["Armor EnchantmentAmount: 1 records", "new records: 1 records"]);
+        result.Carried.ShouldBe(["Armor EnchantmentAmount: 1 records", "Container changed entries: 1 records", "new records: 1 records"]);
     }
 
     private static void Write(TempTree tree, SkyrimMod mod, string path)

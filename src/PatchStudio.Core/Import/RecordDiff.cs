@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
@@ -43,11 +44,25 @@ internal static class RecordDiff
         }
         var removed = new List<string>();
         var entries = reader.Contents(before).ToList();
+        var added = new List<(FormKey Item, short Level, short Count)>();
         foreach (var entry in reader.Contents(after))
         {
             if (!entries.Remove(entry))
             {
-                edits.Add(new DistributeItem(target, entry.Item, entry.Level, entry.Count));
+                added.Add(entry);
+            }
+        }
+        foreach (var (item, level, count) in added)
+        {
+            var changed = entries.FindIndex(e => e.Item == item);
+            if (changed >= 0)
+            {
+                entries.RemoveAt(changed);
+                removed.Add("changed entries");
+            }
+            else
+            {
+                edits.Add(new DistributeItem(target, item, level, count));
             }
         }
         if (entries.Count > 0)
@@ -71,7 +86,7 @@ internal static class RecordDiff
             .. RecordInspection.Compare([RecordFields.Read(before), RecordFields.Read(after)])
                 .Where(f => f.Changed && !Covered.Contains(f.Name) && !Housekeeping.Matches(f))
                 .Select(f => f.Name),
-            .. removed,
+            .. removed.Distinct(StringComparer.Ordinal),
         ];
         return edits;
     }

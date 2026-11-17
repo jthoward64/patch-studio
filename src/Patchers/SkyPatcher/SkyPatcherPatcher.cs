@@ -15,5 +15,10 @@ public sealed class SkyPatcherPatcher : IPatcher
     public PatcherManifest Manifest { get; } = new("skypatcher", "SkyPatcher", new Version(1, 0), HostContract.Version);
 
     public IPatcherSession? Open(IModlistContext modlist) =>
-        modlist.Release.ToCategory() == GameCategory.Skyrim ? new PatcherSession([], writers: [new RuleLineWriter(Writer, SkyPatcherFormat.Format, modlist)]) : null;
+        modlist.Release.ToCategory() == GameCategory.Skyrim
+            ? new PatcherSession(
+                [],
+                writers: [new RuleLineWriter(Writer, SkyPatcherFormat.Format, modlist)],
+                runtimeLayers: [new SkyPatcherRuntimeLayer(SkyPatcherConfig.Read(modlist, SkyPatcherFormat.Format), SkyPatcherFormat.Format)])
+            : null;
 }

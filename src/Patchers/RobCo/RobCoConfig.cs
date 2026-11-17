@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
 
@@ -11,8 +10,6 @@ namespace PatchStudio.Patchers.RobCo;
 internal sealed class RobCoConfig
 {
     private readonly ProblemLog _problems = new();
-    private static readonly string[] PluginExtensions = [".esp", ".esm", ".esl"];
-
     private readonly Dictionary<string, List<RobCoLine>> _lines = [with(StringComparer.Ordinal)];
 
     public IReadOnlyList<string> Problems => _problems.Lines;
@@ -31,7 +28,7 @@ internal sealed class RobCoConfig
                 continue;
             }
             var lines = config._lines[type.Folder] = [];
-            foreach (var path in Files(modlist, type.Folder))
+            foreach (var path in RuleFiles.List(modlist, $"{RobCoFormat.Root}/{type.Folder}", StringComparison.Ordinal))
             {
                 using var reader = new StreamReader(modlist.OpenFile(path)!);
                 var number = 0;
@@ -63,18 +60,5 @@ internal sealed class RobCoConfig
             }
         }
         return config;
-    }
-
-    // breadth first; a file named for a plugin is read only while that plugin is loaded
-    private static IEnumerable<string> Files(IModlistContext modlist, string folder) =>
-        modlist.FilesUnder($"{RobCoFormat.Root}/{folder}")
-            .Where(p => p.EndsWith(".ini", StringComparison.OrdinalIgnoreCase) && ForLoadedPlugin(modlist, Path.GetFileNameWithoutExtension(p)))
-            .OrderBy(p => p.Count(c => c == '/'))
-            .ThenBy(p => p, StringComparer.OrdinalIgnoreCase);
-
-    private static bool ForLoadedPlugin(IModlistContext modlist, string name)
-    {
-        var at = PluginExtensions.Select(e => name.IndexOf(e, StringComparison.Ordinal)).Where(i => i >= 0).DefaultIfEmpty(-1).Min();
-        return at < 0 || (ModKey.TryFromNameAndExtension(name[..(at + 4)]) is { } plugin && modlist.IsActive(plugin));
     }
 }

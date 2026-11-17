@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
 using Shouldly;
@@ -23,5 +24,17 @@ public sealed class ModlistTests
 
         opened.Source.Mods.Select(m => m.Name).ShouldBe(["B"]);
         opened.MissingExclusions.ShouldBe(["Gone"]);
+        opened.PluginsFileMissing.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void FindsThePluginsFile()
+    {
+        using var tree = new TempTree();
+        tree.Dir("game/Data");
+        var plugins = tree.File("plugins.txt");
+        var modlist = Modlist.Discovered("Vanilla", new GameDataFolder(GameRelease.SkyrimSE, tree.Path("game"), plugins));
+
+        modlist.Open().PluginsFileMissing.ShouldBeFalse();
     }
 }

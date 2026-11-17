@@ -40,12 +40,14 @@ public static class VortexSource
     }
 
     // the default mod type's manifests in the data folder, game-root mod types' at the game root
+    /// <summary>Whether Vortex has deployed to the game.</summary>
+    public static bool HasManifests(string gameDirectory) => ManifestFiles(gameDirectory).Any();
+
     private static List<VortexManifest> Manifests(string gameDirectory, string? winePrefix) =>
-    [
-        .. new[] { (Directory: Path.Combine(gameDirectory, "Data"), InData: true), (Directory: gameDirectory, InData: false) }
+        [.. ManifestFiles(gameDirectory).OrderBy(m => m.File, StringComparer.Ordinal).Select(m => VortexManifest.Read(m.File, m.InData, winePrefix))];
+
+    private static IEnumerable<(string File, bool InData)> ManifestFiles(string gameDirectory) =>
+        new[] { (Directory: Path.Combine(gameDirectory, "Data"), InData: true), (Directory: gameDirectory, InData: false) }
             .Where(d => Directory.Exists(d.Directory))
-            .SelectMany(d => Directory.EnumerateFiles(d.Directory, VortexManifest.Pattern).Select(f => (File: f, d.InData)))
-            .OrderBy(m => m.File, StringComparer.Ordinal)
-            .Select(m => VortexManifest.Read(m.File, m.InData, winePrefix)),
-    ];
+            .SelectMany(d => Directory.EnumerateFiles(d.Directory, VortexManifest.Pattern).Select(f => (f, d.InData)));
 }

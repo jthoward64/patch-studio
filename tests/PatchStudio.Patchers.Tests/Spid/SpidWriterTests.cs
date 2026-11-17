@@ -27,12 +27,15 @@ public sealed class SpidWriterTests
             new AddKeyword(b.FormKey, new KeywordForm(undead.FormKey)),
             new AddKeyword(a.FormKey, new KeywordForm(undead.FormKey)),
             new DistributeItem(a.FormKey, sword.FormKey, Count: 2),
+            new AddKeyword(b.FormKey, new RuntimeKeyword("PS_Cursed")),
         ];
         var records = new IRecordContext[] { modlist.Context(a), modlist.Context(b) }.ToDictionary(r => r.FormKey);
         using var output = new TempDirectory();
         static string Tilde(FormKey k) => $"0x{k.ID:X}~Skyrim.esm";
 
-        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("Unknown")), records[a.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("PS_Cursed")), records[a.FormKey]).ShouldBeTrue();
+        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("Two Words")), records[a.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("0x800")), records[a.FormKey]).ShouldBeFalse();
         writer.Write(new WriteRequest(edits, records, modlist, output.Path, "Out")).Files.ShouldBe(["Out_DISTR.ini"]);
 
         output.Lines("Out_DISTR.ini").ShouldBe(
@@ -40,6 +43,7 @@ public sealed class SpidWriterTests
             "; Written by PatchStudio",
             $"Item = {Tilde(sword.FormKey)}|NONE|{Tilde(a.FormKey)}|NONE|NONE|2",
             $"Keyword = ActorTypeUndead|NONE|{Tilde(a.FormKey)},{Tilde(b.FormKey)}",
+            $"Keyword = PS_Cursed|NONE|{Tilde(b.FormKey)}",
         ]);
     }
 }

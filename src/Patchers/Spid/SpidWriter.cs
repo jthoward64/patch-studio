@@ -15,13 +15,18 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
 
     public WriterInfo Info { get; } = new("spid", "Spell Perk Item Distributor", "A _DISTR.ini distributing keywords and items to NPCs at runtime.");
 
-    // SPID's form filter also matches NPCs using a listed one as a template
+    // SPID's form filter also matches NPCs using a listed one as a template; a keyword the load order lacks SPID creates
+    // from its editor ID (FormData.h, find_or_create_keyword), so it must survive SPID's line parsing
     public bool CanExpress(Edit edit, IRecordContext target) => target.RecordType == "Npc" && edit switch
     {
-        AddKeyword add => FormRefs.Resolve(modlist, add.Keyword) is not null,
+        AddKeyword add => FormRefs.Resolve(modlist, add.Keyword) is not null || (add.Keyword is RuntimeKeyword { EditorId: var id } && Creatable(id)),
         DistributeItem => true,
         _ => false,
     };
+
+    private static bool Creatable(string editorId) =>
+        editorId.Length > 0 && !editorId.Any(c => c is '|' or ',' or '~' || char.IsWhiteSpace(c))
+        && !editorId.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
 
     public WriteResult Write(WriteRequest request)
     {
@@ -59,9 +64,6 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
     }
 
     // SPID's reference prefers editor IDs, which survive merging and compaction
-    private string Keyword(KeywordRef keyword)
-    {
-        var form = FormRefs.Resolve(modlist, keyword)!.Value;
-        return FormRefs.UniqueEditorId(modlist, form) ?? FormRefs.Tilde(form);
-    }
+    private string Keyword(KeywordRef keyword) =>
+        FormRefs.Resolve(modlist, keyword) is { } form ? FormRefs.UniqueEditorId(modlist, form) ?? FormRefs.Tilde(form) : ((RuntimeKeyword)keyword).EditorId;
 }

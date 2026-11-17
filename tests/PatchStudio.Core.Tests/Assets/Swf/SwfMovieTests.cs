@@ -153,7 +153,12 @@ public sealed class SwfMovieTests
         var paths = movie.Symbol("m_Icon", [new SwfColorTransform(0, 256, 256, 256, 0, 0, 0, 0)])!;
 
         paths.Select(p => p.Paint).ShouldBe([new SolidPaint(new SwfColor(0, 255, 255, 255)), new SolidPaint(new SwfColor(255, 127, 255, 255))]);
+        (movie.ChildCount("m_Icon"), movie.ChildCount("m_Other")).ShouldBe((2, null));
     }
+
+    [Fact]
+    public void AMultiplyTintScalesEachChannelOverItsFullValue() =>
+        SwfColorTransform.Multiply(0xFF8000).Apply(new SwfColor(200, 200, 200, 255)).ShouldBe(new SwfColor(200, 100, 0, 255));
 
     [Fact]
     public void ATagRunningPastItsSpriteEndsTheSprite()

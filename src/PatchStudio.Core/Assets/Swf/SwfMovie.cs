@@ -59,4 +59,10 @@ public sealed class SwfMovie
         SwfRenderer.Draw(character, _characters, childColors ?? [], paths);
         return paths;
     }
+
+    /// <summary>How many direct children the character exported as this class has on its first frame; null when no character is.</summary>
+    public int? ChildCount(string className) =>
+        !_classes.TryGetValue(className, out var id) || !_characters.TryGetValue(id, out var character) ? null
+        : character is SwfSprite sprite ? sprite.Timeline.DisplayAt(0).Count
+        : 0;
 }

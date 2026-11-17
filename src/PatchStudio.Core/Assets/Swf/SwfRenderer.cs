@@ -74,7 +74,7 @@ internal static class SwfRenderer
         }
     }
 
-    private static SwfPath Place(SwfPath path, Matrix3x2 matrix, SwfColorTransform color) => new(
+    internal static SwfPath Place(SwfPath path, Matrix3x2 matrix, SwfColorTransform color) => new(
         [.. path.Contours.Select(c => new SwfContour(
             Vector2.Transform(c.Start, matrix),
             [.. c.Segments.Select(s => new SwfSegment(s.Control is { } control ? Vector2.Transform(control, matrix) : null, Vector2.Transform(s.To, matrix)))]))],

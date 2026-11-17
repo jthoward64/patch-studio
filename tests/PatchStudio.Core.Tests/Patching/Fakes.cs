@@ -10,9 +10,9 @@ using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Tests.Patching;
 
-internal sealed class FakeTrait(string name, Func<IRecordContext, IEnumerable<Edit>> expand, string? group = null) : ITrait
+internal sealed class FakeTrait(string name, Func<IRecordContext, IEnumerable<Edit>> expand, string? group = null, string? category = null) : ITrait
 {
-    public TraitInfo Info { get; } = new(name, name, ExclusiveGroup: group);
+    public TraitInfo Info { get; } = new(name, name, Category: category, ExclusiveGroup: group);
 
     public bool AppliesTo(IRecordContext record) => true;
 

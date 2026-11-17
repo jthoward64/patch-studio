@@ -10,11 +10,18 @@ public sealed class PatcherSessions
 {
     private readonly Dictionary<string, SessionTrait> _traits = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, SessionRecipe> _recipes = [with(StringComparer.Ordinal)];
+    private readonly Lazy<IReadOnlyList<(PatcherManifest Patcher, Contract.Layout.TraitNode Layout)>> _layouts;
 
     private PatcherSessions(IReadOnlyList<(PatcherManifest Patcher, IPatcherSession Session)> sessions, IReadOnlyList<SessionFailure> failures)
     {
         Sessions = sessions;
         Failures = failures;
+        _layouts = new(() =>
+        [
+            .. sessions.Select(s => (s.Patcher, Layout: Untrusted.Try(() => s.Session.Layout)))
+                .Where(l => l.Layout is not null)
+                .Select(l => (l.Patcher, l.Layout!)),
+        ]);
         foreach (var (patcher, session) in sessions)
         {
             foreach (var trait in session.Traits)
@@ -35,6 +42,9 @@ public sealed class PatcherSessions
     public IReadOnlyList<SessionFailure> Failures { get; }
 
     public IEnumerable<SessionTrait> Traits => _traits.Values;
+
+    /// <summary>How each patcher lays out its Traits; a patcher whose layout throws is left out.</summary>
+    public IReadOnlyList<(PatcherManifest Patcher, Contract.Layout.TraitNode Layout)> Layouts => _layouts.Value;
 
     public IEnumerable<SessionRecipe> Recipes => _recipes.Values;
 

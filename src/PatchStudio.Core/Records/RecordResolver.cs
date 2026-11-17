@@ -14,6 +14,9 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     private readonly ConcurrentDictionary<RecordKind, Lazy<RecordCatalog>> _catalogs = [];
     private readonly RecordStore _store = new(data);
 
+    // a record exists only while the plugin that creates it is active
+    private readonly Lazy<HashSet<ModKey>> _active = new(() => [.. data.LoadOrder.Active.Select(p => p.ModKey)]);
+
     public GameData Data => data;
 
     public IReadOnlyList<RecordKind> Kinds => kinds;
@@ -29,23 +32,31 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     /// <param name="keys">The records wanted.</param>
     /// <param name="likely">Types to look in first, after those already catalogued.</param>
     /// <returns>Every record found, with its type; one in no active plugin is left out.</returns>
-    public IReadOnlyDictionary<FormKey, ResolvedRecord> Resolve(IEnumerable<FormKey> keys, IEnumerable<RecordKind> likely)
+    public IReadOnlyDictionary<FormKey, ResolvedRecord> Resolve(IEnumerable<FormKey> keys, IEnumerable<RecordKind> likely) => Search(keys, SearchOrder(likely));
+
+    /// <summary>As <see cref="Resolve"/>, looking only among the given types: a record of another type is left out rather than searched for.</summary>
+    /// <param name="keys">The records wanted.</param>
+    /// <param name="kinds">The only types to look in.</param>
+    public IReadOnlyDictionary<FormKey, ResolvedRecord> ResolveAmong(IEnumerable<FormKey> keys, IEnumerable<RecordKind> kinds) => Search(keys, kinds);
+
+    private Dictionary<FormKey, ResolvedRecord> Search(IEnumerable<FormKey> keys, IEnumerable<RecordKind> order)
     {
-        // a record exists only while the plugin that creates it is active
-        var active = data.LoadOrder.Active.Select(p => p.ModKey).ToHashSet();
-        var missing = keys.Where(k => active.Contains(k.ModKey)).ToHashSet();
+        var missing = keys.Where(k => _active.Value.Contains(k.ModKey)).ToHashSet();
         var found = new Dictionary<FormKey, ResolvedRecord>();
-        foreach (var kind in SearchOrder(likely))
+        foreach (var kind in order)
         {
             if (missing.Count == 0)
             {
                 break;
             }
-            var summaries = Catalog(kind).Records.Where(r => missing.Contains(r.FormKey)).ToList();
+            var catalog = Catalog(kind);
+            List<RecordSummary> summaries = [.. missing.Select(catalog.Find).OfType<RecordSummary>()];
             var plugins = summaries.ToDictionary(s => s.FormKey, s => s.Plugin);
-            foreach (var (key, record) in _store.Get(kind, summaries))
+            // a plugin is read through for any record of a kind, so everything of that kind it wins is kept from the same pass
+            var read = _store.Get(kind, summaries.Select(s => s.Plugin).Distinct().SelectMany(catalog.WonBy));
+            foreach (var key in plugins.Keys.Where(read.ContainsKey))
             {
-                found[key] = new ResolvedRecord(kind, record, plugins[key]);
+                found[key] = new ResolvedRecord(kind, read[key], plugins[key]);
                 missing.Remove(key);
             }
         }

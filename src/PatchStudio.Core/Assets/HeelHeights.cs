@@ -152,7 +152,7 @@ public sealed class HeelHeights(ProjectSession session)
         var gender = entry.TryGetProperty("gender", out var g) && g.ValueKind == JsonValueKind.Number ? g.GetInt32() : 1;
         var key = new FormKey(mod, local & 0xFFFFFF);
         var kinds = session.Records.Kinds.Where(k => k.Name == "ArmorAddon").ToList();
-        return session.Records.Resolve([key], kinds).GetValueOrDefault(key)?.Record is Fallout4.IArmorAddonGetter addon
+        return session.Records.ResolveAmong([key], kinds).GetValueOrDefault(key)?.Record is Fallout4.IArmorAddonGetter addon
             ? new[] { gender is 0 or 2 ? addon.WorldModel?.Male?.File : null, gender is 1 or 2 ? addon.WorldModel?.Female?.File : null }.OfType<string>()
             : null;
     }

@@ -92,7 +92,7 @@ public static class ModelAssets
     private static IMajorRecordGetter? Find(ProjectSession session, FormKey key)
     {
         var kinds = session.Records.Kinds.Where(k => k.Name is "ArmorAddon" or "Race" or "Armor" || k.Getter.IsAssignableTo(typeof(Fallout4.IAObjectModificationGetter))).ToList();
-        return session.Records.Resolve([key], kinds).GetValueOrDefault(key)?.Record;
+        return session.Records.ResolveAmong([key], kinds).GetValueOrDefault(key)?.Record;
     }
 
     // a Fallout 4 shape naming a material takes its textures from it, and its alpha from both, as Outfit Studio draws it

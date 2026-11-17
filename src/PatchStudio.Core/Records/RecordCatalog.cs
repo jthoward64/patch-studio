@@ -16,7 +16,18 @@ public sealed class RecordCatalog
         Kind = kind;
         Records = records;
         Unreadable = unreadable;
+        _byKey = new(() => records.ToDictionary(r => r.FormKey));
+        _byPlugin = new(() => records.ToLookup(r => r.Plugin));
     }
+
+    private readonly Lazy<Dictionary<FormKey, RecordSummary>> _byKey;
+    private readonly Lazy<ILookup<ModKey, RecordSummary>> _byPlugin;
+
+    /// <summary>The records a plugin wins.</summary>
+    public IEnumerable<RecordSummary> WonBy(ModKey plugin) => _byPlugin.Value[plugin];
+
+    /// <summary>The record with this FormKey, if the catalog has it.</summary>
+    public RecordSummary? Find(FormKey key) => _byKey.Value.GetValueOrDefault(key);
 
     public RecordKind Kind { get; }
 

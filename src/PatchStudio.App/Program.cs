@@ -15,5 +15,6 @@ internal static class Program
         .Configure<App>()
         .UsePlatformDetect()
         .UseWaylandWithFallback()
+        .With(WindowSession.WaylandOptions())
         .UseReactiveUI(_ => { });
 }

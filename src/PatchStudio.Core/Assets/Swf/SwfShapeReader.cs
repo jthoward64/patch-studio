@@ -16,13 +16,14 @@ internal static class SwfShapeReader
     public static SwfShape Read(SwfBits bits, int version, IReadOnlyDictionary<ushort, SwfBitmap> bitmaps)
     {
         bits.Rect();
+        var nonZero = false;
         if (version == 4)
         {
             bits.Rect();
-            bits.U8();
+            nonZero = (bits.U8() & 0x04) != 0;
         }
         var paths = new List<SwfPath>();
-        var styles = Styles(bits, version, bitmaps);
+        var styles = Styles(bits, version, bitmaps, nonZero);
         var (x, y, fill0, fill1, line) = (0, 0, 0, 0, 0);
         while (true)
         {
@@ -50,14 +51,14 @@ internal static class SwfShapeReader
             if ((flags & 16) != 0)
             {
                 paths.AddRange(styles.Paths());
-                styles = Styles(bits, version, bitmaps);
+                styles = Styles(bits, version, bitmaps, nonZero);
             }
         }
         paths.AddRange(styles.Paths());
         return new SwfShape(paths);
     }
 
-    private static SwfStyleSet Styles(SwfBits bits, int version, IReadOnlyDictionary<ushort, SwfBitmap> bitmaps)
+    private static SwfStyleSet Styles(SwfBits bits, int version, IReadOnlyDictionary<ushort, SwfBitmap> bitmaps, bool nonZero)
     {
         var fillCount = (int)bits.U8();
         if (fillCount == 0xFF && version >= 2)
@@ -72,7 +73,7 @@ internal static class SwfShapeReader
         }
         var lines = Enumerable.Range(0, lineCount).Select(_ => Line(bits, version, bitmaps)).ToList();
         var fillBits = (int)bits.Unsigned(4);
-        return new SwfStyleSet(fills, lines, fillBits, (int)bits.Unsigned(4));
+        return new SwfStyleSet(fills, lines, fillBits, (int)bits.Unsigned(4), nonZero);
     }
 
     private static SwfPaint Fill(SwfBits bits, int version, IReadOnlyDictionary<ushort, SwfBitmap> bitmaps)

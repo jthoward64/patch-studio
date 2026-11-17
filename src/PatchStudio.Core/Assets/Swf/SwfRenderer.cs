@@ -52,5 +52,6 @@ internal static class SwfRenderer
             GradientPaint gradient => gradient with { Stops = [.. gradient.Stops.Select(s => s with { Color = color.Apply(s.Color) })], Transform = gradient.Transform * matrix },
             BitmapPaint bitmap => bitmap with { Transform = bitmap.Transform * matrix, Tint = bitmap.Tint.Then(color) },
         },
-        path.StrokeWidth * MathF.Sqrt(MathF.Abs(matrix.GetDeterminant())));
+        path.StrokeWidth * MathF.Sqrt(MathF.Abs(matrix.GetDeterminant())),
+        path.NonZero);
 }

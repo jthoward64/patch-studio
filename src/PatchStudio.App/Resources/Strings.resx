@@ -465,6 +465,9 @@
   <data name="TextureSize" xml:space="preserve">
     <value>{0} x {1} pixels; the wheel zooms, dragging pans.</value>
   </data>
+  <data name="IconNoFrame" xml:space="preserve">
+    <value>{0} has no frame labelled {1}.</value>
+  </data>
   <data name="PanelPreviews" xml:space="preserve">
     <value>Previews</value>
   </data>

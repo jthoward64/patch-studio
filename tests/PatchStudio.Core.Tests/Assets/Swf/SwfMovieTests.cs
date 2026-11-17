@@ -78,6 +78,14 @@ public sealed class SwfMovieTests
     }
 
     [Fact]
+    public void AnRgbTintReplacesColoursAndKeepsAlpha()
+    {
+        var movie = Read(Movie(false, Square(1, 200, Solid(255, 255, 255, 200)), Place(1, 1), Label("a"), ShowFrame()));
+
+        movie.Frame("a", SwfColorTransform.Rgb(0x3366CC))!.ShouldHaveSingleItem().Paint.ShouldBe(new SolidPaint(new SwfColor(0x33, 0x66, 0xCC, 200)));
+    }
+
+    [Fact]
     public void StrokesScaleWithTheirPlacement()
     {
         var movie = Read(Movie(false, Square(1, 200, Solid(0, 0, 0), line: (40, [9, 8, 7, 255])), Place(1, 1, scale: 3), Label("a"), ShowFrame()));

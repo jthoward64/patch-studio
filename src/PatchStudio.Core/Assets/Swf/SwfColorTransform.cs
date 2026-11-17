@@ -10,6 +10,9 @@ public readonly record struct SwfColorTransform(int RedMultiply, int GreenMultip
 
     public bool IsIdentity => this == Identity;
 
+    /// <summary>Every colour replaced by <paramref name="rgb"/>, alpha kept, as setting ActionScript's <c>ColorTransform.rgb</c> does.</summary>
+    public static SwfColorTransform Rgb(int rgb) => new(0, 0, 0, 256, (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, 0);
+
     public SwfColor Apply(SwfColor color) => new(
         Channel(color.R, RedMultiply, RedAdd),
         Channel(color.G, GreenMultiply, GreenAdd),

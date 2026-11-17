@@ -5,8 +5,7 @@ SPDX-License-Identifier: GPL-3.0-only
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Previews"
-             xmlns:core="using:PatchStudio.Core.Patching"
-             xmlns:contract="using:PatchStudio.Contract"
+             xmlns:local="using:PatchStudio.Views.Previews"
              x:Class="PatchStudio.Views.Previews.PreviewsView"
              x:DataType="vm:PreviewsViewModel">
   <ScrollViewer>
@@ -15,7 +14,7 @@ SPDX-License-Identifier: GPL-3.0-only
                  IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ItemsControl ItemsSource="{Binding Previews}">
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="core:ShownPreview">
+          <DataTemplate x:DataType="vm:PreviewViewModel">
             <StackPanel Spacing="6" Margin="0,0,0,16">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
               <TextBlock Text="{Binding Description}" Opacity="0.55" FontSize="12" TextWrapping="Wrap"
@@ -24,13 +23,19 @@ SPDX-License-Identifier: GPL-3.0-only
                                    IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <ItemsControl ItemsSource="{Binding Rows}">
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="contract:PreviewRow">
-                    <Grid ColumnDefinitions="160,*" Margin="0,2">
-                      <TextBlock Text="{Binding Label}" Opacity="0.7" />
-                      <StackPanel Grid.Column="1">
-                        <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Source}" Opacity="0.55" FontSize="12" TextWrapping="Wrap"
-                                   IsVisible="{Binding Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <DataTemplate x:DataType="vm:PreviewRowViewModel">
+                    <Grid ColumnDefinitions="160,Auto,*" Margin="0,2">
+                      <TextBlock Text="{Binding Row.Label}" Opacity="0.7" />
+                      <Border Grid.Column="1" Width="32" Height="32" Margin="0,0,8,0" VerticalAlignment="Top" Background="#33000000" CornerRadius="4"
+                              IsVisible="{Binding Row.Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Image Source="{Binding Icon, Converter={x:Static local:SwfDrawingConverter.Instance}}" Stretch="Uniform" />
+                      </Border>
+                      <StackPanel Grid.Column="2">
+                        <SelectableTextBlock Text="{Binding Row.Value}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Row.Source}" Opacity="0.55" FontSize="12" TextWrapping="Wrap"
+                                   IsVisible="{Binding Row.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Text="{Binding IconError}" FontSize="12" TextWrapping="Wrap"
+                                   IsVisible="{Binding IconError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       </StackPanel>
                     </Grid>
                   </DataTemplate>

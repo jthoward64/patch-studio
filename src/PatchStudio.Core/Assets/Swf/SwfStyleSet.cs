@@ -11,9 +11,11 @@ internal sealed class SwfStyleSet
     private readonly List<SwfEdge>[] _fillEdges;
     private readonly List<SwfEdge>[] _lineEdges;
 
-    public SwfStyleSet(IReadOnlyList<SwfPaint> fills, IReadOnlyList<(float Width, SwfPaint Paint)> lines, int fillBits, int lineBits)
+    private readonly bool _nonZero;
+
+    public SwfStyleSet(IReadOnlyList<SwfPaint> fills, IReadOnlyList<(float Width, SwfPaint Paint)> lines, int fillBits, int lineBits, bool nonZero)
     {
-        (_fills, _lines, FillBits, LineBits) = (fills, lines, fillBits, lineBits);
+        (_fills, _lines, FillBits, LineBits, _nonZero) = (fills, lines, fillBits, lineBits, nonZero);
         _fillEdges = [.. fills.Select(_ => new List<SwfEdge>())];
         _lineEdges = [.. lines.Select(_ => new List<SwfEdge>())];
     }
@@ -49,7 +51,7 @@ internal sealed class SwfStyleSet
         {
             if (_fillEdges[i].Count > 0)
             {
-                yield return new SwfPath(SwfEdgeChains.Closed(_fillEdges[i]), _fills[i]);
+                yield return new SwfPath(SwfEdgeChains.Closed(_fillEdges[i]), _fills[i], NonZero: _nonZero);
             }
         }
         for (var i = 0; i < _lines.Count; i++)

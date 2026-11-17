@@ -10,6 +10,7 @@ using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core.Assets;
+using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
@@ -35,6 +36,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private readonly Subject<Unit> _changed = new();
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _thumbnails = [];
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _textures = [];
+    private readonly ConcurrentDictionary<string, Task<SwfMovie?>> _movies = new(StringComparer.OrdinalIgnoreCase);
 
     /// <param name="path">The project file, if saved.</param>
     /// <param name="project">The project as loaded.</param>
@@ -65,7 +67,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var kinds = RecordKinds.For(game);
             Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync, OutfitsAsync);
             Inspector = new InspectorViewModel(InspectAsync);
-            Previews = new PreviewsViewModel(PreviewAsync);
+            Previews = new PreviewsViewModel(PreviewAsync, MovieAsync);
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
             Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
@@ -393,6 +395,20 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             var session = await _session!.ConfigureAwait(false);
             return await Task.Run(() => ModelAssets.Texture(session, path, maxSize)).ConfigureAwait(false);
+        });
+    }
+
+    // icon files are few and shared by many records, so each is read once while few are kept
+    private Task<SwfMovie?> MovieAsync(string path)
+    {
+        if (_movies.Count > 32)
+        {
+            _movies.Clear();
+        }
+        return _movies.GetOrAdd(path, async key =>
+        {
+            var session = await _session!.ConfigureAwait(false);
+            return await Task.Run(() => IconAssets.Movie(session, key)).ConfigureAwait(false);
         });
     }
 

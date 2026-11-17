@@ -13,5 +13,8 @@ public static class ExportPresets
     /// <summary>Armor keywords into Outfit Keyword Tagger's Edits.json, the rest into the plugin.</summary>
     public static readonly ExportPreset OutfitKeywordTagger = new("Outfit Keyword Tagger, then plugin", ["okt", EspWriter.Id]);
 
-    public static IReadOnlyList<ExportPreset> BuiltIn { get; } = [Frameworks, OutfitKeywordTagger, Plugin];
+    /// <summary>The plugin as Spriggit text, through the user's Spriggit CLI.</summary>
+    public static readonly ExportPreset Spriggit = new("Spriggit text", [SpriggitWriter.Id]);
+
+    public static IReadOnlyList<ExportPreset> BuiltIn { get; } = [Frameworks, OutfitKeywordTagger, Plugin, Spriggit];
 }

@@ -33,6 +33,11 @@ public sealed class PluginReader
     /// <summary>Read parameters for Mutagen calls beyond <see cref="Open"/>.</summary>
     public BinaryReadParameters Parameters { get; }
 
+    /// <summary>A plugin outside the data folder, such as one Spriggit wrote.</summary>
+    /// <returns>A lazily read view of the plugin; dispose it when done.</returns>
+    public IModDisposeGetter OpenFile(string path) =>
+        ModFactory.ImportGetter(new ModPath(path), _data.Source.Release, new BinaryReadParameters { StringsParam = Parameters.StringsParam });
+
     /// <returns>A lazily read view of the plugin; dispose it when done.</returns>
     public IModDisposeGetter Open(ModKey plugin) =>
         ModFactory.ImportGetter(new ModPath(plugin, Path.Combine(_fileSystem.DataFolder, plugin.FileName)), _data.Source.Release, Parameters);

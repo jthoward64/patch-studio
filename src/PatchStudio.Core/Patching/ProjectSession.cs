@@ -36,7 +36,8 @@ public sealed class ProjectSession
         Records = new RecordResolver(data, RecordKinds.For(data.Source.Release));
         Modlist = new ModlistContext(data, Records.Catalog(Kind("Keyword")));
         Patchers = PatcherSessions.Open(patchers, Modlist);
-        Writers = [new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source)), .. Patchers.Writers];
+        var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source));
+        Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
         _history = new ActionHistory(project.Actions);
         Replay = Refresh();
     }

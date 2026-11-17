@@ -3,6 +3,8 @@
 
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Projects.Panels;
 
@@ -11,6 +13,8 @@ namespace PatchStudio.Views.Projects;
 internal sealed partial class RecordListView : UserControl
 {
     private readonly RecordsPanel _panel;
+    private bool _replacingSelection;
+    private RecordRowViewModel? _menuRow;
 
     public RecordListView()
         : this(new RecordsPanel())
@@ -25,6 +29,8 @@ internal sealed partial class RecordListView : UserControl
         ShowColumns();
         var menu = (MenuFlyout)Resources["ColumnMenu"]!;
         menu.Opening += (_, _) => FillColumnMenu(menu);
+        var rowMenu = (MenuFlyout)Resources["RowMenu"]!;
+        rowMenu.Opening += (_, _) => _menuRow = rowMenu.Target?.DataContext as RecordRowViewModel;
         AttachedToVisualTree += (_, _) => _panel.PropertyChanged += PanelChanged;
         DetachedFromVisualTree += (_, _) => _panel.PropertyChanged -= PanelChanged;
     }
@@ -71,10 +77,56 @@ internal sealed partial class RecordListView : UserControl
 
     private static string Id(DataGridColumn column) => (string)column.Tag;
 
+    // a handled press skips the grid's selecting the row; the menu opens on release regardless
+    private void CellPressed(object? sender, DataGridCellPointerPressedEventArgs e)
+    {
+        if (e.PointerPressedEventArgs.GetCurrentPoint(this).Properties.IsRightButtonPressed)
+        {
+            e.PointerPressedEventArgs.Handled = true;
+        }
+    }
+
+    private void CopyName(object? sender, RoutedEventArgs e) => Copy(r => r.Name);
+
+    private void CopyEditorId(object? sender, RoutedEventArgs e) => Copy(r => r.EditorId);
+
+    private void CopyFormKey(object? sender, RoutedEventArgs e) => Copy(r => r.FormKey);
+
+    private async void Copy(Func<RecordRowViewModel, string?> field)
+    {
+        if (DataContext is RecordListViewModel list && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+        {
+            await clipboard.SetTextAsync(list.Lines(list.ActedOn(_menuRow), field)).ConfigureAwait(true);
+        }
+    }
+
+    private void InvertSelection(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not RecordListViewModel list)
+        {
+            return;
+        }
+        var rows = list.Unselected();
+        _replacingSelection = true;
+        try
+        {
+            Records.SelectedItems.Clear();
+            foreach (var row in rows)
+            {
+                Records.SelectedItems.Add(row);
+            }
+        }
+        finally
+        {
+            _replacingSelection = false;
+        }
+        list.SelectedRows = [.. rows];
+    }
+
     // DataGrid.SelectedItems cannot be bound
     private void SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (DataContext is RecordListViewModel list && sender is DataGrid grid)
+        if (!_replacingSelection && DataContext is RecordListViewModel list && sender is DataGrid grid)
         {
             list.SelectedRows = [.. grid.SelectedItems.OfType<RecordRowViewModel>()];
         }

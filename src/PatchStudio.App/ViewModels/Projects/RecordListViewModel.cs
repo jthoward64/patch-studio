@@ -158,6 +158,25 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     public ReadOnlyObservableCollection<RecordRowViewModel> Rows => _visibleRows;
 
+    /// <returns>The selection when the row is in it, else the row alone.</returns>
+    /// <param name="row">The row a menu was opened on.</param>
+    public IReadOnlyList<RecordRowViewModel> ActedOn(RecordRowViewModel? row) =>
+        row is null || SelectedRows.Contains(row) ? SelectedRows : [row];
+
+    /// <returns>A field of each row, a line each in list order; rows without it are left out.</returns>
+    public string Lines(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, string?> field)
+    {
+        var wanted = rows.ToHashSet();
+        return string.Join(Environment.NewLine, Rows.Where(wanted.Contains).Select(field).Where(v => !string.IsNullOrEmpty(v)));
+    }
+
+    /// <returns>The listed rows not selected.</returns>
+    public IReadOnlyList<RecordRowViewModel> Unselected()
+    {
+        var selected = SelectedRows.ToHashSet();
+        return [.. Rows.Where(r => !selected.Contains(r))];
+    }
+
     /// <param name="changes">What the project changes on a record; null for nothing.</param>
     public void MarkChanges(Func<FormKey, string?> changes)
     {

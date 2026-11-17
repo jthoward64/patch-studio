@@ -18,6 +18,8 @@ internal sealed class RecordRowViewModel(RecordSummary record) : ReactiveObject
 
     public string FormId { get; } = record.FormKey.ID.ToString("X6", CultureInfo.InvariantCulture);
 
+    public string FormKey => record.FormKey.ToString();
+
     public string Plugin { get; } = record.Plugin.FileName;
 
     public string Origin { get; } = record.Origin.FileName;

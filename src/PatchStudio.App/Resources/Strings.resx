@@ -561,4 +561,16 @@
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Only records built from the same meshes as the selection; select them all with Ctrl+A</value>
   </data>
+  <data name="RecordsCopyName" xml:space="preserve">
+    <value>Copy _name</value>
+  </data>
+  <data name="RecordsCopyEditorId" xml:space="preserve">
+    <value>Copy _editor ID</value>
+  </data>
+  <data name="RecordsCopyFormKey" xml:space="preserve">
+    <value>Copy _FormKey</value>
+  </data>
+  <data name="RecordsInvertSelection" xml:space="preserve">
+    <value>_Invert selection</value>
+  </data>
 </root>

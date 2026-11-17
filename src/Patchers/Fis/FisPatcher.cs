@@ -18,6 +18,8 @@ public sealed class FisPatcher : IPatcher
         {
             return null;
         }
-        return new PatcherSession([.. config.Tags.Select(t => new FisTagTrait(t, config.Tags))]);
+        return new PatcherSession([.. config.Tags.All
+            .Select(t => new FisTag(t.Keyword, config.Categories.Groups.FirstOrDefault(g => g.Tags.Contains(t.Keyword))?.Name is { } name ? config.Names.Text(name) : null))
+            .Select(t => new FisTagTrait(t, config))]);
     }
 }

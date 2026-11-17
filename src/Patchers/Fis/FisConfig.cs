@@ -1,89 +1,103 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Xml;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>The tags FIS's tag configuration defines, with the tag group that lists each.</summary>
-internal sealed record FisConfig(IReadOnlyList<FisTag> Tags)
+/// <summary>FIS's tags, colours and categories, with its addons, as FallUI loads them at MCM's shipped settings.</summary>
+/// <param name="Tags">Every tag, merged.</param>
+/// <param name="Colors">Every named colour, merged.</param>
+/// <param name="Categories">The taggroups and container tabs, merged.</param>
+/// <param name="Names">Translates taggroup and tab names.</param>
+/// <param name="Colored">Whether the Icon Library colours icons; when not, every icon takes the HUD colour.</param>
+/// <param name="TagPattern">Finds a tag at the start of a name.</param>
+internal sealed record FisConfig(FisTags Tags, FisColors Colors, FisCategories Categories, FisTranslations Names, bool Colored, Regex TagPattern)
 {
     public const string ConfigPath = "Interface/ItemSorter/FIS (FallUI Item Sorter).xml";
-    public const string CategoriesPath = "Interface/ItemSorter/FIS/FIS Categories.xml";
-    public const string TranslationPath = "Interface/ItemSorter/FIS/Translation/FISCategories_en.txt";
 
-    /// <returns>Null when FIS is not installed, or its tags are not wrapped in square brackets.</returns>
+    /// <summary>A name split into the tags FallUI reads and the rest.</summary>
+    public FisName Parse(string name) => FisName.Parse(name, TagPattern, Tags);
+
+    /// <returns>Null when FIS is not installed.</returns>
     public static FisConfig? Load(IModlistContext modlist)
     {
-        if (Read(modlist, ConfigPath) is not { } config
-            || (string?)config.Element("config")?.Attribute("tagWrapper") != "SQUARE_BRACKET")
+        if (FisXml.Read(modlist, ConfigPath) is not { } main)
         {
             return null;
         }
-        var names = Translations(modlist);
-        var groups = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var group in Read(modlist, CategoriesPath)?.Element("taggroups")?.Elements("taggroup") ?? [])
+        var mcm = new FisMcm(modlist);
+        var colored = mcm.Get("FallUIIconLibrary", "MainSettings", "bIconsColored") != "0";
+        var uses = main.Elements("uses").ToList();
+
+        var configurations = new List<XElement> { main };
+        if (colored && FisXml.Read(modlist, "Interface/ItemSorter/ColorSets/" + (mcm.Get("FallUIIconLibrary", "MainSettings", "sIconsColorSet") ?? "Default.xml")) is { } colorSet)
         {
-            var name = Name((string?)group.Attribute("name") ?? (string?)group.Attribute("id") ?? "", names);
-            foreach (var tag in ((string?)group.Attribute("tags") ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            configurations.Add(colorSet);
+        }
+        configurations.AddRange(Variations(main, mcm).Select(p => FisXml.Read(modlist, p)).OfType<XElement>());
+        configurations.AddRange(Addons(modlist, uses, "tagConfigurationAddons"));
+
+        var tags = new FisTags();
+        var colors = new FisColors();
+        foreach (var configuration in configurations)
+        {
+            if (colored)
             {
-                groups.TryAdd(tag, name);
+                colors.Read(configuration);
+            }
+            tags.Read(configuration);
+        }
+
+        var categories = new FisCategories(mcm);
+        var categoriesUse = uses.Elements("tagCategories").FirstOrDefault();
+        if ((string?)categoriesUse?.Attribute("path") is { Length: > 0 } path && FisXml.Read(modlist, "Interface/" + path) is { } mainCategories)
+        {
+            categories.Read(mainCategories);
+        }
+        foreach (var addon in Addons(modlist, uses, "tagCategoriesAddons"))
+        {
+            categories.Read(addon);
+        }
+        categories.Place(tags.LateGroups);
+
+        return new FisConfig(
+            tags,
+            colors,
+            categories,
+            new FisTranslations(modlist, (string?)categoriesUse?.Attribute("translation")),
+            colored,
+            FisTagPattern.For(Wrapper(configurations), mcm));
+    }
+
+    // the last <config> setting a wrapper or subtitle marker sets tag detection for every file
+    private static string? Wrapper(IEnumerable<XElement> configurations) =>
+        configurations.SelectMany(c => c.Elements("config"))
+            .LastOrDefault(c => !string.IsNullOrEmpty((string?)c.Attribute("tagWrapper")) || !string.IsNullOrEmpty((string?)c.Attribute("subtitleMarker")))
+            ?.Attribute("tagWrapper")?.Value;
+
+    private static IEnumerable<string> Variations(XElement main, FisMcm mcm)
+    {
+        foreach (var variations in main.Elements("variations"))
+        {
+            foreach (var variation in variations.Elements("variation"))
+            {
+                string? Attr(string name) => (string?)variation.Attribute(name) is { Length: > 0 } own ? own : (string?)variations.Attribute(name);
+                if (mcm.Get(Attr("modName") ?? "", Attr("iniSection") ?? "", Attr("iniKey") ?? "") is { Length: > 0 } value)
+                {
+                    yield return "Interface/" + Attr("baseXmlPath") + value;
+                }
             }
         }
-        var tags = config.Element("tags")?.Elements("tag")
-            .Select(t => (string?)t.Attribute("keyword"))
+    }
+
+    private static IEnumerable<XElement> Addons(IModlistContext modlist, IEnumerable<XElement> uses, string element) =>
+        uses.Elements(element)
+            .Select(u => (string?)u.Attribute("directory"))
             .OfType<string>()
-            .Where(k => k.Length > 0)
-            .Distinct(StringComparer.Ordinal)
-            .Select(k => new FisTag(k, groups.GetValueOrDefault(k)))
-            .ToList() ?? [];
-        return new FisConfig(tags);
-    }
-
-    private static XElement? Read(IModlistContext modlist, string path)
-    {
-        using var stream = modlist.OpenFile(path);
-        if (stream is null)
-        {
-            return null;
-        }
-        try
-        {
-            return XDocument.Load(stream).Root;
-        }
-        catch (XmlException)
-        {
-            return null;
-        }
-    }
-
-    // "«${Pistols}»" names the translation key $Pistols
-    private static string Name(string raw, IReadOnlyDictionary<string, string> names)
-    {
-        var text = raw.Trim('«', '»');
-        return text.StartsWith("${", StringComparison.Ordinal) && text.EndsWith('}', StringComparison.Ordinal)
-            ? names.GetValueOrDefault("$" + text[2..^1]) ?? text[2..^1]
-            : text;
-    }
-
-    private static Dictionary<string, string> Translations(IModlistContext modlist)
-    {
-        var names = new Dictionary<string, string>(StringComparer.Ordinal);
-        using var stream = modlist.OpenFile(TranslationPath);
-        if (stream is null)
-        {
-            return names;
-        }
-        using var reader = new StreamReader(stream, detectEncodingFromByteOrderMarks: true);
-        while (reader.ReadLine() is { } line)
-        {
-            if (line.IndexOf('\t', StringComparison.Ordinal) is > 0 and var tab)
-            {
-                names.TryAdd(line[..tab], line[(tab + 1)..]);
-            }
-        }
-        return names;
-    }
+            .SelectMany(d => FisXml.Addons(modlist, d))
+            .Select(p => FisXml.Read(modlist, p))
+            .OfType<XElement>();
 }

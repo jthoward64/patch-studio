@@ -15,6 +15,11 @@ public sealed class FisTraitTests
         <?xml version="1.0"?>
         <TagConfiguration>
           <config author="m8r98a4f2" title="FIS (FallUI Item Sorter)" tagWrapper="SQUARE_BRACKET" subtitleMarker="PIPE" />
+          <uses>
+            <tagCategories path="ItemSorter/FIS/FIS Categories.xml" translation="ItemSorter/FIS/Translation/FISCategories_${LANGUAGE_CODE}.txt" />
+            <tagConfigurationAddons directory="ItemSorter/FIS/TagConfiguration.Addons/" />
+            <tagCategoriesAddons directory="ItemSorter/FIS/Categories.Addons/" />
+          </uses>
           <tags iconLibraryFile="FallUI_IconLib.swf">
             <tag keyword="Pistol" icon="M8r.Wpn.Pistol" colorname="WeaponRanged" />
             <tag keyword="Rifle" icon="M8r.Wpn.Rifle" colorname="WeaponRanged" />
@@ -55,8 +60,22 @@ public sealed class FisTraitTests
     }
 
     [Fact]
-    public void OpensOnlyForSquareBracketTags() =>
-        Patchers.Get("fis").Open(Modlist(Config.Replace("SQUARE_BRACKET", "BRACKETS_PIPE", StringComparison.Ordinal))).ShouldBeNull();
+    public void ReadsTagsInTheBracketsTheWrapperAllowsAndWritesSquareOnes()
+    {
+        var rifle = _mod.Weapons.AddNew("Rifle");
+        rifle.Name = "(Rifle) Hunting Rifle";
+        var square = Modlist(Config);
+        var any = Modlist(Config.Replace("SQUARE_BRACKET", "BRACKETS", StringComparison.Ordinal));
+
+        Patchers.Open("fis", square).Traits[1].IsPresent(square.Context(rifle)).ShouldBeFalse();
+        var traits = Patchers.Open("fis", any).Traits;
+        traits[1].IsPresent(any.Context(rifle)).ShouldBeTrue();
+        traits[0].Expand(any.Context(rifle)).ShouldBe(
+        [
+            new SetName(rifle.FormKey, "Hunting Rifle"),
+            new AddNameTag(rifle.FormKey, NameTagPosition.Prefix, "[Pistol]"),
+        ]);
+    }
 
     private TestModlist Modlist(string config)
     {

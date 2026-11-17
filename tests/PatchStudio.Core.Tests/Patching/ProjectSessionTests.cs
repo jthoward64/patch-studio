@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Inspection;
@@ -55,5 +56,38 @@ public sealed class ProjectSessionTests
         session.Layers(cuirass.FormKey, "Runtime", "Edits").ShouldBeEmpty();
         session.Redo().Edits.Count.ShouldBe(2);
         session.Project.Actions.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void WarnsOfRuntimeConflictsWhenTheBaselineIsHidden()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var keyword = new KeywordForm(master.Keywords.AddNew("Hooded").FormKey);
+        var hood = master.Armors.AddNew("Hood");
+        hood.Name = "Hood";
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
+        var layer = new FakeLayer(r => [new AddKeyword(r.FormKey, keyword)]);
+        var session = new ProjectSession(data, new Project(Guid.Empty, []), [new FakePatcher("t", [], layers: [layer])]);
+        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        session.Contexts(armor, session.Records.Catalog(armor).Records);
+        session.Do([new AddManualEdit(new RemoveKeyword(hood.FormKey, keyword))]);
+
+        session.UseBaseline = false;
+
+        session.RuntimeConflicts(session.Plan(ExportPresets.Plugin)).ShouldHaveSingleItem();
+    }
+
+    private sealed class FakeLayer(Func<IRecordContext, IEnumerable<Edit>> expand) : IRuntimeLayer
+    {
+        public RuntimeLayerInfo Info { get; } = new("Fake");
+
+        public IReadOnlyList<string> Problems => [];
+
+        public IEnumerable<Edit> Expand(IRecordContext record) => expand(record);
     }
 }

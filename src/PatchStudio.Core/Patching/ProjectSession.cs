@@ -58,9 +58,7 @@ public sealed class ProjectSession
         [.. Patchers.RuntimeLayers.Select(l => (l.Info.Name, l.Problems)).Where(p => p.Problems.Count > 0)];
 
     /// <summary>What runtime frameworks do to the record; nothing when <see cref="UseBaseline"/> is off.</summary>
-    public IReadOnlyList<Edit> Baseline(IRecordContext record) =>
-        !UseBaseline ? [] : _baseline.GetOrAdd(record.FormKey, _ =>
-            [.. Patchers.RuntimeLayers.SelectMany(l => Untrusted.Try(() => l.Expand(record).ToList()) ?? [])]);
+    public IReadOnlyList<Edit> Baseline(IRecordContext record) => UseBaseline ? RuntimeEffects(record) : [];
 
     /// <summary>The project's Edits as the current actions produce them.</summary>
     public ReplayResult Replay { get; private set; }
@@ -153,13 +151,16 @@ public sealed class ProjectSession
     public ExportPlan Plan(ExportPreset preset) => ExportPlan.Make(Replay.Edits, ExportPlan.WritersFor(preset, Writers), KnownRecords());
 
     /// <summary>Planned plugin Edits that runtime frameworks undo in game.</summary>
-    public IReadOnlyList<string> RuntimeConflicts(ExportPlan plan) => Core.Export.RuntimeConflicts.Find(plan, Baseline, KnownRecords());
+    public IReadOnlyList<string> RuntimeConflicts(ExportPlan plan) => Core.Export.RuntimeConflicts.Find(plan, RuntimeEffects, KnownRecords());
 
     /// <param name="preset">Which formats to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="name">Base name for the files written.</param>
     public ExportResult Export(ExportPreset preset, string outputDirectory, string name) =>
         Exporter.Export(Plan(preset), KnownRecords(), Modlist, outputDirectory, name);
+
+    private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record) =>
+        _baseline.GetOrAdd(record.FormKey, _ => [.. Patchers.RuntimeLayers.SelectMany(l => Untrusted.Try(() => l.Expand(record).ToList()) ?? [])]);
 
     private RecordKind Kind(string name) => Records.Kinds.Single(k => k.Name == name);
 

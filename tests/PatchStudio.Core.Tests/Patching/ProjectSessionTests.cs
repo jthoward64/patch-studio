@@ -75,25 +75,28 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void PreviewsSeeTheProjectsEditsAndReportFailures()
+    public void PreviewsSeeRuntimeFrameworksAndTheProjectsEditsAndReportFailures()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var hood = master.Armors.AddNew("Hood");
         hood.Name = "Hood";
+        var hooded = new KeywordForm(master.Keywords.AddNew("Hooded").FormKey);
+        var layer = new FakeLayer(r => [new AddKeyword(r.FormKey, hooded)]);
         IRecordPreview[] previews =
         [
-            new FakePreview("Names", (_, e) => [new PreviewRow("Name", e.Name ?? "")]),
+            new FakePreview("Names", (_, e) => [new PreviewRow("Name", e.Name ?? ""), new PreviewRow("Hooded", e.Keywords.Contains(hooded) ? "yes" : "no")]),
             new FakePreview("Silent", (_, _) => []),
             new FakePreview("Broken", (_, _) => throw new InvalidOperationException("bad")),
         ];
-        var session = Open(tree, master, new FakePatcher("t", [], previews: previews));
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [layer], previews: previews));
         session.Do([new AddManualEdit(new SetName(hood.FormKey, "Cowl"))]);
+        session.UseBaseline = false;
 
         var shown = session.Previews(hood.FormKey);
 
         shown.Select(p => (p.Name, p.Error)).ShouldBe([("Names", null), ("Broken", "bad")]);
-        shown[0].Rows.ShouldBe([new PreviewRow("Name", "Cowl")]);
+        shown[0].Rows.ShouldBe([new PreviewRow("Name", "Cowl"), new PreviewRow("Hooded", "yes")]);
     }
 
     // writes the master, opens it as the only plugin and reads its armors

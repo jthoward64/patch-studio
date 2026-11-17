@@ -152,7 +152,8 @@ public sealed class ProjectSession
         {
             return [];
         }
-        var effective = EffectiveRecord.Of(context, [.. Baseline(context), .. Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit)]);
+        // what the game shows, whether or not the panels show the baseline
+        var effective = EffectiveRecord.Of(context, [.. RuntimeEffects(context), .. Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit)]);
         var shown = new List<ShownPreview>();
         foreach (var preview in Patchers.Previews)
         {

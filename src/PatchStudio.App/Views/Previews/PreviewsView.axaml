@@ -18,6 +18,8 @@ SPDX-License-Identifier: GPL-3.0-only
           <DataTemplate x:DataType="core:ShownPreview">
             <StackPanel Spacing="6" Margin="0,0,0,16">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Description}" Opacity="0.55" FontSize="12" TextWrapping="Wrap"
+                         IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <SelectableTextBlock Text="{Binding Error}" TextWrapping="Wrap"
                                    IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <ItemsControl ItemsSource="{Binding Rows}">

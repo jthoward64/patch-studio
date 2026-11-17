@@ -12,6 +12,9 @@ public interface IModlistContext
     /// <summary>The game.</summary>
     GameRelease Release { get; }
 
+    /// <summary>The active plugins, in load order.</summary>
+    IReadOnlyList<ModKey> LoadOrder { get; }
+
     /// <summary>Whether the plugin is in the active load order.</summary>
     bool IsActive(ModKey plugin);
 

@@ -158,7 +158,7 @@ public sealed class ProjectSession
             var rows = Untrusted.Try(() => preview.Show(context, effective), out var error);
             if (error is not null || rows is { Count: > 0 })
             {
-                shown.Add(new ShownPreview(preview.Info.Name, rows ?? [], error?.Message));
+                shown.Add(new ShownPreview(preview.Info.Name, preview.Info.Description, rows ?? [], error?.Message));
             }
         }
         return shown;
@@ -230,6 +230,7 @@ public sealed class ProjectSession
 }
 
 /// <param name="Name">The preview's name.</param>
+/// <param name="Description">What it shows, and anything that affects every record.</param>
 /// <param name="Rows">What it shows.</param>
 /// <param name="Error">Why it failed, when it did.</param>
-public sealed record ShownPreview(string Name, IReadOnlyList<PreviewRow> Rows, string? Error);
+public sealed record ShownPreview(string Name, string? Description, IReadOnlyList<PreviewRow> Rows, string? Error);

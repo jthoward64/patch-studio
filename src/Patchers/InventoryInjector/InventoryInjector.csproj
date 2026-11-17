@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- the rules apply on top of SkyUI's entry, which a patcher assembly cannot share at runtime -->
+  <ItemGroup>
+    <Compile Include="../SkyUI/InventoryEntry.cs;../SkyUI/ArmorEntry.cs;../SkyUI/WeaponEntry.cs;../SkyUI/Materials.cs" LinkBase="SkyUI" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,130 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.InventoryInjector;
+
+public sealed class InjectorPreviewTests
+{
+    private readonly SkyrimMod _skyui = new(ModKey.FromFileName("SkyUI_SE.esp"), SkyrimRelease.SkyrimSE);
+    private readonly SkyrimMod _first = new(ModKey.FromFileName("First.esp"), SkyrimRelease.SkyrimSE);
+    private readonly SkyrimMod _second = new(ModKey.FromFileName("Second.esp"), SkyrimRelease.SkyrimSE);
+
+    [Fact]
+    public void AppliesRulesInLoadOrderOnTopOfSkyUIAndTranslatesWhatTheyAssign()
+    {
+        var longsword = _first.Keywords.AddNew("OCF_WeapTypeLongsword2H");
+        var blade = _first.Weapons.AddNew("Blade");
+        blade.Data = new WeaponData { AnimationType = WeaponAnimationType.TwoHandSword };
+        blade.Keywords = [longsword.ToLink()];
+        var modlist = Modlist();
+        modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = /*lang=json*/ """
+            // comments and trailing commas parse, as jsoncpp allows
+            { "rules": [
+              { "match": { "formType": "Weapon", "keywords": ["OCF_WeapTypeLongsword2H"] },
+                "assign": { "subTypeDisplay": "$ItemWeaponLongsword", "iconLabel": "weapon_sword", "iconColor": "#a0b0c0", } },
+              { "match": { "formType": "Weapon", "subType": "Greatsword" }, "assign": { "materialDisplay": "Steel" } },
+            ] }
+            """;
+        modlist.Files["SKSE/Plugins/InventoryInjector/Second.json"] = /*lang=json*/ """
+            { "rules": [ { "match": { "keywords": "OCF_WeapTypeLongsword2H" }, "assign": { "materialDisplay": "Mithril" } } ] }
+            """;
+        modlist.Files["Interface/Translations/Tweaks_english.txt"] = "﻿$ItemWeaponLongsword\tLongsword\n";
+
+        var rows = Preview(modlist).Show(modlist.Context(blade), Effective(blade.Keywords));
+
+        rows.Select(r => (r.Label, r.Value)).ShouldBe(
+            [("Type", "Longsword"), ("Material", "Mithril"), ("Icon", "weapon_sword"), ("Icon colour", "#A0B0C0")]);
+        rows[0].Source.ShouldBe("First.json rule 1, $ItemWeaponLongsword translated by Tweaks_english.txt");
+        rows[1].Source.ShouldBe("Second.json rule 1");
+        rows[2].Source.ShouldBe("SkyUI's default icons, First.json rule 1");
+    }
+
+    [Fact]
+    public void AnAssignedSubTypeIsMatchedByLaterRulesAndWarhammerKeepsItsDisplay()
+    {
+        var axe = _first.Weapons.AddNew("Axe");
+        axe.Data = new WeaponData { AnimationType = WeaponAnimationType.TwoHandAxe };
+        var modlist = Modlist();
+        modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = /*lang=json*/ """
+            { "rules": [
+              { "match": { "formType": "Weapon", "subType": "Battleaxe" }, "assign": { "subType": "Warhammer" } },
+              { "match": { "formType": "Weapon", "subType": "Warhammer" }, "assign": { "materialDisplay": "Hammered" } }
+            ] }
+            """;
+
+        var rows = Preview(modlist).Show(modlist.Context(axe), Effective([]));
+
+        rows.Select(r => (r.Label, r.Value)).ShouldBe([("Material", "Hammered")]);
+    }
+
+    [Fact]
+    public void ReportsRulesThatTestWhatThePreviewDoesNotModelOnlyWhenTheRestHolds()
+    {
+        var hood = _first.Armors.AddNew("Hood");
+        hood.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.Clothing, FirstPersonFlags = BipedObjectFlag.Hair };
+        var modlist = Modlist();
+        modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = /*lang=json*/ """
+            { "rules": [
+              { "match": { "formType": "Armor", "value": { "min": 10 } }, "assign": { "subTypeDisplay": "Pricey" } },
+              { "match": { "formType": "Armor", "keywords": "Missing", "weight": 1 }, "assign": { "subTypeDisplay": "Never" } },
+              { "match": { "formType": "Spell", "school": "Alteration" }, "assign": { "subTypeDisplay": "Spell" } }
+            ] }
+            """;
+
+        var row = Preview(modlist).Show(modlist.Context(hood), Effective([])).ShouldHaveSingleItem();
+
+        row.Label.ShouldBe("Not reproduced");
+        row.Value.ShouldBe("1 rule");
+        row.Source.ShouldBe("First.json rule 1 tests value");
+    }
+
+    [Fact]
+    public void KeywordRulesForArmorOrWeaponsBecomeTraits()
+    {
+        var circlet = _first.Keywords.AddNew("ClothingCirclet");
+        _first.Keywords.AddNew("MagicSchoolAlteration");
+        var modlist = Modlist();
+        modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = /*lang=json*/ """
+            { "rules": [
+              { "match": { "formType": "Armor", "keywords": "ClothingCirclet" }, "assign": { "subTypeDisplay": "Circlet" } },
+              { "match": { "formType": "Spell", "keywords": "MagicSchoolAlteration" }, "assign": { "iconLabel": "x" } },
+              { "match": { "formType": "Armor", "keywords": "ClothingCirclet", "weightClass": "Light" }, "assign": { "iconLabel": "y" } }
+            ] }
+            """;
+
+        var trait = Patchers.Open("inventoryinjector", modlist).Traits.ShouldHaveSingleItem();
+
+        trait.Info.Name.ShouldBe("ClothingCirclet");
+        trait.Info.DisplayName.ShouldBe("Circlet (ClothingCirclet)");
+        var hat = _first.Armors.AddNew("Hat");
+        trait.Expand(modlist.Context(hat)).ShouldBe([new AddKeyword(hat.FormKey, new KeywordForm(circlet.FormKey))]);
+    }
+
+    [Fact]
+    public void OpensOnlyWithTheDllAndSkyUI()
+    {
+        Patchers.Get("inventoryinjector").Open(new TestModlist(GameRelease.SkyrimSE, _skyui, _first)).ShouldBeNull();
+        var withoutSkyUI = new TestModlist(GameRelease.SkyrimSE, _first);
+        withoutSkyUI.Files["SKSE/Plugins/InventoryInjector.dll"] = "";
+        Patchers.Get("inventoryinjector").Open(withoutSkyUI).ShouldBeNull();
+    }
+
+    private static EffectiveRecord Effective(IEnumerable<IFormLinkGetter<IKeywordGetter>>? keywords) =>
+        new((keywords ?? []).Select(k => (KeywordRef)new KeywordForm(k.FormKey)).ToHashSet(), null, new Dictionary<RecordField, double>());
+
+    private static IRecordPreview Preview(TestModlist modlist) => Patchers.Open("inventoryinjector", modlist).Previews.ShouldHaveSingleItem();
+
+    private TestModlist Modlist()
+    {
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _skyui, _first, _second);
+        modlist.Files["SKSE/Plugins/InventoryInjector.dll"] = "";
+        return modlist;
+    }
+}

@@ -21,7 +21,8 @@ public sealed class ModlistContext : IModlistContext
     public ModlistContext(GameData data, RecordCatalog keywords)
     {
         Data = data;
-        _active = [.. data.LoadOrder.Active.Select(p => p.ModKey)];
+        LoadOrder = [.. data.LoadOrder.Active.Select(p => p.ModKey)];
+        _active = [.. LoadOrder];
         _keywords = [with(StringComparer.OrdinalIgnoreCase)];
         _keywordIds = [];
         foreach (var keyword in keywords.Records.Where(k => k.EditorId is not null))
@@ -34,6 +35,8 @@ public sealed class ModlistContext : IModlistContext
     public GameRelease Release => Data.Source.Release;
 
     public GameData Data { get; }
+
+    public IReadOnlyList<ModKey> LoadOrder { get; }
 
     public bool IsActive(ModKey plugin) => _active.Contains(plugin);
 

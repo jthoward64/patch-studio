@@ -23,6 +23,8 @@ internal sealed class TestModlist(GameRelease release, params IModGetter[] plugi
 
     public IEnumerable<FormKey> Keywords => _keywords.Keys;
 
+    public IReadOnlyList<ModKey> LoadOrder { get; } = [.. plugins.Select(p => p.ModKey)];
+
     public bool IsActive(ModKey plugin) => plugins.Any(p => p.ModKey == plugin);
 
     // the last plugin to define an editor ID wins it, as in the load order

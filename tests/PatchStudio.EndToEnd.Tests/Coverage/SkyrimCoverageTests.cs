@@ -15,7 +15,7 @@ public sealed class SkyrimCoverageTests
 {
     private const string Assets = @"actors\character\character assets\";
 
-    public static TheoryData<string, string> Wearers { get; } = Matrix(["cbbe", "3ba", "bhunp"], ["3ba", "bhunp"]);
+    public static TheoryData<string, string> Wearers { get; } = WearerMatrix.Of(["cbbe", "3ba", "bhunp"], ["3ba", "bhunp"]);
 
     [Theory]
     [MemberData(nameof(Wearers))]
@@ -32,9 +32,9 @@ public sealed class SkyrimCoverageTests
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
         var coverage = new SessionCoverage(session);
-        double Share(Armor armor, BodyRegion region) => Covered.Share(coverage, SkyrimMo2.Armor(session, armor.FormKey), region);
+        double Share(Armor armor, BodyRegion region) => Covered.Share(coverage, ListedArmor.Of(session, armor.FormKey), region);
 
-        Covered.Skin(coverage, SkyrimMo2.Armor(session, executioner.FormKey), BodyRegion.Chest).ShouldBe(1);
+        Covered.Skin(coverage, ListedArmor.Of(session, executioner.FormKey), BodyRegion.Chest).ShouldBe(1);
         Share(executioner, BodyRegion.Chest).ShouldBe(1);
         Share(executioner, BodyRegion.Belly).ShouldBe(1);
         Share(executioner, BodyRegion.LeftThigh).ShouldBeGreaterThan(0.9);
@@ -52,19 +52,6 @@ public sealed class SkyrimCoverageTests
         Share(boots, BodyRegion.RightCalf).ShouldBe(1);
         Share(boots, BodyRegion.LeftThigh).ShouldBe(0);
         Share(boots, BodyRegion.Chest).ShouldBe(0);
-    }
-
-    private static TheoryData<string, string> Matrix(string[] bodies, string[] skeletons)
-    {
-        var data = new TheoryData<string, string>();
-        foreach (var body in bodies)
-        {
-            foreach (var skeleton in skeletons)
-            {
-                data.Add(body, skeleton);
-            }
-        }
-        return data;
     }
 
     // a race whose women wear the given body on the given skeleton

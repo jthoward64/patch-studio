@@ -23,6 +23,10 @@ internal static class Covered
     /// <returns>The share of rays that crossed the wearer's skin, 0 to 1.</returns>
     public static double Skin(ICoverage coverage, IRecordContext armor, BodyRegion region) => Hits(coverage, armor, region).Average(h => h.Skin is null ? 0d : 1d);
 
+    /// <returns>Whether the wearer's skeleton has the region's bones.</returns>
+    public static bool Reaches(ICoverage coverage, IRecordContext armor, BodyRegion region) =>
+        coverage.Check(armor, MaleFemaleGender.Female, Around(region)).ShouldNotBeNull().All(r => r.Hits is not null);
+
     private static List<RayHit> Hits(ICoverage coverage, IRecordContext armor, BodyRegion region) =>
         [.. coverage.Check(armor, MaleFemaleGender.Female, Around(region)).ShouldNotBeNull().SelectMany(r => r.Hits.ShouldNotBeNull($"{region} has no bones"))];
 }

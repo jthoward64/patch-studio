@@ -4,7 +4,6 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Core.Patching;
@@ -69,13 +68,6 @@ internal sealed class SkyrimMo2 : IDisposable
         var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;
-    }
-
-    /// <summary>A listed armor's context, as the session hands it to patchers.</summary>
-    public static IRecordContext Armor(ProjectSession session, FormKey armor)
-    {
-        var kind = session.Records.Kinds.Single(k => k.Name == "Armor");
-        return session.Contexts(kind, session.Records.Catalog(kind).Records.Where(r => r.FormKey == armor)).Single();
     }
 
     public void Dispose() => Tree.Dispose();

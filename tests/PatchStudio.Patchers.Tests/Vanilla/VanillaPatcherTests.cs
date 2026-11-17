@@ -34,6 +34,7 @@ public sealed class VanillaPatcherTests
             ("WeapTypeBattleaxe", "Battleaxe", "Weapon type"),
             ("VendorItemArmor", "Armor", "Vendor"),
             ("MagicDisallowEnchanting", "Magic Disallow Enchanting", "Other"),
+            ("LocTypeCity", "City", "Location type"),
         ]);
     }
 

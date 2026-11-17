@@ -42,5 +42,13 @@ internal static class SkyrimFamilies
         new("Vendor", "VendorItem", new HashSet<string> { "MiscItem", "Light" }, "Vendor"),
         new("Vendor", "Vendor", ItemTypes.Inventory, Only: new HashSet<string> { "VendorNoSale" }),
         new("Other", "", ItemTypes.ArmorAndWeapon, Only: new HashSet<string> { "DaedricArtifact", "MagicDisallowEnchanting" }),
+        new("Location type", "LocType", ItemTypes.Location),
+        new("Location set", "LocSet", ItemTypes.Location, "LocationSet"),
+        new("Actor type", "ActorType", ItemTypes.Actor),
+        new("Alchemy effect", "MagicAlch", ItemTypes.MagicEffect),
+        new("Enchantment effect", "MagicEnch", ItemTypes.MagicEffect),
+        new("Magic effect", "MagicDamage", ItemTypes.MagicEffect),
+        new("Magic effect", "MagicSchool", ItemTypes.MagicEffect),
+        new("Magic effect", "MagicSummon", ItemTypes.MagicEffect),
     ];
 }

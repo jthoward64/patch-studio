@@ -17,5 +17,9 @@ internal static class Fallout4Families
         new("Instance naming", "dn_", ItemTypes.ArmorAndWeapon),
         new("Survival", "HC_", ItemTypes.Ingestible),
         new("Other", "", ItemTypes.Inventory, Only: new HashSet<string> { "FeaturedItem" }),
+        new("Location type", "LocType", ItemTypes.Location),
+        new("Location set", "LocSet", ItemTypes.Location, "LocationSet"),
+        new("Location encounter", "LocEnc", ItemTypes.Location),
+        new("Actor type", "ActorType", ItemTypes.Actor),
     ];
 }

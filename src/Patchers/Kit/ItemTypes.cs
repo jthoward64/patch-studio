@@ -20,6 +20,12 @@ public static class ItemTypes
         "Armor", "Weapon", "Ammunition", "Book", "Ingestible", "Ingredient", "MiscItem", "SoulGem", "Key", "Scroll", "Light",
     };
 
+    public static readonly IReadOnlySet<string> Location = new HashSet<string> { "Location" };
+
+    public static readonly IReadOnlySet<string> MagicEffect = new HashSet<string> { "MagicEffect" };
+
+    public static readonly IReadOnlySet<string> Actor = new HashSet<string> { "Npc", "Race" };
+
     /// <summary>Inventory records and harvestable plants.</summary>
     public static readonly IReadOnlySet<string> InventoryAndFlora = new HashSet<string>(Inventory) { "Flora" };
 }

@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <remarks>
 /// A mesh made for a heels framework sinks the whole shoe by the height the framework lifts its wearer; one made without
 /// keeps the toes down and raises the arch. The higher of how far it sinks and how far its underside rises is the heel.
-/// Null when a step meets no cloth.
+/// Only cloth below the foot's skin counts. Null when a step meets none.
 /// </remarks>
 public sealed record HeelHeight(string Name, IReadOnlyList<CoverageCheck> Steps) : CoverageMeasure(Name)
 {
@@ -30,7 +30,7 @@ public sealed record HeelHeight(string Name, IReadOnlyList<CoverageCheck> Steps)
     // where along each ray the cloth it meets sits, up and down
     private static double? Height(CoverageResult result)
     {
-        List<double> heights = [.. (result.Hits ?? []).Where(h => h.Distance is not null).Select(h => (double)(h.Ray.Origin.Z + (h.Ray.Direction.Z * h.Distance!.Value))).Order()];
+        List<double> heights = [.. (result.Hits ?? []).Where(BodyChecks.UnderFootCloth.Counts).Select(h => (double)(h.Ray.Origin.Z + (h.Ray.Direction.Z * h.Distance!.Value))).Order()];
         return heights.Count == 0 ? null : heights[heights.Count / 2];
     }
 }

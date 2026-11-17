@@ -43,7 +43,7 @@ internal static class SlaRules
         .. Both("SLA_PastiesCrotch", sex => [Covered("genitals", Genitals(sex), 0.6, Any), Open("between thighs", BetweenThighs, 0.1, Any), Open("rear", RearDense, 0.05, Any), Open("body", Body, 0.03, Any)]),
         // opaque and close round the lower leg, or see-through as stockings are
         // nothing under the foot, as a boot has
-        .. EitherLeg("SLA_HasLeggings", (_, leg) => [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6), OffSkin($"{leg.Name} calf", leg.AroundCalf(0.5f), 0, 1), Covered($"{leg.Name} low thigh", leg.AroundThigh(0.9f), 0.6), Open("under the left foot", LeftUnderFoot[2], 0.2, Any), Open("under the right foot", RightUnderFoot[2], 0.2, Any)]),
+        .. EitherLeg("SLA_HasLeggings", (_, leg) => [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6), OffSkin($"{leg.Name} calf", leg.AroundCalf(0.5f), 0, 1), Covered($"{leg.Name} low thigh", leg.AroundThigh(0.9f), 0.6), Open("under the left foot", LeftUnderFoot[2], 0.2, UnderFootCloth), Open("under the right foot", RightUnderFoot[2], 0.2, UnderFootCloth)]),
         .. EitherLeg("SLA_HasStockings", (_, leg) => Stockings(leg)),
         // by the shoe's shape and by what a heels framework records, each given beside the other so a mismatch shows
         Female("SLA_BootsHeels", HeelsByShape(2, 7.9)) with { Reported = [HeelsByFramework(2, 7.9)] },

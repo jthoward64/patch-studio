@@ -42,6 +42,16 @@ public sealed class ClothFilterTests
     }
 
     [Fact]
+    public void BeforeTheSkinCountsOnlyClothTheRayMeetsFirstOrWhereItCrossesNoSkin()
+    {
+        var under = new ClothFilter(ClothOpacity.Any) { BeforeSkin = true };
+
+        under.Counts(Hit(4, 5)).ShouldBeTrue();
+        under.Counts(Hit(30, 5)).ShouldBeFalse();
+        under.Counts(Hit(30, null)).ShouldBeTrue();
+    }
+
+    [Fact]
     public void WithNoSkinCrossedOnlyAFilterWithoutAGapCounts()
     {
         new ClothFilter().Counts(Hit(5, null)).ShouldBeTrue();

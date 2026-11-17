@@ -15,6 +15,9 @@ namespace PatchStudio.Patchers.Kit;
 /// </remarks>
 public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, double MinGap = double.NegativeInfinity, double MaxGap = double.PositiveInfinity)
 {
+    /// <summary>Whether only cloth met before the ray reaches the skin counts, as a sole is met from below and a trouser leg above the foot is not; where the ray crosses no skin, any.</summary>
+    public bool BeforeSkin { get; init; }
+
     /// <summary>Opaque cloth at any distance.</summary>
     public static ClothFilter Opaque { get; } = new();
 
@@ -28,6 +31,7 @@ public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, dou
             ClothOpacity.SeeThrough => hit.Alpha is { Opaque: false },
             _ => true,
         }
+        && (!BeforeSkin || hit.Skin is not { } reached || distance <= reached)
         && ((double.IsNegativeInfinity(MinGap) && double.IsPositiveInfinity(MaxGap))
             || (hit.Skin is { } skin && distance - skin >= MinGap && distance - skin <= MaxGap));
 

@@ -27,6 +27,15 @@ public sealed class HeelTests
     }
 
     [Fact]
+    public void ClothAboveTheFootIsNotItsSole()
+    {
+        // a trouser leg met past the foot's skin, at every step
+        var results = new Dictionary<CoverageCheck, CoverageResult> { [Heel] = Above(Heel), [Toes] = Above(Toes) };
+
+        new HeelHeight("left heel", [Heel, Toes]).Value(new CoverageReadings(c => results[c])).ShouldBeNull();
+    }
+
+    [Fact]
     public void NoShoeIsNoHeel() =>
         new HeelHeight("left heel", [Heel, Toes]).Value(new CoverageReadings(c => new CoverageResult(c, [Hit(null)]))).ShouldBeNull();
 
@@ -38,6 +47,9 @@ public sealed class HeelTests
     }
 
     private static CoverageResult Up(CoverageCheck check, float distance) => new(check, [Hit(distance)]);
+
+    private static CoverageResult Above(CoverageCheck check) =>
+        new(check, [new(new CoverageRay(new Vector3(0, 0, -25), Vector3.UnitZ, 0, 50), 40, "Pants", new HitAlpha(false, false, 0, null), 25)]);
 
     private static RayHit Hit(float? distance) =>
         new(new CoverageRay(new Vector3(0, 0, -25), Vector3.UnitZ, 0, 50), distance, distance is null ? null : "Sole", distance is null ? null : new HitAlpha(false, false, 0, null));

@@ -40,6 +40,9 @@ public static class BodyChecks
     public static CoverageCheck Navel { get; } = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 7));
 
     /// <summary>Round the waist from side to side across the front.</summary>
+    /// <summary>Cloth under the foot: what a ray from below meets before the foot's skin.</summary>
+    public static ClothFilter UnderFootCloth { get; } = new(ClothOpacity.Any) { BeforeSkin = true };
+
     public static CoverageCheck Waist { get; } = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
 
     /// <summary>Round the upper arm, front to back over its outside.</summary>
@@ -79,7 +82,7 @@ public static class BodyChecks
 
     private static readonly float[] AlongFoot = [0, 0.2f, 0.4f, 0.6f, 0.8f, 1];
 
-    /// <summary>Up at a shoe's underside, from heel to toes.</summary>
+    /// <summary>Up at a shoe's underside, from heel to toes; what lies past the foot's skin is above it, not under it.</summary>
     public static IReadOnlyList<CoverageCheck> LeftUnderFoot { get; } = [.. AlongFoot.Select(a => UnderFoot(BodyRegion.LeftSole, a))];
 
     public static IReadOnlyList<CoverageCheck> RightUnderFoot { get; } = [.. AlongFoot.Select(a => UnderFoot(BodyRegion.RightSole, a))];

@@ -9,4 +9,10 @@
     </ItemGroup>
     <Copy SourceFiles="@(_PatcherFiles)" DestinationFiles="@(_PatcherFiles->'$(OutDir)patchers/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
+  <Target Name="PublishPatchers" AfterTargets="Publish">
+    <ItemGroup>
+      <_PublishedPatcherFiles Include="$(MSBuildThisFileDirectory)../artifacts/patchers/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PublishedPatcherFiles)" DestinationFiles="@(_PublishedPatcherFiles->'$(PublishDir)patchers/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

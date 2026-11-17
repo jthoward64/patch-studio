@@ -10,7 +10,6 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <summary>Outfit keywords that follow from what an armor covers. First guesses at checks and shares, to be tuned against real outfits.</summary>
 internal static class CoverageRules
 {
-    private static readonly CoverageCheck ChestFront = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(0), new Cone(25, 9));
     private static readonly CoverageCheck ChestBack = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(180), new Cone(25, 9));
     // straight out along each breast's bones, from partway along them; none where the skeleton has no breast bones
     private static readonly CoverageCheck NippleLeft = new(new BodyPoint(BodyRegion.LeftBreast, 0.6f), new Aim(), new Cone(8, 5));
@@ -21,6 +20,10 @@ internal static class CoverageRules
     private static readonly CoverageCheck MaleGenitals = new(new BodyPoint(BodyRegion.Groin), new Aim(0, -30), new Cone(20, 9), MaxDistance: 20);
     // straight out from points spread over the naked body: the share of it the armor covers
     private static readonly CoverageCheck Body = new(new BodyPoint(BodyRegion.Skin), new Aim(Elevation: 90), new Cone(), MaxDistance: 15);
+    private static readonly CoverageCheck BreastSkin = new(new BodyPoint(BodyRegion.BreastSkin), new Aim(Elevation: 90), new Cone(), MaxDistance: 15);
+    private static readonly CoverageCheck ButtSkin = new(new BodyPoint(BodyRegion.ButtSkin), new Aim(Elevation: 90), new Cone(), MaxDistance: 15);
+    // close enough together across the rear that a thong's strip meets several and a string one or two
+    private static readonly CoverageCheck RearDense = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(25, 31));
     private static readonly CoverageCheck Waist = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
     private static readonly CoverageCheck PelvisFront = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -20), new Cone(20, 9));
     private static readonly CoverageCheck PelvisBack = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(20, 9));
@@ -38,7 +41,17 @@ internal static class CoverageRules
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
-        Female("AND_ArmorTop", Covered("chest front", ChestFront, 0.8), Covered("chest back", ChestBack, 0.8)),
+        // the breasts' own skin: a ray from the breastbone leaves through a cleavage opening
+        Female("AND_ArmorTop", Covered("breasts", BreastSkin, 0.8), Covered("chest back", ChestBack, 0.8)),
+        // underwear covers little of the body; a bra the breasts, and only a strap across the back
+        Female("AND_Bra", Covered("breasts", BreastSkin, 0.3), Open("chest back", ChestBack, 0.5), Open("navel", Navel, 0.25), Open("body", Body, 0.25)),
+        // the crotch, then how much of the buttocks, a strip across them, or nothing behind or at the hips
+        Female("AND_Underwear", Covered("genitals", Genitals, 0.6), Covered("buttocks", ButtSkin, 0.4), Open("body", Body, 0.25)),
+        Female("AND_Thong", Covered("genitals", Genitals, 0.6), Open("buttocks", ButtSkin, 0.35), Covered("rear", RearDense, 0.12), Open("body", Body, 0.25)),
+        Female("AND_CString", Covered("genitals", Genitals, 0.6), Open("rear", RearDense, 0.12), Open("left hip", LeftHip, 0.1), Open("right hip", RightHip, 0.1), Open("body", Body, 0.25)),
+        Male("AND_Underwear_Male", Covered("genitals", MaleGenitals, 0.6), Covered("buttocks", ButtSkin, 0.4), Open("body", Body, 0.25)),
+        Male("AND_Thong_Male", Covered("genitals", MaleGenitals, 0.6), Open("buttocks", ButtSkin, 0.35), Covered("rear", RearDense, 0.12), Open("body", Body, 0.25)),
+        Male("AND_BananaHammock", Covered("genitals", MaleGenitals, 0.6), Open("rear", RearDense, 0.12), Open("body", Body, 0.25)),
         Female("AND_ArmorBottom", Covered("pelvis front", PelvisFront, 0.8), Covered("pelvis back", PelvisBack, 0.8), Covered("pelvis below", PelvisBelow, 0.8), Covered("between thighs", BetweenThighs, 0.8), Covered("left hip", LeftHip, 0.8), Covered("right hip", RightHip, 0.8)),
         // cloth behind, none in front
         Female("AND_ShowgirlSkirt", Covered("pelvis back", PelvisBack, 0.8), Open("genitals", Genitals, 0.25)),

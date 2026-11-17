@@ -18,8 +18,8 @@ public static class ModelAssets
     /// <param name="record">The item, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
     public static IReadOnlyList<ModelFile> Files(ProjectSession session, Contract.IRecordContext record)
     {
-        var addons = session.Records.Kinds.Where(k => k.Name == "ArmorAddon").ToList();
-        return ModelFiles.Of(record.Record, key => session.Records.Resolve([key], addons).GetValueOrDefault(key)?.Record);
+        var kinds = session.Records.Kinds.Where(k => k.Name is "ArmorAddon" or "Race").ToList();
+        return ModelFiles.Of(record.Record, key => session.Records.Resolve([key], kinds).GetValueOrDefault(key)?.Record);
     }
 
     /// <summary>A texture, decoded; null when the data folder lacks it.</summary>
@@ -33,12 +33,12 @@ public static class ModelAssets
         return stream is null ? null : DdsImage.Decode(stream, maxSize);
     }
 
-    /// <summary>A mesh's triangles; empty when the data folder lacks it.</summary>
+    /// <summary>A mesh's triangles, placed on the skeleton the game wears it on; empty when the data folder lacks it.</summary>
     /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
     public static IReadOnlyList<MeshPart> Geometry(ProjectSession session, ModelFile file)
     {
         using var stream = session.Modlist.OpenFile(file.Path);
-        return stream is null ? [] : NifGeometry.Read(stream);
+        return stream is null ? [] : NifGeometry.Read(stream, file.Skeleton is { } skeleton ? session.Skeletons.Get(skeleton) : null);
     }
 
     private static ModelInfo Read(ProjectSession session, ModelFile file)

@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Assets;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Games;
@@ -35,6 +36,7 @@ public sealed class ProjectSession
         _modlistId = project.ModlistId;
         Records = new RecordResolver(data, RecordKinds.For(data.Source.Release));
         Modlist = new ModlistContext(data, Records.Catalog(Kind("Keyword")));
+        Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release);
         Patchers = PatcherSessions.Open(patchers, Modlist);
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source));
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
@@ -45,6 +47,9 @@ public sealed class ProjectSession
     public RecordResolver Records { get; }
 
     public ModlistContext Modlist { get; }
+
+    /// <summary>The data folder's skeletons, each read once.</summary>
+    public Skeletons Skeletons { get; }
 
     public PatcherSessions Patchers { get; }
 

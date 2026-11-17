@@ -4,15 +4,16 @@
 using System.Numerics;
 using NiflySharp;
 using NiflySharp.Blocks;
-using NiflySharp.Structs;
 
 namespace PatchStudio.Core.Assets;
 
-/// <summary>The triangles of a mesh's shapes, placed by their own transforms and those of the nodes above them.</summary>
+/// <summary>The triangles of a mesh's shapes in global space, placed as Outfit Studio places them.</summary>
 public static class NifGeometry
 {
+    /// <param name="nif">The mesh.</param>
+    /// <param name="skeleton">The skeleton the game uses for the mesh, when known.</param>
     /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
-    public static IReadOnlyList<MeshPart> Read(Stream nif)
+    public static IReadOnlyList<MeshPart> Read(Stream nif, Skeleton? skeleton = null)
     {
         var file = new NifFile();
         if (file.Load(nif, new NifFileLoadOptions()) != 0)
@@ -32,11 +33,11 @@ public static class NifGeometry
             {
                 continue;
             }
-            var levels = Levels(file, shape);
+            var toGlobal = shape.IsSkinned ? SkinPlacement.ToGlobal(file, shape, skeleton) : NodeChain(file, shape);
             parts.Add(new MeshPart(
                 shape.Name?.String ?? "",
-                positions.SelectMany(p => Components(Place(levels, p))).ToArray(),
-                normals is { Count: > 0 } && normals.Count == positions.Count ? normals.SelectMany(n => Components(Turn(levels, n))).ToArray() : [],
+                positions.SelectMany(p => Components(toGlobal.Apply(p))).ToArray(),
+                normals is { Count: > 0 } && normals.Count == positions.Count ? normals.SelectMany(n => Components(toGlobal.Turn(n))).ToArray() : [],
                 uvs is { Count: > 0 } && uvs.Count == positions.Count ? uvs.SelectMany(t => new[] { t.U, t.V }).ToArray() : [],
                 triangles.SelectMany(t => new uint[] { t.V1, t.V2, t.V3 }).ToArray(),
                 NifShapes.Describe(file, shape)));
@@ -44,38 +45,16 @@ public static class NifGeometry
         return parts;
     }
 
-    // the shape's transform, then each node's above it, innermost first
-    private static List<(Matrix33 Rotation, Vector3 Translation, float Scale)> Levels(NifFile file, INiShape shape)
+    // the shape's transform under each node above it
+    private static NifTransform NodeChain(NifFile file, INiShape shape)
     {
-        var levels = new List<(Matrix33, Vector3, float)> { (shape.Rotation, shape.Translation, shape.Scale) };
+        var toGlobal = NifTransform.From(shape.Rotation, shape.Translation, shape.Scale);
         for (var parent = file.GetParentBlock(shape); parent is NiAVObject node; parent = file.GetParentBlock(node))
         {
-            levels.Add((node.Rotation, node.Translation, node.Scale));
+            toGlobal = NifTransform.From(node.Rotation, node.Translation, node.Scale).Compose(toGlobal);
         }
-        return levels;
+        return toGlobal;
     }
-
-    private static Vector3 Place(List<(Matrix33 Rotation, Vector3 Translation, float Scale)> levels, Vector3 v)
-    {
-        foreach (var (rotation, translation, scale) in levels)
-        {
-            v = (Rotate(rotation, v) * scale) + translation;
-        }
-        return v;
-    }
-
-    private static Vector3 Turn(List<(Matrix33 Rotation, Vector3 Translation, float Scale)> levels, Vector3 v)
-    {
-        foreach (var (rotation, _, _) in levels)
-        {
-            v = Rotate(rotation, v);
-        }
-        return v;
-    }
-
-    // as nifly's Matrix3: each row dotted with the vector
-    private static Vector3 Rotate(Matrix33 r, Vector3 v) =>
-        new((r.M11 * v.X) + (r.M12 * v.Y) + (r.M13 * v.Z), (r.M21 * v.X) + (r.M22 * v.Y) + (r.M23 * v.Z), (r.M31 * v.X) + (r.M32 * v.Y) + (r.M33 * v.Z));
 
     private static float[] Components(Vector3 v) => [v.X, v.Y, v.Z];
 }

@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Core.GameSetup.Archives;
+
+/// <summary>An opened BSA or BA2.</summary>
+internal interface IGameArchive
+{
+    /// <summary>The paths inside the archive, <c>/</c> separated.</summary>
+    IReadOnlyList<string> Files { get; }
+
+    /// <param name="path">A path from <see cref="Files"/>; either separator, any case.</param>
+    /// <returns>The file's contents, decompressed.</returns>
+    Stream Open(string path);
+}

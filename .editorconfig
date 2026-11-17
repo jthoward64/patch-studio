@@ -26,6 +26,7 @@ csharp_prefer_braces = true:warning
 csharp_style_expression_bodied_methods = when_on_single_line:warning
 csharp_style_expression_bodied_constructors = when_on_single_line:warning
 csharp_style_expression_bodied_local_functions = when_on_single_line:warning
+csharp_style_expression_bodied_operators = when_on_single_line:warning
 
 dotnet_naming_rule.private_fields.symbols = private_fields
 dotnet_naming_rule.private_fields.style = underscore_camel

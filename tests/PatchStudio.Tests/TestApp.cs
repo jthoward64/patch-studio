@@ -7,6 +7,9 @@ using ReactiveUI.Avalonia.Reactive;
 
 [assembly: AvaloniaTestApplication(typeof(PatchStudio.Tests.TestApp))]
 
+// ReactiveUI's main thread scheduler is static, so it must keep the dispatcher it was set up with
+[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerAssembly)]
+
 namespace PatchStudio.Tests;
 
 /// <summary>The app as <c>Program</c> builds it, on the headless platform.</summary>

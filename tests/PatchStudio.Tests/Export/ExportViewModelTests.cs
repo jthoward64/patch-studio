@@ -1,0 +1,86 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Export;
+using Shouldly;
+
+namespace PatchStudio.Tests.Export;
+
+public sealed class ExportViewModelTests
+{
+    [Fact]
+    public Task WithNothingChangedThePlanSaysSoAndExportStaysOff() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        Plate(game);
+        var session = Open(game);
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
+        var canExport = true;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+
+        await Ui.Until(() => export.Plan.Lines.Count > 0, "the plan").ConfigureAwait(true);
+
+        export.Plan.Lines.ShouldBe([Strings.ExportNothing]);
+        export.Plan.CanWrite.ShouldBeFalse();
+        canExport.ShouldBeFalse();
+    });
+
+    [Fact]
+    public Task APluginOnlyExportPreviewsAndWritesThePluginWithTheProjectsKeywords() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+
+        foreach (var choice in export.Presets)
+        {
+            choice.IsChecked = choice.Preset == ExportPresets.Plugin;
+        }
+        await Ui.Until(() => canExport, "export to be ready", () => $"plan [{string.Join(" | ", export.Plan.Lines)}], warning {export.Warning}").ConfigureAwait(true);
+        await export.Preview.Execute().ToTask().ConfigureAwait(true);
+        export.Output.Select(o => o.Path).ShouldBe(["Out.esp"]);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+
+        export.Problems.ShouldBeEmpty();
+        export.Result!.ShouldContain(game.Tree.Path("out/Out.esp"));
+        using var written = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
+        written.Armors.ShouldHaveSingleItem().Keywords!.Select(k => k.FormKey).ShouldBe([game.Keyword("ArmorHeavy")]);
+    });
+
+    [Fact]
+    public Task UsingTheModFolderExportsUnzippedIntoAModOfTheExportsName() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        Plate(game);
+        var export = new ExportViewModel(Open(game), game.Tree.Path("out"), "My Patch") { Zip = true };
+
+        await export.UseModFolder.Execute().ToTask().ConfigureAwait(true);
+
+        export.Folder.ShouldBe(Path.Combine(game.Tree.Path("MO2/mods"), "My Patch"));
+        export.Zip.ShouldBeFalse();
+    });
+
+    private static Armor Plate(SkyrimMo2 game)
+    {
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        plate.Name = "Plate Cuirass";
+        return plate;
+    }
+
+    private static ProjectSession Open(SkyrimMo2 game)
+    {
+        var modlist = game.Write();
+        return SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+    }
+}

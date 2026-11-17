@@ -429,4 +429,16 @@
   <data name="PatcherDetails" xml:space="preserve">
     <value>{0} {1}, {2}</value>
   </data>
+  <data name="RecordsAllPlugins" xml:space="preserve">
+    <value>All plugins</value>
+  </data>
+  <data name="RecordsPluginChoice" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="RecordsChangedOnly" xml:space="preserve">
+    <value>Changed only</value>
+  </data>
+  <data name="RecordsPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
 </root>

@@ -26,8 +26,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public RecordListViewModel(IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read)
     {
         Kinds = kinds;
+        var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
+            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), Matching);
         _subscriptions.Add(_rows.Connect()
-            .Filter(this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250)).Select(Matching))
+            .AutoRefresh(r => r.Changes)
+            .Filter(filters)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Bind(out _visibleRows)
             .Subscribe(_ => Summary = Formats.Format(Formats.RecordsSummary, _visibleRows.Count)));
@@ -83,6 +86,27 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
+    /// <summary>Only records the project changes.</summary>
+    public bool ChangedOnly
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The plugins whose records are listed, each with its count, and every plugin.</summary>
+    public IReadOnlyList<PluginChoice> Plugins
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>The plugin narrowed to; every plugin when null or its choice has none.</summary>
+    public PluginChoice? Plugin
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     public string Search
     {
         get;
@@ -113,7 +137,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _rows.Dispose();
     }
 
-    private static Func<RecordRowViewModel, bool> Matching(string search) => row => search.Length == 0 || row.Matches(search);
+    private static Func<RecordRowViewModel, bool> Matching(string search, bool changedOnly, PluginChoice? plugin) => row =>
+        (search.Length == 0 || row.Matches(search))
+        && (!changedOnly || row.Changes is not null)
+        && (plugin?.Plugin is not { } only || row.Record.Origin == only);
 
     private void Show((RecordCatalog? Catalog, string? Error) result)
     {
@@ -121,6 +148,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         Error = result.Error;
         SelectedRows = [];
         Unreadable = result.Catalog is { Unreadable.Count: > 0 } catalog ? Formats.Format(Formats.UnreadablePlugins, catalog.Unreadable.Count) : null;
+        var all = new PluginChoice(null, Strings.RecordsAllPlugins);
+        Plugins =
+        [
+            all,
+            .. (result.Catalog?.Records ?? []).GroupBy(r => r.Origin).OrderBy(g => g.Key.FileName.String, StringComparer.OrdinalIgnoreCase)
+                .Select(g => new PluginChoice(g.Key, Formats.Format(Formats.RecordsPluginChoice, g.Key.FileName.String, g.Count()))),
+        ];
+        Plugin = all;
         _rows.Edit(rows =>
         {
             rows.Clear();

@@ -72,7 +72,6 @@ internal static class LayoutStore
         IProportionalDockSplitter => new XElement("splitter"),
         IProportionalDock dock => Dock("split", dock, new XAttribute("orientation", dock.Orientation)),
         IToolDock dock => Dock("tools", dock),
-        IDocumentDock dock => Dock("documents", dock),
         _ => new XElement("panel", new XAttribute("id", dockable.Id)),
     };
 
@@ -99,7 +98,6 @@ internal static class LayoutStore
         {
             "split" => new ProportionalDock { Orientation = Enum.TryParse<Orientation>((string?)e.Attribute("orientation"), out var o) ? o : Orientation.Horizontal },
             "tools" => new ToolDock(),
-            "documents" => new DocumentDock(),
             _ => null,
         };
         if (dock is null)

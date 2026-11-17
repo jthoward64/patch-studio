@@ -11,7 +11,7 @@ using PatchStudio.Views.Projects.Panels;
 
 namespace PatchStudio.Views.Projects;
 
-/// <summary>A project's panels: the record list as a document, Traits and editing beside it, the inspector and previews below them.</summary>
+/// <summary>A project's panels: the record list with the inspector and previews beside it, Traits and editing below them.</summary>
 internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
 {
     /// <summary>The panels by id, as layouts name them.</summary>
@@ -54,29 +54,31 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     public override IRootDock CreateLayout()
     {
         var records = Panel("Records")!;
-        var documents = new DocumentDock { Id = "Documents", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.56 };
+        var recordDock = new ToolDock { Id = "RecordList", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.7 };
         var traits = Panel("Traits")!;
-        var edit = Panel("Edit")!;
         var inspector = Panel("Inspector")!;
-        var previews = Panel("Previews")!;
-        var model = Panel("Model")!;
-        var mesh3D = Panel("Mesh3D")!;
-        var texture = Panel("Texture")!;
-        var actions = new ToolDock { Id = "Actions", Proportion = 0.6, VisibleDockables = CreateList(traits, edit), ActiveDockable = traits };
-        var details = new ToolDock { Id = "Details", Proportion = 0.4, VisibleDockables = CreateList(inspector, previews, model, mesh3D, texture), ActiveDockable = inspector };
-        var side = new ProportionalDock
+        var details = new ToolDock
         {
-            Id = "Side",
-            Orientation = Orientation.Vertical,
-            Proportion = 0.44,
-            VisibleDockables = CreateList<IDockable>(actions, new ProportionalDockSplitter(), details),
+            Id = "Details",
+            Proportion = 0.3,
+            VisibleDockables = CreateList(inspector, Panel("Previews")!, Panel("Model")!, Panel("Mesh3D")!, Panel("Texture")!),
+            ActiveDockable = inspector,
+        };
+        var actions = new ToolDock { Id = "Actions", Proportion = 0.35, VisibleDockables = CreateList(traits, Panel("Edit")!), ActiveDockable = traits };
+        var top = new ProportionalDock
+        {
+            Id = "Top",
+            Orientation = Orientation.Horizontal,
+            Proportion = 0.65,
+            VisibleDockables = CreateList<IDockable>(recordDock, new ProportionalDockSplitter(), details),
+            ActiveDockable = recordDock,
         };
         var main = new ProportionalDock
         {
             Id = "Main",
-            Orientation = Orientation.Horizontal,
-            VisibleDockables = CreateList<IDockable>(documents, new ProportionalDockSplitter(), side),
-            ActiveDockable = documents,
+            Orientation = Orientation.Vertical,
+            VisibleDockables = CreateList<IDockable>(top, new ProportionalDockSplitter(), actions),
+            ActiveDockable = top,
         };
         return Root(main);
     }
@@ -87,15 +89,15 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         var records = Panel("Records")!;
         var traits = Panel("Traits")!;
         var inspector = Panel("Inspector")!;
-        var documents = new DocumentDock { Id = "Documents", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.4 };
+        var recordDock = new ToolDock { Id = "RecordList", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.4 };
         var actions = new ToolDock { Id = "Actions", Proportion = 0.3, VisibleDockables = CreateList(traits, Panel("Edit")!), ActiveDockable = traits };
         var details = new ToolDock { Id = "Details", Proportion = 0.3, VisibleDockables = CreateList(inspector, Panel("Previews")!, Panel("Model")!, Panel("Mesh3D")!, Panel("Texture")!), ActiveDockable = inspector };
         return Root(new ProportionalDock
         {
             Id = "Main",
             Orientation = Orientation.Horizontal,
-            VisibleDockables = CreateList<IDockable>(documents, new ProportionalDockSplitter(), actions, new ProportionalDockSplitter(), details),
-            ActiveDockable = documents,
+            VisibleDockables = CreateList<IDockable>(recordDock, new ProportionalDockSplitter(), actions, new ProportionalDockSplitter(), details),
+            ActiveDockable = recordDock,
         });
     }
 
@@ -104,7 +106,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     {
         var records = Panel("Records")!;
         var traits = Panel("Traits")!;
-        var documents = new DocumentDock { Id = "Documents", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.68 };
+        var recordDock = new ToolDock { Id = "RecordList", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.68 };
         var tools = new ToolDock
         {
             Id = "Tools",
@@ -116,8 +118,8 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         {
             Id = "Main",
             Orientation = Orientation.Horizontal,
-            VisibleDockables = CreateList<IDockable>(documents, new ProportionalDockSplitter(), tools),
-            ActiveDockable = documents,
+            VisibleDockables = CreateList<IDockable>(recordDock, new ProportionalDockSplitter(), tools),
+            ActiveDockable = recordDock,
         });
     }
 

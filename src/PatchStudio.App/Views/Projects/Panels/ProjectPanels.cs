@@ -15,14 +15,8 @@ internal abstract class PanelTool : Tool, IDeferredContentPresentation
     bool IDeferredContentPresentation.DeferContentPresentation => false;
 }
 
-/// <summary>A panel docked as a document.</summary>
-internal abstract class PanelDocument : Document, IDeferredContentPresentation
-{
-    bool IDeferredContentPresentation.DeferContentPresentation => false;
-}
-
 /// <summary>The record list.</summary>
-internal sealed class RecordsPanel : PanelDocument;
+internal sealed class RecordsPanel : PanelTool;
 
 /// <summary>The Traits and suggestions for the selection.</summary>
 internal sealed class TraitsPanel : PanelTool;

@@ -16,6 +16,16 @@ public sealed class PluginReader
     private readonly DataFileSystem _fileSystem;
     private readonly GameData _data;
 
+    // with LocalAppData unset, Mutagen finds Plugins.txt through Proton, rereading every Steam app manifest on each
+    // localized plugin open; an empty folder gives it no listing, and string archives still match by plugin name
+    static PluginReader()
+    {
+        if (!OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("LocalAppData") is null)
+        {
+            Environment.SetEnvironmentVariable("LocalAppData", Path.Combine(Path.GetTempPath(), "PatchStudio", "LocalAppData"));
+        }
+    }
+
     public PluginReader(GameData data)
     {
         _data = data;

@@ -36,7 +36,9 @@ public sealed class RecordCatalog
         var winners = new Dictionary<FormKey, RecordSummary>();
         foreach (var record in perPlugin.OfType<IReadOnlyList<RecordSummary>>().SelectMany(r => r))
         {
-            winners[record.FormKey] = record;
+            winners[record.FormKey] = winners.TryGetValue(record.FormKey, out var earlier)
+                ? record with { Overrides = [.. earlier.Overrides, .. record.Overrides] }
+                : record;
         }
         return new RecordCatalog(
             kind,
@@ -47,6 +49,6 @@ public sealed class RecordCatalog
     private static List<RecordSummary> ReadPlugin(PluginReader reader, ModKey plugin, RecordKind kind)
     {
         using var mod = reader.Open(plugin);
-        return [.. mod.EnumerateMajorRecords(kind.Getter).Select(r => new RecordSummary(r.FormKey, r.EditorID, (r as INamedGetter)?.Name, plugin))];
+        return [.. mod.EnumerateMajorRecords(kind.Getter).Select(r => new RecordSummary(r.FormKey, r.EditorID, (r as INamedGetter)?.Name, [plugin]))];
     }
 }

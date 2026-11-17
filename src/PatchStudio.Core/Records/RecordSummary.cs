@@ -9,8 +9,11 @@ namespace PatchStudio.Core.Records;
 /// <param name="FormKey">The record; its plugin is the one that created it.</param>
 /// <param name="EditorId">The record's editor ID, when it has one.</param>
 /// <param name="Name">Its in-game name, in the game's language, when its type has one.</param>
-/// <param name="Plugin">The last plugin in the load order to change it.</param>
-public sealed record RecordSummary(FormKey FormKey, string? EditorId, string? Name, ModKey Plugin)
+/// <param name="Overrides">Every plugin with the record, in load order; the last one wins.</param>
+public sealed record RecordSummary(FormKey FormKey, string? EditorId, string? Name, IReadOnlyList<ModKey> Overrides)
 {
+    /// <summary>The last plugin in the load order to change it.</summary>
+    public ModKey Plugin => Overrides[^1];
+
     public ModKey Origin => FormKey.ModKey;
 }

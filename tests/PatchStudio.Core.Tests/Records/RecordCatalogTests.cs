@@ -39,5 +39,6 @@ public sealed class RecordCatalogTests
             ("IronCuirass", "Rusty Cuirass", "Patch.esp", "Base.esm"),
             ("IronBoots", "Iron Boots", "Base.esm", "Base.esm"),
         ]);
+        catalog.Records[0].Overrides.Select(p => p.FileName.String).ShouldBe(["Base.esm", "Patch.esp"]);
     }
 }

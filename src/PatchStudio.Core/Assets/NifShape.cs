@@ -8,4 +8,5 @@ namespace PatchStudio.Core.Assets;
 /// <param name="Material">A Fallout 4 material file (<c>.bgsm</c> or <c>.bgem</c>) the shader names, which may hold its textures.</param>
 /// <param name="Alpha">Its alpha property, if it has one.</param>
 /// <param name="Skin">Drawn with the skin tint shader: the wearer's body, as outfits carry under their cloth.</param>
-public sealed record NifShape(string Name, IReadOnlyList<string> Textures, string? Material, ShapeAlpha? Alpha = null, bool Skin = false);
+/// <param name="Drawn">Whether the game draws it: not when it has no shader, as physics proxies have, or is flagged hidden.</param>
+public sealed record NifShape(string Name, IReadOnlyList<string> Textures, string? Material, ShapeAlpha? Alpha = null, bool Skin = false, bool Drawn = true);

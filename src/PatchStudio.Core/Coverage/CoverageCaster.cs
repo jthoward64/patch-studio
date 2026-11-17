@@ -13,10 +13,10 @@ namespace PatchStudio.Core.Coverage;
 public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, DdsImage?> diffuse)
 {
     private readonly List<(MeshPart Part, TriangleTree Tree)> _parts =
-        [.. parts.Where(p => !p.Shape.Skin && p.Indices.Length >= 3).Select(p => (p, new TriangleTree(p.Positions.Span, p.Indices.Span)))];
+        [.. parts.Where(p => p.Shape.Drawn && !p.Shape.Skin && p.Indices.Length >= 3).Select(p => (p, new TriangleTree(p.Positions.Span, p.Indices.Span)))];
 
     private readonly List<(MeshPart Part, TriangleTree Tree)> _skin =
-        [.. parts.Where(p => p.Shape.Skin && p.Indices.Length >= 3).Select(p => (p, new TriangleTree(p.Positions.Span, p.Indices.Span)))];
+        [.. parts.Where(p => p.Shape.Drawn && p.Shape.Skin && p.Indices.Length >= 3).Select(p => (p, new TriangleTree(p.Positions.Span, p.Indices.Span)))];
 
     /// <param name="ray">The ray.</param>
     /// <param name="ignored">Bones whose cloth the ray passes through: a triangle mostly weighted to one is not met.</param>

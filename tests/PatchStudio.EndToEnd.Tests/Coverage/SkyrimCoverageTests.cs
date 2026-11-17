@@ -21,7 +21,6 @@ public sealed class SkyrimCoverageTests
     [MemberData(nameof(Wearers))]
     public void OutfitsCoverWhatTheyShouldOnEveryBodyAndSkeleton(string body, string skeleton)
     {
-        Assert.SkipWhen(body == "bhunp", "BHUNP's undrawn Virtual* collision shapes are cast against as cloth");
         using var game = new SkyrimMo2();
         var race = Race(game, body, skeleton);
         var outfits = game.Mod("Outfits");

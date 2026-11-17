@@ -48,7 +48,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Act = ReactiveCommand.CreateFromTask<IReadOnlyList<ProjectAction>>(step => ChangeAsync(s => s.Do(step)), canAct);
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Undo()), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canAct, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Redo()), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canAct, (r, a) => r && a));
-        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions).Subscribe(e => Problems = e.Message));
+        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions).Subscribe(e => ShowProblems([e.Message])));
 
         if (modlist?.Source.ReadGame() is { } game)
         {
@@ -71,7 +71,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                 .Select(rows => Observable.FromAsync(() => SelectionStatesAsync(Records.Kind, rows)).Select(s => (s.Traits, s.Recipes, rows.Count)));
             _subscriptions.Add(Observable.Switch(states)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(s => Traits.Show(s.Traits, s.Recipes, TraitDisplayName, s.Count), e => Problems = e.Message));
+                .Subscribe(s => Traits.Show(s.Traits, s.Recipes, TraitDisplayName, s.Count), e => ShowProblems([e.Message])));
         }
     }
 
@@ -109,8 +109,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Traits, Recipes or records the project names that are gone, and failures.</summary>
-    public string? Problems
+    /// <summary>Traits, Recipes or records the project names that are gone, rule lines not reproduced, and failures.</summary>
+    public IReadOnlyList<string> Problems
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>How many problems there are; null when there are none.</summary>
+    public string? ProblemSummary
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
@@ -194,7 +201,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Status = null;
         if (opened.IsFaulted)
         {
-            Problems = opened.Exception.GetBaseException().Message;
+            ShowProblems([opened.Exception.GetBaseException().Message]);
             return;
         }
         Session = opened.Result;
@@ -218,10 +225,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         string[] problems =
         [
             .. session.Patchers.Failures.Select(f => Formats.Format(Formats.PatchersFailed, f.Patcher.Name, f.Error.Message)),
-            .. session.BaselineProblems.Select(p => Formats.Format(Formats.BaselineProblems, p.Layer, string.Join("; ", p.Problems))),
+            .. session.BaselineProblems.SelectMany(p => p.Problems.Select(line => Formats.Format(Formats.BaselineProblems, p.Layer, line))),
             .. replay.Problems,
         ];
-        Problems = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length, string.Join("; ", problems));
+        ShowProblems(problems);
         var manual = replay.Edits.Where(e => e.Origin is ManualOrigin).Select(e => e.Edit.Target).ToHashSet();
         Records?.MarkChanges(record => Changes(session, replay, manual, record));
     }
@@ -250,6 +257,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         var records = Records!.SelectedRows.Select(r => r.Record.FormKey).ToHashSet();
         await Act.Execute(ManualEdits.Clear(Session!.Replay, records));
+    }
+
+    private void ShowProblems(string[] problems)
+    {
+        Problems = problems;
+        ProblemSummary = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length);
     }
 
     private string TraitDisplayName(string trait) => Session?.Patchers.FindTrait(trait)?.Trait.Info.DisplayName ?? trait;

@@ -27,8 +27,16 @@ SPDX-License-Identifier: GPL-3.0-only
           <TextBlock Text="{Binding Status}" Opacity="0.7" />
           <ProgressBar IsIndeterminate="True" />
         </StackPanel>
-        <TextBlock Text="{Binding Problems}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Problems}"
-                   IsVisible="{Binding Problems, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Expander Header="{Binding ProblemSummary}" HorizontalAlignment="Stretch"
+                  IsVisible="{Binding ProblemSummary, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <ScrollViewer MaxHeight="180">
+            <ItemsControl ItemsSource="{Binding Problems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" /></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Expander>
       </StackPanel>
       <Grid ColumnDefinitions="5*,12,4*">
         <ContentControl Content="{Binding Records}">

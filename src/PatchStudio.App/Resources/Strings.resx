@@ -253,7 +253,7 @@
     <value>Edits</value>
   </data>
   <data name="ProjectProblems" xml:space="preserve">
-    <value>{0} problems: {1}</value>
+    <value>{0} problems</value>
   </data>
   <data name="OpeningPatchers" xml:space="preserve">
     <value>Opening patchers…</value>
@@ -352,7 +352,7 @@
     <value>Include runtime frameworks</value>
   </data>
   <data name="BaselineProblems" xml:space="preserve">
-    <value>{0} rules not reproduced: {1}</value>
+    <value>{0}: {1}</value>
   </data>
   <data name="UnsavedTitle" xml:space="preserve">
     <value>Unsaved changes</value>

@@ -34,6 +34,10 @@ public static class RegionBones
         [BodyRegion.RightThigh] = [new BonePair("NPC R Thigh [RThg]", "NPC R Calf [RClf]")],
         [BodyRegion.LeftCalf] = [new BonePair("NPC L Calf [LClf]", "NPC L Foot [Lft ]")],
         [BodyRegion.RightCalf] = [new BonePair("NPC R Calf [RClf]", "NPC R Foot [Rft ]")],
+        [BodyRegion.LeftToes] = [new BoneSet(0, "NPC L Toe0 [LToe]")],
+        [BodyRegion.RightToes] = [new BoneSet(0, "NPC R Toe0 [RToe]")],
+        [BodyRegion.LeftHeel] = [new BoneSet(0, "NPC L Foot [Lft ]")],
+        [BodyRegion.RightHeel] = [new BoneSet(0, "NPC R Foot [Rft ]")],
         [BodyRegion.LeftBreast] = [new BonePair("NPC L Breast", "NPC L Breast01"), new BonePair("L Breast00", "L Breast03")],
         [BodyRegion.RightBreast] = [new BonePair("NPC R Breast", "NPC R Breast01"), new BonePair("R Breast00", "R Breast03")],
         // Schlongs of Skyrim and TNG: at rest the shaft reaches out in front and the scrotum hangs below where outfits shape the crotch
@@ -63,6 +67,10 @@ public static class RegionBones
         [BodyRegion.RightThigh] = [new BonePair("RLeg_Thigh", "RLeg_Calf")],
         [BodyRegion.LeftCalf] = [new BonePair("LLeg_Calf", "LLeg_Foot")],
         [BodyRegion.RightCalf] = [new BonePair("RLeg_Calf", "RLeg_Foot")],
+        [BodyRegion.LeftToes] = [new BoneSet(0, "LLeg_Toe1")],
+        [BodyRegion.RightToes] = [new BoneSet(0, "RLeg_Toe1")],
+        [BodyRegion.LeftHeel] = [new BoneSet(0, "LLeg_Foot")],
+        [BodyRegion.RightHeel] = [new BoneSet(0, "RLeg_Foot")],
         [BodyRegion.LeftBreast] = [new BonePair("Breast_L_00", "Breast_L_02"), new BonePair("Breast_CBP_L_00", "Breast_CBP_L_02")],
         [BodyRegion.RightBreast] = [new BonePair("Breast_R_00", "Breast_R_02"), new BonePair("Breast_CBP_R_00", "Breast_CBP_R_02")],
         [BodyRegion.Groin] = [new BoneSet(GenitalInset, "Penis_00", "Penis_Balls_01"), new BoneSet(0, "Pelvis")],
@@ -78,8 +86,8 @@ public static class RegionBones
     /// <returns>Null for a region on the body's middle.</returns>
     public static Func<string, bool>? OtherSide(GameCategory game, BodyRegion region)
     {
-        var right = region is BodyRegion.LeftShoulder or BodyRegion.LeftUpperArm or BodyRegion.LeftThigh or BodyRegion.LeftCalf;
-        var left = region is BodyRegion.RightShoulder or BodyRegion.RightUpperArm or BodyRegion.RightThigh or BodyRegion.RightCalf;
+        var right = region is BodyRegion.LeftShoulder or BodyRegion.LeftUpperArm or BodyRegion.LeftThigh or BodyRegion.LeftCalf or BodyRegion.LeftToes or BodyRegion.LeftHeel;
+        var left = region is BodyRegion.RightShoulder or BodyRegion.RightUpperArm or BodyRegion.RightThigh or BodyRegion.RightCalf or BodyRegion.RightToes or BodyRegion.RightHeel;
         if (!right && !left)
         {
             return null;
@@ -99,8 +107,8 @@ public static class RegionBones
     public static Func<System.Numerics.Vector3, bool>? OtherSideAt(BodyRegion region) => region switch
     {
         // the body's left is -x; within a unit of the middle, where the legs meet, cloth is either side's
-        BodyRegion.LeftShoulder or BodyRegion.LeftUpperArm or BodyRegion.LeftThigh or BodyRegion.LeftCalf => p => p.X > 1,
-        BodyRegion.RightShoulder or BodyRegion.RightUpperArm or BodyRegion.RightThigh or BodyRegion.RightCalf => p => p.X < -1,
+        BodyRegion.LeftShoulder or BodyRegion.LeftUpperArm or BodyRegion.LeftThigh or BodyRegion.LeftCalf or BodyRegion.LeftToes or BodyRegion.LeftHeel => p => p.X > 1,
+        BodyRegion.RightShoulder or BodyRegion.RightUpperArm or BodyRegion.RightThigh or BodyRegion.RightCalf or BodyRegion.RightToes or BodyRegion.RightHeel => p => p.X < -1,
         _ => null,
     };
 

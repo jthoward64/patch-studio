@@ -31,6 +31,18 @@ public enum BodyRegion
     /// <summary>The right calf, to the foot.</summary>
     RightCalf,
 
+    /// <summary>The left toes: rays start at the toe bone, framed upright, so an elevation of -90 casts straight down; along is ignored.</summary>
+    LeftToes,
+
+    /// <summary>The right toes, as <see cref="LeftToes"/>.</summary>
+    RightToes,
+
+    /// <summary>The left heel: rays start at the ankle bone, framed upright; along is ignored.</summary>
+    LeftHeel,
+
+    /// <summary>The right heel, as <see cref="LeftHeel"/>.</summary>
+    RightHeel,
+
     /// <summary>The left breast, from its root out toward the nipple; only where the skeleton has breast bones.</summary>
     LeftBreast,
 

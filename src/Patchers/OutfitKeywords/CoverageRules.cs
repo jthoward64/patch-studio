@@ -24,6 +24,9 @@ internal static class CoverageRules
     private static readonly CoverageCheck ButtSkin = new(new BodyPoint(BodyRegion.ButtSkin), new Aim(Elevation: 90), new Cone(), MaxDistance: 15);
     // close enough together across the rear that a thong's strip meets several and a string one or two
     private static readonly CoverageCheck RearDense = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(25, 31));
+    // straight down from the toes: a heeled shoe stands them on tiptoe, its toes below the ground by the heel's height
+    private static readonly CoverageCheck LeftToesDown = new(new BodyPoint(BodyRegion.LeftToes), new Aim(0, -90), new Cone(5, 5), MinDistance: 0, MaxDistance: 30);
+    private static readonly CoverageCheck RightToesDown = new(new BodyPoint(BodyRegion.RightToes), new Aim(0, -90), new Cone(5, 5), MinDistance: 0, MaxDistance: 30);
     private static readonly CoverageCheck Waist = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
     private static readonly CoverageCheck PelvisFront = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -20), new Cone(20, 9));
     private static readonly CoverageCheck PelvisBack = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(20, 9));
@@ -64,6 +67,8 @@ internal static class CoverageRules
         Male("AND_CoversAll_Male", Covered("body", Body, 0.95)),
         Male("AND_NearlyNaked_Male", Covered("body", Body, 0.01), Open("body", Body, 0.15), Open("genitals", MaleGenitals, 0.25)) with { Requires = BodyPieces },
         Male("AND_EffectivelyNaked_Male", Open("body", Body, 0.01), Open("genitals", MaleGenitals, 0.25)) with { Requires = BodyPieces },
+        .. Heels("SLA_BootsHeels", 1.5, 4),
+        .. Heels("SLA_KillerHeels", 4, double.PositiveInfinity),
         .. Pair("CoveredNipples", "ExposedNipples", ("left nipple", NippleLeft), ("right nipple", NippleRight)),
         .. Pair("CoveredNavel", "ExposedNavel", ("navel", Navel)),
         .. Pair("CoveredGenitals", "ExposedGenitals", 0.6, 0.25, MaleFemaleGender.Female, ("genitals", Genitals)),
@@ -80,6 +85,10 @@ internal static class CoverageRules
     private static CoverageTerm Open(string name, CoverageCheck check, double atMost = 0.5) => new(new CoverageShare(name, check), AtMost: atMost);
 
     private static CoverageRule Female(string keyword, params CoverageTerm[] terms) => new(keyword, MaleFemaleGender.Female, terms);
+
+    private static IEnumerable<CoverageRule> Heels(string keyword, double atLeast, double atMost) =>
+        from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
+        select new CoverageRule(keyword, sex, [new(new CoverageDistance("under the left toes", LeftToesDown), atLeast, atMost), new(new CoverageDistance("under the right toes", RightToesDown), atLeast, atMost)]);
 
     private static CoverageRule Male(string keyword, params CoverageTerm[] terms) => new(keyword, MaleFemaleGender.Male, terms);
 

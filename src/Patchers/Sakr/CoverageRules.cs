@@ -21,6 +21,10 @@ internal static class CoverageRules
     // close enough together across the rear that a thong's strip meets several and a string one or two
     private static readonly CoverageCheck RearDense = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(25, 31));
 
+    // straight down from the toes: a heeled shoe stands them on tiptoe, its toes below the ground by the heel's height
+    private static readonly CoverageCheck LeftToesDown = new(new BodyPoint(BodyRegion.LeftToes), new Aim(0, -90), new Cone(5, 5), MinDistance: 0, MaxDistance: 30);
+    private static readonly CoverageCheck RightToesDown = new(new BodyPoint(BodyRegion.RightToes), new Aim(0, -90), new Cone(5, 5), MinDistance: 0, MaxDistance: 30);
+
     // SAKR tags sheerness apart from shape
     private static readonly ClothFilter Worn = new(ClothOpacity.Any);
     private static readonly CoverageCheck ChestBack = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(180), new Cone(25, 9));
@@ -93,11 +97,16 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_pantyNormal", (sex, leg) => [.. Panty(sex, leg), Covered("buttocks", ButtSkin, 0.4, Worn)]),
         .. EitherLeg("sakr_kwd_pantyThong", (sex, leg) => [.. Panty(sex, leg), Open("buttocks", ButtSkin, 0.35, Worn), new(new CoverageShare("rear", RearDense, Worn), 0.12, 0.5)]),
         .. EitherLeg("sakr_kwd_pantyGString", (sex, leg) => [.. Panty(sex, leg), Open("buttocks", ButtSkin, 0.35, Worn), Open("rear", RearDense, 0.12, Worn)]),
+        .. Both("sakr_kwd_shoesHighHeels", _ => Heels(1.5, 4)),
+        .. Both("sakr_kwd_shoesKillerHeels", _ => Heels(4, double.PositiveInfinity)),
         .. EitherLeg("sakr_kwd_stockingsLong", (_, leg) => [Covered($"{leg.Name} low thigh stocking", AroundThigh(leg, 0.9f), 0.6, Stocking), Covered($"{leg.Name} calf stocking", AroundCalf(leg, 0.5f), 0.6, Stocking)]),
         .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg), Reaches(leg, 0.25, 1), Snug($"{leg.Name} mid thigh", AroundThigh(leg, 0.5f))]),
         .. EitherLeg("sakr_kwd_skirtTagTight", (_, leg) => [.. Skirt(leg), Reaches(leg, 0.15, 1), Snug($"{leg.Name} high thigh", AroundThigh(leg, 0.1f))]),
         .. Both("sakr_kwd_topTagTight", sex => [.. Front(sex), Covered("chest back", ChestBack), .. sex == MaleFemaleGender.Female ? [Snug("left breast", LeftBreast, TightOverBreasts), Snug("right breast", RightBreast, TightOverBreasts)] : new[] { Snug("chest front", ChestFront), Snug("chest back", ChestBack) }]),
     ];
+
+    private static CoverageTerm[] Heels(double atLeast, double atMost) =>
+        [new(new CoverageDistance("under the left toes", LeftToesDown, Worn), atLeast, atMost), new(new CoverageDistance("under the right toes", RightToesDown, Worn), atLeast, atMost)];
 
     private static CoverageTerm[] Bra(double atLeast, double atMost) =>
         [new(new CoverageShare("breasts", BreastSkin, Worn), atLeast, atMost), Open("belly", BellyFront, 0.2, Worn), Open("body", Body, 0.25, Worn)];

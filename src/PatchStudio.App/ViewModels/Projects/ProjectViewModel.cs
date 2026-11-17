@@ -168,6 +168,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Asks the view to drop the saved panel layout for the default one.</summary>
+    public ReactiveCommand<Unit, Unit> ResetLayout { get; } = ReactiveCommand.Create(() => { });
+
     /// <summary>Records actions as one undo step and replays the project.</summary>
     public ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> Act { get; }
 

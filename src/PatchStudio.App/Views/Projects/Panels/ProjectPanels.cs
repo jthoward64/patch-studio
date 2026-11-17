@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Dock.Model.Inpc.Controls;
+
+namespace PatchStudio.Views.Projects.Panels;
+
+// each panel's Context holds its view model
+
+/// <summary>The record list.</summary>
+internal sealed class RecordsPanel : Document;
+
+/// <summary>The Traits and suggestions for the selection.</summary>
+internal sealed class TraitsPanel : Tool;
+
+/// <summary>Direct changes to the selection.</summary>
+internal sealed class EditPanel : Tool;
+
+/// <summary>The focused record's fields across its layers.</summary>
+internal sealed class InspectorPanel : Tool;

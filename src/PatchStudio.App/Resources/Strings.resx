@@ -405,4 +405,7 @@
   <data name="PanelInspector" xml:space="preserve">
     <value>Inspector</value>
   </data>
+  <data name="MenuResetLayout" xml:space="preserve">
+    <value>Reset panel layout</value>
+  </data>
 </root>

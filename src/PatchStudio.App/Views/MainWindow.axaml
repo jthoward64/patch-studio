@@ -39,6 +39,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <MenuItem Header="{x:Static res:Strings.MenuView}">
         <MenuItem Header="{x:Static res:Strings.MenuUseBaseline}" ToggleType="CheckBox"
                   IsChecked="{Binding Project.UseBaseline, FallbackValue=True}" IsEnabled="{Binding Project, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem Header="{x:Static res:Strings.MenuResetLayout}" Command="{Binding Project.ResetLayout, FallbackValue={x:Null}}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuModlists}" Command="{Binding ManageModlists}" />
     </Menu>

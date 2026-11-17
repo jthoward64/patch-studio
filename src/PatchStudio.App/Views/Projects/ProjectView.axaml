@@ -6,6 +6,11 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Projects"
              xmlns:dock="using:Dock.Avalonia.Controls"
+             xmlns:panels="using:PatchStudio.Views.Projects.Panels"
+             xmlns:v="using:PatchStudio.Views.Projects"
+             xmlns:tv="using:PatchStudio.Views.Traits"
+             xmlns:ev="using:PatchStudio.Views.Editing"
+             xmlns:iv="using:PatchStudio.Views.Inspection"
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Projects.ProjectView"
              x:DataType="vm:ProjectViewModel">
@@ -32,7 +37,14 @@ SPDX-License-Identifier: GPL-3.0-only
           </ScrollViewer>
         </Expander>
       </StackPanel>
-      <dock:DockControl x:Name="Panels" InitializeFactory="True" InitializeLayout="True" />
+      <dock:DockControl x:Name="Panels" InitializeFactory="True" InitializeLayout="False">
+        <dock:DockControl.DataTemplates>
+          <DataTemplate DataType="panels:RecordsPanel"><v:RecordListView DataContext="{Binding Context}" /></DataTemplate>
+          <DataTemplate DataType="panels:TraitsPanel"><tv:TraitsView DataContext="{Binding Context}" /></DataTemplate>
+          <DataTemplate DataType="panels:EditPanel"><ev:ManualEditView DataContext="{Binding Context}" /></DataTemplate>
+          <DataTemplate DataType="panels:InspectorPanel"><iv:InspectorView DataContext="{Binding Context}" /></DataTemplate>
+        </dock:DockControl.DataTemplates>
+      </dock:DockControl>
     </DockPanel>
   </Border>
 </UserControl>

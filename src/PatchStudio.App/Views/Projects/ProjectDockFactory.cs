@@ -1,38 +1,53 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Avalonia.Controls;
-using Dock.Model.Avalonia;
-using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
 using Dock.Model.Core;
+using Dock.Model.Inpc;
+using Dock.Model.Inpc.Controls;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Projects;
-using PatchStudio.Views.Editing;
-using PatchStudio.Views.Inspection;
-using PatchStudio.Views.Traits;
+using PatchStudio.Views.Projects.Panels;
 
 namespace PatchStudio.Views.Projects;
 
 /// <summary>A project's panels: the record list as a document, Traits and editing beside it, the inspector below them.</summary>
-/// <remarks>Panel content is a template, so Dock can rebuild a view after moving it to another host.</remarks>
 internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
 {
+    /// <summary>The panels by id, as layouts name them.</summary>
+    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Edit", "Inspector"];
+
+    /// <summary>A new panel; null for an id no panel has.</summary>
+    public static IDockable? Panel(string id) => id switch
+    {
+        "Records" => new RecordsPanel { Id = id, Title = Strings.PanelRecords, CanClose = false },
+        "Traits" => new TraitsPanel { Id = id, Title = Strings.TraitsTitle, CanClose = false },
+        "Edit" => new EditPanel { Id = id, Title = Strings.EditTitle, CanClose = false },
+        "Inspector" => new InspectorPanel { Id = id, Title = Strings.PanelInspector, CanClose = false },
+        _ => null,
+    };
+
+    /// <summary>A root holding the layout's main dock.</summary>
+    public IRootDock Root(IDockable main)
+    {
+        var root = (RootDock)CreateRootDock();
+        root.Id = "Root";
+        root.IsCollapsable = false;
+        root.VisibleDockables = CreateList(main);
+        root.DefaultDockable = main;
+        root.ActiveDockable = main;
+        return root;
+    }
+
     public override IRootDock CreateLayout()
     {
-        var records = new Document { Id = "Records", Title = Strings.PanelRecords, CanClose = false, Content = View(() => new RecordListView { DataContext = project.Records }) };
-        var documents = new DocumentDock
-        {
-            Id = "Documents",
-            VisibleDockables = CreateList<IDockable>(records),
-            ActiveDockable = records,
-            Proportion = 0.56,
-        };
-        var traits = Panel("Traits", Strings.TraitsTitle, () => new TraitsView { DataContext = project.Traits });
-        var edit = Panel("Edit", Strings.EditTitle, () => new ManualEditView { DataContext = project.Editor });
-        var inspector = Panel("Inspector", Strings.PanelInspector, () => new InspectorView { DataContext = project.Inspector });
-        var actions = new ToolDock { Id = "Actions", Proportion = 0.6, VisibleDockables = CreateList<IDockable>(traits, edit), ActiveDockable = traits };
-        var details = new ToolDock { Id = "Details", Proportion = 0.4, VisibleDockables = CreateList<IDockable>(inspector), ActiveDockable = inspector };
+        var records = Panel("Records")!;
+        var documents = new DocumentDock { Id = "Documents", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.56 };
+        var traits = Panel("Traits")!;
+        var edit = Panel("Edit")!;
+        var inspector = Panel("Inspector")!;
+        var actions = new ToolDock { Id = "Actions", Proportion = 0.6, VisibleDockables = CreateList(traits, edit), ActiveDockable = traits };
+        var details = new ToolDock { Id = "Details", Proportion = 0.4, VisibleDockables = CreateList(inspector), ActiveDockable = inspector };
         var side = new ProportionalDock
         {
             Id = "Side",
@@ -47,16 +62,35 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             VisibleDockables = CreateList<IDockable>(documents, new ProportionalDockSplitter(), side),
             ActiveDockable = documents,
         };
-        var root = (RootDock)CreateRootDock();
-        root.Id = "Root";
-        root.IsCollapsable = false;
-        root.VisibleDockables = CreateList<IDockable>(main);
-        root.DefaultDockable = main;
-        root.ActiveDockable = main;
-        return root;
+        return Root(main);
     }
 
-    private static Tool Panel(string id, string title, Func<Control> view) => new() { Id = id, Title = title, CanClose = false, Content = View(view) };
+    // fresh or restored, each panel gets its view model
+    public override void InitLayout(IDockable layout)
+    {
+        base.InitLayout(layout);
+        foreach (var dockable in Dockables(layout))
+        {
+            dockable.Context = dockable switch
+            {
+                RecordsPanel => project.Records,
+                TraitsPanel => project.Traits,
+                EditPanel => project.Editor,
+                InspectorPanel => project.Inspector,
+                _ => dockable.Context,
+            };
+        }
+    }
 
-    private static Func<IServiceProvider, object> View(Func<Control> view) => _ => view();
+    /// <summary>Every dockable in the layout, floating windows included.</summary>
+    public static IEnumerable<IDockable> Dockables(IDockable dockable)
+    {
+        yield return dockable;
+        var children = (dockable as IDock)?.VisibleDockables ?? [];
+        var windows = (dockable as IRootDock)?.Windows?.Select(w => w.Layout).OfType<IDockable>() ?? [];
+        foreach (var child in children.Concat(windows).SelectMany(Dockables))
+        {
+            yield return child;
+        }
+    }
 }

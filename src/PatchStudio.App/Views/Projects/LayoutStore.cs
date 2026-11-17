@@ -1,0 +1,118 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Xml.Linq;
+using Dock.Model.Controls;
+using Dock.Model.Core;
+using Dock.Model.Inpc.Controls;
+using PatchStudio.Core.Modlists.Storage;
+
+namespace PatchStudio.Views.Projects;
+
+/// <summary>The user's panel layout, kept beside the modlists file as the tree of docks, splits and tabs.</summary>
+/// <remarks>
+/// Dock's objects are rebuilt through the factory rather than deserialized: their commands are made by their
+/// constructors, which deserializing skips. Floating windows and pinned panels are not kept; a layout missing a
+/// panel is dropped for the default.
+/// </remarks>
+internal static class LayoutStore
+{
+    private const int Version = 1;
+
+    private static string File => Path.Combine(Path.GetDirectoryName(ModlistStore.DefaultPath)!, "layout.xml");
+
+    /// <summary>The saved layout, rebuilt; null when there is none, it cannot be read, or it lacks a panel.</summary>
+    public static IRootDock? Load(ProjectDockFactory factory) => Safely(() =>
+    {
+        var root = XDocument.Load(File).Root;
+        if (root is null || (int?)root.Attribute("version") != Version || root.Elements().SingleOrDefault() is not { } main
+            || Build(main, factory) is not { } dock)
+        {
+            return null;
+        }
+        var layout = factory.Root(dock);
+        var panels = ProjectDockFactory.Dockables(layout).Select(d => d.Id).ToHashSet();
+        return ProjectDockFactory.PanelIds.All(panels.Contains) ? layout : null;
+    });
+
+    /// <returns>Whether the layout was saved.</returns>
+    public static bool Save(IRootDock layout) => Safely(() =>
+    {
+        if (layout.VisibleDockables is not [var main])
+        {
+            return false;
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(File)!);
+        new XDocument(new XElement("layout", new XAttribute("version", Version), Describe(main))).Save(File);
+        return true;
+    });
+
+    public static void Forget() => System.IO.File.Delete(File);
+
+    private static XElement Describe(IDockable dockable) => dockable switch
+    {
+        IProportionalDockSplitter => new XElement("splitter"),
+        IProportionalDock dock => Dock("split", dock, new XAttribute("orientation", dock.Orientation)),
+        IToolDock dock => Dock("tools", dock),
+        IDocumentDock dock => Dock("documents", dock),
+        _ => new XElement("panel", new XAttribute("id", dockable.Id)),
+    };
+
+    private static XElement Dock(string name, IDock dock, params XAttribute[] more) =>
+        new(
+            name,
+            new XAttribute("id", dock.Id),
+            new XAttribute("proportion", dock.Proportion.ToString(CultureInfo.InvariantCulture)),
+            dock.ActiveDockable is { } active ? new XAttribute("active", active.Id) : null,
+            more,
+            (dock.VisibleDockables ?? []).Select(Describe));
+
+    private static IDockable? Build(XElement e, ProjectDockFactory factory)
+    {
+        if (e.Name.LocalName == "panel")
+        {
+            return ProjectDockFactory.Panel((string?)e.Attribute("id") ?? "");
+        }
+        if (e.Name.LocalName == "splitter")
+        {
+            return new ProportionalDockSplitter();
+        }
+        IDock? dock = e.Name.LocalName switch
+        {
+            "split" => new ProportionalDock { Orientation = Enum.TryParse<Orientation>((string?)e.Attribute("orientation"), out var o) ? o : Orientation.Horizontal },
+            "tools" => new ToolDock(),
+            "documents" => new DocumentDock(),
+            _ => null,
+        };
+        if (dock is null)
+        {
+            return null;
+        }
+        dock.Id = (string?)e.Attribute("id") ?? "";
+        dock.Proportion = double.TryParse((string?)e.Attribute("proportion"), NumberStyles.Float, CultureInfo.InvariantCulture, out var p) ? p : double.NaN;
+        var children = e.Elements().Select(c => Build(c, factory)).ToList();
+        if (children.Any(c => c is null))
+        {
+            return null;
+        }
+        dock.VisibleDockables = factory.CreateList([.. children.OfType<IDockable>()]);
+        dock.ActiveDockable = children.OfType<IDockable>().FirstOrDefault(c => c.Id == (string?)e.Attribute("active")) ?? children.OfType<IDockable>().FirstOrDefault();
+        return dock;
+    }
+
+    // a layout is a convenience: failing to read or write one must never stop the app
+    [SuppressMessage("Design", "CA1031", Justification = "Any failure to read or write a layout falls back to the default one")]
+    private static T? Safely<T>(Func<T> act)
+    {
+        try
+        {
+            return act();
+        }
+        catch (Exception)
+        {
+            return default;
+        }
+    }
+}

@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
 using static PatchStudio.Patchers.Kit.BodyChecks;
 using static PatchStudio.Patchers.Kit.Garments;
@@ -31,8 +33,13 @@ internal static class CoverageRules
     // the buttocks' skin this covered is all of it, the bottom not showing
     private const double ButtocksCovered = 0.8;
 
-    // the armor layer: pieces of armor rather than clothes
-    private static readonly string[] Armor = ["ObjectTypeArmor"];
+    // the armor layer, by the record: the game's armor keyword, or a piece in armor slots that leaves the body's to clothes
+    private static readonly RecordTest[] ArmorRecords = [RecordTest.AnyKeyword("ObjectTypeArmor"), new("in armor slots, not the body's", InArmorSlots)];
+
+    private const BipedObjectFlag ArmorSlots = BipedObjectFlag.TorsoArmor | BipedObjectFlag.LeftArmArmor | BipedObjectFlag.RightArmArmor | BipedObjectFlag.LeftLegArmor | BipedObjectFlag.RightLegArmor;
+
+    // or by its shape: outerwear, standing well off the chest, as jackets, vests and plate carriers do and fitted clothes do not
+    private static readonly CoverageTerm[] Outerwear = [Covered("chest", ChestSkin, 0.3, Worn), OffSkin("chest", ChestSkin, 1, double.PositiveInfinity)];
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
@@ -55,13 +62,13 @@ internal static class CoverageRules
         Male("sakr_kwd_topSmallCoverage_MALE", [Covered("chest front", ChestFront, 0.1), Open("chest front", ChestFront, 0.5)]),
         Male("sakr_kwd_topTagFrontTorso_MALE", [Covered("chest front", ChestFront, 0.8), Open("chest back", ChestBack, 0.2)]),
         // armor pieces: most of the upper body, the breasts only, or barely the nipples
-        .. Both("sakr_kwd_armorTopFull", sex => [.. Front(sex), Covered("chest back", ChestBack, 0.8), Covered("belly", BellyFront, 0.6)], Armor),
-        .. Both("sakr_kwd_armorTopBreast", sex => [.. Front(sex), Open("belly", BellyFront, 0.3)], Armor),
-        .. Both("sakr_kwd_armorTopLewd", sex => sex == MaleFemaleGender.Female ? [Within(new CoverageShare("breasts", BreastSkin, Worn), 0.05, 0.4)] : [Covered("chest front", ChestFront, 0.05), Open("chest front", ChestFront, 0.4)], Armor),
+        .. ArmorTop("sakr_kwd_armorTopFull", sex => [.. Front(sex), Covered("chest back", ChestBack, 0.8), Covered("belly", BellyFront, 0.6)]),
+        .. ArmorTop("sakr_kwd_armorTopBreast", sex => [.. Front(sex), Open("belly", BellyFront, 0.3)]),
+        .. ArmorTop("sakr_kwd_armorTopLewd", sex => sex == MaleFemaleGender.Female ? [Within(new CoverageShare("breasts", BreastSkin, Worn), 0.05, 0.4)] : [Covered("chest front", ChestFront, 0.05), Open("chest front", ChestFront, 0.4)]),
         // most of the legs, the butt and groin only, or barely the groin
-        .. EitherLeg("sakr_kwd_armorBottomFull", (_, leg) => [Within(leg.Hem(Worn), 0.5, 1)], Armor),
-        .. EitherLeg("sakr_kwd_armorBottomButt", (sex, leg) => [Covered("crotch", Genitals(sex), 0.6), Covered("rear", Rear, 0.8), Within(leg.Hem(Worn), 0, 0.3)], Armor),
-        .. EitherLeg("sakr_kwd_armorBottomLewd", (sex, leg) => [Covered("crotch", Genitals(sex), 0.3), Open("buttocks", ButtSkin, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15)], Armor),
+        .. ArmorBottom("sakr_kwd_armorBottomFull", (_, leg) => [Within(leg.Hem(Worn), 0.5, 1)]),
+        .. ArmorBottom("sakr_kwd_armorBottomButt", (sex, leg) => [Covered("crotch", Genitals(sex), 0.6), Covered("rear", Rear, 0.8), Within(leg.Hem(Worn), 0, 0.3)]),
+        .. ArmorBottom("sakr_kwd_armorBottomLewd", (sex, leg) => [Covered("crotch", Genitals(sex), 0.3), Open("buttocks", ButtSkin, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15)]),
         // as SAKR describes them: long to the knee or below; shorts bare much of the thigh but cover the buttocks; hot pants
         // so short the bottom of the buttocks shows; the hem in steps of 0.1 from 0.05, the knee at 0.5
         .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.45, 1)]),
@@ -101,16 +108,25 @@ internal static class CoverageRules
     private static CoverageRule Male(string keyword, CoverageTerm[] terms) => new(keyword, MaleFemaleGender.Male, terms);
 
     // either leg decides; the other's measurements are given beside it, so a mismatch shows
-    private static IEnumerable<CoverageRule> EitherLeg(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms, IReadOnlyList<string>? requires = null) =>
+    private static IEnumerable<CoverageRule> EitherLeg(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms, RecordTest? requires = null) =>
         from pair in Leg.Both
         from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
         where Catalogued.Contains(Sexed(keyword, sex))
         select new CoverageRule(Sexed(keyword, sex), sex, terms(sex, pair.Measured), requires, terms(sex, pair.Other));
 
-    private static IEnumerable<CoverageRule> Both(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms, IReadOnlyList<string>? requires = null) =>
+    private static IEnumerable<CoverageRule> Both(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms, RecordTest? requires = null) =>
         from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
         where Catalogued.Contains(Sexed(keyword, sex))
         select new CoverageRule(Sexed(keyword, sex), sex, terms(sex), requires);
+
+    private static IEnumerable<CoverageRule> ArmorTop(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms) =>
+        [.. ArmorRecords.SelectMany(test => Both(keyword, terms, test)), .. Both(keyword, sex => [.. terms(sex), .. Outerwear])];
+
+    private static IEnumerable<CoverageRule> ArmorBottom(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms) =>
+        ArmorRecords.SelectMany(test => EitherLeg(keyword, terms, test));
+
+    private static bool InArmorSlots(IRecordContext record) =>
+        record.Record is IArmorGetter { BipedBodyTemplate.FirstPersonFlags: var slots } && (slots & ArmorSlots) != 0 && !slots.HasFlag(BipedObjectFlag.Body);
 
     private static CoverageTerm[] KneeHigh(Leg leg) =>
         [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6, Stocking), Open("between thighs", BetweenThighs, 0.3, Worn)];

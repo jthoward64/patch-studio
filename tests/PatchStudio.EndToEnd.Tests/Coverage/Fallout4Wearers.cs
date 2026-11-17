@@ -17,11 +17,15 @@ internal static class Fallout4Wearers
 {
     private const string Assets = @"Actors\Character\CharacterAssets\";
 
-    /// <summary>A bikini bottom, a crop top with skirt and stockings, and leggings, in the order <see cref="Open"/> returns their armors.</summary>
+    /// <summary>A halter bikini, a crop top with skirt and stockings, and leggings, in the order <c>Open</c> returns their armors.</summary>
     public static readonly string[] Meshes = ["bathingsuit/BathingSuit01.nif", "highschool/FOutfit.nif", "leggings/leggings.nif"];
 
     // a game folder whose meshes all sit in plugin-named archives, as the game ships them
-    public static (ProjectSession Session, IReadOnlyList<FormKey> Armors) Open(TempTree tree, string body, string skeleton, params string[] keywords)
+    public static (ProjectSession Session, IReadOnlyList<FormKey> Armors) Open(TempTree tree, string body, string skeleton, params string[] keywords) =>
+        Open(tree, body, skeleton, null, keywords);
+
+    // as above, each outfit taking the biped slots given for it, in the order of Meshes
+    public static (ProjectSession Session, IReadOnlyList<FormKey> Armors) Open(TempTree tree, string body, string skeleton, BipedObjectFlag[]? slots, params string[] keywords)
     {
         tree.Dir("game/Data");
         var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
@@ -45,7 +49,7 @@ internal static class Fallout4Wearers
             ("Meshes/" + (Assets + "skeleton.nif").Replace('\\', '/'), TestAssets.Read($"fallout4/skeletons/{skeleton}/skeleton.nif")),
         ]);
         var outfits = new Fallout4Mod(ModKey.FromFileName("Outfits.esp"), Fallout4Release.Fallout4);
-        List<FormKey> armors = [.. Meshes.Select(mesh => Outfit(outfits, race, mesh).FormKey)];
+        List<FormKey> armors = [.. Meshes.Select((mesh, i) => Outfit(outfits, race, mesh, slots?[i]).FormKey)];
         outfits.WriteToBinary(tree.Path("game/Data/Outfits.esp"));
         TestBa2.Write(tree.Path("game/Data/Outfits - Main.ba2"), [.. Meshes.Select(m => ($"Meshes/test/{m}", TestAssets.Read($"fallout4/outfits/{m}")))]);
         var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Outfits.esp\n")));
@@ -53,7 +57,7 @@ internal static class Fallout4Wearers
         return (session, armors);
     }
 
-    private static Armor Outfit(Fallout4Mod mod, Race race, string mesh)
+    private static Armor Outfit(Fallout4Mod mod, Race race, string mesh, BipedObjectFlag? slots)
     {
         var name = mesh.Replace('/', '_').Replace(".nif", "", StringComparison.Ordinal);
         var addon = mod.ArmorAddons.AddNew(name + "AA");
@@ -62,6 +66,10 @@ internal static class Fallout4Wearers
         var armor = mod.Armors.AddNew(name);
         armor.Race.SetTo(race);
         armor.Armatures.Add(Wearing(addon));
+        if (slots is { } flags)
+        {
+            armor.BipedBodyTemplate = new BipedBodyTemplate { FirstPersonFlags = flags };
+        }
         return armor;
     }
 

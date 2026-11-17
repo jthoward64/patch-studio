@@ -39,7 +39,7 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
             foreach (var rule in sexRules)
             {
                 if (trait(rule.Keyword) is not { } name || suggested.Contains(name) || dismissed.Contains(name) || record.HasKeyword(rule.Keyword)
-                    || (rule.Requires is { Count: > 0 } requires && !requires.Any(record.HasKeyword)))
+                    || rule.Requires?.Holds(record) == false)
                 {
                     continue;
                 }
@@ -48,7 +48,8 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 {
                     suggested.Add(name);
                     var also = (rule.Reported ?? []).Select(t => t.Measure.Describe(t.Measure.Value(readings))).ToList();
-                    yield return new Suggestion(name, string.Join(", ", values.Select(v => v.Term.Measure.Describe(v.Value))) + (also.Count > 0 ? $" (also: {string.Join(", ", also)})" : ""), sexRules.Key);
+                    var reasons = values.Select(v => v.Term.Measure.Describe(v.Value)).Prepend(rule.Requires?.Description).OfType<string>();
+                    yield return new Suggestion(name, string.Join(", ", reasons) + (also.Count > 0 ? $" (also: {string.Join(", ", also)})" : ""), sexRules.Key);
                 }
             }
         }

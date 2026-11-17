@@ -104,14 +104,14 @@ internal static class AndRules
     private static string Suffixed(string keyword, string suffix) =>
         keyword.EndsWith("_Male", StringComparison.Ordinal) ? keyword[..^5] + suffix + "_Male" : keyword + suffix;
 
-    private static IEnumerable<CoverageRule> ForEach(string female, string male, Func<MaleFemaleGender, CoverageTerm[]> terms, IReadOnlyList<string>? requires = null) =>
+    private static IEnumerable<CoverageRule> ForEach(string female, string male, Func<MaleFemaleGender, CoverageTerm[]> terms, RecordTest? requires = null) =>
         [Female(female, terms(MaleFemaleGender.Female), requires), Male(male, terms(MaleFemaleGender.Male), requires)];
 
     // risk by how close to straight under the curtain skin shows: rings of 5, 10 and 20 degrees
     private static IEnumerable<CoverageRule> Flash(string part, BodyPoint origin, Aim aim, string[] curtains) =>
         from sex in Sexes
         let male = sex == MaleFemaleGender.Male ? "_Male" : ""
-        let requires = curtains.Select(c => c + male).ToArray()
+        let requires = RecordTest.AnyKeyword([.. curtains.Select(c => c + male)])
         from rule in new (string Level, CoverageTerm[] Terms)[]
         {
             ("Ultra", new[] { Open("5 degrees", FlashRing(origin, aim, 5), 0.2) }),

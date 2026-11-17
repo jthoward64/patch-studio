@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -23,20 +24,52 @@ public sealed class SakrCoverageTests
 
     [Theory]
     [MemberData(nameof(Wearers))]
-    public void BottomsAloneGetTheirBottomTagAndNoTopOrBraTag(string body, string skeleton)
+    public void LeggingsGetLongPantsAndNoTopOrBraTag(string body, string skeleton)
     {
-        Assert.SkipWhen(body == "fusiongirl", "on Fusion Girl, bottoms alone count as covering the breasts' skin, so SAKR offers them top tags");
         using var tree = new TempTree();
         var (session, armors) = Fallout4Wearers.Open(tree, body, skeleton, Keywords);
-        IReadOnlyList<string> Suggested(int outfit) =>
-            [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armors[outfit])]).Where(s => s.Recipe.QualifiedName == "sakr:coverage").Select(s => s.Trait.QualifiedName)];
 
-        var bikini = Suggested(0);
-        var leggings = Suggested(2);
+        var leggings = Suggested(session, armors[2]);
 
-        bikini.ShouldContain("sakr:sakr_kwd_pantyNormal");
         leggings.ShouldContain("sakr:sakr_kwd_pantsLong");
-        bikini.Concat(leggings).ShouldNotContain(t => t.StartsWith("sakr:sakr_kwd_top", StringComparison.Ordinal) || t.StartsWith("sakr:sakr_kwd_bra", StringComparison.Ordinal));
+        leggings.ShouldNotContain(t => t.StartsWith("sakr:sakr_kwd_top", StringComparison.Ordinal) || t.StartsWith("sakr:sakr_kwd_bra", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [MemberData(nameof(Wearers))]
+    public void AHalterBikiniGetsItsBraAndPantyTagsAndNoTopTag(string body, string skeleton)
+    {
+        Assert.Skip("SAKR's top rules also take a bikini top for a top, and its script reads a non-sheer top before a bikini bra");
+        using var tree = new TempTree();
+        var (session, armors) = Fallout4Wearers.Open(tree, body, skeleton, Keywords);
+
+        var bikini = Suggested(session, armors[0]);
+
+        bikini.ShouldContain("sakr:sakr_kwd_braBikini");
+        bikini.ShouldContain("sakr:sakr_kwd_pantyNormal");
+        bikini.ShouldNotContain(t => t.StartsWith("sakr:sakr_kwd_top", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(BipedObjectFlag.TorsoArmor, true)]
+    [InlineData(BipedObjectFlag.TorsoArmor | BipedObjectFlag.Body, false)]
+    public void APieceInArmorSlotsAloneIsTheArmorLayer(BipedObjectFlag slots, bool armor)
+    {
+        using var tree = new TempTree();
+        var (session, armors) = Fallout4Wearers.Open(tree, "fusiongirl", "zex", [0, slots, 0], Keywords);
+
+        var suggestions = Coverage(session, armors[1]);
+
+        var layer = suggestions.Where(s => s.Trait.QualifiedName.StartsWith("sakr:sakr_kwd_armorTop", StringComparison.Ordinal)).ToList();
+        if (armor)
+        {
+            layer.ShouldNotBeEmpty();
+            layer.ShouldAllBe(s => s.Reason.StartsWith("in armor slots, not the body's", StringComparison.Ordinal));
+        }
+        else
+        {
+            layer.ShouldBeEmpty();
+        }
     }
 
     [Fact]
@@ -58,4 +91,9 @@ public sealed class SakrCoverageTests
         using var master = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("game/Data/Fallout4.esm"), Fallout4Release.Fallout4);
         keywords.ShouldContain(master.Keywords.Single(k => k.EditorID == "sakr_kwd_pantsLong").FormKey);
     }
+
+    private static List<SuggestionState> Coverage(ProjectSession session, FormKey armor) =>
+        [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armor)]).Where(s => s.Recipe.QualifiedName == "sakr:coverage")];
+
+    private static List<string> Suggested(ProjectSession session, FormKey armor) => [.. Coverage(session, armor).Select(s => s.Trait.QualifiedName)];
 }

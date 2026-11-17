@@ -47,13 +47,13 @@ public sealed class CoverageRecipeTests
     }
 
     [Fact]
-    public void ARuleThatRequiresAKeywordWaitsForIt()
+    public void ARuleThatRequiresAKeywordWaitsForItAndSaysItHasIt()
     {
         var coverage = new FakeCoverage { [Front] = 1, [Back] = 0 };
-        var rule = Top with { Requires = ["Curtain"] };
+        var rule = Top with { Requires = RecordTest.AnyKeyword("Curtain", "Cape") };
 
         Recipe(coverage, [rule]).Suggest(Armor(), new HashSet<string>()).ShouldBeEmpty();
-        Recipe(coverage, [rule]).Suggest(Armor("Curtain"), new HashSet<string>()).ShouldHaveSingleItem();
+        Recipe(coverage, [rule]).Suggest(Armor("Curtain"), new HashSet<string>()).ShouldHaveSingleItem().Reason.ShouldBe("Curtain or Cape, front 100% covered, back 0% covered");
     }
 
     [Fact]

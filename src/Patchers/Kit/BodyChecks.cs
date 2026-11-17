@@ -18,6 +18,9 @@ public static class BodyChecks
     /// <summary>Straight out from the underside of the breasts.</summary>
     public static CoverageCheck BreastUnderSkin { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Down));
 
+    /// <summary>Straight out from the chest's skin, front, sides and back, but not the breasts'.</summary>
+    public static CoverageCheck ChestSkin { get; } = Skin(new SkinArea(BodyPart.Chest));
+
     /// <summary>Straight out from the buttocks' skin.</summary>
     public static CoverageCheck ButtSkin { get; } = Skin(new SkinArea(BodyPart.Butt));
 

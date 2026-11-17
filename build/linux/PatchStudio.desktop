@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PatchStudio
+Comment=Hand-author patches to Skyrim and Fallout 4 armor and weapons
+Exec=PatchStudio
+Icon=patchstudio
+Categories=Utility;
+Terminal=false

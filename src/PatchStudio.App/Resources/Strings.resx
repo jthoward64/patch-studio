@@ -417,6 +417,15 @@
   <data name="ExportZip" xml:space="preserve">
     <value>As one .zip archive</value>
   </data>
+  <data name="ExportModFolder" xml:space="preserve">
+    <value>Into a mod folder</value>
+  </data>
+  <data name="ExportModFolderZip" xml:space="preserve">
+    <value>A mod manager does not read a mod's files from an archive in its folder. Export loose files into a mod folder.</value>
+  </data>
+  <data name="ExportModFolderPresets" xml:space="preserve">
+    <value>Several presets each write into a folder of their own, which a mod manager does not read inside a mod. Export one preset into a mod folder.</value>
+  </data>
   <data name="ExportPresetHeader" xml:space="preserve">
     <value>{0}:</value>
   </data>

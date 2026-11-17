@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.IO.Compression;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
@@ -50,7 +51,7 @@ public static class ExportRun
     }
 
     /// <summary>Lists the files a folder export wrote, so the next export to that folder removes those it no longer writes.</summary>
-    public const string Manifest = ".patchstudio-export";
+    public const string Manifest = ExportedMods.Marker;
 
     // only files an earlier export listed are removed, never anything else in the folder
     private static void ReplaceManifest(string folder, IReadOnlyList<string> written)

@@ -13,8 +13,14 @@ namespace PatchStudio.Core.Modlists;
 /// <param name="PluginsFile">The <c>plugins.txt</c> giving the load order.</param>
 /// <param name="ManagedRoots">Folders a mod manager deploys from; symlinks into them are deployed copies, not data of their own.</param>
 /// <param name="IniFiles">The game's INI files, lowest priority first; some may not exist.</param>
+/// <param name="ModsDirectory">The mod manager's folder of mods, when the data comes from one.</param>
 public sealed record DataSource(
-    GameRelease Release, IReadOnlyList<DataLayer> Layers, string PluginsFile, IReadOnlyList<string> ManagedRoots, IReadOnlyList<string> IniFiles)
+    GameRelease Release,
+    IReadOnlyList<DataLayer> Layers,
+    string PluginsFile,
+    IReadOnlyList<string> ManagedRoots,
+    IReadOnlyList<string> IniFiles,
+    string? ModsDirectory = null)
 {
     /// <summary>The game's install folder, holding its <c>Data</c> folder.</summary>
     public string GameDirectory => Path.GetDirectoryName(Layers[0].Root)!;

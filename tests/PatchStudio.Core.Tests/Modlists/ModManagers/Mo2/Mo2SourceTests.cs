@@ -81,6 +81,20 @@ public sealed class Mo2SourceTests
     }
 
     [Fact]
+    public void LeavesOutAModPatchStudioExportedIntoAndKnowsTheModsFolder()
+    {
+        using var tree = new TempTree();
+        var ini = TestMo2.Instance(tree, "+Patch\n+Armor\n");
+        tree.Dir("MO2/mods/Armor");
+        tree.File($"MO2/mods/Patch/{ExportedMods.Marker}", "Patch.esp\n");
+
+        var source = Mo2Source.FromInstance(ini, "P");
+
+        source.Mods.Select(l => l.Name).ShouldBe(["Armor"]);
+        source.ModsDirectory.ShouldBe(tree.Path("MO2/mods"));
+    }
+
+    [Fact]
     public void LocalSettingsUseTheProfileInis()
     {
         using var tree = new TempTree();

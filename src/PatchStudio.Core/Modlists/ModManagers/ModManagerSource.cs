@@ -7,7 +7,7 @@ namespace PatchStudio.Core.Modlists.ModManagers;
 
 internal static class ModManagerSource
 {
-    /// <summary>The game's data, then the profile's enabled mods lowest priority first, then overwrite.</summary>
+    /// <summary>The game's data, then the profile's enabled mods lowest priority first, then overwrite; a mod PatchStudio exported into is left out.</summary>
     public static DataSource Build(ModManagerProfile profile, IModManagerRules rules)
     {
         var folders = ModFolders(profile.ModsDirectory);
@@ -16,7 +16,7 @@ internal static class ModManagerSource
         {
             var exact = Path.Combine(profile.ModsDirectory, mod.Name);
             var root = Directory.Exists(exact) ? exact : folders.GetValueOrDefault(mod.Name);
-            if (mod.Enabled && root is not null && !rules.IgnoresFolder(Path.GetFileName(root)))
+            if (mod.Enabled && root is not null && !rules.IgnoresFolder(Path.GetFileName(root)) && !ExportedMods.IsExport(root))
             {
                 layers.Add(new DataLayer(DataLayerKind.Mod, root, rules.Metadata(mod.Name, root), rules.ModMap(mod.Name)));
             }
@@ -34,7 +34,8 @@ internal static class ModManagerSource
             layers,
             profile.PluginsFile,
             managed,
-            GameIniFiles.Find(profile.Release, profile.GameDirectory, profile.IniDirectory));
+            GameIniFiles.Find(profile.Release, profile.GameDirectory, profile.IniDirectory),
+            profile.ModsDirectory);
     }
 
     private static Dictionary<string, string> ModFolders(string modsDirectory)

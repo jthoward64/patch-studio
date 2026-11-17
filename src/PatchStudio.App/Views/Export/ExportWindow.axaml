@@ -32,6 +32,8 @@ SPDX-License-Identifier: GPL-3.0-only
       <StackPanel Spacing="4">
         <TextBlock Text="{x:Static res:Strings.ExportFolder}" Opacity="0.7" />
         <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportModFolder}" Command="{Binding UseModFolder}" Margin="8,0,0,0"
+                  IsVisible="{Binding HasModsDirectory}" ToolTip.Tip="{Binding ModsDirectory}" />
           <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Browse}" Command="{Binding Browse}" Margin="8,0,0,0" />
           <TextBox Text="{Binding Folder}" AutomationProperties.Name="{x:Static res:Strings.ExportFolder}" />
         </DockPanel>
@@ -41,6 +43,8 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ExportName}" />
       </StackPanel>
       <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" />
+      <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" Foreground="{DynamicResource SemiColorWarning}"
+                 IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <Border Classes="card" Padding="10,8">
         <ItemsControl ItemsSource="{Binding Plan.Lines}">
           <ItemsControl.ItemTemplate>

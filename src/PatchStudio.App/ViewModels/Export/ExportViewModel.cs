@@ -23,6 +23,7 @@ internal sealed class ExportViewModel : ReactiveObject
         _session = session;
         Folder = folder;
         Name = name;
+        ModsDirectory = session.Records.Data.Source.ModsDirectory;
         Presets = [.. ExportPresets.BuiltIn.Select((p, i) => new PresetChoice(p, i == 0))];
         var plans = Presets.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
             .Select(_ => Chosen())
@@ -30,7 +31,10 @@ internal sealed class ExportViewModel : ReactiveObject
         Observable.Switch(plans)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(p => Plan = p, e => Plan = new PlanSummary([e.Message], false));
-        var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, (f, n, p) => f.Length > 0 && n.Length > 0 && p.CanWrite);
+        Presets.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
+            .CombineLatest(this.WhenAnyValue(e => e.Folder, e => e.Zip, (folder, zip) => (folder, zip)), (_, target) => ModFolderWarning(target.folder, target.zip, Chosen().Count))
+            .Subscribe(w => Warning = w);
+        var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, (f, n, p, w) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, e.Message), []));
         Browse = ReactiveCommand.CreateFromTask(async () =>
@@ -40,8 +44,27 @@ internal sealed class ExportViewModel : ReactiveObject
                 Folder = picked;
             }
         });
+        UseModFolder = ReactiveCommand.Create(() =>
+        {
+            (Folder, Zip) = (Path.Combine(ModsDirectory!, Name), false);
+        });
         Close = ReactiveCommand.Create(() => { });
     }
+
+    /// <summary>The mod manager's folder of mods; null when the modlist does not come from one.</summary>
+    public string? ModsDirectory { get; }
+
+    public bool HasModsDirectory => ModsDirectory is not null;
+
+    /// <summary>Why the export cannot go where it is pointed.</summary>
+    public string? Warning
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Points the export at a mod of the export's name in the mod manager's folder of mods.</summary>
+    public ReactiveCommand<Unit, Unit> UseModFolder { get; }
 
     /// <summary>Every preset, those to write checked.</summary>
     public IReadOnlyList<PresetChoice> Presets { get; }
@@ -91,6 +114,17 @@ internal sealed class ExportViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> Browse { get; }
 
     public ReactiveCommand<Unit, Unit> Close { get; }
+
+    // a mod manager reads a mod's files from its folder, not from an archive or a folder per preset inside it
+    private string? ModFolderWarning(string folder, bool zip, int presets)
+    {
+        if (ModsDirectory is null || folder.Length == 0
+            || !string.Equals(Path.GetDirectoryName(Path.GetFullPath(Path.TrimEndingDirectorySeparator(folder))), Path.GetFullPath(Path.TrimEndingDirectorySeparator(ModsDirectory)), StringComparison.Ordinal))
+        {
+            return null;
+        }
+        return zip ? Strings.ExportModFolderZip : presets > 1 ? Strings.ExportModFolderPresets : null;
+    }
 
     private List<ExportPreset> Chosen() => [.. Presets.Where(c => c.IsChecked).Select(c => c.Preset)];
 

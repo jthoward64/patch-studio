@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 
 namespace PatchStudio.Core.Patching;
@@ -10,7 +11,8 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Trait">The suggested Trait.</param>
 /// <param name="Records">The selected records it is suggested for.</param>
 /// <param name="Reason">Why, for the first of those records.</param>
-public sealed record SuggestionState(SessionRecipe Recipe, SessionTrait Trait, IReadOnlyList<FormKey> Records, string Reason);
+/// <param name="Sex">Whose meshes it was measured on; null when it does not depend on them.</param>
+public sealed record SuggestionState(SessionRecipe Recipe, SessionTrait Trait, IReadOnlyList<FormKey> Records, string Reason, MaleFemaleGender? Sex = null);
 
 public static class SuggestionStates
 {
@@ -24,7 +26,8 @@ public static class SuggestionStates
         var states = new List<SuggestionState>();
         foreach (var recipe in sessions.Recipes)
         {
-            var byTrait = new Dictionary<string, (SessionTrait Trait, List<FormKey> Records, string Reason)>(StringComparer.Ordinal);
+            // a suggestion from the women's meshes and one from the men's are separate rows
+            var byTrait = new Dictionary<(string Trait, MaleFemaleGender? Sex), (SessionTrait Trait, List<FormKey> Records, string Reason)>();
             foreach (var record in records)
             {
                 var applied = replay.Traits.GetValueOrDefault(record.FormKey) ?? new Dictionary<string, string?>();
@@ -37,14 +40,14 @@ public static class SuggestionStates
                     {
                         continue;
                     }
-                    if (!byTrait.TryGetValue(suggestion.Trait, out var entry))
+                    if (!byTrait.TryGetValue((suggestion.Trait, suggestion.Sex), out var entry))
                     {
-                        byTrait[suggestion.Trait] = entry = (trait, [], suggestion.Reason);
+                        byTrait[(suggestion.Trait, suggestion.Sex)] = entry = (trait, [], suggestion.Reason);
                     }
                     entry.Records.Add(record.FormKey);
                 }
             }
-            states.AddRange(byTrait.Values.Select(e => new SuggestionState(recipe, e.Trait, e.Records, e.Reason)));
+            states.AddRange(byTrait.Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex)));
         }
         return states;
     }

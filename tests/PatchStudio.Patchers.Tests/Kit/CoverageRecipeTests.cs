@@ -29,7 +29,7 @@ public sealed class CoverageRecipeTests
     {
         var suggestions = Recipe(new FakeCoverage { [Front] = 1, [Back] = 0.25 }, [Top]).Suggest(Armor(), new HashSet<string>()).ToList();
 
-        suggestions.ShouldBe([new Suggestion("test:Top", "front 100% covered, back 25% covered")]);
+        suggestions.ShouldBe([new Suggestion("test:Top", "front 100% covered, back 25% covered", MaleFemaleGender.Female)]);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class CoverageRecipeTests
 
         var suggestions = Recipe(coverage, [left, right]).Suggest(Armor(), new HashSet<string>()).ToList();
 
-        suggestions.ShouldBe([new Suggestion("test:Top", "front 100% covered, back 25% covered (also: other 25% covered)")]);
+        suggestions.ShouldBe([new Suggestion("test:Top", "front 100% covered, back 25% covered (also: other 25% covered)", MaleFemaleGender.Female)]);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class CoverageRecipeTests
 
         var suggestions = Recipe(new FakeCoverage { [Front] = 1, [Back] = 0.75, [Low] = 0.25 }, [rule]).Suggest(Armor(), new HashSet<string>()).ToList();
 
-        suggestions.ShouldBe([new Suggestion("test:Skirt", "leg 50% of the way down covered")]);
+        suggestions.ShouldBe([new Suggestion("test:Skirt", "leg 50% of the way down covered", MaleFemaleGender.Female)]);
     }
 
     [Fact]

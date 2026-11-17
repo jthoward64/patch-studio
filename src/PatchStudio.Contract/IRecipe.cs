@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins.Records;
+
 namespace PatchStudio.Contract;
 
 /// <param name="Name">Unique within the patcher; qualified as <c>patcherId:name</c> elsewhere.</param>
@@ -26,4 +28,5 @@ public interface IRecipe
 
 /// <param name="Trait">The suggested Trait's qualified name.</param>
 /// <param name="Reason">Why, such as the word in the name or the keyword already there.</param>
-public sealed record Suggestion(string Trait, string Reason);
+/// <param name="Sex">Whose meshes it was measured on; null when it does not depend on them.</param>
+public sealed record Suggestion(string Trait, string Reason, MaleFemaleGender? Sex = null);

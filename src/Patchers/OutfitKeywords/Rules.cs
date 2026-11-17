@@ -18,13 +18,12 @@ internal static class Rules
 
     public static CoverageRule Male(string keyword, CoverageTerm[] terms, IReadOnlyList<string>? requires = null) => new(keyword, MaleFemaleGender.Male, terms, requires);
 
-    /// <summary>One keyword for either sex.</summary>
+    /// <summary>A keyword set on the whole item whichever sex wears it: measured on the women's meshes.</summary>
     public static IEnumerable<CoverageRule> Both(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms, IReadOnlyList<string>? requires = null) =>
-        Sexes.Select(sex => new CoverageRule(keyword, sex, terms(sex), requires));
+        [new CoverageRule(keyword, MaleFemaleGender.Female, terms(MaleFemaleGender.Female), requires)];
 
-    /// <summary>One keyword for either sex, decided by either leg; the other's measurements are given beside it, so a mismatch shows.</summary>
+    /// <summary>As <see cref="Both"/>, decided by either leg; the other's measurements are given beside it, so a mismatch shows.</summary>
     public static IEnumerable<CoverageRule> EitherLeg(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms, IReadOnlyList<string>? requires = null) =>
         from pair in Leg.Both
-        from sex in Sexes
-        select new CoverageRule(keyword, sex, terms(sex, pair.Measured), requires, terms(sex, pair.Other));
+        select new CoverageRule(keyword, MaleFemaleGender.Female, terms(MaleFemaleGender.Female, pair.Measured), requires, terms(MaleFemaleGender.Female, pair.Other));
 }

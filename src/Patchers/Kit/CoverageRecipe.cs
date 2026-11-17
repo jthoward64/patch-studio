@@ -47,7 +47,7 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 {
                     suggested.Add(name);
                     var also = (rule.Reported ?? []).Select(t => t.Measure.Describe(t.Measure.Value(Result))).ToList();
-                    yield return new Suggestion(name, string.Join(", ", values.Select(v => v.Term.Measure.Describe(v.Value))) + (also.Count > 0 ? $" (also: {string.Join(", ", also)})" : ""));
+                    yield return new Suggestion(name, string.Join(", ", values.Select(v => v.Term.Measure.Describe(v.Value))) + (also.Count > 0 ? $" (also: {string.Join(", ", also)})" : ""), sexRules.Key);
                 }
             }
         }

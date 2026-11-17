@@ -18,6 +18,14 @@ internal sealed class SuggestionRowViewModel(SuggestionState state, Action<IRead
 
     public string Reason => state.Reason;
 
+    /// <summary>Whose meshes it was measured on; null when it does not depend on them.</summary>
+    public string? Sex => state.Sex switch
+    {
+        Mutagen.Bethesda.Plugins.Records.MaleFemaleGender.Female => Strings.SuggestionFemale,
+        Mutagen.Bethesda.Plugins.Records.MaleFemaleGender.Male => Strings.SuggestionMale,
+        _ => null,
+    };
+
     public string Records { get; } = Formats.Format(Formats.SuggestionRecords, state.Records.Count);
 
     /// <summary>Applies the Trait, recording which Recipe suggested it.</summary>

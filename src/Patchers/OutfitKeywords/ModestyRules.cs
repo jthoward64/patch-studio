@@ -14,7 +14,6 @@ internal static class ModestyRules
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         Female("Modesty", [Covered("breasts", BreastSkin, 0.8), Covered("genitals", Vulva, 0.8)], BodyPieces),
-        Male("Modesty", [Covered("genitals", Groin, 0.8)], BodyPieces),
         // a piece that leaves either bare
         .. Both("NoModesty", sex => [Open("genitals", Genitals(sex), 0.25)], BodyPieces),
         Female("NoModesty", [Open("breasts", BreastSkin, 0.25)], BodyPieces),

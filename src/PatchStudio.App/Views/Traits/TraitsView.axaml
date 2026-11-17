@@ -139,6 +139,7 @@ SPDX-License-Identifier: GPL-3.0-only
                           <TextBlock DockPanel.Dock="Right" Text="{Binding Records}" Opacity="0.6" VerticalAlignment="Center" Margin="8,0,0,0" />
                           <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding DisplayName}" />
+                            <TextBlock Text="{Binding Sex}" Opacity="0.6" FontSize="11" IsVisible="{Binding Sex, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Text="{Binding Reason}" Opacity="0.6" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reason}" />
                           </StackPanel>
                         </DockPanel>

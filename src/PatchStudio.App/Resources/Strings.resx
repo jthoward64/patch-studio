@@ -375,6 +375,12 @@
   <data name="SuggestionAcceptAll" xml:space="preserve">
     <value>Accept all</value>
   </data>
+  <data name="SuggestionFemale" xml:space="preserve">
+    <value>Women's model</value>
+  </data>
+  <data name="SuggestionMale" xml:space="preserve">
+    <value>Men's model</value>
+  </data>
   <data name="SuggestionRecords" xml:space="preserve">
     <value>on {0}</value>
   </data>

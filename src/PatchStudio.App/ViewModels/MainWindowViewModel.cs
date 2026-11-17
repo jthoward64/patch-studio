@@ -97,7 +97,15 @@ internal sealed class MainWindowViewModel : ReactiveObject
             case null:
                 return false;
             case true:
-                await SaveAsync(saveAs: false).ConfigureAwait(true);
+                try
+                {
+                    await SaveAsync(saveAs: false).ConfigureAwait(true);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    Status = e.Message;
+                    return false;
+                }
                 return !project.IsDirty;
             default:
                 return true;

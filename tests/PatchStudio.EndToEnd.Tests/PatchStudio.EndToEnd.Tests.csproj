@@ -7,5 +7,8 @@
     <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />
     <ProjectReference Include="..\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\assets\**\*" LinkBase="assets" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
 </Project>

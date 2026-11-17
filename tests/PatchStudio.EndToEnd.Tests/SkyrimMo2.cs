@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Core.Patching;
@@ -43,14 +44,10 @@ internal sealed class SkyrimMo2 : IDisposable
     }
 
     /// <summary>A loose file in a mod of its own, such as a framework's settings.</summary>
-    public void Files(string mod, string path, string contents)
-    {
-        if (!_mods.Contains(mod))
-        {
-            _mods.Add(mod);
-        }
-        Tree.File($"MO2/mods/{mod}/{path}", contents);
-    }
+    public void Files(string mod, string path, string contents) => Tree.File(Loose(mod, path), contents);
+
+    /// <summary>A loose binary file in a mod of its own, such as a mesh.</summary>
+    public void Files(string mod, string path, byte[] contents) => Tree.File(Loose(mod, path), contents);
 
     public Modlist Write()
     {
@@ -74,5 +71,21 @@ internal sealed class SkyrimMo2 : IDisposable
         return session;
     }
 
+    /// <summary>A listed armor's context, as the session hands it to patchers.</summary>
+    public static IRecordContext Armor(ProjectSession session, FormKey armor)
+    {
+        var kind = session.Records.Kinds.Single(k => k.Name == "Armor");
+        return session.Contexts(kind, session.Records.Catalog(kind).Records.Where(r => r.FormKey == armor)).Single();
+    }
+
     public void Dispose() => Tree.Dispose();
+
+    private string Loose(string mod, string path)
+    {
+        if (!_mods.Contains(mod))
+        {
+            _mods.Add(mod);
+        }
+        return $"MO2/mods/{mod}/{path}";
+    }
 }

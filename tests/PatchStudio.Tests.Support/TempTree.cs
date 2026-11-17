@@ -19,6 +19,14 @@ public sealed class TempTree : IDisposable
         return path;
     }
 
+    public string File(string relative, byte[] contents)
+    {
+        var path = Path(relative);
+        Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+        System.IO.File.WriteAllBytes(path, contents);
+        return path;
+    }
+
     public string Dir(string relative) => Directory.CreateDirectory(Path(relative)).FullName;
 
     public string[] Lines(string relative) => System.IO.File.ReadAllLines(Path(relative));

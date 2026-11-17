@@ -8,7 +8,7 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
-namespace PatchStudio.Patchers.OutfitKeywords;
+namespace PatchStudio.Patchers.OutfitKeywordTagger;
 
 /// <summary>Outfit Keyword Tagger's <c>Edits.json</c>: keywords added to and removed from armors, by key.</summary>
 internal static class EditsFile

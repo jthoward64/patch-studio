@@ -7,12 +7,12 @@ using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
-/// <summary>Keywords outfit mods read (Modesty, Advanced Nudity Detection, ORF, SexLab Aroused, Licenses, BARE, CAEKD), from Outfit Keyword Tagger's catalogue.</summary>
+/// <summary>Keywords outfit mods read (Modesty, Advanced Nudity Detection, ORF, SexLab Aroused, Licenses, BARE, CAEKD), from the outfit keyword catalogue.</summary>
 public sealed class OutfitKeywordsPatcher : IPatcher
 {
     private static readonly Lazy<Catalog> Catalog = new(OutfitKeywords.Catalog.Load);
 
-    public PatcherManifest Manifest { get; } = new("okt", "Outfit keywords", new Version(1, 0), HostContract.Version);
+    public PatcherManifest Manifest { get; } = new("outfit", "Outfit keywords", new Version(1, 0), HostContract.Version);
 
     public IPatcherSession? Open(IModlistContext modlist)
     {
@@ -21,9 +21,9 @@ public sealed class OutfitKeywordsPatcher : IPatcher
             return null;
         }
         var catalog = Catalog.Value;
-        var keywords = OktKeyword.Resolve(catalog, modlist, Manifest.Id);
+        var keywords = OutfitKeyword.Resolve(catalog, modlist, Manifest.Id);
         return new PatcherSession(
-            OktTraits.Build(catalog, keywords, modlist),
+            OutfitTraits.Build(catalog, keywords, modlist),
             [
                 new SuggestRecipe(new Suggestions(catalog, keywords, modlist)),
                 .. modlist.Coverage is { } coverage
@@ -33,8 +33,6 @@ public sealed class OutfitKeywordsPatcher : IPatcher
                         CoverageRules.All,
                         id => keywords.TryGetValue(id, out var k) && k.Form is not null ? k.Trait : null)]
                     : Array.Empty<IRecipe>(),
-            ],
-            [new EditsWriter(modlist)],
-            [new EditsLayer(modlist)]);
+            ]);
     }
 }

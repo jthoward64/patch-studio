@@ -7,18 +7,18 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
-/// <summary>Outfit Keyword Tagger's suggestions for an armor, as <c>Store::ArmorSuggestions</c> makes them.</summary>
+/// <summary>The catalogue's suggestions for an armor, as Outfit Keyword Tagger's <c>Store::ArmorSuggestions</c> makes them.</summary>
 /// <remarks>Name rules, links from its keywords, type rules, then what those suggest in turn; opposites dropped last.</remarks>
-internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, OktKeyword> keywords, IModlistContext modlist)
+internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist)
 {
     private const int FollowUpPasses = 8;
 
     /// <param name="record">The armor.</param>
     /// <param name="declined">Qualified Trait names the user dismissed: not offered, and assumed absent for follow-ups.</param>
-    public IReadOnlyList<(OktKeyword Keyword, string Reason)> For(IRecordContext record, IReadOnlySet<string> declined)
+    public IReadOnlyList<(OutfitKeyword Keyword, string Reason)> For(IRecordContext record, IReadOnlySet<string> declined)
     {
         var current = record.Keywords;
-        var found = new List<(OktKeyword Keyword, string Reason)>();
+        var found = new List<(OutfitKeyword Keyword, string Reason)>();
         void Add(string editorId, string reason)
         {
             if (keywords.TryGetValue(editorId, out var keyword) && keyword.Form is { } form && !current.Contains(form) && !found.Any(f => f.Keyword == keyword))
@@ -75,7 +75,7 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
     }
 
     // a suggestion goes when its opposite is on the armor, or it is the second of a pair whose first is suggested
-    private List<(OktKeyword Keyword, string Reason)> DropOpposed(List<(OktKeyword Keyword, string Reason)> found, IReadOnlySet<FormKey> current)
+    private List<(OutfitKeyword Keyword, string Reason)> DropOpposed(List<(OutfitKeyword Keyword, string Reason)> found, IReadOnlySet<FormKey> current)
     {
         var listed = found.Select(f => f.Keyword.EditorId).ToHashSet(StringComparer.Ordinal);
         return
@@ -130,5 +130,5 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
 
     // only keywords the load order has, as Outfit Keyword Tagger resolves them
     private List<FormKey> Forms(IReadOnlyList<string>? references) =>
-        [.. (references ?? []).Select(OktKeyword.Parse).OfType<FormKey>().Where(k => modlist.KeywordEditorId(k) is not null)];
+        [.. (references ?? []).Select(OutfitKeyword.Parse).OfType<FormKey>().Where(k => modlist.KeywordEditorId(k) is not null)];
 }

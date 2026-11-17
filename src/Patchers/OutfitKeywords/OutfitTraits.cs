@@ -7,12 +7,12 @@ using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
-internal static class OktTraits
+internal static class OutfitTraits
 {
     private static readonly IReadOnlySet<string> Armor = new HashSet<string> { "Armor" };
 
     /// <summary>A Trait per loaded keyword of the groups this patcher owns; opposites exclude each other.</summary>
-    public static IReadOnlyList<ITrait> Build(Catalog catalog, IReadOnlyDictionary<string, OktKeyword> keywords, IModlistContext modlist)
+    public static IReadOnlyList<ITrait> Build(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist)
     {
         var opposite = new Dictionary<string, (string Group, string Other)>(StringComparer.Ordinal);
         foreach (var pair in catalog.Opposites.Where(p => p.Count == 2))
@@ -28,7 +28,7 @@ internal static class OktTraits
                 var (group, other) = opposite.GetValueOrDefault(k.EditorId);
                 FormKey[] others = other is not null && keywords.TryGetValue(other, out var o) && o.Form is { } form ? [form] : [];
                 return new KeywordTrait(
-                    new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), OktGroupNames.Of(k.Group.Name), group),
+                    new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), GroupNames.Of(k.Group.Name), group),
                     k.Form!.Value,
                     Armor,
                     others);
@@ -36,7 +36,7 @@ internal static class OktTraits
         ];
     }
 
-    private static string? Description(OktKeyword keyword, IModlistContext modlist)
+    private static string? Description(OutfitKeyword keyword, IModlistContext modlist)
     {
         var notes = (keyword.Entry.IfLoaded ?? [])
             .Where(n => n.Note is not null && modlist.IsActive(ModKey.FromFileName(n.Plugin)))

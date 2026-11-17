@@ -3,7 +3,7 @@
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
-/// <summary>Finds a rule's words in a name as Outfit Keyword Tagger does.</summary>
+/// <summary>Finds a rule's words in a name, matching Outfit Keyword Tagger.</summary>
 internal static class NameWords
 {
     /// <summary>A word found in the name, outside the rule's longer forms; ASCII words count only as whole words.</summary>

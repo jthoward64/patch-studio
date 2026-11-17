@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
-namespace PatchStudio.Patchers.OutfitKeywords;
+namespace PatchStudio.Patchers.OutfitKeywordTagger;
 
 /// <summary>Writes armor keyword changes into Outfit Keyword Tagger's <c>Edits.json</c>, merged with the installed one.</summary>
 internal sealed class EditsWriter(IModlistContext modlist) : IWriter

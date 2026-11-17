@@ -21,7 +21,7 @@ public sealed class OutfitKeywordsPatcherTests
     [Fact]
     public void OffersTheLoadedKeywordsOfEachTargetMod()
     {
-        var traits = BuiltPatchers.Open("okt", Modlist()).Traits;
+        var traits = BuiltPatchers.Open("outfit", Modlist()).Traits;
 
         var bra = traits.Single(t => t.Info.Name == "AND_Bra");
         (bra.Info.DisplayName, bra.Info.Category).ShouldBe(("Bra", "Advanced Nudity Detection (AND), female"));
@@ -36,7 +36,7 @@ public sealed class OutfitKeywordsPatcherTests
         var top = _armors.Armors.AddNew("Top");
         top.Keywords = [covered.ToLink()];
         var modlist = Modlist();
-        var exposed = BuiltPatchers.Open("okt", modlist).Traits.Single(t => t.Info.Name == "ExposedNipples");
+        var exposed = BuiltPatchers.Open("outfit", modlist).Traits.Single(t => t.Info.Name == "ExposedNipples");
 
         exposed.Info.ExclusiveGroup.ShouldBe("CoveredNipples/ExposedNipples");
         exposed.Expand(modlist.Context(top)).ShouldBe(
@@ -54,21 +54,21 @@ public sealed class OutfitKeywordsPatcherTests
         var plural = _armors.Armors.AddNew("Plural");
         plural.Name = "Bikinis";
         var modlist = Modlist();
-        var recipe = BuiltPatchers.Open("okt", modlist).Recipes.ShouldHaveSingleItem();
+        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.ShouldHaveSingleItem();
 
         var suggested = recipe.TraitsFor(modlist.Context(bikini)).ToList();
 
-        suggested.ShouldBeSubsetOf(["okt:AND_Bra", "okt:AND_Thong", "okt:ExposedNavel", "vanilla:Survival_ArmorCold", "okt:CoveredNipples", "okt:ExposedNipples", "okt:CoveredNavel"]);
-        suggested.ShouldContain("okt:AND_Bra");
+        suggested.ShouldBeSubsetOf(["outfit:AND_Bra", "outfit:AND_Thong", "outfit:ExposedNavel", "vanilla:Survival_ArmorCold", "outfit:CoveredNipples", "outfit:ExposedNipples", "outfit:CoveredNavel"]);
+        suggested.ShouldContain("outfit:AND_Bra");
         suggested.ShouldContain("vanilla:Survival_ArmorCold");
-        suggested.ShouldContain("okt:CoveredNipples");
+        suggested.ShouldContain("outfit:CoveredNipples");
         recipe.TraitsFor(modlist.Context(plural)).ShouldBeEmpty();
-        suggested.ShouldNotContain("okt:ExposedNipples");
+        suggested.ShouldNotContain("outfit:ExposedNipples");
         var context = modlist.Context(bikini);
-        recipe.Suggest(context, new HashSet<string>()).Single(s => s.Trait == "okt:AND_Bra").Reason.ShouldBe("Name contains \"bikini\"");
-        var withoutBra = recipe.Suggest(context, new HashSet<string> { "okt:AND_Bra" }).Select(s => s.Trait).ToList();
-        withoutBra.ShouldNotContain("okt:AND_Bra");
-        withoutBra.ShouldNotContain("okt:CoveredNipples");
+        recipe.Suggest(context, new HashSet<string>()).Single(s => s.Trait == "outfit:AND_Bra").Reason.ShouldBe("Name contains \"bikini\"");
+        var withoutBra = recipe.Suggest(context, new HashSet<string> { "outfit:AND_Bra" }).Select(s => s.Trait).ToList();
+        withoutBra.ShouldNotContain("outfit:AND_Bra");
+        withoutBra.ShouldNotContain("outfit:CoveredNipples");
     }
 
     private TestModlist Modlist() => new(GameRelease.SkyrimSE, _update, _andd, _caekd, _armors);

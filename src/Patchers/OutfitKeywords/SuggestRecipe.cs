@@ -12,7 +12,7 @@ internal sealed class SuggestRecipe(Suggestions suggestions) : IRecipe
     public RecipeInfo Info { get; } = new(
         "suggest",
         "Suggested outfit keywords",
-        "Outfit Keyword Tagger's suggestions from the name, the keywords already there and the armor type");
+        "Suggestions from the name, the keywords already there and the armor type");
 
     public IEnumerable<string> TraitsFor(IRecordContext record) => Suggest(record, NoneDismissed).Select(s => s.Trait);
 

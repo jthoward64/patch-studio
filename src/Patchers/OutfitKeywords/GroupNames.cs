@@ -4,7 +4,7 @@
 namespace PatchStudio.Patchers.OutfitKeywords;
 
 /// <summary>Full names for <c>Keywords.json</c>'s groups that it names by acronym.</summary>
-internal static class OktGroupNames
+internal static class GroupNames
 {
     private static readonly Dictionary<string, string> Names = new(StringComparer.Ordinal)
     {

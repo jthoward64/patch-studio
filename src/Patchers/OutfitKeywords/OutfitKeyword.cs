@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <param name="Form">The keyword; null when no loaded plugin defines it.</param>
 /// <param name="Group">The catalogue group it is listed in first.</param>
 /// <param name="Entry">Its catalogue entry.</param>
-internal sealed record OktKeyword(string EditorId, string Trait, FormKey? Form, CatalogGroup Group, CatalogKeyword Entry)
+internal sealed record OutfitKeyword(string EditorId, string Trait, FormKey? Form, CatalogGroup Group, CatalogKeyword Entry)
 {
     // groups the Vanilla patcher offers already, so their keywords are its Traits
     private static readonly HashSet<string> VanillaGroups = ["Vanilla", "Survival"];
@@ -21,15 +21,15 @@ internal sealed record OktKeyword(string EditorId, string Trait, FormKey? Form, 
     public bool Owned => !VanillaGroups.Contains(Group.Name);
 
     /// <summary>Every catalogue keyword by editor ID; one listed in two groups is kept once.</summary>
-    public static IReadOnlyDictionary<string, OktKeyword> Resolve(Catalog catalog, IModlistContext modlist, string patcherId)
+    public static IReadOnlyDictionary<string, OutfitKeyword> Resolve(Catalog catalog, IModlistContext modlist, string patcherId)
     {
-        var keywords = new Dictionary<string, OktKeyword>(StringComparer.Ordinal);
+        var keywords = new Dictionary<string, OutfitKeyword>(StringComparer.Ordinal);
         foreach (var group in catalog.Groups)
         {
             foreach (var entry in group.Keywords)
             {
                 var owner = VanillaGroups.Contains(group.Name) ? "vanilla" : patcherId;
-                keywords.TryAdd(entry.EditorId, new OktKeyword(entry.EditorId, $"{owner}:{entry.EditorId}", Loaded(entry, group, modlist), group, entry));
+                keywords.TryAdd(entry.EditorId, new OutfitKeyword(entry.EditorId, $"{owner}:{entry.EditorId}", Loaded(entry, group, modlist), group, entry));
             }
         }
         return keywords;

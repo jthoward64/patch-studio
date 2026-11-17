@@ -23,8 +23,8 @@ public sealed class ProjectFileTests
         ProjectAction[] actions =
         [
             new ApplyTrait("vanilla:heavy", [Cuirass, Boots]),
-            new ApplyTrait("okt:AND_Bra", [Cuirass], "okt:suggest"),
-            new DismissSuggestion("okt:suggest", "okt:AND_Thong", [Cuirass, Boots]),
+            new ApplyTrait("outfit:AND_Bra", [Cuirass], "outfit:suggest"),
+            new DismissSuggestion("outfit:suggest", "outfit:AND_Thong", [Cuirass, Boots]),
             new RemoveTrait("vanilla:heavy", [Boots]),
             new ApplyRecipe("vanilla:byName", [Cuirass]),
             new AddManualEdit(new AddKeyword(Cuirass, new KeywordForm(Heavy))),

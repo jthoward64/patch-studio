@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
-/// <summary>Outfit Keyword Tagger's <c>Keywords.json</c>: keyword groups per target mod, and suggestion rules.</summary>
+/// <summary>The outfit keyword catalogue, <c>Keywords.json</c>: keyword groups per target mod, and suggestion rules.</summary>
 public sealed record Catalog(
     [property: JsonPropertyName("groups")] IReadOnlyList<CatalogGroup> Groups,
     [property: JsonPropertyName("links")] IReadOnlyList<CatalogLink> Links,

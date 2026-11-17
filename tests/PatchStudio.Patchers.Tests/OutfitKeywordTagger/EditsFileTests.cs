@@ -9,7 +9,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using Shouldly;
 
-namespace PatchStudio.Patchers.Tests.OutfitKeywords;
+namespace PatchStudio.Patchers.Tests.OutfitKeywordTagger;
 
 public sealed class EditsFileTests
 {

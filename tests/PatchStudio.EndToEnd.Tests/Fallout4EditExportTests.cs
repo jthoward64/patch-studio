@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Core.Patching;
@@ -103,13 +104,50 @@ public sealed class Fallout4EditExportTests
         armor.Keywords!.Select(k => k.FormKey).ShouldBe([defined.FormKey]);
     }
 
+    [Fact]
+    public void AnExportedPluginImportsBackAsTheSameEdits()
+    {
+        using var tree = new TempTree();
+        var goods = new Fallout4Mod(ModKey.FromFileName("Goods.esp"), Fallout4Release.Fallout4);
+        var tag = goods.Keywords.AddNew("GoodsTag");
+        var coat = goods.Armors.AddNew("Coat");
+        var rifle = goods.Weapons.AddNew("Rifle");
+        var crate = goods.Containers.AddNew("Crate");
+        var session = Open(tree, goods);
+        foreach (var (key, kind) in new[] { (coat.FormKey, "Armor"), (rifle.FormKey, "Weapon"), (crate.FormKey, "Container") })
+        {
+            ListedRecord.Of(session, key, kind);
+        }
+        Edit[] edits =
+        [
+            new SetField(coat.FormKey, RecordField.ArmorRating, 30),
+            new SetField(rifle.FormKey, RecordField.Damage, 24),
+            new SetField(rifle.FormKey, RecordField.Value, 120),
+            new AddKeyword(coat.FormKey, new KeywordForm(tag.FormKey)),
+            new DistributeItem(crate.FormKey, rifle.FormKey, 1, 2),
+        ];
+        Export(tree, session, edits).Dispose();
+        File.Copy(tree.Path("out/Out.esp"), tree.Path("game/Data/Out.esp"));
+
+        var imported = EspImporter.Import(Session(tree, "Goods.esp", "Out.esp").Records, ModKey.FromFileName("Out.esp"));
+
+        imported.Carried.ShouldBeEmpty();
+        imported.Actions.Cast<AddManualEdit>().Select(a => a.Edit).ShouldBe(edits, ignoreOrder: true);
+    }
+
     // a game folder of an empty Fallout4.esm and the plugin given
     private static ProjectSession Open(TempTree tree, Fallout4Mod plugin)
     {
         tree.Dir("game/Data");
         new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4).WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
         plugin.WriteToBinary(tree.Path($"game/Data/{plugin.ModKey.FileName}"));
-        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", $"*{plugin.ModKey.FileName}\n")));
+        return Session(tree, plugin.ModKey.FileName);
+    }
+
+    // a fresh project over the game folder with these plugins active, in order
+    private static ProjectSession Session(TempTree tree, params string[] plugins)
+    {
+        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", string.Concat(plugins.Select(p => $"*{p}\n")))));
         return new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
     }
 

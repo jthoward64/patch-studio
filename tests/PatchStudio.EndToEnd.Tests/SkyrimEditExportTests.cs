@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -103,6 +104,40 @@ public sealed class SkyrimEditExportTests
         var defined = written.Keywords.ShouldHaveSingleItem();
         defined.EditorID.ShouldBe("PS_Tested");
         armor.Keywords!.Select(k => k.FormKey).ShouldBe([defined.FormKey]);
+    }
+
+    [Fact]
+    public void AnExportedPluginImportsBackAsTheSameEdits()
+    {
+        using var game = new SkyrimMo2();
+        var goods = game.Mod("Goods");
+        var tag = goods.Keywords.AddNew("GoodsTag");
+        var cuirass = goods.Armors.AddNew("Cuirass");
+        var sword = goods.Weapons.AddNew("Sword");
+        sword.BasicStats = new WeaponBasicStats { Weight = 10, Value = 50, Damage = 5 };
+        var chest = goods.Containers.AddNew("Chest");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        foreach (var (key, kind) in new[] { (cuirass.FormKey, "Armor"), (sword.FormKey, "Weapon"), (chest.FormKey, "Container") })
+        {
+            ListedRecord.Of(session, key, kind);
+        }
+        Edit[] edits =
+        [
+            new SetField(cuirass.FormKey, RecordField.ArmorRating, 30),
+            new SetField(sword.FormKey, RecordField.Damage, 9),
+            new SetField(sword.FormKey, RecordField.Value, 120),
+            new AddKeyword(cuirass.FormKey, new KeywordForm(tag.FormKey)),
+            new DistributeItem(chest.FormKey, sword.FormKey, 1, 2),
+        ];
+        Export(game, session, edits).Dispose();
+        File.Copy(game.Tree.Path("out/Out.esp"), game.Tree.Path("game/Data/Out.esp"));
+        File.AppendAllText(game.Tree.Path("MO2/profiles/P/plugins.txt"), "*Out.esp\n");
+
+        var imported = EspImporter.Import(SkyrimMo2.Open(modlist, new Project(modlist.Id, [])).Records, ModKey.FromFileName("Out.esp"));
+
+        imported.Carried.ShouldBeEmpty();
+        imported.Actions.Cast<AddManualEdit>().Select(a => a.Edit).ShouldBe(edits, ignoreOrder: true);
     }
 
     private static ISkyrimModDisposableGetter Export(SkyrimMo2 game, ProjectSession session, IReadOnlyList<Edit> edits)

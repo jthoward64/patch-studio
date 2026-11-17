@@ -27,10 +27,13 @@ public sealed class TraitLayoutTests
 
         var weight = TraitTree.Select(project.Traits!, "Heavy")!;
         weight.Selected = weight.Options.Single(o => o.Label == "Heavy");
+        // the select shows a pick at once; the change it starts finishes later
+        await Ui.Until(() => project.IsDirty, "the pick to change the project").ConfigureAwait(true);
         await Shows(project, "Heavy").ConfigureAwait(true);
 
         project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<ApplyTrait>().Trait.ShouldBe("vanilla:ArmorHeavy");
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !project.IsDirty, "the change to be undone").ConfigureAwait(true);
         await Shows(project, "Light").ConfigureAwait(true);
         project.Project.Actions.ShouldBeEmpty();
     });

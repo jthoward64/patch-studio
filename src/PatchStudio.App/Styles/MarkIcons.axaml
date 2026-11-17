@@ -1,0 +1,12 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<!-- one glyph per mark the user puts on a record, drawn on a 24 by 24 grid -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StreamGeometry x:Key="FlagIconSuspect">M7.5 8.5A4.5 4.5 0 1 1 14.6 12.2C13.4 13.1 13.25 13.6 13.25 15H10.75C10.75 12.6 11.5 11.2 12.68 10.38A2 2 0 1 0 10 8.5ZM12 17.5a1.75 1.75 0 1 0 0 3.5a1.75 1.75 0 1 0 0-3.5Z</StreamGeometry>
+  <StreamGeometry x:Key="FlagIconImportant">M10.5 3H13.5L13 15H11ZM12 17.5a1.75 1.75 0 1 0 0 3.5a1.75 1.75 0 1 0 0-3.5Z</StreamGeometry>
+  <StreamGeometry x:Key="FlagIconDone">M3.5 12.5 5.6 10.4 9.5 14.3 18.4 5.4 20.5 7.5 9.5 18.5Z</StreamGeometry>
+  <StreamGeometry x:Key="FlagIconFlagged">M5 2.5H7V21.5H5ZM7 3.5H19L16 8 19 12.5H7Z</StreamGeometry>
+</ResourceDictionary>

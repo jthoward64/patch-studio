@@ -36,6 +36,8 @@ public sealed class ProjectFileTests
             new AddManualEdit(new DistributeItem(List, Cuirass, 5, 2)),
             new AddManualEdit(new AddToFormList(List, Boots)),
             new RemoveManualEdit(new SetField(Cuirass, RecordField.Weight, 12.25)),
+            new SetFlag(FlagKind.Suspect, [Cuirass, Boots]),
+            new SetFlag(FlagKind.None, [Boots]),
         ];
         var id = Guid.NewGuid();
 
@@ -100,5 +102,6 @@ public sealed class ProjectFileTests
         AddManualEdit a => $"add {a.Edit}",
         RemoveManualEdit a => $"undo {a.Edit}",
         DismissSuggestion a => $"dismiss {a.Recipe} {a.Trait} {string.Join(',', a.Records)}",
+        SetFlag a => $"flag {a.Flag} {string.Join(',', a.Records)}",
     };
 }

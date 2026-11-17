@@ -561,6 +561,36 @@
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Only records built from the same meshes as the selection; select them all with Ctrl+A</value>
   </data>
+  <data name="ColumnFlag" xml:space="preserve">
+    <value>Flag</value>
+  </data>
+  <data name="RecordsFlag" xml:space="preserve">
+    <value>F_lag</value>
+  </data>
+  <data name="RecordsFlags" xml:space="preserve">
+    <value>Flags</value>
+  </data>
+  <data name="RecordsAnyFlag" xml:space="preserve">
+    <value>Any flag</value>
+  </data>
+  <data name="FlagNone" xml:space="preserve">
+    <value>No flag</value>
+  </data>
+  <data name="FlagUnflagged" xml:space="preserve">
+    <value>Unflagged</value>
+  </data>
+  <data name="FlagSuspect" xml:space="preserve">
+    <value>Suspect</value>
+  </data>
+  <data name="FlagImportant" xml:space="preserve">
+    <value>Important</value>
+  </data>
+  <data name="FlagDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="FlagFlagged" xml:space="preserve">
+    <value>Flagged</value>
+  </data>
   <data name="RecordsCopyName" xml:space="preserve">
     <value>Copy _name</value>
   </data>

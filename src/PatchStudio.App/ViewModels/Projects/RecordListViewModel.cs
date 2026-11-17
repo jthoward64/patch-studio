@@ -7,6 +7,7 @@ using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using DynamicData;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
@@ -22,6 +23,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly BehaviorSubject<int> _marks = new(0);
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, string?> _changes = _ => null;
+    private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
+    private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly Func<Task<IReadOnlyList<OutfitGroup>>> _readOutfits;
     private Lazy<Task<IReadOnlyList<OutfitGroup>>> _outfits;
     private IDisposable? _outfitChoices;
@@ -31,20 +34,26 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="read">Reads, or returns the cached, records of a type.</param>
     /// <param name="sameMeshes">The records of a type built from the same meshes as some of them.</param>
     /// <param name="outfits">The outfits and what they list, read once.</param>
+    /// <param name="act">Records actions as one undo step.</param>
     public RecordListViewModel(
         IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlySet<FormKey>>> sameMeshes,
-        Func<Task<IReadOnlyList<OutfitGroup>>> outfits)
+        Func<Task<IReadOnlyList<OutfitGroup>>> outfits, Action<IReadOnlyList<ProjectAction>> act)
     {
         Kinds = kinds;
+        _act = act;
         _readOutfits = outfits;
+        FlagChoices = [.. Enum.GetValues<FlagKind>().Where(f => f != FlagKind.None).Append(FlagKind.None).Select(f => new FlagChoice(f))];
+        var flags = FlagChoices.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
+            .Select(_ => (IReadOnlySet<FlagKind>)FlagChoices.Where(c => c.IsChecked).Select(c => c.Flag).ToHashSet());
+        _subscriptions.Add(flags.Subscribe(f => FlagSummary = f.Count == 0 ? Strings.RecordsAnyFlag : string.Join(", ", FlagChoices.Where(c => c.IsChecked).Select(c => c.Label))));
         _outfits = new Lazy<Task<IReadOnlyList<OutfitGroup>>>(outfits);
         var meshes = this.WhenAnyValue(l => l.SameMeshesOnly)
             .Select(on => on && Kind is { } kind && SelectedRows.Count > 0
                 ? Observable.FromAsync(() => sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)])).Select(s => (IReadOnlySet<FormKey>?)s)
                 : Observable.Return<IReadOnlySet<FormKey>?>(null));
         var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
-            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), Observable.Switch(meshes), _marks, (search, changedOnly, plugin, outfit, meshes, _) => Matching(search, changedOnly, plugin, outfit, meshes));
+            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), Observable.Switch(meshes), flags, _marks, (search, changedOnly, plugin, outfit, meshes, flags, _) => Matching(search, changedOnly, plugin, outfit, meshes, flags));
         _subscriptions.Add(_rows.Connect()
             .Filter(filters)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -144,6 +153,16 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>The flags the list is narrowed to; every record when none is checked.</summary>
+    public IReadOnlyList<FlagChoice> FlagChoices { get; }
+
+    /// <summary>The checked flags, or that any will do.</summary>
+    public string FlagSummary
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = Strings.RecordsAnyFlag;
+
     public string Search
     {
         get;
@@ -178,16 +197,26 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     }
 
     /// <param name="changes">What the project changes on a record; null for nothing.</param>
-    public void MarkChanges(Func<FormKey, string?> changes)
+    /// <param name="flags">A record's flag.</param>
+    public void Mark(Func<FormKey, string?> changes, Func<FormKey, FlagKind> flags)
     {
-        _changes = changes;
+        (_changes, _flags) = (changes, flags);
         foreach (var row in _rows.Items)
         {
             row.Changes = changes(row.Record.FormKey);
+            row.Flag = flags(row.Record.FormKey);
         }
         _marks.OnNext(_marks.Value + 1);
     }
 
+    /// <summary>Flags the rows as one undo step; <see cref="FlagKind.None"/> clears their flags.</summary>
+    public void Flag(FlagKind flag, IReadOnlyList<RecordRowViewModel> rows)
+    {
+        if (rows.Count > 0)
+        {
+            _act([new SetFlag(flag, [.. rows.Select(r => r.Record.FormKey)])]);
+        }
+    }
     public void Dispose()
     {
         _subscriptions.Dispose();
@@ -196,10 +225,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _marks.Dispose();
     }
 
-    private static Func<RecordRowViewModel, bool> Matching(string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes) => row =>
+    private static Func<RecordRowViewModel, bool> Matching(
+        string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes, IReadOnlySet<FlagKind> flags) => row =>
         (search.Length == 0 || row.Matches(search))
         && (meshes is null || meshes.Contains(row.Record.FormKey))
         && (!changedOnly || row.Changes is not null)
+        && (flags.Count == 0 || flags.Contains(row.Flag))
         && (plugin?.Plugin is not { } only || row.Record.Origin == only)
         && (outfit?.Outfit is not { } group || group.Items.Contains(row.Record.FormKey));
 
@@ -237,7 +268,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _rows.Edit(rows =>
         {
             rows.Clear();
-            rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r) { Changes = _changes(r.FormKey) }) ?? []);
+            rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r) { Changes = _changes(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
     }
 }

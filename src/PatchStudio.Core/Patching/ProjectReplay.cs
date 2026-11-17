@@ -21,6 +21,7 @@ public static class ProjectReplay
         var manual = new List<Edit>();
         var dismissed = new Dictionary<FormKey, HashSet<string>>();
         var problems = new List<string>();
+        var flags = new Dictionary<FormKey, FlagKind>();
         foreach (var action in actions)
         {
             switch (action)
@@ -72,6 +73,19 @@ public static class ProjectReplay
                         set.Add(dismiss.Trait);
                     }
                     break;
+                case SetFlag flag:
+                    foreach (var record in flag.Records)
+                    {
+                        if (flag.Flag == FlagKind.None)
+                        {
+                            flags.Remove(record);
+                        }
+                        else
+                        {
+                            flags[record] = flag.Flag;
+                        }
+                    }
+                    break;
                 default:
                     throw new UnreachableException();
             }
@@ -105,7 +119,8 @@ public static class ProjectReplay
             edits,
             traits.Where(t => t.Value.Count > 0).ToDictionary(t => t.Key, t => (IReadOnlyDictionary<string, string?>)t.Value),
             [.. problems.Distinct(StringComparer.Ordinal)],
-            dismissed.ToDictionary(d => d.Key, d => (IReadOnlySet<string>)d.Value));
+            dismissed.ToDictionary(d => d.Key, d => (IReadOnlySet<string>)d.Value),
+            flags);
     }
 
     // applying a Trait takes off the others in its exclusive group

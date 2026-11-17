@@ -17,6 +17,7 @@ internal static class ActionXml
         AddManualEdit a => new XElement(Name("addEdit"), EditXml.ToXml(a.Edit)),
         RemoveManualEdit a => new XElement(Name("removeEdit"), EditXml.ToXml(a.Edit)),
         DismissSuggestion a => Targeted("dismiss", "recipe", a.Recipe, a.Records, new XAttribute("trait", a.Trait)),
+        SetFlag a => Targeted("setFlag", "flag", a.Flag.ToString(), a.Records),
     };
 
     /// <returns>Null when the element is no action this version knows, or is incomplete.</returns>
@@ -29,6 +30,8 @@ internal static class ActionXml
         "removeEdit" when e.Elements().FirstOrDefault() is { } inner && EditXml.FromXml(inner) is { } edit => new RemoveManualEdit(edit),
         "dismiss" when Records(e) is { } records && (string?)e.Attribute("recipe") is { } recipe && (string?)e.Attribute("trait") is { } trait
             => new DismissSuggestion(recipe, trait, records),
+        "setFlag" when Records(e) is { } records && Enum.TryParse<FlagKind>((string?)e.Attribute("flag"), out var flag) && Enum.IsDefined(flag)
+            => new SetFlag(flag, records),
         _ => null,
     };
 

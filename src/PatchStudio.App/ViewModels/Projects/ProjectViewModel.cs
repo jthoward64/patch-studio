@@ -67,7 +67,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), project, patchers));
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
             var kinds = RecordKinds.For(game);
-            Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync, OutfitsAsync);
+            Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync, OutfitsAsync, step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);
             Previews = new PreviewsViewModel(PreviewAsync, new IconFiles(MovieAsync, SvgAsync));
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
@@ -283,7 +283,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         ];
         ShowProblems(problems);
         var manual = replay.Edits.Where(e => e.Origin is ManualOrigin).Select(e => e.Edit.Target).ToHashSet();
-        Records?.MarkChanges(record => Changes(session, replay, manual, record));
+        Records?.Mark(record => Changes(session, replay, manual, record), record => replay.Flags.GetValueOrDefault(record));
     }
 
     private static string? Changes(ProjectSession session, ReplayResult replay, HashSet<FormKey> manual, FormKey record)

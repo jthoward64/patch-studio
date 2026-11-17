@@ -32,3 +32,7 @@ public sealed record RemoveManualEdit(Edit Edit) : ProjectAction;
 /// <param name="Trait">The suggested Trait's qualified name, no longer offered for these records.</param>
 /// <param name="Records">The records it was dismissed for.</param>
 public sealed record DismissSuggestion(string Recipe, string Trait, IReadOnlyList<FormKey> Records) : ProjectAction;
+
+/// <param name="Flag">The records' flag from now on; <see cref="FlagKind.None"/> clears it.</param>
+/// <param name="Records">The records flagged.</param>
+public sealed record SetFlag(FlagKind Flag, IReadOnlyList<FormKey> Records) : ProjectAction;

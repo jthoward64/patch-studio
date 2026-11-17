@@ -5,8 +5,10 @@ using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using PatchStudio.Core.Projects;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Projects.Panels;
+using Path = Avalonia.Controls.Shapes.Path;
 
 namespace PatchStudio.Views.Projects;
 
@@ -31,6 +33,7 @@ internal sealed partial class RecordListView : UserControl
         menu.Opening += (_, _) => FillColumnMenu(menu);
         var rowMenu = (MenuFlyout)Resources["RowMenu"]!;
         rowMenu.Opening += (_, _) => _menuRow = rowMenu.Target?.DataContext as RecordRowViewModel;
+        FillFlagMenu(rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "FlagMenu"));
         AttachedToVisualTree += (_, _) => _panel.PropertyChanged += PanelChanged;
         DetachedFromVisualTree += (_, _) => _panel.PropertyChanged -= PanelChanged;
     }
@@ -84,6 +87,38 @@ internal sealed partial class RecordListView : UserControl
         {
             e.PointerPressedEventArgs.Handled = true;
         }
+    }
+
+    private void FillFlagMenu(MenuItem menu)
+    {
+        foreach (var flag in Enum.GetValues<FlagKind>().Where(f => f != FlagKind.None))
+        {
+            menu.Items.Add(FlagItem(flag));
+        }
+        menu.Items.Add(new Separator());
+        menu.Items.Add(FlagItem(FlagKind.None));
+    }
+
+    private MenuItem FlagItem(FlagKind flag)
+    {
+        var item = new MenuItem
+        {
+            Header = FlagNames.Of(flag),
+            Icon = new Viewbox
+            {
+                Width = 14,
+                Height = 14,
+                Child = new Path { Classes = { "glyph" }, Data = FlagIcons.GlyphOf(flag), Fill = FlagIcons.BrushOf(flag) },
+            },
+        };
+        item.Click += (_, _) =>
+        {
+            if (DataContext is RecordListViewModel list)
+            {
+                list.Flag(flag, list.ActedOn(_menuRow));
+            }
+        };
+        return item;
     }
 
     private void CopyName(object? sender, RoutedEventArgs e) => Copy(r => r.Name);

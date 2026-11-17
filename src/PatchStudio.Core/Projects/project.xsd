@@ -39,6 +39,24 @@ SPDX-License-Identifier: GPL-3.0-only
                   <xs:attribute name="trait" type="p:QualifiedName" use="required"/>
                 </xs:complexType>
               </xs:element>
+              <xs:element name="setFlag">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="record" type="p:Form" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                  <xs:attribute name="flag" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="None"/>
+                        <xs:enumeration value="Suspect"/>
+                        <xs:enumeration value="Important"/>
+                        <xs:enumeration value="Done"/>
+                        <xs:enumeration value="Flagged"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
             </xs:choice>
           </xs:complexType>
         </xs:element>

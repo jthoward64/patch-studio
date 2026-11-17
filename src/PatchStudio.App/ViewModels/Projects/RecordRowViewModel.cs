@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Globalization;
+using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using ReactiveUI.Reactive;
 
@@ -26,6 +27,12 @@ internal sealed class RecordRowViewModel(RecordSummary record) : ReactiveObject
 
     /// <summary>What the project changes on it, such as the Traits applied.</summary>
     public string? Changes
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public FlagKind Flag
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);

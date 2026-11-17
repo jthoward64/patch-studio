@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:vm="using:PatchStudio.ViewModels.Projects"
              xmlns:rec="using:PatchStudio.Core.Records"
              xmlns:res="using:PatchStudio.Resources"
+             xmlns:pv="using:PatchStudio.Views.Projects"
              x:Class="PatchStudio.Views.Projects.RecordListView"
              x:DataType="vm:RecordListViewModel">
   <UserControl.Resources>
@@ -16,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <MenuItem Header="{x:Static res:Strings.RecordsCopyEditorId}" Click="CopyEditorId" />
       <MenuItem Header="{x:Static res:Strings.RecordsCopyFormKey}" Click="CopyFormKey" />
       <Separator />
+      <MenuItem Name="FlagMenu" Header="{x:Static res:Strings.RecordsFlag}" />
       <MenuItem Header="{x:Static res:Strings.RecordsInvertSelection}" Click="InvertSelection" />
     </MenuFlyout>
   </UserControl.Resources>
@@ -40,6 +42,20 @@ SPDX-License-Identifier: GPL-3.0-only
         <CheckBox DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" Margin="8,0,0,0" />
         <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsSameMeshes}" IsChecked="{Binding SameMeshesOnly}" Margin="8,0,0,0"
                       ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
+        <DropDownButton DockPanel.Dock="Right" Content="{Binding FlagSummary}" Margin="8,0,0,0" AutomationProperties.Name="{x:Static res:Strings.RecordsFlags}">
+          <DropDownButton.Flyout>
+            <MenuFlyout ItemsSource="{Binding FlagChoices}">
+              <MenuFlyout.ItemContainerTheme>
+                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:FlagChoice">
+                  <Setter Property="Header" Value="{Binding Label}" />
+                  <Setter Property="ToggleType" Value="CheckBox" />
+                  <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=TwoWay}" />
+                  <Setter Property="StaysOpenOnClick" Value="True" />
+                </ControlTheme>
+              </MenuFlyout.ItemContainerTheme>
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
         <Grid ColumnDefinitions="*,8,*">
           <ComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" HorizontalAlignment="Stretch"
                     AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
@@ -73,6 +89,23 @@ SPDX-License-Identifier: GPL-3.0-only
         </Style>
       </DataGrid.Styles>
       <DataGrid.Columns>
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnFlag}" Tag="Flag" SortMemberPath="Flag" Width="36" x:DataType="vm:RecordRowViewModel">
+          <DataGridTemplateColumn.HeaderTemplate>
+            <DataTemplate>
+              <Viewbox Width="14" Height="14" AutomationProperties.Name="{x:Static res:Strings.ColumnFlag}" ToolTip.Tip="{x:Static res:Strings.ColumnFlag}">
+                <Path Classes="glyph" Data="{StaticResource FlagIconFlagged}" />
+              </Viewbox>
+            </DataTemplate>
+          </DataGridTemplateColumn.HeaderTemplate>
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:RecordRowViewModel">
+              <Viewbox Width="14" Height="14" AutomationProperties.Name="{Binding Flag, Converter={x:Static pv:FlagIcons.Name}}"
+                       ToolTip.Tip="{Binding Flag, Converter={x:Static pv:FlagIcons.Name}}">
+                <Path Classes="glyph" Data="{Binding Flag, Converter={x:Static pv:FlagIcons.Glyph}}" Fill="{Binding Flag, Converter={x:Static pv:FlagIcons.Brush}}" />
+              </Viewbox>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnName}" Tag="Name" Binding="{Binding Name}" Width="2*" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnEditorId}" Tag="EditorId" Binding="{Binding EditorId}" Width="2*" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnFormId}" Tag="FormId" Binding="{Binding FormId}" Width="90" x:DataType="vm:RecordRowViewModel" />

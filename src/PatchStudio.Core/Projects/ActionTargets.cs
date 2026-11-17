@@ -17,6 +17,7 @@ public static class ActionTargets
         AddManualEdit add => [add.Edit.Target],
         RemoveManualEdit remove => [remove.Edit.Target],
         DismissSuggestion dismiss => dismiss.Records,
+        SetFlag flag => flag.Records,
         _ => throw new UnreachableException(),
     };
 }

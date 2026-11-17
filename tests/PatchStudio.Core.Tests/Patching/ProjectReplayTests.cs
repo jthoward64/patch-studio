@@ -71,6 +71,18 @@ public sealed class ProjectReplayTests
     }
 
     [Fact]
+    public void ARecordKeepsItsLastFlagAndNoneClearsIt()
+    {
+        var result = Replay(
+            new SetFlag(FlagKind.Suspect, [_cuirass.FormKey, _robe.FormKey]),
+            new SetFlag(FlagKind.Done, [_cuirass.FormKey]),
+            new SetFlag(FlagKind.None, [_robe.FormKey]));
+
+        result.Flags.ShouldBe(new Dictionary<FormKey, FlagKind> { [_cuirass.FormKey] = FlagKind.Done });
+        result.Edits.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ManualEditsComeAndGo()
     {
         var name = new SetName(_robe.FormKey, "Robe of Testing");

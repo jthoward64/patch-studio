@@ -27,6 +27,9 @@
     <PackageReference Include="Microsoft.CodeAnalysis.ResxSourceGenerator" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="PatchStudio.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />

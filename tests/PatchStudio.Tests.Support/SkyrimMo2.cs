@@ -9,10 +9,10 @@ using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 
-namespace PatchStudio.EndToEnd.Tests;
+namespace PatchStudio.Tests.Support;
 
 /// <summary>An MO2 instance over a Skyrim SE game whose <c>Skyrim.esm</c> defines the given keywords, opened with every built patcher.</summary>
-internal sealed class SkyrimMo2 : IDisposable
+public sealed class SkyrimMo2 : IDisposable
 {
     private readonly List<SkyrimMod> _plugins = [];
 

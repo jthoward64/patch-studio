@@ -1,0 +1,68 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Discovery;
+using PatchStudio.Core.Modlists.Storage;
+using PatchStudio.Core.Projects;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Traits;
+using Shouldly;
+
+namespace PatchStudio.Tests.Projects;
+
+public sealed class ProjectViewModelTests
+{
+    [Fact]
+    public Task TickingATraitOnTheSelectedArmorAppliesItAndUndoTakesItBack() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        plate.Name = "Plate Cuirass";
+        plate.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))];
+        var modlist = game.Write();
+        using var project = Open(modlist);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+
+        Select(project, project.Records!.Rows.Single());
+        await Shows(project, "Light", ticked: true).ConfigureAwait(true);
+        await Shows(project, "Heavy", ticked: false).ConfigureAwait(true);
+        await Shown(project, "Heavy")!.Toggle.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.IsDirty, "the project to change").ConfigureAwait(true);
+
+        project.CanUndo.ShouldBeTrue();
+        project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<ApplyTrait>().Trait.ShouldBe("vanilla:ArmorHeavy");
+        project.Session!.Replay.Edits.Select(e => e.Edit.Target).Distinct().ShouldBe([plate.FormKey]);
+        await Shows(project, "Heavy", ticked: true).ConfigureAwait(true);
+        await Shows(project, "Light", ticked: false).ConfigureAwait(true);
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !project.IsDirty, "the change to be undone").ConfigureAwait(true);
+        project.Project.Actions.ShouldBeEmpty();
+        await Shows(project, "Light", ticked: true).ConfigureAwait(true);
+    });
+
+    private static ProjectViewModel Open(Modlist modlist) =>
+        new(null, new Project(modlist.Id, []), readOnly: false, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), BuiltPatchers.All);
+
+    // as the record grid sets them on a click
+    private static void Select(ProjectViewModel project, RecordRowViewModel row)
+    {
+        project.Records!.SelectedRows = [row];
+        project.Records.Selected = row;
+    }
+
+    // as a user checks it, by searching the Traits panel for its name
+    private static Task Shows(ProjectViewModel project, string name, bool ticked)
+    {
+        project.Traits!.Search = name;
+        return Ui.Until(() => Shown(project, name)?.IsChecked == ticked, $"{name} to show {(ticked ? "ticked" : "unticked")}");
+    }
+
+    private static TraitRowViewModel? Shown(ProjectViewModel project, string name) =>
+        project.Traits!.Groups.SelectMany(g => g.Rows).FirstOrDefault(r => r.DisplayName == name);
+}

@@ -1,0 +1,19 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Avalonia;
+using Avalonia.Headless;
+using ReactiveUI.Avalonia.Reactive;
+
+[assembly: AvaloniaTestApplication(typeof(PatchStudio.Tests.TestApp))]
+
+namespace PatchStudio.Tests;
+
+/// <summary>The app as <c>Program</c> builds it, on the headless platform.</summary>
+internal static class TestApp
+{
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder
+        .Configure<App>()
+        .UseHeadless(new AvaloniaHeadlessPlatformOptions())
+        .UseReactiveUI(_ => { });
+}

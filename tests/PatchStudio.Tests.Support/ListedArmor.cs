@@ -5,9 +5,9 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core.Patching;
 
-namespace PatchStudio.EndToEnd.Tests;
+namespace PatchStudio.Tests.Support;
 
-internal static class ListedArmor
+public static class ListedArmor
 {
     /// <summary>An armor's context as the session lists it and hands it to patchers.</summary>
     public static IRecordContext Of(ProjectSession session, FormKey armor)

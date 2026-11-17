@@ -8,4 +8,6 @@ namespace PatchStudio.Contract;
 /// <param name="Description">What applying it means.</param>
 /// <param name="Category">Groups Traits in the UI, such as a slot or a material.</param>
 /// <param name="ExclusiveGroup">Traits sharing a group exclude each other on one record.</param>
-public sealed record TraitInfo(string Name, string DisplayName, string? Description = null, string? Category = null, string? ExclusiveGroup = null);
+/// <param name="Icon">Shown beside its name.</param>
+public sealed record TraitInfo(
+    string Name, string DisplayName, string? Description = null, string? Category = null, string? ExclusiveGroup = null, PreviewIcon? Icon = null);

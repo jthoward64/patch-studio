@@ -9,6 +9,9 @@ public interface IPatcherSession
     /// <summary>Options the user applies to records.</summary>
     IReadOnlyList<ITrait> Traits => [];
 
+    /// <summary>How the Traits panel lays out <see cref="Traits"/>; by default a checkbox group per category.</summary>
+    Layout.TraitNode Layout => Contract.Layout.TraitLayouts.ByCategory(Traits);
+
     /// <summary>Presets and rules that apply Traits.</summary>
     IReadOnlyList<IRecipe> Recipes => [];
 

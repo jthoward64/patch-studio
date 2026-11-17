@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:rec="using:PatchStudio.Core.Records"
              xmlns:res="using:PatchStudio.Resources"
              xmlns:pv="using:PatchStudio.Views.Projects"
+             xmlns:c="using:PatchStudio.Views.Controls"
              x:Class="PatchStudio.Views.Projects.RecordListView"
              x:DataType="vm:RecordListViewModel">
   <UserControl.Resources>
@@ -24,17 +25,23 @@ SPDX-License-Identifier: GPL-3.0-only
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="8">
       <DockPanel>
-        <ComboBox DockPanel.Dock="Left" Width="240" Margin="0,0,8,0" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"
-                  PlaceholderText="{x:Static res:Strings.RecordKind}">
-          <ComboBox.ItemTemplate>
+        <c:SearchComboBox DockPanel.Dock="Left" Width="240" Margin="0,0,8,0" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"
+                          PlaceholderText="{x:Static res:Strings.RecordKind}" AutomationProperties.Name="{x:Static res:Strings.RecordKind}">
+          <TextSearch.TextBinding>
+            <MultiBinding StringFormat="{}{0} {1}">
+              <Binding Path="Name" DataType="rec:RecordKind" />
+              <Binding Path="Signature" DataType="rec:RecordKind" />
+            </MultiBinding>
+          </TextSearch.TextBinding>
+          <c:SearchComboBox.ItemTemplate>
             <DataTemplate x:DataType="rec:RecordKind">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Text="{Binding Name}" />
                 <TextBlock Text="{Binding Signature}" Opacity="0.55" />
               </StackPanel>
             </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" Margin="8,0,0,0" />
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}" />
       </DockPanel>
@@ -57,18 +64,20 @@ SPDX-License-Identifier: GPL-3.0-only
           </DropDownButton.Flyout>
         </DropDownButton>
         <Grid ColumnDefinitions="*,8,*">
-          <ComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" HorizontalAlignment="Stretch"
-                    AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
-            <ComboBox.ItemTemplate>
+          <c:SearchComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" HorizontalAlignment="Stretch"
+                            TextSearch.TextBinding="{Binding Label, DataType=vm:PluginChoice}"
+                            AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
+            <c:SearchComboBox.ItemTemplate>
               <DataTemplate x:DataType="vm:PluginChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-          <ComboBox Grid.Column="2" ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" HorizontalAlignment="Stretch"
-                    AutomationProperties.Name="{x:Static res:Strings.RecordsOutfit}">
-            <ComboBox.ItemTemplate>
+            </c:SearchComboBox.ItemTemplate>
+          </c:SearchComboBox>
+          <c:SearchComboBox Grid.Column="2" ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" HorizontalAlignment="Stretch"
+                            TextSearch.TextBinding="{Binding Label, DataType=vm:OutfitChoice}"
+                            AutomationProperties.Name="{x:Static res:Strings.RecordsOutfit}">
+            <c:SearchComboBox.ItemTemplate>
               <DataTemplate x:DataType="vm:OutfitChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
+            </c:SearchComboBox.ItemTemplate>
+          </c:SearchComboBox>
         </Grid>
       </DockPanel>
       <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">

@@ -1,0 +1,96 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<!-- drawn with Semi's ComboBox resources so it matches the other drop-downs -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="using:PatchStudio.Views.Controls"
+                    xmlns:res="using:PatchStudio.Resources">
+  <ControlTheme x:Key="{x:Type c:SearchComboBox}" TargetType="c:SearchComboBox">
+    <Setter Property="Padding" Value="{DynamicResource ComboBoxSelectorDefaultPadding}" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="MaxDropDownHeight" Value="{DynamicResource ComboBoxPopupMaxDropDownHeight}" />
+    <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource ComboBoxSelectorThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ComboBoxSelectorCornerRadius}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="MinHeight" Value="{DynamicResource ComboBoxDefaultHeight}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="c:SearchComboBox">
+        <Grid ColumnDefinitions="*,Auto">
+          <Border Name="Background" Grid.ColumnSpan="2"
+                  Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                  MinHeight="{TemplateBinding MinHeight}" />
+          <TextBlock Name="PlaceholderTextBlock" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                     Foreground="{DynamicResource ComboBoxSelectorPlaceHolderForeground}" Text="{TemplateBinding PlaceholderText}"
+                     IsVisible="{TemplateBinding SelectedItem, Converter={x:Static ObjectConverters.IsNull}}" />
+          <ContentPresenter Name="ContentPresenter" Margin="{TemplateBinding Padding}" VerticalContentAlignment="Center"
+                            Content="{TemplateBinding SelectedItem}" ContentTemplate="{TemplateBinding ItemTemplate}" />
+          <PathIcon Name="DropDownGlyph" Grid.Column="1" Theme="{DynamicResource InnerPathIcon}" Width="{DynamicResource ComboBoxIconWidth}"
+                    Data="{DynamicResource ComboBoxIcon}" Foreground="{DynamicResource ComboBoxIconDefaultForeground}"
+                    IsHitTestVisible="False" UseLayoutRounding="False" />
+          <Popup Name="PART_Popup" MaxHeight="{TemplateBinding MaxDropDownHeight}" InheritsTransform="True" IsLightDismissEnabled="True"
+                 IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}" PlacementTarget="Background" WindowManagerAddShadowHint="False">
+            <Border Name="PopupBorder" HorizontalAlignment="Stretch"
+                    MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                    Margin="{DynamicResource ComboBoxPopupBorderMargin}" Padding="{DynamicResource ComboBoxPopupBorderPadding}"
+                    Background="{DynamicResource ComboBoxPopupBackground}" BorderBrush="{DynamicResource ComboBoxPopupBorderBrush}"
+                    BorderThickness="{DynamicResource ComboBoxPopupBorderThickness}" BoxShadow="{DynamicResource ComboBoxPopupBoxShadow}"
+                    CornerRadius="{DynamicResource ComboBoxPopupBoxCornerRadius}">
+              <DockPanel>
+                <TextBox Name="PART_Search" DockPanel.Dock="Top" Margin="0,0,0,4" Text="{TemplateBinding Search, Mode=TwoWay}"
+                         PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" AutomationProperties.Name="{x:Static res:Strings.SearchPlaceholder}" />
+                <ListBox Name="PART_List" ItemsSource="{TemplateBinding Matches}" ItemTemplate="{TemplateBinding ItemTemplate}"
+                         Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+              </DockPanel>
+            </Border>
+          </Popup>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorPointeroverBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorPointeroverBorderBrush}" />
+      <Style Selector="^ /template/ PathIcon#DropDownGlyph">
+        <Setter Property="Foreground" Value="{DynamicResource ComboBoxIconPointeroverForeground}" />
+      </Style>
+    </Style>
+    <Style Selector="^:focus">
+      <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorFocusBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorFocusBorderBrush}" />
+      <Style Selector="^ /template/ PathIcon#DropDownGlyph">
+        <Setter Property="Foreground" Value="{DynamicResource ComboBoxIconFocusForeground}" />
+      </Style>
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorPressedBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorPressedBorderBrush}" />
+      <Style Selector="^ /template/ PathIcon#DropDownGlyph">
+        <Setter Property="Foreground" Value="{DynamicResource ComboBoxIconPressedForeground}" />
+      </Style>
+    </Style>
+    <Style Selector="^:dropdownopen">
+      <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorPressedBorderBrush}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorDisabledBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorDisabledBorderBrush}" />
+      <Style Selector="^ /template/ ContentPresenter#ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource ComboBoxDisabledForeground}" />
+      </Style>
+      <Style Selector="^ /template/ TextBlock#PlaceholderTextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource ComboBoxDisabledForeground}" />
+      </Style>
+      <Style Selector="^ /template/ PathIcon#DropDownGlyph">
+        <Setter Property="Foreground" Value="{DynamicResource ComboBoxIconDisabledForeground}" />
+      </Style>
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

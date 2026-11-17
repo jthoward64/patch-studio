@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="/Styles/SourceIcons.axaml" />
         <ResourceInclude Source="/Styles/MarkIcons.axaml" />
+        <ResourceInclude Source="/Styles/SearchComboBox.axaml" />
         <ResourceInclude Source="/Styles/Density.axaml" />
         <ResourceInclude Source="avares://UVtools.AvaloniaControls/Styles/AdvancedImageBox.axaml" />
       </ResourceDictionary.MergedDictionaries>

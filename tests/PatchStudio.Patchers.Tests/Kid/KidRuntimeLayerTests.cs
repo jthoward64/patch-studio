@@ -71,6 +71,22 @@ public sealed class KidRuntimeLayerTests
         layer.Problems.ShouldHaveSingleItem().ShouldContain("unreadable plugin names");
     }
 
+    [Fact]
+    public void AllHexTextIsAFormIdOnlyWithAPrefix()
+    {
+        var helmet = Armor("Helmet", "Helmet", ArmorType.LightArmor);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_KID.ini"] = """
+            Keyword = Bee|Armor|NONE
+            Keyword = 0xBee|Armor|NONE
+            """;
+
+        var layer = Patchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.Expand(modlist.Context(helmet)).ShouldBe([new AddKeyword(helmet.FormKey, new RuntimeKeyword("Bee"))]);
+        layer.Problems.ShouldHaveSingleItem().ShouldContain("bare form ID");
+    }
+
     private Armor Armor(string editorId, string name, ArmorType type, params Keyword[] keywords)
     {
         var armor = _master.Armors.AddNew(editorId);

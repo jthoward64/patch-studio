@@ -19,14 +19,10 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
     // from its editor ID (FormData.h, find_or_create_keyword), so it must survive SPID's line parsing
     public bool CanExpress(Edit edit, IRecordContext target) => target.RecordType == "Npc" && edit switch
     {
-        AddKeyword add => FormRefs.Resolve(modlist, add.Keyword) is not null || (add.Keyword is RuntimeKeyword { EditorId: var id } && Creatable(id)),
+        AddKeyword add => FormRefs.Resolve(modlist, add.Keyword) is not null || (add.Keyword is RuntimeKeyword { EditorId: var id } && FormRefs.IsPlainEditorId(id)),
         DistributeItem => true,
         _ => false,
     };
-
-    private static bool Creatable(string editorId) =>
-        editorId.Length > 0 && !editorId.Any(c => c is '|' or ',' or '~' || char.IsWhiteSpace(c))
-        && !editorId.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
 
     public WriteResult Write(WriteRequest request)
     {

@@ -34,6 +34,8 @@ public sealed class KidWriterTests
 
         writer.CanExpress(new RemoveKeyword(a.FormKey, new KeywordForm(heavy.FormKey)), records[a.FormKey]).ShouldBeFalse();
         writer.CanExpress(edits[0], modlist.Context(heavy)).ShouldBeFalse();
+        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("0xBEE")), records[a.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("Bee")), records[a.FormKey]).ShouldBeTrue();
         var result = writer.Write(new WriteRequest(edits, records, modlist, output.Path, "Out"));
 
         result.Problems.ShouldBeEmpty();

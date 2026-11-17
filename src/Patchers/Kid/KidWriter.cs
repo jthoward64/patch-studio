@@ -14,7 +14,9 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
 
     public WriterInfo Info { get; } = new("kid", "Keyword Item Distributor", "A _KID.ini adding keywords at runtime; KID cannot remove keywords.");
 
-    public bool CanExpress(Edit edit, IRecordContext target) => edit is AddKeyword && KidTypes.Of(target.RecordType) is not null;
+    public bool CanExpress(Edit edit, IRecordContext target) =>
+        edit is AddKeyword add && KidTypes.Of(target.RecordType) is not null
+        && (add.Keyword is not RuntimeKeyword { EditorId: var id } || FormRefs.IsPlainEditorId(id));
 
     public WriteResult Write(WriteRequest request)
     {

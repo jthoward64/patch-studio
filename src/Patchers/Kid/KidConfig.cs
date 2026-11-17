@@ -205,7 +205,9 @@ internal sealed class KidConfig
             ? new FormKey(key, local)
             : null;
 
-    private static bool IsHex(string text) => Hex(text) is { Length: > 0 } hex && hex.All(char.IsAsciiHexDigit);
+    // REX::STR::IS_ONLY_HEX(text, true): only with a 0x prefix is all-hex text a form ID, so "Bee" is an editor ID
+    private static bool IsHex(string text) =>
+        text.StartsWith("0x", StringComparison.OrdinalIgnoreCase) && text.Length > 2 && text[2..].All(char.IsAsciiHexDigit);
 
     private static string Hex(string text) => text.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? text[2..] : text;
 

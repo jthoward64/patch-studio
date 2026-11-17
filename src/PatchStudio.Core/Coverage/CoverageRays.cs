@@ -82,6 +82,12 @@ public static class CoverageRays
     {
         public static Frame Of(Vector3 axis)
         {
+            // a bone running forward, as breasts do: azimuth 0 straight along it
+            if (MathF.Abs(Vector3.Dot(axis, CoverageRays.Front)) > MathF.Max(MathF.Abs(Vector3.Dot(axis, Left)), MathF.Abs(Vector3.Dot(axis, Up))))
+            {
+                var upward = Vector3.Normalize(Flatten(Up, axis));
+                return new Frame(axis, Vector3.Normalize(Vector3.Cross(upward, axis)), upward);
+            }
             var sideways = MathF.Abs(Vector3.Dot(axis, Left)) > MathF.Abs(Vector3.Dot(axis, Up));
             var front = Vector3.Normalize(Flatten(CoverageRays.Front, axis));
             var second = sideways ? Up : Left;

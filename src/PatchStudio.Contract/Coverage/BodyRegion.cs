@@ -30,4 +30,10 @@ public enum BodyRegion
     LeftCalf,
     /// <summary>The right calf, to the foot.</summary>
     RightCalf,
+
+    /// <summary>The left breast, from its root out toward the nipple; only where the skeleton has breast bones.</summary>
+    LeftBreast,
+
+    /// <summary>The right breast, from its root out toward the nipple; only where the skeleton has breast bones.</summary>
+    RightBreast,
 }

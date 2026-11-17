@@ -77,5 +77,17 @@ public sealed class CoverageRaysTests
         thigh[0].Direction.X.ShouldBeLessThan(0);
     }
 
+    [Fact]
+    public void AlongAForwardBoneAimZeroFollowsItAndNinetyTurnsLeft()
+    {
+        var (root, tip) = (new Vector3(-6, 0, 100), new Vector3(-6, 10, 100));
+        var along = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.LeftBreast, 1), new Aim(), new Cone()), root, tip);
+        var left = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.LeftBreast, 1), new Aim(90), new Cone()), root, tip);
+
+        Rounded(along[0].Direction).ShouldBe(Vector3.UnitY);
+        Rounded(left[0].Direction).ShouldBe(-Vector3.UnitX);
+        along[0].Origin.ShouldBe(tip);
+    }
+
     private static Vector3 Rounded(Vector3 v) => new(MathF.Round(v.X, 4) + 0f, MathF.Round(v.Y, 4) + 0f, MathF.Round(v.Z, 4) + 0f);
 }

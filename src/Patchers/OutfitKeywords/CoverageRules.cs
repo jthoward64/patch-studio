@@ -12,8 +12,9 @@ internal static class CoverageRules
 {
     private static readonly CoverageCheck ChestFront = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(0), new Cone(25, 9));
     private static readonly CoverageCheck ChestBack = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(180), new Cone(25, 9));
-    private static readonly CoverageCheck NippleLeft = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(25, -5), new Cone(6, 5));
-    private static readonly CoverageCheck NippleRight = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(-25, -5), new Cone(6, 5));
+    // straight out along each breast's bones, from partway along them; none where the skeleton has no breast bones
+    private static readonly CoverageCheck NippleLeft = new(new BodyPoint(BodyRegion.LeftBreast, 0.6f), new Aim(), new Cone(8, 5));
+    private static readonly CoverageCheck NippleRight = new(new BodyPoint(BodyRegion.RightBreast, 0.6f), new Aim(), new Cone(8, 5));
     private static readonly CoverageCheck Navel = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 7));
     private static readonly CoverageCheck Genitals = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -60), new Cone(10, 7));
     private static readonly CoverageCheck Waist = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));

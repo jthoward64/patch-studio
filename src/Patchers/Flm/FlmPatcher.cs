@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using PatchStudio.Contract;
+using PatchStudio.Patchers.Kit;
+
+namespace PatchStudio.Patchers.Flm;
+
+/// <summary>FormList Manipulator: adds forms to form lists at runtime from <c>_FLM.ini</c> files.</summary>
+public sealed class FlmPatcher : IPatcher
+{
+    public PatcherManifest Manifest { get; } = new("flm", "FormList Manipulator", new Version(1, 0), HostContract.Version);
+
+    public IPatcherSession? Open(IModlistContext modlist) =>
+        modlist.Release.ToCategory() == GameCategory.Skyrim ? new PatcherSession([], writers: [new FlmWriter()]) : null;
+}

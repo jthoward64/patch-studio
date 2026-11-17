@@ -5,6 +5,7 @@
     <Project Path="src/PatchStudio.Core/PatchStudio.Core.csproj" />
   </Folder>
   <Folder Name="/src/Patchers/">
+    <Project Path="src/Patchers/Flm/Flm.csproj" />
     <Project Path="src/Patchers/Kid/Kid.csproj" />
     <Project Path="src/Patchers/KeywordPacks/KeywordPacks.csproj" />
     <Project Path="src/Patchers/Kit/Kit.csproj" />

@@ -31,7 +31,7 @@ public static class NifShapes
         IReadOnlyList<string> textures = shader is { HasTextureSet: true } && file.GetBlock(shader.TextureSetRef) is { } set
             ? [.. set.Textures.Select(t => t.Content ?? "")]
             : [];
-        var material = (shader as INiNamed)?.Name?.String is { } named && named.EndsWith(".bgsm", StringComparison.OrdinalIgnoreCase) ? named : null;
+        var material = (shader as INiNamed)?.Name?.String is { } named && (named.EndsWith(".bgsm", StringComparison.OrdinalIgnoreCase) || named.EndsWith(".bgem", StringComparison.OrdinalIgnoreCase)) ? named : null;
         var alpha = shape.HasAlphaProperty && file.GetBlock<NiAlphaProperty>(shape.AlphaPropertyRef) is { } a
             ? new ShapeAlpha(a.Flags.AlphaBlend, a.Flags.AlphaTest, a.Threshold)
             : null;

@@ -75,7 +75,7 @@ public static class ModelAssets
             .. new[] { file.Path }.Concat(file.Attachments).SelectMany(mesh =>
             {
                 using var stream = session.Modlist.OpenFile(mesh);
-                return stream is null ? [] : NifGeometry.Read(stream, Skeleton);
+                return stream is null ? [] : NifGeometry.Read(stream, Skeleton).Select(part => part with { Shape = WithMaterial(session, part.Shape) });
             }),
         ];
     }
@@ -85,6 +85,25 @@ public static class ModelAssets
     {
         var kinds = session.Records.Kinds.Where(k => k.Name is "ArmorAddon" or "Race" or "Armor" || k.Getter.IsAssignableTo(typeof(Fallout4.IAObjectModificationGetter))).ToList();
         return session.Records.Resolve([key], kinds).GetValueOrDefault(key)?.Record;
+    }
+
+    // a Fallout 4 shape naming a material takes its textures from it, and its alpha from both, as Outfit Studio draws it
+    private static NifShape WithMaterial(ProjectSession session, NifShape shape)
+    {
+        if (shape.Material is not { Length: > 0 } name)
+        {
+            return shape;
+        }
+        var path = name.Replace('\\', '/').TrimStart('/');
+        using var stream = session.Modlist.OpenFile(path.StartsWith("materials/", StringComparison.OrdinalIgnoreCase) ? path : "Materials/" + path);
+        if (stream is null || BgsmMaterial.Read(stream) is not { } material)
+        {
+            return shape;
+        }
+        var textures = shape.Textures is [{ Length: > 0 }, ..] ? shape.Textures : [material.Diffuse ?? "", material.Normal ?? ""];
+        var own = shape.Alpha;
+        var alpha = own is null ? material.Alpha : new ShapeAlpha(own.Blend || material.Alpha.Blend, own.Test || material.Alpha.Test, own.Test ? own.Threshold : material.Alpha.Threshold);
+        return shape with { Textures = textures, Alpha = alpha.Blend || alpha.Test ? alpha : null };
     }
 
     private static Stream? OpenTexture(ProjectSession session, string path)
@@ -107,7 +126,7 @@ public static class ModelAssets
             {
                 return new ModelInfo(file, shapes, error?.Message);
             }
-            shapes.AddRange(read);
+            shapes.AddRange(read.Select(shape => WithMaterial(session, shape)));
         }
         return new ModelInfo(file, shapes, null);
     }

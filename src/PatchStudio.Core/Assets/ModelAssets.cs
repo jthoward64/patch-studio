@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Runtime.CompilerServices;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Records;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Skyrim = Mutagen.Bethesda.Skyrim;
 
@@ -88,10 +90,12 @@ public static class ModelAssets
         ];
     }
 
-    // the record types a model's files are found through
+    // the record types a model's files are found through, for each game's list of types
+    private static readonly ConditionalWeakTable<IReadOnlyList<RecordKind>, List<RecordKind>> ModelKinds = [];
+
     private static IMajorRecordGetter? Find(ProjectSession session, FormKey key)
     {
-        var kinds = session.Records.Kinds.Where(k => k.Name is "ArmorAddon" or "Race" or "Armor" || k.Getter.IsAssignableTo(typeof(Fallout4.IAObjectModificationGetter))).ToList();
+        var kinds = ModelKinds.GetValue(session.Records.Kinds, all => [.. all.Where(k => k.Name is "ArmorAddon" or "Race" or "Armor" || k.Getter.IsAssignableTo(typeof(Fallout4.IAObjectModificationGetter)))]);
         return session.Records.ResolveAmong([key], kinds).GetValueOrDefault(key)?.Record;
     }
 

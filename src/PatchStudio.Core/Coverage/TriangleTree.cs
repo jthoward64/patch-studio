@@ -27,7 +27,7 @@ public sealed class TriangleTree
         }
         if (count > 0)
         {
-            Build(0, count, mins, maxes, centres);
+            Build(0, count, mins, maxes, centres, new float[count]);
         }
     }
 
@@ -38,7 +38,8 @@ public sealed class TriangleTree
     internal IReadOnlyList<int> Order => _triangles;
 
     // a node's left child is the node after it
-    private int Build(int start, int count, Vector3[] mins, Vector3[] maxes, Vector3[] centres)
+    // keys is scratch space, one float per triangle, for sorting a range by its centres
+    private int Build(int start, int count, Vector3[] mins, Vector3[] maxes, Vector3[] centres, float[] keys)
     {
         var (min, max, low, high) = (new Vector3(float.MaxValue), new Vector3(float.MinValue), new Vector3(float.MaxValue), new Vector3(float.MinValue));
         for (var i = start; i < start + count; i++)
@@ -55,10 +56,14 @@ public sealed class TriangleTree
         }
         var spread = high - low;
         var axis = spread.X >= spread.Y && spread.X >= spread.Z ? 0 : spread.Y >= spread.Z ? 1 : 2;
-        Array.Sort(_triangles, start, count, Comparer<int>.Create((a, b) => centres[a][axis].CompareTo(centres[b][axis])));
+        for (var i = start; i < start + count; i++)
+        {
+            keys[i] = centres[_triangles[i]][axis];
+        }
+        Array.Sort(keys, _triangles, start, count);
         var half = count / 2;
-        Build(start, half, mins, maxes, centres);
-        var right = Build(start + half, count - half, mins, maxes, centres);
+        Build(start, half, mins, maxes, centres, keys);
+        var right = Build(start + half, count - half, mins, maxes, centres, keys);
         _nodes[index] = new Node(min, max, 0, 0, right);
         return index;
     }

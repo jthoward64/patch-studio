@@ -12,49 +12,18 @@ namespace PatchStudio.Core.Coverage;
 public sealed class CoverageCaster
 {
     private readonly IReadOnlyList<(MeshPart Part, TriangleTree Tree)> _shapes;
-    private readonly int[] _triangleBase;
     private readonly Func<MeshPart, AlphaMap?> _diffuse;
-    private readonly (Float3[] Positions, int[] Triangles, TraceNode[] Nodes, int[] Order, TraceShape[] Shapes) _flat;
+    private readonly FlatShapes _flat;
 
     /// <param name="parts">The armor's shapes, and the wearer's body unless given apart, placed; skin shapes are the skin.</param>
     /// <param name="diffuse">A shape's diffuse texture's alpha, for where a ray hits a cut-out shape; null when it is not known.</param>
     /// <param name="body">A naked body already placed, whose trees are shared rather than built again; null when it is among the parts.</param>
     public CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, AlphaMap?> diffuse, NakedBody? body = null)
     {
-        _shapes = [.. Trees(parts), .. body?.Trees ?? []];
+        var own = Trees(parts);
+        _shapes = [.. own, .. body?.Trees ?? []];
         _diffuse = diffuse;
-        _triangleBase = new int[_shapes.Count];
-        List<Float3> positions = [];
-        List<int> triangles = [];
-        List<TraceNode> nodes = [];
-        List<int> order = [];
-        List<TraceShape> shapes = [];
-        for (var s = 0; s < _shapes.Count; s++)
-        {
-            var (part, tree) = _shapes[s];
-            var (vertexBase, nodeBase) = (positions.Count, nodes.Count);
-            _triangleBase[s] = triangles.Count / 3;
-            var span = part.Positions.Span;
-            for (var v = 0; v + 2 < span.Length; v += 3)
-            {
-                positions.Add(new Float3(span[v], span[v + 1], span[v + 2]));
-            }
-            foreach (var index in part.Indices.Span[..(part.Indices.Length / 3 * 3)])
-            {
-                triangles.Add(vertexBase + (int)index);
-            }
-            nodes.AddRange(tree.Nodes.Select(n => new TraceNode
-            {
-                Min = new Float3(n.Min.X, n.Min.Y, n.Min.Z),
-                Max = new Float3(n.Max.X, n.Max.Y, n.Max.Z),
-                Start = n.Count > 0 ? n.Start + _triangleBase[s] : 0,
-                Count = n.Count,
-                Right = n.Count > 0 ? -1 : n.Right + nodeBase,
-            }));
-            order.AddRange(tree.Order.Select(t => t + _triangleBase[s]));
-            shapes.Add(new TraceShape { Root = tree.Nodes.Count > 0 ? nodeBase : -1, Skin = part.Shape.Skin ? 1 : 0 });
-        }
-        _flat = (OneAtLeast(positions), OneAtLeast(triangles), OneAtLeast(nodes), OneAtLeast(order), OneAtLeast(shapes));
+        _flat = body is null ? FlatShapes.Of(own) : FlatShapes.Of(own).Then(body.Flat);
     }
 
     /// <summary>A triangle tree for each drawn shape a ray can meet.</summary>
@@ -83,7 +52,7 @@ public sealed class CoverageCaster
             Side = r.Side is null ? -1 : sides.IndexOf(r.Side),
             Beyond = r.Side?.Beyond ?? 0,
         })];
-        var hits = Tracer.Cast(new TraceGeometry(_flat.Positions, _flat.Triangles, _flat.Nodes, _flat.Order, _flat.Shapes, Masks(sides)), traced);
+        var hits = Tracer.Cast(new TraceGeometry(OneAtLeast(_flat.Positions), OneAtLeast(_flat.Triangles), OneAtLeast(_flat.Nodes), OneAtLeast(_flat.Order), OneAtLeast(_flat.Shapes), Masks(sides)), traced);
         return [.. rays.Select((r, i) => Hit(r.Ray, hits[i]))];
     }
 
@@ -95,13 +64,13 @@ public sealed class CoverageCaster
             return new RayHit(ray, null, null, null, skin);
         }
         var part = _shapes[hit.Shape].Part;
-        return new RayHit(ray, hit.Distance, part.Name, Alpha(part, (hit.Triangle - _triangleBase[hit.Shape]) * 3, hit.U, hit.V), skin, hit.Exit >= 0 ? hit.Exit : null);
+        return new RayHit(ray, hit.Distance, part.Name, Alpha(part, (hit.Triangle - _flat.TriangleBase[hit.Shape]) * 3, hit.U, hit.V), skin, hit.Exit >= 0 ? hit.Exit : null);
     }
 
     // for each triangle, a bit for each other side whose cloth it is: two or more corners weighted most to its bones
     private byte[] Masks(List<OtherSide> sides)
     {
-        var masks = new byte[Math.Max(1, _flat.Triangles.Length / 3)];
+        var masks = new byte[Math.Max(1, _flat.Order.Length)];
         for (var k = 0; k < sides.Count; k++)
         {
             for (var s = 0; s < _shapes.Count; s++)
@@ -118,7 +87,7 @@ public sealed class CoverageCaster
                 {
                     if (Skipped(vertexBones, skipped, indices[t], indices[t + 1], indices[t + 2]))
                     {
-                        masks[_triangleBase[s] + (t / 3)] |= (byte)(1 << k);
+                        masks[_flat.TriangleBase[s] + (t / 3)] |= (byte)(1 << k);
                     }
                 }
             }
@@ -126,8 +95,8 @@ public sealed class CoverageCaster
         return masks;
     }
 
-    private static T[] OneAtLeast<T>(List<T> items)
-        where T : struct => items.Count > 0 ? [.. items] : [default];
+    private static T[] OneAtLeast<T>(T[] items)
+        where T : struct => items.Length > 0 ? items : [default];
 
     private HitAlpha Alpha(MeshPart part, int triangle, float u, float v)
     {

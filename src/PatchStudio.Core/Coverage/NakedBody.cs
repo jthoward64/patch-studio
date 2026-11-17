@@ -16,6 +16,7 @@ public sealed class NakedBody
         Parts = parts;
         Skin = [.. parts.Where(p => p.Shape.Skin)];
         Trees = CoverageCaster.Trees(parts);
+        Flat = FlatShapes.Of(Trees);
         _samples = new(() => SkinSamples.Of(Skin));
     }
 
@@ -29,6 +30,8 @@ public sealed class NakedBody
     public SkinSamples Samples => _samples.Value;
 
     internal IReadOnlyList<(MeshPart Part, TriangleTree Tree)> Trees { get; }
+
+    internal FlatShapes Flat { get; }
 
     /// <summary>Reads a wearer's naked body.</summary>
     /// <param name="session">The project.</param>

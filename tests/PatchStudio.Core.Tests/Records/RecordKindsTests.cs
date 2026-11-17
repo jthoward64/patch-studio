@@ -26,4 +26,8 @@ public sealed class RecordKindsTests
         kinds.ShouldNotContainKey("PlacedNpc");
         kinds.Values.ShouldAllBe(k => !k.Getter.Name.Contains("MajorRecord", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void LeavesOutTypesAPluginCannotList() =>
+        RecordKinds.For(GameRelease.Fallout4).ShouldNotContain(k => k.Name == "DualCastData");
 }

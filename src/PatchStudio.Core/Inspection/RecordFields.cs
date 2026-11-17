@@ -1,0 +1,72 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Collections;
+using System.Globalization;
+using System.Reflection;
+using Loqui;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Assets;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Strings;
+using Noggog;
+
+namespace PatchStudio.Core.Inspection;
+
+/// <summary>Reads any record's fields generically, as a tree.</summary>
+public static class RecordFields
+{
+    public static IReadOnlyList<FieldNode> Read(IMajorRecordGetter record) => Fields(record);
+
+    private static List<FieldNode> Fields(ILoquiObject value) => [.. FieldAccessors.For(value).Select(f => Field(f.Name, f.Getter, value))];
+
+    private static FieldNode Field(string name, PropertyInfo getter, object owner) =>
+        Untrusted.Try(() => new Box(getter.GetValue(owner)), out var error) is { } read
+            ? Node(name, read.Value)
+            : Failed(name, error!);
+
+    // Mutagen's getters can throw for data they do not model; the field shows why instead of the record failing
+    private static FieldNode Node(string name, object? value) =>
+        Untrusted.Try(() => new FieldNode(name, Format(value), Children(value)), out var error) ?? Failed(name, error!);
+
+    private static FieldNode Failed(string name, Exception error) => new(name, null, [], (error.InnerException ?? error).Message);
+
+    private static List<FieldNode> Children(object? value) => value switch
+    {
+        null or string or ITranslatedStringGetter or IFormLinkGetter or IAssetLinkGetter or byte[] or ReadOnlyMemorySlice<byte> => [],
+        IMajorRecordGetter => [],
+        IEnumerable when Records(value) => [],
+        ILoquiObject loqui => Fields(loqui),
+        _ when Gendered(value) is { } gendered => [Node("Male", gendered.Male), Node("Female", gendered.Female)],
+        IEnumerable entries => [.. entries.Cast<object?>().Select((entry, i) => Node($"[{i}]", entry))],
+        _ => [],
+    };
+
+    private static string? Format(object? value) => value switch
+    {
+        IMajorRecordGetter record => record.FormKey.ToString(),
+        IEnumerable records when Records(value) => records.Cast<object>().Count().ToString(CultureInfo.InvariantCulture),
+        null or ILoquiObject => null,
+        string text => text,
+        ITranslatedStringGetter translated => translated.String,
+        IFormLinkGetter link => link.IsNull ? null : link.FormKey.ToString(),
+        IAssetLinkGetter asset => asset.GivenPath,
+        byte[] bytes => Convert.ToHexString(bytes),
+        ReadOnlyMemorySlice<byte> bytes => Convert.ToHexString(bytes),
+        IEnumerable => null,
+        IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+        _ => value.ToString(),
+    };
+
+    // other records held inside this one, such as a cell's references; each is inspected on its own
+    private static bool Records(object value) =>
+        value.GetType().GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>)
+            && i.GetGenericArguments()[0].IsAssignableTo(typeof(IMajorRecordGetter)));
+
+    private sealed record Box(object? Value);
+
+    private static (object? Male, object? Female)? Gendered(object value) =>
+        value.GetType().GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IGenderedItemGetter<>)) is { } gendered
+            ? (gendered.GetProperty(nameof(IGenderedItemGetter<>.Male))!.GetValue(value), gendered.GetProperty(nameof(IGenderedItemGetter<>.Female))!.GetValue(value))
+            : null;
+}

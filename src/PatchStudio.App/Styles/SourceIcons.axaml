@@ -1,0 +1,12 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<!-- one glyph per kind of modlist source, drawn on a 24 by 24 grid -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StreamGeometry x:Key="SourceIconMo2">F0 M1.5 17V7H4L6.75 11.4 9.5 7H12V17H9.5V11.2L6.75 15.4 4 11.2V17ZM17.5 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10ZM17.5 9.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5Z</StreamGeometry>
+  <StreamGeometry x:Key="SourceIconAmethyst">M12.00 2.00 15.00 5.50 15.00 21.00 9.00 21.00 9.00 5.50ZM2.77 10.40 5.52 11.54 8.00 16.20 8.00 21.00 6.25 21.00 2.17 13.33ZM21.23 10.40 21.83 13.33 17.75 21.00 16.00 21.00 16.00 16.20 18.48 11.54Z</StreamGeometry>
+  <StreamGeometry x:Key="SourceIconVortex">M3 3h15a1 1 0 0 1 0 2h-15a1 1 0 0 1 0-2ZM7.5 7h11a1 1 0 0 1 0 2h-11a1 1 0 0 1 0-2ZM11.5 11h7a1 1 0 0 1 0 2h-7a1 1 0 0 1 0-2ZM11.5 15h4a1 1 0 0 1 0 2h-4a1 1 0 0 1 0-2ZM9.25 19h1.5a1 1 0 0 1 0 2h-1.5a1 1 0 0 1 0-2Z</StreamGeometry>
+  <StreamGeometry x:Key="SourceIconGameData">F0 M3 6a2 2 0 0 1 2-2h4.6l2 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z</StreamGeometry>
+</ResourceDictionary>

@@ -18,6 +18,12 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="CheckBox.exclude:checked /template/ PathIcon#CheckGlyph">
       <Setter Property="Data" Value="M3.7 2.3a1 1 0 0 0-1.4 1.4L6.6 8l-4.3 4.3a1 1 0 1 0 1.4 1.4L8 9.4l4.3 4.3a1 1 0 0 0 1.4-1.4L9.4 8l4.3-4.3a1 1 0 0 0-1.4-1.4L8 6.6Z" />
     </Style>
+    <Style Selector="Path.glyph">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Stretch" Value="None" />
+      <Setter Property="Fill" Value="{Binding \$parent[TreeViewItem].Foreground}" />
+    </Style>
     <Style Selector="TreeViewItem">
       <Setter Property="IsExpanded" Value="True" />
     </Style>
@@ -72,10 +78,26 @@ SPDX-License-Identifier: GPL-3.0-only
                 <TextBlock Text="{Binding Game}" FontWeight="SemiBold" Opacity="0.85" />
               </TreeDataTemplate>
               <DataTemplate DataType="vm:ModlistItemViewModel">
-                <DockPanel ToolTip.Tip="{Binding Name}">
-                  <TextBlock DockPanel.Dock="Right" Text="{Binding Source.Kind}" Opacity="0.55" FontSize="12"
-                             VerticalAlignment="Center" Margin="8,0,0,0" />
-                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <DockPanel>
+                  <Viewbox DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,8,0" ToolTip.Tip="{Binding Source.Kind}">
+                    <ContentControl Content="{Binding Source}">
+                      <ContentControl.DataTemplates>
+                        <DataTemplate DataType="vm:Mo2EditorViewModel">
+                          <Path Classes="glyph" Data="{StaticResource SourceIconMo2}" />
+                        </DataTemplate>
+                        <DataTemplate DataType="vm:AmethystEditorViewModel">
+                          <Path Classes="glyph" Data="{StaticResource SourceIconAmethyst}" />
+                        </DataTemplate>
+                        <DataTemplate DataType="vm:VortexEditorViewModel">
+                          <Path Classes="glyph" Data="{StaticResource SourceIconVortex}" />
+                        </DataTemplate>
+                        <DataTemplate DataType="vm:GameDataEditorViewModel">
+                          <Path Classes="glyph" Data="{StaticResource SourceIconGameData}" />
+                        </DataTemplate>
+                      </ContentControl.DataTemplates>
+                    </ContentControl>
+                  </Viewbox>
+                  <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 </DockPanel>
               </DataTemplate>
             </TreeView.DataTemplates>

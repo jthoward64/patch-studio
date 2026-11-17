@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract;
-
 namespace PatchStudio.Patchers.SkyUI;
 
 internal static class Materials
@@ -50,15 +48,16 @@ internal static class Materials
         ("Wood", ["WeapMaterialWood"]),
     ];
 
-    public static PreviewRow Of(IReadOnlySet<string> keywords)
+    public static void Fill(InventoryEntry entry)
     {
         foreach (var (display, names) in Order)
         {
-            if (names.FirstOrDefault(keywords.Contains) is { } keyword)
+            if (names.FirstOrDefault(entry.Keywords.Contains) is { } keyword)
             {
-                return new PreviewRow("Material", display, keyword);
+                entry.Set("materialDisplay", display, keyword);
+                return;
             }
         }
-        return new PreviewRow("Material", "Other", "No material keyword SkyUI reads");
+        entry.Set("materialDisplay", "Other", "No material keyword SkyUI reads");
     }
 }

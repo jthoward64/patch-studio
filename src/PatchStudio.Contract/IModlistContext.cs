@@ -12,6 +12,10 @@ public interface IModlistContext
     /// <summary>The game.</summary>
     GameRelease Release { get; }
 
+    /// <summary>The game's language as its INIs name it (<c>General/sLanguage</c>), <c>ENGLISH</c> when they name none; interface
+    /// translation files are named after it.</summary>
+    string Language { get; }
+
     /// <summary>The active plugins, in load order.</summary>
     IReadOnlyList<ModKey> LoadOrder { get; }
 

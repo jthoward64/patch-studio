@@ -80,6 +80,22 @@ public sealed class CraftingPreviewTests
     }
 
     [Fact]
+    public void LabelsTranslateInTheGamesLanguage()
+    {
+        var keyword = _first.Keywords.AddNew("KA").FormKey;
+        var item = _first.Armors.AddNew("Item");
+        var modlist = Modlist();
+        modlist.Language = "FRENCH";
+        modlist.Files["SKSE/Plugins/CraftingCategories/First.json"] = /*lang=json*/ """
+            { "sections": { "$Armor": { "keywords": ["KA"] } } }
+            """;
+        modlist.Binary["Interface/Translations/First_english.txt"] = TestModlist.Utf16("$Armor\tArmor\r\n");
+        modlist.Binary["Interface/Translations/First_french.txt"] = TestModlist.Utf16("$Armor\tArmure\r\n");
+
+        Preview(modlist).Show(modlist.Context(item), Effective(keyword))[0].Value.ShouldBe("Armure");
+    }
+
+    [Fact]
     public void DescribesFilesItCannotReadOrPlace()
     {
         var modlist = Modlist();

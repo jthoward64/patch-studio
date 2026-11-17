@@ -6,9 +6,9 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>The English interface strings, as the game resolves a <c>$</c> key.</summary>
+/// <summary>The interface strings in the game's language, as the game resolves a <c>$</c> key.</summary>
 /// <remarks>
-/// SKSE reads <c>Interface/Translations/&lt;plugin&gt;_english.txt</c> for each enabled plugin in load order, once the
+/// SKSE reads <c>Interface/Translations/&lt;plugin&gt;_&lt;language&gt;.txt</c> for each enabled plugin in load order, once the
 /// interface loader exists; an SKSE plugin may read a file of its own name later, at data load (CraftingCategories
 /// does). A key already present is kept, so the first file read wins. Only UTF-16 LE files with a byte order mark are
 /// read. Keys compare without case, as the engine's cached strings do.
@@ -42,7 +42,8 @@ public sealed class InterfaceTranslations(IModlistContext modlist)
             .GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First().index, StringComparer.OrdinalIgnoreCase);
         var strings = new Dictionary<string, List<(string, string, int)>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var path in modlist.FilesUnder("Interface/Translations").Where(p => p.EndsWith("_english.txt", StringComparison.OrdinalIgnoreCase)))
+        var suffix = $"_{modlist.Language}.txt";
+        foreach (var path in modlist.FilesUnder("Interface/Translations").Where(p => p.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)))
         {
             using var stream = modlist.OpenFile(path);
             if (stream is null || stream.ReadByte() != 0xFF || stream.ReadByte() != 0xFE)
@@ -50,7 +51,7 @@ public sealed class InterfaceTranslations(IModlistContext modlist)
                 continue;
             }
             var file = Path.GetFileName(path);
-            var rank = order.GetValueOrDefault(file[..^"_english.txt".Length], int.MaxValue);
+            var rank = order.GetValueOrDefault(file[..^suffix.Length], int.MaxValue);
             using var reader = new StreamReader(stream, Encoding.Unicode, detectEncodingFromByteOrderMarks: false);
             while (reader.ReadLine() is { } line)
             {

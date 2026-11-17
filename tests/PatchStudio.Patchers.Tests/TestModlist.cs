@@ -25,6 +25,8 @@ internal sealed class TestModlist(GameRelease release, params IModGetter[] plugi
 
     public IReadOnlyList<ModKey> LoadOrder { get; } = [.. plugins.Select(p => p.ModKey)];
 
+    public string Language { get; set; } = "ENGLISH";
+
     public bool IsActive(ModKey plugin) => plugins.Any(p => p.ModKey == plugin);
 
     // the last plugin to define an editor ID wins it, as in the load order

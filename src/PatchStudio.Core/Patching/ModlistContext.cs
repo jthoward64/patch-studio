@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Patching;
@@ -22,6 +23,7 @@ public sealed class ModlistContext : IModlistContext
     {
         Data = data;
         LoadOrder = [.. data.LoadOrder.Active.Select(p => p.ModKey)];
+        Language = GameLanguage.Name(data.Source);
         _active = [.. LoadOrder];
         _keywords = [with(StringComparer.OrdinalIgnoreCase)];
         _keywordIds = [];
@@ -37,6 +39,8 @@ public sealed class ModlistContext : IModlistContext
     public GameData Data { get; }
 
     public IReadOnlyList<ModKey> LoadOrder { get; }
+
+    public string Language { get; }
 
     public bool IsActive(ModKey plugin) => _active.Contains(plugin);
 

@@ -67,6 +67,15 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             .. suggestions.GroupBy(s => s.Recipe.QualifiedName).Select(g => new SuggestionGroupViewModel(
                 g.First().Recipe.Recipe.Info.DisplayName, [.. g.Select(s => new SuggestionRowViewModel(s, _act))], _act)),
         ];
+        // the same Traits as shown keep their rows, sparing the panel from building every checkbox again
+        if (states.Count == _rows.Count && states.Select(s => s.Trait.QualifiedName).SequenceEqual(_rows.Select(r => r.State.Trait.QualifiedName)))
+        {
+            for (var i = 0; i < states.Count; i++)
+            {
+                _rows[i].State = states[i];
+            }
+            return;
+        }
         _rows = [.. states.Select(s => new TraitRowViewModel(s, a => _act([a])))];
         Rebuild();
     }

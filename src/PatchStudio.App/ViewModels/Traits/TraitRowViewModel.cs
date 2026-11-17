@@ -10,18 +10,26 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>A Trait for the selected records: on all, some or none of them.</summary>
-internal sealed class TraitRowViewModel
+internal sealed class TraitRowViewModel : ReactiveObject
 {
     /// <param name="state">The Trait and where it is applied.</param>
     /// <param name="act">Records a project action.</param>
     public TraitRowViewModel(TraitState state, Action<ProjectAction> act)
     {
         State = state;
-        var toggle = state.Toggle();
-        Toggle = ReactiveCommand.Create(() => act(toggle!), Observable.Return(toggle is not null));
+        Toggle = ReactiveCommand.Create(() => act(State.Toggle()!), this.WhenAnyValue(r => r.State).Select(s => s.Toggle() is not null));
     }
 
-    public TraitState State { get; }
+    /// <summary>The Trait and where it is applied; updated in place while the selection shows the same Traits.</summary>
+    public TraitState State
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsChecked));
+        }
+    }
 
     public string DisplayName => State.Trait.Trait.Info.DisplayName;
 

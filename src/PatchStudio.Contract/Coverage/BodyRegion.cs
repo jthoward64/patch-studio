@@ -34,17 +34,11 @@ public enum BodyRegion
     /// <summary>The neck, from its base up to the head bone at the top of it.</summary>
     Neck,
 
-    /// <summary>The left toes: rays start at the toe bone, framed upright, so an elevation of -90 casts straight down; along is ignored.</summary>
-    LeftToes,
+    /// <summary>Under the left foot: from the ankle bone at 0 to the toe bone at 1, framed upright, each ray starting well below, so an elevation of 90 meets a shoe's underside.</summary>
+    LeftSole,
 
-    /// <summary>The right toes, as <see cref="LeftToes"/>.</summary>
-    RightToes,
-
-    /// <summary>The left heel: rays start at the ankle bone, framed upright; along is ignored.</summary>
-    LeftHeel,
-
-    /// <summary>The right heel, as <see cref="LeftHeel"/>.</summary>
-    RightHeel,
+    /// <summary>Under the right foot, as <see cref="LeftSole"/>.</summary>
+    RightSole,
 
     /// <summary>The left breast, from its root out toward the nipple; only where the skeleton has breast bones.</summary>
     LeftBreast,

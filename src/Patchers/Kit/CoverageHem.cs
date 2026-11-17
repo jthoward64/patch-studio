@@ -16,9 +16,9 @@ public sealed record CoverageHem(string Name, IReadOnlyList<(double At, Coverage
 {
     public override IReadOnlyList<CoverageCheck> Checks => [.. Steps.Select(s => s.Check)];
 
-    public override double? Value(Func<CoverageCheck, CoverageResult> result)
+    public override double? Value(CoverageReadings readings)
     {
-        var shares = Steps.Select(s => (s.At, Share: (Cloth ?? ClothFilter.Opaque).Share(result(s.Check)))).ToList();
+        var shares = Steps.Select(s => (s.At, Share: (Cloth ?? ClothFilter.Opaque).Share(readings.Result(s.Check)))).ToList();
         return shares.Any(s => s.Share is null) ? null : shares.TakeWhile(s => (s.Share >= Covered) != Bare).Select(s => s.At).LastOrDefault();
     }
 

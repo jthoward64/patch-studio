@@ -23,10 +23,13 @@ public static class Terms
     /// <summary>How see-through the cloth met is.</summary>
     public static CoverageTerm SeeThrough(string name, CoverageCheck check, double atLeast, double atMost) => new(new CoverageTransparency(name, check), atLeast, atMost);
 
-    /// <summary>How far below the toes a shoe reaches, both feet.</summary>
-    public static CoverageTerm[] Heels(double atLeast, double atMost, ClothFilter? cloth = null) =>
+    /// <summary>How high a shoe's heel is by its shape, both feet, whatever framework raises it.</summary>
+    public static CoverageTerm[] HeelsByShape(double atLeast, double atMost) =>
     [
-        new(new CoverageDistance("under the left toes", BodyChecks.LeftToesDown, cloth), atLeast, atMost),
-        new(new CoverageDistance("under the right toes", BodyChecks.RightToesDown, cloth), atLeast, atMost),
+        new(new HeelHeight("left heel", BodyChecks.LeftUnderFoot), atLeast, atMost),
+        new(new HeelHeight("right heel", BodyChecks.RightUnderFoot), atLeast, atMost),
     ];
+
+    /// <summary>How far a heels framework raises the wearer.</summary>
+    public static CoverageTerm HeelsByFramework(double atLeast, double atMost) => new(new FrameworkHeel("heels framework height"), atLeast, atMost);
 }

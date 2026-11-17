@@ -14,4 +14,10 @@ public interface ICoverage
     /// <param name="checks">The checks.</param>
     /// <returns>One result for each check, in order; null when the record has no mesh for that sex.</returns>
     IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks);
+
+    /// <summary>How far a heels framework raises a wearer of that sex, as the armor's meshes record it for one.</summary>
+    /// <param name="record">An armor.</param>
+    /// <param name="sex">Whose meshes.</param>
+    /// <returns>Null when no framework raises any of them.</returns>
+    float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => null;
 }

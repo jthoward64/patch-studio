@@ -81,11 +81,11 @@ public sealed class CoverageRecipeTests
 
     [Fact]
     public void AGapEndsAHemEvenWithClothBelowIt() =>
-        new CoverageHem("leg", [(0.25, Front), (0.5, Back), (0.75, Low)], Covered: 0.75).Value(c => Result(c, c == Back ? 0 : 1)).ShouldBe(0.25);
+        new CoverageHem("leg", [(0.25, Front), (0.5, Back), (0.75, Low)], Covered: 0.75).Value(new CoverageReadings(c => Result(c, c == Back ? 0 : 1))).ShouldBe(0.25);
 
     [Fact]
     public void NothingAtTheTopIsAHemOfNothing() =>
-        new CoverageHem("leg", [(0.25, Front), (0.5, Back)], Covered: 0.75).Value(c => Result(c, 0)).ShouldBe(0);
+        new CoverageHem("leg", [(0.25, Front), (0.5, Back)], Covered: 0.75).Value(new CoverageReadings(c => Result(c, 0))).ShouldBe(0);
 
     [Fact]
     public void ARecordWithNoMeshForTheSexSuggestsNothing() =>

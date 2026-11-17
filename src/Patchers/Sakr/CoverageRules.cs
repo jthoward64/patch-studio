@@ -81,8 +81,9 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_pantyTagSheer", (sex, leg) => [.. Panty(sex, leg, Worn), SeeThrough("crotch", Genitals(sex), Sheer, 1)]),
         .. EitherLeg("sakr_kwd_stockingsLong", (_, leg) => Stockings(leg)),
         .. EitherLeg("sakr_kwd_stockingsTagSheer", (_, leg) => Stockings(leg)),
-        .. Both("sakr_kwd_shoesHighHeels", _ => Heels(1.5, 6, Worn)),
-        .. Both("sakr_kwd_shoesKillerHeels", _ => Heels(6, double.PositiveInfinity, Worn)),
+        // by the shoe's shape and by what a heels framework records, each given beside the other so a mismatch shows
+        .. Heels("sakr_kwd_shoesHighHeels", (2, 7.9), (2, 7.9)),
+        .. Heels("sakr_kwd_shoesKillerHeels", (8, double.PositiveInfinity), (8, double.PositiveInfinity)),
     ];
 
     private static CoverageRule Female(string keyword, CoverageTerm[] terms) => new(keyword, MaleFemaleGender.Female, terms);
@@ -100,6 +101,22 @@ internal static class CoverageRules
         from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
         where Catalogued.Contains(Sexed(keyword, sex))
         select new CoverageRule(Sexed(keyword, sex), sex, terms(sex), requires);
+
+    // how high a heel is by its shape, and how far a framework raises the wearer
+    private static IEnumerable<CoverageRule> Heels(string keyword, (double From, double To) lift, (double From, double To) raised)
+    {
+        var shape = HeelsByShape(lift.From, lift.To);
+        var framework = HeelsByFramework(raised.From, raised.To);
+        return
+            from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
+            where Catalogued.Contains(Sexed(keyword, sex))
+            from rule in new[]
+            {
+                new CoverageRule(Sexed(keyword, sex), sex, shape, Reported: [framework]),
+                new CoverageRule(Sexed(keyword, sex), sex, [framework], Reported: shape),
+            }
+            select rule;
+    }
 
     // SAKR's male keywords end in _MALE
     private static string Sexed(string keyword, MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? keyword + "_MALE" : keyword;

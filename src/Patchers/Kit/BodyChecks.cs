@@ -77,10 +77,12 @@ public static class BodyChecks
     /// <summary>From the male genitals' base bones, or the pelvis without them; they sit further forward than the vulva.</summary>
     public static CoverageCheck Groin { get; } = new(new BodyPoint(BodyRegion.Groin), new Aim(0, -30), new Cone(20, 9), MaxDistance: 20);
 
-    /// <summary>Straight down from the toes: a heeled shoe stands them on tiptoe, its toes below the ground by the heel's height.</summary>
-    public static CoverageCheck LeftToesDown { get; } = new(new BodyPoint(BodyRegion.LeftToes), new Aim(0, -90), new Cone(5, 5), MinDistance: 0, MaxDistance: 30);
+    private static readonly float[] AlongFoot = [0, 0.2f, 0.4f, 0.6f, 0.8f, 1];
 
-    public static CoverageCheck RightToesDown { get; } = new(new BodyPoint(BodyRegion.RightToes), new Aim(0, -90), new Cone(5, 5), MinDistance: 0, MaxDistance: 30);
+    /// <summary>Up at a shoe's underside, from heel to toes.</summary>
+    public static IReadOnlyList<CoverageCheck> LeftUnderFoot { get; } = [.. AlongFoot.Select(a => UnderFoot(BodyRegion.LeftSole, a))];
+
+    public static IReadOnlyList<CoverageCheck> RightUnderFoot { get; } = [.. AlongFoot.Select(a => UnderFoot(BodyRegion.RightSole, a))];
 
     /// <summary>The genitals of a wearer of that sex.</summary>
     public static CoverageCheck Genitals(MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? Groin : Vulva;
@@ -90,6 +92,8 @@ public static class BodyChecks
     /// <param name="aim">Which way the ring centres on.</param>
     /// <param name="degrees">The ring's half angle: the narrower, the higher the risk.</param>
     public static CoverageCheck FlashRing(BodyPoint from, Aim aim, float degrees) => new(from, aim, new Cone(degrees, 12, Ring: true), MaxDistance: 80);
+
+    private static CoverageCheck UnderFoot(BodyRegion sole, float along) => new(new BodyPoint(sole, along), new Aim(Elevation: 90), new Cone(), MinDistance: 0, MaxDistance: 50);
 
     private static CoverageCheck Skin(BodyRegion region) => new(new BodyPoint(region), new Aim(Elevation: 90), new Cone(), MaxDistance: 15);
 }

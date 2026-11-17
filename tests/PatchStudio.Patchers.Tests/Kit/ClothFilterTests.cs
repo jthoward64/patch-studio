@@ -35,6 +35,13 @@ public sealed class ClothFilterTests
     }
 
     [Fact]
+    public void ClothBeforeTheSkinCountsUnlessAGapIsAsked()
+    {
+        new ClothFilter().Counts(Hit(4, 5)).ShouldBeTrue();
+        new ClothFilter(MinGap: 0).Counts(Hit(4, 5)).ShouldBeFalse();
+    }
+
+    [Fact]
     public void WithNoSkinCrossedOnlyAFilterWithoutAGapCounts()
     {
         new ClothFilter().Counts(Hit(5, null)).ShouldBeTrue();
@@ -46,7 +53,7 @@ public sealed class ClothFilterTests
     {
         var result = new CoverageResult(Thigh, [Hit(5, 4.8f), Hit(5, 4f), Hit(5, 2f), Hit(null, 4f)]);
 
-        new CoverageGap("thigh", Thigh).Value(_ => result)!.Value.ShouldBe(1, tolerance: 1e-5);
+        new CoverageGap("thigh", Thigh).Value(new CoverageReadings(_ => result))!.Value.ShouldBe(1, tolerance: 1e-5);
     }
 
     private static RayHit Hit(float? distance, float? skin, bool opaque = true) =>

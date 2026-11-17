@@ -42,10 +42,14 @@ internal static class SlaRules
         .. EitherLeg("SLA_ThongCString", (sex, leg) => [.. Panty(sex, leg, Any), .. StringBack(Any), Open("left hip", LeftHip, 0.1, Any), Open("right hip", RightHip, 0.1, Any)]),
         .. Both("SLA_PastiesCrotch", sex => [Covered("genitals", Genitals(sex), 0.6, Any), Open("between thighs", BetweenThighs, 0.1, Any), Open("rear", RearDense, 0.05, Any), Open("body", Body, 0.03, Any)]),
         // opaque and close round the lower leg, or see-through as stockings are
-        .. EitherLeg("SLA_HasLeggings", (_, leg) => [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6), OffSkin($"{leg.Name} calf", leg.AroundCalf(0.5f), 0, 1), Covered($"{leg.Name} low thigh", leg.AroundThigh(0.9f), 0.6)]),
+        // nothing under the foot, as a boot has
+        .. EitherLeg("SLA_HasLeggings", (_, leg) => [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6), OffSkin($"{leg.Name} calf", leg.AroundCalf(0.5f), 0, 1), Covered($"{leg.Name} low thigh", leg.AroundThigh(0.9f), 0.6), Open("under the left foot", LeftUnderFoot[2], 0.2, Any), Open("under the right foot", RightUnderFoot[2], 0.2, Any)]),
         .. EitherLeg("SLA_HasStockings", (_, leg) => Stockings(leg)),
-        .. Both("SLA_BootsHeels", _ => Heels(1.5, 4, Any)),
-        .. Both("SLA_KillerHeels", _ => Heels(4, double.PositiveInfinity, Any)),
+        // by the shoe's shape and by what a heels framework records, each given beside the other so a mismatch shows
+        Female("SLA_BootsHeels", HeelsByShape(2, 7.9)) with { Reported = [HeelsByFramework(2, 7.9)] },
+        Female("SLA_BootsHeels", [HeelsByFramework(2, 7.9)]) with { Reported = HeelsByShape(2, 7.9) },
+        Female("SLA_KillerHeels", HeelsByShape(8, double.PositiveInfinity)) with { Reported = [HeelsByFramework(8, double.PositiveInfinity)] },
+        Female("SLA_KillerHeels", [HeelsByFramework(8, double.PositiveInfinity)]) with { Reported = HeelsByShape(8, double.PositiveInfinity) },
         // capes hang well off the back, past the calves or only to the waist
         .. Both("SLA_ArmorCapeFull", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 2, double.PositiveInfinity), Covered("behind the calf", BehindCalf, 0.6, Any)]),
         .. Both("SLA_ArmorCapeMini", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 2, double.PositiveInfinity), Open("behind the calf", BehindCalf, 0.2, Any)]),

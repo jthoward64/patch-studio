@@ -33,7 +33,8 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 continue;
             }
             var byCheck = checks.Zip(results).ToDictionary(p => p.First, p => p.Second);
-            CoverageResult Result(CoverageCheck check) => byCheck[check];
+            var heel = new Lazy<float?>(() => coverage.HeelHeight(record, sexRules.Key));
+            var readings = new CoverageReadings(check => byCheck[check], () => heel.Value);
             var suggested = new HashSet<string>();
             foreach (var rule in sexRules)
             {
@@ -42,11 +43,11 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 {
                     continue;
                 }
-                var values = rule.Terms.Select(t => (Term: t, Value: t.Measure.Value(Result))).ToList();
+                var values = rule.Terms.Select(t => (Term: t, Value: t.Measure.Value(readings))).ToList();
                 if (values.All(v => v.Term.Holds(v.Value)))
                 {
                     suggested.Add(name);
-                    var also = (rule.Reported ?? []).Select(t => t.Measure.Describe(t.Measure.Value(Result))).ToList();
+                    var also = (rule.Reported ?? []).Select(t => t.Measure.Describe(t.Measure.Value(readings))).ToList();
                     yield return new Suggestion(name, string.Join(", ", values.Select(v => v.Term.Measure.Describe(v.Value))) + (also.Count > 0 ? $" (also: {string.Join(", ", also)})" : ""), sexRules.Key);
                 }
             }

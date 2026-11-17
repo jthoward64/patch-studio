@@ -16,6 +16,7 @@ namespace PatchStudio.Core.Coverage;
 public sealed class SessionCoverage(ProjectSession session) : ICoverage
 {
     private readonly ConcurrentDictionary<(FormKey, MaleFemaleGender, string), Lazy<IReadOnlyList<CoverageResult>?>> _results = [];
+    private readonly HeelHeights _heels = new(session);
 
     public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks)
     {
@@ -27,6 +28,8 @@ public sealed class SessionCoverage(ProjectSession session) : ICoverage
             return files.Count == 0 ? null : CoverageAssets.Check(session, files, [.. ModelAssets.Naked(session, record).Where(f => f.Sex == sex)], checks);
         })).Value;
     }
+
+    public float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => _heels.Of(ModelAssets.Files(session, record).Where(f => f.Sex == sex));
 
     /// <summary>Every result cast so far for a record and wearer, whichever checks asked.</summary>
     /// <param name="record">The record.</param>

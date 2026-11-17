@@ -9,8 +9,11 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Opacity">Which cloth counts by how much it hides.</param>
 /// <param name="MinGap">The least it stands off the skin, in game units.</param>
 /// <param name="MaxGap">The most it stands off the skin, in game units.</param>
-/// <remarks>Where a ray crosses no skin its gap is unknown, and counts only when no gap is asked for.</remarks>
-public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, double MinGap = 0, double MaxGap = double.PositiveInfinity)
+/// <remarks>
+/// Cloth met before the skin, clipping inside the body or under a foot, stands off it by less than nothing. Without a
+/// gap asked for, any cloth counts; with one, only cloth beyond skin the ray crosses.
+/// </remarks>
+public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, double MinGap = double.NegativeInfinity, double MaxGap = double.PositiveInfinity)
 {
     /// <summary>Opaque cloth at any distance.</summary>
     public static ClothFilter Opaque { get; } = new();
@@ -25,7 +28,8 @@ public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, dou
             ClothOpacity.SeeThrough => hit.Alpha is { Opaque: false },
             _ => true,
         }
-        && (hit.Skin is { } skin ? distance - skin >= MinGap && distance - skin <= MaxGap : MinGap <= 0 && double.IsPositiveInfinity(MaxGap));
+        && ((double.IsNegativeInfinity(MinGap) && double.IsPositiveInfinity(MaxGap))
+            || (hit.Skin is { } skin && distance - skin >= MinGap && distance - skin <= MaxGap));
 
     /// <summary>The share of a result's rays that met cloth that counts; null when the skeleton lacks the region's bones.</summary>
     /// <param name="result">The check's result.</param>

@@ -13,8 +13,8 @@ public abstract record CoverageMeasure(string Name)
     public abstract IReadOnlyList<CoverageCheck> Checks { get; }
 
     /// <summary>The value; null when the skeleton lacks a check's bones.</summary>
-    /// <param name="result">Each of its checks' results.</param>
-    public abstract double? Value(Func<CoverageCheck, CoverageResult> result);
+    /// <param name="readings">What it reads.</param>
+    public abstract double? Value(CoverageReadings readings);
 
     /// <summary>The value as a reason gives it.</summary>
     /// <param name="value">The value, as <see cref="Value"/> gave it.</param>

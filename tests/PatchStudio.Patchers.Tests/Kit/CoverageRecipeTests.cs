@@ -17,7 +17,8 @@ public sealed class CoverageRecipeTests
 {
     private static readonly CoverageCheck Front = new(new BodyPoint(BodyRegion.Chest), new Aim(0), new Cone(20, 4));
     private static readonly CoverageCheck Back = new(new BodyPoint(BodyRegion.Chest), new Aim(180), new Cone(20, 4));
-    private static readonly CoverageRule Top = new("Top", MaleFemaleGender.Female, [new CoverageTerm("front", Front, AtLeast: 0.75), new CoverageTerm("back", Back, AtMost: 0.25)]);
+    private static readonly CoverageCheck Low = new(new BodyPoint(BodyRegion.LeftCalf), new Aim(0), new Cone(20, 4));
+    private static readonly CoverageRule Top = new("Top", MaleFemaleGender.Female, [new CoverageTerm(new CoverageShare("front", Front), AtLeast: 0.75), new CoverageTerm(new CoverageShare("back", Back), AtMost: 0.25)]);
 
     private static readonly string[] Defined = ["Top", "Curtain"];
 
@@ -59,13 +60,32 @@ public sealed class CoverageRecipeTests
     public void ReportedTermsAreGivenButNotRequiredAndAKeywordIsSuggestedOnce()
     {
         var coverage = new FakeCoverage { [Front] = 1, [Back] = 0.25 };
-        var left = Top with { Reported = [new CoverageTerm("other", Back)] };
-        var right = Top with { Reported = [new CoverageTerm("other", Front)] };
+        var left = Top with { Reported = [new CoverageTerm(new CoverageShare("other", Back))] };
+        var right = Top with { Reported = [new CoverageTerm(new CoverageShare("other", Front))] };
 
         var suggestions = Recipe(coverage, [left, right]).Suggest(Armor(), new HashSet<string>()).ToList();
 
         suggestions.ShouldBe([new Suggestion("test:Top", "front 100% covered, back 25% covered (also: other 25% covered)")]);
     }
+
+    [Fact]
+    public void AHemIsWhereTheLastStepCoveredFromTheTopSits()
+    {
+        var hem = new CoverageHem("leg", [(0.25, Front), (0.5, Back), (0.75, Low)], Covered: 0.75);
+        var rule = new CoverageRule("Skirt", MaleFemaleGender.Female, [new CoverageTerm(hem, 0.4, 0.6)]);
+
+        var suggestions = Recipe(new FakeCoverage { [Front] = 1, [Back] = 0.75, [Low] = 0.25 }, [rule]).Suggest(Armor(), new HashSet<string>()).ToList();
+
+        suggestions.ShouldBe([new Suggestion("test:Skirt", "leg 50% of the way down covered")]);
+    }
+
+    [Fact]
+    public void AGapEndsAHemEvenWithClothBelowIt() =>
+        new CoverageHem("leg", [(0.25, Front), (0.5, Back), (0.75, Low)], Covered: 0.75).Value(c => Result(c, c == Back ? 0 : 1)).ShouldBe(0.25);
+
+    [Fact]
+    public void NothingAtTheTopIsAHemOfNothing() =>
+        new CoverageHem("leg", [(0.25, Front), (0.5, Back)], Covered: 0.75).Value(c => Result(c, 0)).ShouldBe(0);
 
     [Fact]
     public void ARecordWithNoMeshForTheSexSuggestsNothing() =>
@@ -88,12 +108,14 @@ public sealed class CoverageRecipeTests
     }
 
     // a check's share of blocked rays, made from that many of four rays hitting
+    private static CoverageResult Result(CoverageCheck check, double share) => new(check, [.. Enumerable.Range(0, 4).Select(i => Hit(i < share * 4))]);
+
+    private static RayHit Hit(bool blocked) =>
+        new(new CoverageRay(Vector3.Zero, Vector3.UnitY, 0, 1), blocked ? 0.5f : null, blocked ? "Cloth" : null, blocked ? new HitAlpha(false, false, 0, null) : null);
+
     private sealed class FakeCoverage : Dictionary<CoverageCheck, double>, ICoverage
     {
         public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks) =>
-            Count == 0 ? null : [.. checks.Select(c => new CoverageResult(c, [.. Enumerable.Range(0, 4).Select(i => Hit(i < this[c] * 4))]))];
-
-        private static RayHit Hit(bool blocked) =>
-            new(new CoverageRay(Vector3.Zero, Vector3.UnitY, 0, 1), blocked ? 0.5f : null, blocked ? "Cloth" : null, blocked ? new HitAlpha(false, false, 0, null) : null);
+            Count == 0 ? null : [.. checks.Select(c => Result(c, this[c]))];
     }
 }

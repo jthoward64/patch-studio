@@ -36,6 +36,9 @@ internal static class CoverageRules
     [
         Female("AND_ArmorTop", Covered("chest front", ChestFront, 0.8), Covered("chest back", ChestBack, 0.8)),
         Female("AND_ArmorBottom", Covered("pelvis front", PelvisFront, 0.8), Covered("pelvis back", PelvisBack, 0.8), Covered("pelvis below", PelvisBelow, 0.8), Covered("between thighs", BetweenThighs, 0.8), Covered("left hip", LeftHip, 0.8), Covered("right hip", RightHip, 0.8)),
+        // cloth behind, none in front
+        Female("AND_ShowgirlSkirt", Covered("pelvis back", PelvisBack, 0.8), Open("genitals", Genitals, 0.25)),
+        new CoverageRule("AND_HimboSkirt", MaleFemaleGender.Male, [Covered("pelvis back", PelvisBack, 0.8), Open("genitals", MaleGenitals, 0.25)]),
         .. Pair("CoveredNipples", "ExposedNipples", ("left nipple", NippleLeft), ("right nipple", NippleRight)),
         .. Pair("CoveredNavel", "ExposedNavel", ("navel", Navel)),
         .. Pair("CoveredGenitals", "ExposedGenitals", 0.6, 0.25, MaleFemaleGender.Female, ("genitals", Genitals)),
@@ -47,9 +50,9 @@ internal static class CoverageRules
         Flash("AND_PelvicFlashRiskLow", Covered("20 degrees", FlashRing(20), 0.5)),
     ];
 
-    private static CoverageTerm Covered(string name, CoverageCheck check, double atLeast) => new(name, check, AtLeast: atLeast);
+    private static CoverageTerm Covered(string name, CoverageCheck check, double atLeast) => new(new CoverageShare(name, check), AtLeast: atLeast);
 
-    private static CoverageTerm Open(string name, CoverageCheck check, double atMost = 0.5) => new(name, check, AtMost: atMost);
+    private static CoverageTerm Open(string name, CoverageCheck check, double atMost = 0.5) => new(new CoverageShare(name, check), AtMost: atMost);
 
     private static CoverageRule Female(string keyword, params CoverageTerm[] terms) => new(keyword, MaleFemaleGender.Female, terms);
 

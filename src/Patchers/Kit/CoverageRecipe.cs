@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Coverage;
 
@@ -28,12 +27,13 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
         }
         foreach (var sexRules in rules.GroupBy(r => r.Sex))
         {
-            var checks = sexRules.SelectMany(r => r.Terms.Concat(r.Reported ?? [])).Select(t => t.Check).Distinct().ToList();
+            var checks = sexRules.SelectMany(r => r.Terms.Concat(r.Reported ?? [])).SelectMany(t => t.Measure.Checks).Distinct().ToList();
             if (coverage.Check(record, sexRules.Key, checks) is not { } results)
             {
                 continue;
             }
-            var blocked = checks.Zip(results).ToDictionary(p => p.First, p => CoverageTerm.Blocked(p.Second));
+            var byCheck = checks.Zip(results).ToDictionary(p => p.First, p => p.Second);
+            CoverageResult Result(CoverageCheck check) => byCheck[check];
             var suggested = new HashSet<string>();
             foreach (var rule in sexRules)
             {
@@ -42,17 +42,14 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 {
                     continue;
                 }
-                var shares = rule.Terms.Select(t => (Term: t, Share: blocked[t.Check])).ToList();
-                if (shares.All(s => s.Share is { } share && share >= s.Term.AtLeast && share <= s.Term.AtMost))
+                var values = rule.Terms.Select(t => (Term: t, Value: t.Measure.Value(Result))).ToList();
+                if (values.All(v => v.Term.Holds(v.Value)))
                 {
                     suggested.Add(name);
-                    var also = (rule.Reported ?? []).Select(t => Share(t.Name, blocked[t.Check])).ToList();
-                    yield return new Suggestion(name, string.Join(", ", shares.Select(s => Share(s.Term.Name, s.Share))) + (also.Count > 0 ? $" (also: {string.Join(", ", also)})" : ""));
+                    var also = (rule.Reported ?? []).Select(t => t.Measure.Describe(t.Measure.Value(Result))).ToList();
+                    yield return new Suggestion(name, string.Join(", ", values.Select(v => v.Term.Measure.Describe(v.Value))) + (also.Count > 0 ? $" (also: {string.Join(", ", also)})" : ""));
                 }
             }
         }
     }
-
-    private static string Share(string name, double? share) =>
-        $"{name} {(share is { } value ? (value * 100).ToString("F0", CultureInfo.InvariantCulture) + "%" : "unknown")} covered";
 }

@@ -1,0 +1,25 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract.Coverage;
+
+namespace PatchStudio.Patchers.Kit;
+
+/// <summary>How far down a run of checks cloth reaches without a gap: where the last covered step from the top sits.</summary>
+/// <param name="Name">How a reason names it, such as "left leg".</param>
+/// <param name="Steps">The checks from the top down, each with where it sits from 0 to 1.</param>
+/// <param name="Covered">The least share of a step's rays cloth must block for it to count as covered.</param>
+/// <param name="SeeThrough">Whether see-through cloth counts.</param>
+/// <remarks>0 when not even the top step is covered.</remarks>
+public sealed record CoverageHem(string Name, IReadOnlyList<(double At, CoverageCheck Check)> Steps, double Covered, bool SeeThrough = false) : CoverageMeasure(Name)
+{
+    public override IReadOnlyList<CoverageCheck> Checks => [.. Steps.Select(s => s.Check)];
+
+    public override double? Value(Func<CoverageCheck, CoverageResult> result)
+    {
+        var shares = Steps.Select(s => (s.At, Share: CoverageShare.Blocked(result(s.Check), SeeThrough))).ToList();
+        return shares.Any(s => s.Share is null) ? null : shares.TakeWhile(s => s.Share >= Covered).Select(s => s.At).LastOrDefault();
+    }
+
+    public override string Describe(double? value) => $"{Name} {(value is { } v ? Percent(v) : "unknown")} of the way down covered";
+}

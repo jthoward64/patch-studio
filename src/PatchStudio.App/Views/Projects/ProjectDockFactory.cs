@@ -15,7 +15,7 @@ namespace PatchStudio.Views.Projects;
 internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
 {
     /// <summary>The panels by id, as layouts name them.</summary>
-    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Edit", "Inspector", "Previews"];
+    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Edit", "Inspector", "Previews", "Model"];
 
     /// <summary>A new panel; null for an id no panel has.</summary>
     public static IDockable? Panel(string id) => id switch
@@ -25,6 +25,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         "Edit" => new EditPanel { Id = id, Title = Strings.EditTitle, CanClose = false },
         "Inspector" => new InspectorPanel { Id = id, Title = Strings.PanelInspector, CanClose = false },
         "Previews" => new PreviewsPanel { Id = id, Title = Strings.PanelPreviews, CanClose = false },
+        "Model" => new ModelPanel { Id = id, Title = Strings.PanelModel, CanClose = false },
         _ => null,
     };
 
@@ -56,8 +57,9 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         var edit = Panel("Edit")!;
         var inspector = Panel("Inspector")!;
         var previews = Panel("Previews")!;
+        var model = Panel("Model")!;
         var actions = new ToolDock { Id = "Actions", Proportion = 0.6, VisibleDockables = CreateList(traits, edit), ActiveDockable = traits };
-        var details = new ToolDock { Id = "Details", Proportion = 0.4, VisibleDockables = CreateList(inspector, previews), ActiveDockable = inspector };
+        var details = new ToolDock { Id = "Details", Proportion = 0.4, VisibleDockables = CreateList(inspector, previews, model), ActiveDockable = inspector };
         var side = new ProportionalDock
         {
             Id = "Side",
@@ -83,7 +85,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         var inspector = Panel("Inspector")!;
         var documents = new DocumentDock { Id = "Documents", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.4 };
         var actions = new ToolDock { Id = "Actions", Proportion = 0.3, VisibleDockables = CreateList(traits, Panel("Edit")!), ActiveDockable = traits };
-        var details = new ToolDock { Id = "Details", Proportion = 0.3, VisibleDockables = CreateList(inspector, Panel("Previews")!), ActiveDockable = inspector };
+        var details = new ToolDock { Id = "Details", Proportion = 0.3, VisibleDockables = CreateList(inspector, Panel("Previews")!, Panel("Model")!), ActiveDockable = inspector };
         return Root(new ProportionalDock
         {
             Id = "Main",
@@ -103,7 +105,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         {
             Id = "Tools",
             Proportion = 0.32,
-            VisibleDockables = CreateList(traits, Panel("Edit")!, Panel("Inspector")!, Panel("Previews")!),
+            VisibleDockables = CreateList(traits, Panel("Edit")!, Panel("Inspector")!, Panel("Previews")!, Panel("Model")!),
             ActiveDockable = traits,
         };
         return Root(new ProportionalDock
@@ -128,9 +130,49 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
                 EditPanel => project.Editor,
                 InspectorPanel => project.Inspector,
                 PreviewsPanel => project.Previews,
+                ModelPanel => project.Model,
                 _ => dockable.Context,
             };
         }
+    }
+
+    public override void OnActiveDockableChanged(IDockable? dockable)
+    {
+        base.OnActiveDockableChanged(dockable);
+        Shown(dockable);
+    }
+
+    // a panel is in view when it is the tab its dock shows; panels out of view do no work
+    public void Shown(IDockable? layout)
+    {
+        if (layout is null)
+        {
+            return;
+        }
+        foreach (var panel in Dockables(TopOf(layout)))
+        {
+            var shown = panel.Owner is IDock { ActiveDockable: var active } && ReferenceEquals(active, panel);
+            switch (panel)
+            {
+                case PreviewsPanel when project.Previews is { } previews:
+                    previews.IsShown = shown;
+                    break;
+                case ModelPanel when project.Model is { } model:
+                    model.IsShown = shown;
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    private static IDockable TopOf(IDockable dockable)
+    {
+        while (dockable.Owner is { } owner)
+        {
+            dockable = owner;
+        }
+        return dockable;
     }
 
     /// <summary>Every dockable in the layout, floating windows included.</summary>

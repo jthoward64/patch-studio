@@ -52,6 +52,7 @@ internal sealed partial class ProjectView : UserControl
         factory.InitLayout(layout);
         Panels.Factory = factory;
         Panels.Layout = layout;
+        factory.Shown(layout);
         _requests = StableCompositeDisposable.Create(
             project.ResetLayout.Subscribe(_ => Lay(project, LayoutLibrary.Default)),
             project.ApplyLayout.Subscribe(c => Lay(project, c)),

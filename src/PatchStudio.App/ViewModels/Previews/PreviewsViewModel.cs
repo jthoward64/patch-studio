@@ -16,6 +16,7 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
     private readonly Subject<(RecordKind Kind, RecordSummary Record)> _requests = new();
+    private (RecordKind Kind, RecordSummary Record)? _latest;
 
     /// <param name="read">The previews of a record.</param>
     public PreviewsViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ShownPreview>>> read)
@@ -40,7 +41,32 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = Strings.InspectorEmpty;
 
-    public void Show(RecordKind kind, RecordSummary record) => _requests.OnNext((kind, record));
+    /// <summary>Whether the panel is in view; records focused while it is not are read once it is.</summary>
+    public bool IsShown
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            if (value && _latest is { } pending)
+            {
+                _latest = null;
+                _requests.OnNext(pending);
+            }
+        }
+    }
+
+    public void Show(RecordKind kind, RecordSummary record)
+    {
+        if (IsShown)
+        {
+            _requests.OnNext((kind, record));
+        }
+        else
+        {
+            _latest = (kind, record);
+        }
+    }
 
     public void Dispose()
     {

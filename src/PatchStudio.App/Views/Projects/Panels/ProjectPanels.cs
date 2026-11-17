@@ -21,3 +21,6 @@ internal sealed class InspectorPanel : Tool;
 
 /// <summary>How installed mods show the focused record.</summary>
 internal sealed class PreviewsPanel : Tool;
+
+/// <summary>The meshes and textures the focused record is drawn from.</summary>
+internal sealed class ModelPanel : Tool;

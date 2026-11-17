@@ -438,6 +438,15 @@
   <data name="LayoutRecords" xml:space="preserve">
     <value>Records first</value>
   </data>
+  <data name="PanelModel" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="ModelNone" xml:space="preserve">
+    <value>No mesh draws this record.</value>
+  </data>
+  <data name="ModelTextureMissing" xml:space="preserve">
+    <value>Not in the data folder.</value>
+  </data>
   <data name="PanelPreviews" xml:space="preserve">
     <value>Previews</value>
   </data>

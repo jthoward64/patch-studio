@@ -67,13 +67,7 @@ internal sealed class InjectorPreview(IModlistContext modlist, RuleFiles files) 
         var rows = entry.Rows(changed).ToList();
         if (changed.Contains("iconLabel"))
         {
-            // InventoryListEntry.cpp: the source is under Interface, SkyUI's item icons when unset; SkyUI draws an icon white unless coloured
-            var swf = entry.Members.GetValueOrDefault("iconSource") as string;
-            var tint = entry.Members.GetValueOrDefault("iconColor") is double rgb ? (int)rgb : 0xFFFFFF;
-            rows.Add(new PreviewRow("Icon", entry.Text("iconLabel"), $"{swf ?? "SkyUI's default icons"}, {entry.Sources["iconLabel"]}")
-            {
-                Icon = new PreviewIcon("Interface/" + (swf ?? "skyui/icons_item_psychosteve.swf"), entry.Text("iconLabel"), tint),
-            });
+            rows.Add(entry.IconRow());
         }
         if (changed.Contains("iconColor") && entry.Members.GetValueOrDefault("iconColor") is double color)
         {

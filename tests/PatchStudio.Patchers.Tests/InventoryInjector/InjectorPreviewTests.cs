@@ -43,7 +43,8 @@ public sealed class InjectorPreviewTests
             [("Type", "Longsword"), ("Material", "Mithril"), ("Icon", "weapon_sword"), ("Icon colour", "#A0B0C0")]);
         rows[0].Source.ShouldBe("First.json rule 1, $ItemWeaponLongsword translated by First_english.txt, the first plugin's file to define it");
         rows[1].Source.ShouldBe("Second.json rule 1");
-        rows[2].Source.ShouldBe("SkyUI's default icons, First.json rule 1");
+        rows[2].Source.ShouldBe("SkyUI's item icons, First.json rule 1");
+        rows[2].Icon.ShouldBe(new PreviewIcon("Interface/skyui/icons_item_psychosteve.swf", "weapon_sword", 0xA0B0C0));
     }
 
     [Fact]

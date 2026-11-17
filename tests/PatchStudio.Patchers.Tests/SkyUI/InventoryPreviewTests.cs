@@ -16,12 +16,13 @@ public sealed class InventoryPreviewTests
     private readonly SkyrimMod _items = new(ModKey.FromFileName("Items.esp"), SkyrimRelease.SkyrimSE);
 
     [Theory]
-    [InlineData(ArmorType.LightArmor, BipedObjectFlag.Body | BipedObjectFlag.Hands, null, "Light", "Body")]
-    [InlineData(ArmorType.Clothing, BipedObjectFlag.Ring, null, "Jewelry", "Ring")]
-    [InlineData(ArmorType.Clothing, BipedObjectFlag.Amulet, "VendorItemClothing", "Clothing", "Amulet")]
-    [InlineData(ArmorType.Clothing, BipedObjectFlag.Hair | BipedObjectFlag.Circlet, null, "Clothing", "Head")]
-    [InlineData(ArmorType.HeavyArmor, (BipedObjectFlag)0x8000, null, "Heavy", "")]
-    public void ShowsWeightClassSlotAndMaterialAsSkyUIDecidesThem(ArmorType type, BipedObjectFlag slots, string? vendor, string weight, string slot)
+    [InlineData(ArmorType.LightArmor, BipedObjectFlag.Body | BipedObjectFlag.Hands, null, "Light", "Body", "lightarmor_body", 0x756000)]
+    [InlineData(ArmorType.Clothing, BipedObjectFlag.Ring, null, "Jewelry", "Ring", "armor_ring", 0xEDDA87)]
+    [InlineData(ArmorType.Clothing, BipedObjectFlag.Amulet, "VendorItemClothing", "Clothing", "Amulet", "default_armor", 0xEDDA87)]
+    [InlineData(ArmorType.Clothing, BipedObjectFlag.Hair | BipedObjectFlag.Circlet, null, "Clothing", "Head", "clothing_head", 0xEDDA87)]
+    [InlineData(ArmorType.HeavyArmor, (BipedObjectFlag)0x8000, null, "Heavy", "", "default_armor", 0x6B7585)]
+    public void ShowsWeightClassSlotMaterialAndIconAsSkyUIDecidesThem(
+        ArmorType type, BipedObjectFlag slots, string? vendor, string weight, string slot, string icon, int color)
     {
         var armor = _items.Armors.AddNew("Thing");
         armor.BodyTemplate = new BodyTemplate { ArmorType = type, FirstPersonFlags = slots };
@@ -37,8 +38,9 @@ public sealed class InventoryPreviewTests
 
         var rows = preview.Show(modlist.Context(armor), effective);
 
-        rows.Select(r => (r.Label, r.Value)).ShouldBe([("Weight class", weight), ("Slot", slot), ("Material", "Glass")]);
+        rows.Select(r => (r.Label, r.Value)).ShouldBe([("Weight class", weight), ("Slot", slot), ("Material", "Glass"), ("Icon", icon)]);
         rows[2].Source.ShouldBe("ArmorMaterialGlass");
+        rows[3].Icon.ShouldBe(new PreviewIcon("Interface/skyui/icons_item_psychosteve.swf", icon, color));
     }
 
     [Fact]
@@ -51,8 +53,8 @@ public sealed class InventoryPreviewTests
         axe.Data = new WeaponData { AnimationType = WeaponAnimationType.TwoHandAxe };
         var (modlist, preview) = Open();
 
-        preview.Show(modlist.Context(hammer), Effective(hammer.Keywords)).Select(r => r.Value).ShouldBe(["Warhammer", "Daedric"]);
-        preview.Show(modlist.Context(axe), Effective([])).Select(r => r.Value).ShouldBe(["Battleaxe", "Other"]);
+        preview.Show(modlist.Context(hammer), Effective(hammer.Keywords)).Select(r => r.Value).ShouldBe(["Warhammer", "Daedric", "weapon_hammer"]);
+        preview.Show(modlist.Context(axe), Effective([])).Select(r => r.Value).ShouldBe(["Battleaxe", "Other", "weapon_battleaxe"]);
     }
 
     [Fact]

@@ -46,13 +46,15 @@ internal sealed class InventoryEntry
         {
             case IArmorGetter armor:
                 ArmorEntry.Fill(entry, armor, record.FormKey.ID);
-                return entry;
+                break;
             case IWeaponGetter weapon:
                 WeaponEntry.Fill(entry, weapon, record.FormKey.ID);
-                return entry;
+                break;
             default:
                 return null;
         }
+        InventoryIcons.Fill(entry);
+        return entry;
     }
 
     public void Set(string member, object? value, string source)
@@ -69,6 +71,19 @@ internal sealed class InventoryEntry
             ? [("Weight class", "weightClassDisplay"), ("Slot", "subTypeDisplay"), ("Material", "materialDisplay")]
             : [("Type", "subTypeDisplay"), ("Material", "materialDisplay")];
         return [.. columns.Where(c => members?.Contains(c.Member) ?? true).Select(c => new PreviewRow(c.Label, Text(c.Member), Sources.GetValueOrDefault(c.Member)))];
+    }
+
+    /// <summary>The icon the list draws, loaded as InventoryInjector's list entry hook loads it: under <c>Interface</c>, SkyUI's item icons when no source is set.</summary>
+    public PreviewRow IconRow()
+    {
+        var swf = Members.GetValueOrDefault("iconSource") as string;
+        var label = Members.GetValueOrDefault("iconLabel") as string ?? "default_misc";
+        // SkyUI's changeIconColor draws an icon white when it has no colour
+        var color = Members.GetValueOrDefault("iconColor") is double rgb ? (int)rgb : 0xFFFFFF;
+        return new PreviewRow("Icon", label, $"{swf ?? "SkyUI's item icons"}, {Sources.GetValueOrDefault("iconLabel", "no label set")}")
+        {
+            Icon = new PreviewIcon("Interface/" + (swf ?? "skyui/icons_item_psychosteve.swf"), label, color),
+        };
     }
 
     public string Text(string member) => Members.GetValueOrDefault(member) switch

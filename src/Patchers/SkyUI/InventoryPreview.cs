@@ -12,5 +12,5 @@ internal sealed class InventoryPreview(IModlistContext modlist) : IRecordPreview
     public PreviewInfo Info { get; } = new("SkyUI", "How SkyUI's inventory lists the item: weight class, slot or weapon type, and material.");
 
     public IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective) =>
-        InventoryEntry.Of(record, effective, modlist)?.Rows() ?? [];
+        InventoryEntry.Of(record, effective, modlist) is { } entry ? [.. entry.Rows(), entry.IconRow()] : [];
 }

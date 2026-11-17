@@ -8,26 +8,37 @@ public enum BodyRegion
 {
     /// <summary>From the pelvis to the base of the spine.</summary>
     Pelvis,
+
     /// <summary>The lower spine.</summary>
     Waist,
+
     /// <summary>The middle spine.</summary>
     Belly,
+
     /// <summary>From the upper spine to the neck: chest, breasts and upper back.</summary>
     Chest,
+
     /// <summary>The left collarbone, out to the upper arm.</summary>
     LeftShoulder,
+
     /// <summary>The right collarbone, out to the upper arm.</summary>
     RightShoulder,
+
     /// <summary>The left upper arm, to the elbow.</summary>
     LeftUpperArm,
+
     /// <summary>The right upper arm, to the elbow.</summary>
     RightUpperArm,
+
     /// <summary>The left thigh, to the knee.</summary>
     LeftThigh,
+
     /// <summary>The right thigh, to the knee.</summary>
     RightThigh,
+
     /// <summary>The left calf, to the foot.</summary>
     LeftCalf,
+
     /// <summary>The right calf, to the foot.</summary>
     RightCalf,
 
@@ -51,16 +62,4 @@ public enum BodyRegion
 
     /// <summary>The vulva: rays start from each of its bones the skeleton has, or the pelvis without them.</summary>
     Vulva,
-
-    /// <summary>The skin itself: rays start at points spread over the wearer's naked body, the axis at each its outward normal, so an elevation of 90 casts straight out; along is ignored.</summary>
-    Skin,
-
-    /// <summary>The skin of both breasts, as <see cref="Skin"/>: where the body weights it to breast bones.</summary>
-    BreastSkin,
-
-    /// <summary>The underside of the breasts: their skin, as <see cref="BreastSkin"/>, where it faces down.</summary>
-    BreastUnderSkin,
-
-    /// <summary>The skin of the buttocks, as <see cref="Skin"/>: where the body weights it to butt bones, or the pelvis's skin facing back.</summary>
-    ButtSkin,
 }

@@ -29,15 +29,16 @@ public static class CoverageAssets
         var caster = new CoverageCaster([.. parts, .. naked], Diffuse);
         var wearer = new Wearer(b => skeleton is not null && skeleton.TryGet(b, out var t) ? t.Translation : null, [.. naked.Where(p => p.Shape.Skin)]);
         var game = session.Records.Data.Source.Release.ToCategory();
-        return
-        [
-            .. checks.Select(check =>
-            {
-                var origin = RegionBones.Of(game, check.Origin.Region).Select(o => o.Locate(wearer, check.Origin.Along)).FirstOrDefault(o => o is not null);
-                return origin is { } start
-                    ? new CoverageResult(check, [.. start.Starts.SelectMany(s => CoverageRays.For(check, s.Point, s.Axis, start.Inset, start.Normal)).Select(ray => caster.Cast(ray, RegionBones.OtherSide(game, check.Origin.Region), RegionBones.OtherSideAt(check.Origin.Region)))])
-                    : new CoverageResult(check, null);
-            }),
-        ];
+        var skin = new Lazy<SkinSamples>(() => SkinSamples.Of(wearer.Body));
+        return [.. checks.Select(check => check.Origin switch
+        {
+            BodyPoint point => Cast(check, RegionBones.Of(game, point.Region).Select(o => o.Locate(wearer, point.Along)).FirstOrDefault(o => o is not null),
+                ray => caster.Cast(ray, RegionBones.OtherSide(game, point.Region), RegionBones.OtherSideAt(point.Region))),
+            SkinArea area => Cast(check, skin.Value.In(area), ray => caster.Cast(ray)),
+            _ => throw new ArgumentOutOfRangeException(nameof(checks), check.Origin, null),
+        })];
     }
+
+    private static CoverageResult Cast(CoverageCheck check, RayOrigins? origin, Func<CoverageRay, RayHit> cast) =>
+        new(check, origin is { } start ? [.. start.Starts.SelectMany(s => CoverageRays.For(check, s.Point, s.Axis, start.Inset, start.Normal)).Select(cast)] : null);
 }

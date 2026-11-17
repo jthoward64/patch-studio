@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Numerics;
 using PatchStudio.Contract.Coverage;
 using Mutagen.Bethesda;
 
@@ -17,12 +16,6 @@ public static class RegionBones
     // below the ground under the foot, however far a heel sinks the toes
     private const float UnderFoot = 25;
 
-    private static readonly SkinSurface SkinSamples = new(Samples: 500, Inset: 0.5f);
-    private static readonly SkinSurface BreastSamples = new(Samples: 200, Inset: 0.5f, Bones: ["Breast"]);
-    private static readonly SkinSurface BreastUnderSamples = new(Samples: 100, Inset: 0.5f, Bones: ["Breast"], Facing: -Vector3.UnitZ);
-    private static readonly SkinSurface ButtSamples = new(Samples: 200, Inset: 0.5f, Bones: ["Butt"]);
-    // bodies that leave the buttocks to the pelvis bone
-    private static readonly SkinSurface PelvisBackSamples = new(Samples: 200, Inset: 0.5f, Bones: ["Pelvis"], Facing: -Vector3.UnitY);
 
     private static readonly Dictionary<BodyRegion, RegionOrigin[]> Skyrim = new()
     {
@@ -45,10 +38,6 @@ public static class RegionBones
         [BodyRegion.RightBreast] = [new BonePair("NPC R Breast", "NPC R Breast01"), new BonePair("R Breast00", "R Breast03")],
         // Schlongs of Skyrim and TNG: at rest the shaft reaches out in front and the scrotum hangs below where outfits shape the crotch
         [BodyRegion.Groin] = [new BoneSet(GenitalInset, "NPC GenitalsBase [GenBase]"), new BoneSet(0, "NPC Pelvis [Pelv]")],
-        [BodyRegion.Skin] = [SkinSamples],
-        [BodyRegion.BreastSkin] = [BreastSamples],
-        [BodyRegion.BreastUnderSkin] = [BreastUnderSamples],
-        [BodyRegion.ButtSkin] = [ButtSamples, PelvisBackSamples],
         [BodyRegion.Vulva] =
         [
             // each body's own set, first found: a skeleton may carry several, and another body's sit beside the crotch
@@ -79,10 +68,6 @@ public static class RegionBones
         [BodyRegion.LeftBreast] = [new BonePair("Breast_L_00", "Breast_L_02"), new BonePair("Breast_CBP_L_00", "Breast_CBP_L_02")],
         [BodyRegion.RightBreast] = [new BonePair("Breast_R_00", "Breast_R_02"), new BonePair("Breast_CBP_R_00", "Breast_CBP_R_02")],
         [BodyRegion.Groin] = [new BoneSet(GenitalInset, "Penis_00", "Penis_Balls_01"), new BoneSet(0, "Pelvis")],
-        [BodyRegion.Skin] = [SkinSamples],
-        [BodyRegion.BreastSkin] = [BreastSamples],
-        [BodyRegion.BreastUnderSkin] = [BreastUnderSamples],
-        [BodyRegion.ButtSkin] = [ButtSamples, PelvisBackSamples],
         [BodyRegion.Vulva] = [new BoneSet(GenitalInset, "Vagina_00", "Vagina_L_01", "Vagina_L_02", "Vagina_R_01", "Vagina_R_02"), new BoneSet(0, "Pelvis")],
     };
 

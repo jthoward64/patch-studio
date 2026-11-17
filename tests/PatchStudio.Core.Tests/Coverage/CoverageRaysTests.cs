@@ -99,7 +99,7 @@ public sealed class CoverageRaysTests
     }
 
     private static IReadOnlyList<CoverageRay> For(CoverageCheck check, Vector3 from, Vector3 to) =>
-        new BonePair("from", "to").Locate(new Wearer(b => b == "from" ? from : to, []), check.Origin.Along) is { } start ? CoverageRays.For(check, start.Starts[0].Point, start.Starts[0].Axis) : [];
+        new BonePair("from", "to").Locate(new Wearer(b => b == "from" ? from : to, []), ((BodyPoint)check.Origin).Along) is { } start ? CoverageRays.For(check, start.Starts[0].Point, start.Starts[0].Axis) : [];
 
     private static Vector3 Rounded(Vector3 v) => new(MathF.Round(v.X, 4) + 0f, MathF.Round(v.Y, 4) + 0f, MathF.Round(v.Z, 4) + 0f);
 }

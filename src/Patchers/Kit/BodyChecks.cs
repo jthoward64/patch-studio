@@ -10,16 +10,16 @@ namespace PatchStudio.Patchers.Kit;
 public static class BodyChecks
 {
     /// <summary>Straight out from the naked body's skin, all of it: the share of it an armor covers.</summary>
-    public static CoverageCheck Body { get; } = Skin(BodyRegion.Skin);
+    public static CoverageCheck Body { get; } = Skin(new SkinArea(null));
 
     /// <summary>Straight out from the breasts' skin.</summary>
-    public static CoverageCheck BreastSkin { get; } = Skin(BodyRegion.BreastSkin);
+    public static CoverageCheck BreastSkin { get; } = Skin(new SkinArea(BodyPart.Breast));
 
     /// <summary>Straight out from the underside of the breasts.</summary>
-    public static CoverageCheck BreastUnderSkin { get; } = Skin(BodyRegion.BreastUnderSkin);
+    public static CoverageCheck BreastUnderSkin { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Down));
 
     /// <summary>Straight out from the buttocks' skin.</summary>
-    public static CoverageCheck ButtSkin { get; } = Skin(BodyRegion.ButtSkin);
+    public static CoverageCheck ButtSkin { get; } = Skin(new SkinArea(BodyPart.Butt));
 
     /// <summary>Forward from the breastbone; on women a ray this way leaves through a cleavage opening.</summary>
     public static CoverageCheck ChestFront { get; } = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(0), new Cone(25, 9));
@@ -42,10 +42,10 @@ public static class BodyChecks
 
     public static CoverageCheck Navel { get; } = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 7));
 
-    /// <summary>Round the waist from side to side across the front.</summary>
     /// <summary>Cloth under the foot: what a ray from below meets before the foot's skin.</summary>
     public static ClothFilter UnderFootCloth { get; } = new(ClothOpacity.Any) { BeforeSkin = true };
 
+    /// <summary>Round the waist from side to side across the front.</summary>
     public static CoverageCheck Waist { get; } = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
 
     /// <summary>Round the upper arm, front to back over its outside.</summary>
@@ -101,5 +101,6 @@ public static class BodyChecks
 
     private static CoverageCheck UnderFoot(BodyRegion sole, float along) => new(new BodyPoint(sole, along), new Aim(Elevation: 90), new Cone(), MinDistance: 0, MaxDistance: 50);
 
-    private static CoverageCheck Skin(BodyRegion region) => new(new BodyPoint(region), new Aim(Elevation: 90), new Cone(), MaxDistance: 15);
+    /// <summary>Straight out from the skin of an area.</summary>
+    public static CoverageCheck Skin(SkinArea area) => new(area, new Aim(Elevation: 90), new Cone(), MaxDistance: 15);
 }

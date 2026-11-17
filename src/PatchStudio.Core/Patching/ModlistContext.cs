@@ -50,6 +50,8 @@ public sealed class ModlistContext : IModlistContext
 
     public Stream? OpenFile(string path) => Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;
 
+    public bool IsLoose(string path) => Data.TryGet(path, out var file) && file.Source is DataFile;
+
     public IEnumerable<string> FilesUnder(string folder)
     {
         var normalized = DataPath.Normalize(folder).Trim('/');

@@ -35,6 +35,11 @@ internal sealed class TestModlist(GameRelease release, params IModGetter[] plugi
 
     public bool FileExists(string path) => Files.ContainsKey(Normalize(path));
 
+    /// <summary>Paths of files that sit in an archive; every other file is loose.</summary>
+    public HashSet<string> Archived { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
+    public bool IsLoose(string path) => FileExists(path) && !Archived.Contains(Normalize(path));
+
     public Stream? OpenFile(string path) =>
         Files.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)) : null;
 

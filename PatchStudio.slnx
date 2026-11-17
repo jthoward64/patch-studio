@@ -17,6 +17,7 @@
     <Project Path="src/Patchers/SkyPatcher/SkyPatcher.csproj" />
     <Project Path="src/Patchers/SkyUI/SkyUI.csproj" />
     <Project Path="src/Patchers/Spid/Spid.csproj" />
+    <Project Path="src/Patchers/Wheeler/Wheeler.csproj" />
     <Project Path="src/Patchers/Vanilla/Vanilla.csproj" />
   </Folder>
   <Folder Name="/tests/">

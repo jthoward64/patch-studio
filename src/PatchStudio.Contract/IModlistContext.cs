@@ -30,6 +30,10 @@ public interface IModlistContext
     /// <param name="path">Relative to the data folder, either separator, any case.</param>
     bool FileExists(string path);
 
+    /// <summary>Whether the file at the path is loose rather than in an archive, for frameworks that read only loose files.</summary>
+    /// <param name="path">Relative to the data folder, either separator, any case.</param>
+    bool IsLoose(string path);
+
     /// <param name="path">Relative to the data folder, either separator, any case.</param>
     /// <returns>The winning loose or archived file; null when there is none.</returns>
     Stream? OpenFile(string path);

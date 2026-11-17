@@ -23,7 +23,7 @@ internal sealed class ExportViewModel : ReactiveObject
         _session = session;
         Folder = folder;
         Name = name;
-        this.WhenAnyValue(e => e.Preset).Subscribe(p => Plan = PlanLines(session.Plan(p)));
+        this.WhenAnyValue(e => e.Preset).Subscribe(p => Plan = PlanLines(session, session.Plan(p)));
         var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, (f, n, p) => f.Length > 0 && n.Length > 0 && p.CanWrite);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, e.Message), []));
@@ -83,7 +83,7 @@ internal sealed class ExportViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Close { get; }
 
-    private static PlanSummary PlanLines(ExportPlan plan)
+    private static PlanSummary PlanLines(ProjectSession session, ExportPlan plan)
     {
         if (plan.Assignments.Count == 0 && plan.Unexpressed.Count == 0)
         {
@@ -93,6 +93,7 @@ internal sealed class ExportViewModel : ReactiveObject
         [
             .. plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, a.Writer.Info.DisplayName, a.Edits.Count)),
             .. plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, plan.Unexpressed.Count)] : Array.Empty<string>(),
+            .. session.RuntimeConflicts(plan),
         ];
         return new PlanSummary(lines, plan.Assignments.Count > 0);
     }

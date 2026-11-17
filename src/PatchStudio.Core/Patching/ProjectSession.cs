@@ -152,6 +152,9 @@ public sealed class ProjectSession
 
     public ExportPlan Plan(ExportPreset preset) => ExportPlan.Make(Replay.Edits, ExportPlan.WritersFor(preset, Writers), KnownRecords());
 
+    /// <summary>Planned plugin Edits that runtime frameworks undo in game.</summary>
+    public IReadOnlyList<string> RuntimeConflicts(ExportPlan plan) => Core.Export.RuntimeConflicts.Find(plan, Baseline, KnownRecords());
+
     /// <param name="preset">Which formats to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="name">Base name for the files written.</param>

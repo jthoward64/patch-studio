@@ -12,11 +12,16 @@ public static class BuiltPatchers
 {
     private static readonly Lazy<PatcherLoadResult> Loaded = new(() => PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")));
 
-    public static IPatcher Get(string id)
+    public static IReadOnlyList<IPatcher> All
     {
-        Loaded.Value.Failed.ShouldBeEmpty();
-        return Loaded.Value.Loaded.Select(p => p.Patcher).Single(p => p.Manifest.Id == id);
+        get
+        {
+            Loaded.Value.Failed.ShouldBeEmpty();
+            return [.. Loaded.Value.Loaded.Select(p => p.Patcher)];
+        }
     }
+
+    public static IPatcher Get(string id) => All.Single(p => p.Manifest.Id == id);
 
     public static IPatcherSession Open(string id, IModlistContext modlist) => Get(id).Open(modlist).ShouldNotBeNull();
 }

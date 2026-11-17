@@ -6,4 +6,7 @@
     <ProjectReference Include="..\..\..\src\PatchStudio.Contract\PatchStudio.Contract.csproj" Private="false" ExcludeAssets="runtime" />
     <PackageReference Include="Mutagen.Bethesda.Core" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
+  </ItemGroup>
 </Project>

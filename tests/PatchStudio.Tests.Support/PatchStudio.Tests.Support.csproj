@@ -7,4 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
+  </ItemGroup>
 </Project>

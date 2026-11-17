@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Fallout4" />
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
+  </ItemGroup>
+  <Import Project="..\..\build\Patchers.targets" />
+</Project>

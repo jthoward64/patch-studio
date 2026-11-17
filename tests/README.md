@@ -11,3 +11,14 @@ each test project loads them from.
 
 Shared test project setup (xunit.v3, Shouldly, coverlet) lives in `Directory.Build.props` here and applies to every
 project whose name ends in `.Tests`.
+
+## Projects
+
+- `PatchStudio.Core.Tests`: Core, mostly against fake patchers.
+- `PatchStudio.Patchers.Tests`: each built patcher, against in-memory plugins.
+- `PatchStudio.EndToEnd.Tests`: a modlist written to disk, every built patcher, actions, export, and the exported files
+  read back, through the same entry points the app uses.
+- `PatchStudio.Tests.Support`: shared helpers and fakes; excluded from coverage, like the fixture patcher.
+
+Where a test host does not ship Kit itself, each patcher loads its own copy and coverlet instruments only one of them,
+so that report's Kit figure is not meaningful.

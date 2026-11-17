@@ -23,6 +23,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PatchStudio.Core.Tests/PatchStudio.Core.Tests.csproj" />
+    <Project Path="tests/PatchStudio.EndToEnd.Tests/PatchStudio.EndToEnd.Tests.csproj" />
     <Project Path="tests/PatchStudio.Patchers.Tests/PatchStudio.Patchers.Tests.csproj" />
     <Project Path="tests/PatchStudio.Tests.Support/PatchStudio.Tests.Support.csproj" />
   </Folder>

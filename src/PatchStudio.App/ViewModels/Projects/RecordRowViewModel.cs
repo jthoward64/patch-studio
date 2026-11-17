@@ -29,10 +29,11 @@ internal sealed class RecordRowViewModel(RecordSummary record) : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether the search matches its name, form ID or plugins.</summary>
+    /// <summary>Whether the search matches its name, editor ID, form ID or plugins.</summary>
     public bool Matches(string search) =>
         Name.Contains(search, StringComparison.OrdinalIgnoreCase)
-        || FormId.Contains(search, StringComparison.OrdinalIgnoreCase)
+        || (EditorId?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+        || FormIdSearch.Matches(search, record.FormKey)
         || Plugin.Contains(search, StringComparison.OrdinalIgnoreCase)
         || Origin.Contains(search, StringComparison.OrdinalIgnoreCase);
 }

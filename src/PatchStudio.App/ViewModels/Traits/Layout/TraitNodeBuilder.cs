@@ -203,11 +203,14 @@ internal sealed class TraitNodeBuilder(
                 }
                 return;
             }
-            chosen[path] = name;
+            // a branch whose default is applied shows by holding it; only a branch picked to browse is remembered
             if (shown.FirstOrDefault(s => s.Branch.Name == name).Preset is { } preset)
             {
+                chosen.Remove(path);
                 act([Apply(preset)]);
+                return;
             }
+            chosen[path] = name;
         }
         Func<Action<string>, TraitSidecarViewModel>? sidecar = null;
         if (choice.Sidecar is { } side)

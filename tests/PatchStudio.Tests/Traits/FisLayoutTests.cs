@@ -18,7 +18,7 @@ namespace PatchStudio.Tests.Traits;
 public sealed class FisLayoutTests
 {
     [Fact]
-    public Task GuessingTheTabThenPickingAGroupAppliesItsTagAndUndoTakesItOff() => Headless.Run(async () =>
+    public Task GuessingTheTabThenPickingAGroupAppliesItsTagAndUndoClearsTheGroupButKeepsTheTab() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
         using var project = ProjectSetup.Open(FisModlist(tree, "Field Coat"));
@@ -42,6 +42,8 @@ public sealed class FisLayoutTests
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the tag to be undone").ConfigureAwait(true);
         project.Session.Replay.Edits.ShouldBeEmpty();
+        await Ui.Until(() => Picked(project, "Group") == "None", "the group to show the record has no tag", () => $"group {Picked(project, "Group")}").ConfigureAwait(true);
+        Picked(project, "Tab").ShouldBe("Apparel");
     });
 
     private static string? Picked(ProjectViewModel project, string choice) => TraitTree.Choice(project.Traits!, choice)?.Dropdown.Selected?.Label;

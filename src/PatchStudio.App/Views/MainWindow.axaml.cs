@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using Avalonia.Platform.Storage;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels;
 using PatchStudio.Views.Modlists;
+using PatchStudio.Views.Projects;
 using ReactiveUI.Avalonia.Reactive;
 using ReactiveUI.Reactive;
 
@@ -11,13 +15,35 @@ namespace PatchStudio.Views;
 
 internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 {
+    private static readonly FilePickerFileType ProjectFiles = new(Strings.ProjectFileType) { Patterns = ["*" + ProjectFile.Extension] };
+
     public MainWindow()
     {
         InitializeComponent();
-        this.WhenActivated(disposables => disposables(ViewModel!.ShowModlists.RegisterHandler(async context =>
+        this.WhenActivated(disposables =>
         {
-            await new ModlistsWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
-            context.SetOutput(Unit.Default);
-        })));
+            disposables(ViewModel!.ShowModlists.RegisterHandler(async context =>
+            {
+                await new ModlistsWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
+                context.SetOutput(Unit.Default);
+            }));
+            disposables(ViewModel.ChooseModlist.RegisterHandler(async context =>
+                context.SetOutput(await new ModlistPickerWindow { ViewModel = context.Input }.ShowDialog<Core.Modlists.Modlist?>(this).ConfigureAwait(true))));
+            disposables(ViewModel.PickProjectToOpen.RegisterHandler(async context =>
+            {
+                var picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { FileTypeFilter = [ProjectFiles] }).ConfigureAwait(true);
+                context.SetOutput(picked is [var file, ..] ? file.TryGetLocalPath() : null);
+            }));
+            disposables(ViewModel.PickProjectToSave.RegisterHandler(async context =>
+            {
+                var picked = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+                {
+                    SuggestedFileName = context.Input,
+                    DefaultExtension = ProjectFile.Extension,
+                    FileTypeChoices = [ProjectFiles],
+                }).ConfigureAwait(true);
+                context.SetOutput(picked?.TryGetLocalPath());
+            }));
+        });
     }
 }

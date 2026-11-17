@@ -6,6 +6,8 @@ SPDX-License-Identifier: GPL-3.0-only
                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                      xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
                      xmlns:vm="using:PatchStudio.ViewModels"
+                     xmlns:pvm="using:PatchStudio.ViewModels.Projects"
+                     xmlns:pv="using:PatchStudio.Views.Projects"
                      xmlns:res="using:PatchStudio.Resources"
                      x:Class="PatchStudio.Views.MainWindow"
                      x:TypeArguments="vm:MainWindowViewModel"
@@ -14,11 +16,26 @@ SPDX-License-Identifier: GPL-3.0-only
                      Width="1280" Height="800">
   <DockPanel>
     <Menu DockPanel.Dock="Top">
+      <MenuItem Header="{x:Static res:Strings.MenuFile}">
+        <MenuItem Header="{x:Static res:Strings.MenuNewProject}" Command="{Binding NewProject}" />
+        <MenuItem Header="{x:Static res:Strings.MenuOpenProject}" Command="{Binding OpenProject}" />
+        <MenuItem Header="{x:Static res:Strings.MenuSave}" Command="{Binding SaveProject}" />
+        <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" Command="{Binding SaveProjectAs}" />
+      </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuModlists}" Command="{Binding ManageModlists}" />
     </Menu>
-    <StackPanel Margin="16" Spacing="8">
-      <TextBlock Text="{Binding PatcherSummary}" />
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="16" Margin="16,4,16,8">
+      <TextBlock Text="{Binding PatcherSummary}" Opacity="0.6" />
       <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
     </StackPanel>
+    <Panel Margin="16,8,16,0">
+      <TextBlock Text="{x:Static res:Strings.NoProject}" Opacity="0.6" HorizontalAlignment="Center" VerticalAlignment="Center"
+                 IsVisible="{Binding Project, Converter={x:Static ObjectConverters.IsNull}}" />
+      <ContentControl Content="{Binding Project}">
+        <ContentControl.DataTemplates>
+          <DataTemplate DataType="pvm:ProjectViewModel"><pv:ProjectView /></DataTemplate>
+        </ContentControl.DataTemplates>
+      </ContentControl>
+    </Panel>
   </DockPanel>
 </rxui:ReactiveWindow>

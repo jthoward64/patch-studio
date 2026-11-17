@@ -135,4 +135,73 @@
   <data name="UnknownGame" xml:space="preserve">
     <value>Unknown game</value>
   </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>_File</value>
+  </data>
+  <data name="MenuNewProject" xml:space="preserve">
+    <value>_New project…</value>
+  </data>
+  <data name="MenuOpenProject" xml:space="preserve">
+    <value>_Open project…</value>
+  </data>
+  <data name="MenuSave" xml:space="preserve">
+    <value>_Save</value>
+  </data>
+  <data name="MenuSaveAs" xml:space="preserve">
+    <value>Save _as…</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>Create or open a project to start.</value>
+  </data>
+  <data name="ProjectFileType" xml:space="preserve">
+    <value>PatchStudio project</value>
+  </data>
+  <data name="ProjectReadOnly" xml:space="preserve">
+    <value>This project was written by a newer PatchStudio. Changes cannot be saved.</value>
+  </data>
+  <data name="ModlistNotFound" xml:space="preserve">
+    <value>This project's modlist is no longer available.</value>
+  </data>
+  <data name="ProjectLoading" xml:space="preserve">
+    <value>Reading {0}…</value>
+  </data>
+  <data name="UnreadablePlugins" xml:space="preserve">
+    <value>{0} plugins could not be read, so their items are missing.</value>
+  </data>
+  <data name="ChooseModlistTitle" xml:space="preserve">
+    <value>Choose a modlist</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Choose</value>
+  </data>
+  <data name="RecordsFilter" xml:space="preserve">
+    <value>Search by name, form ID or plugin</value>
+  </data>
+  <data name="RecordsSummary" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="ColumnName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ColumnEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="ColumnFormId" xml:space="preserve">
+    <value>Form ID</value>
+  </data>
+  <data name="ColumnKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="ColumnPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ColumnOrigin" xml:space="preserve">
+    <value>Origin</value>
+  </data>
+  <data name="KindArmor" xml:space="preserve">
+    <value>Armor</value>
+  </data>
+  <data name="KindWeapon" xml:space="preserve">
+    <value>Weapon</value>
+  </data>
 </root>

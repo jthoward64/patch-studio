@@ -14,6 +14,14 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="BoxShadow" Value="{DynamicResource SemiShadowElevated}" />
   </Style>
 
+  <!-- a 24 by 24 glyph from SourceIcons.axaml, in its row's text colour -->
+  <Style Selector="Path.glyph">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Stretch" Value="None" />
+    <Setter Property="Fill" Value="{Binding $parent[TemplatedControl].Foreground}" />
+  </Style>
+
   <!-- a text box drawn as plain text until edited -->
   <Style Selector="TextBox.plain">
     <Setter Property="Background" Value="Transparent" />

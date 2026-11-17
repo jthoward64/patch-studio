@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Core" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Contract\PatchStudio.Contract.csproj" />
   </ItemGroup>
   <ItemGroup>

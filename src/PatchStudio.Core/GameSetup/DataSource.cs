@@ -9,6 +9,16 @@ namespace PatchStudio.Core.GameSetup;
 /// <param name="ManagedRoots">Folders a mod manager deploys from; symlinks into them are deployed copies, not data of their own.</param>
 public sealed partial record DataSource(IReadOnlyList<DataLayer> Layers, string PluginsFile, IReadOnlyList<string> ManagedRoots)
 {
+    /// <summary>The game's install folder, holding its <c>Data</c> folder.</summary>
+    public string GameDirectory => Path.GetDirectoryName(Layers[0].Root)!;
+
+    /// <summary>The same data without the named mods; files they deployed stay ignored.</summary>
+    public DataSource Excluding(IEnumerable<string> modNames)
+    {
+        var excluded = modNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return this with { Layers = [.. Layers.Where(l => l.Kind != DataLayerKind.Mod || !excluded.Contains(l.Name))] };
+    }
+
     /// <summary>The game's own <c>Data</c> folder, including whatever a mod manager deployed into it.</summary>
     public static DataSource FromGameData(string gameDirectory, string pluginsFile) =>
         new([GameLayer(gameDirectory, IdentityMap.Instance)], pluginsFile, []);
@@ -19,19 +29,23 @@ public sealed partial record DataSource(IReadOnlyList<DataLayer> Layers, string 
     private static DataSource FromModManager(
         string gameDirectory, string modsDirectory, string modListFile, string overwriteDirectory, string pluginsFile, IModManagerRules rules)
     {
+        var managed = new List<string>();
+        managed.AddRange(Spellings(modsDirectory));
+        managed.AddRange(Spellings(overwriteDirectory));
         var folders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (Directory.Exists(modsDirectory))
         {
             foreach (var folder in Directory.EnumerateDirectories(modsDirectory))
             {
                 folders.TryAdd(Path.GetFileName(folder), folder);
+                if (Directory.ResolveLinkTarget(folder, returnFinalTarget: true) is { } target)
+                {
+                    managed.Add(Path.TrimEndingDirectorySeparator(target.FullName));
+                }
             }
         }
 
         var layers = new List<DataLayer> { GameLayer(gameDirectory, IdentityMap.Instance) };
-        var managed = new List<string>();
-        managed.AddRange(Spellings(modsDirectory));
-        managed.AddRange(Spellings(overwriteDirectory));
         foreach (var mod in ModList.Load(modListFile))
         {
             var exact = Path.Combine(modsDirectory, mod.Name);
@@ -41,10 +55,6 @@ public sealed partial record DataSource(IReadOnlyList<DataLayer> Layers, string 
                 continue;
             }
             layers.Add(new DataLayer(DataLayerKind.Mod, root, rules.Metadata(mod.Name, root), rules.ModMap(mod.Name)));
-            if (Directory.ResolveLinkTarget(root, returnFinalTarget: true) is { } target)
-            {
-                managed.Add(Path.TrimEndingDirectorySeparator(target.FullName));
-            }
         }
         layers.Add(new DataLayer(DataLayerKind.Overwrite, overwriteDirectory, null, rules.OverwriteMap));
         return new DataSource(layers, pluginsFile, managed);

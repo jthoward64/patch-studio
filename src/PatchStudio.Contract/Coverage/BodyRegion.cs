@@ -45,4 +45,10 @@ public enum BodyRegion
 
     /// <summary>The skin itself: rays start at points spread over the wearer's naked body, the axis at each its outward normal, so an elevation of 90 casts straight out; along is ignored.</summary>
     Skin,
+
+    /// <summary>The skin of both breasts, as <see cref="Skin"/>: where the body weights it to breast bones.</summary>
+    BreastSkin,
+
+    /// <summary>The skin of the buttocks, as <see cref="Skin"/>: where the body weights it to butt bones, or the pelvis's skin facing back.</summary>
+    ButtSkin,
 }

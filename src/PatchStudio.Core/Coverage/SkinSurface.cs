@@ -9,16 +9,18 @@ namespace PatchStudio.Core.Coverage;
 /// <summary>The skin itself: rays start at points spread evenly by area over the naked body's main shape, each framed on its outward normal.</summary>
 /// <param name="Samples">How many points.</param>
 /// <param name="Inset">How far inside the skin each ray starts, so cloth lying on it is crossed.</param>
+/// <param name="Bones">When given, only skin weighted most to a bone whose name holds one of these, ignoring case, at two of a triangle's corners.</param>
+/// <param name="Facing">When given, only skin facing within 60 degrees of this direction.</param>
 /// <remarks>
 /// The main shape is the one of most area: hands, feet and heads, which gloves, shoes and helmets cover, are left out. A point's
 /// normal is its triangle's face, turned to agree with the vertex normals where the shape has them; bodies with model space
 /// normal maps have none, and their winding faces out.
 /// </remarks>
-public sealed record SkinSurface(int Samples, float Inset) : RegionOrigin
+public sealed record SkinSurface(int Samples, float Inset, IReadOnlyList<string>? Bones = null, Vector3? Facing = null) : RegionOrigin
 {
     public override RayOrigins? Locate(Wearer wearer, float along)
     {
-        var shapes = wearer.Body.Where(p => p.Indices.Length >= 3).Select(p => (Part: p, Areas: Areas(p))).ToList();
+        var shapes = wearer.Body.Where(p => p.Indices.Length >= 3).Select(p => (Part: p, Areas: Areas(p, Wanted(p)))).ToList();
         if (shapes.Count == 0)
         {
             return null;
@@ -51,8 +53,8 @@ public sealed record SkinSurface(int Samples, float Inset) : RegionOrigin
         return starts.Count > 0 ? new RayOrigins(starts, Inset, Normal: true) : null;
     }
 
-    // running total of the triangles' areas
-    private static double[] Areas(MeshPart part)
+    // running total of the wanted triangles' areas
+    private static double[] Areas(MeshPart part, Func<int, Vector3, bool> wanted)
     {
         var (positions, indices) = (part.Positions.ToArray(), part.Indices.ToArray());
         var areas = new double[indices.Length / 3];
@@ -60,10 +62,22 @@ public sealed record SkinSurface(int Samples, float Inset) : RegionOrigin
         for (var t = 0; t < areas.Length; t++)
         {
             var (a, b, c) = (At(positions, indices[t * 3]), At(positions, indices[(t * 3) + 1]), At(positions, indices[(t * 3) + 2]));
-            total += Vector3.Cross(b - a, c - a).Length() / 2;
+            var face = Vector3.Cross(b - a, c - a);
+            total += wanted(t, face) ? face.Length() / 2 : 0;
             areas[t] = total;
         }
         return areas;
+    }
+
+    // whether a triangle, by its number and unnormalised face, is skin the region takes
+    private Func<int, Vector3, bool> Wanted(MeshPart part)
+    {
+        var (indices, vertexBones) = (part.Indices.ToArray(), part.VertexBones.ToArray());
+        var named = Bones is null ? null : part.Bones.Select(b => Bones.Any(n => b.Contains(n, StringComparison.OrdinalIgnoreCase))).ToArray();
+        bool Named(uint vertex) => vertex < vertexBones.Length && vertexBones[vertex] < named.Length && named[vertexBones[vertex]];
+        return (t, face) =>
+            (named is null || (Named(indices[t * 3]) ? 1 : 0) + (Named(indices[(t * 3) + 1]) ? 1 : 0) + (Named(indices[(t * 3) + 2]) ? 1 : 0) >= 2)
+            && (Facing is not { } facing || Vector3.Dot(Vector3.Normalize(face), facing) > 0.5f);
     }
 
     private static Vector3 At(float[] values, uint index) => new(values[index * 3], values[(index * 3) + 1], values[(index * 3) + 2]);

@@ -4,14 +4,14 @@
 using System.Text;
 using PatchStudio.Contract;
 
-namespace PatchStudio.Patchers.InventoryInjector;
+namespace PatchStudio.Patchers.Kit;
 
 /// <summary>The English interface strings every <c>Interface/Translations/*_english.txt</c> defines.</summary>
-internal sealed class Translations(IModlistContext modlist)
+public sealed class InterfaceTranslations(IModlistContext modlist)
 {
     private readonly Lazy<Dictionary<string, List<(string Text, string File)>>> _strings = new(() => Read(modlist));
 
-    /// <summary>The text for a <c>$</c> key and where it came from; the key itself when no file, or files that disagree, define it.</summary>
+    /// <summary>The text for a <c>$</c> key and where it came from; the key itself when no file defines it, and every candidate when files disagree.</summary>
     public (string Text, string Source) Translate(string key)
     {
         if (!_strings.Value.TryGetValue(key, out var found))
@@ -21,7 +21,7 @@ internal sealed class Translations(IModlistContext modlist)
         var texts = found.Select(f => f.Text).Distinct(StringComparer.Ordinal).ToList();
         return texts.Count == 1
             ? (texts[0], $"translated by {string.Join(", ", found.Select(f => f.File))}")
-            : (key, $"translated differently by {string.Join(", ", found.Select(f => f.File))}");
+            : (string.Join(" or ", texts), $"translated differently by {string.Join(", ", found.Select(f => $"{f.File} ({f.Text})"))}; which the game uses is not known here");
     }
 
     // keys compare without case, as the engine's fixed strings do

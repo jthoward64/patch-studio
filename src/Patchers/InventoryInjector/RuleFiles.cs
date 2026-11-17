@@ -3,6 +3,7 @@
 
 using System.Text.Json;
 using PatchStudio.Contract;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.InventoryInjector;
 
@@ -10,9 +11,6 @@ namespace PatchStudio.Patchers.InventoryInjector;
 internal sealed class RuleFiles
 {
     public const string Folder = "SKSE/Plugins/InventoryInjector";
-
-    // jsoncpp's defaults: comments and trailing commas are accepted
-    private static readonly JsonDocumentOptions Options = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
     private RuleFiles(IReadOnlyList<InjectorRule> rules, IReadOnlyList<string> problems)
     {
@@ -40,7 +38,7 @@ internal sealed class RuleFiles
             JsonDocument document;
             try
             {
-                document = JsonDocument.Parse(stream, Options);
+                document = Jsoncpp.Parse(stream);
             }
             catch (JsonException e)
             {

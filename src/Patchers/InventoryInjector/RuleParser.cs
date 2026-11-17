@@ -4,6 +4,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.InventoryInjector;
 
@@ -22,14 +23,13 @@ internal static class RuleParser
         var formTypeName = match.TryGetProperty("formType", out var type) && type.ValueKind == JsonValueKind.String ? type.GetString()! : "";
         var formType = Lookups.FormTypes.GetValueOrDefault(formTypeName);
 
-        // jsoncpp lists members in ordinal order, and a later one replaces an earlier one of the same name
         var matches = new Dictionary<string, IMatch>(StringComparer.Ordinal);
-        foreach (var (name, spec) in Members(match))
+        foreach (var (name, spec) in Jsoncpp.Members(match).Where(m => m.Name.Length > 0 && m.Name[0] != '$'))
         {
             Parse(name, spec, formType, matches);
         }
         var data = new Dictionary<string, object>(StringComparer.Ordinal);
-        foreach (var (name, value) in Members(assign))
+        foreach (var (name, value) in Jsoncpp.Members(assign).Where(m => m.Name.Length > 0 && m.Name[0] != '$'))
         {
             Assign(name, value, formType, data);
         }
@@ -60,13 +60,6 @@ internal static class RuleParser
             },
         };
     }
-
-    private static IEnumerable<(string Name, JsonElement Value)> Members(JsonElement element) =>
-        element.EnumerateObject()
-            .Where(p => p.Name.Length > 0 && p.Name[0] != '$')
-            .GroupBy(p => p.Name, StringComparer.Ordinal)
-            .Select(g => (g.Key, g.Last().Value))
-            .OrderBy(p => p.Key, StringComparer.Ordinal);
 
     // PropertyParser::Parse, with each property's own string and number parsing
     private static void Parse(string name, JsonElement spec, double formType, IDictionary<string, IMatch> into)

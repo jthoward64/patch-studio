@@ -4,6 +4,7 @@
 using System.Globalization;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 using PatchStudio.Patchers.SkyUI;
 
 namespace PatchStudio.Patchers.InventoryInjector;
@@ -11,7 +12,7 @@ namespace PatchStudio.Patchers.InventoryInjector;
 /// <summary>What the installed rules change in SkyUI's inventory columns, and the icon they give, as <c>CustomDataManager::ProcessEntry</c> applies them.</summary>
 internal sealed class InjectorPreview(IModlistContext modlist, RuleFiles files) : IRecordPreview
 {
-    private readonly Translations _translations = new(modlist);
+    private readonly InterfaceTranslations _translations = new(modlist);
 
     public PreviewInfo Info { get; } = new(
         "InventoryInjector",

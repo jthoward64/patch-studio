@@ -18,13 +18,13 @@ public sealed class ModlistContext : IModlistContext
     private readonly Dictionary<string, FormKey> _keywords;
     private readonly Dictionary<FormKey, string> _keywordIds;
     private readonly Lazy<ICoverage?> _coverage;
-    private readonly Func<string, IReadOnlySet<FormKey>>? _keywordsUsedOn;
+    private readonly Func<string, IReadOnlySet<FormKey>?>? _keywordsUsedOn;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="keywords">Every keyword record in the load order.</param>
     /// <param name="coverage">What of the body armor covers, made once a patcher first asks.</param>
-    /// <param name="keywordsUsedOn">The keywords each record type's winning records carry.</param>
-    public ModlistContext(GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlySet<FormKey>>? keywordsUsedOn = null)
+    /// <param name="keywordsUsedOn">The keywords each record type's winning records carry; null for a type that cannot be read.</param>
+    public ModlistContext(GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlySet<FormKey>?>? keywordsUsedOn = null)
     {
         Data = data;
         _keywordsUsedOn = keywordsUsedOn;

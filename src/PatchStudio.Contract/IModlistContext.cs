@@ -50,6 +50,6 @@ public interface IModlistContext
 
     /// <summary>The keywords the load order's winning records of a type carry, read once when first asked.</summary>
     /// <param name="recordType">A record type's name, such as <c>Armor</c>.</param>
-    /// <returns>Null where the host does not offer it.</returns>
+    /// <returns>Null where the host does not offer it or cannot read the type's records.</returns>
     IReadOnlySet<FormKey>? KeywordsUsedOn(string recordType) => null;
 }

@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "PatchStudio",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build app",
+            "program": "${userHome}/.local/share/mise/dotnet-root/dotnet",
+            "args": ["${workspaceFolder}/src/PatchStudio.App/bin/Debug/net11.0/PatchStudio.dll"],
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "DOTNET_ROOT": "${userHome}/.local/share/mise/dotnet-root"
+            },
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            // run the debugger and the app on the host, outside VS Code's Flatpak sandbox
+            "pipeTransport": {
+                "pipeCwd": "${workspaceFolder}",
+                "pipeProgram": "/app/bin/host-spawn",
+                "pipeArgs": ["-no-pty"],
+                "debuggerPath": "${userHome}/.var/app/com.visualstudio.code/data/vscode/extensions/ms-dotnettools.csharp-2.160.4-linux-x64/.debugger/vsdbg",
+                "quoteArgs": false
+            }
+        }
+    ]
+}

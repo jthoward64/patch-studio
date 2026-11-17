@@ -37,9 +37,10 @@ public sealed class ProjectSessionTests
 
         session.Do([new ApplyTrait("t:tag", [cuirass.FormKey])]).Edits.Count.ShouldBe(2);
 
-        var edited = session.Edited(cuirass.FormKey).ShouldBeOfType<Armor>();
+        var layers = session.Layers(cuirass.FormKey, "Runtime", "Edits");
+        var edited = layers.ShouldHaveSingleItem().Record.ShouldBeOfType<Armor>();
         edited.Name!.String.ShouldBe("Iron Cuirass [X]");
-        var inspected = RecordInspector.Read(data, armor, summary, ("Edits", edited));
+        var inspected = RecordInspector.Read(data, armor, summary, layers);
         inspected.Layers.ShouldBe(["Base.esm", "Edits"]);
         inspected.Fields.Single(f => f.Name == "Name").SetBy.ShouldBe(1);
         var result = session.Export(ExportPresets.Plugin, tree.Path("out"), "Out");
@@ -51,7 +52,7 @@ public sealed class ProjectSessionTests
 
         session.Undo().Edits.ShouldBeEmpty();
         session.CanRedo.ShouldBeTrue();
-        session.Edited(cuirass.FormKey).ShouldBeNull();
+        session.Layers(cuirass.FormKey, "Runtime", "Edits").ShouldBeEmpty();
         session.Redo().Edits.Count.ShouldBe(2);
         session.Project.Actions.ShouldHaveSingleItem();
     }

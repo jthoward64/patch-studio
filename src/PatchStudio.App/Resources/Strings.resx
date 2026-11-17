@@ -342,4 +342,16 @@
   <data name="EditHint" xml:space="preserve">
     <value>Changes apply to every selected record; empty fields change nothing.</value>
   </data>
+  <data name="RuntimeLayer" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>_View</value>
+  </data>
+  <data name="MenuUseBaseline" xml:space="preserve">
+    <value>Include runtime frameworks</value>
+  </data>
+  <data name="BaselineProblems" xml:space="preserve">
+    <value>{0}: {1} rule lines not reproduced</value>
+  </data>
 </root>

@@ -35,6 +35,10 @@ SPDX-License-Identifier: GPL-3.0-only
         <MenuItem Header="{x:Static res:Strings.MenuUndo}" Command="{Binding Project.Undo, FallbackValue={x:Null}}" InputGesture="Ctrl+Z" />
         <MenuItem Header="{x:Static res:Strings.MenuRedo}" Command="{Binding Project.Redo, FallbackValue={x:Null}}" InputGesture="Ctrl+Shift+Z" />
       </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuView}">
+        <MenuItem Header="{x:Static res:Strings.MenuUseBaseline}" ToggleType="CheckBox"
+                  IsChecked="{Binding Project.UseBaseline, FallbackValue=True}" IsEnabled="{Binding Project, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuModlists}" Command="{Binding ManageModlists}" />
     </Menu>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="16" Margin="16,4,16,8">

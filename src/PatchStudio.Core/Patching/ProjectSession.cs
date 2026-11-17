@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Games;
@@ -23,6 +25,7 @@ public sealed class ProjectSession
     private readonly Guid _modlistId;
     private readonly ActionHistory _history;
     private readonly Dictionary<FormKey, IRecordContext?> _contexts = [];
+    private readonly ConcurrentDictionary<FormKey, IReadOnlyList<Edit>> _baseline = [];
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="project">The project as saved.</param>
@@ -46,6 +49,18 @@ public sealed class ProjectSession
 
     /// <summary>The built-in plugin writer, then those the patchers contribute.</summary>
     public IReadOnlyList<IWriter> Writers { get; }
+
+    /// <summary>Whether runtime frameworks' rules count as part of the records, as the game will have them.</summary>
+    public bool UseBaseline { get; set; } = true;
+
+    /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
+    public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems =>
+        [.. Patchers.RuntimeLayers.Select(l => (l.Info.Name, l.Problems)).Where(p => p.Problems.Count > 0)];
+
+    /// <summary>What runtime frameworks do to the record; nothing when <see cref="UseBaseline"/> is off.</summary>
+    public IReadOnlyList<Edit> Baseline(IRecordContext record) =>
+        !UseBaseline ? [] : _baseline.GetOrAdd(record.FormKey, _ =>
+            [.. Patchers.RuntimeLayers.SelectMany(l => Untrusted.Try(() => l.Expand(record).ToList()) ?? [])]);
 
     /// <summary>The project's Edits as the current actions produce them.</summary>
     public ReplayResult Replay { get; private set; }
@@ -106,16 +121,33 @@ public sealed class ProjectSession
         }
     }
 
-    /// <summary>The record with the project's Edits, as the plugin writer would override it; null when nothing changes it.</summary>
-    public IMajorRecordGetter? Edited(FormKey record)
+    /// <summary>The record after the plugins: with runtime frameworks, then with the project's Edits, each only when it changes something.</summary>
+    /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
+    /// <param name="runtimeName">The name of the runtime layer.</param>
+    /// <param name="editsName">The name of the Edits layer.</param>
+    public IReadOnlyList<(string Name, IMajorRecordGetter Record)> Layers(FormKey record, string runtimeName, string editsName)
     {
-        var edits = Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit).ToList();
         IRecordContext? context;
         lock (_lock)
         {
             context = _contexts.GetValueOrDefault(record);
         }
-        return edits.Count == 0 || context is null ? null : EditPreview.Of(context, edits, Modlist);
+        if (context is null)
+        {
+            return [];
+        }
+        var baseline = Baseline(context);
+        var edits = Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit).ToList();
+        var layers = new List<(string, IMajorRecordGetter)>();
+        if (baseline.Count > 0)
+        {
+            layers.Add((runtimeName, EditPreview.Of(context, baseline, Modlist)));
+        }
+        if (edits.Count > 0)
+        {
+            layers.Add((editsName, EditPreview.Of(context, [.. baseline, .. edits], Modlist)));
+        }
+        return layers;
     }
 
     public ExportPlan Plan(ExportPreset preset) => ExportPlan.Make(Replay.Edits, ExportPlan.WritersFor(preset, Writers), KnownRecords());

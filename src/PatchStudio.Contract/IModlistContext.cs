@@ -31,6 +31,6 @@ public interface IModlistContext
     /// <returns>The winning loose or archived file; null when there is none.</returns>
     Stream? OpenFile(string path);
 
-    /// <summary>Paths of the files under a folder of the data folder, at any depth.</summary>
+    /// <summary>Paths of the files under a folder of the data folder, at any depth; an empty folder is the data folder.</summary>
     IEnumerable<string> FilesUnder(string folder);
 }

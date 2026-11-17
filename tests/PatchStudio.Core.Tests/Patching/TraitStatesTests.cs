@@ -20,7 +20,7 @@ public sealed class TraitStatesTests
         var sessions = PatcherSessions.Open([new FakePatcher("p", [everywhere, throws])], null!);
         var replay = ProjectReplay.Replay([new ApplyTrait("p:everywhere", [a.FormKey])], sessions, r => r == a.FormKey ? a : b);
 
-        var state = TraitStates.For(sessions, replay, [a, b], null!).ShouldHaveSingleItem();
+        var state = TraitStates.For(sessions, replay, [a, b], null!, _ => []).ShouldHaveSingleItem();
 
         state.Trait.QualifiedName.ShouldBe("p:everywhere");
         state.Records.ShouldBe([a.FormKey, b.FormKey]);

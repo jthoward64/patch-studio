@@ -29,6 +29,11 @@ internal static class KidTypes
         ["ObjectEffect"] = "Enchantment",
     };
 
+    private static readonly Dictionary<string, string> ByKidName = ByRecordType.ToDictionary(p => p.Value, p => p.Key, StringComparer.Ordinal);
+
     /// <summary>KID's name for a record type; null when KID cannot distribute to it.</summary>
     public static string? Of(string recordType) => ByRecordType.GetValueOrDefault(recordType);
+
+    /// <summary>The record type a KID type name means; null for a name KID ignores.</summary>
+    public static string? RecordType(string kidName) => ByKidName.GetValueOrDefault(kidName);
 }

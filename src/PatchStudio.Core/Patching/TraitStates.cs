@@ -27,9 +27,11 @@ public static class TraitStates
     /// <param name="replay">The project's Edits and applied Traits.</param>
     /// <param name="records">The selected records, as the load order leaves them.</param>
     /// <param name="modlist">Resolves keywords named by editor ID.</param>
-    public static IReadOnlyList<TraitState> For(PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist)
+    /// <param name="baseline">What runtime frameworks do to a record, before the project's Edits.</param>
+    public static IReadOnlyList<TraitState> For(
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<Edit>> baseline)
     {
-        var effective = Effective(replay, records, modlist);
+        var effective = Effective(replay, records, modlist, baseline);
         var states = new List<TraitState>();
         foreach (var trait in sessions.Traits)
         {
@@ -45,10 +47,11 @@ public static class TraitStates
         return states;
     }
 
-    /// <summary>The records as the project's Edits leave them.</summary>
-    public static IReadOnlyList<IRecordContext> Effective(ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist)
+    /// <summary>The records as runtime frameworks and then the project's Edits leave them.</summary>
+    public static IReadOnlyList<IRecordContext> Effective(
+        ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<Edit>> baseline)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
-        return [.. records.Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, edits[r.FormKey]), modlist))];
+        return [.. records.Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, baseline(r).Concat(edits[r.FormKey])), modlist))];
     }
 }

@@ -40,6 +40,8 @@ public sealed class PatcherSessions
 
     public IEnumerable<IWriter> Writers => Sessions.SelectMany(s => s.Session.Writers);
 
+    public IEnumerable<IRuntimeLayer> RuntimeLayers => Sessions.SelectMany(s => s.Session.RuntimeLayers);
+
     public static PatcherSessions Open(IEnumerable<IPatcher> patchers, IModlistContext modlist)
     {
         var sessions = new List<(PatcherManifest, IPatcherSession)>();

@@ -13,5 +13,7 @@ public sealed class KidPatcher : IPatcher
     public PatcherManifest Manifest { get; } = new("kid", "Keyword Item Distributor", new Version(1, 0), HostContract.Version);
 
     public IPatcherSession? Open(IModlistContext modlist) =>
-        modlist.Release.ToCategory() == GameCategory.Skyrim ? new PatcherSession([], writers: [new KidWriter(modlist)]) : null;
+        modlist.Release.ToCategory() == GameCategory.Skyrim
+            ? new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: [new KidRuntimeLayer(modlist, KidConfig.Read(modlist))])
+            : null;
 }

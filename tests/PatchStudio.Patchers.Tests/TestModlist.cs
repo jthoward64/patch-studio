@@ -37,7 +37,7 @@ internal sealed class TestModlist(GameRelease release, params IModGetter[] plugi
         Files.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)) : null;
 
     public IEnumerable<string> FilesUnder(string folder) =>
-        Files.Keys.Where(p => p.StartsWith(Normalize(folder).TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase));
+        Files.Keys.Where(p => p.StartsWith(Normalize(folder).Trim('/') is { Length: > 0 } f ? f + "/" : "", StringComparison.OrdinalIgnoreCase));
 
     public IRecordContext Context(IMajorRecordGetter record) => new RecordContext(record, record.GetType().Name, record.FormKey.ModKey, FindKeyword);
 

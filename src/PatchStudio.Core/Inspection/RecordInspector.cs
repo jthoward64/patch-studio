@@ -15,19 +15,20 @@ public static class RecordInspector
     /// <param name="data">The modlist's data.</param>
     /// <param name="kind">The record's type.</param>
     /// <param name="record">The record.</param>
-    /// <param name="edited">A last layer: the record with the project's Edits, under a name.</param>
-    public static InspectedRecord Read(GameData data, RecordKind kind, RecordSummary record, (string Name, IMajorRecordGetter Record)? edited = null)
+    /// <param name="after">Layers after the plugins, such as the record with runtime frameworks and with the project's Edits.</param>
+    public static InspectedRecord Read(GameData data, RecordKind kind, RecordSummary record, IReadOnlyList<(string Name, IMajorRecordGetter Record)>? after = null)
     {
+        after ??= [];
         var reader = new PluginReader(data);
-        var layers = new IReadOnlyList<FieldNode>?[record.Overrides.Count + (edited is null ? 0 : 1)];
+        var layers = new IReadOnlyList<FieldNode>?[record.Overrides.Count + after.Count];
         Parallel.For(0, record.Overrides.Count, i => layers[i] = ReadLayer(reader, record.Overrides[i], kind, record.FormKey));
-        if (edited is { } last)
+        for (var i = 0; i < after.Count; i++)
         {
-            layers[^1] = RecordFields.Read(last.Record);
+            layers[record.Overrides.Count + i] = RecordFields.Read(after[i].Record);
         }
         return new InspectedRecord(
             record.FormKey,
-            [.. record.Overrides.Select(p => p.FileName.String), .. edited is { } named ? [named.Name] : Array.Empty<string>()],
+            [.. record.Overrides.Select(p => p.FileName.String), .. after.Select(a => a.Name)],
             RecordInspection.Compare(layers));
     }
 

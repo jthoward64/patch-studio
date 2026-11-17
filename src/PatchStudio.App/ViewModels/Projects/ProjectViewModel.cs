@@ -114,6 +114,21 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Whether runtime frameworks' installed rules count as part of the records.</summary>
+    public bool UseBaseline
+    {
+        get => Session?.UseBaseline ?? true;
+        set
+        {
+            if (Session is { } session && session.UseBaseline != value)
+            {
+                session.UseBaseline = value;
+                this.RaisePropertyChanged();
+                _changed.OnNext(Unit.Default);
+            }
+        }
+    }
+
     public bool CanUndo
     {
         get;
@@ -182,6 +197,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         string[] problems =
         [
             .. session.Patchers.Failures.Select(f => Formats.Format(Formats.PatchersFailed, f.Patcher.Name, f.Error.Message)),
+            .. session.BaselineProblems.Select(p => Formats.Format(Formats.BaselineProblems, p.Layer, p.Problems.Count)),
             .. replay.Problems,
         ];
         Problems = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length, string.Join("; ", problems));
@@ -229,8 +245,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             var replay = session.Replay;
             var records = session.Contexts(kind, rows.Select(r => r.Record));
-            return (TraitStates.For(session.Patchers, replay, records, session.Modlist),
-                RecipeStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist)));
+            return (TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline),
+                RecipeStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline)));
         }).ConfigureAwait(false);
     }
 
@@ -240,8 +256,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return await Task.Run(() =>
         {
             session.Contexts(kind, [record]);
-            var edited = session.Edited(record.FormKey);
-            return RecordInspector.Read(session.Records.Data, kind, record, edited is null ? null : (Strings.EditsLayer, edited));
+            return RecordInspector.Read(session.Records.Data, kind, record, session.Layers(record.FormKey, Strings.RuntimeLayer, Strings.EditsLayer));
         }).ConfigureAwait(false);
     }
 

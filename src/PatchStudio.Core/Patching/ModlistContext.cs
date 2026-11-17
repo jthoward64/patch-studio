@@ -49,7 +49,8 @@ public sealed class ModlistContext : IModlistContext
 
     public IEnumerable<string> FilesUnder(string folder)
     {
-        var prefix = DataPath.Normalize(folder).TrimEnd('/') + "/";
+        var normalized = DataPath.Normalize(folder).Trim('/');
+        var prefix = normalized.Length == 0 ? "" : normalized + "/";
         return Data.Files.Select(f => f.Path).Where(p => p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
     }
 

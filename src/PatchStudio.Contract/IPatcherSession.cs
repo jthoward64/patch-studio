@@ -14,4 +14,7 @@ public interface IPatcherSession
 
     /// <summary>Output formats the patcher contributes.</summary>
     IReadOnlyList<IWriter> Writers => [];
+
+    /// <summary>What runtime frameworks do to records from the rule files installed.</summary>
+    IReadOnlyList<IRuntimeLayer> RuntimeLayers => [];
 }

@@ -20,6 +20,9 @@ public static class Terms
     /// <summary>Cloth this close to the skin, or further.</summary>
     public static CoverageTerm OffSkin(string name, CoverageCheck check, double atLeast, double atMost) => new(new CoverageGap(name, check), atLeast, atMost);
 
+    /// <summary>How much of the cloth met is modelled solid rather than as a single sheet.</summary>
+    public static CoverageTerm Solid(string name, CoverageCheck check, double atLeast) => new(new CoverageSolid(name, check), AtLeast: atLeast);
+
     /// <summary>How see-through the cloth met is.</summary>
     public static CoverageTerm SeeThrough(string name, CoverageCheck check, double atLeast, double atMost) => new(new CoverageTransparency(name, check), atLeast, atMost);
 

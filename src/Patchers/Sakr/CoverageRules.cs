@@ -1,9 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins.Records;
-using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
 using static PatchStudio.Patchers.Kit.BodyChecks;
 using static PatchStudio.Patchers.Kit.Garments;
@@ -33,13 +31,12 @@ internal static class CoverageRules
     // the buttocks' skin this covered is all of it, the bottom not showing
     private const double ButtocksCovered = 0.8;
 
-    // the armor layer, by the record: the game's armor keyword, or a piece in armor slots that leaves the body's to clothes
-    private static readonly RecordTest[] ArmorRecords = [RecordTest.AnyKeyword("ObjectTypeArmor"), new("in armor slots, not the body's", InArmorSlots)];
+    // the armor layer, by the game's armor keyword
+    private static readonly RecordTest ArmorRecord = RecordTest.AnyKeyword("ObjectTypeArmor");
 
-    private const BipedObjectFlag ArmorSlots = BipedObjectFlag.TorsoArmor | BipedObjectFlag.LeftArmArmor | BipedObjectFlag.RightArmArmor | BipedObjectFlag.LeftLegArmor | BipedObjectFlag.RightLegArmor;
-
-    // or by its shape: outerwear, standing well off the chest, as jackets, vests and plate carriers do and fitted clothes do not
-    private static readonly CoverageTerm[] Outerwear = [Covered("chest", ChestSkin, 0.3, Worn), OffSkin("chest", ChestSkin, 1, double.PositiveInfinity)];
+    // or by its shape: standing well off the chest and modelled solid, as plates and vests are and cloth, a single sheet,
+    // is not
+    private static readonly CoverageTerm[] ArmorShape = [Covered("chest", ChestSkin, 0.3, Worn), OffSkin("chest", ChestSkin, 1, double.PositiveInfinity), Solid("chest", ChestSkin, 0.25)];
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
@@ -120,13 +117,9 @@ internal static class CoverageRules
         select new CoverageRule(Sexed(keyword, sex), sex, terms(sex), requires);
 
     private static IEnumerable<CoverageRule> ArmorTop(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms) =>
-        [.. ArmorRecords.SelectMany(test => Both(keyword, terms, test)), .. Both(keyword, sex => [.. terms(sex), .. Outerwear])];
+        [.. Both(keyword, terms, ArmorRecord), .. Both(keyword, sex => [.. terms(sex), .. ArmorShape])];
 
-    private static IEnumerable<CoverageRule> ArmorBottom(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms) =>
-        ArmorRecords.SelectMany(test => EitherLeg(keyword, terms, test));
-
-    private static bool InArmorSlots(IRecordContext record) =>
-        record.Record is IArmorGetter { BipedBodyTemplate.FirstPersonFlags: var slots } && (slots & ArmorSlots) != 0 && !slots.HasFlag(BipedObjectFlag.Body);
+    private static IEnumerable<CoverageRule> ArmorBottom(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms) => EitherLeg(keyword, terms, ArmorRecord);
 
     private static CoverageTerm[] KneeHigh(Leg leg) =>
         [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6, Stocking), Open("between thighs", BetweenThighs, 0.3, Worn)];

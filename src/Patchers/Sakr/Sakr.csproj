@@ -1,8 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <PackageReference Include="Mutagen.Bethesda.Fallout4" ExcludeAssets="runtime" PrivateAssets="all" />
-  </ItemGroup>
-  <ItemGroup>
     <!-- SakrCatalog.cs comes from SAKR Tagger, MIT licensed -->
     <None Include="SAKR-Tagger.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

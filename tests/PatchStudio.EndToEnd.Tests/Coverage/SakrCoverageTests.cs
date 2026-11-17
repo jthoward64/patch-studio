@@ -50,28 +50,6 @@ public sealed class SakrCoverageTests
         bikini.ShouldNotContain(t => t.StartsWith("sakr:sakr_kwd_top", StringComparison.Ordinal));
     }
 
-    [Theory]
-    [InlineData(BipedObjectFlag.TorsoArmor, true)]
-    [InlineData(BipedObjectFlag.TorsoArmor | BipedObjectFlag.Body, false)]
-    public void APieceInArmorSlotsAloneIsTheArmorLayer(BipedObjectFlag slots, bool armor)
-    {
-        using var tree = new TempTree();
-        var (session, armors) = Fallout4Wearers.Open(tree, "fusiongirl", "zex", [0, slots, 0], Keywords);
-
-        var suggestions = Coverage(session, armors[1]);
-
-        var layer = suggestions.Where(s => s.Trait.QualifiedName.StartsWith("sakr:sakr_kwd_armorTop", StringComparison.Ordinal)).ToList();
-        if (armor)
-        {
-            layer.ShouldNotBeEmpty();
-            layer.ShouldAllBe(s => s.Reason.StartsWith("in armor slots, not the body's", StringComparison.Ordinal));
-        }
-        else
-        {
-            layer.ShouldBeEmpty();
-        }
-    }
-
     [Fact]
     public void AcceptingTheCoverageRecipeTagsTheLeggingsInTheExportedPlugin()
     {
@@ -81,7 +59,7 @@ public sealed class SakrCoverageTests
         ListedRecord.Of(session, leggings);
 
         var replay = session.Do([new ApplyRecipe("sakr:coverage", [leggings])]);
-        var result = ExportRun.Write(session, [ExportPresets.Plugin], tree.Path("out"), "Out", zip: false);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
         replay.Traits[leggings].Keys.ShouldContain("sakr:sakr_kwd_pantsLong");

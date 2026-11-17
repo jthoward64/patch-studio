@@ -41,19 +41,19 @@ internal static class CoverageRules
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         // sleeveless, or a tube top
-        .. Both("sakr_kwd_topTagTankTop", sex => [.. Front(sex), Open("left upper arm", LeftUpperArm, 0.2), Open("right upper arm", RightUpperArm, 0.2)]),
-        .. Both("sakr_kwd_topTagHalterTop", sex => [.. Front(sex), Open("back", BackCross, 0.3), Open("left shoulder top", LeftShoulderTop, 0.2), Open("right shoulder top", RightShoulderTop, 0.2)]),
-        .. Both("sakr_kwd_topTagCropTop", sex => [.. Front(sex), Open("belly", BellyFront, 0.3)]),
+        .. Both("sakr_kwd_topTagTankTop", sex => [.. Top(sex), Open("left upper arm", LeftUpperArm, 0.2), Open("right upper arm", RightUpperArm, 0.2)]),
+        .. Both("sakr_kwd_topTagHalterTop", sex => [.. Top(sex), Open("back", BackCross, 0.3), Open("left shoulder top", LeftShoulderTop, 0.2), Open("right shoulder top", RightShoulderTop, 0.2)]),
+        .. Both("sakr_kwd_topTagCropTop", sex => [.. Top(sex), Open("belly", BellyFront, 0.3)]),
         // open at the sides, or so short beneath that the breasts' undersides show
-        Female("sakr_kwd_topTagSideBoob", [.. Front(MaleFemaleGender.Female), Open("left side", ChestLeftSide, 0.3), Open("right side", ChestRightSide, 0.3)]),
-        Female("sakr_kwd_topTagSideBoob", [.. Front(MaleFemaleGender.Female, Worn), Open("under the breasts", BreastUnderSkin, 0.3, Worn)]),
-        .. Both("sakr_kwd_topTagTight", sex => [.. Front(sex), Covered("chest back", ChestBack, 0.8), .. sex == MaleFemaleGender.Female ? [OffSkin("breasts", BreastSkin, 0, TightOverBreasts)] : new[] { OffSkin("chest front", ChestFront, 0, Tight), OffSkin("chest back", ChestBack, 0, Tight) }]),
-        .. Both("sakr_kwd_topTagSheer", sex => [.. Front(sex, Worn), SeeThrough("chest", sex == MaleFemaleGender.Female ? BreastSkin : ChestFront, Sheer, 1)]),
+        Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female), Open("left side", ChestLeftSide, 0.3), Open("right side", ChestRightSide, 0.3)]),
+        Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female, Worn), Open("under the breasts", BreastUnderSkin, 0.3, Worn)]),
+        .. Both("sakr_kwd_topTagTight", sex => [.. Top(sex), Covered("chest back", ChestBack, 0.8), .. sex == MaleFemaleGender.Female ? [OffSkin("breasts", BreastSkin, 0, TightOverBreasts)] : new[] { OffSkin("chest front", ChestFront, 0, Tight), OffSkin("chest back", ChestBack, 0, Tight) }]),
+        .. Both("sakr_kwd_topTagSheer", sex => [.. Top(sex, Worn), SeeThrough("chest", sex == MaleFemaleGender.Female ? BreastSkin : ChestFront, Sheer, 1)]),
         // how far down the breastbone the neckline stays open: none, between the breasts, or past the nipples
         // between the steps of 0.15 it is measured in
-        Female("sakr_kwd_topFull", [.. Front(MaleFemaleGender.Female), Within(Cleavage, 0, 0.375)]),
-        Female("sakr_kwd_topCleavage", [.. Front(MaleFemaleGender.Female), Within(Cleavage, 0.375, 0.825)]),
-        Female("sakr_kwd_topLowCutCleavage", [.. Front(MaleFemaleGender.Female), Within(Cleavage, 0.825, 1)]),
+        Female("sakr_kwd_topFull", [.. Top(MaleFemaleGender.Female), Within(Cleavage, 0, 0.375)]),
+        Female("sakr_kwd_topCleavage", [.. Top(MaleFemaleGender.Female), Within(Cleavage, 0.375, 0.825)]),
+        Female("sakr_kwd_topLowCutCleavage", [.. Top(MaleFemaleGender.Female), Within(Cleavage, 0.825, 1)]),
         Male("sakr_kwd_topFull_MALE", [Covered("chest front", ChestFront, 0.8), Covered("chest back", ChestBack, 0.8), Covered("belly", BellyFront, 0.8)]),
         Male("sakr_kwd_topBreast_MALE", [Covered("chest front", ChestFront, 0.8), Open("belly", BellyFront, 0.3)]),
         Male("sakr_kwd_topSmallCoverage_MALE", [Covered("chest front", ChestFront, 0.1), Open("chest front", ChestFront, 0.5)]),

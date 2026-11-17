@@ -39,7 +39,6 @@ public sealed class SakrCoverageTests
     [MemberData(nameof(Wearers))]
     public void AHalterBikiniGetsItsBraAndPantyTagsAndNoTopTag(string body, string skeleton)
     {
-        Assert.Skip("SAKR's top rules also take a bikini top for a top, and its script reads a non-sheer top before a bikini bra");
         using var tree = new TempTree();
         var (session, armors) = Fallout4Wearers.Open(tree, body, skeleton, Keywords);
 

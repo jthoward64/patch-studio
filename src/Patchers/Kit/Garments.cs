@@ -29,6 +29,13 @@ public static class Garments
     public static CoverageTerm[] Front(MaleFemaleGender sex, ClothFilter? cloth = null) =>
         sex == MaleFemaleGender.Female ? [Covered("breasts", BreastSkin, 0.4, cloth)] : [Covered("chest front", ChestFront, 0.8, cloth)];
 
+    /// <summary>
+    /// A top rather than a bra: the breasts and more of the chest or belly than a bra covers. <see cref="Bra"/> takes what
+    /// this leaves, so no garment is both.
+    /// </summary>
+    public static CoverageTerm[] Top(MaleFemaleGender sex, ClothFilter? cloth = null) =>
+        sex == MaleFemaleGender.Female ? [.. Front(sex, cloth), Within(BeyondBreasts(cloth), TopBeyondBreasts, 1)] : Front(sex, cloth);
+
     /// <summary>The crotch, rear and hips, and a trouser leg's inner wall close by; the length is the caller's. Low-slung or string-sided pants leave much of the hips bare.</summary>
     public static CoverageTerm[] Pants(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
     [
@@ -43,9 +50,14 @@ public static class Garments
     /// <summary>The most of the body underwear covers, garters and stockings of a lingerie set included.</summary>
     public const double UnderwearBody = 0.4;
 
-    /// <summary>A bra: this much of the breasts' skin, not the belly, and little of the body.</summary>
+    /// <summary>The least share of the chest's or belly's skin beyond the breasts a top covers, and a bra does not.</summary>
+    public const double TopBeyondBreasts = 0.3;
+
+    /// <summary>A bra: this much of the breasts' skin, and less of the chest and belly than a <see cref="Top"/>.</summary>
     public static CoverageTerm[] Bra(double atLeast, double atMost, ClothFilter? cloth = null) =>
-        [Within(new CoverageShare("breasts", BreastSkin, cloth), atLeast, atMost), Open("belly", BellyFront, 0.2, cloth), Open("body", Body, UnderwearBody, cloth)];
+        [Within(new CoverageShare("breasts", BreastSkin, cloth), atLeast, atMost), Within(BeyondBreasts(cloth), 0, Math.BitDecrement(TopBeyondBreasts))];
+
+    private static CoverageMostShare BeyondBreasts(ClothFilter? cloth) => new("chest or belly", [new CoverageShare("chest", ChestSkin, cloth), new CoverageShare("belly", BellySkin, cloth)]);
 
     /// <summary>A panty: the crotch, not the thighs or belly, and little of the body; how much behind is the caller's.</summary>
     public static CoverageTerm[] Panty(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>

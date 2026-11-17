@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace PatchStudio.Core.Coverage;
+namespace PatchStudio.Contract.Coverage;
 
 /// <summary>How a hit surface handles transparency, for a check to decide whether it hides what is behind.</summary>
 /// <param name="Blended">See-through by blending, as sheer cloth is.</param>

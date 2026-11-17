@@ -44,4 +44,7 @@ public interface IModlistContext
 
     /// <summary>Paths of the files under a folder of the data folder, at any depth; an empty folder is the data folder.</summary>
     IEnumerable<string> FilesUnder(string folder);
+
+    /// <summary>What of the body armor covers; null where the host offers no coverage.</summary>
+    Coverage.ICoverage? Coverage => null;
 }

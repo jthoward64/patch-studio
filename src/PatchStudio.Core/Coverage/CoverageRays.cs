@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Numerics;
+using PatchStudio.Contract.Coverage;
 
 namespace PatchStudio.Core.Coverage;
 
@@ -11,50 +12,88 @@ public static class CoverageRays
     private static readonly Vector3 Up = Vector3.UnitZ;
     private static readonly Vector3 Front = Vector3.UnitY;
     private static readonly Vector3 Left = -Vector3.UnitX;
+    private static readonly float GoldenAngle = MathF.PI * (3 - MathF.Sqrt(5));
 
     /// <param name="check">The check.</param>
-    /// <param name="from">Where the region's bone starts.</param>
+    /// <param name="from">Where the origin's region starts.</param>
     /// <param name="to">Where it ends.</param>
     public static IReadOnlyList<CoverageRay> For(CoverageCheck check, Vector3 from, Vector3 to)
     {
-        var directions = Directions(check.Directions, Vector3.Normalize(to - from));
-        // the centres of equal sections, clear of the joints a region shares with its neighbours
-        var count = Math.Max(1, check.Points);
-        var points = Enumerable.Range(0, count).Select(i => Vector3.Lerp(from, to, (i + 0.5f) / count)).ToArray();
-        return [.. points.SelectMany(p => directions.Select(d => new CoverageRay(p, d, check.MinDistance, check.MaxDistance)))];
+        var frame = Frame.Of(Vector3.Normalize(to - from));
+        var aim = frame.Direction(check.Aim);
+        var origin = Vector3.Lerp(from, to, check.Origin.Along);
+        var directions = check.Pattern switch
+        {
+            Cone cone => ConeDirections(frame, aim, cone),
+            Fan fan => FanDirections(frame, aim, fan),
+            _ => throw new NotSupportedException(check.Pattern.GetType().Name),
+        };
+        return [.. directions.Select(d => new CoverageRay(origin, d, check.MinDistance, check.MaxDistance))];
     }
 
-    private static Vector3[] Directions(RayDirections directions, Vector3 axis) => directions switch
+    private static Vector3[] ConeDirections(Frame frame, Vector3 aim, Cone cone)
     {
-        Around around => [.. Angles(around.Count, around.From, around.To).Select(a => SquareTo(axis, a))],
-        DownLeaning down => [.. Angles(down.Count, 0, 360).Select(a => Leaning(down.Degrees, a))],
-        _ => throw new NotSupportedException(directions.GetType().Name),
-    };
-
-    // a full turn spreads its rays without doubling the start; a part turn includes both ends
-    private static IEnumerable<float> Angles(int count, float from, float to)
-    {
-        var full = Math.Abs(to - from) >= 360;
-        var step = count <= 1 ? 0 : (to - from) / (full ? count : count - 1);
-        return Enumerable.Range(0, Math.Max(count, 0)).Select(i => from + (i * step));
+        if (cone.HalfAngle <= 0)
+        {
+            return [aim];
+        }
+        var (first, second) = Square(frame, aim, frame.Front);
+        var half = cone.HalfAngle * MathF.PI / 180;
+        Vector3 Tilt(float angle, float around) =>
+            Vector3.Normalize((MathF.Cos(angle) * aim) + (MathF.Sin(angle) * ((MathF.Cos(around) * first) + (MathF.Sin(around) * second))));
+        var count = Math.Max(1, cone.Count);
+        return cone.Ring
+            ? [.. Enumerable.Range(0, count).Select(i => Tilt(half, i * 2 * MathF.PI / count))]
+            : [aim, .. Enumerable.Range(1, count - 1).Select(i => Tilt(half * MathF.Sqrt(i / (float)(count - 1)), i * GoldenAngle))];
     }
 
-    // 0 degrees is the body's front; 90 its left, or up for a bone running sideways
-    private static Vector3 SquareTo(Vector3 axis, float degrees)
+    private static Vector3[] FanDirections(Frame frame, Vector3 aim, Fan fan)
     {
-        var front = Flatten(Front, axis);
-        var second = Math.Abs(Vector3.Dot(axis, Left)) > Math.Abs(Vector3.Dot(axis, Up)) ? Up : Left;
-        var side = Vector3.Normalize(Flatten(second, axis) - (Vector3.Dot(second, front) * front));
-        var radians = degrees * MathF.PI / 180;
-        return Vector3.Normalize((MathF.Cos(radians) * front) + (MathF.Sin(radians) * side));
+        var (across, other) = Square(frame, aim, frame.Side);
+        var span = fan.Span * MathF.PI / 180;
+        var count = Math.Max(1, fan.Count);
+        return
+        [
+            .. Enumerable.Range(0, Math.Max(1, fan.Fans)).SelectMany(k =>
+            {
+                var roll = (fan.Roll * MathF.PI / 180) + (k * MathF.PI / Math.Max(1, fan.Fans));
+                var plane = (MathF.Cos(roll) * across) + (MathF.Sin(roll) * other);
+                return Enumerable.Range(0, count).Select(i =>
+                {
+                    var angle = count == 1 ? 0 : -span + (2 * span * i / (count - 1));
+                    return Vector3.Normalize((MathF.Cos(angle) * aim) + (MathF.Sin(angle) * plane));
+                });
+            }),
+        ];
     }
 
-    private static Vector3 Leaning(float lean, float around)
+    // two directions square to the aim and each other, the first as near the preferred one as the aim allows
+    private static (Vector3 First, Vector3 Second) Square(Frame frame, Vector3 aim, Vector3 preferred)
     {
-        var (l, a) = (lean * MathF.PI / 180, around * MathF.PI / 180);
-        var outward = (MathF.Cos(a) * Front) + (MathF.Sin(a) * Left);
-        return Vector3.Normalize((-MathF.Cos(l) * Up) + (MathF.Sin(l) * outward));
+        var reference = MathF.Abs(Vector3.Dot(aim, preferred)) < 0.99f ? preferred : frame.Along;
+        var first = Vector3.Normalize(Flatten(reference, aim));
+        return (first, Vector3.Normalize(Vector3.Cross(aim, first)));
     }
 
-    private static Vector3 Flatten(Vector3 v, Vector3 axis) => Vector3.Normalize(v - (Vector3.Dot(v, axis) * axis));
+    private static Vector3 Flatten(Vector3 v, Vector3 axis) => v - (Vector3.Dot(v, axis) * axis);
+
+    // front: azimuth 0; side: azimuth 90, the body's left or up for a bone running sideways; along: elevation 90
+    private readonly record struct Frame(Vector3 Front, Vector3 Side, Vector3 Along)
+    {
+        public static Frame Of(Vector3 axis)
+        {
+            var sideways = MathF.Abs(Vector3.Dot(axis, Left)) > MathF.Abs(Vector3.Dot(axis, Up));
+            var front = Vector3.Normalize(Flatten(CoverageRays.Front, axis));
+            var second = sideways ? Up : Left;
+            var side = Vector3.Normalize(Flatten(second, axis) - (Vector3.Dot(second, front) * front));
+            var along = sideways ? axis : axis * MathF.Sign(Vector3.Dot(axis, Up));
+            return new Frame(front, side, along);
+        }
+
+        public Vector3 Direction(Aim aim)
+        {
+            var (az, el) = (aim.Azimuth * MathF.PI / 180, aim.Elevation * MathF.PI / 180);
+            return Vector3.Normalize((MathF.Cos(el) * ((MathF.Cos(az) * Front) + (MathF.Sin(az) * Side))) + (MathF.Sin(el) * Along));
+        }
+    }
 }

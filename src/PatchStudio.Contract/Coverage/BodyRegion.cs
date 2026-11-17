@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Contract.Coverage;
+
+/// <summary>A stretch of the body between two bones, which coverage is checked around.</summary>
+public enum BodyRegion
+{
+    /// <summary>From the pelvis to the base of the spine.</summary>
+    Pelvis,
+    /// <summary>The lower spine.</summary>
+    Waist,
+    /// <summary>The middle spine.</summary>
+    Belly,
+    /// <summary>From the upper spine to the neck: chest, breasts and upper back.</summary>
+    Chest,
+    /// <summary>The left collarbone, out to the upper arm.</summary>
+    LeftShoulder,
+    /// <summary>The right collarbone, out to the upper arm.</summary>
+    RightShoulder,
+    /// <summary>The left upper arm, to the elbow.</summary>
+    LeftUpperArm,
+    /// <summary>The right upper arm, to the elbow.</summary>
+    RightUpperArm,
+    /// <summary>The left thigh, to the knee.</summary>
+    LeftThigh,
+    /// <summary>The right thigh, to the knee.</summary>
+    RightThigh,
+    /// <summary>The left calf, to the foot.</summary>
+    LeftCalf,
+    /// <summary>The right calf, to the foot.</summary>
+    RightCalf,
+}

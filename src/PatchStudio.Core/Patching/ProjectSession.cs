@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Assets;
+using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Games;
@@ -35,7 +36,7 @@ public sealed class ProjectSession
     {
         _modlistId = project.ModlistId;
         Records = new RecordResolver(data, RecordKinds.For(data.Source.Release));
-        Modlist = new ModlistContext(data, Records.Catalog(Kind("Keyword")));
+        Modlist = new ModlistContext(data, Records.Catalog(Kind("Keyword")), () => new SessionCoverage(this));
         var races = Kind("Race");
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         Patchers = PatcherSessions.Open(patchers, Modlist);

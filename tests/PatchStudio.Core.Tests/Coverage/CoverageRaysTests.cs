@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Numerics;
+using PatchStudio.Contract.Coverage;
 using PatchStudio.Core.Coverage;
 using Shouldly;
 
@@ -13,34 +14,44 @@ public sealed class CoverageRaysTests
     private static readonly Vector3 Neck = new(0, 0, 110);
 
     [Fact]
-    public void AroundAnUprightBoneGoesFrontLeftBackRight()
+    public void APointIsOneRayFromWhereAlongPutsIt()
     {
-        var rays = CoverageRays.For(new CoverageCheck(BodyRegion.Chest, new Around(4), Points: 1), Pelvis, Neck);
+        var rays = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.Chest, 0.25f), new Aim(), new Cone()), Pelvis, Neck);
 
-        rays.Select(r => Rounded(r.Direction)).ShouldBe([Vector3.UnitY, -Vector3.UnitX, -Vector3.UnitY, Vector3.UnitX]);
-        rays.ShouldAllBe(r => r.Origin == new Vector3(0, 0, 90));
+        rays.Count.ShouldBe(1);
+        rays[0].Origin.ShouldBe(new Vector3(0, 0, 80));
+        Rounded(rays[0].Direction).ShouldBe(Vector3.UnitY);
     }
 
     [Fact]
-    public void ABoneRunningDownwardKeepsLeftOnTheBodysLeft()
+    public void AFanAcrossTheFrontRunsRightToLeft()
     {
-        var rays = CoverageRays.For(new CoverageCheck(BodyRegion.LeftThigh, new Around(4), Points: 1), new Vector3(-6, 0, 69), new Vector3(-10, 0, 34));
+        var rays = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.Chest), new Aim(), new Fan(90, 3)), Pelvis, Neck);
 
-        Rounded(rays[1].Direction).X.ShouldBeLessThan(0);
+        rays.Select(r => Rounded(r.Direction)).ShouldBe([Vector3.UnitX, Vector3.UnitY, -Vector3.UnitX]);
     }
 
     [Fact]
-    public void AroundASidewaysBoneTurnsTowardUpAtNinetyDegrees()
+    public void AFanAimedUpStaysInThePlaneOfTheBody()
     {
-        var rays = CoverageRays.For(new CoverageCheck(BodyRegion.LeftUpperArm, new Around(1, 90, 90), Points: 1), new Vector3(-13, 0, 106), new Vector3(-30, 0, 106));
+        var rays = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.Chest, 1), new Aim(Elevation: 90), new Fan(60, 5)), Pelvis, Neck);
 
-        Rounded(rays[0].Direction).ShouldBe(Vector3.UnitZ);
+        rays.ShouldAllBe(r => MathF.Abs(r.Direction.Y) < 1e-4f && r.Direction.Z > 0);
     }
 
     [Fact]
-    public void DownLeaningRaysLeanTheirAngleFromStraightDown()
+    public void TwoFansCrossAsAnX()
     {
-        var rays = CoverageRays.For(new CoverageCheck(BodyRegion.Pelvis, new DownLeaning(10, 8), Points: 1), Pelvis, Neck);
+        var rays = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.Chest), new Aim(), new Fan(90, 3, Fans: 2)), Pelvis, Neck);
+
+        rays.Count.ShouldBe(6);
+        rays.Skip(3).Select(r => MathF.Abs(Rounded(r.Direction).Z)).ShouldBe([1f, 0f, 1f]);
+    }
+
+    [Fact]
+    public void ARingStraightDownLeansItsAngleStartingTowardTheFront()
+    {
+        var rays = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.Pelvis), new Aim(Elevation: -90), new Cone(10, 8, Ring: true)), Pelvis, Neck);
 
         rays.Count.ShouldBe(8);
         rays.ShouldAllBe(r => MathF.Abs(MathF.Acos(Vector3.Dot(r.Direction, -Vector3.UnitZ)) - (10 * MathF.PI / 180)) < 1e-4f);
@@ -48,12 +59,23 @@ public sealed class CoverageRaysTests
     }
 
     [Fact]
-    public void PointsSitAtTheCentresOfEqualSectionsClearOfTheJoints()
+    public void AFilledConeKeepsItsRaysWithinItsAngle()
     {
-        var rays = CoverageRays.For(new CoverageCheck(BodyRegion.Chest, new Around(1), Points: 4), Pelvis, Neck);
+        var rays = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.Chest), new Aim(), new Cone(15, 20)), Pelvis, Neck);
 
-        rays.Select(r => r.Origin.Z).ShouldBe([75f, 85f, 95f, 105f]);
+        rays.Count.ShouldBe(20);
+        rays.ShouldAllBe(r => Vector3.Dot(r.Direction, Vector3.UnitY) >= MathF.Cos(15 * MathF.PI / 180) - 1e-4f);
     }
 
-    private static Vector3 Rounded(Vector3 v) => new(MathF.Round(v.X, 4), MathF.Round(v.Y, 4), MathF.Round(v.Z, 4));
+    [Fact]
+    public void NinetyDegreesIsUpOnAnArmAndLeftOnALegThatRunsDown()
+    {
+        var arm = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.LeftUpperArm), new Aim(90), new Cone()), new Vector3(-13, 0, 106), new Vector3(-30, 0, 106));
+        var thigh = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.LeftThigh), new Aim(90), new Cone()), new Vector3(-6, 0, 69), new Vector3(-10, 0, 34));
+
+        Rounded(arm[0].Direction).ShouldBe(Vector3.UnitZ);
+        thigh[0].Direction.X.ShouldBeLessThan(0);
+    }
+
+    private static Vector3 Rounded(Vector3 v) => new(MathF.Round(v.X, 4) + 0f, MathF.Round(v.Y, 4) + 0f, MathF.Round(v.Z, 4) + 0f);
 }

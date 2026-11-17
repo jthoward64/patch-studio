@@ -3,7 +3,7 @@
 
 using System.Numerics;
 
-namespace PatchStudio.Core.Coverage;
+namespace PatchStudio.Contract.Coverage;
 
 /// <param name="Origin">Where it starts, on a bone.</param>
 /// <param name="Direction">Which way it goes; unit length.</param>

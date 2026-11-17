@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Coverage;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Records;
@@ -16,12 +17,15 @@ public sealed class ModlistContext : IModlistContext
     private readonly HashSet<ModKey> _active;
     private readonly Dictionary<string, FormKey> _keywords;
     private readonly Dictionary<FormKey, string> _keywordIds;
+    private readonly Lazy<ICoverage?> _coverage;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="keywords">Every keyword record in the load order.</param>
-    public ModlistContext(GameData data, RecordCatalog keywords)
+    /// <param name="coverage">What of the body armor covers, made once a patcher first asks.</param>
+    public ModlistContext(GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null)
     {
         Data = data;
+        _coverage = new Lazy<ICoverage?>(coverage ?? (() => null));
         LoadOrder = [.. data.LoadOrder.Active.Select(p => p.ModKey)];
         Language = GameLanguage.Name(data.Source);
         _active = [.. LoadOrder];
@@ -35,6 +39,8 @@ public sealed class ModlistContext : IModlistContext
     }
 
     public GameRelease Release => Data.Source.Release;
+
+    public ICoverage? Coverage => _coverage.Value;
 
     public GameData Data { get; }
 

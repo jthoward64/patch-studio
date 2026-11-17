@@ -1,0 +1,30 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Collections.Concurrent;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Coverage;
+using PatchStudio.Core.Assets;
+using PatchStudio.Core.Patching;
+
+namespace PatchStudio.Core.Coverage;
+
+/// <summary>Coverage for a project's records, each record, wearer and set of checks cast once.</summary>
+/// <param name="session">The project.</param>
+public sealed class SessionCoverage(ProjectSession session) : ICoverage
+{
+    private readonly ConcurrentDictionary<(FormKey, MaleFemaleGender, string), Lazy<IReadOnlyList<CoverageResult>?>> _results = [];
+
+    public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks)
+    {
+        // checks are records, whose text names every value, so equal checks give equal keys
+        var key = (record.FormKey, sex, string.Join("\n", checks));
+        return _results.GetOrAdd(key, _ => new Lazy<IReadOnlyList<CoverageResult>?>(() =>
+        {
+            var files = ModelAssets.Files(session, record).Where(f => f.Sex == sex).ToList();
+            return files.Count == 0 ? null : CoverageAssets.Check(session, files, checks);
+        })).Value;
+    }
+}

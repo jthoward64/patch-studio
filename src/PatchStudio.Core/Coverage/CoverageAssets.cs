@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Coverage;
 using Mutagen.Bethesda;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Patching;
@@ -11,14 +12,14 @@ namespace PatchStudio.Core.Coverage;
 public static class CoverageAssets
 {
     /// <param name="session">The project, for the data folder, skeletons and textures.</param>
-    /// <param name="file">An armor addon's mesh, as <see cref="ModelAssets.Files"/> lists it.</param>
+    /// <param name="files">An armor's meshes for one wearer, as <see cref="ModelAssets.Files"/> lists them, checked together.</param>
     /// <param name="checks">The checks to run.</param>
     /// <exception cref="InvalidDataException">A mesh does not parse.</exception>
-    public static IReadOnlyList<CoverageResult> Check(ProjectSession session, ModelFile file, IReadOnlyList<CoverageCheck> checks)
+    public static IReadOnlyList<CoverageResult> Check(ProjectSession session, IReadOnlyList<ModelFile> files, IReadOnlyList<CoverageCheck> checks)
     {
-        var parts = ModelAssets.Geometry(session, file);
+        var parts = files.SelectMany(f => ModelAssets.Geometry(session, f)).ToList();
         // the bones the armor is placed on: a power armor piece stands on the frame's, not the wearer race's
-        var skeleton = session.Skeletons.For([.. parts.SelectMany(p => p.Bones).Distinct()], file.Skeleton);
+        var skeleton = session.Skeletons.For([.. parts.SelectMany(p => p.Bones).Distinct()], files.Select(f => f.Skeleton).FirstOrDefault(s => s is not null));
         var textures = new Dictionary<string, DdsImage?>(StringComparer.OrdinalIgnoreCase);
         DdsImage? Diffuse(MeshPart part) => part.Shape.Textures is [{ Length: > 0 } path, ..]
             ? textures.TryGetValue(path, out var image) ? image : textures[path] = Untrusted.Try(() => ModelAssets.Texture(session, path, 1024), out _)
@@ -29,7 +30,7 @@ public static class CoverageAssets
         [
             .. checks.Select(check =>
             {
-                var (from, to) = RegionBones.Of(game, check.Region);
+                var (from, to) = RegionBones.Of(game, check.Origin.Region);
                 return skeleton is not null && skeleton.TryGet(from, out var start) && skeleton.TryGet(to, out var end)
                     ? new CoverageResult(check, [.. CoverageRays.For(check, start.Translation, end.Translation).Select(caster.Cast)])
                     : new CoverageResult(check, null);

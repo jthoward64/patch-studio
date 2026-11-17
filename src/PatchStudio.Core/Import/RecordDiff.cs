@@ -1,0 +1,78 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins.Aspects;
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Inspection;
+using PatchStudio.Core.Inspection.Filters;
+
+namespace PatchStudio.Core.Import;
+
+/// <summary>What one plugin's override of a record changes from the version before it, as Edits.</summary>
+internal static class RecordDiff
+{
+    // fields the Edits below cover, by Mutagen's names, and bookkeeping that is no change of meaning
+    private static readonly HashSet<string> Covered =
+        ["Keywords", "Name", "Weight", "Value", "ArmorRating", "Damage", "BaseDamage", "BasicStats", "Entries", "Items"];
+
+    private static readonly HousekeepingFilter Housekeeping = new();
+
+    /// <param name="before">The version the plugin overrides.</param>
+    /// <param name="after">The plugin's version.</param>
+    /// <param name="reader">Reads fields and lists.</param>
+    /// <param name="carried">Names of fields that changed but no Edit kind covers.</param>
+    public static IReadOnlyList<Edit> Of(IMajorRecordGetter before, IMajorRecordGetter after, IRecordReader reader, out IReadOnlyList<string> carried)
+    {
+        var target = after.FormKey;
+        var edits = new List<Edit>();
+        var was = (before as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [];
+        var now = (after as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [];
+        edits.AddRange(now.Except(was).Select(k => new AddKeyword(target, new KeywordForm(k))));
+        edits.AddRange(was.Except(now).Select(k => new RemoveKeyword(target, new KeywordForm(k))));
+        if (after is INamedGetter { Name: { } name } && name != (before as INamedGetter)?.Name)
+        {
+            edits.Add(new SetName(target, name));
+        }
+        foreach (var field in Enum.GetValues<RecordField>())
+        {
+            if (reader.Get(after, field) is { } value && reader.Get(before, field) is { } old && value != old)
+            {
+                edits.Add(new SetField(target, field, value));
+            }
+        }
+        var removed = new List<string>();
+        var entries = reader.Contents(before).ToList();
+        foreach (var entry in reader.Contents(after))
+        {
+            if (!entries.Remove(entry))
+            {
+                edits.Add(new DistributeItem(target, entry.Item, entry.Level, entry.Count));
+            }
+        }
+        if (entries.Count > 0)
+        {
+            removed.Add("removed entries");
+        }
+        var forms = reader.FormListItems(before).ToList();
+        foreach (var form in reader.FormListItems(after))
+        {
+            if (!forms.Remove(form))
+            {
+                edits.Add(new AddToFormList(target, form));
+            }
+        }
+        if (forms.Count > 0)
+        {
+            removed.Add("removed form list entries");
+        }
+        carried =
+        [
+            .. RecordInspection.Compare([RecordFields.Read(before), RecordFields.Read(after)])
+                .Where(f => f.Changed && !Covered.Contains(f.Name) && !Housekeeping.Matches(f))
+                .Select(f => f.Name),
+            .. removed,
+        ];
+        return edits;
+    }
+}

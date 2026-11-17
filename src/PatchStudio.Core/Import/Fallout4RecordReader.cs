@@ -1,0 +1,46 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Edits;
+
+namespace PatchStudio.Core.Import;
+
+internal sealed class Fallout4RecordReader : IRecordReader
+{
+    public double? Get(IMajorRecordGetter record, RecordField field) => (record, field) switch
+    {
+        (IArmorGetter a, RecordField.Weight) => a.Weight,
+        (IArmorGetter a, RecordField.Value) => a.Value,
+        (IArmorGetter a, RecordField.ArmorRating) => a.ArmorRating,
+        (IWeaponGetter w, RecordField.Weight) => w.Weight,
+        (IWeaponGetter w, RecordField.Value) => w.Value,
+        (IWeaponGetter w, RecordField.Damage) => w.BaseDamage,
+        (IAmmunitionGetter a, RecordField.Weight) => a.Weight,
+        (IAmmunitionGetter a, RecordField.Value) => a.Value,
+        (IAmmunitionGetter a, RecordField.Damage) => a.Damage,
+        (IIngestibleGetter i, RecordField.Weight) => i.Weight,
+        (IIngestibleGetter i, RecordField.Value) => i.Value,
+        (IBookGetter b, RecordField.Weight) => b.Weight,
+        (IBookGetter b, RecordField.Value) => b.Value,
+        (IMiscItemGetter m, RecordField.Weight) => m.Weight,
+        (IMiscItemGetter m, RecordField.Value) => m.Value,
+        (IKeyGetter k, RecordField.Weight) => k.Weight,
+        (IKeyGetter k, RecordField.Value) => k.Value,
+        _ => null,
+    };
+
+    public IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record) => record switch
+    {
+        ILeveledItemGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledItemEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, d.Count))],
+        IContainerGetter container => [.. (container.Items ?? []).Select(e => (e.Item.Item.FormKey, (short)1, (short)e.Item.Count))],
+        IOutfitGetter outfit => [.. (outfit.Items ?? []).Select(i => (i.FormKey, (short)1, (short)1))],
+        INpcGetter npc => [.. (npc.Items ?? []).Select(e => (e.Item.Item.FormKey, (short)1, (short)e.Item.Count))],
+        _ => [],
+    };
+
+    public IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record) =>
+        record is IFormListGetter list ? [.. list.Items.Select(i => i.FormKey)] : [];
+}

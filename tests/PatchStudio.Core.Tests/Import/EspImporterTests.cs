@@ -1,0 +1,72 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Import;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
+using PatchStudio.Core.Records;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Import;
+
+public sealed class EspImporterTests
+{
+    [Fact]
+    public void TurnsAPluginsOverridesIntoEditsAgainstTheVersionBefore()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var heavy = master.Keywords.AddNew("ArmorHeavy");
+        var light = master.Keywords.AddNew("ArmorLight");
+        var cuirass = master.Armors.AddNew("IronCuirass");
+        cuirass.Name = "Iron Cuirass";
+        cuirass.Weight = 30;
+        cuirass.Keywords = [heavy.ToLink()];
+        var list = master.LeveledItems.AddNew("LItemArmor");
+        list.Entries = [];
+        var forms = master.FormLists.AddNew("ArmorList");
+        Write(tree, master, $"{mods}/Base/Base.esm");
+
+        var earlier = new SkyrimMod(ModKey.FromFileName("Earlier.esp"), SkyrimRelease.SkyrimSE);
+        earlier.Armors.GetOrAddAsOverride(cuirass).Name = "Rusty Cuirass";
+        Write(tree, earlier, $"{mods}/Earlier/Earlier.esp");
+
+        var mine = new SkyrimMod(ModKey.FromFileName("Mine.esp"), SkyrimRelease.SkyrimSE);
+        var over = mine.Armors.GetOrAddAsOverride(earlier.Armors.Single());
+        over.Keywords = [light.ToLink()];
+        over.Weight = 12;
+        over.EnchantmentAmount = 5;
+        mine.LeveledItems.GetOrAddAsOverride(list).Entries =
+            [new LeveledItemEntry { Data = new LeveledItemEntryData { Level = 4, Count = 1, Reference = cuirass.ToLink<IItemGetter>() } }];
+        mine.FormLists.GetOrAddAsOverride(forms).Items.Add(cuirass.ToLink<ISkyrimMajorRecordGetter>());
+        mine.Keywords.AddNew("NewKeyword");
+        Write(tree, mine, $"{mods}/Mine/Mine.esp");
+
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Earlier.esp\n*Mine.esp\n");
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Mine\n+Earlier\n+Base\n"));
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
+
+        var result = EspImporter.Import(resolver, mine.ModKey);
+
+        result.Actions.Cast<AddManualEdit>().Select(a => a.Edit).ShouldBe(
+        [
+            new AddKeyword(cuirass.FormKey, new KeywordForm(light.FormKey)),
+            new RemoveKeyword(cuirass.FormKey, new KeywordForm(heavy.FormKey)),
+            new SetField(cuirass.FormKey, RecordField.Weight, 12),
+            new AddToFormList(forms.FormKey, cuirass.FormKey),
+            new DistributeItem(list.FormKey, cuirass.FormKey, 4, 1),
+        ], ignoreOrder: true);
+        result.Carried.ShouldBe(["Armor EnchantmentAmount: 1 records", "new records: 1 records"]);
+    }
+
+    private static void Write(TempTree tree, SkyrimMod mod, string path)
+    {
+        tree.Dir(Path.GetDirectoryName(path)!);
+        mod.WriteToBinary(tree.Path(path));
+    }
+}

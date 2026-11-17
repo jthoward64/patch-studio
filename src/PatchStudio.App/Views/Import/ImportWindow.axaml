@@ -1,0 +1,49 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<rxui:ReactiveWindow xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
+                     xmlns:vm="using:PatchStudio.ViewModels.Import"
+                     xmlns:plugins="using:Mutagen.Bethesda.Plugins"
+                     xmlns:res="using:PatchStudio.Resources"
+                     x:Class="PatchStudio.Views.Import.ImportWindow"
+                     x:TypeArguments="vm:ImportViewModel"
+                     x:DataType="vm:ImportViewModel"
+                     Title="{x:Static res:Strings.ImportTitle}"
+                     Width="560" Height="620"
+                     WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+      <TextBlock Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Text="{x:Static res:Strings.ImportCarried}" Opacity="0.7" IsVisible="{Binding HasCarried}" />
+      <ScrollViewer MaxHeight="120">
+        <ItemsControl ItemsSource="{Binding Carried}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Opacity="0.8" FontSize="12" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportRun}" Command="{Binding Import}" IsDefault="True" MinWidth="88" />
+        <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="88" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.ImportHint}" Opacity="0.65" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <TextBox DockPanel.Dock="Top" Margin="0,0,0,12" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.ImportSearch}"
+             AutomationProperties.Name="{x:Static res:Strings.ImportSearch}" />
+    <Border Classes="card" Padding="6">
+      <ListBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemContainerTheme>
+          <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}" x:DataType="plugins:ModKey">
+            <Setter Property="AutomationProperties.Name" Value="{Binding FileName.String}" />
+          </ControlTheme>
+        </ListBox.ItemContainerTheme>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="plugins:ModKey"><TextBlock Text="{Binding FileName}" /></DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </DockPanel>
+</rxui:ReactiveWindow>

@@ -11,6 +11,7 @@ using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Export;
+using PatchStudio.ViewModels.Import;
 using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.Projects;
 using ReactiveUI.Reactive;
@@ -32,9 +33,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
         SaveProject = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: false), canSave);
         SaveProjectAs = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: true), canSave);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
+        Import = ReactiveCommand.CreateFromTask(ImportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         Observable.Merge(
                 ManageModlists.ThrownExceptions, NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions)
             .Subscribe(e => Status = e.Message);
     }
 
@@ -116,6 +118,11 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Export { get; }
 
+    /// <summary>Asks the view to show the import dialog until it closes.</summary>
+    public Interaction<ImportViewModel, Unit> ShowImport { get; } = new();
+
+    public ReactiveCommand<Unit, Unit> Import { get; }
+
     public ReactiveCommand<Unit, Unit> ManageModlists { get; }
 
     public ReactiveCommand<Unit, Unit> NewProject { get; }
@@ -170,6 +177,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
             ? Path.Combine(Path.GetDirectoryName(saved)!, name + " Export")
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PatchStudio", name);
         await ShowExport.Handle(new ExportViewModel(project.Session!, folder, name)).ConfigureAwait(true);
+    }
+
+    private async Task ImportAsync()
+    {
+        var project = Project!;
+        await ShowImport.Handle(new ImportViewModel(project.Session!, async step => await project.Act.Execute(step))).ConfigureAwait(true);
     }
 
     private async Task SaveAsync(bool saveAs)

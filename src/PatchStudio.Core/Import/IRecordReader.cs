@@ -1,0 +1,21 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Edits;
+
+namespace PatchStudio.Core.Import;
+
+/// <summary>Reads what Edits change, from records whose shapes differ between games.</summary>
+internal interface IRecordReader
+{
+    /// <summary>The field's value; null where the record type has no such field.</summary>
+    double? Get(IMajorRecordGetter record, RecordField field);
+
+    /// <summary>A leveled list's, container's, outfit's or NPC's entries; empty for other records.</summary>
+    IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record);
+
+    /// <summary>A form list's forms; empty for other records.</summary>
+    IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record);
+}

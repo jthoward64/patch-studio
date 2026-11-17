@@ -29,6 +29,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <MenuItem Header="{x:Static res:Strings.MenuSave}" Command="{Binding SaveProject}" />
         <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" Command="{Binding SaveProjectAs}" />
         <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuImport}" Command="{Binding Import}" />
         <MenuItem Header="{x:Static res:Strings.MenuExport}" Command="{Binding Export}" InputGesture="Ctrl+E" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuEdit}">

@@ -378,4 +378,25 @@
   <data name="SuggestionRecords" xml:space="preserve">
     <value>on {0}</value>
   </data>
+  <data name="MenuImport" xml:space="preserve">
+    <value>_Import plugin…</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Import a plugin</value>
+  </data>
+  <data name="ImportSearch" xml:space="preserve">
+    <value>Search plugins</value>
+  </data>
+  <data name="ImportRun" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>Imported {0} Edits.</value>
+  </data>
+  <data name="ImportCarried" xml:space="preserve">
+    <value>Kept as written, not editable:</value>
+  </data>
+  <data name="ImportHint" xml:space="preserve">
+    <value>Each record the plugin overrides becomes Edits against the version before it in the load order.</value>
+  </data>
 </root>

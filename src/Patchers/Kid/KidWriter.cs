@@ -12,7 +12,7 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
 {
     private const int FormsPerLine = 100;
 
-    public WriterInfo Info { get; } = new("kid", "Keyword Item Distributor", "A _KID.ini adding keywords at runtime; KID cannot remove keywords.");
+    public WriterInfo Info { get; } = new("kid", "Keyword Item Distributor (KID)", "A _KID.ini adding keywords at runtime; KID cannot remove keywords.");
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
         edit is AddKeyword add && KidTypes.Of(target.RecordType) is not null

@@ -76,8 +76,15 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public RecordKind? Kind
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(ShowsOutfits));
+        }
     }
+
+    /// <summary>Whether the outfit filter applies: outfits list armor.</summary>
+    public bool ShowsOutfits => Kind?.Name == "Armor";
 
     /// <summary>What is being read, while it is.</summary>
     public string? Status

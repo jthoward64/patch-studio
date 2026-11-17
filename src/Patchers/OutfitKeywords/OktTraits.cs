@@ -28,7 +28,7 @@ internal static class OktTraits
                 var (group, other) = opposite.GetValueOrDefault(k.EditorId);
                 FormKey[] others = other is not null && keywords.TryGetValue(other, out var o) && o.Form is { } form ? [form] : [];
                 return new KeywordTrait(
-                    new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), k.Group.Name, group),
+                    new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), OktGroupNames.Of(k.Group.Name), group),
                     k.Form!.Value,
                     Armor,
                     others);
@@ -45,7 +45,7 @@ internal static class OktTraits
         return text.Length == 0 ? keyword.EditorId : $"{text} ({keyword.EditorId})";
     }
 
-    // "AND_" when most of a group's editor IDs start with it, so names read "Bra" under "ANDD Female"
+    // "AND_" when most of a group's editor IDs start with it, so names read "Bra" under Advanced Nudity Detection
     private static string SharedPrefix(IEnumerable<string> editorIds)
     {
         var ids = editorIds.ToList();

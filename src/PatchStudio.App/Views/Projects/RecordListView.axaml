@@ -71,7 +71,7 @@ SPDX-License-Identifier: GPL-3.0-only
               <DataTemplate x:DataType="vm:PluginChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
             </c:SearchComboBox.ItemTemplate>
           </c:SearchComboBox>
-          <c:SearchComboBox Grid.Column="2" ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" HorizontalAlignment="Stretch"
+          <c:SearchComboBox Grid.Column="2" ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" HorizontalAlignment="Stretch" IsVisible="{Binding ShowsOutfits}"
                             TextSearch.TextBinding="{Binding Label, DataType=vm:OutfitChoice}"
                             AutomationProperties.Name="{x:Static res:Strings.RecordsOutfit}">
             <c:SearchComboBox.ItemTemplate>

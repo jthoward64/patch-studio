@@ -24,7 +24,7 @@ public sealed class OutfitKeywordsPatcherTests
         var traits = BuiltPatchers.Open("okt", Modlist()).Traits;
 
         var bra = traits.Single(t => t.Info.Name == "AND_Bra");
-        (bra.Info.DisplayName, bra.Info.Category).ShouldBe(("Bra", "ANDD Female"));
+        (bra.Info.DisplayName, bra.Info.Category).ShouldBe(("Bra", "Advanced Nudity Detection (AND), female"));
         traits.ShouldNotContain(t => t.Info.Name.StartsWith("SLA_", StringComparison.Ordinal));
         traits.ShouldNotContain(t => t.Info.Name == "Survival_ArmorCold");
     }

@@ -37,7 +37,7 @@ public sealed class SakrPatcher : IPatcher
         ],
         modlist.Coverage is { } coverage
             ? [new CoverageRecipe(
-                new RecipeInfo("coverage", "SAKR tags from coverage", "Top and pants tags that follow from what the armor's meshes cover, measured from the body's bones"),
+                new RecipeInfo("coverage", "Skimpy Armor Keyword Resource (SAKR) tags from coverage", "Top and pants tags that follow from what the armor's meshes cover, measured from the body's bones"),
                 coverage,
                 CoverageRules.All,
                 id => loaded.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null)]

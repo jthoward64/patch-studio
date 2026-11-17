@@ -30,11 +30,13 @@ internal static class SwfReader
         bits.U16();
         bits.U16();
         var characters = new Dictionary<ushort, SwfCharacter>();
-        var timeline = Timeline(bits, characters, []);
-        return new SwfMovie(characters, timeline);
+        var classes = new Dictionary<string, ushort>(StringComparer.Ordinal);
+        var timeline = Timeline(bits, characters, [], classes);
+        return new SwfMovie(characters, timeline, classes);
     }
 
-    private static SwfTimeline Timeline(SwfBits bits, Dictionary<ushort, SwfCharacter> characters, Dictionary<ushort, SwfBitmap> bitmaps)
+    private static SwfTimeline Timeline(
+        SwfBits bits, Dictionary<ushort, SwfCharacter> characters, Dictionary<ushort, SwfBitmap> bitmaps, Dictionary<string, ushort> classes)
     {
         var frames = new List<IReadOnlyList<SwfDisplayOp>>();
         var current = new List<SwfDisplayOp>();
@@ -46,6 +48,11 @@ internal static class SwfReader
             if (length == 0x3F)
             {
                 length = (int)bits.U32();
+            }
+            // a tag running past its sprite or file ends that timeline, keeping what was read
+            if (length > bits.Rest.Length)
+            {
+                return End(frames, current, labels);
             }
             var tag = bits.Tag(length);
             switch (code >> 6)
@@ -84,7 +91,15 @@ internal static class SwfReader
                 case 39:
                     var sprite = tag.U16();
                     tag.U16();
-                    characters[sprite] = new SwfSprite(Timeline(tag, characters, bitmaps));
+                    characters[sprite] = new SwfSprite(Timeline(tag, characters, bitmaps, classes));
+                    break;
+                case 76:
+                    var exports = tag.U16();
+                    for (var i = 0; i < exports; i++)
+                    {
+                        var exported = tag.U16();
+                        classes[tag.String()] = exported;
+                    }
                     break;
                 case 43:
                     labels.TryAdd(tag.String(), frames.Count);

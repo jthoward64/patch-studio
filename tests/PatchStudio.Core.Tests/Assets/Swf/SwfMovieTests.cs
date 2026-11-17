@@ -129,6 +129,44 @@ public sealed class SwfMovieTests
     }
 
     [Fact]
+    public void AnExportedClassDrawsItsCharacterAtTheOrigin()
+    {
+        var movie = Read(Movie(false, Square(1, 200, Solid(255, 0, 0)), Sprite(2, Place(1, 1, translateX: 20), ShowFrame()), SymbolClass((2, "m_Icon"))));
+
+        var path = movie.Symbol("m_Icon").ShouldNotBeNull().ShouldHaveSingleItem();
+
+        path.Contours.ShouldHaveSingleItem().Start.ShouldBe(new Vector2(1, 0));
+        movie.Classes.ShouldBe(["m_Icon"]);
+        movie.Symbol("m_icon").ShouldBeNull();
+        movie.Symbol("m_Other").ShouldBeNull();
+    }
+
+    [Fact]
+    public void ChildColoursReplaceEachDirectChildsOwnInDepthOrder()
+    {
+        var movie = Read(Movie(
+            false,
+            Square(1, 200, Solid(255, 255, 255)),
+            Sprite(2, Place(1, 1, color: (128, 256, 256, 256)), Place(2, 1, color: (256, 128, 256, 256)), ShowFrame()),
+            SymbolClass((2, "m_Icon"))));
+
+        var paths = movie.Symbol("m_Icon", [new SwfColorTransform(0, 256, 256, 256, 0, 0, 0, 0)])!;
+
+        paths.Select(p => p.Paint).ShouldBe([new SolidPaint(new SwfColor(0, 255, 255, 255)), new SolidPaint(new SwfColor(255, 127, 255, 255))]);
+    }
+
+    [Fact]
+    public void ATagRunningPastItsSpriteEndsTheSprite()
+    {
+        // a placement, then a header claiming 59 bytes where two are left
+        var broken = Tag(39, w => w.U16(2).U16(1).Bytes([.. Place(1, 1), 0xBB, 0xD3, 0, 0]));
+        var movie = Read(Movie(false, Square(1, 200, Solid(255, 0, 0)), broken, SymbolClass((2, "m_Icon")), Place(1, 1), Label("a"), ShowFrame()));
+
+        movie.Symbol("m_Icon")!.ShouldHaveSingleItem();
+        movie.Frame("a")!.ShouldHaveSingleItem();
+    }
+
+    [Fact]
     public void RefusesWhatIsNotASwf()
     {
         Should.Throw<InvalidDataException>(() => Read("GIF89a"u8.ToArray()));

@@ -10,11 +10,16 @@ public sealed class SwfMovie
 {
     private readonly IReadOnlyDictionary<ushort, SwfCharacter> _characters;
     private readonly SwfTimeline _timeline;
+    private readonly IReadOnlyDictionary<string, ushort> _classes;
 
-    internal SwfMovie(IReadOnlyDictionary<ushort, SwfCharacter> characters, SwfTimeline timeline) => (_characters, _timeline) = (characters, timeline);
+    internal SwfMovie(IReadOnlyDictionary<ushort, SwfCharacter> characters, SwfTimeline timeline, IReadOnlyDictionary<string, ushort> classes) =>
+        (_characters, _timeline, _classes) = (characters, timeline, classes);
 
     /// <summary>The main timeline's frame labels.</summary>
     public IEnumerable<string> Labels => _timeline.Labels.Keys;
+
+    /// <summary>The ActionScript classes the SWF exports for its characters.</summary>
+    public IEnumerable<string> Classes => _classes.Keys;
 
     /// <exception cref="InvalidDataException">The file is not a SWF or does not parse.</exception>
     /// <exception cref="NotSupportedException">The SWF is LZMA-compressed.</exception>
@@ -35,6 +40,23 @@ public sealed class SwfMovie
         }
         var paths = new List<SwfPath>();
         SwfRenderer.Draw(_timeline, frame, _characters, Matrix3x2.Identity, tint ?? SwfColorTransform.Identity, paths);
+        return paths;
+    }
+
+    /// <summary>The paths the character exported as this class draws at the origin, bottom first, in pixels; null when no character is.</summary>
+    /// <param name="className">Compared with case, as ActionScript compares class names.</param>
+    /// <param name="childColors">
+    /// Colour transforms for a sprite's direct children in depth order, each replacing that child's own as setting
+    /// <c>transform.colorTransform</c> does; children past the list keep theirs.
+    /// </param>
+    public IReadOnlyList<SwfPath>? Symbol(string className, IReadOnlyList<SwfColorTransform>? childColors = null)
+    {
+        if (!_classes.TryGetValue(className, out var id) || !_characters.TryGetValue(id, out var character))
+        {
+            return null;
+        }
+        var paths = new List<SwfPath>();
+        SwfRenderer.Draw(character, _characters, childColors ?? [], paths);
         return paths;
     }
 }

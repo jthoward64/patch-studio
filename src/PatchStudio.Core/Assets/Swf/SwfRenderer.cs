@@ -17,28 +17,60 @@ internal static class SwfRenderer
     /// <param name="color">How the timeline is coloured.</param>
     /// <param name="paths">Receives the paths, bottom first.</param>
     /// <param name="nesting">How many sprites deep the timeline is, so that a sprite holding itself ends.</param>
+    /// <param name="childColors">Replace the colour transforms of the timeline's direct children, in depth order.</param>
     public static void Draw(
-        SwfTimeline timeline, int frame, IReadOnlyDictionary<ushort, SwfCharacter> characters, Matrix3x2 matrix, SwfColorTransform color, List<SwfPath> paths, int nesting = 0)
+        SwfTimeline timeline,
+        int frame,
+        IReadOnlyDictionary<ushort, SwfCharacter> characters,
+        Matrix3x2 matrix,
+        SwfColorTransform color,
+        List<SwfPath> paths,
+        int nesting = 0,
+        IReadOnlyList<SwfColorTransform>? childColors = null)
     {
         if (nesting > MaxNesting)
         {
             return;
         }
-        // masks are left out rather than drawn, so masked layers show whole
-        foreach (var placement in timeline.DisplayAt(frame).Values.Where(p => !p.IsMask))
+        var index = 0;
+        foreach (var placement in timeline.DisplayAt(frame).Values)
         {
-            var (placed, colored) = (placement.Matrix * matrix, placement.ColorTransform.Then(color));
-            switch (characters.GetValueOrDefault(placement.Character))
+            var own = childColors is not null && index < childColors.Count ? childColors[index] : placement.ColorTransform;
+            index++;
+            // masks are left out rather than drawn, so masked layers show whole
+            if (!placement.IsMask)
             {
-                case SwfShape shape:
-                    paths.AddRange(shape.Paths.Select(p => Place(p, placed, colored)));
-                    break;
-                case SwfSprite sprite:
-                    Draw(sprite.Timeline, 0, characters, placed, colored, paths, nesting + 1);
-                    break;
-                default:
-                    break;
+                DrawCharacter(characters.GetValueOrDefault(placement.Character), characters, placement.Matrix * matrix, own.Then(color), paths, nesting);
             }
+        }
+    }
+
+    /// <summary>Draws a character at the origin, a sprite's direct children recoloured by <paramref name="childColors"/> in depth order.</summary>
+    public static void Draw(SwfCharacter character, IReadOnlyDictionary<ushort, SwfCharacter> characters, IReadOnlyList<SwfColorTransform> childColors, List<SwfPath> paths)
+    {
+        if (character is SwfSprite sprite)
+        {
+            Draw(sprite.Timeline, 0, characters, Matrix3x2.Identity, SwfColorTransform.Identity, paths, 0, childColors);
+        }
+        else
+        {
+            DrawCharacter(character, characters, Matrix3x2.Identity, SwfColorTransform.Identity, paths, 0);
+        }
+    }
+
+    private static void DrawCharacter(
+        SwfCharacter? character, IReadOnlyDictionary<ushort, SwfCharacter> characters, Matrix3x2 matrix, SwfColorTransform color, List<SwfPath> paths, int nesting)
+    {
+        switch (character)
+        {
+            case SwfShape shape:
+                paths.AddRange(shape.Paths.Select(p => Place(p, matrix, color)));
+                break;
+            case SwfSprite sprite:
+                Draw(sprite.Timeline, 0, characters, matrix, color, paths, nesting + 1);
+                break;
+            default:
+                break;
         }
     }
 

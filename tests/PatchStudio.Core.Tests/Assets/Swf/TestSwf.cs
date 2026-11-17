@@ -85,4 +85,13 @@ internal static class TestSwf
     public static byte[] ShowFrame() => Tag(1, _ => { });
 
     public static byte[] Sprite(int id, params byte[][] tags) => Tag(39, w => w.U16(id).U16(1).Bytes([.. tags.SelectMany(t => t), .. Tag(0, _ => { })]));
+
+    public static byte[] SymbolClass(params (int Id, string Name)[] exports) => Tag(76, w =>
+    {
+        w.U16(exports.Length);
+        foreach (var (id, name) in exports)
+        {
+            w.U16(id).String(name);
+        }
+    });
 }

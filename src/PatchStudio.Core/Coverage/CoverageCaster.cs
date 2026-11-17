@@ -13,13 +13,13 @@ public sealed class CoverageCaster
 {
     private readonly IReadOnlyList<(MeshPart Part, TriangleTree Tree)> _shapes;
     private readonly int[] _triangleBase;
-    private readonly Func<MeshPart, DdsImage?> _diffuse;
+    private readonly Func<MeshPart, AlphaMap?> _diffuse;
     private readonly (Float3[] Positions, int[] Triangles, TraceNode[] Nodes, int[] Order, TraceShape[] Shapes) _flat;
 
     /// <param name="parts">The armor's shapes, and the wearer's body unless given apart, placed; skin shapes are the skin.</param>
-    /// <param name="diffuse">A shape's diffuse texture, for its alpha where a ray hits a cut-out shape; null when it is not known.</param>
+    /// <param name="diffuse">A shape's diffuse texture's alpha, for where a ray hits a cut-out shape; null when it is not known.</param>
     /// <param name="body">A naked body already placed, whose trees are shared rather than built again; null when it is among the parts.</param>
-    public CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, DdsImage?> diffuse, NakedBody? body = null)
+    public CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, AlphaMap?> diffuse, NakedBody? body = null)
     {
         _shapes = [.. Trees(parts), .. body?.Trees ?? []];
         _diffuse = diffuse;
@@ -144,7 +144,7 @@ public sealed class CoverageCaster
             var uv = ((1 - u - v) * Uv(uvs, indices[triangle])) + (u * Uv(uvs, indices[triangle + 1])) + (v * Uv(uvs, indices[triangle + 2]));
             var x = (int)(Fraction(uv.X) * image.Width) % image.Width;
             var y = (int)(Fraction(uv.Y) * image.Height) % image.Height;
-            texture = image.Bgra.Span[(((y * image.Width) + x) * 4) + 3];
+            texture = image.Alpha.Span[(y * image.Width) + x];
         }
         return new HitAlpha(alpha.Blend, alpha.Test, alpha.Threshold, texture);
     }

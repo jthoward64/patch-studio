@@ -14,17 +14,15 @@ public static class CoverageAssets
     /// <param name="session">The project, for the data folder, skeletons and textures.</param>
     /// <param name="files">An armor's meshes for one wearer, as <see cref="ModelAssets.Files"/> lists them, checked together.</param>
     /// <param name="body">The wearer's whole naked body, for where rays cross the skin.</param>
+    /// <param name="textures">Textures' alpha, shared across the armors checked.</param>
     /// <param name="checks">The checks to run.</param>
     /// <exception cref="InvalidDataException">A mesh does not parse.</exception>
-    public static IReadOnlyList<CoverageResult> Check(ProjectSession session, IReadOnlyList<ModelFile> files, NakedBody body, IReadOnlyList<CoverageCheck> checks)
+    public static IReadOnlyList<CoverageResult> Check(ProjectSession session, IReadOnlyList<ModelFile> files, NakedBody body, TextureAlphas textures, IReadOnlyList<CoverageCheck> checks)
     {
         var parts = files.SelectMany(f => ModelAssets.Geometry(session, f)).ToList();
         // the bones the armor is placed on: a power armor piece stands on the frame's, not the wearer race's
         var skeleton = session.Skeletons.For([.. parts.SelectMany(p => p.Bones).Distinct()], files.Select(f => f.Skeleton).FirstOrDefault(s => s is not null));
-        var textures = new Dictionary<string, DdsImage?>(StringComparer.OrdinalIgnoreCase);
-        DdsImage? Diffuse(MeshPart part) => part.Shape.Textures is [{ Length: > 0 } path, ..]
-            ? textures.TryGetValue(path, out var image) ? image : textures[path] = Untrusted.Try(() => ModelAssets.Texture(session, path, 1024), out _)
-            : null;
+        AlphaMap? Diffuse(MeshPart part) => part.Shape.Textures is [{ Length: > 0 } path, ..] ? textures.Of(path) : null;
         var caster = new CoverageCaster(parts, Diffuse, body);
         var wearer = new Wearer(b => skeleton is not null && skeleton.TryGet(b, out var t) ? t.Translation : null, body.Skin);
         var game = session.Records.Data.Source.Release.ToCategory();

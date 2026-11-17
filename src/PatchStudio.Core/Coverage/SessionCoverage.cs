@@ -20,6 +20,7 @@ public sealed class SessionCoverage(ProjectSession session) : ICoverage
     private readonly ConcurrentDictionary<string, Lazy<NakedBody>> _bodies = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<(FormKey, MaleFemaleGender), ConcurrentDictionary<string, byte>> _asked = [];
     private readonly HeelHeights _heels = new(session);
+    private readonly TextureAlphas _textures = new(session);
 
     public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks)
     {
@@ -34,7 +35,7 @@ public sealed class SessionCoverage(ProjectSession session) : ICoverage
         var key = string.Join("\n", [Key(files), bodyKey, .. checks.Select(c => c.ToString())]);
         _asked.GetOrAdd((record.FormKey, sex), _ => new(StringComparer.Ordinal)).TryAdd(key, 0);
         return _results.GetOrAdd(key, _ => new Lazy<IReadOnlyList<CoverageResult>?>(() =>
-            CoverageAssets.Check(session, files, _bodies.GetOrAdd(bodyKey, _ => new Lazy<NakedBody>(() => NakedBody.Of(session, naked))).Value, checks))).Value;
+            CoverageAssets.Check(session, files, _bodies.GetOrAdd(bodyKey, _ => new Lazy<NakedBody>(() => NakedBody.Of(session, naked))).Value, _textures, checks))).Value;
     }
 
     public float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => _heels.Of(ModelAssets.Files(session, record).Where(f => f.Sex == sex));

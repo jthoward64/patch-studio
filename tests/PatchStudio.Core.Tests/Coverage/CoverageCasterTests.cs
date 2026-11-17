@@ -58,7 +58,7 @@ public sealed class CoverageCasterTests
     public void ACutOutSurfaceReportsTheTexturesAlphaWhereItWasHit()
     {
         var lace = Wall("Lace", 10, alpha: new ShapeAlpha(false, true, 128));
-        var transparent = new DdsImage(2, 2, new byte[16]);
+        var transparent = new AlphaMap(2, 2, new byte[4]);
 
         var hit = new CoverageCaster([lace], _ => transparent).Cast(Forward);
 

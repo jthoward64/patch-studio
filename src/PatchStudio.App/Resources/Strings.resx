@@ -591,6 +591,9 @@
   <data name="FlagFlagged" xml:space="preserve">
     <value>Flagged</value>
   </data>
+  <data name="ModlistStar" xml:space="preserve">
+    <value>Star to list it first</value>
+  </data>
   <data name="RecordsCopyName" xml:space="preserve">
     <value>Copy _name</value>
   </data>

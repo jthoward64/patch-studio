@@ -23,18 +23,23 @@ public static class ModlistStore
     {
         if (!File.Exists(path))
         {
-            return new StoredModlists([], ReadOnly: false);
+            return new StoredModlists([], [], ReadOnly: false);
         }
         var loaded = Format.Load(path);
-        var modlists = loaded.Root.Elements(ModlistXml.Namespace + "modlist").Select(ModlistXml.FromXml).ToList();
-        if (!loaded.FromNewerVersion && modlists.Contains(null))
+        var modlists = loaded.Root.Elements(ModlistXml.Modlist).Select(ModlistXml.FromXml).ToList();
+        var starred = loaded.Root.Elements(ModlistXml.Discovered).Select(ModlistXml.StarredFromXml).ToList();
+        if (!loaded.FromNewerVersion && (modlists.Contains(null) || starred.Contains(null)))
         {
             throw new InvalidDataException($"{path}: a modlist could not be read");
         }
-        return new StoredModlists([.. modlists.OfType<Modlist>()], loaded.FromNewerVersion);
+        return new StoredModlists([.. modlists.OfType<Modlist>()], [.. starred.OfType<Guid>()], loaded.FromNewerVersion);
     }
 
+    /// <remarks><see cref="StoredModlists.ReadOnly"/> is not saved.</remarks>
     /// <exception cref="InvalidOperationException">The file on disk was written by a newer version.</exception>
-    public static void Save(string path, IEnumerable<Modlist> modlists) =>
-        Format.Save(path, new XElement(ModlistXml.Namespace + "modlists", modlists.Select(ModlistXml.ToXml)));
+    public static void Save(string path, StoredModlists modlists) =>
+        Format.Save(path, new XElement(
+            ModlistXml.Namespace + "modlists",
+            modlists.Modlists.Select(ModlistXml.ToXml),
+            modlists.StarredDiscovered.Select(ModlistXml.StarredToXml)));
 }

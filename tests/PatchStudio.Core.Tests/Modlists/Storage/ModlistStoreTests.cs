@@ -25,15 +25,18 @@ public sealed class ModlistStoreTests
             new(Guid.NewGuid(), "Amethyst config", new AmethystProfile("/staging/Fallout 4", "P", "/config"), []),
             new(Guid.NewGuid(), "Vortex", new VortexDeployment(GameRelease.SkyrimSE, "/game", "/plugins.txt", "/prefix", "/inis"), []),
             new(Guid.NewGuid(), "Vortex native", new VortexDeployment(GameRelease.Fallout4, "/game", "/plugins.txt"), []),
-            new(Guid.NewGuid(), "Vanilla", new GameDataFolder(GameRelease.SkyrimSE, "/game", "/plugins.txt", "/inis"), ["x"]),
+            new(Guid.NewGuid(), "Vanilla", new GameDataFolder(GameRelease.SkyrimSE, "/game", "/plugins.txt", "/inis"), ["x"], Starred: true),
         ];
+        var starred = Guid.NewGuid();
 
-        ModlistStore.Save(path, modlists);
+        ModlistStore.Save(path, new StoredModlists(modlists, [starred], ReadOnly: false));
         var stored = ModlistStore.Load(path);
 
         stored.ReadOnly.ShouldBeFalse();
         stored.Modlists.Select(m => (m.Id, m.Name, m.Source)).ShouldBe(modlists.Select(m => (m.Id, m.Name, m.Source)));
         stored.Modlists.Select(m => string.Join('|', m.ExcludedMods)).ShouldBe(["Old Patch|Lies", "", "", "", "", "x"]);
+        stored.Modlists.Select(m => m.Starred).ShouldBe([false, false, false, false, false, true]);
+        stored.StarredDiscovered.ShouldBe([starred]);
     }
 
     [Fact]
@@ -62,7 +65,7 @@ public sealed class ModlistStoreTests
 
         stored.ReadOnly.ShouldBeTrue();
         stored.Modlists.ShouldHaveSingleItem().Source.ShouldBe(new Mo2Profile("/mo2.ini", "P"));
-        Should.Throw<InvalidOperationException>(() => ModlistStore.Save(path, stored.Modlists));
+        Should.Throw<InvalidOperationException>(() => ModlistStore.Save(path, stored));
     }
 
     [Theory]

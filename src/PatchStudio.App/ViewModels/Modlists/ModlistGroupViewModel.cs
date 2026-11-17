@@ -17,7 +17,8 @@ internal sealed class ModlistGroupViewModel : IDisposable
         Game = group.GroupKey;
         _binding = group.List.Connect()
             .AutoRefresh(i => i.Name)
-            .Sort(SortExpressionComparer<ModlistItemViewModel>.Ascending(i => i.Name))
+            .AutoRefresh(i => i.Starred)
+            .Sort(SortExpressionComparer<ModlistItemViewModel>.Descending(i => i.Starred).ThenByAscending(i => i.Name))
             .Bind(out var modlists)
             .Subscribe();
         Modlists = modlists;

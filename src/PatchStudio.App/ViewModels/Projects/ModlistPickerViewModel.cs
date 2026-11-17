@@ -5,33 +5,36 @@ using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
+using PatchStudio.Core.Modlists.Storage;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <summary>Picks the modlist a new project patches.</summary>
+/// <summary>Picks the modlist a new project patches; starring one saves it at once.</summary>
 internal sealed class ModlistPickerViewModel : ReactiveObject
 {
-    private readonly IReadOnlyList<ModlistChoice> _all;
+    private readonly string _path;
+    private readonly IReadOnlyList<Modlist> _discovered;
+    private IReadOnlyList<ModlistChoice> _all = [];
 
-    public ModlistPickerViewModel(ModlistLibrary library)
+    /// <param name="library">The modlists to pick from.</param>
+    /// <param name="path">The stored modlists' file.</param>
+    public ModlistPickerViewModel(ModlistLibrary library, string path)
     {
-        _all =
-        [
-            .. library.Entries.Select(e => new ModlistChoice(e.Modlist))
-                .OrderBy(c => c.Game, StringComparer.CurrentCultureIgnoreCase)
-                .ThenBy(c => c.Modlist.Name, StringComparer.CurrentCultureIgnoreCase),
-        ];
-        Choices = _all;
+        _path = path;
+        _discovered = library.Discovered;
+        Show(library.Entries.Select(e => e.Modlist));
         Choose = ReactiveCommand.Create(() => Selected?.Modlist, this.WhenAnyValue(p => p.Selected).Select(s => s is not null));
         Cancel = ReactiveCommand.Create(() => (Modlist?)null);
+        ToggleStar = ReactiveCommand.Create<ModlistChoice>(Star, Observable.Return(!library.Stored.ReadOnly));
+        ToggleStar.ThrownExceptions.Subscribe(e => Error = e.Message);
     }
 
     public IReadOnlyList<ModlistChoice> Choices
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    } = [];
 
     public string Search
     {
@@ -39,7 +42,7 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
-            Choices = [.. _all.Where(c => c.Matches(value))];
+            Filter();
         }
     } = "";
 
@@ -49,8 +52,44 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    public string? Error
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>The chosen modlist, so the dialog can close with it.</summary>
     public ReactiveCommand<Unit, Modlist?> Choose { get; }
 
     public ReactiveCommand<Unit, Modlist?> Cancel { get; }
+
+    public ReactiveCommand<ModlistChoice, Unit> ToggleStar { get; }
+
+    private void Star(ModlistChoice choice)
+    {
+        var changed = choice.Modlist with { Starred = !choice.Modlist.Starred };
+        var modlists = _all.Select(c => c.Modlist.Id == changed.Id ? changed : c.Modlist).ToList();
+        ModlistStore.Save(_path, ModlistCatalog.Storable(modlists, _discovered));
+        Error = null;
+        Show(modlists);
+    }
+
+    private void Show(IEnumerable<Modlist> modlists)
+    {
+        _all =
+        [
+            .. modlists.Select(m => new ModlistChoice(m))
+                .OrderByDescending(c => c.Modlist.Starred)
+                .ThenBy(c => c.Game, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(c => c.Modlist.Name, StringComparer.CurrentCultureIgnoreCase),
+        ];
+        Filter();
+    }
+
+    private void Filter()
+    {
+        var selected = Selected?.Modlist.Id;
+        Choices = [.. _all.Where(c => c.Matches(Search))];
+        Selected = Choices.FirstOrDefault(c => c.Modlist.Id == selected);
+    }
 }

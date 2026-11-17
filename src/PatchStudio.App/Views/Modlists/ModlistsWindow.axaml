@@ -73,6 +73,12 @@ SPDX-License-Identifier: GPL-3.0-only
               </TreeDataTemplate>
               <DataTemplate DataType="vm:ModlistItemViewModel">
                 <DockPanel>
+                  <ToggleButton DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Padding="4" Margin="4,0,0,0" IsChecked="{Binding Starred}"
+                                ToolTip.Tip="{x:Static res:Strings.ModlistStar}" AutomationProperties.Name="{x:Static res:Strings.ModlistStar}">
+                    <Viewbox Width="14" Height="14">
+                      <Path Classes="glyph star" Classes.starred="{Binding Starred}" Data="{StaticResource StarIcon}" />
+                    </Viewbox>
+                  </ToggleButton>
                   <Viewbox DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,8,0" ToolTip.Tip="{Binding Source.Kind}">
                     <Path Classes="glyph" Data="{Binding Source, Converter={x:Static v:SourceIconConverter.Instance}}" />
                   </Viewbox>

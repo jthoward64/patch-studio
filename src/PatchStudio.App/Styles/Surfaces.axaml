@@ -32,6 +32,15 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="Fill" Value="{Binding $parent[TemplatedControl].Foreground}" />
   </Style>
 
+  <!-- a star glyph, faint until starred -->
+  <Style Selector="Path.star">
+    <Setter Property="Opacity" Value="0.3" />
+  </Style>
+  <Style Selector="Path.star.starred">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="Fill" Value="{DynamicResource SemiColorWarning}" />
+  </Style>
+
   <!-- a text box drawn as plain text until edited -->
   <Style Selector="TextBox.plain">
     <Setter Property="Background" Value="Transparent" />

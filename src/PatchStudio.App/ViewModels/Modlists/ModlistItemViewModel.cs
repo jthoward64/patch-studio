@@ -28,10 +28,11 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
     private readonly SourceList<ModRowViewModel> _mods = new();
     private readonly ReadOnlyObservableCollection<ModRowViewModel> _visibleMods;
 
-    public ModlistItemViewModel(Guid id, string name, bool discovered, IEnumerable<string> excluded, SourceEditorViewModel source)
+    public ModlistItemViewModel(Guid id, string name, bool discovered, bool starred, IEnumerable<string> excluded, SourceEditorViewModel source)
     {
         Id = id;
         Name = name;
+        Starred = starred;
         Discovered = discovered;
         Source = source;
         SourceLabel = discovered ? Formats.Format(Formats.SourceDiscovered, source.Kind) : source.Kind;
@@ -73,6 +74,12 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
     public string SourceLabel { get; }
 
     public string Name
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public bool Starred
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
@@ -141,7 +148,7 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
 
     /// <returns>Null while the source is incomplete.</returns>
     public Modlist? ToModlist() =>
-        Source.Current is { } source ? new Modlist(Id, Name, source, [.. _excluded.Order(StringComparer.OrdinalIgnoreCase)]) : null;
+        Source.Current is { } source ? new Modlist(Id, Name, source, [.. _excluded.Order(StringComparer.OrdinalIgnoreCase)], Starred) : null;
 
     public void Dispose()
     {

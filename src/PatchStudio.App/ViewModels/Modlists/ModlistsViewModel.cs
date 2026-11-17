@@ -27,7 +27,7 @@ internal sealed class ModlistsViewModel : ReactiveObject, IDisposable
         _path = path;
         _discovered = discovered;
         ReadOnly = stored.ReadOnly;
-        _items.AddRange(ModlistCatalog.Merge(stored.Modlists, discovered).Select(Item));
+        _items.AddRange(ModlistCatalog.Merge(stored, discovered).Select(Item));
         _grouping = _items.Connect()
             .AutoRefresh(i => i.GameName)
             .GroupOn(i => i.GameName)
@@ -39,7 +39,7 @@ internal sealed class ModlistsViewModel : ReactiveObject, IDisposable
         Groups = groups;
         Add = ReactiveCommand.Create<NewModlistOption>(option =>
         {
-            var item = new ModlistItemViewModel(Guid.NewGuid(), Strings.ModlistNewName, discovered: false, [], option.Create(PathPicker));
+            var item = new ModlistItemViewModel(Guid.NewGuid(), Strings.ModlistNewName, discovered: false, starred: false, [], option.Create(PathPicker));
             _items.Add(item);
             SelectedNode = item;
         });
@@ -110,6 +110,7 @@ internal sealed class ModlistsViewModel : ReactiveObject, IDisposable
         entry.Modlist.Id,
         entry.Modlist.Name,
         entry.Discovered,
+        entry.Modlist.Starred,
         entry.Modlist.ExcludedMods,
         SourceEditors.For(entry.Modlist.Source, readOnly: entry.Discovered, PathPicker));
 

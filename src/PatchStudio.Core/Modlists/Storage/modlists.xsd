@@ -11,11 +11,18 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:complexType>
       <xs:sequence>
         <xs:element name="modlist" type="m:Modlist" minOccurs="0" maxOccurs="unbounded"/>
+        <!-- a discovered modlist kept only for its star -->
+        <xs:element name="discovered" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="id" type="t:Guid" use="required"/>
+            <xs:attribute name="starred" type="xs:boolean" use="required" fixed="true"/>
+          </xs:complexType>
+        </xs:element>
       </xs:sequence>
       <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
     </xs:complexType>
     <xs:unique name="ModlistId">
-      <xs:selector xpath="m:modlist"/>
+      <xs:selector xpath="m:modlist|m:discovered"/>
       <xs:field xpath="@id"/>
     </xs:unique>
   </xs:element>
@@ -56,6 +63,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </xs:sequence>
     <xs:attribute name="id" type="t:Guid" use="required"/>
     <xs:attribute name="name" type="m:Text" use="required"/>
+    <xs:attribute name="starred" type="xs:boolean"/>
   </xs:complexType>
 
   <xs:attributeGroup name="GameData">

@@ -10,7 +10,7 @@ namespace PatchStudio.Core.Modlists.Discovery;
 /// <param name="Discovered">The modlists discovery found.</param>
 public sealed record ModlistLibrary(StoredModlists Stored, IReadOnlyList<Modlist> Discovered)
 {
-    public IReadOnlyList<ModlistEntry> Entries { get; } = ModlistCatalog.Merge(Stored.Modlists, Discovered);
+    public IReadOnlyList<ModlistEntry> Entries { get; } = ModlistCatalog.Merge(Stored, Discovered);
 
     /// <param name="storePath">The stored modlists' file.</param>
     public static ModlistLibrary Load(string storePath) => new(ModlistStore.Load(storePath), ModlistDiscovery.Find());

@@ -20,10 +20,10 @@ public sealed class ModlistCatalogTests
         var own = new Modlist(Guid.NewGuid(), "Own", new Mo2Profile("/portable/ModOrganizer.ini", "P"), []);
         var gone = Modlist.Discovered("Gone", new AmethystProfile("/staging", "Gone"));
 
-        var entries = ModlistCatalog.Merge([own, renamed, gone], [main, other]);
+        var entries = ModlistCatalog.Merge(new StoredModlists([own, renamed, gone], [other.Id], ReadOnly: false), [main, other]);
 
-        entries.Select(e => (e.Modlist.Name, e.Discovered)).ShouldBe(
-            [("Own", false), ("Renamed", true), ("Gone", false), ("Other", true)]);
+        entries.Select(e => (e.Modlist.Name, e.Discovered, e.Modlist.Starred)).ShouldBe(
+            [("Own", false, false), ("Renamed", true, false), ("Gone", false, false), ("Other", true, true)]);
     }
 
     [Fact]
@@ -34,10 +34,14 @@ public sealed class ModlistCatalogTests
         var excluding = Modlist.Discovered("Excluding", new AmethystProfile("/staging", "Excluding"));
         var own = new Modlist(Guid.NewGuid(), "Own", new Mo2Profile("/portable/ModOrganizer.ini", "P"), []);
 
-        var stored = ModlistCatalog.Storable(
-            [plain, renamed with { Name = "Mine" }, excluding with { ExcludedMods = ["x"] }, own], [plain, renamed, excluding]);
+        var starred = Modlist.Discovered("Starred", new AmethystProfile("/staging", "Starred"));
 
-        stored.Select(m => m.Name).ShouldBe(["Mine", "Excluding", "Own"]);
+        var stored = ModlistCatalog.Storable(
+            [plain, renamed with { Name = "Mine", Starred = true }, excluding with { ExcludedMods = ["x"] }, own, starred with { Starred = true }],
+            [plain, renamed, excluding, starred]);
+
+        stored.Modlists.Select(m => (m.Name, m.Starred)).ShouldBe([("Mine", true), ("Excluding", false), ("Own", false)]);
+        stored.StarredDiscovered.ShouldBe([starred.Id]);
     }
 
     [Fact]
@@ -48,7 +52,7 @@ public sealed class ModlistCatalogTests
         var own = new Modlist(Guid.NewGuid(), "Own", new Mo2Profile("/portable/ModOrganizer.ini", "P"), []);
         var other = Modlist.Discovered("Other", new AmethystProfile("/staging", "Other"));
 
-        var library = new ModlistLibrary(new StoredModlists([own, renamed], ReadOnly: false), [discovered, other]);
+        var library = new ModlistLibrary(new StoredModlists([own, renamed], [], ReadOnly: false), [discovered, other]);
 
         library.Find(discovered.Id).ShouldBe(renamed);
         library.Find(own.Id).ShouldBe(own);

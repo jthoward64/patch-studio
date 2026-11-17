@@ -173,7 +173,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var library = await LoadLibraryAsync().ConfigureAwait(true);
-        if (await ChooseModlist.Handle(new ModlistPickerViewModel(library)).ConfigureAwait(true) is { } modlist)
+        if (await ChooseModlist.Handle(new ModlistPickerViewModel(library, ModlistStore.DefaultPath)).ConfigureAwait(true) is { } modlist)
         {
             Project = new ProjectViewModel(null, new Project(modlist.Id, []), readOnly: false, library, EnabledPatchers());
         }

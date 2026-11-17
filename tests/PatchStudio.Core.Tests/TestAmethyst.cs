@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Core.GameSetup;
-using PatchStudio.Core.GameSetup.ModManagers.Amethyst;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.ModManagers.Amethyst;
 
 namespace PatchStudio.Core.Tests;
 

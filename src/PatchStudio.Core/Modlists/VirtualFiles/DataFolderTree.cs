@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Core.Modlists.VirtualFiles;
+
+/// <summary>The data folder as folders and files, case-insensitive, without the archives whose contents it already holds.</summary>
+internal sealed class DataFolderTree
+{
+    private readonly Dictionary<string, DataFolder> _folders = [with(StringComparer.OrdinalIgnoreCase)];
+
+    public DataFolderTree(GameData data)
+    {
+        var archives = data.Archives.Archives.Select(a => a.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        GetOrAdd("");
+        foreach (var file in data.Files.Where(f => !archives.Contains(f.Path)))
+        {
+            var folder = DataPath.Parent(file.Path);
+            GetOrAdd(folder).Files[DataPath.FileName(file.Path)] = file;
+        }
+    }
+
+    /// <param name="path">A folder relative to the data folder; <c>""</c> is the data folder.</param>
+    /// <param name="folder">The folder, when it exists.</param>
+    public bool TryGetFolder(string path, out DataFolder folder) => _folders.TryGetValue(path, out folder!);
+
+    /// <param name="path">A file relative to the data folder.</param>
+    /// <param name="file">The file, when it exists.</param>
+    public bool TryGetFile(string path, out GameFile file)
+    {
+        file = null!;
+        return _folders.TryGetValue(DataPath.Parent(path), out var folder) && folder.Files.TryGetValue(DataPath.FileName(path), out file!);
+    }
+
+    private DataFolder GetOrAdd(string path)
+    {
+        if (_folders.TryGetValue(path, out var folder))
+        {
+            return folder;
+        }
+        folder = new DataFolder(path);
+        _folders[path] = folder;
+        if (path.Length > 0)
+        {
+            GetOrAdd(DataPath.Parent(path)).Folders[DataPath.FileName(path)] = folder;
+        }
+        return folder;
+    }
+}

@@ -1,0 +1,61 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Collections.Concurrent;
+using PatchStudio.Core.Modlists.Archives;
+using PatchStudio.Core.Modlists.LoadOrder;
+
+namespace PatchStudio.Core.Modlists;
+
+/// <summary>Everything the game loads for a modlist: loose files over archives, and the plugins in load order.</summary>
+public sealed class GameData
+{
+    private readonly ConcurrentDictionary<string, Lazy<IGameArchive>> _openArchives = [with(StringComparer.Ordinal)];
+
+    private GameData(DataSource source, DataFileIndex loose, PluginLoadOrder loadOrder, ArchiveIndex archives)
+    {
+        Source = source;
+        Loose = loose;
+        LoadOrder = loadOrder;
+        Archives = archives;
+    }
+
+    public DataSource Source { get; }
+
+    public DataFileIndex Loose { get; }
+
+    public PluginLoadOrder LoadOrder { get; }
+
+    public ArchiveIndex Archives { get; }
+
+    public static GameData Load(DataSource source)
+    {
+        var loose = DataFileIndex.Build(source);
+        var loadOrder = PluginLoadOrder.Build(source, loose);
+        return new GameData(source, loose, loadOrder, ArchiveIndex.Build(source, loose, loadOrder));
+    }
+
+    /// <param name="path">Relative to the data folder; either separator, any case.</param>
+    /// <param name="file">The winning file; a loose file beats every archive.</param>
+    public bool TryGet(string path, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out GameFile? file)
+    {
+        file = Loose.TryGet(path, out var loose) ? new GameFile(loose.Path, loose)
+            : Archives.TryGet(path, out var archived) ? new GameFile(archived.Path, archived)
+            : null;
+        return file is not null;
+    }
+
+    /// <summary>Every file the game sees, each at its winning source.</summary>
+    public IEnumerable<GameFile> Files =>
+        Archives.Files.Where(a => !Loose.TryGet(a.Path, out _)).Select(a => new GameFile(a.Path, a))
+            .Concat(Loose.Files.Select(l => new GameFile(l.Path, l)));
+
+    public Stream OpenRead(GameFile file) => file.Source switch
+    {
+        DataFile loose => File.OpenRead(loose.FullPath),
+        ArchivedFile archived => OpenArchive(archived.Archive).Open(archived.Path),
+    };
+
+    private IGameArchive OpenArchive(DataFile archive) =>
+        _openArchives.GetOrAdd(archive.FullPath, path => new Lazy<IGameArchive>(() => GameArchives.Open(Source.Release, path))).Value;
+}

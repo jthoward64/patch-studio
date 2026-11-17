@@ -27,3 +27,6 @@ internal sealed class ModelPanel : Tool;
 
 /// <summary>The focused record's first mesh, drawn in 3D.</summary>
 internal sealed class Mesh3DPanel : Tool;
+
+/// <summary>One of the focused record's textures at full size.</summary>
+internal sealed class TexturePanel : Tool;

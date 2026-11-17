@@ -68,6 +68,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Previews = new PreviewsViewModel(PreviewAsync);
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
             Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync);
+            Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
             Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe());
             Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
             _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => Editor.HasSelection = rows.Count > 0));
@@ -80,6 +81,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                     Previews!.Show(Records.Kind!, row.Record);
                     Model!.Show(Records.Kind!, row.Record);
                     Mesh3D!.Show(Records.Kind!, row.Record);
+                    Texture!.Show(Records.Kind!, row.Record);
                 }));
             var states = Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
@@ -215,6 +217,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <summary>The selected record drawn in 3D; null when the modlist cannot be read.</summary>
     public Mesh3DViewModel? Mesh3D { get; }
 
+    /// <summary>One of the selected record's textures at full size; null when the modlist cannot be read.</summary>
+    public TextureViewerViewModel? Texture { get; }
+
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
     public TraitsViewModel? Traits { get; }
 
@@ -230,6 +235,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Previews?.Dispose();
         Model?.Dispose();
         Mesh3D?.Dispose();
+        Texture?.Dispose();
         Records?.Dispose();
     }
 
@@ -388,6 +394,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var session = await _session!.ConfigureAwait(false);
             return await Task.Run(() => ModelAssets.Texture(session, path, maxSize)).ConfigureAwait(false);
         });
+    }
+
+    // one texture is viewed at a time, so it is not kept
+    private async Task<DdsImage?> FullTextureAsync(string path)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        return await Task.Run(() => ModelAssets.Texture(session, path)).ConfigureAwait(false);
     }
 
     private async Task<IReadOnlyList<OutfitGroup>> OutfitsAsync()

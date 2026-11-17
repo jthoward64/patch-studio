@@ -48,6 +48,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <DataTemplate DataType="panels:PreviewsPanel"><pv:PreviewsView DataContext="{Binding Context}" /></DataTemplate>
           <DataTemplate DataType="panels:ModelPanel"><mv:ModelView DataContext="{Binding Context}" /></DataTemplate>
           <DataTemplate DataType="panels:Mesh3DPanel"><mv:Mesh3DView DataContext="{Binding Context}" /></DataTemplate>
+          <DataTemplate DataType="panels:TexturePanel"><mv:TextureView DataContext="{Binding Context}" /></DataTemplate>
         </dock:DockControl.DataTemplates>
       </dock:DockControl>
     </DockPanel>

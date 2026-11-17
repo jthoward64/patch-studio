@@ -1,0 +1,23 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PatchStudio.ViewModels.Models"
+             xmlns:local="using:PatchStudio.Views.Models"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:uv="clr-namespace:UVtools.AvaloniaControls;assembly=UVtools.AvaloniaControls"
+             x:Class="PatchStudio.Views.Models.TextureView"
+             x:DataType="vm:TextureViewerViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
+      <ComboBox ItemsSource="{Binding Paths}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
+                AutomationProperties.Name="{x:Static res:Strings.TextureChoice}" />
+      <TextBlock Text="{Binding Size}" Opacity="0.6" FontSize="12" IsVisible="{Binding Size, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Text="{Binding Message}" Opacity="0.6" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+    <uv:AdvancedImageBox Image="{Binding Image, Converter={x:Static local:DdsBitmapConverter.Instance}}"
+                         AutoZoomToFit="True" MinZoom="1" BitmapSamplingMode="Auto" />
+  </DockPanel>
+</UserControl>

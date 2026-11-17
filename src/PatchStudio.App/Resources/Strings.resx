@@ -453,6 +453,18 @@
   <data name="ModelTextureMissing" xml:space="preserve">
     <value>Not in the data folder.</value>
   </data>
+  <data name="PanelTexture" xml:space="preserve">
+    <value>Texture</value>
+  </data>
+  <data name="TextureChoice" xml:space="preserve">
+    <value>Texture to view</value>
+  </data>
+  <data name="TextureNone" xml:space="preserve">
+    <value>This record's meshes name no textures.</value>
+  </data>
+  <data name="TextureSize" xml:space="preserve">
+    <value>{0} x {1} pixels; the wheel zooms, dragging pans.</value>
+  </data>
   <data name="PanelPreviews" xml:space="preserve">
     <value>Previews</value>
   </data>

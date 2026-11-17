@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Projects;
+using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.Import;
+using Shouldly;
+
+namespace PatchStudio.Tests.Import;
+
+public sealed class ImportViewModelTests
+{
+    [Fact]
+    public Task ImportingAPatchPluginAddsItsChangesAsOneUndoStepAndSaysWhatItCarried() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        plate.Name = "Plate Cuirass";
+        plate.Weight = 30;
+        plate.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))];
+        var patch = game.Mod("Patch");
+        var over = patch.Armors.GetOrAddAsOverride(plate);
+        over.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorHeavy"))];
+        over.Weight = 45;
+        patch.Keywords.AddNew("PatchOwnKeyword");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
+        var import = new ImportViewModel(project.Session!, step => project.Act.Execute(step).ToTask());
+        var canImport = true;
+        using var watch = import.Import.CanExecute.Subscribe(c => canImport = c);
+
+        import.Search = "patch";
+        import.Plugins.ShouldBe([patch.ModKey]);
+        canImport.ShouldBeFalse();
+        import.Selected = patch.ModKey;
+        await import.Import.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.IsDirty, "the imported changes").ConfigureAwait(true);
+
+        project.Project.Actions.Cast<AddManualEdit>().Select(a => a.Edit).ShouldBe(
+        [
+            new AddKeyword(plate.FormKey, new KeywordForm(game.Keyword("ArmorHeavy"))),
+            new RemoveKeyword(plate.FormKey, new KeywordForm(game.Keyword("ArmorLight"))),
+            new SetField(plate.FormKey, RecordField.Weight, 45),
+        ], ignoreOrder: true);
+        import.Result.ShouldNotBeNull();
+        import.Carried.ShouldBe(["new records: 1 records"]);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !project.IsDirty, "the import to be undone").ConfigureAwait(true);
+        project.Project.Actions.ShouldBeEmpty();
+    });
+}

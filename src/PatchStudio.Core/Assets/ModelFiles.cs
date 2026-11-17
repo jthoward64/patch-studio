@@ -3,8 +3,8 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
-using Skyrim = Mutagen.Bethesda.Skyrim;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
+using Skyrim = Mutagen.Bethesda.Skyrim;
 
 namespace PatchStudio.Core.Assets;
 

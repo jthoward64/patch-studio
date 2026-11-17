@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using NiflySharp;
-using NiflySharp.Blocks;
 using NiflySharp.Interfaces;
 
 namespace PatchStudio.Core.Assets;
@@ -27,7 +26,7 @@ public static class NifShapes
             .. file.GetShapes().Select(shape =>
             {
                 var shader = file.GetShader(shape);
-                IReadOnlyList<string> textures = shader is { HasTextureSet: true } && file.GetBlock<BSShaderTextureSet>(shader.TextureSetRef) is { } set
+                IReadOnlyList<string> textures = shader is { HasTextureSet: true } && file.GetBlock(shader.TextureSetRef) is { } set
                     ? [.. set.Textures.Select(t => t.Content ?? "")]
                     : [];
                 var material = (shader as INiNamed)?.Name?.String is { } named && named.EndsWith(".bgsm", StringComparison.OrdinalIgnoreCase) ? named : null;

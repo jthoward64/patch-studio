@@ -13,6 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\..\src\Patchers\Kit\Kit.csproj" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
 </Project>

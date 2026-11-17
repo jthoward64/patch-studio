@@ -24,7 +24,16 @@ public sealed class OutfitKeywordsPatcher : IPatcher
         var keywords = OktKeyword.Resolve(catalog, modlist, Manifest.Id);
         return new PatcherSession(
             OktTraits.Build(catalog, keywords, modlist),
-            [new SuggestRecipe(new Suggestions(catalog, keywords, modlist))],
+            [
+                new SuggestRecipe(new Suggestions(catalog, keywords, modlist)),
+                .. modlist.Coverage is { } coverage
+                    ? [new CoverageRecipe(
+                        new RecipeInfo("coverage", "Outfit keywords from coverage", "Keywords that follow from what the armor's meshes cover, measured from the body's bones"),
+                        coverage,
+                        CoverageRules.All,
+                        id => keywords.TryGetValue(id, out var k) && k.Form is not null ? k.Trait : null)]
+                    : Array.Empty<IRecipe>(),
+            ],
             [new EditsWriter(modlist)],
             [new EditsLayer(modlist)]);
     }

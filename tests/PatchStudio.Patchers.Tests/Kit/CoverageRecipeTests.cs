@@ -1,0 +1,87 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Numerics;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Coverage;
+using PatchStudio.Patchers.Kit;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.Kit;
+
+public sealed class CoverageRecipeTests
+{
+    private static readonly CoverageCheck Front = new(new BodyPoint(BodyRegion.Chest), new Aim(0), new Cone(20, 4));
+    private static readonly CoverageCheck Back = new(new BodyPoint(BodyRegion.Chest), new Aim(180), new Cone(20, 4));
+    private static readonly CoverageRule Top = new("Top", MaleFemaleGender.Female, [new CoverageTerm("front", Front, AtLeast: 0.75), new CoverageTerm("back", Back, AtMost: 0.25)]);
+
+    private static readonly string[] Defined = ["Top", "Curtain"];
+
+    private readonly SkyrimMod _mod = new(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+
+    [Fact]
+    public void SuggestsAKeywordWhenEveryTermHoldsAndSaysWhy()
+    {
+        var suggestions = Recipe(new FakeCoverage { [Front] = 1, [Back] = 0.25 }, [Top]).Suggest(Armor(), new HashSet<string>()).ToList();
+
+        suggestions.ShouldBe([new Suggestion("test:Top", "front 100% covered, back 25% covered")]);
+    }
+
+    [Fact]
+    public void ATermOutOfBoundsSuggestsNothing() =>
+        Recipe(new FakeCoverage { [Front] = 0.5, [Back] = 0 }, [Top]).Suggest(Armor(), new HashSet<string>()).ShouldBeEmpty();
+
+    [Fact]
+    public void KeywordsAlreadyThereDismissedOrNotLoadedAreNotSuggested()
+    {
+        var coverage = new FakeCoverage { [Front] = 1, [Back] = 0 };
+
+        Recipe(coverage, [Top]).Suggest(Armor("Top"), new HashSet<string>()).ShouldBeEmpty();
+        Recipe(coverage, [Top]).Suggest(Armor(), new HashSet<string> { "test:Top" }).ShouldBeEmpty();
+        new CoverageRecipe(new RecipeInfo("c", "C"), coverage, [Top], _ => null).Suggest(Armor(), new HashSet<string>()).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ARuleThatRequiresAKeywordWaitsForIt()
+    {
+        var coverage = new FakeCoverage { [Front] = 1, [Back] = 0 };
+        var rule = Top with { Requires = ["Curtain"] };
+
+        Recipe(coverage, [rule]).Suggest(Armor(), new HashSet<string>()).ShouldBeEmpty();
+        Recipe(coverage, [rule]).Suggest(Armor("Curtain"), new HashSet<string>()).ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void ARecordWithNoMeshForTheSexSuggestsNothing() =>
+        Recipe(new FakeCoverage(), [Top]).Suggest(Armor(), new HashSet<string>()).ShouldBeEmpty();
+
+    private static CoverageRecipe Recipe(ICoverage coverage, IReadOnlyList<CoverageRule> rules) => new(new RecipeInfo("c", "C"), coverage, rules, id => $"test:{id}");
+
+    private IRecordContext Armor(params string[] keywords)
+    {
+        var armor = _mod.Armors.AddNew("Armor");
+        foreach (var id in keywords)
+        {
+            armor.Keywords = [.. armor.Keywords ?? [], _mod.Keywords.AddNew(id).ToLink()];
+        }
+        foreach (var id in Defined.Where(id => !_mod.Keywords.Any(k => k.EditorID == id)))
+        {
+            _mod.Keywords.AddNew(id);
+        }
+        return new TestModlist(GameRelease.SkyrimSE, _mod).Context(armor);
+    }
+
+    // a check's share of blocked rays, made from that many of four rays hitting
+    private sealed class FakeCoverage : Dictionary<CoverageCheck, double>, ICoverage
+    {
+        public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks) =>
+            Count == 0 ? null : [.. checks.Select(c => new CoverageResult(c, [.. Enumerable.Range(0, 4).Select(i => Hit(i < this[c] * 4))]))];
+
+        private static RayHit Hit(bool blocked) =>
+            new(new CoverageRay(Vector3.Zero, Vector3.UnitY, 0, 1), blocked ? 0.5f : null, blocked ? "Cloth" : null, blocked ? new HitAlpha(false, false, 0, null) : null);
+    }
+}

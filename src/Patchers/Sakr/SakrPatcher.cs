@@ -34,7 +34,14 @@ public sealed class SakrPatcher : IPatcher
                 k.Form!.Value,
                 Armor,
                 k.Keyword.Radio ? [.. groups[Group(k.Keyword)].Where(f => f != k.Form)] : Array.Empty<FormKey>())),
-        ]);
+        ],
+        modlist.Coverage is { } coverage
+            ? [new CoverageRecipe(
+                new RecipeInfo("coverage", "SAKR tags from coverage", "Top and pants tags that follow from what the armor's meshes cover, measured from the body's bones"),
+                coverage,
+                CoverageRules.All,
+                id => loaded.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null)]
+            : null);
     }
 
     private static string Group(SakrKeyword keyword) => $"{keyword.Sex}/{keyword.Group}";

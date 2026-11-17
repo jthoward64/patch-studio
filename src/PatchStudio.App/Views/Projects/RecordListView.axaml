@@ -24,7 +24,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </ComboBox.ItemTemplate>
         </ComboBox>
         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" Margin="12,0,0,0" />
-        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" />
+        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}" />
       </DockPanel>
       <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Text="{Binding Status}" Opacity="0.7" />

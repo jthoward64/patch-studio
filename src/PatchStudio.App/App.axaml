@@ -5,7 +5,8 @@ SPDX-License-Identifier: GPL-3.0-only
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:semi="https://irihi.tech/semi"
-             x:Class="PatchStudio.App">
+             x:Class="PatchStudio.App"
+             Name="PatchStudio">
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>

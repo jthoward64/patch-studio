@@ -19,8 +19,15 @@ SPDX-License-Identifier: GPL-3.0-only
       <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.Choose}" Command="{Binding Choose}" IsDefault="True" MinWidth="88" />
       <Button Content="{x:Static res:Strings.ModlistsCancel}" Command="{Binding Cancel}" IsCancel="True" MinWidth="88" />
     </StackPanel>
+    <TextBox DockPanel.Dock="Top" Margin="0,0,0,12" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.ModlistsSearch}"
+             AutomationProperties.Name="{x:Static res:Strings.ModlistsSearch}" />
     <Border Classes="card" Padding="6">
       <ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemContainerTheme>
+          <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}" x:DataType="vm:ModlistChoice">
+            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+          </ControlTheme>
+        </ListBox.ItemContainerTheme>
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:ModlistChoice">
             <DockPanel>

@@ -18,6 +18,7 @@ internal static class Formats
     public static readonly CompositeFormat UnreadablePlugins = CompositeFormat.Parse(Strings.UnreadablePlugins);
     public static readonly CompositeFormat RecordsSummary = CompositeFormat.Parse(Strings.RecordsSummary);
     public static readonly CompositeFormat FieldError = CompositeFormat.Parse(Strings.FieldError);
+    public static readonly CompositeFormat ModlistChoiceName = CompositeFormat.Parse(Strings.ModlistChoiceName);
     public static readonly CompositeFormat PluginMissing = CompositeFormat.Parse(Strings.PluginMissing);
     public static readonly CompositeFormat PluginUnreadable = CompositeFormat.Parse(Strings.PluginUnreadable);
     public static readonly CompositeFormat PluginMasterNotLoaded = CompositeFormat.Parse(Strings.PluginMasterNotLoaded);

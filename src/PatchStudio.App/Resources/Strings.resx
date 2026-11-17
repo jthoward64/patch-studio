@@ -219,4 +219,10 @@
   <data name="FieldError" xml:space="preserve">
     <value>Unreadable: {0}</value>
   </data>
+  <data name="ModlistsSearch" xml:space="preserve">
+    <value>Search modlists</value>
+  </data>
+  <data name="ModlistChoiceName" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
 </root>

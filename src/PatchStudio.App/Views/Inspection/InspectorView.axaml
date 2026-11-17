@@ -19,7 +19,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <CheckBox Content="{x:Static res:Strings.InspectorChangedOnly}" IsChecked="{Binding ChangedOnly}" />
           <CheckBox Content="{x:Static res:Strings.InspectorHideHousekeeping}" IsChecked="{Binding HideHousekeeping}" />
         </StackPanel>
-        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.InspectorSearch}" />
+        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.InspectorSearch}" AutomationProperties.Name="{x:Static res:Strings.InspectorSearch}" />
       </DockPanel>
       <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Text="{Binding Status}" Opacity="0.7" />

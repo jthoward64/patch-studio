@@ -46,6 +46,50 @@ public sealed class FisLayoutTests
         Picked(project, "Tab").ShouldBe("Apparel");
     });
 
+    [Fact]
+    public Task APairsLeftListLeadsTheNameAndSwapExchangesThem() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        using var project = ProjectSetup.Open(FisModlist(tree, "Field Coat"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        await Pick(project, "Tab", "Apparel").ConfigureAwait(true);
+        await Pick(project, "Group", "Armor").ConfigureAwait(true);
+        await Ui.Until(() => project.IsDirty, "the group's tag").ConfigureAwait(true);
+        await Pick(project, "Subgroup", "Sets & Parts").ConfigureAwait(true);
+        await Ui.Until(() => TraitTree.FirstPair(project.Traits!) is not null, "the pair").ConfigureAwait(true);
+        (Pair(project).Left?.Name, Pair(project).Right?.Name).ShouldBe(("Sets", "Parts"));
+
+        Pair(project).Second.Selected = Pair(project).Second.Options.Single(o => o.Label == "[LegL]");
+        await Ui.Until(() => Pair(project).Left?.Name == "Parts", "the list picked first to take the first slot").ConfigureAwait(true);
+        var first = Pair(project).First;
+        first.Selected = first.Options.Single(o => o.Label == "[SetLeather]");
+        // Swap acts on what the pair last showed, so wait for it to show this pick
+        var shown = 0;
+        void Shown(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => shown += e.PropertyName == nameof(first.Selected) ? 1 : 0;
+        first.PropertyChanged += Shown;
+        await Ui.Until(() => Tags(project).Count == 2 && shown > 0, "the pair to show both slots' tags", () => string.Join(" ", Tags(project))).ConfigureAwait(true);
+        first.PropertyChanged -= Shown;
+
+        // FallUI reads only the first tag in a name, so the left list's tag leads
+        Tags(project).ShouldBe(["[LegL]", "[SetLeather]"]);
+        await Pair(project).Swap.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Pair(project).Left?.Name == "Sets" && Tags(project).SequenceEqual(["[SetLeather]", "[LegL]"]), "the slots to swap", () => string.Join(" ", Tags(project))).ConfigureAwait(true);
+    });
+
+    private static ViewModels.Traits.Layout.TraitPairViewModel Pair(ProjectViewModel project) => TraitTree.FirstPair(project.Traits!)!;
+
+    // the prefix tags the project gives the armor, in the order they are written
+    private static List<string> Tags(ProjectViewModel project) =>
+        [.. project.Session!.Replay.Edits.Select(e => e.Edit).OfType<AddNameTag>().Select(t => t.Text)];
+
+    private static async Task Pick(ProjectViewModel project, string choice, string label)
+    {
+        await Ui.Until(() => TraitTree.Choice(project.Traits!, choice) is not null, $"the {choice} choice").ConfigureAwait(true);
+        var dropdown = TraitTree.Choice(project.Traits!, choice)!.Dropdown;
+        dropdown.Selected = dropdown.Options.Single(o => o.Label == label);
+    }
+
     private static string? Picked(ProjectViewModel project, string choice) => TraitTree.Choice(project.Traits!, choice)?.Dropdown.Selected?.Label;
 
     // a Fallout 4 game folder with FIS's tag configuration and one untagged armor
@@ -73,6 +117,7 @@ public sealed class FisLayoutTests
             <tag keyword="Armor" icon="M8r.Armor" />
             <tag keyword="VaultSuit" icon="M8r.VaultSuit" />
             <tag keyword="LegL" icon="M8r.LegL" />
+            <tag keyword="SetLeather" icon="M8r.SetLeather" />
           </tags>
         </TagConfiguration>
         """;
@@ -82,7 +127,7 @@ public sealed class FisLayoutTests
         <TagCategories>
           <taggroups>
             <taggroup id="pistols" name="«Pistols»" tags="Pistol" />
-            <taggroup id="armors" name="«Armor»" tags="Armor,VaultSuit,LegL" />
+            <taggroup id="armors" name="«Armor»" tags="Armor,VaultSuit,SetLeather,LegL" />
           </taggroups>
           <container>
             <tab id="con_weapons" src="WEAPONS" name="«Weapons»" taggroups="pistols" />

@@ -33,6 +33,10 @@ internal static class TraitTree
     public static TraitListViewModel? ListNamed(TraitsViewModel traits, string name) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitListViewModel>().FirstOrDefault(l => l.Name == name);
 
+    /// <returns>The first pair of slot dropdowns anywhere in the panel's layouts.</returns>
+    public static TraitPairViewModel? FirstPair(TraitsViewModel traits) =>
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitPairViewModel>().FirstOrDefault();
+
     private static IEnumerable<TraitNodeViewModel> Nodes(TraitNodeViewModel? node) => node switch
     {
         null => [],

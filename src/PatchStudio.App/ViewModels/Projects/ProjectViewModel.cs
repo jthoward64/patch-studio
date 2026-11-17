@@ -197,7 +197,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         string[] problems =
         [
             .. session.Patchers.Failures.Select(f => Formats.Format(Formats.PatchersFailed, f.Patcher.Name, f.Error.Message)),
-            .. session.BaselineProblems.Select(p => Formats.Format(Formats.BaselineProblems, p.Layer, p.Problems.Count)),
+            .. session.BaselineProblems.Select(p => Formats.Format(Formats.BaselineProblems, p.Layer, string.Join("; ", p.Problems))),
             .. replay.Problems,
         ];
         Problems = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length, string.Join("; ", problems));

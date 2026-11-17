@@ -352,6 +352,6 @@
     <value>Include runtime frameworks</value>
   </data>
   <data name="BaselineProblems" xml:space="preserve">
-    <value>{0}: {1} rule lines not reproduced</value>
+    <value>{0} rules not reproduced: {1}</value>
   </data>
 </root>

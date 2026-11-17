@@ -405,6 +405,12 @@
   <data name="PanelInspector" xml:space="preserve">
     <value>Inspector</value>
   </data>
+  <data name="PanelPreviews" xml:space="preserve">
+    <value>Previews</value>
+  </data>
+  <data name="PreviewsNone" xml:space="preserve">
+    <value>No installed patcher shows how a mod presents this record.</value>
+  </data>
   <data name="MenuResetLayout" xml:space="preserve">
     <value>Reset panel layout</value>
   </data>

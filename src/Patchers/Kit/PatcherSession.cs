@@ -10,7 +10,8 @@ public sealed class PatcherSession(
     IReadOnlyList<ITrait> traits,
     IReadOnlyList<IRecipe>? recipes = null,
     IReadOnlyList<IWriter>? writers = null,
-    IReadOnlyList<IRuntimeLayer>? runtimeLayers = null) : IPatcherSession
+    IReadOnlyList<IRuntimeLayer>? runtimeLayers = null,
+    IReadOnlyList<IRecordPreview>? previews = null) : IPatcherSession
 {
     public IReadOnlyList<ITrait> Traits => traits;
 
@@ -19,4 +20,6 @@ public sealed class PatcherSession(
     public IReadOnlyList<IWriter> Writers => writers ?? [];
 
     public IReadOnlyList<IRuntimeLayer> RuntimeLayers => runtimeLayers ?? [];
+
+    public IReadOnlyList<IRecordPreview> Previews => previews ?? [];
 }

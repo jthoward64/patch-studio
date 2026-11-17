@@ -17,4 +17,7 @@ public interface IPatcherSession
 
     /// <summary>What runtime frameworks do to records from the rule files installed.</summary>
     IReadOnlyList<IRuntimeLayer> RuntimeLayers => [];
+
+    /// <summary>How mods will show records in game.</summary>
+    IReadOnlyList<IRecordPreview> Previews => [];
 }

@@ -1,0 +1,43 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PatchStudio.ViewModels.Previews"
+             xmlns:core="using:PatchStudio.Core.Patching"
+             xmlns:contract="using:PatchStudio.Contract"
+             x:Class="PatchStudio.Views.Previews.PreviewsView"
+             x:DataType="vm:PreviewsViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="16">
+      <TextBlock Text="{Binding Message}" Opacity="0.6" TextWrapping="Wrap"
+                 IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ItemsControl ItemsSource="{Binding Previews}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="core:ShownPreview">
+            <StackPanel Spacing="6" Margin="0,0,0,16">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+              <SelectableTextBlock Text="{Binding Error}" TextWrapping="Wrap"
+                                   IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="contract:PreviewRow">
+                    <Grid ColumnDefinitions="160,*" Margin="0,2">
+                      <TextBlock Text="{Binding Label}" Opacity="0.7" />
+                      <StackPanel Grid.Column="1">
+                        <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Source}" Opacity="0.55" FontSize="12" TextWrapping="Wrap"
+                                   IsVisible="{Binding Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

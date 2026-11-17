@@ -125,12 +125,7 @@ public sealed class ProjectSession
     /// <param name="editsName">The name of the Edits layer.</param>
     public IReadOnlyList<(string Name, IMajorRecordGetter Record)> Layers(FormKey record, string runtimeName, string editsName)
     {
-        IRecordContext? context;
-        lock (_lock)
-        {
-            context = _contexts.GetValueOrDefault(record);
-        }
-        if (context is null)
+        if (Known(record) is not { } context)
         {
             return [];
         }
@@ -148,6 +143,27 @@ public sealed class ProjectSession
         return layers;
     }
 
+    /// <summary>How mods show the record once runtime frameworks and the project's Edits apply; previews that show nothing are left out.</summary>
+    /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
+    public IReadOnlyList<ShownPreview> Previews(FormKey record)
+    {
+        if (Known(record) is not { } context)
+        {
+            return [];
+        }
+        var effective = EffectiveRecord.Of(context, [.. Baseline(context), .. Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit)]);
+        var shown = new List<ShownPreview>();
+        foreach (var preview in Patchers.Previews)
+        {
+            var rows = Untrusted.Try(() => preview.Show(context, effective), out var error);
+            if (error is not null || rows is { Count: > 0 })
+            {
+                shown.Add(new ShownPreview(preview.Info.Name, rows ?? [], error?.Message));
+            }
+        }
+        return shown;
+    }
+
     public ExportPlan Plan(ExportPreset preset) => ExportPlan.Make(Replay.Edits, ExportPlan.WritersFor(preset, Writers), KnownRecords());
 
     /// <summary>Planned plugin Edits that runtime frameworks undo in game.</summary>
@@ -161,6 +177,14 @@ public sealed class ProjectSession
 
     private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record) =>
         _baseline.GetOrAdd(record.FormKey, _ => [.. Patchers.RuntimeLayers.SelectMany(l => Untrusted.Try(() => l.Expand(record).ToList()) ?? [])]);
+
+    private IRecordContext? Known(FormKey record)
+    {
+        lock (_lock)
+        {
+            return _contexts.GetValueOrDefault(record);
+        }
+    }
 
     private RecordKind Kind(string name) => Records.Kinds.Single(k => k.Name == name);
 
@@ -204,3 +228,8 @@ public sealed class ProjectSession
         }
     }
 }
+
+/// <param name="Name">The preview's name.</param>
+/// <param name="Rows">What it shows.</param>
+/// <param name="Error">Why it failed, when it did.</param>
+public sealed record ShownPreview(string Name, IReadOnlyList<PreviewRow> Rows, string? Error);

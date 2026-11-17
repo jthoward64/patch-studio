@@ -18,3 +18,6 @@ internal sealed class EditPanel : Tool;
 
 /// <summary>The focused record's fields across its layers.</summary>
 internal sealed class InspectorPanel : Tool;
+
+/// <summary>How installed mods show the focused record.</summary>
+internal sealed class PreviewsPanel : Tool;

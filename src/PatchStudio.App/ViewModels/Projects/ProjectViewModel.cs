@@ -16,6 +16,7 @@ using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Editing;
 using PatchStudio.ViewModels.Inspection;
+using PatchStudio.ViewModels.Previews;
 using PatchStudio.ViewModels.Traits;
 using ReactiveUI.Reactive;
 
@@ -58,13 +59,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var kinds = RecordKinds.For(game);
             Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync);
             Inspector = new InspectorViewModel(InspectAsync);
+            Previews = new PreviewsViewModel(PreviewAsync);
             Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe());
             Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
             _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => Editor.HasSelection = rows.Count > 0));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
                 .Where(row => row is not null && Records.Kind is not null)
-                .Subscribe(row => Inspector.Show(Records.Kind!, row!.Record)));
+                .Subscribe(row =>
+                {
+                    Inspector.Show(Records.Kind!, row!.Record);
+                    Previews!.Show(Records.Kind!, row.Record);
+                }));
             var states = Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
@@ -184,6 +190,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <summary>The selected record's fields; null when the modlist cannot be read.</summary>
     public InspectorViewModel? Inspector { get; }
 
+    /// <summary>How mods show the selected record; null when the modlist cannot be read.</summary>
+    public PreviewsViewModel? Previews { get; }
+
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
     public TraitsViewModel? Traits { get; }
 
@@ -196,6 +205,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         _changed.Dispose();
         Traits?.Dispose();
         Inspector?.Dispose();
+        Previews?.Dispose();
         Records?.Dispose();
     }
 
@@ -299,6 +309,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             session.Contexts(kind, [record]);
             return RecordInspector.Read(
                 session.Records.Data, kind, record, session.Layers(record.FormKey, Strings.RuntimeLayer, Strings.EditsLayer), session.Modlist.KeywordEditorId);
+        }).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<ShownPreview>> PreviewAsync(RecordKind kind, RecordSummary record)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        return await Task.Run(() =>
+        {
+            session.Contexts(kind, [record]);
+            return session.Previews(record.FormKey);
         }).ConfigureAwait(false);
     }
 

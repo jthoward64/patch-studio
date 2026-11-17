@@ -11,11 +11,11 @@ using PatchStudio.Views.Projects.Panels;
 
 namespace PatchStudio.Views.Projects;
 
-/// <summary>A project's panels: the record list as a document, Traits and editing beside it, the inspector below them.</summary>
+/// <summary>A project's panels: the record list as a document, Traits and editing beside it, the inspector and previews below them.</summary>
 internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
 {
     /// <summary>The panels by id, as layouts name them.</summary>
-    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Edit", "Inspector"];
+    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Edit", "Inspector", "Previews"];
 
     /// <summary>A new panel; null for an id no panel has.</summary>
     public static IDockable? Panel(string id) => id switch
@@ -24,6 +24,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         "Traits" => new TraitsPanel { Id = id, Title = Strings.TraitsTitle, CanClose = false },
         "Edit" => new EditPanel { Id = id, Title = Strings.EditTitle, CanClose = false },
         "Inspector" => new InspectorPanel { Id = id, Title = Strings.PanelInspector, CanClose = false },
+        "Previews" => new PreviewsPanel { Id = id, Title = Strings.PanelPreviews, CanClose = false },
         _ => null,
     };
 
@@ -46,8 +47,9 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         var traits = Panel("Traits")!;
         var edit = Panel("Edit")!;
         var inspector = Panel("Inspector")!;
+        var previews = Panel("Previews")!;
         var actions = new ToolDock { Id = "Actions", Proportion = 0.6, VisibleDockables = CreateList(traits, edit), ActiveDockable = traits };
-        var details = new ToolDock { Id = "Details", Proportion = 0.4, VisibleDockables = CreateList(inspector), ActiveDockable = inspector };
+        var details = new ToolDock { Id = "Details", Proportion = 0.4, VisibleDockables = CreateList(inspector, previews), ActiveDockable = inspector };
         var side = new ProportionalDock
         {
             Id = "Side",
@@ -77,6 +79,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
                 TraitsPanel => project.Traits,
                 EditPanel => project.Editor,
                 InspectorPanel => project.Inspector,
+                PreviewsPanel => project.Previews,
                 _ => dockable.Context,
             };
         }

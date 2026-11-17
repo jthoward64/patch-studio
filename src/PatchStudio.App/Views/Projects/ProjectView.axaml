@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:vm="using:PatchStudio.ViewModels.Projects"
              xmlns:dock="using:Dock.Avalonia.Controls"
              xmlns:panels="using:PatchStudio.Views.Projects.Panels"
+             xmlns:pv="using:PatchStudio.Views.Previews"
              xmlns:v="using:PatchStudio.Views.Projects"
              xmlns:tv="using:PatchStudio.Views.Traits"
              xmlns:ev="using:PatchStudio.Views.Editing"
@@ -43,6 +44,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <DataTemplate DataType="panels:TraitsPanel"><tv:TraitsView DataContext="{Binding Context}" /></DataTemplate>
           <DataTemplate DataType="panels:EditPanel"><ev:ManualEditView DataContext="{Binding Context}" /></DataTemplate>
           <DataTemplate DataType="panels:InspectorPanel"><iv:InspectorView DataContext="{Binding Context}" /></DataTemplate>
+          <DataTemplate DataType="panels:PreviewsPanel"><pv:PreviewsView DataContext="{Binding Context}" /></DataTemplate>
         </dock:DockControl.DataTemplates>
       </dock:DockControl>
     </DockPanel>

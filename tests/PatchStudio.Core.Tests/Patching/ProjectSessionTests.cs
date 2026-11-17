@@ -62,24 +62,59 @@ public sealed class ProjectSessionTests
     public void WarnsOfRuntimeConflictsWhenTheBaselineIsHidden()
     {
         using var tree = new TempTree();
-        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var keyword = new KeywordForm(master.Keywords.AddNew("Hooded").FormKey);
         var hood = master.Armors.AddNew("Hood");
-        hood.Name = "Hood";
-        tree.Dir($"{mods}/Base");
-        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
-        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var layer = new FakeLayer(r => [new AddKeyword(r.FormKey, keyword)]);
-        var session = new ProjectSession(data, new Project(Guid.Empty, []), [new FakePatcher("t", [], layers: [layer])]);
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
-        session.Contexts(armor, session.Records.Catalog(armor).Records);
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
         session.Do([new AddManualEdit(new RemoveKeyword(hood.FormKey, keyword))]);
 
         session.UseBaseline = false;
 
         session.RuntimeConflicts(session.Plan(ExportPresets.Plugin)).ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void PreviewsSeeTheProjectsEditsAndReportFailures()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        hood.Name = "Hood";
+        IRecordPreview[] previews =
+        [
+            new FakePreview("Names", (_, e) => [new PreviewRow("Name", e.Name ?? "")]),
+            new FakePreview("Silent", (_, _) => []),
+            new FakePreview("Broken", (_, _) => throw new InvalidOperationException("bad")),
+        ];
+        var session = Open(tree, master, new FakePatcher("t", [], previews: previews));
+        session.Do([new AddManualEdit(new SetName(hood.FormKey, "Cowl"))]);
+
+        var shown = session.Previews(hood.FormKey);
+
+        shown.Select(p => (p.Name, p.Error)).ShouldBe([("Names", null), ("Broken", "bad")]);
+        shown[0].Rows.ShouldBe([new PreviewRow("Name", "Cowl")]);
+    }
+
+    // writes the master, opens it as the only plugin and reads its armors
+    private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher)
+    {
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
+        var session = new ProjectSession(data, new Project(Guid.Empty, []), [patcher]);
+        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        session.Contexts(armor, session.Records.Catalog(armor).Records);
+        return session;
+    }
+
+    private sealed class FakePreview(string name, Func<IRecordContext, EffectiveRecord, IReadOnlyList<PreviewRow>> show) : IRecordPreview
+    {
+        public PreviewInfo Info { get; } = new(name);
+
+        public IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective) => show(record, effective);
     }
 
     private sealed class FakeLayer(Func<IRecordContext, IEnumerable<Edit>> expand) : IRuntimeLayer

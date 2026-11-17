@@ -26,8 +26,12 @@ internal sealed class FakeRecipe(string name, Func<IRecordContext, IEnumerable<s
     public IEnumerable<string> TraitsFor(IRecordContext record) => traits(record);
 }
 
-internal sealed class FakePatcher(string id, IReadOnlyList<ITrait> traits, IReadOnlyList<IRecipe>? recipes = null, IReadOnlyList<IRuntimeLayer>? layers = null)
-    : IPatcher, IPatcherSession
+internal sealed class FakePatcher(
+    string id,
+    IReadOnlyList<ITrait> traits,
+    IReadOnlyList<IRecipe>? recipes = null,
+    IReadOnlyList<IRuntimeLayer>? layers = null,
+    IReadOnlyList<IRecordPreview>? previews = null) : IPatcher, IPatcherSession
 {
     public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
 
@@ -36,6 +40,8 @@ internal sealed class FakePatcher(string id, IReadOnlyList<ITrait> traits, IRead
     public IReadOnlyList<IRecipe> Recipes => recipes ?? [];
 
     public IReadOnlyList<IRuntimeLayer> RuntimeLayers => layers ?? [];
+
+    public IReadOnlyList<IRecordPreview> Previews => previews ?? [];
 
     public IPatcherSession? Open(IModlistContext modlist) => this;
 }

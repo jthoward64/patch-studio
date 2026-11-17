@@ -102,6 +102,16 @@ SPDX-License-Identifier: GPL-3.0-only
         </ItemsControl>
       </StackPanel>
     </DataTemplate>
+    <DataTemplate DataType="vm:RecordFieldViewModel">
+      <DockPanel IsVisible="{Binding Applies}">
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="120" />
+        <TextBox Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{Binding Label}">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding Commit}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+      </DockPanel>
+    </DataTemplate>
     <DataTemplate DataType="lvm:TraitSidecarViewModel">
       <Button Content="{Binding Label}" Command="{Binding Pick}" ToolTip.Tip="{Binding Description}" Margin="4,0,0,0" />
     </DataTemplate>
@@ -251,12 +261,25 @@ SPDX-License-Identifier: GPL-3.0-only
         </ItemsControl>
       </ScrollViewer>
     </StackPanel>
-    <Panel>
-      <TextBlock Text="{x:Static res:Strings.TraitsEmpty}" Opacity="0.6" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center"
-                 TextAlignment="Center" IsVisible="{Binding Empty}" />
-      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <Panel>
-          <ItemsControl ItemsSource="{Binding Layouts}" IsVisible="{Binding !Searching}">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <StackPanel IsVisible="{Binding !Searching}">
+          <StackPanel Spacing="6" Margin="0,0,0,12" IsVisible="{Binding Record.HasSelection}">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.EditClear}" Command="{Binding Record.Clear}" />
+              <TextBlock Text="{x:Static res:Strings.TraitsRecord}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+            <ContentControl Content="{Binding Record.Name}" />
+            <ContentControl Content="{Binding Record.Prefix}" />
+            <ContentControl Content="{Binding Record.Suffix}" />
+            <ItemsControl ItemsSource="{Binding Record.Numbers}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <TextBlock Classes="warning" Text="{Binding Record.Message}" IsVisible="{Binding Record.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding Layouts}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="lvm:TraitLayoutViewModel">
                 <StackPanel Margin="0,0,0,12" Spacing="4">
@@ -266,7 +289,10 @@ SPDX-License-Identifier: GPL-3.0-only
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding Searching}">
+        </StackPanel>
+        <TextBlock Text="{x:Static res:Strings.TraitsEmpty}" Opacity="0.6" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"
+                   Margin="0,24,0,0" IsVisible="{Binding Empty}" />
+        <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding Searching}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:TraitGroupViewModel">
                 <StackPanel Margin="0,0,0,8" Spacing="2">
@@ -286,8 +312,7 @@ SPDX-License-Identifier: GPL-3.0-only
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-        </Panel>
-      </ScrollViewer>
-    </Panel>
+      </StackPanel>
+    </ScrollViewer>
   </DockPanel>
 </UserControl>

@@ -1,0 +1,109 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Globalization;
+using System.Reactive;
+using System.Reactive.Linq;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
+using PatchStudio.Resources;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Traits;
+
+/// <summary>The name, name tags and fields the user sets by hand on the selected records.</summary>
+internal sealed class RecordFieldsViewModel : ReactiveObject
+{
+    private readonly Func<ManualChange, Task<int>> _change;
+    private readonly List<(RecordField Kind, RecordFieldViewModel Field)> _numbers = [];
+
+    /// <param name="change">Makes a change to the selection as one undo step; returns how many Edits no writer could express.</param>
+    /// <param name="clear">Takes back the selection's manual Edits.</param>
+    public RecordFieldsViewModel(Func<ManualChange, Task<int>> change, Func<Task> clear)
+    {
+        _change = change;
+        Name = new(Strings.EditName, text => ChangeAsync((r, p, w) => ManualEdits.SetName(r, p, text, w)));
+        Prefix = new(Strings.EditPrefix, text => ChangeAsync((r, p, w) => ManualEdits.SetTag(r, p, NameTagPosition.Prefix, text, w)));
+        Suffix = new(Strings.EditSuffix, text => ChangeAsync((r, p, w) => ManualEdits.SetTag(r, p, NameTagPosition.Suffix, text, w)));
+        Numbers =
+        [
+            Number(RecordField.Weight, Strings.EditWeight),
+            Number(RecordField.Value, Strings.EditValue),
+            Number(RecordField.ArmorRating, Strings.EditArmorRating),
+            Number(RecordField.Damage, Strings.EditDamage),
+        ];
+        Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasSelection));
+        Observable.Merge([Clear.ThrownExceptions, .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
+            .Subscribe(e => Message = e.Message);
+    }
+
+    public bool HasSelection
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public RecordFieldViewModel Name { get; }
+
+    public RecordFieldViewModel Prefix { get; }
+
+    public RecordFieldViewModel Suffix { get; }
+
+    /// <summary>Weight, value, armor rating and damage.</summary>
+    public IReadOnlyList<RecordFieldViewModel> Numbers { get; }
+
+    /// <summary>Why the last change was not, or not wholly, made.</summary>
+    public string? Message
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public ReactiveCommand<Unit, Unit> Clear { get; }
+
+    /// <param name="state">What the selected records hold.</param>
+    /// <param name="selected">Whether any are selected.</param>
+    public void Show(ManualState state, bool selected)
+    {
+        HasSelection = selected;
+        Name.Show(selected, Only(state.Names), state.Names.Count > 1);
+        Prefix.Show(selected, Only(state.Prefixes), state.Prefixes.Count > 1);
+        Suffix.Show(selected, Only(state.Suffixes), state.Suffixes.Count > 1);
+        foreach (var (kind, field) in _numbers)
+        {
+            var values = state.Fields.GetValueOrDefault(kind);
+            field.Show(values is not null, values is { Count: 1 } ? Format(values.Single()) : null, values is { Count: > 1 });
+        }
+    }
+
+    private RecordFieldViewModel Number(RecordField kind, string label)
+    {
+        var field = new RecordFieldViewModel(label, text =>
+        {
+            if (text is null)
+            {
+                return ChangeAsync((r, p, w) => ManualEdits.SetField(r, p, kind, null, w));
+            }
+            if (!double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value))
+            {
+                Message = Formats.Format(Formats.EditInvalidNumber, label);
+                return Task.FromResult(false);
+            }
+            return ChangeAsync((r, p, w) => ManualEdits.SetField(r, p, kind, value, w));
+        });
+        _numbers.Add((kind, field));
+        return field;
+    }
+
+    private async Task<bool> ChangeAsync(ManualChange change)
+    {
+        var skipped = await _change(change).ConfigureAwait(true);
+        Message = skipped > 0 ? Formats.Format(Formats.EditSkipped, skipped) : null;
+        return true;
+    }
+
+    private static string? Only(IReadOnlySet<string?> values) => values.Count == 1 ? values.Single() : null;
+
+    // plugins store floats, so seven digits leave out their rounding noise
+    private static string Format(double value) => value.ToString("G7", CultureInfo.CurrentCulture);
+}

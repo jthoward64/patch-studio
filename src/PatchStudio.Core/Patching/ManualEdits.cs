@@ -1,71 +1,88 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Import;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>What the user asks to change on the selected records; null or empty parts change nothing.</summary>
-/// <param name="Name">A new name.</param>
-/// <param name="Prefix">A tag before the name.</param>
-/// <param name="Suffix">A tag after the name.</param>
-/// <param name="Fields">Fields to set.</param>
-public sealed record EditRequest(string? Name, string? Prefix, string? Suffix, IReadOnlyDictionary<RecordField, double> Fields);
-
-/// <param name="Actions">One manual Edit action per Edit some writer can express.</param>
+/// <param name="Actions">The manual Edits taken back and added, as one undo step.</param>
 /// <param name="Skipped">Edits left out because no installed writer can express them on that record.</param>
 public sealed record ManualEditStep(IReadOnlyList<ProjectAction> Actions, int Skipped);
 
 public static class ManualEdits
 {
-    /// <param name="records">The selected records.</param>
-    /// <param name="request">The changes.</param>
-    /// <param name="writers">The installed writers.</param>
-    public static ManualEditStep For(IReadOnlyList<IRecordContext> records, EditRequest request, IReadOnlyList<IWriter> writers)
+    /// <summary>What the records hold once the project's Edits apply.</summary>
+    /// <param name="records">The selected records, as the load order leaves them.</param>
+    /// <param name="replay">The project's Edits.</param>
+    /// <param name="release">The game, for reading fields.</param>
+    public static ManualState State(IReadOnlyList<IRecordContext> records, ReplayResult replay, GameRelease release)
     {
-        var actions = new List<ProjectAction>();
-        var skipped = 0;
-        foreach (var record in records)
+        var reader = RecordReaders.For(release);
+        var edits = replay.Edits.ToLookup(e => e.Edit.Target);
+        string? Tag(FormKey record, NameTagPosition position) =>
+            edits[record].Where(e => e.Origin is ManualOrigin).Select(e => e.Edit).OfType<AddNameTag>().LastOrDefault(t => t.Position == position)?.Text;
+        var fields = new Dictionary<RecordField, IReadOnlySet<double>>();
+        foreach (var field in Enum.GetValues<RecordField>())
         {
-            foreach (var edit in Edits(record.FormKey, request))
+            var values = records.Where(r => reader.Get(r.Record, field) is not null)
+                .Select(r => edits[r.FormKey].Select(e => e.Edit).OfType<SetField>().LastOrDefault(f => f.Field == field)?.Value ?? reader.Get(r.Record, field)!.Value)
+                .ToHashSet();
+            if (values.Count > 0)
             {
-                if (writers.Any(w => Untrusted.Try(() => w.CanExpress(edit, record) ? w : null) is not null))
-                {
-                    actions.Add(new AddManualEdit(edit));
-                }
-                else
-                {
-                    skipped++;
-                }
+                fields[field] = values;
             }
         }
-        return new ManualEditStep(actions, skipped);
+        return new ManualState(
+            records.Select(r => edits[r.FormKey].Select(e => e.Edit).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
+            records.Select(r => Tag(r.FormKey, NameTagPosition.Prefix)).ToHashSet(),
+            records.Select(r => Tag(r.FormKey, NameTagPosition.Suffix)).ToHashSet(),
+            fields);
     }
+
+    /// <summary>Gives the records a name in place of their manual one; null takes the manual one back.</summary>
+    public static ManualEditStep SetName(IReadOnlyList<IRecordContext> records, ReplayResult replay, string? name, IReadOnlyList<IWriter> writers) =>
+        Replace(records, replay, e => e is SetName, r => name is null ? null : new SetName(r, name), writers);
+
+    /// <summary>Gives the records a tag on one side of the name in place of their manual one; null takes the manual one back.</summary>
+    public static ManualEditStep SetTag(
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, NameTagPosition position, string? text, IReadOnlyList<IWriter> writers) =>
+        Replace(records, replay, e => e is AddNameTag tag && tag.Position == position, r => text is null ? null : new AddNameTag(r, position, text), writers);
+
+    /// <summary>Sets a field on the records in place of their manual value; null takes the manual value back.</summary>
+    public static ManualEditStep SetField(
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordField field, double? value, IReadOnlyList<IWriter> writers) =>
+        Replace(records, replay, e => e is SetField set && set.Field == field, r => value is { } v ? new SetField(r, field, v) : null, writers);
 
     /// <summary>Takes back every manual Edit on the records.</summary>
     public static IReadOnlyList<ProjectAction> Clear(ReplayResult replay, IReadOnlySet<FormKey> records) =>
         [.. replay.Edits.Where(e => e.Origin is ManualOrigin && records.Contains(e.Edit.Target)).Select(e => new RemoveManualEdit(e.Edit))];
 
-    private static IEnumerable<Edit> Edits(FormKey record, EditRequest request)
+    // a record no writer can express the new Edit on keeps its old ones
+    private static ManualEditStep Replace(
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, Func<Edit, bool> same, Func<FormKey, Edit?> make, IReadOnlyList<IWriter> writers)
     {
-        if (request.Name is { Length: > 0 } name)
+        var manual = replay.Edits.Where(e => e.Origin is ManualOrigin && same(e.Edit)).Select(e => e.Edit).ToLookup(e => e.Target);
+        var actions = new List<ProjectAction>();
+        var skipped = 0;
+        foreach (var record in records)
         {
-            yield return new SetName(record, name);
+            var edit = make(record.FormKey);
+            if (edit is not null && !writers.Any(w => Untrusted.Try(() => w.CanExpress(edit, record) ? w : null) is not null))
+            {
+                skipped++;
+                continue;
+            }
+            actions.AddRange(manual[record.FormKey].Select(e => new RemoveManualEdit(e)));
+            if (edit is not null)
+            {
+                actions.Add(new AddManualEdit(edit));
+            }
         }
-        if (request.Prefix is { Length: > 0 } prefix)
-        {
-            yield return new AddNameTag(record, NameTagPosition.Prefix, prefix);
-        }
-        if (request.Suffix is { Length: > 0 } suffix)
-        {
-            yield return new AddNameTag(record, NameTagPosition.Suffix, suffix);
-        }
-        foreach (var (field, value) in request.Fields)
-        {
-            yield return new SetField(record, field, value);
-        }
+        return new ManualEditStep(actions, skipped);
     }
 }

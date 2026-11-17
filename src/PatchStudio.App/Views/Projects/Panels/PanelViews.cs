@@ -5,7 +5,6 @@ using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Dock.Model.Core;
-using PatchStudio.Views.Editing;
 using PatchStudio.Views.Inspection;
 using PatchStudio.Views.Models;
 using PatchStudio.Views.Previews;
@@ -21,7 +20,7 @@ namespace PatchStudio.Views.Projects.Panels;
 [SuppressMessage("Performance", "CA1812", Justification = "Created by ProjectView.axaml")]
 internal sealed class PanelViews : IDataTemplate
 {
-    public bool Match(object? data) => data is RecordsPanel or TraitsPanel or EditPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel;
+    public bool Match(object? data) => data is RecordsPanel or TraitsPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel;
 
     public Control? Build(object? param)
     {
@@ -29,7 +28,6 @@ internal sealed class PanelViews : IDataTemplate
         {
             RecordsPanel records => new RecordListView(records),
             TraitsPanel => new TraitsView(),
-            EditPanel => new ManualEditView(),
             InspectorPanel => new InspectorView(),
             PreviewsPanel => new PreviewsView(),
             ModelPanel => new ModelView(),

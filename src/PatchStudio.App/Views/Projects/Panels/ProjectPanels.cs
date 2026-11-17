@@ -29,9 +29,6 @@ internal sealed class RecordsPanel : PanelTool
 /// <summary>The Traits and suggestions for the selection.</summary>
 internal sealed class TraitsPanel : PanelTool;
 
-/// <summary>Direct changes to the selection.</summary>
-internal sealed class EditPanel : PanelTool;
-
 /// <summary>The focused record's fields across its layers.</summary>
 internal sealed class InspectorPanel : PanelTool;
 

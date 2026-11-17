@@ -243,6 +243,9 @@
   <data name="TraitsFilter" xml:space="preserve">
     <value>Filter Traits</value>
   </data>
+  <data name="TraitsRecord" xml:space="preserve">
+    <value>Record</value>
+  </data>
   <data name="TraitsEmpty" xml:space="preserve">
     <value>Select records to see the Traits that apply to them.</value>
   </data>
@@ -297,11 +300,8 @@
   <data name="PatchersFailed" xml:space="preserve">
     <value>{0} patchers failed to open: {1}</value>
   </data>
-  <data name="EditTitle" xml:space="preserve">
-    <value>Edit</value>
-  </data>
   <data name="EditName" xml:space="preserve">
-    <value>New name</value>
+    <value>Name</value>
   </data>
   <data name="EditPrefix" xml:space="preserve">
     <value>Name prefix</value>
@@ -321,9 +321,6 @@
   <data name="EditDamage" xml:space="preserve">
     <value>Damage</value>
   </data>
-  <data name="EditApply" xml:space="preserve">
-    <value>Apply to selection</value>
-  </data>
   <data name="EditClear" xml:space="preserve">
     <value>Remove manual edits</value>
   </data>
@@ -332,9 +329,6 @@
   </data>
   <data name="EditInvalidNumber" xml:space="preserve">
     <value>{0}: not a number</value>
-  </data>
-  <data name="EditHint" xml:space="preserve">
-    <value>Changes apply to every selected record; empty fields change nothing.</value>
   </data>
   <data name="RuntimeLayer" xml:space="preserve">
     <value>Runtime</value>

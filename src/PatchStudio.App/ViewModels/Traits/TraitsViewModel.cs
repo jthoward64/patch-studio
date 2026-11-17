@@ -33,13 +33,16 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
 
     /// <param name="act">Records project actions as one undo step.</param>
     /// <param name="files">Reads icons.</param>
-    public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act, IconFiles files)
+    /// <param name="record">The fields set by hand, shown above the Traits.</param>
+    public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act, IconFiles files, RecordFieldsViewModel record)
     {
-        (_act, _files) = (act, files);
+        (_act, _files, Record) = (act, files, record);
         _search = this.WhenAnyValue(t => t.Search).Throttle(TimeSpan.FromMilliseconds(200))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ => Rebuild());
     }
+
+    public RecordFieldsViewModel Record { get; }
 
     public string Search
     {
@@ -84,6 +87,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     public void Show(TraitSelection selection, int selected)
     {
         Summary = selected == 0 ? null : Formats.Format(Formats.TraitsSelection, selected);
+        Record.Show(selection.Manual, selected > 0);
         var records = selection.Records.Select(r => r.FormKey).ToList();
         if (!records.SequenceEqual(_records))
         {

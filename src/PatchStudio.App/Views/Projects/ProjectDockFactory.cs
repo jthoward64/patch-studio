@@ -15,14 +15,13 @@ namespace PatchStudio.Views.Projects;
 internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
 {
     /// <summary>The panels by id, as layouts name them.</summary>
-    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Edit", "Inspector", "Previews", "Model", "Mesh3D", "Texture"];
+    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Inspector", "Previews", "Model", "Mesh3D", "Texture"];
 
     /// <summary>A new panel; null for an id no panel has.</summary>
     public static IDockable? Panel(string id) => id switch
     {
         "Records" => new RecordsPanel { Id = id, Title = Strings.PanelRecords, CanClose = false },
         "Traits" => new TraitsPanel { Id = id, Title = Strings.TraitsTitle, CanClose = false },
-        "Edit" => new EditPanel { Id = id, Title = Strings.EditTitle, CanClose = false },
         "Inspector" => new InspectorPanel { Id = id, Title = Strings.PanelInspector, CanClose = false },
         "Previews" => new PreviewsPanel { Id = id, Title = Strings.PanelPreviews, CanClose = false },
         "Model" => new ModelPanel { Id = id, Title = Strings.PanelModel, CanClose = false },
@@ -64,7 +63,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             VisibleDockables = CreateList(inspector, Panel("Previews")!, Panel("Model")!, Panel("Mesh3D")!, Panel("Texture")!),
             ActiveDockable = inspector,
         };
-        var actions = new ToolDock { Id = "Actions", Proportion = 0.35, VisibleDockables = CreateList(traits, Panel("Edit")!), ActiveDockable = traits };
+        var actions = new ToolDock { Id = "Actions", Proportion = 0.35, VisibleDockables = CreateList(traits), ActiveDockable = traits };
         var top = new ProportionalDock
         {
             Id = "Top",
@@ -90,7 +89,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         var traits = Panel("Traits")!;
         var inspector = Panel("Inspector")!;
         var recordDock = new ToolDock { Id = "RecordList", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.4 };
-        var actions = new ToolDock { Id = "Actions", Proportion = 0.3, VisibleDockables = CreateList(traits, Panel("Edit")!), ActiveDockable = traits };
+        var actions = new ToolDock { Id = "Actions", Proportion = 0.3, VisibleDockables = CreateList(traits), ActiveDockable = traits };
         var details = new ToolDock { Id = "Details", Proportion = 0.3, VisibleDockables = CreateList(inspector, Panel("Previews")!, Panel("Model")!, Panel("Mesh3D")!, Panel("Texture")!), ActiveDockable = inspector };
         return Root(new ProportionalDock
         {
@@ -111,7 +110,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         {
             Id = "Tools",
             Proportion = 0.32,
-            VisibleDockables = CreateList(traits, Panel("Edit")!, Panel("Inspector")!, Panel("Previews")!, Panel("Model")!, Panel("Mesh3D")!, Panel("Texture")!),
+            VisibleDockables = CreateList(traits, Panel("Inspector")!, Panel("Previews")!, Panel("Model")!, Panel("Mesh3D")!, Panel("Texture")!),
             ActiveDockable = traits,
         };
         return Root(new ProportionalDock
@@ -133,7 +132,6 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             {
                 RecordsPanel => project.Records,
                 TraitsPanel => project.Traits,
-                EditPanel => project.Editor,
                 InspectorPanel => project.Inspector,
                 PreviewsPanel => project.Previews,
                 ModelPanel => project.Model,

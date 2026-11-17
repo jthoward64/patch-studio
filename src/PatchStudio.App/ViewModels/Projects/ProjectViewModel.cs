@@ -20,7 +20,6 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
-using PatchStudio.ViewModels.Editing;
 using PatchStudio.ViewModels.Inspection;
 using PatchStudio.ViewModels.Models;
 using PatchStudio.ViewModels.Previews;
@@ -75,9 +74,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
             Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, RaysAsync);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
-            Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe(), icons);
-            Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
-            _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => Editor.HasSelection = rows.Count > 0));
+            Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe(), icons, new RecordFieldsViewModel(ManualAsync, ClearEditsAsync));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
                 .Where(row => row is not null && Records.Kind is not null)
@@ -242,9 +239,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
     public TraitsViewModel? Traits { get; }
 
-    /// <summary>Direct changes to the selected records; null when the modlist cannot be read.</summary>
-    public ManualEditViewModel? Editor { get; }
-
     public void Dispose()
     {
         _disposed = true;
@@ -322,11 +316,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return joined.Length == 0 ? null : joined;
     }
 
-    private async Task<int> ApplyEditsAsync(EditRequest request)
+    private async Task<int> ManualAsync(ManualChange change)
     {
         var (session, kind, rows) = (Session!, Records!.Kind!, Records.SelectedRows);
-        var step = await Task.Run(() => ManualEdits.For(session.Contexts(kind, rows.Select(r => r.Record)), request, session.Writers)).ConfigureAwait(true);
-        await Act.Execute(step.Actions);
+        var step = await Task.Run(() => change(session.Contexts(kind, rows.Select(r => r.Record)), session.Replay, session.Writers)).ConfigureAwait(true);
+        if (step.Actions.Count > 0)
+        {
+            await Act.Execute(step.Actions);
+        }
         return step.Skipped;
     }
 
@@ -352,7 +349,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return await Task.Run(() =>
         {
             var records = session.Contexts(kind, rows.Select(r => r.Record));
-            return new TraitSelection(TraitStates.For(session.Patchers, session.Replay, records, session.Modlist, session.Baseline), session.Patchers.Layouts, records);
+            var replay = session.Replay;
+            return new TraitSelection(
+                TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline), session.Patchers.Layouts, records,
+                ManualEdits.State(records, replay, session.Modlist.Release));
         }).ConfigureAwait(false);
     }
 

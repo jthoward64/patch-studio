@@ -37,9 +37,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
         SaveProjectAs = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: true), canSave);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         Import = ReactiveCommand.CreateFromTask(ImportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
+        ManageLayouts = ReactiveCommand.CreateFromTask(
+            async () => await ShowLayouts.Handle(new LayoutsViewModel(Project!)).ConfigureAwait(true),
+            this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         Observable.Merge(
                 ManageModlists.ThrownExceptions, NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions)
             .Subscribe(e => Status = e.Message);
     }
 
@@ -131,6 +134,11 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     /// <summary>Asks the view to show the import dialog until it closes.</summary>
     public Interaction<ImportViewModel, Unit> ShowImport { get; } = new();
+
+    /// <summary>Asks the view to show the panel layouts dialog until it closes.</summary>
+    public Interaction<LayoutsViewModel, Unit> ShowLayouts { get; } = new();
+
+    public ReactiveCommand<Unit, Unit> ManageLayouts { get; }
 
     public ReactiveCommand<Unit, Unit> Import { get; }
 

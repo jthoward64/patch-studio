@@ -405,6 +405,39 @@
   <data name="PanelInspector" xml:space="preserve">
     <value>Inspector</value>
   </data>
+  <data name="LayoutsTitle" xml:space="preserve">
+    <value>Panel layouts</value>
+  </data>
+  <data name="MenuLayouts" xml:space="preserve">
+    <value>Panel layouts…</value>
+  </data>
+  <data name="LayoutsSave" xml:space="preserve">
+    <value>Save current</value>
+  </data>
+  <data name="LayoutsNewName" xml:space="preserve">
+    <value>Name for the current layout</value>
+  </data>
+  <data name="LayoutsDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="LayoutsMakeDefault" xml:space="preserve">
+    <value>Make default</value>
+  </data>
+  <data name="LayoutsApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="LayoutsDefault" xml:space="preserve">
+    <value>default</value>
+  </data>
+  <data name="LayoutStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="LayoutColumns" xml:space="preserve">
+    <value>Three columns</value>
+  </data>
+  <data name="LayoutRecords" xml:space="preserve">
+    <value>Records first</value>
+  </data>
   <data name="PanelPreviews" xml:space="preserve">
     <value>Previews</value>
   </data>

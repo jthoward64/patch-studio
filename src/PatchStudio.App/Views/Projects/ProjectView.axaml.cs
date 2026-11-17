@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics.CodeAnalysis;
+using System.Reactive;
+using System.Reactive.Disposables;
 using Avalonia.Controls;
 using Dock.Model.Controls;
 using PatchStudio.ViewModels.Projects;
@@ -11,7 +13,7 @@ namespace PatchStudio.Views.Projects;
 [SuppressMessage("Performance", "CA1812", Justification = "Created by the data template in MainWindow.axaml")]
 internal sealed partial class ProjectView : UserControl
 {
-    private IDisposable? _reset;
+    private IDisposable? _requests;
     private Window? _window;
 
     public ProjectView()
@@ -20,7 +22,7 @@ internal sealed partial class ProjectView : UserControl
         DataContextChanged += (_, _) =>
         {
             Save();
-            Lay(DataContext as ProjectViewModel, saved: true);
+            Lay(DataContext as ProjectViewModel, null);
         };
         // before the window tears its controls down, which empties the layout
         AttachedToVisualTree += (_, _) =>
@@ -37,30 +39,42 @@ internal sealed partial class ProjectView : UserControl
 
     private void SaveOnClosing(object? sender, WindowClosingEventArgs e) => Save();
 
-    private void Lay(ProjectViewModel? project, bool saved)
+    // the layout in use, or with a choice, that layout
+    private void Lay(ProjectViewModel? project, LayoutChoice? choice)
     {
-        _reset?.Dispose();
+        _requests?.Dispose();
         if (project is null)
         {
             return;
         }
         var factory = new ProjectDockFactory(project);
-        var layout = (saved ? LayoutStore.Load(factory) : null) ?? factory.CreateLayout();
+        var layout = (choice is null ? LayoutStore.Load(factory, LayoutLibrary.Current) : null) ?? Build(factory, choice ?? LayoutLibrary.Default);
         factory.InitLayout(layout);
         Panels.Factory = factory;
         Panels.Layout = layout;
-        _reset = project.ResetLayout.Subscribe(_ =>
-        {
-            LayoutStore.Forget();
-            Lay(project, saved: false);
-        });
+        _requests = StableCompositeDisposable.Create(
+            project.ResetLayout.Subscribe(_ => Lay(project, LayoutLibrary.Default)),
+            project.ApplyLayout.Subscribe(c => Lay(project, c)),
+            project.SaveLayout.RegisterHandler(context =>
+            {
+                if (LayoutLibrary.PathOf(context.Input) is { } path && Panels.Layout is IRootDock current)
+                {
+                    LayoutStore.Save(current, path);
+                }
+                context.SetOutput(Unit.Default);
+            }));
     }
+
+    // a saved layout that is gone or unreadable falls back to the standard one
+    private static IRootDock Build(ProjectDockFactory factory, LayoutChoice choice) =>
+        (!choice.Preset && LayoutLibrary.PathOf(choice.Name) is { } path ? LayoutStore.Load(factory, path) : null)
+        ?? factory.Preset(choice.Preset ? choice.Name : LayoutLibrary.StandardPreset);
 
     private void Save()
     {
         if (Panels.Layout is IRootDock layout)
         {
-            LayoutStore.Save(layout);
+            LayoutStore.Save(layout, LayoutLibrary.Current);
         }
     }
 }

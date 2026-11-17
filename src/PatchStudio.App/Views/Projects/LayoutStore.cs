@@ -7,11 +7,10 @@ using System.Xml.Linq;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Model.Inpc.Controls;
-using PatchStudio.Core.Modlists.Storage;
 
 namespace PatchStudio.Views.Projects;
 
-/// <summary>The user's panel layout, kept beside the modlists file as the tree of docks, splits and tabs.</summary>
+/// <summary>Panel layouts as files: the tree of docks, splits and tabs.</summary>
 /// <remarks>
 /// Dock's objects are rebuilt through the factory rather than deserialized: their commands are made by their
 /// constructors, which deserializing skips. Floating windows and pinned panels are not kept; a layout missing a
@@ -21,12 +20,12 @@ internal static class LayoutStore
 {
     private const int Version = 1;
 
-    private static string File => Path.Combine(Path.GetDirectoryName(ModlistStore.DefaultPath)!, "layout.xml");
-
-    /// <summary>The saved layout, rebuilt; null when there is none, it cannot be read, or it lacks a panel.</summary>
-    public static IRootDock? Load(ProjectDockFactory factory) => Safely(() =>
+    /// <summary>A layout, rebuilt; null when there is none, it cannot be read, or it lacks a panel.</summary>
+    /// <param name="factory">Builds the docks and panels.</param>
+    /// <param name="path">The layout in use, or a saved one.</param>
+    public static IRootDock? Load(ProjectDockFactory factory, string path) => Safely(() =>
     {
-        var root = XDocument.Load(File).Root;
+        var root = XDocument.Load(path).Root;
         if (root is null || (int?)root.Attribute("version") != Version || root.Elements().SingleOrDefault() is not { } main
             || Build(main, factory) is not { } dock)
         {
@@ -38,18 +37,16 @@ internal static class LayoutStore
     });
 
     /// <returns>Whether the layout was saved.</returns>
-    public static bool Save(IRootDock layout) => Safely(() =>
+    public static bool Save(IRootDock layout, string path) => Safely(() =>
     {
         if (layout.VisibleDockables is not [var main])
         {
             return false;
         }
-        Directory.CreateDirectory(Path.GetDirectoryName(File)!);
-        new XDocument(new XElement("layout", new XAttribute("version", Version), Describe(main))).Save(File);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        new XDocument(new XElement("layout", new XAttribute("version", Version), Describe(main))).Save(path);
         return true;
     });
-
-    public static void Forget() => System.IO.File.Delete(File);
 
     private static XElement Describe(IDockable dockable) => dockable switch
     {

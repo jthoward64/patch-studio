@@ -40,6 +40,14 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         return root;
     }
 
+    /// <summary>A layout that ships; the standard one for an unknown ID.</summary>
+    public IRootDock Preset(string id) => id switch
+    {
+        LayoutLibrary.ColumnsPreset => Columns(),
+        LayoutLibrary.RecordsPreset => RecordsFirst(),
+        _ => CreateLayout(),
+    };
+
     public override IRootDock CreateLayout()
     {
         var records = Panel("Records")!;
@@ -65,6 +73,46 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             ActiveDockable = documents,
         };
         return Root(main);
+    }
+
+    // records, then the Traits and editing, then the inspector and previews, side by side
+    private IRootDock Columns()
+    {
+        var records = Panel("Records")!;
+        var traits = Panel("Traits")!;
+        var inspector = Panel("Inspector")!;
+        var documents = new DocumentDock { Id = "Documents", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.4 };
+        var actions = new ToolDock { Id = "Actions", Proportion = 0.3, VisibleDockables = CreateList(traits, Panel("Edit")!), ActiveDockable = traits };
+        var details = new ToolDock { Id = "Details", Proportion = 0.3, VisibleDockables = CreateList(inspector, Panel("Previews")!), ActiveDockable = inspector };
+        return Root(new ProportionalDock
+        {
+            Id = "Main",
+            Orientation = Orientation.Horizontal,
+            VisibleDockables = CreateList<IDockable>(documents, new ProportionalDockSplitter(), actions, new ProportionalDockSplitter(), details),
+            ActiveDockable = documents,
+        });
+    }
+
+    // the record list wide, every tool as a tab beside it
+    private IRootDock RecordsFirst()
+    {
+        var records = Panel("Records")!;
+        var traits = Panel("Traits")!;
+        var documents = new DocumentDock { Id = "Documents", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.68 };
+        var tools = new ToolDock
+        {
+            Id = "Tools",
+            Proportion = 0.32,
+            VisibleDockables = CreateList(traits, Panel("Edit")!, Panel("Inspector")!, Panel("Previews")!),
+            ActiveDockable = traits,
+        };
+        return Root(new ProportionalDock
+        {
+            Id = "Main",
+            Orientation = Orientation.Horizontal,
+            VisibleDockables = CreateList<IDockable>(documents, new ProportionalDockSplitter(), tools),
+            ActiveDockable = documents,
+        });
     }
 
     // fresh or restored, each panel gets its view model

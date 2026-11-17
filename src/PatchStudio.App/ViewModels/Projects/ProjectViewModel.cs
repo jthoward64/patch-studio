@@ -1,10 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Collections.ObjectModel;
-using System.Reactive.Disposables;
-using System.Reactive.Linq;
-using DynamicData;
+using System.Collections.Concurrent;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Projects;
@@ -14,12 +11,11 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <summary>An open project: its file, its modlist and that modlist's items.</summary>
+/// <summary>An open project: its file, its modlist, and the records it shows.</summary>
 internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 {
-    private readonly CompositeDisposable _subscriptions = [];
-    private readonly SourceList<ItemRowViewModel> _items = new();
-    private readonly ReadOnlyObservableCollection<ItemRowViewModel> _visibleItems;
+    private readonly ConcurrentDictionary<RecordKind, Lazy<Task<RecordCatalog>>> _catalogs = [];
+    private readonly Task<GameData>? _data;
 
     public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library)
     {
@@ -29,18 +25,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         var modlist = library.Find(project.ModlistId);
         ModlistName = modlist?.Name;
         Error = modlist is null ? Strings.ModlistNotFound : null;
-
-        _subscriptions.Add(_items.Connect()
-            .Filter(this.WhenAnyValue(p => p.Search).Throttle(TimeSpan.FromMilliseconds(250)).Select(Matching))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Bind(out _visibleItems)
-            .Subscribe(_ => Summary = Formats.Format(Formats.RecordsSummary, _visibleItems.Count)));
-        if (modlist is not null)
+        if (modlist?.Source.ReadGame() is { } game)
         {
-            Status = Formats.Format(Formats.ProjectLoading, modlist.Name);
-            _subscriptions.Add(Observable.Start(() => ItemCatalog.Read(GameData.Load(modlist.Open().Source)))
-                .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(Loaded, e => (Status, Error) = (null, e.Message)));
+            _data = Task.Run(() => GameData.Load(modlist.Open().Source));
+            var kinds = RecordKinds.For(game);
+            Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync);
         }
     }
 
@@ -57,51 +46,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 
     public string? ModlistName { get; }
 
-    /// <summary>What is being read, while it is.</summary>
-    public string? Status
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    public string? Error { get; }
 
-    public string? Error
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    /// <summary>The record list; null when the modlist cannot be read.</summary>
+    public RecordListViewModel? Records { get; }
 
-    public string? Unreadable
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    public void Dispose() => Records?.Dispose();
 
-    public string Search
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    } = "";
-
-    public string Summary
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = "";
-
-    public ReadOnlyObservableCollection<ItemRowViewModel> Items => _visibleItems;
-
-    public void Dispose()
-    {
-        _subscriptions.Dispose();
-        _items.Dispose();
-    }
-
-    private static Func<ItemRowViewModel, bool> Matching(string search) => row => search.Length == 0 || row.Matches(search);
-
-    private void Loaded(ItemCatalog catalog)
-    {
-        Status = null;
-        Unreadable = catalog.Unreadable.Count > 0 ? Formats.Format(Formats.UnreadablePlugins, catalog.Unreadable.Count) : null;
-        _items.AddRange(catalog.Items.Select(i => new ItemRowViewModel(i)));
-    }
+    /// <returns>The type's records, read once per project.</returns>
+    private Task<RecordCatalog> ReadAsync(RecordKind kind) =>
+        _catalogs.GetOrAdd(kind, k => new Lazy<Task<RecordCatalog>>(async () =>
+        {
+            var data = await _data!.ConfigureAwait(false);
+            return await Task.Run(() => RecordCatalog.Read(data, k)).ConfigureAwait(false);
+        })).Value;
 }

@@ -1,0 +1,47 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PatchStudio.ViewModels.Projects"
+             xmlns:rec="using:PatchStudio.Core.Records"
+             xmlns:res="using:PatchStudio.Resources"
+             x:Class="PatchStudio.Views.Projects.RecordListView"
+             x:DataType="vm:RecordListViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="8">
+      <DockPanel>
+        <ComboBox DockPanel.Dock="Left" Width="240" Margin="0,0,8,0" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"
+                  PlaceholderText="{x:Static res:Strings.RecordKind}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="rec:RecordKind">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock Text="{Binding Signature}" Opacity="0.55" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" Margin="12,0,0,0" />
+        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" />
+      </DockPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Text="{Binding Status}" Opacity="0.7" />
+        <ProgressBar IsIndeterminate="True" />
+      </StackPanel>
+      <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Text="{Binding Unreadable}" TextWrapping="Wrap" IsVisible="{Binding Unreadable, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+    <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,10,0,0"
+              GridLinesVisibility="None" HeadersVisibility="Column" CanUserSortColumns="True" CanUserResizeColumns="True">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnName}" Binding="{Binding Name}" Width="2*" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnEditorId}" Binding="{Binding EditorId}" Width="2*" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnFormId}" Binding="{Binding FormId}" Width="90" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnPlugin}" Binding="{Binding Plugin}" Width="*" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnOrigin}" Binding="{Binding Origin}" Width="*" x:DataType="vm:RecordRowViewModel" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

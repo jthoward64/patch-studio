@@ -162,11 +162,11 @@
   <data name="ModlistNotFound" xml:space="preserve">
     <value>This project's modlist is no longer available.</value>
   </data>
-  <data name="ProjectLoading" xml:space="preserve">
+  <data name="Reading" xml:space="preserve">
     <value>Reading {0}…</value>
   </data>
   <data name="UnreadablePlugins" xml:space="preserve">
-    <value>{0} plugins could not be read, so their items are missing.</value>
+    <value>{0} plugins could not be read, so their records are missing.</value>
   </data>
   <data name="ChooseModlistTitle" xml:space="preserve">
     <value>Choose a modlist</value>
@@ -178,7 +178,7 @@
     <value>Search by name, form ID or plugin</value>
   </data>
   <data name="RecordsSummary" xml:space="preserve">
-    <value>{0} items</value>
+    <value>{0} records</value>
   </data>
   <data name="ColumnName" xml:space="preserve">
     <value>Name</value>
@@ -189,19 +189,13 @@
   <data name="ColumnFormId" xml:space="preserve">
     <value>Form ID</value>
   </data>
-  <data name="ColumnKind" xml:space="preserve">
-    <value>Kind</value>
-  </data>
   <data name="ColumnPlugin" xml:space="preserve">
     <value>Plugin</value>
   </data>
   <data name="ColumnOrigin" xml:space="preserve">
     <value>Origin</value>
   </data>
-  <data name="KindArmor" xml:space="preserve">
-    <value>Armor</value>
-  </data>
-  <data name="KindWeapon" xml:space="preserve">
-    <value>Weapon</value>
+  <data name="RecordKind" xml:space="preserve">
+    <value>Record type</value>
   </data>
 </root>

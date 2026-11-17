@@ -1,0 +1,52 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Aspects;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Reading;
+
+namespace PatchStudio.Core.Records;
+
+/// <summary>Every record of one type in a load order, at the plugin that wins it.</summary>
+public sealed class RecordCatalog
+{
+    private RecordCatalog(RecordKind kind, IReadOnlyList<RecordSummary> records, IReadOnlyList<UnreadablePlugin> unreadable)
+    {
+        Kind = kind;
+        Records = records;
+        Unreadable = unreadable;
+    }
+
+    public RecordKind Kind { get; }
+
+    public IReadOnlyList<RecordSummary> Records { get; }
+
+    /// <summary>Active plugins whose records could not be read; their records are missing.</summary>
+    public IReadOnlyList<UnreadablePlugin> Unreadable { get; }
+
+    public static RecordCatalog Read(GameData data, RecordKind kind)
+    {
+        var reader = new PluginReader(data);
+        var plugins = data.LoadOrder.Active.Select(p => p.ModKey).ToList();
+        var perPlugin = new IReadOnlyList<RecordSummary>?[plugins.Count];
+        var errors = new Exception?[plugins.Count];
+        Parallel.For(0, plugins.Count, i => perPlugin[i] = Untrusted.Try(() => ReadPlugin(reader, plugins[i], kind), out errors[i]));
+
+        var winners = new Dictionary<FormKey, RecordSummary>();
+        foreach (var record in perPlugin.OfType<IReadOnlyList<RecordSummary>>().SelectMany(r => r))
+        {
+            winners[record.FormKey] = record;
+        }
+        return new RecordCatalog(
+            kind,
+            [.. winners.Values],
+            [.. plugins.Zip(errors).Where(p => p.Second is not null).Select(p => new UnreadablePlugin(p.First, p.Second!))]);
+    }
+
+    private static List<RecordSummary> ReadPlugin(PluginReader reader, ModKey plugin, RecordKind kind)
+    {
+        using var mod = reader.Open(plugin);
+        return [.. mod.EnumerateMajorRecords(kind.Getter).Select(r => new RecordSummary(r.FormKey, r.EditorID, (r as INamedGetter)?.Name, plugin))];
+    }
+}

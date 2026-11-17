@@ -1,0 +1,50 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Diagnostics;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Discovery;
+using PatchStudio.Core.Modlists.Storage;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using Shouldly;
+
+namespace PatchStudio.EndToEnd.Tests;
+
+/// <summary>
+/// Every modlist the app would offer, stored in a modlists file or found on this computer, opened as the app opens it, a
+/// batch of its armors read through every panel's path. Runs only when
+/// <c>PATCHSTUDIO_SMOKE_MODLISTS</c> names a stored modlists file; reads, never writes.
+/// </summary>
+public sealed class RealModlistSmokeTests
+{
+    private const int Batch = 200;
+
+    [Fact]
+    public void EveryModlistTheAppOffersOpensAndItsArmorsReadThroughEveryPanel()
+    {
+        var store = Environment.GetEnvironmentVariable("PATCHSTUDIO_SMOKE_MODLISTS");
+        Assert.SkipWhen(string.IsNullOrEmpty(store), "PATCHSTUDIO_SMOKE_MODLISTS names no stored modlists file");
+        var library = new ModlistLibrary(ModlistStore.Load(store!), ModlistDiscovery.Find());
+        library.Entries.ShouldNotBeEmpty();
+
+        foreach (var modlist in library.Entries.Select(e => e.Modlist))
+        {
+            var clock = Stopwatch.StartNew();
+            var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+            var opened = clock.Elapsed;
+            var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+            var records = session.Contexts(armor, session.Records.Catalog(armor).Records.Take(Batch));
+            var states = TraitStates.For(session.Patchers, session.Replay, records, session.Modlist, session.Baseline);
+            var suggestions = SuggestionStates.For(session.Patchers, session.Replay, TraitStates.Effective(session.Replay, records, session.Modlist, session.Baseline));
+            foreach (var record in records)
+            {
+                session.Previews(record.FormKey);
+            }
+
+            session.Patchers.Failures.ShouldBeEmpty(modlist.Name);
+            TestContext.Current.SendDiagnosticMessage(
+                $"{modlist.Name}: opened in {opened.TotalSeconds:F1}s, {records.Count} armors read in {(clock.Elapsed - opened).TotalSeconds:F1}s, {states.Count} trait states, {suggestions.Count} suggestions");
+        }
+    }
+}

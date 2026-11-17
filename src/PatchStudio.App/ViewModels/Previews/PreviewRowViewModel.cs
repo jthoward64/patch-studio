@@ -13,15 +13,24 @@ namespace PatchStudio.ViewModels.Previews;
 internal sealed class PreviewRowViewModel : ReactiveObject
 {
     /// <param name="row">The row shown.</param>
-    /// <param name="movie">A SWF from the data folder; null when it lacks it.</param>
-    public PreviewRowViewModel(PreviewRow row, Func<string, Task<SwfMovie?>> movie)
+    /// <param name="files">Reads the row's icon.</param>
+    public PreviewRowViewModel(PreviewRow row, IconFiles files)
     {
         Row = row;
         if (row.Icon is not { } icon)
         {
             return;
         }
-        _ = Observable.FromAsync(() => movie(icon.Path))
+        if (icon.Path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+        {
+            _ = Observable.FromAsync(() => files.Svg(icon.Path))
+                .Select(svg => (Svg: svg, Error: svg is null ? Strings.ModelTextureMissing : null))
+                .Catch((Exception e) => Observable.Return<(string? Svg, string? Error)>((null, e.Message)))
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(r => (Svg, IconError) = r);
+            return;
+        }
+        _ = Observable.FromAsync(() => files.Movie(icon.Path))
             .Select(m => Draw(m, icon))
             .Catch((Exception e) => Observable.Return<(IReadOnlyList<SwfPath>? Paths, string? Error)>((null, e.Message)))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -36,12 +45,19 @@ internal sealed class PreviewRowViewModel : ReactiveObject
         {
             return (null, Strings.ModelTextureMissing);
         }
-        var paths = movie.Frame(icon.Label, icon.Color is { } rgb ? SwfColorTransform.Rgb(rgb) : null);
+        var paths = movie.Frame(icon.Label ?? "", icon.Color is { } rgb ? SwfColorTransform.Rgb(rgb) : null);
         return paths is null ? (null, Formats.Format(Formats.IconNoFrame, icon.Path, icon.Label)) : (paths, null);
     }
 
-    /// <summary>The icon's paths, once drawn.</summary>
+    /// <summary>A SWF icon's paths, once drawn.</summary>
     public IReadOnlyList<SwfPath>? Icon
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>An SVG icon's text, once read.</summary>
+    public string? Svg
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);

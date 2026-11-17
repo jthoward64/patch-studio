@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using Shouldly;
 
@@ -42,6 +43,7 @@ public sealed class WheelerPreviewTests
         preview.Show(modlist.Context(sword), Effective("WeapTypeSword")).ShouldHaveSingleItem().Value.ShouldBe($"FID_Items.esp_0x{sword.FormKey.ID:X}.svg");
         var row = preview.Show(modlist.Context(plain), Effective("weaptypesword", "WeapMaterialIron", "Archived", "WeapTypeDagger", "WeapTypeMace")).ShouldHaveSingleItem();
         row.Value.ShouldBe("KWD_WeapMaterialIron.svg");
+        row.Icon.ShouldBe(new PreviewIcon("SKSE/Plugins/Wheeler/resources/icons_custom/KWD_WeapMaterialIron.svg"));
         preview.Show(modlist.Context(bare), Effective("Archived", "WeapTypeDagger")).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's own icon for its type");
     }
 

@@ -18,4 +18,17 @@ public static class IconAssets
         using var stream = session.Modlist.OpenFile(path.Replace('\\', '/'));
         return stream is null ? null : SwfMovie.Read(stream);
     }
+
+    /// <summary>An SVG's text from the data folder; null when it lacks it.</summary>
+    public static string? Svg(ProjectSession session, string path)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        using var stream = session.Modlist.OpenFile(path.Replace('\\', '/'));
+        if (stream is null)
+        {
+            return null;
+        }
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
 }

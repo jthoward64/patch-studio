@@ -20,7 +20,7 @@ internal sealed class WheelerPreview(IModlistContext modlist, CustomIcons icons)
         }
         if (icons.Forms.TryGetValue(record.FormKey, out var file))
         {
-            return [new PreviewRow("Icon", file, "Its form ID")];
+            return [new PreviewRow("Icon", file, "Its form ID") { Icon = Icon(file) }];
         }
         // BGSKeywordForm::HasKeywordString compares editor IDs without case
         var keywords = EffectiveKeywords.EditorIds(effective, modlist, StringComparer.OrdinalIgnoreCase);
@@ -28,9 +28,11 @@ internal sealed class WheelerPreview(IModlistContext modlist, CustomIcons icons)
         {
             if (keywords.Contains(keyword))
             {
-                return [new PreviewRow("Icon", icon, $"{keyword}, the first keyword with an icon in Wheeler's order")];
+                return [new PreviewRow("Icon", icon, $"{keyword}, the first keyword with an icon in Wheeler's order") { Icon = Icon(icon) }];
             }
         }
         return [new PreviewRow("Icon", "Wheeler's own icon for its type", "No custom icon matches")];
     }
+
+    private static PreviewIcon Icon(string file) => new($"{CustomIcons.Folder}/{file}");
 }

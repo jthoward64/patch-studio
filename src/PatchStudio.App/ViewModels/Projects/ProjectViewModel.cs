@@ -67,7 +67,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var kinds = RecordKinds.For(game);
             Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync, OutfitsAsync);
             Inspector = new InspectorViewModel(InspectAsync);
-            Previews = new PreviewsViewModel(PreviewAsync, MovieAsync);
+            Previews = new PreviewsViewModel(PreviewAsync, new IconFiles(MovieAsync, SvgAsync));
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
             Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
@@ -410,6 +410,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var session = await _session!.ConfigureAwait(false);
             return await Task.Run(() => IconAssets.Movie(session, key)).ConfigureAwait(false);
         });
+    }
+
+    private async Task<string?> SvgAsync(string path)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        return await Task.Run(() => IconAssets.Svg(session, path)).ConfigureAwait(false);
     }
 
     // one texture is viewed at a time, so it is not kept

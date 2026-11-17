@@ -28,7 +28,10 @@ SPDX-License-Identifier: GPL-3.0-only
                       <TextBlock Text="{Binding Row.Label}" Opacity="0.7" />
                       <Border Grid.Column="1" Width="32" Height="32" Margin="0,0,8,0" VerticalAlignment="Top" Background="#33000000" CornerRadius="4"
                               IsVisible="{Binding Row.Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <Image Source="{Binding Icon, Converter={x:Static local:SwfDrawingConverter.Instance}}" Stretch="Uniform" />
+                        <Panel>
+                          <Image Source="{Binding Icon, Converter={x:Static local:SwfDrawingConverter.Instance}}" Stretch="Uniform" />
+                          <Image Source="{Binding Svg, Converter={x:Static local:SvgTextConverter.Instance}}" Stretch="Uniform" />
+                        </Panel>
                       </Border>
                       <StackPanel Grid.Column="2">
                         <SelectableTextBlock Text="{Binding Row.Value}" TextWrapping="Wrap" />

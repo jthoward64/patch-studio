@@ -34,6 +34,12 @@ public sealed class FisSessionTests
             <tag keyword="Stew" icon="M8r.Stew" />
             <tag keyword="Quest" icon="M8r.Quest" />
             <tag keyword="Odd" icon="M8r.Odd" />
+            <tag keyword="Armor" icon="M8r.Armor" />
+            <tag keyword="FullArmor" icon="M8r.FullArmor" />
+            <tag keyword="VaultSuit" icon="M8r.VaultSuit" />
+            <tag keyword="SetLeather" icon="M8r.SetLeather" />
+            <tag keyword="LegL" icon="M8r.LegL" />
+            <tag keyword="ProtectionSuit" icon="M8r.Suit" />
           </tags>
         </TagConfiguration>
         """;
@@ -46,11 +52,12 @@ public sealed class FisSessionTests
             <taggroup id="melee" name="«Melee»" tags="Melee" />
             <taggroup id="guns" name="«Guns»" taggroups="pistols,melee" />
             <taggroup id="powerarmors" name="«Power Armor»" tags="PowerArmor,T45,PowerLegL" />
+            <taggroup id="armors" name="«Armor»" tags="Armor,FullArmor,VaultSuit,SetLeather,LegL,ProtectionSuit" />
             <taggroup id="foods" name="«Food»" tags="Food,Stew" />
           </taggroups>
           <container>
             <tab id="con_weapons" src="WEAPONS" icontag="Pistol" name="$Weapons" taggroups="guns" />
-            <tab id="con_apparel" src="APPAREL" name="«Apparel»" taggroups="powerarmors" />
+            <tab id="con_apparel" src="APPAREL" name="«Apparel»" taggroups="powerarmors,armors" />
             <tab id="con_aid" src="AID" name="«Aid»" taggroups="foods" />
           </container>
         </TagCategories>
@@ -95,7 +102,7 @@ public sealed class FisSessionTests
     {
         var (_, session) = Open();
 
-        session.Traits.Select(t => t.Info.Name).ShouldBe(["PowerArmor", "T45", "PowerLegL", "Pistol", "Melee", "Food", "Stew", "Quest", "Odd", "T45#2", "PowerLegL#2"]);
+        session.Traits.Select(t => t.Info.Name).ShouldBe(["PowerArmor", "T45", "PowerLegL", "Pistol", "Melee", "Food", "Stew", "Quest", "Odd", "Armor", "FullArmor", "VaultSuit", "SetLeather", "LegL", "ProtectionSuit", "T45#2", "PowerLegL#2", "SetLeather#2", "LegL#2"]);
         session.Traits.Select(t => t.Info.ExclusiveGroup).Distinct().ShouldBe(["first", "second"]);
     }
 
@@ -105,24 +112,29 @@ public sealed class FisSessionTests
         var (_, session) = Open();
 
         var root = session.Layout.ShouldBeOfType<TraitChoice>();
+        root.Name.ShouldBe("Tab");
 
         root.Branches.Select(b => b.Name).ShouldBe(["Weapons", "Apparel", "Aid", "Other"]);
         root.Branches[0].Icon.ShouldNotBeNull().Class.ShouldBe("m_M8r.Pistol");
-        var guns = root.Branches[0].Content.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSection>();
-        guns.Name.ShouldBe("Guns");
-        guns.Children.Cast<TraitSelect>().Select(s => (s.Name, s.Traits.Single())).ShouldBe([("Pistols", "Pistol"), ("Melee", "Melee")]);
+        var guns = root.Branches[0].Content.ShouldBeOfType<TraitChoice>();
+        guns.Branches.Select(b => (b.Name, b.Default, b.Content.ShouldBeOfType<TraitSelect>().Traits.Single())).ShouldBe([("Pistols", null, "Pistol"), ("Melee", null, "Melee")]);
 
-        var armor = root.Branches[1].Content.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSelect>();
-        armor.Traits.ShouldBe(["PowerArmor"]);
-        var pair = armor.Refinement.ShouldBeOfType<TraitPair>();
+        var apparel = root.Branches[1].Content.ShouldBeOfType<TraitChoice>();
+        apparel.Branches.Select(b => (b.Name, b.Default)).ShouldBe([("Power Armor", "PowerArmor"), ("Armor", "Armor")]);
+        var pair = apparel.Branches[0].Content.ShouldBeOfType<TraitPair>();
         (pair.FirstName, pair.SecondName).ShouldBe(("Type", "Parts"));
         pair.First.ShouldBe([new SlotOption("T45", "T45#2")]);
         pair.Second.ShouldBe([new SlotOption("PowerLegL", "PowerLegL#2")]);
+        var armor = apparel.Branches[1].Content.ShouldBeOfType<TraitChoice>();
+        armor.Branches.Select(b => (b.Name, b.Default)).ShouldBe([("Sets & Parts", null), ("Full Armor", "FullArmor"), ("Vault Suit", "VaultSuit"), ("Other", null)]);
+        var other = armor.Branches[3].Content.ShouldBeOfType<TraitSelect>();
+        (other.Name, other.Traits.Single()).ShouldBe(("Tag", "ProtectionSuit"));
+        armor.Branches[0].Content.ShouldBeOfType<TraitPair>().First.ShouldBe([new SlotOption("SetLeather", "SetLeather#2")]);
 
-        var food = root.Branches[2].Content.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSelect>();
-        (food.Traits.Single(), food.Refinement.ShouldBeOfType<TraitSelect>().Traits.Single()).ShouldBe(("Food", "Stew"));
+        var food = root.Branches[2].Content.ShouldBeOfType<TraitChoice>().Branches.ShouldHaveSingleItem();
+        (food.Default, food.Content.ShouldBeOfType<TraitSelect>().Traits.Single()).ShouldBe(("Food", "Stew"));
 
-        root.Branches[3].Content.ShouldBeOfType<TraitSection>().Children.Cast<TraitSelect>().Select(s => (s.Name, s.Traits.Single()))
+        root.Branches[3].Content.ShouldBeOfType<TraitChoice>().Branches.Select(b => (b.Name, b.Content.ShouldBeOfType<TraitSelect>().Traits.Single()))
             .ShouldBe([("Quests", "Quest"), ("Unlisted", "Odd")]);
     }
 

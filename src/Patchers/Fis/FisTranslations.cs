@@ -6,9 +6,11 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>FIS's category names and the game's interface strings, in the game's language or else English.</summary>
+/// <summary>FIS's category names, FallUI's and the game's interface strings, in the game's language or else English; the first file to define a key wins.</summary>
 internal sealed partial class FisTranslations
 {
+    private static readonly string[] Shared = ["Interface/FallUI Inventory/Translation/FallUIInv_${LANGUAGE_CODE}.txt", "Interface/Translate_${LANGUAGE_CODE}.txt"];
+
     private readonly Dictionary<string, string> _strings = [with(StringComparer.OrdinalIgnoreCase)];
 
     /// <param name="modlist">Holds the files and names the language.</param>
@@ -16,7 +18,7 @@ internal sealed partial class FisTranslations
     public FisTranslations(IModlistContext modlist, string? categories)
     {
         var code = modlist.Language.Equals("ENGLISH", StringComparison.OrdinalIgnoreCase) ? "en" : modlist.Language;
-        foreach (var pattern in new[] { categories is null ? null : "Interface/" + categories, "Interface/Translations/Fallout4_${LANGUAGE_CODE}.txt" }.OfType<string>())
+        foreach (var pattern in Shared.Prepend(categories is null ? null : "Interface/" + categories).OfType<string>())
         {
             if (!Read(modlist, pattern.Replace("${LANGUAGE_CODE}", code, StringComparison.Ordinal)))
             {

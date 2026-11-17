@@ -354,7 +354,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         foreach (var part in parts)
         {
             var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? await Texture(d).ConfigureAwait(false) : null;
-            rendered.Add(new RenderPart(part, diffuse, null));
+            var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? await Texture(n).ConfigureAwait(false) : null;
+            rendered.Add(new RenderPart(part, diffuse, normal));
         }
         return (file.Label, rendered);
 

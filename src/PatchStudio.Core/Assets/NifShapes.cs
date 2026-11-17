@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using NiflySharp;
+using NiflySharp.Blocks;
 using NiflySharp.Interfaces;
 
 namespace PatchStudio.Core.Assets;
@@ -30,6 +31,9 @@ public static class NifShapes
             ? [.. set.Textures.Select(t => t.Content ?? "")]
             : [];
         var material = (shader as INiNamed)?.Name?.String is { } named && named.EndsWith(".bgsm", StringComparison.OrdinalIgnoreCase) ? named : null;
-        return new NifShape(shape.Name?.String ?? "", textures, material);
+        var alpha = shape.HasAlphaProperty && file.GetBlock<NiAlphaProperty>(shape.AlphaPropertyRef) is { } a
+            ? new ShapeAlpha(a.Flags.AlphaBlend, a.Flags.AlphaTest, a.Threshold)
+            : null;
+        return new NifShape(shape.Name?.String ?? "", textures, material, alpha);
     }
 }

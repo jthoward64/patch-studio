@@ -95,16 +95,40 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         {
             geometry.SetVertexAttribute(BuildInVertexAttribute.TexCoord_0, 2, [.. part.Uvs.Span]);
         }
+        var (tangents, bitangents) = MeshTangents.Of(part);
+        if (tangents.Length > 0)
+        {
+            geometry.SetVertexAttribute(BuildInVertexAttribute.Tangent, 3, [.. tangents]);
+            // the games' normal maps point green down, OpenGL's up
+            geometry.SetVertexAttribute(BuildInVertexAttribute.Bitangent, 3, [.. bitangents.Select(b => -b)]);
+        }
         geometry.SetIndices([.. part.Indices.Span]);
         return geometry;
     }
 
     private static Material Material(RenderPart part)
     {
-        var material = new Material { DoubleSided = true };
+        var material = new Material
+        {
+            DoubleSided = true,
+            BlendMode = part.Part.Shape.Alpha switch
+            {
+                { Test: true } => BlendMode.Masked,
+                { Blend: true } => BlendMode.Translucent,
+                _ => BlendMode.Opaque,
+            },
+        };
+        if (part.Part.Shape.Alpha is { Test: true } test)
+        {
+            material.AlphaCutoff = test.Threshold / 255f;
+        }
         if (part.Diffuse is { } diffuse)
         {
             material.BaseColor = Texture(diffuse, gamma: true);
+        }
+        if (part.Normal is { } normal && part.Part.Normals.Length > 0 && part.Part.Uvs.Length > 0)
+        {
+            material.Normal = Texture(normal, gamma: false);
         }
         return material;
     }

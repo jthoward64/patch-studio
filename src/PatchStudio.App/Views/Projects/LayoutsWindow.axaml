@@ -13,8 +13,8 @@ SPDX-License-Identifier: GPL-3.0-only
                      Title="{x:Static res:Strings.LayoutsTitle}"
                      Width="460" Height="480"
                      WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="16">
-    <StackPanel DockPanel.Dock="Bottom" Spacing="12" Margin="0,12,0,0">
+  <DockPanel Margin="8">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <DockPanel>
         <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.LayoutsSave}" Command="{Binding Save}" Margin="8,0,0,0" />

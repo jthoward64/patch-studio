@@ -9,22 +9,22 @@ SPDX-License-Identifier: GPL-3.0-only
              x:Class="PatchStudio.Views.Models.ModelView"
              x:DataType="vm:ModelViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="16">
+    <StackPanel Spacing="8">
       <TextBlock Text="{Binding Message}" Opacity="0.6" TextWrapping="Wrap"
                  IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ItemsControl ItemsSource="{Binding Meshes}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:MeshViewModel">
-            <StackPanel Spacing="6" Margin="0,0,0,16">
+            <StackPanel Spacing="6" Margin="0,0,0,8">
               <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-              <SelectableTextBlock Text="{Binding Path}" Opacity="0.6" FontSize="12" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding Path}" Opacity="0.6" FontSize="11" TextWrapping="Wrap" />
               <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <ItemsControl ItemsSource="{Binding Shapes}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ShapeViewModel">
                     <StackPanel Spacing="4" Margin="0,6,0,0">
                       <TextBlock Text="{Binding Name}" />
-                      <SelectableTextBlock Text="{Binding Material}" Opacity="0.6" FontSize="12"
+                      <SelectableTextBlock Text="{Binding Material}" Opacity="0.6" FontSize="11"
                                            IsVisible="{Binding Material, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       <ItemsControl ItemsSource="{Binding Textures}">
                         <ItemsControl.ItemsPanel>
@@ -36,8 +36,8 @@ SPDX-License-Identifier: GPL-3.0-only
                               <Border Width="128" Height="128" Background="#22808080" HorizontalAlignment="Left">
                                 <Image Source="{Binding Image, Converter={x:Static local:DdsBitmapConverter.Instance}}" Stretch="Uniform" />
                               </Border>
-                              <TextBlock Text="{Binding Path}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
-                              <TextBlock Text="{Binding Error}" FontSize="11" TextWrapping="Wrap"
+                              <TextBlock Text="{Binding Path}" FontSize="10" Opacity="0.6" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                              <TextBlock Text="{Binding Error}" FontSize="10" TextWrapping="Wrap"
                                          IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </StackPanel>
                           </DataTemplate>

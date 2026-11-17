@@ -9,7 +9,7 @@ SPDX-License-Identifier: GPL-3.0-only
         Title="{x:Static res:Strings.UnsavedTitle}"
         Width="440" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner">
-  <StackPanel Margin="20" Spacing="16">
+  <StackPanel Margin="12" Spacing="8">
     <TextBlock x:Name="Message" TextWrapping="Wrap" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
       <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.UnsavedSave}" Click="Save" IsDefault="True" MinWidth="88" />

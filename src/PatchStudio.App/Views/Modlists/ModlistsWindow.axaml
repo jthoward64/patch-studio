@@ -28,11 +28,11 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataTemplate DataType="vm:AmethystEditorViewModel"><v:AmethystEditorView /></DataTemplate>
     <DataTemplate DataType="vm:GameFolderEditorViewModel"><v:GameFolderEditorView /></DataTemplate>
   </Window.DataTemplates>
-  <DockPanel Margin="16">
-    <Border DockPanel.Dock="Top" Classes="card" Margin="0,0,0,12" IsVisible="{Binding ReadOnly}">
+  <DockPanel Margin="8">
+    <Border DockPanel.Dock="Top" Classes="card" Margin="0,0,0,8" IsVisible="{Binding ReadOnly}">
       <TextBlock Text="{x:Static res:Strings.ModlistsReadOnly}" TextWrapping="Wrap" />
     </Border>
-    <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ModlistsOk}" Command="{Binding Save}" IsDefault="True" MinWidth="88" />
         <Button Content="{x:Static res:Strings.ModlistsCancel}" Command="{Binding Cancel}" IsCancel="True" MinWidth="88" />
@@ -83,7 +83,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </TreeView>
         </DockPanel>
       </Border>
-      <Border Grid.Column="2" Classes="card" Padding="16">
+      <Border Grid.Column="2" Classes="card" Padding="8">
         <ContentControl Content="{Binding Selected}">
           <ContentControl.DataTemplates>
             <DataTemplate DataType="vm:ModlistItemViewModel"><v:ModlistView /></DataTemplate>

@@ -9,15 +9,15 @@ SPDX-License-Identifier: GPL-3.0-only
              x:Class="PatchStudio.Views.Previews.PreviewsView"
              x:DataType="vm:PreviewsViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="16">
+    <StackPanel Spacing="8">
       <TextBlock Text="{Binding Message}" Opacity="0.6" TextWrapping="Wrap"
                  IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ItemsControl ItemsSource="{Binding Previews}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PreviewViewModel">
-            <StackPanel Spacing="6" Margin="0,0,0,16">
+            <StackPanel Spacing="6" Margin="0,0,0,8">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-              <TextBlock Text="{Binding Description}" Opacity="0.55" FontSize="12" TextWrapping="Wrap"
+              <TextBlock Text="{Binding Description}" Opacity="0.55" FontSize="11" TextWrapping="Wrap"
                          IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <SelectableTextBlock Text="{Binding Error}" TextWrapping="Wrap"
                                    IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -35,9 +35,9 @@ SPDX-License-Identifier: GPL-3.0-only
                       </Border>
                       <StackPanel Grid.Column="2">
                         <SelectableTextBlock Text="{Binding Row.Value}" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Row.Source}" Opacity="0.55" FontSize="12" TextWrapping="Wrap"
+                        <TextBlock Text="{Binding Row.Source}" Opacity="0.55" FontSize="11" TextWrapping="Wrap"
                                    IsVisible="{Binding Row.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <TextBlock Text="{Binding IconError}" FontSize="12" TextWrapping="Wrap"
+                        <TextBlock Text="{Binding IconError}" FontSize="11" TextWrapping="Wrap"
                                    IsVisible="{Binding IconError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       </StackPanel>
                     </Grid>

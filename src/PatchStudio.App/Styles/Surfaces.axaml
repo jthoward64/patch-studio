@@ -20,7 +20,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="Padding" Value="12" />
+    <Setter Property="Padding" Value="8" />
     <Setter Property="BoxShadow" Value="{DynamicResource SemiShadowElevated}" />
   </Style>
 

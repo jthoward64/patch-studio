@@ -13,17 +13,17 @@ SPDX-License-Identifier: GPL-3.0-only
                      Title="{x:Static res:Strings.PatchersTitle}"
                      Width="520" Height="560"
                      WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="16">
-    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+  <DockPanel Margin="8">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
       <TextBlock Text="{x:Static res:Strings.PatchersFailedHeader}" Opacity="0.7" IsVisible="{Binding HasFailures}" />
       <ItemsControl ItemsSource="{Binding Failures}">
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" /></DataTemplate>
+          <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="11" /></DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
       <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" IsDefault="True" MinWidth="88" HorizontalAlignment="Right" />
     </StackPanel>
-    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.PatchersHint}" Opacity="0.65" TextWrapping="Wrap" Margin="0,0,0,10" />
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.PatchersHint}" Opacity="0.65" TextWrapping="Wrap" Margin="0,0,0,6" />
     <Border Classes="card" Padding="8">
       <ScrollViewer>
         <ItemsControl ItemsSource="{Binding Patchers}">
@@ -32,7 +32,7 @@ SPDX-License-Identifier: GPL-3.0-only
               <CheckBox IsChecked="{Binding Enabled}" Margin="0,4" AutomationProperties.Name="{Binding Name}">
                 <StackPanel>
                   <TextBlock Text="{Binding Name}" />
-                  <TextBlock Text="{Binding Details}" Opacity="0.6" FontSize="12" />
+                  <TextBlock Text="{Binding Details}" Opacity="0.6" FontSize="11" />
                 </StackPanel>
               </CheckBox>
             </DataTemplate>

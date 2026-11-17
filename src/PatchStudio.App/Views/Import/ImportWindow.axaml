@@ -14,14 +14,14 @@ SPDX-License-Identifier: GPL-3.0-only
                      Title="{x:Static res:Strings.ImportTitle}"
                      Width="560" Height="620"
                      WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="16">
-    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+  <DockPanel Margin="8">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
       <TextBlock Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{x:Static res:Strings.ImportCarried}" Opacity="0.7" IsVisible="{Binding HasCarried}" />
       <ScrollViewer MaxHeight="120">
         <ItemsControl ItemsSource="{Binding Carried}">
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Opacity="0.8" FontSize="12" /></DataTemplate>
+            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Opacity="0.8" FontSize="11" /></DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
@@ -32,7 +32,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </StackPanel>
     </StackPanel>
     <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.ImportHint}" Opacity="0.65" TextWrapping="Wrap" Margin="0,0,0,8" />
-    <TextBox DockPanel.Dock="Top" Margin="0,0,0,12" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.ImportSearch}"
+    <TextBox DockPanel.Dock="Top" Margin="0,0,0,8" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.ImportSearch}"
              AutomationProperties.Name="{x:Static res:Strings.ImportSearch}" />
     <Border Classes="card" Padding="6">
       <ListBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Selected}">

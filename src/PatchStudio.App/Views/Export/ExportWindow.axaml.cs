@@ -16,6 +16,7 @@ internal sealed partial class ExportWindow : ReactiveWindow<ExportViewModel>
         this.WhenActivated(disposables =>
         {
             disposables(ViewModel!.Close.Subscribe(_ => Close()));
+            disposables(ViewModel.WhenAnyValue(v => v.OutputText).Subscribe(text => OutputEditor.Text = text));
             disposables(ViewModel.PickFolder.RegisterHandler(async context =>
             {
                 var start = await StorageProvider.TryGetFolderFromPathAsync(context.Input).ConfigureAwait(true);

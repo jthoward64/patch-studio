@@ -33,6 +33,7 @@ internal static class Formats
     public static readonly CompositeFormat PatcherDetails = CompositeFormat.Parse(Strings.PatcherDetails);
     public static readonly CompositeFormat RecordsPluginChoice = CompositeFormat.Parse(Strings.RecordsPluginChoice);
     public static readonly CompositeFormat RecordsOutfitsFailed = CompositeFormat.Parse(Strings.RecordsOutfitsFailed);
+    public static readonly CompositeFormat ExportPreviewBinary = CompositeFormat.Parse(Strings.ExportPreviewBinary);
     public static readonly CompositeFormat TraitsSelection = CompositeFormat.Parse(Strings.TraitsSelection);
     public static readonly CompositeFormat ProjectProblems = CompositeFormat.Parse(Strings.ProjectProblems);
     public static readonly CompositeFormat ExportPlanWriter = CompositeFormat.Parse(Strings.ExportPlanWriter);

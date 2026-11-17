@@ -36,6 +36,21 @@ public sealed class ExportRunTests
     }
 
     [Fact]
+    public void PreviewsWhatAnExportWouldWriteWithoutKeepingIt()
+    {
+        using var tree = new TempTree();
+        var session = Session(tree);
+
+        var (files, result) = ExportPreview.Of(session, [ExportPresets.Plugin], "Mine", perPlugin: false);
+
+        result.Problems.ShouldBeEmpty();
+        var plugin = files.ShouldHaveSingleItem();
+        plugin.Path.ShouldBe("Mine.esp");
+        plugin.Size.ShouldBeGreaterThan(0);
+        plugin.Text.ShouldBeNull();
+    }
+
+    [Fact]
     public void WritesSeveralPresetsIntoOneArchive()
     {
         using var tree = new TempTree();

@@ -37,6 +37,8 @@ internal sealed class ExportViewModel : ReactiveObject
             .Subscribe(w => Warning = w);
         var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, (f, n, p, w) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
+        Preview = ReactiveCommand.CreateFromTask(PreviewAsync, ready);
+        Preview.ThrownExceptions.Subscribe(e => (Output, Result) = ([], Formats.Format(Formats.ExportFailed, e.Message)));
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, e.Message), []));
         Browse = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -51,6 +53,7 @@ internal sealed class ExportViewModel : ReactiveObject
                 (Folder, Zip) = (Path.Combine(ModsDirectory!, Name), false);
             },
             this.WhenAnyValue(e => e.Name, n => ModsDirectory is not null && n.Trim().Length > 0));
+        this.WhenAnyValue(e => e.SelectedOutput).Subscribe(_ => this.RaisePropertyChanged(nameof(OutputText)));
         Close = ReactiveCommand.Create(() => { });
     }
 
@@ -121,6 +124,36 @@ internal sealed class ExportViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Export { get; }
 
+    /// <summary>Writes into a temporary folder and shows what was written.</summary>
+    public ReactiveCommand<Unit, Unit> Preview { get; }
+
+    /// <summary>What the last preview wrote.</summary>
+    public IReadOnlyList<OutputFile> Output
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasOutput));
+        }
+    } = [];
+
+    public bool HasOutput => Output.Count > 0;
+
+    public OutputFile? SelectedOutput
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The selected file's text, or what it is when it is not text.</summary>
+    public string OutputText => SelectedOutput switch
+    {
+        null => "",
+        { Text: { } text } => text,
+        var file => Formats.Format(Formats.ExportPreviewBinary, file.Path, file.Size),
+    };
+
     public ReactiveCommand<Unit, Unit> Browse { get; }
 
     public ReactiveCommand<Unit, Unit> Close { get; }
@@ -165,6 +198,15 @@ internal sealed class ExportViewModel : ReactiveObject
             ]),
         ];
         return new PlanSummary(lines, plans.Any(p => p.Plan.Assignments.Count > 0));
+    }
+
+    private async Task PreviewAsync()
+    {
+        var (presets, name, perPlugin) = (Chosen(), Name, PerPlugin);
+        var (files, result) = await Task.Run(() => ExportPreview.Of(_session, presets, name, perPlugin)).ConfigureAwait(true);
+        Output = files;
+        SelectedOutput = files.Count > 0 ? files[0] : null;
+        Problems = result.Problems;
     }
 
     private async Task ExportAsync()

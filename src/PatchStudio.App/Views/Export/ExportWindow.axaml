@@ -7,11 +7,13 @@ SPDX-License-Identifier: GPL-3.0-only
                      xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
                      xmlns:vm="using:PatchStudio.ViewModels.Export"
                      xmlns:res="using:PatchStudio.Resources"
+                     xmlns:export="using:PatchStudio.Core.Export"
+                     xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
                      x:Class="PatchStudio.Views.Export.ExportWindow"
                      x:TypeArguments="vm:ExportViewModel"
                      x:DataType="vm:ExportViewModel"
                      Title="{x:Static res:Strings.ExportTitle}"
-                     Width="620" Height="600"
+                     Width="900" Height="820"
                      WindowStartupLocation="CenterOwner">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
@@ -53,6 +55,17 @@ SPDX-License-Identifier: GPL-3.0-only
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </Border>
+      <Button Content="{x:Static res:Strings.ExportPreview}" Command="{Binding Preview}" HorizontalAlignment="Left" />
+      <Grid ColumnDefinitions="260,8,*" Height="280" IsVisible="{Binding HasOutput}">
+        <ListBox ItemsSource="{Binding Output}" SelectedItem="{Binding SelectedOutput}" AutomationProperties.Name="{x:Static res:Strings.ExportPreviewFiles}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="export:OutputFile"><TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" /></DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Border Grid.Column="2" Classes="card" Padding="4">
+          <ae:TextEditor x:Name="OutputEditor" IsReadOnly="True" FontFamily="monospace" ShowLineNumbers="True" />
+        </Border>
+      </Grid>
       <TextBlock Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ScrollViewer MaxHeight="120">
         <ItemsControl ItemsSource="{Binding Problems}">

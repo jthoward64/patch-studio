@@ -19,6 +19,8 @@
     <PackageVersion Include="Mutagen.Bethesda.Skyrim" Version="0.54.4" />
     <PackageVersion Include="DynamicData" Version="9.4.31" />
     <PackageVersion Include="Aura3D.Avalonia" Version="0.0.5" />
+    <PackageVersion Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+    <PackageVersion Include="Semi.Avalonia.AvaloniaEdit" Version="12.0.0" />
     <PackageVersion Include="Nifly" Version="1.1.0" />
     <PackageVersion Include="Pfim" Version="0.11.4" />
     <PackageVersion Include="Microsoft.CodeAnalysis.ResxSourceGenerator" Version="3.11.0-beta1.26226.5" />

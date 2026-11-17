@@ -474,6 +474,15 @@
   <data name="ExportPerPlugin" xml:space="preserve">
     <value>One file for each plugin whose records change</value>
   </data>
+  <data name="ExportPreview" xml:space="preserve">
+    <value>Preview output</value>
+  </data>
+  <data name="ExportPreviewBinary" xml:space="preserve">
+    <value>{0} is a binary file of {1:N0} bytes; open it in xEdit to read it.</value>
+  </data>
+  <data name="ExportPreviewFiles" xml:space="preserve">
+    <value>Files the export writes</value>
+  </data>
   <data name="ExportModFolder" xml:space="preserve">
     <value>Into a mod folder</value>
   </data>

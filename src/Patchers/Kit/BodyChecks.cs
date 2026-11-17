@@ -1,0 +1,95 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Coverage;
+
+namespace PatchStudio.Patchers.Kit;
+
+/// <summary>Checks coverage rules share, by what they look at. First guesses, to be tuned against real outfits.</summary>
+public static class BodyChecks
+{
+    /// <summary>Straight out from the naked body's skin, all of it: the share of it an armor covers.</summary>
+    public static CoverageCheck Body { get; } = Skin(BodyRegion.Skin);
+
+    /// <summary>Straight out from the breasts' skin.</summary>
+    public static CoverageCheck BreastSkin { get; } = Skin(BodyRegion.BreastSkin);
+
+    /// <summary>Straight out from the buttocks' skin.</summary>
+    public static CoverageCheck ButtSkin { get; } = Skin(BodyRegion.ButtSkin);
+
+    /// <summary>Forward from the breastbone; on women a ray this way leaves through a cleavage opening.</summary>
+    public static CoverageCheck ChestFront { get; } = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(0), new Cone(25, 9));
+
+    public static CoverageCheck ChestBack { get; } = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(180), new Cone(25, 9));
+
+    /// <summary>Across the back in an X.</summary>
+    public static CoverageCheck BackCross { get; } = new(new BodyPoint(BodyRegion.Chest, 0.4f), new Aim(180), new Fan(35, 7, Fans: 2));
+
+    public static CoverageCheck ChestLeftSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(75), new Cone(12, 5));
+
+    public static CoverageCheck ChestRightSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(-75), new Cone(12, 5));
+
+    /// <summary>Out along each breast's bones from partway along them; none where the skeleton has no breast bones.</summary>
+    public static CoverageCheck LeftNipple { get; } = new(new BodyPoint(BodyRegion.LeftBreast, 0.6f), new Aim(), new Cone(8, 5));
+
+    public static CoverageCheck RightNipple { get; } = new(new BodyPoint(BodyRegion.RightBreast, 0.6f), new Aim(), new Cone(8, 5));
+
+    public static CoverageCheck BellyFront { get; } = new(new BodyPoint(BodyRegion.Belly), new Aim(0), new Cone(20, 7));
+
+    public static CoverageCheck Navel { get; } = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 7));
+
+    /// <summary>Round the waist from side to side across the front.</summary>
+    public static CoverageCheck Waist { get; } = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
+
+    /// <summary>Round the upper arm, front to back over its outside.</summary>
+    public static CoverageCheck LeftUpperArm { get; } = new(new BodyPoint(BodyRegion.LeftUpperArm), new Aim(0), new Fan(180, 13));
+
+    public static CoverageCheck RightUpperArm { get; } = new(new BodyPoint(BodyRegion.RightUpperArm), new Aim(0), new Fan(180, 13));
+
+    /// <summary>The top of the shoulder: on a sideways bone azimuth 90 is up.</summary>
+    public static CoverageCheck LeftShoulderTop { get; } = new(new BodyPoint(BodyRegion.LeftShoulder, 0.6f), new Aim(90), new Fan(30, 5), MaxDistance: 15);
+
+    public static CoverageCheck RightShoulderTop { get; } = new(new BodyPoint(BodyRegion.RightShoulder, 0.6f), new Aim(90), new Fan(30, 5), MaxDistance: 15);
+
+    /// <summary>Up and back over the head from the head bone: a hood's cloth, or a helmet's.</summary>
+    public static CoverageCheck OverHead { get; } = new(new BodyPoint(BodyRegion.Neck, 1), new Aim(180, 60), new Cone(30, 9), MaxDistance: 25);
+
+    public static CoverageCheck PelvisFront { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -20), new Cone(20, 9));
+
+    /// <summary>Back and down over the buttocks.</summary>
+    public static CoverageCheck Rear { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(20, 9));
+
+    /// <summary>As <see cref="Rear"/>, close enough together that a thong's strip meets several rays and a string one or two.</summary>
+    public static CoverageCheck RearDense { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(25, 31));
+
+    public static CoverageCheck BetweenThighs { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(180, -70), new Cone(10, 5), MaxDistance: 20);
+
+    public static CoverageCheck PelvisBelow { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -90), new Cone(15, 9));
+
+    public static CoverageCheck LeftHip { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(90, -10), new Cone(15, 5));
+
+    public static CoverageCheck RightHip { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(-90, -10), new Cone(15, 5));
+
+    /// <summary>From each vulva bone the skeleton has, or the pelvis without them.</summary>
+    public static CoverageCheck Vulva { get; } = new(new BodyPoint(BodyRegion.Vulva), new Aim(0, -60), new Cone(15, 9), MaxDistance: 20);
+
+    /// <summary>From the male genitals' base bones, or the pelvis without them; they sit further forward than the vulva.</summary>
+    public static CoverageCheck Groin { get; } = new(new BodyPoint(BodyRegion.Groin), new Aim(0, -30), new Cone(20, 9), MaxDistance: 20);
+
+    /// <summary>Straight down from the toes: a heeled shoe stands them on tiptoe, its toes below the ground by the heel's height.</summary>
+    public static CoverageCheck LeftToesDown { get; } = new(new BodyPoint(BodyRegion.LeftToes), new Aim(0, -90), new Cone(5, 5), MinDistance: 0, MaxDistance: 30);
+
+    public static CoverageCheck RightToesDown { get; } = new(new BodyPoint(BodyRegion.RightToes), new Aim(0, -90), new Cone(5, 5), MinDistance: 0, MaxDistance: 30);
+
+    /// <summary>The genitals of a wearer of that sex.</summary>
+    public static CoverageCheck Genitals(MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? Groin : Vulva;
+
+    /// <summary>A ring of rays at an angle round straight down from a point: skin seen that close under a curtain means it flashes.</summary>
+    /// <param name="from">Where under the curtain to look from.</param>
+    /// <param name="aim">Which way the ring centres on.</param>
+    /// <param name="degrees">The ring's half angle: the narrower, the higher the risk.</param>
+    public static CoverageCheck FlashRing(BodyPoint from, Aim aim, float degrees) => new(from, aim, new Cone(degrees, 12, Ring: true), MaxDistance: 80);
+
+    private static CoverageCheck Skin(BodyRegion region) => new(new BodyPoint(region), new Aim(Elevation: 90), new Cone(), MaxDistance: 15);
+}

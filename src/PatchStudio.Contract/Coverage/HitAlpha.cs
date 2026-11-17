@@ -10,6 +10,12 @@ namespace PatchStudio.Contract.Coverage;
 /// <param name="TextureAlpha">The diffuse texture's alpha where the ray hit, 0 to 255; null when the texture is not known.</param>
 public sealed record HitAlpha(bool Blended, bool Tested, byte Threshold, byte? TextureAlpha)
 {
-    /// <summary>Whether the surface is drawn solid at the hit: neither blended nor cut out there.</summary>
-    public bool Opaque => !Blended && !(Tested && TextureAlpha is { } alpha && alpha <= Threshold);
+    /// <summary>How much shows through the surface at the hit, from 0 to 1: all where it is cut out, the texture's lack of alpha where it is blended, and half where a blend's texture is unknown.</summary>
+    public double Transparency =>
+        Tested && TextureAlpha is { } cut && cut <= Threshold ? 1
+        : Blended ? TextureAlpha is { } alpha ? 1 - (alpha / 255d) : 0.5
+        : 0;
+
+    /// <summary>Whether the surface is drawn solid at the hit: almost nothing shows through it.</summary>
+    public bool Opaque => Transparency < 0.05;
 }

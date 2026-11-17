@@ -31,6 +31,9 @@ public enum BodyRegion
     /// <summary>The right calf, to the foot.</summary>
     RightCalf,
 
+    /// <summary>The neck, from its base up to the head bone at the top of it.</summary>
+    Neck,
+
     /// <summary>The left toes: rays start at the toe bone, framed upright, so an elevation of -90 casts straight down; along is ignored.</summary>
     LeftToes,
 

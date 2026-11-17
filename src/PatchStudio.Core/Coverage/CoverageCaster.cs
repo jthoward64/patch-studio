@@ -73,7 +73,7 @@ public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, D
             return new HitAlpha(false, false, 0, null);
         }
         byte? texture = null;
-        if (alpha.Test && part.Uvs.Length > 0 && diffuse(part) is { } image)
+        if ((alpha.Test || alpha.Blend) && part.Uvs.Length > 0 && diffuse(part) is { } image)
         {
             var uvs = part.Uvs.Span;
             var indices = part.Indices.Span;

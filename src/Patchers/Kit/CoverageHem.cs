@@ -10,16 +10,17 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Steps">The checks from the top down, each with where it sits from 0 to 1.</param>
 /// <param name="Covered">The least share of a step's rays cloth must block for it to count as covered.</param>
 /// <param name="Cloth">Which cloth counts; opaque cloth at any distance when null.</param>
-/// <remarks>0 when not even the top step is covered.</remarks>
-public sealed record CoverageHem(string Name, IReadOnlyList<(double At, CoverageCheck Check)> Steps, double Covered, ClothFilter? Cloth = null) : CoverageMeasure(Name)
+/// <param name="Bare">Whether to measure how far down it stays bare instead, as an opening such as a neckline reaches.</param>
+/// <remarks>0 when not even the top step is covered, or bare.</remarks>
+public sealed record CoverageHem(string Name, IReadOnlyList<(double At, CoverageCheck Check)> Steps, double Covered, ClothFilter? Cloth = null, bool Bare = false) : CoverageMeasure(Name)
 {
     public override IReadOnlyList<CoverageCheck> Checks => [.. Steps.Select(s => s.Check)];
 
     public override double? Value(Func<CoverageCheck, CoverageResult> result)
     {
         var shares = Steps.Select(s => (s.At, Share: (Cloth ?? ClothFilter.Opaque).Share(result(s.Check)))).ToList();
-        return shares.Any(s => s.Share is null) ? null : shares.TakeWhile(s => s.Share >= Covered).Select(s => s.At).LastOrDefault();
+        return shares.Any(s => s.Share is null) ? null : shares.TakeWhile(s => (s.Share >= Covered) != Bare).Select(s => s.At).LastOrDefault();
     }
 
-    public override string Describe(double? value) => $"{Name} {(value is { } v ? Percent(v) : "unknown")} of the way down covered";
+    public override string Describe(double? value) => $"{Name} {(value is { } v ? Percent(v) : "unknown")} of the way down {(Bare ? "bare" : "covered")}";
 }

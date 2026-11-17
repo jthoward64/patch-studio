@@ -3,7 +3,6 @@
 
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
-using System.Reactive.Subjects;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
@@ -15,13 +14,12 @@ namespace PatchStudio.ViewModels.Previews;
 internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly Subject<(RecordKind Kind, RecordSummary Record)> _requests = new();
-    private (RecordKind Kind, RecordSummary Record)? _latest;
+    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
 
     /// <param name="read">The previews of a record.</param>
     public PreviewsViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ShownPreview>>> read)
     {
-        var loads = _requests.Select(r => Observable.FromAsync(() => read(r.Kind, r.Record))
+        var loads = _requests.Requests.Select(r => Observable.FromAsync(() => read(r.Kind, r.Record))
             .Select(p => (Previews: p, Error: (string?)null))
             .Catch((Exception e) => Observable.Return<(IReadOnlyList<ShownPreview> Previews, string? Error)>(([], e.Message))));
         _subscriptions.Add(Observable.Switch(loads).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(r =>
@@ -44,29 +42,11 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
     /// <summary>Whether the panel is in view; records focused while it is not are read once it is.</summary>
     public bool IsShown
     {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            if (value && _latest is { } pending)
-            {
-                _latest = null;
-                _requests.OnNext(pending);
-            }
-        }
+        get => _requests.IsShown;
+        set => _requests.IsShown = value;
     }
 
-    public void Show(RecordKind kind, RecordSummary record)
-    {
-        if (IsShown)
-        {
-            _requests.OnNext((kind, record));
-        }
-        else
-        {
-            _latest = (kind, record);
-        }
-    }
+    public void Show(RecordKind kind, RecordSummary record) => _requests.Request((kind, record));
 
     public void Dispose()
     {

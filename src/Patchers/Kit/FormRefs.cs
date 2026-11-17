@@ -18,13 +18,13 @@ public static class FormRefs
     /// <summary><c>0xID~Plugin</c>, as KID and SPID read it; never bare hex, which they take as a runtime ID.</summary>
     public static string Tilde(FormKey form) => $"0x{Hex(form)}~{form.ModKey.FileName}";
 
-    /// <summary>The keyword's editor ID when it names that keyword alone in the load order.</summary>
     /// <summary>Whether KID and SPID read the text as the editor ID it is: no field or list separators, no space, and no
     /// <c>0x</c> start, which makes them read a form ID.</summary>
     public static bool IsPlainEditorId(string editorId) =>
         editorId.Length > 0 && !editorId.Any(c => c is '|' or ',' or '~' || char.IsWhiteSpace(c))
         && !editorId.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>The keyword's editor ID when it names that keyword alone in the load order.</summary>
     public static string? UniqueEditorId(IModlistContext modlist, FormKey keyword) =>
         modlist.KeywordEditorId(keyword) is { } editorId && modlist.FindKeyword(editorId) == keyword ? editorId : null;
 

@@ -7,14 +7,6 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <param name="Choice">The layout.</param>
-/// <param name="Name">What the user sees.</param>
-/// <param name="IsDefault">A project opens with it when no layout is in use, and resetting applies it.</param>
-internal sealed record LayoutEntry(LayoutChoice Choice, string Name, bool IsDefault)
-{
-    public override string ToString() => Name;
-}
-
 /// <summary>Applies, saves, deletes and picks the default of the panel layouts.</summary>
 internal sealed class LayoutsViewModel : ReactiveObject
 {
@@ -48,6 +40,15 @@ internal sealed class LayoutsViewModel : ReactiveObject
             },
             this.WhenAnyValue(l => l.NewName, n => LayoutLibrary.PathOf(n) is not null));
         Close = ReactiveCommand.Create(() => { });
+        Observable.Merge(Apply.ThrownExceptions, MakeDefault.ThrownExceptions, Delete.ThrownExceptions, Save.ThrownExceptions)
+            .Subscribe(e => Error = e.Message);
+    }
+
+    /// <summary>Why the last action failed.</summary>
+    public string? Error
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
     /// <summary>The layouts that ship, then the saved ones.</summary>

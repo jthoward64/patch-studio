@@ -5,11 +5,6 @@ using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Assets;
 
-/// <param name="File">The mesh.</param>
-/// <param name="Shapes">Its shapes; empty when it could not be read.</param>
-/// <param name="Error">Why it could not be read.</param>
-public sealed record ModelInfo(ModelFile File, IReadOnlyList<NifShape> Shapes, string? Error);
-
 public static class ModelAssets
 {
     /// <summary>The meshes an item is drawn from, with each shape's textures.</summary>

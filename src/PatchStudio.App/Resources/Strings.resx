@@ -498,6 +498,9 @@
   <data name="RecordsAllOutfits" xml:space="preserve">
     <value>Any outfit</value>
   </data>
+  <data name="RecordsOutfitsFailed" xml:space="preserve">
+    <value>Outfits could not be read: {0}</value>
+  </data>
   <data name="RecordsOutfit" xml:space="preserve">
     <value>Outfit</value>
   </data>

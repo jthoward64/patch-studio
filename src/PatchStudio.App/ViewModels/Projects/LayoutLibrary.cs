@@ -7,9 +7,6 @@ using PatchStudio.Resources;
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <summary>A panel layout to apply: one that ships, by its ID, or one the user saved, by its name.</summary>
-internal sealed record LayoutChoice(bool Preset, string Name);
-
 /// <summary>The panel layouts kept beside the modlists file: the one in use, the ones saved by name, and which is the default.</summary>
 internal static class LayoutLibrary
 {

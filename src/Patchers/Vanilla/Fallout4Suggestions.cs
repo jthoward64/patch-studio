@@ -7,13 +7,12 @@ using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Vanilla;
 
-/// <summary>Vanilla keywords a Fallout 4 item's record type and slots call for.</summary>
-/// <remarks>Only slots that name one body part are used; which head and torso slots vanilla tags how is not known here.</remarks>
+/// <summary>The object type keywords Fallout4.esm gives consistently: to playable weapons and to ammunition.</summary>
 internal sealed class Fallout4Suggestions(IReadOnlyList<KeywordTrait> traits) : IRecipe
 {
     private readonly Dictionary<string, KeywordTrait> _byName = traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
 
-    public RecipeInfo Info { get; } = new("suggest", "Suggested vanilla keywords", "Object type and body part keywords from the item's type and slots");
+    public RecipeInfo Info { get; } = new("suggest", "Suggested vanilla keywords", "Object type keywords for weapons and ammunition");
 
     public IEnumerable<string> TraitsFor(IRecordContext record) => Suggest(record, new HashSet<string>()).Select(s => s.Trait);
 

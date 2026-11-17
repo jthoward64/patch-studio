@@ -20,7 +20,8 @@ internal static class LayoutStore
 {
     private const int Version = 1;
 
-    /// <summary>A layout, rebuilt; null when there is none, it cannot be read, or it lacks a panel.</summary>
+    /// <summary>A layout, rebuilt; null when there is none or it cannot be read.</summary>
+    /// <remarks>A panel the layout lacks, such as one added since it was saved, joins the tabs of the inspector's dock.</remarks>
     /// <param name="factory">Builds the docks and panels.</param>
     /// <param name="path">The layout in use, or a saved one.</param>
     public static IRootDock? Load(ProjectDockFactory factory, string path) => Safely(() =>
@@ -32,8 +33,26 @@ internal static class LayoutStore
             return null;
         }
         var layout = factory.Root(dock);
-        var panels = ProjectDockFactory.Dockables(layout).Select(d => d.Id).ToHashSet();
-        return ProjectDockFactory.PanelIds.All(panels.Contains) ? layout : null;
+        var panels = ProjectDockFactory.Dockables(layout).ToList();
+        var missing = ProjectDockFactory.PanelIds.Where(id => panels.All(p => p.Id != id)).ToList();
+        if (missing.Count == 0)
+        {
+            return layout;
+        }
+        var docks = panels.OfType<IToolDock>().ToList();
+        var tools = docks.FirstOrDefault(d => d.VisibleDockables?.Any(v => v.Id == "Inspector") == true) ?? docks.FirstOrDefault();
+        if (tools?.VisibleDockables is not { } tabs)
+        {
+            return null;
+        }
+        foreach (var id in missing)
+        {
+            if (ProjectDockFactory.Panel(id) is { } panel)
+            {
+                tabs.Add(panel);
+            }
+        }
+        return layout;
     });
 
     /// <returns>Whether the layout was saved.</returns>

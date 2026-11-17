@@ -113,26 +113,4 @@ internal sealed class CategoryManager
         }
         return section;
     }
-
-    internal sealed class Section
-    {
-        public string Label { get; set; } = "";
-
-        public int Priority { get; set; } = 50;
-
-        public HashSet<string> Keywords { get; } = [with(StringComparer.OrdinalIgnoreCase)];
-
-        public List<Category> Categories { get; } = [];
-
-        public Dictionary<string, Category> CategoriesByLabel { get; } = [with(StringComparer.Ordinal)];
-
-        public Dictionary<string, Category> CategoryKeywords { get; } = [with(StringComparer.OrdinalIgnoreCase)];
-    }
-
-    internal sealed class Category(string label)
-    {
-        public string Label => label;
-
-        public HashSet<string> Keywords { get; } = [with(StringComparer.OrdinalIgnoreCase)];
-    }
 }

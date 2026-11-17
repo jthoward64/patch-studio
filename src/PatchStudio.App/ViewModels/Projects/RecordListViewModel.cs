@@ -19,7 +19,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly SourceList<RecordRowViewModel> _rows = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, string?> _changes = _ => null;
-    private readonly Lazy<Task<IReadOnlyList<OutfitGroup>>> _outfits;
+    private readonly Func<Task<IReadOnlyList<OutfitGroup>>> _readOutfits;
+    private Lazy<Task<IReadOnlyList<OutfitGroup>>> _outfits;
     private IDisposable? _outfitChoices;
 
     /// <param name="kinds">The types to choose from.</param>
@@ -33,6 +34,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         Func<Task<IReadOnlyList<OutfitGroup>>> outfits)
     {
         Kinds = kinds;
+        _readOutfits = outfits;
         _outfits = new Lazy<Task<IReadOnlyList<OutfitGroup>>>(outfits);
         var meshes = this.WhenAnyValue(l => l.SameMeshesOnly)
             .Select(on => on && Kind is { } kind && SelectedRows.Count > 0
@@ -119,7 +121,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
-    /// <summary>The plugin narrowed to; every plugin when null or its choice has none.</summary>
     /// <summary>Every outfit that holds some of the listed records, after a choice of every record.</summary>
     public IReadOnlyList<OutfitChoice> Outfits
     {
@@ -127,12 +128,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
+    /// <summary>The outfit narrowed to; every record when null or its choice has none.</summary>
     public OutfitChoice? Outfit
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>The plugin narrowed to; every plugin when null or its choice has none.</summary>
     public PluginChoice? Plugin
     {
         get;
@@ -201,7 +204,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(
                 groups => Outfits = [anyOutfit, .. groups.Select(g => new OutfitChoice(g.Group, Formats.Format(Formats.RecordsPluginChoice, g.Group.Label, g.Count)))],
-                e => Error = e.Message);
+                e =>
+                {
+                    // the next record type tries again
+                    _outfits = new Lazy<Task<IReadOnlyList<OutfitGroup>>>(_readOutfits);
+                    Outfits = [anyOutfit, new OutfitChoice(null, Formats.Format(Formats.RecordsOutfitsFailed, e.Message))];
+                });
         SameMeshesOnly = false;
         _rows.Edit(rows =>
         {

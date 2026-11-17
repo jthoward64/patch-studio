@@ -8,10 +8,6 @@ using Skyrim = Mutagen.Bethesda.Skyrim;
 
 namespace PatchStudio.Core.Assets;
 
-/// <param name="Label">Which model, such as "Female, Armor addon IronCuirassAA".</param>
-/// <param name="Path">Relative to the data folder, such as <c>Meshes/armor/iron/cuirass_1.nif</c>.</param>
-public sealed record ModelFile(string Label, string Path);
-
 /// <summary>The meshes an item is drawn from: an armor's addons, or another item's model.</summary>
 public static class ModelFiles
 {

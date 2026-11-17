@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-only
                      WindowStartupLocation="CenterOwner">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Bottom" Spacing="12" Margin="0,12,0,0">
+      <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <DockPanel>
         <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.LayoutsSave}" Command="{Binding Save}" Margin="8,0,0,0" />
         <TextBox Text="{Binding NewName}" PlaceholderText="{x:Static res:Strings.LayoutsNewName}" AutomationProperties.Name="{x:Static res:Strings.LayoutsNewName}" />

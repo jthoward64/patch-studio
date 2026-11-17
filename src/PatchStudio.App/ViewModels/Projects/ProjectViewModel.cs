@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
@@ -31,6 +32,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private readonly CompositeDisposable _subscriptions = [];
     private IReadOnlyList<ProjectAction> _saved;
     private readonly Subject<Unit> _changed = new();
+    private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _thumbnails = [];
 
     /// <param name="path">The project file, if saved.</param>
     /// <param name="project">The project as loaded.</param>
@@ -332,10 +334,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return await Task.Run(() => ModelAssets.Of(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
     }
 
-    private async Task<DdsImage?> TextureAsync(string path, int maxSize)
+    // thumbnails repeat across shapes and records, so each is decoded once while few are kept
+    private Task<DdsImage?> TextureAsync(string path, int maxSize)
     {
-        var session = await _session!.ConfigureAwait(false);
-        return await Task.Run(() => ModelAssets.Texture(session, path, maxSize)).ConfigureAwait(false);
+        if (_thumbnails.Count > 512)
+        {
+            _thumbnails.Clear();
+        }
+        return _thumbnails.GetOrAdd((path.ToUpperInvariant(), maxSize), async key =>
+        {
+            var session = await _session!.ConfigureAwait(false);
+            return await Task.Run(() => ModelAssets.Texture(session, path, maxSize)).ConfigureAwait(false);
+        });
     }
 
     private async Task<IReadOnlyList<OutfitGroup>> OutfitsAsync()

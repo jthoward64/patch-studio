@@ -25,9 +25,10 @@ internal sealed class DdsBitmapConverter : IValueConverter
         var bitmap = new WriteableBitmap(new PixelSize(image.Width, image.Height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Unpremul);
         using var buffer = bitmap.Lock();
         var row = image.Width * 4;
+        var pixels = MemoryMarshal.TryGetArray(image.Bgra, out var segment) ? segment : new ArraySegment<byte>(image.Bgra.ToArray());
         for (var y = 0; y < image.Height; y++)
         {
-            Marshal.Copy(image.Bgra.Span.Slice(y * row, row).ToArray(), 0, buffer.Address + (y * buffer.RowBytes), row);
+            Marshal.Copy(pixels.Array!, pixels.Offset + (y * row), buffer.Address + (y * buffer.RowBytes), row);
         }
         return bitmap;
     }

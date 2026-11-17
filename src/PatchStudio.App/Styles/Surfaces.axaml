@@ -4,6 +4,16 @@ SPDX-License-Identifier: GPL-3.0-only
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <!-- table cells stay on one line, ending in an ellipsis -->
+    <ControlTheme x:Key="DataGridCellTextBlockTheme" TargetType="TextBlock">
+      <Setter Property="Margin" Value="{DynamicResource DataGridCellTextBlockDefaultMargin}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="NoWrap" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </ControlTheme>
+  </Styles.Resources>
+
   <!-- a raised panel -->
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}" />

@@ -35,6 +35,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private readonly Task<ProjectSession>? _session;
     private readonly CompositeDisposable _subscriptions = [];
     private IReadOnlyList<ProjectAction> _saved;
+    private bool _disposed;
     private readonly Subject<Unit> _changed = new();
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _thumbnails = [];
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _textures = [];
@@ -246,6 +247,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 
     public void Dispose()
     {
+        _disposed = true;
         _subscriptions.Dispose();
         _changed.Dispose();
         Traits?.Dispose();
@@ -259,6 +261,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 
     private void Opened(Task<ProjectSession> opened)
     {
+        if (_disposed)
+        {
+            return;
+        }
         Status = null;
         if (opened.IsFaulted)
         {
@@ -279,6 +285,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         }
         var session = Session!;
         var replay = await Task.Run(() => change(session)).ConfigureAwait(true);
+        if (_disposed)
+        {
+            return;
+        }
         Refresh(replay);
         _changed.OnNext(Unit.Default);
     }

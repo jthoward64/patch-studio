@@ -43,6 +43,20 @@ public sealed class ProjectViewModelTests
         await Shows(project, "Light", ticked: true).ConfigureAwait(true);
     });
 
+    [Fact]
+    public Task ClosingAProjectWhileAChangeIsStillRunningLetsTheChangeFinishQuietly() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+
+        var running = project.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask();
+        project.Dispose();
+
+        await running.ConfigureAwait(true);
+    });
+
     // as a user checks it, by searching the Traits panel for its name
     private static Task Shows(ProjectViewModel project, string name, bool ticked)
     {

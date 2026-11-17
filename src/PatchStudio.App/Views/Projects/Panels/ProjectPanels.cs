@@ -24,3 +24,6 @@ internal sealed class PreviewsPanel : Tool;
 
 /// <summary>The meshes and textures the focused record is drawn from.</summary>
 internal sealed class ModelPanel : Tool;
+
+/// <summary>The focused record's first mesh, drawn in 3D.</summary>
+internal sealed class Mesh3DPanel : Tool;

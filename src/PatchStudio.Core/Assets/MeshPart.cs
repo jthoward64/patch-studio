@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Core.Assets;
+
+/// <summary>One shape's triangles, ready to draw.</summary>
+/// <param name="Name">The shape's name in the mesh.</param>
+/// <param name="Positions">x, y, z for each vertex, in the mesh's space.</param>
+/// <param name="Normals">x, y, z for each vertex; empty when the shape has none.</param>
+/// <param name="Uvs">u, v for each vertex; empty when the shape has none.</param>
+/// <param name="Indices">Three vertex indices for each triangle.</param>
+/// <param name="Shape">The shape's textures and material.</param>
+public sealed record MeshPart(string Name, ReadOnlyMemory<float> Positions, ReadOnlyMemory<float> Normals, ReadOnlyMemory<float> Uvs, ReadOnlyMemory<uint> Indices, NifShape Shape);

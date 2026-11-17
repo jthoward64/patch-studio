@@ -65,6 +65,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Inspector = new InspectorViewModel(InspectAsync);
             Previews = new PreviewsViewModel(PreviewAsync);
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
+            Mesh3D = new Mesh3DViewModel(MeshAsync);
             Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe());
             Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
             _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => Editor.HasSelection = rows.Count > 0));
@@ -76,6 +77,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                     Inspector.Show(Records.Kind!, row!.Record);
                     Previews!.Show(Records.Kind!, row.Record);
                     Model!.Show(Records.Kind!, row.Record);
+                    Mesh3D!.Show(Records.Kind!, row.Record);
                 }));
             var states = Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
@@ -208,6 +210,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <summary>The meshes and textures of the selected record; null when the modlist cannot be read.</summary>
     public ModelViewModel? Model { get; }
 
+    /// <summary>The selected record drawn in 3D; null when the modlist cannot be read.</summary>
+    public Mesh3DViewModel? Mesh3D { get; }
+
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
     public TraitsViewModel? Traits { get; }
 
@@ -222,6 +227,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Inspector?.Dispose();
         Previews?.Dispose();
         Model?.Dispose();
+        Mesh3D?.Dispose();
         Records?.Dispose();
     }
 
@@ -332,6 +338,38 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         var session = await _session!.ConfigureAwait(false);
         return await Task.Run(() => ModelAssets.Of(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
+    }
+
+    private async Task<(string? Label, IReadOnlyList<RenderPart> Parts)> MeshAsync(RecordKind kind, RecordSummary record)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        var files = await Task.Run(() => ModelAssets.Files(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
+        if (files.Count == 0)
+        {
+            return (null, []);
+        }
+        var file = files[0];
+        var parts = await Task.Run(() => ModelAssets.Geometry(session, file)).ConfigureAwait(false);
+        var rendered = new List<RenderPart>();
+        foreach (var part in parts)
+        {
+            var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? await Texture(d).ConfigureAwait(false) : null;
+            rendered.Add(new RenderPart(part, diffuse, null));
+        }
+        return (file.Label, rendered);
+
+        // a missing or unreadable texture leaves the shape untextured
+        async Task<DdsImage?> Texture(string path)
+        {
+            try
+            {
+                return await TextureAsync(path, 1024).ConfigureAwait(false);
+            }
+            catch (Exception e) when (e is NotSupportedException or InvalidDataException or IOException)
+            {
+                return null;
+            }
+        }
     }
 
     // thumbnails repeat across shapes and records, so each is decoded once while few are kept

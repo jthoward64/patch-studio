@@ -438,6 +438,9 @@
   <data name="LayoutRecords" xml:space="preserve">
     <value>Records first</value>
   </data>
+  <data name="PanelMesh3D" xml:space="preserve">
+    <value>3D</value>
+  </data>
   <data name="PanelModel" xml:space="preserve">
     <value>Model</value>
   </data>

@@ -18,15 +18,18 @@ public static class NifShapes
         }
         return
         [
-            .. file.GetShapes().Select(shape =>
-            {
-                var shader = file.GetShader(shape);
-                IReadOnlyList<string> textures = shader is { HasTextureSet: true } && file.GetBlock(shader.TextureSetRef) is { } set
-                    ? [.. set.Textures.Select(t => t.Content ?? "")]
-                    : [];
-                var material = (shader as INiNamed)?.Name?.String is { } named && named.EndsWith(".bgsm", StringComparison.OrdinalIgnoreCase) ? named : null;
-                return new NifShape(shape.Name?.String ?? "", textures, material);
-            }),
+            .. file.GetShapes().Select(shape => Describe(file, shape)),
         ];
+    }
+
+    /// <summary>A shape's name, texture set and material file.</summary>
+    public static NifShape Describe(NifFile file, INiShape shape)
+    {
+        var shader = file.GetShader(shape);
+        IReadOnlyList<string> textures = shader is { HasTextureSet: true } && file.GetBlock(shader.TextureSetRef) is { } set
+            ? [.. set.Textures.Select(t => t.Content ?? "")]
+            : [];
+        var material = (shader as INiNamed)?.Name?.String is { } named && named.EndsWith(".bgsm", StringComparison.OrdinalIgnoreCase) ? named : null;
+        return new NifShape(shape.Name?.String ?? "", textures, material);
     }
 }

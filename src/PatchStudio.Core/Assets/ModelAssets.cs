@@ -10,11 +10,16 @@ public static class ModelAssets
     /// <summary>The meshes an item is drawn from, with each shape's textures.</summary>
     /// <param name="session">The project, for the winning armor addons and the data folder.</param>
     /// <param name="record">The item, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
-    public static IReadOnlyList<ModelInfo> Of(ProjectSession session, Contract.IRecordContext record)
+    public static IReadOnlyList<ModelInfo> Of(ProjectSession session, Contract.IRecordContext record) =>
+        [.. Files(session, record).Select(file => Read(session, file))];
+
+    /// <summary>The meshes an item is drawn from, its armor addons resolved to their winning versions.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="record">The item, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
+    public static IReadOnlyList<ModelFile> Files(ProjectSession session, Contract.IRecordContext record)
     {
         var addons = session.Records.Kinds.Where(k => k.Name == "ArmorAddon").ToList();
-        var files = ModelFiles.Of(record.Record, key => session.Records.Resolve([key], addons).GetValueOrDefault(key)?.Record);
-        return [.. files.Select(file => Read(session, file))];
+        return ModelFiles.Of(record.Record, key => session.Records.Resolve([key], addons).GetValueOrDefault(key)?.Record);
     }
 
     /// <summary>A texture, decoded; null when the data folder lacks it.</summary>
@@ -26,6 +31,14 @@ public static class ModelAssets
         var relative = path.Replace('\\', '/').TrimStart('/');
         using var stream = session.Modlist.OpenFile(relative.StartsWith("textures/", StringComparison.OrdinalIgnoreCase) ? relative : "Textures/" + relative);
         return stream is null ? null : DdsImage.Decode(stream, maxSize);
+    }
+
+    /// <summary>A mesh's triangles; empty when the data folder lacks it.</summary>
+    /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
+    public static IReadOnlyList<MeshPart> Geometry(ProjectSession session, ModelFile file)
+    {
+        using var stream = session.Modlist.OpenFile(file.Path);
+        return stream is null ? [] : NifGeometry.Read(stream);
     }
 
     private static ModelInfo Read(ProjectSession session, ModelFile file)

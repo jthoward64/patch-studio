@@ -5,13 +5,7 @@ SPDX-License-Identifier: GPL-3.0-only
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Projects"
-             xmlns:v="using:PatchStudio.Views.Projects"
-             xmlns:ivm="using:PatchStudio.ViewModels.Inspection"
-             xmlns:iv="using:PatchStudio.Views.Inspection"
-             xmlns:tvm="using:PatchStudio.ViewModels.Traits"
-             xmlns:tv="using:PatchStudio.Views.Traits"
-             xmlns:evm="using:PatchStudio.ViewModels.Editing"
-             xmlns:ev="using:PatchStudio.Views.Editing"
+             xmlns:dock="using:Dock.Avalonia.Controls"
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Projects.ProjectView"
              x:DataType="vm:ProjectViewModel">
@@ -38,38 +32,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </ScrollViewer>
         </Expander>
       </StackPanel>
-      <Grid ColumnDefinitions="5*,12,4*">
-        <ContentControl Content="{Binding Records}">
-          <ContentControl.DataTemplates>
-            <DataTemplate DataType="vm:RecordListViewModel"><v:RecordListView /></DataTemplate>
-          </ContentControl.DataTemplates>
-        </ContentControl>
-        <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
-        <Grid Grid.Column="2" RowDefinitions="3*,12,2*">
-          <TabControl Padding="0,4,0,0">
-            <TabItem Header="{x:Static res:Strings.TraitsTitle}" AutomationProperties.Name="{x:Static res:Strings.TraitsTitle}">
-              <ContentControl Content="{Binding Traits}">
-                <ContentControl.DataTemplates>
-                  <DataTemplate DataType="tvm:TraitsViewModel"><tv:TraitsView /></DataTemplate>
-                </ContentControl.DataTemplates>
-              </ContentControl>
-            </TabItem>
-            <TabItem Header="{x:Static res:Strings.EditTitle}" AutomationProperties.Name="{x:Static res:Strings.EditTitle}">
-              <ContentControl Content="{Binding Editor}">
-                <ContentControl.DataTemplates>
-                  <DataTemplate DataType="evm:ManualEditViewModel"><ev:ManualEditView /></DataTemplate>
-                </ContentControl.DataTemplates>
-              </ContentControl>
-            </TabItem>
-          </TabControl>
-          <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="Transparent" />
-          <ContentControl Grid.Row="2" Content="{Binding Inspector}">
-            <ContentControl.DataTemplates>
-              <DataTemplate DataType="ivm:InspectorViewModel"><iv:InspectorView /></DataTemplate>
-            </ContentControl.DataTemplates>
-          </ContentControl>
-        </Grid>
-      </Grid>
+      <dock:DockControl x:Name="Panels" InitializeFactory="True" InitializeLayout="True" />
     </DockPanel>
   </Border>
 </UserControl>

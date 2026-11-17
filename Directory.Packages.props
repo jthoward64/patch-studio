@@ -11,6 +11,9 @@
     <PackageVersion Include="ReactiveUI.Avalonia.Reactive" Version="12.1.7" />
     <PackageVersion Include="Semi.Avalonia" Version="12.1.0.1" />
     <PackageVersion Include="Semi.Avalonia.DataGrid" Version="12.1.0.1" />
+    <PackageVersion Include="Dock.Avalonia" Version="12.0.0.2" />
+    <PackageVersion Include="Dock.Model.Avalonia" Version="12.0.0.2" />
+    <PackageVersion Include="Semi.Avalonia.Dock" Version="12.0.0.2" />
     <PackageVersion Include="Mutagen.Bethesda.Core" Version="0.54.4" />
     <PackageVersion Include="Mutagen.Bethesda.Fallout4" Version="0.54.4" />
     <PackageVersion Include="Mutagen.Bethesda.Skyrim" Version="0.54.4" />

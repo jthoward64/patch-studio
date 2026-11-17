@@ -17,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-only
   <Application.Styles>
     <semi:SemiTheme Locale="en-US" />
     <semi:DataGridSemiTheme />
+    <semi:DockSemiTheme />
     <StyleInclude Source="/Styles/Surfaces.axaml" />
   </Application.Styles>
 </Application>

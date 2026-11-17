@@ -3,6 +3,7 @@
 
 using NiflySharp;
 using NiflySharp.Blocks;
+using NiflySharp.Enums;
 using NiflySharp.Interfaces;
 
 namespace PatchStudio.Core.Assets;
@@ -34,6 +35,6 @@ public static class NifShapes
         var alpha = shape.HasAlphaProperty && file.GetBlock<NiAlphaProperty>(shape.AlphaPropertyRef) is { } a
             ? new ShapeAlpha(a.Flags.AlphaBlend, a.Flags.AlphaTest, a.Threshold)
             : null;
-        return new NifShape(shape.Name?.String ?? "", textures, material, alpha);
+        return new NifShape(shape.Name?.String ?? "", textures, material, alpha, shader?.ShaderType_SK_FO4 == BSLightingShaderType.SkinTint);
     }
 }

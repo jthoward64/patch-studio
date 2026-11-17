@@ -1,0 +1,64 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Numerics;
+using PatchStudio.Core.Assets;
+using PatchStudio.Core.Coverage;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Coverage;
+
+public sealed class CoverageCasterTests
+{
+    private static readonly CoverageRay Forward = new(Vector3.Zero, Vector3.UnitY, 3, 40);
+
+    [Fact]
+    public void FindsTheSurfaceInFrontAtItsDistance()
+    {
+        var hit = new CoverageCaster([Wall("Cloth", 10)], _ => null).Cast(Forward);
+
+        hit.Blocked.ShouldBeTrue();
+        hit.Distance!.Value.ShouldBe(10, 0.001);
+        hit.Shape.ShouldBe("Cloth");
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(50)]
+    [InlineData(-10)]
+    public void IgnoresSurfacesOutOfRangeOrBehind(float at) =>
+        new CoverageCaster([Wall("Cloth", at)], _ => null).Cast(Forward).Blocked.ShouldBeFalse();
+
+    [Fact]
+    public void TheWearersSkinIsNotCover() =>
+        new CoverageCaster([Wall("Body", 10, skin: true)], _ => null).Cast(Forward).Blocked.ShouldBeFalse();
+
+    [Fact]
+    public void TheNearestSurfaceIsTheOneMet() =>
+        new CoverageCaster([Wall("Cloak", 20), Wall("Shirt", 8)], _ => null).Cast(Forward).Shape.ShouldBe("Shirt");
+
+    [Fact]
+    public void AnOpaqueSurfaceSaysSo() =>
+        new CoverageCaster([Wall("Cloth", 10)], _ => null).Cast(Forward).Alpha!.Opaque.ShouldBeTrue();
+
+    [Fact]
+    public void ACutOutSurfaceReportsTheTexturesAlphaWhereItWasHit()
+    {
+        var lace = Wall("Lace", 10, alpha: new ShapeAlpha(false, true, 128));
+        var transparent = new DdsImage(2, 2, new byte[16]);
+
+        var hit = new CoverageCaster([lace], _ => transparent).Cast(Forward);
+
+        hit.Alpha.ShouldBe(new HitAlpha(false, true, 128, 0));
+        hit.Alpha!.Opaque.ShouldBeFalse();
+    }
+
+    // a 20 by 20 square facing the ray, y units in front
+    private static MeshPart Wall(string name, float y, bool skin = false, ShapeAlpha? alpha = null) => new(
+        name,
+        new float[] { -10, y, -10, 10, y, -10, 10, y, 10, -10, y, 10 },
+        new float[] { 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0 },
+        new float[] { 0, 0, 1, 0, 1, 1, 0, 1 },
+        new uint[] { 0, 1, 2, 0, 2, 3 },
+        new NifShape(name, ["cloth.dds"], null, alpha, skin));
+}

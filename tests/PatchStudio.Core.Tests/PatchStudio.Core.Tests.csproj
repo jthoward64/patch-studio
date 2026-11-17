@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\fixtures\PatchStudio.Tests.Patcher\PatchStudio.Tests.Patcher.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Target Name="CopyFixturePatcher" AfterTargets="Build">
+    <MSBuild Projects="..\fixtures\PatchStudio.Tests.Patcher\PatchStudio.Tests.Patcher.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_FixturePatcher" />
+    </MSBuild>
+    <ItemGroup>
+      <_FixturePatcherFiles Include="%(_FixturePatcher.RootDir)%(_FixturePatcher.Directory)*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_FixturePatcherFiles)" DestinationFolder="$(OutDir)patchers\PatchStudio.Tests.Patcher" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PatchStudio.App/PatchStudio.App.csproj" />
+    <Project Path="src/PatchStudio.Contract/PatchStudio.Contract.csproj" />
+    <Project Path="src/PatchStudio.Core/PatchStudio.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PatchStudio.Core.Tests/PatchStudio.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/fixtures/">
+    <Project Path="tests/fixtures/PatchStudio.Tests.Patcher/PatchStudio.Tests.Patcher.csproj" />
+  </Folder>
+</Solution>

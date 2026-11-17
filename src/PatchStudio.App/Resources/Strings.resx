@@ -408,4 +408,10 @@
   <data name="MenuResetLayout" xml:space="preserve">
     <value>Reset panel layout</value>
   </data>
+  <data name="ExportZip" xml:space="preserve">
+    <value>As one .zip archive</value>
+  </data>
+  <data name="ExportPresetHeader" xml:space="preserve">
+    <value>{0}:</value>
+  </data>
 </root>

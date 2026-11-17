@@ -6,13 +6,12 @@ SPDX-License-Identifier: GPL-3.0-only
                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                      xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
                      xmlns:vm="using:PatchStudio.ViewModels.Export"
-                     xmlns:ex="using:PatchStudio.Core.Export"
                      xmlns:res="using:PatchStudio.Resources"
                      x:Class="PatchStudio.Views.Export.ExportWindow"
                      x:TypeArguments="vm:ExportViewModel"
                      x:DataType="vm:ExportViewModel"
                      Title="{x:Static res:Strings.ExportTitle}"
-                     Width="620" Height="520"
+                     Width="620" Height="600"
                      WindowStartupLocation="CenterOwner">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
@@ -22,12 +21,13 @@ SPDX-License-Identifier: GPL-3.0-only
     <StackPanel Spacing="12">
       <StackPanel Spacing="4">
         <TextBlock Text="{x:Static res:Strings.ExportPreset}" Opacity="0.7" />
-        <ComboBox ItemsSource="{x:Static ex:ExportPresets.BuiltIn}" SelectedItem="{Binding Preset}" HorizontalAlignment="Stretch"
-                  AutomationProperties.Name="{x:Static res:Strings.ExportPreset}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate x:DataType="ex:ExportPreset"><TextBlock Text="{Binding Name}" /></DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
+        <ItemsControl ItemsSource="{Binding Presets}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PresetChoice">
+              <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Name}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </StackPanel>
       <StackPanel Spacing="4">
         <TextBlock Text="{x:Static res:Strings.ExportFolder}" Opacity="0.7" />
@@ -40,6 +40,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock Text="{x:Static res:Strings.ExportName}" Opacity="0.7" />
         <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ExportName}" />
       </StackPanel>
+      <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" />
       <Border Classes="card" Padding="10,8">
         <ItemsControl ItemsSource="{Binding Plan.Lines}">
           <ItemsControl.ItemTemplate>

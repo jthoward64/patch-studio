@@ -23,7 +23,8 @@ internal sealed class ExportViewModel : ReactiveObject
         _session = session;
         Folder = folder;
         Name = name;
-        this.WhenAnyValue(e => e.Preset).Subscribe(p => Plan = PlanLines(session, session.Plan(p)));
+        Presets = [.. ExportPresets.BuiltIn.Select((p, i) => new PresetChoice(p, i == 0))];
+        Presets.Select(c => c.WhenAnyValue(x => x.IsChecked)).Merge().Subscribe(_ => Plan = PlanLines(session, Chosen()));
         var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, (f, n, p) => f.Length > 0 && n.Length > 0 && p.CanWrite);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, e.Message), []));
@@ -37,11 +38,14 @@ internal sealed class ExportViewModel : ReactiveObject
         Close = ReactiveCommand.Create(() => { });
     }
 
-    public ExportPreset Preset
+    /// <summary>Every preset, those to write checked.</summary>
+    public IReadOnlyList<PresetChoice> Presets { get; }
+
+    public bool Zip
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
-    } = ExportPresets.BuiltIn[0];
+    }
 
     public string Folder
     {
@@ -83,25 +87,32 @@ internal sealed class ExportViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Close { get; }
 
-    private static PlanSummary PlanLines(ProjectSession session, ExportPlan plan)
+    private List<ExportPreset> Chosen() => [.. Presets.Where(c => c.IsChecked).Select(c => c.Preset)];
+
+    private static PlanSummary PlanLines(ProjectSession session, IReadOnlyList<ExportPreset> presets)
     {
-        if (plan.Assignments.Count == 0 && plan.Unexpressed.Count == 0)
+        var plans = presets.Select(p => (Preset: p, Plan: session.Plan(p))).ToList();
+        if (plans.All(p => p.Plan.Assignments.Count == 0 && p.Plan.Unexpressed.Count == 0))
         {
             return new PlanSummary([Strings.ExportNothing], false);
         }
         string[] lines =
         [
-            .. plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, a.Writer.Info.DisplayName, a.Edits.Count)),
-            .. plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, plan.Unexpressed.Count)] : Array.Empty<string>(),
-            .. session.RuntimeConflicts(plan),
+            .. plans.SelectMany(p => (string[])
+            [
+                .. plans.Count > 1 ? [Formats.Format(Formats.ExportPresetHeader, p.Preset.Name)] : Array.Empty<string>(),
+                .. p.Plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, a.Writer.Info.DisplayName, a.Edits.Count)),
+                .. p.Plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, p.Plan.Unexpressed.Count)] : Array.Empty<string>(),
+                .. session.RuntimeConflicts(p.Plan),
+            ]),
         ];
-        return new PlanSummary(lines, plan.Assignments.Count > 0);
+        return new PlanSummary(lines, plans.Any(p => p.Plan.Assignments.Count > 0));
     }
 
     private async Task ExportAsync()
     {
-        var (preset, folder, name) = (Preset, Folder, Name);
-        var result = await Task.Run(() => _session.Export(preset, folder, name)).ConfigureAwait(true);
+        var (presets, folder, name, zip) = (Chosen(), Folder, Name, Zip);
+        var result = await Task.Run(() => ExportRun.Write(_session, presets, folder, name, zip)).ConfigureAwait(true);
         Result = Formats.Format(Formats.ExportDone, string.Join(", ", result.Files.Select(f => Path.Combine(folder, f))));
         Problems = result.Problems;
     }

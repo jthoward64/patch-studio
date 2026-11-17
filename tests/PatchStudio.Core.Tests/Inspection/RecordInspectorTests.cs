@@ -35,7 +35,7 @@ public sealed class RecordInspectorTests
 
         var inspected = RecordInspector.Read(data, armor, summary);
 
-        inspected.Plugins.Select(p => p.FileName.String).ShouldBe(["Base.esm", "Patch.esp"]);
+        inspected.Layers.ShouldBe(["Base.esm", "Patch.esp"]);
         var fields = inspected.Fields.ToDictionary(f => f.Name);
         fields["Name"].Values.ShouldBe(["Iron Cuirass", "Rusty Cuirass"]);
         fields["Name"].SetBy.ShouldBe(1);

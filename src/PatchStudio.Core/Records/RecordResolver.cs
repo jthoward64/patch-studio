@@ -31,7 +31,9 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     /// <returns>Every record found, with its type; one in no active plugin is left out.</returns>
     public IReadOnlyDictionary<FormKey, ResolvedRecord> Resolve(IEnumerable<FormKey> keys, IEnumerable<RecordKind> likely)
     {
-        var missing = keys.ToHashSet();
+        // a record exists only while the plugin that creates it is active
+        var active = data.LoadOrder.Active.Select(p => p.ModKey).ToHashSet();
+        var missing = keys.Where(k => active.Contains(k.ModKey)).ToHashSet();
         var found = new Dictionary<FormKey, ResolvedRecord>();
         foreach (var kind in SearchOrder(likely))
         {

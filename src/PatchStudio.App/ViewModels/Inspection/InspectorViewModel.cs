@@ -101,7 +101,7 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         Status = null;
         Error = result.Error;
         _inspected = result.Record;
-        Plugins = [.. result.Record?.Plugins.Select(p => p.FileName.String) ?? []];
+        Plugins = [.. result.Record?.Layers ?? []];
         Rebuild();
     }
 

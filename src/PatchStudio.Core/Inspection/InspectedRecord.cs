@@ -6,6 +6,6 @@ using Mutagen.Bethesda.Plugins;
 namespace PatchStudio.Core.Inspection;
 
 /// <param name="FormKey">The record.</param>
-/// <param name="Plugins">Its override chain, in load order; the last one wins.</param>
-/// <param name="Fields">Its fields across the chain.</param>
-public sealed record InspectedRecord(FormKey FormKey, IReadOnlyList<ModKey> Plugins, IReadOnlyList<InspectedField> Fields);
+/// <param name="Layers">Its override chain's plugins in load order, then the project's Edits when shown.</param>
+/// <param name="Fields">Its fields across the layers.</param>
+public sealed record InspectedRecord(FormKey FormKey, IReadOnlyList<string> Layers, IReadOnlyList<InspectedField> Fields);

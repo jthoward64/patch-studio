@@ -46,8 +46,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <param name="readOnly">The file is from a newer version and cannot be saved.</param>
     /// <param name="library">The modlists.</param>
     /// <param name="patchers">The installed patchers.</param>
-    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers)
+    /// <param name="layouts">The panel layouts the view lays the project out with.</param>
+    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, LayoutLibrary layouts)
     {
+        Layouts = layouts;
         Path = path;
         Project = project;
         _saved = project;
@@ -109,6 +111,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                 .Subscribe(s => Traits.ShowSuggestions(s.Records, s.Suggestions), e => ShowProblems([e.Message])));
         }
     }
+
+    public LayoutLibrary Layouts { get; }
 
     /// <summary>The project as it stands, actions included.</summary>
     public Project Project

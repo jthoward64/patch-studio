@@ -4,6 +4,7 @@
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Modlists.Storage;
+using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio;
 
@@ -14,6 +15,9 @@ namespace PatchStudio;
 internal sealed record UserData(string Modlists, string PatcherSettings, Func<IReadOnlyList<Modlist>> Discover)
 {
     public static UserData Default { get; } = new(ModlistStore.DefaultPath, Core.Patchers.PatcherSettings.DefaultPath, ModlistDiscovery.Find);
+
+    /// <summary>The panel layouts, kept beside the stored modlists.</summary>
+    public LayoutLibrary Layouts => new(Path.GetDirectoryName(Modlists)!);
 
     /// <summary>The stored modlists and those discovery finds.</summary>
     public ModlistLibrary Library() => new(ModlistStore.Load(Modlists), Discover());

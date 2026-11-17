@@ -1,0 +1,98 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive;
+using System.Reactive.Threading.Tasks;
+using PatchStudio.ViewModels.Projects;
+using Shouldly;
+
+namespace PatchStudio.Tests.Projects;
+
+/// <summary>The layouts dialog over a project whose layouts are kept in the test's own folder.</summary>
+public sealed class LayoutsViewModelTests
+{
+    private static readonly LayoutChoice Standard = new(true, LayoutLibrary.StandardPreset);
+
+    [Fact]
+    public Task SavedLayoutsListAfterThePresetsAndOneMadeTheDefaultIsKept() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Tree.File("layouts/layouts/Wide.xml", "<layout/>");
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var dialog = new LayoutsViewModel(project);
+
+        dialog.Layouts.Select(l => l.Choice).ShouldBe([.. LayoutLibrary.Presets.Select(p => new LayoutChoice(true, p)), new LayoutChoice(false, "Wide")]);
+        dialog.Layouts.Single(l => l.IsDefault).Choice.ShouldBe(Standard);
+        dialog.Selected = dialog.Layouts.Single(l => l.Name == "Wide");
+        await dialog.MakeDefault.Execute().ToTask().ConfigureAwait(true);
+
+        dialog.Layouts.Single(l => l.IsDefault).Name.ShouldBe("Wide");
+        dialog.Selected!.Name.ShouldBe("Wide");
+        new LayoutLibrary(game.Tree.Path("layouts")).Default.ShouldBe(new LayoutChoice(false, "Wide"));
+    });
+
+    [Fact]
+    public Task DeletingTheDefaultSavedLayoutFallsBackToTheStandardOne() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Tree.File("layouts/layouts/Wide.xml", "<layout/>");
+        game.Tree.File("layouts/layouts/default.txt", "saved:Wide");
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var dialog = new LayoutsViewModel(project);
+        bool? canDeletePreset = null;
+        dialog.Selected = dialog.Layouts[0];
+        using (dialog.Delete.CanExecute.Subscribe(c => canDeletePreset = c))
+        {
+            canDeletePreset.ShouldBe(false);
+        }
+
+        dialog.Selected = dialog.Layouts.Single(l => l.Name == "Wide");
+        await dialog.Delete.Execute().ToTask().ConfigureAwait(true);
+
+        File.Exists(game.Tree.Path("layouts/layouts/Wide.xml")).ShouldBeFalse();
+        dialog.Layouts.Select(l => l.Name).ShouldNotContain("Wide");
+        dialog.Layouts.Single(l => l.IsDefault).Choice.ShouldBe(Standard);
+    });
+
+    [Fact]
+    public Task SavingAsksTheViewToWriteTheLayoutUnderAUsableName() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        // as the project view answers it
+        project.SaveLayout.RegisterHandler(context =>
+        {
+            game.Tree.File(Path.GetRelativePath(game.Tree.Root, project.Layouts.PathOf(context.Input)!), "<layout/>");
+            context.SetOutput(Unit.Default);
+        });
+        var dialog = new LayoutsViewModel(project);
+        bool? canSave = null;
+        using var watch = dialog.Save.CanExecute.Subscribe(c => canSave = c);
+
+        dialog.NewName = "..";
+        canSave.ShouldBe(false);
+        dialog.NewName = " Tall ";
+        canSave.ShouldBe(true);
+        await dialog.Save.Execute().ToTask().ConfigureAwait(true);
+
+        dialog.NewName.ShouldBeEmpty();
+        dialog.Selected!.Choice.ShouldBe(new LayoutChoice(false, "Tall"));
+        File.Exists(game.Tree.Path("layouts/layouts/Tall.xml")).ShouldBeTrue();
+    });
+
+    [Fact]
+    public Task ApplyingHandsTheChosenLayoutToTheProject() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        LayoutChoice? applied = null;
+        using var watch = project.ApplyLayout.Subscribe(c => applied = c);
+        var dialog = new LayoutsViewModel(project);
+        dialog.Selected = dialog.Layouts.Single(l => l.Choice == new LayoutChoice(true, LayoutLibrary.ColumnsPreset));
+
+        await dialog.Apply.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => applied is not null, "the project to be handed the layout").ConfigureAwait(true);
+
+        applied.ShouldBe(new LayoutChoice(true, LayoutLibrary.ColumnsPreset));
+    });
+}

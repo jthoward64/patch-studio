@@ -178,7 +178,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         if (await ChooseModlist.Handle(new ModlistPickerViewModel(library, _data.Modlists)).ConfigureAwait(true) is { } modlist)
         {
-            Project = new ProjectViewModel(null, new Project(modlist.Id, []), readOnly: false, library, EnabledPatchers());
+            Project = new ProjectViewModel(null, new Project(modlist.Id, []), readOnly: false, library, EnabledPatchers(), _data.Layouts);
         }
     }
 
@@ -193,7 +193,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var (loaded, library) = await Task.Run(() => (ProjectFile.Load(path), _data.Library())).ConfigureAwait(true);
-        Project = new ProjectViewModel(path, loaded.Project, loaded.ReadOnly, library, EnabledPatchers());
+        Project = new ProjectViewModel(path, loaded.Project, loaded.ReadOnly, library, EnabledPatchers(), _data.Layouts);
     }
 
     private async Task ExportAsync()

@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics.CodeAnalysis;
-using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Resources;
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <summary>The panel layouts kept beside the modlists file: the one in use, the ones saved by name, and which is the default.</summary>
-internal static class LayoutLibrary
+/// <summary>The panel layouts kept in a folder: the one in use, the ones saved by name, and which is the default.</summary>
+/// <param name="folder">Where they are kept.</param>
+internal sealed class LayoutLibrary(string folder)
 {
     public const string StandardPreset = "standard";
     public const string ColumnsPreset = "columns";
@@ -24,26 +24,24 @@ internal static class LayoutLibrary
         _ => Strings.LayoutStandard,
     };
 
-    private static string Folder => Path.GetDirectoryName(ModlistStore.DefaultPath)!;
-
     /// <summary>The layout in use, saved as the window closes.</summary>
-    public static string Current => Path.Combine(Folder, "layout.xml");
+    public string Current => Path.Combine(folder, "layout.xml");
 
-    private static string Named => Path.Combine(Folder, "layouts");
+    private string Named => Path.Combine(folder, "layouts");
 
-    private static string DefaultFile => Path.Combine(Named, "default.txt");
+    private string DefaultFile => Path.Combine(Named, "default.txt");
 
     /// <summary>The names of the saved layouts, in order.</summary>
-    public static IReadOnlyList<string> Saved() =>
+    public IReadOnlyList<string> Saved() =>
         Directory.Exists(Named) ? [.. Directory.EnumerateFiles(Named, "*.xml").Select(Path.GetFileNameWithoutExtension).OfType<string>().Order(StringComparer.CurrentCultureIgnoreCase)] : [];
 
     /// <summary>Where a saved layout lives; null for a name that cannot be a file name.</summary>
-    public static string? PathOf(string name) =>
+    public string? PathOf(string name) =>
         name.Trim() is { Length: > 0 } trimmed && trimmed.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && trimmed is not ("." or "..")
             ? Path.Combine(Named, trimmed + ".xml")
             : null;
 
-    public static void Delete(string name)
+    public void Delete(string name)
     {
         if (PathOf(name) is { } path)
         {
@@ -56,7 +54,7 @@ internal static class LayoutLibrary
     }
 
     /// <summary>What a project opens with when no layout is in use, and what resetting the layout applies.</summary>
-    public static LayoutChoice Default
+    public LayoutChoice Default
     {
         get => Safely(() => File.ReadAllText(DefaultFile).Split(':', 2) is [var kind, var name] ? new LayoutChoice(kind == "preset", name.Trim()) : null)
             ?? new LayoutChoice(true, StandardPreset);

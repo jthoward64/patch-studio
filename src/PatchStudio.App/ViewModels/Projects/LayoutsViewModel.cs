@@ -10,23 +10,26 @@ namespace PatchStudio.ViewModels.Projects;
 /// <summary>Applies, saves, deletes and picks the default of the panel layouts.</summary>
 internal sealed class LayoutsViewModel : ReactiveObject
 {
+    private readonly LayoutLibrary _layouts;
+
     /// <param name="project">The open project, whose view lays its panels out.</param>
     public LayoutsViewModel(ProjectViewModel project)
     {
+        _layouts = project.Layouts;
         Layouts = Read();
         var selected = this.WhenAnyValue(l => l.Selected);
         Apply = ReactiveCommand.CreateFromTask(async () => await project.ApplyLayout.Execute(Selected!.Choice), selected.Select(s => s is not null));
         MakeDefault = ReactiveCommand.Create(
             () =>
             {
-                LayoutLibrary.Default = Selected!.Choice;
+                _layouts.Default = Selected!.Choice;
                 Refresh();
             },
             selected.Select(s => s is { IsDefault: false }));
         Delete = ReactiveCommand.Create(
             () =>
             {
-                LayoutLibrary.Delete(Selected!.Choice.Name);
+                _layouts.Delete(Selected!.Choice.Name);
                 Refresh();
             },
             selected.Select(s => s is { Choice.Preset: false }));
@@ -38,7 +41,7 @@ internal sealed class LayoutsViewModel : ReactiveObject
                 Refresh(name);
                 NewName = "";
             },
-            this.WhenAnyValue(l => l.NewName, n => LayoutLibrary.PathOf(n) is not null));
+            this.WhenAnyValue(l => l.NewName, n => _layouts.PathOf(n) is not null));
         Close = ReactiveCommand.Create(() => { });
         Observable.Merge(Apply.ThrownExceptions, MakeDefault.ThrownExceptions, Delete.ThrownExceptions, Save.ThrownExceptions)
             .Subscribe(e => Error = e.Message);
@@ -81,13 +84,13 @@ internal sealed class LayoutsViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Close { get; }
 
-    private static List<LayoutEntry> Read()
+    private List<LayoutEntry> Read()
     {
-        var chosen = LayoutLibrary.Default;
+        var chosen = _layouts.Default;
         return
         [
             .. LayoutLibrary.Presets.Select(id => new LayoutEntry(new LayoutChoice(true, id), LayoutLibrary.PresetName(id), chosen == new LayoutChoice(true, id))),
-            .. LayoutLibrary.Saved().Select(name => new LayoutEntry(new LayoutChoice(false, name), name, chosen == new LayoutChoice(false, name))),
+            .. _layouts.Saved().Select(name => new LayoutEntry(new LayoutChoice(false, name), name, chosen == new LayoutChoice(false, name))),
         ];
     }
 

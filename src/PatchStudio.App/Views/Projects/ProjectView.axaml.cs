@@ -14,6 +14,9 @@ namespace PatchStudio.Views.Projects;
 internal sealed partial class ProjectView : UserControl
 {
     private IDisposable? _requests;
+
+    // the layouts of the project last laid out, which its layout is saved to
+    private LayoutLibrary? _layouts;
     private Window? _window;
 
     public ProjectView()
@@ -47,18 +50,19 @@ internal sealed partial class ProjectView : UserControl
         {
             return;
         }
+        _layouts = project.Layouts;
         var factory = new ProjectDockFactory(project);
-        var layout = (choice is null ? LayoutStore.Load(factory, LayoutLibrary.Current) : null) ?? Build(factory, choice ?? LayoutLibrary.Default);
+        var layout = (choice is null ? LayoutStore.Load(factory, _layouts.Current) : null) ?? Build(factory, _layouts, choice ?? _layouts.Default);
         factory.InitLayout(layout);
         Panels.Factory = factory;
         Panels.Layout = layout;
         factory.Shown(layout);
         _requests = StableCompositeDisposable.Create(
-            project.ResetLayout.Subscribe(_ => Lay(project, LayoutLibrary.Default)),
+            project.ResetLayout.Subscribe(_ => Lay(project, project.Layouts.Default)),
             project.ApplyLayout.Subscribe(c => Lay(project, c)),
             project.SaveLayout.RegisterHandler(context =>
             {
-                if (LayoutLibrary.PathOf(context.Input) is { } path && Panels.Layout is IRootDock current)
+                if (project.Layouts.PathOf(context.Input) is { } path && Panels.Layout is IRootDock current)
                 {
                     LayoutStore.Save(current, path);
                 }
@@ -67,15 +71,15 @@ internal sealed partial class ProjectView : UserControl
     }
 
     // a saved layout that is gone or unreadable falls back to the standard one
-    private static IRootDock Build(ProjectDockFactory factory, LayoutChoice choice) =>
-        (!choice.Preset && LayoutLibrary.PathOf(choice.Name) is { } path ? LayoutStore.Load(factory, path) : null)
+    private static IRootDock Build(ProjectDockFactory factory, LayoutLibrary layouts, LayoutChoice choice) =>
+        (!choice.Preset && layouts.PathOf(choice.Name) is { } path ? LayoutStore.Load(factory, path) : null)
         ?? factory.Preset(choice.Preset ? choice.Name : LayoutLibrary.StandardPreset);
 
     private void Save()
     {
-        if (Panels.Layout is IRootDock layout)
+        if (Panels.Layout is IRootDock layout && _layouts is not null)
         {
-            LayoutStore.Save(layout, LayoutLibrary.Current);
+            LayoutStore.Save(layout, _layouts.Current);
         }
     }
 }

@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <PackageReference Include="Mutagen.Bethesda.Core" />
+    <PackageReference Include="Mutagen.Bethesda.Fallout4" />
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Contract\PatchStudio.Contract.csproj" />

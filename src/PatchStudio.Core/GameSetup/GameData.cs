@@ -45,6 +45,11 @@ public sealed class GameData
         return file is not null;
     }
 
+    /// <summary>Every file the game sees, each at its winning source.</summary>
+    public IEnumerable<GameFile> Files =>
+        Archives.Files.Where(a => !Loose.TryGet(a.Path, out _)).Select(a => new GameFile(a.Path, a))
+            .Concat(Loose.Files.Select(l => new GameFile(l.Path, l)));
+
     public Stream OpenRead(GameFile file) => file.Source switch
     {
         DataFile loose => File.OpenRead(loose.FullPath),

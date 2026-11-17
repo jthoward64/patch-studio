@@ -12,9 +12,16 @@ internal static class TestBa2
     /// <param name="path">Where to write the archive.</param>
     /// <param name="files">Archive path and contents; a <c>*</c> before the path stores the file compressed.</param>
     /// <param name="type"><c>GNRL</c> or <c>DX10</c>.</param>
-    public static void Write(string path, IReadOnlyList<(string Name, string Contents)> files, string type = "GNRL")
+    public static void Write(string path, IReadOnlyList<(string Name, string Contents)> files, string type = "GNRL") =>
+        Write(path, [.. files.Select(f => (f.Name, Encoding.UTF8.GetBytes(f.Contents)))], type);
+
+    /// <summary>Writes a version 8 BA2; general unless <paramref name="type"/> says otherwise.</summary>
+    /// <param name="path">Where to write the archive.</param>
+    /// <param name="files">Archive path and contents; a <c>*</c> before the path stores the file compressed.</param>
+    /// <param name="type"><c>GNRL</c> or <c>DX10</c>.</param>
+    public static void Write(string path, IReadOnlyList<(string Name, byte[] Contents)> files, string type = "GNRL")
     {
-        var blobs = files.Select(f => f.Name.StartsWith('*', StringComparison.Ordinal) ? Deflate(f.Contents) : Encoding.UTF8.GetBytes(f.Contents)).ToList();
+        var blobs = files.Select(f => f.Name.StartsWith('*', StringComparison.Ordinal) ? Deflate(f.Contents) : f.Contents).ToList();
         var dataStart = 24L + (36L * files.Count);
         var nameTable = dataStart + blobs.Sum(b => b.Length);
         using var writer = new BinaryWriter(File.Create(path));
@@ -30,7 +37,7 @@ internal static class TestBa2
             writer.Write(new byte[16]);
             writer.Write(offset);
             writer.Write(compressed ? (uint)blobs[i].Length : 0u);
-            writer.Write((uint)Encoding.UTF8.GetByteCount(files[i].Contents));
+            writer.Write((uint)files[i].Contents.Length);
             writer.Write(0xBAADF00Du);
             offset += blobs[i].Length;
         }
@@ -42,12 +49,12 @@ internal static class TestBa2
         }
     }
 
-    private static byte[] Deflate(string contents)
+    private static byte[] Deflate(byte[] contents)
     {
         using var output = new MemoryStream();
         using (var zlib = new ZLibStream(output, CompressionLevel.Optimal))
         {
-            zlib.Write(Encoding.UTF8.GetBytes(contents));
+            zlib.Write(contents);
         }
         return output.ToArray();
     }

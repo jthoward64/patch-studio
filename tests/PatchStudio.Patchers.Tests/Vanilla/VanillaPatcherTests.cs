@@ -109,4 +109,18 @@ public sealed class VanillaPatcherTests
         recipe.Suggest(modlist.Context(hammer), new HashSet<string> { "vanilla:VendorItemWeapon" }).Select(s => s.Trait).ShouldBe(
             ["vanilla:WeapTypeWarhammer", "vanilla:WeapMaterialSteel"]);
     }
+
+    [Fact]
+    public void SuggestsFallout4ObjectTypesAndUnambiguousBodyParts()
+    {
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
+        master.Keywords.AddNew("ObjectTypeArmor");
+        master.Keywords.AddNew("ArmorBodyPartRing");
+        var ring = master.Armors.AddNew("Ring");
+        ring.BipedBodyTemplate = new Fallout4.BipedBodyTemplate { FirstPersonFlags = Fallout4.BipedObjectFlag.Ring };
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+
+        Patchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem().TraitsFor(modlist.Context(ring))
+            .ShouldBe(["vanilla:ObjectTypeArmor", "vanilla:ArmorBodyPartRing"]);
+    }
 }

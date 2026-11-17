@@ -3,11 +3,73 @@
 
 namespace PatchStudio.Core.Modlists;
 
-/// <summary>Folders PatchStudio exports into carry a marker; a mod folder with one is never read as part of a modlist.</summary>
+/// <summary>Folders PatchStudio exports into carry a marker listing what it wrote; a mod folder with one is never read as part of a modlist.</summary>
+/// <remarks>Only listed files are ever removed, and paths compare without case, so a file just written is never taken for a stale one.</remarks>
 public static class ExportedMods
 {
-    /// <summary>Lists the files the last export wrote.</summary>
     public const string Marker = ".patchstudio-export";
 
     public static bool IsExport(string folder) => File.Exists(Path.Combine(folder, Marker));
+
+    /// <summary>The files the last export to the folder wrote, relative to it.</summary>
+    public static IReadOnlySet<string> Listed(string folder)
+    {
+        var marker = Path.Combine(folder, Marker);
+        return File.Exists(marker)
+            ? File.ReadAllLines(marker).Select(Normal).Where(f => f.Length > 0 && Inside(f)).ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : [with(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>Lists what an export wrote; when it is complete, deletes what the last export wrote and this one did not.</summary>
+    /// <param name="folder">The export's folder.</param>
+    /// <param name="written">Paths relative to it.</param>
+    /// <param name="complete">Every writer wrote; when one failed, its earlier files are kept and stay listed.</param>
+    public static void Record(string folder, IEnumerable<string> written, bool complete)
+    {
+        var listed = Listed(folder);
+        var kept = written.Select(Normal).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var earlier in listed.Where(f => !kept.Contains(f)))
+        {
+            var path = Path.Combine(folder, earlier);
+            if (complete)
+            {
+                File.Delete(path);
+            }
+            else if (File.Exists(path))
+            {
+                kept.Add(earlier);
+            }
+        }
+        Directory.CreateDirectory(folder);
+        File.WriteAllLines(Path.Combine(folder, Marker), kept.Order(StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Removes a file or folder the last export wrote at the path, so a file can replace a folder or the reverse.</summary>
+    /// <returns>False when something no export wrote is in the way.</returns>
+    public static bool ClearWay(string folder, string relative)
+    {
+        var path = Path.Combine(folder, relative);
+        var listed = Listed(folder);
+        if (File.Exists(path))
+        {
+            if (!listed.Contains(Normal(relative)))
+            {
+                return false;
+            }
+            File.Delete(path);
+        }
+        else if (Directory.Exists(path))
+        {
+            if (!Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories).All(f => listed.Contains(Normal(Path.GetRelativePath(folder, f)))))
+            {
+                return false;
+            }
+            Directory.Delete(path, recursive: true);
+        }
+        return true;
+    }
+
+    private static string Normal(string path) => path.Trim().Replace('\\', '/');
+
+    private static bool Inside(string path) => !Path.IsPathRooted(path) && !path.Split('/').Contains("..");
 }

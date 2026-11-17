@@ -8,7 +8,8 @@ namespace PatchStudio.Core.Export;
 
 /// <param name="Files">Paths written, relative to the output folder.</param>
 /// <param name="Problems">What was not written and why.</param>
-public sealed record ExportResult(IReadOnlyList<string> Files, IReadOnlyList<string> Problems);
+/// <param name="Complete">Every writer with Edits to write wrote something.</param>
+public sealed record ExportResult(IReadOnlyList<string> Files, IReadOnlyList<string> Problems, bool Complete = true);
 
 public static class Exporter
 {
@@ -23,6 +24,7 @@ public static class Exporter
     {
         var files = new List<string>();
         var problems = plan.Unexpressed.Select(e => $"{e.Edit}: no chosen format can express this").ToList();
+        var complete = true;
         foreach (var assignment in plan.Assignments)
         {
             var request = new WriteRequest([.. assignment.Edits.Select(e => e.Edit)], records, modlist, outputDirectory, name);
@@ -30,12 +32,14 @@ public static class Exporter
             {
                 files.AddRange(result.Files);
                 problems.AddRange(result.Problems.Select(p => $"{assignment.Writer.Info.DisplayName}: {p}"));
+                complete &= result.Files.Count > 0;
             }
             else
             {
                 problems.Add($"{assignment.Writer.Info.DisplayName} failed: {error?.Message}");
+                complete = false;
             }
         }
-        return new ExportResult(files, problems);
+        return new ExportResult(files, problems, complete);
     }
 }

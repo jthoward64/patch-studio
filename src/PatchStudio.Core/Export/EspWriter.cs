@@ -8,6 +8,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Strings;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.LoadOrder;
 
 namespace PatchStudio.Core.Export;
@@ -52,6 +53,10 @@ public sealed class EspWriter(GameRelease release, PluginLoadOrder loadOrder, La
         _mutator.SetMasters(patch, Masters(patch, winners));
 
         Directory.CreateDirectory(request.OutputDirectory);
+        if (Directory.Exists(Path.Combine(request.OutputDirectory, fileName)) && !ExportedMods.ClearWay(request.OutputDirectory, fileName))
+        {
+            return new WriteResult([], [$"{fileName} is a folder PatchStudio did not write; the plugin was not written."]);
+        }
         patch.WriteToBinary(Path.Combine(request.OutputDirectory, fileName), new BinaryWriteParameters
         {
             MastersListContent = MastersListContentOption.NoCheck,

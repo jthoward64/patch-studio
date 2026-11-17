@@ -21,7 +21,7 @@ public sealed class RegionBonesTests
     [InlineData(GameCategory.Fallout4, BodyRegion.RightThigh, "RLeg_Thigh", false)]
     [InlineData(GameCategory.Fallout4, BodyRegion.RightThigh, "Pelvis_skin", false)]
     public void TheOtherSideIsTheOppositeLimbsBones(GameCategory game, BodyRegion region, string bone, bool other) =>
-        RegionBones.OtherSide(game, region)!(bone).ShouldBe(other);
+        RegionBones.OtherSide(game, region)!.Bones(bone).ShouldBe(other);
 
     [Fact]
     public void BreastsListTheBonePairsBodySkeletonsUse()

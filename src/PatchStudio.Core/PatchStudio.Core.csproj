@@ -5,6 +5,7 @@
     <PackageReference Include="Mutagen.Bethesda.Skyrim" />
     <PackageReference Include="Nifly" />
     <PackageReference Include="Pfim" />
+    <PackageReference Include="ILGPU" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Contract\PatchStudio.Contract.csproj" />

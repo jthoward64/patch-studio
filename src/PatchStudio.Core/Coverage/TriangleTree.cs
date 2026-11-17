@@ -5,7 +5,7 @@ using System.Numerics;
 
 namespace PatchStudio.Core.Coverage;
 
-/// <summary>A bounding volume hierarchy over a shape's triangles, so a ray is tested only against those whose boxes it passes through.</summary>
+/// <summary>A bounding volume hierarchy over a shape's triangles, so a ray is tested only against those whose boxes it passes through; <see cref="TraceKernel"/> walks it.</summary>
 public sealed class TriangleTree
 {
     private const int LeafSize = 8;
@@ -31,37 +31,11 @@ public sealed class TriangleTree
         }
     }
 
-    /// <summary>Hands the visitor each triangle whose box the ray meets before the limit, nearest boxes not guaranteed first.</summary>
-    /// <param name="origin">Where the ray starts.</param>
-    /// <param name="direction">Its direction.</param>
-    /// <param name="limit">How far along it to look.</param>
-    /// <param name="visit">Given a triangle's number, its first index over three, and the limit; returns the limit from then on.</param>
-    public void Visit(Vector3 origin, Vector3 direction, float limit, Func<int, float, float> visit)
-    {
-        if (_nodes.Count == 0)
-        {
-            return;
-        }
-        var stack = new Stack<int>([0]);
-        while (stack.TryPop(out var index))
-        {
-            var node = _nodes[index];
-            if (!Meets(origin, direction, limit, node.Min, node.Max))
-            {
-                continue;
-            }
-            if (node.Count > 0)
-            {
-                for (var i = node.Start; i < node.Start + node.Count; i++)
-                {
-                    limit = visit(_triangles[i], limit);
-                }
-                continue;
-            }
-            stack.Push(node.Right);
-            stack.Push(index + 1);
-        }
-    }
+    /// <summary>The nodes, the root first; a node's left child is the node after it.</summary>
+    internal IReadOnlyList<Node> Nodes => _nodes;
+
+    /// <summary>The triangles' numbers in the order leaves hold them.</summary>
+    internal IReadOnlyList<int> Order => _triangles;
 
     // a node's left child is the node after it
     private int Build(int start, int count, Vector3[] mins, Vector3[] maxes, Vector3[] centres)
@@ -89,32 +63,8 @@ public sealed class TriangleTree
         return index;
     }
 
-    private static bool Meets(Vector3 origin, Vector3 direction, float limit, Vector3 min, Vector3 max)
-    {
-        var (near, far) = (0f, limit);
-        for (var axis = 0; axis < 3; axis++)
-        {
-            var (o, d, lo, hi) = (origin[axis], direction[axis], min[axis], max[axis]);
-            if (MathF.Abs(d) < 1e-9f)
-            {
-                if (o < lo || o > hi)
-                {
-                    return false;
-                }
-                continue;
-            }
-            var (t1, t2) = ((lo - o) / d, (hi - o) / d);
-            (near, far) = (MathF.Max(near, MathF.Min(t1, t2)), MathF.Min(far, MathF.Max(t1, t2)));
-            if (near > far)
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private static Vector3 Vertex(ReadOnlySpan<float> positions, uint index) => new(positions[(int)index * 3], positions[((int)index * 3) + 1], positions[((int)index * 3) + 2]);
 
-    // a leaf when it holds triangles; otherwise its right child, the left being the next node
-    private readonly record struct Node(Vector3 Min, Vector3 Max, int Start, int Count, int Right);
+    /// <summary>A leaf when it holds triangles; otherwise its right child, the left being the next node.</summary>
+    internal readonly record struct Node(Vector3 Min, Vector3 Max, int Start, int Count, int Right);
 }

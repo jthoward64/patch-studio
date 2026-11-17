@@ -72,9 +72,11 @@ public sealed class CoverageCasterTests
         var otherLeg = Wall("Trousers", 10) with { Bones = ["RLeg_Thigh"], VertexBones = new ushort[] { 0, 0, 0, 0 } };
         var caster = new CoverageCaster([otherLeg], _ => null);
 
-        caster.Cast(Forward, bone => bone.StartsWith("RLeg_", StringComparison.Ordinal)).Blocked.ShouldBeFalse();
-        caster.Cast(Forward, bone => bone.StartsWith("LLeg_", StringComparison.Ordinal)).Blocked.ShouldBeTrue();
+        caster.Cast(Forward, new OtherSide(bone => bone.StartsWith("RLeg_", StringComparison.Ordinal), 0)).Blocked.ShouldBeFalse();
+        caster.Cast(Forward, new OtherSide(bone => bone.StartsWith("LLeg_", StringComparison.Ordinal), 0)).Blocked.ShouldBeTrue();
         caster.Cast(Forward).Blocked.ShouldBeTrue();
+        // passed through only clear of the body's middle: the wall is met at x 0
+        caster.Cast(Forward, new OtherSide(bone => bone.StartsWith("RLeg_", StringComparison.Ordinal), 1)).Blocked.ShouldBeTrue();
     }
 
     // a 20 by 20 square facing the ray, y units in front

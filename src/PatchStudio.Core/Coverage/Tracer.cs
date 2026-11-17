@@ -1,0 +1,146 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using ILGPU;
+using ILGPU.Runtime;
+using ILGPU.Runtime.CPU;
+using ILGPU.Runtime.Cuda;
+using ILGPU.Runtime.OpenCL;
+
+namespace PatchStudio.Core.Coverage;
+
+/// <summary>
+/// Runs <see cref="TraceKernel"/> on the best device there is: an NVIDIA GPU through CUDA, another GPU through OpenCL, or
+/// the processor. <c>PATCHSTUDIO_TRACE</c> set to <c>cuda</c>, <c>opencl</c> or <c>cpu</c> picks one.
+/// </summary>
+internal static class Tracer
+{
+    private static readonly Lazy<Device> Shared = new(() => Open(Environment.GetEnvironmentVariable("PATCHSTUDIO_TRACE")));
+
+    /// <summary>The device rays are cast on.</summary>
+    public static string Name => Shared.Value.Accelerator.Name;
+
+    /// <summary>Casts every ray against the scene.</summary>
+    public static TraceHit[] Cast(TraceGeometry geometry, TraceRay[] rays) => Shared.Value.Cast(geometry, rays);
+
+    /// <summary>Opens a device by name, or the best there is when none is named.</summary>
+    /// <param name="kind"><c>cuda</c>, <c>opencl</c>, <c>cpu</c>, or null.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "The device owns the context for the process's life")]
+    internal static Device Open(string? kind)
+    {
+        var context = Context.Create(b => b.Cuda().OpenCL().CPU());
+        try
+        {
+            return Open(context, kind);
+        }
+        catch
+        {
+            context.Dispose();
+            throw;
+        }
+    }
+
+    private static Device Open(Context context, string? kind)
+    {
+        var wanted = kind?.ToUpperInvariant() switch
+        {
+            "CUDA" => [AcceleratorType.Cuda],
+            "OPENCL" => [AcceleratorType.OpenCL],
+            "CPU" => [AcceleratorType.CPU],
+            _ => new[] { AcceleratorType.Cuda, AcceleratorType.OpenCL, AcceleratorType.CPU },
+        };
+        var device = wanted.Select(type => context.Devices.FirstOrDefault(d => d.AcceleratorType == type)).FirstOrDefault(d => d is not null)
+            ?? throw new InvalidOperationException($"No {kind} device to cast rays on");
+        return new Device(context, device.CreateAccelerator(context));
+    }
+
+    /// <summary>An accelerator and the kernel loaded on it, with a stream and buffers for each thread that casts.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "A device lives for the process's life")]
+    internal sealed class Device(Context context, Accelerator accelerator)
+    {
+        private readonly Action<AcceleratorStream, Index1D, TraceScene, ArrayView<TraceRay>, ArrayView<TraceHit>> _kernel =
+            accelerator.LoadAutoGroupedKernel<Index1D, TraceScene, ArrayView<TraceRay>, ArrayView<TraceHit>>(TraceKernel.Cast);
+
+        // one per thread, so casts from different threads overlap on the device
+        private readonly ThreadLocal<Worker> _workers = new(() => new Worker(accelerator));
+
+        // owned for the process's life, with the accelerator
+        public Context Context { get; } = context;
+
+        public Accelerator Accelerator { get; } = accelerator;
+
+        public TraceHit[] Cast(TraceGeometry geometry, TraceRay[] rays)
+        {
+            if (rays.Length == 0)
+            {
+                return [];
+            }
+            Accelerator.Bind();
+            var worker = _workers.Value!;
+            var scene = new TraceScene
+            {
+                Positions = worker.Positions.Upload(worker.Stream, geometry.Positions),
+                Triangles = worker.Triangles.Upload(worker.Stream, geometry.Triangles),
+                Nodes = worker.Nodes.Upload(worker.Stream, geometry.Nodes),
+                Order = worker.Order.Upload(worker.Stream, geometry.Order),
+                Shapes = worker.Shapes.Upload(worker.Stream, geometry.Shapes),
+                Masks = worker.Masks.Upload(worker.Stream, geometry.Masks),
+            };
+            var hits = worker.Hits.Room(rays.Length);
+            _kernel(worker.Stream, rays.Length, scene, worker.Rays.Upload(worker.Stream, rays), hits);
+            var result = new TraceHit[rays.Length];
+            hits.CopyToCPU(worker.Stream, result);
+            worker.Stream.Synchronize();
+            return result;
+        }
+    }
+
+    // a thread's stream, and buffers that grow to the largest cast it has made and are reused
+    private sealed class Worker(Accelerator accelerator)
+    {
+        public AcceleratorStream Stream { get; } = accelerator.CreateStream();
+
+        public Buffer<Float3> Positions { get; } = new(accelerator);
+
+        public Buffer<int> Triangles { get; } = new(accelerator);
+
+        public Buffer<TraceNode> Nodes { get; } = new(accelerator);
+
+        public Buffer<int> Order { get; } = new(accelerator);
+
+        public Buffer<TraceShape> Shapes { get; } = new(accelerator);
+
+        public Buffer<byte> Masks { get; } = new(accelerator);
+
+        public Buffer<TraceRay> Rays { get; } = new(accelerator);
+
+        public Buffer<TraceHit> Hits { get; } = new(accelerator);
+
+        public sealed class Buffer<T>(Accelerator accelerator)
+            where T : unmanaged
+        {
+            private MemoryBuffer1D<T, Stride1D.Dense>? _memory;
+
+            // a view of at least this many elements, the memory grown when it is too small
+            public ArrayView<T> Room(int length)
+            {
+                if (_memory is null || _memory.Length < length)
+                {
+                    _memory?.Dispose();
+                    _memory = accelerator.Allocate1D<T>(Math.Max(length, (_memory?.Length ?? 0) * 2));
+                }
+                return _memory.View.SubView(0, length);
+            }
+
+            public ArrayView<T> Upload(AcceleratorStream stream, T[] data)
+            {
+                var view = Room(data.Length);
+                view.CopyFromCPU(stream, data);
+                return view;
+            }
+        }
+    }
+}
+
+/// <summary>A scene flattened into the arrays the kernel reads; empty arrays hold one element, as a device buffer cannot be empty.</summary>
+internal sealed record TraceGeometry(Float3[] Positions, int[] Triangles, TraceNode[] Nodes, int[] Order, TraceShape[] Shapes, byte[] Masks);

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Numerics;
+using PatchStudio.Contract.Coverage;
+using PatchStudio.Core.Assets;
 using PatchStudio.Core.Coverage;
 using Shouldly;
 
@@ -21,17 +23,24 @@ public sealed class TriangleTreeTests
         }
         var positions = Enumerable.Range(0, 600 * 3).SelectMany(_ => new[] { Next(), Next(), Next() }).ToArray();
         var indices = Enumerable.Range(0, 600 * 3).Select(i => (uint)i).ToArray();
-        var tree = new TriangleTree(positions, indices);
+        var caster = new CoverageCaster([new MeshPart("Soup", positions, Array.Empty<float>(), Array.Empty<float>(), indices, new NifShape("Soup", [], null, null, false))], _ => null);
 
         for (var r = 0; r < 200; r++)
         {
             var origin = new Vector3(Next(), Next(), Next());
             var direction = Vector3.Normalize(new Vector3(Next(), Next(), Next()));
             var everyOne = Enumerable.Range(0, 600).Select(t => Distance(positions, t, origin, direction)).Where(d => d is not null).Min();
-            float? nearest = null;
-            tree.Visit(origin, direction, 100, (t, limit) => Distance(positions, t, origin, direction) is { } d && d <= limit ? (nearest = d).Value : limit);
+            var nearest = caster.Cast(new CoverageRay(origin, direction, 0, 100)).Distance;
 
-            nearest.ShouldBe(everyOne is { } e && e <= 100 ? e : null);
+            if (everyOne is { } e && e <= 100)
+            {
+                nearest.ShouldNotBeNull();
+                nearest.Value.ShouldBe(e, 1e-4f);
+            }
+            else
+            {
+                nearest.ShouldBeNull();
+            }
         }
     }
 

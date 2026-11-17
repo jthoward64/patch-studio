@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Core.Assets;
+
+namespace PatchStudio.Core.Coverage;
+
+/// <summary>A wearer's naked body, placed and ready to cast against: built once and shared by every armor worn on it.</summary>
+public sealed class NakedBody
+{
+    private readonly Lazy<SkinSamples> _samples;
+
+    /// <param name="parts">The body's shapes, placed.</param>
+    public NakedBody(IReadOnlyList<MeshPart> parts)
+    {
+        Parts = parts;
+        Skin = [.. parts.Where(p => p.Shape.Skin)];
+        Trees = CoverageCaster.Trees(parts);
+        _samples = new(() => SkinSamples.Of(Skin));
+    }
+
+    /// <summary>Every shape of the body.</summary>
+    public IReadOnlyList<MeshPart> Parts { get; }
+
+    /// <summary>The shapes that are skin.</summary>
+    public IReadOnlyList<MeshPart> Skin { get; }
+
+    /// <summary>The skin, sampled over its area.</summary>
+    public SkinSamples Samples => _samples.Value;
+
+    internal IReadOnlyList<(MeshPart Part, TriangleTree Tree)> Trees { get; }
+
+    /// <summary>Reads a wearer's naked body.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="files">The body's meshes, as <see cref="ModelAssets.Naked"/> lists them.</param>
+    public static NakedBody Of(Patching.ProjectSession session, IReadOnlyList<ModelFile> files) => new([.. files.SelectMany(f => ModelAssets.Geometry(session, f))]);
+}

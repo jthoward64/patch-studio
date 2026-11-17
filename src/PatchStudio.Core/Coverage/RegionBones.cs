@@ -71,11 +71,17 @@ public static class RegionBones
         [BodyRegion.Vulva] = [new BoneSet(GenitalInset, "Vagina_00", "Vagina_L_01", "Vagina_L_02", "Vagina_R_01", "Vagina_R_02"), new BoneSet(0, "Pelvis")],
     };
 
-    /// <summary>Whether a bone belongs to the body's other side from a left or right region: cloth weighted to it is the other limb's.</summary>
+    // the other side's cloth, passed through clear of the body's middle, where both legs' cloth meets; the body's left is -x
+    private static readonly OtherSide SkyrimRight = new(b => b.Contains("NPC R ", StringComparison.Ordinal) || b.StartsWith("R ", StringComparison.Ordinal), 1);
+    private static readonly OtherSide SkyrimLeft = new(b => b.Contains("NPC L ", StringComparison.Ordinal) || b.StartsWith("L ", StringComparison.Ordinal), -1);
+    private static readonly OtherSide Fallout4Right = new(b => b.StartsWith("RLeg_", StringComparison.Ordinal) || b.StartsWith("RArm_", StringComparison.Ordinal), 1);
+    private static readonly OtherSide Fallout4Left = new(b => b.StartsWith("LLeg_", StringComparison.Ordinal) || b.StartsWith("LArm_", StringComparison.Ordinal), -1);
+
+    /// <summary>The body's other side from a left or right region: the opposite limb's cloth, which the region's rays pass through.</summary>
     /// <param name="game">The game whose skeletons name the bones.</param>
     /// <param name="region">The region.</param>
     /// <returns>Null for a region on the body's middle.</returns>
-    public static Func<string, bool>? OtherSide(GameCategory game, BodyRegion region)
+    public static OtherSide? OtherSide(GameCategory game, BodyRegion region)
     {
         var right = region is BodyRegion.LeftShoulder or BodyRegion.LeftUpperArm or BodyRegion.LeftThigh or BodyRegion.LeftCalf or BodyRegion.LeftSole;
         var left = region is BodyRegion.RightShoulder or BodyRegion.RightUpperArm or BodyRegion.RightThigh or BodyRegion.RightCalf or BodyRegion.RightSole;
@@ -83,25 +89,13 @@ public static class RegionBones
         {
             return null;
         }
-        var side = right ? "R" : "L";
         return game switch
         {
-            GameCategory.Skyrim => bone => bone.Contains($"NPC {side} ", StringComparison.Ordinal) || bone.StartsWith($"{side} ", StringComparison.Ordinal),
-            GameCategory.Fallout4 => bone => bone.StartsWith($"{side}Leg_", StringComparison.Ordinal) || bone.StartsWith($"{side}Arm_", StringComparison.Ordinal),
+            GameCategory.Skyrim => right ? SkyrimRight : SkyrimLeft,
+            GameCategory.Fallout4 => right ? Fallout4Right : Fallout4Left,
             _ => throw new NotSupportedException($"Unsupported game: {game}"),
         };
     }
-
-    /// <summary>Whether a point lies on the body's other side from a left or right region, clear of its middle.</summary>
-    /// <param name="region">The region.</param>
-    /// <returns>Null for a region on the body's middle.</returns>
-    public static Func<System.Numerics.Vector3, bool>? OtherSideAt(BodyRegion region) => region switch
-    {
-        // the body's left is -x; within a unit of the middle, where the legs meet, cloth is either side's
-        BodyRegion.LeftShoulder or BodyRegion.LeftUpperArm or BodyRegion.LeftThigh or BodyRegion.LeftCalf or BodyRegion.LeftSole => p => p.X > 1,
-        BodyRegion.RightShoulder or BodyRegion.RightUpperArm or BodyRegion.RightThigh or BodyRegion.RightCalf or BodyRegion.RightSole => p => p.X < -1,
-        _ => null,
-    };
 
     /// <summary>The bones the region's rays may start from, to take the first a skeleton has.</summary>
     /// <param name="game">The game whose skeletons name the bones.</param>

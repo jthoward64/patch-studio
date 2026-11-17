@@ -114,7 +114,7 @@ internal static class QtIniValue
     }
 
     public static string UnwrapByteArray(string value) =>
-        value.StartsWith("@ByteArray(", StringComparison.Ordinal) && value.EndsWith(')')
+        value.StartsWith("@ByteArray(", StringComparison.Ordinal) && value.EndsWith(')', StringComparison.Ordinal)
             ? value["@ByteArray(".Length..^1]
             : value;
 }

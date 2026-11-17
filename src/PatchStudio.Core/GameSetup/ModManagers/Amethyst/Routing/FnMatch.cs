@@ -24,10 +24,10 @@ internal static class FnMatch
             {
                 regex.Append('.');
             }
-            else if (c == '[' && pattern.IndexOf(']', i + 2) is var end and > 0)
+            else if (c == '[' && pattern.IndexOf(']', i + 2, StringComparison.Ordinal) is var end and > 0)
             {
                 var set = pattern[(i + 1)..end];
-                regex.Append('[').Append(set.StartsWith('!') ? "^" + Regex.Escape(set[1..]) : Regex.Escape(set)).Append(']');
+                regex.Append('[').Append(set.StartsWith('!', StringComparison.Ordinal) ? "^" + Regex.Escape(set[1..]) : Regex.Escape(set)).Append(']');
                 i = end;
             }
             else

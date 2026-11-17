@@ -11,7 +11,7 @@ internal sealed class QtIni
 {
     private static readonly IniReader<string[]> Reader = new("General", QtIniKey.Unescape, QtIniValue.Unescape);
 
-    private readonly Dictionary<string, string[]> _values = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string[]> _values = [with(StringComparer.OrdinalIgnoreCase)];
 
     public static QtIni Load(string path) => Parse(File.ReadAllLines(path, Encoding.UTF8));
 

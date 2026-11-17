@@ -8,7 +8,7 @@ internal static class DataPath
 {
     public static string Normalize(string path) => path.Replace('\\', '/').Trim('/');
 
-    public static string FileName(string path) => path[(path.LastIndexOf('/') + 1)..];
+    public static string FileName(string path) => path[(path.LastIndexOf('/', StringComparison.Ordinal) + 1)..];
 
     /// <summary>The first folder of a path, or null for a file at the root.</summary>
     public static string? TopFolder(string path) => path.IndexOf('/', StringComparison.Ordinal) is var slash and > 0 ? path[..slash] : null;

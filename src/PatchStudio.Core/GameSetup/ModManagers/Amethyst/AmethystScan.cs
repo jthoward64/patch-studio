@@ -7,10 +7,11 @@ namespace PatchStudio.Core.GameSetup.ModManagers.Amethyst;
 internal static class AmethystScan
 {
     // filegraph/paths.py EXCLUDE_NAMES
-    private static readonly HashSet<string> ExcludedNames = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> ExcludedNames =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "meta.ini", ".mm_overwrite_log.txt", ".mm_merge_inventory.xml", "vortex_override_instructions.json", ".amethyst_vortex_sources.json",
-    };
+    ];
 
     public static bool SkipsFolder(string name) =>
         name.Equals("fomod", StringComparison.OrdinalIgnoreCase)

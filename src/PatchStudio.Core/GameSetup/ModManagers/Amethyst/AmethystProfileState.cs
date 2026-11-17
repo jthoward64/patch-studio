@@ -15,11 +15,11 @@ internal sealed class AmethystProfileState
 
     public bool? ProfileIniFiles { get; private init; }
 
-    public Dictionary<string, AmethystModFiles> Files { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, AmethystModFiles> Files { get; } = [with(StringComparer.Ordinal)];
 
-    public Dictionary<string, int> NexusIds { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, int> NexusIds { get; } = [with(StringComparer.Ordinal)];
 
-    public Dictionary<string, string> Notes { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, string> Notes { get; } = [with(StringComparer.Ordinal)];
 
     public static AmethystProfileState Load(string path)
     {

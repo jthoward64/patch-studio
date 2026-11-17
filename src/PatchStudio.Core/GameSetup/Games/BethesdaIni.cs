@@ -10,7 +10,7 @@ internal sealed class BethesdaIni
 {
     private static readonly IniReader<string> Reader = new("", name => name, value => value.Trim());
 
-    private readonly Dictionary<string, string> _values = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _values = [with(StringComparer.OrdinalIgnoreCase)];
 
     /// <param name="files">Lowest priority first; missing files are skipped.</param>
     public static BethesdaIni Load(IEnumerable<string> files)

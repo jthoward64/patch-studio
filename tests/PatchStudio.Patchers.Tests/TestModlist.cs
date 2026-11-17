@@ -25,8 +25,9 @@ internal sealed class TestModlist(GameRelease release, params IModGetter[] plugi
 
     public bool IsActive(ModKey plugin) => plugins.Any(p => p.ModKey == plugin);
 
+    // the last plugin to define an editor ID wins it, as in the load order
     public FormKey? FindKeyword(string editorId) =>
-        _keywords.FirstOrDefault(k => string.Equals(k.Value, editorId, StringComparison.OrdinalIgnoreCase)) is { Value: not null } found ? found.Key : null;
+        _keywords.LastOrDefault(k => string.Equals(k.Value, editorId, StringComparison.OrdinalIgnoreCase)) is { Value: not null } found ? found.Key : null;
 
     public string? KeywordEditorId(FormKey keyword) => _keywords.GetValueOrDefault(keyword);
 

@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace PatchStudio.Patchers.Vanilla;
+namespace PatchStudio.Patchers.Kit;
 
-internal static class ItemTypes
+/// <summary>Record type sets Traits apply to.</summary>
+public static class ItemTypes
 {
     public static readonly IReadOnlySet<string> Armor = new HashSet<string> { "Armor" };
 
@@ -18,4 +19,7 @@ internal static class ItemTypes
     {
         "Armor", "Weapon", "Ammunition", "Book", "Ingestible", "Ingredient", "MiscItem", "SoulGem", "Key", "Scroll", "Light",
     };
+
+    /// <summary>Inventory records and harvestable plants.</summary>
+    public static readonly IReadOnlySet<string> InventoryAndFlora = new HashSet<string>(Inventory) { "Flora" };
 }

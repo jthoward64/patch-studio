@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
+
 namespace PatchStudio.Patchers.Kit;
 
 /// <summary>Keywords offered as Traits by editor ID: those starting with a prefix, or an explicit list.</summary>
@@ -9,9 +11,18 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="RecordTypes">Record types the Traits apply to.</param>
 /// <param name="ExclusiveGroup">A record takes one keyword of the family; applying one removes the others.</param>
 /// <param name="Only">The family's editor IDs, when not every one with the prefix.</param>
+/// <param name="Plugins">The plugins that define the family's keywords, when not any plugin.</param>
 public sealed record KeywordFamily(
-    string Category, string Prefix, IReadOnlySet<string> RecordTypes, string? ExclusiveGroup = null, IReadOnlySet<string>? Only = null)
+    string Category,
+    string Prefix,
+    IReadOnlySet<string> RecordTypes,
+    string? ExclusiveGroup = null,
+    IReadOnlySet<string>? Only = null,
+    IReadOnlySet<string>? Plugins = null)
 {
-    public bool Contains(string editorId) =>
-        editorId.StartsWith(Prefix, StringComparison.Ordinal) && editorId.Length > Prefix.Length && (Only?.Contains(editorId) ?? true);
+    public bool Contains(string editorId, ModKey plugin) =>
+        editorId.StartsWith(Prefix, StringComparison.Ordinal)
+        && editorId.Length > Prefix.Length
+        && (Only?.Contains(editorId) ?? true)
+        && (Plugins?.Contains(plugin.FileName.String) ?? true);
 }

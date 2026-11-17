@@ -9,6 +9,7 @@ namespace PatchStudio.Patchers.Kit;
 public static class KeywordTraits
 {
     /// <summary>A Trait per keyword in the load order that a family contains; the first family to contain one wins.</summary>
+    /// <remarks>Of keywords sharing an editor ID, only the one that wins it in the load order is offered.</remarks>
     /// <param name="modlist">Where the keywords come from.</param>
     /// <param name="families">In order of precedence.</param>
     /// <param name="defines">Which plugins' keywords to offer.</param>
@@ -17,8 +18,8 @@ public static class KeywordTraits
         var members = new List<(int Order, KeywordFamily Family, string EditorId, FormKey Keyword)>();
         foreach (var keyword in modlist.Keywords.Where(k => defines(k.ModKey)))
         {
-            var editorId = modlist.KeywordEditorId(keyword);
-            var order = editorId is null ? -1 : families.Index().FirstOrDefault(f => f.Item.Contains(editorId), (-1, null!)).Index;
+            var editorId = FormRefs.UniqueEditorId(modlist, keyword);
+            var order = editorId is null ? -1 : families.Index().FirstOrDefault(f => f.Item.Contains(editorId, keyword.ModKey), (-1, null!)).Index;
             if (order >= 0)
             {
                 members.Add((order, families[order], editorId!, keyword));

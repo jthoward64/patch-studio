@@ -68,6 +68,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    public RecordRowViewModel? Selected
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     public string Search
     {
         get;

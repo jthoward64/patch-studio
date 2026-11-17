@@ -6,6 +6,8 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Projects"
              xmlns:v="using:PatchStudio.Views.Projects"
+             xmlns:ivm="using:PatchStudio.ViewModels.Inspection"
+             xmlns:iv="using:PatchStudio.Views.Inspection"
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Projects.ProjectView"
              x:DataType="vm:ProjectViewModel">
@@ -18,11 +20,19 @@ SPDX-License-Identifier: GPL-3.0-only
         </Border>
         <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>
-      <ContentControl Content="{Binding Records}">
-        <ContentControl.DataTemplates>
-          <DataTemplate DataType="vm:RecordListViewModel"><v:RecordListView /></DataTemplate>
-        </ContentControl.DataTemplates>
-      </ContentControl>
+      <Grid ColumnDefinitions="3*,12,2*">
+        <ContentControl Content="{Binding Records}">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="vm:RecordListViewModel"><v:RecordListView /></DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
+        <ContentControl Grid.Column="2" Content="{Binding Inspector}">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="ivm:InspectorViewModel"><iv:InspectorView /></DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
+      </Grid>
     </DockPanel>
   </Border>
 </UserControl>

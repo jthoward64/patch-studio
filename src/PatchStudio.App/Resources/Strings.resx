@@ -198,4 +198,25 @@
   <data name="RecordKind" xml:space="preserve">
     <value>Record type</value>
   </data>
+  <data name="InspectorEmpty" xml:space="preserve">
+    <value>Select a record to inspect it.</value>
+  </data>
+  <data name="ColumnField" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="ColumnSetBy" xml:space="preserve">
+    <value>Set by</value>
+  </data>
+  <data name="InspectorChangedOnly" xml:space="preserve">
+    <value>Changed only</value>
+  </data>
+  <data name="InspectorHideHousekeeping" xml:space="preserve">
+    <value>Hide housekeeping</value>
+  </data>
+  <data name="InspectorSearch" xml:space="preserve">
+    <value>Search fields and values</value>
+  </data>
+  <data name="FieldError" xml:space="preserve">
+    <value>Unreadable: {0}</value>
+  </data>
 </root>

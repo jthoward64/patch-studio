@@ -9,6 +9,8 @@ namespace PatchStudio.ViewModels.Projects;
 /// <summary>A record in a record list.</summary>
 internal sealed class RecordRowViewModel(RecordSummary record)
 {
+    public RecordSummary Record => record;
+
     public string Name { get; } = record.Name ?? "";
 
     public string? EditorId => record.EditorId;

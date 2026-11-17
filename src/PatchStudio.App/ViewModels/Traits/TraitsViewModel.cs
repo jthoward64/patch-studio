@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -14,6 +15,9 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
 {
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly IDisposable _search;
+    // rows and groups are reused across selections, so the panel only builds controls for what changes
+    private readonly Dictionary<string, TraitRowViewModel> _knownRows = [];
+    private readonly Dictionary<string, TraitGroupViewModel> _knownGroups = [];
     private IReadOnlyList<TraitRowViewModel> _rows = [];
 
     /// <param name="act">Records project actions as one undo step.</param>
@@ -38,11 +42,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public IReadOnlyList<TraitGroupViewModel> Groups
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = [];
+    /// <summary>The shown groups; updated in place.</summary>
+    public ObservableCollection<TraitGroupViewModel> Groups { get; } = [];
 
     public IReadOnlyList<SuggestionGroupViewModel> Suggestions
     {
@@ -67,16 +68,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             .. suggestions.GroupBy(s => s.Recipe.QualifiedName).Select(g => new SuggestionGroupViewModel(
                 g.First().Recipe.Recipe.Info.DisplayName, [.. g.Select(s => new SuggestionRowViewModel(s, _act))], _act)),
         ];
-        // the same Traits as shown keep their rows, sparing the panel from building every checkbox again
-        if (states.Count == _rows.Count && states.Select(s => s.Trait.QualifiedName).SequenceEqual(_rows.Select(r => r.State.Trait.QualifiedName)))
-        {
-            for (var i = 0; i < states.Count; i++)
-            {
-                _rows[i].State = states[i];
-            }
-            return;
-        }
-        _rows = [.. states.Select(s => new TraitRowViewModel(s, a => _act([a])))];
+        _rows = [.. states.Select(Row)];
         Rebuild();
     }
 
@@ -85,15 +77,32 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private void Rebuild()
     {
         var search = Search.Trim();
-        Groups =
-        [
-            .. _rows.Where(r => search.Length == 0 || r.Matches(search))
-                .OrderBy(r => r.State.Trait.Patcher.Id == "vanilla" ? 0 : 1)
-                .ThenBy(r => r.State.Trait.Patcher.Name, StringComparer.CurrentCulture)
-                .GroupBy(r => Title(r.State.Trait))
-                .Select(g => new TraitGroupViewModel(g.Key, [.. g])),
-        ];
+        var groups = _rows.Where(r => search.Length == 0 || r.Matches(search))
+            .OrderBy(r => r.State.Trait.Patcher.Id == "vanilla" ? 0 : 1)
+            .ThenBy(r => r.State.Trait.Patcher.Name, StringComparer.CurrentCulture)
+            .GroupBy(r => Title(r.State.Trait))
+            .Select(g =>
+            {
+                if (!_knownGroups.TryGetValue(g.Key, out var group))
+                {
+                    _knownGroups[g.Key] = group = new TraitGroupViewModel(g.Key);
+                }
+                CollectionSync.To(group.Rows, [.. g]);
+                return group;
+            })
+            .ToList();
+        CollectionSync.To(Groups, groups);
         Empty = Groups.Count == 0;
+    }
+
+    private TraitRowViewModel Row(TraitState state)
+    {
+        if (_knownRows.TryGetValue(state.Trait.QualifiedName, out var row))
+        {
+            row.State = state;
+            return row;
+        }
+        return _knownRows[state.Trait.QualifiedName] = new TraitRowViewModel(state, a => _act([a]));
     }
 
     private static string Title(SessionTrait trait) =>

@@ -36,4 +36,7 @@ public enum BodyRegion
 
     /// <summary>The right breast, from its root out toward the nipple; only where the skeleton has breast bones.</summary>
     RightBreast,
+
+    /// <summary>The male genitals, from their base down to the scrotum; only where the skeleton has genital bones.</summary>
+    Groin,
 }

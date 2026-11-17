@@ -27,4 +27,10 @@ public sealed class SessionCoverage(ProjectSession session) : ICoverage
             return files.Count == 0 ? null : CoverageAssets.Check(session, files, checks);
         })).Value;
     }
+
+    /// <summary>Every result cast so far for a record and wearer, whichever checks asked.</summary>
+    /// <param name="record">The record.</param>
+    /// <param name="sex">Whose meshes.</param>
+    public IReadOnlyList<CoverageResult> Results(FormKey record, MaleFemaleGender sex) =>
+        [.. _results.Where(r => r.Key.Item1 == record && r.Key.Item2 == sex && r.Value.IsValueCreated).SelectMany(r => r.Value.Value ?? [])];
 }

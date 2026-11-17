@@ -9,7 +9,9 @@ using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Assets;
+using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Modlists;
@@ -69,7 +71,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Inspector = new InspectorViewModel(InspectAsync);
             Previews = new PreviewsViewModel(PreviewAsync, new IconFiles(MovieAsync, SvgAsync));
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
-            Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, DrawBodyAsync);
+            Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, RaysAsync);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
             Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe());
             Editor = new ManualEditViewModel(ApplyEditsAsync, ClearEditsAsync);
@@ -362,16 +364,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return await Task.Run(() => ModelAssets.Body(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
     }
 
-    // the body's skin is never read: a pattern the size of its texture stands in
-    private async Task<IReadOnlyList<RenderPart>> DrawBodyAsync(ModelFile file)
-    {
-        var session = await _session!.ConfigureAwait(false);
-        return await Task.Run(() => ModelAssets.Geometry(session, file).Select(part =>
-            new RenderPart(part, part.Shape.Textures is [{ Length: > 0 } d, ..] && Untrusted(() => ModelAssets.TextureSize(session, d)) is var (w, h)
-                ? TestPattern.Checker(w, h, 1024)
-                : null, null)).ToList()).ConfigureAwait(false);
-    }
-
     [SuppressMessage("Design", "CA1031", Justification = "A texture header that does not read leaves the shape untextured")]
     private static (int Width, int Height)? Untrusted(Func<(int Width, int Height)?> read)
     {
@@ -385,12 +377,42 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         }
     }
 
+    private async Task<IReadOnlyList<RenderPart>> RaysAsync(RecordKind kind, RecordSummary record, MaleFemaleGender sex)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        return await Task.Run(() =>
+        {
+            var results = CoverageDebug.Results(session, session.Contexts(kind, [record]).Single(), sex);
+            return (IReadOnlyList<RenderPart>)[.. CoverageRayMesh.Of(results.SelectMany(r => r.Hits ?? [])).Select(p =>
+                new RenderPart(p.Beyond ? p.Part with { Shape = p.Part.Shape with { Alpha = new ShapeAlpha(true, false, 0) } } : p.Part, RayColour(p.Kind, p.Beyond), null))];
+        }).ConfigureAwait(false);
+    }
+
+    // one pixel, blue green red alpha; past the cloth at half alpha, so it shows through
+    private static DdsImage RayColour(RayKind kind, bool beyond)
+    {
+        var alpha = beyond ? (byte)128 : (byte)255;
+        byte[] bgra = kind switch
+        {
+            RayKind.Blocked => [110, 200, 80, alpha],
+            RayKind.SeeThrough => [60, 200, 230, alpha],
+            _ => [70, 70, 220, 255],
+        };
+        return new DdsImage(1, 1, bgra);
+    }
+
     private async Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file)
     {
         var session = await _session!.ConfigureAwait(false);
         var parts = await Task.Run(() => ModelAssets.Geometry(session, file)).ConfigureAwait(false);
         return await Task.WhenAll(parts.Select(async part =>
         {
+            // skin is never shown: a pattern the size of its texture stands in, whichever mesh carries it
+            if (part.Shape.Skin)
+            {
+                var size = part.Shape.Textures is [{ Length: > 0 } skin, ..] ? await Task.Run(() => Untrusted(() => ModelAssets.TextureSize(session, skin))).ConfigureAwait(false) : null;
+                return new RenderPart(part, size is var (w, h) ? TestPattern.Checker(w, h, 1024) : TestPattern.Checker(1024, 1024), null);
+            }
             var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(d) : Task.FromResult<DdsImage?>(null);
             var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? DrawnTexture(n) : Task.FromResult<DdsImage?>(null);
             return new RenderPart(part, await diffuse.ConfigureAwait(false), await normal.ConfigureAwait(false));

@@ -17,9 +17,15 @@ internal static class CoverageRules
     private static readonly CoverageCheck NippleRight = new(new BodyPoint(BodyRegion.RightBreast, 0.6f), new Aim(), new Cone(8, 5));
     private static readonly CoverageCheck Navel = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 7));
     private static readonly CoverageCheck Genitals = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -60), new Cone(10, 7));
+
+    // the male genitals sit forward of the female: from their own bones, forward and down
+    private static readonly CoverageCheck MaleGenitals = new(new BodyPoint(BodyRegion.Groin), new Aim(0, -30), new Cone(20, 9), MaxDistance: 20);
     private static readonly CoverageCheck Waist = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
     private static readonly CoverageCheck PelvisFront = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -20), new Cone(20, 9));
     private static readonly CoverageCheck PelvisBack = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(20, 9));
+    private static readonly CoverageCheck BetweenThighs = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(180, -70), new Cone(10, 5), MaxDistance: 20);
+    private static readonly CoverageCheck LeftHip = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(90, -10), new Cone(15, 5));
+    private static readonly CoverageCheck RightHip = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(-90, -10), new Cone(15, 5));
     private static readonly CoverageCheck PelvisBelow = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -90), new Cone(15, 9));
 
     // a curtain flashes when skin shows that close to straight down: the narrower the gap, the higher the risk
@@ -30,10 +36,11 @@ internal static class CoverageRules
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         Female("AND_ArmorTop", Covered("chest front", ChestFront, 0.8), Covered("chest back", ChestBack, 0.8)),
-        Female("AND_ArmorBottom", Covered("pelvis front", PelvisFront, 0.8), Covered("pelvis back", PelvisBack, 0.8), Covered("pelvis below", PelvisBelow, 0.8)),
+        Female("AND_ArmorBottom", Covered("pelvis front", PelvisFront, 0.8), Covered("pelvis back", PelvisBack, 0.8), Covered("pelvis below", PelvisBelow, 0.8), Covered("between thighs", BetweenThighs, 0.8), Covered("left hip", LeftHip, 0.8), Covered("right hip", RightHip, 0.8)),
         .. Pair("CoveredNipples", "ExposedNipples", ("left nipple", NippleLeft), ("right nipple", NippleRight)),
         .. Pair("CoveredNavel", "ExposedNavel", ("navel", Navel)),
-        .. Pair("CoveredGenitals", "ExposedGenitals", ("genitals", Genitals)),
+        .. Pair("CoveredGenitals", "ExposedGenitals", 0.6, 0.25, MaleFemaleGender.Female, ("genitals", Genitals)),
+        .. Pair("CoveredGenitals", "ExposedGenitals", 0.6, 0.25, MaleFemaleGender.Male, ("genitals", MaleGenitals)),
         .. Pair("CoveredWaist", "ExposedWaist", 0.85, 0.3, ("waist", Waist)),
         Flash("AND_PelvicFlashRiskExtreme", Open("5 degrees", FlashRing(5))),
         Flash("AND_PelvicFlashRiskHigh", Covered("5 degrees", FlashRing(5), 0.5), Open("10 degrees", FlashRing(10))),
@@ -51,10 +58,12 @@ internal static class CoverageRules
 
     private static IEnumerable<CoverageRule> Pair(string covered, string exposed, params (string Name, CoverageCheck Check)[] checks) => Pair(covered, exposed, 0.6, 0.25, checks);
 
-    // CAEKD's pairs, for both bodies: its male keywords end in M
     private static IEnumerable<CoverageRule> Pair(string covered, string exposed, double atLeast, double atMost, params (string Name, CoverageCheck Check)[] checks) =>
-        from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
-        let suffix = sex == MaleFemaleGender.Male ? "M" : ""
+        [.. Pair(covered, exposed, atLeast, atMost, MaleFemaleGender.Female, checks), .. Pair(covered, exposed, atLeast, atMost, MaleFemaleGender.Male, checks)];
+
+    // CAEKD's pairs: its male keywords end in M
+    private static IEnumerable<CoverageRule> Pair(string covered, string exposed, double atLeast, double atMost, MaleFemaleGender sex, params (string Name, CoverageCheck Check)[] checks) =>
+        from suffix in new[] { sex == MaleFemaleGender.Male ? "M" : "" }
         from rule in new[]
         {
             new CoverageRule(covered + suffix, sex, [.. checks.Select(c => Covered(c.Name, c.Check, atLeast))]),

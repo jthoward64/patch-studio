@@ -26,6 +26,8 @@ public static class RegionBones
         [BodyRegion.RightCalf] = [("NPC R Calf [RClf]", "NPC R Foot [Rft ]")],
         [BodyRegion.LeftBreast] = [("NPC L Breast", "NPC L Breast01"), ("L Breast00", "L Breast03")],
         [BodyRegion.RightBreast] = [("NPC R Breast", "NPC R Breast01"), ("R Breast00", "R Breast03")],
+        // Schlongs of Skyrim and TNG; the shaft's own bones reach out in front of the body at rest, so only its base
+        [BodyRegion.Groin] = [("NPC GenitalsBase [GenBase]", "NPC GenitalsScrotum [GenScrot]")],
     };
 
     private static readonly Dictionary<BodyRegion, (string From, string To)[]> Fallout4 = new()
@@ -44,6 +46,7 @@ public static class RegionBones
         [BodyRegion.RightCalf] = [("RLeg_Calf", "RLeg_Foot")],
         [BodyRegion.LeftBreast] = [("Breast_L_00", "Breast_L_02"), ("Breast_CBP_L_00", "Breast_CBP_L_02")],
         [BodyRegion.RightBreast] = [("Breast_R_00", "Breast_R_02"), ("Breast_CBP_R_00", "Breast_CBP_R_02")],
+        [BodyRegion.Groin] = [("Penis_00", "Penis_Balls_02")],
     };
 
     /// <summary>Whether a bone belongs to the body's other side from a left or right region: cloth weighted to it is the other limb's.</summary>
@@ -68,6 +71,17 @@ public static class RegionBones
     }
 
     /// <summary>The pairs of bones the region may run between, to take the first a skeleton has.</summary>
+    /// <summary>Whether a point lies on the body's other side from a left or right region, clear of its middle.</summary>
+    /// <param name="region">The region.</param>
+    /// <returns>Null for a region on the body's middle.</returns>
+    public static Func<System.Numerics.Vector3, bool>? OtherSideAt(BodyRegion region) => region switch
+    {
+        // the body's left is -x; within a unit of the middle, where the legs meet, cloth is either side's
+        BodyRegion.LeftShoulder or BodyRegion.LeftUpperArm or BodyRegion.LeftThigh or BodyRegion.LeftCalf => p => p.X > 1,
+        BodyRegion.RightShoulder or BodyRegion.RightUpperArm or BodyRegion.RightThigh or BodyRegion.RightCalf => p => p.X < -1,
+        _ => null,
+    };
+
     /// <param name="game">The game whose skeletons name the bones.</param>
     /// <param name="region">The region.</param>
     public static IReadOnlyList<(string From, string To)> Of(GameCategory game, BodyRegion region) => game switch

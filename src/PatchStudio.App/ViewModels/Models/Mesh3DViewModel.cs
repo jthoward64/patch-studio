@@ -4,6 +4,7 @@
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
@@ -19,18 +20,19 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
     private readonly Subject<ModelFile?> _draws = new();
     private string? _listError;
     private IReadOnlyList<ModelFile> _body = [];
+    private (RecordKind Kind, RecordSummary Record)? _shown;
 
     /// <param name="files">The meshes a record is drawn from.</param>
     /// <param name="draw">A mesh's shapes with their textures.</param>
     /// <param name="body">The body a record is worn over.</param>
-    /// <param name="drawBody">A body mesh's shapes, with stand-ins for its textures.</param>
+    /// <param name="rays">The coverage rays patchers cast for a record on a wearer of that sex.</param>
     public Mesh3DViewModel(
         Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> files,
         Func<ModelFile, Task<IReadOnlyList<RenderPart>>> draw,
         Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> body,
-        Func<ModelFile, Task<IReadOnlyList<RenderPart>>> drawBody)
+        Func<RecordKind, RecordSummary, MaleFemaleGender, Task<IReadOnlyList<RenderPart>>> rays)
     {
-        var lists = _requests.Requests.Select(r => Observable.FromAsync(async () => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)))
+        var lists = _requests.Requests.Do(r => _shown = r).Select(r => Observable.FromAsync(async () => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)))
             .Select(f => (f.Files, f.Body, Error: (string?)null))
             .Catch((Exception e) => Observable.Return<(IReadOnlyList<ModelFile> Files, IReadOnlyList<ModelFile> Body, string? Error)>(([], [], e.Message))));
         _subscriptions.Add(Observable.Switch(lists).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(f =>
@@ -45,14 +47,15 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
             }
         }));
         _subscriptions.Add(this.WhenAnyValue(m => m.Selected).Skip(1).Subscribe(_draws.OnNext));
-        _subscriptions.Add(this.WhenAnyValue(m => m.ShowBody).Skip(1).Subscribe(_ => _draws.OnNext(Selected)));
+        _subscriptions.Add(this.WhenAnyValue(m => m.ShowBody, m => m.ShowRays).Skip(1).Subscribe(_ => _draws.OnNext(Selected)));
         // no mesh is a drawing too, so it replaces a draw still running for the record before
         var drawings = _draws.Select(f => f is null
             ? Observable.Return<(IReadOnlyList<RenderPart> Parts, string? Error)>(([], _listError))
             : Observable.FromAsync(async () =>
                 {
                     var wearer = ShowBody && f.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
-                    var parts = await Task.WhenAll([draw(f), .. wearer.Select(drawBody)]).ConfigureAwait(false);
+                    var cast = ShowRays && f.Sex is { } raySex && _shown is { } shown ? rays(shown.Kind, shown.Record, raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
+                    var parts = await Task.WhenAll([draw(f), cast, .. wearer.Select(draw)]).ConfigureAwait(false);
                     return (IReadOnlyList<RenderPart>)[.. parts.SelectMany(p => p)];
                 })
                 .Select(parts => (Parts: parts, Error: (string?)null))
@@ -84,6 +87,13 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
+
+    /// <summary>Whether the rays patchers cast to measure coverage are drawn with the mesh.</summary>
+    public bool ShowRays
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     public IReadOnlyList<RenderPart> Parts
     {

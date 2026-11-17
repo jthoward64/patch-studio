@@ -444,6 +444,9 @@
   <data name="Mesh3DShowBody" xml:space="preserve">
     <value>Show body</value>
   </data>
+  <data name="Mesh3DShowRays" xml:space="preserve">
+    <value>Show coverage rays: green met cloth, yellow see-through cloth, red open</value>
+  </data>
   <data name="PanelMesh3D" xml:space="preserve">
     <value>3D</value>
   </data>

@@ -32,7 +32,7 @@ public static class CoverageAssets
             {
                 var bones = RegionBones.Of(game, check.Origin.Region).Select(pair => skeleton is not null && skeleton.TryGet(pair.From, out var from) && skeleton.TryGet(pair.To, out var to) ? (from, to) : ((NifTransform From, NifTransform To)?)null).FirstOrDefault(b => b is not null);
                 return bones is var (start, end)
-                    ? new CoverageResult(check, [.. CoverageRays.For(check, start.Translation, end.Translation).Select(ray => caster.Cast(ray, RegionBones.OtherSide(game, check.Origin.Region)))])
+                    ? new CoverageResult(check, [.. CoverageRays.For(check, start.Translation, end.Translation).Select(ray => caster.Cast(ray, RegionBones.OtherSide(game, check.Origin.Region), RegionBones.OtherSideAt(check.Origin.Region)))])
                     : new CoverageResult(check, null);
             }),
         ];

@@ -17,7 +17,8 @@ public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, D
 
     /// <param name="ray">The ray.</param>
     /// <param name="ignored">Bones whose cloth the ray passes through: a triangle mostly weighted to one is not met.</param>
-    public RayHit Cast(CoverageRay ray, Func<string, bool>? ignored = null)
+    /// <param name="ignoredAt">Where that cloth is passed through; elsewhere, as at the body's middle where both legs' cloth meets, it is met.</param>
+    public RayHit Cast(CoverageRay ray, Func<string, bool>? ignored = null, Func<Vector3, bool>? ignoredAt = null)
     {
         var nearest = float.MaxValue;
         (MeshPart Part, int Triangle, float U, float V)? best = null;
@@ -32,12 +33,10 @@ public sealed class CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, D
             var skipped = ignored is not null && part.VertexBones.Length > 0 ? part.Bones.Select(ignored).ToArray() : null;
             for (var t = 0; t + 2 < indices.Length; t += 3)
             {
-                if (skipped is not null && Skipped(part.VertexBones.Span, skipped, indices[t], indices[t + 1], indices[t + 2]))
-                {
-                    continue;
-                }
                 if (Intersect(ray, Vertex(positions, indices[t]), Vertex(positions, indices[t + 1]), Vertex(positions, indices[t + 2])) is var (distance, u, v)
-                    && distance >= ray.MinDistance && distance <= ray.MaxDistance && distance < nearest)
+                    && distance >= ray.MinDistance && distance <= ray.MaxDistance && distance < nearest
+                    && !(skipped is not null && Skipped(part.VertexBones.Span, skipped, indices[t], indices[t + 1], indices[t + 2])
+                        && (ignoredAt is null || ignoredAt(ray.Origin + (ray.Direction * distance)))))
                 {
                     nearest = distance;
                     best = (part, t, u, v);

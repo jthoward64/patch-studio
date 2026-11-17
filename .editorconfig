@@ -25,6 +25,7 @@ csharp_style_var_elsewhere = true:warning
 csharp_prefer_braces = true:warning
 csharp_style_expression_bodied_methods = when_on_single_line:warning
 csharp_style_expression_bodied_constructors = when_on_single_line:warning
+csharp_style_expression_bodied_local_functions = when_on_single_line:warning
 
 dotnet_naming_rule.private_fields.symbols = private_fields
 dotnet_naming_rule.private_fields.style = underscore_camel
@@ -33,6 +34,12 @@ dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 dotnet_naming_style.underscore_camel.capitalization = camel_case
 dotnet_naming_style.underscore_camel.required_prefix = _
+
+dotnet_naming_rule.constants.symbols = constants
+dotnet_naming_rule.constants.style = pascal
+dotnet_naming_rule.constants.severity = warning
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
 
 dotnet_naming_rule.constants_and_static_readonly.symbols = constants_and_static_readonly
 dotnet_naming_rule.constants_and_static_readonly.style = pascal
@@ -44,3 +51,5 @@ dotnet_style_prefer_conditional_expression_over_return = false:warning
 dotnet_style_prefer_conditional_expression_over_assignment = false:warning
 # fluent APIs (assertions, builders) return values that are routinely unused
 dotnet_diagnostic.IDE0058.severity = none
+# nullable reference types already reject null arguments at compile time
+dotnet_diagnostic.CA1062.severity = none

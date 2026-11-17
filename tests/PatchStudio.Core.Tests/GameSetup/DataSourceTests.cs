@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Core.GameSetup;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.GameSetup;
+
+public sealed class DataSourceTests
+{
+    [Fact]
+    public void GameDataIsSingleLayer()
+    {
+        var source = DataSource.FromGameData("/games/Fallout 4", "/prefix/plugins.txt");
+
+        var layer = source.Layers.ShouldHaveSingleItem();
+        layer.Kind.ShouldBe(DataLayerKind.Game);
+        layer.Root.ShouldBe(Path.Combine("/games/Fallout 4", "Data"));
+        source.PluginsFile.ShouldBe("/prefix/plugins.txt");
+        source.ManagedRoots.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void GameDataIndexesEverything()
+    {
+        using var tree = new TempTree();
+        tree.File("game/Data/meta.ini");
+        tree.File("game/Data/.hidden");
+        tree.File("game/Data/Root/x.dll");
+
+        var index = DataFileIndex.Build(DataSource.FromGameData(tree.Path("game"), "plugins.txt"));
+
+        index.Files.Select(f => f.Path).ShouldBe(["meta.ini", ".hidden", "Root/x.dll"], ignoreOrder: true);
+    }
+}

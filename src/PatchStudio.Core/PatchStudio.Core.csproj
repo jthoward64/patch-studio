@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Contract\PatchStudio.Contract.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
+  </ItemGroup>
 </Project>

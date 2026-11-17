@@ -10,7 +10,7 @@ internal static class Fallout4Families
     public static readonly IReadOnlyList<KeywordFamily> All =
     [
         new("Object type", "ObjectType", ItemTypes.Inventory, "ObjectType"),
-        new("Armor type", "ArmorType", ItemTypes.Armor),
+        new("Armor type", "ArmorType", ItemTypes.Armor, "ArmorType", new HashSet<string> { "ArmorTypeHat", "ArmorTypeHelmet", "ArmorTypePower" }),
         new("Body part", "ArmorBodyPart", ItemTypes.Armor),
         new("Weapon type", "WeaponType", ItemTypes.Weapon),
         new("Mod association", "ma_", ItemTypes.ArmorAndWeapon),

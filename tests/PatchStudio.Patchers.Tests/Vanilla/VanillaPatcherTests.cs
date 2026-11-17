@@ -77,7 +77,8 @@ public sealed class VanillaPatcherTests
 
         var type = root.Children[0].ShouldBeOfType<TraitSelect>();
         (type.Name, type.WarnOnReplace, type.Traits.Count).ShouldBe(("Object type", true, 2));
-        root.Children[1].ShouldBeOfType<TraitCheckboxes>().Name.ShouldBe("Armor type");
+        var armorType = root.Children[1].ShouldBeOfType<TraitSelect>();
+        (armorType.Name, armorType.WarnOnReplace, armorType.Traits.Count).ShouldBe(("Armor type", true, 2));
         var mods = root.Children[2].ShouldBeOfType<TraitList>();
         (mods.Name, mods.WarnOnReplace, mods.Traits.Count).ShouldBe(("Mod association", false, Patchers.Kit.KeywordLayout.ListAbove + 1));
         var advanced = root.Children[^1].ShouldBeOfType<TraitSection>();
@@ -126,6 +127,29 @@ public sealed class VanillaPatcherTests
         [
             new RemoveKeyword(armor.FormKey, new KeywordForm(light.FormKey)),
             new AddKeyword(armor.FormKey, new KeywordForm(heavy.FormKey)),
+        ]);
+    }
+
+    [Fact]
+    public void OffersHatHelmetAndPowerAsOneArmorTypeAndLeavesTheOtherArmorTypeKeywordsAlone()
+    {
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
+        var hat = master.Keywords.AddNew("ArmorTypeHat");
+        var helmet = master.Keywords.AddNew("ArmorTypeHelmet");
+        master.Keywords.AddNew("ArmorTypePower");
+        var light = master.Keywords.AddNew("ArmorTypeFPVLight");
+        master.Keywords.AddNew("ArmorTypeFreefallLeft");
+        var searchlight = master.Armors.AddNew("SearchLightArmor");
+        searchlight.Keywords = [hat.ToLink(), light.ToLink()];
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+
+        var traits = BuiltPatchers.Open("vanilla", modlist).Traits.Where(t => t.Info.Category == "Armor type").ToList();
+
+        traits.Select(t => (t.Info.Name, t.Info.ExclusiveGroup)).ShouldBe([("ArmorTypeHat", "ArmorType"), ("ArmorTypeHelmet", "ArmorType"), ("ArmorTypePower", "ArmorType")]);
+        traits.Single(t => t.Info.Name == "ArmorTypeHelmet").Expand(modlist.Context(searchlight)).ShouldBe(
+        [
+            new RemoveKeyword(searchlight.FormKey, new KeywordForm(hat.FormKey)),
+            new AddKeyword(searchlight.FormKey, new KeywordForm(helmet.FormKey)),
         ]);
     }
 

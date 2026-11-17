@@ -86,15 +86,19 @@ public static class ProjectReplay
                 problems.Add($"Record {record} is no longer in the modlist");
                 continue;
             }
-            foreach (var (name, recipe) in applied)
+            var installed = new List<SessionTrait>();
+            foreach (var name in applied.Keys)
             {
-                if (sessions.FindTrait(name) is not { } trait)
+                if (sessions.FindTrait(name) is { } trait)
+                {
+                    installed.Add(trait);
+                }
+                else
                 {
                     problems.Add($"Trait {name} is not installed");
-                    continue;
                 }
-                edits.AddRange(trait.Trait.Expand(context!).Select(e => new AppliedEdit(e, new TraitOrigin(name, recipe))));
             }
+            edits.AddRange(sessions.Expand(context!, installed).Select(e => new AppliedEdit(e.Edit, new TraitOrigin(e.Trait.QualifiedName, applied[e.Trait.QualifiedName]))));
         }
         edits.AddRange(manual.Select(e => new AppliedEdit(e, new ManualOrigin())));
         return new ReplayResult(

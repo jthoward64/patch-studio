@@ -31,9 +31,13 @@ internal sealed class FakePatcher(
     IReadOnlyList<ITrait> traits,
     IReadOnlyList<IRecipe>? recipes = null,
     IReadOnlyList<IRuntimeLayer>? layers = null,
-    IReadOnlyList<IRecordPreview>? previews = null) : IPatcher, IPatcherSession
+    IReadOnlyList<IRecordPreview>? previews = null,
+    Func<IRecordContext, IReadOnlyList<ITrait>, IEnumerable<TraitEdit>>? expand = null) : IPatcher, IPatcherSession
 {
     public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
+
+    public IEnumerable<TraitEdit> Expand(IRecordContext record, IReadOnlyList<ITrait> applied) =>
+        expand?.Invoke(record, applied) ?? applied.SelectMany(t => t.Expand(record).Select(e => new TraitEdit(t, e)));
 
     public IReadOnlyList<ITrait> Traits => traits;
 

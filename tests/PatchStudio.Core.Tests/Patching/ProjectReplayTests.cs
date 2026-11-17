@@ -98,6 +98,24 @@ public sealed class ProjectReplayTests
             ignoreOrder: true);
     }
 
+    [Fact]
+    public void APatcherExpandsItsTraitsOnARecordTogether()
+    {
+        var first = new FakeTrait("first", _ => []);
+        var second = new FakeTrait("second", _ => []);
+        // one name from both, attributed to the first; an Edit for a Trait not applied is dropped
+        var combining = new FakePatcher("combine", [first, second], expand: (r, applied) =>
+        [
+            new(applied[0], new SetName(r.FormKey, string.Join(' ', applied.Select(t => t.Info.Name)))),
+            new(new FakeTrait("stray", _ => []), new SetName(r.FormKey, "stray")),
+        ]);
+        var sessions = PatcherSessions.Open([combining], null!);
+
+        var result = ProjectReplay.Replay([new ApplyTrait("combine:second", [_cuirass.FormKey]), new ApplyTrait("combine:first", [_cuirass.FormKey])], sessions, _ => _cuirass);
+
+        result.Edits.ShouldBe([new AppliedEdit(new SetName(_cuirass.FormKey, "second first"), new TraitOrigin("combine:second"))]);
+    }
+
     private ReplayResult Replay(params ProjectAction[] actions) =>
         ProjectReplay.Replay(actions, Sessions, k => k == _cuirass.FormKey ? _cuirass : k == _robe.FormKey ? _robe : null);
 }

@@ -67,5 +67,24 @@ public sealed class PatcherSessions
 
     public SessionRecipe? FindRecipe(string qualifiedName) => _recipes.GetValueOrDefault(qualifiedName);
 
+    /// <summary>The Edits the Traits applied to a record make, each patcher's expanded together, with the Trait each is attributed to.</summary>
+    /// <param name="record">The record as the load order leaves it.</param>
+    /// <param name="applied">The Traits applied to it, in the order applied.</param>
+    public IEnumerable<(SessionTrait Trait, Contract.Edits.Edit Edit)> Expand(IRecordContext record, IEnumerable<SessionTrait> applied)
+    {
+        foreach (var group in applied.GroupBy(t => t.Patcher.Id, StringComparer.Ordinal))
+        {
+            var session = Sessions.First(s => s.Patcher.Id == group.Key).Session;
+            var traits = group.ToDictionary<SessionTrait, ITrait>(t => t.Trait, ReferenceEqualityComparer.Instance);
+            foreach (var edit in session.Expand(record, [.. traits.Keys]))
+            {
+                if (traits.TryGetValue(edit.Trait, out var trait))
+                {
+                    yield return (trait, edit.Edit);
+                }
+            }
+        }
+    }
+
     private sealed record Box(IPatcherSession? Session);
 }

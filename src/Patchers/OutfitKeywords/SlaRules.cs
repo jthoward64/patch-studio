@@ -50,9 +50,9 @@ internal static class SlaRules
         Female("SLA_BootsHeels", [HeelsByFramework(2, 7.9)]) with { Reported = HeelsByShape(2, 7.9) },
         Female("SLA_KillerHeels", HeelsByShape(8, double.PositiveInfinity)) with { Reported = [HeelsByFramework(8, double.PositiveInfinity)] },
         Female("SLA_KillerHeels", [HeelsByFramework(8, double.PositiveInfinity)]) with { Reported = HeelsByShape(8, double.PositiveInfinity) },
-        // capes hang well off the back, past the calves or only to the waist
-        .. Both("SLA_ArmorCapeFull", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 2, double.PositiveInfinity), Covered("behind the calf", BehindCalf, 0.6, Any)]),
-        .. Both("SLA_ArmorCapeMini", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 2, double.PositiveInfinity), Open("behind the calf", BehindCalf, 0.2, Any)]),
+        // capes hang off the back, past the calves or only to the waist
+        .. Both("SLA_ArmorCapeFull", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 1, double.PositiveInfinity), Covered("behind the calf", BehindCalf, 0.6, Any)]),
+        .. Both("SLA_ArmorCapeMini", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 1, double.PositiveInfinity), Open("behind the calf", BehindCalf, 0.2, Any)]),
         // body outfits, one to a piece: how much of the body, how tight, how see-through
         .. Both("SLA_ArmorPretty", _ => [Covered("body", Body, 0.8)], BodyPieces),
         .. Both("EroticArmor", _ => [Within(new CoverageShare("body", Body), 0.1, 0.5)], BodyPieces),

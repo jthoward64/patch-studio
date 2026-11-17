@@ -58,6 +58,9 @@ public enum BodyRegion
     /// <summary>The skin of both breasts, as <see cref="Skin"/>: where the body weights it to breast bones.</summary>
     BreastSkin,
 
+    /// <summary>The underside of the breasts: their skin, as <see cref="BreastSkin"/>, where it faces down.</summary>
+    BreastUnderSkin,
+
     /// <summary>The skin of the buttocks, as <see cref="Skin"/>: where the body weights it to butt bones, or the pelvis's skin facing back.</summary>
     ButtSkin,
 }

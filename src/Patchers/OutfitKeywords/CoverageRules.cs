@@ -6,7 +6,8 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.OutfitKeywords;
 
 /// <summary>Outfit keywords that follow from what an armor covers, across the vocabularies the catalogue holds. First guesses, to be tuned against real outfits.</summary>
+/// <remarks>Modesty Toggle's keywords are left out: lists give them for where animations play, not for what a piece covers.</remarks>
 internal static class CoverageRules
 {
-    public static IReadOnlyList<CoverageRule> All { get; } = [.. AndRules.All, .. SlaRules.All, .. OrfRules.All, .. ModestyRules.All, .. CaekdRules.All];
+    public static IReadOnlyList<CoverageRule> All { get; } = [.. AndRules.All, .. SlaRules.All, .. OrfRules.All, .. CaekdRules.All];
 }

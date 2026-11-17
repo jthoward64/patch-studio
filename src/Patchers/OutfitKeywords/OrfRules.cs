@@ -18,9 +18,9 @@ internal static class OrfRules
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         // a top and a skirt in one piece
-        .. EitherLeg("ORF_Dress", (sex, leg) => [.. Front(sex, Any), .. Skirt(leg, Any), Within(leg.Hem(Any), 0.4, 1)], BodyPieces),
+        .. EitherLeg("ORF_Dress", (sex, leg) => [.. Front(sex, Any), .. Skirt(leg, Any), Within(leg.Hem(Any), 0.4, 1)]),
         // long, loose and sleeved
-        .. EitherLeg("ORF_Robes", (_, leg) => [Within(leg.Hem(Any), 0.85, 1), OffSkin($"{leg.Name} calf", leg.AroundCalf(0.5f), 1.5, double.PositiveInfinity), Covered("left upper arm", LeftUpperArm, 0.6, Any), Covered("right upper arm", RightUpperArm, 0.6, Any)], BodyPieces),
+        .. EitherLeg("ORF_Robes", (_, leg) => [Within(leg.Hem(Any), 0.85, 1), OffSkin($"{leg.Name} calf", leg.AroundCalf(0.5f), 1.5, double.PositiveInfinity), Covered("left upper arm", LeftUpperArm, 0.6, Any), Covered("right upper arm", RightUpperArm, 0.6, Any)]),
         .. Both("ORF_Hooded", _ => [Covered("over the head", OverHead, 0.5, Any)], BodyPieces),
         .. Both("ORF_Bra", _ => Bra(0.3, 1)),
         .. EitherLeg("ORF_Underwear", (sex, leg) => Panty(sex, leg)),

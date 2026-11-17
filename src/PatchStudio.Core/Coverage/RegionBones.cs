@@ -19,6 +19,7 @@ public static class RegionBones
 
     private static readonly SkinSurface SkinSamples = new(Samples: 500, Inset: 0.5f);
     private static readonly SkinSurface BreastSamples = new(Samples: 200, Inset: 0.5f, Bones: ["Breast"]);
+    private static readonly SkinSurface BreastUnderSamples = new(Samples: 100, Inset: 0.5f, Bones: ["Breast"], Facing: -Vector3.UnitZ);
     private static readonly SkinSurface ButtSamples = new(Samples: 200, Inset: 0.5f, Bones: ["Butt"]);
     // bodies that leave the buttocks to the pelvis bone
     private static readonly SkinSurface PelvisBackSamples = new(Samples: 200, Inset: 0.5f, Bones: ["Pelvis"], Facing: -Vector3.UnitY);
@@ -46,11 +47,14 @@ public static class RegionBones
         [BodyRegion.Groin] = [new BoneSet(GenitalInset, "NPC GenitalsBase [GenBase]"), new BoneSet(0, "NPC Pelvis [Pelv]")],
         [BodyRegion.Skin] = [SkinSamples],
         [BodyRegion.BreastSkin] = [BreastSamples],
+        [BodyRegion.BreastUnderSkin] = [BreastUnderSamples],
         [BodyRegion.ButtSkin] = [ButtSamples, PelvisBackSamples],
         [BodyRegion.Vulva] =
         [
-            new BoneSet(GenitalInset, "NPC L Vagina01", "NPC L Vagina02", "NPC L Vagina03", "NPC R Vagina01", "NPC R Vagina02", "NPC R Vagina03", "ClitoralGlans1",
-                "NPC L Pussy01", "NPC L Pussy02", "NPC R Pussy01", "NPC R Pussy02", "Vagina_L 1", "Vagina_L 2", "Vagina_R 1", "Vagina_R 2"),
+            // each body's own set, first found: a skeleton may carry several, and another body's sit beside the crotch
+            new BoneSet(GenitalInset, "NPC L Vagina01", "NPC L Vagina02", "NPC L Vagina03", "NPC R Vagina01", "NPC R Vagina02", "NPC R Vagina03", "ClitoralGlans1"),
+            new BoneSet(GenitalInset, "NPC L Pussy01", "NPC L Pussy02", "NPC R Pussy01", "NPC R Pussy02"),
+            new BoneSet(GenitalInset, "Vagina_L 1", "Vagina_L 2", "Vagina_R 1", "Vagina_R 2"),
             new BoneSet(0, "NPC Pelvis [Pelv]"),
         ],
     };
@@ -77,6 +81,7 @@ public static class RegionBones
         [BodyRegion.Groin] = [new BoneSet(GenitalInset, "Penis_00", "Penis_Balls_01"), new BoneSet(0, "Pelvis")],
         [BodyRegion.Skin] = [SkinSamples],
         [BodyRegion.BreastSkin] = [BreastSamples],
+        [BodyRegion.BreastUnderSkin] = [BreastUnderSamples],
         [BodyRegion.ButtSkin] = [ButtSamples, PelvisBackSamples],
         [BodyRegion.Vulva] = [new BoneSet(GenitalInset, "Vagina_00", "Vagina_L_01", "Vagina_L_02", "Vagina_R_01", "Vagina_R_02"), new BoneSet(0, "Pelvis")],
     };

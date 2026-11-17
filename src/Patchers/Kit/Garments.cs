@@ -36,17 +36,20 @@ public static class Garments
         Covered("left hip", LeftHip, 0.8, cloth), Covered("right hip", RightHip, 0.8, cloth), Covered($"{leg.Name} inner thigh", leg.InnerThigh, 0.6, cloth),
     ];
 
-    /// <summary>Round the hips and hanging clear of the inner thigh; the length is the caller's.</summary>
+    /// <summary>At the hips and hanging clear of the inner thigh; the length is the caller's. A low-slung skirt leaves much of the hips bare.</summary>
     public static CoverageTerm[] Skirt(Leg leg, ClothFilter? cloth = null) =>
-        [Covered("left hip", LeftHip, 0.8, cloth), Covered("right hip", RightHip, 0.8, cloth), Open($"{leg.Name} inner thigh", leg.InnerThigh, 0.3, cloth)];
+        [Covered("left hip", LeftHip, 0.4, cloth), Covered("right hip", RightHip, 0.4, cloth), Open($"{leg.Name} inner thigh", leg.InnerThigh, 0.3, cloth)];
+
+    /// <summary>The most of the body underwear covers, garters and stockings of a lingerie set included.</summary>
+    public const double UnderwearBody = 0.4;
 
     /// <summary>A bra: this much of the breasts' skin, not the belly, and little of the body.</summary>
     public static CoverageTerm[] Bra(double atLeast, double atMost, ClothFilter? cloth = null) =>
-        [Within(new CoverageShare("breasts", BreastSkin, cloth), atLeast, atMost), Open("belly", BellyFront, 0.2, cloth), Open("body", Body, 0.25, cloth)];
+        [Within(new CoverageShare("breasts", BreastSkin, cloth), atLeast, atMost), Open("belly", BellyFront, 0.2, cloth), Open("body", Body, UnderwearBody, cloth)];
 
     /// <summary>A panty: the crotch, not the thighs or belly, and little of the body; how much behind is the caller's.</summary>
     public static CoverageTerm[] Panty(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
-        [Covered("crotch", Genitals(sex), 0.8, cloth), Open($"{leg.Name} high thigh", leg.AroundThigh(0.1f), 0.3, cloth), Open("belly", BellyFront, 0.2, cloth), Open("body", Body, 0.25, cloth)];
+        [Covered("crotch", Genitals(sex), 0.8, cloth), Open($"{leg.Name} high thigh", leg.AroundThigh(0.1f), 0.3, cloth), Open("belly", BellyFront, 0.2, cloth), Open("body", Body, UnderwearBody, cloth)];
 
     /// <summary>A panty covering the buttocks.</summary>
     public static CoverageTerm FullBack(ClothFilter? cloth = null) => Covered("buttocks", ButtSkin, 0.4, cloth);

@@ -36,13 +36,14 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public string? KeywordEditorId(FormKey keyword) => _keywords.GetValueOrDefault(keyword);
 
-    // the last plugin to change a record wins it, as in the load order
-    public IReadOnlySet<FormKey> KeywordsUsedOn(string recordType) =>
+    // the last plugin to change a record wins it, as in the load order; records only, not object mods
+    public IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>> KeywordsUsedOn(string recordType) =>
         plugins.SelectMany(p => p.EnumerateMajorRecords())
             .Where(r => r.GetType().Name == recordType)
             .GroupBy(r => r.FormKey)
-            .SelectMany(g => (g.Last() as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey) ?? [])
-            .ToHashSet();
+            .SelectMany(g => (g.Last() as IKeywordedGetter)?.Keywords?.Select(k => (Keyword: k.FormKey, Origin: g.Key.ModKey)) ?? [])
+            .GroupBy(u => u.Keyword)
+            .ToDictionary(g => g.Key, IReadOnlySet<ModKey> (g) => g.Select(u => u.Origin).ToHashSet());
 
     /// <summary>Text as a UTF-16 LE file with a byte order mark, as interface translations must be.</summary>
     public static byte[] Utf16(string text) => [.. System.Text.Encoding.Unicode.GetPreamble(), .. System.Text.Encoding.Unicode.GetBytes(text)];

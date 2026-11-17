@@ -627,6 +627,12 @@
   <data name="TraitsOther" xml:space="preserve">
     <value>Other: {0}</value>
   </data>
+  <data name="TraitsUsedOn" xml:space="preserve">
+    <value>Used on {0} in this load order</value>
+  </data>
+  <data name="TraitsUsedOnNone" xml:space="preserve">
+    <value>Nothing in this load order uses it</value>
+  </data>
   <data name="TraitsSlots" xml:space="preserve">
     <value>Slots</value>
   </data>

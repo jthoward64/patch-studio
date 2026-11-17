@@ -29,8 +29,12 @@ internal sealed class TraitRowViewModel : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsChecked));
             this.RaisePropertyChanged(nameof(IsPartial));
+            this.RaisePropertyChanged(nameof(UsedOn));
         }
     }
+
+    /// <summary>The record types the load order uses it on, when that is worth showing.</summary>
+    public IReadOnlySet<string>? UsedOn => State.UsedOn;
 
     public string DisplayName => State.Trait.Trait.Info.DisplayName;
 

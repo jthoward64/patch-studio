@@ -61,6 +61,22 @@ public sealed class TraitStatesTests
         (action switch { ApplyTrait => "apply", RemoveTrait => "remove", _ => null }).ShouldBe(expected);
     }
 
+    [Theory]
+    [InlineData(null, TraitFit.Usual)]
+    [InlineData("Armor", TraitFit.Usual)]
+    [InlineData("Armor,Weapon", TraitFit.Mixed)]
+    [InlineData("Weapon", TraitFit.Unusual)]
+    [InlineData("", TraitFit.Unused)]
+    public void FitsArmorBestWhenOnlyArmorUsesItThenWhenOthersDoTooThenWhenOnlyOthersDoThenWhenNothingDoes(string? usedOn, TraitFit expected)
+    {
+        var trait = new SessionTrait("p:t", new FakePatcher("p", []).Manifest, new FakeTrait("t", _ => []));
+        var used = usedOn?.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+
+        var state = new TraitState(trait, [], new HashSet<FormKey>(), new HashSet<FormKey>(), new HashSet<FormKey>(), used, new HashSet<string> { "Armor" });
+
+        state.Fit.ShouldBe(expected);
+    }
+
     private sealed class KeywordFake(string name, FormKey keyword, FormKey other) : ITrait
     {
         public TraitInfo Info { get; } = new(name, name, ExclusiveGroup: "type");

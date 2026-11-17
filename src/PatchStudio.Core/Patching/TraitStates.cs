@@ -13,9 +13,25 @@ namespace PatchStudio.Core.Patching;
 /// <param name="AppliedOn">Those that have it applied.</param>
 /// <param name="PresentOn">Those that have what it gives once the project's Edits apply, applied or not.</param>
 /// <param name="OriginalOn">Those that have what it gives as the load order leaves them, before any Edit.</param>
+/// <param name="UsedOn">The Trait's <see cref="Contract.ITrait.UsedOn"/>.</param>
+/// <param name="RecordTypes">The types of <paramref name="Records"/>.</param>
 public sealed record TraitState(
-    SessionTrait Trait, IReadOnlyList<FormKey> Records, IReadOnlySet<FormKey> AppliedOn, IReadOnlySet<FormKey> PresentOn, IReadOnlySet<FormKey> OriginalOn)
+    SessionTrait Trait,
+    IReadOnlyList<FormKey> Records,
+    IReadOnlySet<FormKey> AppliedOn,
+    IReadOnlySet<FormKey> PresentOn,
+    IReadOnlySet<FormKey> OriginalOn,
+    IReadOnlySet<string>? UsedOn = null,
+    IReadOnlySet<string>? RecordTypes = null)
 {
+    /// <summary>How the record types the load order uses it on match the records' types.</summary>
+    public TraitFit Fit =>
+        UsedOn is null ? TraitFit.Usual
+        : UsedOn.Count == 0 ? TraitFit.Unused
+        : UsedOn.All(t => RecordTypes?.Contains(t) ?? false) ? TraitFit.Usual
+        : UsedOn.Any(t => RecordTypes?.Contains(t) ?? false) ? TraitFit.Mixed
+        : TraitFit.Unusual;
+
     /// <summary>How many of the records have it applied.</summary>
     public int Applied => AppliedOn.Count;
 
@@ -62,7 +78,8 @@ public static class TraitStates
                 var present = applicable.Where(r => Applied(r) || Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
                 var applied = applicable.Where(Applied).Select(r => r.FormKey).ToHashSet();
                 var given = applicable.Select(r => original[r.FormKey]).Where(r => Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
-                states.Add(new TraitState(trait, [.. applicable.Select(r => r.FormKey)], applied, present, given));
+                var usedOn = Untrusted.Try(() => trait.Trait.UsedOn);
+                states.Add(new TraitState(trait, [.. applicable.Select(r => r.FormKey)], applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet()));
             }
         }
         return states;

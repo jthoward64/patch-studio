@@ -13,6 +13,10 @@ internal static class TraitTree
     public static TraitRowViewModel? Row(TraitsViewModel traits, string label) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitChecksViewModel>().SelectMany(c => c.Rows).FirstOrDefault(r => r.DisplayName == label);
 
+    /// <returns>The group of checkboxes or radios holding the Trait with that name, anywhere in the panel's layouts.</returns>
+    public static TraitChecksViewModel? Checks(TraitsViewModel traits, string trait) =>
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitChecksViewModel>().FirstOrDefault(c => c.Rows.Any(r => r.State.Trait.Trait.Info.Name == trait));
+
     /// <returns>The dropdown offering an entry with that label, anywhere in the panel's layouts.</returns>
     public static TraitDropdownViewModel? Select(TraitsViewModel traits, string label) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitSelectViewModel>().Select(s => s.Dropdown).FirstOrDefault(d => d.Options.Any(o => o.Label == label));

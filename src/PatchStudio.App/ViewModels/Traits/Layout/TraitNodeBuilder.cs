@@ -70,13 +70,13 @@ internal sealed class TraitNodeBuilder(
 
     private TraitChecksViewModel? Checks(string? name, IReadOnlyList<string> traits, bool radio, string path)
     {
-        var rows = traits.Select(State).OfType<TraitState>().Select(row).ToList();
+        var rows = Fitting(traits).Select(row).ToList();
         return rows.Count > 0 ? cache.Node(path, () => new TraitChecksViewModel(name, radio)).Update(rows) : null;
     }
 
     private TraitNodeViewModel? Select(TraitSelect select, string path, bool enabled, TraitState? fallback)
     {
-        var options = select.Traits.Select(State).OfType<TraitState>().ToList();
+        var options = Fitting(select.Traits);
         var on = options.FirstOrDefault(s => s.PresentOnAll);
         var mixed = on is null && options.Any(s => !s.PresentOnNone);
         var other = on is null && !mixed ? Other(options) : null;
@@ -111,7 +111,7 @@ internal sealed class TraitNodeBuilder(
     // the Traits some of the records have as chips, the rest to add
     private TraitListViewModel? List(TraitList list, string path)
     {
-        var options = list.Traits.Select(State).OfType<TraitState>().ToList();
+        var options = Fitting(list.Traits);
         if (options.Count == 0)
         {
             return null;
@@ -232,8 +232,11 @@ internal sealed class TraitNodeBuilder(
 
     private TraitState? State(string name) => states.GetValueOrDefault(QualifiedNames.Of(patcher.Id, name));
 
+    // the Traits that apply, best fitting the records first, in the layout's order within each fit
+    private List<TraitState> Fitting(IEnumerable<string> traits) => [.. traits.Select(State).OfType<TraitState>().OrderBy(s => s.Fit)];
+
     private TraitOptionViewModel Entry(TraitState state) =>
-        new(state.Trait.QualifiedName, state.Trait.Trait.Info.DisplayName, state.Trait.Trait.Info.Icon is null ? null : () => traitIcon(state.Trait));
+        new(state.Trait.QualifiedName, state.Trait.Trait.Info.DisplayName, state.Trait.Trait.Info.Icon is null ? null : () => traitIcon(state.Trait), usedOn: state.UsedOn);
 
     private static TraitOptionViewModel None() => new(null, Strings.TraitsNone);
 

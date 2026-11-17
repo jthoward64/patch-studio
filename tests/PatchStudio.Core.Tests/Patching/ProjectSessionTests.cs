@@ -19,7 +19,7 @@ namespace PatchStudio.Core.Tests.Patching;
 public sealed class ProjectSessionTests
 {
     [Fact]
-    public void KnowsTheKeywordsEachRecordTypesWinningRecordsCarry()
+    public void KnowsTheKeywordsEachRecordTypesWinningRecordsCarryAndThePluginsThoseRecordsComeFrom()
     {
         using var tree = new TempTree();
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
@@ -32,6 +32,7 @@ public sealed class ProjectSessionTests
         master.Weapons.AddNew("Sword").Keywords = [blade.ToLink()];
         var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
         patch.Armors.GetOrAddAsOverride(cuirass).Keywords = [heavy.ToLink()];
+        patch.Armors.AddNew("Plate").Keywords = [heavy.ToLink()];
         foreach (var plugin in new[] { master, patch })
         {
             tree.Dir($"{mods}/{plugin.ModKey.Name}");
@@ -41,9 +42,13 @@ public sealed class ProjectSessionTests
 
         var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n")), new Project(Guid.Empty, []), []);
 
-        session.Modlist.KeywordsUsedOn("Armor").ShouldBe([heavy.FormKey]);
-        session.Modlist.KeywordsUsedOn("Weapon").ShouldBe([blade.FormKey]);
-        session.Modlist.KeywordsUsedOn("Holotape").ShouldBeEmpty();
+        var armor = session.Modlist.KeywordsUsedOn("Armor").ShouldNotBeNull();
+        armor.Keys.ShouldBe([heavy.FormKey]);
+        armor[heavy.FormKey].ShouldBe([master.ModKey, patch.ModKey], ignoreOrder: true);
+        var weapon = session.Modlist.KeywordsUsedOn("Weapon").ShouldNotBeNull();
+        weapon.Keys.ShouldBe([blade.FormKey]);
+        weapon[blade.FormKey].ShouldBe([master.ModKey]);
+        session.Modlist.KeywordsUsedOn("Holotape").ShouldNotBeNull().ShouldBeEmpty();
     }
 
     [Fact]

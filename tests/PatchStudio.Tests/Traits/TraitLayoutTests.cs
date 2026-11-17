@@ -2,11 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
+using Path = Avalonia.Controls.Shapes.Path;
+using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Projects;
 using PatchStudio.Tests.Projects;
+using BindingErrors = PatchStudio.Tests.Views.BindingErrors;
+using PatchStudio.Views.Traits;
 using Shouldly;
 
 namespace PatchStudio.Tests.Traits;
@@ -36,6 +41,33 @@ public sealed class TraitLayoutTests
         await Ui.Until(() => !project.IsDirty, "the change to be undone").ConfigureAwait(true);
         await Shows(project, "Light").ConfigureAwait(true);
         project.Project.Actions.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task SortsKeywordsTheRecordsTypeUsesFirstAndShowsWhatUsesEach() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var game = new SkyrimMo2("DaedricArtifact", "MagicDisallowEnchanting");
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Ring").Name = "Ring";
+        var mask = armory.Armors.AddNew("Mask");
+        mask.Name = "Mask";
+        mask.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("MagicDisallowEnchanting"))];
+        armory.Weapons.AddNew("Blade").Keywords = [new FormLink<IKeywordGetter>(game.Keyword("DaedricArtifact"))];
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single(r => r.Name == "Ring"));
+        await Ui.Until(() => TraitTree.Checks(project.Traits!, "DaedricArtifact") is not null, "the keywords to show").ConfigureAwait(true);
+
+        TraitTree.Checks(project.Traits!, "DaedricArtifact")!.Rows.Select(r => (r.State.Trait.Trait.Info.Name, string.Join(",", r.UsedOn!))).ShouldBe(
+            [("MagicDisallowEnchanting", "Armor"), ("DaedricArtifact", "Weapon")]);
+        var window = new Window { Width = 800, Height = 900, Content = new TraitsView { DataContext = project.Traits } };
+        window.Show();
+        var weapon = UsageIcons.GlyphOf(new HashSet<string> { "Weapon" }).ShouldNotBeNull();
+        await Ui.Until(() => window.GetVisualDescendants().OfType<Path>().Any(p => ReferenceEquals(p.Data, weapon) && p.IsEffectivelyVisible), "the weapon glyph on screen")
+            .ConfigureAwait(true);
+        window.Close();
+        errors.Logged.ShouldBeEmpty();
     });
 
     private static Task Shows(ViewModels.Projects.ProjectViewModel project, string weight) =>

@@ -20,4 +20,10 @@ public interface ITrait
     /// <summary>Whether the record already has what the Trait gives, such as its keyword.</summary>
     /// <param name="record">The record with the project's Edits applied.</param>
     bool IsPresent(IRecordContext record) => false;
+
+    /// <summary>
+    /// The record types the load order uses it on, of those it applies to; empty when it uses it on none. Null when unknown or when
+    /// it applies to one type only.
+    /// </summary>
+    IReadOnlySet<string>? UsedOn => null;
 }

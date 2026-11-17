@@ -40,24 +40,31 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
-    public void OffersAKeywordOnlyForTheRecordTypesThatCarryItUnlessNoneDo()
+    public void KnowsWhichRecordTypesUseAKeywordGoingByItsOwnPluginWhenItUsesItAndEveryPluginWhenNot()
     {
         var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
-        var torso = master.Keywords.AddNew("ma_Armor_Combat_Torso");
+        var gun = master.Keywords.AddNew("ma_Gun");
+        var both = master.Keywords.AddNew("ma_Both");
+        var borrowed = master.Keywords.AddNew("ma_Borrowed");
         master.Keywords.AddNew("ma_Unused");
-        var armor = master.Armors.AddNew("CombatTorso");
-        armor.Keywords = [new Mutagen.Bethesda.Plugins.FormLink<Fallout4.IKeywordGetter>(torso.FormKey)];
-        var gun = master.Weapons.AddNew("Gun");
-        var modlist = new TestModlist(GameRelease.Fallout4, master);
+        var torso = master.Keywords.AddNew("ArmorBodyPartChest");
+        master.Weapons.AddNew("Pistol").Keywords = [gun.ToLink(), both.ToLink()];
+        master.Armors.AddNew("Vest").Keywords = [both.ToLink(), torso.ToLink()];
+        var mod = new Fallout4.Fallout4Mod(ModKey.FromFileName("Suit.esp"), Fallout4.Fallout4Release.Fallout4);
+        var suit = mod.Armors.AddNew("Suit");
+        suit.Keywords = [gun.ToLink(), borrowed.ToLink()];
+        mod.Weapons.AddNew("Rifle").Keywords = [borrowed.ToLink()];
+        var modlist = new TestModlist(GameRelease.Fallout4, master, mod);
 
-        var traits = BuiltPatchers.Open("vanilla", modlist).Traits;
+        var traits = BuiltPatchers.Open("vanilla", modlist).Traits.ToDictionary(t => t.Info.Name);
 
-        bool Offered(string keyword, Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record) =>
-            traits.Single(t => t.Info.Name == keyword).AppliesTo(modlist.Context(record));
-        Offered("ma_Armor_Combat_Torso", armor).ShouldBeTrue();
-        Offered("ma_Armor_Combat_Torso", gun).ShouldBeFalse();
-        Offered("ma_Unused", armor).ShouldBeTrue();
-        Offered("ma_Unused", gun).ShouldBeTrue();
+        traits["ma_Gun"].UsedOn.ShouldBe(["Weapon"]);
+        traits["ma_Both"].UsedOn.ShouldBe(["Armor", "Weapon"], ignoreOrder: true);
+        traits["ma_Borrowed"].UsedOn.ShouldBe(["Armor", "Weapon"], ignoreOrder: true);
+        traits["ma_Unused"].UsedOn.ShouldNotBeNull().ShouldBeEmpty();
+        traits["ArmorBodyPartChest"].UsedOn.ShouldBeNull();
+        traits["ma_Gun"].AppliesTo(modlist.Context(suit)).ShouldBeTrue();
+        traits["ma_Unused"].AppliesTo(modlist.Context(master.Weapons.Single())).ShouldBeTrue();
     }
 
     [Fact]

@@ -48,8 +48,11 @@ public interface IModlistContext
     /// <summary>What of the body armor covers; null where the host offers no coverage.</summary>
     Coverage.ICoverage? Coverage => null;
 
-    /// <summary>The keywords the load order's winning records of a type carry, read once when first asked.</summary>
+    /// <summary>
+    /// The keywords the load order's winning records of a type use, each with the plugins those records come from; read once when
+    /// first asked. A record uses the keywords it carries; a Fallout 4 object mod for the type uses the keywords it targets.
+    /// </summary>
     /// <param name="recordType">A record type's name, such as <c>Armor</c>.</param>
     /// <returns>Null where the host does not offer it or cannot read the type's records.</returns>
-    IReadOnlySet<FormKey>? KeywordsUsedOn(string recordType) => null;
+    IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => null;
 }

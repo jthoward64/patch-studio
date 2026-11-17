@@ -10,7 +10,8 @@ namespace PatchStudio.ViewModels.Traits.Layout;
 /// <param name="label">What it shows.</param>
 /// <param name="icon">Makes its icon when first shown.</param>
 /// <param name="enabled">Whether it can be picked.</param>
-internal sealed class TraitOptionViewModel(string? key, string label, Func<IconViewModel?>? icon = null, bool enabled = true)
+/// <param name="usedOn">The record types the load order uses its Trait on, when that is worth showing.</param>
+internal sealed class TraitOptionViewModel(string? key, string label, Func<IconViewModel?>? icon = null, bool enabled = true, IReadOnlySet<string>? usedOn = null)
 {
     private bool _made;
 
@@ -20,8 +21,10 @@ internal sealed class TraitOptionViewModel(string? key, string label, Func<IconV
 
     public bool IsEnabled => enabled;
 
+    public IReadOnlySet<string>? UsedOn => usedOn;
+
     /// <summary>Whether another entry stands for the same thing, so this one can stay in its place.</summary>
-    public bool Same(TraitOptionViewModel other) => other.Key == Key && other.Label == Label && other.IsEnabled == IsEnabled;
+    public bool Same(TraitOptionViewModel other) => other.Key == Key && other.Label == Label && other.IsEnabled == IsEnabled && ReferenceEquals(other.UsedOn, UsedOn);
 
     public IconViewModel? Icon
     {

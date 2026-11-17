@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.RegularExpressions;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.RobCo;
 
@@ -11,7 +12,7 @@ internal static partial class RobCoKeys
     /// <summary>The value of a key, up to the next colon; null when the key is absent.</summary>
     public static string? Value(string line, string key)
     {
-        foreach (Match match in new Regex(Regex.Escape(key) + @"\s*=([^:]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant).Matches(line))
+        foreach (Match match in Patterns.Of(Regex.Escape(key) + @"\s*=([^:]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant).Matches(line))
         {
             if (Anchored(line, match.Index))
             {

@@ -112,7 +112,7 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
         return traits
             .Where(t => t.Info.Name.Contains(family, StringComparison.Ordinal))
             .Select(t => (Trait: t, Phrase: Phrase(t.Info.DisplayName)))
-            .Where(t => Variant(t.Trait.Info.Name, type) && Regex.IsMatch(lowered, $@"\b{Regex.Escape(t.Phrase)}\b", RegexOptions.CultureInvariant))
+            .Where(t => Variant(t.Trait.Info.Name, type) && Patterns.Of($@"\b{Regex.Escape(t.Phrase)}\b", RegexOptions.CultureInvariant).IsMatch(lowered))
             .OrderByDescending(t => t.Phrase.Length)
             .Select(t => ((string EditorId, string Reason)?)(t.Trait.Info.Name, $"Name contains \"{t.Trait.Info.DisplayName}\""))
             .FirstOrDefault();

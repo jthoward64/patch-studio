@@ -27,7 +27,7 @@ internal sealed class PatcherRowViewModel(LoadedPatcher patcher, PatcherSettings
                 return;
             }
             _ = value ? settings.Disabled.Remove(patcher.Patcher.Manifest.Id) : settings.Disabled.Add(patcher.Patcher.Manifest.Id);
-            settings.Save(PatcherSettings.DefaultPath);
+            settings.Save();
             this.RaisePropertyChanged();
         }
     }

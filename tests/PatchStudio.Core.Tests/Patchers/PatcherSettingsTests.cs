@@ -17,7 +17,7 @@ public sealed class PatcherSettingsTests
         PatcherSettings.Load(path).Disabled.ShouldBeEmpty();
         var settings = PatcherSettings.Load(path);
         settings.Disabled.Add("okt");
-        settings.Save(path);
+        settings.Save();
         PatcherSettings.Load(path).Disabled.ShouldBe(["okt"]);
         PatcherSettings.Load(tree.File("bad.xml", "<not xml")).Disabled.ShouldBeEmpty();
     }

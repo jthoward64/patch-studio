@@ -10,10 +10,13 @@ public sealed class PatcherSettings
 {
     private const int Version = 1;
 
-    private PatcherSettings(IEnumerable<string> disabled) => Disabled = [with(StringComparer.Ordinal), .. disabled];
+    private PatcherSettings(string path, IEnumerable<string> disabled) => (Path, Disabled) = (path, [with(StringComparer.Ordinal), .. disabled]);
 
     public static string DefaultPath { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PatchStudio", "patchers.xml");
+        System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PatchStudio", "patchers.xml");
+
+    /// <summary>The file it was loaded from, which <see cref="Save"/> writes.</summary>
+    public string Path { get; }
 
     public HashSet<string> Disabled { get; }
 
@@ -23,23 +26,23 @@ public sealed class PatcherSettings
         try
         {
             var root = XDocument.Load(path).Root;
-            return new PatcherSettings((int?)root?.Attribute("version") == Version
+            return new PatcherSettings(path, (int?)root?.Attribute("version") == Version
                 ? root.Elements("disabled").Select(e => (string?)e.Attribute("id")).OfType<string>()
                 : []);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Xml.XmlException)
         {
-            return new PatcherSettings([]);
+            return new PatcherSettings(path, []);
         }
     }
 
-    public void Save(string path)
+    public void Save()
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
         new XDocument(new XElement(
             "patchers",
             new XAttribute("version", Version),
-            Disabled.Order(StringComparer.Ordinal).Select(id => new XElement("disabled", new XAttribute("id", id))))).Save(path);
+            Disabled.Order(StringComparer.Ordinal).Select(id => new XElement("disabled", new XAttribute("id", id))))).Save(Path);
     }
 
     /// <summary>The loaded patchers the user has not turned off.</summary>

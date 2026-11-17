@@ -6,7 +6,6 @@ using System.Reactive.Linq;
 using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
-using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -22,11 +21,15 @@ namespace PatchStudio.ViewModels;
 internal sealed class MainWindowViewModel : ReactiveObject
 {
     private readonly PatcherLoadResult _loaded;
-    private readonly PatcherSettings _settings = PatcherSettings.Load(PatcherSettings.DefaultPath);
+    private readonly UserData _data;
+    private readonly PatcherSettings _settings;
 
-    public MainWindowViewModel(PatcherLoadResult patchers)
+    /// <param name="patchers">The installed patchers.</param>
+    /// <param name="data">Where the user's modlists and patcher settings are kept.</param>
+    public MainWindowViewModel(PatcherLoadResult patchers, UserData data)
     {
-        _loaded = patchers;
+        (_loaded, _data) = (patchers, data);
+        _settings = PatcherSettings.Load(data.PatcherSettings);
         ManagePatchers = ReactiveCommand.CreateFromTask(async () => await ShowPatchers.Handle(new PatchersViewModel(_loaded, _settings)).ConfigureAwait(true));
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false });
@@ -157,12 +160,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> SaveProjectAs { get; }
 
-    private static Task<ModlistLibrary> LoadLibraryAsync() => Task.Run(() => ModlistLibrary.Load(ModlistStore.DefaultPath));
+    private Task<ModlistLibrary> LoadLibraryAsync() => Task.Run(_data.Library);
 
     private async Task ShowModlistsAsync()
     {
         var library = await LoadLibraryAsync().ConfigureAwait(true);
-        using var dialog = new ModlistsViewModel(ModlistStore.DefaultPath, library.Stored, library.Discovered);
+        using var dialog = new ModlistsViewModel(_data.Modlists, library.Stored, library.Discovered);
         await ShowModlists.Handle(dialog).ConfigureAwait(true);
     }
 
@@ -173,7 +176,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var library = await LoadLibraryAsync().ConfigureAwait(true);
-        if (await ChooseModlist.Handle(new ModlistPickerViewModel(library, ModlistStore.DefaultPath)).ConfigureAwait(true) is { } modlist)
+        if (await ChooseModlist.Handle(new ModlistPickerViewModel(library, _data.Modlists)).ConfigureAwait(true) is { } modlist)
         {
             Project = new ProjectViewModel(null, new Project(modlist.Id, []), readOnly: false, library, EnabledPatchers());
         }
@@ -189,7 +192,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             return;
         }
-        var (loaded, library) = await Task.Run(() => (ProjectFile.Load(path), ModlistLibrary.Load(ModlistStore.DefaultPath))).ConfigureAwait(true);
+        var (loaded, library) = await Task.Run(() => (ProjectFile.Load(path), _data.Library())).ConfigureAwait(true);
         Project = new ProjectViewModel(path, loaded.Project, loaded.ReadOnly, library, EnabledPatchers());
     }
 

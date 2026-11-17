@@ -12,9 +12,6 @@ public sealed record ModlistLibrary(StoredModlists Stored, IReadOnlyList<Modlist
 {
     public IReadOnlyList<ModlistEntry> Entries { get; } = ModlistCatalog.Merge(Stored, Discovered);
 
-    /// <param name="storePath">The stored modlists' file.</param>
-    public static ModlistLibrary Load(string storePath) => new(ModlistStore.Load(storePath), ModlistDiscovery.Find());
-
     /// <returns>The modlist, stored or discovered, or null when it no longer exists.</returns>
     public Modlist? Find(Guid id) => Entries.FirstOrDefault(e => e.Modlist.Id == id)?.Modlist;
 }

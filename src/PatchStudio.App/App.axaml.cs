@@ -21,7 +21,7 @@ internal sealed partial class App : Application
             var patchers = PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers"));
             using (WaylandSession.Name(WindowSession.MainWindow))
             {
-                desktop.MainWindow = new MainWindow { ViewModel = new MainWindowViewModel(patchers) };
+                desktop.MainWindow = new MainWindow { ViewModel = new MainWindowViewModel(patchers, UserData.Default) };
             }
         }
         base.OnFrameworkInitializationCompleted();

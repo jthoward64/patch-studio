@@ -10,10 +10,16 @@ using static PatchStudio.Patchers.Kit.Terms;
 namespace PatchStudio.Patchers.Sakr;
 
 /// <summary>SAKR tags that follow from what an armor covers. First guesses at shares and distances, to be tuned against real outfits.</summary>
-/// <remarks>SAKR tags a garment's shape and its sheerness apart, so shapes count opaque cloth and the sheer tags see-through cloth.</remarks>
+/// <remarks>
+/// SAKR tags a garment's shape and its sheerness apart, so pants, which take in pantyhose, count see-through cloth; skirts count
+/// opaque cloth, so stockings under them are not taken for their length. Its male keywords are only those its catalogue has.
+/// </remarks>
 internal static class CoverageRules
 {
     private static readonly ClothFilter Worn = new(ClothOpacity.Any);
+
+    // declared before the rules, which read it as they are built
+    private static readonly HashSet<string> Catalogued = [.. SakrCatalog.All.Select(k => k.EditorId)];
 
     // cloth this close to the skin all round is worn tight; over the breasts even a tight top stands a little off
     private const double Tight = 0.6;
@@ -27,16 +33,17 @@ internal static class CoverageRules
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
-        .. Both("sakr_kwd_topTagTankTop", sex => [.. Front(sex), Covered("chest back", ChestBack, 0.8), Open("left upper arm", LeftUpperArm, 0.2), Open("right upper arm", RightUpperArm, 0.2), Covered("left shoulder top", LeftShoulderTop, 0.2), Covered("right shoulder top", RightShoulderTop, 0.2)]),
+        // sleeveless, or a tube top
+        .. Both("sakr_kwd_topTagTankTop", sex => [.. Front(sex), Open("left upper arm", LeftUpperArm, 0.2), Open("right upper arm", RightUpperArm, 0.2)]),
         .. Both("sakr_kwd_topTagHalterTop", sex => [.. Front(sex), Open("back", BackCross, 0.3), Open("left shoulder top", LeftShoulderTop, 0.2), Open("right shoulder top", RightShoulderTop, 0.2)]),
         .. Both("sakr_kwd_topTagCropTop", sex => [.. Front(sex), Open("belly", BellyFront, 0.3)]),
         Female("sakr_kwd_topTagSideBoob", [.. Front(MaleFemaleGender.Female), Open("left side", ChestLeftSide, 0.3), Open("right side", ChestRightSide, 0.3)]),
-        .. Both("sakr_kwd_topTagTight", sex => [.. Front(sex), Covered("chest back", ChestBack, 0.8), .. sex == MaleFemaleGender.Female ? [OffSkin("left breast", LeftNipple, 0, TightOverBreasts), OffSkin("right breast", RightNipple, 0, TightOverBreasts)] : new[] { OffSkin("chest front", ChestFront, 0, Tight), OffSkin("chest back", ChestBack, 0, Tight) }]),
+        .. Both("sakr_kwd_topTagTight", sex => [.. Front(sex), Covered("chest back", ChestBack, 0.8), .. sex == MaleFemaleGender.Female ? [OffSkin("breasts", BreastSkin, 0, TightOverBreasts)] : new[] { OffSkin("chest front", ChestFront, 0, Tight), OffSkin("chest back", ChestBack, 0, Tight) }]),
         .. Both("sakr_kwd_topTagSheer", sex => [.. Front(sex, Worn), SeeThrough("chest", sex == MaleFemaleGender.Female ? BreastSkin : ChestFront, Sheer, 1)]),
         // how far down the breastbone the neckline stays open: none, between the breasts, or past the nipples
         Female("sakr_kwd_topFull", [.. Front(MaleFemaleGender.Female), Within(Cleavage, 0, 0.3)]),
-        Female("sakr_kwd_topCleavage", [.. Front(MaleFemaleGender.Female), Within(Cleavage, 0.3, 0.6)]),
-        Female("sakr_kwd_topLowCutCleavage", [.. Front(MaleFemaleGender.Female), Within(Cleavage, 0.6, 1)]),
+        Female("sakr_kwd_topCleavage", [.. Front(MaleFemaleGender.Female), Within(Cleavage, 0.45, 0.75)]),
+        Female("sakr_kwd_topLowCutCleavage", [.. Front(MaleFemaleGender.Female), Within(Cleavage, 0.9, 1)]),
         Male("sakr_kwd_topFull_MALE", [Covered("chest front", ChestFront, 0.8), Covered("chest back", ChestBack, 0.8), Covered("belly", BellyFront, 0.8)]),
         Male("sakr_kwd_topBreast_MALE", [Covered("chest front", ChestFront, 0.8), Open("belly", BellyFront, 0.3)]),
         Male("sakr_kwd_topSmallCoverage_MALE", [Covered("chest front", ChestFront, 0.1), Open("chest front", ChestFront, 0.5)]),
@@ -49,12 +56,12 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_armorBottomFull", (_, leg) => [Within(leg.Hem(Worn), 0.5, 1)], Armor),
         .. EitherLeg("sakr_kwd_armorBottomButt", (sex, leg) => [Covered("crotch", Genitals(sex), 0.6), Covered("rear", Rear, 0.8), Within(leg.Hem(Worn), 0, 0.3)], Armor),
         .. EitherLeg("sakr_kwd_armorBottomLewd", (sex, leg) => [Covered("crotch", Genitals(sex), 0.3), Open("buttocks", ButtSkin, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15)], Armor),
-        .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg), Within(leg.Hem(), 0.85, 1)]),
-        .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Pants(sex, leg), Within(leg.Hem(), 0.25, 0.5)]),
-        .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => [.. Pants(sex, leg), Within(leg.Hem(), 0, 0.15)]),
+        .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.85, 1)]),
+        .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 0.5)]),
+        .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0, 0.15)]),
         // cover in front and none behind
-        .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered("crotch", Genitals(sex), 0.8), Open("rear", Rear, 0.3), Within(leg.Hem(), 0, 0.15)]),
-        .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg), Within(leg.Hem(), 0.25, 1), OffSkin($"{leg.Name} mid thigh", leg.AroundThigh(0.5f), 0, Tight)]),
+        .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered("crotch", Genitals(sex), 0.8, Worn), Open("rear", Rear, 0.3, Worn), Within(leg.Hem(Worn), 0, 0.15)]),
+        .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin($"{leg.Name} mid thigh", leg.AroundThigh(0.5f), 0, Tight)]),
         .. EitherLeg("sakr_kwd_pantsTagSheer", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), SeeThrough($"{leg.Name} mid thigh", leg.AroundThigh(0.5f), Sheer, 1)]),
         .. EitherLeg("sakr_kwd_skirtLong", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.75, 1)]),
         .. EitherLeg("sakr_kwd_skirtShort", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.4, 0.75)]),
@@ -64,8 +71,8 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_skirtTagSheer", (_, leg) => [.. Skirt(leg, Worn), Within(leg.Hem(Worn), 0.15, 1), SeeThrough($"{leg.Name} high thigh", leg.AroundThigh(0.1f), Sheer, 1)]),
         // how much of the breasts' skin is covered, and not the belly as a top would
         Female("sakr_kwd_braNormal", [.. Bra(0.6, 1, Worn)]),
-        Female("sakr_kwd_braBikini", [.. Bra(0.3, 0.6, Worn)]),
-        Female("sakr_kwd_braMicroBikini", [.. Bra(0.05, 0.3, Worn)]),
+        Female("sakr_kwd_braBikini", [.. Bra(0.25, 0.6, Worn)]),
+        Female("sakr_kwd_braMicroBikini", [.. Bra(0.02, 0.25, Worn)]),
         Female("sakr_kwd_braTagSheer", [.. Bra(0.05, 1, Worn), SeeThrough("breasts", BreastSkin, Sheer, 1)]),
         // the crotch covered and not the thighs or belly; then how much of the buttocks, or of a strip across them
         .. EitherLeg("sakr_kwd_pantyNormal", (sex, leg) => [.. Panty(sex, leg, Worn), FullBack(Worn)]),
@@ -74,8 +81,8 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_pantyTagSheer", (sex, leg) => [.. Panty(sex, leg, Worn), SeeThrough("crotch", Genitals(sex), Sheer, 1)]),
         .. EitherLeg("sakr_kwd_stockingsLong", (_, leg) => Stockings(leg)),
         .. EitherLeg("sakr_kwd_stockingsTagSheer", (_, leg) => Stockings(leg)),
-        .. Both("sakr_kwd_shoesHighHeels", _ => Heels(1.5, 4, Worn)),
-        .. Both("sakr_kwd_shoesKillerHeels", _ => Heels(4, double.PositiveInfinity, Worn)),
+        .. Both("sakr_kwd_shoesHighHeels", _ => Heels(1.5, 6, Worn)),
+        .. Both("sakr_kwd_shoesKillerHeels", _ => Heels(6, double.PositiveInfinity, Worn)),
     ];
 
     private static CoverageRule Female(string keyword, CoverageTerm[] terms) => new(keyword, MaleFemaleGender.Female, terms);
@@ -86,13 +93,13 @@ internal static class CoverageRules
     private static IEnumerable<CoverageRule> EitherLeg(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms, IReadOnlyList<string>? requires = null) =>
         from pair in Leg.Both
         from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
+        where Catalogued.Contains(Sexed(keyword, sex))
         select new CoverageRule(Sexed(keyword, sex), sex, terms(sex, pair.Measured), requires, terms(sex, pair.Other));
 
     private static IEnumerable<CoverageRule> Both(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms, IReadOnlyList<string>? requires = null) =>
-    [
-        new CoverageRule(keyword, MaleFemaleGender.Female, terms(MaleFemaleGender.Female), requires),
-        new CoverageRule(Sexed(keyword, MaleFemaleGender.Male), MaleFemaleGender.Male, terms(MaleFemaleGender.Male), requires),
-    ];
+        from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
+        where Catalogued.Contains(Sexed(keyword, sex))
+        select new CoverageRule(Sexed(keyword, sex), sex, terms(sex), requires);
 
     // SAKR's male keywords end in _MALE
     private static string Sexed(string keyword, MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? keyword + "_MALE" : keyword;

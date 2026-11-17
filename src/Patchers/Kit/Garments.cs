@@ -12,12 +12,12 @@ namespace PatchStudio.Patchers.Kit;
 /// <remarks>Each takes which cloth counts: a garment's shape counts see-through cloth, what it hides only opaque.</remarks>
 public static class Garments
 {
-    /// <summary>See-through cloth hugging the leg.</summary>
-    public static ClothFilter Stocking { get; } = new(ClothOpacity.SeeThrough, MaxGap: 1);
+    /// <summary>Cloth hugging the leg.</summary>
+    public static ClothFilter Stocking { get; } = new(ClothOpacity.Any, MaxGap: 1);
 
     private static readonly float[] Neckline = [0.85f, 0.7f, 0.55f, 0.4f, 0.25f, 0.1f];
 
-    /// <summary>How far down the breastbone a neckline stays open, close in: 0 none, about 0.6 down between the breasts, 1 past them.</summary>
+    /// <summary>How far down the breastbone a neckline stays open, close in, in steps of 0.15: 0 none, 0.45 to 0.75 between the breasts, 0.9 past them.</summary>
     public static CoverageHem Cleavage { get; } = new(
         "breastbone",
         [.. Neckline.Select(a => (1d - a, new CoverageCheck(new BodyPoint(BodyRegion.Chest, a), new Aim(0), new Cone(6, 5), MaxDistance: 15)))],
@@ -25,11 +25,9 @@ public static class Garments
         new ClothFilter(ClothOpacity.Any),
         Bare: true);
 
-    /// <summary>The breasts, or a man's chest.</summary>
+    /// <summary>The breasts' skin, or a man's chest.</summary>
     public static CoverageTerm[] Front(MaleFemaleGender sex, ClothFilter? cloth = null) =>
-        sex == MaleFemaleGender.Female
-            ? [Covered("left breast", LeftNipple, 0.5, cloth), Covered("right breast", RightNipple, 0.5, cloth)]
-            : [Covered("chest front", ChestFront, 0.8, cloth)];
+        sex == MaleFemaleGender.Female ? [Covered("breasts", BreastSkin, 0.4, cloth)] : [Covered("chest front", ChestFront, 0.8, cloth)];
 
     /// <summary>The crotch, rear and hips, and a trouser leg's inner wall close by; the length is the caller's.</summary>
     public static CoverageTerm[] Pants(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
@@ -59,7 +57,10 @@ public static class Garments
     /// <summary>A string, or nothing, across the buttocks.</summary>
     public static CoverageTerm[] StringBack(ClothFilter? cloth = null) => [Open("buttocks", ButtSkin, 0.35, cloth), Open("rear", RearDense, 0.12, cloth)];
 
-    /// <summary>See-through cloth hugging the low thigh and calf.</summary>
+    /// <summary>Cloth hugging the low thigh and calf, with nothing between the thighs as pants and pantyhose have.</summary>
     public static CoverageTerm[] Stockings(Leg leg) =>
-        [Covered($"{leg.Name} low thigh stocking", leg.AroundThigh(0.9f), 0.6, Stocking), Covered($"{leg.Name} calf stocking", leg.AroundCalf(0.5f), 0.6, Stocking)];
+    [
+        Covered($"{leg.Name} low thigh stocking", leg.AroundThigh(0.9f), 0.6, Stocking), Covered($"{leg.Name} calf stocking", leg.AroundCalf(0.5f), 0.6, Stocking),
+        Open("between thighs", BetweenThighs, 0.3, new ClothFilter(ClothOpacity.Any)),
+    ];
 }

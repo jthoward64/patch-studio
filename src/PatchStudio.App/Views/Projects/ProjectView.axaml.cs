@@ -12,6 +12,7 @@ namespace PatchStudio.Views.Projects;
 internal sealed partial class ProjectView : UserControl
 {
     private IDisposable? _reset;
+    private Window? _window;
 
     public ProjectView()
     {
@@ -24,12 +25,17 @@ internal sealed partial class ProjectView : UserControl
         // before the window tears its controls down, which empties the layout
         AttachedToVisualTree += (_, _) =>
         {
-            if (TopLevel.GetTopLevel(this) is Window window)
-            {
-                window.Closing += (_, _) => Save();
-            }
+            _window = TopLevel.GetTopLevel(this) as Window;
+            _window?.Closing += SaveOnClosing;
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _window?.Closing -= SaveOnClosing;
+            _window = null;
         };
     }
+
+    private void SaveOnClosing(object? sender, WindowClosingEventArgs e) => Save();
 
     private void Lay(ProjectViewModel? project, bool saved)
     {

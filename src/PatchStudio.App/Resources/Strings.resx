@@ -426,6 +426,9 @@
   <data name="ExportModFolder" xml:space="preserve">
     <value>Into a mod folder</value>
   </data>
+  <data name="ExportModsRoot" xml:space="preserve">
+    <value>This is the mod manager's folder of mods itself; export into a mod folder inside it.</value>
+  </data>
   <data name="ExportModFolderZip" xml:space="preserve">
     <value>A mod manager does not read a mod's files from an archive in its folder. Export loose files into a mod folder.</value>
   </data>

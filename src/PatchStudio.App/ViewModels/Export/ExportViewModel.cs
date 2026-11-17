@@ -27,10 +27,11 @@ internal sealed class ExportViewModel : ReactiveObject
         Presets = [.. ExportPresets.BuiltIn.Select((p, i) => new PresetChoice(p, i == 0))];
         var plans = Presets.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
             .Select(_ => Chosen())
-            .Select(chosen => Observable.FromAsync(() => Task.Run(() => PlanLines(session, chosen))));
+            .Select(chosen => Observable.FromAsync(() => Task.Run(() => PlanLines(session, chosen)))
+                .Catch((Exception e) => Observable.Return(new PlanSummary([e.Message], false))));
         Observable.Switch(plans)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(p => Plan = p, e => Plan = new PlanSummary([e.Message], false));
+            .Subscribe(p => Plan = p);
         Presets.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
             .CombineLatest(this.WhenAnyValue(e => e.Folder, e => e.Zip, (folder, zip) => (folder, zip)), (_, target) => ModFolderWarning(target.folder, target.zip, Chosen().Count))
             .Subscribe(w => Warning = w);
@@ -44,10 +45,12 @@ internal sealed class ExportViewModel : ReactiveObject
                 Folder = picked;
             }
         });
-        UseModFolder = ReactiveCommand.Create(() =>
-        {
-            (Folder, Zip) = (Path.Combine(ModsDirectory!, Name), false);
-        });
+        UseModFolder = ReactiveCommand.Create(
+            () =>
+            {
+                (Folder, Zip) = (Path.Combine(ModsDirectory!, Name), false);
+            },
+            this.WhenAnyValue(e => e.Name, n => ModsDirectory is not null && n.Trim().Length > 0));
         Close = ReactiveCommand.Create(() => { });
     }
 
@@ -118,8 +121,17 @@ internal sealed class ExportViewModel : ReactiveObject
     // a mod manager reads a mod's files from its folder, not from an archive or a folder per preset inside it
     private string? ModFolderWarning(string folder, bool zip, int presets)
     {
-        if (ModsDirectory is null || folder.Length == 0
-            || !string.Equals(Path.GetDirectoryName(Path.GetFullPath(Path.TrimEndingDirectorySeparator(folder))), Path.GetFullPath(Path.TrimEndingDirectorySeparator(ModsDirectory)), StringComparison.Ordinal))
+        if (ModsDirectory is null || folder.Trim().Length == 0)
+        {
+            return null;
+        }
+        var target = Path.GetFullPath(Path.TrimEndingDirectorySeparator(folder));
+        var mods = Path.GetFullPath(Path.TrimEndingDirectorySeparator(ModsDirectory));
+        if (string.Equals(target, mods, StringComparison.Ordinal))
+        {
+            return Strings.ExportModsRoot;
+        }
+        if (!string.Equals(Path.GetDirectoryName(target), mods, StringComparison.Ordinal))
         {
             return null;
         }

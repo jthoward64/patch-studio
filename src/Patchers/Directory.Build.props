@@ -5,18 +5,18 @@
     <RootNamespace>PatchStudio.Patchers.$(MSBuildProjectName)</RootNamespace>
     <PatcherOutput>$(MSBuildThisFileDirectory)../../artifacts/patchers/</PatcherOutput>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Kit'">
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'PatchStudio.Patchers.Kit'">
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <OutDir>$(PatcherOutput)$(MSBuildProjectName)/</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Kit'">
-    <AssemblyName>PatchStudio.Patchers.Kit</AssemblyName>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'PatchStudio.Patchers.Kit'">
+    <RootNamespace>$(MSBuildProjectName)</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(MSBuildThisFileDirectory)../PatchStudio.Contract/PatchStudio.Contract.csproj" Private="false" ExcludeAssets="runtime" />
     <PackageReference Include="Mutagen.Bethesda.Core" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Kit'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)Kit/Kit.csproj" />
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'PatchStudio.Patchers.Kit'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Kit/PatchStudio.Patchers.Kit.csproj" />
   </ItemGroup>
 </Project>

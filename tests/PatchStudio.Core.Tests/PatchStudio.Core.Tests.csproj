@@ -1,15 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Mutagen.Bethesda.Fallout4" />
     <PackageReference Include="Mutagen.Bethesda.Skyrim" />
-    <PackageReference Include="xunit.v3" />
-    <PackageReference Include="Shouldly" />
-  </ItemGroup>
-  <ItemGroup>
-    <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />

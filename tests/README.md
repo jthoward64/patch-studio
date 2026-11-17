@@ -1,0 +1,13 @@
+# Testing
+
+```sh
+dotnet test                    # every test project
+dotnet test -- --coverlet      # with line and branch coverage
+```
+
+Coverage comes from coverlet.MTP and is written as Cobertura, one `coverage.cobertura.*.xml` per test project, under
+`TestResults/`. The patchers are covered too: `Directory.Build.targets` here points coverlet at the `patchers/` folder
+each test project loads them from.
+
+Shared test project setup (xunit.v3, Shouldly, coverlet) lives in `Directory.Build.props` here and applies to every
+project whose name ends in `.Tests`.

@@ -15,11 +15,7 @@ public static class NifGeometry
     /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
     public static IReadOnlyList<MeshPart> Read(Stream nif, Func<IReadOnlyList<string>, Skeleton?>? skeleton = null)
     {
-        var file = new NifFile();
-        if (file.Load(nif, new NifFileLoadOptions()) != 0)
-        {
-            throw new InvalidDataException("The mesh does not parse.");
-        }
+        var file = NifFiles.Load(nif);
         var parts = new List<MeshPart>();
         foreach (var shape in file.GetShapes())
         {

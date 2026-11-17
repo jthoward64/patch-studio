@@ -13,11 +13,7 @@ public static class NifShapes
     /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
     public static IReadOnlyList<NifShape> Read(Stream nif)
     {
-        var file = new NifFile();
-        if (file.Load(nif, new NifFileLoadOptions()) != 0)
-        {
-            throw new InvalidDataException("The mesh does not parse.");
-        }
+        var file = NifFiles.Load(nif);
         return
         [
             .. file.GetShapes().Select(shape => Describe(file, shape)),

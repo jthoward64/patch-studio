@@ -60,8 +60,14 @@ public sealed class HeelHeights(ProjectSession session)
         {
             return null;
         }
-        var file = new NifFile();
-        return file.Load(stream, new NifFileLoadOptions()) != 0 ? null : Lift(file);
+        try
+        {
+            return Lift(NifFiles.Load(stream));
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The lift a mesh's own extra data asks for: RaceMenu's and the High Heels System's floats, or RaceMenu's root node offset.</summary>

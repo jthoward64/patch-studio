@@ -16,8 +16,9 @@ public sealed record BonePair(string From, string To) : RegionOrigin
     /// <summary>How far back each ray starts behind its point.</summary>
     public float Inset { get; init; }
 
+    // bones at one point, as some creature skeletons have, run no way to frame rays on
     public override RayOrigins? Locate(Wearer wearer, float along) =>
-        wearer.Bone(From) is { } from && wearer.Bone(To) is { } to
+        wearer.Bone(From) is { } from && wearer.Bone(To) is { } to && (to - from).LengthSquared() > 1e-6f
             ? new RayOrigins([(Vector3.Lerp(from, to, along), Upright ? Vector3.UnitZ : Vector3.Normalize(to - from))], Inset)
             : null;
 }

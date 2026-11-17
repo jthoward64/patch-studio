@@ -22,11 +22,7 @@ public sealed class Skeleton
     /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
     public static Skeleton? Read(Stream nif, string root)
     {
-        var file = new NifFile();
-        if (file.Load(nif, new NifFileLoadOptions()) != 0)
-        {
-            throw new InvalidDataException("The skeleton does not parse.");
-        }
+        var file = NifFiles.Load(nif);
         if (file.Blocks.OfType<NiNode>().FirstOrDefault(n => n.Name?.String == root) is not { } node)
         {
             return null;

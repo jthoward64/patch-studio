@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Projects;
 using Shouldly;
 
@@ -41,12 +42,21 @@ public sealed class ProjectFileTests
         ];
         var id = Guid.NewGuid();
 
-        ProjectFile.Save(path, new Project(id, actions));
+        var formats = new Dictionary<EditType, string>
+        {
+            [new EditType(nameof(AddKeyword), "Armor")] = "skypatcher",
+            [new EditType(EditType.Name, "Weapon")] = "kid",
+        };
+
+        ProjectFile.Save(path, new Project(id, actions) { Formats = formats });
         var loaded = ProjectFile.Load(path);
 
         loaded.ReadOnly.ShouldBeFalse();
         loaded.Project.ModlistId.ShouldBe(id);
         loaded.Project.Actions.Select(Describe).ShouldBe(actions.Select(Describe));
+        loaded.Project.Formats.ShouldBe(formats, ignoreOrder: true);
+        loaded.Project.SameAs(loaded.Project with { Formats = new Dictionary<EditType, string>(formats) }).ShouldBeTrue();
+        loaded.Project.SameAs(loaded.Project with { Formats = new Dictionary<EditType, string>() }).ShouldBeFalse();
     }
 
     [Fact]
@@ -85,6 +95,7 @@ public sealed class ProjectFileTests
     [InlineData("""<project xmlns="urn:patchstudio:project" version="2"/>""")]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><applyTrait trait="noqualifier"><record>000801:Base.esm</record></applyTrait></actions></project>""")]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><addEdit><addKeyword target="000801:Base.esm"/></addEdit></actions></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions/><formats><format kind="AddKeyword" recordType="Armor" writer="kid"/><format kind="AddKeyword" recordType="Armor" writer="okt"/></formats></project>""")]
     [InlineData("""<modlists xmlns="urn:patchstudio:modlists" version="1"/>""")]
     public void RejectsWhatIsNotAProject(string xml)
     {

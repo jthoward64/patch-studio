@@ -4,6 +4,7 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -21,7 +22,7 @@ public sealed class ExportViewModelTests
         using var game = new SkyrimMo2("ArmorHeavy");
         Plate(game);
         var session = Open(game);
-        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
         var canExport = true;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
 
@@ -33,20 +34,17 @@ public sealed class ExportViewModelTests
     });
 
     [Fact]
-    public Task APluginOnlyExportPreviewsAndWritesThePluginWithTheProjectsKeywords() => Headless.Run(async () =>
+    public Task APluginExportPreviewsAndWritesThePluginWithTheProjectsKeywords() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var plate = Plate(game);
         var session = Open(game);
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
-        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
         var canExport = false;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
 
-        foreach (var choice in export.Presets)
-        {
-            choice.IsChecked = choice.Preset == ExportPresets.Plugin;
-        }
+        export.Format.ShouldBe(ExportFormat.Plugin);
         await Ui.Until(() => canExport, "export to be ready", () => $"plan [{string.Join(" | ", export.Plan.Lines)}], warning {export.Warning}").ConfigureAwait(true);
         await export.Preview.Execute().ToTask().ConfigureAwait(true);
         export.Output.Select(o => o.Path).ShouldBe(["Out.esp"]);
@@ -63,12 +61,41 @@ public sealed class ExportViewModelTests
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         Plate(game);
-        var export = new ExportViewModel(Open(game), game.Tree.Path("out"), "My Patch") { Zip = true };
+        var session = Open(game);
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "My Patch") { ToPatcherConfig = true, Zip = true };
 
         await export.UseModFolder.Execute().ToTask().ConfigureAwait(true);
 
         export.Folder.ShouldBe(Path.Combine(game.Tree.Path("MO2/mods"), "My Patch"));
         export.Zip.ShouldBeFalse();
+    });
+
+    [Fact]
+    public Task PatcherConfigOffersTheFormatsThatCanWriteAKindNotExportedUntilOneIsChosenAndTheProjectKeepsIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ToPatcherConfig = true };
+
+        await Ui.Until(() => export.HasChoices, "the format choices").ConfigureAwait(true);
+        var choice = export.Choices.ShouldHaveSingleItem();
+        choice.Label.ShouldBe(Formats.Format(Formats.ExportChoice, Strings.ExportKindAddKeyword, "Armor", 1));
+        choice.Options.Select(o => o.Writer).ShouldBe([null, "kid", "skypatcher", "okt"]);
+        choice.Selected.ShouldBe(new FormatOption(null, Strings.ExportNotExported));
+        export.Plan.Lines.ShouldBe([Formats.Format(Formats.ExportNotExportedCount, 1)]);
+        export.Plan.CanWrite.ShouldBeFalse();
+        choice.Selected = choice.Options.Single(o => o.Writer == "skypatcher");
+        await Ui.Until(() => export.Plan.Lines.Contains(Formats.Format(Formats.ExportPlanWriter, "SkyPatcher", 1)), "the plan to follow the choice",
+            () => string.Join(" | ", export.Plan.Lines)).ConfigureAwait(true);
+        await export.Preview.Execute().ToTask().ConfigureAwait(true);
+
+        session.Formats.ShouldBe(new Dictionary<EditType, string> { [new EditType(nameof(AddKeyword), "Armor")] = "skypatcher" });
+        export.Output.Select(o => o.Path).ShouldBe(["SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini"]);
+        var reopened = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ToPatcherConfig = true };
+        await Ui.Until(() => reopened.HasChoices, "the format choices again").ConfigureAwait(true);
+        reopened.Choices.ShouldHaveSingleItem().Selected.Writer.ShouldBe("skypatcher");
     });
 
     private static Armor Plate(SkyrimMo2 game)

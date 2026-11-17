@@ -3,7 +3,6 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
-using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
@@ -12,45 +11,74 @@ namespace PatchStudio.Core.Export;
 /// <param name="Edits">The Edits it writes.</param>
 public sealed record WriterAssignment(IWriter Writer, IReadOnlyList<AppliedEdit> Edits);
 
+/// <summary>A kind of Edit some format can write.</summary>
+/// <param name="Type">The kind of Edit.</param>
+/// <param name="Writers">The formats that can write some of its Edits, most preferred first.</param>
+/// <param name="Chosen">The one the user chose to write them all; null when they are not exported.</param>
+/// <param name="Count">How many of the project's Edits are of the kind.</param>
+public sealed record FormatChoice(EditType Type, IReadOnlyList<IWriter> Writers, IWriter? Chosen, int Count);
+
 /// <summary>Which writer writes each Edit.</summary>
-/// <param name="Assignments">Writers with Edits, in preset order.</param>
-/// <param name="Unexpressed">Edits no writer in the preset can express, or whose record is missing.</param>
-public sealed record ExportPlan(IReadOnlyList<WriterAssignment> Assignments, IReadOnlyList<AppliedEdit> Unexpressed)
+/// <param name="Assignments">Writers with Edits, in preference order.</param>
+/// <param name="Unexpressed">Edits no writer can express, or not the one chosen for their kind, or whose record is missing.</param>
+/// <param name="NotExported">Edits of kinds the user chose no format for.</param>
+/// <param name="Choices">The kinds of Edit some format can write, by record type; empty when writing without choices.</param>
+public sealed record ExportPlan(
+    IReadOnlyList<WriterAssignment> Assignments, IReadOnlyList<AppliedEdit> Unexpressed, IReadOnlyList<AppliedEdit> NotExported, IReadOnlyList<FormatChoice> Choices)
 {
     /// <param name="edits">The project's Edits.</param>
-    /// <param name="writers">The preset's writers, most preferred first.</param>
+    /// <param name="writers">The formats to write in, most preferred first.</param>
     /// <param name="records">The records the Edits target.</param>
-    public static ExportPlan Make(IEnumerable<AppliedEdit> edits, IReadOnlyList<IWriter> writers, IReadOnlyDictionary<FormKey, IRecordContext> records)
+    /// <param name="chosen">
+    /// The writer ID chosen for each kind of Edit, which writes it alone; a kind not listed is not exported. Null to give each Edit to the
+    /// first writer that can express it.
+    /// </param>
+    public static ExportPlan Make(
+        IEnumerable<AppliedEdit> edits, IReadOnlyList<IWriter> writers, IReadOnlyDictionary<FormKey, IRecordContext> records,
+        IReadOnlyDictionary<EditType, string>? chosen)
     {
-        var assigned = writers.ToDictionary(w => w, _ => new List<AppliedEdit>());
-        var unexpressed = new List<AppliedEdit>();
         var all = edits.ToList();
-        var chosen = new Dictionary<AppliedEdit, IWriter?>(ReferenceEqualityComparer.Instance);
-        foreach (var group in all.GroupBy(Together))
+        var writerOf = new Dictionary<AppliedEdit, IWriter?>(ReferenceEqualityComparer.Instance);
+        var notExported = new HashSet<AppliedEdit>(ReferenceEqualityComparer.Instance);
+        var choices = new List<FormatChoice>();
+        var typed = all.Where(e => records.ContainsKey(e.Edit.Target)).Select(e => (Edit: e, Record: records[e.Edit.Target]));
+        foreach (var type in typed.GroupBy(m => EditType.Of(m.Edit.Edit, m.Record)))
         {
-            var writer = records.TryGetValue(group.First().Edit.Target, out var record)
-                ? writers.FirstOrDefault(w => group.All(e => Untrusted.Try(() => w.CanExpress(e.Edit, record) ? w : null) is not null))
-                : null;
-            foreach (var edit in group)
+            var capable = writers.Where(w => type.Any(m => Can(w, m.Edit, m.Record))).ToList();
+            var picked = chosen is null ? null : capable.FirstOrDefault(w => w.Info.Id == chosen.GetValueOrDefault(type.Key));
+            if (chosen is not null && capable.Count > 0)
             {
-                chosen[edit] = writer;
+                choices.Add(new FormatChoice(type.Key, capable, picked, type.Count()));
+                if (picked is null)
+                {
+                    notExported.UnionWith(type.Select(m => m.Edit));
+                    continue;
+                }
+            }
+            foreach (var together in type.GroupBy(m => type.Key.Kind == EditType.Name ? m.Edit.Edit.Target : (object)m.Edit))
+            {
+                IEnumerable<IWriter> candidates = picked is null ? capable : [picked];
+                var writer = candidates.FirstOrDefault(w => together.All(m => Can(w, m.Edit, m.Record)));
+                foreach (var (edit, _) in together)
+                {
+                    writerOf[edit] = writer;
+                }
             }
         }
-        foreach (var edit in all)
+
+        var assigned = writers.ToDictionary(w => w, _ => new List<AppliedEdit>());
+        var unexpressed = new List<AppliedEdit>();
+        foreach (var edit in all.Where(e => !notExported.Contains(e)))
         {
-            (chosen[edit] is { } writer ? assigned[writer] : unexpressed).Add(edit);
+            (writerOf.GetValueOrDefault(edit) is { } writer ? assigned[writer] : unexpressed).Add(edit);
         }
-        return new ExportPlan([.. writers.Where(w => assigned[w].Count > 0).Select(w => new WriterAssignment(w, assigned[w]))], unexpressed);
+        return new ExportPlan(
+            [.. writers.Where(w => assigned[w].Count > 0).Select(w => new WriterAssignment(w, assigned[w]))],
+            unexpressed,
+            [.. all.Where(notExported.Contains)],
+            [.. choices.OrderBy(c => c.Type.RecordType, StringComparer.Ordinal).ThenBy(c => c.Type.Kind, StringComparer.Ordinal)]);
     }
 
-    // one writer must hold all of a record's name Edits, or two formats each write a different name
-    private static object Together(AppliedEdit edit) =>
-        edit.Edit is SetName or AddNameTag ? (edit.Edit.Target, nameof(SetName)) : edit;
-
-    /// <summary>The writers a preset names, in its order; IDs with no writer are skipped.</summary>
-    public static IReadOnlyList<IWriter> WritersFor(ExportPreset preset, IEnumerable<IWriter> available)
-    {
-        var byId = available.GroupBy(w => w.Info.Id).ToDictionary(g => g.Key, g => g.First());
-        return [.. preset.WriterIds.Select(byId.GetValueOrDefault).OfType<IWriter>()];
-    }
+    private static bool Can(IWriter writer, AppliedEdit edit, IRecordContext record) =>
+        Untrusted.Try(() => writer.CanExpress(edit.Edit, record) ? writer : null) is not null;
 }

@@ -10,36 +10,41 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Export;
 
-/// <summary>Writes the project's Edits in the formats a preset chooses.</summary>
+/// <summary>Writes the project's Edits as a plugin or as patcher config files.</summary>
 internal sealed class ExportViewModel : ReactiveObject
 {
     private readonly ProjectSession _session;
 
     /// <param name="session">The project.</param>
+    /// <param name="choose">Records in the project the writer ID chosen for a kind of Edit, null for none.</param>
     /// <param name="folder">Suggested output folder.</param>
-    /// <param name="name">Suggested base name for the files.</param>
-    public ExportViewModel(ProjectSession session, string folder, string name)
+    /// <param name="name">Suggested base name for the plugin.</param>
+    public ExportViewModel(ProjectSession session, Action<EditType, string?> choose, string folder, string name)
     {
         _session = session;
         Folder = folder;
         Name = name;
         ModsDirectory = session.Records.Data.Source.ModsDirectory;
-        Presets = [.. ExportPresets.BuiltIn.Select((p, i) => new PresetChoice(p, i == 0))];
-        var plans = Presets.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
-            .Select(_ => Chosen())
-            .Select(chosen => Observable.FromAsync(() => Task.Run(() => PlanLines(session, chosen)))
-                .Catch((Exception e) => Observable.Return(new PlanSummary([e.Message], false))));
+        var format = this.WhenAnyValue(e => e.Format).DistinctUntilChanged();
+        this.WhenAnyValue(e => e.ToPatcherConfig).Where(config => !config).Subscribe(_ => Zip = false);
+        Choose = ReactiveCommand.Create<(EditType Type, string? Writer)>(choice => choose(choice.Type, choice.Writer));
+        var plans = format.CombineLatest(Choose.StartWith(Unit.Default), (f, _) => f)
+            .Select(f => Observable.FromAsync(() => Task.Run(() => Summarize(session, f)))
+                .Catch((Exception e) => Observable.Return(new PlanSummary([e.Message], false, []))));
         Observable.Switch(plans)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(p => Plan = p);
-        Presets.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
-            .CombineLatest(this.WhenAnyValue(e => e.Folder, e => e.Zip, (folder, zip) => (folder, zip)), (_, target) => ModFolderWarning(target.folder, target.zip, Chosen().Count))
-            .Subscribe(w => Warning = w);
+            .Subscribe(p =>
+            {
+                Plan = p;
+                Choices = [.. p.Choices.Select(c => new FormatChoiceViewModel(c, (type, writer) => Choose.Execute((type, writer)).Subscribe()))];
+            });
+        this.WhenAnyValue(e => e.Folder, e => e.Zip, ModFolderWarning).Subscribe(w => Warning = w);
         var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, (f, n, p, w) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Preview = ReactiveCommand.CreateFromTask(PreviewAsync, ready);
         Preview.ThrownExceptions.Subscribe(e => (Output, Result) = ([], Formats.Format(Formats.ExportFailed, e.Message)));
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, e.Message), []));
+        Choose.ThrownExceptions.Subscribe(e => Result = Formats.Format(Formats.ExportFailed, e.Message));
         Browse = ReactiveCommand.CreateFromTask(async () =>
         {
             if (await PickFolder.Handle(Folder).ConfigureAwait(true) is { } picked)
@@ -72,17 +77,48 @@ internal sealed class ExportViewModel : ReactiveObject
     /// <summary>Points the export at a mod of the export's name in the mod manager's folder of mods.</summary>
     public ReactiveCommand<Unit, Unit> UseModFolder { get; }
 
-    /// <summary>Every preset, those to write checked.</summary>
-    public IReadOnlyList<PresetChoice> Presets { get; }
-
-    public bool Zip
+    /// <summary>Writes patcher config files rather than a plugin.</summary>
+    public bool ToPatcherConfig
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Format));
+        }
     }
 
-    /// <summary>A file for each plugin whose records the export changes, rather than one for all.</summary>
-    public bool PerPlugin
+    /// <summary>Writes the plugin as Spriggit text.</summary>
+    public bool AsSpriggit
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Format));
+        }
+    }
+
+    public ExportFormat Format => ToPatcherConfig ? ExportFormat.PatcherConfig : AsSpriggit ? ExportFormat.Spriggit : ExportFormat.Plugin;
+
+    /// <summary>The kinds of Edit some format can write, each with the one chosen or none.</summary>
+    public IReadOnlyList<FormatChoiceViewModel> Choices
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasChoices));
+        }
+    } = [];
+
+    public bool HasChoices => Choices.Count > 0;
+
+    /// <summary>Records the format chosen for a kind of Edit.</summary>
+    public ReactiveCommand<(EditType Type, string? Writer), Unit> Choose { get; }
+
+    /// <summary>Writes one <c>.zip</c> instead of loose files; patcher config only.</summary>
+    public bool Zip
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
@@ -105,7 +141,7 @@ internal sealed class ExportViewModel : ReactiveObject
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = new([], false);
+    } = new([], false, []);
 
     public string? Result
     {
@@ -158,8 +194,8 @@ internal sealed class ExportViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Close { get; }
 
-    // a mod manager reads a mod's files from its folder, not from an archive or a folder per preset inside it
-    private string? ModFolderWarning(string folder, bool zip, int presets)
+    // a mod manager reads a mod's files from its folder, not from an archive inside it
+    private string? ModFolderWarning(string folder, bool zip)
     {
         if (ModsDirectory is null || folder.Trim().Length == 0)
         {
@@ -171,39 +207,30 @@ internal sealed class ExportViewModel : ReactiveObject
         {
             return Strings.ExportModsRoot;
         }
-        if (!string.Equals(Path.GetDirectoryName(target), mods, StringComparison.Ordinal))
-        {
-            return null;
-        }
-        return zip ? Strings.ExportModFolderZip : presets > 1 ? Strings.ExportModFolderPresets : null;
+        return zip && string.Equals(Path.GetDirectoryName(target), mods, StringComparison.Ordinal) ? Strings.ExportModFolderZip : null;
     }
 
-    private List<ExportPreset> Chosen() => [.. Presets.Where(c => c.IsChecked).Select(c => c.Preset)];
-
-    private static PlanSummary PlanLines(ProjectSession session, IReadOnlyList<ExportPreset> presets)
+    private static PlanSummary Summarize(ProjectSession session, ExportFormat format)
     {
-        var plans = presets.Select(p => (Preset: p, Plan: session.Plan(p))).ToList();
-        if (plans.All(p => p.Plan.Assignments.Count == 0 && p.Plan.Unexpressed.Count == 0))
+        var plan = session.Plan(format);
+        if (plan.Assignments.Count == 0 && plan.Unexpressed.Count == 0 && plan.NotExported.Count == 0)
         {
-            return new PlanSummary([Strings.ExportNothing], false);
+            return new PlanSummary([Strings.ExportNothing], false, []);
         }
         string[] lines =
         [
-            .. plans.SelectMany(p => (string[])
-            [
-                .. plans.Count > 1 ? [Formats.Format(Formats.ExportPresetHeader, p.Preset.Name)] : Array.Empty<string>(),
-                .. p.Plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, a.Writer.Info.DisplayName, a.Edits.Count)),
-                .. p.Plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, p.Plan.Unexpressed.Count)] : Array.Empty<string>(),
-                .. session.RuntimeConflicts(p.Plan),
-            ]),
+            .. plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, a.Writer.Info.DisplayName, a.Edits.Count)),
+            .. plan.NotExported.Count > 0 ? [Formats.Format(Formats.ExportNotExportedCount, plan.NotExported.Count)] : Array.Empty<string>(),
+            .. plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, plan.Unexpressed.Count)] : Array.Empty<string>(),
+            .. session.RuntimeConflicts(plan),
         ];
-        return new PlanSummary(lines, plans.Any(p => p.Plan.Assignments.Count > 0));
+        return new PlanSummary(lines, plan.Assignments.Count > 0, plan.Choices);
     }
 
     private async Task PreviewAsync()
     {
-        var (presets, name, perPlugin) = (Chosen(), Name, PerPlugin);
-        var (files, result) = await Task.Run(() => ExportPreview.Of(_session, presets, name, perPlugin)).ConfigureAwait(true);
+        var (format, name) = (Format, Name);
+        var (files, result) = await Task.Run(() => ExportPreview.Of(_session, format, name)).ConfigureAwait(true);
         Output = files;
         SelectedOutput = files.Count > 0 ? files[0] : null;
         Problems = result.Problems;
@@ -211,13 +238,14 @@ internal sealed class ExportViewModel : ReactiveObject
 
     private async Task ExportAsync()
     {
-        var (presets, folder, name, zip, perPlugin) = (Chosen(), Folder, Name, Zip, PerPlugin);
-        var result = await Task.Run(() => ExportRun.Write(_session, presets, folder, name, zip, perPlugin)).ConfigureAwait(true);
+        var (format, folder, name, zip) = (Format, Folder, Name, Zip);
+        var result = await Task.Run(() => ExportRun.Write(_session, format, folder, name, zip)).ConfigureAwait(true);
         Result = Formats.Format(Formats.ExportDone, string.Join(", ", result.Files.Select(f => Path.Combine(folder, f))));
         Problems = result.Problems;
     }
 }
 
-/// <param name="Lines">One per writer, then the Edits nothing can express.</param>
+/// <param name="Lines">One per writer, then the Edits not exported or left out, and what runtime frameworks undo.</param>
 /// <param name="CanWrite">Some writer has Edits.</param>
-internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite);
+/// <param name="Choices">The kinds of Edit some format can write.</param>
+internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, IReadOnlyList<FormatChoice> Choices);

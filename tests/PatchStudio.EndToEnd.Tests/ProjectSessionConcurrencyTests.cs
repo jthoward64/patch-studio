@@ -95,7 +95,7 @@ public sealed class ProjectSessionConcurrencyTests
                     session.Contexts(kind, [record]);
                     session.Previews(record.FormKey);
                 }),
-                Worker(stride + 18, _ => session.RuntimeConflicts(session.Plan(ExportPresets.Frameworks))),
+                Worker(stride + 18, _ => session.RuntimeConflicts(session.Plan(ExportFormat.PatcherConfig))),
             }),
             // listing records alone, as each selection does before anything else
             .. ListingStrides.Select(stride => Worker(stride, n => session.Contexts(kind, Some(n)))),

@@ -267,9 +267,6 @@
   <data name="ExportTitle" xml:space="preserve">
     <value>Export</value>
   </data>
-  <data name="ExportPreset" xml:space="preserve">
-    <value>Formats</value>
-  </data>
   <data name="ExportFolder" xml:space="preserve">
     <value>Output folder</value>
   </data>
@@ -280,7 +277,7 @@
     <value>{0}: {1} Edits</value>
   </data>
   <data name="ExportUnexpressed" xml:space="preserve">
-    <value>{0} Edits no chosen format can express</value>
+    <value>{0} Edits the chosen formats cannot write are left out</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
     <value>Export</value>
@@ -296,6 +293,45 @@
   </data>
   <data name="ExportFailed" xml:space="preserve">
     <value>Export failed: {0}</value>
+  </data>
+  <data name="ExportToPlugin" xml:space="preserve">
+    <value>A plugin</value>
+  </data>
+  <data name="ExportToConfig" xml:space="preserve">
+    <value>Patcher config files</value>
+  </data>
+  <data name="ExportAsSpriggit" xml:space="preserve">
+    <value>As Spriggit text</value>
+  </data>
+  <data name="ExportNotExported" xml:space="preserve">
+    <value>Not exported</value>
+  </data>
+  <data name="ExportNotExportedCount" xml:space="preserve">
+    <value>{0} Edits not exported; choose a format for their kind to include them</value>
+  </data>
+  <data name="ExportChoices" xml:space="preserve">
+    <value>Format for each kind of change</value>
+  </data>
+  <data name="ExportChoice" xml:space="preserve">
+    <value>{0} on {1} ({2})</value>
+  </data>
+  <data name="ExportKindAddKeyword" xml:space="preserve">
+    <value>Keywords added</value>
+  </data>
+  <data name="ExportKindRemoveKeyword" xml:space="preserve">
+    <value>Keywords removed</value>
+  </data>
+  <data name="ExportKindName" xml:space="preserve">
+    <value>Names</value>
+  </data>
+  <data name="ExportKindSetField" xml:space="preserve">
+    <value>Values</value>
+  </data>
+  <data name="ExportKindDistributeItem" xml:space="preserve">
+    <value>Items distributed</value>
+  </data>
+  <data name="ExportKindAddToFormList" xml:space="preserve">
+    <value>Form list entries</value>
   </data>
   <data name="PatchersFailed" xml:space="preserve">
     <value>{0} patchers failed to open: {1}</value>
@@ -492,9 +528,6 @@
   <data name="SpriggitMissing" xml:space="preserve">
     <value>Spriggit is not installed: neither spriggit nor Spriggit.CLI is on the PATH.</value>
   </data>
-  <data name="ExportPerPlugin" xml:space="preserve">
-    <value>One file for each plugin whose records change</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>Preview output</value>
   </data>
@@ -512,12 +545,6 @@
   </data>
   <data name="ExportModFolderZip" xml:space="preserve">
     <value>A mod manager does not read a mod's files from an archive in its folder. Export loose files into a mod folder.</value>
-  </data>
-  <data name="ExportModFolderPresets" xml:space="preserve">
-    <value>Several presets each write into a folder of their own, which a mod manager does not read inside a mod. Export one preset into a mod folder.</value>
-  </data>
-  <data name="ExportPresetHeader" xml:space="preserve">
-    <value>{0}:</value>
   </data>
   <data name="MenuPatchers" xml:space="preserve">
     <value>_Patchers…</value>

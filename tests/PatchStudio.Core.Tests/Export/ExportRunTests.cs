@@ -22,12 +22,12 @@ public sealed class ExportRunTests
         using var tree = new TempTree();
         var session = Session(tree);
         var output = tree.Path("out");
-        ExportRun.Write(session, [ExportPresets.Plugin], output, "Old", zip: false);
+        ExportRun.Write(session, ExportFormat.Plugin, output, "Old", zip: false);
         tree.File("out/keep.txt", "mine");
         tree.File("escape.txt", "outside");
         File.AppendAllLines(Path.Combine(output, ExportRun.Manifest), ["../escape.txt", "keep.txt.missing"]);
 
-        var result = ExportRun.Write(session, [ExportPresets.Plugin], output, "New", zip: false);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, output, "New", zip: false);
 
         result.Files.ShouldBe(["New.esp"]);
         Directory.GetFiles(output).Select(Path.GetFileName).Order(StringComparer.Ordinal).ShouldBe([ExportRun.Manifest, "New.esp", "keep.txt"]);
@@ -41,7 +41,7 @@ public sealed class ExportRunTests
         using var tree = new TempTree();
         var session = Session(tree);
 
-        var (files, result) = ExportPreview.Of(session, [ExportPresets.Plugin], "Mine", perPlugin: false);
+        var (files, result) = ExportPreview.Of(session, ExportFormat.Plugin, "Mine");
 
         result.Problems.ShouldBeEmpty();
         var plugin = files.ShouldHaveSingleItem();
@@ -51,17 +51,17 @@ public sealed class ExportRunTests
     }
 
     [Fact]
-    public void WritesSeveralPresetsIntoOneArchive()
+    public void WritesTheExportIntoOneArchiveNamedForIt()
     {
         using var tree = new TempTree();
         var session = Session(tree);
 
-        var result = ExportRun.Write(session, [ExportPresets.Plugin, ExportPresets.Frameworks], tree.Path("out"), "Mine", zip: true);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Mine", zip: true);
 
         result.Files.ShouldBe(["Mine.zip"]);
+        Directory.GetFiles(tree.Path("out")).Select(Path.GetFileName).ShouldBe(["Mine.zip"]);
         using var archive = ZipFile.OpenRead(tree.Path("out/Mine.zip"));
-        archive.Entries.Select(e => e.FullName.Replace('\\', '/')).Order(StringComparer.Ordinal)
-            .ShouldBe(["Frameworks, then plugin/Mine.esp", "Plugin only/Mine.esp"]);
+        archive.Entries.Select(e => e.FullName).ShouldBe(["Mine.esp"]);
     }
 
     private static ProjectSession Session(TempTree tree)

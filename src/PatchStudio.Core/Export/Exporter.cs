@@ -4,6 +4,7 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
 
@@ -20,36 +21,46 @@ public static class Exporter
     /// <param name="modlist">The modlist exported from.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="name">Base name for the files written.</param>
-    /// <param name="perPlugin">Each writer writes a file for each plugin whose records it changes, named "name - plugin".</param>
+    /// <param name="groupOf">
+    /// The group of an Edit's origin, to write a batch per group and patched plugin; null to write each writer's Edits under <paramref name="name"/>.
+    /// </param>
     public static ExportResult Export(
-        ExportPlan plan, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, string outputDirectory, string name, bool perPlugin = false)
+        ExportPlan plan, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, string outputDirectory, string name,
+        Func<EditOrigin, string>? groupOf)
     {
         var files = new List<string>();
-        var problems = plan.Unexpressed.Select(e => $"{e.Edit}: no chosen format can express this").ToList();
+        var problems = plan.Unexpressed.Select(e => $"{e.Edit}: no format can express this, or not the one chosen for its kind").ToList();
         var complete = true;
-        foreach (var (assignment, fileName, edits) in Batches(plan, name, perPlugin))
+        foreach (var assignment in plan.Assignments)
         {
-            var request = new WriteRequest(edits, records, modlist, outputDirectory, fileName);
-            if (Untrusted.Try(() => assignment.Writer.Write(request), out var error) is { } result)
+            foreach (var batch in Batches(assignment, name, groupOf))
             {
-                files.AddRange(result.Files);
-                problems.AddRange(result.Problems.Select(p => $"{assignment.Writer.Info.DisplayName}: {p}"));
-                complete &= result.Files.Count > 0;
-            }
-            else
-            {
-                problems.Add($"{assignment.Writer.Info.DisplayName} failed: {error?.Message}");
-                complete = false;
+                var request = new WriteRequest(batch.Edits, records, modlist, outputDirectory, batch.Name, batch.Group, batch.Plugin);
+                if (Untrusted.Try(() => assignment.Writer.Write(request), out var error) is { } result)
+                {
+                    files.AddRange(result.Files);
+                    problems.AddRange(result.Problems.Select(p => $"{assignment.Writer.Info.DisplayName}: {p}"));
+                    complete &= result.Files.Count > 0;
+                }
+                else
+                {
+                    problems.Add($"{assignment.Writer.Info.DisplayName} failed: {error?.Message}");
+                    complete = false;
+                }
             }
         }
-        return new ExportResult(files, problems, complete);
+        return new ExportResult([.. files.Distinct(StringComparer.OrdinalIgnoreCase)], [.. problems.Distinct(StringComparer.Ordinal)], complete);
     }
 
-    // by the plugin that creates each target record, in its file name's order
-    private static IEnumerable<(WriterAssignment Assignment, string Name, IReadOnlyList<Edit> Edits)> Batches(ExportPlan plan, string name, bool perPlugin) =>
-        plan.Assignments.SelectMany(a => perPlugin
-            ? a.Edits.GroupBy(e => e.Edit.Target.ModKey)
-                .OrderBy(g => g.Key.FileName.String, StringComparer.OrdinalIgnoreCase)
-                .Select(g => (a, $"{name} - {g.Key.Name}", (IReadOnlyList<Edit>)[.. g.Select(e => e.Edit)]))
-            : [(a, name, (IReadOnlyList<Edit>)[.. a.Edits.Select(e => e.Edit)])]);
+    private sealed record Batch(string Name, string? Group, ModKey? Plugin, IReadOnlyList<Edit> Edits);
+
+    // by group, then by the plugin that creates each target record
+    private static IEnumerable<Batch> Batches(WriterAssignment assignment, string name, Func<EditOrigin, string>? groupOf) =>
+        groupOf is null || assignment.Writer.Info.OneFile
+            ? [new Batch(name, null, null, [.. assignment.Edits.Select(e => e.Edit)])]
+            : assignment.Edits
+                .GroupBy(e => (Group: FileNames.Safe(groupOf(e.Origin)), e.Edit.Target.ModKey))
+                .OrderBy(g => g.Key.Group, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(g => g.Key.ModKey.FileName.String, StringComparer.OrdinalIgnoreCase)
+                .Select(g => new Batch($"{g.Key.Group} - {g.Key.ModKey.Name}", g.Key.Group, g.Key.ModKey, [.. g.Select(e => e.Edit)]));
 }

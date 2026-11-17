@@ -5,10 +5,11 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Contract;
 
-/// <param name="Id">Stable identifier, stored in export presets.</param>
+/// <param name="Id">Stable identifier, stored in projects' format choices.</param>
 /// <param name="DisplayName">What the user sees.</param>
 /// <param name="Description">What the writer produces.</param>
-public sealed record WriterInfo(string Id, string DisplayName, string? Description = null);
+/// <param name="OneFile">It writes every Edit into one file, so an export hands it them all at once, not a group and plugin at a time.</param>
+public sealed record WriterInfo(string Id, string DisplayName, string? Description = null, bool OneFile = false);
 
 /// <summary>Expresses Edits in one output format.</summary>
 public interface IWriter
@@ -28,9 +29,11 @@ public interface IWriter
 /// <param name="Modlist">The modlist exported from.</param>
 /// <param name="OutputDirectory">The folder the files go in, laid out like the data folder.</param>
 /// <param name="Name">Base name for the files written, such as the plugin's.</param>
+/// <param name="Group">The group of every Edit, as <see cref="TraitInfo.Group"/> names them; null when the Edits span groups.</param>
+/// <param name="Plugin">The plugin defining every record the Edits target; null when they span plugins.</param>
 public sealed record WriteRequest(
     IReadOnlyList<Edit> Edits, IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, IRecordContext> Records,
-    IModlistContext Modlist, string OutputDirectory, string Name);
+    IModlistContext Modlist, string OutputDirectory, string Name, string? Group = null, Mutagen.Bethesda.Plugins.ModKey? Plugin = null);
 
 /// <param name="Files">Paths written, relative to the output folder.</param>
 /// <param name="Problems">Edits not written and why.</param>

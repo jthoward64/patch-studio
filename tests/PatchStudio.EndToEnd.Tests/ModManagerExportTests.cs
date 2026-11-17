@@ -86,7 +86,7 @@ public sealed class ModManagerExportTests
         ListedRecord.Of(session, plate.FormKey);
 
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, [ExportPresets.Plugin], tree.Path("out"), "Out", zip: false);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);

@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.Tests.RobCo;
 public sealed class RobCoWriterTests
 {
     [Fact]
-    public void WritesOneLinePerRecordInItsTypesFolder()
+    public void WritesOneLinePerRecordInItsTypesFolderUnderTheGroupInAFileNamedForThePatchedPlugin()
     {
         var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
         var old = master.Keywords.AddNew("Old");
@@ -48,23 +48,23 @@ public sealed class RobCoWriterTests
         writer.CanExpress(new SetField(vest.FormKey, RecordField.Value, 10), records[vest.FormKey]).ShouldBeFalse();
         writer.CanExpress(new AddKeyword(vest.FormKey, new RuntimeKeyword("Missing")), records[vest.FormKey]).ShouldBeFalse();
         writer.CanExpress(new SetName(vest.FormKey, "A~B"), records[vest.FormKey]).ShouldBeFalse();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out.esp"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "SAKR - Fallout4", "SAKR", master.ModKey));
 
         const string Root = "F4SE/Plugins/RobCo_Patcher";
-        result.Files.ShouldBe([$"{Root}/armor/Out_esp.ini", $"{Root}/formList/Out_esp.ini", $"{Root}/leveledList/Out_esp.ini", $"{Root}/npc/Out_esp.ini"]);
+        result.Files.ShouldBe([$"{Root}/armor/SAKR/Fallout4.esm.ini", $"{Root}/formList/SAKR/Fallout4.esm.ini", $"{Root}/leveledList/SAKR/Fallout4.esm.ini", $"{Root}/npc/SAKR/Fallout4.esm.ini"]);
         result.Problems.Count.ShouldBe(2);
         result.Problems.ShouldContain(p => p.StartsWith("npc: iEnableNPCPatching", StringComparison.Ordinal));
-        output.Lines($"{Root}/armor/Out_esp.ini").ShouldBe(
+        output.Lines($"{Root}/armor/SAKR/Fallout4.esm.ini").ShouldBe(
         [
             "// Written by PatchStudio",
             $"filterByArmors={Pipe(vest.FormKey)}:keywordsToAdd={Pipe(added.FormKey)}:keywordsToRemove={Pipe(old.FormKey)}:weight=2.5:fullName=~Vest [X]~",
         ]);
-        output.Lines($"{Root}/leveledList/Out_esp.ini").Skip(1).ShouldBe(
+        output.Lines($"{Root}/leveledList/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe(
         [
             $"filterByLLs={Pipe(list.FormKey)}:addToLLs={Pipe(gun.FormKey)}~5~2~0",
             $"filterByContainers={Pipe(chest.FormKey)}:addToContainers={Pipe(gun.FormKey)}~3",
         ]);
-        output.Lines($"{Root}/npc/Out_esp.ini").Skip(1).ShouldBe([$"filterByNpcs={Pipe(raider.FormKey)}:objectsToAdd={Pipe(gun.FormKey)}=1"]);
-        output.Lines($"{Root}/formList/Out_esp.ini").Skip(1).ShouldBe([$"filterByFormLists={Pipe(forms.FormKey)}:formsToAdd={Pipe(gun.FormKey)}"]);
+        output.Lines($"{Root}/npc/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe([$"filterByNpcs={Pipe(raider.FormKey)}:objectsToAdd={Pipe(gun.FormKey)}=1"]);
+        output.Lines($"{Root}/formList/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe([$"filterByFormLists={Pipe(forms.FormKey)}:formsToAdd={Pipe(gun.FormKey)}"]);
     }
 }

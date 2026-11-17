@@ -3,6 +3,7 @@
 
 using System.Xml.Linq;
 using PatchStudio.Core.Documents;
+using PatchStudio.Core.Export;
 using static PatchStudio.Core.Projects.ProjectXmlNames;
 
 namespace PatchStudio.Core.Projects;
@@ -31,7 +32,9 @@ public static class ProjectFile
         {
             throw new InvalidDataException($"{path}: an action could not be read");
         }
-        return new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]), loaded.FromNewerVersion);
+        var formats = (loaded.Root.Element(Name("formats"))?.Elements(Name("format")) ?? [])
+            .ToDictionary(f => new EditType((string)f.Attribute("kind")!, (string)f.Attribute("recordType")!), f => (string)f.Attribute("writer")!);
+        return new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats }, loaded.FromNewerVersion);
     }
 
     /// <exception cref="InvalidOperationException">The file on disk was written by a newer version.</exception>
@@ -39,7 +42,13 @@ public static class ProjectFile
         Format.Save(path, new XElement(
             Name("project"),
             new XElement(Name("modlist"), new XAttribute("id", project.ModlistId)),
-            new XElement(Name("actions"), project.Actions.Select(ActionXml.ToXml))));
+            new XElement(Name("actions"), project.Actions.Select(ActionXml.ToXml)),
+            project.Formats.Count == 0
+                ? null
+                : new XElement(
+                    Name("formats"),
+                    project.Formats.OrderBy(f => f.Key.RecordType, StringComparer.Ordinal).ThenBy(f => f.Key.Kind, StringComparer.Ordinal).Select(f => new XElement(
+                        Name("format"), new XAttribute("kind", f.Key.Kind), new XAttribute("recordType", f.Key.RecordType), new XAttribute("writer", f.Value))))));
 
     // version 1 stored only the modlist
     private static XElement AddActions(XElement root)

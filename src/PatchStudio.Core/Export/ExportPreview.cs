@@ -12,12 +12,12 @@ public static class ExportPreview
 
     /// <summary>Exports into a temporary folder, reads back what was written, and removes the folder.</summary>
     /// <returns>The files in path order, and what the export reported.</returns>
-    public static (IReadOnlyList<OutputFile> Files, ExportResult Result) Of(ProjectSession session, IReadOnlyList<ExportPreset> presets, string name, bool perPlugin)
+    public static (IReadOnlyList<OutputFile> Files, ExportResult Result) Of(ProjectSession session, ExportFormat format, string name)
     {
         var folder = Directory.CreateTempSubdirectory("patchstudio-preview-").FullName;
         try
         {
-            var result = ExportRun.Write(session, presets, folder, name, zip: false, perPlugin);
+            var result = ExportRun.Write(session, format, folder, name, zip: false);
             IReadOnlyList<OutputFile> files =
             [
                 .. result.Files.Order(StringComparer.OrdinalIgnoreCase).Select(path =>

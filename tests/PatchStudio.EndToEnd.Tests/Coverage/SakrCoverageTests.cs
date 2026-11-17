@@ -58,7 +58,7 @@ public sealed class SakrCoverageTests
         ListedRecord.Of(session, leggings);
 
         var replay = session.Do([new ApplyRecipe("sakr:coverage", [leggings])]);
-        var result = ExportRun.Write(session, [ExportPresets.Plugin], tree.Path("out"), "Out", zip: false);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
         replay.Traits[leggings].Keys.ShouldContain("sakr:sakr_kwd_pantsLong");

@@ -25,7 +25,7 @@ public sealed class RuntimeConflictsTests
             new(new RemoveKeyword(armor.FormKey, keyword), new ManualOrigin()),
             new(new SetField(armor.FormKey, RecordField.Weight, 1), new ManualOrigin()),
         ];
-        var plan = ExportPlan.Make(edits, [esp], records);
+        var plan = ExportPlan.Make(edits, [esp], records, chosen: null);
 
         var conflicts = RuntimeConflicts.Find(plan, _ => [new AddKeyword(armor.FormKey, keyword)], records);
 

@@ -45,18 +45,20 @@ public sealed class ViewBindingTests
     });
 
     [Fact]
-    public Task TheExportWindowShowsItsPlanWithoutBindingErrors() => Headless.Run(async () =>
+    public Task TheExportWindowShowsItsPlanAndFormatChoicesWithoutBindingErrors() => Headless.Run(async () =>
     {
         using var errors = BindingErrors.Capture();
         using var game = Armory(out var plate);
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate])]);
-        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
         var window = new ExportWindow { ViewModel = export };
 
         window.Show();
         await Ui.Until(() => export.Plan.CanWrite && export.Plan.Lines.All(l => Shows(window, l)), "the plan on screen").ConfigureAwait(true);
+        export.ToPatcherConfig = true;
+        await Ui.Until(() => export.HasChoices && export.Choices.All(c => Shows(window, c.Label)), "the format choices on screen").ConfigureAwait(true);
         window.Close();
 
         errors.Logged.ShouldBeEmpty();

@@ -78,7 +78,7 @@ public sealed class ProjectSessionTests
         var inspected = RecordInspector.Read(data, armor, summary, layers);
         inspected.Layers.ShouldBe(["Base.esm", "Edits"]);
         inspected.Fields.Single(f => f.Name == "Name").SetBy.ShouldBe(1);
-        var result = session.Export(ExportPresets.Plugin, tree.Path("out"), "Out");
+        var result = session.Export(ExportFormat.Plugin, tree.Path("out"), "Out");
         result.Problems.ShouldBeEmpty();
         using (var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE))
         {
@@ -105,7 +105,7 @@ public sealed class ProjectSessionTests
 
         session.UseBaseline = false;
 
-        session.RuntimeConflicts(session.Plan(ExportPresets.Plugin)).ShouldHaveSingleItem();
+        session.RuntimeConflicts(session.Plan(ExportFormat.Plugin)).ShouldHaveSingleItem();
     }
 
     [Fact]

@@ -13,7 +13,7 @@ internal sealed class EditsWriter(IModlistContext modlist) : IWriter
 {
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
-    public WriterInfo Info { get; } = new("okt", "Outfit Keyword Tagger", "Edits.json, merged with the one installed; it replaces that file when installed.");
+    public WriterInfo Info { get; } = new("okt", "Outfit Keyword Tagger", "Edits.json, merged with the one installed; it replaces that file when installed.", OneFile: true);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
         target.RecordType == "Armor" && edit is AddKeyword or RemoveKeyword;

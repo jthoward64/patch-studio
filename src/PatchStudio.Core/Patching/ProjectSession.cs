@@ -23,9 +23,13 @@ public sealed class ProjectSession
     // where distribution and form-list targets usually are
     private static readonly string[] LikelyTargets = ["LeveledItem", "Container", "Outfit", "Npc", "FormList"];
 
+    // the default format for a kind of Edit several can write
+    private static readonly string[] PreferredConfigWriters = ["kid", "spid", "flm", "robco", "skypatcher", "okt"];
+
     private readonly Lock _lock = new();
     private readonly Guid _modlistId;
     private readonly ActionHistory _history;
+    private readonly Dictionary<EditType, string> _formats;
     private readonly Dictionary<FormKey, IRecordContext?> _contexts = [];
     private readonly ConcurrentDictionary<FormKey, IReadOnlyList<Edit>> _baseline = [];
 
@@ -50,6 +54,7 @@ public sealed class ProjectSession
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source));
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
         _history = new ActionHistory(project.Actions);
+        _formats = [with(project.Formats)];
         Replay = Refresh();
     }
 
@@ -84,7 +89,7 @@ public sealed class ProjectSession
         {
             lock (_lock)
             {
-                return new Project(_modlistId, [.. _history.Actions]);
+                return new Project(_modlistId, [.. _history.Actions]) { Formats = new Dictionary<EditType, string>(_formats) };
             }
         }
     }
@@ -180,17 +185,55 @@ public sealed class ProjectSession
         return shown;
     }
 
-    public ExportPlan Plan(ExportPreset preset) => ExportPlan.Make(Replay.Edits, ExportPlan.WritersFor(preset, Writers), KnownRecords());
+    /// <summary>The writers an export in the format writes with, most preferred first.</summary>
+    public IReadOnlyList<IWriter> WritersFor(ExportFormat format) => format switch
+    {
+        ExportFormat.Plugin => [Writers.First(w => w.Info.Id == EspWriter.Id)],
+        ExportFormat.Spriggit => [Writers.First(w => w.Info.Id == SpriggitWriter.Id)],
+        ExportFormat.PatcherConfig => [.. Patchers.Writers.OrderBy(w => Array.IndexOf(PreferredConfigWriters, w.Info.Id) is var i and >= 0 ? i : int.MaxValue)],
+        _ => throw new System.Diagnostics.UnreachableException(),
+    };
+
+    /// <summary>The writer ID chosen for each kind of Edit a patcher config export writes.</summary>
+    public IReadOnlyDictionary<EditType, string> Formats
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return new Dictionary<EditType, string>(_formats);
+            }
+        }
+    }
+
+    /// <param name="type">The kind of Edit.</param>
+    /// <param name="writer">The writer ID to write it with; null to leave it out of patcher config exports.</param>
+    public void ChooseFormat(EditType type, string? writer)
+    {
+        lock (_lock)
+        {
+            if (writer is null)
+            {
+                _formats.Remove(type);
+            }
+            else
+            {
+                _formats[type] = writer;
+            }
+        }
+    }
+
+    public ExportPlan Plan(ExportFormat format) =>
+        ExportPlan.Make(Replay.Edits, WritersFor(format), KnownRecords(), format == ExportFormat.PatcherConfig ? Formats : null);
 
     /// <summary>Planned plugin Edits that runtime frameworks undo in game.</summary>
     public IReadOnlyList<string> RuntimeConflicts(ExportPlan plan) => Core.Export.RuntimeConflicts.Find(plan, RuntimeEffects, KnownRecords());
 
-    /// <param name="preset">Which formats to write.</param>
+    /// <param name="format">What to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
-    /// <param name="name">Base name for the files written.</param>
-    /// <param name="perPlugin">A file for each plugin whose records an export changes.</param>
-    public ExportResult Export(ExportPreset preset, string outputDirectory, string name, bool perPlugin = false) =>
-        Exporter.Export(Plan(preset), KnownRecords(), Modlist, outputDirectory, name, perPlugin);
+    /// <param name="name">Base name for the plugin.</param>
+    public ExportResult Export(ExportFormat format, string outputDirectory, string name) =>
+        Exporter.Export(Plan(format), KnownRecords(), Modlist, outputDirectory, name, format == ExportFormat.PatcherConfig ? Patchers.GroupOf : null);
 
     private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record) =>
         _baseline.GetOrAdd(record.FormKey, _ => [.. Patchers.RuntimeLayers.SelectMany(l => Untrusted.Try(() => l.Expand(record).ToList()) ?? [])]);

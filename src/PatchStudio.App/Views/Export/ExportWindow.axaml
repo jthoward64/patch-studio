@@ -22,11 +22,23 @@ SPDX-License-Identifier: GPL-3.0-only
     </StackPanel>
     <StackPanel Spacing="8">
       <StackPanel Spacing="4">
-        <TextBlock Text="{x:Static res:Strings.ExportPreset}" Opacity="0.7" />
-        <ItemsControl ItemsSource="{Binding Presets}">
+        <RadioButton GroupName="ExportFormat" Content="{x:Static res:Strings.ExportToPlugin}" IsChecked="{Binding !ToPatcherConfig, Mode=OneWay}" />
+        <CheckBox Content="{x:Static res:Strings.ExportAsSpriggit}" IsChecked="{Binding AsSpriggit}" IsVisible="{Binding !ToPatcherConfig}" Margin="24,0,0,0" />
+        <RadioButton GroupName="ExportFormat" Content="{x:Static res:Strings.ExportToConfig}" IsChecked="{Binding ToPatcherConfig}" />
+      </StackPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding HasChoices}">
+        <TextBlock Text="{x:Static res:Strings.ExportChoices}" Opacity="0.7" />
+        <ItemsControl ItemsSource="{Binding Choices}">
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:PresetChoice">
-              <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Name}" />
+            <DataTemplate x:DataType="vm:FormatChoiceViewModel">
+              <DockPanel Margin="0,2">
+                <ComboBox DockPanel.Dock="Right" MinWidth="240" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding Label}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FormatOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              </DockPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -44,8 +56,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock Text="{x:Static res:Strings.ExportName}" Opacity="0.7" />
         <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ExportName}" />
       </StackPanel>
-      <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" />
-      <CheckBox Content="{x:Static res:Strings.ExportPerPlugin}" IsChecked="{Binding PerPlugin}" />
+      <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" IsVisible="{Binding ToPatcherConfig}" />
       <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" Foreground="{DynamicResource SemiColorWarning}"
                  IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <Border Classes="card" Padding="8,4">

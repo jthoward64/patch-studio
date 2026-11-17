@@ -13,6 +13,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Assets.Swf;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
@@ -33,7 +34,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 {
     private readonly Task<ProjectSession>? _session;
     private readonly CompositeDisposable _subscriptions = [];
-    private IReadOnlyList<ProjectAction> _saved;
+    private Project _saved;
     private bool _disposed;
     private readonly Subject<Unit> _changed = new();
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _thumbnails = [];
@@ -49,7 +50,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         Path = path;
         Project = project;
-        _saved = project.Actions;
+        _saved = project;
         ReadOnly = readOnly;
         var modlist = library.Find(project.ModlistId);
         ModlistName = modlist?.Name;
@@ -178,7 +179,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether the actions differ from the file's.</summary>
+    /// <summary>Whether the actions or formats differ from the file's.</summary>
     public bool IsDirty
     {
         get;
@@ -188,10 +189,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <summary>What the window and prompts call the project.</summary>
     public string DisplayName => Path is { } saved ? System.IO.Path.GetFileNameWithoutExtension(saved) : ModlistName ?? Strings.UntitledProject;
 
+    /// <param name="type">The kind of Edit.</param>
+    /// <param name="writer">The writer ID to write it with in patcher config exports; null to leave it out.</param>
+    public void ChooseFormat(EditType type, string? writer)
+    {
+        Session!.ChooseFormat(type, writer);
+        IsDirty = !Session.Project.SameAs(_saved);
+    }
+
     /// <summary>Records that the project as it stands is what the file holds.</summary>
     public void MarkSaved()
     {
-        _saved = Project.Actions;
+        _saved = Project;
         IsDirty = false;
         this.RaisePropertyChanged(nameof(DisplayName));
     }
@@ -290,7 +299,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private void Refresh(ReplayResult replay)
     {
         var session = Session!;
-        IsDirty = !session.Project.Actions.SequenceEqual(_saved);
+        IsDirty = !session.Project.SameAs(_saved);
         CanUndo = session.CanUndo;
         CanRedo = session.CanRedo;
         string[] problems =

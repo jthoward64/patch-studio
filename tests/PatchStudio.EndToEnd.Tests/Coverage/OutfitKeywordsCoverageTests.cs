@@ -51,7 +51,7 @@ public sealed class OutfitKeywordsCoverageTests
         var session = Open(game);
 
         var replay = session.Do([new ApplyRecipe(Recipe, [outfits.Guard])]);
-        var result = ExportRun.Write(session, [ExportPresets.Plugin], game.Tree.Path("out"), "Out", zip: false);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();

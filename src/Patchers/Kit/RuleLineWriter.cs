@@ -8,11 +8,9 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>Writes Edits as one rule line per record, filtered to it by form, in its type's folder.</summary>
+/// <summary>Writes Edits as one rule line per record, filtered to it by form, in its type's folder under their group.</summary>
 public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistContext modlist) : IWriter
 {
-    private static readonly string[] PluginExtensions = [".esp", ".esm", ".esl"];
-
     public WriterInfo Info => info;
 
     public bool CanExpress(Edit edit, IRecordContext target) => format.Types.GetValueOrDefault(target.RecordType) is { } type && edit switch
@@ -29,6 +27,10 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
 
     public WriteResult Write(WriteRequest request)
     {
+        if (request.Group is not { } group || request.Plugin is not { } plugin)
+        {
+            return new WriteResult([], [$"{info.DisplayName} writes a file per group and patched plugin"]);
+        }
         var problems = new List<string>();
         var folders = new SortedDictionary<string, (string Switch, List<string> Lines)>(StringComparer.Ordinal);
         foreach (var edits in request.Edits.GroupBy(e => e.Target))
@@ -47,10 +49,10 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
 
         var settings = IniValues.Open(modlist, format.Settings);
         var files = new List<string>();
-        var name = SafeName(request.Name);
         foreach (var (folder, (@switch, lines)) in folders)
         {
-            var path = $"{format.Root}/{folder}/{name}.ini";
+            // named for the plugin, so the patcher skips it while that plugin is not loaded
+            var path = $"{format.Root}/{folder}/{group}/{plugin.FileName}.ini";
             var full = Path.Combine(request.OutputDirectory, path);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             File.WriteAllLines(full, [$"{format.Comment} Written by PatchStudio", .. lines]);
@@ -105,8 +107,4 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             parts.Add($"{key}={string.Join(',', list)}");
         }
     }
-
-    // both patchers skip a file whose name holds a plugin extension unless that plugin is loaded
-    private static string SafeName(string name) =>
-        PluginExtensions.Aggregate(name, (n, e) => n.Replace(e, "_" + e[1..], StringComparison.OrdinalIgnoreCase));
 }

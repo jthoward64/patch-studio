@@ -33,7 +33,7 @@ public sealed class Fallout4ExportTests
         session.Contexts(armor, session.Records.Catalog(armor).Records);
 
         var replay = session.Do([new ApplyTrait("vanilla:ObjectTypeArmor", [coat.FormKey])]);
-        var result = ExportRun.Write(session, [ExportPresets.Plugin], tree.Path("out"), "Out", zip: false);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();

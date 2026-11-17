@@ -60,6 +60,24 @@ SPDX-License-Identifier: GPL-3.0-only
             </xs:choice>
           </xs:complexType>
         </xs:element>
+        <xs:element name="formats" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="format" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="kind" type="xs:NCName" use="required"/>
+                  <xs:attribute name="recordType" type="xs:NCName" use="required"/>
+                  <xs:attribute name="writer" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="OneFormatPerKind">
+            <xs:selector xpath="p:format"/>
+            <xs:field xpath="@kind"/>
+            <xs:field xpath="@recordType"/>
+          </xs:unique>
+        </xs:element>
       </xs:sequence>
       <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
     </xs:complexType>
@@ -72,6 +90,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:attribute name="recipe" type="p:QualifiedName"/>
     <xs:attribute name="trait" type="p:QualifiedName" use="required"/>
   </xs:complexType>
+
 
   <xs:complexType name="EditAction">
     <xs:choice>

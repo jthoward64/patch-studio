@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.Tests.SkyPatcher;
 public sealed class SkyPatcherWriterTests
 {
     [Fact]
-    public void WritesOneLinePerRecordWithSkyPatchersShapes()
+    public void WritesOneLinePerRecordWithSkyPatchersShapesUnderTheGroupInAFileNamedForThePatchedPlugin()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
         var heavy = master.Keywords.AddNew("ArmorHeavy");
@@ -40,17 +40,20 @@ public sealed class SkyPatcherWriterTests
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new SetName(helmet.FormKey, "Helm: Steel"), records[helmet.FormKey]).ShouldBeFalse();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "SLA - Skyrim", "SLA", master.ModKey));
+        var ungrouped = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
 
         const string Root = "SKSE/Plugins/SkyPatcher";
-        result.Files.ShouldBe([$"{Root}/armor/Out.ini", $"{Root}/leveledList/Out.ini", $"{Root}/outfit/Out.ini"]);
+        result.Files.ShouldBe([$"{Root}/armor/SLA/Skyrim.esm.ini", $"{Root}/leveledList/SLA/Skyrim.esm.ini", $"{Root}/outfit/SLA/Skyrim.esm.ini"]);
         result.Problems.ShouldHaveSingleItem().ShouldStartWith("outfit: iEnableOutfitPatching");
-        output.Lines($"{Root}/armor/Out.ini").ShouldBe(
+        ungrouped.Files.ShouldBeEmpty();
+        ungrouped.Problems.ShouldBe(["SkyPatcher writes a file per group and patched plugin"]);
+        output.Lines($"{Root}/armor/SLA/Skyrim.esm.ini").ShouldBe(
         [
             "; Written by PatchStudio",
             $"filterByArmors={Pipe(helmet.FormKey)}:keywordsToAdd={Pipe(light.FormKey)}:keywordsToRemove={Pipe(heavy.FormKey)}:fullName=~[L] Helmet~",
         ]);
-        output.Lines($"{Root}/leveledList/Out.ini").Skip(1).ShouldBe([$"filterByLLs={Pipe(list.FormKey)}:addToLLs={Pipe(helmet.FormKey)}~3~1"]);
-        output.Lines($"{Root}/outfit/Out.ini").Skip(1).ShouldBe([$"filterByOutfits={Pipe(outfit.FormKey)}:formsToAdd={Pipe(helmet.FormKey)}"]);
+        output.Lines($"{Root}/leveledList/SLA/Skyrim.esm.ini").Skip(1).ShouldBe([$"filterByLLs={Pipe(list.FormKey)}:addToLLs={Pipe(helmet.FormKey)}~3~1"]);
+        output.Lines($"{Root}/outfit/SLA/Skyrim.esm.ini").Skip(1).ShouldBe([$"filterByOutfits={Pipe(outfit.FormKey)}:formsToAdd={Pipe(helmet.FormKey)}"]);
     }
 }

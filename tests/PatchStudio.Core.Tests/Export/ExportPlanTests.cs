@@ -13,7 +13,7 @@ namespace PatchStudio.Core.Tests.Export;
 public sealed class ExportPlanTests
 {
     [Fact]
-    public void AssignsEachEditToTheFirstWriterThatCanExpressIt()
+    public void WithoutChoicesEachEditGoesToTheFirstWriterThatCanExpressIt()
     {
         var armor = FakeRecords.Armor("A", "A");
         var records = new Dictionary<FormKey, IRecordContext> { [armor.FormKey] = armor };
@@ -24,11 +24,45 @@ public sealed class ExportPlanTests
         var anything = new FakeWriter("esp", _ => true);
         var broken = new FakeWriter("broken", _ => throw new InvalidOperationException("bad"));
 
-        var plan = ExportPlan.Make([keyword, name, missing], [broken, keywords, anything], records);
+        var plan = ExportPlan.Make([keyword, name, missing], [broken, keywords, anything], records, chosen: null);
 
-        plan.Assignments.Select(a => (a.Writer.Info.Id, a.Edits.Count)).ShouldBe([("kid", 1), ("esp", 1)]);
-        plan.Assignments[0].Edits.ShouldBe([keyword]);
+        Shape(plan).ShouldBe([$"kid: {keyword.Edit}", $"esp: {name.Edit}"]);
         plan.Unexpressed.ShouldBe([missing]);
+        plan.NotExported.ShouldBeEmpty();
+        plan.Choices.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void WithChoicesEveryKindStartsNotExportedAndAChosenWriterWritesItAlone()
+    {
+        var armor = FakeRecords.Armor("Chosen", "A");
+        var records = new Dictionary<FormKey, IRecordContext> { [armor.FormKey] = armor };
+        var plain = new AppliedEdit(new AddKeyword(armor.FormKey, new RuntimeKeyword("Plain")), new ManualOrigin());
+        var odd = new AppliedEdit(new AddKeyword(armor.FormKey, new RuntimeKeyword("Odd~")), new ManualOrigin());
+        var removal = new AppliedEdit(new RemoveKeyword(armor.FormKey, new RuntimeKeyword("Gone")), new ManualOrigin());
+        var kid = new FakeWriter("kid", e => e is AddKeyword { Keyword: RuntimeKeyword { EditorId: "Plain" } });
+        var skypatcher = new FakeWriter("skypatcher", e => e is AddKeyword or RemoveKeyword);
+        var adds = new EditType(nameof(AddKeyword), "Armor");
+        var removes = new EditType(nameof(RemoveKeyword), "Armor");
+        ExportPlan Plan(Dictionary<EditType, string> chosen) => ExportPlan.Make([plain, odd, removal], [kid, skypatcher], records, chosen);
+
+        var none = Plan([]);
+        var toKid = Plan(new() { [adds] = "kid", [removes] = "skypatcher" });
+        var toSkyPatcher = Plan(new() { [adds] = "skypatcher" });
+        var toGone = Plan(new() { [adds] = "gone" });
+
+        none.Assignments.ShouldBeEmpty();
+        none.NotExported.ShouldBe([plain, odd, removal]);
+        none.Unexpressed.ShouldBeEmpty();
+        none.Choices.Select(c => $"{c.Type.Kind}/{c.Type.RecordType}: {string.Join(", ", c.Writers.Select(w => w.Info.Id))} -> {c.Chosen?.Info.Id} x{c.Count}")
+            .ShouldBe(["AddKeyword/Armor: kid, skypatcher ->  x2", "RemoveKeyword/Armor: skypatcher ->  x1"]);
+        Shape(toKid).ShouldBe([$"kid: {plain.Edit}", $"skypatcher: {removal.Edit}"]);
+        toKid.Unexpressed.ShouldBe([odd]);
+        toKid.NotExported.ShouldBeEmpty();
+        toKid.Choices.Select(c => c.Chosen).ShouldBe([kid, skypatcher]);
+        Shape(toSkyPatcher).ShouldBe([$"skypatcher: {plain.Edit}, {odd.Edit}"]);
+        toSkyPatcher.NotExported.ShouldBe([removal]);
+        toGone.NotExported.ShouldBe(none.NotExported);
     }
 
     [Fact]
@@ -42,12 +76,13 @@ public sealed class ExportPlanTests
         var tagsOnly = new FakeWriter("skypatcher", e => e is AddNameTag or AddKeyword);
         var anything = new FakeWriter("esp", _ => true);
 
-        var plan = ExportPlan.Make([tag, keyword, name], [tagsOnly, anything], records);
+        var plan = ExportPlan.Make([tag, keyword, name], [tagsOnly, anything], records, chosen: null);
+        var chosen = ExportPlan.Make([tag, keyword, name], [tagsOnly, anything], records, new Dictionary<EditType, string> { [new EditType(EditType.Name, "Armor")] = "skypatcher" });
 
-        plan.Assignments.Select(a => a.Writer.Info.Id).ShouldBe(["skypatcher", "esp"]);
-        plan.Assignments[0].Edits.ShouldBe([keyword]);
-        plan.Assignments[1].Edits.ShouldBe([tag, name]);
+        Shape(plan).ShouldBe([$"skypatcher: {keyword.Edit}", $"esp: {tag.Edit}, {name.Edit}"]);
         plan.Unexpressed.ShouldBeEmpty();
+        chosen.Unexpressed.ShouldBe([tag, name]);
+        chosen.NotExported.ShouldBe([keyword]);
     }
 
     [Fact]
@@ -58,53 +93,57 @@ public sealed class ExportPlanTests
         var edit = new AppliedEdit(new SetName(armor.FormKey, "B"), new ManualOrigin());
         var throwing = new FakeWriter("x", _ => true, _ => throw new InvalidOperationException("disk full"));
         var working = new FakeWriter("y", _ => true);
-        var plan = new ExportPlan([new WriterAssignment(throwing, [edit]), new WriterAssignment(working, [edit])], []);
+        var plan = new ExportPlan([new WriterAssignment(throwing, [edit]), new WriterAssignment(working, [edit])], [], [], []);
 
-        var result = Exporter.Export(plan, records, null!, "out", "Studio");
+        var result = Exporter.Export(plan, records, null!, "out", "Studio", groupOf: null);
 
         result.Files.ShouldBe(["y.txt"]);
         result.Problems.ShouldHaveSingleItem().ShouldBe("x failed: disk full");
     }
 
     [Fact]
-    public void WritesAFileForEachPluginWhoseRecordsChangeWhenAsked()
+    public void WithGroupsEachWriterWritesABatchPerGroupAndPatchedPluginAndAOneFileWriterOne()
     {
         var a = FormKey.Factory("000801:A.esp");
         var b = FormKey.Factory("000802:B.esm");
-        var armor = FakeRecords.Armor("PerPlugin", "P");
+        var armor = FakeRecords.Armor("PerGroup", "P");
         var records = new Dictionary<FormKey, IRecordContext> { [a] = armor, [b] = armor };
-        var names = new List<(string Name, int Edits)>();
-        var writer = new FakeWriter("x", _ => true, r =>
+        var batches = new List<(string Name, string? Group, ModKey? Plugin, int Edits)>();
+        WriteResult Record(WriteRequest r)
         {
-            names.Add((r.Name, r.Edits.Count));
+            batches.Add((r.Name, r.Group, r.Plugin, r.Edits.Count));
             return new WriteResult([r.Name + ".txt"], []);
-        });
+        }
+        var split = new FakeWriter("split", _ => true, Record);
+        var whole = new FakeWriter("whole", _ => true, Record, oneFile: true);
         AppliedEdit[] edits =
         [
-            new(new SetName(b, "Two"), new ManualOrigin()),
+            new(new AddKeyword(b, new RuntimeKeyword("K")), new TraitOrigin("outfit:SLA_K")),
             new(new SetName(a, "One"), new ManualOrigin()),
-            new(new AddKeyword(b, new RuntimeKeyword("K")), new ManualOrigin()),
+            new(new AddKeyword(a, new RuntimeKeyword("L")), new TraitOrigin("outfit:SLA_L")),
+            new(new SetName(b, "Two"), new ManualOrigin()),
         ];
-        var plan = new ExportPlan([new WriterAssignment(writer, edits)], []);
+        var plan = new ExportPlan([new WriterAssignment(split, edits), new WriterAssignment(whole, edits)], [], [], []);
 
-        var result = Exporter.Export(plan, records, null!, "out", "Mine", perPlugin: true);
+        var result = Exporter.Export(plan, records, null!, "out", "Mine", o => o is TraitOrigin ? "S:LA" : "Manual");
 
-        names.ShouldBe([("Mine - A", 1), ("Mine - B", 2)]);
-        result.Files.ShouldBe(["Mine - A.txt", "Mine - B.txt"]);
+        batches.ShouldBe(
+        [
+            ("Manual - A", "Manual", a.ModKey, 1),
+            ("Manual - B", "Manual", b.ModKey, 1),
+            ("S_LA - A", "S_LA", a.ModKey, 1),
+            ("S_LA - B", "S_LA", b.ModKey, 1),
+            ("Mine", null, null, 4),
+        ]);
+        result.Files.ShouldBe(["Manual - A.txt", "Manual - B.txt", "S_LA - A.txt", "S_LA - B.txt", "Mine.txt"]);
     }
 
-    [Fact]
-    public void PresetsPickWritersInTheirOrderSkippingUnknownIds()
-    {
-        var a = new FakeWriter("a", _ => true);
-        var b = new FakeWriter("b", _ => true);
+    private static IEnumerable<string> Shape(ExportPlan plan) =>
+        plan.Assignments.Select(a => $"{a.Writer.Info.Id}: {string.Join(", ", a.Edits.Select(e => e.Edit))}");
 
-        ExportPlan.WritersFor(new ExportPreset("P", ["b", "gone", "a"]), [a, b]).ShouldBe([b, a]);
-    }
-
-    private sealed class FakeWriter(string id, Func<Edit, bool> expresses, Func<WriteRequest, WriteResult>? write = null) : IWriter
+    private sealed class FakeWriter(string id, Func<Edit, bool> expresses, Func<WriteRequest, WriteResult>? write = null, bool oneFile = false) : IWriter
     {
-        public WriterInfo Info { get; } = new(id, id);
+        public WriterInfo Info { get; } = new(id, id, OneFile: oneFile);
 
         public bool CanExpress(Edit edit, IRecordContext target) => expresses(edit);
 

@@ -111,16 +111,22 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
-    public void SuggestsFallout4ObjectTypesAndUnambiguousBodyParts()
+    public void SuggestsFallout4ObjectTypesOnlyWhereVanillaUsesThemConsistently()
     {
         var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
         master.Keywords.AddNew("ObjectTypeArmor");
+        master.Keywords.AddNew("ObjectTypeWeapon");
         master.Keywords.AddNew("ArmorBodyPartRing");
         var ring = master.Armors.AddNew("Ring");
         ring.BipedBodyTemplate = new Fallout4.BipedBodyTemplate { FirstPersonFlags = Fallout4.BipedObjectFlag.Ring };
+        var pistol = master.Weapons.AddNew("Pistol");
+        pistol.Name = "10mm Pistol";
+        var hidden = master.Weapons.AddNew("CreatureClaw");
         var modlist = new TestModlist(GameRelease.Fallout4, master);
+        var recipe = Patchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
 
-        Patchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem().TraitsFor(modlist.Context(ring))
-            .ShouldBe(["vanilla:ObjectTypeArmor", "vanilla:ArmorBodyPartRing"]);
+        recipe.TraitsFor(modlist.Context(ring)).ShouldBeEmpty();
+        recipe.TraitsFor(modlist.Context(pistol)).ShouldBe(["vanilla:ObjectTypeWeapon"]);
+        recipe.TraitsFor(modlist.Context(hidden)).ShouldBeEmpty();
     }
 }

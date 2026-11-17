@@ -31,19 +31,8 @@ internal sealed class Fallout4Suggestions(IReadOnlyList<KeywordTrait> traits) : 
     {
         switch (record.Record)
         {
-            case IArmorGetter armor:
-                yield return ("ObjectTypeArmor", "An armor record");
-                var slots = armor.BipedBodyTemplate?.FirstPersonFlags ?? default;
-                foreach (var (slot, keyword) in new[] { (BipedObjectFlag.Ring, "ArmorBodyPartRing"), (BipedObjectFlag.Neck, "ArmorBodyPartNecklace"), (BipedObjectFlag.Eyes, "ArmorBodyPartEyes") })
-                {
-                    if (slots.HasFlag(slot))
-                    {
-                        yield return (keyword, $"Covers the {slot} slot");
-                    }
-                }
-                break;
-            case IWeaponGetter:
-                yield return ("ObjectTypeWeapon", "A weapon record");
+            case IWeaponGetter weapon when !weapon.MajorFlags.HasFlag(Weapon.MajorFlag.NonPlayable) && weapon.Name?.String is { Length: > 0 }:
+                yield return ("ObjectTypeWeapon", "A playable weapon");
                 break;
             case IAmmunitionGetter:
                 yield return ("ObjectTypeAmmo", "An ammunition record");

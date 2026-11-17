@@ -15,7 +15,7 @@ internal static class RobCoFormat
     private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
     {
         ["Armor"] = new("armor", "filterByArmors", "iEnableArmorPatching", true, true, true,
-            Fields(("weight", RecordField.Weight), ("damageResist", RecordField.ArmorRating)), Excluded: "filterByArmorsExcluded"),
+            Fields(("weight", RecordField.Weight), ("damageResist", RecordField.ArmorRating)), Excluded: "filterByArmorsExcluded", BipedSlots: true),
         ["Weapon"] = new("weapon", "filterByWeapons", "iEnableWeaponPatching", true, true, true,
             Fields(("weight", RecordField.Weight), ("value", RecordField.Value), ("attackDamage", RecordField.Damage)), Excluded: "filterByWeaponsExcluded"),
         ["Ammunition"] = new("ammo", "filterByAmmos", "iEnableAmmoPatching", true, false, true,

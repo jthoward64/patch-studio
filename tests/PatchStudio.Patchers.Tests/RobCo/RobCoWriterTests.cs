@@ -67,4 +67,24 @@ public sealed class RobCoWriterTests
         output.Lines($"{Root}/npc/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe([$"filterByNpcs={Pipe(raider.FormKey)}:objectsToAdd={Pipe(gun.FormKey)}=1"]);
         output.Lines($"{Root}/formList/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe([$"filterByFormLists={Pipe(forms.FormKey)}:formsToAdd={Pipe(gun.FormKey)}"]);
     }
+
+    [Fact]
+    public void WritesTheSlotsAnArmorGainsAndLoses()
+    {
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var vest = master.Armors.AddNew("Vest");
+        vest.BipedBodyTemplate = new BipedBodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([33]) };
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+        modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableArmorPatching=1\n";
+        var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
+        var records = new IRecordContext[] { modlist.Context(vest) }.ToDictionary(r => r.FormKey);
+        Edit[] edits = [new AddBipedSlot(vest.FormKey, 41), new AddBipedSlot(vest.FormKey, 45), new RemoveBipedSlot(vest.FormKey, 33)];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Slots", "Slots", master.ModKey)).Problems.ShouldBeEmpty();
+
+        output.Lines("F4SE/Plugins/RobCo_Patcher/armor/Slots/Fallout4.esm.ini").Skip(1).ShouldBe(
+            [$"filterByArmors=Fallout4.esm|{vest.FormKey.ID:X}:bipedSlotsToAdd=41,45:bipedSlotsToRemove=33"]);
+    }
 }

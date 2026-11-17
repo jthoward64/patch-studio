@@ -27,6 +27,7 @@ public enum RuleDistribution
 /// <param name="Distribution">How items are added to it.</param>
 /// <param name="FormList">Parses <c>formsToAdd</c> for form lists.</param>
 /// <param name="Excluded">The key excluding records by form, if the type has one.</param>
+/// <param name="BipedSlots">Parses <c>bipedSlotsToAdd</c> and <c>bipedSlotsToRemove</c>, which change an armor and its addons.</param>
 public sealed record RuleType(
     string Folder,
     string Filter,
@@ -37,4 +38,5 @@ public sealed record RuleType(
     IReadOnlyDictionary<RecordField, string>? Fields = null,
     RuleDistribution Distribution = RuleDistribution.None,
     bool FormList = false,
-    string? Excluded = null);
+    string? Excluded = null,
+    bool BipedSlots = false);

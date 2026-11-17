@@ -56,4 +56,26 @@ public sealed class SkyPatcherWriterTests
         output.Lines($"{Root}/leveledList/SLA/Skyrim.esm.ini").Skip(1).ShouldBe([$"filterByLLs={Pipe(list.FormKey)}:addToLLs={Pipe(helmet.FormKey)}~3~1"]);
         output.Lines($"{Root}/outfit/SLA/Skyrim.esm.ini").Skip(1).ShouldBe([$"filterByOutfits={Pipe(outfit.FormKey)}:formsToAdd={Pipe(helmet.FormKey)}"]);
     }
+
+    [Fact]
+    public void WritesTheSlotsAnArmorGainsAndLoses()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        cuirass.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body };
+        var sword = master.Weapons.AddNew("Sword");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableArmorPatching=1\n";
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var records = new IRecordContext[] { modlist.Context(cuirass), modlist.Context(sword) }.ToDictionary(r => r.FormKey);
+        Edit[] edits = [new AddBipedSlot(cuirass.FormKey, 52), new RemoveBipedSlot(cuirass.FormKey, 32)];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new AddBipedSlot(sword.FormKey, 52), records[sword.FormKey]).ShouldBeFalse();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Slots", "Slots", master.ModKey)).Problems.ShouldBeEmpty();
+
+        output.Lines("SKSE/Plugins/SkyPatcher/armor/Slots/Skyrim.esm.ini").Skip(1).ShouldBe(
+            [$"filterByArmors=Skyrim.esm|{cuirass.FormKey.ID:X}:bipedSlotsToAdd=52:bipedSlotsToRemove=32"]);
+    }
 }

@@ -11,7 +11,7 @@ internal static class SkyPatcherFormat
 {
     private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
     {
-        ["Armor"] = Item("armor", "filterByArmors", "Armor", ("damageResist", RecordField.ArmorRating)),
+        ["Armor"] = Item("armor", "filterByArmors", "Armor", ("damageResist", RecordField.ArmorRating)) with { BipedSlots = true },
         ["Weapon"] = Item("weapon", "filterByWeapons", "Weapon", ("attackDamage", RecordField.Damage)),
         ["Ammunition"] = new("ammo", "filterByAmmos", "iEnableAmmoPatching", true, false, true,
             Fields(("weight", RecordField.Weight), ("value", RecordField.Value), ("attackDamage", RecordField.Damage))),

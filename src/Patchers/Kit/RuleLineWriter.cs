@@ -22,6 +22,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         SetField field => type.Fields?.ContainsKey(field.Field) ?? false,
         DistributeItem => type.Distribution != RuleDistribution.None,
         AddToFormList => type.FormList,
+        AddBipedSlot or RemoveBipedSlot => type.BipedSlots,
         _ => false,
     };
 
@@ -73,6 +74,10 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         var parts = new List<string> { $"{type.Filter}={FormRefs.Pipe(target.FormKey)}" };
         AddList(parts, "keywordsToAdd", keywords.Where(k => !target.Keywords.Contains(k)).Select(FormRefs.Pipe));
         AddList(parts, "keywordsToRemove", target.Keywords.Where(k => !keywords.Contains(k)).Select(FormRefs.Pipe));
+        var slots = target.BipedSlots ?? new HashSet<int>();
+        var wanted = effective.BipedSlots ?? slots;
+        AddList(parts, "bipedSlotsToAdd", wanted.Except(slots).Order().Select(s => s.ToString(CultureInfo.InvariantCulture)));
+        AddList(parts, "bipedSlotsToRemove", slots.Except(wanted).Order().Select(s => s.ToString(CultureInfo.InvariantCulture)));
         foreach (var (field, value) in effective.Fields)
         {
             parts.Add($"{type.Fields![field]}={value.ToString(CultureInfo.InvariantCulture)}");

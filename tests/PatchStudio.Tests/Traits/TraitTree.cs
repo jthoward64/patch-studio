@@ -17,6 +17,10 @@ internal static class TraitTree
     public static TraitDropdownViewModel? Select(TraitsViewModel traits, string label) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitSelectViewModel>().Select(s => s.Dropdown).FirstOrDefault(d => d.Options.Any(o => o.Label == label));
 
+    /// <returns>The branch choice with that name, anywhere in the panel's layouts.</returns>
+    public static TraitChoiceViewModel? Choice(TraitsViewModel traits, string name) =>
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitChoiceViewModel>().FirstOrDefault(c => c.Name == name);
+
     private static IEnumerable<TraitNodeViewModel> Nodes(TraitNodeViewModel? node) => node switch
     {
         null => [],

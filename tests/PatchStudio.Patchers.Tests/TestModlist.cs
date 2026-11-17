@@ -33,7 +33,13 @@ internal sealed class TestModlist(GameRelease release, params IModGetter[] plugi
 
     public string? KeywordEditorId(FormKey keyword) => _keywords.GetValueOrDefault(keyword);
 
-    public bool FileExists(string path) => Files.ContainsKey(Normalize(path));
+    /// <summary>Text as a UTF-16 LE file with a byte order mark, as interface translations must be.</summary>
+    public static byte[] Utf16(string text) => [.. System.Text.Encoding.Unicode.GetPreamble(), .. System.Text.Encoding.Unicode.GetBytes(text)];
+
+    /// <summary>Files given as bytes, such as UTF-16 translation files.</summary>
+    public Dictionary<string, byte[]> Binary { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
+    public bool FileExists(string path) => Files.ContainsKey(Normalize(path)) || Binary.ContainsKey(Normalize(path));
 
     /// <summary>Paths of files that sit in an archive; every other file is loose.</summary>
     public HashSet<string> Archived { get; } = [with(StringComparer.OrdinalIgnoreCase)];
@@ -41,10 +47,12 @@ internal sealed class TestModlist(GameRelease release, params IModGetter[] plugi
     public bool IsLoose(string path) => FileExists(path) && !Archived.Contains(Normalize(path));
 
     public Stream? OpenFile(string path) =>
-        Files.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)) : null;
+        Binary.TryGetValue(Normalize(path), out var bytes) ? new MemoryStream(bytes)
+        : Files.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text))
+        : null;
 
     public IEnumerable<string> FilesUnder(string folder) =>
-        Files.Keys.Where(p => p.StartsWith(Normalize(folder).Trim('/') is { Length: > 0 } f ? f + "/" : "", StringComparison.OrdinalIgnoreCase));
+        Files.Keys.Concat(Binary.Keys).Where(p => p.StartsWith(Normalize(folder).Trim('/') is { Length: > 0 } f ? f + "/" : "", StringComparison.OrdinalIgnoreCase));
 
     public IRecordContext Context(IMajorRecordGetter record) => new RecordContext(record, record.GetType().Name, record.FormKey.ModKey, FindKeyword);
 

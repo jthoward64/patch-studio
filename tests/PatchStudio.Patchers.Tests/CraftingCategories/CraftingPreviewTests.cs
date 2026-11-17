@@ -30,7 +30,7 @@ public sealed class CraftingPreviewTests
         modlist.Files["SKSE/Plugins/CraftingCategories/Second.json"] = /*lang=json*/ """
             { "sections": { "Heavy Gear": { "keywords": ["ArmorHeavy"], "priority": 500 } } }
             """;
-        modlist.Files["Interface/Translations/Mine_english.txt"] = "﻿$ARMOR\tArmour\n";
+        modlist.Binary["Interface/Translations/First_english.txt"] = TestModlist.Utf16("$ARMOR\tArmour\r\n");
         var preview = Preview(modlist);
 
         var rows = preview.Show(modlist.Context(cuirass), Effective(steel.FormKey, heavy.FormKey));
@@ -41,7 +41,7 @@ public sealed class CraftingPreviewTests
         rows = Preview(modlist).Show(modlist.Context(cuirass), Effective(steel.FormKey, heavy.FormKey));
 
         rows.Select(r => (r.Label, r.Value)).ShouldBe([("Section", "Armour"), ("Category", "Steel"), ("Priority", "5")]);
-        rows[0].Source.ShouldBe("armorheavy; $ARMOR translated by Mine_english.txt");
+        rows[0].Source.ShouldBe("armorheavy; $ARMOR translated by First_english.txt, the first plugin's file to define it");
     }
 
     [Fact]
@@ -56,6 +56,27 @@ public sealed class CraftingPreviewTests
         var preview = Preview(modlist);
 
         preview.Show(modlist.Context(ring), Effective(gem.FormKey)).Select(r => r.Value).ShouldBe(["$MISC", "$Other", "200"]);
+    }
+
+    [Fact]
+    public void LabelsTranslateFromTheFirstPluginsFileThenFromFilesAnSksePluginReadsItself()
+    {
+        FormKey[] keywords = [_first.Keywords.AddNew("KA").FormKey, _first.Keywords.AddNew("KB").FormKey, _first.Keywords.AddNew("KC").FormKey];
+        var item = _first.Armors.AddNew("Item");
+        var modlist = Modlist();
+        modlist.Files["SKSE/Plugins/CraftingCategories/First.json"] = /*lang=json*/ """
+            { "sections": { "$Shared": { "keywords": ["KA"] }, "$Only": { "keywords": ["KB"] }, "$Plain": { "keywords": ["KC"] } } }
+            """;
+        modlist.Binary["Interface/Translations/Second_english.txt"] = TestModlist.Utf16("$Shared\tTwo\r\n");
+        modlist.Binary["Interface/Translations/First_english.txt"] = TestModlist.Utf16("$shared\tOne\r\n");
+        modlist.Binary["Interface/Translations/Dll_english.txt"] = TestModlist.Utf16("$Shared\tDll\r\n$Only\tFrom the DLL\r\n");
+        modlist.Files["Interface/Translations/Utf8_english.txt"] = "$Plain\tNever read\n";
+        var preview = Preview(modlist);
+        string Section(FormKey keyword) => preview.Show(modlist.Context(item), Effective(keyword))[0].Value;
+
+        Section(keywords[0]).ShouldBe("One");
+        Section(keywords[1]).ShouldBe("From the DLL");
+        Section(keywords[2]).ShouldBe("$Plain");
     }
 
     [Fact]

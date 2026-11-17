@@ -35,13 +35,13 @@ public sealed class InjectorPreviewTests
         modlist.Files["SKSE/Plugins/InventoryInjector/Second.json"] = /*lang=json*/ """
             { "rules": [ { "match": { "keywords": "OCF_WeapTypeLongsword2H" }, "assign": { "materialDisplay": "Mithril" } } ] }
             """;
-        modlist.Files["Interface/Translations/Tweaks_english.txt"] = "﻿$ItemWeaponLongsword\tLongsword\n";
+        modlist.Binary["Interface/Translations/First_english.txt"] = TestModlist.Utf16("$ItemWeaponLongsword\tLongsword\r\n");
 
         var rows = Preview(modlist).Show(modlist.Context(blade), Effective(blade.Keywords));
 
         rows.Select(r => (r.Label, r.Value)).ShouldBe(
             [("Type", "Longsword"), ("Material", "Mithril"), ("Icon", "weapon_sword"), ("Icon colour", "#A0B0C0")]);
-        rows[0].Source.ShouldBe("First.json rule 1, $ItemWeaponLongsword translated by Tweaks_english.txt");
+        rows[0].Source.ShouldBe("First.json rule 1, $ItemWeaponLongsword translated by First_english.txt, the first plugin's file to define it");
         rows[1].Source.ShouldBe("Second.json rule 1");
         rows[2].Source.ShouldBe("SkyUI's default icons, First.json rule 1");
     }

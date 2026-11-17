@@ -16,9 +16,8 @@ internal static class CoverageRules
     private static readonly CoverageCheck NippleLeft = new(new BodyPoint(BodyRegion.LeftBreast, 0.6f), new Aim(), new Cone(8, 5));
     private static readonly CoverageCheck NippleRight = new(new BodyPoint(BodyRegion.RightBreast, 0.6f), new Aim(), new Cone(8, 5));
     private static readonly CoverageCheck Navel = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 7));
-    private static readonly CoverageCheck Genitals = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -60), new Cone(10, 7));
-
-    // the male genitals sit forward of the female: from their own bones, forward and down
+    // from each genital bone the skeleton has, or the pelvis without them; the male sit further forward
+    private static readonly CoverageCheck Genitals = new(new BodyPoint(BodyRegion.Vulva), new Aim(0, -60), new Cone(15, 9), MaxDistance: 20);
     private static readonly CoverageCheck MaleGenitals = new(new BodyPoint(BodyRegion.Groin), new Aim(0, -30), new Cone(20, 9), MaxDistance: 20);
     private static readonly CoverageCheck Waist = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
     private static readonly CoverageCheck PelvisFront = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -20), new Cone(20, 9));

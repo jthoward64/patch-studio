@@ -37,6 +37,9 @@ public enum BodyRegion
     /// <summary>The right breast, from its root out toward the nipple; only where the skeleton has breast bones.</summary>
     RightBreast,
 
-    /// <summary>The male genitals, from their base down to the scrotum; only where the skeleton has genital bones.</summary>
+    /// <summary>The male genitals: rays start from each of their base and scrotum bones the skeleton has, or the pelvis without them.</summary>
     Groin,
+
+    /// <summary>The vulva: rays start from each of its bones the skeleton has, or the pelvis without them.</summary>
+    Vulva,
 }

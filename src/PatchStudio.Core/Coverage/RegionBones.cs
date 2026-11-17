@@ -6,47 +6,57 @@ using Mutagen.Bethesda;
 
 namespace PatchStudio.Core.Coverage;
 
-/// <summary>The bones each region runs between, by the names the game's own skeletons give them.</summary>
-/// <remarks>Bones every vanilla skeleton has, so skeletons that add bones keep them; breasts list the pairs body skeletons use, first found first.</remarks>
+/// <summary>The bones each region's rays start from, by the names the game's own skeletons give them.</summary>
+/// <remarks>Bones every vanilla skeleton has, so skeletons that add bones keep them; breasts and genitals list the bones body skeletons add, first found first.</remarks>
 public static class RegionBones
 {
-    private static readonly Dictionary<BodyRegion, (string From, string To)[]> Skyrim = new()
+    // genital bones at rest sit at the skin, on some bodies just outside the cloth over it
+    private const float GenitalInset = 3;
+
+    private static readonly Dictionary<BodyRegion, RegionOrigin[]> Skyrim = new()
     {
-        [BodyRegion.Pelvis] = [("NPC Pelvis [Pelv]", "NPC Spine [Spn0]")],
-        [BodyRegion.Waist] = [("NPC Spine [Spn0]", "NPC Spine1 [Spn1]")],
-        [BodyRegion.Belly] = [("NPC Spine1 [Spn1]", "NPC Spine2 [Spn2]")],
-        [BodyRegion.Chest] = [("NPC Spine2 [Spn2]", "NPC Neck [Neck]")],
-        [BodyRegion.LeftShoulder] = [("NPC L Clavicle [LClv]", "NPC L UpperArm [LUar]")],
-        [BodyRegion.RightShoulder] = [("NPC R Clavicle [RClv]", "NPC R UpperArm [RUar]")],
-        [BodyRegion.LeftUpperArm] = [("NPC L UpperArm [LUar]", "NPC L Forearm [LLar]")],
-        [BodyRegion.RightUpperArm] = [("NPC R UpperArm [RUar]", "NPC R Forearm [RLar]")],
-        [BodyRegion.LeftThigh] = [("NPC L Thigh [LThg]", "NPC L Calf [LClf]")],
-        [BodyRegion.RightThigh] = [("NPC R Thigh [RThg]", "NPC R Calf [RClf]")],
-        [BodyRegion.LeftCalf] = [("NPC L Calf [LClf]", "NPC L Foot [Lft ]")],
-        [BodyRegion.RightCalf] = [("NPC R Calf [RClf]", "NPC R Foot [Rft ]")],
-        [BodyRegion.LeftBreast] = [("NPC L Breast", "NPC L Breast01"), ("L Breast00", "L Breast03")],
-        [BodyRegion.RightBreast] = [("NPC R Breast", "NPC R Breast01"), ("R Breast00", "R Breast03")],
-        // Schlongs of Skyrim and TNG; the shaft's own bones reach out in front of the body at rest, so only its base
-        [BodyRegion.Groin] = [("NPC GenitalsBase [GenBase]", "NPC GenitalsScrotum [GenScrot]")],
+        [BodyRegion.Pelvis] = [new BonePair("NPC Pelvis [Pelv]", "NPC Spine [Spn0]")],
+        [BodyRegion.Waist] = [new BonePair("NPC Spine [Spn0]", "NPC Spine1 [Spn1]")],
+        [BodyRegion.Belly] = [new BonePair("NPC Spine1 [Spn1]", "NPC Spine2 [Spn2]")],
+        [BodyRegion.Chest] = [new BonePair("NPC Spine2 [Spn2]", "NPC Neck [Neck]")],
+        [BodyRegion.LeftShoulder] = [new BonePair("NPC L Clavicle [LClv]", "NPC L UpperArm [LUar]")],
+        [BodyRegion.RightShoulder] = [new BonePair("NPC R Clavicle [RClv]", "NPC R UpperArm [RUar]")],
+        [BodyRegion.LeftUpperArm] = [new BonePair("NPC L UpperArm [LUar]", "NPC L Forearm [LLar]")],
+        [BodyRegion.RightUpperArm] = [new BonePair("NPC R UpperArm [RUar]", "NPC R Forearm [RLar]")],
+        [BodyRegion.LeftThigh] = [new BonePair("NPC L Thigh [LThg]", "NPC L Calf [LClf]")],
+        [BodyRegion.RightThigh] = [new BonePair("NPC R Thigh [RThg]", "NPC R Calf [RClf]")],
+        [BodyRegion.LeftCalf] = [new BonePair("NPC L Calf [LClf]", "NPC L Foot [Lft ]")],
+        [BodyRegion.RightCalf] = [new BonePair("NPC R Calf [RClf]", "NPC R Foot [Rft ]")],
+        [BodyRegion.LeftBreast] = [new BonePair("NPC L Breast", "NPC L Breast01"), new BonePair("L Breast00", "L Breast03")],
+        [BodyRegion.RightBreast] = [new BonePair("NPC R Breast", "NPC R Breast01"), new BonePair("R Breast00", "R Breast03")],
+        // Schlongs of Skyrim and TNG: at rest the shaft reaches out in front and the scrotum hangs below where outfits shape the crotch
+        [BodyRegion.Groin] = [new BoneSet(GenitalInset, "NPC GenitalsBase [GenBase]"), new BoneSet(0, "NPC Pelvis [Pelv]")],
+        [BodyRegion.Vulva] =
+        [
+            new BoneSet(GenitalInset, "NPC L Vagina01", "NPC L Vagina02", "NPC L Vagina03", "NPC R Vagina01", "NPC R Vagina02", "NPC R Vagina03", "ClitoralGlans1",
+                "NPC L Pussy01", "NPC L Pussy02", "NPC R Pussy01", "NPC R Pussy02", "Vagina_L 1", "Vagina_L 2", "Vagina_R 1", "Vagina_R 2"),
+            new BoneSet(0, "NPC Pelvis [Pelv]"),
+        ],
     };
 
-    private static readonly Dictionary<BodyRegion, (string From, string To)[]> Fallout4 = new()
+    private static readonly Dictionary<BodyRegion, RegionOrigin[]> Fallout4 = new()
     {
-        [BodyRegion.Pelvis] = [("Pelvis", "SPINE1")],
-        [BodyRegion.Waist] = [("SPINE1", "SPINE2")],
-        [BodyRegion.Belly] = [("SPINE2", "Chest")],
-        [BodyRegion.Chest] = [("Chest", "Neck")],
-        [BodyRegion.LeftShoulder] = [("LArm_Collarbone", "LArm_UpperArm")],
-        [BodyRegion.RightShoulder] = [("RArm_Collarbone", "RArm_UpperArm")],
-        [BodyRegion.LeftUpperArm] = [("LArm_UpperArm", "LArm_ForeArm1")],
-        [BodyRegion.RightUpperArm] = [("RArm_UpperArm", "RArm_ForeArm1")],
-        [BodyRegion.LeftThigh] = [("LLeg_Thigh", "LLeg_Calf")],
-        [BodyRegion.RightThigh] = [("RLeg_Thigh", "RLeg_Calf")],
-        [BodyRegion.LeftCalf] = [("LLeg_Calf", "LLeg_Foot")],
-        [BodyRegion.RightCalf] = [("RLeg_Calf", "RLeg_Foot")],
-        [BodyRegion.LeftBreast] = [("Breast_L_00", "Breast_L_02"), ("Breast_CBP_L_00", "Breast_CBP_L_02")],
-        [BodyRegion.RightBreast] = [("Breast_R_00", "Breast_R_02"), ("Breast_CBP_R_00", "Breast_CBP_R_02")],
-        [BodyRegion.Groin] = [("Penis_00", "Penis_Balls_02")],
+        [BodyRegion.Pelvis] = [new BonePair("Pelvis", "SPINE1")],
+        [BodyRegion.Waist] = [new BonePair("SPINE1", "SPINE2")],
+        [BodyRegion.Belly] = [new BonePair("SPINE2", "Chest")],
+        [BodyRegion.Chest] = [new BonePair("Chest", "Neck")],
+        [BodyRegion.LeftShoulder] = [new BonePair("LArm_Collarbone", "LArm_UpperArm")],
+        [BodyRegion.RightShoulder] = [new BonePair("RArm_Collarbone", "RArm_UpperArm")],
+        [BodyRegion.LeftUpperArm] = [new BonePair("LArm_UpperArm", "LArm_ForeArm1")],
+        [BodyRegion.RightUpperArm] = [new BonePair("RArm_UpperArm", "RArm_ForeArm1")],
+        [BodyRegion.LeftThigh] = [new BonePair("LLeg_Thigh", "LLeg_Calf")],
+        [BodyRegion.RightThigh] = [new BonePair("RLeg_Thigh", "RLeg_Calf")],
+        [BodyRegion.LeftCalf] = [new BonePair("LLeg_Calf", "LLeg_Foot")],
+        [BodyRegion.RightCalf] = [new BonePair("RLeg_Calf", "RLeg_Foot")],
+        [BodyRegion.LeftBreast] = [new BonePair("Breast_L_00", "Breast_L_02"), new BonePair("Breast_CBP_L_00", "Breast_CBP_L_02")],
+        [BodyRegion.RightBreast] = [new BonePair("Breast_R_00", "Breast_R_02"), new BonePair("Breast_CBP_R_00", "Breast_CBP_R_02")],
+        [BodyRegion.Groin] = [new BoneSet(GenitalInset, "Penis_00", "Penis_Balls_01"), new BoneSet(0, "Pelvis")],
+        [BodyRegion.Vulva] = [new BoneSet(GenitalInset, "Vagina_00", "Vagina_L_01", "Vagina_L_02", "Vagina_R_01", "Vagina_R_02"), new BoneSet(0, "Pelvis")],
     };
 
     /// <summary>Whether a bone belongs to the body's other side from a left or right region: cloth weighted to it is the other limb's.</summary>
@@ -70,7 +80,6 @@ public static class RegionBones
         };
     }
 
-    /// <summary>The pairs of bones the region may run between, to take the first a skeleton has.</summary>
     /// <summary>Whether a point lies on the body's other side from a left or right region, clear of its middle.</summary>
     /// <param name="region">The region.</param>
     /// <returns>Null for a region on the body's middle.</returns>
@@ -82,9 +91,10 @@ public static class RegionBones
         _ => null,
     };
 
+    /// <summary>The bones the region's rays may start from, to take the first a skeleton has.</summary>
     /// <param name="game">The game whose skeletons name the bones.</param>
     /// <param name="region">The region.</param>
-    public static IReadOnlyList<(string From, string To)> Of(GameCategory game, BodyRegion region) => game switch
+    public static IReadOnlyList<RegionOrigin> Of(GameCategory game, BodyRegion region) => game switch
     {
         GameCategory.Skyrim => Skyrim[region],
         GameCategory.Fallout4 => Fallout4[region],

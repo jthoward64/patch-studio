@@ -15,20 +15,20 @@ public static class CoverageRays
     private static readonly float GoldenAngle = MathF.PI * (3 - MathF.Sqrt(5));
 
     /// <param name="check">The check.</param>
-    /// <param name="from">Where the origin's region starts.</param>
-    /// <param name="to">Where it ends.</param>
-    public static IReadOnlyList<CoverageRay> For(CoverageCheck check, Vector3 from, Vector3 to)
+    /// <param name="origin">Where the rays start.</param>
+    /// <param name="axis">The direction the origin's region runs, which the aim is framed on.</param>
+    /// <param name="inset">How far back each ray starts behind the origin; it reaches as far past the origin as without.</param>
+    public static IReadOnlyList<CoverageRay> For(CoverageCheck check, Vector3 origin, Vector3 axis, float inset = 0)
     {
-        var frame = Frame.Of(Vector3.Normalize(to - from));
+        var frame = Frame.Of(Vector3.Normalize(axis));
         var aim = frame.Direction(check.Aim);
-        var origin = Vector3.Lerp(from, to, check.Origin.Along);
         var directions = check.Pattern switch
         {
             Cone cone => ConeDirections(frame, aim, cone),
             Fan fan => FanDirections(frame, aim, fan),
             _ => throw new NotSupportedException(check.Pattern.GetType().Name),
         };
-        return [.. directions.Select(d => new CoverageRay(origin, d, check.MinDistance, check.MaxDistance))];
+        return [.. directions.Select(d => new CoverageRay(origin - (d * inset), d, check.MinDistance, check.MaxDistance + inset))];
     }
 
     private static Vector3[] ConeDirections(Frame frame, Vector3 aim, Cone cone)

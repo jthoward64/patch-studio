@@ -1,0 +1,18 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Numerics;
+
+namespace PatchStudio.Core.Coverage;
+
+/// <summary>A region of scattered bones: rays start from each the skeleton has, framed upright, and along is ignored.</summary>
+/// <param name="Inset">How far back each ray starts behind its bone: a bone at the skin may sit just outside the cloth over it.</param>
+/// <param name="Bones">The bones, any of which a skeleton may lack.</param>
+public sealed record BoneSet(float Inset, params IReadOnlyList<string> Bones) : RegionOrigin
+{
+    public override RayOrigins? Locate(Func<string, Vector3?> bone, float along)
+    {
+        List<Vector3> points = [.. Bones.Select(bone).OfType<Vector3>()];
+        return points.Count > 0 ? new RayOrigins(points, Vector3.UnitZ, Inset) : null;
+    }
+}

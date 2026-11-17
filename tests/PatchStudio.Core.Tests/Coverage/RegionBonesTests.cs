@@ -26,8 +26,8 @@ public sealed class RegionBonesTests
     [Fact]
     public void BreastsListTheBonePairsBodySkeletonsUse()
     {
-        RegionBones.Of(GameCategory.Skyrim, BodyRegion.LeftBreast).ShouldBe([("NPC L Breast", "NPC L Breast01"), ("L Breast00", "L Breast03")]);
-        RegionBones.Of(GameCategory.Fallout4, BodyRegion.RightBreast).ShouldContain(("Breast_R_00", "Breast_R_02"));
+        RegionBones.Of(GameCategory.Skyrim, BodyRegion.LeftBreast).ShouldBe([new BonePair("NPC L Breast", "NPC L Breast01"), new BonePair("L Breast00", "L Breast03")]);
+        RegionBones.Of(GameCategory.Fallout4, BodyRegion.RightBreast).ShouldContain(new BonePair("Breast_R_00", "Breast_R_02"));
         RegionBones.OtherSide(GameCategory.Skyrim, BodyRegion.LeftBreast).ShouldBeNull();
     }
 

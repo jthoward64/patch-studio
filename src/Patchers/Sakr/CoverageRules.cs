@@ -40,9 +40,8 @@ internal static class CoverageRules
     private static readonly CoverageCheck BetweenThighs = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(180, -70), new Cone(10, 5), MaxDistance: 20);
     private static readonly CoverageCheck LeftHip = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(90, -10), new Cone(15, 5));
     private static readonly CoverageCheck RightHip = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(-90, -10), new Cone(15, 5));
-    private static readonly CoverageCheck Crotch = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -90), new Cone(15, 9), MaxDistance: 20);
-
-    // the male genitals sit forward of the female crotch: from their own bones, forward and down
+    // from each genital bone the skeleton has, or the pelvis without them; the male sit further forward
+    private static readonly CoverageCheck Crotch = new(new BodyPoint(BodyRegion.Vulva), new Aim(0, -60), new Cone(15, 9), MaxDistance: 20);
     private static readonly CoverageCheck MaleCrotch = new(new BodyPoint(BodyRegion.Groin), new Aim(0, -30), new Cone(20, 9), MaxDistance: 20);
 
     private static readonly Leg Left = new("left", BodyRegion.LeftThigh, BodyRegion.LeftCalf, -90);

@@ -35,7 +35,8 @@ public static class KeywordTraits
                     : new TraitInfo(m.EditorId, DisplayNames.FromEditorId(m.EditorId, m.Family.Prefix), m.EditorId, m.Family.Category, m.Family.ExclusiveGroup),
                 m.Keyword,
                 m.Family.RecordTypes,
-                m.Family.ExclusiveGroup is { } group ? [.. groups[group].Where(k => k != m.Keyword)] : [])),
+                m.Family.ExclusiveGroup is { } group ? [.. groups[group].Where(k => k != m.Keyword)] : [],
+                modlist)),
         ];
     }
 }

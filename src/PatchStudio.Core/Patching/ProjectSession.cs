@@ -36,7 +36,14 @@ public sealed class ProjectSession
     {
         _modlistId = project.ModlistId;
         Records = new RecordResolver(data, RecordKinds.For(data.Source.Release));
-        Modlist = new ModlistContext(data, Records.Catalog(Kind("Keyword")), () => new SessionCoverage(this));
+        var usage = new KeywordUsage(Records);
+        Modlist = new ModlistContext(data, Records.Catalog(Kind("Keyword")), () => new SessionCoverage(this), usage.On);
+        // read ahead, off the session's thread
+        _ = Task.Run(() =>
+        {
+            usage.On("Armor");
+            usage.On("Weapon");
+        });
         var races = Kind("Race");
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         Patchers = PatcherSessions.Open(patchers, Modlist);

@@ -39,6 +39,27 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
+    public void OffersAKeywordOnlyForTheRecordTypesThatCarryItUnlessNoneDo()
+    {
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
+        var torso = master.Keywords.AddNew("ma_Armor_Combat_Torso");
+        master.Keywords.AddNew("ma_Unused");
+        var armor = master.Armors.AddNew("CombatTorso");
+        armor.Keywords = [new Mutagen.Bethesda.Plugins.FormLink<Fallout4.IKeywordGetter>(torso.FormKey)];
+        var gun = master.Weapons.AddNew("Gun");
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+
+        var traits = BuiltPatchers.Open("vanilla", modlist).Traits;
+
+        bool Offered(string keyword, Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record) =>
+            traits.Single(t => t.Info.Name == keyword).AppliesTo(modlist.Context(record));
+        Offered("ma_Armor_Combat_Torso", armor).ShouldBeTrue();
+        Offered("ma_Armor_Combat_Torso", gun).ShouldBeFalse();
+        Offered("ma_Unused", armor).ShouldBeTrue();
+        Offered("ma_Unused", gun).ShouldBeTrue();
+    }
+
+    [Fact]
     public void ApplyingAKeywordReplacesTheOthersOfItsGroup()
     {
         var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);

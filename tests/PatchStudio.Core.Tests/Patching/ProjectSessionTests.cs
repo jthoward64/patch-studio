@@ -19,6 +19,34 @@ namespace PatchStudio.Core.Tests.Patching;
 public sealed class ProjectSessionTests
 {
     [Fact]
+    public void KnowsTheKeywordsEachRecordTypesWinningRecordsCarry()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var heavy = master.Keywords.AddNew("ArmorHeavy");
+        var dropped = master.Keywords.AddNew("Dropped");
+        var blade = master.Keywords.AddNew("WeapTypeSword");
+        var cuirass = master.Armors.AddNew("Cuirass");
+        cuirass.Keywords = [heavy.ToLink(), dropped.ToLink()];
+        master.Weapons.AddNew("Sword").Keywords = [blade.ToLink()];
+        var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
+        patch.Armors.GetOrAddAsOverride(cuirass).Keywords = [heavy.ToLink()];
+        foreach (var plugin in new[] { master, patch })
+        {
+            tree.Dir($"{mods}/{plugin.ModKey.Name}");
+            plugin.WriteToBinary(tree.Path($"{mods}/{plugin.ModKey.Name}/{plugin.ModKey.FileName}"));
+        }
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Patch.esp\n");
+
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n")), new Project(Guid.Empty, []), []);
+
+        session.Modlist.KeywordsUsedOn("Armor").ShouldBe([heavy.FormKey]);
+        session.Modlist.KeywordsUsedOn("Weapon").ShouldBe([blade.FormKey]);
+        session.Modlist.KeywordsUsedOn("Holotape").ShouldBeEmpty();
+    }
+
+    [Fact]
     public void AppliesPreviewsExportsAndUndoes()
     {
         using var tree = new TempTree();

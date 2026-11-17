@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Core.Records;
@@ -34,6 +35,14 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
         _keywords.LastOrDefault(k => string.Equals(k.Value, editorId, StringComparison.OrdinalIgnoreCase)) is { Value: not null } found ? found.Key : null;
 
     public string? KeywordEditorId(FormKey keyword) => _keywords.GetValueOrDefault(keyword);
+
+    // the last plugin to change a record wins it, as in the load order
+    public IReadOnlySet<FormKey> KeywordsUsedOn(string recordType) =>
+        plugins.SelectMany(p => p.EnumerateMajorRecords())
+            .Where(r => r.GetType().Name == recordType)
+            .GroupBy(r => r.FormKey)
+            .SelectMany(g => (g.Last() as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey) ?? [])
+            .ToHashSet();
 
     /// <summary>Text as a UTF-16 LE file with a byte order mark, as interface translations must be.</summary>
     public static byte[] Utf16(string text) => [.. System.Text.Encoding.Unicode.GetPreamble(), .. System.Text.Encoding.Unicode.GetBytes(text)];

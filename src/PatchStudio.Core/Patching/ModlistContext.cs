@@ -18,13 +18,16 @@ public sealed class ModlistContext : IModlistContext
     private readonly Dictionary<string, FormKey> _keywords;
     private readonly Dictionary<FormKey, string> _keywordIds;
     private readonly Lazy<ICoverage?> _coverage;
+    private readonly Func<string, IReadOnlySet<FormKey>>? _keywordsUsedOn;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="keywords">Every keyword record in the load order.</param>
     /// <param name="coverage">What of the body armor covers, made once a patcher first asks.</param>
-    public ModlistContext(GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null)
+    /// <param name="keywordsUsedOn">The keywords each record type's winning records carry.</param>
+    public ModlistContext(GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlySet<FormKey>>? keywordsUsedOn = null)
     {
         Data = data;
+        _keywordsUsedOn = keywordsUsedOn;
         _coverage = new Lazy<ICoverage?>(coverage ?? (() => null));
         LoadOrder = [.. data.LoadOrder.Active.Select(p => p.ModKey)];
         Language = GameLanguage.Name(data.Source);
@@ -41,6 +44,8 @@ public sealed class ModlistContext : IModlistContext
     public GameRelease Release => Data.Source.Release;
 
     public ICoverage? Coverage => _coverage.Value;
+
+    public IReadOnlySet<FormKey>? KeywordsUsedOn(string recordType) => _keywordsUsedOn?.Invoke(recordType);
 
     public GameData Data { get; }
 

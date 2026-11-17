@@ -47,4 +47,9 @@ public interface IModlistContext
 
     /// <summary>What of the body armor covers; null where the host offers no coverage.</summary>
     Coverage.ICoverage? Coverage => null;
+
+    /// <summary>The keywords the load order's winning records of a type carry, read once when first asked.</summary>
+    /// <param name="recordType">A record type's name, such as <c>Armor</c>.</param>
+    /// <returns>Null where the host does not offer it.</returns>
+    IReadOnlySet<FormKey>? KeywordsUsedOn(string recordType) => null;
 }

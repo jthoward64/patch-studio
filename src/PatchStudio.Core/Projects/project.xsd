@@ -3,7 +3,7 @@
 SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 SPDX-License-Identifier: GPL-3.0-only
 -->
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:patchstudio:types"
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:patchstudio:types" xmlns:p="urn:patchstudio:project"
            targetNamespace="urn:patchstudio:project" elementFormDefault="qualified">
   <xs:import namespace="urn:patchstudio:types"/>
 
@@ -15,8 +15,101 @@ SPDX-License-Identifier: GPL-3.0-only
             <xs:attribute name="id" type="t:Guid" use="required"/>
           </xs:complexType>
         </xs:element>
+        <xs:element name="actions">
+          <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+              <xs:element name="applyTrait" type="p:TraitAction"/>
+              <xs:element name="removeTrait" type="p:TraitAction"/>
+              <xs:element name="applyRecipe">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="record" type="p:Form" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                  <xs:attribute name="recipe" type="p:QualifiedName" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="addEdit" type="p:EditAction"/>
+              <xs:element name="removeEdit" type="p:EditAction"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
       </xs:sequence>
       <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
     </xs:complexType>
   </xs:element>
+
+  <xs:complexType name="TraitAction">
+    <xs:sequence>
+      <xs:element name="record" type="p:Form" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="trait" type="p:QualifiedName" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="EditAction">
+    <xs:choice>
+      <xs:element name="addKeyword" type="p:KeywordEdit"/>
+      <xs:element name="removeKeyword" type="p:KeywordEdit"/>
+      <xs:element name="setName">
+        <xs:complexType>
+          <xs:attribute name="target" type="p:Form" use="required"/>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addNameTag">
+        <xs:complexType>
+          <xs:attribute name="target" type="p:Form" use="required"/>
+          <xs:attribute name="position" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="Prefix"/>
+                <xs:enumeration value="Suffix"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="text" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="setField">
+        <xs:complexType>
+          <xs:attribute name="target" type="p:Form" use="required"/>
+          <xs:attribute name="field" type="xs:NCName" use="required"/>
+          <xs:attribute name="value" type="xs:double" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="distributeItem">
+        <xs:complexType>
+          <xs:attribute name="target" type="p:Form" use="required"/>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+          <xs:attribute name="level" type="xs:short" use="required"/>
+          <xs:attribute name="count" type="xs:short" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addToFormList">
+        <xs:complexType>
+          <xs:attribute name="target" type="p:Form" use="required"/>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="KeywordEdit">
+    <xs:attribute name="target" type="p:Form" use="required"/>
+    <xs:attribute name="keyword" type="p:Form"/>
+    <xs:attribute name="runtimeKeyword" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- a FormKey: local hex ID and plugin, 000801:Skyrim.esm -->
+  <xs:simpleType name="Form">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9A-Fa-f]{1,8}:.+\.(esm|esp|esl|ESM|ESP|ESL)"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- patcherId:name -->
+  <xs:simpleType name="QualifiedName">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[^:]+:.+"/>
+    </xs:restriction>
+  </xs:simpleType>
 </xs:schema>

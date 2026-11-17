@@ -87,7 +87,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         if (await ChooseModlist.Handle(new ModlistPickerViewModel(library)).ConfigureAwait(true) is { } modlist)
         {
-            Project = new ProjectViewModel(null, new Project(modlist.Id), readOnly: false, library);
+            Project = new ProjectViewModel(null, new Project(modlist.Id, []), readOnly: false, library);
         }
     }
 

@@ -3,6 +3,7 @@
 
 namespace PatchStudio.Core.Projects;
 
-/// <summary>What the user did to a modlist's items: the actions a project file stores.</summary>
+/// <summary>What the user did to a modlist's records: the actions a project file stores.</summary>
 /// <param name="ModlistId">The modlist the project patches.</param>
-public sealed record Project(Guid ModlistId);
+/// <param name="Actions">The user's actions, oldest first.</param>
+public sealed record Project(Guid ModlistId, IReadOnlyList<ProjectAction> Actions);

@@ -486,6 +486,12 @@
   <data name="PatcherDetails" xml:space="preserve">
     <value>{0} {1}, {2}</value>
   </data>
+  <data name="RecordsAllOutfits" xml:space="preserve">
+    <value>Any outfit</value>
+  </data>
+  <data name="RecordsOutfit" xml:space="preserve">
+    <value>Outfit</value>
+  </data>
   <data name="RecordsAllPlugins" xml:space="preserve">
     <value>All plugins</value>
   </data>

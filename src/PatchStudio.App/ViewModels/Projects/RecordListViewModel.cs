@@ -19,22 +19,27 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly SourceList<RecordRowViewModel> _rows = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, string?> _changes = _ => null;
+    private readonly Lazy<Task<IReadOnlyList<OutfitGroup>>> _outfits;
+    private IDisposable? _outfitChoices;
 
     /// <param name="kinds">The types to choose from.</param>
     /// <param name="initial">The type shown first.</param>
     /// <param name="read">Reads, or returns the cached, records of a type.</param>
     /// <param name="sameMeshes">The records of a type built from the same meshes as some of them.</param>
+    /// <param name="outfits">The outfits and what they list, read once.</param>
     public RecordListViewModel(
         IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read,
-        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlySet<FormKey>>> sameMeshes)
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlySet<FormKey>>> sameMeshes,
+        Func<Task<IReadOnlyList<OutfitGroup>>> outfits)
     {
         Kinds = kinds;
+        _outfits = new Lazy<Task<IReadOnlyList<OutfitGroup>>>(outfits);
         var meshes = this.WhenAnyValue(l => l.SameMeshesOnly)
             .Select(on => on && Kind is { } kind && SelectedRows.Count > 0
                 ? Observable.FromAsync(() => sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)])).Select(s => (IReadOnlySet<FormKey>?)s)
                 : Observable.Return<IReadOnlySet<FormKey>?>(null));
         var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
-            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), Observable.Switch(meshes), Matching);
+            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), Observable.Switch(meshes), Matching);
         _subscriptions.Add(_rows.Connect()
             .AutoRefresh(r => r.Changes)
             .Filter(filters)
@@ -115,6 +120,19 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     } = [];
 
     /// <summary>The plugin narrowed to; every plugin when null or its choice has none.</summary>
+    /// <summary>Every outfit that holds some of the listed records, after a choice of every record.</summary>
+    public IReadOnlyList<OutfitChoice> Outfits
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    public OutfitChoice? Outfit
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     public PluginChoice? Plugin
     {
         get;
@@ -148,14 +166,16 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public void Dispose()
     {
         _subscriptions.Dispose();
+        _outfitChoices?.Dispose();
         _rows.Dispose();
     }
 
-    private static Func<RecordRowViewModel, bool> Matching(string search, bool changedOnly, PluginChoice? plugin, IReadOnlySet<FormKey>? meshes) => row =>
+    private static Func<RecordRowViewModel, bool> Matching(string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes) => row =>
         (search.Length == 0 || row.Matches(search))
         && (meshes is null || meshes.Contains(row.Record.FormKey))
         && (!changedOnly || row.Changes is not null)
-        && (plugin?.Plugin is not { } only || row.Record.Origin == only);
+        && (plugin?.Plugin is not { } only || row.Record.Origin == only)
+        && (outfit?.Outfit is not { } group || group.Items.Contains(row.Record.FormKey));
 
     private void Show((RecordCatalog? Catalog, string? Error) result)
     {
@@ -171,6 +191,17 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                 .Select(g => new PluginChoice(g.Key, Formats.Format(Formats.RecordsPluginChoice, g.Key.FileName.String, g.Count()))),
         ];
         Plugin = all;
+        var anyOutfit = new OutfitChoice(null, Strings.RecordsAllOutfits);
+        Outfits = [anyOutfit];
+        Outfit = anyOutfit;
+        var listed = (result.Catalog?.Records ?? []).Select(r => r.FormKey).ToHashSet();
+        _outfitChoices?.Dispose();
+        _outfitChoices = Observable.FromAsync(() => _outfits.Value)
+            .Select(groups => groups.Select(g => (Group: g, Count: g.Items.Count(listed.Contains))).Where(g => g.Count > 0).ToList())
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(
+                groups => Outfits = [anyOutfit, .. groups.Select(g => new OutfitChoice(g.Group, Formats.Format(Formats.RecordsPluginChoice, g.Group.Label, g.Count)))],
+                e => Error = e.Message);
         SameMeshesOnly = false;
         _rows.Edit(rows =>
         {

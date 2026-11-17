@@ -11,6 +11,7 @@ using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Core.Records;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Patching;
@@ -97,6 +98,24 @@ public sealed class ProjectSessionTests
 
         shown.Select(p => (p.Name, p.Error)).ShouldBe([("Names", null), ("Broken", "bad")]);
         shown[0].Rows.ShouldBe([new PreviewRow("Name", "Cowl"), new PreviewRow("Hooded", "yes")]);
+    }
+
+    [Fact]
+    public void GroupsItemsByTheOutfitsThatListThem()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var boots = master.Armors.AddNew("Boots");
+        var hood = master.Armors.AddNew("Hood");
+        master.Outfits.AddNew("GuardOutfit").Items = [boots.ToLink<IOutfitTargetGetter>()];
+        master.Outfits.AddNew("EmptyOutfit").Items = [];
+        var session = Open(tree, master, new FakePatcher("t", []));
+
+        var group = Outfits.Of(session).ShouldHaveSingleItem();
+
+        group.Label.ShouldBe("GuardOutfit");
+        group.Items.ShouldBe([boots.FormKey]);
+        group.Items.ShouldNotContain(hood.FormKey);
     }
 
     // writes the master, opens it as the only plugin and reads its armors

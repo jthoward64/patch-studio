@@ -30,12 +30,20 @@ SPDX-License-Identifier: GPL-3.0-only
         <CheckBox DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" Margin="12,0,0,0" />
         <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsSameMeshes}" IsChecked="{Binding SameMeshesOnly}" Margin="12,0,0,0"
                       ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
-        <ComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" HorizontalAlignment="Stretch"
-                  AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:PluginChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
+        <Grid ColumnDefinitions="*,8,*">
+          <ComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:PluginChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <ComboBox Grid.Column="2" ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="{x:Static res:Strings.RecordsOutfit}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:OutfitChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </Grid>
       </DockPanel>
       <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Text="{Binding Status}" Opacity="0.7" />

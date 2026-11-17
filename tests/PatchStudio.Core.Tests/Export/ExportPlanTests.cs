@@ -33,6 +33,25 @@ public sealed class ExportPlanTests
     }
 
     [Fact]
+    public void KeepsARecordsNameEditsOnOneWriter()
+    {
+        var armor = FakeRecords.Armor("PlanName", "A");
+        var records = new Dictionary<FormKey, IRecordContext> { [armor.FormKey] = armor };
+        var tag = new AppliedEdit(new AddNameTag(armor.FormKey, NameTagPosition.Suffix, "[X]"), new ManualOrigin());
+        var keyword = new AppliedEdit(new AddKeyword(armor.FormKey, new RuntimeKeyword("K")), new ManualOrigin());
+        var name = new AppliedEdit(new SetName(armor.FormKey, "A:B"), new ManualOrigin());
+        var tagsOnly = new FakeWriter("skypatcher", e => e is AddNameTag or AddKeyword);
+        var anything = new FakeWriter("esp", _ => true);
+
+        var plan = ExportPlan.Make([tag, keyword, name], [tagsOnly, anything], records);
+
+        plan.Assignments.Select(a => a.Writer.Info.Id).ShouldBe(["skypatcher", "esp"]);
+        plan.Assignments[0].Edits.ShouldBe([keyword]);
+        plan.Assignments[1].Edits.ShouldBe([tag, name]);
+        plan.Unexpressed.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ReportsAWriterThatThrowsAndRunsTheRest()
     {
         var armor = FakeRecords.Armor("A", "A");

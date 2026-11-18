@@ -1,12 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
+using System.Reactive.Subjects;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.Previews;
 using PatchStudio.ViewModels.Projects;
+using ReactiveUI.Reactive;
 using Shouldly;
 
 namespace PatchStudio.Tests.Traits;
@@ -40,6 +47,47 @@ public sealed class SuggestionTests
             new ApplyTrait("vanilla:ArmorMaterialIronBanded", [cuirass.FormKey], "vanilla:suggest"),
         ], Actions.Comparer);
         project.Session!.Replay.Traits[cuirass.FormKey].Keys.Order().ShouldBe(["vanilla:ArmorCuirass", "vanilla:ArmorHeavy", "vanilla:ArmorMaterialIronBanded"]);
+    });
+
+    [Fact]
+    public Task SelectingOtherRecordsStopsWorkingOutSuggestionsForTheLastOnes() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        string[] first = ["First1", "First2", "First3", "First4"];
+        foreach (var id in first.Append("Second"))
+        {
+            armory.Armors.AddNew(id);
+        }
+        using var busy = new SemaphoreSlim(0);
+        using var release = new ManualResetEventSlim();
+        var asked = new ConcurrentQueue<string>();
+        var recipe = new FakeRecipe("gated", r =>
+        {
+            asked.Enqueue(r.EditorId!);
+            if (r.EditorId == "First1")
+            {
+                busy.Release();
+                release.Wait(TestContext.Current.CancellationToken);
+            }
+            return ["p:tag"];
+        });
+        var modlist = game.Write();
+        var session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [new FakePatcher("p", [new FakeTrait("tag", _ => [])], [recipe])]));
+        var armor = (await session.ConfigureAwait(true)).Records.Kinds.Single(k => k.Name == "Armor");
+        var rows = (await session.ConfigureAwait(true)).Records.Catalog(armor).Records.ToDictionary(r => r.EditorId!, r => new RecordRowViewModel(r, new Dictionary<int, string>()));
+        using var targets = new Subject<TraitsTarget>();
+        var act = ReactiveCommand.Create<IReadOnlyList<ProjectAction>>(_ => { });
+        using var tab = new TraitsTab("Traits", session, targets, act, new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<string?>(null)), _ => { });
+
+        targets.OnNext(new TraitsTarget(armor, [.. first.Select(id => rows[id])]));
+        (await busy.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBeTrue("the first selection's suggestions to start");
+        targets.OnNext(new TraitsTarget(armor, [rows["Second"]]));
+        await Ui.Until(() => asked.Contains("Second"), "the second selection's suggestions to start").ConfigureAwait(true);
+        release.Set();
+        await Ui.Until(() => tab.Traits.Suggestions.SelectMany(g => g.Rows).Any(r => r.Records == Formats.Format(Formats.SuggestionRecords, 1)), "the second selection's suggestion").ConfigureAwait(true);
+
+        asked.ShouldBe(["First1", "Second"], ignoreOrder: true);
     });
 
     private static List<string> Suggested(ProjectViewModel project) => [.. project.Traits!.Suggestions.SelectMany(g => g.Rows).Select(r => r.DisplayName)];

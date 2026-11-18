@@ -24,7 +24,7 @@ public sealed class SuggestionStatesTests
             sessions,
             r => r == iron.FormKey ? iron : steel);
 
-        var states = SuggestionStates.For(sessions, replay, [iron, steel]);
+        var states = SuggestionStates.For(sessions, replay, [iron, steel], TestContext.Current.CancellationToken);
 
         states.Select(s => (s.Trait.QualifiedName, string.Join(',', s.Records))).ShouldBe(
         [
@@ -32,5 +32,26 @@ public sealed class SuggestionStatesTests
             ("p:tag", steel.FormKey.ToString()),
         ]);
         states[0].Reason.ShouldBe("byName");
+    }
+
+    [Fact]
+    public void StopsBeforeTheNextRecordOnceCancelled()
+    {
+        var first = FakeRecords.Armor("CancelFirst", "Iron Helmet");
+        var second = FakeRecords.Armor("CancelSecond", "Iron Boots");
+        using var cancel = new CancellationTokenSource();
+        var asked = new List<string>();
+        var byName = new FakeRecipe("byName", r =>
+        {
+            asked.Add(r.EditorId!);
+            cancel.Cancel();
+            return ["p:tag"];
+        });
+        var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("tag", _ => [])], [byName])], null!);
+        var replay = ProjectReplay.Replay([], sessions, r => r == first.FormKey ? first : second);
+
+        Should.Throw<OperationCanceledException>(() => SuggestionStates.For(sessions, replay, [first, second], cancel.Token));
+
+        asked.ShouldBe(["CancelFirst"]);
     }
 }

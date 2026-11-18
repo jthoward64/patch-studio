@@ -21,7 +21,8 @@ public static class SuggestionStates
     /// <param name="sessions">The installed patchers.</param>
     /// <param name="replay">The Traits applied and suggestions dismissed.</param>
     /// <param name="records">The selected records, with runtime frameworks and the project's Edits applied.</param>
-    public static IReadOnlyList<SuggestionState> For(PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records)
+    /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
+    public static IReadOnlyList<SuggestionState> For(PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, CancellationToken cancel = default)
     {
         var states = new List<SuggestionState>();
         foreach (var recipe in sessions.Recipes)
@@ -30,6 +31,7 @@ public static class SuggestionStates
             var byTrait = new Dictionary<(string Trait, MaleFemaleGender? Sex), (SessionTrait Trait, List<FormKey> Records, string Reason)>();
             foreach (var record in records)
             {
+                cancel.ThrowIfCancellationRequested();
                 var applied = replay.Traits.GetValueOrDefault(record.FormKey) ?? new Dictionary<string, string?>();
                 var suggested = Untrusted.Try(() => recipe.Recipe.Suggest(record, replay.DismissedFor(record.FormKey)).ToList()) ?? [];
                 foreach (var suggestion in suggested)

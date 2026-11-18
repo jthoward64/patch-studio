@@ -35,8 +35,8 @@ public sealed class RealModlistSmokeTests
             var opened = clock.Elapsed;
             var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
             var records = session.Contexts(armor, session.Records.Catalog(armor).Records.Take(Batch));
-            var states = TraitStates.For(session.Patchers, session.Replay, records, session.Modlist, session.Baseline);
-            var suggestions = SuggestionStates.For(session.Patchers, session.Replay, TraitStates.Effective(session.Replay, records, session.Modlist, session.Baseline));
+            var states = TraitStates.For(session.Patchers, session.Replay, records, session.Modlist, session.Baseline, TestContext.Current.CancellationToken);
+            var suggestions = SuggestionStates.For(session.Patchers, session.Replay, TraitStates.Effective(session.Replay, records, session.Modlist, session.Baseline, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
             foreach (var record in records)
             {
                 session.Previews(record.FormKey);

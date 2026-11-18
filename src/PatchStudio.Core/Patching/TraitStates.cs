@@ -65,14 +65,17 @@ public static class TraitStates
     /// <param name="records">The selected records, as the load order leaves them.</param>
     /// <param name="modlist">Resolves keywords named by editor ID.</param>
     /// <param name="baseline">What runtime frameworks do to a record, before the project's Edits.</param>
+    /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static IReadOnlyList<TraitState> For(
-        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline)
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
+        CancellationToken cancel = default)
     {
-        var effective = Effective(replay, records, modlist, baseline);
+        var effective = Effective(replay, records, modlist, baseline, cancel);
         var original = records.ToDictionary(r => r.FormKey);
         var states = new List<TraitState>();
         foreach (var trait in sessions.Traits)
         {
+            cancel.ThrowIfCancellationRequested();
             var applicable = effective.Where(r => Untrusted.Try(() => trait.Trait.AppliesTo(r) ? r : null) is not null).ToList();
             if (applicable.Count > 0)
             {
@@ -96,10 +99,11 @@ public static class TraitStates
 
     /// <summary>The records as runtime frameworks and then the project's Edits leave them.</summary>
     public static IReadOnlyList<IRecordContext> Effective(
-        ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline)
+        ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
+        CancellationToken cancel = default)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
         // runtime layers evaluate each record on its own, so large selections spread across cores
-        return [.. records.AsParallel().AsOrdered().Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, baseline(r).Select(e => e.Edit).Concat(edits[r.FormKey])), modlist))];
+        return [.. records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, baseline(r).Select(e => e.Edit).Concat(edits[r.FormKey])), modlist))];
     }
 }

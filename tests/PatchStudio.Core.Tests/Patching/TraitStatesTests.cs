@@ -22,7 +22,7 @@ public sealed class TraitStatesTests
         var sessions = PatcherSessions.Open([new FakePatcher("p", [everywhere, throws])], null!);
         var replay = ProjectReplay.Replay([new ApplyTrait("p:everywhere", [a.FormKey])], sessions, r => r == a.FormKey ? a : b);
 
-        var state = TraitStates.For(sessions, replay, [a, b], null!, _ => []).ShouldHaveSingleItem();
+        var state = TraitStates.For(sessions, replay, [a, b], null!, _ => [], TestContext.Current.CancellationToken).ShouldHaveSingleItem();
 
         state.Trait.QualifiedName.ShouldBe("p:everywhere");
         state.Records.ShouldBe([a.FormKey, b.FormKey]);
@@ -40,7 +40,7 @@ public sealed class TraitStatesTests
         var sessions = PatcherSessions.Open([new FakePatcher("p", [new KeywordFake("pistol", pistol, rifle), new KeywordFake("rifle", rifle, pistol)])], null!);
         var replay = ProjectReplay.Replay([new ApplyTrait("p:rifle", [gun.FormKey])], sessions, _ => gun);
 
-        var states = TraitStates.For(sessions, replay, [gun], null!, _ => []).ToDictionary(s => s.Trait.QualifiedName);
+        var states = TraitStates.For(sessions, replay, [gun], null!, _ => [], TestContext.Current.CancellationToken).ToDictionary(s => s.Trait.QualifiedName);
 
         (states["p:pistol"].OriginalOn.Count, states["p:pistol"].Present, states["p:pistol"].Replaced).ShouldBe((1, 0, true));
         (states["p:rifle"].OriginalOn.Count, states["p:rifle"].Present, states["p:rifle"].Replaced).ShouldBe((0, 1, false));

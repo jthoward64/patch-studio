@@ -39,14 +39,14 @@ internal sealed class TraitsTab : IDisposable
         Traits = new TraitsViewModel(step => act.Execute(step).Subscribe(), icons, new RecordFieldsViewModel(ManualAsync, ClearEditsAsync));
         var shared = targets.Publish().RefCount();
         // suggestions can take seconds on records not seen before, so the Traits show without waiting for them
-        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(() => SelectionAsync(t)).Select(s => (Target: t, Selection: s))))
+        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(cancel => SelectionAsync(t, cancel)).Select(s => (Target: t, Selection: s))))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(s =>
             {
                 _shown = s.Target;
                 Traits.Show(s.Selection, s.Target.Rows.Count);
             }, e => problems([e.Message])));
-        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(() => SuggestionsAsync(t))))
+        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(cancel => SuggestionsAsync(t, cancel))))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(s => Traits.ShowSuggestions(s.Records, s.Suggestions), e => problems([e.Message])));
     }
@@ -61,7 +61,7 @@ internal sealed class TraitsTab : IDisposable
         Traits.Dispose();
     }
 
-    private async Task<TraitSelection> SelectionAsync(TraitsTarget target)
+    private async Task<TraitSelection> SelectionAsync(TraitsTarget target, CancellationToken cancel)
     {
         if (target is not { Kind: { } kind, Rows.Count: > 0 })
         {
@@ -73,12 +73,12 @@ internal sealed class TraitsTab : IDisposable
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
             var replay = session.Replay;
             return new TraitSelection(
-                TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline), session.Patchers.Layouts, records,
+                TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records,
                 ManualEdits.State(records, replay, session.Modlist.Release));
-        }).ConfigureAwait(false);
+        }, cancel).ConfigureAwait(false);
     }
 
-    private async Task<(IReadOnlyList<FormKey> Records, IReadOnlyList<SuggestionState> Suggestions)> SuggestionsAsync(TraitsTarget target)
+    private async Task<(IReadOnlyList<FormKey> Records, IReadOnlyList<SuggestionState> Suggestions)> SuggestionsAsync(TraitsTarget target, CancellationToken cancel)
     {
         if (target is not { Kind: { } kind, Rows.Count: > 0 })
         {
@@ -90,8 +90,8 @@ internal sealed class TraitsTab : IDisposable
             var replay = session.Replay;
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
             return ((IReadOnlyList<FormKey>)[.. records.Select(r => r.FormKey)],
-                SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline)));
-        }).ConfigureAwait(false);
+                SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline, cancel), cancel));
+        }, cancel).ConfigureAwait(false);
     }
 
     private async Task<int> ManualAsync(ManualChange change)

@@ -18,6 +18,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly HashSet<ModKey> _active;
     private readonly Dictionary<string, FormKey> _keywords;
     private readonly Dictionary<FormKey, string> _keywordIds;
+    private readonly Dictionary<FormKey, string> _keywordTypes;
     private readonly Lazy<ICoverage?> _coverage;
     private readonly Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? _keywordsUsedOn;
     private readonly EffectKeywords? _effects;
@@ -43,6 +44,7 @@ public sealed class ModlistContext : IModlistContext
         _active = [.. LoadOrder];
         _keywords = [with(StringComparer.OrdinalIgnoreCase)];
         _keywordIds = [];
+        _keywordTypes = keywords.Records.Where(k => k.Type is not null).ToDictionary(k => k.FormKey, k => k.Type!);
         foreach (var keyword in keywords.Records.Where(k => k.EditorId is not null))
         {
             _keywords[keyword.EditorId!] = keyword.FormKey;
@@ -71,6 +73,8 @@ public sealed class ModlistContext : IModlistContext
     public FormKey? FindKeyword(string editorId) => _keywords.TryGetValue(editorId, out var keyword) ? keyword : null;
 
     public string? KeywordEditorId(FormKey keyword) => _keywordIds.GetValueOrDefault(keyword);
+
+    public string? KeywordType(FormKey keyword) => _keywordTypes.GetValueOrDefault(keyword);
 
     public IEnumerable<FormKey> Keywords => _keywordIds.Keys;
 

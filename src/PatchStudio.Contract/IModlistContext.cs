@@ -56,6 +56,9 @@ public interface IModlistContext
     /// <returns>Null where the host does not offer it or cannot read the type's records.</returns>
     IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => null;
 
+    /// <summary>A Fallout 4 keyword's type as the game names it, such as <c>ModAssociation</c>; null for one without a type, and where the host cannot tell.</summary>
+    string? KeywordType(FormKey keyword) => null;
+
     /// <summary>The game's own plugins: its implicit masters and the Creation Club plugins it lists; null where the host cannot tell.</summary>
     IReadOnlySet<ModKey>? GamePlugins => null;
 

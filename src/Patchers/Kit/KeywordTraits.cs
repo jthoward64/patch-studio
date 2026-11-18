@@ -19,7 +19,7 @@ public static class KeywordTraits
         foreach (var keyword in modlist.Keywords.Where(k => defines(k.ModKey)))
         {
             var editorId = FormRefs.UniqueEditorId(modlist, keyword);
-            var order = editorId is null ? -1 : families.Index().FirstOrDefault(f => f.Item.Contains(editorId, keyword.ModKey), (-1, null!)).Index;
+            var order = editorId is null ? -1 : families.Index().FirstOrDefault(f => f.Item.Contains(editorId, keyword.ModKey, modlist.KeywordType(keyword)), (-1, null!)).Index;
             if (order >= 0)
             {
                 members.Add((order, families[order], editorId!, keyword));

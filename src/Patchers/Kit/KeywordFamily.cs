@@ -15,7 +15,8 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Plugins">The plugins that define the family's keywords, when not any plugin.</param>
 /// <param name="Notes">Names and descriptions for keywords whose editor IDs do not explain them, by editor ID.</param>
 /// <param name="Group">The Traits' <see cref="Contract.TraitInfo.Group"/>.</param>
-/// <param name="CreationClub">Also matches the prefix after a Creation Club tag such as <c>ccBGSSSE025_</c>.</param>
+/// <param name="OfficialTag">Also matches the prefix after an official content tag, a Creation Club one such as <c>ccBGSSSE025_</c> or a DLC one such as <c>DLC04_</c>.</param>
+/// <param name="KeywordType">Contains the keywords of this Fallout 4 keyword type, whatever their editor IDs; the prefix only shortens display names.</param>
 public sealed partial record KeywordFamily(
     string Category,
     string Prefix,
@@ -25,18 +26,20 @@ public sealed partial record KeywordFamily(
     IReadOnlySet<string>? Plugins = null,
     IReadOnlyDictionary<string, KeywordNote>? Notes = null,
     string? Group = null,
-    bool CreationClub = false)
+    bool OfficialTag = false,
+    string? KeywordType = null)
 {
-    public bool Contains(string editorId, ModKey plugin) =>
-        Stem(editorId) is var stem
-        && stem.StartsWith(Prefix, StringComparison.Ordinal)
-        && stem.Length > Prefix.Length
+    /// <param name="editorId">The keyword's editor ID.</param>
+    /// <param name="plugin">The plugin defining it.</param>
+    /// <param name="keywordType">Its Fallout 4 keyword type; null for none.</param>
+    public bool Contains(string editorId, ModKey plugin, string? keywordType = null) =>
+        (KeywordType is null ? Stem(editorId) is var stem && stem.StartsWith(Prefix, StringComparison.Ordinal) && stem.Length > Prefix.Length : keywordType == KeywordType)
         && (Only?.Contains(editorId) ?? true)
         && (Plugins?.Contains(plugin.FileName.String) ?? true);
 
-    /// <summary>The part of an editor ID the prefix starts: past a Creation Club tag when the family allows one.</summary>
-    public string Stem(string editorId) => CreationClub && CreationClubTag().Match(editorId) is { Success: true } tag ? editorId[tag.Length..] : editorId;
+    /// <summary>The part of an editor ID the prefix starts: past an official content tag when the family allows one.</summary>
+    public string Stem(string editorId) => OfficialTag && OfficialContentTag().Match(editorId) is { Success: true } tag ? editorId[tag.Length..] : editorId;
 
-    [GeneratedRegex("^cc[A-Za-z0-9]*_")]
-    private static partial Regex CreationClubTag();
+    [GeneratedRegex("^(cc[A-Za-z0-9]*|DLC[0-9]*)_")]
+    private static partial Regex OfficialContentTag();
 }

@@ -54,7 +54,12 @@ internal sealed class Fallout4RecordReader : IRecordReader
     public IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record) =>
         record is IFormListGetter list ? [.. list.Items.Select(i => i.FormKey)] : [];
 
-    public string? Type(IMajorRecordGetter record) => record is IWeaponGetter weapon ? ItemTypes.Name(weapon.AnimationType) : null;
+    public string? Type(IMajorRecordGetter record) => record switch
+    {
+        IWeaponGetter weapon => ItemTypes.Name(weapon.AnimationType),
+        IKeywordGetter keyword => keyword.Type?.ToString(),
+        _ => null,
+    };
 
     public IReadOnlyList<FormKey> Addons(IMajorRecordGetter record) =>
         record is IArmorGetter armor ? [.. armor.Armatures.Select(a => a.ArmorAddon.FormKey)] : [];

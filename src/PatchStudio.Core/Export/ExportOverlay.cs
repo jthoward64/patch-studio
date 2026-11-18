@@ -33,6 +33,8 @@ internal sealed class ExportOverlay(IModlistContext modlist, string folder, IEnu
 
     public string? KeywordEditorId(FormKey keyword) => modlist.KeywordEditorId(keyword);
 
+    public string? KeywordType(FormKey keyword) => modlist.KeywordType(keyword);
+
     public bool? IsRecordType(FormKey form, string recordType) => modlist.IsRecordType(form, recordType);
 
     public IReadOnlySet<ModKey>? GamePlugins => modlist.GamePlugins;

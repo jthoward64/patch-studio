@@ -96,6 +96,7 @@ public sealed class VanillaPatcherTests
         var suit = mod.Armors.AddNew("Suit");
         suit.Keywords = [gun.ToLink(), borrowed.ToLink()];
         mod.Weapons.AddNew("Rifle").Keywords = [borrowed.ToLink()];
+        ModAssociations(master);
         var modlist = new TestModlist(GameRelease.Fallout4, master, mod);
 
         var traits = BuiltPatchers.Open("vanilla", modlist).Traits.ToDictionary(t => t.Info.Name);
@@ -121,6 +122,7 @@ public sealed class VanillaPatcherTests
         {
             master.Keywords.AddNew($"ma_Mod{i}");
         }
+        ModAssociations(master);
 
         var root = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.Fallout4, master)).Layout.ShouldBeOfType<TraitSection>();
 
@@ -208,15 +210,25 @@ public sealed class VanillaPatcherTests
         var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
         master.Keywords.AddNew("ObjectTypeArmor");
         master.Keywords.AddNew("dn_HasBarrel_Long");
+        master.Keywords.AddNew("DLC04_dn_armor_Disciples");
+        master.Keywords.AddNew("ccBGSFO4046_dn_TesCan");
         master.Keywords.AddNew("ma_armor_Leather_Arm");
+        master.Keywords.AddNew("DLC04_ma_HandmadeAssaultRifle");
+        master.Keywords.AddNew("cc_ma_Pipboy");
+        ModAssociations(master);
+        master.Keywords.AddNew("ma_Untyped");
 
         var session = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.Fallout4, master));
 
-        session.Traits.Select(t => (t.Info.DisplayName, t.Info.Category)).ShouldBe(
+        session.Traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category)).ShouldBe(
         [
-            ("Armor", "Object type"),
-            ("Armor Leather Arm", "Mod association"),
-            ("Has Barrel Long", "Instance naming"),
+            ("ObjectTypeArmor", "Armor", "Object type"),
+            ("DLC04_ma_HandmadeAssaultRifle", "Handmade Assault Rifle", "Mod association"),
+            ("cc_ma_Pipboy", "Pipboy", "Mod association"),
+            ("ma_armor_Leather_Arm", "Armor Leather Arm", "Mod association"),
+            ("DLC04_dn_armor_Disciples", "Armor Disciples", "Instance naming"),
+            ("ccBGSFO4046_dn_TesCan", "Tes Can", "Instance naming"),
+            ("dn_HasBarrel_Long", "Has Barrel Long", "Instance naming"),
         ]);
     }
 
@@ -287,5 +299,14 @@ public sealed class VanillaPatcherTests
         recipe.TraitsFor(modlist.Context(ring)).ShouldBeEmpty();
         recipe.TraitsFor(modlist.Context(pistol)).ShouldBe(["vanilla:ObjectTypeWeapon"]);
         recipe.TraitsFor(modlist.Context(hidden)).ShouldBeEmpty();
+    }
+
+    // the type every Fallout 4 mod association keyword carries
+    private static void ModAssociations(Fallout4.Fallout4Mod mod)
+    {
+        foreach (var keyword in mod.Keywords.Where(k => k.EditorID!.Contains("ma_", StringComparison.Ordinal)))
+        {
+            keyword.Type = Fallout4.Keyword.TypeEnum.ModAssociation;
+        }
     }
 }

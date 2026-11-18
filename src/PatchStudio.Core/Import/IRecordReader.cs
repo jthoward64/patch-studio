@@ -25,7 +25,7 @@ internal interface IRecordReader
     /// <summary>A form list's forms; empty for other records.</summary>
     IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record);
 
-    /// <summary>An armor's or weapon's type, as <see cref="Records.ItemTypes"/> names it; null for other records.</summary>
+    /// <summary>An armor's or weapon's type, as <see cref="Records.ItemTypes"/> names it, or a Fallout 4 keyword's type; null for other records.</summary>
     string? Type(IMajorRecordGetter record);
 
     /// <summary>An armor's addons; empty for other records.</summary>

@@ -71,6 +71,8 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
     public IEnumerable<string> FilesUnder(string folder) =>
         Files.Keys.Concat(Binary.Keys).Where(p => p.StartsWith(Normalize(folder).Trim('/') is { Length: > 0 } f ? f + "/" : "", StringComparison.OrdinalIgnoreCase));
 
+    public string? KeywordType(FormKey keyword) => (Winner(keyword) as Mutagen.Bethesda.Fallout4.IKeywordGetter)?.Type?.ToString();
+
     public bool? IsRecordType(FormKey form, string recordType) => Winner(form)?.GetType().Name == recordType;
 
     public IRecordContext Context(IMajorRecordGetter record) =>

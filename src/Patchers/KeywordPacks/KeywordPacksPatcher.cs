@@ -7,7 +7,7 @@ using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.KeywordPacks;
 
-/// <summary>Keywords that frameworks and resource mods define, offered when those mods are installed.</summary>
+/// <summary>Keywords that frameworks and resource mods define, and Equipment and Crafting Overhaul's entry point, offered when those mods are installed.</summary>
 public sealed class KeywordPacksPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("packs", "Keyword packs", new Version(1, 0), HostContract.Version);
@@ -20,6 +20,11 @@ public sealed class KeywordPacksPatcher : IPatcher
             GameCategory.Fallout4 => Fallout4Packs.All,
             _ => null,
         };
-        return families is null ? null : new PatcherSession(KeywordTraits.Build(modlist, families, _ => true));
+        if (families is null)
+        {
+            return null;
+        }
+        IReadOnlyList<ITrait> keywords = KeywordTraits.Build(modlist, families, _ => true);
+        return new PatcherSession(modlist.Release.ToCategory() == GameCategory.Fallout4 && EcoEntryPoint.For(modlist) is { } eco ? [.. keywords, eco] : keywords);
     }
 }

@@ -30,8 +30,9 @@ public sealed class InventoryInjectorPatcher : IPatcher
         // other mods ship the rules, so tagging items for them is worth doing without the framework; there is no menu to preview
         var files = RuleFiles.Load(modlist);
         var traits = RuleTraits.Build(files.Rules, modlist, missing.Length > 0 ? Openings.Listed(missing) : null);
-        return missing.Length == 0 ? PatcherOpening.Opened(new PatcherSession(traits, previews: [new InjectorPreview(modlist, files)]))
-            : traits.Count > 0 ? PatcherOpening.Opened(new PatcherSession(traits))
+        var layout = RuleTraits.Layout(traits);
+        return missing.Length == 0 ? PatcherOpening.Opened(new PatcherSession(traits, previews: [new InjectorPreview(modlist, files)], layout: layout))
+            : traits.Count > 0 ? PatcherOpening.Opened(new PatcherSession(traits, layout: layout))
             : Openings.Needs(missing);
     }
 }

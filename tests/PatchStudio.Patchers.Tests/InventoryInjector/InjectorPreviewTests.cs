@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Layout;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.InventoryInjector;
@@ -107,6 +108,22 @@ public sealed class InjectorPreviewTests
         trait.Info.DisplayName.ShouldBe("Circlet (ClothingCirclet)");
         var hat = _first.Armors.AddNew("Hat");
         trait.Expand(modlist.Context(hat)).ShouldBe([new Edit(hat.FormKey, new AddKeyword(new KeywordForm(circlet.FormKey)))]);
+    }
+
+    [Fact]
+    public void LaysOutTraitsBySubsectionOfWhatTheirRulesShowWithLongOnesAsLists()
+    {
+        var types = Enumerable.Range(0, 9).Select(i => _first.Keywords.AddNew($"Type{i}").EditorID!).ToList();
+        string[] materials = [_first.Keywords.AddNew("Mat0").EditorID!, _first.Keywords.AddNew("Mat1").EditorID!];
+        var modlist = Modlist();
+        var rules = types.Select(t => $$"""{ "match": { "formType": "Armor", "keywords": "{{t}}" }, "assign": { "subTypeDisplay": "{{t}}" } }""")
+            .Concat(materials.Select(m => $$"""{ "match": { "formType": "Armor", "keywords": "{{m}}" }, "assign": { "materialDisplay": "{{m}}" } }"""));
+        modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = $$"""{ "rules": [ {{string.Join(",", rules)}} ] }""";
+
+        var layout = BuiltPatchers.Open("inventoryinjector", modlist).Layout.ShouldBeOfType<TraitSection>();
+
+        layout.Children.Select(c => (c.GetType().Name, c.Name)).ShouldBe([(nameof(TraitList), "Item type"), (nameof(TraitCheckboxes), "Material")]);
+        layout.Children.SelectMany(TraitLayouts.Traits).ShouldBe([.. types, .. materials]);
     }
 
     [Fact]

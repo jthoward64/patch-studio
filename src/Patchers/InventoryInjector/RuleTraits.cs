@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Contract.Layout;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
@@ -10,6 +11,14 @@ namespace PatchStudio.Patchers.InventoryInjector;
 /// <summary>A Trait for each keyword a rule matches on alone, for armor or weapons: adding the keyword makes the rule apply.</summary>
 internal static class RuleTraits
 {
+    // what a rule shows in the menu, which names its Trait and the subsection it is listed in, most telling first
+    private static readonly (string Key, string Category)[] Shown =
+        [("subTypeDisplay", "Item type"), ("materialDisplay", "Material"), ("weightClassDisplay", "Weight class"), ("iconLabel", "Icon")];
+
+    /// <summary>A subsection for each thing the rules show, in the order of <see cref="Shown"/>, the long ones as lists.</summary>
+    public static TraitNode Layout(IEnumerable<ITrait> traits) =>
+        KeywordLayout.Build(traits.OrderBy(t => Array.FindIndex(Shown, s => s.Category == t.Info.Category) is var i and >= 0 ? i : Shown.Length));
+
     /// <param name="rules">The installed mods' rules.</param>
     /// <param name="modlist">Where the keywords they match are found.</param>
     /// <param name="missing">What of the framework the load order lacks, by name; null when it has it all.</param>
@@ -33,13 +42,12 @@ internal static class RuleTraits
             {
                 continue;
             }
-            var shows = rule.Data.GetValueOrDefault("subTypeDisplay") ?? rule.Data.GetValueOrDefault("materialDisplay")
-                ?? rule.Data.GetValueOrDefault("weightClassDisplay") ?? rule.Data.GetValueOrDefault("iconLabel");
+            var (category, shows) = Shown.Select(s => (s.Category, Value: rule.Data.GetValueOrDefault(s.Key))).FirstOrDefault(s => s.Value is not null, ("Other", null));
             var info = new TraitInfo(
                 keyword.Keyword,
                 shows is string text ? $"{text} ({keyword.Keyword})" : keyword.Keyword,
                 $"Adds {keyword.Keyword}, which {rule.Name} matches.",
-                "InventoryInjector",
+                category,
                 Missing: missing);
             traits[keyword.Keyword] = new KeywordTrait(info, new KeywordForm(form), types, []);
         }

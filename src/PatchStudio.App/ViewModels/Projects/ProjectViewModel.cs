@@ -115,6 +115,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _icons = icons;
             CurrentTraits = _traits;
             References = new ReferencesViewModel(ReferenceRowsAsync, ChangeReferencesAsync, BasesAsync, KeepReferences);
+            _subscriptions.Add(References);
             _subscriptions.Add(Observable.Switch(this.WhenAnyValue(p => p.CurrentTraits).Select(tab => tab?.ShownTargets ?? Observable.Return(new TraitsTarget(null, []))))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(References.Show));

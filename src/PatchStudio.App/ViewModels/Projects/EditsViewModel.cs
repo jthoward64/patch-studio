@@ -33,13 +33,13 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         (_session, _act) = (session, act);
         var wanted = targets.CombineLatest(shown).Where(t => t.Second).Select(t => t.First);
         _subscriptions.Add(wanted.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Status = Strings.EditsWorking));
-        _subscriptions.Add(Observable.Switch(wanted.Select(target => Observable.FromAsync(cancel => RowsAsync(session, target, cancel)).Select(rows => (target, rows))))
+        _subscriptions.Add(wanted.Latest((target, cancel) => RowsAsync(session, target, cancel))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(r =>
+            .Subscribe(a =>
             {
-                (Rows, SelectedRows, Message) = (r.rows, [], null);
-                Status = r.rows.Count > 0 ? null : r.target.Rows.Count == 0 ? Strings.EditsNoRecords : Strings.EditsNone;
-            }, e => problems([e.Message])));
+                (Rows, SelectedRows, Message) = (a.Result ?? [], [], null);
+                Status = a.Error?.Message ?? (Rows.Count > 0 ? null : a.Request.Rows.Count == 0 ? Strings.EditsNoRecords : Strings.EditsNone);
+            }));
         var manual = this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.IsManual));
         Remove = ReactiveCommand.CreateFromObservable(() => act.Execute(ManualEdits.TakeBack(SelectedRows.Where(r => r.IsManual).Select(r => r.Made))), manual);
         Edit = ReactiveCommand.CreateFromTask(() => EditAsync(SelectedRows), this.WhenAnyValue(e => e.SelectedRows).Select(rows => Shared(rows) is not null));

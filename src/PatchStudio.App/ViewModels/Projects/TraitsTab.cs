@@ -46,7 +46,7 @@ internal sealed class TraitsTab : IDisposable
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync);
         Traits = new TraitsViewModel(step => act.Execute(step).Subscribe(), icons, _record);
         Document = new TraitsDocumentViewModel(
-            Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, problems));
+            Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown));
         var shared = targets.Select((target, index) => (Target: target, Number: index + 1)).Publish();
         _subscriptions.Add(shared.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(t =>
         {
@@ -54,23 +54,38 @@ internal sealed class TraitsTab : IDisposable
             ShowWorking();
         }));
         // suggestions can take seconds on records not seen before, so the Traits show without waiting for them
-        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(cancel => SelectionAsync(t.Target, cancel)).Select(s => (t.Target, t.Number, Selection: s))))
+        _subscriptions.Add(shared.Latest((t, cancel) => SelectionAsync(t.Target, cancel))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(s =>
+            .Subscribe(a =>
             {
-                (_shown, _traitsFor) = (s.Target, s.Number);
-                _shownTargets.OnNext(s.Target);
-                Traits.Show(s.Selection, s.Target.Rows.Count);
+                _traitsFor = a.Request.Number;
+                if (a.Error is { } error)
+                {
+                    problems([error.Message]);
+                }
+                else
+                {
+                    _shown = a.Request.Target;
+                    _shownTargets.OnNext(a.Request.Target);
+                    Traits.Show(a.Result!, a.Request.Target.Rows.Count);
+                }
                 ShowWorking();
-            }, e => problems([e.Message])));
-        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(cancel => SuggestionsAsync(t.Target, cancel)).Select(s => (t.Number, s.Records, s.Suggestions))))
+            }));
+        _subscriptions.Add(shared.Latest((t, cancel) => SuggestionsAsync(t.Target, cancel))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(s =>
+            .Subscribe(a =>
             {
-                _suggestionsFor = s.Number;
-                Traits.ShowSuggestions(s.Records, s.Suggestions);
+                _suggestionsFor = a.Request.Number;
+                if (a.Error is { } error)
+                {
+                    problems([error.Message]);
+                }
+                else
+                {
+                    Traits.ShowSuggestions(a.Result.Records, a.Result.Suggestions);
+                }
                 ShowWorking();
-            }, e => problems([e.Message])));
+            }));
         // connected once every subscriber is on, so a target sent on subscribing reaches them all
         _subscriptions.Add(shared.Connect());
     }

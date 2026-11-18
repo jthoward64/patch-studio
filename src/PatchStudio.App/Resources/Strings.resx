@@ -363,6 +363,9 @@
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Given in game by {0}, {1}</value>
   </data>
+  <data name="TraitsLocked" xml:space="preserve">
+    <value>The records already have this from the load order, so the project can't remove it</value>
+  </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>Given in game by {0}, {1}, from {2}</value>
   </data>

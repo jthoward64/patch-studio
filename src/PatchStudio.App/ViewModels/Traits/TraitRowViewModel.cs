@@ -42,8 +42,8 @@ internal sealed class TraitRowViewModel : ReactiveObject
 
     public string? Description => State.Trait.Trait.Info.Description;
 
-    /// <summary>Its description, then the runtime rules that give it to the records in game.</summary>
-    public string? Tip => string.Join('\n', new[] { Description, GivenBy }.OfType<string>()) is { Length: > 0 } tip ? tip : null;
+    /// <summary>Its description, the runtime rules that give it to the records in game, then why it cannot be unchecked.</summary>
+    public string? Tip => string.Join('\n', new[] { Description, GivenBy, Locked }.OfType<string>()) is { Length: > 0 } tip ? tip : null;
 
     private string? GivenBy => State.GivenBy switch
     {
@@ -52,6 +52,8 @@ internal sealed class TraitRowViewModel : ReactiveObject
         [var rule] => Formats.Format(Formats.TraitsGivenBy, rule.Framework, rule.Rule),
         var rules => Formats.Format(Formats.TraitsGivenByMany, rules.Count),
     };
+
+    private string? Locked => State.Toggle() is null ? Strings.TraitsLocked : null;
 
     /// <summary>True when all the selected records it applies to have what it gives, null when some do.</summary>
     public bool? IsChecked => State.PresentOnAll ? true : State.PresentOnNone ? false : null;

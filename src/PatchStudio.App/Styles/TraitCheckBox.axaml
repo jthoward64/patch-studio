@@ -17,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-only AND MIT
     <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxDefaultBorderBrush}" />
     <Setter Property="CornerRadius" Value="{DynamicResource CheckBoxBoxCornerRadius}" />
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
     <Setter Property="Template">
       <ControlTemplate TargetType="CheckBox">
         <Grid ColumnDefinitions="Auto,*" Background="{TemplateBinding Background}">

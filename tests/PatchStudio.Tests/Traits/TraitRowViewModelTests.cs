@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using System.Reactive.Linq;
 using PatchStudio.Contract;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
@@ -29,6 +30,20 @@ public sealed class TraitRowViewModelTests
         return Task.CompletedTask;
     });
 
-    private static TraitRowViewModel Row(params RuntimeOrigin[] givenBy) =>
-        new(new TraitState(Trait, [], new HashSet<FormKey>(), new HashSet<FormKey>(), new HashSet<FormKey>(), GivenBy: givenBy), _ => { });
+    [Fact]
+    public Task TheTipSaysWhenTheLoadOrderAloneGivesTheTraitSoItCannotBeUnchecked() => Headless.Run(() =>
+    {
+        var locked = Row([], [Record]);
+        locked.Toggle.CanExecute.FirstAsync().Wait().ShouldBeFalse();
+        locked.Tip.ShouldBe(Strings.TraitsLocked);
+        Row([Record], [Record]).Tip.ShouldBeNull();
+        return Task.CompletedTask;
+    });
+
+    private static readonly FormKey Record = FormKey.Factory("000800:Test.esp");
+
+    private static TraitRowViewModel Row(params RuntimeOrigin[] givenBy) => Row([], [], givenBy);
+
+    private static TraitRowViewModel Row(HashSet<FormKey> applied, HashSet<FormKey> present, params RuntimeOrigin[] givenBy) =>
+        new(new TraitState(Trait, [Record], applied, present, new HashSet<FormKey>(), GivenBy: givenBy), _ => { });
 }

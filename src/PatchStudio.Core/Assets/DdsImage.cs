@@ -21,13 +21,13 @@ public sealed record DdsImage(int Width, int Height, ReadOnlyMemory<byte> Bgra)
     }
 
     /// <summary>The texture as BGRA pixels, no wider or taller than asked: the first mip level that fits, alone decoded, sampled down when none does.</summary>
-    public static DdsImage Decode(Stream dds, int maxSize = int.MaxValue)
+    public static DdsImage Decode(Stream dds, int maxSize = int.MaxValue) => Decode(BCnEncoder.Shared.ImageFiles.DdsFile.Load(dds), maxSize);
+
+    internal static DdsImage Decode(BCnEncoder.Shared.ImageFiles.DdsFile file, int maxSize)
     {
-        var file = BCnEncoder.Shared.ImageFiles.DdsFile.Load(dds);
         var decoder = new BCnEncoder.Decoder.BcDecoder();
         var format = decoder.GetFormat(file);
-        var levels = file.Faces[0].MipMaps;
-        var level = levels.FirstOrDefault(m => Math.Max(m.Width, m.Height) <= maxSize) ?? levels[^1];
+        var level = DdsLevels.Pick(file, maxSize);
         var (width, height) = ((int)level.Width, (int)level.Height);
         var pixels = decoder.DecodeRaw(level.Data, width, height, format);
         var scale = Math.Max(1, (int)Math.Ceiling(Math.Max(width, height) / (double)Math.Min(maxSize, Math.Max(width, height))));

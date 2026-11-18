@@ -129,7 +129,7 @@ public sealed class CoverageCaster
             var uv = ((1 - u - v) * Uv(uvs, indices[triangle])) + (u * Uv(uvs, indices[triangle + 1])) + (v * Uv(uvs, indices[triangle + 2]));
             var x = (int)(Fraction(uv.X) * image.Width) % image.Width;
             var y = (int)(Fraction(uv.Y) * image.Height) % image.Height;
-            texture = image.Alpha.Span[(y * image.Width) + x];
+            texture = image.At(x, y);
         }
         return new HitAlpha(alpha.Blend, alpha.Test, alpha.Threshold, texture);
     }

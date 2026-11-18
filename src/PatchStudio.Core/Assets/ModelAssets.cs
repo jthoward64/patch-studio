@@ -104,6 +104,16 @@ public static class ModelAssets
         return stream is null ? null : DdsImage.Decode(stream, maxSize);
     }
 
+    /// <summary>A texture's alpha; null when the data folder lacks it.</summary>
+    /// <param name="session">The project, for the data folder.</param>
+    /// <param name="path">Relative to <c>Textures</c>, as a texture set names it.</param>
+    /// <param name="maxSize">The largest width or height wanted.</param>
+    public static AlphaMap? TextureAlpha(ProjectSession session, string path, int maxSize = int.MaxValue)
+    {
+        using var stream = OpenTexture(session, path);
+        return stream is null ? null : AlphaMap.Read(stream, maxSize);
+    }
+
     /// <summary>A mesh's triangles and its attachments', placed on the skeleton the game wears it on; empty for files the data folder lacks.</summary>
     /// <exception cref="InvalidDataException">A mesh does not parse.</exception>
     public static IReadOnlyList<MeshPart> Geometry(ProjectSession session, ModelFile file)

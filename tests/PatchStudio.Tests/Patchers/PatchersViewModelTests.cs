@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Settings;
 using PatchStudio.ViewModels.Patchers;
 using Shouldly;
 
@@ -14,7 +15,7 @@ public sealed class PatchersViewModelTests
     public void ListsTheInstalledPatchersByNameAndShowsThoseTurnedOffAsOff()
     {
         using var tree = new TempTree();
-        var settings = PatcherSettings.Load(tree.File("patchers.xml", """<patchers version="1"><disabled id="kid" /></patchers>"""));
+        var settings = CoreSettings.Load(tree.File("settings.xml", """<settings xmlns="urn:patchstudio:settings" version="1"><patchers><disabled id="kid" /></patchers></settings>"""));
 
         var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), settings);
 
@@ -32,7 +33,7 @@ public sealed class PatchersViewModelTests
         using var tree = new TempTree();
         tree.File("patchers/Broken/Broken.dll", "not an assembly");
 
-        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(tree.Path("patchers")), PatcherSettings.Load(tree.Path("none.xml")));
+        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(tree.Path("patchers")), CoreSettings.Load(tree.Path("none.xml")));
 
         patchers.Patchers.ShouldBeEmpty();
         patchers.HasFailures.ShouldBeTrue();

@@ -71,7 +71,14 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
     private static int? VersionOnDisk(string path)
     {
         using var reader = XmlReader.Create(path);
-        reader.MoveToContent();
+        try
+        {
+            reader.MoveToContent();
+        }
+        catch (XmlException)
+        {
+            return null;
+        }
         return int.TryParse(reader.GetAttribute(VersionAttribute), out var version) ? version : null;
     }
 }

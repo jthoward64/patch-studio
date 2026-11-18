@@ -73,6 +73,17 @@ public sealed class XmlFormatTests
         Directory.GetFiles(tree.Path("nested")).ShouldBe([path]);
     }
 
+    [Fact]
+    public void SavesOverAFileThatIsNotXml()
+    {
+        using var tree = new TempTree();
+        var path = tree.File("item.xml", "<item not well-formed");
+
+        Format.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y")));
+
+        ((string?)Format.Load(path).Root.Attribute("new")).ShouldBe("y");
+    }
+
     private static XmlSchemaSet Schema()
     {
         using var text = new StringReader($"""

@@ -8,6 +8,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
+using PatchStudio.Core.Settings;
 using PatchStudio.ViewModels;
 using Shouldly;
 
@@ -33,7 +34,7 @@ public sealed class MainWindowViewModelTests
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
 
-        PatcherSettings.Load(data.PatcherSettings).Disabled.ShouldBe(["vanilla"]);
+        CoreSettings.Load(data.Settings).DisabledPatchers.ShouldBe(["vanilla"]);
         main.Project!.Session!.Patchers.Sessions.Select(s => s.Patcher.Id).ShouldNotContain("vanilla");
         main.Project.Dispose();
     });
@@ -117,6 +118,6 @@ public sealed class MainWindowViewModelTests
         var modlists = game.Tree.Path("config/modlists.xml");
         Directory.CreateDirectory(Path.GetDirectoryName(modlists)!);
         ModlistStore.Save(modlists, new StoredModlists([modlist], [], ReadOnly: false));
-        return new UserData(modlists, game.Tree.Path("config/patchers.xml"), () => []);
+        return new UserData(modlists, game.Tree.Path("config/settings.xml"), () => []);
     }
 }

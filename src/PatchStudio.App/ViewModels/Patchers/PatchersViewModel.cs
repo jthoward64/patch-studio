@@ -3,12 +3,13 @@
 
 using System.Reactive;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Settings;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Patchers;
 
 /// <summary>The installed patchers, each on or off, and those that failed to load.</summary>
-internal sealed class PatchersViewModel(PatcherLoadResult loaded, PatcherSettings settings)
+internal sealed class PatchersViewModel(PatcherLoadResult loaded, CoreSettings settings)
 {
     public IReadOnlyList<PatcherRowViewModel> Patchers { get; } =
         [.. loaded.Loaded.OrderBy(p => p.Patcher.Manifest.Name, StringComparer.CurrentCulture).Select(p => new PatcherRowViewModel(p, settings))];

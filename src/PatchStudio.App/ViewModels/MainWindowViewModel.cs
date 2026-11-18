@@ -8,6 +8,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
+using PatchStudio.Core.Settings;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Import;
@@ -22,14 +23,14 @@ internal sealed class MainWindowViewModel : ReactiveObject
 {
     private readonly PatcherLoadResult _loaded;
     private readonly UserData _data;
-    private readonly PatcherSettings _settings;
+    private readonly CoreSettings _settings;
 
     /// <param name="patchers">The installed patchers.</param>
-    /// <param name="data">Where the user's modlists and patcher settings are kept.</param>
+    /// <param name="data">Where the user's modlists and settings are kept.</param>
     public MainWindowViewModel(PatcherLoadResult patchers, UserData data)
     {
         (_loaded, _data) = (patchers, data);
-        _settings = PatcherSettings.Load(data.PatcherSettings);
+        _settings = CoreSettings.Load(data.Settings);
         ManagePatchers = ReactiveCommand.CreateFromTask(async () => await ShowPatchers.Handle(new PatchersViewModel(_loaded, _settings)).ConfigureAwait(true));
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false });
@@ -207,7 +208,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         await ShowExport.Handle(export).ConfigureAwait(true);
     }
 
-    private IReadOnlyList<IPatcher> EnabledPatchers() => [.. _settings.Enabled(_loaded).Select(p => p.Patcher)];
+    private IReadOnlyList<IPatcher> EnabledPatchers() => [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)];
 
     private async Task ImportAsync()
     {

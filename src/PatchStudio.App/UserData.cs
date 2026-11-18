@@ -4,17 +4,18 @@
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Modlists.Storage;
+using PatchStudio.Core.Settings;
 using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio;
 
-/// <summary>Where the app keeps the user's modlists and patcher settings, and how it finds modlists on this computer.</summary>
+/// <summary>Where the app keeps the user's modlists and settings, and how it finds modlists on this computer.</summary>
 /// <param name="Modlists">The stored modlists' file.</param>
-/// <param name="PatcherSettings">The file of patchers the user turned off.</param>
+/// <param name="Settings">The file of settings that change what PatchStudio builds.</param>
 /// <param name="Discover">Finds the modlists installed on this computer.</param>
-internal sealed record UserData(string Modlists, string PatcherSettings, Func<IReadOnlyList<Modlist>> Discover)
+internal sealed record UserData(string Modlists, string Settings, Func<IReadOnlyList<Modlist>> Discover)
 {
-    public static UserData Default { get; } = new(ModlistStore.DefaultPath, Core.Patchers.PatcherSettings.DefaultPath, ModlistDiscovery.Find);
+    public static UserData Default { get; } = new(ModlistStore.DefaultPath, CoreSettings.DefaultPath, ModlistDiscovery.Find);
 
     /// <summary>The panel layouts, kept beside the stored modlists.</summary>
     public LayoutLibrary Layouts => new(Path.GetDirectoryName(Modlists)!);

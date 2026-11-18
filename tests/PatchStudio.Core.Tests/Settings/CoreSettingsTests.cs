@@ -1,0 +1,72 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Settings;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Settings;
+
+public sealed class CoreSettingsTests
+{
+    [Fact]
+    public void KeepsDisabledPatchersAndDefaultsToAllOn()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("PatchStudio/settings.xml");
+
+        var settings = CoreSettings.Load(path);
+        settings.DisabledPatchers.ShouldBeEmpty();
+        settings.DisabledPatchers.Add("okt");
+        settings.DisabledPatchers.Add("kid");
+        settings.Save();
+
+        CoreSettings.Load(path).DisabledPatchers.ShouldBe(["kid", "okt"], ignoreOrder: true);
+        File.ReadAllText(path).ShouldContain("""<disabled id="kid" />""");
+    }
+
+    [Theory]
+    [InlineData("<not xml")]
+    [InlineData("""<patchers version="1"><disabled id="okt" /></patchers>""")]
+    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="1"><patchers><disabled id="okt" /><disabled id="okt" /></patchers></settings>""")]
+    [InlineData("""<settings xmlns="urn:patchstudio:settings"><patchers><disabled id="okt" /></patchers></settings>""")]
+    public void AnUnreadableFileHoldsTheDefaultsAndIsSavedOver(string contents)
+    {
+        using var tree = new TempTree();
+        var path = tree.File("settings.xml", contents);
+
+        var settings = CoreSettings.Load(path);
+        settings.DisabledPatchers.ShouldBeEmpty();
+        settings.DisabledPatchers.Add("kid");
+        settings.Save();
+
+        CoreSettings.Load(path).DisabledPatchers.ShouldBe(["kid"]);
+    }
+
+    [Fact]
+    public void AFileFromANewerVersionIsReadButNotSavedOver()
+    {
+        using var tree = new TempTree();
+        const string Newer = """<settings xmlns="urn:patchstudio:settings" version="99"><patchers><disabled id="okt" /></patchers><future /></settings>""";
+        var path = tree.File("settings.xml", Newer);
+
+        var settings = CoreSettings.Load(path);
+        settings.DisabledPatchers.ShouldBe(["okt"]);
+        settings.DisabledPatchers.Add("kid");
+        settings.Save();
+
+        File.ReadAllText(path).ShouldBe(Newer);
+    }
+
+    [Fact]
+    public void EnabledPatchersLeavesOutTheDisabledOnes()
+    {
+        using var tree = new TempTree();
+        var settings = CoreSettings.Load(tree.Path("settings.xml"));
+        settings.DisabledPatchers.Add("okt");
+        var loaded = new PatcherLoadResult(
+            [new LoadedPatcher(new FakePatcher("okt", []), "okt"), new LoadedPatcher(new FakePatcher("kid", []), "kid")], []);
+
+        settings.EnabledPatchers(loaded).Select(p => p.Patcher.Manifest.Id).ShouldBe(["kid"]);
+    }
+}

@@ -1,0 +1,47 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<rxui:ReactiveWindow xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
+                     xmlns:vm="using:PatchStudio.ViewModels.Import"
+                     xmlns:res="using:PatchStudio.Resources"
+                     xmlns:c="using:PatchStudio.Views.Controls"
+                     x:Class="PatchStudio.Views.Import.RuleImportWindow"
+                     x:TypeArguments="vm:RuleImportViewModel"
+                     x:DataType="vm:RuleImportViewModel"
+                     Title="{Binding Title}"
+                     Width="820" Height="620"
+                     WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource DialogFooterMargin}">
+      <c:WorkingBar IsVisible="{Binding Working}" />
+      <TextBlock Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportRun}" Command="{Binding Import}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.RuleImportHint}" Opacity="0.65" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
+    <Border Classes="card" Padding="6">
+      <DataGrid ItemsSource="{Binding Files}" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True" IsReadOnly="False">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Width="Auto">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:RuleFileRowViewModel">
+                <CheckBox IsChecked="{Binding Picked}" IsEnabled="{Binding CanPick}" HorizontalAlignment="Center"
+                          AutomationProperties.Name="{Binding Path}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="{x:Static res:Strings.RuleImportMod}" Binding="{Binding Mod}" IsReadOnly="True" x:DataType="vm:RuleFileRowViewModel" />
+          <DataGridTextColumn Header="{x:Static res:Strings.RuleImportFile}" Binding="{Binding Path}" IsReadOnly="True" Width="*" x:DataType="vm:RuleFileRowViewModel" />
+          <DataGridTextColumn Header="{x:Static res:Strings.RuleImportLines}" Binding="{Binding Lines}" IsReadOnly="True" x:DataType="vm:RuleFileRowViewModel" />
+          <DataGridTextColumn Header="{x:Static res:Strings.RuleImportEdits}" Binding="{Binding Edits}" IsReadOnly="True" x:DataType="vm:RuleFileRowViewModel" />
+          <DataGridTextColumn Header="{x:Static res:Strings.RuleImportNote}" Binding="{Binding Note}" IsReadOnly="True" x:DataType="vm:RuleFileRowViewModel" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </DockPanel>
+</rxui:ReactiveWindow>

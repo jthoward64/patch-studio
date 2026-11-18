@@ -42,6 +42,9 @@ internal static class Formats
     public static readonly CompositeFormat WindowTitle = CompositeFormat.Parse(Strings.WindowTitle);
     public static readonly CompositeFormat ProjectOnModlist = CompositeFormat.Parse(Strings.ProjectOnModlist);
     public static readonly CompositeFormat ImportDone = CompositeFormat.Parse(Strings.ImportDone);
+    public static readonly CompositeFormat ImportRules = CompositeFormat.Parse(Strings.ImportRules);
+    public static readonly CompositeFormat RuleImportTitle = CompositeFormat.Parse(Strings.RuleImportTitle);
+    public static readonly CompositeFormat RuleImportDone = CompositeFormat.Parse(Strings.RuleImportDone);
     public static readonly CompositeFormat ExportChoice = CompositeFormat.Parse(Strings.ExportChoice);
     public static readonly CompositeFormat ExportNotExportedCount = CompositeFormat.Parse(Strings.ExportNotExportedCount);
     public static readonly CompositeFormat PatcherDetails = CompositeFormat.Parse(Strings.PatcherDetails);

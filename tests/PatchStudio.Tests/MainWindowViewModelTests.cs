@@ -293,6 +293,29 @@ public sealed class MainWindowViewModelTests
     });
 
     // the user's files in the test's own folder, with the modlist stored and nothing discovered
+    [Fact]
+    public Task ImportListsAPluginAndEachFrameworkWithRuleFilesAndAFrameworkOpensItsFiles() => Headless.Run(async () =>
+    {
+        using var game = Import.RuleImportViewModelTests.Game();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        ViewModels.Import.RuleImportViewModel? shown = null;
+        main.ShowRuleImport.RegisterHandler(context =>
+        {
+            shown = context.Input;
+            context.SetOutput(Unit.Default);
+        });
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.ImportSources.Count > 1, "the frameworks to be listed").ConfigureAwait(true);
+
+        main.ImportSources.Select(s => s.Label).ShouldBe(
+            [Strings.ImportPlugin, Formats.Format(Formats.ImportRules, "Keyword Item Distributor (KID)"), Formats.Format(Formats.ImportRules, "SkyPatcher")], ignoreOrder: true);
+        main.ImportSources[0].Label.ShouldBe(Strings.ImportPlugin);
+        await main.ImportSources.Single(s => s.Label.StartsWith("SkyPatcher", StringComparison.Ordinal)).Open.Execute().ToTask().ConfigureAwait(true);
+
+        shown.ShouldNotBeNull().Files.ShouldHaveSingleItem().Mod.ShouldBe("Tweaks");
+    });
+
     private static UserData Data(SkyrimMo2 game, Modlist modlist)
     {
         var modlists = game.Tree.Path("config/modlists.xml");

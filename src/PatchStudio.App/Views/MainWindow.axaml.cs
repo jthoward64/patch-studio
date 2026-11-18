@@ -54,6 +54,11 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 await new ImportWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
                 context.SetOutput(Unit.Default);
             }));
+            disposables(ViewModel.ShowRuleImport.RegisterHandler(async context =>
+            {
+                await new RuleImportWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
+                context.SetOutput(Unit.Default);
+            }));
             disposables(ViewModel.ShowExport.RegisterHandler(async context =>
             {
                 await new ExportWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);

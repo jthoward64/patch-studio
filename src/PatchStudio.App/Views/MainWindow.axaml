@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-only
                      xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
                      xmlns:vm="using:PatchStudio.ViewModels"
                      xmlns:pvm="using:PatchStudio.ViewModels.Projects"
+                     xmlns:import="using:PatchStudio.ViewModels.Import"
                      xmlns:pv="using:PatchStudio.Views.Projects"
                      xmlns:res="using:PatchStudio.Resources"
                      x:Class="PatchStudio.Views.MainWindow"
@@ -29,7 +30,14 @@ SPDX-License-Identifier: GPL-3.0-only
         <MenuItem Header="{x:Static res:Strings.MenuSave}" Command="{Binding SaveProject}" />
         <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" Command="{Binding SaveProjectAs}" />
         <Separator />
-        <MenuItem Header="{x:Static res:Strings.MenuImport}" Command="{Binding Import}" />
+        <MenuItem Header="{x:Static res:Strings.MenuImport}" ItemsSource="{Binding ImportSources}">
+          <MenuItem.Styles>
+            <Style Selector="MenuItem > MenuItem" x:DataType="import:ImportSource">
+              <Setter Property="Header" Value="{Binding Label}" />
+              <Setter Property="Command" Value="{Binding Open}" />
+            </Style>
+          </MenuItem.Styles>
+        </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuExport}" Command="{Binding Export}" InputGesture="Ctrl+E" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuEdit}">

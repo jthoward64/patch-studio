@@ -63,9 +63,30 @@ internal sealed class MainWindowViewModel : ReactiveObject
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
                 SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
             .Subscribe(e => Status = e.Message);
+        // the frameworks with rule files are listed off the UI thread once a project opens
+        Observable.Switch(this.WhenAnyValue(m => m.Project!.Session)
+                .Select(s => s is null
+                    ? Observable.Return<IReadOnlyList<string>>([])
+                    : Observable.FromAsync(() => Task.Run(() => (IReadOnlyList<string>)[.. s.RuleFiles().Select(f => f.Framework).Distinct()]))))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(frameworks => ImportSources =
+            [
+                new(Strings.ImportPlugin, Import),
+                .. frameworks.Select(f => new ImportSource(Formats.Format(Formats.ImportRules, f), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(f)))),
+            ]);
     }
 
     public string PatcherSummary { get; }
+
+    /// <summary>What File > Import offers: a plugin, and each framework with rule files installed.</summary>
+    public IReadOnlyList<ImportSource> ImportSources
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>Asks the view to show a framework's rule import dialog until it closes.</summary>
+    public Interaction<RuleImportViewModel, Unit> ShowRuleImport { get; } = new();
 
     public string Title
     {
@@ -256,6 +277,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         var project = Project!;
         await ShowImport.Handle(new ImportViewModel(project.Session!, async step => await project.Act.Execute(step))).ConfigureAwait(true);
+    }
+
+    private async Task ImportRulesAsync(string framework)
+    {
+        var project = Project!;
+        await ShowRuleImport.Handle(new RuleImportViewModel(project.Session!, framework, async step => await project.Act.Execute(step))).ConfigureAwait(true);
     }
 
     private async Task SaveAsync(bool saveAs)

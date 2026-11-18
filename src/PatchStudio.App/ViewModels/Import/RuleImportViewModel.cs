@@ -1,0 +1,74 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Globalization;
+using System.Reactive;
+using System.Reactive.Concurrency;
+using System.Reactive.Linq;
+using PatchStudio.Core.Import;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Import;
+
+/// <summary>Picks a framework's installed rule files, whole, and takes their rules into the project.</summary>
+internal sealed class RuleImportViewModel : ReactiveObject
+{
+    /// <param name="session">The project.</param>
+    /// <param name="framework">The framework whose files are listed.</param>
+    /// <param name="act">Records project actions as one undo step.</param>
+    public RuleImportViewModel(ProjectSession session, string framework, Func<IReadOnlyList<ProjectAction>, Task> act)
+    {
+        Title = Formats.Format(Formats.RuleImportTitle, framework);
+        Files = [.. session.RuleFiles().Where(f => f.Framework == framework).OrderBy(f => f.Mod, StringComparer.OrdinalIgnoreCase).ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
+            .Select(f => new RuleFileRowViewModel(f))];
+        Counted = Task.Run(() =>
+        {
+            foreach (var row in Files)
+            {
+                var edits = session.EditsOf(row.File).ToString(CultureInfo.CurrentCulture);
+                RxSchedulers.MainThreadScheduler.Schedule(() => row.Edits = edits);
+            }
+        });
+        var picked = Observable.Merge(Files.Select(r => r.WhenAnyValue(f => f.Picked))).Select(_ => Files.Any(f => f.Picked)).StartWith(false);
+        Import = ReactiveCommand.CreateFromTask(async () =>
+        {
+            var files = Files.Where(f => f.Picked).Select(f => f.File).ToList();
+            await act(RuleImport.Actions(files)).ConfigureAwait(true);
+            Result = Formats.Format(Formats.RuleImportDone, files.Sum(f => f.Rules.Count), files.Count);
+            foreach (var row in Files.Where(f => f.Picked).ToList())
+            {
+                row.Picked = false;
+            }
+        }, picked);
+        Import.IsExecuting.Subscribe(on => Working = on);
+        Import.ThrownExceptions.Subscribe(e => Result = e.Message);
+        Close = ReactiveCommand.Create(() => { });
+    }
+
+    public string Title { get; }
+
+    /// <summary>The framework's files the project has not taken in, by mod.</summary>
+    public IReadOnlyList<RuleFileRowViewModel> Files { get; }
+
+    /// <summary>Finishes once every file's Edits are counted.</summary>
+    public Task Counted { get; }
+
+    public bool Working
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public string? Result
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public ReactiveCommand<Unit, Unit> Import { get; }
+
+    public ReactiveCommand<Unit, Unit> Close { get; }
+}

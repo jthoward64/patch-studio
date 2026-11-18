@@ -6,13 +6,13 @@ using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Dock.Avalonia.Controls;
 using Dock.Model.Controls;
-using Mutagen.Bethesda;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Projects;
 using PatchStudio.Views.Projects.Panels;
 using Shouldly;
+using static PatchStudio.Tests.Traits.ArmoryProject;
 
 namespace PatchStudio.Tests.Traits;
 
@@ -22,7 +22,7 @@ public sealed class KeptTraitsTests
     [Fact]
     public Task AKeptTabShowsAndEditsItsOwnRecordWhileTheSelectionMoves() => Headless.Run(async () =>
     {
-        using var game = Armory();
+        using var game = Game();
         using var project = await Opened(game).ConfigureAwait(true);
         var (plate, helmet) = (Row(project, "Plate Cuirass"), Row(project, "Iron Helmet"));
         ProjectSetup.Select(project, plate);
@@ -47,7 +47,7 @@ public sealed class KeptTraitsTests
     [Fact]
     public Task KeepingARowInTheSelectionKeepsTheSelectionAndOneOutsideItKeepsThatRowAlone() => Headless.Run(async () =>
     {
-        using var game = Armory();
+        using var game = Game();
         using var project = await Opened(game).ConfigureAwait(true);
         var (plate, helmet) = (Row(project, "Plate Cuirass"), Row(project, "Iron Helmet"));
 
@@ -62,7 +62,7 @@ public sealed class KeptTraitsTests
     [Fact]
     public Task AKeptTabOpensBesideTraitsOutlivesALayoutResetAndIsReleasedWhenClosed() => Headless.Run(async () =>
     {
-        using var game = Armory();
+        using var game = Game();
         using var project = await Opened(game).ConfigureAwait(true);
         var view = new ProjectView { DataContext = project };
         var window = new Window { Width = 1200, Height = 800, Content = view };
@@ -95,28 +95,5 @@ public sealed class KeptTraitsTests
     {
         await project.Records!.KeepTraits.Execute(row).ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Kept.Count == tabs, "the kept tab").ConfigureAwait(true);
-    }
-
-    private static RecordRowViewModel Row(ProjectViewModel project, string name) => project.Records!.Rows.Single(r => r.Name == name);
-
-    private static ViewModels.Traits.RecordFieldViewModel Weight(ViewModels.Traits.TraitsViewModel traits) =>
-        traits.Record.Numbers.Single(n => n.Label == Resources.Strings.EditWeight);
-
-    private static SkyrimMo2 Armory()
-    {
-        var game = new SkyrimMo2();
-        var armory = game.Mod("Armory");
-        var plate = armory.Armors.AddNew("PlateCuirass");
-        (plate.Name, plate.Weight) = ("Plate Cuirass", 30);
-        var helmet = armory.Armors.AddNew("IronHelmet");
-        (helmet.Name, helmet.Weight) = ("Iron Helmet", 5);
-        return game;
-    }
-
-    private static async Task<ProjectViewModel> Opened(SkyrimMo2 game)
-    {
-        var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
-        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
-        return project;
     }
 }

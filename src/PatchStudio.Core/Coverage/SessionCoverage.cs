@@ -30,8 +30,8 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
 
     private readonly ByteGenerations<string, Lazy<IReadOnlyList<CoverageResult>?>> _results = new(generation, StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, Lazy<NakedBody>> _bodies = new(StringComparer.Ordinal);
-    // the checks asked for each record and wearer, by the key their cast is cached under
-    private readonly ByteGenerations<(FormKey, MaleFemaleGender), ConcurrentDictionary<string, IReadOnlyList<CoverageCheck>>> _asked = new(AskedGeneration);
+    // the checks asked for each record and wearer since the project's Edits last changed, by the key their cast is cached under
+    private readonly ByteGenerations<(FormKey, MaleFemaleGender, long), ConcurrentDictionary<string, IReadOnlyList<CoverageCheck>>> _asked = new(AskedGeneration);
     private readonly HeelHeights _heels = new(session);
     private readonly TextureAlphas _textures = new(session);
 
@@ -46,9 +46,10 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
         var bodyKey = ModelFile.Key(naked);
         // checks are records, whose text names every value, so equal checks give equal keys
         var key = string.Join("\n", [ModelFile.Key(files), bodyKey, .. checks.Select(c => c.ToString())]);
-        if (!_asked.TryGet((record.FormKey, sex), out var asked))
+        var askedKey = (record.FormKey, sex, session.EditVersion);
+        if (!_asked.TryGet(askedKey, out var asked))
         {
-            asked = _asked.GetOrAdd((record.FormKey, sex), new(StringComparer.Ordinal));
+            asked = _asked.GetOrAdd(askedKey, new(StringComparer.Ordinal));
         }
         if (asked.TryAdd(key, checks))
         {
@@ -70,11 +71,11 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
 
     public float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => _heels.Of(ModelAssets.Files(session, record).Where(f => f.Sex == sex));
 
-    /// <summary>Every result for a record and wearer, whichever checks asked, cast again where let go.</summary>
+    /// <summary>Every result for a record and wearer, whichever checks asked since the project's Edits last changed, cast again where let go.</summary>
     /// <param name="record">The record.</param>
     /// <param name="sex">Whose meshes.</param>
     public IReadOnlyList<CoverageResult> Results(IRecordContext record, MaleFemaleGender sex) =>
-        _asked.TryGet((record.FormKey, sex), out var asked) ? [.. asked.Values.ToList().SelectMany(checks => Check(record, sex, checks) ?? [])] : [];
+        _asked.TryGet((record.FormKey, sex, session.EditVersion), out var asked) ? [.. asked.Values.ToList().SelectMany(checks => Check(record, sex, checks) ?? [])] : [];
 
     // its hits, and an entry for each result and the list
     private static long Size(IReadOnlyList<CoverageResult>? results) =>

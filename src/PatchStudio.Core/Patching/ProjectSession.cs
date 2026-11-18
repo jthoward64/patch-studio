@@ -157,8 +157,12 @@ public sealed class ProjectSession
         {
             field = value;
             _editsOn = value.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
+            EditVersion++;
         }
     }
+
+    /// <summary>Counts each change to <see cref="Replay"/>, for what is worked out from the project's Edits to know it is out of date.</summary>
+    public long EditVersion { get; private set; }
 
     public Project Project
     {

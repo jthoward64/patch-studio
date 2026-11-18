@@ -152,14 +152,15 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void GroupsItemsByTheOutfitsThatListThem()
+    public void GroupsItemsByTheOutfitsThatListThemOrAreGivenThemByEdits()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var boots = master.Armors.AddNew("Boots");
         var hood = master.Armors.AddNew("Hood");
         master.Outfits.AddNew("GuardOutfit").Items = [boots.ToLink<IOutfitTargetGetter>()];
-        master.Outfits.AddNew("EmptyOutfit").Items = [];
+        var empty = master.Outfits.AddNew("EmptyOutfit");
+        empty.Items = [];
         var session = Open(tree, master, new FakePatcher("t", []));
 
         var group = Outfits.Of(session).ShouldHaveSingleItem();
@@ -167,6 +168,10 @@ public sealed class ProjectSessionTests
         group.Label.ShouldBe("GuardOutfit");
         group.Items.ShouldBe([boots.FormKey]);
         group.Items.ShouldNotContain(hood.FormKey);
+        session.Do([new AddRule(new Edit(empty.FormKey, new DistributeItem(hood.FormKey)))]);
+        Outfits.Of(session).Select(o => (o.Label, o.Items.Single())).ShouldBe([("EmptyOutfit", hood.FormKey), ("GuardOutfit", boots.FormKey)]);
+        session.Undo();
+        Outfits.Of(session).ShouldHaveSingleItem().Label.ShouldBe("GuardOutfit");
     }
 
     [Fact]

@@ -80,6 +80,31 @@ public sealed class RecordListViewModelTests
     });
 
     [Fact]
+    public Task TheOutfitFilterFollowsItemsTheProjectGivesTheOutfitAndKeepsItsPick() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var armory = game.Mod("Armory");
+        var cuirass = armory.Armors.AddNew("PlateCuirass");
+        cuirass.Name = "Plate Cuirass";
+        var helmet = armory.Armors.AddNew("IronHelmet");
+        helmet.Name = "Iron Helmet";
+        var outfit = armory.Outfits.AddNew("GuardOutfit");
+        outfit.Items = [cuirass.ToLink<Mutagen.Bethesda.Skyrim.IOutfitTargetGetter>()];
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 2 && records.Outfits.Count == 2, "the armors and the outfit").ConfigureAwait(true);
+        records.Outfit = records.Outfits[1];
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Plate Cuirass"]), "the outfit filter", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+
+        await project.Act.Execute([new AddRule(new Contract.Edits.Edit(outfit.FormKey, new Contract.Edits.DistributeItem(helmet.FormKey)))]).ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(["Iron Helmet", "Plate Cuirass"]), "the given helmet in the outfit", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+        records.Outfit!.Outfit!.Outfit.ShouldBe(outfit.FormKey);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Plate Cuirass"]), "the helmet gone again", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task RowsShowSlotsAsTheProjectLeavesThemAndFollowItsChanges() => Headless.Run(async () =>
     {
         using var game = Armory(out var plate);

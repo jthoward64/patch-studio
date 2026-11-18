@@ -33,7 +33,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly Func<Task<IReadOnlyList<OutfitGroup>>> _readOutfits;
     private readonly IReadOnlyDictionary<int, string> _slotNames;
-    private Lazy<Task<IReadOnlyList<OutfitGroup>>> _outfits;
+    private static readonly OutfitChoice AnyOutfit = new(null, Strings.RecordsAllOutfits);
     private IDisposable? _outfitChoices;
     private IDisposable? _raceChoices;
     // the rows selected in the list itself, before their stacks are added
@@ -69,7 +69,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         var flags = FlagChoices.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
             .Select(_ => (IReadOnlySet<FlagKind>)FlagChoices.Where(c => c.IsChecked).Select(c => c.Flag).ToHashSet());
         _subscriptions.Add(flags.Subscribe(f => FlagSummary = f.Count == 0 ? Strings.RecordsAnyFlag : string.Join(", ", FlagChoices.Where(c => c.IsChecked).Select(c => c.Label))));
-        _outfits = new Lazy<Task<IReadOnlyList<OutfitGroup>>>(outfits);
         // a failed lookup filters nothing and says why
         var meshes = this.WhenAnyValue(l => l.SameMeshesOnly, l => l.MatchTextures, (on, textures) => (On: on, Textures: textures))
             .Latest(async (m, _) => m.On && Kind is { } kind && _sameMeshesOf.Count > 0 ? await sameMeshes(kind, _sameMeshesOf, m.Textures).ConfigureAwait(false) : null)
@@ -389,7 +388,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     }
 
     /// <summary>Reads the listed records' names and biped slots again, after the project or the runtime frameworks' part in it changes.</summary>
-    public void RefreshListed() => _listRequests.OnNext(Unit.Default);
+    public void RefreshListed()
+    {
+        _listRequests.OnNext(Unit.Default);
+        ReadOutfits();
+    }
 
     /// <summary>Flags the rows as one undo step; <see cref="FlagKind.None"/> clears their flags.</summary>
     public void Flag(FlagKind flag, IReadOnlyList<RecordRowViewModel> rows)
@@ -479,6 +482,28 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _marks.OnNext(_marks.Value + 1);
     }
 
+    // the outfits as the project now leaves them, for armor, keeping the one picked
+    private void ReadOutfits()
+    {
+        _outfitChoices?.Dispose();
+        if (!ShowsOutfits)
+        {
+            return;
+        }
+        var listed = _rows.Items.Select(r => r.Record.FormKey).ToHashSet();
+        var picked = Outfit?.Outfit?.Outfit;
+        _outfitChoices = Observable.FromAsync(_readOutfits)
+            .Select(groups => groups.Select(g => (Group: g, Count: g.Items.Count(listed.Contains))).Where(g => g.Count > 0).ToList())
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(
+                groups =>
+                {
+                    Outfits = [AnyOutfit, .. groups.Select(g => new OutfitChoice(g.Group, Formats.Format(Formats.RecordsPluginChoice, g.Group.Label, g.Count)))];
+                    Outfit = Outfits.FirstOrDefault(c => c.Outfit is { } group && group.Outfit == picked) ?? AnyOutfit;
+                },
+                e => Outfits = [AnyOutfit, new OutfitChoice(null, Formats.Format(Formats.RecordsOutfitsFailed, e.Message))]);
+    }
+
     // null with nothing listed
     private async Task<IReadOnlyList<IRecordContext>?> ListedOf(Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed) =>
         Kind is not { } kind || _rows.Count == 0 ? null : await listed(kind, [.. _rows.Items.Select(r => r.Record)]).ConfigureAwait(false);
@@ -553,23 +578,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                 .Select(g => new PluginChoice(g.Key, Formats.Format(Formats.RecordsPluginChoice, g.Key.FileName.String, g.Count()))),
         ];
         Plugin = all;
-        var anyOutfit = new OutfitChoice(null, Strings.RecordsAllOutfits);
-        Outfits = [anyOutfit];
-        Outfit = anyOutfit;
+        Outfits = [AnyOutfit];
+        Outfit = AnyOutfit;
         ShowRaces(catalog);
-        var listed = (catalog?.Records ?? []).Select(r => r.FormKey).ToHashSet();
-        _outfitChoices?.Dispose();
-        _outfitChoices = Observable.FromAsync(() => _outfits.Value)
-            .Select(groups => groups.Select(g => (Group: g, Count: g.Items.Count(listed.Contains))).Where(g => g.Count > 0).ToList())
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(
-                groups => Outfits = [anyOutfit, .. groups.Select(g => new OutfitChoice(g.Group, Formats.Format(Formats.RecordsPluginChoice, g.Group.Label, g.Count)))],
-                e =>
-                {
-                    // the next record type tries again
-                    _outfits = new Lazy<Task<IReadOnlyList<OutfitGroup>>>(_readOutfits);
-                    Outfits = [anyOutfit, new OutfitChoice(null, Formats.Format(Formats.RecordsOutfitsFailed, e.Message))];
-                });
         SameMeshesOnly = false;
         _rows.Edit(rows =>
         {

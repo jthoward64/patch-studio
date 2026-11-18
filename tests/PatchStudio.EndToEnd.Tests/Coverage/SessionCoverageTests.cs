@@ -45,4 +45,26 @@ public sealed class SessionCoverageTests
             again.ShouldBe(kept.Results(armor, MaleFemaleGender.Female).SelectMany(r => r.Hits ?? []));
         }
     }
+
+    [Fact]
+    public void ARecordsResultsAreOnlyThoseAskedSinceTheProjectsEditsLastChanged()
+    {
+        using var game = new SkyrimMo2();
+        var race = SkyrimWearers.Race(game, "cbbe", "3ba");
+        var armor = SkyrimWearers.Outfit(game, game.Mod("Outfits"), race, "guard/cuirassf_1.nif", BipedObjectFlag.Body);
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var coverage = new SessionCoverage(session);
+        var fresh = new SessionCoverage(session);
+        var record = ListedRecord.Of(session, armor.FormKey);
+        _ = Covered.Share(coverage, record, BodyRegion.Chest);
+        coverage.Results(record, MaleFemaleGender.Female).ShouldNotBeEmpty();
+
+        session.Do([new AddRule(new Contract.Edits.Edit(armor.FormKey, new Contract.Edits.SetName("Worn Cuirass")))]);
+
+        coverage.Results(record, MaleFemaleGender.Female).ShouldBeEmpty();
+        _ = Covered.Share(coverage, record, BodyRegion.Belly);
+        _ = Covered.Share(fresh, record, BodyRegion.Belly);
+        coverage.Results(record, MaleFemaleGender.Female).SelectMany(r => r.Hits ?? []).ShouldBe(fresh.Results(record, MaleFemaleGender.Female).SelectMany(r => r.Hits ?? []));
+    }
 }

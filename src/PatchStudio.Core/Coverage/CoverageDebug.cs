@@ -13,7 +13,7 @@ public static class CoverageDebug
 {
     private static readonly IReadOnlySet<string> NoneDismissed = new HashSet<string>();
 
-    /// <summary>Runs the patchers' Recipes on the record, then gives every coverage result cast for it.</summary>
+    /// <summary>Runs the patchers' Recipes on the record as suggestions see it, then gives every coverage result cast for it.</summary>
     /// <param name="session">The project.</param>
     /// <param name="record">The record, read through <see cref="ProjectSession.Contexts"/>.</param>
     /// <param name="sex">Whose meshes.</param>
@@ -23,9 +23,10 @@ public static class CoverageDebug
         {
             return [];
         }
+        var effective = TraitStates.Effective(session.Replay, [record], session.Modlist, session.Baseline).Single();
         foreach (var recipe in session.Patchers.Recipes)
         {
-            _ = Untrusted.Try(() => recipe.Recipe.Suggest(record, NoneDismissed).ToList(), out _);
+            _ = Untrusted.Try(() => recipe.Recipe.Suggest(effective, NoneDismissed).ToList(), out _);
         }
         return coverage.Results(record, sex);
     }

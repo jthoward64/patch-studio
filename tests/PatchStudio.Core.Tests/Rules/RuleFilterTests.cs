@@ -1,0 +1,152 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Rules;
+
+public sealed class RuleFilterTests
+{
+    private static readonly RuleFilter Yes = new AllOf([]);
+    private static readonly RuleFilter No = new AnyOf([]);
+    private static readonly RuleFilter Unknown = new Chance(50);
+
+    private readonly SkyrimMod _base = new(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+    private readonly Keyword _heavy;
+    private readonly Keyword _clothing;
+    private readonly Armor _cuirass;
+    private readonly TestModlist _modlist;
+
+    public RuleFilterTests()
+    {
+        _heavy = _base.Keywords.AddNew("ArmorHeavy");
+        _clothing = _base.Keywords.AddNew("ArmorClothing");
+        _cuirass = _base.Armors.AddNew("SteelCuirass");
+        _cuirass.Name = "Steel Cuirass";
+        _cuirass.Weight = 35;
+        _cuirass.Keywords = [_heavy.ToLink()];
+        _cuirass.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body | BipedObjectFlag.Hands };
+        _modlist = new TestModlist(GameRelease.SkyrimSE, _base);
+    }
+
+    private IRecordContext Cuirass => _modlist.Context(_cuirass);
+
+    private bool? On(RuleFilter filter) => filter.Matches(Cuirass, _modlist);
+
+    [Fact]
+    public void AllOfAndAnyOfCombineThreeValued()
+    {
+        On(Yes).ShouldBe(true);
+        On(No).ShouldBe(false);
+        On(Unknown).ShouldBeNull();
+        On(new AllOf([Yes, Unknown])).ShouldBeNull();
+        On(new AllOf([Unknown, No])).ShouldBe(false);
+        On(new AnyOf([No, Unknown])).ShouldBeNull();
+        On(new AnyOf([Unknown, Yes])).ShouldBe(true);
+        On(new Negated(Yes)).ShouldBe(false);
+        On(new Negated(Unknown)).ShouldBeNull();
+        On(new Chance(100)).ShouldBe(true);
+    }
+
+    [Fact]
+    public void RecordFiltersMatchTypeFormAndDefiningPlugin()
+    {
+        On(new RecordTypeIs("Armor")).ShouldBe(true);
+        On(new RecordTypeIs("Weapon")).ShouldBe(false);
+        On(new FormIs(_cuirass.FormKey)).ShouldBe(true);
+        On(new FormIs(_heavy.FormKey)).ShouldBe(false);
+        On(new DefinedIn("Base.esm", TextCase.Exact)).ShouldBe(true);
+        On(new DefinedIn("base.ESM", TextCase.Exact)).ShouldBe(false);
+        On(new DefinedIn("base.ESM", TextCase.AsciiInsensitive)).ShouldBe(true);
+    }
+
+    [Fact]
+    public void AnOverrideDoesNotMakeAPluginDefineTheRecord()
+    {
+        var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
+        var overridden = patch.Armors.GetOrAddAsOverride(_cuirass);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _base, patch);
+
+        new DefinedIn("Patch.esp", TextCase.AsciiInsensitive).Matches(modlist.Context(overridden), modlist).ShouldBe(false);
+        new DefinedIn("Base.esm", TextCase.AsciiInsensitive).Matches(modlist.Context(overridden), modlist).ShouldBe(true);
+    }
+
+    [Fact]
+    public void KeywordsMatchByFormOrByEditorId()
+    {
+        On(new HasKeyword(new KeywordForm(_heavy.FormKey))).ShouldBe(true);
+        On(new HasKeyword(new KeywordForm(_clothing.FormKey))).ShouldBe(false);
+        On(new HasKeyword(new RuntimeKeyword("ArmorHeavy"))).ShouldBe(true);
+        On(new HasKeyword(new RuntimeKeyword("ArmorClothing"))).ShouldBe(false);
+    }
+
+    [Fact]
+    public void TextMatchesFoldOnlyAsciiLettersWhenAskedTo()
+    {
+        On(new TextMatches(TextSource.EditorId, TextMatch.Equals, "SteelCuirass", TextCase.Exact)).ShouldBe(true);
+        On(new TextMatches(TextSource.EditorId, TextMatch.Equals, "steelcuirass", TextCase.Exact)).ShouldBe(false);
+        On(new TextMatches(TextSource.EditorId, TextMatch.Equals, "steelcuirass", TextCase.AsciiInsensitive)).ShouldBe(true);
+        On(new TextMatches(TextSource.EditorId, TextMatch.Equals, "Steel", TextCase.AsciiInsensitive)).ShouldBe(false);
+        On(new TextMatches(TextSource.Name, TextMatch.Contains, "EL CUI", TextCase.AsciiInsensitive)).ShouldBe(true);
+        On(new TextMatches(TextSource.Name, TextMatch.Contains, "EL CUI", TextCase.Exact)).ShouldBe(false);
+        On(new TextMatches(TextSource.KeywordEditorIds, TextMatch.Contains, "heavy", TextCase.AsciiInsensitive)).ShouldBe(true);
+        On(new TextMatches(TextSource.KeywordEditorIds, TextMatch.Contains, "Clothing", TextCase.AsciiInsensitive)).ShouldBe(false);
+
+        _cuirass.Name = "Cuirasse d'Été";
+        On(new TextMatches(TextSource.Name, TextMatch.Contains, "D'ÉTé", TextCase.AsciiInsensitive)).ShouldBe(true);
+        On(new TextMatches(TextSource.Name, TextMatch.Contains, "d'été", TextCase.AsciiInsensitive)).ShouldBe(false);
+    }
+
+    [Fact]
+    public void ARecordWithoutTheTextNeverMatchesIt()
+    {
+        _cuirass.Name = null;
+
+        On(new TextMatches(TextSource.Name, TextMatch.Contains, "", TextCase.Exact)).ShouldBe(false);
+        On(new TextMatches(TextSource.EditorId, TextMatch.Contains, "", TextCase.Exact)).ShouldBe(true);
+    }
+
+    [Fact]
+    public void TraitFiltersReadFieldsAndSlots()
+    {
+        On(new InRange(RecordField.Weight, 35, 35)).ShouldBe(true);
+        On(new InRange(RecordField.Weight, null, 34.9)).ShouldBe(false);
+        On(new InRange(RecordField.Weight, 30, null)).ShouldBe(true);
+        On(new InRange(RecordField.Damage, null, null)).ShouldBe(false);
+        On(new HasBipedSlot(32)).ShouldBe(true);
+        On(new HasBipedSlot(33)).ShouldBe(true);
+        On(new HasBipedSlot(34)).ShouldBe(false);
+    }
+
+    [Fact]
+    public void ARuleForAnEditChangesOnlyItsRecord()
+    {
+        var edit = new Edit(_cuirass.FormKey, new AddKeyword(new KeywordForm(_clothing.FormKey)));
+        var other = _base.Armors.AddNew("IronCuirass");
+        var rule = Rule.For(edit);
+
+        rule.EditsFor(Cuirass, _modlist).ShouldBe([edit]);
+        rule.EditsFor(_modlist.Context(other), _modlist).ShouldBeEmpty();
+        new Rule(new AllOf([new FormIs(_cuirass.FormKey), Unknown]), [edit.Change]).EditsFor(Cuirass, _modlist).ShouldBeNull();
+    }
+
+    [Fact]
+    public void RulesAndFiltersCompareByContent()
+    {
+        Rule Make() => new(
+            new AllOf([new RecordTypeIs("Armor"), new AnyOf([new HasKeyword(new RuntimeKeyword("A")), new Negated(new FormIs(_cuirass.FormKey))])]),
+            [new AddKeyword(new RuntimeKeyword("B")), new SetName("X")],
+            new RuleSource("SKSE/x.ini", 3));
+
+        Make().ShouldBe(Make());
+        Make().GetHashCode().ShouldBe(Make().GetHashCode());
+        (Make() with { Source = new RuleSource("SKSE/x.ini", 4) }).ShouldNotBe(Make());
+        (Make() with { Changes = [new SetName("X")] }).ShouldNotBe(Make());
+    }
+}

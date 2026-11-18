@@ -1,0 +1,120 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
+using PatchStudio.Core.Modlists.Storage;
+using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Projects;
+using PatchStudio.Core.Settings;
+using PatchStudio.Settings;
+using PatchStudio.Tests;
+using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.Export;
+using PatchStudio.ViewModels.Import;
+using PatchStudio.ViewModels.Modlists;
+using PatchStudio.ViewModels.Patchers;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Settings;
+using PatchStudio.Views;
+using PatchStudio.Views.Export;
+using PatchStudio.Views.Import;
+using PatchStudio.Views.Projects;
+using PatchStudio.Views.Settings;
+
+namespace PatchStudio.Screenshot.Tests;
+
+/// <summary>The app's dialogs over the armory, written as PNGs for looking at spacing and colour.</summary>
+/// <remarks>Runs when <c>PATCHSTUDIO_SCREENSHOTS</c> names a folder to write them to.</remarks>
+public sealed class DialogScreenshots
+{
+    public static TheoryData<string> Themes => ["light", "dark"];
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task SettingsPages(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        using var game = Armory.Write();
+        var modlist = game.Write();
+        using var modlists = new ModlistsViewModel(game.Tree.Path("modlists.xml"), new StoredModlists([], [], ReadOnly: false), [modlist]);
+        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(game.Tree.Path("settings.xml")));
+        using var settings = new SettingsViewModel([new GeneralViewModel(GuiSettings.Load(game.Tree.Path("gui.xml"))), modlists, patchers]);
+        var window = new SettingsWindow { ViewModel = settings, RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+
+        await Ui.Until(() => window.IsVisible, "the dialog").ConfigureAwait(true);
+        Shots.Save(window, $"settings-general-{theme}");
+        settings.Selected = modlists;
+        modlists.SelectedNode = modlists.Groups.Single().Modlists.Single();
+        await Ui.Until(() => modlists.Selected is { IsLoading: false, Mods.Count: > 0 }, "the modlist's mods").ConfigureAwait(true);
+        Shots.Save(window, $"settings-modlists-{theme}");
+        settings.Selected = patchers;
+        await Ui.Until(() => window.IsVisible, "the patchers page").ConfigureAwait(true);
+        Shots.Save(window, $"settings-patchers-{theme}");
+        window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task Export(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        using var game = Armory.Write();
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [.. session.Records.Catalog(session.Records.Kinds.Single(k => k.Name == "Armor")).Records.Take(2).Select(r => r.FormKey)])]);
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Armory Patch");
+        var window = new ExportWindow { ViewModel = export, RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+
+        await Ui.Until(() => export.Plan.CanWrite, "the plan").ConfigureAwait(true);
+        await export.Preview.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => export.HasOutput, "the previewed files").ConfigureAwait(true);
+        Shots.Save(window, $"export-plugin-{theme}");
+        export.ToPatcherConfig = true;
+        await Ui.Until(() => export.HasChoices, "the format choices").ConfigureAwait(true);
+        Shots.Save(window, $"export-config-{theme}");
+        window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task ImportLayoutsAndModlistPicker(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        using var game = Armory.Write();
+        game.Mod("Armory Patch");
+        var modlist = game.Write();
+        using var project = ProjectSetup.Open(modlist, game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
+
+        await Show(new ImportWindow { ViewModel = new ImportViewModel(project.Session!, _ => Task.CompletedTask) }, $"import-{theme}", theme).ConfigureAwait(true);
+        await Show(new LayoutsWindow { ViewModel = new LayoutsViewModel(project) }, $"layouts-{theme}", theme).ConfigureAwait(true);
+        var library = new Core.Modlists.Discovery.ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]);
+        await Show(new ModlistPickerWindow { ViewModel = new ModlistPickerViewModel(library, game.Tree.Path("modlists.xml")) }, $"modlist-picker-{theme}", theme).ConfigureAwait(true);
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task MessageDialogs(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        await Show(new ProblemsWindow(["Armory.esp: Steel Plate Armor has no model for women", "KID: a rule in Armory_KID.ini names no keyword"]), $"problems-{theme}", theme).ConfigureAwait(true);
+        await Show(new ConflictsWindow(
+        [
+            new ConflictGroup("Armory Rebalance: 2 changes", [new ConflictRule("SkyPatcher: armor/rebalance.ini, line 4", ["Steel Plate Armor: weight 38", "Steel Plate Helmet: weight 5"])]),
+            new ConflictGroup("Not applied: 1 change", [new ConflictRule(null, ["Leather Boots: keyword ArmorHeavy"])]),
+        ]), $"conflicts-{theme}", theme).ConfigureAwait(true);
+        await Show(new SaveChangesWindow("Save the changes to Armory Patch before closing it?"), $"save-changes-{theme}", theme).ConfigureAwait(true);
+    });
+
+    private static async Task Show(Window window, string name, string theme)
+    {
+        window.RequestedThemeVariant = Shots.Theme(theme);
+        window.Show();
+        await Ui.Until(() => window.IsVisible, name).ConfigureAwait(true);
+        Shots.Save(window, name);
+        window.Close();
+    }
+}

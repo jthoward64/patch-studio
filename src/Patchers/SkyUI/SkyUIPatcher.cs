@@ -18,6 +18,6 @@ public sealed class SkyUIPatcher : IPatcher
 
     public IPatcherSession? Open(IModlistContext modlist, ILogger log) =>
         modlist.Release.ToCategory() == GameCategory.Skyrim && modlist.IsActive(Plugin)
-            ? new PatcherSession([], previews: [new InventoryPreview(modlist)])
+            ? new PatcherSession([], previews: [new InventoryPreview()])
             : null;
 }

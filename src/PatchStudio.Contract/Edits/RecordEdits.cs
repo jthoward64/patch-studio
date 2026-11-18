@@ -139,7 +139,4 @@ internal sealed class RecordEdits(IRecordContext record)
                 throw new UnreachableException();
         }
     }
-
-    public EffectiveRecord ToRecord() =>
-        new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet()) { Links = new Dictionary<RecordLink, FormKey?>(Links), Flags = new Dictionary<RecordFlagKind, bool>(Flags), AttachParentSlots = AttachParentSlots?.ToHashSet(), ObjectModProperties = ObjectModProperties?.ToList(), Entries = Entries.ToDictionary(e => e.Key, IReadOnlySet<FormKey> (e) => e.Value.ToHashSet()) };
 }

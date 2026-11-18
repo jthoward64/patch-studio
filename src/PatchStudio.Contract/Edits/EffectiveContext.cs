@@ -16,15 +16,15 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     // a lazily read text the record lacks
     private static readonly string Absent = new('\0', 1);
 
-    /// <summary>The record as given when it already is an effective one, else a new one over it.</summary>
-    public static EffectiveContext From(IRecordContext record, IModlistContext modlist) => record as EffectiveContext ?? new(record, modlist);
-
     private readonly RecordEdits _edits = new(record);
     private readonly HashSet<FormKey> _keywords = Presized(record.Keywords);
 
     // null until read, and again once a keyword goes other than by adding a loaded one
     private List<string>? _loweredKeywordEditorIds;
     private string?[]? _traits;
+
+    /// <summary>The record as given when it already is an effective one, else a new one over it.</summary>
+    public static EffectiveContext From(IRecordContext record, IModlistContext modlist) => record as EffectiveContext ?? new(record, modlist);
 
     /// <summary>The record once the Edits that target it apply, in order.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
@@ -91,6 +91,12 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <summary>The flags changes set, with their last states.</summary>
     public IReadOnlyDictionary<RecordFlagKind, bool> ChangedFlags => _edits.Flags;
+
+    /// <summary>The lists changes touched, each as <see cref="Entries"/> now gives it.</summary>
+    public IEnumerable<RecordList> ChangedLists => _edits.Entries.Keys;
+
+    /// <summary>The record before any change.</summary>
+    public IRecordContext Base => record;
 
     /// <inheritdoc/>
     public FormKey FormKey => record.FormKey;

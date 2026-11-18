@@ -15,6 +15,6 @@ public sealed class WheelerPatcher : IPatcher
 
     public IPatcherSession? Open(IModlistContext modlist, ILogger log) =>
         modlist.Release.ToCategory() == GameCategory.Skyrim && modlist.FileExists("SKSE/Plugins/wheeler.dll")
-            ? new PatcherSession([], previews: [new WheelerPreview(modlist, CustomIcons.Load(modlist))])
+            ? new PatcherSession([], previews: [new WheelerPreview(CustomIcons.Load(modlist))])
             : null;
 }

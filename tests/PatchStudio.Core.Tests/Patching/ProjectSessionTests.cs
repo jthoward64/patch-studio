@@ -137,9 +137,9 @@ public sealed class ProjectSessionTests
         var layer = new FakeLayer(r => [new Edit(r.FormKey, new AddKeyword(hooded))], typeof(AddKeyword));
         IRecordPreview[] previews =
         [
-            new FakePreview("Names", (_, e) => [new PreviewRow("Name", e.Name ?? ""), new PreviewRow("Hooded", e.Keywords.Contains(hooded) ? "yes" : "no")]),
-            new FakePreview("Silent", (_, _) => []),
-            new FakePreview("Broken", (_, _) => throw new InvalidOperationException("bad")),
+            new FakePreview("Names", e => [new PreviewRow("Name", e.Name ?? ""), new PreviewRow("Hooded", e.KeywordRefs.Contains(hooded) ? "yes" : "no")]),
+            new FakePreview("Silent", _ => []),
+            new FakePreview("Broken", _ => throw new InvalidOperationException("bad")),
         ];
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer], previews: previews));
         session.Do([new AddRule(new Edit(hood.FormKey, new SetName("Cowl")))]);
@@ -520,11 +520,11 @@ public sealed class ProjectSessionTests
         public WriteResult Write(WriteRequest request) => new([], []);
     }
 
-    private sealed class FakePreview(string name, Func<IRecordContext, EffectiveRecord, IReadOnlyList<PreviewRow>> show) : IRecordPreview
+    private sealed class FakePreview(string name, Func<EffectiveContext, IReadOnlyList<PreviewRow>> show) : IRecordPreview
     {
         public PreviewInfo Info { get; } = new(name, new HashSet<string> { "Armor" });
 
-        public IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective) => show(record, effective);
+        public IReadOnlyList<PreviewRow> Show(EffectiveContext effective) => show(effective);
     }
 
     private sealed class FakeLayer(Func<IRecordContext, IEnumerable<Edit>> expand, params Type[] edits) : IRuntimeLayer

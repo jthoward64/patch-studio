@@ -89,8 +89,8 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
     // filter first, the name last: every other value runs to the next ':'
     private string Line(RuleType type, IRecordContext target, IReadOnlyList<Edit> edits)
     {
-        var effective = EffectiveRecord.Of(target, edits);
-        var keywords = effective.Keywords.Select(k => FormRefs.Resolve(modlist, k)).OfType<FormKey>().ToHashSet();
+        var effective = EffectiveContext.Of(target, edits, modlist);
+        var keywords = effective.KeywordRefs.Select(k => FormRefs.Resolve(modlist, k)).OfType<FormKey>().ToHashSet();
         var parts = new List<string> { $"{type.Filter}={FormRefs.Pipe(target.FormKey)}" };
         var keywordKeys = type.KeywordKeys ?? KeywordKeys.Default;
         AddList(parts, keywordKeys.Add, keywords.Where(k => !target.Keywords.Contains(k)).Select(k => string.Format(CultureInfo.InvariantCulture, keywordKeys.AddEntry, FormRefs.Pipe(k))));
@@ -99,11 +99,11 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         var wanted = effective.BipedSlots ?? slots;
         AddList(parts, "bipedSlotsToAdd", wanted.Except(slots).Order().Select(RuleSlots.Write));
         AddList(parts, "bipedSlotsToRemove", slots.Except(wanted).Order().Select(RuleSlots.Write));
-        foreach (var (field, value) in effective.Fields)
+        foreach (var (field, value) in effective.ChangedFields)
         {
             parts.Add($"{type.Fields![field]}={value.ToString(CultureInfo.InvariantCulture)}");
         }
-        foreach (var (link, value) in effective.Links)
+        foreach (var (link, value) in effective.ChangedLinks)
         {
             parts.Add($"{type.Links![link].Key}={(value is { } form ? FormRefs.Pipe(form) : "null")}");
         }
@@ -112,8 +112,9 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             AddList(parts, "attachParentSlotKeywordsToAdd", wantedAttachSlots.Except(attachSlots).Select(FormRefs.Pipe));
             AddList(parts, "attachParentSlotKeywordsToRemove", attachSlots.Except(wantedAttachSlots).Select(FormRefs.Pipe));
         }
-        foreach (var (list, wantedEntries) in effective.Entries)
+        foreach (var list in effective.ChangedLists)
         {
+            var wantedEntries = effective.Entries(list)!;
             var before = target.Entries(list) ?? new HashSet<FormKey>();
             var ranks = edits.Select(e => e.Change).OfType<AddEntry>().Where(a => a.List == list).GroupBy(a => a.Form).ToDictionary(g => g.Key, g => g.Last().Rank);
             var ranked = type.Entries![list].Ranked;
@@ -126,14 +127,14 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
                 AddList(parts, group.Key, group.Select(FormRefs.Pipe));
             }
         }
-        foreach (var (flag, on) in effective.Flags.Where(f => f.Value && (type.FlagSwitches?.ContainsKey(f.Key) ?? false)))
+        foreach (var (flag, on) in effective.ChangedFlags.Where(f => f.Value && (type.FlagSwitches?.ContainsKey(f.Key) ?? false)))
         {
             parts.Add($"{type.FlagSwitches![flag]}=true");
         }
         if (type.Flags is { } flags)
         {
-            AddList(parts, flags.Set, effective.Flags.Where(f => f.Value).Select(f => flags.Names[f.Key]));
-            AddList(parts, flags.Remove, effective.Flags.Where(f => !f.Value).Select(f => flags.Names[f.Key]));
+            AddList(parts, flags.Set, effective.ChangedFlags.Where(f => f.Value).Select(f => flags.Names[f.Key]));
+            AddList(parts, flags.Remove, effective.ChangedFlags.Where(f => !f.Value).Select(f => flags.Names[f.Key]));
         }
         var items = edits.Select(e => e.Change).OfType<DistributeItem>().ToList();
         AddList(parts, type.Distribution switch

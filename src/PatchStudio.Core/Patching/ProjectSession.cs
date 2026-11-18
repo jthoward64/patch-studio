@@ -285,11 +285,12 @@ public sealed class ProjectSession
             return [];
         }
         // what the game shows, whether or not the panels show the baseline
-        var effective = EffectiveRecord.Of(context, [.. RuntimeEffects(context).Select(e => e.Edit), .. Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit)]);
+        List<Edit> edits = [.. RuntimeEffects(context).Select(e => e.Edit), .. Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit)];
         var shown = new List<ShownPreview>();
         foreach (var preview in Patchers.Previews)
         {
-            var rows = Untrusted.Try(() => preview.Show(context, effective), out var error);
+            // each preview its own, as one could apply changes to what it is handed
+            var rows = Untrusted.Try(() => preview.Show(EffectiveContext.Of(context, edits, Modlist)), out var error);
             if (error is not null || rows is { Count: > 0 })
             {
                 shown.Add(new ShownPreview(preview.Info.Name, preview.Info.Description, rows ?? [], error?.Message));

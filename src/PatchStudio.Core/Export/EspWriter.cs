@@ -44,7 +44,7 @@ public sealed class EspWriter(
         var patch = ModFactory.Activator(ModKey.FromFileName(fileName), release);
         // created records keep their project IDs, so records the export defines start past them
         patch.NextFormID = request.Records.Keys.Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID + 1).Append(patch.NextFormID).Max();
-        var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => _mutator.DefineKeyword(patch, editorId)));
+        var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => _mutator.DefineKeyword(patch, editorId)), request.Modlist);
         var problems = new List<string>();
         var winners = new HashSet<ModKey>();
         var addons = new Dictionary<FormKey, IMajorRecord>();
@@ -78,7 +78,7 @@ public sealed class EspWriter(
                 continue;
             }
             winners.Add(target.Plugin);
-            Follow(target, [.. edits], patch, addons, winners);
+            Follow(patcher, target, [.. edits], patch, addons, winners);
         }
         // a created record a written one links to is written too, Edits of its own or not
         var unwritten = new HashSet<FormKey>();
@@ -128,9 +128,9 @@ public sealed class EspWriter(
     private static IEnumerable<FormKey> Links(IMod patch) => patch.EnumerateMajorRecords().SelectMany(r => r.EnumerateFormLinks().Select(l => l.FormKey));
 
     // an armor's addons take and lose the same slots, as runtime patchers change them
-    private void Follow(IRecordContext armor, IReadOnlyList<Edit> edits, IMod patch, Dictionary<FormKey, IMajorRecord> addons, HashSet<ModKey> winners)
+    private void Follow(RecordPatcher patcher, IRecordContext armor, IReadOnlyList<Edit> edits, IMod patch, Dictionary<FormKey, IMajorRecord> addons, HashSet<ModKey> winners)
     {
-        var (added, removed) = RecordPatcher.SlotChange(armor, edits);
+        var (added, removed) = patcher.SlotChange(armor, edits);
         if (resolve is null || added.Count + removed.Count == 0)
         {
             return;

@@ -47,9 +47,9 @@ public sealed class BosWriter : IWriter
             {
                 continue;
             }
-            var effective = EffectiveRecord.Of(target, [.. edits.Where(e => e.Change is not FrameworkAction)]);
+            var effective = EffectiveContext.Of(target, [.. edits.Where(e => e.Change is not FrameworkAction)], request.Modlist);
             var key = FormRefs.Tilde(edits.Key);
-            if (effective.Links.GetValueOrDefault(RecordLink.BaseObject) is { } swapped)
+            if (effective.ChangedLinks.GetValueOrDefault(RecordLink.BaseObject) is { } swapped)
             {
                 Add("References", $"{key}|{FormRefs.Tilde(swapped)}");
             }
@@ -67,24 +67,24 @@ public sealed class BosWriter : IWriter
     }
 
     // pos and rot set all three axes, so axes not changed keep the reference's own; rotation in degrees, scale in percent
-    private static string Properties(IRecordContext target, EffectiveRecord effective)
+    private static string Properties(IRecordContext target, EffectiveContext effective)
     {
-        double Final(RecordField field) => effective.Fields.TryGetValue(field, out var value) ? value : target.Field(field) ?? 0;
+        double Final(RecordField field) => effective.ChangedFields.TryGetValue(field, out var value) ? value : target.Field(field) ?? 0;
         static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);
         List<string> parts = [];
-        if (Position.Any(effective.Fields.ContainsKey))
+        if (Position.Any(effective.ChangedFields.ContainsKey))
         {
             parts.Add($"pos({string.Join(',', Position.Select(f => Number(Final(f))))})");
         }
-        if (Rotation.Any(effective.Fields.ContainsKey))
+        if (Rotation.Any(effective.ChangedFields.ContainsKey))
         {
             parts.Add($"rot({string.Join(',', Rotation.Select(f => Number(Final(f) * 180 / Math.PI)))})");
         }
-        if (effective.Fields.TryGetValue(RecordField.Scale, out var scale))
+        if (effective.ChangedFields.TryGetValue(RecordField.Scale, out var scale))
         {
             parts.Add($"scaleA({Number(Math.Round(scale * 100))})");
         }
-        if (effective.Flags.TryGetValue(RecordFlagKind.InitiallyDisabled, out var disabled))
+        if (effective.ChangedFlags.TryGetValue(RecordFlagKind.InitiallyDisabled, out var disabled))
         {
             parts.Add(disabled ? "flags(0x00000800)" : "flagsC(0x00000800)");
         }

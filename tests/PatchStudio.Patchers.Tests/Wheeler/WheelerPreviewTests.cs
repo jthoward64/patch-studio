@@ -40,13 +40,13 @@ public sealed class WheelerPreviewTests
         modlist.Archived.Add($"{Folder}/KWD_Archived.svg");
         var preview = BuiltPatchers.Open("wheeler", modlist).Previews.ShouldHaveSingleItem();
 
-        preview.Show(modlist.Context(sword), Effective("WeapTypeSword")).ShouldHaveSingleItem().Value.ShouldBe($"FID_Items.esp_0x{sword.FormKey.ID:X}.svg");
-        var row = preview.Show(modlist.Context(plain), Effective("weaptypesword", "WeapMaterialIron", "Archived", "WeapTypeDagger", "WeapTypeMace")).ShouldHaveSingleItem();
+        preview.Show(Effective(modlist, modlist.Context(sword), "WeapTypeSword")).ShouldHaveSingleItem().Value.ShouldBe($"FID_Items.esp_0x{sword.FormKey.ID:X}.svg");
+        var row = preview.Show(Effective(modlist, modlist.Context(plain), "weaptypesword", "WeapMaterialIron", "Archived", "WeapTypeDagger", "WeapTypeMace")).ShouldHaveSingleItem();
         row.Value.ShouldBe("KWD_WeapMaterialIron.svg");
         row.Icon.ShouldBe(new PreviewIcon("SKSE/Plugins/Wheeler/resources/icons_custom/KWD_WeapMaterialIron.svg"));
-        preview.Show(modlist.Context(bare), Effective("Archived", "WeapTypeDagger")).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's own icon for its type");
+        preview.Show(Effective(modlist, modlist.Context(bare), "Archived", "WeapTypeDagger")).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's own icon for its type");
     }
 
-    private static EffectiveRecord Effective(params string[] keywords) =>
-        new(keywords.Select(k => (KeywordRef)new RuntimeKeyword(k)).ToHashSet(), null, new Dictionary<RecordField, double>());
+    private static EffectiveContext Effective(TestModlist modlist, IRecordContext record, params string[] keywords) =>
+        EffectiveWith.Keywords(record, modlist, keywords.Select(k => new RuntimeKeyword(k)));
 }

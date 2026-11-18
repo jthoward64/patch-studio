@@ -6,7 +6,6 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyUI;
 
@@ -38,20 +37,17 @@ internal sealed class InventoryEntry
     public bool IsArmor => Members.GetValueOrDefault("formType") is ArmorForm;
 
     /// <summary>The entry SkyUI builds for an armor or weapon; null for other records.</summary>
-    /// <param name="record">The record as the plugins leave it.</param>
-    /// <param name="effective">Its keywords once runtime frameworks and the project's Edits apply.</param>
-    /// <param name="modlist">Names the keywords.</param>
-    public static InventoryEntry? Of(IRecordContext record, EffectiveRecord effective, IModlistContext modlist)
+    /// <param name="effective">The record once runtime frameworks and the project's Edits apply; its fields are the plugins'.</param>
+    public static InventoryEntry? Of(EffectiveContext effective)
     {
-        var keywords = EffectiveKeywords.EditorIds(effective, modlist, StringComparer.Ordinal);
-        var entry = new InventoryEntry(record.FormKey, keywords);
-        switch (record.Record)
+        var entry = new InventoryEntry(effective.FormKey, effective.KeywordEditorIds.ToHashSet(StringComparer.Ordinal));
+        switch (effective.Record)
         {
             case IArmorGetter armor:
-                ArmorEntry.Fill(entry, armor, record.FormKey.ID, BipedSlotFlags.Of(effective.BipedSlots ?? record.BipedSlots ?? new HashSet<int>()));
+                ArmorEntry.Fill(entry, armor, effective.FormKey.ID, BipedSlotFlags.Of(effective.BipedSlots ?? new HashSet<int>()));
                 break;
             case IWeaponGetter weapon:
-                WeaponEntry.Fill(entry, weapon, record.FormKey.ID);
+                WeaponEntry.Fill(entry, weapon, effective.FormKey.ID);
                 break;
             default:
                 return null;

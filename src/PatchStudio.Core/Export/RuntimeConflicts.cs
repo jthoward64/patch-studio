@@ -53,8 +53,8 @@ public static class RuntimeConflicts
                     continue;
                 }
                 var runtime = chain.Effects(record, chain.Layers.Count);
-                var game = EffectiveRecord.Of(record, [.. plugin[edits.Key], .. runtime.Select(e => e.Edit)]);
-                var intended = EffectiveRecord.Of(record, edits.Select(e => e.Edit));
+                var game = EffectiveContext.Of(record, [.. plugin[edits.Key], .. runtime.Select(e => e.Edit)], modlist);
+                var intended = EffectiveContext.Of(record, edits.Select(e => e.Edit), modlist);
                 foreach (var change in edits.Select(e => Aspect.Of(e.Edit)).OfType<Aspect>().Distinct())
                 {
                     if (!Equals(change.In(intended), change.In(game)))
@@ -91,7 +91,7 @@ public static class RuntimeConflicts
             _ => null,
         };
 
-        public abstract object? In(EffectiveRecord record);
+        public abstract object? In(EffectiveContext record);
 
         public abstract bool Touches(Edit edit);
 
@@ -100,7 +100,7 @@ public static class RuntimeConflicts
 
     private sealed record KeywordAspect(KeywordRef Keyword) : Aspect
     {
-        public override object? In(EffectiveRecord record) => record.Keywords.Contains(Keyword);
+        public override object? In(EffectiveContext record) => record.KeywordRefs.Contains(Keyword);
 
         public override bool Touches(Edit edit) => edit.Change switch
         {
@@ -119,7 +119,7 @@ public static class RuntimeConflicts
 
     private sealed record NameAspect : Aspect
     {
-        public override object? In(EffectiveRecord record) => record.Name;
+        public override object? In(EffectiveContext record) => record.Name;
 
         public override bool Touches(Edit edit) => edit.Change is SetName or AddNameTag;
 
@@ -128,7 +128,7 @@ public static class RuntimeConflicts
 
     private sealed record FieldAspect(RecordField Field) : Aspect
     {
-        public override object? In(EffectiveRecord record) => record.Fields.TryGetValue(Field, out var value) ? value : null;
+        public override object? In(EffectiveContext record) => record.ChangedFields.TryGetValue(Field, out var value) ? value : null;
 
         public override bool Touches(Edit edit) => edit.Change switch
         {
@@ -143,7 +143,7 @@ public static class RuntimeConflicts
 
     private sealed record LinkAspect(RecordLink Link) : Aspect
     {
-        public override object? In(EffectiveRecord record) => record.Links.TryGetValue(Link, out var value) ? value : null;
+        public override object? In(EffectiveContext record) => record.ChangedLinks.TryGetValue(Link, out var value) ? value : null;
 
         public override bool Touches(Edit edit) => edit.Change is SetLink set && set.Link == Link;
 
@@ -152,7 +152,7 @@ public static class RuntimeConflicts
 
     private sealed record FlagAspect(RecordFlagKind Flag) : Aspect
     {
-        public override object? In(EffectiveRecord record) => record.Flags.TryGetValue(Flag, out var on) ? on : null;
+        public override object? In(EffectiveContext record) => record.ChangedFlags.TryGetValue(Flag, out var on) ? on : null;
 
         public override bool Touches(Edit edit) => edit.Change is SetRecordFlag set && set.Flag == Flag;
 
@@ -161,7 +161,7 @@ public static class RuntimeConflicts
 
     private sealed record EntryAspect(RecordList List, FormKey Form) : Aspect
     {
-        public override object? In(EffectiveRecord record) => record.Entries.TryGetValue(List, out var entries) ? entries.Contains(Form) : null;
+        public override object? In(EffectiveContext record) => record.ChangedLists.Contains(List) ? record.Entries(List)!.Contains(Form) : null;
 
         public override bool Touches(Edit edit) => edit.Change is AddEntry add ? add.List == List && add.Form == Form : edit.Change is RemoveEntry remove && remove.List == List && remove.Form == Form;
 
@@ -170,7 +170,7 @@ public static class RuntimeConflicts
 
     private sealed record AttachParentSlotAspect(FormKey Slot) : Aspect
     {
-        public override object? In(EffectiveRecord record) => record.AttachParentSlots?.Contains(Slot);
+        public override object? In(EffectiveContext record) => record.AttachParentSlots?.Contains(Slot);
 
         public override bool Touches(Edit edit) => (edit.Change is AddAttachParentSlot add && add.Slot == Slot) || (edit.Change is RemoveAttachParentSlot remove && remove.Slot == Slot);
 
@@ -179,7 +179,7 @@ public static class RuntimeConflicts
 
     private sealed record ObjectModPropertyAspect(string Name) : Aspect
     {
-        public override object? In(EffectiveRecord record) =>
+        public override object? In(EffectiveContext record) =>
             record.ObjectModProperties is { } properties ? string.Join(';', properties.Where(p => p.Name == Name)) : null;
 
         public override bool Touches(Edit edit) =>
@@ -190,7 +190,7 @@ public static class RuntimeConflicts
 
     private sealed record SlotAspect(int Slot) : Aspect
     {
-        public override object? In(EffectiveRecord record) => record.BipedSlots?.Contains(Slot);
+        public override object? In(EffectiveContext record) => record.BipedSlots?.Contains(Slot);
 
         public override bool Touches(Edit edit) => edit.Change switch
         {

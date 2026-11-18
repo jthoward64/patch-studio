@@ -124,7 +124,7 @@ internal sealed class TraitsTab : IDisposable
         {
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
             var replay = session.Replay;
-            var manual = ManualEdits.State(records, replay, session.Modlist.Release, session.Writers);
+            var manual = ManualEdits.State(records, replay, session.Modlist, session.Writers);
             return new TraitSelection(
                 TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records, manual,
                 manual.Links.Keys.ToDictionary(l => l, l => LinkTargets.Of(session, l, records)),
@@ -175,7 +175,7 @@ internal sealed class TraitsTab : IDisposable
             return new ManualEditStep([], []);
         }
         var session = await _session.ConfigureAwait(true);
-        var step = await Task.Run(() => change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Replay, session.Writers)).ConfigureAwait(true);
+        var step = await Task.Run(() => change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Replay, session.Modlist, session.Writers)).ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {
             await _act.Execute(step.Actions);

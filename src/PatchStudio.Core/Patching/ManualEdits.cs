@@ -21,20 +21,19 @@ public static class ManualEdits
     /// <summary>What the records hold once the project's Edits apply.</summary>
     /// <param name="records">The selected records, as the load order leaves them.</param>
     /// <param name="replay">The project's Edits.</param>
-    /// <param name="release">The game, for reading fields.</param>
+    /// <param name="modlist">The modlist, for the game and keywords.</param>
     /// <param name="writers">The installed writers, which decide whether the records can take a name.</param>
-    public static ManualState State(IReadOnlyList<IRecordContext> records, ReplayResult replay, GameRelease release, IReadOnlyList<IWriter> writers)
+    public static ManualState State(IReadOnlyList<IRecordContext> records, ReplayResult replay, IModlistContext modlist, IReadOnlyList<IWriter> writers)
     {
-        var reader = RecordReaders.For(release);
+        var reader = RecordReaders.For(modlist.Release);
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
+        var effective = records.Select(r => EffectiveContext.Of(r, edits[r.FormKey].Select(e => e.Edit), modlist)).ToList();
         string? Tag(FormKey record, NameTagPosition position) =>
             edits[record].Where(e => e.Origin is ManualOrigin).Select(e => e.Edit.Change).OfType<AddNameTag>().LastOrDefault(t => t.Position == position)?.Text;
         var fields = new Dictionary<RecordField, IReadOnlySet<double>>();
         foreach (var field in Enum.GetValues<RecordField>())
         {
-            var values = records.Where(r => reader.Get(r.Record, field) is not null)
-                .Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetField>().LastOrDefault(f => f.Field == field)?.Value ?? reader.Get(r.Record, field)!.Value)
-                .ToHashSet();
+            var values = effective.Where(r => reader.Get(r.Base.Record, field) is not null).Select(r => r.Field(field)!.Value).ToHashSet();
             if (values.Count > 0)
             {
                 fields[field] = values;
@@ -43,9 +42,7 @@ public static class ManualEdits
         var links = new Dictionary<RecordLink, IReadOnlySet<FormKey?>>();
         foreach (var link in Enum.GetValues<RecordLink>())
         {
-            var values = records.Where(r => reader.HasLink(r.Record, link))
-                .Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).Links.TryGetValue(link, out var set) ? set : r.Link(link))
-                .ToHashSet();
+            var values = effective.Where(r => reader.HasLink(r.Base.Record, link)).Select(r => r.Link(link)).ToHashSet();
             if (values.Count > 0)
             {
                 links[link] = values;
@@ -54,19 +51,15 @@ public static class ManualEdits
         var flags = new Dictionary<RecordFlagKind, IReadOnlySet<bool>>();
         foreach (var flag in Enum.GetValues<RecordFlagKind>())
         {
-            var states = records.Where(r => reader.Flag(r.Record, flag) is not null)
-                .Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).Flags.TryGetValue(flag, out var on) ? on : r.Flag(flag)!.Value)
-                .ToHashSet();
+            var states = effective.Where(r => reader.Flag(r.Base.Record, flag) is not null).Select(r => r.Flag(flag)!.Value).ToHashSet();
             if (states.Count > 0)
             {
                 flags[flag] = states;
             }
         }
-        var attachSlotted = records.Where(r => r.AttachParentSlots is not null)
-            .Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).AttachParentSlots!).ToList();
-        var modded = records.Where(r => r.ObjectModProperties is not null).ToList();
-        var properties = modded.Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).ObjectModProperties!).ToList();
-        var slotted = records.Where(r => r.BipedSlots is not null).Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).BipedSlots!).ToList();
+        var attachSlotted = effective.Select(r => r.AttachParentSlots).OfType<IReadOnlySet<FormKey>>().ToList();
+        var properties = effective.Select(r => r.ObjectModProperties).OfType<IReadOnlyList<ObjectModProperty>>().ToList();
+        var slotted = effective.Select(r => r.BipedSlots).OfType<IReadOnlySet<int>>().ToList();
         return new ManualState(
             records.Any(r => edits[r.FormKey].Any(e => e.Origin is ManualOrigin)),
             records.Any(r => Expressible(new Edit(r.FormKey, new SetName("Name")), r, writers)),
@@ -76,13 +69,13 @@ public static class ManualEdits
             fields,
             links,
             flags,
-            [.. BipedSlotNames.For(release).Select(n => new SlotHolding(n.Key, n.Value, slotted.Count(s => s.Contains(n.Key))))],
+            [.. BipedSlotNames.For(modlist.Release).Select(n => new SlotHolding(n.Key, n.Value, slotted.Count(s => s.Contains(n.Key))))],
             slotted.Count,
             attachSlotted.SelectMany(s => s).GroupBy(s => s).ToDictionary(g => g.Key, g => g.Count()),
             attachSlotted.Count,
             properties.SelectMany(p => p.Distinct()).GroupBy(p => p).ToDictionary(g => g.Key, g => g.Count()),
             properties.Count,
-            [.. modded.SelectMany(r => ObjectModPropertyIds.Names(r.RecordType)).Distinct().Order(StringComparer.OrdinalIgnoreCase)]);
+            [.. records.Where(r => r.ObjectModProperties is not null).SelectMany(r => ObjectModPropertyIds.Names(r.RecordType)).Distinct().Order(StringComparer.OrdinalIgnoreCase)]);
     }
 
     /// <summary>Gives the records a name in place of their manual one; null takes the manual one back.</summary>
@@ -108,7 +101,7 @@ public static class ManualEdits
     /// With no old property, adds to every mod whose type takes the name; with no new one, only takes off.
     /// </summary>
     public static ManualEditStep ChangeObjectModProperty(
-        IReadOnlyList<IRecordContext> records, ReplayResult replay, ObjectModProperty? old, ObjectModProperty? added, IReadOnlyList<IWriter> writers)
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, ObjectModProperty? old, ObjectModProperty? added, IModlistContext modlist, IReadOnlyList<IWriter> writers)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
         static bool Touches(Edit e, ObjectModProperty? property) =>
@@ -118,13 +111,13 @@ public static class ManualEdits
         foreach (var record in records.Where(r => r.ObjectModProperties is not null && (added is null || ObjectModPropertyIds.Id(r.RecordType, added.Name) is not null)))
         {
             var all = edits[record.FormKey].ToList();
-            if (old is not null && !EffectiveRecord.Of(record, all.Select(e => e.Edit)).ObjectModProperties!.Contains(old))
+            if (old is not null && !EffectiveContext.Of(record, all.Select(e => e.Edit), modlist).ObjectModProperties!.Contains(old))
             {
                 continue;
             }
             var manual = all.Where(e => e.Origin is ManualOrigin && (Touches(e.Edit, old) || Touches(e.Edit, added))).ToList();
             // an Edit only where the record would otherwise not be as asked
-            var without = EffectiveRecord.Of(record, all.Except(manual).Select(e => e.Edit)).ObjectModProperties!;
+            var without = EffectiveContext.Of(record, all.Except(manual).Select(e => e.Edit), modlist).ObjectModProperties!;
             List<Edit> made =
             [
                 .. old is not null && old != added && without.Contains(old) ? [new Edit(record.FormKey, new RemoveObjectModProperty(old))] : Array.Empty<Edit>(),
@@ -147,39 +140,39 @@ public static class ManualEdits
 
     /// <summary>Turns a flag on or off on the records, in place of their manual change to it; records without the flag are left out.</summary>
     public static ManualEditStep SetRecordFlag(
-        IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordFlagKind flag, bool on, IReadOnlyList<IWriter> writers)
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordFlagKind flag, bool on, IModlistContext modlist, IReadOnlyList<IWriter> writers)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
         bool Same(Edit e) => ChangeParts.Decides(e.Change, "flag", flag);
         // an Edit only where the record would otherwise not be as asked
         Edit? Make(IRecordContext record) =>
-            EffectiveRecord.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit)).Flags.GetValueOrDefault(flag, record.Flag(flag)!.Value) == on
+            EffectiveContext.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit), modlist).Flag(flag) == on
                 ? null
                 : new Edit(record.FormKey, new SetRecordFlag(flag, on));
         return Replace([.. records.Where(r => r.Flag(flag) is not null)], replay, Same, Make, writers);
     }
 
     /// <summary>Gives the records a biped slot or takes it off, in place of their manual change to it; records without slots are left out.</summary>
-    public static ManualEditStep SetSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, int slot, bool held, IReadOnlyList<IWriter> writers)
+    public static ManualEditStep SetSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, int slot, bool held, IModlistContext modlist, IReadOnlyList<IWriter> writers)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
         bool Same(Edit e) => ChangeParts.Decides(e.Change, "slot", slot);
         // an Edit only where the record would otherwise not be as asked
         Edit? Make(IRecordContext record) =>
-            EffectiveRecord.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit)).BipedSlots!.Contains(slot) == held
+            EffectiveContext.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit), modlist).BipedSlots!.Contains(slot) == held
                 ? null
                 : new Edit(record.FormKey, held ? new AddBipedSlot(slot) : new RemoveBipedSlot(slot));
         return Replace([.. records.Where(r => r.BipedSlots is not null)], replay, Same, Make, writers);
     }
 
     /// <summary>Gives the records an attach parent slot or takes it off, in place of their manual change to it; records without slots are left out.</summary>
-    public static ManualEditStep SetAttachParentSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, FormKey slot, bool held, IReadOnlyList<IWriter> writers)
+    public static ManualEditStep SetAttachParentSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, FormKey slot, bool held, IModlistContext modlist, IReadOnlyList<IWriter> writers)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
         bool Same(Edit e) => ChangeParts.Decides(e.Change, "attach", slot);
         // an Edit only where the record would otherwise not be as asked
         Edit? Make(IRecordContext record) =>
-            EffectiveRecord.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit)).AttachParentSlots!.Contains(slot) == held
+            EffectiveContext.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit), modlist).AttachParentSlots!.Contains(slot) == held
                 ? null
                 : new Edit(record.FormKey, held ? new AddAttachParentSlot(slot) : new RemoveAttachParentSlot(slot));
         return Replace([.. records.Where(r => r.AttachParentSlots is not null)], replay, Same, Make, writers);

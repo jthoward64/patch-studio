@@ -120,10 +120,10 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         switch (change)
         {
             case SetRecordFlag flag:
-                await ChangeAsync(manual, (r, p, w) => ManualEdits.SetRecordFlag(r, p, flag.Flag, ask.IsOn, w)).ConfigureAwait(true);
+                await ChangeAsync(manual, (r, p, m, w) => ManualEdits.SetRecordFlag(r, p, flag.Flag, ask.IsOn, m, w)).ConfigureAwait(true);
                 break;
             case SetLink set:
-                await ChangeAsync(manual, (r, p, w) => ManualEdits.SetLink(r, p, set.Link, ask.Picked?.Form, w)).ConfigureAwait(true);
+                await ChangeAsync(manual, (r, p, _, w) => ManualEdits.SetLink(r, p, set.Link, ask.Picked?.Form, w)).ConfigureAwait(true);
                 break;
             default:
                 await TypeAsync(manual, ask.Text).ConfigureAwait(true);
@@ -156,7 +156,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     private async Task ChangeAsync(List<EditRowViewModel> rows, ManualChange change)
     {
         var session = await _session.ConfigureAwait(true);
-        var step = await Task.Run(() => change(session.Contexts(rows[0].Kind, rows.Select(r => r.Summary)), session.Replay, session.Writers)).ConfigureAwait(true);
+        var step = await Task.Run(() => change(session.Contexts(rows[0].Kind, rows.Select(r => r.Summary)), session.Replay, session.Modlist, session.Writers)).ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {
             await _act.Execute(step.Actions);

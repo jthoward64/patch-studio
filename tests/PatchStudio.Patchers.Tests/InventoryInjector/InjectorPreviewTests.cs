@@ -38,7 +38,7 @@ public sealed class InjectorPreviewTests
             """;
         modlist.Binary["Interface/Translations/First_english.txt"] = TestModlist.Utf16("$ItemWeaponLongsword\tLongsword\r\n");
 
-        var rows = Preview(modlist).Show(modlist.Context(blade), Effective(blade.Keywords));
+        var rows = Preview(modlist).Show(Effective(modlist, modlist.Context(blade), blade.Keywords));
 
         rows.Select(r => (r.Label, r.Value)).ShouldBe(
             [("Type", "Longsword"), ("Material", "Mithril"), ("Icon", "weapon_sword"), ("Icon colour", "#A0B0C0")]);
@@ -61,7 +61,7 @@ public sealed class InjectorPreviewTests
             ] }
             """;
 
-        var rows = Preview(modlist).Show(modlist.Context(axe), Effective([]));
+        var rows = Preview(modlist).Show(Effective(modlist, modlist.Context(axe), []));
 
         rows.Select(r => (r.Label, r.Value)).ShouldBe([("Material", "Hammered")]);
     }
@@ -80,7 +80,7 @@ public sealed class InjectorPreviewTests
             ] }
             """;
 
-        var row = Preview(modlist).Show(modlist.Context(hood), Effective([])).ShouldHaveSingleItem();
+        var row = Preview(modlist).Show(Effective(modlist, modlist.Context(hood), [])).ShouldHaveSingleItem();
 
         row.Label.ShouldBe("Not reproduced");
         row.Value.ShouldBe("1 rule");
@@ -136,8 +136,8 @@ public sealed class InjectorPreviewTests
         BuiltPatchers.Get("inventoryinjector").Open(modlist, NullLogger.Instance).ShouldBeNull();
     }
 
-    private static EffectiveRecord Effective(IEnumerable<IFormLinkGetter<IKeywordGetter>>? keywords) =>
-        new((keywords ?? []).Select(k => (KeywordRef)new KeywordForm(k.FormKey)).ToHashSet(), null, new Dictionary<RecordField, double>());
+    private static EffectiveContext Effective(TestModlist modlist, IRecordContext record, IEnumerable<IFormLinkGetter<IKeywordGetter>>? keywords) =>
+        EffectiveWith.Keywords(record, modlist, (keywords ?? []).Select(k => new KeywordForm(k.FormKey)));
 
     private static IRecordPreview Preview(TestModlist modlist) => BuiltPatchers.Open("inventoryinjector", modlist).Previews.ShouldHaveSingleItem();
 

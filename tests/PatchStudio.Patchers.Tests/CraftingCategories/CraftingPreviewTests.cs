@@ -33,12 +33,12 @@ public sealed class CraftingPreviewTests
         modlist.Binary["Interface/Translations/First_english.txt"] = TestModlist.Utf16("$ARMOR\tArmour\r\n");
         var preview = Preview(modlist);
 
-        var rows = preview.Show(modlist.Context(cuirass), Effective(steel.FormKey, heavy.FormKey));
+        var rows = preview.Show(Effective(modlist, modlist.Context(cuirass), steel.FormKey, heavy.FormKey));
 
         rows.Select(r => (r.Label, r.Value)).ShouldBe([("Section", "Heavy Gear"), ("Category", "$Other"), ("Priority", "100")]);
 
         modlist.Files.Remove("SKSE/Plugins/CraftingCategories/Second.json");
-        rows = Preview(modlist).Show(modlist.Context(cuirass), Effective(steel.FormKey, heavy.FormKey));
+        rows = Preview(modlist).Show(Effective(modlist, modlist.Context(cuirass), steel.FormKey, heavy.FormKey));
 
         rows.Select(r => (r.Label, r.Value)).ShouldBe([("Section", "Armour"), ("Category", "Steel"), ("Priority", "5")]);
         rows[0].Source.ShouldBe("armorheavy; $ARMOR translated by First_english.txt, the first plugin's file to define it");
@@ -55,7 +55,7 @@ public sealed class CraftingPreviewTests
             """;
         var preview = Preview(modlist);
 
-        preview.Show(modlist.Context(ring), Effective(gem.FormKey)).Select(r => r.Value).ShouldBe(["$MISC", "$Other", "200"]);
+        preview.Show(Effective(modlist, modlist.Context(ring), gem.FormKey)).Select(r => r.Value).ShouldBe(["$MISC", "$Other", "200"]);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class CraftingPreviewTests
         modlist.Binary["Interface/Translations/Dll_english.txt"] = TestModlist.Utf16("$Shared\tDll\r\n$Only\tFrom the DLL\r\n");
         modlist.Files["Interface/Translations/Utf8_english.txt"] = "$Plain\tNever read\n";
         var preview = Preview(modlist);
-        string Section(FormKey keyword) => preview.Show(modlist.Context(item), Effective(keyword))[0].Value;
+        string Section(FormKey keyword) => preview.Show(Effective(modlist, modlist.Context(item), keyword))[0].Value;
 
         Section(keywords[0]).ShouldBe("One");
         Section(keywords[1]).ShouldBe("From the DLL");
@@ -92,7 +92,7 @@ public sealed class CraftingPreviewTests
         modlist.Binary["Interface/Translations/First_english.txt"] = TestModlist.Utf16("$Armor\tArmor\r\n");
         modlist.Binary["Interface/Translations/First_french.txt"] = TestModlist.Utf16("$Armor\tArmure\r\n");
 
-        Preview(modlist).Show(modlist.Context(item), Effective(keyword))[0].Value.ShouldBe("Armure");
+        Preview(modlist).Show(Effective(modlist, modlist.Context(item), keyword))[0].Value.ShouldBe("Armure");
     }
 
     [Fact]
@@ -108,8 +108,8 @@ public sealed class CraftingPreviewTests
         description.ShouldContain("Not applied, since no active plugin has their names: Inactive.json");
     }
 
-    private static EffectiveRecord Effective(params FormKey[] keywords) =>
-        new(keywords.Select(k => (KeywordRef)new KeywordForm(k)).ToHashSet(), null, new Dictionary<RecordField, double>());
+    private static EffectiveContext Effective(TestModlist modlist, IRecordContext record, params FormKey[] keywords) =>
+        EffectiveWith.Keywords(record, modlist, keywords.Select(k => new KeywordForm(k)));
 
     private static IRecordPreview Preview(TestModlist modlist) => BuiltPatchers.Open("craftingcategories", modlist).Previews.ShouldHaveSingleItem();
 

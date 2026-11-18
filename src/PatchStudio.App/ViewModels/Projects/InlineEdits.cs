@@ -25,15 +25,15 @@ internal static class InlineEdits
         var given = text.Trim();
         return change switch
         {
-            SetName => (r, p, w) => ManualEdits.SetName(r, p, given.Length == 0 ? null : given, w),
-            AddNameTag tag => (r, p, w) => ManualEdits.SetTag(r, p, tag.Position, given.Length == 0 ? null : given, w),
-            SetField set => Number(set.Field, given) is var value ? (r, p, w) => ManualEdits.SetField(r, p, set.Field, value, w) : throw new System.Diagnostics.UnreachableException(),
+            SetName => (r, p, _, w) => ManualEdits.SetName(r, p, given.Length == 0 ? null : given, w),
+            AddNameTag tag => (r, p, _, w) => ManualEdits.SetTag(r, p, tag.Position, given.Length == 0 ? null : given, w),
+            SetField set => Number(set.Field, given) is var value ? (r, p, _, w) => ManualEdits.SetField(r, p, set.Field, value, w) : throw new System.Diagnostics.UnreachableException(),
             _ => throw new ArgumentException("Only names, name tags and numbers are typed in place", nameof(change)),
         };
     }
 
     /// <summary>The change setting a flag the other way.</summary>
-    public static ManualChange Flipping(SetRecordFlag flag) => (r, p, w) => ManualEdits.SetRecordFlag(r, p, flag.Flag, !flag.On, w);
+    public static ManualChange Flipping(SetRecordFlag flag) => (r, p, m, w) => ManualEdits.SetRecordFlag(r, p, flag.Flag, !flag.On, m, w);
 
     // rotations are read in degrees and kept in radians
     private static double? Number(RecordField field, string text)

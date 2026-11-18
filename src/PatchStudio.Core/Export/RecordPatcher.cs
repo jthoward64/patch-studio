@@ -10,7 +10,7 @@ using PatchStudio.Core.Records;
 namespace PatchStudio.Core.Export;
 
 /// <summary>Applies Edits to a copy of a record, as a plugin overriding it would carry them.</summary>
-internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keywords)
+internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keywords, IModlistContext modlist)
 {
     /// <summary>Whether a plugin overriding the record can carry the Edit.</summary>
     public static bool CanCarry(IRecordMutator mutator, Edit edit, IRecordContext target) => edit.Change switch
@@ -34,10 +34,10 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
     };
 
     /// <summary>The biped slots the Edits give a record and take off it, which its addons follow.</summary>
-    public static (IReadOnlySet<int> Added, IReadOnlySet<int> Removed) SlotChange(IRecordContext target, IReadOnlyList<Edit> edits)
+    public (IReadOnlySet<int> Added, IReadOnlySet<int> Removed) SlotChange(IRecordContext target, IReadOnlyList<Edit> edits)
     {
         var before = target.BipedSlots ?? new HashSet<int>();
-        var after = EffectiveRecord.Of(target, edits).BipedSlots ?? new HashSet<int>();
+        var after = EffectiveContext.Of(target, edits, modlist).BipedSlots ?? new HashSet<int>();
         return (after.Except(before).ToHashSet(), before.Except(after).ToHashSet());
     }
 
@@ -57,10 +57,10 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
     /// <param name="edits">Edits targeting the record, in order.</param>
     public void Apply(IMajorRecord record, IRecordContext target, IReadOnlyList<Edit> edits)
     {
-        var effective = EffectiveRecord.Of(target, edits);
+        var effective = EffectiveContext.Of(target, edits, modlist);
         if (KeywordLists.IsKeyworded(record))
         {
-            var wanted = effective.Keywords.Select(keywords.Resolve).ToHashSet();
+            var wanted = effective.KeywordRefs.Select(keywords.Resolve).ToHashSet();
             var removed = target.Keywords.Where(k => !wanted.Contains(k)).ToList();
             var added = edits.Select(e => e.Change).OfType<AddKeyword>().Select(a => keywords.Resolve(a.Keyword))
                 .Where(k => wanted.Contains(k) && !target.Keywords.Contains(k))
@@ -88,20 +88,21 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         {
             mutator.SetBipedSlots(record, BipedSlotFlags.Of(slots));
         }
-        foreach (var (field, value) in effective.Fields)
+        foreach (var (field, value) in effective.ChangedFields)
         {
             mutator.Set(record, field, value);
         }
-        foreach (var (link, value) in effective.Links)
+        foreach (var (link, value) in effective.ChangedLinks)
         {
             mutator.SetLink(record, link, value);
         }
-        foreach (var (flag, on) in effective.Flags)
+        foreach (var (flag, on) in effective.ChangedFlags)
         {
             mutator.SetFlag(record, flag, on);
         }
-        foreach (var (list, wanted) in effective.Entries)
+        foreach (var list in effective.ChangedLists)
         {
+            var wanted = effective.Entries(list)!;
             var before = target.Entries(list) ?? System.Collections.Frozen.FrozenSet<Mutagen.Bethesda.Plugins.FormKey>.Empty;
             // an addition keeps the rank its last Edit gave it
             var ranks = edits.Select(e => e.Change).OfType<AddEntry>().Where(a => a.List == list).GroupBy(a => a.Form).ToDictionary(g => g.Key, g => g.Last().Rank);

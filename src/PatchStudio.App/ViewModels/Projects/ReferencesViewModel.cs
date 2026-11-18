@@ -121,7 +121,7 @@ internal sealed class ReferencesViewModel : ReactiveObject, IDisposable
     }
 
     private async Task SetDisabledAsync(bool disabled) =>
-        Report(await _change([.. ActedOn.Select(r => r.Reference)], (r, p, w) => ManualEdits.SetRecordFlag(r, p, RecordFlagKind.InitiallyDisabled, disabled, w)).ConfigureAwait(true));
+        Report(await _change([.. ActedOn.Select(r => r.Reference)], (r, p, m, w) => ManualEdits.SetRecordFlag(r, p, RecordFlagKind.InitiallyDisabled, disabled, m, w)).ConfigureAwait(true));
 
     private async Task SwapAsync()
     {
@@ -131,7 +131,7 @@ internal sealed class ReferencesViewModel : ReactiveObject, IDisposable
         {
             return;
         }
-        Report(await _change(references, (r, p, w) => ManualEdits.SetLink(r, p, RecordLink.BaseObject, form, w)).ConfigureAwait(true));
+        Report(await _change(references, (r, p, _, w) => ManualEdits.SetLink(r, p, RecordLink.BaseObject, form, w)).ConfigureAwait(true));
     }
 
     private void Report(int skipped) => Message = skipped > 0 ? Formats.Format(Formats.EditSkipped, skipped) : null;

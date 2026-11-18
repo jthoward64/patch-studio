@@ -19,7 +19,7 @@ public static class EditPreview
     {
         var mutator = RecordMutators.For(modlist.Release);
         var scratch = ModFactory.Activator(ModKey.FromFileName("Preview.esp"), modlist.Release);
-        var patcher = new RecordPatcher(mutator, new KeywordResolver(modlist, id => mutator.DefineKeyword(scratch, id)));
+        var patcher = new RecordPatcher(mutator, new KeywordResolver(modlist, id => mutator.DefineKeyword(scratch, id)), modlist);
         return patcher.Patch(target, [.. edits.Where(e => RecordPatcher.CanCarry(mutator, e, target))]);
     }
 }

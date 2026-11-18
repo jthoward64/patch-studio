@@ -33,9 +33,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         Func<FormKey, string> name)
     {
         (_change, _name) = (change, name);
-        Name = Text(Strings.EditName, text => (r, p, w) => ManualEdits.SetName(r, p, text, w));
-        Prefix = Text(Strings.EditPrefix, text => (r, p, w) => ManualEdits.SetTag(r, p, NameTagPosition.Prefix, text, w));
-        Suffix = Text(Strings.EditSuffix, text => (r, p, w) => ManualEdits.SetTag(r, p, NameTagPosition.Suffix, text, w));
+        Name = Text(Strings.EditName, text => (r, p, _, w) => ManualEdits.SetName(r, p, text, w));
+        Prefix = Text(Strings.EditPrefix, text => (r, p, _, w) => ManualEdits.SetTag(r, p, NameTagPosition.Prefix, text, w));
+        Suffix = Text(Strings.EditSuffix, text => (r, p, _, w) => ManualEdits.SetTag(r, p, NameTagPosition.Suffix, text, w));
         Numbers =
         [
             Number(RecordField.Weight),
@@ -197,13 +197,13 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         {
             if (text is null)
             {
-                return ChangeAsync(field, (r, p, w) => ManualEdits.SetField(r, p, kind, null, w));
+                return ChangeAsync(field, (r, p, _, w) => ManualEdits.SetField(r, p, kind, null, w));
             }
             if (!double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value))
             {
                 throw new FormatException(Formats.Format(Formats.EditInvalidNumber, RecordLabels.Field(kind)));
             }
-            return ChangeAsync(field, (r, p, w) => ManualEdits.SetField(r, p, kind, value, w));
+            return ChangeAsync(field, (r, p, _, w) => ManualEdits.SetField(r, p, kind, value, w));
         });
         _numbers.Add((kind, field));
         return field;
@@ -218,13 +218,13 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     private RecordFlagViewModel Flag(RecordFlagKind flag)
     {
         RecordFlagViewModel item = null!;
-        return item = new(flag, RecordLabels.Flag(flag), on => ChangeAsync(item, (r, p, w) => ManualEdits.SetRecordFlag(r, p, flag, on, w)));
+        return item = new(flag, RecordLabels.Flag(flag), on => ChangeAsync(item, (r, p, m, w) => ManualEdits.SetRecordFlag(r, p, flag, on, m, w)));
     }
 
     private RecordLinkViewModel Link(RecordLink link)
     {
         RecordLinkViewModel item = null!;
-        return item = new(link, RecordLabels.Link(link), form => ChangeAsync(item, (r, p, w) => ManualEdits.SetLink(r, p, link, form, w)));
+        return item = new(link, RecordLabels.Link(link), form => ChangeAsync(item, (r, p, _, w) => ManualEdits.SetLink(r, p, link, form, w)));
     }
 
     // the item changed is flagged with the records it was left out on
@@ -243,12 +243,12 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     }
 
     private Task<bool> SetAttachSlotAsync(AttachSlotChange change) =>
-        ChangeAsync(AttachSlots, (r, p, w) => ManualEdits.SetAttachParentSlot(r, p, change.Slot, change.Held, w));
+        ChangeAsync(AttachSlots, (r, p, m, w) => ManualEdits.SetAttachParentSlot(r, p, change.Slot, change.Held, m, w));
 
     private Task<bool> ChangePropertyAsync(ObjectModPropertyChange change) =>
-        ChangeAsync(Properties, (r, p, w) => ManualEdits.ChangeObjectModProperty(r, p, change.Old, change.New, w));
+        ChangeAsync(Properties, (r, p, m, w) => ManualEdits.ChangeObjectModProperty(r, p, change.Old, change.New, m, w));
 
-    private Task<bool> SetSlotAsync(SlotChange change) => ChangeAsync(Slots, (r, p, w) => ManualEdits.SetSlot(r, p, change.Slot, change.Held, w));
+    private Task<bool> SetSlotAsync(SlotChange change) => ChangeAsync(Slots, (r, p, m, w) => ManualEdits.SetSlot(r, p, change.Slot, change.Held, m, w));
 
     private static string? Only(IReadOnlySet<string?> values) => values.Count == 1 ? values.Single() : null;
 

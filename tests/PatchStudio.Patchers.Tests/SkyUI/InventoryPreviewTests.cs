@@ -32,12 +32,10 @@ public sealed class InventoryPreviewTests
             armor.Keywords = [_items.Keywords.AddNew(vendor).ToLink()];
         }
         var (modlist, preview) = Open();
-        var effective = new EffectiveRecord(
-            new HashSet<KeywordRef>([.. armor.Keywords?.Select(k => (KeywordRef)new KeywordForm(k.FormKey)) ?? [], new RuntimeKeyword("ArmorMaterialGlass")]),
-            null,
-            new Dictionary<RecordField, double>());
+        var effective = EffectiveWith.Keywords(
+            modlist.Context(armor), modlist, [.. armor.Keywords?.Select(k => (KeywordRef)new KeywordForm(k.FormKey)) ?? [], new RuntimeKeyword("ArmorMaterialGlass")]);
 
-        var rows = preview.Show(modlist.Context(armor), effective);
+        var rows = preview.Show(effective);
 
         rows.Select(r => (r.Label, r.Value)).ShouldBe([("Weight class", weight), ("Slot", slot), ("Material", "Glass"), ("Icon", icon)]);
         rows[2].Source.ShouldBe("ArmorMaterialGlass");
@@ -52,7 +50,7 @@ public sealed class InventoryPreviewTests
         var (modlist, preview) = Open();
         var context = modlist.Context(armor);
 
-        var rows = preview.Show(context, EffectiveRecord.Of(context, [new Edit(armor.FormKey, new AddBipedSlot(32)), new Edit(armor.FormKey, new RemoveBipedSlot(36))]));
+        var rows = preview.Show(EffectiveContext.Of(context, [new Edit(armor.FormKey, new AddBipedSlot(32)), new Edit(armor.FormKey, new RemoveBipedSlot(36))], modlist));
 
         rows.Single(r => r.Label == "Slot").Value.ShouldBe("Body");
     }
@@ -67,8 +65,8 @@ public sealed class InventoryPreviewTests
         axe.Data = new WeaponData { AnimationType = WeaponAnimationType.TwoHandAxe };
         var (modlist, preview) = Open();
 
-        preview.Show(modlist.Context(hammer), Effective(hammer.Keywords)).Select(r => r.Value).ShouldBe(["Warhammer", "Daedric", "weapon_hammer"]);
-        preview.Show(modlist.Context(axe), Effective([])).Select(r => r.Value).ShouldBe(["Battleaxe", "Other", "weapon_battleaxe"]);
+        preview.Show(Effective(modlist, modlist.Context(hammer), hammer.Keywords)).Select(r => r.Value).ShouldBe(["Warhammer", "Daedric", "weapon_hammer"]);
+        preview.Show(Effective(modlist, modlist.Context(axe), [])).Select(r => r.Value).ShouldBe(["Battleaxe", "Other", "weapon_battleaxe"]);
     }
 
     [Fact]
@@ -78,15 +76,15 @@ public sealed class InventoryPreviewTests
         _items.Weapons.Add(pickaxe);
         var (modlist, preview) = Open();
 
-        preview.Show(modlist.Context(pickaxe), Effective([]))[0].Value.ShouldBe("Pickaxe");
+        preview.Show(Effective(modlist, modlist.Context(pickaxe), []))[0].Value.ShouldBe("Pickaxe");
     }
 
     [Fact]
     public void OpensOnlyWhenSkyUIIsLoaded() =>
         BuiltPatchers.Get("skyui").Open(new TestModlist(GameRelease.SkyrimSE, _items), NullLogger.Instance).ShouldBeNull();
 
-    private static EffectiveRecord Effective(IEnumerable<IFormLinkGetter<IKeywordGetter>> keywords) =>
-        new(keywords.Select(k => (KeywordRef)new KeywordForm(k.FormKey)).ToHashSet(), null, new Dictionary<RecordField, double>());
+    private static EffectiveContext Effective(TestModlist modlist, IRecordContext record, IEnumerable<IFormLinkGetter<IKeywordGetter>> keywords) =>
+        EffectiveWith.Keywords(record, modlist, keywords.Select(k => new KeywordForm(k.FormKey)));
 
     private (TestModlist Modlist, IRecordPreview Preview) Open()
     {

@@ -466,7 +466,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             IReadOnlyList<Contract.IRecordContext> records = [.. references.GroupBy(r => r.Kind)
                 .SelectMany(g => session.Contexts(session.Records.PlacedKind(g.Key), g.Select(r => r.Summary)))];
-            return change(records, session.Replay, session.Writers);
+            return change(records, session.Replay, session.Modlist, session.Writers);
         }).ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {

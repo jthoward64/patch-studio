@@ -17,13 +17,13 @@ internal sealed class CraftingPreview(IModlistContext modlist, CategoryManager m
         ItemTypes.Inventory,
         string.Join(' ', ["Where SkyUI's crafting menu lists the item when a recipe creates it.", .. problems]));
 
-    public IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective)
+    public IReadOnlyList<PreviewRow> Show(EffectiveContext effective)
     {
-        if (!ItemTypes.Inventory.Contains(record.RecordType))
+        if (!ItemTypes.Inventory.Contains(effective.RecordType))
         {
             return [];
         }
-        var keywords = EffectiveKeywords.EditorIds(effective, modlist, StringComparer.OrdinalIgnoreCase);
+        var keywords = effective.KeywordEditorIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var (section, sectionKeyword, category, categoryKeyword) = manager.Assign(keywords);
         var (sectionText, sectionSource) = Text(section.Label);
         var (categoryText, categorySource) = Text(category?.Label ?? CategoryManager.OtherLabel);

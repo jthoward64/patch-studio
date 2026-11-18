@@ -18,7 +18,7 @@ public sealed class BipedSlotEffectTests
         ((Armor)armor.Record).BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([32, 33]) };
         var context = new PatchStudio.Core.Records.RecordContext(armor.Record, "Armor", armor.Plugin, _ => null);
 
-        var effective = EffectiveRecord.Of(context, [new Edit(armor.FormKey, new AddBipedSlot(52)), new Edit(armor.FormKey, new RemoveBipedSlot(33))]);
+        var effective = EffectiveContext.Of(context, [new Edit(armor.FormKey, new AddBipedSlot(52)), new Edit(armor.FormKey, new RemoveBipedSlot(33))], new TestModlist(Mutagen.Bethesda.GameRelease.SkyrimSE));
 
         effective.BipedSlots!.Order().ShouldBe([32, 52]);
     }

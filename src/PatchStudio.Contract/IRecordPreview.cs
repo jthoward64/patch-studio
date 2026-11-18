@@ -12,7 +12,6 @@ public interface IRecordPreview
     PreviewInfo Info { get; }
 
     /// <summary>The rows the mod shows for the record; empty when it does not show the record.</summary>
-    /// <param name="record">The record as the plugins leave it.</param>
-    /// <param name="effective">Its keywords, name and fields once runtime frameworks and the project's Edits apply.</param>
-    IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective);
+    /// <param name="effective">The record once runtime frameworks and the project's Edits apply; <see cref="EffectiveContext.Base"/> as the plugins leave it.</param>
+    IReadOnlyList<PreviewRow> Show(EffectiveContext effective);
 }

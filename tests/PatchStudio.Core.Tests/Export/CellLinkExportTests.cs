@@ -157,7 +157,7 @@ public sealed class CellLinkExportTests
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: new PluginReader(data).Open);
 
-        EffectiveRecord.Of(records[ids.Interior], edits).Links.ShouldBe(new Dictionary<RecordLink, FormKey?> { [RecordLink.Location] = null });
+        EffectiveContext.Of(records[ids.Interior], edits, modlist).ChangedLinks.ShouldBe(new Dictionary<RecordLink, FormKey?> { [RecordLink.Location] = null });
         var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
         Exporter.Export(plan, records, modlist, tree.Path("out"), "Homes", groupOf: null).Problems.ShouldBeEmpty();
 

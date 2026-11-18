@@ -8,22 +8,22 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Wheeler;
 
 /// <summary>The icon Wheeler draws for an item, as <c>Texture::GetIconImage</c> picks it: its form's icon, then the first keyword icon it has.</summary>
-internal sealed class WheelerPreview(IModlistContext modlist, CustomIcons icons) : IRecordPreview
+internal sealed class WheelerPreview(CustomIcons icons) : IRecordPreview
 {
     public PreviewInfo Info { get; } = new("Wheeler", ItemTypes.Inventory, $"The icon Wheeler's wheel shows for the item, from loose files in {CustomIcons.Folder}.");
 
-    public IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective)
+    public IReadOnlyList<PreviewRow> Show(EffectiveContext effective)
     {
-        if (!ItemTypes.Inventory.Contains(record.RecordType))
+        if (!ItemTypes.Inventory.Contains(effective.RecordType))
         {
             return [];
         }
-        if (icons.Forms.TryGetValue(record.FormKey, out var file))
+        if (icons.Forms.TryGetValue(effective.FormKey, out var file))
         {
             return [new PreviewRow("Icon", file, "Its form ID") { Icon = Icon(file) }];
         }
         // BGSKeywordForm::HasKeywordString compares editor IDs without case
-        var keywords = EffectiveKeywords.EditorIds(effective, modlist, StringComparer.OrdinalIgnoreCase);
+        var keywords = effective.KeywordEditorIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var (keyword, icon) in icons.Keywords)
         {
             if (keywords.Contains(keyword))

@@ -138,6 +138,56 @@ public sealed class SkyrimExportTests
         installed.EffectiveSlots(armor, installed.Records.Catalog(armor).Records)[plate.FormKey]!.ShouldBe([52]);
     }
 
+    [Fact]
+    public void ACreatedLocationLeavesConfigFilesAloneAndComesOutInThePluginWithTheCellsInIt()
+    {
+        using var game = new SkyrimMo2(Keywords);
+        var mod = game.Mod("Hamlet");
+        var hold = mod.Locations.AddNew("HoldLocation");
+        var inn = new Cell(mod) { EditorID = "Inn", Flags = Cell.Flag.IsInteriorCell };
+        var cellar = new Cell(mod) { EditorID = "Cellar", Flags = Cell.Flag.IsInteriorCell };
+        mod.Cells.Records.Add(new CellBlock
+        {
+            BlockNumber = 0,
+            GroupType = GroupTypeEnum.InteriorCellBlock,
+            SubBlocks = [new CellSubBlock { BlockNumber = 0, GroupType = GroupTypeEnum.InteriorCellSubBlock, Cells = [inn, cellar] }],
+        });
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableCellPatching=1\niEnableLocationPatching=1\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var cells = session.Records.Kinds.Single(k => k.Name == "Cell");
+        var innContext = session.Contexts(cells, session.Records.Catalog(cells).Records.Where(r => r.FormKey == inn.FormKey));
+        session.Do(NewLocations.Plan(session.Project.Actions, "PS_Hamlet", "Hamlet", hold.FormKey, innContext, session.Replay, session.Writers).Actions);
+        session.Do([new AddRule(new Edit(cellar.FormKey, new SetLink(RecordLink.Location, hold.FormKey)))]);
+        session.ChooseFormat(new EditType(nameof(SetLink), "Cell"), "skypatcher");
+        session.ChooseFormat(new EditType(nameof(SetName), "Location"), "skypatcher");
+        session.ChooseFormat(new EditType(nameof(SetLink), "Location"), "skypatcher");
+        var created = ProjectRecords.Next([]);
+
+        var plan = session.Plan(ExportFormat.PatcherConfig);
+        var config = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("config"), "Out", zip: false);
+        var plugin = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("plugin"), "Out", zip: false);
+
+        plan.Unexpressed.Select(e => e.Edit).ShouldBe(
+        [
+            new Edit(created, new SetName("Hamlet")),
+            new Edit(created, new SetLink(RecordLink.ParentLocation, hold.FormKey)),
+            new Edit(inn.FormKey, new SetLink(RecordLink.Location, created)),
+        ], ignoreOrder: true);
+        var written = string.Join('\n', Directory.EnumerateFiles(game.Tree.Path("config"), "*", SearchOption.AllDirectories).Select(File.ReadAllText));
+        written.ShouldContain($"filterByCells=Hamlet.esp|{cellar.FormKey.ID:X}:location=Hamlet.esp|{hold.FormKey.ID:X}");
+        written.ShouldNotContain(ProjectRecords.Plugin.FileName.String, Case.Insensitive);
+        written.ShouldNotContain($"{inn.FormKey.ID:X}:");
+        config.Problems.Count.ShouldBe(3);
+        config.Problems.ShouldAllBe(p => p.EndsWith("on or naming a record the project creates, which only a plugin export writes", StringComparison.Ordinal));
+        plugin.Problems.ShouldBeEmpty();
+        using var esp = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("plugin/Out.esp"), SkyrimRelease.SkyrimSE);
+        var location = esp.Locations.ShouldHaveSingleItem();
+        (location.EditorID, location.Name?.String, location.ParentLocation.FormKey, location.FormKey.ModKey).ShouldBe(("PS_Hamlet", "Hamlet", hold.FormKey, esp.ModKey));
+        esp.EnumerateMajorRecords<ICellGetter>().ToDictionary(c => c.FormKey, c => c.Location.FormKey)
+            .ShouldBe(new Dictionary<FormKey, FormKey> { [inn.FormKey] = location.FormKey, [cellar.FormKey] = hold.FormKey });
+    }
+
     private static void ChooseKidAndSkyPatcher(ProjectSession session)
     {
         session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "kid");

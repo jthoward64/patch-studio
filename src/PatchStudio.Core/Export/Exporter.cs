@@ -29,7 +29,9 @@ public static class Exporter
         Func<EditOrigin, string>? groupOf)
     {
         var files = new List<string>();
-        var problems = plan.Unexpressed.Select(e => $"{e.Edit}: no format can express this, or not the one chosen for its kind").ToList();
+        var problems = plan.Unexpressed.Select(e => ProjectRecords.Names(e.Edit)
+            ? $"{e.Edit}: on or naming a record the project creates, which only a plugin export writes"
+            : $"{e.Edit}: no format can express this, or not the one chosen for its kind").ToList();
         var complete = true;
         foreach (var assignment in plan.Assignments)
         {

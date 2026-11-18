@@ -56,10 +56,5 @@ internal static class SpidOrder
     }
 
     /// <summary>A keyword's editor ID: a loaded one's own, a created one's as written.</summary>
-    public static string EditorId(KeywordRef keyword, IModlistContext modlist) => keyword switch
-    {
-        KeywordForm form => modlist.KeywordEditorId(form.FormKey) ?? "",
-        RuntimeKeyword runtime => runtime.EditorId,
-        _ => "",
-    };
+    public static string EditorId(KeywordRef keyword, IModlistContext modlist) => modlist.KeywordEditorId(keyword) ?? "";
 }

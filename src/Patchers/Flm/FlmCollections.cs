@@ -60,12 +60,7 @@ internal sealed class FlmCollections
     /// <summary>The name a <see cref="Definition"/> starts with.</summary>
     public static string NameOf(string definition) => definition.Split('|')[0];
 
-    private string Written(KeywordRef keyword) => keyword switch
-    {
-        KeywordForm form => Kit.FormRefs.UniqueEditorId(_modlist, form.FormKey) ?? Kit.FormRefs.Tilde(form.FormKey),
-        RuntimeKeyword runtime => runtime.EditorId,
-        _ => throw new System.Diagnostics.UnreachableException(),
-    };
+    private string Written(KeywordRef keyword) => Kit.FormRefs.KeywordText(_modlist, keyword);
 
     /// <summary>The names of the stored collections, in the order <see cref="Match"/> gives their indexes.</summary>
     public IReadOnlyList<string> Names => [.. _keywords.Keys];

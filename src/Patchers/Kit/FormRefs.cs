@@ -24,6 +24,14 @@ public static class FormRefs
         editorId.Length > 0 && !editorId.Any(c => c is '|' or ',' or '~' || char.IsWhiteSpace(c))
         && !editorId.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>A keyword as a config line names it: a loaded one by editor ID where no other keyword shares it, else by ID; a runtime one by editor ID.</summary>
+    public static string KeywordText(IModlistContext modlist, KeywordRef keyword) => keyword switch
+    {
+        KeywordForm form => UniqueEditorId(modlist, form.FormKey) ?? Tilde(form.FormKey),
+        RuntimeKeyword runtime => runtime.EditorId,
+        _ => throw new System.Diagnostics.UnreachableException(),
+    };
+
     /// <summary>The keyword's editor ID when it names that keyword alone in the load order.</summary>
     public static string? UniqueEditorId(IModlistContext modlist, FormKey keyword) =>
         modlist.KeywordEditorId(keyword) is { } editorId && modlist.FindKeyword(editorId) == keyword ? editorId : null;

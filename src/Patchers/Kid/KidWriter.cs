@@ -56,10 +56,5 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
     }
 
     // an editor ID reads best; an unknown one makes KID create the keyword
-    private string Keyword(KeywordRef keyword) => keyword switch
-    {
-        KeywordForm form => FormRefs.UniqueEditorId(modlist, form.FormKey) ?? FormRefs.Tilde(form.FormKey),
-        RuntimeKeyword runtime => runtime.EditorId,
-        _ => throw new System.Diagnostics.UnreachableException(),
-    };
+    private string Keyword(KeywordRef keyword) => FormRefs.KeywordText(modlist, keyword);
 }

@@ -13,13 +13,5 @@ public static class EffectiveKeywords
     /// <param name="modlist">Names loaded keywords; runtime keywords carry their own names.</param>
     /// <param name="comparer">How the framework compares the names.</param>
     public static HashSet<string> EditorIds(EffectiveRecord effective, IModlistContext modlist, StringComparer comparer) =>
-        effective.Keywords
-            .Select(k => k switch
-            {
-                KeywordForm form => modlist.KeywordEditorId(form.FormKey),
-                RuntimeKeyword runtime => runtime.EditorId,
-                _ => null,
-            })
-            .OfType<string>()
-            .ToHashSet(comparer);
+        effective.Keywords.Select(modlist.KeywordEditorId).OfType<string>().ToHashSet(comparer);
 }

@@ -8,37 +8,70 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>Runtime layers run in turn on a record, each handed it as the project's Edits and the earlier layers leave it.</summary>
-/// <param name="layers">The layers in the order their frameworks patch in game.</param>
-/// <param name="modlist">Resolves keywords named by editor ID.</param>
-/// <param name="modOf">The mod that installs a data file, null for none.</param>
-public sealed class RuntimeChain(IReadOnlyList<IRuntimeLayer> layers, IModlistContext modlist, Func<string, string?> modOf)
+/// <summary>Runtime layers run in turn on a record, each handed it as the Edits before any layer and the earlier layers leave it.</summary>
+public sealed class RuntimeChain
 {
+    private readonly IModlistContext _modlist;
+    private readonly Func<string, string?> _modOf;
+    private readonly Func<ILookup<FormKey, Edit>> _edits;
+    private readonly int _firstReader;
     private readonly ConcurrentDictionary<FormKey, Run> _runs = [];
 
-    public IReadOnlyList<IRuntimeLayer> Layers => layers;
+    /// <param name="layers">The layers in the order their frameworks patch in game.</param>
+    /// <param name="modlist">Resolves keywords named by editor ID.</param>
+    /// <param name="modOf">The mod that installs a data file, null for none.</param>
+    /// <param name="recordsOf">Every record of a type as the load order leaves it, for layers that read across records.</param>
+    /// <param name="edits">Every record's Edits the game has from plugins before any layer runs, such as the project's; a new lookup when
+    /// any of them changes, which is how a layer reading across records is run again.</param>
+    public RuntimeChain(
+        IReadOnlyList<IRuntimeLayer> layers, IModlistContext modlist, Func<string, string?> modOf, Func<string, IReadOnlyList<IRecordContext>> recordsOf,
+        Func<ILookup<FormKey, Edit>> edits)
+    {
+        (Layers, _modlist, _modOf, _edits) = (layers, modlist, modOf, edits);
+        _firstReader = layers.Select((l, i) => l.Info.Reads is { Count: > 0 } ? i : (int?)null).FirstOrDefault(i => i is not null) ?? layers.Count;
+        for (var i = 0; i < layers.Count; i++)
+        {
+            if (layers[i].Info.Reads is { Count: > 0 } reads)
+            {
+                layers[i].Connect(new Earlier(this, i, reads, recordsOf));
+            }
+        }
+    }
+
+    public IReadOnlyList<IRuntimeLayer> Layers { get; }
 
     /// <summary>What the first <paramref name="count"/> layers do to the record.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
-    /// <param name="project">The project's Edits to it, which the game has from the project's plugin before any layer runs.</param>
     /// <param name="count">How many layers to run, from the first.</param>
-    public IReadOnlyList<AppliedEdit> Effects(IRecordContext record, IReadOnlyList<Edit> project, int count) =>
-        [.. Outputs(record, project, count).SelectMany(o => o)];
+    public IReadOnlyList<AppliedEdit> Effects(IRecordContext record, int count) => [.. Outputs(record, count).SelectMany(o => o)];
 
-    /// <summary>What each of the first <paramref name="count"/> layers does to the record, by layer.</summary>
-    /// <inheritdoc cref="Effects" path="/param"/>
-    private IReadOnlyList<IReadOnlyList<AppliedEdit>> Outputs(IRecordContext record, IReadOnlyList<Edit> project, int count)
+    // the record as its Edits and the first count layers leave it
+    private EffectiveContext Handed(IRecordContext record, int count) =>
+        EffectiveContext.Of(record, [.. _edits()[record.FormKey], .. Outputs(record, count).SelectMany(o => o).Select(e => e.Edit)], _modlist);
+
+    private IReadOnlyList<IReadOnlyList<AppliedEdit>> Outputs(IRecordContext record, int count)
     {
+        var all = _edits();
+        List<Edit> project = [.. all[record.FormKey]];
         var run = _runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project) ? cached : new Run(project);
         lock (run)
         {
+            // what a layer reading across records did depends on other records' Edits too
+            if (!ReferenceEquals(run.Edits, all))
+            {
+                if (run.Outputs.Count > _firstReader)
+                {
+                    run.Outputs.RemoveRange(_firstReader, run.Outputs.Count - _firstReader);
+                }
+                run.Edits = all;
+            }
             while (run.Outputs.Count < count)
             {
-                var layer = layers[run.Outputs.Count];
-                var handed = EffectiveContext.Of(record, [.. project, .. run.Outputs.SelectMany(o => o).Select(e => e.Edit)], modlist);
+                var layer = Layers[run.Outputs.Count];
+                var handed = EffectiveContext.Of(record, [.. project, .. run.Outputs.SelectMany(o => o).Select(e => e.Edit)], _modlist);
                 run.Outputs.Add(Untrusted.Try(() => layer.Expand(handed)
                     .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
-                    .Select(e => new AppliedEdit(e.Edit, new RuntimeOrigin(layer.Info.Name, e.Source, modOf(e.Source.Path))))
+                    .Select(e => new AppliedEdit(e.Edit, new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path))))
                     .ToList()) ?? []);
             }
             _runs[record.FormKey] = run;
@@ -46,11 +79,22 @@ public sealed class RuntimeChain(IReadOnlyList<IRuntimeLayer> layers, IModlistCo
         }
     }
 
-    // a record's run: the project's Edits it was handed, and each layer's Edits as far as it has gone
+    // a record's run: the Edits it was handed before any layer, every record's Edits when last run, and each layer's Edits as far as it has gone
     private sealed class Run(IReadOnlyList<Edit> project)
     {
         public IReadOnlyList<Edit> Project => project;
 
+        public ILookup<FormKey, Edit>? Edits { get; set; }
+
         public List<IReadOnlyList<AppliedEdit>> Outputs { get; } = [];
+    }
+
+    // the records a layer reads, run through the layers before it only
+    private sealed class Earlier(RuntimeChain chain, int layer, IReadOnlySet<string> reads, Func<string, IReadOnlyList<IRecordContext>> recordsOf) : IRuntimeRecords
+    {
+        public IEnumerable<IRecordContext> All(string recordType) =>
+            reads.Contains(recordType)
+                ? recordsOf(recordType).Select(r => chain.Handed(r, layer))
+                : throw new ArgumentException($"The layer does not name {recordType} among the types it reads", nameof(recordType));
     }
 }

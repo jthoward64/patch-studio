@@ -28,8 +28,10 @@ public static class RuntimeConflicts
     /// <param name="modlist">The modlist exported from.</param>
     /// <param name="modOf">The mod that installs a data file, null for none.</param>
     /// <param name="patchers">The installed patchers, opened again with the export installed.</param>
+    /// <param name="recordsOf">Every record of a type, for runtime layers that read across records.</param>
     public static IReadOnlyList<RuntimeConflict> Find(
-        ExportPlan plan, Func<string, ExportResult> export, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, Func<string, string?> modOf, IEnumerable<IPatcher> patchers)
+        ExportPlan plan, Func<string, ExportResult> export, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, Func<string, string?> modOf,
+        IEnumerable<IPatcher> patchers, Func<string, IReadOnlyList<IRecordContext>> recordsOf)
     {
         var planned = plan.Assignments.SelectMany(a => a.Edits.Select(e => (Plugin: PluginWriters.Contains(a.Writer.Info.Id), e.Edit))).ToList();
         if (planned.Count == 0)
@@ -40,7 +42,9 @@ public static class RuntimeConflicts
         try
         {
             var installed = new ExportOverlay(modlist, folder, export(folder).Files);
-            var chain = new RuntimeChain([.. PatcherSessions.Open(patchers, installed).RuntimeLayers], installed, modOf);
+            // the game has the export's plugin Edits on every record before any framework patches
+            var plugin = planned.Where(p => p.Plugin).ToLookup(p => p.Edit.Target, p => p.Edit);
+            var chain = new RuntimeChain([.. PatcherSessions.Open(patchers, installed).RuntimeLayers], installed, modOf, recordsOf, () => plugin);
             var conflicts = new List<RuntimeConflict>();
             foreach (var edits in planned.GroupBy(p => p.Edit.Target))
             {
@@ -48,9 +52,8 @@ public static class RuntimeConflicts
                 {
                     continue;
                 }
-                var plugin = edits.Where(e => e.Plugin).Select(e => e.Edit).ToList();
-                var runtime = chain.Effects(record, plugin, chain.Layers.Count);
-                var game = EffectiveRecord.Of(record, [.. plugin, .. runtime.Select(e => e.Edit)]);
+                var runtime = chain.Effects(record, chain.Layers.Count);
+                var game = EffectiveRecord.Of(record, [.. plugin[edits.Key], .. runtime.Select(e => e.Edit)]);
                 var intended = EffectiveRecord.Of(record, edits.Select(e => e.Edit));
                 foreach (var change in edits.Select(e => Aspect.Of(e.Edit)).OfType<Aspect>().Distinct())
                 {

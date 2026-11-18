@@ -27,4 +27,21 @@ public sealed class RuntimeStageTests
         stages.Order(RuntimeStage.GameOrder).Select(s => s.Dll).ShouldBe(
             ["A.dll", "a.dll", "AK.dll", "A_.dll", "po3_KeywordItemDistributor.dll", "SkyPatcher.dll", "A.dll"]);
     }
+
+    [Fact]
+    public void AFrameworkWaitingForAnotherPatchesRightAfterItWhateverItsOwnName()
+    {
+        static RuntimeStage Skse(string dll, string? after = null) => new(ExtenderMessage.SkseDataLoaded, dll, after);
+        RuntimeStage[] stages =
+        [
+            Skse("SkyPatcher.dll"),
+            Skse("FormListManipulator.dll", "po3_KeywordItemDistributor.dll"),
+            Skse("po3_Tweaks.dll"),
+            Skse("po3_KeywordItemDistributor.dll"),
+            Skse("Early.dll"),
+        ];
+
+        stages.Order(RuntimeStage.GameOrder).Select(s => s.Dll).ShouldBe(
+            ["Early.dll", "po3_KeywordItemDistributor.dll", "FormListManipulator.dll", "po3_Tweaks.dll", "SkyPatcher.dll"]);
+    }
 }

@@ -81,7 +81,7 @@ public sealed class ProjectSession
         _patchers = [.. patchers];
         progress?.Report(OpenStage.OpeningPatchers);
         Patchers = PatcherSessions.Open(_patchers, Modlist, options.QuietPatchers);
-        _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf);
+        _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf, RecordsOf, () => _editsOn);
         var addons = Kind("ArmorAddon");
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open);
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
@@ -299,7 +299,7 @@ public sealed class ProjectSession
     /// <param name="format">What to write.</param>
     /// <param name="name">Base name for the plugin, as the export will use it.</param>
     public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name) =>
-        Core.Export.RuntimeConflicts.Find(Plan(format), folder => Export(format, folder, name), KnownRecords(), Modlist, Modlist.ModOf, _patchers);
+        Core.Export.RuntimeConflicts.Find(Plan(format), folder => Export(format, folder, name), KnownRecords(), Modlist, Modlist.ModOf, _patchers, RecordsOf);
 
     /// <param name="format">What to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
@@ -309,7 +309,11 @@ public sealed class ProjectSession
 
     private IReadOnlyList<AppliedEdit> RuntimeEffects(IRecordContext record) => RuntimeEffects(record, _runtime.Layers.Count);
 
-    private IReadOnlyList<AppliedEdit> RuntimeEffects(IRecordContext record, int layers) => _runtime.Effects(record, [.. _editsOn[record.FormKey]], layers);
+    private IReadOnlyList<AppliedEdit> RuntimeEffects(IRecordContext record, int layers) => _runtime.Effects(record, layers);
+
+    // every record of a type, the project's own included, for runtime layers that read across records
+    private IReadOnlyList<IRecordContext> RecordsOf(string recordType) =>
+        Records.Kinds.FirstOrDefault(k => k.Name == recordType) is { } kind ? Contexts(kind, Catalog(kind).Records) : [];
 
     private IRecordContext? Known(FormKey record)
     {

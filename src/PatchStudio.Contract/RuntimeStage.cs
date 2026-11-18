@@ -26,11 +26,18 @@ public enum ExtenderMessage
 /// </remarks>
 /// <param name="Message">The message it patches on.</param>
 /// <param name="Dll">Its DLL's file name as installed, such as <c>po3_KeywordItemDistributor.dll</c>.</param>
-public sealed record RuntimeStage(ExtenderMessage Message, string Dll)
+/// <param name="After">The DLL of a framework on the same message whose finishing it waits for, patching right after it; a framework
+/// that is not installed changes nothing, so the wait needs no check of it.</param>
+public sealed record RuntimeStage(ExtenderMessage Message, string Dll, string? After = null)
 {
-    /// <summary>The order frameworks patch in game: by message, then by DLL name as the plugin folder lists it.</summary>
+    /// <summary>The order frameworks patch in game: by message, then by DLL name as the plugin folder lists it, a framework that waits
+    /// for another right after that one.</summary>
     public static IComparer<RuntimeStage> GameOrder { get; } = Comparer<RuntimeStage>.Create((a, b) =>
         a.Message != b.Message ? a.Message.CompareTo(b.Message)
-        : StringComparer.OrdinalIgnoreCase.Compare(a.Dll, b.Dll) is var folded and not 0 ? folded
-        : StringComparer.Ordinal.Compare(a.Dll, b.Dll));
+        : Listed(a.After ?? a.Dll, b.After ?? b.Dll) is var slot and not 0 ? slot
+        : (a.After is null).CompareTo(b.After is null) is var waits and not 0 ? -waits
+        : Listed(a.Dll, b.Dll));
+
+    private static int Listed(string a, string b) =>
+        StringComparer.OrdinalIgnoreCase.Compare(a, b) is var folded and not 0 ? folded : StringComparer.Ordinal.Compare(a, b);
 }

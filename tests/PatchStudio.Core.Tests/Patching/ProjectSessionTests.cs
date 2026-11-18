@@ -378,6 +378,41 @@ public sealed class ProjectSessionTests
     }
 
     // writes the master, opens it as the only plugin and reads its armors
+    [Fact]
+    public void ALayerReadingAcrossRecordsSeesEveryOneAsTheProjectAndEarlierLayersLeaveItAndRunsAgainWhenAnyChanges()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var bare = new KeywordForm(master.Keywords.AddNew("Bare").FormKey);
+        var chosen = new KeywordForm(master.Keywords.AddNew("Chosen").FormKey);
+        var late = new KeywordForm(master.Keywords.AddNew("Late").FormKey);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        var helmet = master.Armors.AddNew("Helmet");
+        var list = master.FormLists.AddNew("List");
+        var kid = new FakeLayer(r => r.RecordType == "Armor" ? [new Edit(r.FormKey, new AddKeyword(bare))] : [], typeof(AddKeyword)) { Dll = "po3_KeywordItemDistributor.dll" };
+        var later = new FakeLayer(r => r.RecordType == "Armor" ? [new Edit(r.FormKey, new AddKeyword(late))] : [], typeof(AddKeyword)) { Dll = "SkyPatcher.dll" };
+        FakeLayer? flm = null;
+        IEnumerable<Edit> Collect(IRecordContext r) => r.RecordType != "FormList" ? [] : flm!.Records!.All("Armor")
+            .Where(a => a.Keywords.Contains(bare.FormKey) && a.Keywords.Contains(chosen.FormKey) && !a.Keywords.Contains(late.FormKey))
+            .Select(a => new Edit(r.FormKey, new AddToFormList(a.FormKey)));
+        flm = new FakeLayer(Collect, typeof(AddToFormList)) { Dll = "Collector.dll", After = "po3_KeywordItemDistributor.dll", Reads = new HashSet<string> { "Armor" } };
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [later, flm, kid]));
+        var lists = session.Records.Kinds.Single(k => k.Name == "FormList");
+        var context = session.Contexts(lists, session.Records.Catalog(lists).Records).Single();
+        IEnumerable<FormKey> Added() => session.Baseline(context).Select(e => e.Edit.Change).OfType<AddToFormList>().Select(a => a.Item);
+
+        session.Patchers.RuntimeLayers.ShouldBe([kid, flm, later]);
+        Added().ShouldBeEmpty();
+        session.Do([new AddRule(new Edit(helmet.FormKey, new AddKeyword(chosen)))]);
+        Added().ShouldBe([helmet.FormKey]);
+        session.Do([new AddRule(new Edit(cuirass.FormKey, new AddKeyword(chosen)))]);
+        Added().ShouldBe([cuirass.FormKey, helmet.FormKey], ignoreOrder: true);
+        session.Undo();
+        session.Undo();
+        Added().ShouldBeEmpty();
+        Should.Throw<ArgumentException>(() => flm.Records!.All("Weapon").ToList());
+    }
+
     private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher)
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
@@ -411,7 +446,15 @@ public sealed class ProjectSessionTests
     {
         public string Dll { get; init; } = "Fake.dll";
 
-        public RuntimeLayerInfo Info => new(Dll, edits.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, Dll));
+        public string? After { get; init; }
+
+        public IReadOnlySet<string>? Reads { get; init; }
+
+        public IRuntimeRecords? Records { get; private set; }
+
+        public RuntimeLayerInfo Info => new(Dll, edits.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, Dll, After), Reads: Reads);
+
+        public void Connect(IRuntimeRecords records) => Records = records;
 
         public IReadOnlyList<string> Problems => [];
 

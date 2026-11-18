@@ -9,7 +9,15 @@ namespace PatchStudio.Contract;
 /// <param name="Changes">The <see cref="Change"/> types <see cref="IRuntimeLayer.Expand"/> can return; Edits with others are left out.</param>
 /// <param name="Stage">When the framework patches in game, which orders the layers.</param>
 /// <param name="Description">What it applies and from where.</param>
-public sealed record RuntimeLayerInfo(string Name, IReadOnlySet<Type> Changes, RuntimeStage Stage, string? Description = null);
+/// <param name="Reads">Record types, as <see cref="IRecordContext.RecordType"/> names them, whose every record it reads to expand any one record.</param>
+public sealed record RuntimeLayerInfo(string Name, IReadOnlySet<Type> Changes, RuntimeStage Stage, string? Description = null, IReadOnlySet<string>? Reads = null);
+
+/// <summary>Every record of a type as the project's Edits and the layers before one leave it.</summary>
+public interface IRuntimeRecords
+{
+    /// <param name="recordType">A type the layer names in <see cref="RuntimeLayerInfo.Reads"/>.</param>
+    IEnumerable<IRecordContext> All(string recordType);
+}
 
 /// <summary>What a runtime framework does to records from the rule files installed, as Edits.</summary>
 public interface IRuntimeLayer
@@ -19,6 +27,12 @@ public interface IRuntimeLayer
 
     /// <summary>Rule lines the layer cannot reproduce, and why; they are left out of <see cref="Expand"/>.</summary>
     IReadOnlyList<string> Problems { get; }
+
+    /// <summary>Called once by the host before any <see cref="Expand"/>, for a layer that reads records of other types.</summary>
+    /// <param name="records">The records of the types in <see cref="RuntimeLayerInfo.Reads"/>.</param>
+    void Connect(IRuntimeRecords records)
+    {
+    }
 
     /// <summary>The Edits the framework makes to the record at runtime, each with the rule that decides it.</summary>
     /// <param name="record">The record as the plugins, the project's Edits and the layers of earlier <see cref="RuntimeLayerInfo.Stage"/>s leave it.</param>

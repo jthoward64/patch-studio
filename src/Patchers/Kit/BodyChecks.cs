@@ -39,6 +39,9 @@ public static class BodyChecks
     /// <summary>Straight out from the pelvis's front: a panty's front.</summary>
     public static CoverageCheck PelvisFrontSkin { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front));
 
+    /// <summary>Straight out from the shoulders' skin: a sleeveless top leaves it bare.</summary>
+    public static CoverageCheck ShoulderSkin { get; } = Skin(new SkinArea(BodyPart.Shoulder));
+
     /// <summary>Straight out from the buttocks' skin.</summary>
     public static CoverageCheck ButtSkin { get; } = Skin(new SkinArea(BodyPart.Butt));
 

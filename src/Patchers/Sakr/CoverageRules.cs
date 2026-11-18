@@ -41,8 +41,8 @@ internal static class CoverageRules
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         // sleeveless, or a tube top
-        .. Both("sakr_kwd_topTagTankTop", sex => [.. Top(sex), Open("left upper arm", LeftUpperArm, 0.2), Open("right upper arm", RightUpperArm, 0.2)]),
-        .. Both("sakr_kwd_topTagHalterTop", sex => [.. Top(sex), Open("back", BackCross, 0.3), Open("left shoulder top", LeftShoulderTop, 0.2), Open("right shoulder top", RightShoulderTop, 0.2)]),
+        .. Both("sakr_kwd_topTagTankTop", sex => [.. Top(sex), Open("shoulders", ShoulderSkin, Math.BitDecrement(0.5))]),
+        .. Both("sakr_kwd_topTagHalterTop", sex => [.. Top(sex), Open("back", ChestBack, Math.BitDecrement(0.5))]),
         .. Both("sakr_kwd_topTagCropTop", sex => [.. Top(sex), Open("belly", BellyFront, 0.3)]),
         // open at the sides, or so short beneath that the breasts' undersides show
         Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female), Open("left side", ChestLeftSide, 0.3), Open("right side", ChestRightSide, 0.3)]),

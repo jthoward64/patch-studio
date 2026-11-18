@@ -8,7 +8,7 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>Writes Edits as one rule line per record, filtered to it by form, in its type's folder under their group.</summary>
+/// <summary>Writes Edits as one rule line per record, filtered to it by form, and rules over keywords as one line each, in their type's folder under their group.</summary>
 public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistContext modlist) : IWriter
 {
     public WriterInfo Info => info;
@@ -36,6 +36,16 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         _ => false,
     };
 
+    public bool CanExpress(WrittenRule rule) =>
+        format.Types.GetValueOrDefault(rule.RecordType) is { KeywordFilters: true } type && KeywordFilter.Of(rule.Filter, rule.RecordType) is not null
+        && rule.Changes.Count > 0 && rule.Changes.All(change => change switch
+        {
+            AddKeyword add => type.AddsKeywords && FormRefs.Resolve(modlist, add.Keyword) is not null,
+            RemoveKeyword remove => type.RemovesKeywords && FormRefs.Resolve(modlist, remove.Keyword) is not null,
+            SetField field => type.Fields?.ContainsKey(field.Field) ?? false,
+            _ => false,
+        });
+
     // the keys for a form of a list, by the form's type
     private (string Add, string? Remove)? EntryKey(RuleType type, RecordList list, FormKey form) =>
         type.Entries?.GetValueOrDefault(list) is { } keys && keys.ByType.FirstOrDefault(k => modlist.IsRecordType(form, k.Key) == true) is { Key: not null } found
@@ -44,12 +54,21 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
 
     public WriteResult Write(WriteRequest request)
     {
-        if (request.Group is not { } group || request.Plugin is not { } plugin)
+        if (request.Group is not { } group || (request.Edits.Count > 0 && request.Plugin is null))
         {
             return new WriteResult([], [$"{info.DisplayName} writes a file per group and patched plugin"]);
         }
         var problems = new List<string>();
-        var folders = new SortedDictionary<string, (RuleType Type, List<string> Lines)>(StringComparer.Ordinal);
+        var paths = new SortedDictionary<string, (RuleType Type, List<string> Lines)>(StringComparer.Ordinal);
+        void Add(RuleType type, string file, string line)
+        {
+            var path = $"{format.Root}/{type.Folder}/{group}/{file}.ini";
+            if (!paths.TryGetValue(path, out var lines))
+            {
+                paths[path] = lines = (type, []);
+            }
+            lines.Lines.Add(line);
+        }
         foreach (var edits in request.Edits.GroupBy(e => e.Target))
         {
             if (!request.Records.TryGetValue(edits.Key, out var target) || format.Types.GetValueOrDefault(target.RecordType) is not { } type)
@@ -57,19 +76,19 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
                 problems.Add($"{edits.Key}: not a record {info.DisplayName} patches");
                 continue;
             }
-            if (!folders.TryGetValue(type.Folder, out var folder))
-            {
-                folders[type.Folder] = folder = (type, []);
-            }
-            folder.Lines.Add(Line(type, target, [.. edits]));
+            // named for the plugin, so the patcher skips it while that plugin is not loaded
+            Add(type, request.Plugin!.Value.FileName, Line(type, target, [.. edits]));
+        }
+        foreach (var rule in request.Rules ?? [])
+        {
+            Add(format.Types[rule.RecordType], "Rules", RuleLine(format.Types[rule.RecordType], rule));
         }
 
         var settings = IniValues.Open(modlist, format.Settings);
         var files = new List<string>();
-        foreach (var (folder, (type, lines)) in folders)
+        foreach (var (path, (type, lines)) in paths)
         {
-            // named for the plugin, so the patcher skips it while that plugin is not loaded
-            var path = $"{format.Root}/{folder}/{group}/{plugin.FileName}.ini";
+            var folder = type.Folder;
             var full = Path.Combine(request.OutputDirectory, path);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             File.WriteAllLines(full, [$"{format.Comment} {WrittenConfigs.Header}", .. lines]);
@@ -84,6 +103,25 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             }
         }
         return new WriteResult(files, problems);
+    }
+
+    // the keyword filters, then the changes, the last of each field's
+    private string RuleLine(RuleType type, WrittenRule rule)
+    {
+        var filter = KeywordFilter.Of(rule.Filter, rule.RecordType)!;
+        var parts = new List<string>();
+        AddList(parts, "filterByKeywords", filter.All.Select(FormRefs.Pipe));
+        AddList(parts, "filterByKeywordsOr", filter.Any.Select(FormRefs.Pipe));
+        AddList(parts, "filterByKeywordsExcluded", filter.None.Select(FormRefs.Pipe));
+        var keywordKeys = type.KeywordKeys ?? KeywordKeys.Default;
+        AddList(parts, keywordKeys.Add, rule.Changes.OfType<AddKeyword>()
+            .Select(a => string.Format(CultureInfo.InvariantCulture, keywordKeys.AddEntry, FormRefs.Pipe(FormRefs.Resolve(modlist, a.Keyword)!.Value))));
+        AddList(parts, keywordKeys.Remove, rule.Changes.OfType<RemoveKeyword>().Select(r => FormRefs.Pipe(FormRefs.Resolve(modlist, r.Keyword)!.Value)));
+        foreach (var field in rule.Changes.OfType<SetField>().GroupBy(f => f.Field))
+        {
+            parts.Add($"{type.Fields![field.Key]}={field.Last().Value.ToString(CultureInfo.InvariantCulture)}");
+        }
+        return string.Join(':', parts);
     }
 
     // filter first, the name last: every other value runs to the next ':'

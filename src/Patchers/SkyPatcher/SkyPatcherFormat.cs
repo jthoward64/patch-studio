@@ -18,10 +18,10 @@ internal static class SkyPatcherFormat
 
     private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
     {
-        ["Armor"] = Item("armor", "filterByArmors", "Armor", ("damageResist", RecordField.ArmorRating)) with { BipedSlots = true },
-        ["Weapon"] = Item("weapon", "filterByWeapons", "Weapon", ("attackDamage", RecordField.Damage), ("critDamage", RecordField.CritDamage), ("speed", RecordField.Speed),
+        ["Armor"] = Scanned(Item("armor", "filterByArmors", "Armor", ("damageResist", RecordField.ArmorRating)) with { BipedSlots = true }),
+        ["Weapon"] = Scanned(Item("weapon", "filterByWeapons", "Weapon", ("attackDamage", RecordField.Damage), ("critDamage", RecordField.CritDamage), ("speed", RecordField.Speed),
             ("reach", RecordField.Reach), ("rangeMin", RecordField.RangeMin), ("rangeMax", RecordField.RangeMax), ("stagger", RecordField.Stagger),
-            ("critPercentMult", RecordField.CritChanceMult)),
+            ("critPercentMult", RecordField.CritChanceMult))),
         ["Ammunition"] = new("ammo", "filterByAmmos", "iEnableAmmoPatching", true, false, true,
             Fields(("weight", RecordField.Weight), ("value", RecordField.Value), ("attackDamage", RecordField.Damage))),
         ["Book"] = Item("book", "filterByBooks", "Book"),
@@ -95,6 +95,9 @@ internal static class SkyPatcherFormat
     // an inventory item with keywords both ways, a name, weight and value
     private static RuleType Item(string folder, string filter, string @switch, params (string Key, RecordField Field)[] extra) =>
         new(folder, filter, $"iEnable{@switch}Patching", true, true, true, Fields([("weight", RecordField.Weight), ("value", RecordField.Value), .. extra]));
+
+    // a scan folder reading the record's keywords as filters
+    private static RuleType Scanned(RuleType type) => type with { KeywordFilters = true };
 
     private static Dictionary<RecordField, string> Fields(params (string Key, RecordField Field)[] fields) => fields.ToDictionary(f => f.Field, f => f.Key);
 }

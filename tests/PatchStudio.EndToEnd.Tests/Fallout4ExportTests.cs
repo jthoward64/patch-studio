@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
@@ -126,6 +127,46 @@ public sealed class Fallout4ExportTests
         filled.Properties.OfType<IObjectModFormLinkIntPropertyGetter<Weapon.Property>>().Select(p => (p.Property, p.Record.FormKey))
             .ShouldBe([(Weapon.Property.Ammo, rounds.FormKey), (Weapon.Property.NPCAmmoList, npcRounds.FormKey)], ignoreOrder: true);
         written.Globals.ShouldHaveSingleItem().ShouldBeAssignableTo<IGlobalFloatGetter>()!.Data.ShouldBe(1f);
+    }
+
+    [Fact]
+    public void AFilteredRuleExportedToRobCoAsARuleReachesAnArmorAModAddsLater()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var light = master.Keywords.AddNew("ArmorTypeLight").FormKey;
+        var vendor = master.Keywords.AddNew("VendorItemArmor").FormKey;
+        var vest = master.Armors.AddNew("Vest");
+        vest.Keywords = [new FormLink<IKeywordGetter>(light)];
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        tree.File("game/Data/F4SE/Plugins/RobCo_Patcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        var plugins = tree.File("plugins.txt", "");
+        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), plugins));
+        var session = Open(modlist);
+        session.Do([new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(light))]), [new AddKeyword(new KeywordForm(vendor))]))]);
+        session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "robco");
+        const string Path = "F4SE/Plugins/RobCo_Patcher/armor/Manual/Rules.ini";
+
+        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, tree.Path("out"), "Out", zip: false);
+
+        result.Problems.ShouldBeEmpty();
+        tree.Lines($"out/{Path}").ShouldContain($"filterByKeywords=Fallout4.esm|{light.ID:X}:keywordsToAdd=Fallout4.esm|{vendor.ID:X}");
+        tree.File($"game/Data/{Path}", File.ReadAllText(tree.Path($"out/{Path}")));
+        var later = new Fallout4Mod(ModKey.FromFileName("Later.esp"), Fallout4Release.Fallout4);
+        var coat = later.Armors.AddNew("Coat");
+        coat.Keywords = [new FormLink<IKeywordGetter>(light)];
+        var robe = later.Armors.AddNew("Robe");
+        later.WriteToBinary(tree.Path("game/Data/Later.esp"));
+        tree.File("plugins.txt", "*Later.esp\n");
+        var installed = Open(modlist);
+        var armor = installed.Records.Kind("Armor");
+        var given = installed.Contexts(armor, installed.Records.Catalog(armor).Records)
+            .ToDictionary(c => c.FormKey, c => installed.Baseline(c).Select(e => e.Edit.Change).ToList());
+
+        given[vest.FormKey].ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
+        given[coat.FormKey].ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
+        given[robe.FormKey].ShouldBeEmpty();
     }
 
     private static ProjectSession Open(Modlist modlist)

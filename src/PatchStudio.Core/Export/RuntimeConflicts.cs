@@ -76,24 +76,18 @@ public static class RuntimeConflicts
     // one thing an Edit changes, compared between what the project means and what the game has
     private abstract record Aspect
     {
-        public static Aspect? Of(Edit edit) => edit.Change switch
+        // a property is one aspect whatever its value, so a framework changing the value shows against the project's
+        public static Aspect? Of(Edit edit) => ChangeParts.Of(edit.Change) switch
         {
-            AddKeyword add => new KeywordAspect(add.Keyword),
-            RemoveKeyword remove => new KeywordAspect(remove.Keyword),
-            SetName or AddNameTag => new NameAspect(),
-            SetField set => new FieldAspect(set.Field),
-            AddToField add => new FieldAspect(add.Field),
-            MultiplyField multiply => new FieldAspect(multiply.Field),
-            SetLink set => new LinkAspect(set.Link),
-            SetRecordFlag set => new FlagAspect(set.Flag),
-            AddAttachParentSlot add => new AttachParentSlotAspect(add.Slot),
-            RemoveAttachParentSlot remove => new AttachParentSlotAspect(remove.Slot),
-            AddObjectModProperty add => new ObjectModPropertyAspect(add.Property.Name),
-            RemoveObjectModProperty remove => new ObjectModPropertyAspect(remove.Property.Name),
-            AddEntry add => new EntryAspect(add.List, add.Form),
-            RemoveEntry remove => new EntryAspect(remove.List, remove.Form),
-            AddBipedSlot add => new SlotAspect(add.Slot),
-            RemoveBipedSlot remove => new SlotAspect(remove.Slot),
+            ("keyword", KeywordRef keyword) => new KeywordAspect(keyword),
+            ("name", _) => new NameAspect(),
+            ("field", RecordField field) => new FieldAspect(field),
+            ("link", RecordLink link) => new LinkAspect(link),
+            ("flag", RecordFlagKind flag) => new FlagAspect(flag),
+            ("attach", FormKey slot) => new AttachParentSlotAspect(slot),
+            ("property", ObjectModProperty property) => new ObjectModPropertyAspect(property.Name),
+            ("entry", (RecordList list, FormKey form)) => new EntryAspect(list, form),
+            ("slot", int slot) => new SlotAspect(slot),
             _ => null,
         };
 

@@ -10,8 +10,8 @@ using PatchStudio.ViewModels;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Import;
 using PatchStudio.Views.Modlists;
-using PatchStudio.Views.Patchers;
 using PatchStudio.Views.Projects;
+using PatchStudio.Views.Settings;
 using ReactiveUI.Avalonia.Reactive;
 using ReactiveUI.Reactive;
 
@@ -36,9 +36,9 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             }));
             disposables(ViewModel.AskToSave.RegisterHandler(async context =>
                 context.SetOutput(await new SaveChangesWindow(context.Input).ShowDialog<bool?>(this).ConfigureAwait(true))));
-            disposables(ViewModel.ShowPatchers.RegisterHandler(async context =>
+            disposables(ViewModel.ShowSettings.RegisterHandler(async context =>
             {
-                await new PatchersWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
+                await new SettingsWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
                 context.SetOutput(Unit.Default);
             }));
             disposables(ViewModel.ShowLayouts.RegisterHandler(async context =>

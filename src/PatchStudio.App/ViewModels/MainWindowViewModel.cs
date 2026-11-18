@@ -15,6 +15,7 @@ using PatchStudio.ViewModels.Import;
 using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Settings;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels;
@@ -31,7 +32,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         (_loaded, _data) = (patchers, data);
         _settings = CoreSettings.Load(data.Settings);
-        ManagePatchers = ReactiveCommand.CreateFromTask(async () => await ShowPatchers.Handle(new PatchersViewModel(_loaded, _settings)).ConfigureAwait(true));
+        OpenSettings = ReactiveCommand.CreateFromTask(async () => await ShowSettings.Handle(new SettingsViewModel([new PatchersViewModel(_loaded, _settings)])).ConfigureAwait(true));
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false });
         ManageModlists = ReactiveCommand.CreateFromTask(ShowModlistsAsync);
@@ -46,7 +47,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         Observable.Merge(
                 ManageModlists.ThrownExceptions, NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, OpenSettings.ThrownExceptions)
             .Subscribe(e => Status = e.Message);
     }
 
@@ -148,10 +149,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> ManageModlists { get; }
 
-    /// <summary>Asks the view to show the patchers dialog until it closes.</summary>
-    public Interaction<PatchersViewModel, Unit> ShowPatchers { get; } = new();
+    /// <summary>Asks the view to show the settings dialog until it closes.</summary>
+    public Interaction<SettingsViewModel, Unit> ShowSettings { get; } = new();
 
-    public ReactiveCommand<Unit, Unit> ManagePatchers { get; }
+    public ReactiveCommand<Unit, Unit> OpenSettings { get; }
 
     public ReactiveCommand<Unit, Unit> NewProject { get; }
 

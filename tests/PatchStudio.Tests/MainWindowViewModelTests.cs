@@ -10,6 +10,7 @@ using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
 using PatchStudio.ViewModels;
+using PatchStudio.ViewModels.Patchers;
 using Shouldly;
 
 namespace PatchStudio.Tests;
@@ -23,14 +24,15 @@ public sealed class MainWindowViewModelTests
         game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var data = Data(game, game.Write());
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
-        main.ShowPatchers.RegisterHandler(context =>
+        main.ShowSettings.RegisterHandler(context =>
         {
-            context.Input.Patchers.Single(p => p.Name == BuiltPatchers.Get("vanilla").Manifest.Name).Enabled = false;
+            context.Input.Selected.ShouldBeOfType<PatchersViewModel>();
+            context.Input.Pages.OfType<PatchersViewModel>().Single().Patchers.Single(p => p.Name == BuiltPatchers.Get("vanilla").Manifest.Name).Enabled = false;
             context.SetOutput(Unit.Default);
         });
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
 
-        await main.ManagePatchers.Execute().ToTask().ConfigureAwait(true);
+        await main.OpenSettings.Execute().ToTask().ConfigureAwait(true);
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
 

@@ -558,8 +558,11 @@
   <data name="ExportModFolderZip" xml:space="preserve">
     <value>A mod manager does not read a mod's files from an archive in its folder. Export loose files into a mod folder.</value>
   </data>
-  <data name="MenuPatchers" xml:space="preserve">
-    <value>_Patchers…</value>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>_Settings…</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Settings</value>
   </data>
   <data name="PatchersTitle" xml:space="preserve">
     <value>Patchers</value>

@@ -1,0 +1,34 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<rxui:ReactiveWindow xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
+                     xmlns:vm="using:PatchStudio.ViewModels.Settings"
+                     xmlns:pvm="using:PatchStudio.ViewModels.Patchers"
+                     xmlns:pv="using:PatchStudio.Views.Patchers"
+                     xmlns:res="using:PatchStudio.Resources"
+                     x:Class="PatchStudio.Views.Settings.SettingsWindow"
+                     x:TypeArguments="vm:SettingsViewModel"
+                     x:DataType="vm:SettingsViewModel"
+                     Title="{x:Static res:Strings.SettingsTitle}"
+                     Width="760" Height="560"
+                     WindowStartupLocation="CenterOwner">
+  <Window.DataTemplates>
+    <DataTemplate DataType="pvm:PatchersViewModel"><pv:PatchersView /></DataTemplate>
+  </Window.DataTemplates>
+  <DockPanel Margin="8">
+    <Button DockPanel.Dock="Bottom" Margin="0,8,0,0" Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}"
+            IsCancel="True" IsDefault="True" MinWidth="88" HorizontalAlignment="Right" />
+    <Border DockPanel.Dock="Left" Classes="card" Width="170" Margin="0,0,8,0">
+      <ListBox x:Name="Pages" ItemsSource="{Binding Pages}" SelectedItem="{Binding Selected}" SelectionMode="AlwaysSelected"
+               AutomationProperties.Name="{x:Static res:Strings.SettingsTitle}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ISettingsPage"><TextBlock Text="{Binding Title}" /></DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+    <ContentControl Content="{Binding Selected}" />
+  </DockPanel>
+</rxui:ReactiveWindow>

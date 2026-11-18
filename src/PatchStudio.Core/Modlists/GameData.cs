@@ -43,10 +43,15 @@ public sealed class GameData
     /// <param name="folder">Relative to the data folder; either separator, any case; <c>""</c> for the whole data folder.</param>
     public IEnumerable<string> FilesUnder(string folder) => Tree.FilesUnder(DataPath.Normalize(folder)).Select(f => f.Path);
 
-    public static GameData Load(DataSource source)
+    /// <param name="source">Where the modlist's files are.</param>
+    /// <param name="progress">Told each step as it starts.</param>
+    public static GameData Load(DataSource source, IProgress<OpenStage>? progress = null)
     {
+        progress?.Report(OpenStage.ScanningFiles);
         var loose = DataFileIndex.Build(source);
+        progress?.Report(OpenStage.ReadingLoadOrder);
         var loadOrder = PluginLoadOrder.Build(source, loose);
+        progress?.Report(OpenStage.IndexingArchives);
         return new GameData(source, loose, loadOrder, ArchiveIndex.Build(source, loose, loadOrder));
     }
 

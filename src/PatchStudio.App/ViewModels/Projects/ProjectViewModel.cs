@@ -11,6 +11,7 @@ using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Assets.Swf;
@@ -71,8 +72,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 
         if (modlist?.Source.ReadGame() is { } game)
         {
-            Status = Strings.OpeningPatchers;
-            _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), project, patchers));
+            Opening = OpenStage.ScanningFiles;
+            var progress = new Progress<OpenStage>(stage =>
+            {
+                if (!_disposed && Session is null)
+                {
+                    Opening = stage;
+                }
+            });
+            _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source, progress), project, patchers, progress));
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(ReadAsync, SameMeshesAsync, OutfitsAsync, SlotsAsync, BipedSlotNames.For(game), BipedSlotGroups.For(game), RacesAsync, StacksAsync, step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);
@@ -142,11 +150,22 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>What is happening, while something is.</summary>
-    public string? Status
+    /// <summary>What opening the project is doing, while it is.</summary>
+    public string? Status => Opening is { } stage ? OpenStages.Text(stage) : null;
+
+    /// <summary>How much of opening the project is done, from 0 to 1.</summary>
+    public double Progress => Opening is { } stage ? OpenStages.Done(stage) : 1;
+
+    // the step opening is at; null once the session has opened or failed to
+    private OpenStage? Opening
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            field = value;
+            this.RaisePropertyChanged(nameof(Status));
+            this.RaisePropertyChanged(nameof(Progress));
+        }
     }
 
     /// <summary>Traits, Recipes or records the project names that are gone, rule lines not reproduced, and failures.</summary>
@@ -292,7 +311,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             return;
         }
-        Status = null;
+        Opening = null;
         if (opened.IsFaulted)
         {
             ShowProblems([opened.Exception.GetBaseException().Message]);

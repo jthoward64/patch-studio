@@ -37,8 +37,10 @@ public sealed class ProjectSession
     /// <param name="data">The modlist's data.</param>
     /// <param name="project">The project as saved.</param>
     /// <param name="patchers">The installed patchers.</param>
-    public ProjectSession(GameData data, Project project, IEnumerable<IPatcher> patchers)
+    /// <param name="progress">Told each step as it starts.</param>
+    public ProjectSession(GameData data, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null)
     {
+        progress?.Report(OpenStage.ReadingRecordTypes);
         _modlistId = project.ModlistId;
         Records = new RecordResolver(data, RecordKinds.For(data.Source.Release));
         var usage = new KeywordUsage(Records);
@@ -52,6 +54,7 @@ public sealed class ProjectSession
         var races = Kind("Race");
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         _patchers = [.. patchers];
+        progress?.Report(OpenStage.OpeningPatchers);
         Patchers = PatcherSessions.Open(_patchers, Modlist);
         _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf);
         var addons = Kind("ArmorAddon");
@@ -59,6 +62,7 @@ public sealed class ProjectSession
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
         _history = new ActionHistory(project.Actions);
         _formats = [with(project.Formats)];
+        progress?.Report(OpenStage.Replaying);
         Replay = Refresh();
     }
 

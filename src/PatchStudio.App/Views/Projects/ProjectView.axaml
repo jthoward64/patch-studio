@@ -19,7 +19,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <StackPanel Spacing="4" Margin="{StaticResource SectionMargin}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
           <TextBlock Text="{Binding Status}" Opacity="0.7" />
-          <ProgressBar IsIndeterminate="True" />
+          <ProgressBar Maximum="1" Value="{Binding Progress}" />
         </StackPanel>
       </StackPanel>
       <dock:DockControl x:Name="Panels" InitializeFactory="True" InitializeLayout="False">

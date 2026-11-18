@@ -19,6 +19,23 @@ namespace PatchStudio.Core.Tests.Patching;
 public sealed class ProjectSessionTests
 {
     [Fact]
+    public void OpeningTellsEachStepInOrder()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var steps = new Steps();
+
+        _ = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n"), steps), new Project(Guid.Empty, []), [], steps);
+
+        steps.Told.ShouldBe(Enum.GetValues<OpenStage>());
+    }
+
+    [Fact]
     public void KnowsTheKeywordsEachRecordTypesWinningRecordsCarryAndThePluginsThoseRecordsComeFrom()
     {
         using var tree = new TempTree();
@@ -259,5 +276,13 @@ public sealed class ProjectSessionTests
         public IReadOnlyList<string> Problems => [];
 
         public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => expand(record).Select(e => new RuntimeEdit(e, new RuleSource(Dll, 1)));
+    }
+
+    // reports as told, on the reporting thread
+    private sealed class Steps : IProgress<OpenStage>
+    {
+        public List<OpenStage> Told { get; } = [];
+
+        public void Report(OpenStage value) => Told.Add(value);
     }
 }

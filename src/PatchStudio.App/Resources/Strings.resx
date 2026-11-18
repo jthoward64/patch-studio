@@ -261,6 +261,21 @@
   <data name="OpeningPatchers" xml:space="preserve">
     <value>Opening patchers…</value>
   </data>
+  <data name="OpenScanningFiles" xml:space="preserve">
+    <value>Scanning mod files…</value>
+  </data>
+  <data name="OpenReadingLoadOrder" xml:space="preserve">
+    <value>Reading the load order…</value>
+  </data>
+  <data name="OpenIndexingArchives" xml:space="preserve">
+    <value>Indexing archives…</value>
+  </data>
+  <data name="OpenReadingRecordTypes" xml:space="preserve">
+    <value>Reading record types and keywords…</value>
+  </data>
+  <data name="OpenReplaying" xml:space="preserve">
+    <value>Applying the project's changes…</value>
+  </data>
   <data name="ColumnChanges" xml:space="preserve">
     <value>Changes</value>
   </data>

@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-only
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Models"
+             xmlns:c="using:PatchStudio.Views.Controls"
              xmlns:a="https://github.com/CeSun/Aura3D"
              xmlns:core="using:PatchStudio.Core.Assets"
              xmlns:res="using:PatchStudio.Resources"
@@ -12,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-only
              x:DataType="vm:Mesh3DViewModel">
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
+      <c:WorkingBar IsVisible="{Binding Working}" />
       <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch" IsVisible="{Binding HasChoice}"
                 AutomationProperties.Name="{x:Static res:Strings.Mesh3DChoice}">
         <ComboBox.ItemTemplate>

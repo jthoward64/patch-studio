@@ -19,8 +19,9 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
     /// <param name="files">Reads icons.</param>
     public PreviewsViewModel(Func<RecordKind, RecordSummary, Task<RecordPreviews>> read, IconFiles files)
     {
-        _subscriptions.Add(_requests.Requests.Latest((r, _) => read(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest((r, _) => read(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
+            Working = false;
             var shown = a.Result?.Shown ?? [];
             Previews = [.. shown.Select(s => new PreviewViewModel(s, files))];
             Message = a.Error?.Message ?? (shown.Count > 0 ? null : a.Result!.Covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind);
@@ -32,6 +33,13 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
+
+    /// <summary>Whether the focused record is being read.</summary>
+    public bool Working
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Why nothing is shown.</summary>
     public string? Message

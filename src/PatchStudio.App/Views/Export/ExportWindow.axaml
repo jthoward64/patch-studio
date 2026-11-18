@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-only
                      xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
                      xmlns:vm="using:PatchStudio.ViewModels.Export"
                      xmlns:res="using:PatchStudio.Resources"
+                     xmlns:c="using:PatchStudio.Views.Controls"
                      xmlns:export="using:PatchStudio.Core.Export"
                      xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
                      x:Class="PatchStudio.Views.Export.ExportWindow"
@@ -70,7 +71,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" IsVisible="{Binding ToPatcherConfig}" Margin="{StaticResource FieldIndent}" />
       <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" Foreground="{DynamicResource SemiColorWarning}"
                  IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <ProgressBar IsIndeterminate="True" IsVisible="{Binding Working}" />
+      <c:WorkingBar IsVisible="{Binding Working}" />
       <TextBlock Classes="warning" Text="{Binding Plan.MissingMasters}" IsVisible="{Binding Plan.MissingMasters, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <Border Classes="card" Padding="8,4" Margin="0,4,0,0">
         <ItemsControl ItemsSource="{Binding Plan.Lines}">

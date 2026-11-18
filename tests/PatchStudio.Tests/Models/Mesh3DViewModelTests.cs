@@ -45,6 +45,31 @@ public sealed class Mesh3DViewModelTests
     });
 
     [Fact]
+    public Task ARecordBuiltFromTheSameMeshAsTheOneBeforeIsDrawnAgainWithItsOwnRaysAndTheWorkClears() => Headless.Run(async () =>
+    {
+        var cast = new List<string>();
+        using var mesh = new Mesh3DViewModel(
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([Female]),
+            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
+            (_, record, _) =>
+            {
+                cast.Add(record.EditorId!);
+                return Task.FromResult<IReadOnlyList<RenderPart>>([]);
+            },
+            () => MaleFemaleGender.Female);
+        mesh.ShowRays = true;
+        mesh.IsShown = true;
+
+        mesh.Show(Armor, Record("First", 1));
+        await Ui.Until(() => cast.Count == 1 && !mesh.Working, "the first record drawn").ConfigureAwait(true);
+        mesh.Show(Armor, Record("Second", 2));
+
+        await Ui.Until(() => cast.Count == 2 && !mesh.Working, "the second record drawn", () => string.Join(", ", cast)).ConfigureAwait(true);
+        cast.ShouldBe(["First", "Second"]);
+    });
+
+    [Fact]
     public Task WithoutCoverageThereAreNoRaysToShowAndOnlyTheMeshIsDrawn() => Headless.Run(async () =>
     {
         var part = new RenderPart(null!, null!, null);

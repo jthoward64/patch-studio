@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Inspection"
              xmlns:res="using:PatchStudio.Resources"
+             xmlns:c="using:PatchStudio.Views.Controls"
              x:Class="PatchStudio.Views.Inspection.InspectorView"
              x:DataType="vm:InspectorViewModel">
   <DockPanel>
@@ -21,10 +22,7 @@ SPDX-License-Identifier: GPL-3.0-only
         </StackPanel>
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.InspectorSearch}" AutomationProperties.Name="{x:Static res:Strings.InspectorSearch}" />
       </DockPanel>
-      <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <TextBlock Text="{Binding Status}" Opacity="0.7" />
-        <ProgressBar IsIndeterminate="True" />
-      </StackPanel>
+      <c:WorkingBar Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
     <DataGrid Name="Fields" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"

@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-only
                      xmlns:vm="using:PatchStudio.ViewModels.Import"
                      xmlns:plugins="using:Mutagen.Bethesda.Plugins"
                      xmlns:res="using:PatchStudio.Resources"
+                     xmlns:c="using:PatchStudio.Views.Controls"
                      x:Class="PatchStudio.Views.Import.ImportWindow"
                      x:TypeArguments="vm:ImportViewModel"
                      x:DataType="vm:ImportViewModel"
@@ -16,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-only
                      WindowStartupLocation="CenterOwner">
   <DockPanel Margin="{StaticResource DialogPadding}">
     <StackPanel DockPanel.Dock="Bottom" Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource DialogFooterMargin}">
+      <c:WorkingBar IsVisible="{Binding Working}" />
       <TextBlock Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{x:Static res:Strings.ImportCarried}" Opacity="0.7" IsVisible="{Binding HasCarried}" />
       <ScrollViewer MaxHeight="120">

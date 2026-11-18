@@ -35,23 +35,28 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         Func<MaleFemaleGender> previewSex)
     {
         HasRays = rays is not null;
-        var lists = _requests.Requests.Do(r => _shown = r)
+        var lists = _requests.Requests.Do(r => (_shown, Working) = (r, true))
             .Latest(async (r, _) => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)));
         _subscriptions.Add(lists.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
             _listError = a.Error?.Message;
             _body = a.Result.Body ?? [];
             Files = a.Result.Files ?? [];
-            Selected = Files.FirstOrDefault(m => m.Sex == previewSex()) ?? (Files.Count > 0 ? Files[0] : null);
-            if (Files.Count == 0)
+            var selected = Files.FirstOrDefault(m => m.Sex == previewSex()) ?? (Files.Count > 0 ? Files[0] : null);
+            // another record built from the same mesh is drawn again, its rays being its own
+            if (Equals(selected, Selected))
             {
-                _draws.OnNext(null);
+                _draws.OnNext(selected);
+            }
+            else
+            {
+                Selected = selected;
             }
         }));
         _subscriptions.Add(this.WhenAnyValue(m => m.Selected).Skip(1).Subscribe(_draws.OnNext));
         _subscriptions.Add(this.WhenAnyValue(m => m.ShowBody, m => m.ShowRays).Skip(1).Subscribe(_ => _draws.OnNext(Selected)));
         // no mesh is a drawing too, so it replaces a draw still running for the record before
-        var drawings = _draws.Latest(async (f, _) =>
+        var drawings = _draws.Do(_ => Working = true).Latest(async (f, _) =>
         {
             if (f is null)
             {
@@ -64,7 +69,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         });
         _subscriptions.Add(drawings.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
-            Parts = a.Result ?? [];
+            (Parts, Working) = (a.Result ?? [], false);
             Message = a.Error?.Message ?? (a.Request is null ? _listError : null) ?? (Parts.Count == 0 ? Strings.ModelNone : null);
         }));
     }
@@ -124,6 +129,13 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
+
+    /// <summary>Whether meshes are being read or drawn.</summary>
+    public bool Working
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Why nothing is drawn.</summary>
     public string? Message

@@ -42,6 +42,24 @@ public sealed class PreviewsViewModelTests
     });
 
     [Fact]
+    public Task SaysItIsWorkingFromAReadUntilItsAnswer() => Headless.Run(async () =>
+    {
+        var answer = new TaskCompletionSource<RecordPreviews>();
+        using var previews = new PreviewsViewModel((_, _) => answer.Task, new IconFiles(_ => Task.FromResult<SwfMovie?>(null), _ => Task.FromResult<string?>(null)))
+        {
+            IsShown = true,
+        };
+        previews.Working.ShouldBeFalse();
+
+        previews.Show(Armor, new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 0x800), "Cuirass", "Cuirass", [ModKey.FromFileName("Armory.esp")]));
+        previews.Working.ShouldBeTrue();
+        answer.SetResult(new RecordPreviews(Covered: true, []));
+
+        await Ui.Until(() => !previews.Working, "the answer to end the work").ConfigureAwait(true);
+        previews.Message.ShouldBe(Strings.PreviewsNone);
+    });
+
+    [Fact]
     public Task SaysNoPatcherPreviewsTheKindWhenNoneInstalledShowsIt() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

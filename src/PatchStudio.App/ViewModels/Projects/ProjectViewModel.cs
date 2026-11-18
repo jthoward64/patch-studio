@@ -505,11 +505,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             return;
         }
-        var step = await Task.Run(() => NewLocations.Plan(
-            session.Project.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenParent,
-            cells.Count == 0 || kind is null ? [] : session.Contexts(kind, cells.Select(r => r.Record)), session.Replay, session.Writers)).ConfigureAwait(true);
-        await ChangeAsync(s => s.Do(step.Actions)).ConfigureAwait(true);
-        if (step.Skipped.Count > 0)
+        // planned within the change, so the overlay covers it too
+        ManualEditStep? step = null;
+        await ChangeAsync(s => s.Do((step = NewLocations.Plan(
+            s.Project.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenParent,
+            cells.Count == 0 || kind is null ? [] : s.Contexts(kind, cells.Select(r => r.Record)), s.Replay, s.Writers)).Actions)).ConfigureAwait(true);
+        if (step?.Skipped.Count > 0)
         {
             ShowProblems([Formats.Format(Formats.EditSkipped, step.Skipped.Count)]);
         }

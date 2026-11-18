@@ -29,6 +29,7 @@ internal sealed class ImportViewModel : ReactiveObject
             var plugin = Selected!.Value;
             await ApplyAsync(await Task.Run(() => EspImporter.Import(session.Records, plugin)).ConfigureAwait(true)).ConfigureAwait(true);
         }, this.WhenAnyValue(i => i.Selected).Select(s => s is not null));
+        Import.IsExecuting.Subscribe(on => Working = on);
         Import.ThrownExceptions.Subscribe(e => (Result, Carried) = (e.Message, []));
 
         async Task ApplyAsync(ImportResult result)
@@ -38,6 +39,13 @@ internal sealed class ImportViewModel : ReactiveObject
             Carried = result.Carried;
         }
         Close = ReactiveCommand.Create(() => { });
+    }
+
+    /// <summary>Whether the plugin is being read and its Edits applied.</summary>
+    public bool Working
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
     public IReadOnlyList<ModKey> Plugins

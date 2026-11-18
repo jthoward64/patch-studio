@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Modlists"
              xmlns:res="using:PatchStudio.Resources"
+             xmlns:c="using:PatchStudio.Views.Controls"
              x:Class="PatchStudio.Views.Modlists.ModlistView"
              x:DataType="vm:ModlistItemViewModel">
   <UserControl.Styles>
@@ -26,10 +27,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock Text="{Binding SourceLabel}" Opacity="0.65" Margin="6,0,0,0" />
       </StackPanel>
       <ContentControl Content="{Binding Source}" />
-      <StackPanel Spacing="4" IsVisible="{Binding IsLoading}">
-        <TextBlock Text="{x:Static res:Strings.ModsLoading}" Opacity="0.7" />
-        <ProgressBar IsIndeterminate="True" />
-      </StackPanel>
+      <c:WorkingBar Text="{x:Static res:Strings.ModsLoading}" IsVisible="{Binding IsLoading}" />
       <TextBlock Text="{Binding LoadError}" TextWrapping="Wrap" IsVisible="{Binding LoadError, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <Border Classes="card" Padding="8,4" IsVisible="{Binding PluginsFileMissing}">
         <TextBlock Text="{x:Static res:Strings.PluginsFileMissing}" TextWrapping="Wrap" />

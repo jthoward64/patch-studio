@@ -5,12 +5,14 @@ SPDX-License-Identifier: GPL-3.0-only
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Models"
+             xmlns:c="using:PatchStudio.Views.Controls"
              xmlns:local="using:PatchStudio.Views.Models"
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Models.ModelView"
              x:DataType="vm:ModelViewModel">
   <ScrollViewer>
     <StackPanel Spacing="8">
+      <c:WorkingBar IsVisible="{Binding Working}" />
       <TextBlock Text="{Binding Message}" Opacity="0.6" TextWrapping="Wrap"
                  IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ItemsControl ItemsSource="{Binding Meshes}">

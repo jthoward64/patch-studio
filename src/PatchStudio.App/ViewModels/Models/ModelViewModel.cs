@@ -25,8 +25,9 @@ internal sealed class ModelViewModel : ReactiveObject, IDisposable
     public ModelViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelInfo>>> read, Func<string, int, Task<DdsImage?>> texture, Action<string> open)
     {
         OpenTexture = ReactiveCommand.Create(open);
-        _subscriptions.Add(_requests.Requests.Latest((r, _) => read(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest((r, _) => read(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
+            Working = false;
             var models = a.Result ?? [];
             Meshes = [.. models.Select(m => new MeshViewModel(m, path => texture(path, ThumbnailSize)))];
             Message = a.Error?.Message ?? (models.Count == 0 ? Strings.ModelNone : null);
@@ -41,6 +42,13 @@ internal sealed class ModelViewModel : ReactiveObject, IDisposable
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
+
+    /// <summary>Whether the focused record is being read.</summary>
+    public bool Working
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Why nothing is shown.</summary>
     public string? Message

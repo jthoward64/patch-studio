@@ -186,6 +186,51 @@ public sealed class SkyrimExportTests
     }
 
     [Fact]
+    public void AFilteredRuleExportedToKidAsARuleReachesAnArmorAModAddsLater()
+    {
+        using var game = new SkyrimMo2(Keywords);
+        var plate = PlateCuirass(game);
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var (light, cuirass, heavy, vendor) = (game.Keyword("ArmorLight"), game.Keyword("ArmorCuirass"), game.Keyword("ArmorHeavy"), game.Keyword("VendorItemArmor"));
+        var filter = new AllOf(
+        [
+            new RecordTypeIs("Armor"),
+            new AnyOf([new HasKeyword(new KeywordForm(light)), new HasKeyword(new KeywordForm(cuirass))]),
+            new Negated(new HasKeyword(new KeywordForm(heavy))),
+        ]);
+        session.Do([new AddRule(new Rule(filter, [new AddKeyword(new KeywordForm(vendor))]))]);
+        session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "kid");
+        const string Path = "Manual_KID.ini";
+
+        var plan = session.Plan(ExportFormat.PatcherConfig);
+        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
+
+        plan.Notes.ShouldBeEmpty();
+        plan.Rules.ShouldHaveSingleItem();
+        result.Problems.ShouldBeEmpty();
+        result.Files.ShouldBe([Path]);
+        game.Tree.Lines($"out/{Path}").ShouldContain(
+            $"Keyword = VendorItemArmor|Armor|0x{light.ID:X}~Skyrim.esm,0x{cuirass.ID:X}~Skyrim.esm,-0x{heavy.ID:X}~Skyrim.esm|NONE|100");
+        game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
+        var later = game.Mod("Later");
+        var leather = later.Armors.AddNew("LeatherCuirass");
+        leather.Keywords = [new FormLink<IKeywordGetter>(cuirass)];
+        var hybrid = later.Armors.AddNew("HybridCuirass");
+        hybrid.Keywords = [new FormLink<IKeywordGetter>(light), new FormLink<IKeywordGetter>(heavy)];
+        var robe = later.Armors.AddNew("Robe");
+        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+        var armor = installed.Records.Kind("Armor");
+        var given = installed.Contexts(armor, installed.Records.Catalog(armor).Records)
+            .ToDictionary(c => c.FormKey, c => installed.Baseline(c).Select(e => e.Edit.Change).ToList());
+
+        given[plate.FormKey].ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
+        given[leather.FormKey].ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
+        given[hybrid.FormKey].ShouldBeEmpty();
+        given[robe.FormKey].ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ACreatedLocationLeavesConfigFilesAloneAndComesOutInThePluginWithTheCellsInIt()
     {
         using var game = new SkyrimMo2(Keywords);

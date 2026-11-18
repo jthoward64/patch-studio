@@ -21,8 +21,9 @@ public interface IWriter
     /// <summary>Whether the format can express the Edit on that record.</summary>
     bool CanExpress(Edit edit, IRecordContext target);
 
-    /// <summary>Whether the format can write the rule as one, so the framework finds the records in game.</summary>
-    bool CanExpress(WrittenRule rule) => false;
+    /// <summary>The filter the framework applies once it reads the rule as this format writes it, so the records it finds in game can be checked.</summary>
+    /// <returns>Null when the format cannot write the rule as one.</returns>
+    Rules.RuleFilter? AsRead(WrittenRule rule) => null;
 
     /// <summary>Writes the Edits into the output folder.</summary>
     WriteResult Write(WriteRequest request);

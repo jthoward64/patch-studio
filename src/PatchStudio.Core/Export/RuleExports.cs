@@ -89,15 +89,15 @@ public static class RuleExports
         {
             return "what it does differs from record to record";
         }
-        if (Untrusted.Try(() => writer.CanExpress(new WrittenRule(rule.Filter, types.Single(), first)) ? writer : null) is null)
+        if (Untrusted.Try(() => writer.AsRead(new WrittenRule(rule.Filter, types.Single(), first))) is not { } asRead)
         {
             return $"{writer.Info.DisplayName} cannot write its filter or what it does";
         }
-        var match = rule.Filter.Compile(modlist);
+        var match = asRead.Compile(modlist);
         var inGame = ofType(types.Single()).Where(r => match(EffectiveContext.Of(r, inPlugins[r.FormKey], modlist)) == true).Select(r => r.FormKey).ToHashSet();
         return inGame.SetEquals(records)
             ? null
-            : $"in game it would find {inGame.Count} records rather than {records.Count}, since changes its filter tests are not written to a plugin, which alone loads before every framework";
+            : $"in game it would find {inGame.Count} records rather than {records.Count}, as {writer.Info.DisplayName} reads its filter differently or changes it tests are not in a plugin, which alone loads before every framework";
     }
 
     private static List<Change> Changes(List<AppliedEdit> edits, FormKey record) => [.. edits.Where(e => e.Edit.Target == record).Select(e => e.Edit.Change)];

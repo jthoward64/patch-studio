@@ -82,6 +82,15 @@ public sealed class RuleExportsTests
     }
 
     [Fact]
+    public void ARuleTheFrameworkWouldReadMoreBroadlyIsWrittenRecordByRecord()
+    {
+        var plan = Lift([new AddRule(HeavyGets(new HasTrait("t:sturdy")))], new RuleWriter("kid", reads: _ => new RecordTypeIs("Armor")));
+
+        plan.Rules.ShouldBeEmpty();
+        plan.Notes.ShouldHaveSingleItem().ShouldContain("find 3 records rather than 2, as kid reads its filter differently", Case.Sensitive);
+    }
+
+    [Fact]
     public void ARuleWrittenToAPluginSaysItCoversOnlyTheRecordsItMatchesNow()
     {
         var plan = Lift([new AddRule(HeavyGets(new HasTrait("t:sturdy")))], new RuleWriter(EspWriter.Id));
@@ -123,13 +132,14 @@ public sealed class RuleExportsTests
 
     private IEnumerable<IRecordContext> OfType(string type) => type == "Armor" ? [_cuirass, _boots, _robe] : [];
 
-    private sealed class RuleWriter(string id, bool rules = true, Func<Edit, bool>? edit = null, Func<WriteRequest, WriteResult>? write = null) : IWriter
+    private sealed class RuleWriter(
+        string id, bool rules = true, Func<Edit, bool>? edit = null, Func<WriteRequest, WriteResult>? write = null, Func<WrittenRule, RuleFilter>? reads = null) : IWriter
     {
         public WriterInfo Info { get; } = new(id, id);
 
         public bool CanExpress(Edit e, IRecordContext target) => edit?.Invoke(e) ?? true;
 
-        public bool CanExpress(WrittenRule rule) => rules;
+        public RuleFilter? AsRead(WrittenRule rule) => rules ? reads?.Invoke(rule) ?? rule.Filter : null;
 
         public WriteResult Write(WriteRequest request) => write?.Invoke(request) ?? new WriteResult([], []);
     }

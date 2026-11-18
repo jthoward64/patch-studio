@@ -3,19 +3,52 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Kid;
 
-/// <summary>Writes added keywords as KID rules, one line per keyword and type, filtered to the records by form.</summary>
+/// <summary>Writes added keywords as KID rules, one line per keyword and type, filtered to the records by form, and the project's keyword rules as one line per keyword.</summary>
 public sealed class KidWriter(IModlistContext modlist) : IWriter
 {
 
     public WriterInfo Info { get; } = new("kid", "Keyword Item Distributor (KID)", "A _KID.ini adding keywords at runtime; KID cannot remove keywords.");
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
-        edit.Change is AddKeyword add && KidTypes.Of(target.RecordType) is not null
-        && (add.Keyword is not RuntimeKeyword { EditorId: var id } || FormRefs.IsPlainEditorId(id));
+        edit.Change is AddKeyword add && KidTypes.Of(target.RecordType) is not null && Writable(add.Keyword);
+
+    // as KID's own reading of the field finds it, effects' keywords included
+    public RuleFilter? AsRead(WrittenRule rule)
+    {
+        if (KidTypes.Of(rule.RecordType) is null || Field(rule) is not { } field || rule.Changes.Count == 0
+            || !rule.Changes.All(c => c is AddKeyword add && Writable(add.Keyword)))
+        {
+            return null;
+        }
+        var read = new KidFilterField(modlist, new Dictionary<string, string>(), rule.RecordType, editorIds: true);
+        if (read.Read(field) is not null)
+        {
+            return null;
+        }
+        return read.Filter is { } filter ? new AllOf([new RecordTypeIs(rule.RecordType), filter]) : new RecordTypeIs(rule.RecordType);
+    }
+
+    private static bool Writable(KeywordRef keyword) => keyword is not RuntimeKeyword { EditorId: var id } || FormRefs.IsPlainEditorId(id);
+
+    // every keyword of All in one '+' group, with one of Any in each group when it lists any, then each of None excluded
+    private static string? Field(WrittenRule rule)
+    {
+        if (KeywordFilter.Of(rule.Filter, rule.RecordType) is not { } filter)
+        {
+            return null;
+        }
+        var all = filter.All.Select(FormRefs.Tilde).ToList();
+        List<string> pieces = filter.Any.Count > 0 ? [.. filter.Any.Select(k => string.Join('+', [.. all, FormRefs.Tilde(k)]))]
+            : all.Count > 0 ? [string.Join('+', all)]
+            : [];
+        pieces.AddRange(filter.None.Select(k => "-" + FormRefs.Tilde(k)));
+        return pieces.Count == 0 ? "NONE" : string.Join(',', pieces);
+    }
 
     public WriteResult Write(WriteRequest request)
     {
@@ -49,6 +82,13 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
             foreach (var chunk in forms.Chunk(WrittenConfigs.FormsPerLine))
             {
                 writer.WriteLine($"Keyword = {keyword}|{type}|{string.Join(',', chunk)}|NONE|100");
+            }
+        }
+        foreach (var rule in request.Rules ?? [])
+        {
+            foreach (var add in rule.Changes.OfType<AddKeyword>())
+            {
+                writer.WriteLine($"Keyword = {Keyword(add.Keyword)}|{KidTypes.Of(rule.RecordType)}|{Field(rule)}|NONE|100");
             }
         }
         return new WriteResult([fileName], problems);

@@ -5,6 +5,7 @@ using System.Globalization;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.Kit;
 
@@ -36,7 +37,10 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         _ => false,
     };
 
-    public bool CanExpress(WrittenRule rule) =>
+    // the scan skips deleted records
+    public RuleFilter? AsRead(WrittenRule rule) => CanWrite(rule) ? new AllOf([rule.Filter, new Negated(new IsDeleted())]) : null;
+
+    private bool CanWrite(WrittenRule rule) =>
         format.Types.GetValueOrDefault(rule.RecordType) is { KeywordFilters: true } type && KeywordFilter.Of(rule.Filter, rule.RecordType) is not null
         && rule.Changes.Count > 0 && rule.Changes.All(change => change switch
         {

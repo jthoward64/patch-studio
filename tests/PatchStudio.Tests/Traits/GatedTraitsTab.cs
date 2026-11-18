@@ -15,12 +15,13 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.Tests.Traits;
 
-/// <summary>A Traits tab over armors, its one Recipe holding on one of them until released and noting each it is asked about.</summary>
+/// <summary>A Traits tab over armors, its first Recipe holding on one of them until released, each of its two Recipes noting the armors it is asked about.</summary>
 internal sealed class GatedTraitsTab : IDisposable
 {
     private readonly SkyrimMo2 _game = new();
     private readonly ManualResetEventSlim _release = new();
     private readonly SemaphoreSlim _held = new(0);
+    private readonly SemaphoreSlim _returned = new(0);
     private readonly Subject<TraitsTarget> _targets = new();
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, System.Reactive.Unit> _act = ReactiveCommand.Create<IReadOnlyList<ProjectAction>>(_ => { });
     private RecordKind _armor = null!;
@@ -32,8 +33,11 @@ internal sealed class GatedTraitsTab : IDisposable
 
     public TraitsTab Tab { get; private set; } = null!;
 
-    /// <summary>The armors the Recipe was asked about, by editor ID.</summary>
+    /// <summary>The armors the first Recipe was asked about, by editor ID.</summary>
     public ConcurrentQueue<string> Asked { get; } = [];
+
+    /// <summary>The armors the second Recipe, asked after the first, was asked about.</summary>
+    public ConcurrentQueue<string> AskedAfter { get; } = [];
 
     /// <param name="held">The armor the Recipe holds on.</param>
     /// <param name="armors">Every armor, by editor ID.</param>
@@ -58,11 +62,17 @@ internal sealed class GatedTraitsTab : IDisposable
             {
                 gated._held.Release();
                 gated._release.Wait();
+                gated._returned.Release();
             }
             return ["p:tag"];
         });
+        var after = new FakeRecipe("after", r =>
+        {
+            gated.AskedAfter.Enqueue(r.EditorId!);
+            return [];
+        });
         var modlist = gated._game.Write();
-        var session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [new FakePatcher("p", [new FakeTrait("tag", _ => [])], [recipe])]));
+        var session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [new FakePatcher("p", [new FakeTrait("tag", _ => [])], [recipe, after])]));
         var opened = await session.ConfigureAwait(true);
         gated._armor = opened.Records.Kinds.Single(k => k.Name == "Armor");
         gated._rows = opened.Records.Catalog(gated._armor).Records.ToDictionary(r => r.EditorId!, r => new RecordRowViewModel(r, new Dictionary<int, string>()));
@@ -80,6 +90,9 @@ internal sealed class GatedTraitsTab : IDisposable
 
     public void Release() => _release.Set();
 
+    /// <returns>Whether the held armor's Recipe returned within 20 seconds of its release.</returns>
+    public Task<bool> Returned() => _returned.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+
     public void Dispose()
     {
         Tab.Dispose();
@@ -88,6 +101,7 @@ internal sealed class GatedTraitsTab : IDisposable
         _release.Set();
         _release.Dispose();
         _held.Dispose();
+        _returned.Dispose();
         _game.Dispose();
     }
 

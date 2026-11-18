@@ -55,7 +55,10 @@ public sealed class SuggestionTests
         gated.Release();
         await Ui.Until(() => gated.Tab.Traits.Suggestions.SelectMany(g => g.Rows).Any(r => r.Records == Formats.Format(Formats.SuggestionRecords, 1)), "the second selection's suggestion").ConfigureAwait(true);
 
-        gated.Asked.ShouldBe(["First1", "Second"], ignoreOrder: true);
+        await Ui.Until(() => gated.AskedAfter.Contains("Second"), "the second selection's suggestions to finish").ConfigureAwait(true);
+        (await gated.Returned().ConfigureAwait(true)).ShouldBeTrue("the held armor's Recipe to return");
+
+        gated.AskedAfter.ShouldNotContain("First1");
     });
 
     [Fact]

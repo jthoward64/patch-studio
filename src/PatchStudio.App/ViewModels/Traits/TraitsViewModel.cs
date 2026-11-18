@@ -27,6 +27,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private readonly Dictionary<string, IconViewModel?> _traitIcons = [];
     private readonly Dictionary<string, IconViewModel> _branchIcons = [];
     private readonly Dictionary<string, string> _chosen = [];
+    private readonly StagedSync<TraitLayoutViewModel> _shownLayouts;
     private IReadOnlyList<TraitRowViewModel> _rows = [];
     private IReadOnlyList<FormKey> _records = [];
     private IReadOnlyList<FormKey> _suggested = [];
@@ -37,6 +38,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act, IconFiles files, RecordFieldsViewModel record)
     {
         (_act, _files, Record) = (act, files, record);
+        _shownLayouts = new(Layouts);
         _search = this.WhenAnyValue(t => t.Search).Throttle(TimeSpan.FromMilliseconds(200))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ => Rebuild());
@@ -121,7 +123,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
                 layouts.Add(cache.Layout);
             }
         }
-        CollectionSync.To(Layouts, layouts);
+        _shownLayouts.To(layouts);
         Rebuild();
     }
 

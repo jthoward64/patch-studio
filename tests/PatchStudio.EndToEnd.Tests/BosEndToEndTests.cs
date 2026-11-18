@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
@@ -18,6 +19,34 @@ public sealed class BosEndToEndTests
     public async Task AnInstalledSwapShowsAsAPlacedReferencesBaseInGame()
     {
         using var tree = new TempTree();
+        var (session, chair, bench) = Session(tree);
+        var reference = (await session.ReferencesOf([chair.FormKey])).ShouldHaveSingleItem();
+        var context = session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
+
+        session.Baseline(context).Select(e => e.Edit.Change).ShouldBe([new SetLink(RecordLink.BaseObject, bench.FormKey)]);
+    }
+
+    [Fact]
+    public async Task ListsTheProjectsOwnRulesOnAReferenceThenTheInstalledLinesThatMatchItWithTheirFrameworkAndMod()
+    {
+        using var tree = new TempTree();
+        var (session, chair, bench) = Session(tree);
+        var reference = (await session.ReferencesOf([chair.FormKey])).ShouldHaveSingleItem();
+        var context = session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
+
+        session.Do([new AddRule(new Edit(reference.Reference, new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true)))]);
+
+        session.Rules(context).ShouldBe(
+        [
+            new RecordRule(null, null, null, [new MatchedChange(new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true))]),
+            new RecordRule("Base Object Swapper (BOS)", "Rules", new RuleSource("A_SWAP.ini", 2), [new MatchedChange(new SetLink(RecordLink.BaseObject, bench.FormKey))]),
+        ], new RecordRuleComparer());
+        session.UseBaseline = false;
+        session.Rules(context).ShouldHaveSingleItem().Framework.ShouldBeNull();
+    }
+
+    private static (ProjectSession Session, Furniture Chair, Furniture Bench) Session(TempTree tree)
+    {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var chair = master.Furniture.AddNew("Chair");
@@ -35,10 +64,15 @@ public sealed class BosEndToEndTests
         tree.File($"{mods}/Rules/A_SWAP.ini", "[Forms]\nChair|Bench\n");
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Rules\n+Base\n")), new Project(Guid.Empty, []), BuiltPatchers.All);
+        return (session, chair, bench);
+    }
 
-        var reference = (await session.ReferencesOf([chair.FormKey])).ShouldHaveSingleItem();
-        var context = session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
+    // a rule's changes are a list, which records compare by reference
+    private sealed class RecordRuleComparer : IEqualityComparer<RecordRule>
+    {
+        public bool Equals(RecordRule? x, RecordRule? y) =>
+            x is not null && y is not null && (x.Framework, x.Mod, x.Source, x.Decided) == (y.Framework, y.Mod, y.Source, y.Decided) && x.Changes.SequenceEqual(y.Changes);
 
-        session.Baseline(context).Select(e => e.Edit.Change).ShouldBe([new SetLink(RecordLink.BaseObject, bench.FormKey)]);
+        public int GetHashCode(RecordRule obj) => obj.Changes.Count;
     }
 }

@@ -119,6 +119,14 @@ public sealed class ProjectSession
     /// <summary>What runtime frameworks do to the record; nothing when <see cref="UseBaseline"/> is off.</summary>
     public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => UseBaseline ? RuntimeEffects(record) : [];
 
+    /// <summary>The rules touching the record: the project's own, then those runtime frameworks match unless <see cref="UseBaseline"/> is off.</summary>
+    public IReadOnlyList<RecordRule> Rules(IRecordContext record) =>
+    [
+        .. Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ManualOrigin>().Select(o => o.Rule).Distinct()
+            .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))])),
+        .. UseBaseline ? _runtime.Matches(record) : [],
+    ];
+
     // slots need the layers up to the last that can change them, since a slot change can depend on what earlier layers did
     private int SlotLayers =>
         _runtime.Layers.Select((l, i) => l.Info.Changes.Contains(typeof(AddBipedSlot)) || l.Info.Changes.Contains(typeof(RemoveBipedSlot)) ? i + 1 : 0).DefaultIfEmpty().Max();

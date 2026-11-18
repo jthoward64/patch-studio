@@ -57,6 +57,14 @@ public sealed class RuntimeChain
         }
     }
 
+    /// <summary>Every rule each layer matches on the record, in the order the layers patch, each handed the record as the layers before leave it.</summary>
+    /// <param name="record">The record as the load order leaves it.</param>
+    public IReadOnlyList<RecordRule> Matches(IRecordContext record) =>
+    [
+        .. Layers.SelectMany((layer, i) => (Untrusted.Try(() => layer.Matches(Handed(record, i)).ToList()) ?? [])
+            .Select(m => new RecordRule(layer.Info.Name, _modOf(m.Source.Path), m.Source, m.Changes, m.Decided))),
+    ];
+
     // a new Edits lookup is a new version
     private long Version
     {

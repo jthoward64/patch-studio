@@ -191,8 +191,8 @@ public sealed class ProjectSession
         }
     }
 
-    /// <summary>Records actions as one undo step.</summary>
-    public ReplayResult Do(IReadOnlyList<ProjectAction> step) => Change(() => _history.Do(step));
+    /// <summary>Records actions as one undo step, the Traits panel's gestures as the rules they come to.</summary>
+    public ReplayResult Do(IReadOnlyList<ProjectAction> step) => Change(() => _history.Do(TraitGestures.Resolve(step, _history.Actions, Trial)));
 
     public ReplayResult Undo() => Change(_history.Undo);
 
@@ -405,6 +405,13 @@ public sealed class ProjectSession
         var result = _createProblems.Count == 0 ? replay : replay with { Problems = [.. replay.Problems, .. _createProblems] };
         Log.For("Replay").Replayed(_history.Actions.Count, result.Edits.Count, result.Problems.Count, started);
         return result;
+    }
+
+    // replays actions not yet recorded, for some records only
+    private ReplayResult Trial(IReadOnlyList<ProjectAction> actions, IReadOnlySet<FormKey> records)
+    {
+        Resolve([.. records, .. actions.SelectMany(ActionTargets.Of)]);
+        return ProjectReplay.Replay(actions, Patchers, k => _contexts.GetValueOrDefault(k), Modlist, RecordsOf, records);
     }
 
     // each layer's rules are listed only when someone reads the debug log

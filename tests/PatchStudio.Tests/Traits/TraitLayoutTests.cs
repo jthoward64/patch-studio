@@ -8,7 +8,6 @@ using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Core.Projects;
 using PatchStudio.Tests.Projects;
 using BindingErrors = PatchStudio.Tests.Views.BindingErrors;
 using PatchStudio.Views.Traits;
@@ -36,7 +35,7 @@ public sealed class TraitLayoutTests
         await Ui.Until(() => project.IsDirty, "the pick to change the project").ConfigureAwait(true);
         await Shows(project, "Heavy").ConfigureAwait(true);
 
-        project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<ApplyTrait>().Trait.ShouldBe("vanilla:ArmorHeavy");
+        project.Project.Actions.ShouldBe([Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Actions.Comparer);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the change to be undone").ConfigureAwait(true);
         await Shows(project, "Light").ConfigureAwait(true);

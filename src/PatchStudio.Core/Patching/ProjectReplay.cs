@@ -4,7 +4,6 @@
 using System.Diagnostics;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
-using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Projects;
 
@@ -13,77 +12,45 @@ namespace PatchStudio.Core.Patching;
 /// <summary>Derives a project's Edits from its actions with the patchers installed now.</summary>
 public static class ProjectReplay
 {
-    /// <param name="actions">The project's actions, oldest first.</param>
+    /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
     /// <param name="sessions">The installed patchers, opened for the modlist.</param>
     /// <param name="records">Looks up a record as the load order leaves it; null when it no longer exists.</param>
     /// <param name="modlist">Resolves the keywords the project's rules name; null when no rule filters on more than forms and record types.</param>
     /// <param name="ofType">The records of a type, for a rule limited to types rather than forms; null when no rule needs it.</param>
+    /// <param name="only">The records to replay; null for every record the actions reach.</param>
     public static ReplayResult Replay(
         IEnumerable<ProjectAction> actions, PatcherSessions sessions, Func<FormKey, IRecordContext?> records, IModlistContext? modlist = null,
-        Func<string, IEnumerable<IRecordContext>>? ofType = null)
+        Func<string, IEnumerable<IRecordContext>>? ofType = null, IReadOnlySet<FormKey>? only = null)
     {
-        var steps = new List<(Rule Rule, SessionRecipe? Recipe)>();
         var problems = new List<string>();
         var flags = new Dictionary<FormKey, FlagKind>();
-        foreach (var action in actions)
+        var steps = new List<(Rule Rule, SessionRecipe? Recipe)>();
+        foreach (var (rule, recipe) in Steps(actions, flags))
         {
-            switch (action)
+            if (recipe is null)
             {
-                case ApplyTrait apply:
-                    steps.Add((new Rule(Forms(apply.Records), [new HasTrait(apply.Trait, apply.Recipe)]), null));
-                    break;
-                case RemoveTrait remove:
-                    steps.Add((new Rule(Forms(remove.Records), [new NotTrait(remove.Trait)]), null));
-                    break;
-                case ApplyRecipe recipe:
-                    if (sessions.FindRecipe(recipe.Recipe) is { } found)
-                    {
-                        steps.Add((new Rule(Forms(recipe.Records), []), found));
-                    }
-                    else
-                    {
-                        problems.Add($"Recipe {recipe.Recipe} is not installed");
-                    }
-                    break;
-                case AddRule add:
-                    steps.Add((add.Rule, null));
-                    break;
-                case RemoveRule remove:
-                    var at = steps.FindIndex(s => s.Recipe is null && s.Rule.Equals(remove.Rule));
-                    if (at >= 0)
-                    {
-                        steps.RemoveAt(at);
-                    }
-                    break;
-                case CreateRecord:
-                    break;
-                case DismissSuggestion dismiss:
-                    steps.Add((new Rule(Forms(dismiss.Records), [new SuppressSuggestion(dismiss.Trait)]), null));
-                    break;
-                case SetFlag flag:
-                    foreach (var record in flag.Records)
-                    {
-                        if (flag.Flag == FlagKind.None)
-                        {
-                            flags.Remove(record);
-                        }
-                        else
-                        {
-                            flags[record] = flag.Flag;
-                        }
-                    }
-                    break;
-                default:
-                    throw new UnreachableException();
+                steps.Add((rule, null));
+            }
+            else if (sessions.FindRecipe(recipe) is { } found)
+            {
+                steps.Add((rule, found));
+            }
+            else
+            {
+                problems.Add($"Recipe {recipe} is not installed");
             }
         }
 
-        var compiled = steps.Select(s => new ReplayStep(s.Rule, NamesFormsOnly(s.Rule.Filter) ? null : s.Rule.Filter.Compile(modlist!), s.Recipe)).ToList();
+        var compiled = steps.Select(s => new ReplayStep(s.Rule, FormSets.Of(s.Rule.Filter) is not null ? null : s.Rule.Filter.Compile(modlist!), s.Recipe)).ToList();
         var candidates = new Dictionary<FormKey, (IRecordContext Record, List<int> Steps)>();
         for (var position = 0; position < compiled.Count; position++)
         {
             foreach (var record in Candidates(compiled[position].Rule, records, ofType, problems))
             {
+                if (only is not null && !only.Contains(record.FormKey))
+                {
+                    continue;
+                }
                 if (!candidates.TryGetValue(record.FormKey, out var entry))
                 {
                     candidates[record.FormKey] = entry = (record, []);
@@ -111,10 +78,62 @@ public static class ProjectReplay
         return new ReplayResult(edits, traits, [.. problems.Distinct(StringComparer.Ordinal)], dismissed, flags);
     }
 
-    private static RuleFilter Forms(IReadOnlyList<FormKey> records) =>
-        records.Count == 1 ? new FormIs(records[0]) : new AnyOf([.. records.Select(r => (RuleFilter)new FormIs(r))]);
+    /// <summary>The project's own rules in order, as its actions leave them; Recipes applied to records are left out.</summary>
+    /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
+    public static IReadOnlyList<Rule> Rules(IEnumerable<ProjectAction> actions) => [.. Steps(actions, []).Where(s => s.Recipe is null).Select(s => s.Rule)];
 
-    private static bool NamesFormsOnly(RuleFilter filter) => filter is FormIs || (filter is AnyOf any && any.Filters.All(f => f is FormIs));
+    // the ordered steps the actions leave, each a rule or a Recipe over records, and each record's last flag
+    private static List<(Rule Rule, string? Recipe)> Steps(IEnumerable<ProjectAction> actions, Dictionary<FormKey, FlagKind> flags)
+    {
+        var steps = new List<(Rule Rule, string? Recipe)>();
+        foreach (var action in actions)
+        {
+            switch (action)
+            {
+                case ApplyRecipe recipe:
+                    steps.Add((new Rule(FormSets.Filter(recipe.Records), []), recipe.Recipe));
+                    break;
+                case AddRule add:
+                    steps.Add((add.Rule, null));
+                    break;
+                case RemoveRule remove:
+                    if (Find(steps, remove.Rule) is var removed and >= 0)
+                    {
+                        steps.RemoveAt(removed);
+                    }
+                    break;
+                case ReplaceRule replace:
+                    if (Find(steps, replace.Old) is var replaced and >= 0)
+                    {
+                        steps.RemoveAt(replaced);
+                        steps.InsertRange(replaced, replace.New.Select(r => (r, (string?)null)));
+                    }
+                    break;
+                case CreateRecord:
+                    break;
+                case SetFlag flag:
+                    foreach (var record in flag.Records)
+                    {
+                        if (flag.Flag == FlagKind.None)
+                        {
+                            flags.Remove(record);
+                        }
+                        else
+                        {
+                            flags[record] = flag.Flag;
+                        }
+                    }
+                    break;
+                case ApplyTrait or RemoveTrait or DismissSuggestion:
+                    throw new ArgumentException($"{action} is a gesture ProjectSession.Do records as rules", nameof(actions));
+                default:
+                    throw new UnreachableException();
+            }
+        }
+        return steps;
+    }
+
+    private static int Find(List<(Rule Rule, string? Recipe)> steps, Rule rule) => steps.FindIndex(s => s.Recipe is null && s.Rule.Equals(rule));
 
     // the records a rule is limited to, by form, else by record type
     private static IEnumerable<IRecordContext> Candidates(

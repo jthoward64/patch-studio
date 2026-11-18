@@ -120,7 +120,7 @@ public sealed class MainWindowViewModelTests
         await Ui.Until(() => !ReferenceEquals(main.Project, saved) && main.Project?.Session is not null, "the saved project to open").ConfigureAwait(true);
         main.Project!.Path.ShouldBe(file);
         main.Project.ModlistName.ShouldBe(modlist.Name);
-        main.Project.Project.Actions.ShouldBe([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])], Projects.Actions.Comparer);
+        main.Project.Project.Actions.ShouldBe([Projects.Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Projects.Actions.Comparer);
         main.Project.Dispose();
     });
 
@@ -189,7 +189,7 @@ public sealed class MainWindowViewModelTests
         await reopened.ReopenLast.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => reopened.Project?.Session is not null, "the last project to reopen").ConfigureAwait(true);
         reopened.Project!.Path.ShouldBe(file);
-        reopened.Project.Project.Actions.ShouldBe([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])], Projects.Actions.Comparer);
+        reopened.Project.Project.Actions.ShouldBe([Projects.Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Projects.Actions.Comparer);
         reopened.Project.Dispose();
 
         var off = GuiSettings.Load(data.Gui);

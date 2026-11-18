@@ -1,0 +1,84 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Projects;
+
+namespace PatchStudio.Core.Patching;
+
+/// <summary>Records the Traits panel's gestures as the project's own rules.</summary>
+/// <remarks>
+/// Taking a Trait off a record a rule names takes the record out of that rule, and applying one takes it out of a rule taking
+/// the Trait off; a rule is added only for records still not as asked, such as those a filtered rule covers.
+/// </remarks>
+public static class TraitGestures
+{
+    /// <param name="step">The actions one command records, gestures among them.</param>
+    /// <param name="done">The project's actions before the step.</param>
+    /// <param name="replay">Replays actions for the given records only.</param>
+    /// <returns>The step with each gesture replaced by rule actions.</returns>
+    public static IReadOnlyList<ProjectAction> Resolve(
+        IReadOnlyList<ProjectAction> step, IReadOnlyList<ProjectAction> done, Func<IReadOnlyList<ProjectAction>, IReadOnlySet<FormKey>, ReplayResult> replay)
+    {
+        var resolved = new List<ProjectAction>();
+        foreach (var action in step)
+        {
+            switch (action)
+            {
+                case ApplyTrait apply:
+                    Set(apply.Trait, apply.Records, on: true, apply.Recipe);
+                    break;
+                case RemoveTrait remove:
+                    Set(remove.Trait, remove.Records, on: false, null);
+                    break;
+                case DismissSuggestion dismiss:
+                    resolved.Add(new AddRule(new Rule(FormSets.Filter(dismiss.Records), [new SuppressSuggestion(dismiss.Trait)])));
+                    break;
+                default:
+                    resolved.Add(action);
+                    break;
+            }
+        }
+        return resolved;
+
+        void Set(string trait, IReadOnlyList<FormKey> records, bool on, string? recipe)
+        {
+            if (records.Count == 0)
+            {
+                return;
+            }
+            var actions = new List<ProjectAction>([.. done, .. resolved]);
+            resolved.AddRange(TakeBack(ProjectReplay.Rules(actions), records, c => on ? c is NotTrait not && not.Trait == trait : c is HasTrait has && has.Trait == trait));
+            var after = replay([.. done, .. resolved], records.ToHashSet());
+            var left = records.Where(r => (after.Traits.GetValueOrDefault(r)?.ContainsKey(trait) ?? false) != on).ToList();
+            if (left.Count > 0)
+            {
+                resolved.Add(new AddRule(new Rule(FormSets.Filter(left), [on ? new HasTrait(trait, recipe) : new NotTrait(trait)])));
+            }
+        }
+    }
+
+    // takes the records out of every rule naming them that makes the change, keeping the rule's other changes on them
+    private static IEnumerable<ProjectAction> TakeBack(IReadOnlyList<Rule> rules, IReadOnlyList<FormKey> records, Func<Change, bool> change)
+    {
+        var taking = records.ToHashSet();
+        foreach (var rule in rules)
+        {
+            if (FormSets.Of(rule.Filter) is not { } forms || !forms.Any(taking.Contains) || !rule.Changes.Any(change))
+            {
+                continue;
+            }
+            var kept = forms.Where(f => !taking.Contains(f)).ToList();
+            var taken = forms.Where(taking.Contains).ToList();
+            var others = rule.Changes.Where(c => !change(c)).ToList();
+            List<Rule> instead =
+            [
+                .. kept.Count > 0 ? [rule with { Filter = FormSets.Filter(kept) }] : Array.Empty<Rule>(),
+                .. others.Count > 0 ? [rule with { Filter = FormSets.Filter(taken), Changes = others }] : Array.Empty<Rule>(),
+            ];
+            yield return instead.Count == 0 ? new RemoveRule(rule) : new ReplaceRule(rule, instead);
+        }
+    }
+}

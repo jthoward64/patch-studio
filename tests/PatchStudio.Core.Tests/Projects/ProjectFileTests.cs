@@ -25,10 +25,12 @@ public sealed class ProjectFileTests
         var path = tree.Path("Armor" + ProjectFile.Extension);
         ProjectAction[] actions =
         [
-            new ApplyTrait("vanilla:heavy", [Cuirass, Boots]),
-            new ApplyTrait("outfit:AND_Bra", [Cuirass], "outfit:suggest"),
-            new DismissSuggestion("outfit:suggest", "outfit:AND_Thong", [Cuirass, Boots]),
-            new RemoveTrait("vanilla:heavy", [Boots]),
+            new AddRule(new Rule(new AnyOf([new FormIs(Cuirass), new FormIs(Boots)]), [new HasTrait("vanilla:heavy")])),
+            new AddRule(new Rule(new FormIs(Cuirass), [new HasTrait("outfit:AND_Bra", "outfit:suggest")])),
+            new AddRule(new Rule(new AnyOf([new FormIs(Cuirass), new FormIs(Boots)]), [new SuppressSuggestion("outfit:AND_Thong")])),
+            new ReplaceRule(
+                new Rule(new AnyOf([new FormIs(Cuirass), new FormIs(Boots)]), [new HasTrait("vanilla:heavy")]),
+                [new Rule(new FormIs(Cuirass), [new HasTrait("vanilla:heavy")]), new Rule(new FormIs(Boots), [new NotTrait("vanilla:heavy")])]),
             new ApplyRecipe("vanilla:byName", [Cuirass]),
             new AddRule(new Edit(Cuirass, new AddKeyword(new KeywordForm(Heavy)))),
             new AddRule(new Edit(Cuirass, new AddKeyword(new RuntimeKeyword("SLA_Helmet")))),
@@ -82,21 +84,21 @@ public sealed class ProjectFileTests
         var id = Guid.NewGuid();
         var path = tree.File("new.patchstudio", $"""
             <project xmlns="urn:patchstudio:project" version="9"><modlist id="{id}"/>
-              <actions><applyTrait trait="a:b"><record>000801:Base.esm</record></applyTrait><future/></actions>
+              <actions><setFlag flag="Done"><record>000801:Base.esm</record></setFlag><future/></actions>
             </project>
             """);
 
         var loaded = ProjectFile.Load(path);
 
         loaded.ReadOnly.ShouldBeTrue();
-        loaded.Project.Actions.Select(Describe).ShouldBe([Describe(new ApplyTrait("a:b", [Cuirass]))]);
+        loaded.Project.Actions.Select(Describe).ShouldBe([Describe(new SetFlag(FlagKind.Done, [Cuirass]))]);
         Should.Throw<InvalidOperationException>(() => ProjectFile.Save(path, loaded.Project));
     }
 
     [Theory]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="not-a-guid"/><actions/></project>""")]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="2"/>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><applyTrait trait="noqualifier"><record>000801:Base.esm</record></applyTrait></actions></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><applyRecipe recipe="noqualifier"><record>000801:Base.esm</record></applyRecipe></actions></project>""")]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><addEdit><addKeyword target="000801:Base.esm"/></addEdit></actions></project>""")]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions/><formats><format kind="AddKeyword" recordType="Armor" writer="kid"/><format kind="AddKeyword" recordType="Armor" writer="okt"/></formats></project>""")]
     [InlineData("""<modlists xmlns="urn:patchstudio:modlists" version="1"/>""")]
@@ -174,13 +176,15 @@ public sealed class ProjectFileTests
     // actions hold lists, so compare their contents rather than the records
     private static string Describe(ProjectAction action) => action switch
     {
-        ApplyTrait a => $"apply {a.Trait} {string.Join(',', a.Records)} {a.Recipe}",
-        RemoveTrait a => $"remove {a.Trait} {string.Join(',', a.Records)}",
         ApplyRecipe a => $"recipe {a.Recipe} {string.Join(',', a.Records)}",
-        AddRule a => $"add {a.Rule.Filter} {string.Join(',', a.Rule.Changes)}",
-        RemoveRule a => $"undo {a.Rule.Filter} {string.Join(',', a.Rule.Changes)}",
+        AddRule a => $"add {Describe(a.Rule)}",
+        RemoveRule a => $"undo {Describe(a.Rule)}",
         CreateRecord a => $"create {a.RecordType} {a.Record} {a.EditorId}",
-        DismissSuggestion a => $"dismiss {a.Recipe} {a.Trait} {string.Join(',', a.Records)}",
+        ReplaceRule a => $"replace {Describe(a.Old)} with {string.Join(';', a.New.Select(Describe))}",
+        ApplyTrait or RemoveTrait or DismissSuggestion => throw new System.Diagnostics.UnreachableException(),
         SetFlag a => $"flag {a.Flag} {string.Join(',', a.Records)}",
     };
+
+    private static string Describe(Rule rule) =>
+        $"{(rule.Filter is AnyOf any ? $"any of {string.Join(',', any.Filters)}" : rule.Filter.ToString())} {string.Join(',', rule.Changes)}";
 }

@@ -20,7 +20,7 @@ public sealed class SuggestionStatesTests
     {
         var chain = Chain.Open();
         var cuirass = FakeRecords.Armor("FollowCuirass", "Heavy Cuirass");
-        var replay = ProjectReplay.Replay([], chain.Sessions, _ => cuirass);
+        var replay = GestureReplay.Replay([], chain.Sessions, _ => cuirass);
 
         var states = SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, TestContext.Current.CancellationToken);
 
@@ -32,7 +32,7 @@ public sealed class SuggestionStatesTests
     {
         var chain = Chain.Open();
         var cuirass = FakeRecords.Armor("DismissCuirass", "Heavy Cuirass");
-        var replay = ProjectReplay.Replay([new DismissSuggestion("p:byName", "p:heavy", [cuirass.FormKey])], chain.Sessions, _ => cuirass);
+        var replay = GestureReplay.Replay([new DismissSuggestion("p:byName", "p:heavy", [cuirass.FormKey])], chain.Sessions, _ => cuirass);
 
         SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, TestContext.Current.CancellationToken).ShouldBeEmpty();
     }
@@ -42,7 +42,7 @@ public sealed class SuggestionStatesTests
     {
         var chain = Chain.Open();
         var cuirass = FakeRecords.Armor("AppliedCuirass", "Plain Cuirass");
-        var replay = ProjectReplay.Replay([new ApplyTrait("p:heavy", [cuirass.FormKey])], chain.Sessions, _ => cuirass);
+        var replay = GestureReplay.Replay([new ApplyTrait("p:heavy", [cuirass.FormKey])], chain.Sessions, _ => cuirass);
         var effective = TraitStates.Effective(replay, [cuirass], Modlist, _ => [], TestContext.Current.CancellationToken);
 
         var states = SuggestionStates.For(chain.Sessions, replay, effective, Modlist, TestContext.Current.CancellationToken);
@@ -55,7 +55,7 @@ public sealed class SuggestionStatesTests
     {
         var chain = Chain.Open(clash: true);
         var cuirass = FakeRecords.Armor("ClashCuirass", "Heavy Light Cuirass");
-        var replay = ProjectReplay.Replay([], chain.Sessions, _ => cuirass);
+        var replay = GestureReplay.Replay([], chain.Sessions, _ => cuirass);
 
         var states = SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, TestContext.Current.CancellationToken);
 
@@ -67,7 +67,7 @@ public sealed class SuggestionStatesTests
     {
         var chain = Chain.Open(clash: true);
         var (plain, clashing, heavy) = (FakeRecords.Armor("AcceptPlain", "Heavy Cuirass"), FakeRecords.Armor("AcceptClash", "Heavy Light Cuirass"), FakeRecords.Armor("AcceptHeavy", "Heavy Helmet"));
-        var replay = ProjectReplay.Replay([], chain.Sessions, f => new[] { plain, clashing, heavy }.Single(r => r.FormKey == f));
+        var replay = GestureReplay.Replay([], chain.Sessions, f => new[] { plain, clashing, heavy }.Single(r => r.FormKey == f));
         // two batches, as the record list works through a large selection
         var states = SuggestionStates.For(chain.Sessions, replay, [plain, clashing], Modlist, TestContext.Current.CancellationToken)
             .Concat(SuggestionStates.For(chain.Sessions, replay, [heavy], Modlist, TestContext.Current.CancellationToken));
@@ -85,7 +85,7 @@ public sealed class SuggestionStatesTests
         // each name suggests the next Trait, so following on never ends by itself
         var next = new FakeRecipe("next", r => [r.Name == "Endless" ? "p:t0" : $"p:t{int.Parse(r.Name![1..], System.Globalization.CultureInfo.InvariantCulture) + 1}"]);
         var sessions = PatcherSessions.Open([new FakePatcher("p", [.. traits], [next])], null!);
-        var replay = ProjectReplay.Replay([], sessions, _ => record);
+        var replay = GestureReplay.Replay([], sessions, _ => record);
 
         SuggestionStates.For(sessions, replay, [record], Modlist, TestContext.Current.CancellationToken).Count.ShouldBe(SuggestionStates.Passes);
     }
@@ -100,7 +100,7 @@ public sealed class SuggestionStatesTests
         var tag = new FakeTrait("tag", _ => []);
         var byName = new FakeRecipe("byName", r => r.Name!.Contains("Iron", StringComparison.Ordinal) ? ["p:heavy", "p:tag", "gone:trait"] : []);
         var sessions = PatcherSessions.Open([new FakePatcher("p", [heavy, light, tag], [byName])], null!);
-        var replay = ProjectReplay.Replay(
+        var replay = GestureReplay.Replay(
             [new ApplyTrait("p:light", [steel.FormKey]), new DismissSuggestion("p:byName", "p:tag", [iron.FormKey])],
             sessions,
             r => r == iron.FormKey ? iron : steel);
@@ -120,7 +120,7 @@ public sealed class SuggestionStatesTests
     {
         List<IRecordContext> records = [.. Enumerable.Range(0, 200).Select(i => FakeRecords.Armor($"Order{i:D3}", i % 3 == 0 ? "Iron Helmet" : "Hide Helmet"))];
         var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("iron", _ => []), new FakeTrait("any", _ => [])], [new ByEditorId()])], null!);
-        var replay = ProjectReplay.Replay([], sessions, f => records.Single(r => r.FormKey == f));
+        var replay = GestureReplay.Replay([], sessions, f => records.Single(r => r.FormKey == f));
 
         var states = SuggestionStates.For(sessions, replay, records, Modlist, TestContext.Current.CancellationToken);
 
@@ -153,7 +153,7 @@ public sealed class SuggestionStatesTests
             return ["p:tag"];
         });
         var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("tag", _ => [])], [first, second])], null!);
-        var replay = ProjectReplay.Replay([], sessions, f => records.Single(r => r.FormKey == f));
+        var replay = GestureReplay.Replay([], sessions, f => records.Single(r => r.FormKey == f));
 
         Should.Throw<OperationCanceledException>(() => SuggestionStates.For(sessions, replay, records, Modlist, cancel.Token));
 
@@ -172,7 +172,7 @@ public sealed class SuggestionStatesTests
         });
         var record = FakeRecords.Armor("Precancelled", "Iron Helmet");
         var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("tag", _ => [])], [byName])], null!);
-        var replay = ProjectReplay.Replay([], sessions, _ => record);
+        var replay = GestureReplay.Replay([], sessions, _ => record);
 
         Should.Throw<OperationCanceledException>(() => SuggestionStates.For(sessions, replay, [record], Modlist, new CancellationToken(true)));
 

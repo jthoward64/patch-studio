@@ -17,6 +17,7 @@ public static class ActionTargets
         ApplyRecipe recipe => recipe.Records,
         AddRule add => RuleScope.Forms(add.Rule.Filter) ?? Enumerable.Empty<FormKey>(),
         RemoveRule remove => RuleScope.Forms(remove.Rule.Filter) ?? Enumerable.Empty<FormKey>(),
+        ReplaceRule replace => new[] { replace.Old }.Concat(replace.New).SelectMany(r => RuleScope.Forms(r.Filter) ?? Enumerable.Empty<FormKey>()),
         CreateRecord create => [create.Record],
         DismissSuggestion dismiss => dismiss.Records,
         SetFlag flag => flag.Records,

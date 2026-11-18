@@ -54,7 +54,7 @@ public sealed class ProjectReplayTests
             null!);
         var name = new Edit(_cuirass.FormKey, new SetName("Plate"));
 
-        var result = ProjectReplay.Replay(
+        var result = GestureReplay.Replay(
             [new ApplyTrait("outfit:pretty", [_cuirass.FormKey]), new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]), new AddRule(name)],
             sessions,
             _ => _cuirass);
@@ -149,7 +149,7 @@ public sealed class ProjectReplayTests
         ]);
         var sessions = PatcherSessions.Open([combining], null!);
 
-        var result = ProjectReplay.Replay([new ApplyTrait("combine:second", [_cuirass.FormKey]), new ApplyTrait("combine:first", [_cuirass.FormKey])], sessions, _ => _cuirass);
+        var result = GestureReplay.Replay([new ApplyTrait("combine:second", [_cuirass.FormKey]), new ApplyTrait("combine:first", [_cuirass.FormKey])], sessions, _ => _cuirass);
 
         result.Edits.ShouldBe([new AppliedEdit(new Edit(_cuirass.FormKey, new SetName("second first")), new TraitOrigin("combine:second"))]);
     }
@@ -163,7 +163,7 @@ public sealed class ProjectReplayTests
             new AllOf([new RecordTypeIs("Armor"), new AnyOf([new HasKeyword(new KeywordForm(Heavy)), new TextMatches(TextSource.Name, TextMatch.Contains, "robe", TextCase.AsciiInsensitive)])]),
             [new AddNameTag(NameTagPosition.Suffix, "[M]")]);
 
-        var result = ProjectReplay.Replay([new AddRule(rule)], Sessions, _ => null, null, t => t == "Armor" ? [plain, heavy, _robe] : []);
+        var result = GestureReplay.Replay([new AddRule(rule)], Sessions, _ => null, null, t => t == "Armor" ? [plain, heavy, _robe] : []);
 
         result.Edits.ShouldBe(
         [
@@ -171,13 +171,13 @@ public sealed class ProjectReplayTests
             new AppliedEdit(new Edit(_robe.FormKey, new AddNameTag(NameTagPosition.Suffix, "[M]")), new ManualOrigin(rule)),
         ]);
         result.Problems.ShouldBeEmpty();
-        ProjectReplay.Replay([new AddRule(rule), new RemoveRule(rule)], Sessions, _ => null, null, _ => [heavy]).Edits.ShouldBeEmpty();
+        GestureReplay.Replay([new AddRule(rule), new RemoveRule(rule)], Sessions, _ => null, null, _ => [heavy]).Edits.ShouldBeEmpty();
     }
 
     [Fact]
     public void ARuleNamingNoRecordsOrTypesIsLeftOutAndSaysSo()
     {
-        var result = ProjectReplay.Replay(
+        var result = GestureReplay.Replay(
             [new AddRule(new Rule(new HasKeyword(new KeywordForm(Heavy)), [new SetName("X")]))], Sessions, _ => _cuirass, null, _ => [_cuirass]);
 
         result.Edits.ShouldBeEmpty();
@@ -192,7 +192,7 @@ public sealed class ProjectReplayTests
         var iron = new Rule(
             new AllOf([new RecordTypeIs("Armor"), new TextMatches(TextSource.Name, TextMatch.Contains, "Iron", TextCase.Exact)]), [new HasTrait("vanilla:tag")]);
 
-        var result = ProjectReplay.Replay([new AddRule(iron)], Sessions, _ => null, null, _ => [shirt, _cuirass, boots]);
+        var result = GestureReplay.Replay([new AddRule(iron)], Sessions, _ => null, null, _ => [shirt, _cuirass, boots]);
 
         result.Edits.ShouldBe(
         [
@@ -208,7 +208,7 @@ public sealed class ProjectReplayTests
     {
         var every = new Rule(new RecordTypeIs("Armor"), [new HasTrait("vanilla:heavy")]);
 
-        var result = ProjectReplay.Replay(
+        var result = GestureReplay.Replay(
             [new AddRule(every), new RemoveTrait("vanilla:heavy", [_robe.FormKey])], Sessions, k => k == _robe.FormKey ? _robe : null, null, _ => [_cuirass, _robe]);
 
         result.Edits.Select(e => e.Edit.Target).ShouldBe([_cuirass.FormKey]);
@@ -222,7 +222,7 @@ public sealed class ProjectReplayTests
         var heavyNamed = new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(Heavy))]), [new SetName("Plate")]);
         var lightNamed = new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(Light))]), [new SetName("Leather")]);
 
-        var result = ProjectReplay.Replay(
+        var result = GestureReplay.Replay(
             [
                 new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]),
                 new AddRule(new Edit(_robe.FormKey, new AddKeyword(new KeywordForm(Light)))),
@@ -249,5 +249,5 @@ public sealed class ProjectReplayTests
     }
 
     private ReplayResult Replay(params ProjectAction[] actions) =>
-        ProjectReplay.Replay(actions, Sessions, k => k == _cuirass.FormKey ? _cuirass : k == _robe.FormKey ? _robe : null);
+        GestureReplay.Replay(actions, Sessions, k => k == _cuirass.FormKey ? _cuirass : k == _robe.FormKey ? _robe : null);
 }

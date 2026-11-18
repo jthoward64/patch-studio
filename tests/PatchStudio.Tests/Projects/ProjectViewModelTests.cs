@@ -33,7 +33,7 @@ public sealed class ProjectViewModelTests
         await Ui.Until(() => project.IsDirty, "the project to change").ConfigureAwait(true);
 
         project.CanUndo.ShouldBeTrue();
-        project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<ApplyTrait>().Trait.ShouldBe("vanilla:ArmorHeavy");
+        project.Project.Actions.ShouldBe([Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Actions.Comparer);
         project.Session!.Replay.Edits.Select(e => e.Edit.Target).Distinct().ShouldBe([plate.FormKey]);
         await Shows(project, "Heavy", ticked: true).ConfigureAwait(true);
         await Shows(project, "Light", ticked: false).ConfigureAwait(true);

@@ -4,7 +4,6 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
@@ -35,10 +34,10 @@ public sealed class SuggestionTests
 
         project.Project.Actions.ShouldBe(
         [
-            new ApplyTrait("vanilla:ArmorCuirass", [cuirass.FormKey], "vanilla:suggest"),
-            new DismissSuggestion("vanilla:suggest", "vanilla:VendorItemArmor", [cuirass.FormKey]),
-            new ApplyTrait("vanilla:ArmorHeavy", [cuirass.FormKey], "vanilla:suggest"),
-            new ApplyTrait("vanilla:ArmorMaterialIronBanded", [cuirass.FormKey], "vanilla:suggest"),
+            Actions.Applied("vanilla:ArmorCuirass", cuirass.FormKey, "vanilla:suggest"),
+            Actions.Dismissed("vanilla:VendorItemArmor", cuirass.FormKey),
+            Actions.Applied("vanilla:ArmorHeavy", cuirass.FormKey, "vanilla:suggest"),
+            Actions.Applied("vanilla:ArmorMaterialIronBanded", cuirass.FormKey, "vanilla:suggest"),
         ], Actions.Comparer);
         project.Session!.Replay.Traits[cuirass.FormKey].Keys.Order().ShouldBe(["vanilla:ArmorCuirass", "vanilla:ArmorHeavy", "vanilla:ArmorMaterialIronBanded"]);
     });

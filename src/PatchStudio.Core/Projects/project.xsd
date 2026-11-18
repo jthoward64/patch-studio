@@ -18,8 +18,6 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="actions">
           <xs:complexType>
             <xs:choice minOccurs="0" maxOccurs="unbounded">
-              <xs:element name="applyTrait" type="p:TraitAction"/>
-              <xs:element name="removeTrait" type="p:TraitAction"/>
               <xs:element name="applyRecipe">
                 <xs:complexType>
                   <xs:sequence>
@@ -30,20 +28,19 @@ SPDX-License-Identifier: GPL-3.0-only
               </xs:element>
               <xs:element name="addRule" type="p:Rule"/>
               <xs:element name="removeRule" type="p:Rule"/>
+              <xs:element name="replaceRule">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="old" type="p:Rule"/>
+                    <xs:element name="new" type="p:Rule" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
               <xs:element name="createRecord">
                 <xs:complexType>
                   <xs:attribute name="type" type="xs:NCName" use="required"/>
                   <xs:attribute name="record" type="p:Form" use="required"/>
                   <xs:attribute name="editorId" type="xs:string" use="required"/>
-                </xs:complexType>
-              </xs:element>
-              <xs:element name="dismiss">
-                <xs:complexType>
-                  <xs:sequence>
-                    <xs:element name="record" type="p:Form" maxOccurs="unbounded"/>
-                  </xs:sequence>
-                  <xs:attribute name="recipe" type="p:QualifiedName" use="required"/>
-                  <xs:attribute name="trait" type="p:QualifiedName" use="required"/>
                 </xs:complexType>
               </xs:element>
               <xs:element name="setFlag">
@@ -89,14 +86,6 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
     </xs:complexType>
   </xs:element>
-
-  <xs:complexType name="TraitAction">
-    <xs:sequence>
-      <xs:element name="record" type="p:Form" maxOccurs="unbounded"/>
-    </xs:sequence>
-    <xs:attribute name="recipe" type="p:QualifiedName"/>
-    <xs:attribute name="trait" type="p:QualifiedName" use="required"/>
-  </xs:complexType>
 
   <!-- a rule of the project's own: which records, then what it does to each, in order -->
   <xs:complexType name="Rule">

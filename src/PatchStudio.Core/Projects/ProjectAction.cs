@@ -10,13 +10,15 @@ namespace PatchStudio.Core.Projects;
 /// <summary>Something the user did; a project stores these, never the Edits they expand to.</summary>
 public closed record ProjectAction;
 
+/// <summary>A gesture applying a Trait, which <see cref="Patching.ProjectSession.Do"/> records as rules; never stored.</summary>
 /// <param name="Trait">The Trait's qualified name.</param>
-/// <param name="Records">The records it was applied to.</param>
+/// <param name="Records">The records to apply it to.</param>
 /// <param name="Recipe">The Recipe whose suggestion the user accepted, if any.</param>
 public sealed record ApplyTrait(string Trait, IReadOnlyList<FormKey> Records, string? Recipe = null) : ProjectAction;
 
+/// <summary>A gesture taking a Trait off, which <see cref="Patching.ProjectSession.Do"/> records as rules; never stored.</summary>
 /// <param name="Trait">The Trait's qualified name.</param>
-/// <param name="Records">The records it was taken off.</param>
+/// <param name="Records">The records to take it off.</param>
 public sealed record RemoveTrait(string Trait, IReadOnlyList<FormKey> Records) : ProjectAction;
 
 /// <param name="Recipe">The Recipe's qualified name.</param>
@@ -43,12 +45,25 @@ public sealed record RemoveRule(Rule Rule) : ProjectAction
     }
 }
 
+/// <summary>Puts rules in the place of one of the project's own, keeping its place among the others.</summary>
+/// <param name="Old">The rule replaced.</param>
+/// <param name="New">The rules in its place, in order.</param>
+public sealed record ReplaceRule(Rule Old, IReadOnlyList<Rule> New) : ProjectAction
+{
+    /// <inheritdoc/>
+    public bool Equals(ReplaceRule? other) => other is not null && Old.Equals(other.Old) && New.SequenceEqual(other.New);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Old, New.Count);
+}
+
 /// <summary>Creates a record of the project's own, to be edited like any other; its name and other fields are rules on it.</summary>
 /// <param name="RecordType">Its type, as <see cref="Contract.IRecordContext.RecordType"/> names it, such as <c>Location</c>.</param>
 /// <param name="Record">Its FormKey in the project's plugin, given when it is created.</param>
 /// <param name="EditorId">Its editor ID.</param>
 public sealed record CreateRecord(string RecordType, FormKey Record, string EditorId) : ProjectAction;
 
+/// <summary>A gesture dismissing a suggestion, which <see cref="Patching.ProjectSession.Do"/> records as a rule; never stored.</summary>
 /// <param name="Recipe">The Recipe that suggested it.</param>
 /// <param name="Trait">The suggested Trait's qualified name, no longer offered for these records.</param>
 /// <param name="Records">The records it was dismissed for.</param>

@@ -8,7 +8,6 @@ using System.Reactive.Threading.Tasks;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
-using PatchStudio.Core.Projects;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
 using Shouldly;
@@ -36,7 +35,7 @@ public sealed class FisLayoutTests
         group.Selected = group.Options.Single(o => o.Label == "Armor");
         await Ui.Until(() => project.IsDirty, "the group's tag to be applied").ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBe([new ApplyTrait("fis:Armor", [project.Records.Rows.Single().Record.FormKey])], Actions.Comparer);
+        project.Project.Actions.ShouldBe([Actions.Applied("fis:Armor", project.Records.Rows.Single().Record.FormKey)], Actions.Comparer);
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldContain(new Edit(project.Records.Rows.Single().Record.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Armor]")));
         await Ui.Until(() => Picked(project, "Tab") == "Apparel" && Picked(project, "Group") == "Armor", "the picks to show the record's tag").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);

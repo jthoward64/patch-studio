@@ -5,7 +5,6 @@ using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
@@ -53,7 +52,7 @@ public sealed class KeywordLayoutTests
 
         List(project)!.Adding = List(project)!.Choices.Single(c => c.Key == "vanilla:LocTypeFarm");
         await Ui.Until(() => Chips(project).Contains("vanilla:LocTypeFarm"), "the added type to become a chip").ConfigureAwait(true);
-        project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<ApplyTrait>().Trait.ShouldBe("vanilla:LocTypeFarm");
+        project.Project.Actions.ShouldBe([Actions.Applied("vanilla:LocTypeFarm", town.FormKey)], Actions.Comparer);
         List(project)!.Choices.Count.ShouldBe(7);
 
         await List(project)!.Chips.Single(c => c.State.Trait.QualifiedName == "vanilla:LocTypeFarm").Toggle.Execute().ToTask().ConfigureAwait(true);

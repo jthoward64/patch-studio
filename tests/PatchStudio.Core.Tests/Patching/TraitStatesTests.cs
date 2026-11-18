@@ -20,7 +20,7 @@ public sealed class TraitStatesTests
         var everywhere = new FakeTrait("everywhere", _ => []);
         var throws = new ThrowingTrait();
         var sessions = PatcherSessions.Open([new FakePatcher("p", [everywhere, throws])], null!);
-        var replay = ProjectReplay.Replay([new ApplyTrait("p:everywhere", [a.FormKey])], sessions, r => r == a.FormKey ? a : b);
+        var replay = GestureReplay.Replay([new ApplyTrait("p:everywhere", [a.FormKey])], sessions, r => r == a.FormKey ? a : b);
 
         var state = TraitStates.For(sessions, replay, [a, b], null!, _ => [], TestContext.Current.CancellationToken).ShouldHaveSingleItem();
 
@@ -38,7 +38,7 @@ public sealed class TraitStatesTests
         var rifle = FakeRecords.Keyword("StatesRifle");
         var gun = FakeRecords.Armor("StatesGun", "Gun", pistol);
         var sessions = PatcherSessions.Open([new FakePatcher("p", [new KeywordFake("pistol", pistol, rifle), new KeywordFake("rifle", rifle, pistol)])], null!);
-        var replay = ProjectReplay.Replay([new ApplyTrait("p:rifle", [gun.FormKey])], sessions, _ => gun);
+        var replay = GestureReplay.Replay([new ApplyTrait("p:rifle", [gun.FormKey])], sessions, _ => gun);
 
         var states = TraitStates.For(sessions, replay, [gun], null!, _ => [], TestContext.Current.CancellationToken).ToDictionary(s => s.Trait.QualifiedName);
 

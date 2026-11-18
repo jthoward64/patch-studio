@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Contract.Edits;
+
+/// <summary>What each <see cref="RecordLink"/> holds.</summary>
+public static class RecordLinks
+{
+    /// <summary>The type of record a link holds, as <see cref="IRecordContext.RecordType"/> names it.</summary>
+    public static string Takes(RecordLink link) => link switch
+    {
+        RecordLink.Location or RecordLink.ParentLocation => "Location",
+        _ => throw new ArgumentOutOfRangeException(nameof(link), link, null),
+    };
+}

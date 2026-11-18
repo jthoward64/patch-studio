@@ -155,7 +155,7 @@ public sealed class ProjectSession
 
     public ReplayResult Redo() => Change(_history.Redo);
 
-    /// <summary>Every record of a type: the load order's, then those the project creates.</summary>
+    /// <summary>Every record of a type: the load order's, then those the project creates, named as the project names them.</summary>
     public RecordCatalog Catalog(RecordKind kind)
     {
         IReadOnlyList<ResolvedRecord> created;
@@ -163,7 +163,12 @@ public sealed class ProjectSession
         {
             created = [.. _created.Values.Where(r => r.Kind == kind)];
         }
-        return Records.Catalog(kind).With([.. created.Select(r => new RecordSummary(r.Record.FormKey, r.Record.EditorID, null, [r.Plugin]))]);
+        if (created.Count == 0)
+        {
+            return Records.Catalog(kind);
+        }
+        var names = Replay.Edits.Where(e => e.Edit.Change is SetName).ToLookup(e => e.Edit.Target, e => ((SetName)e.Edit.Change).Name);
+        return Records.Catalog(kind).With([.. created.Select(r => new RecordSummary(r.Record.FormKey, r.Record.EditorID, names[r.Record.FormKey].LastOrDefault(), [r.Plugin]))]);
     }
 
     /// <summary>Contexts for records of one type, as Traits see them.</summary>

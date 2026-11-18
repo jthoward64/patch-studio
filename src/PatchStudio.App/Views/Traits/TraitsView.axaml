@@ -259,6 +259,23 @@ SPDX-License-Identifier: GPL-3.0-only
             <ContentControl Content="{Binding Record.Name}" />
             <ContentControl Content="{Binding Record.Prefix}" />
             <ContentControl Content="{Binding Record.Suffix}" />
+            <ItemsControl ItemsSource="{Binding Record.Links}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RecordLinkViewModel">
+                  <DockPanel IsVisible="{Binding Applies}">
+                    <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+                    <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" PlaceholderText="{Binding Placeholder}" HorizontalAlignment="Stretch"
+                                      MaxDropDownHeight="400" TextSearch.TextBinding="{Binding Label, DataType=vm:LinkChoice}" AutomationProperties.Name="{Binding Label}">
+                      <c:SearchComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LinkChoice">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </c:SearchComboBox.ItemTemplate>
+                    </c:SearchComboBox>
+                  </DockPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <DockPanel IsVisible="{Binding Record.Slots.Applies}">
               <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditSlots}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
               <StackPanel Spacing="4">

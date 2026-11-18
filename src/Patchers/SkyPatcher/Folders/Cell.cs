@@ -33,6 +33,6 @@ internal sealed class Cell : SkyPatcherFolder
             new AnyOf([.. named ? [line.Named("filterByCells")] : Array.Empty<RuleFilter>(), .. groups, .. named || groups.Count > 0 ? [] : new[] { SkyPatcherLineReader.Everything }]),
             new Negated(line.Named("filterByCellsExcluded")));
         var actions = line.Text.Keys().Where(k => !Filters.Contains(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        return One(filter, [.. SkyPatcherLinks.Read(line, "location", RecordLink.Location, "Location"), .. line.ListActions(actions), .. line.Name()]);
+        return One(filter, [.. SkyPatcherLinks.Read(line, "location", RecordLink.Location), .. line.ListActions(actions), .. line.Name()]);
     }
 }

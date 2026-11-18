@@ -15,8 +15,7 @@ internal static class SkyPatcherLinks
     /// <param name="line">The line.</param>
     /// <param name="key">The key setting the field.</param>
     /// <param name="link">The field.</param>
-    /// <param name="recordType">The type of form the field takes.</param>
-    public static IEnumerable<Change> Read(SkyPatcherLineReader line, string key, RecordLink link, string recordType)
+    public static IEnumerable<Change> Read(SkyPatcherLineReader line, string key, RecordLink link)
     {
         if (line.Text.Value(key) is not { } value)
         {
@@ -35,7 +34,7 @@ internal static class SkyPatcherLinks
         {
             return [];
         }
-        return line.Modlist.IsRecordType(form, recordType) switch
+        return line.Modlist.IsRecordType(form, RecordLinks.Takes(link)) switch
         {
             true => [new SetLink(link, form)],
             false => [],

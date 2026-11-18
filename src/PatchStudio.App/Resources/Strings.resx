@@ -423,6 +423,15 @@
   <data name="EditSlots" xml:space="preserve">
     <value>Slots</value>
   </data>
+  <data name="EditLocation" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="EditParentLocation" xml:space="preserve">
+    <value>Parent location</value>
+  </data>
+  <data name="EditLinkNone" xml:space="preserve">
+    <value>None</value>
+  </data>
   <data name="EditDamage" xml:space="preserve">
     <value>Damage</value>
   </data>

@@ -5,6 +5,7 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -91,9 +92,10 @@ internal sealed class TraitsTab : IDisposable
         {
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
             var replay = session.Replay;
+            var manual = ManualEdits.State(records, replay, session.Modlist.Release);
             return new TraitSelection(
-                TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records,
-                ManualEdits.State(records, replay, session.Modlist.Release));
+                TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records, manual,
+                manual.Links.Keys.ToDictionary(l => l, l => session.Catalog(session.Records.Kinds.Single(k => k.Name == RecordLinks.Takes(l))).Records));
         }, cancel).ConfigureAwait(false);
     }
 

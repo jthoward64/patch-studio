@@ -6,6 +6,7 @@ using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
@@ -32,9 +33,14 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
             Number(RecordField.ArmorRating, Strings.EditArmorRating),
             Number(RecordField.Damage, Strings.EditDamage),
         ];
+        Links =
+        [
+            Link(RecordLink.Location, Strings.EditLocation),
+            Link(RecordLink.ParentLocation, Strings.EditParentLocation),
+        ];
         Slots = new RecordSlotsViewModel(SetSlotAsync);
         Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasSelection));
-        Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
+        Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
             .Subscribe(e => Message = e.Message);
     }
 
@@ -49,6 +55,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
     public RecordFieldViewModel Prefix { get; }
 
     public RecordFieldViewModel Suffix { get; }
+
+    /// <summary>A cell's location and a location's parent.</summary>
+    public IReadOnlyList<RecordLinkViewModel> Links { get; }
 
     public RecordSlotsViewModel Slots { get; }
 
@@ -66,12 +75,17 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
 
     /// <param name="state">What the selected records hold.</param>
     /// <param name="selected">Whether any are selected.</param>
-    public void Show(ManualState state, bool selected)
+    /// <param name="targets">The records each link the records have can hold.</param>
+    public void Show(ManualState state, bool selected, IReadOnlyDictionary<RecordLink, IReadOnlyList<RecordSummary>> targets)
     {
         HasSelection = selected;
         Name.Show(selected, Only(state.Names), state.Names.Count > 1);
         Prefix.Show(selected, Only(state.Prefixes), state.Prefixes.Count > 1);
         Suffix.Show(selected, Only(state.Suffixes), state.Suffixes.Count > 1);
+        foreach (var link in Links)
+        {
+            link.Show(state.Links.GetValueOrDefault(link.Link), targets.GetValueOrDefault(link.Link) ?? []);
+        }
         Slots.Show(state);
         foreach (var (kind, field) in _numbers)
         {
@@ -98,6 +112,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
         _numbers.Add((kind, field));
         return field;
     }
+
+    private RecordLinkViewModel Link(RecordLink link, string label) =>
+        new(link, label, form => ChangeAsync((r, p, w) => ManualEdits.SetLink(r, p, link, form, w)));
 
     private async Task<bool> ChangeAsync(ManualChange change)
     {

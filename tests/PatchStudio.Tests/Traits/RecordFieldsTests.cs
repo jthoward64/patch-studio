@@ -4,6 +4,8 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using PatchStudio.Tests.Projects;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.ViewModels.Projects;
@@ -109,6 +111,52 @@ public sealed class RecordFieldsTests
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => slots.Chips.All(c => c.Slot != 52), "undo to take slot 52 back off").ConfigureAwait(true);
     });
+
+    [Fact]
+    public Task PicksACellsLocationFromTheLocationsTheProjectCreatedOnesIncludedAndALocationsParent() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var mod = game.Mod("Hamlet");
+        var hold = mod.Locations.AddNew("HoldLocation");
+        hold.Name = "The Hold";
+        var town = mod.Locations.AddNew("TownLocation");
+        town.Name = "Town";
+        var inn = new Cell(mod) { EditorID = "Inn", Flags = Cell.Flag.IsInteriorCell };
+        inn.Location.SetTo(town);
+        var shack = new Cell(mod) { EditorID = "Shack", Flags = Cell.Flag.IsInteriorCell };
+        mod.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [inn, shack] }] });
+        mod.Armors.AddNew("Filler1");
+        mod.Armors.AddNew("Filler2");
+        using var project = await Opened(game).ConfigureAwait(true);
+        var created = ProjectRecords.Next(project.Project.Actions);
+        await project.Act.Execute([new CreateRecord("Location", created, "CampLocation"), new AddRule(new Edit(created, new SetName("Camp")))]).ToTask().ConfigureAwait(true);
+        project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "Cell");
+        await Ui.Until(() => project.Records.Rows.Select(r => r.Record.EditorId).Order().SequenceEqual(["Inn", "Shack"]), "the cells to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, [.. project.Records.Rows]);
+        var record = project.Traits!.Record;
+        var location = record.Links.Single(l => l.Link == RecordLink.Location);
+        var parent = record.Links.Single(l => l.Link == RecordLink.ParentLocation);
+        await Ui.Until(() => location is { Applies: true, Mixed: true }, "the cells' differing locations").ConfigureAwait(true);
+
+        parent.Applies.ShouldBeFalse();
+        location.Choices.Select(c => c.Label).ShouldBe([Resources.Strings.EditLinkNone, "Camp (CampLocation)", "The Hold (HoldLocation)", "Town (TownLocation)"]);
+        location.Selected = location.Choices.Single(c => c.Form == created);
+        await Ui.Until(() => LinkEdits(project).Count(e => e.Change == new SetLink(RecordLink.Location, created)) == 2, "both cells in the camp").ConfigureAwait(true);
+        await Ui.Until(() => location is { Mixed: false, Selected.Form: { } form } && form == created, "the camp shown").ConfigureAwait(true);
+        location.Selected = location.Choices[0];
+        await Ui.Until(() => LinkEdits(project).Count(e => e.Change == new SetLink(RecordLink.Location, null)) == 2, "both cells in no location").ConfigureAwait(true);
+
+        LinkEdits(project).ShouldBe([new Edit(inn.FormKey, new SetLink(RecordLink.Location, null)), new Edit(shack.FormKey, new SetLink(RecordLink.Location, null))], ignoreOrder: true);
+        location.Selected.ShouldBe(location.Choices[0]);
+        project.Records.Kind = project.Records.Kinds.Single(k => k.Name == "Location");
+        await Ui.Until(() => project.Records.Rows.Count == 3 && project.Records.Rows.Any(r => r.Record.FormKey == created), "the locations, the created one included").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records.Rows.Single(r => r.Record.FormKey == town.FormKey));
+        await Ui.Until(() => parent is { Applies: true, Selected.Form: null } && !location.Applies, "the town's empty parent").ConfigureAwait(true);
+        parent.Selected = parent.Choices.Single(c => c.Form == hold.FormKey);
+        await Ui.Until(() => LinkEdits(project).Contains(new Edit(town.FormKey, new SetLink(RecordLink.ParentLocation, hold.FormKey))), "the town under the hold").ConfigureAwait(true);
+    });
+
+    private static List<Edit> LinkEdits(ProjectViewModel project) => [.. project.Session!.Replay.Edits.Select(e => e.Edit).Where(e => e.Change is SetLink)];
 
     private static List<double> ManualWeights(ProjectViewModel project) =>
         [.. project.Session!.Replay.Edits.Select(e => e.Edit.Change).OfType<SetField>().Where(f => f.Field == RecordField.Weight).Select(f => f.Value)];

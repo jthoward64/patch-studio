@@ -274,6 +274,26 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void ARecordsContextIsMadeOnceAndHandedBackOnEveryLaterAsk()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        master.Armors.AddNew("Helmet");
+        var session = Open(tree, master, new FakePatcher("t", []));
+        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var records = session.Catalog(armor).Records;
+
+        var first = session.Contexts(armor, records.Take(1));
+        var both = session.Contexts(armor, [.. records, records[0]]);
+
+        both.Select(c => c.EditorId).ShouldBe(["Cuirass", "Helmet", "Cuirass"]);
+        both[0].ShouldBeSameAs(first[0]);
+        both[2].ShouldBeSameAs(first[0]);
+        session.Contexts(armor, records)[1].ShouldBeSameAs(both[1]);
+    }
+
+    [Fact]
     public void ARuleOverARecordTypeChangesTheRecordsOfThatTypeTheProjectCreated()
     {
         using var tree = new TempTree();

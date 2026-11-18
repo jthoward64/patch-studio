@@ -219,16 +219,23 @@ public sealed class ProjectSession
     public IReadOnlyList<IRecordContext> Contexts(RecordKind kind, IEnumerable<RecordSummary> records)
     {
         var summaries = records.ToList();
-        var plugins = summaries.ToDictionary(s => s.FormKey, s => s.Plugin);
-        var found = Records.Records(kind, summaries.Where(s => s.Plugin != ProjectRecords.Plugin));
+        var plugins = new Dictionary<FormKey, ModKey>();
+        lock (_lock)
+        {
+            // created records keep the contexts they were made with
+            foreach (var summary in summaries.Where(s => s.Plugin != ProjectRecords.Plugin && _contexts.GetValueOrDefault(s.FormKey) is null))
+            {
+                plugins.TryAdd(summary.FormKey, summary.Plugin);
+            }
+        }
+        var found = Records.Records(kind, summaries.Where(s => plugins.ContainsKey(s.FormKey)).DistinctBy(s => s.FormKey));
         lock (_lock)
         {
             foreach (var (key, record) in found)
             {
                 _contexts[key] = Modlist.ContextOf(record, kind, plugins[key]);
             }
-            // created records keep the contexts they were made with
-            return [.. summaries.Where(r => found.ContainsKey(r.FormKey) || _created.ContainsKey(r.FormKey)).Select(r => _contexts[r.FormKey]!)];
+            return [.. summaries.Select(s => _contexts.GetValueOrDefault(s.FormKey)).OfType<IRecordContext>()];
         }
     }
 

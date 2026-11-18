@@ -9,6 +9,8 @@ namespace PatchStudio.Core.Assets;
 /// <param name="alpha">A byte for each pixel, row by row.</param>
 public sealed class PixelAlpha(int width, int height, ReadOnlyMemory<byte> alpha) : AlphaMap(width, height)
 {
+    public override long Bytes => alpha.Length;
+
     public override byte At(int x, int y) => alpha.Span[(y * Width) + x];
 
     /// <summary>The alpha of a decoded texture.</summary>

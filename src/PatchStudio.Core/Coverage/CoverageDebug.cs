@@ -27,6 +27,6 @@ public static class CoverageDebug
         {
             _ = Untrusted.Try(() => recipe.Recipe.Suggest(record, NoneDismissed).ToList(), out _);
         }
-        return coverage.Results(record.FormKey, sex);
+        return coverage.Results(record, sex);
     }
 }

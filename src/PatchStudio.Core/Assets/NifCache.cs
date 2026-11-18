@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using NiflySharp;
+using PatchStudio.Core.Caching;
 using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Assets;
@@ -14,7 +14,7 @@ public static class NifCache
 {
     private const long Generation = 256L << 20;
 
-    private static readonly ConditionalWeakTable<ModlistContext, Generations> Caches = [];
+    private static readonly ConditionalWeakTable<ModlistContext, ByteGenerations<string, NifFile>> Caches = [];
 
     /// <summary>Reads a mesh from the data folder, parsed once while it stays cached; the default when the data folder lacks it.</summary>
     /// <param name="modlist">The modlist whose data folder holds it.</param>
@@ -23,53 +23,20 @@ public static class NifCache
     /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
     public static T? Use<T>(ModlistContext modlist, string path, Func<NifFile, T> read)
     {
-        var cache = Caches.GetValue(modlist, _ => new Generations());
-        if (cache.Find(path) is not { } file)
+        var cache = Caches.GetValue(modlist, _ => new ByteGenerations<string, NifFile>(Generation, StringComparer.OrdinalIgnoreCase));
+        if (!cache.TryGet(path, out var file))
         {
             using var stream = modlist.ReadFile(path);
             if (stream is null)
             {
                 return default;
             }
-            file = cache.Add(path, NifFiles.Load(stream), stream.Length);
+            file = cache.GetOrAdd(path, NifFiles.Load(stream));
+            cache.Charge(stream.Length);
         }
         lock (file)
         {
             return read(file);
-        }
-    }
-
-    private sealed class Generations
-    {
-        private readonly Lock _swap = new();
-        private ConcurrentDictionary<string, NifFile> _newer = new(StringComparer.OrdinalIgnoreCase);
-        private ConcurrentDictionary<string, NifFile> _older = new(StringComparer.OrdinalIgnoreCase);
-        private long _bytes;
-
-        public NifFile? Find(string path)
-        {
-            if (_newer.TryGetValue(path, out var file))
-            {
-                return file;
-            }
-            return _older.TryGetValue(path, out file) ? _newer.GetOrAdd(path, file) : null;
-        }
-
-        public NifFile Add(string path, NifFile file, long bytes)
-        {
-            var kept = _newer.GetOrAdd(path, file);
-            if (Interlocked.Add(ref _bytes, bytes) > Generation)
-            {
-                lock (_swap)
-                {
-                    if (Interlocked.Read(ref _bytes) > Generation)
-                    {
-                        (_older, _newer) = (_newer, new(StringComparer.OrdinalIgnoreCase));
-                        Interlocked.Exchange(ref _bytes, 0);
-                    }
-                }
-            }
-            return kept;
         }
     }
 }

@@ -16,6 +16,9 @@ public abstract class AlphaMap
 
     public int Height { get; }
 
+    /// <summary>The most memory it holds, once every pixel has been read.</summary>
+    public abstract long Bytes { get; }
+
     /// <summary>A pixel's alpha, 0 to 255.</summary>
     /// <param name="x">From the left.</param>
     /// <param name="y">From the top.</param>

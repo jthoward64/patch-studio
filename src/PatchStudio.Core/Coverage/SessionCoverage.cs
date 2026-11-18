@@ -2,23 +2,36 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Coverage;
 using PatchStudio.Core.Assets;
+using PatchStudio.Core.Caching;
 using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Coverage;
 
-/// <summary>Coverage for a project's records, each set of meshes, wearer and set of checks cast once.</summary>
-/// <remarks>Records whose meshes are the same, as colour variants often are, share one cast; each naked body is read once.</remarks>
+/// <summary>Coverage for a project's records, each set of meshes, wearer and set of checks cast once while it stays cached.</summary>
+/// <remarks>
+/// Records whose meshes are the same, as colour variants often are, share one cast; each naked body is read once. Casts are let go
+/// by size, oldest first, and cast again when asked for again.
+/// </remarks>
 /// <param name="session">The project.</param>
-public sealed class SessionCoverage(ProjectSession session) : ICoverage
+/// <param name="generation">The bytes of casts each of the cache's two generations holds.</param>
+public sealed class SessionCoverage(ProjectSession session, long generation = SessionCoverage.Generation) : ICoverage
 {
-    private readonly ConcurrentDictionary<string, Lazy<IReadOnlyList<CoverageResult>?>> _results = new(StringComparer.Ordinal);
+    private const long Generation = 256L << 20;
+    private const long AskedGeneration = 16L << 20;
+
+    // a result's bytes besides its hits, and an asked key's besides its text
+    private const int EntryBytes = 64;
+
+    private readonly ByteGenerations<string, Lazy<IReadOnlyList<CoverageResult>?>> _results = new(generation, StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, Lazy<NakedBody>> _bodies = new(StringComparer.Ordinal);
-    private readonly ConcurrentDictionary<(FormKey, MaleFemaleGender), ConcurrentDictionary<string, byte>> _asked = [];
+    // the checks asked for each record and wearer, by the key their cast is cached under
+    private readonly ByteGenerations<(FormKey, MaleFemaleGender), ConcurrentDictionary<string, IReadOnlyList<CoverageCheck>>> _asked = new(AskedGeneration);
     private readonly HeelHeights _heels = new(session);
     private readonly TextureAlphas _textures = new(session);
 
@@ -33,18 +46,37 @@ public sealed class SessionCoverage(ProjectSession session) : ICoverage
         var bodyKey = ModelFile.Key(naked);
         // checks are records, whose text names every value, so equal checks give equal keys
         var key = string.Join("\n", [ModelFile.Key(files), bodyKey, .. checks.Select(c => c.ToString())]);
-        _asked.GetOrAdd((record.FormKey, sex), _ => new(StringComparer.Ordinal)).TryAdd(key, 0);
-        return _results.GetOrAdd(key, _ => new Lazy<IReadOnlyList<CoverageResult>?>(() =>
-            CoverageAssets.Check(session, files, _bodies.GetOrAdd(bodyKey, _ => new Lazy<NakedBody>(() => NakedBody.Of(session, naked))).Value, _textures, checks))).Value;
+        if (!_asked.TryGet((record.FormKey, sex), out var asked))
+        {
+            asked = _asked.GetOrAdd((record.FormKey, sex), new(StringComparer.Ordinal));
+        }
+        if (asked.TryAdd(key, checks))
+        {
+            _asked.Charge((key.Length * sizeof(char)) + EntryBytes);
+        }
+        if (_results.TryGet(key, out var cached))
+        {
+            return cached.Value;
+        }
+        var made = new Lazy<IReadOnlyList<CoverageResult>?>(() =>
+            CoverageAssets.Check(session, files, _bodies.GetOrAdd(bodyKey, _ => new Lazy<NakedBody>(() => NakedBody.Of(session, naked))).Value, _textures, checks));
+        var kept = _results.GetOrAdd(key, made);
+        if (ReferenceEquals(kept, made))
+        {
+            _results.Charge(Size(made.Value));
+        }
+        return kept.Value;
     }
 
     public float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => _heels.Of(ModelAssets.Files(session, record).Where(f => f.Sex == sex));
 
-    /// <summary>Every result cast so far for a record and wearer, whichever checks asked.</summary>
+    /// <summary>Every result for a record and wearer, whichever checks asked, cast again where let go.</summary>
     /// <param name="record">The record.</param>
     /// <param name="sex">Whose meshes.</param>
-    public IReadOnlyList<CoverageResult> Results(FormKey record, MaleFemaleGender sex) =>
-        _asked.TryGetValue((record, sex), out var keys)
-            ? [.. keys.Keys.Select(k => _results[k]).Where(r => r.IsValueCreated).SelectMany(r => r.Value ?? [])]
-            : [];
+    public IReadOnlyList<CoverageResult> Results(IRecordContext record, MaleFemaleGender sex) =>
+        _asked.TryGet((record.FormKey, sex), out var asked) ? [.. asked.Values.ToList().SelectMany(checks => Check(record, sex, checks) ?? [])] : [];
+
+    // its hits, and an entry for each result and the list
+    private static long Size(IReadOnlyList<CoverageResult>? results) =>
+        results is null ? EntryBytes : (results.Sum(r => (long)(r.Hits?.Count ?? 0)) * Unsafe.SizeOf<RayHit>()) + ((results.Count + 1L) * EntryBytes);
 }

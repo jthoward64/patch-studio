@@ -30,6 +30,9 @@ public sealed class BlockAlpha : AlphaMap
         _blocks = new byte[]?[_blocksWide * ((Height + 3) / 4)];
     }
 
+    // a reference per block, and each block decoded as a sixteen byte array
+    public override long Bytes => _data.Length + ((long)_blocks.Length * (IntPtr.Size + 40));
+
     public override byte At(int x, int y)
     {
         var index = (y / 4 * _blocksWide) + (x / 4);

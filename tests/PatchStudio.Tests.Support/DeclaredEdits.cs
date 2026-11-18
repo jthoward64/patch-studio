@@ -12,7 +12,7 @@ public static class DeclaredEdits
     /// <summary>The layer's Edits for the record, failing on any type its info leaves undeclared.</summary>
     public static IReadOnlyList<Edit> ExpandDeclared(this IRuntimeLayer layer, IRecordContext record)
     {
-        List<Edit> edits = [.. layer.Expand(record)];
+        List<Edit> edits = [.. layer.Expand(record).Select(e => e.Edit)];
         edits.Select(e => e.GetType()).Where(t => !layer.Info.Edits.Contains(t)).ShouldBeEmpty($"{layer.Info.Name} returned Edits it does not declare");
         return edits;
     }

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
-using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher;
@@ -15,36 +14,17 @@ internal sealed class SkyPatcherRuntimeLayer(SkyPatcherConfig config, RuleFormat
     public IReadOnlyList<string> Problems => config.Problems;
 
     // each line applies before the next, so a keyword one line adds counts for the lines after it
-    public IEnumerable<Edit> Expand(IRecordContext record)
+    public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
     {
         if (format.Types.GetValueOrDefault(record.RecordType) is not { } type || !SkyPatcherFilters.IsItemFolder(type.Folder))
         {
             return [];
         }
-        var keywords = record.Keywords.ToHashSet();
-        string? name = null;
-        var fields = new Dictionary<RecordField, double>();
-        var slots = record.BipedSlots?.ToHashSet();
-        foreach (var line in config.Lines(type.Folder).Where(l => l.Matches(record, keywords.Contains)))
+        var outcome = new RuleLineOutcome(record);
+        foreach (var line in config.Lines(type.Folder).Where(l => l.Matches(record, outcome.Has)))
         {
-            keywords.UnionWith(line.Add);
-            keywords.ExceptWith(line.Remove);
-            name = line.Name ?? name;
-            foreach (var (field, value) in line.Fields)
-            {
-                fields[field] = value;
-            }
-            slots?.UnionWith(line.SlotsAdd);
-            slots?.ExceptWith(line.SlotsRemove);
+            outcome.Apply(line.Source, line.Add, line.Remove, line.Name, line.Fields, line.SlotsAdd, line.SlotsRemove);
         }
-        return
-        [
-            .. keywords.Where(k => !record.Keywords.Contains(k)).Select(k => new AddKeyword(record.FormKey, new KeywordForm(k))),
-            .. record.Keywords.Where(k => !keywords.Contains(k)).Select(k => new RemoveKeyword(record.FormKey, new KeywordForm(k))),
-            .. name is not null && name != record.Name ? [new SetName(record.FormKey, name)] : Array.Empty<Edit>(),
-            .. fields.Select(f => new SetField(record.FormKey, f.Key, f.Value)),
-            .. slots?.Except(record.BipedSlots!).Order().Select(s => new AddBipedSlot(record.FormKey, s)) ?? [],
-            .. record.BipedSlots?.Except(slots!).Order().Select(s => new RemoveBipedSlot(record.FormKey, s)) ?? [],
-        ];
+        return [.. outcome.Edits()];
     }
 }

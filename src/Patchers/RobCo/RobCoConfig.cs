@@ -43,7 +43,7 @@ internal sealed class RobCoConfig
                     {
                         continue;
                     }
-                    if (RobCoLine.Parse(line, type, out var unsupported) is { } parsed)
+                    if (RobCoLine.Parse(line, new RuleSource(path, number), type, out var unsupported) is { } parsed)
                     {
                         lines.Add(parsed);
                         foreach (var ignored in parsed.Ignored)

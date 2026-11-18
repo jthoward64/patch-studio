@@ -38,7 +38,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
 
     public IReadOnlyList<string> Problems => _config.Problems;
 
-    public IEnumerable<Edit> Expand(IRecordContext record)
+    public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
     {
         var general = _general.GetValueOrDefault(record.RecordType) ?? Empty;
         var named = _byRecord[record.FormKey].Where(r => r.Rule.RecordType == record.RecordType).ToList();
@@ -47,7 +47,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
             return [];
         }
         var state = new KidRecord(record, _modlist);
-        var added = new List<KidKeyword>();
+        var added = new List<KidRule>();
         for (var pass = 0; pass < MaxPasses; pass++)
         {
             var changed = false;
@@ -62,7 +62,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
                     continue;
                 }
                 state.Add(rule.Keyword);
-                added.Add(rule.Keyword);
+                added.Add(rule);
                 candidates.Include(general.Holding(rule.Keyword));
                 changed = true;
             }
@@ -71,7 +71,8 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
                 break;
             }
         }
-        return [.. added.Select(k => new AddKeyword(record.FormKey, k.Form is { } form ? new KeywordForm(form) : new RuntimeKeyword(k.EditorId!)))];
+        return [.. added.Select(r => new RuntimeEdit(
+            new AddKeyword(record.FormKey, r.Keyword.Form is { } form ? new KeywordForm(form) : new RuntimeKeyword(r.Keyword.EditorId!)), r.Source))];
     }
 
     private bool Excluded(KidRecord state, KidKeyword keyword) =>

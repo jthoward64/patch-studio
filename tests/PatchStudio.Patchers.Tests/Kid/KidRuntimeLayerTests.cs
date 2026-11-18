@@ -42,6 +42,7 @@ public sealed class KidRuntimeLayerTests
 
         Added(layer, modlist.Context(iron)).ShouldBe(["Marker", "PS_Created", "PS_IronAndLight", "PS_Heavy", "PS_Chained"], ignoreOrder: true);
         Added(layer, modlist.Context(bikini)).ShouldBe(["PS_Swim"]);
+        layer.Expand(modlist.Context(bikini)).ShouldHaveSingleItem().Source.ShouldBe(new RuleSource("A_KID.ini", 6));
         Added(layer, modlist.Context(leather)).ShouldBeEmpty();
         layer.Problems.Count.ShouldBe(2);
         layer.Problems.ShouldContain(p => p.StartsWith("chance below 100", StringComparison.Ordinal) && p.Contains(": 1 lines", StringComparison.Ordinal));

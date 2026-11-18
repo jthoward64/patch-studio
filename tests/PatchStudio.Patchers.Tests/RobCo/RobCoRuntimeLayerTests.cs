@@ -27,12 +27,19 @@ public sealed class RobCoRuntimeLayerTests
 
         var layer = BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
+        const string File = "F4SE/Plugins/RobCo_Patcher/armor/a.ini";
         layer.ExpandDeclared(modlist.Context(vest)).ShouldBe(
         [
             new AddBipedSlot(vest.FormKey, 41),
             new AddBipedSlot(vest.FormKey, 45),
             new RemoveBipedSlot(vest.FormKey, 33),
         ], ignoreOrder: true);
+        layer.Expand(modlist.Context(vest)).ShouldBe(
+        [
+            new RuntimeEdit(new AddBipedSlot(vest.FormKey, 41), new RuleSource(File, 1)),
+            new RuntimeEdit(new AddBipedSlot(vest.FormKey, 45), new RuleSource(File, 1)),
+            new RuntimeEdit(new RemoveBipedSlot(vest.FormKey, 33), new RuleSource(File, 2)),
+        ]);
         layer.Info.Edits.ShouldContain(typeof(AddBipedSlot));
         layer.Problems.ShouldBeEmpty();
     }

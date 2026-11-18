@@ -14,6 +14,8 @@ internal sealed class SkyPatcherLine
 {
     private SkyPatcherLine() { }
 
+    public required RuleSource Source { get; init; }
+
     /// <summary>Records named outright, patched without further checks; by form, or by editor ID.</summary>
     public required IReadOnlyList<string> Objects { get; init; }
 
@@ -64,7 +66,7 @@ internal sealed class SkyPatcherLine
     public required IReadOnlyList<string> Ignored { get; init; }
 
     /// <returns>The line; null with a reason when a filter cannot be reproduced.</returns>
-    public static SkyPatcherLine? Parse(string text, RuleType type, IModlistContext modlist, out string? unsupported)
+    public static SkyPatcherLine? Parse(string text, RuleSource source, RuleType type, IModlistContext modlist, out string? unsupported)
     {
         unsupported = null;
         var clauses = new SkyPatcherClauses(text);
@@ -108,6 +110,7 @@ internal sealed class SkyPatcherLine
         }
         return new SkyPatcherLine
         {
+            Source = source,
             Objects = clauses.List(type.Filter),
             ObjectsExcluded = clauses.List(type.Filter + "Excluded"),
             All = all,

@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
@@ -15,6 +16,8 @@ internal sealed class RobCoLine
         [with(StringComparer.OrdinalIgnoreCase), "filterByKeywords", "filterByKeywordsOr", "filterByKeywordsExcluded", "filterByModNames"];
 
     private RobCoLine() { }
+
+    public RuleSource Source { get; private init; } = null!;
 
     public IReadOnlyList<FormKey> Forms { get; private init; } = [];
 
@@ -45,7 +48,7 @@ internal sealed class RobCoLine
     public IReadOnlyList<string> Ignored { get; private init; } = [];
 
     /// <returns>The line; null with a reason when a filter cannot be reproduced.</returns>
-    public static RobCoLine? Parse(string line, RuleType type, out string? unsupported)
+    public static RobCoLine? Parse(string line, RuleSource source, RuleType type, out string? unsupported)
     {
         unsupported = null;
         var keys = RobCoKeys.All(line).ToList();
@@ -81,6 +84,7 @@ internal sealed class RobCoLine
         }
         return new RobCoLine
         {
+            Source = source,
             Forms = FormList(RobCoKeys.Value(line, type.Filter)),
             Excluded = type.Excluded is { } excluded ? FormList(RobCoKeys.Value(line, excluded)) : [],
             All = [.. RobCoKeys.List(RobCoKeys.Value(line, "filterByKeywords")).Select(Form)],

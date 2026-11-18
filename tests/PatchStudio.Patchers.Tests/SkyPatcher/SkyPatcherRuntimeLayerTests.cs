@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using Shouldly;
 
@@ -76,12 +77,19 @@ public sealed class SkyPatcherRuntimeLayerTests
 
         var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
+        const string File = "SKSE/Plugins/SkyPatcher/armor/a.ini";
         layer.ExpandDeclared(modlist.Context(cuirass)).ShouldBe(
         [
             new AddBipedSlot(cuirass.FormKey, 37),
             new AddBipedSlot(cuirass.FormKey, 52),
             new RemoveBipedSlot(cuirass.FormKey, 32),
         ], ignoreOrder: true);
+        layer.Expand(modlist.Context(cuirass)).ShouldBe(
+        [
+            new RuntimeEdit(new AddBipedSlot(cuirass.FormKey, 37), new RuleSource(File, 1)),
+            new RuntimeEdit(new AddBipedSlot(cuirass.FormKey, 52), new RuleSource(File, 1)),
+            new RuntimeEdit(new RemoveBipedSlot(cuirass.FormKey, 32), new RuleSource(File, 2)),
+        ]);
         layer.Info.Edits.ShouldContain(typeof(AddBipedSlot));
         layer.ExpandDeclared(modlist.Context(ring)).ShouldBeEmpty();
         layer.Problems.ShouldBeEmpty();

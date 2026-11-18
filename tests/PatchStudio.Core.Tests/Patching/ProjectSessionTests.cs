@@ -258,6 +258,6 @@ public sealed class ProjectSessionTests
 
         public IReadOnlyList<string> Problems => [];
 
-        public IEnumerable<Edit> Expand(IRecordContext record) => expand(record);
+        public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => expand(record).Select(e => new RuntimeEdit(e, new RuleSource(Dll, 1)));
     }
 }

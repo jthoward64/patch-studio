@@ -28,7 +28,7 @@ internal sealed class KidConfig
     public static KidConfig Read(IModlistContext modlist)
     {
         var config = new KidConfig();
-        var lines = new List<(string Source, string Key, string Value)>();
+        var lines = new List<(RuleSource Source, string Key, string Value)>();
         foreach (var path in modlist.FilesUnder("")
             .Where(p => !p.Contains('/', StringComparison.Ordinal) && p.EndsWith("_KID.ini", StringComparison.OrdinalIgnoreCase))
             .Order(StringComparer.Ordinal))
@@ -44,7 +44,7 @@ internal sealed class KidConfig
                 {
                     continue;
                 }
-                lines.Add(($"{path}:{number}", line[..equals].Trim(), line[(equals + 1)..].Trim()));
+                lines.Add((new RuleSource(path, number), line[..equals].Trim(), line[(equals + 1)..].Trim()));
             }
         }
 
@@ -86,7 +86,7 @@ internal sealed class KidConfig
     }
 
     // keyword|Type|filters|traits|chance
-    private void ReadRule(string source, string value, IModlistContext modlist, HashSet<string> created)
+    private void ReadRule(RuleSource source, string value, IModlistContext modlist, HashSet<string> created)
     {
         var fields = value.Split('|').Select(f => f.Trim()).ToArray();
         if (fields.Length < 2 || KidTypes.RecordType(fields[1]) is not { } recordType)
@@ -119,7 +119,7 @@ internal sealed class KidConfig
             Problem(reason!, source);
             return;
         }
-        _rules.Add(new KidRule(keyword, recordType, filters, traits));
+        _rules.Add(new KidRule(keyword, recordType, filters, traits, source));
     }
 
     private static string? Field(string[] fields, int index) =>
@@ -211,5 +211,5 @@ internal sealed class KidConfig
 
     private static string Hex(string text) => text.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? text[2..] : text;
 
-    private void Problem(string reason, string source) => _problems.Add(reason, source);
+    private void Problem(string reason, RuleSource source) => _problems.Add(reason, source.ToString());
 }

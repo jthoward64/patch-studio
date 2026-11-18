@@ -20,7 +20,7 @@ public interface IRuntimeLayer
     /// <summary>Rule lines the layer cannot reproduce, and why; they are left out of <see cref="Expand"/>.</summary>
     IReadOnlyList<string> Problems { get; }
 
-    /// <summary>The Edits the framework makes to the record at runtime.</summary>
+    /// <summary>The Edits the framework makes to the record at runtime, each with the rule that decides it.</summary>
     /// <param name="record">The record as the plugins, the project's Edits and the layers of earlier <see cref="RuntimeLayerInfo.Stage"/>s leave it.</param>
-    IEnumerable<Edit> Expand(IRecordContext record);
+    IEnumerable<RuntimeEdit> Expand(IRecordContext record);
 }

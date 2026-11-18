@@ -42,7 +42,7 @@ internal sealed class SkyPatcherConfig
                     {
                         continue;
                     }
-                    if (SkyPatcherLine.Parse(text, type, modlist, out var unsupported) is { } line)
+                    if (SkyPatcherLine.Parse(text, new RuleSource(path, number), type, modlist, out var unsupported) is { } line)
                     {
                         lines.Add(line);
                         foreach (var ignored in line.Ignored)

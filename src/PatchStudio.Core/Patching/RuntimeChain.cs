@@ -35,7 +35,7 @@ public sealed class RuntimeChain(IReadOnlyList<IRuntimeLayer> layers, IModlistCo
             {
                 var layer = layers[run.Outputs.Count];
                 var handed = new EffectiveContext(record, EffectiveRecord.Of(record, [.. project, .. run.Outputs.SelectMany(o => o)]), modlist);
-                run.Outputs.Add(Untrusted.Try(() => layer.Expand(handed).Where(e => layer.Info.Edits.Contains(e.GetType())).ToList()) ?? []);
+                run.Outputs.Add(Untrusted.Try(() => layer.Expand(handed).Select(e => e.Edit).Where(e => layer.Info.Edits.Contains(e.GetType())).ToList()) ?? []);
             }
             _runs[record.FormKey] = run;
             return [.. run.Outputs.Take(count)];

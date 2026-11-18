@@ -79,6 +79,7 @@ public sealed record ExportPlan(
             [.. choices.OrderBy(c => c.Type.RecordType, StringComparer.Ordinal).ThenBy(c => c.Type.Kind, StringComparer.Ordinal)]);
     }
 
+    // a record the project creates exists only in a plugin a writer creates it in
     private static bool Can(IWriter writer, AppliedEdit edit, IRecordContext record) =>
-        Untrusted.Try(() => writer.CanExpress(edit.Edit, record) ? writer : null) is not null;
+        (writer.Info.CreatesRecords || !ProjectRecords.Names(edit.Edit)) && Untrusted.Try(() => writer.CanExpress(edit.Edit, record) ? writer : null) is not null;
 }

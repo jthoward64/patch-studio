@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 
@@ -24,6 +25,21 @@ public static class ProjectRecords
 
     /// <summary>The records the actions create, each once.</summary>
     public static IReadOnlyList<CreateRecord> Created(IEnumerable<ProjectAction> actions) => [.. actions.OfType<CreateRecord>().DistinctBy(c => c.Record)];
+
+    /// <summary>Whether the Edit is on a record the project creates or names one, which only a writer that creates records can write.</summary>
+    public static bool Names(Edit edit) => edit.Target.ModKey == Plugin || Forms(edit.Change).Any(f => f.ModKey == Plugin);
+
+    // the forms a change names besides its target
+    private static IEnumerable<FormKey> Forms(Change change) => change switch
+    {
+        AddKeyword { Keyword: KeywordForm form } => [form.FormKey],
+        RemoveKeyword { Keyword: KeywordForm form } => [form.FormKey],
+        DistributeItem item => [item.Item],
+        AddToFormList item => [item.Item],
+        SetLink { Value: { } value } => [value],
+        AddKeyword or RemoveKeyword or SetLink or SetName or AddNameTag or SetField or AddToField or MultiplyField or AddBipedSlot or RemoveBipedSlot
+            or FrameworkAction => [],
+    };
 
     /// <summary>The created records as records of the game, with the types they name.</summary>
     /// <param name="release">The game.</param>

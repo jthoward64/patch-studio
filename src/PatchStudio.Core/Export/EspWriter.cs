@@ -11,6 +11,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.LoadOrder;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Export;
@@ -33,7 +34,7 @@ public sealed class EspWriter(
 
     private readonly IRecordMutator _mutator = RecordMutators.For(release);
 
-    public WriterInfo Info { get; } = new(Id, "Plugin", "An ESP overriding each changed record.");
+    public WriterInfo Info { get; } = new(Id, "Plugin", "An ESP overriding each changed record.", CreatesRecords: true);
 
     public bool CanExpress(Edit edit, IRecordContext target) => RecordPatcher.CanCarry(_mutator, edit, target);
 
@@ -45,11 +46,18 @@ public sealed class EspWriter(
         var problems = new List<string>();
         var winners = new HashSet<ModKey>();
         var addons = new Dictionary<FormKey, IMajorRecord>();
+        // each record the project created, with the FormKey it takes in this plugin
+        var created = new Dictionary<FormKey, FormKey>();
         foreach (var edits in request.Edits.GroupBy(e => e.Target))
         {
             if (!request.Records.TryGetValue(edits.Key, out var target))
             {
                 problems.Add($"{edits.Key}: record not found");
+                continue;
+            }
+            if (target.Plugin == ProjectRecords.Plugin)
+            {
+                Create(patch, target, patcher.Patch(target, [.. edits]), created, problems);
                 continue;
             }
             if (patch.TryGetTopLevelGroup(target.Record.GetType()) is { } group)
@@ -70,6 +78,24 @@ public sealed class EspWriter(
             winners.Add(target.Plugin);
             Follow(target, [.. edits], patch, addons, winners);
         }
+        // a created record a written one links to is written too, Edits of its own or not
+        var unwritten = new HashSet<FormKey>();
+        while (Links(patch).Where(k => k.ModKey == ProjectRecords.Plugin && !created.ContainsKey(k) && !unwritten.Contains(k)).ToList() is { Count: > 0 } linked)
+        {
+            foreach (var key in linked)
+            {
+                if (request.Records.TryGetValue(key, out var target))
+                {
+                    Create(patch, target, patcher.Patch(target, []), created, problems);
+                }
+                if (!created.ContainsKey(key))
+                {
+                    unwritten.Add(key);
+                    problems.Add($"{key}: a record the project created, linked to but not found, so the link is cleared");
+                }
+            }
+        }
+        patch.RemapLinks(created.Concat(unwritten.Select(k => KeyValuePair.Create(k, FormKey.Null))).ToDictionary());
         _mutator.SetMasters(patch, Masters(patch, winners));
 
         Directory.CreateDirectory(request.OutputDirectory);
@@ -85,6 +111,19 @@ public sealed class EspWriter(
         });
         return new WriteResult([fileName], problems);
     }
+
+    // a created record takes the next FormKey of the plugin it is written to
+    private static void Create(IMod patch, IRecordContext target, IMajorRecord record, Dictionary<FormKey, FormKey> created, List<string> problems)
+    {
+        if (patch.TryGetTopLevelGroup(record.GetType()) is not { } group)
+        {
+            problems.Add($"{target.FormKey}: {target.RecordType} records cannot be created in a plugin of their own");
+            return;
+        }
+        created[target.FormKey] = group.DuplicateInAsNewUntypedRecord(record).FormKey;
+    }
+
+    private static IEnumerable<FormKey> Links(IMod patch) => patch.EnumerateMajorRecords().SelectMany(r => r.EnumerateFormLinks().Select(l => l.FormKey));
 
     // an armor's addons take and lose the same slots, as runtime patchers change them
     private void Follow(IRecordContext armor, IReadOnlyList<Edit> edits, IMod patch, Dictionary<FormKey, IMajorRecord> addons, HashSet<ModKey> winners)
@@ -107,13 +146,13 @@ public sealed class EspWriter(
         }
     }
 
-    // what the records reference, plus each overridden record's winner so the patch sorts after it
+    // what the records reference, plus each overridden record's winner so the patch sorts after it; never the project's own records
     private static IEnumerable<ModKey> Masters(IMod patch, IEnumerable<ModKey> winners) =>
         patch.EnumerateMajorRecords()
             .SelectMany(r => r.EnumerateFormLinks().Select(l => l.FormKey).Append(r.FormKey))
             .Where(k => !k.IsNull)
             .Select(k => k.ModKey)
             .Concat(winners)
-            .Where(m => m != patch.ModKey)
+            .Where(m => m != patch.ModKey && m != ProjectRecords.Plugin)
             .Distinct();
 }

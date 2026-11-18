@@ -272,6 +272,70 @@ public sealed class ProjectSessionTests
         session.Do([new CreateRecord("Cell", key, "PS_Cell")]).Problems.ShouldHaveSingleItem().ShouldContain("cannot be created", Case.Sensitive);
     }
 
+    [Fact]
+    public void AnExportedPluginCreatesTheProjectsRecordsWithItsOwnFormKeysAndLinksToThem()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        var list = master.FormLists.AddNew("Places");
+        var session = Open(tree, master, new FakePatcher("t", []));
+        var den = ProjectRecords.Next([]);
+        var hall = new FormKey(ProjectRecords.Plugin, den.ID + 1);
+        session.Do(
+        [
+            new CreateRecord("Location", den, "PS_Den"),
+            new CreateRecord("Location", hall, "PS_Hall"),
+            new AddRule(new Edit(den, new SetName("The Den"))),
+            new AddRule(new Edit(list.FormKey, new AddToFormList(hall))),
+        ]).Problems.ShouldBeEmpty();
+
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+
+        result.Problems.ShouldBeEmpty();
+        using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
+        patch.ModHeader.MasterReferences.Select(m => m.Master).ShouldBe([master.ModKey]);
+        var locations = patch.Locations.ToDictionary(l => l.EditorID!);
+        locations.Keys.ShouldBe(["PS_Den", "PS_Hall"], ignoreOrder: true);
+        locations.Values.ShouldAllBe(l => l.FormKey.ModKey == patch.ModKey);
+        locations["PS_Den"].Name!.String.ShouldBe("The Den");
+        patch.FormLists.ShouldHaveSingleItem().Items.Select(i => i.FormKey).ShouldBe([locations["PS_Hall"].FormKey]);
+    }
+
+    [Fact]
+    public void ALinkToACreatedRecordTheExportCannotFindIsClearedAndTheRestWritten()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        var list = master.FormLists.AddNew("Places");
+        var session = Open(tree, master, new FakePatcher("t", []));
+        var gone = ProjectRecords.Next([]);
+        session.Do([new AddRule(new Edit(list.FormKey, new AddToFormList(gone))), new AddRule(new Edit(list.FormKey, new AddToFormList(master.Armors.Single().FormKey)))]);
+
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+
+        result.Problems.ShouldHaveSingleItem().ShouldContain("link is cleared", Case.Sensitive);
+        using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
+        patch.FormLists.ShouldHaveSingleItem().Items.Select(i => i.FormKey).ShouldBe([FormKey.Null, master.Armors.Single().FormKey]);
+    }
+
+    [Fact]
+    public void AWriterThatCannotCreateRecordsIsNeverHandedEditsOnOrNamingThem()
+    {
+        var armor = FakeRecords.Armor("PlanArmor", "Cuirass");
+        var created = new FormKey(ProjectRecords.Plugin, 0x800);
+        var on = AppliedEdit.Manual(new Edit(created, new SetName("Den")));
+        var naming = AppliedEdit.Manual(new Edit(armor.FormKey, new AddToFormList(created)));
+        var plain = AppliedEdit.Manual(new Edit(armor.FormKey, new SetName("Plate")));
+        var records = new Dictionary<FormKey, IRecordContext> { [armor.FormKey] = armor, [created] = FakeRecords.Armor("PlanCreated", "Den") };
+
+        var plan = ExportPlan.Make([on, naming, plain], [new AnyWriter()], records, chosen: null);
+
+        plan.Assignments.ShouldHaveSingleItem().Edits.ShouldBe([plain]);
+        plan.Unexpressed.ShouldBe([on, naming]);
+    }
+
     // writes the master, opens it as the only plugin and reads its armors
     private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher)
     {
@@ -284,6 +348,15 @@ public sealed class ProjectSessionTests
         var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;
+    }
+
+    private sealed class AnyWriter : IWriter
+    {
+        public WriterInfo Info { get; } = new("any", "Any");
+
+        public bool CanExpress(Edit edit, IRecordContext target) => true;
+
+        public WriteResult Write(WriteRequest request) => new([], []);
     }
 
     private sealed class FakePreview(string name, Func<IRecordContext, EffectiveRecord, IReadOnlyList<PreviewRow>> show) : IRecordPreview

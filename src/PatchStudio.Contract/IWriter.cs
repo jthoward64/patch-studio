@@ -9,7 +9,8 @@ namespace PatchStudio.Contract;
 /// <param name="DisplayName">What the user sees.</param>
 /// <param name="Description">What the writer produces.</param>
 /// <param name="OneFile">It writes every Edit into one file, so an export hands it them all at once, not a group and plugin at a time.</param>
-public sealed record WriterInfo(string Id, string DisplayName, string? Description = null, bool OneFile = false);
+/// <param name="CreatesRecords">It can create records the project made, so it is handed Edits on them and Edits naming them.</param>
+public sealed record WriterInfo(string Id, string DisplayName, string? Description = null, bool OneFile = false, bool CreatesRecords = false);
 
 /// <summary>Expresses Edits in one output format.</summary>
 public interface IWriter

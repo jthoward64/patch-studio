@@ -20,6 +20,7 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
         (IIngestibleGetter or IBookGetter or IMiscItemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
         (ICellGetter, RecordField.WaterHeight) => true,
+        (IPlacedObjectGetter or IPlacedNpcGetter, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => true,
         _ => false,
     };
 
@@ -27,6 +28,12 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     {
         switch (record, field)
         {
+            case (IPlacedObject placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale):
+                (placed.Position, placed.Rotation, placed.Scale) = Placed(placed.Position, placed.Rotation, placed.Scale, field, value);
+                break;
+            case (IPlacedNpc placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale):
+                (placed.Position, placed.Rotation, placed.Scale) = Placed(placed.Position, placed.Rotation, placed.Scale, field, value);
+                break;
             case (IArmor armor, RecordField.Weight):
                 armor.Weight = (float)value;
                 break;
@@ -270,5 +277,22 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         var references = ((IFallout4Mod)patch).ModHeader.MasterReferences;
         references.Clear();
         references.AddRange(masters.Select(m => new MasterReference { Master = m }));
+    }
+
+    // one axis of a reference's position or rotation, or its scale, set; the rest kept
+    private static (Noggog.P3Float Position, Noggog.P3Float Rotation, float? Scale) Placed(
+        Noggog.P3Float position, Noggog.P3Float rotation, float? scale, RecordField field, double value)
+    {
+        var v = (float)value;
+        return field switch
+        {
+            RecordField.PositionX => (position with { X = v }, rotation, scale),
+            RecordField.PositionY => (position with { Y = v }, rotation, scale),
+            RecordField.PositionZ => (position with { Z = v }, rotation, scale),
+            RecordField.RotationX => (position, rotation with { X = v }, scale),
+            RecordField.RotationY => (position, rotation with { Y = v }, scale),
+            RecordField.RotationZ => (position, rotation with { Z = v }, scale),
+            _ => (position, rotation, v),
+        };
     }
 }

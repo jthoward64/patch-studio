@@ -62,6 +62,29 @@ public sealed class ReferenceIndexTests
         patch.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem().FormKey.ShouldBe(ids.Inn);
     }
 
+    [Fact]
+    public void AProjectMovesTurnsAndScalesAReferenceAndExportsIt()
+    {
+        using var tree = new TempTree();
+        var ids = Modlist(tree, out var data);
+        var session = new ProjectSession(data, new Project(Guid.Empty, []), []);
+
+        var replay = session.Do(
+        [
+            new AddRule(new Edit(ids.InsideChair, new SetField(RecordField.PositionX, 100))),
+            new AddRule(new Edit(ids.InsideChair, new AddToField(RecordField.RotationZ, 1.5))),
+            new AddRule(new Edit(ids.InsideChair, new SetField(RecordField.Scale, 2))),
+        ]);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Refs", zip: false);
+
+        replay.Problems.ShouldBeEmpty();
+        result.Problems.ShouldBeEmpty();
+        using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Refs.esp"), SkyrimRelease.SkyrimSE);
+        var chair = patch.EnumerateMajorRecords<IPlacedObjectGetter>().ShouldHaveSingleItem();
+        chair.FormKey.ShouldBe(ids.InsideChair);
+        (chair.Placement!.Position.X, chair.Placement.Position.Y, chair.Placement.Rotation.Z, chair.Scale).ShouldBe((100f, 0f, 1.5f, 2f));
+    }
+
     private sealed record Ids(FormKey Chair, FormKey Bench, FormKey Guard, FormKey Inn, FormKey Field, FormKey InsideChair, FormKey MovedChair, FormKey OutsideBench, FormKey Sentry);
 
     // Base.esm: an inn with two chairs and a guard, a field with a bench; Patch.esp turns one of the chairs into a bench

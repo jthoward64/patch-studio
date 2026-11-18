@@ -53,6 +53,27 @@ public enum RecordField
 
     /// <summary>An NPC's level; none for one whose level follows the player's.</summary>
     Level,
+
+    /// <summary>A placed reference's position along the X axis.</summary>
+    PositionX,
+
+    /// <summary>A placed reference's position along the Y axis.</summary>
+    PositionY,
+
+    /// <summary>A placed reference's position along the Z axis.</summary>
+    PositionZ,
+
+    /// <summary>A placed reference's rotation about the X axis, in radians.</summary>
+    RotationX,
+
+    /// <summary>A placed reference's rotation about the Y axis, in radians.</summary>
+    RotationY,
+
+    /// <summary>A placed reference's rotation about the Z axis, in radians.</summary>
+    RotationZ,
+
+    /// <summary>A placed reference's scale; 1 is its base's own size.</summary>
+    Scale,
 }
 
 /// <summary>Sets a numeric field.</summary>

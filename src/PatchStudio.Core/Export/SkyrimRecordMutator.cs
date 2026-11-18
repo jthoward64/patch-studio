@@ -20,6 +20,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
         (IIngestibleGetter or IIngredientGetter or IBookGetter or IMiscItemGetter or ISoulGemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
         (ICellGetter, RecordField.WaterHeight) => true,
+        (IPlacedObjectGetter or IPlacedNpcGetter, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => true,
         _ => false,
     };
 
@@ -27,6 +28,12 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     {
         switch (record, field)
         {
+            case (IPlacedObject placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale):
+                placed.Scale = Placed(placed.Placement ??= new Placement(), placed.Scale, field, value);
+                break;
+            case (IPlacedNpc placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale):
+                placed.Scale = Placed(placed.Placement ??= new Placement(), placed.Scale, field, value);
+                break;
             case (IArmor armor, RecordField.Weight):
                 armor.Weight = (float)value;
                 break;
@@ -312,5 +319,27 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         var references = ((ISkyrimMod)patch).ModHeader.MasterReferences;
         references.Clear();
         references.AddRange(masters.Select(m => new MasterReference { Master = m }));
+    }
+
+    // sets one axis of a reference's position or rotation, keeping the others; returns its scale, set when the field is the scale
+    private static float? Placed(Placement placement, float? scale, RecordField field, double value)
+    {
+        var v = (float)value;
+        var (position, rotation) = (placement.Position, placement.Rotation);
+        placement.Position = field switch
+        {
+            RecordField.PositionX => position with { X = v },
+            RecordField.PositionY => position with { Y = v },
+            RecordField.PositionZ => position with { Z = v },
+            _ => position,
+        };
+        placement.Rotation = field switch
+        {
+            RecordField.RotationX => rotation with { X = v },
+            RecordField.RotationY => rotation with { Y = v },
+            RecordField.RotationZ => rotation with { Z = v },
+            _ => rotation,
+        };
+        return field == RecordField.Scale ? v : scale;
     }
 }

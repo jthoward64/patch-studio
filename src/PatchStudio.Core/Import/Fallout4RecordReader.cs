@@ -38,6 +38,21 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (IKeyGetter k, RecordField.Weight) => k.Weight,
         (IKeyGetter k, RecordField.Value) => k.Value,
         (ICellGetter c, RecordField.WaterHeight) => c.WaterHeight,
+        (IPlacedObjectGetter placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => Placed(placed.Position, placed.Rotation, placed.Scale, field),
+        (IPlacedNpcGetter placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => Placed(placed.Position, placed.Rotation, placed.Scale, field),
+        _ => null,
+    };
+
+    // a reference without a scale is at its base's size
+    private static double? Placed(Noggog.P3Float position, Noggog.P3Float rotation, float? scale, RecordField field) => field switch
+    {
+        RecordField.PositionX => position.X,
+        RecordField.PositionY => position.Y,
+        RecordField.PositionZ => position.Z,
+        RecordField.RotationX => rotation.X,
+        RecordField.RotationY => rotation.Y,
+        RecordField.RotationZ => rotation.Z,
+        RecordField.Scale => scale ?? 1,
         _ => null,
     };
 

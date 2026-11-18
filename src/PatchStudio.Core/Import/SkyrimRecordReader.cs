@@ -43,6 +43,21 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (IKeyGetter k, RecordField.Value) => k.Value,
         (ICellGetter c, RecordField.WaterHeight) => c.WaterHeight,
         (INpcGetter { Configuration.Level: INpcLevelGetter level }, RecordField.Level) => level.Level,
+        (IPlacedObjectGetter placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => Placed(placed.Placement, placed.Scale, field),
+        (IPlacedNpcGetter placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => Placed(placed.Placement, placed.Scale, field),
+        _ => null,
+    };
+
+    // a reference without a placement is at the origin, and one without a scale at its base's size
+    private static double? Placed(IPlacementGetter? placement, float? scale, RecordField field) => field switch
+    {
+        RecordField.PositionX => placement?.Position.X ?? 0,
+        RecordField.PositionY => placement?.Position.Y ?? 0,
+        RecordField.PositionZ => placement?.Position.Z ?? 0,
+        RecordField.RotationX => placement?.Rotation.X ?? 0,
+        RecordField.RotationY => placement?.Rotation.Y ?? 0,
+        RecordField.RotationZ => placement?.Rotation.Z ?? 0,
+        RecordField.Scale => scale ?? 1,
         _ => null,
     };
 

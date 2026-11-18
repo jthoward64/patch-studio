@@ -23,6 +23,8 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? _keywordsUsedOn;
     private readonly EffectKeywords? _effects;
     private readonly Func<FormKey, string, bool?>? _isRecordType;
+    private readonly Func<string, FormKey?>? _findForm;
+    private readonly Func<FormKey, string, IRecordContext?>? _record;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="keywords">Every keyword record in the load order.</param>
@@ -30,10 +32,15 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="keywordsUsedOn">The keywords each record type's winning records use, with their plugins; null for a type that cannot be read.</param>
     /// <param name="effects">Follows records to the effects they carry; null to leave them unknown.</param>
     /// <param name="isRecordType">Whether a form is a record of a type; null to leave it unknown.</param>
+    /// <param name="findForm">The form with an editor ID; null to find none.</param>
+    /// <param name="record">A record of a type as the load order leaves it; null to find none.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
-        EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null)
+        EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, FormKey?>? findForm = null,
+        Func<FormKey, string, IRecordContext?>? record = null)
     {
+        _findForm = findForm;
+        _record = record;
         _effects = effects;
         _isRecordType = isRecordType;
         Data = data;
@@ -59,6 +66,10 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => _keywordsUsedOn?.Invoke(recordType);
 
     public bool? IsRecordType(FormKey form, string recordType) => _isRecordType?.Invoke(form, recordType);
+
+    public FormKey? FindForm(string editorId) => _findForm?.Invoke(editorId);
+
+    public IRecordContext? Record(FormKey form, string recordType) => _record?.Invoke(form, recordType);
 
     public IReadOnlySet<ModKey> GamePlugins => Data.LoadOrder.Official;
 

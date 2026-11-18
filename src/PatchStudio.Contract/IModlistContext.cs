@@ -67,4 +67,18 @@ public interface IModlistContext
     /// <param name="recordType">A record type's name, such as <c>Location</c>.</param>
     /// <returns>Null where the host cannot tell.</returns>
     bool? IsRecordType(FormKey form, string recordType) => null;
+
+    /// <summary>
+    /// The form whose winning record has this editor ID, in any case; of several, the one whose winning plugin loads last. Cells, quests,
+    /// worldspaces, dialogue, landscape, navigation meshes, scenes and placed references are not found.
+    /// </summary>
+    /// <remarks>The host reads every plugin's editor IDs on the first call.</remarks>
+    /// <returns>Null when no such record is found, and where the host cannot tell.</returns>
+    FormKey? FindForm(string editorId) => null;
+
+    /// <summary>A record of a type as the load order leaves it, before any Edit or runtime layer.</summary>
+    /// <param name="form">The record.</param>
+    /// <param name="recordType">Its type's name, such as <c>FormList</c>; a record of another type is not found.</param>
+    /// <returns>Null when the load order has no such record, and where the host cannot tell.</returns>
+    IRecordContext? Record(FormKey form, string recordType) => null;
 }

@@ -82,6 +82,28 @@ public sealed class BosRuntimeLayerTests
     }
 
     [Fact]
+    public void LinesAfterAHeaderWithoutItsBracketFallInASectionBosDoesNotKnowNotTheOneBefore()
+    {
+        var chair = _master.Furniture.AddNew("Chair");
+        var stool = _master.Furniture.AddNew("Stool");
+        var bench = _master.Furniture.AddNew("Bench");
+        var inn = Cell("InnCell", _master.Locations.AddNew("TownLocation"));
+        var placed = Place(inn, chair);
+        var benched = Place(inn, bench);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_SWAP.ini"] = """
+            [Forms]
+            Bench|Stool
+            [Transforms
+            Chair|Stool
+            """;
+        var layer = BuiltPatchers.Open("bos", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(placed)).ShouldBeEmpty();
+        layer.ExpandDeclared(modlist.Context(benched)).Select(e => e.Change).ShouldBe([new SetLink(RecordLink.BaseObject, stool.FormKey)]);
+    }
+
+    [Fact]
     public void WritesSwapsTransformsAndStartingDisabledThatReadBackToTheSameChanges()
     {
         var chair = _master.Furniture.AddNew("Chair");

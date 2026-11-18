@@ -21,6 +21,25 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
 
     public IEnumerable<Suggestion> Suggest(IRecordContext record, IReadOnlySet<string> dismissed)
     {
+        var suggested = new HashSet<(string, Mutagen.Bethesda.Plugins.Records.MaleFemaleGender)>();
+        foreach (var outcome in Outcomes(record))
+        {
+            var rule = outcome.Rule;
+            if (!outcome.Holds || trait(rule.Keyword) is not { } name || dismissed.Contains(name) || record.HasKeyword(rule.Keyword) || !suggested.Add((name, rule.Sex)))
+            {
+                continue;
+            }
+            var also = outcome.Reported.Select(t => t.Term.Measure.Describe(t.Value)).ToList();
+            var reasons = outcome.Terms.Select(t => t.Term.Measure.Describe(t.Value)).Prepend(rule.Requires?.Description).OfType<string>();
+            yield return new Suggestion(name, string.Join(", ", reasons) + (also.Count > 0 ? $" (also: {string.Join(", ", also)})" : ""), rule.Sex);
+        }
+    }
+
+    /// <summary>Every rule weighed for a record, wearer by wearer: none for a record that is not an armor, or a wearer it has no mesh for.</summary>
+    /// <param name="record">The record.</param>
+    /// <remarks>A measure several rules share is worked out once.</remarks>
+    public IEnumerable<RuleOutcome> Outcomes(IRecordContext record)
+    {
         if (record.RecordType != "Armor")
         {
             yield break;
@@ -35,23 +54,29 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
             var byCheck = checks.Zip(results).ToDictionary(p => p.First, p => p.Second);
             var heel = new Lazy<float?>(() => coverage.HeelHeight(record, sexRules.Key));
             var readings = new CoverageReadings(check => byCheck[check], () => heel.Value);
-            var suggested = new HashSet<string>();
+            // measures are records, so the same measure in different rules is one key
+            var values = new Dictionary<CoverageMeasure, double?>();
+            double? Value(CoverageMeasure measure) => values.TryGetValue(measure, out var value) ? value : values[measure] = measure.Value(readings);
             foreach (var rule in sexRules)
             {
-                if (trait(rule.Keyword) is not { } name || suggested.Contains(name) || dismissed.Contains(name) || record.HasKeyword(rule.Keyword)
-                    || rule.Requires?.Holds(record) == false)
-                {
-                    continue;
-                }
-                var values = rule.Terms.Select(t => (Term: t, Value: t.Measure.Value(readings))).ToList();
-                if (values.All(v => v.Term.Holds(v.Value)))
-                {
-                    suggested.Add(name);
-                    var also = (rule.Reported ?? []).Select(t => t.Measure.Describe(t.Measure.Value(readings))).ToList();
-                    var reasons = values.Select(v => v.Term.Measure.Describe(v.Value)).Prepend(rule.Requires?.Description).OfType<string>();
-                    yield return new Suggestion(name, string.Join(", ", reasons) + (also.Count > 0 ? $" (also: {string.Join(", ", also)})" : ""), sexRules.Key);
-                }
+                var gated = rule.Requires?.Holds(record) == false;
+                yield return new RuleOutcome(
+                    rule,
+                    gated,
+                    gated ? [] : [.. rule.Terms.Select(t => (t, Value(t.Measure)))],
+                    gated ? [] : [.. (rule.Reported ?? []).Select(t => (t, Value(t.Measure)))]);
             }
         }
     }
+}
+
+/// <summary>One rule weighed for a record.</summary>
+/// <param name="Rule">The rule.</param>
+/// <param name="Gated">Whether the record is not what the rule requires, so its terms were not measured.</param>
+/// <param name="Terms">Each term with its measured value.</param>
+/// <param name="Reported">Each reported term with its measured value.</param>
+public sealed record RuleOutcome(CoverageRule Rule, bool Gated, IReadOnlyList<(CoverageTerm Term, double? Value)> Terms, IReadOnlyList<(CoverageTerm Term, double? Value)> Reported)
+{
+    /// <summary>Whether the rule holds: not gated, and every term within its bounds.</summary>
+    public bool Holds => !Gated && Terms.All(t => t.Term.Holds(t.Value));
 }

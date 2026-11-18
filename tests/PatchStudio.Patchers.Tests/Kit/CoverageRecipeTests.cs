@@ -57,6 +57,18 @@ public sealed class CoverageRecipeTests
     }
 
     [Fact]
+    public void OutcomesWeighEveryRuleAndLeaveAGatedOneUnmeasured()
+    {
+        var gated = Top with { Keyword = "Curtain", Requires = RecordTest.AnyKeyword("Cape") };
+
+        var outcomes = Recipe(new FakeCoverage { [Front] = 1, [Back] = 0 }, [Top, gated]).Outcomes(Armor()).ToList();
+
+        outcomes.Select(o => (o.Rule.Keyword, o.Gated, o.Holds)).ShouldBe([("Top", false, true), ("Curtain", true, false)]);
+        outcomes[0].Terms.Select(t => t.Value).ShouldBe([1, 0]);
+        outcomes[1].Terms.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ReportedTermsAreGivenButNotRequiredAndAKeywordIsSuggestedOnce()
     {
         var coverage = new FakeCoverage { [Front] = 1, [Back] = 0.25 };

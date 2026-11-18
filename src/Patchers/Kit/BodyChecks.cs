@@ -80,10 +80,10 @@ public static class BodyChecks
     /// <summary>Round the waist from side to side across the front.</summary>
     public static CoverageCheck Waist { get; } = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
 
-    /// <summary>Round the upper arm, front to back over its outside.</summary>
-    public static CoverageCheck LeftUpperArm { get; } = new(new BodyPoint(BodyRegion.LeftUpperArm), new Aim(0), new Fan(180, 13));
+    /// <summary>Straight out from the upper arm's skin.</summary>
+    public static CoverageCheck LeftUpperArm { get; } = Skin(new SkinArea(BodyPart.UpperArm, Side: BodySide.Left));
 
-    public static CoverageCheck RightUpperArm { get; } = new(new BodyPoint(BodyRegion.RightUpperArm), new Aim(0), new Fan(180, 13));
+    public static CoverageCheck RightUpperArm { get; } = Skin(new SkinArea(BodyPart.UpperArm, Side: BodySide.Right));
 
     /// <summary>The top of the shoulder: on a sideways bone azimuth 90 is up.</summary>
     public static CoverageCheck LeftShoulderTop { get; } = new(new BodyPoint(BodyRegion.LeftShoulder, 0.6f), new Aim(90), new Fan(30, 5), MaxDistance: 15);

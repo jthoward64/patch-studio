@@ -39,13 +39,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="outfits">The outfits and what they list, read once.</param>
     /// <param name="slots">Records' biped slots as runtime frameworks and the project leave them.</param>
     /// <param name="slotNames">What the game's biped slots are for.</param>
+    /// <param name="slotGroups">The game's slots grouped by the part of the body they cover.</param>
     /// <param name="act">Records actions as one undo step.</param>
     public RecordListViewModel(
         IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlySet<FormKey>>> sameMeshes,
         Func<Task<IReadOnlyList<OutfitGroup>>> outfits,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots,
-        IReadOnlyDictionary<int, string> slotNames, Action<IReadOnlyList<ProjectAction>> act)
+        IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups, Action<IReadOnlyList<ProjectAction>> act)
     {
         _slotNames = slotNames;
         Kinds = kinds;
@@ -61,6 +62,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                 ? Observable.FromAsync(() => sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)])).Select(s => (IReadOnlySet<FormKey>?)s)
                 : Observable.Return<IReadOnlySet<FormKey>?>(null));
         SlotChoices = [.. slotNames.OrderBy(n => n.Key).Select(n => new SlotChoice(n.Key, n.Value))];
+        SlotGroups = [.. slotGroups.Select(g => new SlotGroupChoice(g.Name, [.. SlotChoices.Where(c => g.Slots.Contains(c.Slot))]))];
         var uses = SlotChoices.Count == 0
             ? Observable.Return<IList<SlotUse>>([])
             : SlotChoices.Select(c => c.WhenAnyValue(x => x.Use)).CombineLatest();
@@ -187,6 +189,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>The biped slots the list is narrowed by: a record shows with any slot included and none excluded.</summary>
     public IReadOnlyList<SlotChoice> SlotChoices { get; }
+
+    /// <summary>Groups of <see cref="SlotChoices"/> to include or exclude together.</summary>
+    public IReadOnlyList<SlotGroupChoice> SlotGroups { get; }
 
     /// <summary>The slots included and excluded, or that any will do.</summary>
     public string SlotSummary

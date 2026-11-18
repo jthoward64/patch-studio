@@ -63,17 +63,31 @@ internal sealed partial class RecordListView : UserControl
         any.Click += (_, _) => list.ClearSlots();
         menu.Items.Add(any);
         menu.Items.Add(new Separator());
+        foreach (var group in list.SlotGroups)
+        {
+            menu.Items.Add(CycleItem(group.Label, group, nameof(SlotGroupChoice.Mark), group.Cycle));
+        }
+        if (list.SlotGroups.Count > 0)
+        {
+            menu.Items.Add(new Separator());
+        }
         foreach (var choice in list.SlotChoices)
         {
-            var item = new MenuItem
-            {
-                Header = choice.Label,
-                StaysOpenOnClick = true,
-                Icon = new TextBlock { DataContext = choice, [!TextBlock.TextProperty] = new Binding(nameof(SlotChoice.Mark)) },
-            };
-            item.Click += (_, _) => choice.Cycle();
-            menu.Items.Add(item);
+            menu.Items.Add(CycleItem(choice.Label, choice, nameof(SlotChoice.Mark), choice.Cycle));
         }
+    }
+
+    // an item that stays open while clicked through its states, its mark as the icon
+    private static MenuItem CycleItem(string label, object choice, string mark, Action cycle)
+    {
+        var item = new MenuItem
+        {
+            Header = label,
+            StaysOpenOnClick = true,
+            Icon = new TextBlock { DataContext = choice, [!TextBlock.TextProperty] = new Binding(mark) },
+        };
+        item.Click += (_, _) => cycle();
+        return item;
     }
 
     private void ListChanged(object? sender, PropertyChangedEventArgs e)

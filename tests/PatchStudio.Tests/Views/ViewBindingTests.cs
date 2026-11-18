@@ -79,7 +79,7 @@ public sealed class ViewBindingTests
         await Ui.Until(() => Shows(window, "32, 52"), "the armor's slots on screen").ConfigureAwait(true);
         slots.IsVisible.ShouldBeTrue();
         var menu = (MenuFlyout)view.FindControl<DropDownButton>("SlotButton")!.Flyout!;
-        menu.Items.Count.ShouldBe(records.SlotChoices.Count + 2);
+        menu.Items.Count.ShouldBe(records.SlotChoices.Count + records.SlotGroups.Count + 3);
         records.SlotChoices.Count.ShouldBe(32);
         records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
         slots.IsVisible.ShouldBeFalse();

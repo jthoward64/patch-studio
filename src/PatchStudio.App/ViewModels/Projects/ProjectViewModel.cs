@@ -70,7 +70,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), project, patchers));
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
             var kinds = RecordKinds.For(game);
-            Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync, OutfitsAsync, SlotsAsync, BipedSlotNames.For(game), step => Act.Execute(step).Subscribe());
+            Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync, OutfitsAsync, SlotsAsync, BipedSlotNames.For(game), BipedSlotGroups.For(game), step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);
             var icons = new IconFiles(MovieAsync, SvgAsync);
             Previews = new PreviewsViewModel(PreviewAsync, icons);

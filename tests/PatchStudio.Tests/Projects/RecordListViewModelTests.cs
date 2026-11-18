@@ -109,6 +109,28 @@ public sealed class RecordListViewModelTests
         records.SlotSummary.ShouldBe(Resources.Strings.RecordsAnySlot);
     });
 
+    [Fact]
+    public Task AGroupIncludesItsSlotsTogetherAndShowsWhenTheyAgree() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _);
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count(r => r.BipedSlots is not null) == 3, "the armors and their slots").ConfigureAwait(true);
+        var limbs = records.SlotGroups.Single(g => g.Label == "Limbs");
+
+        limbs.Cycle();
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Fur Boots"]), "the limbs included", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+        limbs.Mark.ShouldBe("+");
+        records.SlotChoices.Single(c => c.Slot == 33).Use.ShouldBe(SlotUse.Include);
+        records.SlotChoices.Single(c => c.Slot == 37).Use = SlotUse.Exclude;
+        limbs.Mark.ShouldBe("");
+        limbs.Cycle();
+        limbs.Mark.ShouldBe("+");
+        limbs.Cycle();
+        limbs.Mark.ShouldBe("-");
+        await Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(["Iron Helmet", "Plate Cuirass"]), "the limbs excluded", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+    });
+
     // two armors in one plugin and one in another, and a sword; the cuirass takes slot 32, the boots 37
     private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate)
     {

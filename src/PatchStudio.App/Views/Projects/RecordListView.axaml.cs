@@ -17,6 +17,7 @@ internal sealed partial class RecordListView : UserControl
     private readonly RecordsPanel _panel;
     private bool _replacingSelection;
     private RecordRowViewModel? _menuRow;
+    private RecordListViewModel? _list;
 
     public RecordListView()
         : this(new RecordsPanel())
@@ -38,6 +39,23 @@ internal sealed partial class RecordListView : UserControl
         DetachedFromVisualTree += (_, _) => _panel.PropertyChanged -= PanelChanged;
     }
 
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        _list?.PropertyChanged -= ListChanged;
+        _list = DataContext as RecordListViewModel;
+        _list?.PropertyChanged += ListChanged;
+        ShowColumns();
+    }
+
+    private void ListChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(RecordListViewModel.ShowsSlots))
+        {
+            ShowColumns();
+        }
+    }
+
     private void PanelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(RecordsPanel.HiddenColumns))
@@ -50,16 +68,19 @@ internal sealed partial class RecordListView : UserControl
     {
         foreach (var column in Records.Columns)
         {
-            column.IsVisible = !_panel.HiddenColumns.Contains(Id(column));
+            column.IsVisible = Applies(column) && !_panel.HiddenColumns.Contains(Id(column));
         }
     }
+
+    // whether the column has anything to show for the type listed
+    private bool Applies(DataGridColumn column) => Id(column) != "Slots" || (_list?.ShowsSlots ?? false);
 
     // the last visible column stays, so the headers holding this menu never all go
     private void FillColumnMenu(MenuFlyout menu)
     {
         var visible = Records.Columns.Count(c => c.IsVisible);
         menu.Items.Clear();
-        foreach (var column in Records.Columns)
+        foreach (var column in Records.Columns.Where(Applies))
         {
             var id = Id(column);
             var item = new MenuItem

@@ -120,6 +120,13 @@ SPDX-License-Identifier: GPL-3.0-only
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnFormId}" Tag="FormId" Binding="{Binding FormId}" Width="90" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnPlugin}" Tag="Plugin" Binding="{Binding Plugin}" Width="*" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnOrigin}" Tag="Origin" Binding="{Binding Origin}" Width="*" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnSlots}" Tag="Slots" SortMemberPath="Slots" Width="*" x:DataType="vm:RecordRowViewModel">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:RecordRowViewModel">
+              <TextBlock Theme="{DynamicResource DataGridCellTextBlockTheme}" Text="{Binding Slots}" ToolTip.Tip="{Binding SlotNames}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnChanges}" Tag="Changes" Binding="{Binding Changes}" Width="2*" x:DataType="vm:RecordRowViewModel" />
       </DataGrid.Columns>
     </DataGrid>

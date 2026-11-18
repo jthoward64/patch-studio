@@ -64,15 +64,42 @@ public sealed class ViewBindingTests
         errors.Logged.ShouldBeEmpty();
     });
 
+    [Fact]
+    public Task TheSlotsColumnShowsOnlyForTypesWithSlots() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var game = Armory(out _, 32, 52);
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        var view = new RecordListView { DataContext = records };
+        var window = new Window { Width = 1400, Height = 900, Content = view };
+        var slots = view.FindControl<DataGrid>("Records")!.Columns.Single(c => (string)c.Tag! == "Slots");
+
+        window.Show();
+        await Ui.Until(() => Shows(window, "32, 52"), "the armor's slots on screen").ConfigureAwait(true);
+        slots.IsVisible.ShouldBeTrue();
+        records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
+        slots.IsVisible.ShouldBeFalse();
+        records.Kind = records.Kinds.Single(k => k.Name == "Armor");
+        slots.IsVisible.ShouldBeTrue();
+        window.Close();
+
+        errors.Logged.ShouldBeEmpty();
+    });
+
     private static bool Shows(Window window, string text) => window.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == text);
 
-    // a heavy-or-light armor wrongly keyworded light
-    private static SkyrimMo2 Armory(out FormKey plate)
+    // a heavy-or-light armor wrongly keyworded light, in the slots given
+    private static SkyrimMo2 Armory(out FormKey plate, params int[] slots)
     {
         var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
         var armor = game.Mod("Armory").Armors.AddNew("PlateCuirass");
         armor.Name = "Plate Cuirass";
         armor.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))];
+        if (slots.Length > 0)
+        {
+            armor.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)Contract.BipedSlotFlags.Of(slots) };
+        }
         plate = armor.FormKey;
         return game;
     }

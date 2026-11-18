@@ -9,7 +9,9 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Projects;
 
 /// <summary>A record in a record list.</summary>
-internal sealed class RecordRowViewModel(RecordSummary record) : ReactiveObject
+/// <param name="record">The record.</param>
+/// <param name="slotNames">What the game's biped slots are for.</param>
+internal sealed class RecordRowViewModel(RecordSummary record, IReadOnlyDictionary<int, string> slotNames) : ReactiveObject
 {
     public RecordSummary Record => record;
 
@@ -42,8 +44,21 @@ internal sealed class RecordRowViewModel(RecordSummary record) : ReactiveObject
     public IReadOnlySet<int>? BipedSlots
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Slots));
+            this.RaisePropertyChanged(nameof(SlotNames));
+        }
     }
+
+    /// <summary>Its slot numbers in order; every slot has two digits, so these sort as text.</summary>
+    public string? Slots => BipedSlots is { Count: > 0 } slots ? string.Join(", ", slots.Order()) : null;
+
+    /// <summary>Each slot with what it is for, a line each.</summary>
+    public string? SlotNames => BipedSlots is { Count: > 0 } slots
+        ? string.Join(Environment.NewLine, slots.Order().Select(s => slotNames.TryGetValue(s, out var name) ? $"{s} {name}" : $"{s}"))
+        : null;
 
     /// <summary>Whether the search matches its name, editor ID, form ID or plugins.</summary>
     public bool Matches(string search) =>

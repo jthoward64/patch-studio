@@ -28,6 +28,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly Func<Task<IReadOnlyList<OutfitGroup>>> _readOutfits;
+    private readonly IReadOnlyDictionary<int, string> _slotNames;
     private Lazy<Task<IReadOnlyList<OutfitGroup>>> _outfits;
     private IDisposable? _outfitChoices;
 
@@ -37,14 +38,16 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="sameMeshes">The records of a type built from the same meshes as some of them.</param>
     /// <param name="outfits">The outfits and what they list, read once.</param>
     /// <param name="slots">Records' biped slots as runtime frameworks and the project leave them.</param>
+    /// <param name="slotNames">What the game's biped slots are for.</param>
     /// <param name="act">Records actions as one undo step.</param>
     public RecordListViewModel(
         IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlySet<FormKey>>> sameMeshes,
         Func<Task<IReadOnlyList<OutfitGroup>>> outfits,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots,
-        Action<IReadOnlyList<ProjectAction>> act)
+        IReadOnlyDictionary<int, string> slotNames, Action<IReadOnlyList<ProjectAction>> act)
     {
+        _slotNames = slotNames;
         Kinds = kinds;
         _act = act;
         _readOutfits = outfits;
@@ -88,8 +91,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(ShowsOutfits));
+            this.RaisePropertyChanged(nameof(ShowsSlots));
         }
     }
+
+    /// <summary>Whether the type's records carry biped slots.</summary>
+    public bool ShowsSlots => Kind?.Slotted ?? false;
 
     /// <summary>Whether the outfit filter applies: outfits list armor.</summary>
     public bool ShowsOutfits => Kind?.Name == "Armor";
@@ -316,7 +323,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _rows.Edit(rows =>
         {
             rows.Clear();
-            rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r) { Changes = _changes(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
+            rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r, _slotNames) { Changes = _changes(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
         RefreshSlots();
     }

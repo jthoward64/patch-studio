@@ -264,6 +264,9 @@
   <data name="ColumnChanges" xml:space="preserve">
     <value>Changes</value>
   </data>
+  <data name="ColumnSlots" xml:space="preserve">
+    <value>Slots</value>
+  </data>
   <data name="ExportTitle" xml:space="preserve">
     <value>Export</value>
   </data>

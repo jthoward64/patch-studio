@@ -36,5 +36,9 @@ public sealed class SameMeshesTests
         var same = SameMeshes.As(records, armor, records.Catalog(armor).Records.Where(r => r.FormKey == plain.FormKey));
 
         same.ShouldBe([plain.FormKey, enchanted.FormKey], ignoreOrder: true);
+        var keys = SameMeshes.Keys(records, armor, records.Catalog(armor).Records);
+        keys[plain.FormKey].ShouldBe(keys[enchanted.FormKey]);
+        keys[boots.FormKey].ShouldNotBe(keys[plain.FormKey]);
+        keys.Count.ShouldBe(3);
     }
 }

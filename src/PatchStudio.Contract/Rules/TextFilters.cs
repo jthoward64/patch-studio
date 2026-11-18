@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics;
-using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Contract.Rules;
 
@@ -42,26 +41,47 @@ public enum TextCase
 /// <summary>One of the record's texts matches; a record without that text never does.</summary>
 public sealed record TextMatches(TextSource Source, TextMatch Match, string Text, TextCase Case) : RuleFilter
 {
-    private readonly string _lowered = AsciiText.Lower(Text);
-
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) => record switch
+    public override RecordMatch Compile(IModlistContext modlist)
     {
-        // a record's lowered texts, kept while it stays as it is, each line one text
-        EffectiveContext effective when Case == TextCase.AsciiInsensitive && Match == TextMatch.Contains && !_lowered.Contains('\n', StringComparison.Ordinal) =>
-            effective.Lowered(Source, modlist) is { } text && text.Contains(_lowered, StringComparison.Ordinal),
-        EffectiveContext effective when Case == TextCase.AsciiInsensitive && Match == TextMatch.Equals && Source != TextSource.KeywordEditorIds =>
-            effective.Lowered(Source, modlist) == _lowered,
-        _ => Slow(record, modlist),
-    };
+        var source = Source;
+        var lowered = AsciiText.Lower(Text);
+        // the record's lowered texts, kept while it stays as it is
+        if (Case == TextCase.AsciiInsensitive)
+        {
+            return (source, Match) switch
+            {
+                (TextSource.KeywordEditorIds, TextMatch.Contains) => record => AnyContains(record.LoweredKeywordEditorIdList, lowered),
+                (TextSource.KeywordEditorIds, TextMatch.Equals) => record => record.LoweredKeywordEditorIdList.Contains(lowered),
+                (TextSource.EditorId, TextMatch.Contains) => record => record.LoweredEditorId?.Contains(lowered, StringComparison.Ordinal) == true,
+                (TextSource.EditorId, TextMatch.Equals) => record => record.LoweredEditorId == lowered,
+                (TextSource.Name, TextMatch.Contains) => record => record.LoweredName?.Contains(lowered, StringComparison.Ordinal) == true,
+                (TextSource.Name, TextMatch.Equals) => record => record.LoweredName == lowered,
+                _ => throw new UnreachableException(),
+            };
+        }
+        return source switch
+        {
+            TextSource.EditorId => record => Holds(record.EditorId),
+            TextSource.Name => record => Holds(record.Name),
+            TextSource.KeywordEditorIds => record => record.KeywordEditorIds.Any(Holds),
+            _ => throw new UnreachableException(),
+        };
+    }
 
-    private bool Slow(IRecordContext record, IModlistContext modlist) => Source switch
+    internal override int Cost() => FilterCost.Text;
+
+    private static bool AnyContains(List<string> texts, string part)
     {
-        TextSource.EditorId => Holds(record.EditorId),
-        TextSource.Name => Holds(record.Name),
-        TextSource.KeywordEditorIds => record.Keywords.Any(k => Holds(modlist.KeywordEditorId(k))),
-        _ => throw new UnreachableException(),
-    };
+        foreach (var text in texts)
+        {
+            if (text.Contains(part, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private bool Holds(string? text) => text is not null && Match switch
     {

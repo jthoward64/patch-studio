@@ -3,7 +3,6 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.Kit;
 
@@ -12,78 +11,106 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="modlist">Resolves keywords' editor IDs.</param>
 public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
 {
-    private readonly List<RuntimeEdit> _applied = [];
-    private EffectiveContext? _current;
-    private EffectiveRecord? _effective;
+    // the last change to touch a part decides it, whether it adds or removes
+    private readonly Dictionary<KeywordRef, RuleSource> _keywords = [with(capacity: 16)];
+    private readonly Dictionary<RecordField, RuleSource> _fields = [];
+    private readonly Dictionary<int, RuleSource> _slots = [];
+    private readonly List<RuntimeEdit> _listed = [];
+    private RuleSource? _name;
 
     /// <summary>The record as the rules so far leave it.</summary>
-    public IRecordContext Current => _current ??= new EffectiveContext(record, _effective ??= EffectiveRecord.Of(record, _applied.Select(a => a.Edit)), modlist);
+    public EffectiveContext Current { get; } = new(record, modlist);
 
     /// <summary>Applies an installed rule when it matches the record as the rules so far leave it.</summary>
     /// <returns>Whether it matched; null when that cannot be told, and then it is not applied.</returns>
-    public bool? Apply(Rule rule)
+    public bool? Apply(CompiledRule rule)
     {
-        var matched = rule.Filter.Matches(Current, modlist);
+        var matched = rule.Matches(Current);
         if (matched == true)
         {
-            Apply(rule.Changes, rule.Source ?? throw new ArgumentException("An installed rule has the line it was read from", nameof(rule)));
+            Apply(rule.Rule.Changes, rule.Rule.Source ?? throw new ArgumentException("An installed rule has the line it was read from", nameof(rule)));
         }
         return matched;
     }
 
     /// <summary>Applies changes outright, in order.</summary>
-    public void Apply(IEnumerable<Change> changes, RuleSource source)
+    public void Apply(IReadOnlyList<Change> changes, RuleSource source)
     {
         foreach (var change in changes)
         {
-            _applied.Add(new RuntimeEdit(new Edit(record.FormKey, change), source));
+            Current.Apply(change);
+            switch (change)
+            {
+                case AddKeyword add:
+                    _keywords[add.Keyword] = source;
+                    break;
+                case RemoveKeyword remove:
+                    _keywords[remove.Keyword] = source;
+                    break;
+                case SetName or AddNameTag:
+                    _name = source;
+                    break;
+                case SetField set:
+                    _fields[set.Field] = source;
+                    break;
+                case AddToField add:
+                    _fields[add.Field] = source;
+                    break;
+                case MultiplyField multiply:
+                    _fields[multiply.Field] = source;
+                    break;
+                case AddBipedSlot add:
+                    _slots[add.Slot] = source;
+                    break;
+                case RemoveBipedSlot remove:
+                    _slots[remove.Slot] = source;
+                    break;
+                case DistributeItem or AddToFormList:
+                    _listed.Add(new RuntimeEdit(new Edit(record.FormKey, change), source));
+                    break;
+                case FrameworkAction:
+                    break;
+                default:
+                    throw new System.Diagnostics.UnreachableException();
+            }
         }
-        _current = null;
-        _effective = null;
     }
 
     /// <summary>What the rules change, each with the rule that last decided it; field arithmetic as the value it leaves, and no <see cref="FrameworkAction"/>, which is not simulated.</summary>
     public IEnumerable<RuntimeEdit> Edits()
     {
-        var effective = _effective ??= EffectiveRecord.Of(record, _applied.Select(a => a.Edit));
-        var before = record.Keywords.Select(k => (KeywordRef)new KeywordForm(k)).ToHashSet();
-        RuleSource Last(Func<Change, bool> touches) => _applied.Last(a => touches(a.Edit.Change)).Source;
-        foreach (var keyword in effective.Keywords.Where(k => !before.Contains(k)))
+        var keywords = Current.KeywordRefs;
+        bool Before(KeywordRef keyword) => keyword is KeywordForm form && record.Keywords.Contains(form.FormKey);
+        foreach (var keyword in keywords.Where(k => !Before(k)))
         {
-            yield return Make(new AddKeyword(keyword), Last(c => c is AddKeyword add && add.Keyword == keyword));
+            yield return Make(new AddKeyword(keyword), _keywords[keyword]);
         }
-        foreach (var keyword in before.Where(k => !effective.Keywords.Contains(k)))
+        foreach (var keyword in record.Keywords.Select(k => new KeywordForm(k)).Where(k => !keywords.Contains(k)))
         {
-            yield return Make(new RemoveKeyword(keyword), Last(c => c is RemoveKeyword remove && remove.Keyword == keyword));
+            yield return Make(new RemoveKeyword(keyword), _keywords[keyword]);
         }
-        if (effective.Name is { } name && name != record.Name)
+        if (Current.Name is { } name && name != record.Name)
         {
-            yield return Make(new SetName(name), Last(c => c is SetName or AddNameTag));
+            yield return Make(new SetName(name), _name!);
         }
-        foreach (var (field, value) in effective.Fields)
+        foreach (var (field, value) in Current.ChangedFields)
         {
-            yield return Make(new SetField(field, value), Last(c => c switch
-            {
-                SetField set => set.Field == field,
-                AddToField add => add.Field == field,
-                MultiplyField multiply => multiply.Field == field,
-                _ => false,
-            }));
+            yield return Make(new SetField(field, value), _fields[field]);
         }
-        if (effective.BipedSlots is { } slots && record.BipedSlots is { } slotsBefore)
+        if (Current.BipedSlots is { } slots && record.BipedSlots is { } slotsBefore)
         {
             foreach (var slot in slots.Except(slotsBefore).Order())
             {
-                yield return Make(new AddBipedSlot(slot), Last(c => c is AddBipedSlot add && add.Slot == slot));
+                yield return Make(new AddBipedSlot(slot), _slots[slot]);
             }
             foreach (var slot in slotsBefore.Except(slots).Order())
             {
-                yield return Make(new RemoveBipedSlot(slot), Last(c => c is RemoveBipedSlot remove && remove.Slot == slot));
+                yield return Make(new RemoveBipedSlot(slot), _slots[slot]);
             }
         }
-        foreach (var applied in _applied.Where(a => a.Edit.Change is DistributeItem or AddToFormList))
+        foreach (var listed in _listed)
         {
-            yield return applied;
+            yield return listed;
         }
     }
 

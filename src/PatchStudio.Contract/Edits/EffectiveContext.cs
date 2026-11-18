@@ -3,49 +3,83 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Rules;
+
 namespace PatchStudio.Contract.Edits;
 
-/// <summary>A record's context once Edits apply: their keywords, name, fields and slots in place of the load order's.</summary>
+/// <summary>A record's context as changes leave it: their keywords, name, fields and slots in place of the load order's, changed in place.</summary>
+/// <remarks>Reading from several threads is safe while no change applies.</remarks>
 /// <param name="record">The record as the load order leaves it.</param>
-/// <param name="effective">The record once the Edits apply.</param>
 /// <param name="modlist">Resolves keywords named by editor ID; one the load order lacks is left out of <see cref="Keywords"/>.</param>
-public sealed class EffectiveContext(IRecordContext record, EffectiveRecord effective, IModlistContext modlist) : IRecordContext
+public sealed class EffectiveContext(IRecordContext record, IModlistContext modlist) : IRecordContext
 {
-    // each read once; a second thread reading at the same time computes the same text
-    private (bool Read, string? Text) _editorId;
-    private (bool Read, string? Text) _name;
-    private (bool Read, string? Text) _keywordIds;
+    // a lazily read text the record lacks
+    private static readonly string Absent = new('\0', 1);
 
-    /// <inheritdoc/>
-    public FormKey FormKey => record.FormKey;
+    private readonly RecordEdits _edits = new(record);
+    private readonly HashSet<FormKey> _keywords = Presized(record.Keywords);
 
-    /// <summary>A text of the record lowered A to Z, keyword editor IDs one per line; null when it has none; kept once read.</summary>
-    internal string? Lowered(Rules.TextSource source, IModlistContext modlist)
+    // null until read, and again once a keyword goes other than by adding a loaded one
+    private List<string>? _loweredKeywordEditorIds;
+    private string?[]? _traits;
+
+    /// <summary>The record once the Edits that target it apply, in order.</summary>
+    /// <param name="record">The record as the load order leaves it.</param>
+    /// <param name="edits">Edits; those targeting other records are skipped.</param>
+    /// <param name="modlist">Resolves keywords named by editor ID.</param>
+    public static EffectiveContext Of(IRecordContext record, IEnumerable<Edit> edits, IModlistContext modlist)
     {
-        switch (source)
+        var context = new EffectiveContext(record, modlist);
+        foreach (var edit in edits)
         {
-            case Rules.TextSource.EditorId:
-                if (!_editorId.Read)
+            if (edit.Target == record.FormKey)
+            {
+                context.Apply(edit.Change);
+            }
+        }
+        return context;
+    }
+
+    /// <summary>Applies a change on top of those before it.</summary>
+    public void Apply(Change change)
+    {
+        switch (_edits.Apply(change))
+        {
+            case RecordPart.Keywords:
+                if (change is AddKeyword { Keyword: KeywordForm added })
                 {
-                    _editorId = (true, EditorId is { } editorId ? Rules.AsciiText.Lower(editorId) : null);
+                    if (_keywords.Add(added.FormKey) && _loweredKeywordEditorIds is { } lowered && modlist.KeywordEditorId(added.FormKey) is { } editorId)
+                    {
+                        lowered.Add(AsciiText.Lower(editorId));
+                    }
                 }
-                return _editorId.Text;
-            case Rules.TextSource.Name:
-                if (!_name.Read)
+                else
                 {
-                    _name = (true, Name is { } name ? Rules.AsciiText.Lower(name) : null);
+                    Resolve();
+                    _loweredKeywordEditorIds = null;
                 }
-                return _name.Text;
-            case Rules.TextSource.KeywordEditorIds:
-                if (!_keywordIds.Read)
-                {
-                    _keywordIds = (true, Rules.AsciiText.Lower(string.Join('\n', [.. Keywords.Select(modlist.KeywordEditorId).OfType<string>(), .. effective.Keywords.OfType<RuntimeKeyword>().Select(k => k.EditorId)])));
-                }
-                return _keywordIds.Text;
+                break;
+            case RecordPart.Name:
+                Name = _edits.Name;
+                LoweredName = null;
+                break;
+            case RecordPart.None:
+            case RecordPart.Field:
+            case RecordPart.BipedSlots:
+                break;
             default:
                 throw new System.Diagnostics.UnreachableException();
         }
     }
+
+    /// <summary>The keywords as changes leave them, those named by an editor ID the load order lacks included.</summary>
+    public IReadOnlySet<KeywordRef> KeywordRefs => _edits.Keywords;
+
+    /// <summary>The fields changes set, with their last values.</summary>
+    public IReadOnlyDictionary<RecordField, double> ChangedFields => _edits.Fields;
+
+    /// <inheritdoc/>
+    public FormKey FormKey => record.FormKey;
 
     /// <inheritdoc/>
     public ModKey Plugin => record.Plugin;
@@ -57,35 +91,119 @@ public sealed class EffectiveContext(IRecordContext record, EffectiveRecord effe
     public string? EditorId => record.EditorId;
 
     /// <inheritdoc/>
-    public string? Name => effective.Name;
+    public string? Name { get; private set; } = record.Name;
 
     /// <inheritdoc/>
-    public IReadOnlySet<FormKey> Keywords { get; } = effective.Keywords
-        .Select(k => k switch
-        {
-            KeywordForm form => form.FormKey,
-            RuntimeKeyword runtime => modlist.FindKeyword(runtime.EditorId),
-            _ => null,
-        })
-        .OfType<FormKey>()
-        .ToHashSet();
+    public IReadOnlySet<FormKey> Keywords => _keywords;
 
     /// <inheritdoc/>
-    public IReadOnlySet<int>? BipedSlots => effective.BipedSlots;
+    public IReadOnlySet<int>? BipedSlots => _edits.BipedSlots;
 
     /// <inheritdoc/>
-    public double? Field(RecordField field) => effective.Fields.TryGetValue(field, out var value) ? value : record.Field(field);
+    public double? Field(RecordField field) => _edits.Field(field);
 
     /// <inheritdoc/>
     public IReadOnlySet<FormKey>? EffectKeywords => record.EffectKeywords;
 
     /// <inheritdoc/>
-    public string? Trait(RecordTrait trait) => record.Trait(trait);
+    public string? Trait(RecordTrait trait)
+    {
+        // no change touches a trait, so each is read from the record once
+        var traits = _traits ??= new string?[Enum.GetValues<RecordTrait>().Length];
+        return Known(traits[(int)trait] ??= record.Trait(trait) ?? Absent);
+    }
 
     /// <inheritdoc/>
     public IMajorRecordGetter Record => record.Record;
 
     /// <inheritdoc/>
-    public bool HasKeyword(string editorId) =>
-        effective.Keywords.Contains(new RuntimeKeyword(editorId)) || (modlist.FindKeyword(editorId) is { } keyword && Keywords.Contains(keyword));
+    public bool HasKeyword(string editorId) => HasKeyword(new RuntimeKeyword(editorId), modlist.FindKeyword(editorId));
+
+    /// <summary>The editor IDs of the keywords it carries, loaded ones first.</summary>
+    public IEnumerable<string> KeywordEditorIds => Keywords.Select(modlist.KeywordEditorId).OfType<string>()
+        .Concat(_edits.Keywords.OfType<RuntimeKeyword>().Select(k => k.EditorId));
+
+    /// <summary>Whether it carries a keyword named by editor ID, given the loaded keyword that editor ID names, if any.</summary>
+    internal bool HasKeyword(RuntimeKeyword keyword, FormKey? loaded) =>
+        _edits.Keywords.Contains(keyword) || (loaded is { } form && Keywords.Contains(form));
+
+    /// <summary>Whether it carries any of the loaded keywords.</summary>
+    internal bool HasAnyKeyword(HashSet<FormKey> keywords)
+    {
+        var (small, large) = keywords.Count < _keywords.Count ? (keywords, _keywords) : (_keywords, keywords);
+        foreach (var keyword in small)
+        {
+            if (large.Contains(keyword))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Its editor ID with A to Z lowered, as C's <c>tolower</c> lowers bytes; null when it has none.</summary>
+    public string? LoweredEditorId => Known(field ??= EditorId is { } editorId ? AsciiText.Lower(editorId) : Absent);
+
+    /// <summary>Its name with A to Z lowered; null when it has none.</summary>
+    public string? LoweredName
+    {
+        get => Known(field ??= Name is { } name ? AsciiText.Lower(name) : Absent);
+        private set;
+    }
+
+    /// <summary>The editor IDs of the keywords it carries with A to Z lowered.</summary>
+    public IReadOnlyList<string> LoweredKeywordEditorIds => LoweredKeywordEditorIdList;
+
+    internal List<string> LoweredKeywordEditorIdList => _loweredKeywordEditorIds ??= LowerKeywordEditorIds();
+
+    private List<string> LowerKeywordEditorIds()
+    {
+        var lowered = new List<string>(_edits.Keywords.Count);
+        foreach (var keyword in _keywords)
+        {
+            if (modlist.KeywordEditorId(keyword) is { } editorId)
+            {
+                lowered.Add(AsciiText.Lower(editorId));
+            }
+        }
+        foreach (var keyword in _edits.Keywords)
+        {
+            if (keyword is RuntimeKeyword runtime)
+            {
+                lowered.Add(AsciiText.Lower(runtime.EditorId));
+            }
+        }
+        return lowered;
+    }
+
+    private void Resolve()
+    {
+        _keywords.Clear();
+        foreach (var keyword in _edits.Keywords)
+        {
+            switch (keyword)
+            {
+                case KeywordForm form:
+                    _keywords.Add(form.FormKey);
+                    break;
+                case RuntimeKeyword runtime when modlist.FindKeyword(runtime.EditorId) is { } loaded:
+                    _keywords.Add(loaded);
+                    break;
+                case RuntimeKeyword:
+                    break;
+                default:
+                    throw new System.Diagnostics.UnreachableException();
+            }
+        }
+    }
+
+    // room for what a layer typically adds without growing
+    private static HashSet<FormKey> Presized(IReadOnlySet<FormKey> keywords)
+    {
+        var set = new HashSet<FormKey>(keywords.Count + 16);
+        set.UnionWith(keywords);
+        return set;
+    }
+
+    private static string? Known(string text) => ReferenceEquals(text, Absent) ? null : text;
 }

@@ -8,5 +8,9 @@ namespace PatchStudio.Contract.Rules;
 public sealed record Chance(double Percent) : RuleFilter
 {
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) => Percent >= 100 ? true : null;
+    public override RecordMatch Compile(IModlistContext modlist) => Percent >= 100 ? static _ => true : static _ => null;
+
+    internal override int Cost() => Percent >= 100 ? FilterCost.Identity : FilterCost.Undecided;
+
+    internal override (bool True, bool False) Outcomes() => (Percent >= 100, false);
 }

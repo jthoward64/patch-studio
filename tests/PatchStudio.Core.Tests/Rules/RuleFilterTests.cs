@@ -55,6 +55,40 @@ public sealed class RuleFilterTests
     }
 
     [Fact]
+    public void SetsOfFormsAndKeywordsInAnAnyOfMatchAsTheirFiltersWouldOneByOne()
+    {
+        RuleFilter heavy = new HasKeyword(new KeywordForm(_heavy.FormKey));
+        RuleFilter clothing = new HasKeyword(new KeywordForm(_clothing.FormKey));
+        RuleFilter cuirass = new FormIs(_cuirass.FormKey);
+        RuleFilter other = new FormIs(_clothing.FormKey);
+
+        On(new AnyOf([clothing, other, new AnyOf([heavy])])).ShouldBe(true);
+        On(new AnyOf([clothing, other])).ShouldBe(false);
+        On(new AnyOf([clothing, Unknown, other])).ShouldBeNull();
+        On(new AnyOf([Unknown, clothing, cuirass])).ShouldBe(true);
+        On(new AllOf([new AllOf([heavy, cuirass]), Unknown])).ShouldBeNull();
+        On(new AllOf([Unknown, new AllOf([heavy, clothing])])).ShouldBe(false);
+    }
+
+    [Fact]
+    public void AFilterOnlyTheGameCanDecideCanNeverMatch()
+    {
+        var model = new FrameworkFilter("kid", "model", "armor.nif");
+        var heavy = new HasKeyword(new KeywordForm(_heavy.FormKey));
+
+        model.CanMatch.ShouldBeFalse();
+        Unknown.CanMatch.ShouldBeFalse();
+        new Chance(100).CanMatch.ShouldBeTrue();
+        new Negated(model).CanMatch.ShouldBeFalse();
+        new Negated(new Chance(100)).CanMatch.ShouldBeFalse();
+        new AnyOf([model, heavy]).CanMatch.ShouldBeTrue();
+        new AllOf([model, heavy]).CanMatch.ShouldBeFalse();
+        new AllOf([new Negated(new AnyOf([])), heavy]).CanMatch.ShouldBeTrue();
+        new AnyOf([]).CanMatch.ShouldBeFalse();
+        new AllOf([]).CanMatch.ShouldBeTrue();
+    }
+
+    [Fact]
     public void RecordFiltersMatchTypeFormAndDefiningPlugin()
     {
         On(new RecordTypeIs("Armor")).ShouldBe(true);

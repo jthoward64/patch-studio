@@ -9,14 +9,18 @@ namespace PatchStudio.Contract.Rules;
 public sealed record RecordTypeIs(string RecordType) : RuleFilter
 {
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) => record.RecordType == RecordType;
+    public override RecordMatch Compile(IModlistContext modlist) => record => record.RecordType == RecordType;
+
+    internal override int Cost() => FilterCost.Identity;
 }
 
 /// <summary>The record is this form.</summary>
 public sealed record FormIs(FormKey Form) : RuleFilter
 {
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) => record.FormKey == Form;
+    public override RecordMatch Compile(IModlistContext modlist) => record => record.FormKey == Form;
+
+    internal override int Cost() => FilterCost.Identity;
 }
 
 /// <summary>The record is defined by a plugin, named by file name; overrides of it in other plugins do not count.</summary>
@@ -25,12 +29,16 @@ public sealed record FormIs(FormKey Form) : RuleFilter
 public sealed record DefinedIn(string Plugin, TextCase Case) : RuleFilter
 {
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) => AsciiText.Equal(record.FormKey.ModKey.FileName.String, Plugin, Case);
+    public override RecordMatch Compile(IModlistContext modlist) => record => AsciiText.Equal(record.FormKey.ModKey.FileName.String, Plugin, Case);
+
+    internal override int Cost() => FilterCost.Lookup;
 }
 
 /// <summary>The winning record is marked deleted.</summary>
 public sealed record IsDeleted : RuleFilter
 {
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) => record.Record.IsDeleted;
+    public override RecordMatch Compile(IModlistContext modlist) => static record => record.Record.IsDeleted;
+
+    internal override int Cost() => FilterCost.Identity;
 }

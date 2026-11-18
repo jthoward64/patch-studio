@@ -27,7 +27,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
     public RuleFilter? Filter { get; private set; }
 
     /// <summary>Index keys one of which a record must have; null when there are none to index by.</summary>
-    public IReadOnlyList<string>? Required { get; private set; }
+    public IReadOnlyList<KidKey>? Required { get; private set; }
 
     /// <summary>Lowercase partial strings one of which a record's texts must hold, when there are no exact entries; null when there are none to index by.</summary>
     public IReadOnlyList<string>? Needles { get; private set; }
@@ -45,7 +45,8 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
         List<RuleFilter> excluded = [];
         List<RuleFilter> exact = [];
         List<RuleFilter> partial = [];
-        List<string>? keys = [];
+        List<KidKey>? keys = [];
+        List<KidKey>? groupKeys = [];
         List<string> needles = [];
         var indexable = true;
         var hadExact = false;
@@ -56,6 +57,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
             {
                 hadGroups = true;
                 List<RuleFilter> members = [];
+                KidKey? groupKey = null;
                 var valid = true;
                 foreach (var member in piece.Split('+').Select(m => m.Trim()).Where(m => m.Length > 0))
                 {
@@ -66,11 +68,21 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                         continue;
                     }
                     members.Add(negated ? new Negated(entry.Filter) : entry.Filter);
+                    // a record the group matches has every member it does not negate
+                    groupKey ??= negated ? null : entry.Key;
                 }
                 // an AND group with an entry KID drops is dropped whole
                 if (valid && members.Count > 0)
                 {
                     groups.Add(new AllOf(members));
+                    if (groupKey is { } key)
+                    {
+                        groupKeys?.Add(key);
+                    }
+                    else
+                    {
+                        groupKeys = null;
+                    }
                 }
                 continue;
             }
@@ -128,8 +140,9 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                 .. partial.Count > 0 ? [new AnyOf(partial)] : Array.Empty<RuleFilter>(),
             ]);
         Filter = new AllOf([.. groups.Count > 0 ? [new AnyOf(groups)] : Array.Empty<RuleFilter>(), .. or is null ? [] : new[] { or }]);
-        Required = exact.Count > 0 ? keys : null;
-        Needles = exact.Count == 0 && partial.Count > 0 && indexable ? needles : null;
+        // a record the line matches matches one of its groups and one of its exact entries
+        Required = exact.Count > 0 && keys is not null ? keys : groups.Count > 0 ? groupKeys : null;
+        Needles = Required is null && exact.Count == 0 && partial.Count > 0 && indexable ? needles : null;
         return null;
     }
 
@@ -143,7 +156,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
     }
 
     // null for an entry KID drops; throws for one KID cannot parse
-    private (RuleFilter Filter, string? Key)? Entry(string text, bool partial)
+    private (RuleFilter Filter, KidKey? Key)? Entry(string text, bool partial)
     {
         if (text.Contains(".nif", StringComparison.OrdinalIgnoreCase))
         {
@@ -165,31 +178,31 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
             case KidReference.Form { Key: null }:
                 return null;
             case KidReference.Form { Key: { } form }:
-                return modlist.KeywordEditorId(form) is not null ? Keyword(new KidKeyword(form, null), $"f:{form}") : (new FormIs(form), $"f:{form}");
+                return modlist.KeywordEditorId(form) is not null ? Keyword(new KidKeyword(form, null), KidKey.Of(form)) : (new FormIs(form), KidKey.Of(form));
             case KidReference.RuntimeId runtime:
                 return (new FrameworkFilter(KidRules.Framework, "runtimeFormId", runtime.Text), null);
             case KidReference.Name { IsPlugin: true } plugin:
                 return modlist.LoadOrder.Any(p => p.FileName.String.Equals(plugin.Text, StringComparison.OrdinalIgnoreCase))
-                    ? (new DefinedIn(plugin.Text, TextCase.AsciiInsensitive), "p:" + KidText.Lower(plugin.Text))
+                    ? (new DefinedIn(plugin.Text, TextCase.AsciiInsensitive), KidKey.Of(KidKeyKind.Plugin, KidText.Lower(plugin.Text)))
                     : null;
             case KidReference.Name name when modlist.FindKeyword(name.Text) is { } keyword:
-                return Keyword(new KidKeyword(keyword, null), $"f:{keyword}");
+                return Keyword(new KidKeyword(keyword, null), KidKey.Of(keyword));
             case KidReference.Name name when created.TryGetValue(KidText.Lower(name.Text), out var spelling):
-                return Keyword(new KidKeyword(null, spelling), "r:" + KidText.Lower(spelling));
+                return Keyword(new KidKeyword(null, spelling), KidKey.Of(KidKeyKind.Runtime, KidText.Lower(spelling)));
             case KidReference.Name name:
                 var lower = KidText.Lower(name.Text);
                 return (new AnyOf(
                 [
                     .. editorIds ? [new TextMatches(TextSource.EditorId, TextMatch.Equals, lower, TextCase.AsciiInsensitive)] : Array.Empty<RuleFilter>(),
                     new TextMatches(TextSource.Name, TextMatch.Equals, lower, TextCase.AsciiInsensitive),
-                ]), "t:" + lower);
+                ]), KidKey.Of(KidKeyKind.Text, lower));
             default:
                 return null;
         }
     }
 
     // the record holds the keyword, else the effect it carries does (ItemData.cpp:62-79)
-    private (RuleFilter Filter, string? Key) Keyword(KidKeyword keyword, string key)
+    private (RuleFilter Filter, KidKey? Key) Keyword(KidKeyword keyword, KidKey key)
     {
         _references.Add(keyword);
         RuleFilter holds = new HasKeyword(keyword.Ref);

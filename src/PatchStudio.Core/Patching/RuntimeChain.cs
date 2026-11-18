@@ -35,7 +35,7 @@ public sealed class RuntimeChain(IReadOnlyList<IRuntimeLayer> layers, IModlistCo
             while (run.Outputs.Count < count)
             {
                 var layer = layers[run.Outputs.Count];
-                var handed = new EffectiveContext(record, EffectiveRecord.Of(record, [.. project, .. run.Outputs.SelectMany(o => o).Select(e => e.Edit)]), modlist);
+                var handed = EffectiveContext.Of(record, [.. project, .. run.Outputs.SelectMany(o => o).Select(e => e.Edit)], modlist);
                 run.Outputs.Add(Untrusted.Try(() => layer.Expand(handed)
                     .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
                     .Select(e => new AppliedEdit(e.Edit, new RuntimeOrigin(layer.Info.Name, e.Source, modOf(e.Source.Path))))

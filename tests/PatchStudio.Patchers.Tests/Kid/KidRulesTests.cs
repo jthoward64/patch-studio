@@ -95,6 +95,18 @@ public sealed class KidRulesTests
     }
 
     [Fact]
+    public void AnAndGroupIsFoundThroughAMemberItDoesNotNegateEvenOneAnEarlierLineAdds()
+    {
+        _modlist.Files["A_KID.ini"] = """
+            Keyword = PS_Late|Armor|-ArmorClothing+PS_Early
+            Keyword = PS_Early|Armor|*helmet
+            Keyword = PS_Never|Armor|-ArmorHeavy+PS_Early
+            """;
+
+        Added().ShouldBe(["PS_Early", "PS_Late"], ignoreOrder: true);
+    }
+
+    [Fact]
     public void PartialStringsFindKeywordEditorIdsInAnyCase()
     {
         _modlist.Files["A_KID.ini"] = "Keyword = PS_Heavy|Armor|*ARMORheavy";

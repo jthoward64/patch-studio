@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Kid;
@@ -23,7 +24,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
         _tweaks = modlist.FileExists("SKSE/Plugins/po3_Tweaks.dll");
         var editorIds = rules.Lines.Any(l => l.Partials.Count > 0) ? KidOrder.EditorIds(modlist, rules.Created) : [];
         _byType = rules.Lines.GroupBy(l => l.RecordType, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => new KidIndex(KidOrder.Of([.. g], editorIds)), StringComparer.Ordinal);
+            .ToDictionary(g => g.Key, g => new KidIndex(KidOrder.Of([.. g], editorIds), modlist), StringComparer.Ordinal);
         _excluding = rules.ExclusiveGroups.SelectMany(g => g.SelectMany(k => g.Where(o => o != k).Select(o => (Keyword: k, Other: o))))
             .Distinct().ToLookup(p => p.Keyword, p => p.Other);
     }
@@ -39,7 +40,8 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
             return [];
         }
         var run = new RuleRun(record, _modlist);
-        var candidates = index.For(Keys(record), Texts(record));
+        // an item's editor ID exists in game only through po3 Tweaks; races keep theirs
+        var candidates = index.For(run.Current, _tweaks || record.RecordType == "Race");
         while (candidates.Min is var position && candidates.Count > 0)
         {
             candidates.Remove(position);
@@ -49,58 +51,32 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
                 continue;
             }
             // a later keyword's filters see this one; an earlier keyword's never do
-            if (node.Lines.FirstOrDefault(l => l.Rule.Filter.Matches(run.Current, _modlist) == true) is { } line)
+            if (FirstMatching(index.Matches[position], run.Current) is var matched and >= 0)
             {
+                var line = node.Lines[matched];
                 run.Apply(line.Rule.Changes, line.Rule.Source!);
-                candidates.UnionWith(index.Holding(KidIndex.Key(node.Keyword)).Where(p => p > position));
-                if ((node.Keyword.EditorId ?? _modlist.KeywordEditorId(node.Keyword.Form!.Value)) is { } added)
+                candidates.UnionWith(index.Holding(index.Keys[position]).Where(p => p > position));
+                if (index.Texts[position] is { } added)
                 {
-                    candidates.UnionWith(index.HoldingText(KidText.Lower(added)).Where(p => p > position));
+                    candidates.UnionWith(index.HoldingText(added).Where(p => p > position));
                 }
             }
         }
         return [.. run.Edits()];
     }
 
-    // what partial strings search: the editor ID where the game keeps it, the name, each keyword's editor ID, lowercased
-    private IEnumerable<string> Texts(IRecordContext record)
+    private static int FirstMatching(RecordMatch[] lines, EffectiveContext record)
     {
-        if (record.EditorId is { } editorId && (_tweaks || record.RecordType == "Race"))
+        for (var i = 0; i < lines.Length; i++)
         {
-            yield return KidText.Lower(editorId);
-        }
-        if (record.Name is { } name)
-        {
-            yield return KidText.Lower(name);
-        }
-        foreach (var keyword in record.Keywords)
-        {
-            if (_modlist.KeywordEditorId(keyword) is { } id)
+            if (lines[i](record) == true)
             {
-                yield return KidText.Lower(id);
+                return i;
             }
         }
+        return -1;
     }
 
-    private static bool Holds(IRecordContext record, KidKeyword keyword) =>
+    private static bool Holds(EffectiveContext record, KidKeyword keyword) =>
         keyword.Form is { } form ? record.Keywords.Contains(form) : record.HasKeyword(keyword.EditorId!);
-
-    // what the index finds a record's lines by: the form, its keywords and its effect's, its lowercase editor ID and name, its plugin
-    private IEnumerable<string> Keys(IRecordContext record)
-    {
-        yield return $"f:{record.FormKey}";
-        foreach (var keyword in record.Keywords.Concat(record.EffectKeywords ?? new HashSet<Mutagen.Bethesda.Plugins.FormKey>()))
-        {
-            yield return $"f:{keyword}";
-        }
-        if (record.EditorId is { } editorId && (_tweaks || record.RecordType == "Race"))
-        {
-            yield return "t:" + KidText.Lower(editorId);
-        }
-        if (record.Name is { } name)
-        {
-            yield return "t:" + KidText.Lower(name);
-        }
-        yield return "p:" + KidText.Lower(record.FormKey.ModKey.FileName.String);
-    }
 }

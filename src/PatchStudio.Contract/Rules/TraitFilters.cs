@@ -12,8 +12,10 @@ namespace PatchStudio.Contract.Rules;
 public sealed record InRange(RecordField Field, double? Min, double? Max) : RuleFilter
 {
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) =>
-        record.Field(Field) is { } value && (Min is null || value >= Min) && (Max is null || value <= Max);
+    public override RecordMatch Compile(IModlistContext modlist) =>
+        record => record.Field(Field) is { } value && (Min is null || value >= Min) && (Max is null || value <= Max);
+
+    internal override int Cost() => FilterCost.Lookup;
 }
 
 /// <summary>A trait of the record has a value; a record without the trait never does.</summary>
@@ -22,7 +24,9 @@ public sealed record InRange(RecordField Field, double? Min, double? Max) : Rule
 public sealed record TraitIs(RecordTrait Trait, string Value) : RuleFilter
 {
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) => record.Trait(Trait) == Value;
+    public override RecordMatch Compile(IModlistContext modlist) => record => record.Trait(Trait) == Value;
+
+    internal override int Cost() => FilterCost.Derived;
 }
 
 /// <summary>The record takes a biped slot; a record without slots never does.</summary>
@@ -30,5 +34,7 @@ public sealed record TraitIs(RecordTrait Trait, string Value) : RuleFilter
 public sealed record HasBipedSlot(int Slot) : RuleFilter
 {
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) => record.BipedSlots?.Contains(Slot) == true;
+    public override RecordMatch Compile(IModlistContext modlist) => record => record.BipedSlots?.Contains(Slot) == true;
+
+    internal override int Cost() => FilterCost.Lookup;
 }

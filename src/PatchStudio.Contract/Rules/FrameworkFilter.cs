@@ -10,5 +10,9 @@ namespace PatchStudio.Contract.Rules;
 public sealed record FrameworkFilter(string Framework, string Key, string Value) : RuleFilter
 {
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) => null;
+    public override RecordMatch Compile(IModlistContext modlist) => static _ => null;
+
+    internal override int Cost() => FilterCost.Undecided;
+
+    internal override (bool True, bool False) Outcomes() => (false, false);
 }

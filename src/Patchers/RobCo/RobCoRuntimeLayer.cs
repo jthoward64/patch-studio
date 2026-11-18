@@ -12,11 +12,16 @@ public sealed class RobCoRuntimeLayer : IRuntimeLayer
 {
     private readonly RobCoRules _rules;
     private readonly IModlistContext _modlist;
+    private readonly Dictionary<string, CompiledRule[]> _byType;
 
     internal RobCoRuntimeLayer(RobCoRules rules, IModlistContext modlist)
     {
         _rules = rules;
         _modlist = modlist;
+        // each type's rules in folder order, as the folders apply one after another; one that can never match changes nothing
+        _byType = rules.ByFolder.SelectMany(f => f.Folder.RecordTypes.Distinct().Select(t => (Type: t, f.Rules)))
+            .GroupBy(f => f.Type, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.SelectMany(f => f.Rules).Where(r => r.Filter.CanMatch).Select(r => CompiledRule.Of(r, modlist)).ToArray(), StringComparer.Ordinal);
         var slots = rules.ByFolder.SelectMany(f => f.Rules).SelectMany(r => r.Changes).Any(c => c is AddBipedSlot or RemoveBipedSlot);
         Info = new(
             "RobCo Patcher",
@@ -32,13 +37,14 @@ public sealed class RobCoRuntimeLayer : IRuntimeLayer
     // each line applies to every record before the next, so a keyword one line adds counts for the lines after it
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
     {
-        var run = new RuleRun(record, _modlist);
-        foreach (var (folder, rules) in _rules.ByFolder.Where(f => f.Folder.RecordTypes.Contains(record.RecordType)))
+        if (!_byType.TryGetValue(record.RecordType, out var rules))
         {
-            foreach (var rule in rules)
-            {
-                run.Apply(rule);
-            }
+            return [];
+        }
+        var run = new RuleRun(record, _modlist);
+        foreach (var rule in rules)
+        {
+            run.Apply(rule);
         }
         return [.. run.Edits()];
     }

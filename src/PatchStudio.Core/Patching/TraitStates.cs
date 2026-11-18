@@ -104,6 +104,6 @@ public static class TraitStates
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
         // runtime layers evaluate each record on its own, so large selections spread across cores
-        return [.. records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, baseline(r).Select(e => e.Edit).Concat(edits[r.FormKey])), modlist))];
+        return [.. records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => (IRecordContext)EffectiveContext.Of(r, baseline(r).Select(e => e.Edit).Concat(edits[r.FormKey]), modlist))];
     }
 }

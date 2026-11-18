@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using System.Reflection;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -11,8 +12,12 @@ namespace PatchStudio.Core.Records;
 
 public static class RecordKinds
 {
-    /// <returns>Every record type a plugin of the game can list, by name, except placed references.</returns>
-    public static IReadOnlyList<RecordKind> For(GameRelease release)
+    private static readonly ConcurrentDictionary<GameRelease, Lazy<IReadOnlyList<RecordKind>>> Known = new();
+
+    /// <returns>Every record type a plugin of the game can list, by name, except placed references; worked out once per game.</returns>
+    public static IReadOnlyList<RecordKind> For(GameRelease release) => Known.GetOrAdd(release, r => new(() => List(r))).Value;
+
+    private static IReadOnlyList<RecordKind> List(GameRelease release)
     {
         var placed = Placed(release.ToCategory());
         var empty = ModFactory.Activator(ModKey.FromFileName("Empty.esp"), release);

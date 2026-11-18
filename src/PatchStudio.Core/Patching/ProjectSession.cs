@@ -39,6 +39,19 @@ public sealed class ProjectSession
     private IReadOnlyDictionary<FormKey, ResolvedRecord> _created = new Dictionary<FormKey, ResolvedRecord>();
     private List<string> _createProblems = [];
 
+    /// <summary>Loads the modlist's data and opens the project on it.</summary>
+    /// <param name="source">The modlist's data folder.</param>
+    /// <param name="project">The project as saved.</param>
+    /// <param name="patchers">The installed patchers.</param>
+    /// <param name="progress">Told each step as it starts.</param>
+    /// <param name="options">Whether there is coverage and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
+    public static ProjectSession Open(DataSource source, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null)
+    {
+        // Mutagen's first mod of a game takes a second to set up, which needs nothing from the data
+        _ = Task.Run(() => RecordKinds.For(source.Release));
+        return new ProjectSession(GameData.Load(source, progress), project, patchers, progress, options);
+    }
+
     /// <param name="data">The modlist's data.</param>
     /// <param name="project">The project as saved.</param>
     /// <param name="patchers">The installed patchers.</param>

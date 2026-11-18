@@ -18,7 +18,6 @@ using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Inspection;
-using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -85,7 +84,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                     Opening = stage;
                 }
             });
-            _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source, progress), project, patchers, progress, options));
+            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options));
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(ReadAsync, SameMeshesAsync, OutfitsAsync, SlotsAsync, BipedSlotNames.For(game), BipedSlotGroups.For(game), RacesAsync, StacksAsync, step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);

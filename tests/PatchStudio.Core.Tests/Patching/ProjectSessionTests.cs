@@ -413,6 +413,30 @@ public sealed class ProjectSessionTests
         Should.Throw<ArgumentException>(() => flm.Records!.All("Weapon").ToList());
     }
 
+    [Fact]
+    public void ALayerReadingAcrossRecordsIsHandedTheSameObjectForARecordUntilItsEditsChange()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var chosen = new KeywordForm(master.Keywords.AddNew("Chosen").FormKey);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        var helmet = master.Armors.AddNew("Helmet");
+        master.FormLists.AddNew("List");
+        var reader = new FakeLayer(_ => [], typeof(AddToFormList)) { Reads = new HashSet<string> { "Armor" } };
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [reader]));
+        Dictionary<FormKey, IRecordContext> Read() => reader.Records!.All("Armor").ToDictionary(r => r.FormKey);
+        var before = Read();
+        var version = reader.Records!.Version;
+
+        Read()[cuirass.FormKey].ShouldBeSameAs(before[cuirass.FormKey]);
+        session.Do([new AddRule(new Edit(helmet.FormKey, new AddKeyword(chosen)))]);
+        reader.Records.Version.ShouldNotBe(version);
+        var after = Read();
+        after[cuirass.FormKey].ShouldBeSameAs(before[cuirass.FormKey]);
+        after[helmet.FormKey].ShouldNotBeSameAs(before[helmet.FormKey]);
+        after[helmet.FormKey].Keywords.ShouldContain(chosen.FormKey);
+    }
+
     private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher)
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";

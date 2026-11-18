@@ -16,7 +16,7 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
 {
     private readonly FlmConfig _config;
     private readonly IModlistContext _modlist;
-    private readonly Lazy<(FlmCollections Collections, IReadOnlyList<Rule> Rules)> _resolved;
+    private readonly Lazy<(FlmMembership Membership, IReadOnlyList<Rule> Rules)> _resolved;
     private readonly Lock _gate = new();
     private IRuntimeRecords? _records;
     private (long Version, IReadOnlyDictionary<FormKey, RuntimeEdit[]> Added)? _added;
@@ -45,10 +45,10 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record) =>
         record.RecordType == "FormList" && _config.Entries.Count > 0 && Added().TryGetValue(record.FormKey, out var added) ? added : [];
 
-    private static (FlmCollections, IReadOnlyList<Rule>) Resolve(FlmConfig config, IModlistContext modlist)
+    private static (FlmMembership, IReadOnlyList<Rule>) Resolve(FlmConfig config, IModlistContext modlist)
     {
         var collections = FlmCollections.Resolve(config.Collections, modlist);
-        return (collections, FlmRules.Resolve(config, collections, modlist));
+        return (new FlmMembership(collections), FlmRules.Resolve(config, collections, modlist));
     }
 
     // worked out again when any record's Edits change, since collections' members may then differ
@@ -59,8 +59,8 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
         {
             if (_added is not { } cached || cached.Version != version)
             {
-                var (collections, rules) = _resolved.Value;
-                var members = _records is null ? new Dictionary<string, IReadOnlyList<FormKey>>() : collections.Members(_records);
+                var (membership, rules) = _resolved.Value;
+                var members = _records is null ? new Dictionary<string, IReadOnlyList<FormKey>>() : membership.Members(_records);
                 _added = cached = (version, FlmSimulation.Run(rules, _modlist, members));
             }
             return cached.Added;

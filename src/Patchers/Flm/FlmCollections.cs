@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
@@ -41,27 +40,28 @@ internal sealed class FlmCollections
         return resolved;
     }
 
-    /// <summary>Each stored collection's members among every record of the scanned types, in FLM's order.</summary>
-    /// <param name="records">The records as the frameworks before FLM leave them.</param>
-    public IReadOnlyDictionary<string, IReadOnlyList<FormKey>> Members(IRuntimeRecords records)
+    /// <summary>The names of the stored collections, in the order <see cref="Match"/> gives their indexes.</summary>
+    public IReadOnlyList<string> Names => [.. _keywords.Keys];
+
+    /// <summary>The indexes in <see cref="Names"/> of the collections the record belongs to.</summary>
+    public int[] Match(IRecordContext record)
     {
-        var members = _keywords.Keys.ToDictionary(n => n, _ => new List<FormKey>(), StringComparer.Ordinal);
-        foreach (var record in Scanned.SelectMany(records.All))
+        // a record without keywords is never a member, even of a collection that only excludes
+        if (record.Keywords.Count == 0 && (record is not EffectiveContext effective || effective.KeywordRefs.Count == 0))
         {
-            // a record without keywords is never a member, even of a collection that only excludes
-            if (record.Keywords.Count == 0 && (record is not EffectiveContext effective || effective.KeywordRefs.Count == 0))
-            {
-                continue;
-            }
-            foreach (var (name, (required, excluded)) in _keywords)
-            {
-                if (required.All(k => Holds(record, k)) && !excluded.Any(k => Holds(record, k)))
-                {
-                    members[name].Add(record.FormKey);
-                }
-            }
+            return [];
         }
-        return members.ToDictionary(m => m.Key, IReadOnlyList<FormKey> (m) => m.Value, StringComparer.Ordinal);
+        List<int>? hits = null;
+        var index = 0;
+        foreach (var (required, excluded) in _keywords.Values)
+        {
+            if (required.All(k => Holds(record, k)) && !excluded.Any(k => Holds(record, k)))
+            {
+                (hits ??= []).Add(index);
+            }
+            index++;
+        }
+        return hits is null ? [] : [.. hits];
     }
 
     // keywords are added as read; one not found drops every keyword stored under the name, an earlier line's too

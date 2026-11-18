@@ -24,7 +24,7 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
 
     /// <summary>Each line's rules in the order FLM applies them: pair and vanilla list keys first, then FormList lines.</summary>
     /// <remarks>A pair is two rules, one per list, each addition naming the other half; a collection's members are a
-    /// <see cref="FrameworkAction"/> naming it, its members worked out by <see cref="FlmCollections.Members"/>.</remarks>
+    /// <see cref="FrameworkAction"/> naming it, its members worked out by <see cref="FlmMembership.Members"/>.</remarks>
     public static IReadOnlyList<Rule> Resolve(FlmConfig config, FlmCollections collections, IModlistContext modlist) => new FlmRules(config, collections, modlist).Resolve();
 
     private List<Rule> Resolve()

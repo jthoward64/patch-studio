@@ -1,0 +1,128 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Import;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Reading;
+
+namespace PatchStudio.Core.Records;
+
+/// <summary>The load order's placed objects and NPCs by the base object they place, read from every active plugin's cells once.</summary>
+/// <remarks>Millions of references, so each form is kept as an index into a table of plugins and an ID rather than a <see cref="FormKey"/>.</remarks>
+public sealed class ReferenceIndex
+{
+    private readonly ModKey[] _mods;
+    private readonly ModKey[] _plugins;
+    private readonly Entry[] _entries;
+    private readonly Dictionary<Key, int[]> _byBase;
+    private readonly Dictionary<int, short[]> _overridden;
+
+    private ReferenceIndex(ModKey[] mods, ModKey[] plugins, Entry[] entries, Dictionary<Key, int[]> byBase, Dictionary<int, short[]> overridden, IReadOnlyList<UnreadablePlugin> unreadable) =>
+        (_mods, _plugins, _entries, _byBase, _overridden, Unreadable) = (mods, plugins, entries, byBase, overridden, unreadable);
+
+    /// <summary>Active plugins whose references could not be read; their references are missing.</summary>
+    public IReadOnlyList<UnreadablePlugin> Unreadable { get; }
+
+    public int Count => _entries.Length;
+
+    /// <summary>The references that place a base object.</summary>
+    public IReadOnlyList<IndexedReference> Of(FormKey baseObject) =>
+        Key.Of(baseObject, _mods) is { } key && _byBase.TryGetValue(key, out var found) ? [.. found.Select(Reference)] : [];
+
+    public IndexedReference? Find(FormKey reference)
+    {
+        if (Key.Of(reference, _mods) is not { } key)
+        {
+            return null;
+        }
+        var at = Array.BinarySearch(_entries, new Entry(key, default, default, 0, 0));
+        return at >= 0 ? Reference(at) : null;
+    }
+
+    public static ReferenceIndex Build(GameData data)
+    {
+        var reader = new PluginReader(data);
+        var records = RecordReaders.For(data.Source.Release);
+        var plugins = data.LoadOrder.Active.Select(p => p.ModKey).ToArray();
+        var perPlugin = new IReadOnlyList<PlacedReference>?[plugins.Length];
+        var errors = new Exception?[plugins.Length];
+        Parallel.For(0, plugins.Length, i => perPlugin[i] = Untrusted.Try(() => Read(reader, records, plugins[i]), out errors[i]));
+
+        var table = new Dictionary<ModKey, int>();
+        int Mod(ModKey mod) => table.TryGetValue(mod, out var index) ? index : table[mod] = table.Count;
+        var placed = new List<Entry>(perPlugin.Sum(p => p?.Count ?? 0));
+        for (short plugin = 0; plugin < plugins.Length; plugin++)
+        {
+            foreach (var reference in perPlugin[plugin] ?? [])
+            {
+                placed.Add(new Entry(
+                    new Key(Mod(reference.Reference.ModKey), reference.Reference.ID),
+                    new Key(Mod(reference.Base.ModKey), reference.Base.ID),
+                    new Key(Mod(reference.Cell.ModKey), reference.Cell.ID),
+                    plugin,
+                    reference.Kind == PlacedKinds.Npc ? (byte)1 : (byte)0));
+            }
+            perPlugin[plugin] = null;
+        }
+        // stable, so a reference's entries stay in load order and the last one wins
+        var sorted = placed.Index().OrderBy(e => e.Item).ThenBy(e => e.Index).Select(e => e.Item).ToArray();
+        placed.Clear();
+        var winners = new List<Entry>(sorted.Length);
+        var overridden = new Dictionary<int, short[]>();
+        for (var start = 0; start < sorted.Length;)
+        {
+            var end = start + 1;
+            while (end < sorted.Length && sorted[end].Reference.Equals(sorted[start].Reference))
+            {
+                end++;
+            }
+            if (end - start > 1)
+            {
+                overridden[winners.Count] = [.. sorted[start..end].Select(e => e.Winner)];
+            }
+            winners.Add(sorted[end - 1]);
+            start = end;
+        }
+        var entries = winners.ToArray();
+        var byBase = entries.Index().GroupBy(e => e.Item.Base, e => e.Index).ToDictionary(g => g.Key, g => g.ToArray());
+        var mods = new ModKey[table.Count];
+        foreach (var (mod, index) in table)
+        {
+            mods[index] = mod;
+        }
+        return new ReferenceIndex(mods, plugins, entries, byBase, overridden,
+            [.. plugins.Zip(errors).Where(p => p.Second is not null).Select(p => new UnreadablePlugin(p.First, p.Second!))]);
+    }
+
+    private static List<PlacedReference> Read(PluginReader reader, IRecordReader records, ModKey plugin)
+    {
+        using var mod = reader.Open(plugin);
+        return [.. records.PlacedReferences(mod)];
+    }
+
+    private IndexedReference Reference(int index)
+    {
+        var entry = _entries[index];
+        return new IndexedReference(
+            entry.Reference.FormKey(_mods), entry.Base.FormKey(_mods), entry.Cell.FormKey(_mods),
+            entry.Kind == 1 ? PlacedKinds.Npc : PlacedKinds.ObjectReference,
+            _overridden.TryGetValue(index, out var plugins) ? [.. plugins.Select(p => _plugins[p])] : [_plugins[entry.Winner]]);
+    }
+
+    // a form as its plugin's place in the index's table and its ID
+    private readonly record struct Key(int Mod, uint Id) : IComparable<Key>
+    {
+        public static Key? Of(FormKey form, ModKey[] mods) => Array.IndexOf(mods, form.ModKey) is var mod and >= 0 ? new Key(mod, form.ID) : null;
+
+        public FormKey FormKey(ModKey[] mods) => new(mods[Mod], Id);
+
+        public int CompareTo(Key other) => Mod != other.Mod ? Mod.CompareTo(other.Mod) : Id.CompareTo(other.Id);
+    }
+
+    // ordered by reference alone
+    private readonly record struct Entry(Key Reference, Key Base, Key Cell, short Winner, byte Kind) : IComparable<Entry>
+    {
+        public int CompareTo(Entry other) => Reference.CompareTo(other.Reference);
+    }
+}

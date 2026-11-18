@@ -28,7 +28,7 @@ internal static class RobCoLinks
         {
             return [];
         }
-        return line.Modlist.IsRecordType(form, RecordLinks.Takes(link)) switch
+        return (RecordLinks.Takes(link) is { } type ? line.Modlist.IsRecordType(form, type) : null) switch
         {
             null => line.UnmodelledActions(key),
             false => [],

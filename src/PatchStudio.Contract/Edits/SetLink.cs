@@ -43,6 +43,9 @@ public enum RecordLink
 
     /// <summary>The workbench keyword a recipe is crafted at.</summary>
     WorkbenchKeyword,
+
+    /// <summary>The base object a placed reference places.</summary>
+    BaseObject,
 }
 
 /// <summary>Sets a field holding one form.</summary>

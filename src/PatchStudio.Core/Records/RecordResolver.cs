@@ -9,10 +9,12 @@ using PatchStudio.Core.Modlists;
 namespace PatchStudio.Core.Records;
 
 /// <summary>Finds any record's winner by FormKey, cataloguing record types only as far as needed.</summary>
+/// <remarks>Placed references are found through a <see cref="ReferenceIndex"/>, never catalogued.</remarks>
 public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kinds)
 {
     private readonly ConcurrentDictionary<RecordKind, Lazy<RecordCatalog>> _catalogs = [];
     private readonly RecordStore _store = new(data);
+    private readonly Lazy<Task<ReferenceIndex>> _references = new(() => Task.Run(() => ReferenceIndex.Build(data)));
 
     // a record exists only while the plugin that creates it is active
     private readonly Lazy<HashSet<ModKey>> _active = new(() => [.. data.LoadOrder.Active.Select(p => p.ModKey)]);
@@ -21,13 +23,21 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
 
     public IReadOnlyList<RecordKind> Kinds => kinds;
 
+    /// <summary>The placed reference types, which <see cref="Kinds"/> leaves out.</summary>
+    public IReadOnlyList<RecordKind> PlacedKinds { get; } = PatchStudio.Core.Records.PlacedKinds.For(data.Source.Release);
+
+    /// <summary>The placed references by base object, read in the background the first time they are asked for.</summary>
+    public Task<ReferenceIndex> ReferencesAsync() => _references.Value;
+
     /// <summary>The catalog for a record type, read once.</summary>
     public RecordCatalog Catalog(RecordKind kind) =>
         _catalogs.GetOrAdd(kind, k => new Lazy<RecordCatalog>(() => RecordCatalog.Read(data, k))).Value;
 
     /// <summary>Whether a form is a winning record of a type; null for a type the game does not list.</summary>
     public bool? IsRecordType(FormKey form, string recordType) =>
-        kinds.FirstOrDefault(k => k.Name == recordType) is { } kind ? Catalog(kind).Find(form) is not null : null;
+        kinds.FirstOrDefault(k => k.Name == recordType) is { } kind ? Catalog(kind).Find(form) is not null
+        : PlacedKinds.Any(k => k.Name == recordType) ? ReferencesAsync().Result.Find(form)?.Kind == recordType
+        : null;
 
     /// <summary>The winning records of a type.</summary>
     public IReadOnlyDictionary<FormKey, IMajorRecordGetter> Records(RecordKind kind, IEnumerable<RecordSummary> records) =>
@@ -36,7 +46,47 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     /// <param name="keys">The records wanted.</param>
     /// <param name="likely">Types to look in first, after those already catalogued.</param>
     /// <returns>Every record found, with its type; one in no active plugin is left out.</returns>
-    public IReadOnlyDictionary<FormKey, ResolvedRecord> Resolve(IEnumerable<FormKey> keys, IEnumerable<RecordKind> likely) => Search(keys, SearchOrder(likely));
+    /// <remarks>
+    /// Searches the types already catalogued and the likely ones, then every other type and placed references: placed references first once
+    /// they have been read, last otherwise, so a project without them never reads them.
+    /// </remarks>
+    public IReadOnlyDictionary<FormKey, ResolvedRecord> Resolve(IEnumerable<FormKey> keys, IEnumerable<RecordKind> likely)
+    {
+        var first = kinds.Where(_catalogs.ContainsKey).Concat(likely).Distinct().ToList();
+        var found = Search(keys, first);
+        Func<IEnumerable<FormKey>, IReadOnlyDictionary<FormKey, ResolvedRecord>>[] rest = _references.IsValueCreated
+            ? [Placed, k => Search(k, kinds.Except(first))]
+            : [k => Search(k, kinds.Except(first)), Placed];
+        foreach (var stage in rest)
+        {
+            var missing = keys.Where(k => !found.ContainsKey(k)).ToList();
+            if (missing.Count == 0)
+            {
+                break;
+            }
+            foreach (var (key, record) in stage(missing))
+            {
+                found[key] = record;
+            }
+        }
+        return found;
+    }
+
+    /// <summary>The placed references' winning records; one in no active plugin, or not placed, is left out.</summary>
+    public IReadOnlyDictionary<FormKey, ResolvedRecord> Placed(IEnumerable<FormKey> keys)
+    {
+        var index = ReferencesAsync().Result;
+        var found = new Dictionary<FormKey, ResolvedRecord>();
+        foreach (var group in keys.Where(k => _active.Value.Contains(k.ModKey)).Select(index.Find).OfType<IndexedReference>().GroupBy(r => r.Kind))
+        {
+            var kind = PlacedKinds.Single(k => k.Name == group.Key);
+            foreach (var (key, record) in _store.Get(kind, [.. group.Select(r => r.Summary)]))
+            {
+                found[key] = new ResolvedRecord(kind, record, group.First(r => r.Reference == key).Overrides[^1]);
+            }
+        }
+        return found;
+    }
 
     /// <summary>As <see cref="Resolve"/>, looking only among the given types: a record of another type is left out rather than searched for.</summary>
     /// <param name="keys">The records wanted.</param>
@@ -69,8 +119,6 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
         return found;
     }
 
-    private IEnumerable<RecordKind> SearchOrder(IEnumerable<RecordKind> likely) =>
-        kinds.Where(_catalogs.ContainsKey).Concat(likely).Concat(kinds).Distinct();
 }
 
 /// <param name="Kind">The record's type.</param>

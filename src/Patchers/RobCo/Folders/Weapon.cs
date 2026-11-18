@@ -61,7 +61,7 @@ internal sealed class Weapon : RobCoFolder
     // object_weapons.cpp:1121-1133: each entry that is ammunition is assigned in turn, so the last one wins
     private static IEnumerable<Change> Ammo(RobCoLineReader line)
     {
-        var entries = line.Forms("setNewAmmo").Select(f => (Form: f, IsAmmo: line.Modlist.IsRecordType(f, RecordLinks.Takes(RecordLink.Ammo)))).ToList();
+        var entries = line.Forms("setNewAmmo").Select(f => (Form: f, IsAmmo: line.Modlist.IsRecordType(f, RecordLinks.Takes(RecordLink.Ammo)!))).ToList();
         if (entries.Any(e => e.IsAmmo is null))
         {
             return line.UnmodelledActions("setNewAmmo");

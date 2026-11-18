@@ -397,7 +397,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         var session = Session!;
         var kind = Records?.Kind;
-        var locations = session.Records.Kinds.Single(k => k.Name == RecordLinks.Takes(RecordLink.Location));
+        var locations = session.Records.Kinds.Single(k => k.Name == RecordLinks.Takes(RecordLink.Location)!);
         var asked = new NewLocationViewModel(await Task.Run(() => session.Catalog(locations).Records).ConfigureAwait(true), cells.Count);
         if (!await AskNewLocation.Handle(asked).ConfigureAwait(true))
         {

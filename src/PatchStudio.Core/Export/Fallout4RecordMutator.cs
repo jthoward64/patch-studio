@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Export;
 
@@ -100,10 +101,20 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         }
     }
 
-    public bool CanSetFlag(IMajorRecordGetter record, RecordFlagKind flag) => record is ICellGetter && Enum.TryParse<Cell.Flag>(flag.ToString(), out _);
+    public bool CanSetFlag(IMajorRecordGetter record, RecordFlagKind flag) => (record, flag) switch
+    {
+        (IPlacedObjectGetter or IPlacedNpcGetter, RecordFlagKind.InitiallyDisabled) => true,
+        (ICellGetter, _) => Enum.TryParse<Cell.Flag>(flag.ToString(), out _),
+        _ => false,
+    };
 
     public void SetFlag(IMajorRecord record, RecordFlagKind flag, bool on)
     {
+        if (record is IPlacedObject or IPlacedNpc && flag == RecordFlagKind.InitiallyDisabled)
+        {
+            record.MajorRecordFlagsRaw = on ? record.MajorRecordFlagsRaw | PlacedFlags.InitiallyDisabled : record.MajorRecordFlagsRaw & ~PlacedFlags.InitiallyDisabled;
+            return;
+        }
         if (record is not ICell cell || !Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit))
         {
             throw new ArgumentException($"{record.GetType().Name} has no {flag}", nameof(flag));
@@ -128,6 +139,7 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
 
     public bool CanSetLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
+        (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject) => true,
         (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) => true,
         (ILocationGetter, RecordLink.ParentLocation) => true,
         (IWeaponGetter, RecordLink.Ammo or RecordLink.InstanceNamingRule) => true,
@@ -141,6 +153,12 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     {
         switch (record, link)
         {
+            case (IPlacedObject placed, RecordLink.BaseObject):
+                placed.Base.SetTo(value);
+                break;
+            case (IPlacedNpc placed, RecordLink.BaseObject):
+                placed.Base.SetTo(value);
+                break;
             case (ICell cell, RecordLink.Location):
                 cell.Location.SetTo(value);
                 break;

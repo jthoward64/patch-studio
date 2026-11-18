@@ -190,6 +190,13 @@ public sealed class ProjectSession
         return Records.Catalog(kind).With([.. created.Select(r => new RecordSummary(r.Record.FormKey, r.Record.EditorID, names[r.Record.FormKey].LastOrDefault(), [r.Plugin]))]);
     }
 
+    /// <summary>The placed references of base objects; the first call reads every active plugin's references.</summary>
+    public async Task<IReadOnlyList<IndexedReference>> ReferencesOf(IReadOnlyCollection<FormKey> bases)
+    {
+        var index = await Records.ReferencesAsync().ConfigureAwait(false);
+        return [.. bases.SelectMany(index.Of)];
+    }
+
     /// <summary>Contexts for records of one type, as Traits see them.</summary>
     public IReadOnlyList<IRecordContext> Contexts(RecordKind kind, IEnumerable<RecordSummary> records)
     {

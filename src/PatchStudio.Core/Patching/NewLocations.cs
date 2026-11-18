@@ -25,7 +25,7 @@ public static class NewLocations
         var assign = ManualEdits.SetLink(cells, replay, RecordLink.Location, location, writers);
         return new ManualEditStep(
         [
-            new CreateRecord(RecordLinks.Takes(RecordLink.Location), location, editorId),
+            new CreateRecord(RecordLinks.Takes(RecordLink.Location)!, location, editorId),
             .. name is null ? [] : new[] { new AddRule(new Edit(location, new SetName(name))) },
             .. parent is { } above ? [new AddRule(new Edit(location, new SetLink(RecordLink.ParentLocation, above)))] : Array.Empty<ProjectAction>(),
             .. assign.Actions,

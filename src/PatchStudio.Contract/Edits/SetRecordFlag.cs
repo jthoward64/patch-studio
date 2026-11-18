@@ -38,6 +38,9 @@ public enum RecordFlagKind
 
     /// <summary>Followers cannot travel into a Fallout 4 cell.</summary>
     PlayerFollowersCannotTravelHere,
+
+    /// <summary>A placed reference starts disabled.</summary>
+    InitiallyDisabled,
 }
 
 /// <summary>Turns a flag on or off.</summary>

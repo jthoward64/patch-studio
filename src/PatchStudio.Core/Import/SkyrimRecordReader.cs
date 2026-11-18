@@ -47,6 +47,8 @@ internal sealed class SkyrimRecordReader : IRecordReader
     public FormKey? Link(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
         (ICellGetter cell, RecordLink.Location) => cell.Location.FormKeyNullable,
+        (IPlacedObjectGetter placed, RecordLink.BaseObject) => placed.Base.FormKeyNullable,
+        (IPlacedNpcGetter placed, RecordLink.BaseObject) => placed.Base.FormKeyNullable,
         (ICellGetter cell, RecordLink.LightingTemplate) => cell.LightingTemplate.FormKeyNullable,
         (ICellGetter cell, RecordLink.ImageSpace) => cell.ImageSpace.FormKeyNullable,
         (ICellGetter cell, RecordLink.Music) => cell.Music.FormKeyNullable,
@@ -59,14 +61,39 @@ internal sealed class SkyrimRecordReader : IRecordReader
     };
 
     // a flag is a cell's when Mutagen's cell flags name it
-    public bool? Flag(IMajorRecordGetter record, RecordFlagKind flag) =>
-        record is ICellGetter cell && Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit) ? cell.Flags.HasFlag(bit) : null;
+    public bool? Flag(IMajorRecordGetter record, RecordFlagKind flag) => (record, flag) switch
+    {
+        (IPlacedObjectGetter or IPlacedNpcGetter, RecordFlagKind.InitiallyDisabled) => (record.MajorRecordFlagsRaw & PlacedFlags.InitiallyDisabled) != 0,
+        (ICellGetter cell, _) when Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit) => cell.Flags.HasFlag(bit),
+        _ => null,
+    };
+
+    public IEnumerable<PlacedReference> PlacedReferences(IModGetter mod)
+    {
+        foreach (var cell in mod.EnumerateMajorRecords<ICellGetter>())
+        {
+            foreach (var placed in cell.Persistent.Concat(cell.Temporary))
+            {
+                switch (placed)
+                {
+                    case IPlacedObjectGetter reference:
+                        yield return new PlacedReference(reference.FormKey, reference.Base.FormKey, cell.FormKey, PlacedKinds.ObjectReference);
+                        break;
+                    case IPlacedNpcGetter reference:
+                        yield return new PlacedReference(reference.FormKey, reference.Base.FormKey, cell.FormKey, PlacedKinds.Npc);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+    }
 
     public IReadOnlySet<FormKey>? AttachParentSlots(IMajorRecordGetter record) => null;
 
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
-        (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
+        (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject) or (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
         _ => false,
     };
 

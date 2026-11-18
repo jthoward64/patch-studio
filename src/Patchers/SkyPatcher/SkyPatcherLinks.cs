@@ -34,7 +34,7 @@ internal static class SkyPatcherLinks
         {
             return [];
         }
-        return line.Modlist.IsRecordType(form, RecordLinks.Takes(link)) switch
+        return (RecordLinks.Takes(link) is { } type ? line.Modlist.IsRecordType(form, type) : null) switch
         {
             true => [new SetLink(link, form)],
             false => [],

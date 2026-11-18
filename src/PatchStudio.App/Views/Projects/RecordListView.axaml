@@ -62,6 +62,31 @@ SPDX-License-Identifier: GPL-3.0-only
       <ContentControl Name="InlineFilters">
       <!-- choices, then switches; each a line of its own -->
       <StackPanel Name="FilterPanel" Spacing="{StaticResource ToolbarSpacing}">
+        <!-- the switches look like the choices beside them; one turned on is tinted -->
+        <StackPanel.Styles>
+          <Style Selector=":is(Button)">
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="BorderThickness" Value="1" />
+          </Style>
+          <Style Selector=":is(Button) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+            <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorBackground}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+          </Style>
+          <Style Selector=":is(Button):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorPointeroverBackground}" />
+          </Style>
+          <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+          </Style>
+          <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLightPointerover}" />
+          </Style>
+          <Style Selector=":is(Button):disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource ButtonDefaultDisabledForeground}" />
+          </Style>
+        </StackPanel.Styles>
       <WrapPanel Name="FilterDropdowns" ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
         <c:SearchComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" Width="140"
                           TextSearch.TextBinding="{Binding Label, DataType=vm:PluginChoice}"

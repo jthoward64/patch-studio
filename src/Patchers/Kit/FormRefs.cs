@@ -24,6 +24,24 @@ public static class FormRefs
         editorId.Length > 0 && !editorId.Any(c => c is '|' or ',' or '~' || char.IsWhiteSpace(c))
         && !editorId.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>A <c>Plugin|hex</c> form of an active plugin, the hex read by <c>std::stoul(text, …, 16)</c>; null otherwise.</summary>
+    /// <param name="reference">The text.</param>
+    /// <param name="modlist">Finds the plugin.</param>
+    /// <param name="whole">Whether the hex must take the rest of the text, as RobCo Patcher checks; SkyPatcher ignores what follows.</param>
+    /// <remarks>Masked to 24 bits, or 12 for a light plugin, so a load-order prefix in the hex is ignored.</remarks>
+    public static FormKey? PipeHex(string reference, IModlistContext modlist, bool whole)
+    {
+        var bar = reference.IndexOf('|', StringComparison.Ordinal);
+        if (bar < 0
+            || modlist.ActivePlugin(reference[..bar]) is not { } plugin
+            || CNumbers.Stoul(reference[(bar + 1)..], 16) is not { Value: { } value } number
+            || (whole && !number.Whole))
+        {
+            return null;
+        }
+        return new FormKey(plugin, (uint)value & (plugin.Type == ModType.Light ? 0xFFFu : 0xFFFFFFu));
+    }
+
     /// <summary>A keyword as a config line names it: a loaded one by editor ID where no other keyword shares it, else by ID; a runtime one by editor ID.</summary>
     public static string KeywordText(IModlistContext modlist, KeywordRef keyword) => keyword switch
     {

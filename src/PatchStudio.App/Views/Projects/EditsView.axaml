@@ -9,21 +9,33 @@ SPDX-License-Identifier: GPL-3.0-only
              x:Class="PatchStudio.Views.Projects.EditsView"
              x:DataType="vm:EditsViewModel">
   <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Classes="warning" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
     <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
-    <DataGrid Name="Rows" ItemsSource="{Binding Rows}" SelectionMode="Extended" IsReadOnly="True" CanUserResizeColumns="True" CanUserSortColumns="True"
-              SelectionChanged="SelectionChanged" KeyDown="RowsKeyDown">
+    <DataGrid Name="Rows" ItemsSource="{Binding Rows}" SelectionMode="Extended" CanUserResizeColumns="True" CanUserSortColumns="True"
+              SelectionChanged="SelectionChanged" KeyDown="RowsKeyDown" DoubleTapped="RowDoubleTapped" BeginningEdit="RowBeginningEdit" CellEditEnding="RowCellEditEnding">
       <DataGrid.ContextFlyout>
         <MenuFlyout>
           <MenuItem Header="{x:Static res:Strings.EditsRemove}" Command="{Binding Remove}" InputGesture="Delete" />
         </MenuFlyout>
       </DataGrid.ContextFlyout>
       <DataGrid.Columns>
-        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnRecord}" Binding="{Binding Record}" x:DataType="vm:EditRowViewModel" />
-        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnChange}" Binding="{Binding Change}" x:DataType="vm:EditRowViewModel" />
-        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnValue}" Binding="{Binding Value}" x:DataType="vm:EditRowViewModel" />
-        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnFrom}" Binding="{Binding From}" x:DataType="vm:EditRowViewModel" />
-        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnMod}" Binding="{Binding Mod}" x:DataType="vm:EditRowViewModel" />
-        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnFile}" Binding="{Binding File}" x:DataType="vm:EditRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnRecord}" Binding="{Binding Record}" IsReadOnly="True" x:DataType="vm:EditRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnChange}" Binding="{Binding Change}" IsReadOnly="True" x:DataType="vm:EditRowViewModel" />
+        <DataGridTemplateColumn Header="{x:Static res:Strings.EditsColumnValue}" x:DataType="vm:EditRowViewModel">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:EditRowViewModel">
+              <TextBlock Text="{Binding Value}" VerticalAlignment="Center" Margin="12,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+          <DataGridTemplateColumn.CellEditingTemplate>
+            <DataTemplate x:DataType="vm:EditRowViewModel">
+              <TextBox Text="{Binding Value, Mode=OneWay}" AutomationProperties.Name="{x:Static res:Strings.EditsColumnValue}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnFrom}" Binding="{Binding From}" IsReadOnly="True" x:DataType="vm:EditRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnMod}" Binding="{Binding Mod}" IsReadOnly="True" x:DataType="vm:EditRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnFile}" Binding="{Binding File}" IsReadOnly="True" x:DataType="vm:EditRowViewModel" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

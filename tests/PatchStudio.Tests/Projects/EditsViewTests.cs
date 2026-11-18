@@ -46,4 +46,34 @@ public sealed class EditsViewTests
         edits.Rows.ShouldHaveSingleItem().IsManual.ShouldBeFalse();
         project.Session!.Replay.Edits.ShouldNotContain(e => e.Edit.Change is SetField);
     });
+
+    [Fact]
+    public Task TypingAHandMadeValueChangesItOnItsRecordAndATypoChangesNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.Weight) = ("Plate Cuirass", 30);
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the plate to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        var weight = project.Traits!.Record.Numbers.Single(n => n.Label == Strings.EditWeight);
+        await Ui.Until(() => weight.Text == "30", "the plate's weight").ConfigureAwait(true);
+        weight.Text = "40";
+        await weight.Commit.Execute().ToTask().ConfigureAwait(true);
+        var edits = project.Document!.Edits;
+        project.Document.ShowsEdits = true;
+        await Ui.Until(() => edits.Rows is [{ Value: "40", IsTyped: true }], "the hand-made weight", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+
+        await edits.TypeAsync(edits.Rows[0], "35").ConfigureAwait(true);
+        await Ui.Until(() => edits.Rows is [{ Value: "35" }], "the weight typed in place", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        project.Session!.Replay.Edits.Select(e => e.Edit.Change).ShouldBe([new SetField(RecordField.Weight, 35)]);
+
+        await edits.TypeAsync(edits.Rows[0], "heavy").ConfigureAwait(true);
+        edits.Message.ShouldBe(Formats.Format(Formats.EditInvalidNumber, Strings.EditWeight));
+        project.Session.Replay.Edits.Select(e => e.Edit.Change).ShouldBe([new SetField(RecordField.Weight, 35)]);
+
+        await edits.TypeAsync(edits.Rows[0], "").ConfigureAwait(true);
+        await Ui.Until(() => edits.Rows.Count == 0, "the weight taken back", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        project.Session.Replay.Edits.ShouldBeEmpty();
+    });
 }

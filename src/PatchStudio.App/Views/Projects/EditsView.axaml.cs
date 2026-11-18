@@ -9,6 +9,9 @@ namespace PatchStudio.Views.Projects;
 
 internal sealed partial class EditsView : UserControl
 {
+    // a value is edited in place only from a double-click, never from a click on a selected cell
+    private bool _editing;
+
     public EditsView() => InitializeComponent();
 
     private EditsViewModel? List => DataContext as EditsViewModel;
@@ -23,6 +26,35 @@ internal sealed partial class EditsView : UserControl
         {
             list.Remove.Execute().Subscribe();
             e.Handled = true;
+        }
+    }
+
+    private void RowDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is not Control { DataContext: EditRowViewModel row } || List is not { } list)
+        {
+            return;
+        }
+        if (row.IsFlipped)
+        {
+            _ = list.FlipAsync(row);
+        }
+        else if (row.IsTyped)
+        {
+            _editing = true;
+            Rows.CurrentColumn = Rows.Columns.OfType<DataGridTemplateColumn>().Single();
+            Rows.BeginEdit();
+            _editing = false;
+        }
+    }
+
+    private void RowBeginningEdit(object? sender, DataGridBeginningEditEventArgs e) => e.Cancel = !_editing;
+
+    private void RowCellEditEnding(object? sender, DataGridCellEditEndingEventArgs e)
+    {
+        if (e.EditAction == DataGridEditAction.Commit && e.EditingElement is TextBox box && e.Row.DataContext is EditRowViewModel row && List is { } list)
+        {
+            _ = list.TypeAsync(row, box.Text ?? "");
         }
     }
 }

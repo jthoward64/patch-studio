@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.ViewModels.Projects;
 
@@ -13,8 +14,16 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Mod">The mod installing a framework's line; empty otherwise.</param>
 /// <param name="File">A framework's line as <c>path:line</c>; empty otherwise.</param>
 /// <param name="Made">The Edit as the project or a framework makes it.</param>
-internal sealed record EditRowViewModel(string Record, string Change, string Value, string From, string Mod, string File, AppliedEdit Made)
+/// <param name="Kind">The record's kind.</param>
+/// <param name="Summary">The record.</param>
+internal sealed record EditRowViewModel(string Record, string Change, string Value, string From, string Mod, string File, AppliedEdit Made, RecordKind Kind, RecordSummary Summary)
 {
     /// <summary>Whether it was made by hand, so can be changed or taken back here.</summary>
     public bool IsManual => Made.Origin is ManualOrigin;
+
+    /// <summary>Whether its value is typed in place.</summary>
+    public bool IsTyped => IsManual && InlineEdits.Typed(Made.Edit.Change);
+
+    /// <summary>Whether it is flipped in place.</summary>
+    public bool IsFlipped => IsManual && InlineEdits.Flipped(Made.Edit.Change);
 }

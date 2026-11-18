@@ -5,6 +5,8 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Projects;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Rules;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Projects;
@@ -28,15 +30,15 @@ public sealed class ProjectFileTests
             new DismissSuggestion("outfit:suggest", "outfit:AND_Thong", [Cuirass, Boots]),
             new RemoveTrait("vanilla:heavy", [Boots]),
             new ApplyRecipe("vanilla:byName", [Cuirass]),
-            new AddManualEdit(new Edit(Cuirass, new AddKeyword(new KeywordForm(Heavy)))),
-            new AddManualEdit(new Edit(Cuirass, new AddKeyword(new RuntimeKeyword("SLA_Helmet")))),
-            new AddManualEdit(new Edit(Boots, new RemoveKeyword(new KeywordForm(Heavy)))),
-            new AddManualEdit(new Edit(Cuirass, new SetName("Rusty <Cuirass> & \"more\""))),
-            new AddManualEdit(new Edit(Cuirass, new AddNameTag(NameTagPosition.Suffix, "[H]"))),
-            new AddManualEdit(new Edit(Cuirass, new SetField(RecordField.Weight, 12.25))),
-            new AddManualEdit(new Edit(List, new DistributeItem(Cuirass, 5, 2))),
-            new AddManualEdit(new Edit(List, new AddToFormList(Boots))),
-            new RemoveManualEdit(new Edit(Cuirass, new SetField(RecordField.Weight, 12.25))),
+            new AddRule(new Edit(Cuirass, new AddKeyword(new KeywordForm(Heavy)))),
+            new AddRule(new Edit(Cuirass, new AddKeyword(new RuntimeKeyword("SLA_Helmet")))),
+            new AddRule(new Edit(Boots, new RemoveKeyword(new KeywordForm(Heavy)))),
+            new AddRule(new Edit(Cuirass, new SetName("Rusty <Cuirass> & \"more\""))),
+            new AddRule(new Edit(Cuirass, new AddNameTag(NameTagPosition.Suffix, "[H]"))),
+            new AddRule(new Edit(Cuirass, new SetField(RecordField.Weight, 12.25))),
+            new AddRule(new Edit(List, new DistributeItem(Cuirass, 5, 2))),
+            new AddRule(new Edit(List, new AddToFormList(Boots))),
+            new RemoveRule(new Edit(Cuirass, new SetField(RecordField.Weight, 12.25))),
             new SetFlag(FlagKind.Suspect, [Cuirass, Boots]),
             new SetFlag(FlagKind.None, [Boots]),
         ];
@@ -104,14 +106,57 @@ public sealed class ProjectFileTests
         Should.Throw<InvalidDataException>(() => ProjectFile.Load(tree.File("bad.patchstudio", xml)));
     }
 
+    [Fact]
+    public void RoundTripsARuleWithEveryFilterAndChange()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("Rules" + ProjectFile.Extension);
+        var rule = new Rule(
+            new AllOf(
+            [
+                new RecordTypeIs("Armor"),
+                new AnyOf([new FormIs(Cuirass), new DefinedIn("Base.esm", TextCase.AsciiInsensitive), new IsDeleted()]),
+                new Negated(new HasKeyword(new RuntimeKeyword("SLA_Bra"))),
+                new EffectHasKeyword(new KeywordForm(Heavy)),
+                new TextMatches(TextSource.KeywordEditorIds, TextMatch.Contains, "Iron <&>", TextCase.Exact),
+                new InRange(RecordField.Weight, null, 12.5),
+                new InRange(RecordField.Value, 3, null),
+                new HasBipedSlot(32),
+                new TraitIs(RecordTrait.ArmorType, "HeavyArmor"),
+                new Chance(12.5),
+                new FrameworkFilter("skypatcher", "filterByModels", "a\\b.nif"),
+                new AllOf([]),
+                new AnyOf([]),
+            ]),
+            [
+                new AddKeyword(new KeywordForm(Heavy)),
+                new RemoveKeyword(new RuntimeKeyword("SLA_Bra")),
+                new SetName("Plate"),
+                new AddNameTag(NameTagPosition.Prefix, "[H]"),
+                new SetField(RecordField.Weight, 1.5),
+                new AddToField(RecordField.Value, -3),
+                new MultiplyField(RecordField.ArmorRating, 1.25),
+                new AddBipedSlot(52),
+                new RemoveBipedSlot(61),
+                new DistributeItem(Boots, 1, 2),
+                new AddToFormList(Boots),
+                new FrameworkAction("robco", "fullName", "~Plate~"),
+            ]);
+        ProjectAction[] actions = [new AddRule(rule), new RemoveRule(rule)];
+
+        ProjectFile.Save(path, new Project(Guid.NewGuid(), actions));
+
+        ProjectFile.Load(path).Project.Actions.ShouldBe(actions);
+    }
+
     // actions hold lists, so compare their contents rather than the records
     private static string Describe(ProjectAction action) => action switch
     {
         ApplyTrait a => $"apply {a.Trait} {string.Join(',', a.Records)} {a.Recipe}",
         RemoveTrait a => $"remove {a.Trait} {string.Join(',', a.Records)}",
         ApplyRecipe a => $"recipe {a.Recipe} {string.Join(',', a.Records)}",
-        AddManualEdit a => $"add {a.Edit}",
-        RemoveManualEdit a => $"undo {a.Edit}",
+        AddRule a => $"add {a.Rule.Filter} {string.Join(',', a.Rule.Changes)}",
+        RemoveRule a => $"undo {a.Rule.Filter} {string.Join(',', a.Rule.Changes)}",
         DismissSuggestion a => $"dismiss {a.Recipe} {a.Trait} {string.Join(',', a.Records)}",
         SetFlag a => $"flag {a.Flag} {string.Join(',', a.Records)}",
     };

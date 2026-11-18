@@ -75,7 +75,7 @@ public sealed class ExportRunTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var session = new ProjectSession(data, new Project(Guid.Empty, []), []);
-        session.Do([new AddManualEdit(new Edit(cuirass.FormKey, new SetName("Plate")))]);
+        session.Do([new AddRule(new Edit(cuirass.FormKey, new SetName("Plate")))]);
         return session;
     }
 }

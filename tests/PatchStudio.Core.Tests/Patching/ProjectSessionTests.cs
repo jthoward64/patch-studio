@@ -118,7 +118,7 @@ public sealed class ProjectSessionTests
         var hood = master.Armors.AddNew("Hood");
         var layer = new FakeLayer(r => [new Edit(r.FormKey, new AddKeyword(keyword))], typeof(AddKeyword));
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
-        session.Do([new AddManualEdit(new Edit(hood.FormKey, new RemoveKeyword(keyword)))]);
+        session.Do([new AddRule(new Edit(hood.FormKey, new RemoveKeyword(keyword)))]);
 
         session.UseBaseline = false;
 
@@ -141,7 +141,7 @@ public sealed class ProjectSessionTests
             new FakePreview("Broken", (_, _) => throw new InvalidOperationException("bad")),
         ];
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer], previews: previews));
-        session.Do([new AddManualEdit(new Edit(hood.FormKey, new SetName("Cowl")))]);
+        session.Do([new AddRule(new Edit(hood.FormKey, new SetName("Cowl")))]);
         session.UseBaseline = false;
 
         var shown = session.Previews(hood.FormKey);
@@ -180,7 +180,7 @@ public sealed class ProjectSessionTests
         var layer = new FakeLayer(r => r.FormKey == hood.FormKey ? [new Edit(r.FormKey, new RemoveBipedSlot(31))] : [], typeof(RemoveBipedSlot));
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
         var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
-        session.Do([new AddManualEdit(new Edit(cuirass.FormKey, new AddBipedSlot(52)))]);
+        session.Do([new AddRule(new Edit(cuirass.FormKey, new AddBipedSlot(52)))]);
 
         var slots = session.EffectiveSlots(armor, session.Records.Catalog(armor).Records);
 
@@ -215,7 +215,7 @@ public sealed class ProjectSessionTests
 
         session.Patchers.RuntimeLayers.ShouldBe([kid, skyPatcher]);
         Slots().ShouldBe([32]);
-        session.Do([new AddManualEdit(new Edit(cuirass.FormKey, new RemoveBipedSlot(32)))]);
+        session.Do([new AddRule(new Edit(cuirass.FormKey, new RemoveBipedSlot(32)))]);
         Slots().ShouldBe([52]);
         session.Baseline(context).Select(e => e.Edit).ShouldBe([new Edit(cuirass.FormKey, new AddKeyword(bare)), new Edit(cuirass.FormKey, new AddBipedSlot(52))]);
         var runs = skyPatcherRuns;

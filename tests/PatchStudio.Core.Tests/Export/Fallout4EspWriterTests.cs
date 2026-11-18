@@ -49,7 +49,7 @@ public sealed class Fallout4EspWriterTests
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.Fallout4, data.LoadOrder, GameLanguage.Of(data.Source));
 
-        var plan = ExportPlan.Make(edits.Select(e => new AppliedEdit(e, new ManualOrigin())), [writer], records, chosen: null);
+        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
         var result = Exporter.Export(plan, records, modlist, tree.Path("out"), "Studio", groupOf: null);
 
         result.Problems.ShouldBeEmpty();

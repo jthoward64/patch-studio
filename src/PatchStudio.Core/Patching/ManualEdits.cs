@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Records;
 using PatchStudio.Core.Projects;
@@ -77,13 +78,36 @@ public static class ManualEdits
 
     /// <summary>Takes back every manual Edit on the records.</summary>
     public static IReadOnlyList<ProjectAction> Clear(ReplayResult replay, IReadOnlySet<FormKey> records) =>
-        [.. replay.Edits.Where(e => e.Origin is ManualOrigin && records.Contains(e.Edit.Target)).Select(e => new RemoveManualEdit(e.Edit))];
+        [.. TakeBack(replay.Edits.Where(e => records.Contains(e.Edit.Target)))];
+
+    // a rule of one record loses the Edits taken back, and goes once it has none; a rule over more records stays, for a newer one to override
+    private static IEnumerable<ProjectAction> TakeBack(IEnumerable<AppliedEdit> edits)
+    {
+        foreach (var made in edits.Where(e => e.Origin is ManualOrigin).GroupBy(e => ((ManualOrigin)e.Origin).Rule))
+        {
+            var rule = made.Key;
+            if (RuleScope.Forms(rule.Filter) is not { Count: 1 })
+            {
+                continue;
+            }
+            var left = rule.Changes.ToList();
+            foreach (var edit in made)
+            {
+                left.Remove(edit.Edit.Change);
+            }
+            yield return new RemoveRule(rule);
+            if (left.Count > 0)
+            {
+                yield return new AddRule(rule with { Changes = left });
+            }
+        }
+    }
 
     // a record no writer can express the new Edit on keeps its old ones
     private static ManualEditStep Replace(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, Func<Edit, bool> same, Func<IRecordContext, Edit?> make, IReadOnlyList<IWriter> writers)
     {
-        var manual = replay.Edits.Where(e => e.Origin is ManualOrigin && same(e.Edit)).Select(e => e.Edit).ToLookup(e => e.Target);
+        var manual = replay.Edits.Where(e => same(e.Edit)).ToLookup(e => e.Edit.Target);
         var actions = new List<ProjectAction>();
         var skipped = 0;
         foreach (var record in records)
@@ -94,10 +118,10 @@ public static class ManualEdits
                 skipped++;
                 continue;
             }
-            actions.AddRange(manual[record.FormKey].Select(e => new RemoveManualEdit(e)));
+            actions.AddRange(TakeBack(manual[record.FormKey]));
             if (edit is not null)
             {
-                actions.Add(new AddManualEdit(edit));
+                actions.Add(new AddRule(edit));
             }
         }
         return new ManualEditStep(actions, skipped);

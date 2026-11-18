@@ -60,7 +60,7 @@ public static class EspImporter
                 foreach (var before in earlier.EnumerateMajorRecords(kindGroup.Key.Getter).Where(r => wanted.ContainsKey(r.FormKey)))
                 {
                     var edits = RecordDiff.Of(before, wanted[before.FormKey], fields, out var notCovered);
-                    actions.AddRange(edits.Select(e => new AddManualEdit(e)));
+                    actions.AddRange(edits.Select(e => new AddRule(e)));
                     foreach (var field in notCovered)
                     {
                         Carry($"{kindGroup.Key.Name} {field}");

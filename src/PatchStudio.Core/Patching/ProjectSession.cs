@@ -302,7 +302,9 @@ public sealed class ProjectSession
     private ReplayResult Refresh()
     {
         Resolve(_history.Actions.SelectMany(ActionTargets.Of));
-        var replay = ProjectReplay.Replay(_history.Actions, Patchers, k => _contexts.GetValueOrDefault(k));
+        var replay = ProjectReplay.Replay(
+            _history.Actions, Patchers, k => _contexts.GetValueOrDefault(k), Modlist,
+            type => Records.Kinds.FirstOrDefault(k => k.Name == type) is { } kind ? Contexts(kind, Records.Catalog(kind).Records) : []);
         Resolve(replay.Edits.Select(e => e.Edit.Target));
         return replay;
     }

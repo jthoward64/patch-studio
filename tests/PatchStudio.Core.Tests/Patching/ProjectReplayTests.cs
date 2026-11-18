@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Contract.Rules;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Patching;
@@ -54,7 +55,7 @@ public sealed class ProjectReplayTests
         var name = new Edit(_cuirass.FormKey, new SetName("Plate"));
 
         var result = ProjectReplay.Replay(
-            [new ApplyTrait("outfit:pretty", [_cuirass.FormKey]), new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]), new AddManualEdit(name)],
+            [new ApplyTrait("outfit:pretty", [_cuirass.FormKey]), new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]), new AddRule(name)],
             sessions,
             _ => _cuirass);
 
@@ -113,9 +114,9 @@ public sealed class ProjectReplayTests
         var name = new Edit(_robe.FormKey, new SetName("Robe of Testing"));
         var other = new Edit(_cuirass.FormKey, new SetName("Other"));
 
-        var result = Replay(new AddManualEdit(name), new AddManualEdit(other), new RemoveManualEdit(other));
+        var result = Replay(new AddRule(name), new AddRule(other), new RemoveRule(other));
 
-        result.Edits.ShouldBe([new AppliedEdit(name, new ManualOrigin())]);
+        result.Edits.ShouldBe([AppliedEdit.Manual(name)]);
     }
 
     [Fact]
@@ -151,6 +152,36 @@ public sealed class ProjectReplayTests
         var result = ProjectReplay.Replay([new ApplyTrait("combine:second", [_cuirass.FormKey]), new ApplyTrait("combine:first", [_cuirass.FormKey])], sessions, _ => _cuirass);
 
         result.Edits.ShouldBe([new AppliedEdit(new Edit(_cuirass.FormKey, new SetName("second first")), new TraitOrigin("combine:second"))]);
+    }
+
+    [Fact]
+    public void ARuleOverARecordTypeAppliesToEachOfItsRecordsTheFilterMatches()
+    {
+        var plain = FakeRecords.Armor("Plain", "Cloth Shirt");
+        var heavy = FakeRecords.Armor("Heavy", "Iron Cuirass", Heavy);
+        var rule = new Rule(
+            new AllOf([new RecordTypeIs("Armor"), new AnyOf([new HasKeyword(new KeywordForm(Heavy)), new TextMatches(TextSource.Name, TextMatch.Contains, "robe", TextCase.AsciiInsensitive)])]),
+            [new AddNameTag(NameTagPosition.Suffix, "[M]")]);
+
+        var result = ProjectReplay.Replay([new AddRule(rule)], Sessions, _ => null, null, t => t == "Armor" ? [plain, heavy, _robe] : []);
+
+        result.Edits.ShouldBe(
+        [
+            new AppliedEdit(new Edit(heavy.FormKey, new AddNameTag(NameTagPosition.Suffix, "[M]")), new ManualOrigin(rule)),
+            new AppliedEdit(new Edit(_robe.FormKey, new AddNameTag(NameTagPosition.Suffix, "[M]")), new ManualOrigin(rule)),
+        ]);
+        result.Problems.ShouldBeEmpty();
+        ProjectReplay.Replay([new AddRule(rule), new RemoveRule(rule)], Sessions, _ => null, null, _ => [heavy]).Edits.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ARuleNamingNoRecordsOrTypesIsLeftOutAndSaysSo()
+    {
+        var result = ProjectReplay.Replay(
+            [new AddRule(new Rule(new HasKeyword(new KeywordForm(Heavy)), [new SetName("X")]))], Sessions, _ => _cuirass, null, _ => [_cuirass]);
+
+        result.Edits.ShouldBeEmpty();
+        result.Problems.ShouldHaveSingleItem().ShouldContain("names no records", Case.Sensitive);
     }
 
     private ReplayResult Replay(params ProjectAction[] actions) =>

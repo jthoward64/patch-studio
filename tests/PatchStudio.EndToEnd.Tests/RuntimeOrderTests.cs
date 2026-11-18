@@ -48,7 +48,7 @@ public sealed class RuntimeOrderTests
         skyPatcher.Keywords!.Select(k => k.FormKey).ShouldContain(game.Keyword("ArmorHeavy"));
         skyPatcher.BodyTemplate!.FirstPersonFlags.ShouldBe(BipedObjectFlag.Body | (BipedObjectFlag)BipedSlotFlags.Of([52]));
 
-        session.Do([new AddManualEdit(new Edit(plate.FormKey, new RemoveBipedSlot(32))), new AddManualEdit(new Edit(plate.FormKey, new SetField(RecordField.ArmorRating, 60)))]);
+        session.Do([new AddRule(new Edit(plate.FormKey, new RemoveBipedSlot(32))), new AddRule(new Edit(plate.FormKey, new SetField(RecordField.ArmorRating, 60)))]);
         session.Baseline(context).Select(e => e.Edit).ShouldBe([rated]);
         Slots().ShouldBeEmpty();
 

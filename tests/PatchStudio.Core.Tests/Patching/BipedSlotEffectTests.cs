@@ -28,7 +28,7 @@ public sealed class BipedSlotEffectTests
     {
         var armor = FakeRecords.Armor("SlotCollision", "Cuirass").FormKey;
 
-        var collision = Collisions.Find([new AppliedEdit(new Edit(armor, new AddBipedSlot(52)), new ManualOrigin()), new AppliedEdit(new Edit(armor, new RemoveBipedSlot(52)), new ManualOrigin())])
+        var collision = Collisions.Find([AppliedEdit.Manual(new Edit(armor, new AddBipedSlot(52))), AppliedEdit.Manual(new Edit(armor, new RemoveBipedSlot(52)))])
             .ShouldHaveSingleItem();
 
         collision.Edits.Count.ShouldBe(2);

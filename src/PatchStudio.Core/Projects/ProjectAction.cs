@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Core.Projects;
 
@@ -22,11 +23,25 @@ public sealed record RemoveTrait(string Trait, IReadOnlyList<FormKey> Records) :
 /// <param name="Records">The records it was applied to.</param>
 public sealed record ApplyRecipe(string Recipe, IReadOnlyList<FormKey> Records) : ProjectAction;
 
-/// <param name="Edit">An Edit the user made directly.</param>
-public sealed record AddManualEdit(Edit Edit) : ProjectAction;
+/// <param name="Rule">A rule of the project's own, such as an Edit the user made directly on one record.</param>
+public sealed record AddRule(Rule Rule) : ProjectAction
+{
+    /// <summary>Adds an Edit made directly on its record, as a rule filtered to that record.</summary>
+    public AddRule(Edit edit)
+        : this(Rule.For(edit))
+    {
+    }
+}
 
-/// <param name="Edit">A manual Edit taken back.</param>
-public sealed record RemoveManualEdit(Edit Edit) : ProjectAction;
+/// <param name="Rule">A rule of the project's own taken back.</param>
+public sealed record RemoveRule(Rule Rule) : ProjectAction
+{
+    /// <summary>Takes back an Edit made directly on its record.</summary>
+    public RemoveRule(Edit edit)
+        : this(Rule.For(edit))
+    {
+    }
+}
 
 /// <param name="Recipe">The Recipe that suggested it.</param>
 /// <param name="Trait">The suggested Trait's qualified name, no longer offered for these records.</param>

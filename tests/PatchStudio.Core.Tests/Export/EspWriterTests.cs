@@ -46,7 +46,7 @@ public sealed class EspWriterTests
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source));
 
-        var plan = ExportPlan.Make(edits.Select(e => new AppliedEdit(e, new ManualOrigin())), [writer], records, chosen: null);
+        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
         var result = Exporter.Export(plan, records, modlist, tree.Path("out"), "Studio", groupOf: null);
 
         plan.Unexpressed.Select(e => e.Edit).ShouldBe([edits[9], edits[10]]);

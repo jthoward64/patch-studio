@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
@@ -132,7 +133,7 @@ public sealed class Fallout4EditExportTests
         var imported = EspImporter.Import(Session(tree, "Goods.esp", "Out.esp").Records, ModKey.FromFileName("Out.esp"));
 
         imported.Carried.ShouldBeEmpty();
-        imported.Actions.Cast<AddManualEdit>().Select(a => a.Edit).ShouldBe(edits, ignoreOrder: true);
+        imported.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(edits.Select(Rule.For), ignoreOrder: true);
     }
 
     // a game folder of an empty Fallout4.esm and the plugin given
@@ -153,7 +154,7 @@ public sealed class Fallout4EditExportTests
 
     private static IFallout4ModDisposableGetter Export(TempTree tree, ProjectSession session, IReadOnlyList<Edit> edits)
     {
-        session.Do([.. edits.Select(e => new AddManualEdit(e))]).Problems.ShouldBeEmpty();
+        session.Do([.. edits.Select(e => new AddRule(e))]).Problems.ShouldBeEmpty();
         var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
         result.Problems.ShouldBeEmpty();
         return Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);

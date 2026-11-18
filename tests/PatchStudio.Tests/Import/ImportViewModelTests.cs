@@ -6,6 +6,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Projects;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Import;
@@ -41,12 +42,13 @@ public sealed class ImportViewModelTests
         await import.Import.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.IsDirty, "the imported changes").ConfigureAwait(true);
 
-        project.Project.Actions.Cast<AddManualEdit>().Select(a => a.Edit).ShouldBe(
-        [
-            new Edit(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("ArmorHeavy")))),
-            new Edit(plate.FormKey, new RemoveKeyword(new KeywordForm(game.Keyword("ArmorLight")))),
-            new Edit(plate.FormKey, new SetField(RecordField.Weight, 45)),
-        ], ignoreOrder: true);
+        project.Project.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(
+        new Edit[]
+        {
+            new(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("ArmorHeavy")))),
+            new(plate.FormKey, new RemoveKeyword(new KeywordForm(game.Keyword("ArmorLight")))),
+            new(plate.FormKey, new SetField(RecordField.Weight, 45)),
+        }.Select(Rule.For), ignoreOrder: true);
         import.Result.ShouldNotBeNull();
         import.Carried.ShouldBe(["new records: 1 records"]);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);

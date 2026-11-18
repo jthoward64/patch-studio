@@ -5,6 +5,7 @@ using System.Diagnostics;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
@@ -15,10 +16,14 @@ public static class ProjectReplay
     /// <param name="actions">The project's actions, oldest first.</param>
     /// <param name="sessions">The installed patchers, opened for the modlist.</param>
     /// <param name="records">Looks up a record as the load order leaves it; null when it no longer exists.</param>
-    public static ReplayResult Replay(IEnumerable<ProjectAction> actions, PatcherSessions sessions, Func<FormKey, IRecordContext?> records)
+    /// <param name="modlist">Resolves the keywords the project's rules name; null when no rule filters on more than forms and record types.</param>
+    /// <param name="ofType">The records of a type, for a rule limited to types rather than forms; null when no rule needs it.</param>
+    public static ReplayResult Replay(
+        IEnumerable<ProjectAction> actions, PatcherSessions sessions, Func<FormKey, IRecordContext?> records, IModlistContext? modlist = null,
+        Func<string, IEnumerable<IRecordContext>>? ofType = null)
     {
         var traits = new Dictionary<FormKey, Dictionary<string, string?>>();
-        var manual = new List<Edit>();
+        var rules = new List<Rule>();
         var dismissed = new Dictionary<FormKey, HashSet<string>>();
         var problems = new List<string>();
         var flags = new Dictionary<FormKey, FlagKind>();
@@ -57,11 +62,11 @@ public static class ProjectReplay
                         }
                     }
                     break;
-                case AddManualEdit add:
-                    manual.Add(add.Edit);
+                case AddRule add:
+                    rules.Add(add.Rule);
                     break;
-                case RemoveManualEdit remove:
-                    manual.Remove(remove.Edit);
+                case RemoveRule remove:
+                    rules.Remove(remove.Rule);
                     break;
                 case DismissSuggestion dismiss:
                     foreach (var record in dismiss.Records)
@@ -114,13 +119,52 @@ public static class ProjectReplay
             }
             edits.AddRange(sessions.Expand(context!, installed).Select(e => new AppliedEdit(e.Edit, new TraitOrigin(e.Trait.QualifiedName, applied[e.Trait.QualifiedName]))));
         }
-        edits.AddRange(manual.Select(e => new AppliedEdit(e, new ManualOrigin())));
+        foreach (var rule in rules)
+        {
+            edits.AddRange(Expand(rule, records, modlist, ofType, problems));
+        }
         return new ReplayResult(
             edits,
             traits.Where(t => t.Value.Count > 0).ToDictionary(t => t.Key, t => (IReadOnlyDictionary<string, string?>)t.Value),
             [.. problems.Distinct(StringComparer.Ordinal)],
             dismissed.ToDictionary(d => d.Key, d => (IReadOnlySet<string>)d.Value),
             flags);
+    }
+
+    // a rule applies to the records its filter is limited to, by form, else by record type, where the filter matches each
+    private static IEnumerable<AppliedEdit> Expand(
+        Rule rule, Func<FormKey, IRecordContext?> records, IModlistContext? modlist, Func<string, IEnumerable<IRecordContext>>? ofType, List<string> problems)
+    {
+        IEnumerable<IRecordContext> candidates;
+        if (RuleScope.Forms(rule.Filter) is { } forms)
+        {
+            var found = new List<IRecordContext>();
+            foreach (var form in forms)
+            {
+                if (records(form) is { } context)
+                {
+                    found.Add(context);
+                }
+                else
+                {
+                    problems.Add($"Record {form} is no longer in the modlist");
+                }
+            }
+            candidates = found;
+        }
+        else if (RuleScope.RecordTypes(rule.Filter) is { } types && ofType is not null)
+        {
+            candidates = types.SelectMany(ofType);
+        }
+        else
+        {
+            problems.Add("A rule names no records or record types to apply to, so it is left out");
+            return [];
+        }
+        var origin = new ManualOrigin(rule);
+        var matches = rule.Filter.Compile(modlist!);
+        return [.. candidates.Where(c => matches(c as EffectiveContext ?? new EffectiveContext(c, modlist!)) == true)
+            .SelectMany(c => rule.Changes.Select(change => new AppliedEdit(new Edit(c.FormKey, change), origin)))];
     }
 
     // applying a Trait takes off the others in its exclusive group

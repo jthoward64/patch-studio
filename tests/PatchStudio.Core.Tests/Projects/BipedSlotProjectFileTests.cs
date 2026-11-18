@@ -16,7 +16,7 @@ public sealed class BipedSlotProjectFileTests
         using var tree = new TempTree();
         var path = tree.Path("Slots" + ProjectFile.Extension);
         var cuirass = FormKey.Factory("000801:Base.esm");
-        ProjectAction[] actions = [new AddManualEdit(new Edit(cuirass, new AddBipedSlot(52))), new AddManualEdit(new Edit(cuirass, new RemoveBipedSlot(32)))];
+        ProjectAction[] actions = [new AddRule(new Edit(cuirass, new AddBipedSlot(52))), new AddRule(new Edit(cuirass, new RemoveBipedSlot(32)))];
 
         ProjectFile.Save(path, new Project(Guid.Empty, actions));
 

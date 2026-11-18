@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
@@ -137,12 +138,12 @@ public sealed class SkyrimEditExportTests
         var imported = EspImporter.Import(SkyrimMo2.Open(modlist, new Project(modlist.Id, [])).Records, ModKey.FromFileName("Out.esp"));
 
         imported.Carried.ShouldBeEmpty();
-        imported.Actions.Cast<AddManualEdit>().Select(a => a.Edit).ShouldBe(edits, ignoreOrder: true);
+        imported.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(edits.Select(Rule.For), ignoreOrder: true);
     }
 
     private static ISkyrimModDisposableGetter Export(SkyrimMo2 game, ProjectSession session, IReadOnlyList<Edit> edits)
     {
-        session.Do([.. edits.Select(e => new AddManualEdit(e))]).Problems.ShouldBeEmpty();
+        session.Do([.. edits.Select(e => new AddRule(e))]).Problems.ShouldBeEmpty();
         var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
         result.Problems.ShouldBeEmpty();
         return SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);

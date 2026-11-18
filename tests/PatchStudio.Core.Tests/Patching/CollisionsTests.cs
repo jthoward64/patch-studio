@@ -18,7 +18,7 @@ public sealed class CollisionsTests
         AppliedEdit[] edits =
         [
             new(new Edit(item, new AddKeyword(keyword)), trait),
-            new(new Edit(item, new RemoveKeyword(keyword)), new ManualOrigin()),
+            AppliedEdit.Manual(new Edit(item, new RemoveKeyword(keyword))),
             new(new Edit(item, new SetName("A")), trait),
             new(new Edit(item, new SetName("B")), trait),
             new(new Edit(item, new SetField(RecordField.Weight, 1)), trait),

@@ -29,7 +29,7 @@ public sealed class ExportConflictTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher/armor/a.ini", $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToRemove=ArmorHeavy\n");
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
-        session.Do([new AddManualEdit(new Edit(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("ArmorHeavy")))))]);
+        session.Do([new AddRule(new Edit(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("ArmorHeavy")))))]);
         if (writer is not null)
         {
             session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), writer);

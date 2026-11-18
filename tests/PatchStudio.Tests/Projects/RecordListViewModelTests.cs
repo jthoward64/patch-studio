@@ -66,7 +66,7 @@ public sealed class RecordListViewModelTests
         var row = records.Rows.Single(r => r.Record.FormKey == plate);
         await Ui.Until(() => row.BipedSlots?.SetEquals([32]) ?? false, "the plugin's slots").ConfigureAwait(true);
 
-        await project.Act.Execute([new AddManualEdit(new Contract.Edits.Edit(plate, new Contract.Edits.AddBipedSlot(52)))]).ToTask().ConfigureAwait(true);
+        await project.Act.Execute([new AddRule(new Contract.Edits.Edit(plate, new Contract.Edits.AddBipedSlot(52)))]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => row.BipedSlots?.SetEquals([32, 52]) ?? false, "the added slot", () => string.Join(", ", row.BipedSlots ?? new HashSet<int>())).ConfigureAwait(true);
         row.Slots.ShouldBe("32, 52");
         row.SlotNames!.Split(Environment.NewLine).ShouldBe(["32 Body", "52 Pelvis, under (panties, genitals)"]);
@@ -100,7 +100,7 @@ public sealed class RecordListViewModelTests
         await Shows("slot 37 excluded", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
         records.SlotSummary.ShouldBe("-37");
 
-        await project.Act.Execute([new AddManualEdit(new Contract.Edits.Edit(plate, new Contract.Edits.AddBipedSlot(37)))]).ToTask().ConfigureAwait(true);
+        await project.Act.Execute([new AddRule(new Contract.Edits.Edit(plate, new Contract.Edits.AddBipedSlot(37)))]).ToTask().ConfigureAwait(true);
         await Shows("the cuirass, now in slot 37, excluded", "Iron Helmet").ConfigureAwait(true);
         records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
         await Shows("weapons, which slots never narrow", "Iron Sword").ConfigureAwait(true);

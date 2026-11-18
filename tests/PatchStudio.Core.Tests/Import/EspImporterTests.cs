@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
@@ -56,14 +57,15 @@ public sealed class EspImporterTests
 
         var result = EspImporter.Import(resolver, mine.ModKey);
 
-        result.Actions.Cast<AddManualEdit>().Select(a => a.Edit).ShouldBe(
-        [
-            new Edit(cuirass.FormKey, new AddKeyword(new KeywordForm(light.FormKey))),
-            new Edit(cuirass.FormKey, new RemoveKeyword(new KeywordForm(heavy.FormKey))),
-            new Edit(cuirass.FormKey, new SetField(RecordField.Weight, 12)),
-            new Edit(forms.FormKey, new AddToFormList(cuirass.FormKey)),
-            new Edit(list.FormKey, new DistributeItem(cuirass.FormKey, 4, 1)),
-        ], ignoreOrder: true);
+        result.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(
+        new Edit[]
+        {
+            new(cuirass.FormKey, new AddKeyword(new KeywordForm(light.FormKey))),
+            new(cuirass.FormKey, new RemoveKeyword(new KeywordForm(heavy.FormKey))),
+            new(cuirass.FormKey, new SetField(RecordField.Weight, 12)),
+            new(forms.FormKey, new AddToFormList(cuirass.FormKey)),
+            new(list.FormKey, new DistributeItem(cuirass.FormKey, 4, 1)),
+        }.Select(Rule.For), ignoreOrder: true);
         result.Carried.ShouldBe(["Armor EnchantmentAmount: 1 records", "Container changed entries: 1 records", "new records: 1 records"]);
     }
 

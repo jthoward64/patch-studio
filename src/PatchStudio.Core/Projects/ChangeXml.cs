@@ -10,30 +10,28 @@ using static PatchStudio.Core.Projects.ProjectXmlNames;
 
 namespace PatchStudio.Core.Projects;
 
-/// <summary>Edits as project file elements; forms are written in <c>FormKey</c> form (<c>000801:Plugin.esp</c>).</summary>
-internal static class EditXml
+/// <summary>Changes as project file elements; forms are written in <c>FormKey</c> form (<c>000801:Plugin.esp</c>).</summary>
+internal static class ChangeXml
 {
-    public static XElement ToXml(Edit edit) => edit.Change switch
+    public static XElement ToXml(Change change) => change switch
     {
-        AddKeyword c => Keyword("addKeyword", edit.Target, c.Keyword),
-        RemoveKeyword c => Keyword("removeKeyword", edit.Target, c.Keyword),
-        SetName c => Element("setName", edit.Target, ("name", c.Name)),
-        AddNameTag c => Element("addNameTag", edit.Target, ("position", c.Position.ToString()), ("text", c.Text)),
-        SetField c => Element("setField", edit.Target, ("field", c.Field.ToString()), ("value", c.Value.ToString("R", CultureInfo.InvariantCulture))),
+        AddKeyword c => Keyword("addKeyword", c.Keyword),
+        RemoveKeyword c => Keyword("removeKeyword", c.Keyword),
+        SetName c => Element("setName", ("name", c.Name)),
+        AddNameTag c => Element("addNameTag", ("position", c.Position.ToString()), ("text", c.Text)),
+        SetField c => Element("setField", ("field", c.Field.ToString()), ("value", c.Value.ToString("R", CultureInfo.InvariantCulture))),
         DistributeItem c => Element(
-            "distributeItem", edit.Target, ("item", c.Item.ToString()), ("level", Number(c.Level)), ("count", Number(c.Count))),
-        AddToFormList c => Element("addToFormList", edit.Target, ("item", c.Item.ToString())),
-        AddBipedSlot c => Element("addBipedSlot", edit.Target, ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
-        RemoveBipedSlot c => Element("removeBipedSlot", edit.Target, ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
-        AddToField c => Element("addToField", edit.Target, ("field", c.Field.ToString()), ("amount", c.Amount.ToString("R", CultureInfo.InvariantCulture))),
-        MultiplyField c => Element("multiplyField", edit.Target, ("field", c.Field.ToString()), ("factor", c.Factor.ToString("R", CultureInfo.InvariantCulture))),
-        FrameworkAction c => Element("frameworkAction", edit.Target, ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
+            "distributeItem", ("item", c.Item.ToString()), ("level", Number(c.Level)), ("count", Number(c.Count))),
+        AddToFormList c => Element("addToFormList", ("item", c.Item.ToString())),
+        AddBipedSlot c => Element("addBipedSlot", ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
+        RemoveBipedSlot c => Element("removeBipedSlot", ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
+        AddToField c => Element("addToField", ("field", c.Field.ToString()), ("amount", c.Amount.ToString("R", CultureInfo.InvariantCulture))),
+        MultiplyField c => Element("multiplyField", ("field", c.Field.ToString()), ("factor", c.Factor.ToString("R", CultureInfo.InvariantCulture))),
+        FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
     };
 
-    /// <returns>Null when the element is no Edit this version knows, or is incomplete.</returns>
-    public static Edit? FromXml(XElement e) => Form(e, "target") is { } target && ChangeOf(e) is { } change ? new Edit(target, change) : null;
-
-    private static Change? ChangeOf(XElement e) => e.Name.LocalName switch
+    /// <returns>Null when the element is no change this version knows, or is incomplete.</returns>
+    public static Change? FromXml(XElement e) => e.Name.LocalName switch
     {
         "addKeyword" when KeywordOf(e) is { } keyword => new AddKeyword(keyword),
         "removeKeyword" when KeywordOf(e) is { } keyword => new RemoveKeyword(keyword),
@@ -61,26 +59,26 @@ internal static class EditXml
         _ => null,
     };
 
-    private static XElement Keyword(string name, FormKey target, KeywordRef keyword) => keyword switch
+    internal static XElement Keyword(string name, KeywordRef keyword) => keyword switch
     {
-        KeywordForm form => Element(name, target, ("keyword", form.FormKey.ToString())),
-        RuntimeKeyword runtime => Element(name, target, ("runtimeKeyword", runtime.EditorId)),
+        KeywordForm form => Element(name, ("keyword", form.FormKey.ToString())),
+        RuntimeKeyword runtime => Element(name, ("runtimeKeyword", runtime.EditorId)),
     };
 
-    private static KeywordRef? KeywordOf(XElement e) =>
+    internal static KeywordRef? KeywordOf(XElement e) =>
         Form(e, "keyword") is { } form ? new KeywordForm(form)
         : Text(e, "runtimeKeyword") is { Length: > 0 } editorId ? new RuntimeKeyword(editorId)
         : null;
 
-    private static XElement Element(string name, FormKey target, params (string Name, string Value)[] attributes) =>
-        new(Name(name), new XAttribute("target", target.ToString()), attributes.Select(a => new XAttribute(a.Name, a.Value)));
+    internal static XElement Element(string name, params (string Name, string Value)[] attributes) =>
+        new(Name(name), attributes.Select(a => new XAttribute(a.Name, a.Value)));
 
     private static int? Slot(XElement e) =>
         int.TryParse(Text(e, "slot"), CultureInfo.InvariantCulture, out var slot) && slot is >= BipedSlotFlags.First and <= BipedSlotFlags.Last ? slot : null;
 
     private static string Number(short value) => value.ToString(CultureInfo.InvariantCulture);
 
-    private static string? Text(XElement e, string attribute) => (string?)e.Attribute(attribute);
+    internal static string? Text(XElement e, string attribute) => (string?)e.Attribute(attribute);
 
-    private static FormKey? Form(XElement e, string attribute) => FormKey.TryFactory(Text(e, attribute), out var key) ? key : null;
+    internal static FormKey? Form(XElement e, string attribute) => FormKey.TryFactory(Text(e, attribute), out var key) ? key : null;
 }

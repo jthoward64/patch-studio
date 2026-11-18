@@ -14,8 +14,8 @@ internal static class ActionXml
         ApplyTrait a => Targeted("applyTrait", "trait", a.Trait, a.Records, a.Recipe is null ? [] : [new XAttribute("recipe", a.Recipe)]),
         RemoveTrait a => Targeted("removeTrait", "trait", a.Trait, a.Records),
         ApplyRecipe a => Targeted("applyRecipe", "recipe", a.Recipe, a.Records),
-        AddManualEdit a => new XElement(Name("addEdit"), EditXml.ToXml(a.Edit)),
-        RemoveManualEdit a => new XElement(Name("removeEdit"), EditXml.ToXml(a.Edit)),
+        AddRule a => new XElement(Name("addRule"), RuleXml.ToXml(a.Rule)),
+        RemoveRule a => new XElement(Name("removeRule"), RuleXml.ToXml(a.Rule)),
         DismissSuggestion a => Targeted("dismiss", "recipe", a.Recipe, a.Records, new XAttribute("trait", a.Trait)),
         SetFlag a => Targeted("setFlag", "flag", a.Flag.ToString(), a.Records),
     };
@@ -26,8 +26,8 @@ internal static class ActionXml
         "applyTrait" when Records(e) is { } records && (string?)e.Attribute("trait") is { } trait => new ApplyTrait(trait, records, (string?)e.Attribute("recipe")),
         "removeTrait" when Records(e) is { } records && (string?)e.Attribute("trait") is { } trait => new RemoveTrait(trait, records),
         "applyRecipe" when Records(e) is { } records && (string?)e.Attribute("recipe") is { } recipe => new ApplyRecipe(recipe, records),
-        "addEdit" when e.Elements().FirstOrDefault() is { } inner && EditXml.FromXml(inner) is { } edit => new AddManualEdit(edit),
-        "removeEdit" when e.Elements().FirstOrDefault() is { } inner && EditXml.FromXml(inner) is { } edit => new RemoveManualEdit(edit),
+        "addRule" when RuleXml.FromXml(e) is { } rule => new AddRule(rule),
+        "removeRule" when RuleXml.FromXml(e) is { } rule => new RemoveRule(rule),
         "dismiss" when Records(e) is { } records && (string?)e.Attribute("recipe") is { } recipe && (string?)e.Attribute("trait") is { } trait
             => new DismissSuggestion(recipe, trait, records),
         "setFlag" when Records(e) is { } records && Enum.TryParse<FlagKind>((string?)e.Attribute("flag"), out var flag) && Enum.IsDefined(flag)

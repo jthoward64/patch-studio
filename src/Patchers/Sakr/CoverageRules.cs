@@ -47,6 +47,7 @@ internal static class CoverageRules
         // open at the sides, or so short beneath that the breasts' undersides show
         Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female), Open("left side", ChestLeftSide, 0.3), Open("right side", ChestRightSide, 0.3)]),
         Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female, Worn), Open("under the breasts", BreastUnderSkin, 0.3, Worn)]),
+        Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female), Under("breasts' sides", BreastSides, 0.7)]),
         .. Both("sakr_kwd_topTagTight", sex => [.. Top(sex), Covered("chest back", ChestBack, 0.6), .. sex == MaleFemaleGender.Female ? [OffSkin("breasts", BreastSkin, 0, TightOverBreasts)] : new[] { OffSkin("chest front", ChestFront, 0, Tight), OffSkin("chest back", ChestBack, 0, Tight) }]),
         .. Both("sakr_kwd_topTagSheer", sex => [.. Top(sex, Worn), SeeThrough("chest", sex == MaleFemaleGender.Female ? BreastSkin : ChestFront, Sheer, 1)]),
         // how far down the breastbone the neckline stays open: none, between the breasts, or past the nipples

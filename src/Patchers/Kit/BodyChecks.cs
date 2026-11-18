@@ -48,6 +48,9 @@ public static class BodyChecks
     /// </summary>
     public static CoverageCheck InnerThighsTop { get; } = Skin(new SkinArea(BodyPart.Thigh, SkinFacing.In, To: 0.3f)) with { MaxDistance = 9 };
 
+    /// <summary>Straight out from the breasts' outer sides, toward the arms.</summary>
+    public static CoverageCheck BreastSides { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Out));
+
     /// <summary>Straight out from the buttocks' skin.</summary>
     public static CoverageCheck ButtSkin { get; } = Skin(new SkinArea(BodyPart.Butt));
 

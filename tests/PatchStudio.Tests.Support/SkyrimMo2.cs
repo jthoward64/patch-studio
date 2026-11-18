@@ -65,9 +65,12 @@ public sealed class SkyrimMo2 : IDisposable
     }
 
     /// <summary>A session over the modlist with its armors listed, as the project view opens one.</summary>
-    public static ProjectSession Open(Modlist modlist, Project project)
+    /// <param name="modlist">The modlist.</param>
+    /// <param name="project">The project.</param>
+    /// <param name="options">How to open it; with coverage and every patcher suggesting when null.</param>
+    public static ProjectSession Open(Modlist modlist, Project project, SessionOptions? options = null)
     {
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), project, BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), project, BuiltPatchers.All, options: options ?? SessionOptions.Default with { Coverage = true });
         var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;

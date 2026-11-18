@@ -49,6 +49,22 @@ public sealed class CoreSettingsTests
         CoreSettings.Load(path).Coverage.ShouldBeFalse();
     }
 
+    [Fact]
+    public void SessionOptionsStayAsTheSettingsWereWhenTaken()
+    {
+        using var tree = new TempTree();
+        var settings = CoreSettings.Load(tree.Path("settings.xml"));
+        settings.QuietPatchers.Add("okt");
+        settings.Coverage = true;
+
+        var options = settings.SessionOptions();
+        settings.QuietPatchers.Add("kid");
+        settings.Coverage = false;
+
+        options.Coverage.ShouldBeTrue();
+        options.QuietPatchers.ShouldBe(["okt"]);
+    }
+
     [Theory]
     [InlineData("<not xml")]
     [InlineData("""<settings xmlns="urn:patchstudio:settings" version="1"><patchers><quiet id="okt" /><quiet id="okt" /></patchers></settings>""")]

@@ -12,10 +12,13 @@ public sealed class PatcherSessions
     private readonly Dictionary<string, SessionRecipe> _recipes = [with(StringComparer.Ordinal)];
     private readonly Lazy<IReadOnlyList<(PatcherManifest Patcher, Contract.Layout.TraitNode Layout)>> _layouts;
 
-    private PatcherSessions(IReadOnlyList<(PatcherManifest Patcher, IPatcherSession Session)> sessions, IReadOnlyList<SessionFailure> failures)
+    private readonly IReadOnlySet<string> _quiet;
+
+    private PatcherSessions(IReadOnlyList<(PatcherManifest Patcher, IPatcherSession Session)> sessions, IReadOnlyList<SessionFailure> failures, IReadOnlySet<string> quiet)
     {
         Sessions = sessions;
         Failures = failures;
+        _quiet = quiet;
         _layouts = new(() =>
         [
             .. sessions.Select(s => (s.Patcher, Layout: Untrusted.Try(() => s.Session.Layout)))
@@ -48,6 +51,9 @@ public sealed class PatcherSessions
 
     public IEnumerable<SessionRecipe> Recipes => _recipes.Values;
 
+    /// <summary>The Recipes of the patchers the user has not quieted.</summary>
+    public IEnumerable<SessionRecipe> SuggestingRecipes => Recipes.Where(r => !_quiet.Contains(r.Patcher.Id));
+
     public IEnumerable<IWriter> Writers => Sessions.SelectMany(s => s.Session.Writers);
 
     /// <summary>The runtime layers in the order their frameworks patch in game.</summary>
@@ -55,7 +61,10 @@ public sealed class PatcherSessions
 
     public IEnumerable<IRecordPreview> Previews => Sessions.SelectMany(s => s.Session.Previews);
 
-    public static PatcherSessions Open(IEnumerable<IPatcher> patchers, IModlistContext modlist)
+    /// <param name="patchers">The patchers to open.</param>
+    /// <param name="modlist">The modlist to open them for.</param>
+    /// <param name="quiet">IDs of the patchers whose Recipes suggest nothing.</param>
+    public static PatcherSessions Open(IEnumerable<IPatcher> patchers, IModlistContext modlist, IReadOnlySet<string>? quiet = null)
     {
         var sessions = new List<(PatcherManifest, IPatcherSession)>();
         var failures = new List<SessionFailure>();
@@ -71,7 +80,7 @@ public sealed class PatcherSessions
                 sessions.Add((patcher.Manifest, opened));
             }
         }
-        return new PatcherSessions(sessions, failures);
+        return new PatcherSessions(sessions, failures, quiet ?? new HashSet<string>());
     }
 
     public SessionTrait? FindTrait(string qualifiedName) => _traits.GetValueOrDefault(qualifiedName);

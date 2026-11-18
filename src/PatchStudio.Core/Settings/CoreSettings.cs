@@ -4,6 +4,7 @@
 using System.Xml.Linq;
 using PatchStudio.Core.Documents;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Settings;
 
@@ -53,6 +54,9 @@ public sealed class CoreSettings
 
     /// <summary>The loaded patchers the user has not turned off.</summary>
     public IEnumerable<LoadedPatcher> EnabledPatchers(PatcherLoadResult loaded) => loaded.Loaded.Where(p => !DisabledPatchers.Contains(p.Patcher.Manifest.Id));
+
+    /// <summary>How to open a project as the settings stand now.</summary>
+    public SessionOptions SessionOptions() => new(Coverage, new HashSet<string>(QuietPatchers, StringComparer.Ordinal));
 
     private static HashSet<string> Ids(XElement? patchers, string name) =>
         [with(StringComparer.Ordinal), .. (patchers?.Elements(Namespace + name) ?? []).Select(e => (string?)e.Attribute("id")).OfType<string>()];

@@ -16,7 +16,7 @@ public sealed record SuggestionState(SessionRecipe Recipe, SessionTrait Trait, I
 
 public static class SuggestionStates
 {
-    /// <summary>What each Recipe suggests for the records and the user has neither accepted nor dismissed.</summary>
+    /// <summary>What each suggesting Recipe suggests for the records and the user has neither accepted nor dismissed.</summary>
     /// <remarks>A Trait already on a record, or whose exclusive group already has another applied there, is not suggested for it.</remarks>
     /// <param name="sessions">The installed patchers.</param>
     /// <param name="replay">The Traits applied and suggestions dismissed.</param>
@@ -24,7 +24,7 @@ public static class SuggestionStates
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static IReadOnlyList<SuggestionState> For(PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, CancellationToken cancel = default)
     {
-        List<SessionRecipe> recipes = [.. sessions.Recipes];
+        List<SessionRecipe> recipes = [.. sessions.SuggestingRecipes];
         // a suggestion from the women's meshes and one from the men's are separate rows
         var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
         // record by record, so the coverage one record's Recipes share is still cached when the next Recipe asks

@@ -43,15 +43,17 @@ public sealed class ProjectSession
     /// <param name="project">The project as saved.</param>
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="progress">Told each step as it starts.</param>
-    public ProjectSession(GameData data, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null)
+    /// <param name="options">Whether there is coverage and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
+    public ProjectSession(GameData data, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null)
     {
+        options ??= SessionOptions.Default;
         progress?.Report(OpenStage.ReadingRecordTypes);
         _modlistId = project.ModlistId;
         Records = new RecordResolver(data, RecordKinds.For(data.Source.Release));
         var usage = new KeywordUsage(Records);
         RecordKind[] carriers = [.. Records.Kinds.Where(k => k.Name is "ObjectEffect" or "Spell" or "MagicEffect")];
         var effects = new EffectKeywords(key => Records.ResolveAmong([key], carriers).GetValueOrDefault(key)?.Record);
-        Modlist = new ModlistContext(data, Records.Catalog(Kind("Keyword")), () => new SessionCoverage(this), usage.On, effects, Records.IsRecordType);
+        Modlist = new ModlistContext(data, Records.Catalog(Kind("Keyword")), options.Coverage ? () => new SessionCoverage(this) : null, usage.On, effects, Records.IsRecordType);
         // read ahead, off the session's thread
         _ = Task.Run(() =>
         {
@@ -62,7 +64,7 @@ public sealed class ProjectSession
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         _patchers = [.. patchers];
         progress?.Report(OpenStage.OpeningPatchers);
-        Patchers = PatcherSessions.Open(_patchers, Modlist);
+        Patchers = PatcherSessions.Open(_patchers, Modlist, options.QuietPatchers);
         _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf);
         var addons = Kind("ArmorAddon");
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open);

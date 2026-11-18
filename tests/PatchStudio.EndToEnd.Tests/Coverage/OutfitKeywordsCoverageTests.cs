@@ -3,7 +3,9 @@
 
 using System.Text.Json;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -59,6 +61,35 @@ public sealed class OutfitKeywordsCoverageTests
         var keywords = written.Armors.Single(a => a.FormKey == outfits.Guard).Keywords!.Select(k => k.FormKey).ToList();
         keywords.ShouldContain(Keyword(game, "AND_ArmorTop"));
         keywords.ShouldContain(Keyword(game, "AND_ArmorBottom"));
+    }
+
+    [Fact]
+    public void WithoutCoverageThereIsNoCoverageRecipeAndNoRays()
+    {
+        using var game = new SkyrimMo2();
+        var outfits = Outfits(game, "3ba");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []), SessionOptions.Default);
+
+        session.Modlist.Coverage.ShouldBeNull();
+        session.Patchers.FindRecipe(Recipe).ShouldBeNull();
+        Suggested(session, outfits.Guard).ShouldBeEmpty();
+        CoverageDebug.Results(session, ListedRecord.Of(session, outfits.Guard), MaleFemaleGender.Female).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AQuietPatcherSuggestsNothingButItsAcceptedRecipeStillApplies()
+    {
+        using var game = new SkyrimMo2();
+        var outfits = Outfits(game, "3ba");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []), new SessionOptions(true, new HashSet<string> { "outfit" }));
+
+        Suggested(session, outfits.Guard).ShouldBeEmpty();
+        var replay = session.Do([new ApplyRecipe(Recipe, [outfits.Guard])]);
+
+        replay.Problems.ShouldBeEmpty();
+        replay.Traits[outfits.Guard].Keys.ShouldContain("outfit:AND_ArmorBottom");
     }
 
     private sealed record Worn(FormKey Boots, FormKey Hood, FormKey Guard, FormKey Barbarian);

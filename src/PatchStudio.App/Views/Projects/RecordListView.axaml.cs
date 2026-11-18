@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.ComponentModel;
+using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -18,6 +19,7 @@ namespace PatchStudio.Views.Projects;
 internal sealed partial class RecordListView : UserControl
 {
     private readonly RecordsPanel _panel;
+    private readonly AvaloniaList<MenuItem> _columnItems = [];
     private bool _replacingSelection;
     private RecordRowViewModel? _menuRow;
     private RecordListViewModel? _list;
@@ -38,7 +40,9 @@ internal sealed partial class RecordListView : UserControl
         }
         ShowColumns();
         var menu = (MenuFlyout)Resources["ColumnMenu"]!;
-        menu.Opening += (_, _) => FillColumnMenu(menu);
+        // a presenter made over a still empty Items keeps its placeholder source and never sees what is added later
+        menu.ItemsSource = _columnItems;
+        menu.Opening += (_, _) => FillColumnMenu();
         var rowMenu = (MenuFlyout)Resources["RowMenu"]!;
         var newLocation = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "NewLocationMenu");
         rowMenu.Opening += (_, _) =>
@@ -133,10 +137,10 @@ internal sealed partial class RecordListView : UserControl
     };
 
     // the last visible column stays, so the headers holding this menu never all go
-    private void FillColumnMenu(MenuFlyout menu)
+    private void FillColumnMenu()
     {
         var visible = Records.Columns.Count(c => c.IsVisible);
-        menu.Items.Clear();
+        _columnItems.Clear();
         foreach (var column in Records.Columns.Where(Applies))
         {
             var id = Id(column);
@@ -152,7 +156,7 @@ internal sealed partial class RecordListView : UserControl
                 HashSet<string> hidden = column.IsVisible ? [.. _panel.HiddenColumns, id] : [.. _panel.HiddenColumns.Where(h => h != id)];
                 _panel.HiddenColumns = hidden;
             };
-            menu.Items.Add(item);
+            _columnItems.Add(item);
         }
     }
 

@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.RobCo;
@@ -19,6 +20,13 @@ public sealed class RobCoPatcher : IPatcher
             ? new PatcherSession(
                 [],
                 writers: [new RuleLineWriter(Writer, RobCoFormat.Format, modlist)],
-                runtimeLayers: [new RobCoRuntimeLayer(RobCoRules.Read(modlist), modlist)])
+                runtimeLayers: [Layer(RobCoRules.Read(modlist), modlist)])
             : null;
+
+    private static FolderRuleLayer Layer(RobCoRules rules, IModlistContext modlist) => new(
+        [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, modlist, slots => new(
+            "RobCo Patcher",
+            new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(AddAttachParentSlot), typeof(RemoveAttachParentSlot), typeof(AddObjectModProperty) },
+            new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"),
+            "Changes RobCo Patcher makes from the INI files installed"));
 }

@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher;
@@ -19,6 +20,13 @@ public sealed class SkyPatcherPatcher : IPatcher
             ? new PatcherSession(
                 [],
                 writers: [new RuleLineWriter(Writer, SkyPatcherFormat.Format, modlist)],
-                runtimeLayers: [new SkyPatcherRuntimeLayer(SkyPatcherRules.Read(modlist), modlist)])
+                runtimeLayers: [Layer(SkyPatcherRules.Read(modlist), modlist)])
             : null;
+
+    private static FolderRuleLayer Layer(SkyPatcherRules rules, IModlistContext modlist) => new(
+        [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, modlist, slots => new(
+            "SkyPatcher",
+            new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(SetRecordFlag), typeof(AddEntry), typeof(RemoveEntry) },
+            new RuntimeStage(ExtenderMessage.SkseDataLoaded, "SkyPatcher.dll"),
+            "Changes SkyPatcher makes from the INI files installed"));
 }

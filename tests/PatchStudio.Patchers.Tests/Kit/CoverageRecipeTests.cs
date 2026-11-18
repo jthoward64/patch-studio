@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Numerics;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
@@ -93,11 +92,11 @@ public sealed class CoverageRecipeTests
 
     [Fact]
     public void AGapEndsAHemEvenWithClothBelowIt() =>
-        new CoverageHem("leg", [(0.25, Front), (0.5, Back), (0.75, Low)], Covered: 0.75).Value(new CoverageReadings(c => Result(c, c == Back ? 0 : 1))).ShouldBe(0.25);
+        new CoverageHem("leg", [(0.25, Front), (0.5, Back), (0.75, Low)], Covered: 0.75).Value(new CoverageReadings(c => FakeCoverage.Result(c, c == Back ? 0 : 1))).ShouldBe(0.25);
 
     [Fact]
     public void NothingAtTheTopIsAHemOfNothing() =>
-        new CoverageHem("leg", [(0.25, Front), (0.5, Back)], Covered: 0.75).Value(new CoverageReadings(c => Result(c, 0))).ShouldBe(0);
+        new CoverageHem("leg", [(0.25, Front), (0.5, Back)], Covered: 0.75).Value(new CoverageReadings(c => FakeCoverage.Result(c, 0))).ShouldBe(0);
 
     [Fact]
     public void ARecordWithNoMeshForTheSexSuggestsNothing() =>
@@ -117,17 +116,5 @@ public sealed class CoverageRecipeTests
             _mod.Keywords.AddNew(id);
         }
         return new TestModlist(GameRelease.SkyrimSE, _mod).Context(armor);
-    }
-
-    // a check's share of blocked rays, made from that many of four rays hitting
-    private static CoverageResult Result(CoverageCheck check, double share) => new(check, [.. Enumerable.Range(0, 4).Select(i => Hit(i < share * 4))]);
-
-    private static RayHit Hit(bool blocked) =>
-        new(new CoverageRay(Vector3.Zero, Vector3.UnitY, 0, 1), blocked ? 0.5f : null, blocked ? "Cloth" : null, blocked ? new HitAlpha(false, false, 0, null) : null);
-
-    private sealed class FakeCoverage : Dictionary<CoverageCheck, double>, ICoverage
-    {
-        public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks) =>
-            Count == 0 ? null : [.. checks.Select(c => Result(c, this[c]))];
     }
 }

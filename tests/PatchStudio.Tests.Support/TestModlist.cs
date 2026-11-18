@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Coverage;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Tests.Support;
@@ -27,6 +28,8 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
     public IReadOnlyList<ModKey> LoadOrder { get; } = [.. plugins.Select(p => p.ModKey)];
 
     public string Language { get; set; } = "ENGLISH";
+
+    public ICoverage? Coverage { get; set; }
 
     public bool IsActive(ModKey plugin) => plugins.Any(p => p.ModKey == plugin);
 

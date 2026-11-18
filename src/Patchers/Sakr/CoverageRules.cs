@@ -72,8 +72,8 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.45, 1)]),
         .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0, 0.35), Covered("buttocks", ButtSkin, ButtocksCovered, Worn)]),
         .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => HotPants(sex, leg, Worn)),
-        // cover in front and none behind
-        .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered("crotch", Genitals(sex), 0.8, Worn), Open("rear", Rear, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15)]),
+        // cover in front and none behind, with some of the belly as a panty has not
+        .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered("crotch", Genitals(sex), 0.8, Worn), Open("rear", ButtLowerHalf, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15), Covered("belly", BellyFront, 0.2, Worn)]),
         .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin("cleft", ButtCleftLow, 0, 1)]),
         .. EitherLeg("sakr_kwd_pantsTagSheer", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), SeeThrough($"{leg.Name} mid thigh", leg.AroundThigh(0.5f), Sheer, 1)]),
         // long to the knee or below; short well below the buttocks; mini barely covering them; micro showing their bottom

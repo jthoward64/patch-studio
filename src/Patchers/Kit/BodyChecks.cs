@@ -33,6 +33,9 @@ public static class BodyChecks
     /// <summary>Straight out from the pelvis's back: the seat of a pair of pants.</summary>
     public static CoverageCheck PelvisBackSkin { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Back));
 
+    /// <summary>Straight out from the buttocks' lower half: bare under thong-cut pants, and what a curtain behind hangs over.</summary>
+    public static CoverageCheck ButtLowerHalf { get; } = Skin(new SkinArea(BodyPart.Butt, From: 0.5f));
+
     /// <summary>Straight out from the buttocks' lower third, which hot pants leave showing.</summary>
     public static CoverageCheck ButtLow { get; } = Skin(new SkinArea(BodyPart.Butt, From: 0.66f));
 
@@ -94,8 +97,6 @@ public static class BodyChecks
 
     /// <summary>Up and back over the head from the head bone: a hood's cloth, or a helmet's.</summary>
     public static CoverageCheck OverHead { get; } = new(new BodyPoint(BodyRegion.Neck, 1), new Aim(180, 60), new Cone(30, 36), MaxDistance: 25);
-
-    public static CoverageCheck PelvisFront { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -20), new Cone(20, 36));
 
     /// <summary>Back and down over the buttocks.</summary>
     public static CoverageCheck Rear { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(20, 36));

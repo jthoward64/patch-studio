@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using Shouldly;
 
@@ -11,6 +12,30 @@ namespace PatchStudio.Patchers.Tests.RobCo;
 
 public sealed class RobCoRuntimeLayerTests
 {
+    [Fact]
+    public void ChangesBipedSlotsByTheirBitAddingBeforeRemovingLineByLine()
+    {
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var vest = master.Armors.AddNew("Vest");
+        vest.BipedBodyTemplate = new BipedBodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([33]) };
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+        modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableArmorPatching=1\n";
+        modlist.Files["F4SE/Plugins/RobCo_Patcher/armor/a.ini"] = $"""
+            filterByArmors=Fallout4.esm|{vest.FormKey.ID:X}:bipedSlotsToAdd=11, 15x,abc,32,-1
+            filterByArmors=Fallout4.esm|{vest.FormKey.ID:X}:bipedSlotsToAdd=1:bipedSlotsToRemove=1,3
+            """;
+
+        var layer = BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(vest)).ShouldBe(
+        [
+            new AddBipedSlot(vest.FormKey, 41),
+            new AddBipedSlot(vest.FormKey, 45),
+            new RemoveBipedSlot(vest.FormKey, 33),
+        ], ignoreOrder: true);
+        layer.Problems.ShouldBeEmpty();
+    }
+
     [Fact]
     public void AppliesTheItemLinesInOrderAsRobCoDoes()
     {

@@ -34,6 +34,11 @@ internal sealed class RobCoLine
 
     public IReadOnlyDictionary<RecordField, double> Fields { get; private init; } = new Dictionary<RecordField, double>();
 
+    /// <summary>Biped slots added to the armor and its addons, before <see cref="SlotsRemove"/>.</summary>
+    public IReadOnlyList<int> SlotsAdd { get; private init; } = [];
+
+    public IReadOnlyList<int> SlotsRemove { get; private init; } = [];
+
     public string? Name { get; private init; }
 
     /// <summary>Keys the line sets that this reproduction ignores; filter keys among them RobCo Patcher ignores too.</summary>
@@ -52,6 +57,10 @@ internal sealed class RobCoLine
         if (type.RemovesKeywords)
         {
             known.Add("keywordsToRemove");
+        }
+        if (type.BipedSlots)
+        {
+            known.UnionWith(["bipedSlotsToAdd", "bipedSlotsToRemove"]);
         }
         known.UnionWith(type.Fields?.Values ?? []);
         // the weapon patcher reads this key as "none" when absent
@@ -81,6 +90,8 @@ internal sealed class RobCoLine
             Add = FormList(RobCoKeys.Value(line, "keywordsToAdd")),
             Remove = type.RemovesKeywords ? FormList(RobCoKeys.Value(line, "keywordsToRemove")) : [],
             Fields = fields,
+            SlotsAdd = type.BipedSlots ? Slots(RobCoKeys.Value(line, "bipedSlotsToAdd")) : [],
+            SlotsRemove = type.BipedSlots ? Slots(RobCoKeys.Value(line, "bipedSlotsToRemove")) : [],
             Name = RobCoKeys.FullName(line),
             Ignored = unknown,
         };
@@ -110,6 +121,8 @@ internal sealed class RobCoLine
         }
         return found && !None.Any(has) && !Excluded.Contains(record);
     }
+
+    private static IReadOnlyList<int> Slots(string? value) => [.. RobCoKeys.List(value).Select(RuleSlots.Read).OfType<int>()];
 
     private static IReadOnlyList<FormKey> FormList(string? value) => [.. RobCoKeys.List(value).Select(Form).OfType<FormKey>()];
 

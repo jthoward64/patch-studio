@@ -199,7 +199,7 @@ public sealed class RobCoRulesTests
         {
             Property = Weapon.Property.Keywords,
             Record = new Mutagen.Bethesda.Plugins.FormLink<IFallout4MajorRecordGetter>(_b.FormKey),
-            FunctionType = ObjectModProperty.FormLinkFunctionType.Add,
+            FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Add,
         });
         var npcMod = new NpcModification(_master) { EditorID = "NpcMod" };
         var rock = _master.Statics.AddNew("Rock");

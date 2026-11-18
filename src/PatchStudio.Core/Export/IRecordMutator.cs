@@ -24,6 +24,11 @@ internal interface IRecordMutator
 
     bool HasAttachParentSlots(IMajorRecordGetter record);
 
+    bool CanCarry(IMajorRecordGetter record, ObjectModProperty property);
+
+    /// <summary>Takes properties off an object mod, one equal to each, then adds others after its own.</summary>
+    void ChangeObjectModProperties(IMajorRecord record, IReadOnlyList<ObjectModProperty> removed, IReadOnlyList<ObjectModProperty> added);
+
     /// <summary>Whether the record has the list, such as an NPC's factions.</summary>
     bool HasEntries(IMajorRecordGetter record, Contract.RecordList list);
 

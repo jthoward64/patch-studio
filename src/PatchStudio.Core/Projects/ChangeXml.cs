@@ -33,6 +33,8 @@ internal static class ChangeXml
         AddAttachParentSlot c => Element("addAttachParentSlot", ("slot", c.Slot.ToString())),
         RemoveAttachParentSlot c => Element("removeAttachParentSlot", ("slot", c.Slot.ToString())),
         SetRecordFlag c => Element("setFlag", ("flag", c.Flag.ToString()), ("on", c.On ? "true" : "false")),
+        AddObjectModProperty c => Property("addObjectModProperty", c.Property),
+        RemoveObjectModProperty c => Property("removeObjectModProperty", c.Property),
         AddEntry c => Element("addEntry", ("list", c.List.ToString()), ("form", c.Form.ToString()), ("rank", c.Rank.ToString(CultureInfo.InvariantCulture))),
         RemoveEntry c => Element("removeEntry", ("list", c.List.ToString()), ("form", c.Form.ToString())),
         FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
@@ -67,6 +69,8 @@ internal static class ChangeXml
         "addAttachParentSlot" when Form(e, "slot") is { } slot => new AddAttachParentSlot(slot),
         "removeAttachParentSlot" when Form(e, "slot") is { } slot => new RemoveAttachParentSlot(slot),
         "setFlag" when Enum.TryParse<RecordFlagKind>(Text(e, "flag"), out var flag) && bool.TryParse(Text(e, "on"), out var on) => new SetRecordFlag(flag, on),
+        "addObjectModProperty" when PropertyOf(e) is { } property => new AddObjectModProperty(property),
+        "removeObjectModProperty" when PropertyOf(e) is { } property => new RemoveObjectModProperty(property),
         "addEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form
             && short.TryParse(Text(e, "rank"), CultureInfo.InvariantCulture, out var rank) => new AddEntry(list, form, rank),
         "removeEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form => new RemoveEntry(list, form),
@@ -93,6 +97,23 @@ internal static class ChangeXml
         int.TryParse(Text(e, "slot"), CultureInfo.InvariantCulture, out var slot) && slot is >= BipedSlotFlags.First and <= BipedSlotFlags.Last ? slot : null;
 
     private static string Number(short value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static XElement Property(string name, ObjectModProperty property) => Element(
+        name,
+        [
+            ("name", property.Name), ("type", property.Type.ToString()), ("function", property.Function.ToString()),
+            ("value", property.Value.ToString("R", CultureInfo.InvariantCulture)), ("value2", property.Value2.ToString("R", CultureInfo.InvariantCulture)),
+            .. property.Form is { } form ? [("form", form.ToString())] : Array.Empty<(string, string)>(),
+        ]);
+
+    private static ObjectModProperty? PropertyOf(XElement e) =>
+        Text(e, "name") is { } name
+        && Enum.TryParse<ObjectModValueType>(Text(e, "type"), out var type)
+        && Enum.TryParse<ObjectModFunction>(Text(e, "function"), out var function)
+        && double.TryParse(Text(e, "value"), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+        && double.TryParse(Text(e, "value2"), NumberStyles.Float, CultureInfo.InvariantCulture, out var value2)
+            ? new ObjectModProperty(name, type, function, value, value2, Form(e, "form"))
+            : null;
 
     internal static string? Text(XElement e, string attribute) => (string?)e.Attribute(attribute);
 

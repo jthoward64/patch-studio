@@ -147,6 +147,11 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
 
     public bool HasAttachParentSlots(IMajorRecordGetter record) => false;
 
+    public bool CanCarry(IMajorRecordGetter record, ObjectModProperty property) => false;
+
+    public void ChangeObjectModProperties(IMajorRecord record, IReadOnlyList<ObjectModProperty> removed, IReadOnlyList<ObjectModProperty> added) =>
+        throw new ArgumentException($"{record.GetType().Name} has no object mod properties", nameof(record));
+
     public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) => record is INpcGetter;
 
     public void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed)

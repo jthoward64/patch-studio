@@ -26,6 +26,9 @@ internal interface IRecordReader
     /// <summary>A Fallout 4 weapon's, armor's or object mod's attach parent slots; null for other records.</summary>
     IReadOnlySet<FormKey>? AttachParentSlots(IMajorRecordGetter record);
 
+    /// <summary>A Fallout 4 object mod's properties except those adding keywords; null for other records.</summary>
+    IReadOnlyList<ObjectModProperty>? ObjectModProperties(IMajorRecordGetter record);
+
     /// <summary>The placed objects and NPCs in a plugin's cells, interior and exterior.</summary>
     IEnumerable<PlacedReference> PlacedReferences(IModGetter mod);
 

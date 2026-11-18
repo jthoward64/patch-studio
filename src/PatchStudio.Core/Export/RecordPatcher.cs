@@ -23,6 +23,8 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         SetLink set => mutator.CanSetLink(target.Record, set.Link),
         SetRecordFlag set => mutator.CanSetFlag(target.Record, set.Flag),
         AddAttachParentSlot or RemoveAttachParentSlot => mutator.HasAttachParentSlots(target.Record),
+        AddObjectModProperty add => mutator.CanCarry(target.Record, add.Property),
+        RemoveObjectModProperty remove => mutator.CanCarry(target.Record, remove.Property),
         AddEntry add => mutator.HasEntries(target.Record, add.List),
         RemoveEntry remove => mutator.HasEntries(target.Record, remove.List),
         DistributeItem => mutator.CanDistributeTo(target.Record),
@@ -110,6 +112,15 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
                 mutator.ChangeEntries(record, list, added, removed);
             }
         }
+        if (effective.ObjectModProperties is { } wantedProperties && target.ObjectModProperties is { } propertiesBefore)
+        {
+            var removedProperties = Except(propertiesBefore, wantedProperties);
+            var addedProperties = Except(wantedProperties, propertiesBefore);
+            if (removedProperties.Count > 0 || addedProperties.Count > 0)
+            {
+                mutator.ChangeObjectModProperties(record, removedProperties, addedProperties);
+            }
+        }
         if (effective.AttachParentSlots is { } wantedSlots && target.AttachParentSlots is { } slotsBefore && !wantedSlots.SetEquals(slotsBefore))
         {
             var addedSlots = edits.Select(e => e.Change).OfType<AddAttachParentSlot>().Select(a => a.Slot).Where(s => wantedSlots.Contains(s) && !slotsBefore.Contains(s)).Distinct().ToList();
@@ -129,5 +140,12 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
                     break;
             }
         }
+    }
+
+    // what one list has beyond the other, counting repeats
+    private static List<ObjectModProperty> Except(IReadOnlyList<ObjectModProperty> from, IReadOnlyList<ObjectModProperty> without)
+    {
+        var left = without.ToList();
+        return [.. from.Where(p => !left.Remove(p))];
     }
 }

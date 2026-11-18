@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Records;
+using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
 namespace PatchStudio.Core.Import;
 
@@ -107,6 +108,8 @@ internal sealed class Fallout4RecordReader : IRecordReader
     }
 
     public IReadOnlySet<FormKey>? Entries(IMajorRecordGetter record, Contract.RecordList list) => null;
+
+    public IReadOnlyList<ObjectModProperty>? ObjectModProperties(IMajorRecordGetter record) => ObjectModPropertyLists.Of(record);
 
     public IReadOnlySet<FormKey>? AttachParentSlots(IMajorRecordGetter record) => record switch
     {

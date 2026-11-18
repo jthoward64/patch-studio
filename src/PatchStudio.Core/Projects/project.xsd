@@ -272,6 +272,26 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="pairItem" type="p:Form"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="addObjectModProperty">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:NCName" use="required"/>
+          <xs:attribute name="type" type="xs:NCName" use="required"/>
+          <xs:attribute name="function" type="xs:NCName" use="required"/>
+          <xs:attribute name="value" type="xs:double" use="required"/>
+          <xs:attribute name="value2" type="xs:double" use="required"/>
+          <xs:attribute name="form" type="p:Form"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeObjectModProperty">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:NCName" use="required"/>
+          <xs:attribute name="type" type="xs:NCName" use="required"/>
+          <xs:attribute name="function" type="xs:NCName" use="required"/>
+          <xs:attribute name="value" type="xs:double" use="required"/>
+          <xs:attribute name="value2" type="xs:double" use="required"/>
+          <xs:attribute name="form" type="p:Form"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="addEntry">
         <xs:complexType>
           <xs:attribute name="list" type="xs:string" use="required"/>

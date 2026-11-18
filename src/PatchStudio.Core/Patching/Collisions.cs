@@ -35,10 +35,14 @@ public static class Collisions
             .GroupBy(e => (e.Edit.Target, e.Edit.Change is AddAttachParentSlot add ? add.Slot : ((RemoveAttachParentSlot)e.Edit.Change).Slot))
             .Where(g => g.Any(e => e.Edit.Change is AddAttachParentSlot) && g.Any(e => e.Edit.Change is RemoveAttachParentSlot))
             .Select(g => new Collision([.. g], "attach parent slot added and removed"));
+        var properties = list.Where(e => e.Edit.Change is AddObjectModProperty or RemoveObjectModProperty)
+            .GroupBy(e => (e.Edit.Target, e.Edit.Change is AddObjectModProperty add ? add.Property : ((RemoveObjectModProperty)e.Edit.Change).Property))
+            .Where(g => g.Any(e => e.Edit.Change is AddObjectModProperty) && g.Any(e => e.Edit.Change is RemoveObjectModProperty))
+            .Select(g => new Collision([.. g], "object mod property added and removed"));
         var entries = list.Where(e => e.Edit.Change is AddEntry or RemoveEntry)
             .GroupBy(e => e.Edit.Change is AddEntry add ? (e.Edit.Target, add.List, add.Form) : (e.Edit.Target, ((RemoveEntry)e.Edit.Change).List, ((RemoveEntry)e.Edit.Change).Form))
             .Where(g => g.Any(e => e.Edit.Change is AddEntry) && g.Any(e => e.Edit.Change is RemoveEntry))
             .Select(g => new Collision([.. g], "list entry added and removed"));
-        return [.. keyword, .. slots, .. names, .. fields, .. links, .. flags, .. attachSlots, .. entries];
+        return [.. keyword, .. slots, .. names, .. fields, .. links, .. flags, .. attachSlots, .. entries, .. properties];
     }
 }

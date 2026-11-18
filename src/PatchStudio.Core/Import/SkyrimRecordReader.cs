@@ -116,6 +116,8 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public IReadOnlySet<FormKey>? AttachParentSlots(IMajorRecordGetter record) => null;
 
+    public IReadOnlyList<ObjectModProperty>? ObjectModProperties(IMajorRecordGetter record) => null;
+
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
         (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject)

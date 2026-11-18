@@ -43,6 +43,9 @@ public interface IRecordContext
     /// <summary>The attach parent slots a Fallout 4 weapon, armor or object mod offers; null for a record without them.</summary>
     IReadOnlySet<FormKey>? AttachParentSlots => null;
 
+    /// <summary>A Fallout 4 object mod's properties, in order, except those adding keywords, which are its <see cref="Keywords"/>; null for other records.</summary>
+    IReadOnlyList<ObjectModProperty>? ObjectModProperties => null;
+
     /// <summary>The forms a list of the record holds; null for a record without the list.</summary>
     IReadOnlySet<FormKey>? Entries(RecordList list) => null;
 

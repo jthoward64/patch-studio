@@ -144,6 +144,8 @@ public sealed class ProjectFileTests
                 new SetLink(RecordLink.SkyRegion, null),
                 new SetLink(RecordLink.AttachPoint, Heavy),
                 new AddAttachParentSlot(Heavy),
+                new AddObjectModProperty(new ObjectModProperty("Ammo", ObjectModValueType.FormInt, ObjectModFunction.Set, Form: Boots)),
+                new RemoveObjectModProperty(new ObjectModProperty("AttackDamage", ObjectModValueType.Number, ObjectModFunction.MultAndAdd, 0.25, 0.5)),
                 new RemoveAttachParentSlot(Boots),
                 new SetRecordFlag(RecordFlagKind.PublicArea, true),
                 new SetRecordFlag(RecordFlagKind.ShowSky, false),

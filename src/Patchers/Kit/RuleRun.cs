@@ -18,6 +18,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     private readonly Dictionary<RecordLink, RuleSource> _links = [];
     private readonly Dictionary<RecordFlagKind, RuleSource> _flags = [];
     private readonly Dictionary<FormKey, RuleSource> _attachSlots = [];
+    private readonly Dictionary<ObjectModProperty, RuleSource> _properties = [];
 
     // the last change to each list entry, with the rank an addition gave it
     private readonly Dictionary<(RecordList List, FormKey Form), (short Rank, RuleSource Source)> _entries = [];
@@ -80,6 +81,12 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                     break;
                 case AddAttachParentSlot add:
                     _attachSlots[add.Slot] = source;
+                    break;
+                case AddObjectModProperty add:
+                    _properties[add.Property] = source;
+                    break;
+                case RemoveObjectModProperty remove:
+                    _properties[remove.Property] = source;
                     break;
                 case RemoveAttachParentSlot remove:
                     _attachSlots[remove.Slot] = source;
@@ -144,6 +151,19 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
             foreach (var form in entriesBefore.Except(entries))
             {
                 yield return Make(new RemoveEntry(list, form), _entries[(list, form)].Source);
+            }
+        }
+        if (Current.ObjectModProperties is { } properties && record.ObjectModProperties is { } propertiesBefore)
+        {
+            var left = properties.ToList();
+            foreach (var gone in propertiesBefore.Where(p => !left.Remove(p)))
+            {
+                yield return Make(new RemoveObjectModProperty(gone), _properties[gone]);
+            }
+            var before = propertiesBefore.ToList();
+            foreach (var added in properties.Where(p => !before.Remove(p)))
+            {
+                yield return Make(new AddObjectModProperty(added), _properties[added]);
             }
         }
         if (Current.AttachParentSlots is { } attachSlots && record.AttachParentSlots is { } attachSlotsBefore)

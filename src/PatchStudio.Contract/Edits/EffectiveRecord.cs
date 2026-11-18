@@ -22,6 +22,9 @@ public sealed record EffectiveRecord(
     /// <summary>Its attach parent slots; null for a record without them.</summary>
     public IReadOnlySet<FormKey>? AttachParentSlots { get; init; }
 
+    /// <summary>Its object mod properties, in order; null for a record without them.</summary>
+    public IReadOnlyList<ObjectModProperty>? ObjectModProperties { get; init; }
+
     /// <summary>The lists Edits changed, as they leave them.</summary>
     public IReadOnlyDictionary<RecordList, IReadOnlySet<FormKey>> Entries { get; init; } = new Dictionary<RecordList, IReadOnlySet<FormKey>>();
 

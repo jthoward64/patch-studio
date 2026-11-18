@@ -152,7 +152,7 @@ public sealed class RobCoWriterTests
         {
             Property = Weapon.Property.Keywords,
             Record = new FormLink<IFallout4MajorRecordGetter>(scope.FormKey),
-            FunctionType = ObjectModProperty.FormLinkFunctionType.Add,
+            FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Add,
         });
         var npcMod = new NpcModification(master) { EditorID = "mod_Bot" };
         master.ObjectModifications.Add(mod);

@@ -88,6 +88,8 @@ public static class RuntimeConflicts
             SetRecordFlag set => new FlagAspect(set.Flag),
             AddAttachParentSlot add => new AttachParentSlotAspect(add.Slot),
             RemoveAttachParentSlot remove => new AttachParentSlotAspect(remove.Slot),
+            AddObjectModProperty add => new ObjectModPropertyAspect(add.Property.Name),
+            RemoveObjectModProperty remove => new ObjectModPropertyAspect(remove.Property.Name),
             AddEntry add => new EntryAspect(add.List, add.Form),
             RemoveEntry remove => new EntryAspect(remove.List, remove.Form),
             AddBipedSlot add => new SlotAspect(add.Slot),
@@ -179,6 +181,17 @@ public static class RuntimeConflicts
         public override bool Touches(Edit edit) => (edit.Change is AddAttachParentSlot add && add.Slot == Slot) || (edit.Change is RemoveAttachParentSlot remove && remove.Slot == Slot);
 
         public override string Describe(IModlistContext modlist) => $"attach parent slot {modlist.KeywordEditorId(Slot) ?? Slot.ToString()}";
+    }
+
+    private sealed record ObjectModPropertyAspect(string Name) : Aspect
+    {
+        public override object? In(EffectiveRecord record) =>
+            record.ObjectModProperties is { } properties ? string.Join(';', properties.Where(p => p.Name == Name)) : null;
+
+        public override bool Touches(Edit edit) =>
+            (edit.Change is AddObjectModProperty add && add.Property.Name == Name) || (edit.Change is RemoveObjectModProperty remove && remove.Property.Name == Name);
+
+        public override string Describe(IModlistContext modlist) => $"object mod property {Name}";
     }
 
     private sealed record SlotAspect(int Slot) : Aspect

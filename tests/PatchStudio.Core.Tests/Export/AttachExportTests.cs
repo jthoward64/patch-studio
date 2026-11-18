@@ -11,6 +11,7 @@ using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using Shouldly;
+using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Skyrim = Mutagen.Bethesda.Skyrim;
 
@@ -124,6 +125,50 @@ public sealed class AttachExportTests
         patch.Armors.ShouldHaveSingleItem().AttachParentSlots!.Select(s => s.FormKey).ShouldBe([entry.FormKey]);
         patch.ObjectModifications.ShouldHaveSingleItem().AttachParentSlots.Select(s => s.FormKey).ShouldBe([muzzle.FormKey]);
     }
+
+    [Fact]
+    public void FillsAnObjectModsEmptyAmmoPropertiesAndKeepsItsKeywordsAndOtherProperties()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
+        var shells = master.Ammunitions.AddNew("AmmoShells");
+        var shellList = master.LeveledItems.AddNew("LL_Ammo_Shells");
+        var naming = master.Keywords.AddNew("dn_HasReceiver_Converted");
+        var mod = new Fallout4.WeaponModification(master) { EditorID = "mod_ECO_W_AC_Shells" };
+        mod.Properties.Add(Link(Fallout4.Weapon.Property.NPCAmmoList, FormKey.Null));
+        mod.Properties.Add(Link(Fallout4.Weapon.Property.Ammo, FormKey.Null));
+        mod.Properties.Add(Keyword(naming.FormKey, Fallout4.ObjectModProperty.FormLinkFunctionType.Add));
+        mod.Properties.Add(new Fallout4.ObjectModFloatProperty<Fallout4.Weapon.Property> { Property = Fallout4.Weapon.Property.Weight, Value = 1 });
+        master.ObjectModifications.Add(mod);
+        tree.Dir("game/Data");
+        Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+        static ObjectModProperty Empty(string name) => new(name, ObjectModValueType.FormInt, ObjectModFunction.Set);
+        Edit[] edits =
+        [
+            new Edit(mod.FormKey, new RemoveObjectModProperty(Empty("Ammo"))),
+            new Edit(mod.FormKey, new AddObjectModProperty(Empty("Ammo") with { Form = shells.FormKey })),
+            new Edit(mod.FormKey, new RemoveObjectModProperty(Empty("NPCAmmoList"))),
+            new Edit(mod.FormKey, new AddObjectModProperty(Empty("NPCAmmoList") with { Form = shellList.FormKey })),
+        ];
+
+        var (records, path) = Export(tree, GameRelease.Fallout4, edits);
+
+        records[mod.FormKey].ObjectModProperties.ShouldBe(
+            [Empty("NPCAmmoList"), Empty("Ammo"), new ObjectModProperty("Weight", ObjectModValueType.Number, ObjectModFunction.Set, 1)]);
+        records[mod.FormKey].Keywords.ShouldBe([naming.FormKey]);
+        using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(path, Fallout4.Fallout4Release.Fallout4);
+        var written = patch.ObjectModifications.ShouldHaveSingleItem().ShouldBeAssignableTo<Fallout4.IWeaponModificationGetter>()!;
+        written.Properties.Select(p => p.Property).ShouldBe([Fallout4.Weapon.Property.Keywords, Fallout4.Weapon.Property.Weight, Fallout4.Weapon.Property.Ammo, Fallout4.Weapon.Property.NPCAmmoList]);
+        written.Properties.OfType<Fallout4.IObjectModFormLinkIntPropertyGetter<Fallout4.Weapon.Property>>().Select(p => p.Record.FormKey)
+            .ShouldBe([naming.FormKey, shells.FormKey, shellList.FormKey]);
+    }
+
+    private static Fallout4.ObjectModFormLinkIntProperty<Fallout4.Weapon.Property> Link(Fallout4.Weapon.Property property, FormKey form) => new()
+    {
+        Property = property,
+        Record = new FormLink<Fallout4.IFallout4MajorRecordGetter>(form),
+        FunctionType = Fallout4.ObjectModProperty.FormLinkFunctionType.Set,
+    };
 
     [Fact]
     public void ReadsAndWritesASkyrimRecipesWorkbench()

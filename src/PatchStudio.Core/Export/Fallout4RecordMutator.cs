@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Records;
+using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
 namespace PatchStudio.Core.Export;
 
@@ -139,6 +140,11 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
 
     public void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed) =>
         throw new ArgumentException($"{record.GetType().Name} has no {list}", nameof(record));
+
+    public bool CanCarry(IMajorRecordGetter record, ObjectModProperty property) => ObjectModPropertyLists.CanCarry(record, property);
+
+    public void ChangeObjectModProperties(IMajorRecord record, IReadOnlyList<ObjectModProperty> removed, IReadOnlyList<ObjectModProperty> added) =>
+        ObjectModPropertyLists.Change(record, removed, added);
 
     public bool HasAttachParentSlots(IMajorRecordGetter record) => record is IWeaponGetter or IArmorGetter or IAObjectModificationGetter;
 

@@ -17,6 +17,7 @@ internal enum RecordPart
     Flag,
     BipedSlots,
     AttachParentSlots,
+    ObjectModProperties,
     Entries,
 }
 
@@ -40,6 +41,8 @@ internal sealed class RecordEdits(IRecordContext record)
     public HashSet<int>? BipedSlots { get; } = record.BipedSlots?.ToHashSet();
 
     public HashSet<FormKey>? AttachParentSlots { get; } = record.AttachParentSlots?.ToHashSet();
+
+    public List<ObjectModProperty>? ObjectModProperties { get; } = record.ObjectModProperties?.ToList();
 
     /// <summary>The lists changes touched, as they leave them.</summary>
     public Dictionary<RecordList, HashSet<FormKey>> Entries { get; } = [];
@@ -119,6 +122,13 @@ internal sealed class RecordEdits(IRecordContext record)
                 return AttachParentSlots?.Add(add.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None;
             case RemoveAttachParentSlot remove:
                 return AttachParentSlots?.Remove(remove.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None;
+            case AddObjectModProperty add when ObjectModProperties is { } properties:
+                properties.Add(add.Property);
+                return RecordPart.ObjectModProperties;
+            case RemoveObjectModProperty remove:
+                return ObjectModProperties?.Remove(remove.Property) == true ? RecordPart.ObjectModProperties : RecordPart.None;
+            case AddObjectModProperty:
+                return RecordPart.None;
             case AddEntry add:
                 return Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None;
             case RemoveEntry remove:
@@ -131,5 +141,5 @@ internal sealed class RecordEdits(IRecordContext record)
     }
 
     public EffectiveRecord ToRecord() =>
-        new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet()) { Links = new Dictionary<RecordLink, FormKey?>(Links), Flags = new Dictionary<RecordFlagKind, bool>(Flags), AttachParentSlots = AttachParentSlots?.ToHashSet(), Entries = Entries.ToDictionary(e => e.Key, IReadOnlySet<FormKey> (e) => e.Value.ToHashSet()) };
+        new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet()) { Links = new Dictionary<RecordLink, FormKey?>(Links), Flags = new Dictionary<RecordFlagKind, bool>(Flags), AttachParentSlots = AttachParentSlots?.ToHashSet(), ObjectModProperties = ObjectModProperties?.ToList(), Entries = Entries.ToDictionary(e => e.Key, IReadOnlySet<FormKey> (e) => e.Value.ToHashSet()) };
 }

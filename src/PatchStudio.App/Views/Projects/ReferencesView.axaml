@@ -8,25 +8,21 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:vm="using:PatchStudio.ViewModels.Projects"
              x:Class="PatchStudio.Views.Projects.ReferencesView"
              x:DataType="vm:ReferencesViewModel">
-  <UserControl.Resources>
-    <MenuFlyout x:Key="RowMenu">
-      <MenuItem Header="{x:Static res:Strings.ReferencesSwapMenu}" Command="{Binding Swap}" />
-      <MenuItem Header="{x:Static res:Strings.ReferencesDisable}" Command="{Binding Disable}" />
-      <MenuItem Header="{x:Static res:Strings.ReferencesEnable}" Command="{Binding Enable}" />
-      <Separator />
-      <MenuItem Header="{x:Static res:Strings.ReferencesOpenTraits}" Command="{Binding Open}" />
-    </MenuFlyout>
-  </UserControl.Resources>
   <DockPanel>
     <TextBlock DockPanel.Dock="Top" Classes="warning" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
     <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
     <DataGrid Name="Rows" ItemsSource="{Binding Rows}" SelectionMode="Extended" IsReadOnly="True" CanUserResizeColumns="True"
               SelectionChanged="SelectionChanged" DoubleTapped="RowDoubleTapped">
-      <DataGrid.Styles>
-        <Style Selector="DataGridRow">
-          <Setter Property="ContextFlyout" Value="{StaticResource RowMenu}" />
-        </Style>
-      </DataGrid.Styles>
+      <!-- on the grid, not each row, so its commands bind to the panel rather than a row -->
+      <DataGrid.ContextFlyout>
+        <MenuFlyout>
+          <MenuItem Header="{x:Static res:Strings.ReferencesSwapMenu}" Command="{Binding Swap}" />
+          <MenuItem Header="{x:Static res:Strings.ReferencesDisable}" Command="{Binding Disable}" />
+          <MenuItem Header="{x:Static res:Strings.ReferencesEnable}" Command="{Binding Enable}" />
+          <Separator />
+          <MenuItem Header="{x:Static res:Strings.ReferencesOpenTraits}" Command="{Binding Open}" />
+        </MenuFlyout>
+      </DataGrid.ContextFlyout>
       <DataGrid.Columns>
         <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnReference}" Binding="{Binding FormKey}" x:DataType="vm:ReferenceRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnBase}" Binding="{Binding Base}" x:DataType="vm:ReferenceRowViewModel" />

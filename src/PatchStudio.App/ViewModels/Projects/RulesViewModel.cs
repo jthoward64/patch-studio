@@ -78,7 +78,7 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
         return await Task.Run(() =>
         {
             var rules = session.InstalledRules();
-            return RuleRows.Installed(rules, Names(session, rules), new RuleLines(session.Modlist).Of);
+            return RuleRows.Installed(rules, Names(session, rules), new RuleLines(session.Modlist).Of, session.Patchers.TraitName);
         }).ConfigureAwait(false);
     }
 
@@ -97,7 +97,7 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
                 cancel.ThrowIfCancellationRequested();
                 rules.Add(session.Rules(record));
             }
-            return RuleRows.Of(rules, Names(session, rules.SelectMany(r => r)), new RuleLines(session.Modlist).Of);
+            return RuleRows.Of(rules, Names(session, rules.SelectMany(r => r)), new RuleLines(session.Modlist).Of, session.Patchers.TraitName);
         }, cancel).ConfigureAwait(false);
     }
 

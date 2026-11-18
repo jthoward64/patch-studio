@@ -191,8 +191,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             var forms = edits.SelectMany(e => e.Item3).Select(e => e.Edit.Change).ToList();
             var names = session.Records.ResolveAmong(ChangeText.Forms(forms), session.Records.Kinds)
                 .ToDictionary(r => r.Key, r => session.Catalog(r.Value.Kind).Find(r.Key) is { } summary ? LinkChoice.Of(summary) : r.Key.ToString());
-            return EditRows.Of(kind, edits, form => names.GetValueOrDefault(form) ?? form.ToString(),
-                trait => session.Patchers.FindTrait(trait)?.Trait.Info.DisplayName ?? trait);
+            return EditRows.Of(kind, edits, form => names.GetValueOrDefault(form) ?? form.ToString(), session.Patchers.TraitName);
         }, cancel).ConfigureAwait(false);
     }
 }

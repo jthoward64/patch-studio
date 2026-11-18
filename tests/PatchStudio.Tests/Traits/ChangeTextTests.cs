@@ -58,6 +58,7 @@ public sealed class ChangeTextTests
             words[every[18]].ShouldBe("Give 2 × Iron Sword");
             words[new HasTrait("sakr:Heavy", "sakr:Armor")].ShouldBe($"{Strings.ChangeApplyTrait} sakr:Heavy");
             words[new SuppressSuggestion("sakr:Heavy")].ShouldBe($"{Strings.ChangeSuppressSuggestion} sakr:Heavy");
+            ChangeText.Of(new NotTrait("sakr:Heavy"), _ => "", trait => trait == "sakr:Heavy" ? "Heavy" : trait).ShouldBe($"{Strings.ChangeRemoveTrait} Heavy");
         }
         finally
         {

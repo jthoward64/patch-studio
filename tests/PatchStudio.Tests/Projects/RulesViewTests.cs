@@ -95,4 +95,17 @@ public sealed class RulesViewTests
         rows[0].Change.ShouldBe($"{Strings.EditDefaultOutfit}: Sword (overridden by a.ini:2); Add to {Strings.ListPerks}: Sword");
         rows[3].Line.ShouldBe("line 3");
     }
+
+    [Fact]
+    public void AProjectRuleApplyingATraitNamesItAsTheTraitsPanelDoes()
+    {
+        var rows = RuleRows.Of(
+            [[new RecordRule(null, null, null, [new MatchedChange(new HasTrait("vanilla:ArmorHeavy"))])]],
+            form => form.ToString(),
+            _ => "",
+            trait => trait == "vanilla:ArmorHeavy" ? "Heavy" : trait);
+
+        rows.ShouldHaveSingleItem().Change.ShouldBe($"{Strings.ChangeApplyTrait} Heavy");
+        rows.Single().Framework.ShouldBe(Strings.RulesProject);
+    }
 }

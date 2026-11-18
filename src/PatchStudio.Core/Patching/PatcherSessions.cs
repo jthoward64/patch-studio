@@ -102,6 +102,9 @@ public sealed class PatcherSessions
 
     public SessionRecipe? FindRecipe(string qualifiedName) => _recipes.GetValueOrDefault(qualifiedName);
 
+    /// <summary>A Trait's name as the Traits panel shows it; its qualified name when no patcher offers it now.</summary>
+    public string TraitName(string qualifiedName) => FindTrait(qualifiedName)?.Trait.Info.DisplayName ?? qualifiedName;
+
     /// <summary>The group of Edits the user made directly.</summary>
     public const string ManualGroup = "Manual";
 

@@ -17,8 +17,11 @@ internal sealed record ChangeWords(string What, string Value, bool Sets);
 internal static class ChangeText
 {
     /// <summary>The change in one phrase, such as <c>Weight: 40</c> or <c>Add keyword Shiny</c>.</summary>
-    public static string Of(Change change, Func<FormKey, string> formName) =>
-        Words(change, formName) is var words && words.Sets
+    /// <param name="change">The change.</param>
+    /// <param name="formName">A form's name or editor ID.</param>
+    /// <param name="traitName">A Trait's name from its qualified name; the qualified name when null.</param>
+    public static string Of(Change change, Func<FormKey, string> formName, Func<string, string>? traitName = null) =>
+        Words(change, formName, traitName) is var words && words.Sets
             ? Formats.Format(Formats.ChangeSet, words.What, words.Value)
             : Formats.Format(Formats.ChangePhrase, words.What, words.Value);
 
@@ -39,8 +42,10 @@ internal static class ChangeText
 
     /// <param name="change">The change.</param>
     /// <param name="formName">A form's name or editor ID.</param>
-    public static ChangeWords Words(Change change, Func<FormKey, string> formName)
+    /// <param name="traitName">A Trait's name from its qualified name; the qualified name when null.</param>
+    public static ChangeWords Words(Change change, Func<FormKey, string> formName, Func<string, string>? traitName = null)
     {
+        string Trait(string trait) => traitName?.Invoke(trait) ?? trait;
         string Form(FormKey? form) => form is { } key ? formName(key) : Strings.EditLinkNone;
         string Keyword(KeywordRef keyword) => keyword switch
         {
@@ -77,9 +82,9 @@ internal static class ChangeText
             DistributeItem item => Act(Strings.ChangeGive, Formats.Format(Formats.ChangeItemCount, item.Count, formName(item.Item))),
             AddToFormList { Pair: { } pair } add => Act(Strings.ChangeAddToFormList, Formats.Format(Formats.ChangeFormListPair, formName(add.Item), formName(pair.Item), formName(pair.List))),
             AddToFormList add => Act(Strings.ChangeAddToFormList, formName(add.Item)),
-            HasTrait has => Act(Strings.ChangeApplyTrait, has.Trait),
-            NotTrait not => Act(Strings.ChangeRemoveTrait, not.Trait),
-            SuppressSuggestion suppress => Act(Strings.ChangeSuppressSuggestion, suppress.Trait),
+            HasTrait has => Act(Strings.ChangeApplyTrait, Trait(has.Trait)),
+            NotTrait not => Act(Strings.ChangeRemoveTrait, Trait(not.Trait)),
+            SuppressSuggestion suppress => Act(Strings.ChangeSuppressSuggestion, Trait(suppress.Trait)),
             _ => throw new System.Diagnostics.UnreachableException(),
         };
     }

@@ -14,13 +14,15 @@ internal static class RuleRows
     /// <param name="rules">Each record's rules, as the session lists them.</param>
     /// <param name="formName">A form's name or editor ID.</param>
     /// <param name="line">An installed line as written.</param>
-    public static IReadOnlyList<RuleRowViewModel> Of(IReadOnlyList<IReadOnlyList<RecordRule>> rules, Func<FormKey, string> formName, Func<RuleSource, string> line)
+    /// <param name="traitName">A Trait's name from its qualified name; the qualified name when null.</param>
+    public static IReadOnlyList<RuleRowViewModel> Of(
+        IReadOnlyList<IReadOnlyList<RecordRule>> rules, Func<FormKey, string> formName, Func<RuleSource, string> line, Func<string, string>? traitName = null)
     {
         var total = rules.Count;
         return
         [
             .. rules.SelectMany(r => r)
-                .Select(rule => (rule.Framework, rule.Source, rule.Mod, Does: Does(rule, formName), Outcome: Outcome(rule)))
+                .Select(rule => (rule.Framework, rule.Source, rule.Mod, Does: Does(rule, formName, traitName), Outcome: Outcome(rule)))
                 .GroupBy(r => r)
                 .Select(g => new RuleRowViewModel(
                     g.Key.Framework ?? Strings.RulesProject, g.Key.Mod ?? "", g.Key.Does, Formats.Format(Formats.RulesRecords, g.Count(), total), g.Key.Outcome,
@@ -32,22 +34,24 @@ internal static class RuleRows
     /// <param name="rules">The installed rules.</param>
     /// <param name="formName">A form's name or editor ID.</param>
     /// <param name="line">An installed line as written.</param>
-    public static IReadOnlyList<RuleRowViewModel> Installed(IEnumerable<RecordRule> rules, Func<FormKey, string> formName, Func<RuleSource, string> line) =>
+    /// <param name="traitName">A Trait's name from its qualified name; the qualified name when null.</param>
+    public static IReadOnlyList<RuleRowViewModel> Installed(
+        IEnumerable<RecordRule> rules, Func<FormKey, string> formName, Func<RuleSource, string> line, Func<string, string>? traitName = null) =>
     [
         .. rules.Select(r => new RuleRowViewModel(
-            r.Framework ?? Strings.RulesProject, r.Mod ?? "", Does(r, formName), "", "", r.Source is { } source ? line(source) : "", r.Source?.ToString() ?? "")),
+            r.Framework ?? Strings.RulesProject, r.Mod ?? "", Does(r, formName, traitName), "", "", r.Source is { } source ? line(source) : "", r.Source?.ToString() ?? "")),
     ];
 
     /// <summary>Whether a row holds the text, in any case, in its framework, mod, change, line or file.</summary>
     public static bool Holds(RuleRowViewModel row, string text) =>
         text.Length == 0 || new[] { row.Framework, row.Mod, row.Change, row.Line, row.File }.Any(f => f.Contains(text, StringComparison.OrdinalIgnoreCase));
 
-    private static string Does(RecordRule rule, Func<FormKey, string> formName) =>
+    private static string Does(RecordRule rule, Func<FormKey, string> formName, Func<string, string>? traitName) =>
         rule.Changes.Count == 0
             ? Strings.RulesNoChange
             : string.Join("; ", rule.Changes.Select(c => c.OverriddenBy is { } by
-                ? Formats.Format(Formats.ChangeOverridden, ChangeText.Of(c.Change, formName), by)
-                : ChangeText.Of(c.Change, formName)));
+                ? Formats.Format(Formats.ChangeOverridden, ChangeText.Of(c.Change, formName, traitName), by)
+                : ChangeText.Of(c.Change, formName, traitName)));
 
     private static string Outcome(RecordRule rule)
     {

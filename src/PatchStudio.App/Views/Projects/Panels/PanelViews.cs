@@ -3,6 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Dock.Model.Core;
 using PatchStudio.Views.Inspection;
@@ -35,7 +36,12 @@ internal sealed class PanelViews : IDataTemplate
             ReferencesPanel => new ReferencesView(),
             _ => null,
         };
-        view?.DataContext = ((IDockable)param!).Context;
+        if (view is null)
+        {
+            return null;
+        }
+        view.DataContext = ((IDockable)param!).Context;
+        view.Bind(TemplatedControl.PaddingProperty, view.GetResourceObservable("PanelContentPadding"));
         return view;
     }
 }

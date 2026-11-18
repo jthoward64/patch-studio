@@ -46,6 +46,8 @@ SPDX-License-Identifier: GPL-3.0-only
   <Thickness x:Key="WindowPadding">4 4 4 0</Thickness>
   <Thickness x:Key="StatusBarMargin">8 2</Thickness>
   <Thickness x:Key="PanelPadding">4</Thickness>
+  <!-- inside each dock panel, so content clears the panel edge -->
+  <Thickness x:Key="PanelContentPadding">2</Thickness>
   <Thickness x:Key="SectionMargin">0 0 0 4</Thickness>
   <x:Double x:Key="ToolbarSpacing">4</x:Double>
   <Thickness x:Key="GroupMargin">0 0 0 8</Thickness>

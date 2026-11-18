@@ -25,6 +25,10 @@ public sealed class KeywordPacksPatcher : IPatcher
             return null;
         }
         IReadOnlyList<ITrait> keywords = KeywordTraits.Build(modlist, families, _ => true);
-        return new PatcherSession(modlist.Release.ToCategory() == GameCategory.Fallout4 && EcoEntryPoint.For(modlist) is { } eco ? [.. keywords, eco] : keywords);
+        if (modlist.Release.ToCategory() != GameCategory.Fallout4)
+        {
+            return new PatcherSession(keywords);
+        }
+        return new PatcherSession([.. keywords, .. EcoEntryPoint.For(modlist) is { } eco ? [eco] : Array.Empty<ITrait>(), .. new EcoAmmoFramework(modlist).Conversions()]);
     }
 }

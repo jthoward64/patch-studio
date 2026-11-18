@@ -73,6 +73,61 @@ public sealed class Fallout4ExportTests
         installed.EffectiveSlots(armor, installed.Records.Catalog(armor).Records)[vest.FormKey]!.ShouldBe([41]);
     }
 
+    [Fact]
+    public void AnEcoAmmoConversionOnAnAmmunitionFillsEcosPremadeAndTurnsItsRecipeOnInThePlugin()
+    {
+        using var tree = new TempTree();
+        tree.Dir("game/Data");
+        new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4).WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        var eco = new Fallout4Mod(ModKey.FromFileName("Dank_ECO.esp"), Fallout4Release.Fallout4);
+        var framework = new GlobalFloat(eco) { EditorID = "ECO_AmmoFramework_455Caliber", Data = 0 };
+        eco.Globals.Add(framework);
+        var conversion = new WeaponModification(eco) { EditorID = "mod_ECO_W_AC_455Caliber", Name = "AC: .455 Conversion" };
+        foreach (var property in new[] { Weapon.Property.NPCAmmoList, Weapon.Property.Ammo })
+        {
+            conversion.Properties.Add(new ObjectModFormLinkIntProperty<Weapon.Property>
+            {
+                Property = property,
+                Record = new FormLink<IFallout4MajorRecordGetter>(FormKey.Null),
+                FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Set,
+            });
+        }
+        eco.ObjectModifications.Add(conversion);
+        var recipe = eco.ConstructibleObjects.AddNew("co_mod_ECO_W_AC_455Caliber");
+        recipe.CreatedObject.SetTo(conversion.FormKey);
+        recipe.Conditions.Add(new ConditionFloat
+        {
+            CompareOperator = CompareOperator.EqualTo,
+            ComparisonValue = 1,
+            Data = new FunctionConditionData { Function = Condition.Function.GetGlobalValue, ParameterOneRecord = new FormLink<IFallout4MajorRecordGetter>(framework.FormKey) },
+        });
+        eco.WriteToBinary(tree.Path("game/Data/Dank_ECO.esp"));
+        var calibers = new Fallout4Mod(ModKey.FromFileName("Calibers.esp"), Fallout4Release.Fallout4);
+        var rounds = calibers.Ammunitions.AddNew("Ammo455");
+        var npcRounds = calibers.LeveledItems.AddNew("LL_Ammo455");
+        var webley = calibers.Weapons.AddNew("Webley");
+        webley.Ammo.SetTo(rounds);
+        webley.NpcAddAmmoList.SetTo(npcRounds);
+        calibers.WriteToBinary(tree.Path("game/Data/Calibers.esp"));
+        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Dank_ECO.esp\n*Calibers.esp\n")));
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+        var ammunition = session.Records.Kinds.Single(k => k.Name == "Ammunition");
+        session.Contexts(ammunition, session.Records.Catalog(ammunition).Records);
+
+        var replay = session.Do([new ApplyTrait("packs:ECO_AmmoConversion_mod_ECO_W_AC_455Caliber", [rounds.FormKey])]);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+
+        replay.Problems.ShouldBeEmpty();
+        result.Problems.ShouldBeEmpty();
+        using var written = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);
+        written.Ammunitions.ShouldBeEmpty();
+        var filled = written.ObjectModifications.ShouldHaveSingleItem().ShouldBeAssignableTo<IWeaponModificationGetter>()!;
+        filled.Name!.String.ShouldBe("AC: .455 Conversion");
+        filled.Properties.OfType<IObjectModFormLinkIntPropertyGetter<Weapon.Property>>().Select(p => (p.Property, p.Record.FormKey))
+            .ShouldBe([(Weapon.Property.Ammo, rounds.FormKey), (Weapon.Property.NPCAmmoList, npcRounds.FormKey)], ignoreOrder: true);
+        written.Globals.ShouldHaveSingleItem().ShouldBeAssignableTo<IGlobalFloatGetter>()!.Data.ShouldBe(1f);
+    }
+
     private static ProjectSession Open(Modlist modlist)
     {
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);

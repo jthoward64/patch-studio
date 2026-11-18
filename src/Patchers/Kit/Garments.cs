@@ -15,12 +15,15 @@ public static class Garments
     /// <summary>Cloth hugging the leg.</summary>
     public static ClothFilter Stocking { get; } = new(ClothOpacity.Any, MaxGap: 1);
 
-    private static readonly float[] Neckline = [0.85f, 0.7f, 0.55f, 0.4f, 0.25f, 0.1f];
+    private const int NecklineBands = 6;
 
-    /// <summary>How far down the breastbone a neckline stays open, close in, in steps of 0.15: 0 none, 0.45 to 0.75 between the breasts, 0.9 past them.</summary>
+    /// <summary>
+    /// How far down the chest's front a neckline stays open, along the middle, in sixths of the chest from the top: up to a
+    /// sixth for the neck's base, a third or a half between the breasts, two thirds and more past them.
+    /// </summary>
     public static CoverageHem Cleavage { get; } = new(
         "breastbone",
-        [.. Neckline.Select(a => (1d - a, new CoverageCheck(new BodyPoint(BodyRegion.Chest, a), new Aim(0), new Cone(6, 5), MaxDistance: 15)))],
+        [.. Enumerable.Range(0, NecklineBands).Select(b => (Math.Round((b + 1) / (double)NecklineBands, 2), Skin(new SkinArea(BodyPart.Chest, SkinFacing.Front, BodySide.Middle, b / (float)NecklineBands, (b + 1) / (float)NecklineBands))))],
         Covered: 0.5,
         new ClothFilter(ClothOpacity.Any),
         Bare: true);

@@ -71,6 +71,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" Foreground="{DynamicResource SemiColorWarning}"
                  IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding Working}" />
+      <TextBlock Classes="warning" Text="{Binding Plan.MissingMasters}" IsVisible="{Binding Plan.MissingMasters, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <Border Classes="card" Padding="8,4" Margin="0,4,0,0">
         <ItemsControl ItemsSource="{Binding Plan.Lines}">
           <ItemsControl.ItemTemplate>

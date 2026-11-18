@@ -281,7 +281,9 @@ internal sealed class ExportViewModel : ReactiveObject
             .. plan.NotExported.Count > 0 ? [Formats.Format(Formats.ExportNotExportedCount, plan.NotExported.Count)] : Array.Empty<string>(),
             .. plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, plan.Unexpressed.Count)] : Array.Empty<string>(),
         ];
-        return new PlanSummary(lines, plan.Assignments.Count > 0, plan.Choices);
+        var missing = plan.MissingMasters(session.Modlist);
+        return new PlanSummary(lines, plan.Assignments.Count > 0, plan.Choices,
+            missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, string.Join(", ", missing.Select(m => m.FileName.String))) : null);
     }
 
     private async Task PreviewAsync()
@@ -310,7 +312,8 @@ internal sealed class ExportViewModel : ReactiveObject
 /// <param name="Lines">One per writer, then the Edits not exported or left out.</param>
 /// <param name="CanWrite">Some writer has Edits.</param>
 /// <param name="Choices">The kinds of Edit some format can write.</param>
-internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, IReadOnlyList<FormatChoice> Choices);
+/// <param name="MissingMasters">Says which plugins the load order lacks the written plugin would need as masters; null when none.</param>
+internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, IReadOnlyList<FormatChoice> Choices, string? MissingMasters = null);
 
 /// <param name="Found">What does not last in game.</param>
 /// <param name="Failure">Why the check could not run; null when it ran.</param>

@@ -42,8 +42,11 @@ internal sealed class TraitRowViewModel : ReactiveObject
 
     public string? Description => State.Trait.Trait.Info.Description;
 
-    /// <summary>Its description, the runtime rules that give it to the records in game, then why it cannot be unchecked.</summary>
-    public string? Tip => string.Join('\n', new[] { Description, GivenBy, Locked }.OfType<string>()) is { Length: > 0 } tip ? tip : null;
+    /// <summary>Says which mod it needs that is not installed; null when it needs none.</summary>
+    public string? Missing => State.Trait.Trait.Info.Missing is { } mod ? Formats.Format(Formats.TraitsMissing, mod) : null;
+
+    /// <summary>The mod it needs that is not installed, its description, the runtime rules that give it to the records in game, then why it cannot be unchecked.</summary>
+    public string? Tip => string.Join('\n', new[] { Missing, Description, GivenBy, Locked }.OfType<string>()) is { Length: > 0 } tip ? tip : null;
 
     private string? GivenBy => State.GivenBy switch
     {

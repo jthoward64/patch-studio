@@ -987,6 +987,12 @@
   <data name="EditSkippedMore" xml:space="preserve">
     <value>{0} and {1} more</value>
   </data>
+  <data name="TraitsMissing" xml:space="preserve">
+    <value>Needs {0}, which isn't installed: it does nothing in game until it is</value>
+  </data>
+  <data name="ExportMissingMasters" xml:space="preserve">
+    <value>The plugin will need {0} as a master, which isn't installed, so it won't load without it. Config files skip such keywords instead.</value>
+  </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Cancel</value>
   </data>

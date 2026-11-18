@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
@@ -26,6 +27,15 @@ public sealed record FormatChoice(EditType Type, IReadOnlyList<IWriter> Writers,
 public sealed record ExportPlan(
     IReadOnlyList<WriterAssignment> Assignments, IReadOnlyList<AppliedEdit> Unexpressed, IReadOnlyList<AppliedEdit> NotExported, IReadOnlyList<FormatChoice> Choices)
 {
+    /// <summary>Plugins the load order lacks that a plugin written from the plan needs as masters, for keywords of mods not installed.</summary>
+    /// <remarks>Config files name such keywords harmlessly; a plugin missing a master does not load at all.</remarks>
+    public IReadOnlyList<ModKey> MissingMasters(IModlistContext modlist) =>
+    [
+        .. Assignments.Where(a => a.Writer.Info.Id is EspWriter.Id or SpriggitWriter.Id)
+            .SelectMany(a => a.Edits).Select(e => e.Edit.Change).OfType<AddKeyword>().Select(a => a.Keyword).OfType<KeywordForm>()
+            .Select(k => k.FormKey.ModKey).Where(m => !modlist.IsActive(m)).Distinct(),
+    ];
+
     /// <param name="edits">The project's Edits.</param>
     /// <param name="writers">The formats to write in, most preferred first.</param>
     /// <param name="records">The records the Edits target.</param>

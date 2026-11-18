@@ -40,6 +40,18 @@ public sealed class TraitRowViewModelTests
         return Task.CompletedTask;
     });
 
+    [Fact]
+    public Task ATraitForAModThatIsNotInstalledSaysSoFirst() => Headless.Run(() =>
+    {
+        var trait = new SessionTrait("t:sla", Trait.Patcher, new FakeTrait("sla", _ => [], missing: "SexLabAroused.esm"));
+        var row = new TraitRowViewModel(new TraitState(trait, [Record], new HashSet<FormKey>(), new HashSet<FormKey>(), new HashSet<FormKey>(), GivenBy: [new RuntimeOrigin(Kid, new RuleSource("A_KID.ini", 3), null)]), _ => { });
+
+        row.Missing.ShouldBe(Formats.Format(Formats.TraitsMissing, "SexLabAroused.esm"));
+        row.Tip.ShouldNotBeNull().Split('\n')[0].ShouldBe(row.Missing);
+        Row().Missing.ShouldBeNull();
+        return Task.CompletedTask;
+    });
+
     private static readonly FormKey Record = FormKey.Factory("000800:Test.esp");
 
     private static TraitRowViewModel Row(params RuntimeOrigin[] givenBy) => Row([], [], givenBy);

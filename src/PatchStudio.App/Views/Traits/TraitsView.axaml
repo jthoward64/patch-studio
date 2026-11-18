@@ -16,7 +16,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <t:RowTemplates x:Key="RowTemplates">
       <t:RowTemplates.Check>
         <DataTemplate x:DataType="vm:TraitRowViewModel">
-          <CheckBox IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150" Margin="0,0,8,0">
+          <CheckBox Theme="{StaticResource TraitCheckBox}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150" Margin="0,0,8,0">
             <StackPanel Orientation="Horizontal" Spacing="4">
               <t:UsageGlyph UsedOn="{Binding UsedOn}" />
               <TextBlock Text="{Binding DisplayName}" />
@@ -324,7 +324,7 @@ SPDX-License-Identifier: GPL-3.0-only
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:TraitRowViewModel">
-                        <CheckBox Content="{Binding DisplayName}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}"
+                        <CheckBox Theme="{StaticResource TraitCheckBox}" Content="{Binding DisplayName}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}"
                                   ToolTip.Tip="{Binding Description}" MinWidth="150" Margin="0,0,8,0" />
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>

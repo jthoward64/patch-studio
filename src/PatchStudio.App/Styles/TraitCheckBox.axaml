@@ -1,0 +1,109 @@
+<!--
+SPDX-FileCopyrightText: 2022 IRIHI Technology
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only AND MIT
+-->
+<!-- Semi's CheckBox drawn with fewer controls: no outer Border, and the tick a Path scaled from its 24 by 24 grid instead of a PathIcon -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ControlTheme x:Key="TraitCheckBox" TargetType="CheckBox">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="{DynamicResource CheckBoxFontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource CheckBoxForeground}" />
+    <Setter Property="Background" Value="{DynamicResource CheckBoxDefaultBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxDefaultBorderBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CheckBoxBoxCornerRadius}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="CheckBox">
+        <Grid ColumnDefinitions="Auto,*" Background="{TemplateBinding Background}">
+          <Panel Name="PART_GlyphPanel" TemplatedControl.IsTemplateFocusTarget="True" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+            <Border Name="NormalRectangle"
+                    Width="{DynamicResource CheckBoxBoxWidth}"
+                    Height="{DynamicResource CheckBoxBoxHeight}"
+                    Background="{DynamicResource CheckBoxDefaultBackground}"
+                    BorderBrush="{DynamicResource CheckBoxDefaultBorderBrush}"
+                    BorderThickness="{DynamicResource CheckBoxBoxBorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    UseLayoutRounding="False" />
+            <Path Name="CheckGlyph" Width="16" Height="16" Fill="{DynamicResource CheckBoxGlyphFill}"
+                  RenderTransform="scale(0.6666667)" RenderTransformOrigin="0,0" />
+          </Panel>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Grid.Column="1"
+                            Margin="{DynamicResource CheckBoxContentMargin}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            FontSize="{TemplateBinding FontSize}"
+                            TextWrapping="Wrap" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="RecognizesAccessKey" Value="True" />
+    </Style>
+
+    <Style Selector="^:unchecked">
+      <Style Selector="^:pointerover /template/ Border#NormalRectangle">
+        <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxPointeroverBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource CheckBoxPointeroverBackground}" />
+      </Style>
+      <Style Selector="^:pressed /template/ Border#NormalRectangle">
+        <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxPressedBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource CheckBoxPressedBackground}" />
+      </Style>
+      <Style Selector="^:disabled">
+        <Style Selector="^ /template/ Border#NormalRectangle">
+          <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxDefaultDisabledBorderBrush}" />
+          <Setter Property="Background" Value="{DynamicResource CheckBoxDefaultDisabledBackground}" />
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Foreground" Value="{DynamicResource CheckBoxDisabledForeground}" />
+        </Style>
+      </Style>
+    </Style>
+
+    <Style Selector="^:indeterminate,^:checked">
+      <Style Selector="^ /template/ Border#NormalRectangle">
+        <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxCheckedDefaultBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource CheckBoxCheckedDefaultBackground}" />
+      </Style>
+      <Style Selector="^:pointerover /template/ Border#NormalRectangle">
+        <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxCheckedPointeroverBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource CheckBoxCheckedPointeroverBackground}" />
+      </Style>
+      <Style Selector="^:pressed /template/ Border#NormalRectangle">
+        <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxCheckedPressedBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource CheckBoxCheckedPressedBackground}" />
+      </Style>
+      <Style Selector="^:disabled">
+        <Style Selector="^ /template/ Border#NormalRectangle">
+          <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxCheckedDisabledBorderBrush}" />
+          <Setter Property="Background" Value="{DynamicResource CheckBoxCheckedDisabledBackground}" />
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Foreground" Value="{DynamicResource CheckBoxDisabledForeground}" />
+        </Style>
+      </Style>
+    </Style>
+
+    <Style Selector="^:indeterminate /template/ Path#CheckGlyph">
+      <Setter Property="Data" Value="{DynamicResource CheckBoxIndeterminateGlyph}" />
+    </Style>
+
+    <Style Selector="^:checked /template/ Path#CheckGlyph">
+      <Setter Property="Data" Value="{DynamicResource CheckBoxCheckGlyph}" />
+    </Style>
+
+    <Style Selector="^:disabled /template/ Panel#PART_GlyphPanel">
+      <Setter Property="Opacity" Value="0.75" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

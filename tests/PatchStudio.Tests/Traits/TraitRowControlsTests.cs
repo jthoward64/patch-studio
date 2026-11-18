@@ -51,7 +51,7 @@ public sealed class TraitRowControlsTests
         radios.OfType<RadioButton>().Select(r => r.GetVisualDescendants().OfType<TextBlock>().First().Text).ShouldBe(["snug", "loose"]);
         radios.OfType<CheckBox>().ShouldBeEmpty();
         var checks = Group(window, radio: false)!.GetVisualDescendants().ToList();
-        checks.OfType<CheckBox>().ShouldHaveSingleItem();
+        checks.OfType<CheckBox>().ShouldHaveSingleItem().Theme.ShouldBeSameAs(Application.Current!.FindResource("TraitCheckBox"));
         checks.OfType<RadioButton>().ShouldBeEmpty();
 
         var loose = radios.OfType<RadioButton>().Last();

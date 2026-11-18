@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <ResourceInclude Source="/Styles/SourceIcons.axaml" />
         <ResourceInclude Source="/Styles/MarkIcons.axaml" />
         <ResourceInclude Source="/Styles/UsageIcons.axaml" />
+        <ResourceInclude Source="/Styles/TraitCheckBox.axaml" />
         <ResourceInclude Source="/Styles/SearchComboBox.axaml" />
         <ResourceInclude Source="/Styles/Density.axaml" />
         <ResourceInclude Source="avares://UVtools.AvaloniaControls/Styles/AdvancedImageBox.axaml" />

@@ -30,17 +30,17 @@ public sealed class RobCoRuntimeLayerTests
         const string File = "F4SE/Plugins/RobCo_Patcher/armor/a.ini";
         layer.ExpandDeclared(modlist.Context(vest)).ShouldBe(
         [
-            new AddBipedSlot(vest.FormKey, 41),
-            new AddBipedSlot(vest.FormKey, 45),
-            new RemoveBipedSlot(vest.FormKey, 33),
+            new Edit(vest.FormKey, new AddBipedSlot(41)),
+            new Edit(vest.FormKey, new AddBipedSlot(45)),
+            new Edit(vest.FormKey, new RemoveBipedSlot(33)),
         ], ignoreOrder: true);
         layer.Expand(modlist.Context(vest)).ShouldBe(
         [
-            new RuntimeEdit(new AddBipedSlot(vest.FormKey, 41), new RuleSource(File, 1)),
-            new RuntimeEdit(new AddBipedSlot(vest.FormKey, 45), new RuleSource(File, 1)),
-            new RuntimeEdit(new RemoveBipedSlot(vest.FormKey, 33), new RuleSource(File, 2)),
+            new RuntimeEdit(new Edit(vest.FormKey, new AddBipedSlot(41)), new RuleSource(File, 1)),
+            new RuntimeEdit(new Edit(vest.FormKey, new AddBipedSlot(45)), new RuleSource(File, 1)),
+            new RuntimeEdit(new Edit(vest.FormKey, new RemoveBipedSlot(33)), new RuleSource(File, 2)),
         ]);
-        layer.Info.Edits.ShouldContain(typeof(AddBipedSlot));
+        layer.Info.Changes.ShouldContain(typeof(AddBipedSlot));
         layer.Problems.ShouldBeEmpty();
     }
 
@@ -77,20 +77,20 @@ public sealed class RobCoRuntimeLayerTests
 
         layer.ExpandDeclared(modlist.Context(vest)).ShouldBe(
         [
-            new AddKeyword(vest.FormKey, new KeywordForm(a.FormKey)),
-            new AddKeyword(vest.FormKey, new KeywordForm(b.FormKey)),
-            new AddKeyword(vest.FormKey, new KeywordForm(c.FormKey)),
-            new SetField(vest.FormKey, RecordField.Weight, 9),
+            new Edit(vest.FormKey, new AddKeyword(new KeywordForm(a.FormKey))),
+            new Edit(vest.FormKey, new AddKeyword(new KeywordForm(b.FormKey))),
+            new Edit(vest.FormKey, new AddKeyword(new KeywordForm(c.FormKey))),
+            new Edit(vest.FormKey, new SetField(RecordField.Weight, 9)),
         ], ignoreOrder: true);
         layer.ExpandDeclared(modlist.Context(coat)).ShouldBe(
         [
-            new AddKeyword(coat.FormKey, new KeywordForm(c.FormKey)),
-            new SetName(coat.FormKey, "Long: Coat"),
-            new SetField(coat.FormKey, RecordField.Weight, 7),
+            new Edit(coat.FormKey, new AddKeyword(new KeywordForm(c.FormKey))),
+            new Edit(coat.FormKey, new SetName("Long: Coat")),
+            new Edit(coat.FormKey, new SetField(RecordField.Weight, 7)),
         ], ignoreOrder: true);
         layer.ExpandDeclared(modlist.Context(junk)).ShouldBeEmpty();
         layer.Problems.Count.ShouldBe(3);
-        layer.Info.Edits.ShouldNotContain(typeof(AddBipedSlot));
+        layer.Info.Changes.ShouldNotContain(typeof(AddBipedSlot));
         layer.Problems.ShouldContain(p => p.StartsWith("filter keys RobCo Patcher does not read for armor", StringComparison.Ordinal));
         layer.Problems.ShouldContain(p => p.Contains("filterByBipedSlots", StringComparison.Ordinal));
         layer.Problems.ShouldContain(p => p.Contains("weightMult", StringComparison.Ordinal));

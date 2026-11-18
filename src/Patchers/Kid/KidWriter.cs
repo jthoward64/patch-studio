@@ -15,18 +15,22 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
     public WriterInfo Info { get; } = new("kid", "Keyword Item Distributor (KID)", "A _KID.ini adding keywords at runtime; KID cannot remove keywords.");
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
-        edit is AddKeyword add && KidTypes.Of(target.RecordType) is not null
+        edit.Change is AddKeyword add && KidTypes.Of(target.RecordType) is not null
         && (add.Keyword is not RuntimeKeyword { EditorId: var id } || FormRefs.IsPlainEditorId(id));
 
     public WriteResult Write(WriteRequest request)
     {
         var problems = new List<string>();
         var rules = new SortedDictionary<(string Type, string Keyword), SortedSet<string>>();
-        foreach (var add in request.Edits.OfType<AddKeyword>())
+        foreach (var edit in request.Edits)
         {
-            if (!request.Records.TryGetValue(add.Target, out var target) || KidTypes.Of(target.RecordType) is not { } type)
+            if (edit.Change is not AddKeyword add)
             {
-                problems.Add($"{add.Target}: not a record KID can distribute to");
+                continue;
+            }
+            if (!request.Records.TryGetValue(edit.Target, out var target) || KidTypes.Of(target.RecordType) is not { } type)
+            {
+                problems.Add($"{edit.Target}: not a record KID can distribute to");
                 continue;
             }
             var key = (type, Keyword(add.Keyword));
@@ -34,7 +38,7 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
             {
                 rules[key] = forms = [with(StringComparer.Ordinal)];
             }
-            forms.Add(FormRefs.Tilde(add.Target));
+            forms.Add(FormRefs.Tilde(edit.Target));
         }
 
         var fileName = request.Name + "_KID.ini";

@@ -41,7 +41,7 @@ public sealed class EditsFileTests
         var writer = session.Writers.ShouldHaveSingleItem();
         using var output = new TempTree();
         var records = new Dictionary<FormKey, IRecordContext> { [top.FormKey] = modlist.Context(top) };
-        Edit[] edits = [new AddKeyword(top.FormKey, new RuntimeKeyword("PS_X")), new RemoveKeyword(top.FormKey, new KeywordForm(bra.FormKey))];
+        Edit[] edits = [new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("PS_X"))), new Edit(top.FormKey, new RemoveKeyword(new KeywordForm(bra.FormKey)))];
         var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
 
         result.Files.ShouldBe([Path]);

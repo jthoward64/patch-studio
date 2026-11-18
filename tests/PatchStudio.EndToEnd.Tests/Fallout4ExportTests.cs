@@ -58,7 +58,7 @@ public sealed class Fallout4ExportTests
         tree.File("game/Data/F4SE/Plugins/RobCo_Patcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "")));
         var session = Open(modlist);
-        session.Do([new AddManualEdit(new AddBipedSlot(vest.FormKey, 41)), new AddManualEdit(new RemoveBipedSlot(vest.FormKey, 33))]);
+        session.Do([new AddManualEdit(new Edit(vest.FormKey, new AddBipedSlot(41))), new AddManualEdit(new Edit(vest.FormKey, new RemoveBipedSlot(33)))]);
         session.ChooseFormat(new EditType(nameof(AddBipedSlot), "Armor"), "robco");
         session.ChooseFormat(new EditType(nameof(RemoveBipedSlot), "Armor"), "robco");
         const string Path = "F4SE/Plugins/RobCo_Patcher/armor/Manual/Fallout4.esm.ini";

@@ -53,7 +53,7 @@ public sealed class KeywordTrait(TraitInfo info, FormKey keyword, IReadOnlySet<s
 
     public IEnumerable<Edit> Expand(IRecordContext record) =>
     [
-        .. othersInGroup.Where(record.Keywords.Contains).Select(k => new RemoveKeyword(record.FormKey, new KeywordForm(k))),
-        new AddKeyword(record.FormKey, new KeywordForm(keyword)),
+        .. othersInGroup.Where(record.Keywords.Contains).Select(k => new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(k)))),
+        new Edit(record.FormKey, new AddKeyword(new KeywordForm(keyword))),
     ];
 }

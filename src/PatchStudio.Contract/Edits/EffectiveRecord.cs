@@ -26,7 +26,7 @@ public sealed record EffectiveRecord(
         var slots = record.BipedSlots?.ToHashSet();
         foreach (var edit in edits.Where(e => e.Target == record.FormKey))
         {
-            switch (edit)
+            switch (edit.Change)
             {
                 case AddKeyword add:
                     keywords.Add(add.Keyword);

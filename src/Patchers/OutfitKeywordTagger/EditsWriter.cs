@@ -16,7 +16,7 @@ internal sealed class EditsWriter(IModlistContext modlist) : IWriter
     public WriterInfo Info { get; } = new("okt", "Outfit Keyword Tagger", "Edits.json, merged with the one installed; it replaces that file when installed.", OneFile: true);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
-        target.RecordType == "Armor" && edit is AddKeyword or RemoveKeyword;
+        target.RecordType == "Armor" && edit.Change is AddKeyword or RemoveKeyword;
 
     public WriteResult Write(WriteRequest request)
     {
@@ -33,7 +33,7 @@ internal sealed class EditsWriter(IModlistContext modlist) : IWriter
             var remove = EditsFile.Strings(entry["remove"]).ToList();
             foreach (var edit in edits)
             {
-                var (into, from, keyword) = edit switch
+                var (into, from, keyword) = edit.Change switch
                 {
                     AddKeyword a => (add, remove, EditsFile.Key(a.Keyword)),
                     RemoveKeyword r => (remove, add, EditsFile.Key(r.Keyword)),

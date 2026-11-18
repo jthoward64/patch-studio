@@ -65,7 +65,7 @@ public sealed class KidTraitsTests
         modlist.Files["A_KID.ini"] = $"Keyword = PS_Tested|{type}|NONE|{traits}|100";
         var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
         layer.Problems.ShouldBeEmpty();
-        return layer.Expand(modlist.Context(target.Record)).Select(e => e.Edit).Contains(new AddKeyword(target.Record.FormKey, new RuntimeKeyword("PS_Tested")));
+        return layer.Expand(modlist.Context(target.Record)).Select(e => e.Edit).Contains(new Edit(target.Record.FormKey, new AddKeyword(new RuntimeKeyword("PS_Tested"))));
     }
 
     private static SkyrimMod Mod() => new(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);

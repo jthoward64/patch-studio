@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins;
-
 namespace PatchStudio.Contract.Edits;
 
 /// <summary>A numeric field an Edit can set.</summary>
@@ -22,7 +20,6 @@ public enum RecordField
 }
 
 /// <summary>Sets a numeric field.</summary>
-/// <param name="Target">The record changed.</param>
 /// <param name="Field">Which field.</param>
 /// <param name="Value">The new value.</param>
-public sealed record SetField(FormKey Target, RecordField Field, double Value) : Edit;
+public sealed record SetField(RecordField Field, double Value) : Change;

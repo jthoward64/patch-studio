@@ -24,18 +24,18 @@ public sealed class SpidWriterTests
         var writer = BuiltPatchers.Open("spid", modlist).Writers.ShouldHaveSingleItem();
         Edit[] edits =
         [
-            new AddKeyword(b.FormKey, new KeywordForm(undead.FormKey)),
-            new AddKeyword(a.FormKey, new KeywordForm(undead.FormKey)),
-            new DistributeItem(a.FormKey, sword.FormKey, Count: 2),
-            new AddKeyword(b.FormKey, new RuntimeKeyword("PS_Cursed")),
+            new Edit(b.FormKey, new AddKeyword(new KeywordForm(undead.FormKey))),
+            new Edit(a.FormKey, new AddKeyword(new KeywordForm(undead.FormKey))),
+            new Edit(a.FormKey, new DistributeItem(sword.FormKey, Count: 2)),
+            new Edit(b.FormKey, new AddKeyword(new RuntimeKeyword("PS_Cursed"))),
         ];
         var records = new IRecordContext[] { modlist.Context(a), modlist.Context(b) }.ToDictionary(r => r.FormKey);
         using var output = new TempTree();
         static string Tilde(FormKey k) => $"0x{k.ID:X}~Skyrim.esm";
 
-        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("PS_Cursed")), records[a.FormKey]).ShouldBeTrue();
-        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("Two Words")), records[a.FormKey]).ShouldBeFalse();
-        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("0x800")), records[a.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("PS_Cursed"))), records[a.FormKey]).ShouldBeTrue();
+        writer.CanExpress(new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("Two Words"))), records[a.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("0x800"))), records[a.FormKey]).ShouldBeFalse();
         writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out")).Files.ShouldBe(["Out_DISTR.ini"]);
 
         output.Lines("Out_DISTR.ini").ShouldBe(

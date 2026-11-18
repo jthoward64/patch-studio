@@ -65,19 +65,19 @@ public sealed class RuleLineOutcome(IRecordContext record)
     {
         foreach (var keyword in _keywords.Where(k => !record.Keywords.Contains(k)))
         {
-            yield return new RuntimeEdit(new AddKeyword(record.FormKey, new KeywordForm(keyword)), _keywordSources[keyword]);
+            yield return new RuntimeEdit(new Edit(record.FormKey, new AddKeyword(new KeywordForm(keyword))), _keywordSources[keyword]);
         }
         foreach (var keyword in record.Keywords.Where(k => !_keywords.Contains(k)))
         {
-            yield return new RuntimeEdit(new RemoveKeyword(record.FormKey, new KeywordForm(keyword)), _keywordSources[keyword]);
+            yield return new RuntimeEdit(new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(keyword))), _keywordSources[keyword]);
         }
         if (_name is { } name && name.Name != record.Name)
         {
-            yield return new RuntimeEdit(new SetName(record.FormKey, name.Name), name.Source);
+            yield return new RuntimeEdit(new Edit(record.FormKey, new SetName(name.Name)), name.Source);
         }
         foreach (var (field, (value, source)) in _fields)
         {
-            yield return new RuntimeEdit(new SetField(record.FormKey, field, value), source);
+            yield return new RuntimeEdit(new Edit(record.FormKey, new SetField(field, value)), source);
         }
         if (_slots is null || record.BipedSlots is not { } before)
         {
@@ -85,11 +85,11 @@ public sealed class RuleLineOutcome(IRecordContext record)
         }
         foreach (var slot in _slots.Except(before).Order())
         {
-            yield return new RuntimeEdit(new AddBipedSlot(record.FormKey, slot), _slotSources[slot]);
+            yield return new RuntimeEdit(new Edit(record.FormKey, new AddBipedSlot(slot)), _slotSources[slot]);
         }
         foreach (var slot in before.Except(_slots).Order())
         {
-            yield return new RuntimeEdit(new RemoveBipedSlot(record.FormKey, slot), _slotSources[slot]);
+            yield return new RuntimeEdit(new Edit(record.FormKey, new RemoveBipedSlot(slot)), _slotSources[slot]);
         }
     }
 }

@@ -19,14 +19,14 @@ public sealed class ManualEditsTests
     public void SettingAFieldReplacesTheRecordsManualValueAndSkipsARecordNoWriterCanExpressItOn()
     {
         var armor = FakeRecords.Armor("ManualReplace", "Cuirass");
-        var replay = Replay(armor, new SetField(armor.FormKey, RecordField.Weight, 10));
+        var replay = Replay(armor, new Edit(armor.FormKey, new SetField(RecordField.Weight, 10)));
 
         var weight = ManualEdits.SetField([armor], replay, RecordField.Weight, 12, [Writer]);
 
         weight.Actions.ShouldBe(
         [
-            new RemoveManualEdit(new SetField(armor.FormKey, RecordField.Weight, 10)),
-            new AddManualEdit(new SetField(armor.FormKey, RecordField.Weight, 12)),
+            new RemoveManualEdit(new Edit(armor.FormKey, new SetField(RecordField.Weight, 10))),
+            new AddManualEdit(new Edit(armor.FormKey, new SetField(RecordField.Weight, 12))),
         ]);
         weight.Skipped.ShouldBe(0);
         var damage = ManualEdits.SetField([armor], replay, RecordField.Damage, 3, [Writer]);
@@ -37,9 +37,9 @@ public sealed class ManualEditsTests
     public void ClearingANameOrTagTakesBackOnlyThatManualEdit()
     {
         var armor = FakeRecords.Armor("ManualClear", "Cuirass");
-        var replay = Replay(armor, new SetName(armor.FormKey, "Plate"), new AddNameTag(armor.FormKey, NameTagPosition.Prefix, "[H]"));
+        var replay = Replay(armor, new Edit(armor.FormKey, new SetName("Plate")), new Edit(armor.FormKey, new AddNameTag(NameTagPosition.Prefix, "[H]")));
 
-        ManualEdits.SetName([armor], replay, null, [Writer]).Actions.ShouldBe([new RemoveManualEdit(new SetName(armor.FormKey, "Plate"))]);
+        ManualEdits.SetName([armor], replay, null, [Writer]).Actions.ShouldBe([new RemoveManualEdit(new Edit(armor.FormKey, new SetName("Plate")))]);
         ManualEdits.SetTag([armor], replay, NameTagPosition.Suffix, null, [Writer]).Actions.ShouldBeEmpty();
         ManualEdits.Clear(replay, new HashSet<Mutagen.Bethesda.Plugins.FormKey> { armor.FormKey }).Count.ShouldBe(2);
     }
@@ -54,7 +54,7 @@ public sealed class ManualEditsTests
         ((Armor)plate.Record).Value = 100;
         ((Armor)helmet.Record).Value = 100;
         var replay = ProjectReplay.Replay(
-            [new AddManualEdit(new SetField(helmet.FormKey, RecordField.Weight, 30)), new AddManualEdit(new AddNameTag(plate.FormKey, NameTagPosition.Prefix, "[H]"))],
+            [new AddManualEdit(new Edit(helmet.FormKey, new SetField(RecordField.Weight, 30))), new AddManualEdit(new Edit(plate.FormKey, new AddNameTag(NameTagPosition.Prefix, "[H]")))],
             PatcherSessions.Open([], null!),
             r => r == plate.FormKey ? plate : helmet);
 
@@ -74,10 +74,10 @@ public sealed class ManualEditsTests
         var armor = Slotted("ManualSlot", 32);
 
         var off = ManualEdits.SetSlot([armor], Replay(armor), 32, false, [Writer]);
-        var on = ManualEdits.SetSlot([armor], Replay(armor, new RemoveBipedSlot(armor.FormKey, 32)), 32, true, [Writer]);
+        var on = ManualEdits.SetSlot([armor], Replay(armor, new Edit(armor.FormKey, new RemoveBipedSlot(32))), 32, true, [Writer]);
 
-        off.Actions.ShouldBe([new AddManualEdit(new RemoveBipedSlot(armor.FormKey, 32))]);
-        on.Actions.ShouldBe([new RemoveManualEdit(new RemoveBipedSlot(armor.FormKey, 32))]);
+        off.Actions.ShouldBe([new AddManualEdit(new Edit(armor.FormKey, new RemoveBipedSlot(32)))]);
+        on.Actions.ShouldBe([new RemoveManualEdit(new Edit(armor.FormKey, new RemoveBipedSlot(32)))]);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class ManualEditsTests
         var plate = Slotted("ManualSlotsPlate", 32, 33);
         var helmet = Slotted("ManualSlotsHelmet", 30);
         var sword = new PatchStudio.Core.Records.RecordContext(FakeRecords.Mod.Weapons.AddNew("ManualSlotsSword"), "Weapon", FakeRecords.Mod.ModKey, _ => null);
-        var replay = ProjectReplay.Replay([new AddManualEdit(new AddBipedSlot(helmet.FormKey, 32))], PatcherSessions.Open([], null!), r => r == plate.FormKey ? plate : helmet);
+        var replay = ProjectReplay.Replay([new AddManualEdit(new Edit(helmet.FormKey, new AddBipedSlot(32)))], PatcherSessions.Open([], null!), r => r == plate.FormKey ? plate : helmet);
 
         var state = ManualEdits.State([plate, helmet, sword], replay, GameRelease.SkyrimSE);
 

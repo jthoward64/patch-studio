@@ -13,38 +13,40 @@ namespace PatchStudio.Core.Projects;
 /// <summary>Edits as project file elements; forms are written in <c>FormKey</c> form (<c>000801:Plugin.esp</c>).</summary>
 internal static class EditXml
 {
-    public static XElement ToXml(Edit edit) => edit switch
+    public static XElement ToXml(Edit edit) => edit.Change switch
     {
-        AddKeyword e => Keyword("addKeyword", e.Target, e.Keyword),
-        RemoveKeyword e => Keyword("removeKeyword", e.Target, e.Keyword),
-        SetName e => Element("setName", e.Target, ("name", e.Name)),
-        AddNameTag e => Element("addNameTag", e.Target, ("position", e.Position.ToString()), ("text", e.Text)),
-        SetField e => Element("setField", e.Target, ("field", e.Field.ToString()), ("value", e.Value.ToString("R", CultureInfo.InvariantCulture))),
-        DistributeItem e => Element(
-            "distributeItem", e.Target, ("item", e.Item.ToString()), ("level", Number(e.Level)), ("count", Number(e.Count))),
-        AddToFormList e => Element("addToFormList", e.Target, ("item", e.Item.ToString())),
-        AddBipedSlot e => Element("addBipedSlot", e.Target, ("slot", e.Slot.ToString(CultureInfo.InvariantCulture))),
-        RemoveBipedSlot e => Element("removeBipedSlot", e.Target, ("slot", e.Slot.ToString(CultureInfo.InvariantCulture))),
+        AddKeyword c => Keyword("addKeyword", edit.Target, c.Keyword),
+        RemoveKeyword c => Keyword("removeKeyword", edit.Target, c.Keyword),
+        SetName c => Element("setName", edit.Target, ("name", c.Name)),
+        AddNameTag c => Element("addNameTag", edit.Target, ("position", c.Position.ToString()), ("text", c.Text)),
+        SetField c => Element("setField", edit.Target, ("field", c.Field.ToString()), ("value", c.Value.ToString("R", CultureInfo.InvariantCulture))),
+        DistributeItem c => Element(
+            "distributeItem", edit.Target, ("item", c.Item.ToString()), ("level", Number(c.Level)), ("count", Number(c.Count))),
+        AddToFormList c => Element("addToFormList", edit.Target, ("item", c.Item.ToString())),
+        AddBipedSlot c => Element("addBipedSlot", edit.Target, ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
+        RemoveBipedSlot c => Element("removeBipedSlot", edit.Target, ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
     };
 
     /// <returns>Null when the element is no Edit this version knows, or is incomplete.</returns>
-    public static Edit? FromXml(XElement e) => Form(e, "target") is not { } target ? null : e.Name.LocalName switch
+    public static Edit? FromXml(XElement e) => Form(e, "target") is { } target && ChangeOf(e) is { } change ? new Edit(target, change) : null;
+
+    private static Change? ChangeOf(XElement e) => e.Name.LocalName switch
     {
-        "addKeyword" when KeywordOf(e) is { } keyword => new AddKeyword(target, keyword),
-        "removeKeyword" when KeywordOf(e) is { } keyword => new RemoveKeyword(target, keyword),
-        "setName" when Text(e, "name") is { } name => new SetName(target, name),
+        "addKeyword" when KeywordOf(e) is { } keyword => new AddKeyword(keyword),
+        "removeKeyword" when KeywordOf(e) is { } keyword => new RemoveKeyword(keyword),
+        "setName" when Text(e, "name") is { } name => new SetName(name),
         "addNameTag" when Enum.TryParse<NameTagPosition>(Text(e, "position"), out var position) && Text(e, "text") is { } text =>
-            new AddNameTag(target, position, text),
+            new AddNameTag(position, text),
         "setField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field)
             && double.TryParse(Text(e, "value"), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) =>
-            new SetField(target, field, value),
+            new SetField(field, value),
         "distributeItem" when Form(e, "item") is { } item
             && short.TryParse(Text(e, "level"), CultureInfo.InvariantCulture, out var level)
             && short.TryParse(Text(e, "count"), CultureInfo.InvariantCulture, out var count) =>
-            new DistributeItem(target, item, level, count),
-        "addToFormList" when Form(e, "item") is { } item => new AddToFormList(target, item),
-        "addBipedSlot" when Slot(e) is { } slot => new AddBipedSlot(target, slot),
-        "removeBipedSlot" when Slot(e) is { } slot => new RemoveBipedSlot(target, slot),
+            new DistributeItem(item, level, count),
+        "addToFormList" when Form(e, "item") is { } item => new AddToFormList(item),
+        "addBipedSlot" when Slot(e) is { } slot => new AddBipedSlot(slot),
+        "removeBipedSlot" when Slot(e) is { } slot => new RemoveBipedSlot(slot),
         _ => null,
     };
 

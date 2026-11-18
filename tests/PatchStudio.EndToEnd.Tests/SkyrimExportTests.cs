@@ -93,7 +93,7 @@ public sealed class SkyrimExportTests
         var vendor = game.Keyword("VendorItemArmor");
         static string Key(FormKey k) => $"{k.ModKey.FileName}|0x{k.ID:X}";
 
-        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey]), new AddManualEdit(new AddKeyword(plate.FormKey, new KeywordForm(vendor)))]);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey]), new AddManualEdit(new Edit(plate.FormKey, new AddKeyword(new KeywordForm(vendor))))]);
         var unchosen = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("none"), "Out", zip: false);
         ChooseKidAndSkyPatcher(session);
         var kid = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("kid"), "Out", zip: false);
@@ -123,7 +123,7 @@ public sealed class SkyrimExportTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
-        session.Do([new AddManualEdit(new AddBipedSlot(plate.FormKey, 52)), new AddManualEdit(new RemoveBipedSlot(plate.FormKey, 32))]);
+        session.Do([new AddManualEdit(new Edit(plate.FormKey, new AddBipedSlot(52))), new AddManualEdit(new Edit(plate.FormKey, new RemoveBipedSlot(32)))]);
         session.ChooseFormat(new EditType(nameof(AddBipedSlot), "Armor"), "skypatcher");
         session.ChooseFormat(new EditType(nameof(RemoveBipedSlot), "Armor"), "skypatcher");
         const string Path = "SKSE/Plugins/SkyPatcher/armor/Manual/Armory.esp.ini";

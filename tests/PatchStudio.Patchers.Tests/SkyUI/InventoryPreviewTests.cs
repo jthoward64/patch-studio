@@ -51,7 +51,7 @@ public sealed class InventoryPreviewTests
         var (modlist, preview) = Open();
         var context = modlist.Context(armor);
 
-        var rows = preview.Show(context, EffectiveRecord.Of(context, [new AddBipedSlot(armor.FormKey, 32), new RemoveBipedSlot(armor.FormKey, 36)]));
+        var rows = preview.Show(context, EffectiveRecord.Of(context, [new Edit(armor.FormKey, new AddBipedSlot(32)), new Edit(armor.FormKey, new RemoveBipedSlot(36))]));
 
         rows.Single(r => r.Label == "Slot").Value.ShouldBe("Body");
     }

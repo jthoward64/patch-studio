@@ -54,8 +54,8 @@ public sealed class FisTraitTests
         traits[0].IsPresent(context).ShouldBeFalse();
         traits[0].Expand(context).ShouldBe(
         [
-            new SetName(rifle.FormKey, "Hunting Rifle"),
-            new AddNameTag(rifle.FormKey, NameTagPosition.Prefix, "[Pistol]"),
+            new Edit(rifle.FormKey, new SetName("Hunting Rifle")),
+            new Edit(rifle.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Pistol]")),
         ]);
     }
 
@@ -72,8 +72,8 @@ public sealed class FisTraitTests
         traits[1].IsPresent(any.Context(rifle)).ShouldBeTrue();
         traits[0].Expand(any.Context(rifle)).ShouldBe(
         [
-            new SetName(rifle.FormKey, "Hunting Rifle"),
-            new AddNameTag(rifle.FormKey, NameTagPosition.Prefix, "[Pistol]"),
+            new Edit(rifle.FormKey, new SetName("Hunting Rifle")),
+            new Edit(rifle.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Pistol]")),
         ]);
     }
 

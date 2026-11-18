@@ -24,18 +24,18 @@ public sealed class KidWriterTests
         var writer = BuiltPatchers.Open("kid", modlist).Writers.ShouldHaveSingleItem();
         Edit[] edits =
         [
-            new AddKeyword(b.FormKey, new KeywordForm(heavy.FormKey)),
-            new AddKeyword(a.FormKey, new KeywordForm(heavy.FormKey)),
-            new AddKeyword(a.FormKey, new RuntimeKeyword("PS_New")),
-            new AddKeyword(book.FormKey, new KeywordForm(heavy.FormKey)),
+            new Edit(b.FormKey, new AddKeyword(new KeywordForm(heavy.FormKey))),
+            new Edit(a.FormKey, new AddKeyword(new KeywordForm(heavy.FormKey))),
+            new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("PS_New"))),
+            new Edit(book.FormKey, new AddKeyword(new KeywordForm(heavy.FormKey))),
         ];
         var records = new IRecordContext[] { modlist.Context(a), modlist.Context(b), modlist.Context(book) }.ToDictionary(r => r.FormKey);
         using var output = new TempTree();
 
-        writer.CanExpress(new RemoveKeyword(a.FormKey, new KeywordForm(heavy.FormKey)), records[a.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(a.FormKey, new RemoveKeyword(new KeywordForm(heavy.FormKey))), records[a.FormKey]).ShouldBeFalse();
         writer.CanExpress(edits[0], modlist.Context(heavy)).ShouldBeFalse();
-        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("0xBEE")), records[a.FormKey]).ShouldBeFalse();
-        writer.CanExpress(new AddKeyword(a.FormKey, new RuntimeKeyword("Bee")), records[a.FormKey]).ShouldBeTrue();
+        writer.CanExpress(new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("0xBEE"))), records[a.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("Bee"))), records[a.FormKey]).ShouldBeTrue();
         var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
 
         result.Problems.ShouldBeEmpty();

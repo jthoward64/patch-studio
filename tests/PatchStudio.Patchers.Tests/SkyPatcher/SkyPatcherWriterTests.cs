@@ -29,17 +29,17 @@ public sealed class SkyPatcherWriterTests
         static string Pipe(FormKey k) => $"Skyrim.esm|{k.ID:X}";
         Edit[] edits =
         [
-            new RemoveKeyword(helmet.FormKey, new KeywordForm(heavy.FormKey)),
-            new AddKeyword(helmet.FormKey, new KeywordForm(light.FormKey)),
-            new AddNameTag(helmet.FormKey, NameTagPosition.Prefix, "[L]"),
-            new DistributeItem(list.FormKey, helmet.FormKey, 3, 1),
-            new DistributeItem(outfit.FormKey, helmet.FormKey),
+            new Edit(helmet.FormKey, new RemoveKeyword(new KeywordForm(heavy.FormKey))),
+            new Edit(helmet.FormKey, new AddKeyword(new KeywordForm(light.FormKey))),
+            new Edit(helmet.FormKey, new AddNameTag(NameTagPosition.Prefix, "[L]")),
+            new Edit(list.FormKey, new DistributeItem(helmet.FormKey, 3, 1)),
+            new Edit(outfit.FormKey, new DistributeItem(helmet.FormKey)),
         ];
         var records = new IRecordContext[] { modlist.Context(helmet), modlist.Context(list), modlist.Context(outfit) }.ToDictionary(r => r.FormKey);
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.CanExpress(new SetName(helmet.FormKey, "Helm: Steel"), records[helmet.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(helmet.FormKey, new SetName("Helm: Steel")), records[helmet.FormKey]).ShouldBeFalse();
         var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "SLA - Skyrim", "SLA", master.ModKey));
         var ungrouped = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
 
@@ -68,11 +68,11 @@ public sealed class SkyPatcherWriterTests
         modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableArmorPatching=1\n";
         var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
         var records = new IRecordContext[] { modlist.Context(cuirass), modlist.Context(sword) }.ToDictionary(r => r.FormKey);
-        Edit[] edits = [new AddBipedSlot(cuirass.FormKey, 52), new RemoveBipedSlot(cuirass.FormKey, 32)];
+        Edit[] edits = [new Edit(cuirass.FormKey, new AddBipedSlot(52)), new Edit(cuirass.FormKey, new RemoveBipedSlot(32))];
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.CanExpress(new AddBipedSlot(sword.FormKey, 52), records[sword.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(sword.FormKey, new AddBipedSlot(52)), records[sword.FormKey]).ShouldBeFalse();
         writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Slots", "Slots", master.ModKey)).Problems.ShouldBeEmpty();
 
         output.Lines("SKSE/Plugins/SkyPatcher/armor/Slots/Skyrim.esm.ini").Skip(1).ShouldBe(

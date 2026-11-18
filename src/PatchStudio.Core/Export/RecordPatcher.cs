@@ -13,7 +13,7 @@ namespace PatchStudio.Core.Export;
 internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keywords)
 {
     /// <summary>Whether a plugin overriding the record can carry the Edit.</summary>
-    public static bool CanCarry(IRecordMutator mutator, Edit edit, IRecordContext target) => edit switch
+    public static bool CanCarry(IRecordMutator mutator, Edit edit, IRecordContext target) => edit.Change switch
     {
         AddKeyword or RemoveKeyword => target.Record is IKeywordedGetter,
         SetName or AddNameTag => target.Record is INamedGetter,
@@ -43,7 +43,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         {
             var wanted = effective.Keywords.Select(keywords.Resolve).ToHashSet();
             var removed = target.Keywords.Where(k => !wanted.Contains(k)).ToList();
-            var added = edits.OfType<AddKeyword>().Select(a => keywords.Resolve(a.Keyword))
+            var added = edits.Select(e => e.Change).OfType<AddKeyword>().Select(a => keywords.Resolve(a.Keyword))
                 .Where(k => wanted.Contains(k) && !target.Keywords.Contains(k))
                 .Distinct()
                 .ToList();
@@ -75,7 +75,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         }
         foreach (var edit in edits)
         {
-            switch (edit)
+            switch (edit.Change)
             {
                 case DistributeItem item:
                     mutator.Distribute(record, item.Item, item.Level, item.Count);

@@ -86,7 +86,7 @@ public sealed class ProjectSession
 
     // slots need the layers up to the last that can change them, since a slot change can depend on what earlier layers did
     private int SlotLayers =>
-        _runtime.Layers.Select((l, i) => l.Info.Edits.Contains(typeof(AddBipedSlot)) || l.Info.Edits.Contains(typeof(RemoveBipedSlot)) ? i + 1 : 0).DefaultIfEmpty().Max();
+        _runtime.Layers.Select((l, i) => l.Info.Changes.Contains(typeof(AddBipedSlot)) || l.Info.Changes.Contains(typeof(RemoveBipedSlot)) ? i + 1 : 0).DefaultIfEmpty().Max();
 
     /// <summary>The project's Edits as the current actions produce them.</summary>
     public ReplayResult Replay

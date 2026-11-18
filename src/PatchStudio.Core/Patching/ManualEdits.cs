@@ -26,12 +26,12 @@ public static class ManualEdits
         var reader = RecordReaders.For(release);
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
         string? Tag(FormKey record, NameTagPosition position) =>
-            edits[record].Where(e => e.Origin is ManualOrigin).Select(e => e.Edit).OfType<AddNameTag>().LastOrDefault(t => t.Position == position)?.Text;
+            edits[record].Where(e => e.Origin is ManualOrigin).Select(e => e.Edit.Change).OfType<AddNameTag>().LastOrDefault(t => t.Position == position)?.Text;
         var fields = new Dictionary<RecordField, IReadOnlySet<double>>();
         foreach (var field in Enum.GetValues<RecordField>())
         {
             var values = records.Where(r => reader.Get(r.Record, field) is not null)
-                .Select(r => edits[r.FormKey].Select(e => e.Edit).OfType<SetField>().LastOrDefault(f => f.Field == field)?.Value ?? reader.Get(r.Record, field)!.Value)
+                .Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetField>().LastOrDefault(f => f.Field == field)?.Value ?? reader.Get(r.Record, field)!.Value)
                 .ToHashSet();
             if (values.Count > 0)
             {
@@ -40,7 +40,7 @@ public static class ManualEdits
         }
         var slotted = records.Where(r => r.BipedSlots is not null).Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).BipedSlots!).ToList();
         return new ManualState(
-            records.Select(r => edits[r.FormKey].Select(e => e.Edit).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
+            records.Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Prefix)).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Suffix)).ToHashSet(),
             fields,
@@ -50,28 +50,28 @@ public static class ManualEdits
 
     /// <summary>Gives the records a name in place of their manual one; null takes the manual one back.</summary>
     public static ManualEditStep SetName(IReadOnlyList<IRecordContext> records, ReplayResult replay, string? name, IReadOnlyList<IWriter> writers) =>
-        Replace(records, replay, e => e is SetName, r => name is null ? null : new SetName(r.FormKey, name), writers);
+        Replace(records, replay, e => e.Change is SetName, r => name is null ? null : new Edit(r.FormKey, new SetName(name)), writers);
 
     /// <summary>Gives the records a tag on one side of the name in place of their manual one; null takes the manual one back.</summary>
     public static ManualEditStep SetTag(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, NameTagPosition position, string? text, IReadOnlyList<IWriter> writers) =>
-        Replace(records, replay, e => e is AddNameTag tag && tag.Position == position, r => text is null ? null : new AddNameTag(r.FormKey, position, text), writers);
+        Replace(records, replay, e => e.Change is AddNameTag tag && tag.Position == position, r => text is null ? null : new Edit(r.FormKey, new AddNameTag(position, text)), writers);
 
     /// <summary>Sets a field on the records in place of their manual value; null takes the manual value back.</summary>
     public static ManualEditStep SetField(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordField field, double? value, IReadOnlyList<IWriter> writers) =>
-        Replace(records, replay, e => e is SetField set && set.Field == field, r => value is { } v ? new SetField(r.FormKey, field, v) : null, writers);
+        Replace(records, replay, e => e.Change is SetField set && set.Field == field, r => value is { } v ? new Edit(r.FormKey, new SetField(field, v)) : null, writers);
 
     /// <summary>Gives the records a biped slot or takes it off, in place of their manual change to it; records without slots are left out.</summary>
     public static ManualEditStep SetSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, int slot, bool held, IReadOnlyList<IWriter> writers)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
-        bool Same(Edit e) => (e is AddBipedSlot a && a.Slot == slot) || (e is RemoveBipedSlot r && r.Slot == slot);
+        bool Same(Edit e) => (e.Change is AddBipedSlot a && a.Slot == slot) || (e.Change is RemoveBipedSlot r && r.Slot == slot);
         // an Edit only where the record would otherwise not be as asked
         Edit? Make(IRecordContext record) =>
             EffectiveRecord.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit)).BipedSlots!.Contains(slot) == held
                 ? null
-                : held ? new AddBipedSlot(record.FormKey, slot) : new RemoveBipedSlot(record.FormKey, slot);
+                : new Edit(record.FormKey, held ? new AddBipedSlot(slot) : new RemoveBipedSlot(slot));
         return Replace([.. records.Where(r => r.BipedSlots is not null)], replay, Same, Make, writers);
     }
 

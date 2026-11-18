@@ -30,24 +30,24 @@ internal static class RecordDiff
         var edits = new List<Edit>();
         var was = (before as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [];
         var now = (after as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [];
-        edits.AddRange(now.Except(was).Select(k => new AddKeyword(target, new KeywordForm(k))));
-        edits.AddRange(was.Except(now).Select(k => new RemoveKeyword(target, new KeywordForm(k))));
+        edits.AddRange(now.Except(was).Select(k => new Edit(target, new AddKeyword(new KeywordForm(k)))));
+        edits.AddRange(was.Except(now).Select(k => new Edit(target, new RemoveKeyword(new KeywordForm(k)))));
         if (after is INamedGetter { Name: { } name } && name != (before as INamedGetter)?.Name)
         {
-            edits.Add(new SetName(target, name));
+            edits.Add(new Edit(target, new SetName(name)));
         }
         var slotsOnly = false;
         if (BipedSlotMask.Of(before) is { } slotsWere && BipedSlotMask.Of(after) is { } slots && after is Mutagen.Bethesda.Skyrim.IArmorGetter or Mutagen.Bethesda.Fallout4.IArmorGetter)
         {
-            edits.AddRange(slots.Except(slotsWere).Order().Select(s => new AddBipedSlot(target, s)));
-            edits.AddRange(slotsWere.Except(slots).Order().Select(s => new RemoveBipedSlot(target, s)));
+            edits.AddRange(slots.Except(slotsWere).Order().Select(s => new Edit(target, new AddBipedSlot(s))));
+            edits.AddRange(slotsWere.Except(slots).Order().Select(s => new Edit(target, new RemoveBipedSlot(s))));
             slotsOnly = BipedSlotMask.OnlySlotsDiffer(before, after);
         }
         foreach (var field in Enum.GetValues<RecordField>())
         {
             if (reader.Get(after, field) is { } value && reader.Get(before, field) is { } old && value != old)
             {
-                edits.Add(new SetField(target, field, value));
+                edits.Add(new Edit(target, new SetField(field, value)));
             }
         }
         var removed = new List<string>();
@@ -70,7 +70,7 @@ internal static class RecordDiff
             }
             else
             {
-                edits.Add(new DistributeItem(target, item, level, count));
+                edits.Add(new Edit(target, new DistributeItem(item, level, count)));
             }
         }
         if (entries.Count > 0)
@@ -82,7 +82,7 @@ internal static class RecordDiff
         {
             if (!forms.Remove(form))
             {
-                edits.Add(new AddToFormList(target, form));
+                edits.Add(new Edit(target, new AddToFormList(form)));
             }
         }
         if (forms.Count > 0)

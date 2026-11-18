@@ -18,7 +18,7 @@ public sealed class BipedSlotEffectTests
         ((Armor)armor.Record).BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([32, 33]) };
         var context = new PatchStudio.Core.Records.RecordContext(armor.Record, "Armor", armor.Plugin, _ => null);
 
-        var effective = EffectiveRecord.Of(context, [new AddBipedSlot(armor.FormKey, 52), new RemoveBipedSlot(armor.FormKey, 33)]);
+        var effective = EffectiveRecord.Of(context, [new Edit(armor.FormKey, new AddBipedSlot(52)), new Edit(armor.FormKey, new RemoveBipedSlot(33))]);
 
         effective.BipedSlots!.Order().ShouldBe([32, 52]);
     }
@@ -28,7 +28,7 @@ public sealed class BipedSlotEffectTests
     {
         var armor = FakeRecords.Armor("SlotCollision", "Cuirass").FormKey;
 
-        var collision = Collisions.Find([new AppliedEdit(new AddBipedSlot(armor, 52), new ManualOrigin()), new AppliedEdit(new RemoveBipedSlot(armor, 52), new ManualOrigin())])
+        var collision = Collisions.Find([new AppliedEdit(new Edit(armor, new AddBipedSlot(52)), new ManualOrigin()), new AppliedEdit(new Edit(armor, new RemoveBipedSlot(52)), new ManualOrigin())])
             .ShouldHaveSingleItem();
 
         collision.Edits.Count.ShouldBe(2);

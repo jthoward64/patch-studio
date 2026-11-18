@@ -33,8 +33,8 @@ public sealed class SakrPatcherTests
         ]);
         traits.Single(t => t.Info.Name == "sakr_kwd_braBikini").Expand(modlist.Context(top)).ShouldBe(
         [
-            new RemoveKeyword(top.FormKey, new KeywordForm(normal.FormKey)),
-            new AddKeyword(top.FormKey, new KeywordForm(bikini.FormKey)),
+            new Edit(top.FormKey, new RemoveKeyword(new KeywordForm(normal.FormKey))),
+            new Edit(top.FormKey, new AddKeyword(new KeywordForm(bikini.FormKey))),
         ]);
     }
 }

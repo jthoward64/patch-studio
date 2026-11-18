@@ -37,13 +37,13 @@ public sealed class Fallout4EspWriterTests
         var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
         Edit[] edits =
         [
-            new AddKeyword(armor.FormKey, new RuntimeKeyword("PS_Tag")),
-            new SetField(armor.FormKey, RecordField.Value, 99),
-            new SetField(armor.FormKey, RecordField.ArmorRating, 7),
-            new SetField(weapon.FormKey, RecordField.Damage, 30),
-            new SetName(weapon.FormKey, "Pipe Gun"),
-            new DistributeItem(list.FormKey, armor.FormKey, Level: 3),
-            new DistributeItem(npc.FormKey, weapon.FormKey),
+            new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("PS_Tag"))),
+            new Edit(armor.FormKey, new SetField(RecordField.Value, 99)),
+            new Edit(armor.FormKey, new SetField(RecordField.ArmorRating, 7)),
+            new Edit(weapon.FormKey, new SetField(RecordField.Damage, 30)),
+            new Edit(weapon.FormKey, new SetName("Pipe Gun")),
+            new Edit(list.FormKey, new DistributeItem(armor.FormKey, Level: 3)),
+            new Edit(npc.FormKey, new DistributeItem(weapon.FormKey)),
         ];
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));

@@ -72,7 +72,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
             }
         }
         return [.. added.Select(r => new RuntimeEdit(
-            new AddKeyword(record.FormKey, r.Keyword.Form is { } form ? new KeywordForm(form) : new RuntimeKeyword(r.Keyword.EditorId!)), r.Source))];
+            new Edit(record.FormKey, new AddKeyword(r.Keyword.Form is { } form ? new KeywordForm(form) : new RuntimeKeyword(r.Keyword.EditorId!))), r.Source))];
     }
 
     private static bool Excluded(KidRecord state, KidKeyword[] excluding)

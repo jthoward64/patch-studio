@@ -132,8 +132,8 @@ public sealed class VanillaPatcherTests
         trait.AppliesTo(modlist.Context(sword)).ShouldBeFalse();
         trait.Expand(modlist.Context(armor)).ShouldBe(
         [
-            new RemoveKeyword(armor.FormKey, new KeywordForm(light.FormKey)),
-            new AddKeyword(armor.FormKey, new KeywordForm(heavy.FormKey)),
+            new Edit(armor.FormKey, new RemoveKeyword(new KeywordForm(light.FormKey))),
+            new Edit(armor.FormKey, new AddKeyword(new KeywordForm(heavy.FormKey))),
         ]);
     }
 
@@ -155,8 +155,8 @@ public sealed class VanillaPatcherTests
         traits.Select(t => (t.Info.Name, t.Info.ExclusiveGroup)).ShouldBe([("ArmorTypeHat", "ArmorType"), ("ArmorTypeHelmet", "ArmorType"), ("ArmorTypePower", "ArmorType")]);
         traits.Single(t => t.Info.Name == "ArmorTypeHelmet").Expand(modlist.Context(searchlight)).ShouldBe(
         [
-            new RemoveKeyword(searchlight.FormKey, new KeywordForm(hat.FormKey)),
-            new AddKeyword(searchlight.FormKey, new KeywordForm(helmet.FormKey)),
+            new Edit(searchlight.FormKey, new RemoveKeyword(new KeywordForm(hat.FormKey))),
+            new Edit(searchlight.FormKey, new AddKeyword(new KeywordForm(helmet.FormKey))),
         ]);
     }
 
@@ -222,7 +222,7 @@ public sealed class VanillaPatcherTests
         var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
         var context = modlist.Context(ring);
         var moved = new Core.Patching.EffectiveContext(
-            context, EffectiveRecord.Of(context, [new AddBipedSlot(ring.FormKey, 32), new RemoveBipedSlot(ring.FormKey, 36)]), modlist);
+            context, EffectiveRecord.Of(context, [new Edit(ring.FormKey, new AddBipedSlot(32)), new Edit(ring.FormKey, new RemoveBipedSlot(36))]), modlist);
 
         recipe.Suggest(context, new HashSet<string>()).Select(s => s.Trait).ShouldContain("vanilla:ClothingRing");
         recipe.Suggest(moved, new HashSet<string>()).Select(s => s.Trait).ShouldBe(["vanilla:ClothingBody", "vanilla:VendorItemClothing"]);

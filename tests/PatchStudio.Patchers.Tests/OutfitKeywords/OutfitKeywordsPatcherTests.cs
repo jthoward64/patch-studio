@@ -41,8 +41,8 @@ public sealed class OutfitKeywordsPatcherTests
         exposed.Info.ExclusiveGroup.ShouldBe("CoveredNipples/ExposedNipples");
         exposed.Expand(modlist.Context(top)).ShouldBe(
         [
-            new RemoveKeyword(top.FormKey, new KeywordForm(covered.FormKey)),
-            new AddKeyword(top.FormKey, new KeywordForm(_caekd.Keywords.Single(k => k.EditorID == "ExposedNipples").FormKey)),
+            new Edit(top.FormKey, new RemoveKeyword(new KeywordForm(covered.FormKey))),
+            new Edit(top.FormKey, new AddKeyword(new KeywordForm(_caekd.Keywords.Single(k => k.EditorID == "ExposedNipples").FormKey))),
         ]);
     }
 

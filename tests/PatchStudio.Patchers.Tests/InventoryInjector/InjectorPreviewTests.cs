@@ -105,7 +105,7 @@ public sealed class InjectorPreviewTests
         trait.Info.Name.ShouldBe("ClothingCirclet");
         trait.Info.DisplayName.ShouldBe("Circlet (ClothingCirclet)");
         var hat = _first.Armors.AddNew("Hat");
-        trait.Expand(modlist.Context(hat)).ShouldBe([new AddKeyword(hat.FormKey, new KeywordForm(circlet.FormKey))]);
+        trait.Expand(modlist.Context(hat)).ShouldBe([new Edit(hat.FormKey, new AddKeyword(new KeywordForm(circlet.FormKey)))]);
     }
 
     [Fact]

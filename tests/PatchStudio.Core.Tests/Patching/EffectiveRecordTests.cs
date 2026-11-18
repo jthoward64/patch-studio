@@ -17,16 +17,16 @@ public sealed class EffectiveRecordTests
         var other = FakeRecords.Armor("Elsewhere", "Elsewhere").FormKey;
         Edit[] edits =
         [
-            new AddKeyword(record.FormKey, new KeywordForm(added)),
-            new AddKeyword(record.FormKey, new RuntimeKeyword("SLA_Helmet")),
-            new RemoveKeyword(record.FormKey, new KeywordForm(old)),
-            new SetName(record.FormKey, "Rusty Helmet"),
-            new AddNameTag(record.FormKey, NameTagPosition.Prefix, "[H]"),
-            new AddNameTag(record.FormKey, NameTagPosition.Suffix, "(worn)"),
-            new SetField(record.FormKey, RecordField.Weight, 3),
-            new SetField(record.FormKey, RecordField.Weight, 4),
-            new DistributeItem(other, record.FormKey),
-            new SetName(other, "Not this one"),
+            new Edit(record.FormKey, new AddKeyword(new KeywordForm(added))),
+            new Edit(record.FormKey, new AddKeyword(new RuntimeKeyword("SLA_Helmet"))),
+            new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(old))),
+            new Edit(record.FormKey, new SetName("Rusty Helmet")),
+            new Edit(record.FormKey, new AddNameTag(NameTagPosition.Prefix, "[H]")),
+            new Edit(record.FormKey, new AddNameTag(NameTagPosition.Suffix, "(worn)")),
+            new Edit(record.FormKey, new SetField(RecordField.Weight, 3)),
+            new Edit(record.FormKey, new SetField(RecordField.Weight, 4)),
+            new Edit(other, new DistributeItem(record.FormKey)),
+            new Edit(other, new SetName("Not this one")),
         ];
 
         var effective = EffectiveRecord.Of(record, edits);

@@ -17,9 +17,9 @@ public sealed class ProjectReplayTests
     private static readonly PatcherSessions Sessions = PatcherSessions.Open(
         [
             new FakePatcher("vanilla", [
-                new FakeTrait("heavy", r => [new AddKeyword(r.FormKey, new KeywordForm(Heavy))], exclusiveGroup: "weight"),
-                new FakeTrait("light", r => [new AddKeyword(r.FormKey, new KeywordForm(Light))], exclusiveGroup: "weight"),
-                new FakeTrait("tag", r => [new AddNameTag(r.FormKey, NameTagPosition.Prefix, "[A]")]),
+                new FakeTrait("heavy", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(Heavy)))], exclusiveGroup: "weight"),
+                new FakeTrait("light", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(Light)))], exclusiveGroup: "weight"),
+                new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Prefix, "[A]"))]),
             ], [new FakeRecipe("byName", r => r.Name!.Contains("Iron", StringComparison.Ordinal) ? ["vanilla:heavy", "absent:trait", "vanilla:tag"] : [])]),
         ],
         null!);
@@ -34,8 +34,8 @@ public sealed class ProjectReplayTests
 
         result.Edits.ShouldBe(
         [
-            new AppliedEdit(new AddKeyword(_cuirass.FormKey, new KeywordForm(Heavy)), new TraitOrigin("vanilla:heavy")),
-            new AppliedEdit(new AddKeyword(_robe.FormKey, new KeywordForm(Heavy)), new TraitOrigin("vanilla:heavy")),
+            new AppliedEdit(new Edit(_cuirass.FormKey, new AddKeyword(new KeywordForm(Heavy))), new TraitOrigin("vanilla:heavy")),
+            new AppliedEdit(new Edit(_robe.FormKey, new AddKeyword(new KeywordForm(Heavy))), new TraitOrigin("vanilla:heavy")),
         ]);
         result.Problems.ShouldBeEmpty();
         Replay(new DismissSuggestion("vanilla:byName", "vanilla:heavy", [_cuirass.FormKey]), new ApplyRecipe("vanilla:byName", [_cuirass.FormKey]))
@@ -47,11 +47,11 @@ public sealed class ProjectReplayTests
     {
         var sessions = PatcherSessions.Open(
             [
-                new FakePatcher("outfit", [new FakeTrait("pretty", r => [new AddKeyword(r.FormKey, new KeywordForm(Light))], group: "SLA")]),
-                new FakePatcher("vanilla", [new FakeTrait("heavy", r => [new AddKeyword(r.FormKey, new KeywordForm(Heavy))])]),
+                new FakePatcher("outfit", [new FakeTrait("pretty", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(Light)))], group: "SLA")]),
+                new FakePatcher("vanilla", [new FakeTrait("heavy", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(Heavy)))])]),
             ],
             null!);
-        var name = new SetName(_cuirass.FormKey, "Plate");
+        var name = new Edit(_cuirass.FormKey, new SetName("Plate"));
 
         var result = ProjectReplay.Replay(
             [new ApplyTrait("outfit:pretty", [_cuirass.FormKey]), new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]), new AddManualEdit(name)],
@@ -60,8 +60,8 @@ public sealed class ProjectReplayTests
 
         result.Edits.Select(e => (e.Edit, sessions.GroupOf(e.Origin))).ShouldBe(
         [
-            (new AddKeyword(_cuirass.FormKey, new KeywordForm(Light)), "SLA"),
-            (new AddKeyword(_cuirass.FormKey, new KeywordForm(Heavy)), "vanilla"),
+            (new Edit(_cuirass.FormKey, new AddKeyword(new KeywordForm(Light))), "SLA"),
+            (new Edit(_cuirass.FormKey, new AddKeyword(new KeywordForm(Heavy))), "vanilla"),
             (name, PatcherSessions.ManualGroup),
         ], ignoreOrder: true);
         sessions.GroupOf(new TraitOrigin("gone:trait")).ShouldBe("gone");
@@ -72,7 +72,7 @@ public sealed class ProjectReplayTests
     {
         var result = Replay(new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]), new ApplyTrait("vanilla:light", [_cuirass.FormKey]));
 
-        result.Edits.Select(e => e.Edit).ShouldBe([new AddKeyword(_cuirass.FormKey, new KeywordForm(Light))]);
+        result.Edits.Select(e => e.Edit).ShouldBe([new Edit(_cuirass.FormKey, new AddKeyword(new KeywordForm(Light)))]);
         result.Traits[_cuirass.FormKey].Keys.ShouldBe(["vanilla:light"]);
     }
 
@@ -110,8 +110,8 @@ public sealed class ProjectReplayTests
     [Fact]
     public void ManualEditsComeAndGo()
     {
-        var name = new SetName(_robe.FormKey, "Robe of Testing");
-        var other = new SetName(_cuirass.FormKey, "Other");
+        var name = new Edit(_robe.FormKey, new SetName("Robe of Testing"));
+        var other = new Edit(_cuirass.FormKey, new SetName("Other"));
 
         var result = Replay(new AddManualEdit(name), new AddManualEdit(other), new RemoveManualEdit(other));
 
@@ -143,14 +143,14 @@ public sealed class ProjectReplayTests
         // one name from both, attributed to the first; an Edit for a Trait not applied is dropped
         var combining = new FakePatcher("combine", [first, second], expand: (r, applied) =>
         [
-            new(applied[0], new SetName(r.FormKey, string.Join(' ', applied.Select(t => t.Info.Name)))),
-            new(new FakeTrait("stray", _ => []), new SetName(r.FormKey, "stray")),
+            new(applied[0], new Edit(r.FormKey, new SetName(string.Join(' ', applied.Select(t => t.Info.Name))))),
+            new(new FakeTrait("stray", _ => []), new Edit(r.FormKey, new SetName("stray"))),
         ]);
         var sessions = PatcherSessions.Open([combining], null!);
 
         var result = ProjectReplay.Replay([new ApplyTrait("combine:second", [_cuirass.FormKey]), new ApplyTrait("combine:first", [_cuirass.FormKey])], sessions, _ => _cuirass);
 
-        result.Edits.ShouldBe([new AppliedEdit(new SetName(_cuirass.FormKey, "second first"), new TraitOrigin("combine:second"))]);
+        result.Edits.ShouldBe([new AppliedEdit(new Edit(_cuirass.FormKey, new SetName("second first")), new TraitOrigin("combine:second"))]);
     }
 
     private ReplayResult Replay(params ProjectAction[] actions) =>

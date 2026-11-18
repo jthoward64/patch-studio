@@ -37,7 +37,7 @@ public sealed class FisLayoutTests
         await Ui.Until(() => project.IsDirty, "the group's tag to be applied").ConfigureAwait(true);
 
         project.Project.Actions.ShouldBe([new ApplyTrait("fis:Armor", [project.Records.Rows.Single().Record.FormKey])], Actions.Comparer);
-        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldContain(new AddNameTag(project.Records.Rows.Single().Record.FormKey, NameTagPosition.Prefix, "[Armor]"));
+        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldContain(new Edit(project.Records.Rows.Single().Record.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Armor]")));
         await Ui.Until(() => Picked(project, "Tab") == "Apparel" && Picked(project, "Group") == "Armor", "the picks to show the record's tag").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the tag to be undone").ConfigureAwait(true);
@@ -81,7 +81,7 @@ public sealed class FisLayoutTests
 
     // the prefix tags the project gives the armor, in the order they are written
     private static List<string> Tags(ProjectViewModel project) =>
-        [.. project.Session!.Replay.Edits.Select(e => e.Edit).OfType<AddNameTag>().Select(t => t.Text)];
+        [.. project.Session!.Replay.Edits.Select(e => e.Edit.Change).OfType<AddNameTag>().Select(t => t.Text)];
 
     private static async Task Pick(ProjectViewModel project, string choice, string label)
     {

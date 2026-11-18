@@ -20,7 +20,7 @@ public sealed class BipedSlotDiffTests
 
         var edits = RecordDiff.Of(before, after, RecordReaders.For(GameRelease.SkyrimSE), out var carried);
 
-        edits.ShouldBe([new AddBipedSlot(after.FormKey, 52), new RemoveBipedSlot(after.FormKey, 32)]);
+        edits.ShouldBe([new Edit(after.FormKey, new AddBipedSlot(52)), new Edit(after.FormKey, new RemoveBipedSlot(32))]);
         carried.ShouldBeEmpty();
     }
 

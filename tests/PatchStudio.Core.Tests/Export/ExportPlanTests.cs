@@ -17,10 +17,10 @@ public sealed class ExportPlanTests
     {
         var armor = FakeRecords.Armor("A", "A");
         var records = new Dictionary<FormKey, IRecordContext> { [armor.FormKey] = armor };
-        var keyword = new AppliedEdit(new AddKeyword(armor.FormKey, new RuntimeKeyword("K")), new ManualOrigin());
-        var name = new AppliedEdit(new SetName(armor.FormKey, "B"), new ManualOrigin());
-        var missing = new AppliedEdit(new SetName(FormKey.Factory("000001:Gone.esp"), "C"), new ManualOrigin());
-        var keywords = new FakeWriter("kid", e => e is AddKeyword);
+        var keyword = new AppliedEdit(new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("K"))), new ManualOrigin());
+        var name = new AppliedEdit(new Edit(armor.FormKey, new SetName("B")), new ManualOrigin());
+        var missing = new AppliedEdit(new Edit(FormKey.Factory("000001:Gone.esp"), new SetName("C")), new ManualOrigin());
+        var keywords = new FakeWriter("kid", e => e.Change is AddKeyword);
         var anything = new FakeWriter("esp", _ => true);
         var broken = new FakeWriter("broken", _ => throw new InvalidOperationException("bad"));
 
@@ -37,11 +37,11 @@ public sealed class ExportPlanTests
     {
         var armor = FakeRecords.Armor("Chosen", "A");
         var records = new Dictionary<FormKey, IRecordContext> { [armor.FormKey] = armor };
-        var plain = new AppliedEdit(new AddKeyword(armor.FormKey, new RuntimeKeyword("Plain")), new ManualOrigin());
-        var odd = new AppliedEdit(new AddKeyword(armor.FormKey, new RuntimeKeyword("Odd~")), new ManualOrigin());
-        var removal = new AppliedEdit(new RemoveKeyword(armor.FormKey, new RuntimeKeyword("Gone")), new ManualOrigin());
-        var kid = new FakeWriter("kid", e => e is AddKeyword { Keyword: RuntimeKeyword { EditorId: "Plain" } });
-        var skypatcher = new FakeWriter("skypatcher", e => e is AddKeyword or RemoveKeyword);
+        var plain = new AppliedEdit(new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("Plain"))), new ManualOrigin());
+        var odd = new AppliedEdit(new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("Odd~"))), new ManualOrigin());
+        var removal = new AppliedEdit(new Edit(armor.FormKey, new RemoveKeyword(new RuntimeKeyword("Gone"))), new ManualOrigin());
+        var kid = new FakeWriter("kid", e => e.Change is AddKeyword { Keyword: RuntimeKeyword { EditorId: "Plain" } });
+        var skypatcher = new FakeWriter("skypatcher", e => e.Change is AddKeyword or RemoveKeyword);
         var adds = new EditType(nameof(AddKeyword), "Armor");
         var removes = new EditType(nameof(RemoveKeyword), "Armor");
         ExportPlan Plan(Dictionary<EditType, string> chosen) => ExportPlan.Make([plain, odd, removal], [kid, skypatcher], records, chosen);
@@ -70,10 +70,10 @@ public sealed class ExportPlanTests
     {
         var armor = FakeRecords.Armor("PlanName", "A");
         var records = new Dictionary<FormKey, IRecordContext> { [armor.FormKey] = armor };
-        var tag = new AppliedEdit(new AddNameTag(armor.FormKey, NameTagPosition.Suffix, "[X]"), new ManualOrigin());
-        var keyword = new AppliedEdit(new AddKeyword(armor.FormKey, new RuntimeKeyword("K")), new ManualOrigin());
-        var name = new AppliedEdit(new SetName(armor.FormKey, "A:B"), new ManualOrigin());
-        var tagsOnly = new FakeWriter("skypatcher", e => e is AddNameTag or AddKeyword);
+        var tag = new AppliedEdit(new Edit(armor.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]")), new ManualOrigin());
+        var keyword = new AppliedEdit(new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("K"))), new ManualOrigin());
+        var name = new AppliedEdit(new Edit(armor.FormKey, new SetName("A:B")), new ManualOrigin());
+        var tagsOnly = new FakeWriter("skypatcher", e => e.Change is AddNameTag or AddKeyword);
         var anything = new FakeWriter("esp", _ => true);
 
         var plan = ExportPlan.Make([tag, keyword, name], [tagsOnly, anything], records, chosen: null);
@@ -90,7 +90,7 @@ public sealed class ExportPlanTests
     {
         var armor = FakeRecords.Armor("A", "A");
         var records = new Dictionary<FormKey, IRecordContext> { [armor.FormKey] = armor };
-        var edit = new AppliedEdit(new SetName(armor.FormKey, "B"), new ManualOrigin());
+        var edit = new AppliedEdit(new Edit(armor.FormKey, new SetName("B")), new ManualOrigin());
         var throwing = new FakeWriter("x", _ => true, _ => throw new InvalidOperationException("disk full"));
         var working = new FakeWriter("y", _ => true);
         var plan = new ExportPlan([new WriterAssignment(throwing, [edit]), new WriterAssignment(working, [edit])], [], [], []);
@@ -118,10 +118,10 @@ public sealed class ExportPlanTests
         var whole = new FakeWriter("whole", _ => true, Record, oneFile: true);
         AppliedEdit[] edits =
         [
-            new(new AddKeyword(b, new RuntimeKeyword("K")), new TraitOrigin("outfit:SLA_K")),
-            new(new SetName(a, "One"), new ManualOrigin()),
-            new(new AddKeyword(a, new RuntimeKeyword("L")), new TraitOrigin("outfit:SLA_L")),
-            new(new SetName(b, "Two"), new ManualOrigin()),
+            new(new Edit(b, new AddKeyword(new RuntimeKeyword("K"))), new TraitOrigin("outfit:SLA_K")),
+            new(new Edit(a, new SetName("One")), new ManualOrigin()),
+            new(new Edit(a, new AddKeyword(new RuntimeKeyword("L"))), new TraitOrigin("outfit:SLA_L")),
+            new(new Edit(b, new SetName("Two")), new ManualOrigin()),
         ];
         var plan = new ExportPlan([new WriterAssignment(split, edits), new WriterAssignment(whole, edits)], [], [], []);
 

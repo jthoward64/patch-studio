@@ -23,6 +23,6 @@ public sealed class TestPatcher : IPatcher
 
         public bool AppliesTo(IRecordContext record) => true;
 
-        public IEnumerable<Edit> Expand(IRecordContext record) => [new AddNameTag(record.FormKey, NameTagPosition.Suffix, "[Test]")];
+        public IEnumerable<Edit> Expand(IRecordContext record) => [new Edit(record.FormKey, new AddNameTag(NameTagPosition.Suffix, "[Test]"))];
     }
 }

@@ -85,7 +85,7 @@ public sealed class TraitStatesTests
 
         public bool IsPresent(IRecordContext record) => record.Keywords.Contains(keyword);
 
-        public IEnumerable<Edit> Expand(IRecordContext record) => [new RemoveKeyword(record.FormKey, new KeywordForm(other)), new AddKeyword(record.FormKey, new KeywordForm(keyword))];
+        public IEnumerable<Edit> Expand(IRecordContext record) => [new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(other))), new Edit(record.FormKey, new AddKeyword(new KeywordForm(keyword)))];
     }
 
     private sealed class ThrowingTrait : ITrait

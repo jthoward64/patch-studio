@@ -13,7 +13,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
 {
     public WriterInfo Info => info;
 
-    public bool CanExpress(Edit edit, IRecordContext target) => format.Types.GetValueOrDefault(target.RecordType) is { } type && edit switch
+    public bool CanExpress(Edit edit, IRecordContext target) => format.Types.GetValueOrDefault(target.RecordType) is { } type && edit.Change switch
     {
         AddKeyword add => type.AddsKeywords && FormRefs.Resolve(modlist, add.Keyword) is not null,
         RemoveKeyword remove => type.RemovesKeywords && FormRefs.Resolve(modlist, remove.Keyword) is not null,
@@ -82,7 +82,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         {
             parts.Add($"{type.Fields![field]}={value.ToString(CultureInfo.InvariantCulture)}");
         }
-        var items = edits.OfType<DistributeItem>().ToList();
+        var items = edits.Select(e => e.Change).OfType<DistributeItem>().ToList();
         AddList(parts, type.Distribution switch
         {
             RuleDistribution.LeveledList => "addToLLs",
@@ -96,8 +96,8 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             RuleDistribution.Npc => $"{FormRefs.Pipe(i.Item)}={i.Count}",
             _ => FormRefs.Pipe(i.Item),
         }));
-        AddList(parts, "formsToAdd", edits.OfType<AddToFormList>().Select(a => FormRefs.Pipe(a.Item)));
-        if (edits.Any(e => e is SetName or AddNameTag) && effective.Name is { } name)
+        AddList(parts, "formsToAdd", edits.Select(e => e.Change).OfType<AddToFormList>().Select(a => FormRefs.Pipe(a.Item)));
+        if (edits.Any(e => e.Change is SetName or AddNameTag) && effective.Name is { } name)
         {
             parts.Add($"fullName=~{name}~");
         }

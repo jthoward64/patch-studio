@@ -52,7 +52,7 @@ public static class RuntimeConflicts
                 var runtime = chain.Effects(record, plugin, chain.Layers.Count);
                 var game = EffectiveRecord.Of(record, [.. plugin, .. runtime.Select(e => e.Edit)]);
                 var intended = EffectiveRecord.Of(record, edits.Select(e => e.Edit));
-                foreach (var change in edits.Select(e => Change.Of(e.Edit)).OfType<Change>().Distinct())
+                foreach (var change in edits.Select(e => Aspect.Of(e.Edit)).OfType<Aspect>().Distinct())
                 {
                     if (!Equals(change.In(intended), change.In(game)))
                     {
@@ -71,16 +71,16 @@ public static class RuntimeConflicts
     }
 
     // one thing an Edit changes, compared between what the project means and what the game has
-    private abstract record Change
+    private abstract record Aspect
     {
-        public static Change? Of(Edit edit) => edit switch
+        public static Aspect? Of(Edit edit) => edit.Change switch
         {
-            AddKeyword add => new KeywordChange(add.Keyword),
-            RemoveKeyword remove => new KeywordChange(remove.Keyword),
-            SetName or AddNameTag => new NameChange(),
-            SetField set => new FieldChange(set.Field),
-            AddBipedSlot add => new SlotChange(add.Slot),
-            RemoveBipedSlot remove => new SlotChange(remove.Slot),
+            AddKeyword add => new KeywordAspect(add.Keyword),
+            RemoveKeyword remove => new KeywordAspect(remove.Keyword),
+            SetName or AddNameTag => new NameAspect(),
+            SetField set => new FieldAspect(set.Field),
+            AddBipedSlot add => new SlotAspect(add.Slot),
+            RemoveBipedSlot remove => new SlotAspect(remove.Slot),
             _ => null,
         };
 
@@ -91,11 +91,11 @@ public static class RuntimeConflicts
         public abstract string Describe(IModlistContext modlist);
     }
 
-    private sealed record KeywordChange(KeywordRef Keyword) : Change
+    private sealed record KeywordAspect(KeywordRef Keyword) : Aspect
     {
         public override object? In(EffectiveRecord record) => record.Keywords.Contains(Keyword);
 
-        public override bool Touches(Edit edit) => edit switch
+        public override bool Touches(Edit edit) => edit.Change switch
         {
             AddKeyword add => add.Keyword == Keyword,
             RemoveKeyword remove => remove.Keyword == Keyword,
@@ -110,29 +110,29 @@ public static class RuntimeConflicts
         };
     }
 
-    private sealed record NameChange : Change
+    private sealed record NameAspect : Aspect
     {
         public override object? In(EffectiveRecord record) => record.Name;
 
-        public override bool Touches(Edit edit) => edit is SetName or AddNameTag;
+        public override bool Touches(Edit edit) => edit.Change is SetName or AddNameTag;
 
         public override string Describe(IModlistContext modlist) => "name";
     }
 
-    private sealed record FieldChange(RecordField Field) : Change
+    private sealed record FieldAspect(RecordField Field) : Aspect
     {
         public override object? In(EffectiveRecord record) => record.Fields.TryGetValue(Field, out var value) ? value : null;
 
-        public override bool Touches(Edit edit) => edit is SetField set && set.Field == Field;
+        public override bool Touches(Edit edit) => edit.Change is SetField set && set.Field == Field;
 
         public override string Describe(IModlistContext modlist) => Field.ToString();
     }
 
-    private sealed record SlotChange(int Slot) : Change
+    private sealed record SlotAspect(int Slot) : Aspect
     {
         public override object? In(EffectiveRecord record) => record.BipedSlots?.Contains(Slot);
 
-        public override bool Touches(Edit edit) => edit switch
+        public override bool Touches(Edit edit) => edit.Change switch
         {
             AddBipedSlot add => add.Slot == Slot,
             RemoveBipedSlot remove => remove.Slot == Slot,

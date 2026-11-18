@@ -17,14 +17,14 @@ public sealed class CollisionsTests
         var trait = new TraitOrigin("p:t");
         AppliedEdit[] edits =
         [
-            new(new AddKeyword(item, keyword), trait),
-            new(new RemoveKeyword(item, keyword), new ManualOrigin()),
-            new(new SetName(item, "A"), trait),
-            new(new SetName(item, "B"), trait),
-            new(new SetField(item, RecordField.Weight, 1), trait),
-            new(new SetField(item, RecordField.Weight, 1), trait),
-            new(new SetField(item, RecordField.Value, 1), trait),
-            new(new SetField(item, RecordField.Value, 2), trait),
+            new(new Edit(item, new AddKeyword(keyword)), trait),
+            new(new Edit(item, new RemoveKeyword(keyword)), new ManualOrigin()),
+            new(new Edit(item, new SetName("A")), trait),
+            new(new Edit(item, new SetName("B")), trait),
+            new(new Edit(item, new SetField(RecordField.Weight, 1)), trait),
+            new(new Edit(item, new SetField(RecordField.Weight, 1)), trait),
+            new(new Edit(item, new SetField(RecordField.Value, 1)), trait),
+            new(new Edit(item, new SetField(RecordField.Value, 2)), trait),
         ];
 
         Collisions.Find(edits).Select(c => (c.Reason, c.Edits.Count)).ShouldBe(

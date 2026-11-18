@@ -14,5 +14,5 @@ public sealed record EditType(string Kind, string RecordType)
     public const string Name = "Name";
 
     public static EditType Of(Edit edit, IRecordContext target) =>
-        new(edit is SetName or AddNameTag ? Name : edit.GetType().Name, target.RecordType);
+        new(edit.Change is SetName or AddNameTag ? Name : edit.Change.GetType().Name, target.RecordType);
 }

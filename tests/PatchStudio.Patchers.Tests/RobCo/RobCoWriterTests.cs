@@ -31,23 +31,23 @@ public sealed class RobCoWriterTests
         var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
         Edit[] edits =
         [
-            new AddKeyword(vest.FormKey, new KeywordForm(added.FormKey)),
-            new RemoveKeyword(vest.FormKey, new KeywordForm(old.FormKey)),
-            new SetField(vest.FormKey, RecordField.Weight, 2.5),
-            new AddNameTag(vest.FormKey, NameTagPosition.Suffix, "[X]"),
-            new DistributeItem(list.FormKey, gun.FormKey, 5, 2),
-            new DistributeItem(chest.FormKey, gun.FormKey, Count: 3),
-            new DistributeItem(raider.FormKey, gun.FormKey),
-            new AddToFormList(forms.FormKey, gun.FormKey),
+            new Edit(vest.FormKey, new AddKeyword(new KeywordForm(added.FormKey))),
+            new Edit(vest.FormKey, new RemoveKeyword(new KeywordForm(old.FormKey))),
+            new Edit(vest.FormKey, new SetField(RecordField.Weight, 2.5)),
+            new Edit(vest.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]")),
+            new Edit(list.FormKey, new DistributeItem(gun.FormKey, 5, 2)),
+            new Edit(chest.FormKey, new DistributeItem(gun.FormKey, Count: 3)),
+            new Edit(raider.FormKey, new DistributeItem(gun.FormKey)),
+            new Edit(forms.FormKey, new AddToFormList(gun.FormKey)),
         ];
         var records = new[] { vest, gun, list, chest, raider, (Fallout4MajorRecord)forms }.Select(modlist.Context).ToDictionary(r => r.FormKey);
         using var output = new TempTree();
         static string Pipe(FormKey key) => $"Fallout4.esm|{key.ID:X}";
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.CanExpress(new SetField(vest.FormKey, RecordField.Value, 10), records[vest.FormKey]).ShouldBeFalse();
-        writer.CanExpress(new AddKeyword(vest.FormKey, new RuntimeKeyword("Missing")), records[vest.FormKey]).ShouldBeFalse();
-        writer.CanExpress(new SetName(vest.FormKey, "A~B"), records[vest.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(vest.FormKey, new SetField(RecordField.Value, 10)), records[vest.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(vest.FormKey, new AddKeyword(new RuntimeKeyword("Missing"))), records[vest.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(vest.FormKey, new SetName("A~B")), records[vest.FormKey]).ShouldBeFalse();
         var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "SAKR - Fallout4", "SAKR", master.ModKey));
 
         const string Root = "F4SE/Plugins/RobCo_Patcher";
@@ -78,7 +78,7 @@ public sealed class RobCoWriterTests
         modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableArmorPatching=1\n";
         var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
         var records = new IRecordContext[] { modlist.Context(vest) }.ToDictionary(r => r.FormKey);
-        Edit[] edits = [new AddBipedSlot(vest.FormKey, 41), new AddBipedSlot(vest.FormKey, 45), new RemoveBipedSlot(vest.FormKey, 33)];
+        Edit[] edits = [new Edit(vest.FormKey, new AddBipedSlot(41)), new Edit(vest.FormKey, new AddBipedSlot(45)), new Edit(vest.FormKey, new RemoveBipedSlot(33))];
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));

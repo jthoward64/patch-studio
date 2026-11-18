@@ -27,10 +27,10 @@ public sealed class RuntimeOrderTests
         var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
         var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single(c => c.FormKey == plate.FormKey);
         IReadOnlyList<int> Slots() => [.. session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[plate.FormKey]!.Order()];
-        var heavy = new AddKeyword(plate.FormKey, new KeywordForm(game.Keyword("ArmorHeavy")));
-        var rated = new AddKeyword(plate.FormKey, new RuntimeKeyword("PS_Rated"));
+        var heavy = new Edit(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("ArmorHeavy"))));
+        var rated = new Edit(plate.FormKey, new AddKeyword(new RuntimeKeyword("PS_Rated")));
 
-        session.Baseline(context).Select(e => e.Edit).ShouldBe([heavy, new AddBipedSlot(plate.FormKey, 52)]);
+        session.Baseline(context).Select(e => e.Edit).ShouldBe([heavy, new Edit(plate.FormKey, new AddBipedSlot(52))]);
         session.Baseline(context).Select(e => e.Origin).ShouldBe(
         [
             new RuntimeOrigin("Keyword Item Distributor (KID)", new RuleSource("Armory_KID.ini", 1), "Kid"),
@@ -48,12 +48,12 @@ public sealed class RuntimeOrderTests
         skyPatcher.Keywords!.Select(k => k.FormKey).ShouldContain(game.Keyword("ArmorHeavy"));
         skyPatcher.BodyTemplate!.FirstPersonFlags.ShouldBe(BipedObjectFlag.Body | (BipedObjectFlag)BipedSlotFlags.Of([52]));
 
-        session.Do([new AddManualEdit(new RemoveBipedSlot(plate.FormKey, 32)), new AddManualEdit(new SetField(plate.FormKey, RecordField.ArmorRating, 60))]);
+        session.Do([new AddManualEdit(new Edit(plate.FormKey, new RemoveBipedSlot(32))), new AddManualEdit(new Edit(plate.FormKey, new SetField(RecordField.ArmorRating, 60)))]);
         session.Baseline(context).Select(e => e.Edit).ShouldBe([rated]);
         Slots().ShouldBeEmpty();
 
         session.Undo();
-        session.Baseline(context).Select(e => e.Edit).ShouldBe([heavy, new AddBipedSlot(plate.FormKey, 52)]);
+        session.Baseline(context).Select(e => e.Edit).ShouldBe([heavy, new Edit(plate.FormKey, new AddBipedSlot(52))]);
         Slots().ShouldBe([32, 52]);
     }
 }

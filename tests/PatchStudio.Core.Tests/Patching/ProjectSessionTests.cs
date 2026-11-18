@@ -64,7 +64,7 @@ public sealed class ProjectSessionTests
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
-        var tag = new FakeTrait("tag", r => [new AddNameTag(r.FormKey, NameTagPosition.Suffix, "[X]"), new DistributeItem(list.FormKey, r.FormKey)]);
+        var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]")), new Edit(list.FormKey, new DistributeItem(r.FormKey))]);
         var session = new ProjectSession(data, new Project(Guid.Empty, []), [new FakePatcher("t", [tag])]);
         var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
         var summary = session.Records.Catalog(armor).Records.Single();
@@ -99,9 +99,9 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var keyword = new KeywordForm(master.Keywords.AddNew("Hooded").FormKey);
         var hood = master.Armors.AddNew("Hood");
-        var layer = new FakeLayer(r => [new AddKeyword(r.FormKey, keyword)], typeof(AddKeyword));
+        var layer = new FakeLayer(r => [new Edit(r.FormKey, new AddKeyword(keyword))], typeof(AddKeyword));
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
-        session.Do([new AddManualEdit(new RemoveKeyword(hood.FormKey, keyword))]);
+        session.Do([new AddManualEdit(new Edit(hood.FormKey, new RemoveKeyword(keyword)))]);
 
         session.UseBaseline = false;
 
@@ -116,7 +116,7 @@ public sealed class ProjectSessionTests
         var hood = master.Armors.AddNew("Hood");
         hood.Name = "Hood";
         var hooded = new KeywordForm(master.Keywords.AddNew("Hooded").FormKey);
-        var layer = new FakeLayer(r => [new AddKeyword(r.FormKey, hooded)], typeof(AddKeyword));
+        var layer = new FakeLayer(r => [new Edit(r.FormKey, new AddKeyword(hooded))], typeof(AddKeyword));
         IRecordPreview[] previews =
         [
             new FakePreview("Names", (_, e) => [new PreviewRow("Name", e.Name ?? ""), new PreviewRow("Hooded", e.Keywords.Contains(hooded) ? "yes" : "no")]),
@@ -124,7 +124,7 @@ public sealed class ProjectSessionTests
             new FakePreview("Broken", (_, _) => throw new InvalidOperationException("bad")),
         ];
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer], previews: previews));
-        session.Do([new AddManualEdit(new SetName(hood.FormKey, "Cowl"))]);
+        session.Do([new AddManualEdit(new Edit(hood.FormKey, new SetName("Cowl")))]);
         session.UseBaseline = false;
 
         var shown = session.Previews(hood.FormKey);
@@ -160,10 +160,10 @@ public sealed class ProjectSessionTests
         cuirass.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([32]) };
         var hood = master.Armors.AddNew("Hood");
         hood.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([30, 31]) };
-        var layer = new FakeLayer(r => r.FormKey == hood.FormKey ? [new RemoveBipedSlot(r.FormKey, 31)] : [], typeof(RemoveBipedSlot));
+        var layer = new FakeLayer(r => r.FormKey == hood.FormKey ? [new Edit(r.FormKey, new RemoveBipedSlot(31))] : [], typeof(RemoveBipedSlot));
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
         var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
-        session.Do([new AddManualEdit(new AddBipedSlot(cuirass.FormKey, 52))]);
+        session.Do([new AddManualEdit(new Edit(cuirass.FormKey, new AddBipedSlot(52)))]);
 
         var slots = session.EffectiveSlots(armor, session.Records.Catalog(armor).Records);
 
@@ -187,10 +187,10 @@ public sealed class ProjectSessionTests
         IEnumerable<Edit> SkyPatcher(IRecordContext r)
         {
             Interlocked.Increment(ref skyPatcherRuns);
-            return r.Keywords.Contains(bare.FormKey) ? [new AddBipedSlot(r.FormKey, 52)] : [];
+            return r.Keywords.Contains(bare.FormKey) ? [new Edit(r.FormKey, new AddBipedSlot(52))] : [];
         }
         var skyPatcher = new FakeLayer(SkyPatcher, typeof(AddBipedSlot)) { Dll = "SkyPatcher.dll" };
-        var kid = new FakeLayer(r => r.BipedSlots!.Contains(32) ? [] : [new AddKeyword(r.FormKey, bare)], typeof(AddKeyword)) { Dll = "po3_KeywordItemDistributor.dll" };
+        var kid = new FakeLayer(r => r.BipedSlots!.Contains(32) ? [] : [new Edit(r.FormKey, new AddKeyword(bare))], typeof(AddKeyword)) { Dll = "po3_KeywordItemDistributor.dll" };
         var session = Open(tree, master, new FakePatcher("t", [], layers: [skyPatcher, kid]));
         var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
         var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single();
@@ -198,9 +198,9 @@ public sealed class ProjectSessionTests
 
         session.Patchers.RuntimeLayers.ShouldBe([kid, skyPatcher]);
         Slots().ShouldBe([32]);
-        session.Do([new AddManualEdit(new RemoveBipedSlot(cuirass.FormKey, 32))]);
+        session.Do([new AddManualEdit(new Edit(cuirass.FormKey, new RemoveBipedSlot(32)))]);
         Slots().ShouldBe([52]);
-        session.Baseline(context).Select(e => e.Edit).ShouldBe([new AddKeyword(cuirass.FormKey, bare), new AddBipedSlot(cuirass.FormKey, 52)]);
+        session.Baseline(context).Select(e => e.Edit).ShouldBe([new Edit(cuirass.FormKey, new AddKeyword(bare)), new Edit(cuirass.FormKey, new AddBipedSlot(52))]);
         var runs = skyPatcherRuns;
         Slots().ShouldBe([52]);
         skyPatcherRuns.ShouldBe(runs);
@@ -218,7 +218,7 @@ public sealed class ProjectSessionTests
         var hood = master.Armors.AddNew("Hood");
         hood.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([30, 31]) };
         var keywordRuns = 0;
-        var keywords = new FakeLayer(r => { Interlocked.Increment(ref keywordRuns); return [new AddKeyword(r.FormKey, hooded), new RemoveBipedSlot(r.FormKey, 30)]; }, typeof(AddKeyword));
+        var keywords = new FakeLayer(r => { Interlocked.Increment(ref keywordRuns); return [new Edit(r.FormKey, new AddKeyword(hooded)), new Edit(r.FormKey, new RemoveBipedSlot(30))]; }, typeof(AddKeyword));
         var session = Open(tree, master, new FakePatcher("t", [], layers: [keywords]));
         var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
 
@@ -226,7 +226,7 @@ public sealed class ProjectSessionTests
         keywordRuns.ShouldBe(0);
 
         var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single();
-        session.Baseline(context).Select(e => e.Edit).ShouldBe([new AddKeyword(hood.FormKey, hooded)]);
+        session.Baseline(context).Select(e => e.Edit).ShouldBe([new Edit(hood.FormKey, new AddKeyword(hooded))]);
     }
 
     // writes the master, opens it as the only plugin and reads its armors

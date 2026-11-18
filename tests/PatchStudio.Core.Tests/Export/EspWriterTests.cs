@@ -30,17 +30,17 @@ public sealed class EspWriterTests
         var cuirass = ids.Cuirass;
         Edit[] edits =
         [
-            new AddKeyword(cuirass, new RuntimeKeyword("PS_Defined")),
-            new AddKeyword(cuirass, new RuntimeKeyword("LateKeyword")),
-            new RemoveKeyword(cuirass, new KeywordForm(ids.Heavy)),
-            new AddNameTag(cuirass, NameTagPosition.Suffix, "[Heavy]"),
-            new SetField(cuirass, RecordField.Weight, 12),
-            new SetField(cuirass, RecordField.ArmorRating, 40),
-            new DistributeItem(ids.List, cuirass, Level: 5),
-            new DistributeItem(ids.Chest, cuirass, Count: 2),
-            new AddToFormList(ids.FormList, cuirass),
-            new SetField(ids.Chest, RecordField.Weight, 1),
-            new SetName(FormKey.Factory("000FFF:Base.esm"), "Ghost"),
+            new Edit(cuirass, new AddKeyword(new RuntimeKeyword("PS_Defined"))),
+            new Edit(cuirass, new AddKeyword(new RuntimeKeyword("LateKeyword"))),
+            new Edit(cuirass, new RemoveKeyword(new KeywordForm(ids.Heavy))),
+            new Edit(cuirass, new AddNameTag(NameTagPosition.Suffix, "[Heavy]")),
+            new Edit(cuirass, new SetField(RecordField.Weight, 12)),
+            new Edit(cuirass, new SetField(RecordField.ArmorRating, 40)),
+            new Edit(ids.List, new DistributeItem(cuirass, Level: 5)),
+            new Edit(ids.Chest, new DistributeItem(cuirass, Count: 2)),
+            new Edit(ids.FormList, new AddToFormList(cuirass)),
+            new Edit(ids.Chest, new SetField(RecordField.Weight, 1)),
+            new Edit(FormKey.Factory("000FFF:Base.esm"), new SetName("Ghost")),
         ];
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));

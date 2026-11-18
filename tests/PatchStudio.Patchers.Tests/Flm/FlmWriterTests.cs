@@ -21,7 +21,7 @@ public sealed class FlmWriterTests
         var b = master.Armors.AddNew("B");
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
         var writer = BuiltPatchers.Open("flm", modlist).Writers.ShouldHaveSingleItem();
-        Edit[] edits = [new AddToFormList(list.FormKey, b.FormKey), new AddToFormList(list.FormKey, a.FormKey)];
+        Edit[] edits = [new Edit(list.FormKey, new AddToFormList(b.FormKey)), new Edit(list.FormKey, new AddToFormList(a.FormKey))];
         var records = new Dictionary<FormKey, IRecordContext> { [list.FormKey] = modlist.Context(list) };
         using var output = new TempTree();
 

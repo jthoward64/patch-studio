@@ -33,7 +33,7 @@ public sealed class SpriggitTests
         using var tree = new TempTree();
         var (master, cuirass) = Master();
         var session = Open(tree, master);
-        session.Do([new AddManualEdit(new SetName(cuirass.FormKey, "Plate"))]);
+        session.Do([new AddManualEdit(new Edit(cuirass.FormKey, new SetName("Plate")))]);
         var cli = Cli(tree);
         var writer = new SpriggitWriter(session.Writers.OfType<EspWriter>().Single(), GameRelease.SkyrimSE, () => cli);
         var armor = session.Records.Kinds.Single(k => k.Name == "Armor");

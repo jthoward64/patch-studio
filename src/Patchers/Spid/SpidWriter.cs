@@ -17,7 +17,7 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
 
     // SPID's form filter also matches NPCs using a listed one as a template; a keyword the load order lacks SPID creates
     // from its editor ID (FormData.h, find_or_create_keyword), so it must survive SPID's line parsing
-    public bool CanExpress(Edit edit, IRecordContext target) => target.RecordType == "Npc" && edit switch
+    public bool CanExpress(Edit edit, IRecordContext target) => target.RecordType == "Npc" && edit.Change switch
     {
         AddKeyword add => FormRefs.Resolve(modlist, add.Keyword) is not null || (add.Keyword is RuntimeKeyword { EditorId: var id } && FormRefs.IsPlainEditorId(id)),
         DistributeItem => true,
@@ -30,7 +30,7 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
         var lines = new Dictionary<(string Head, string Tail), SortedSet<string>>();
         foreach (var edit in request.Edits)
         {
-            (string Head, string Tail)? key = edit switch
+            (string Head, string Tail)? key = edit.Change switch
             {
                 AddKeyword add => ($"Keyword = {Keyword(add.Keyword)}|NONE|", ""),
                 DistributeItem item => ($"Item = {FormRefs.Tilde(item.Item)}|NONE|", $"|NONE|NONE|{item.Count}"),

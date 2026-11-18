@@ -75,9 +75,9 @@ public sealed class FisSessionTests
 
         edits.Select(e => e.Edit).ShouldBe(
         [
-            new SetName(leg.FormKey, "Leg"),
-            new AddNameTag(leg.FormKey, NameTagPosition.Prefix, "[PowerLegL]"),
-            new AddNameTag(leg.FormKey, NameTagPosition.Prefix, "[T45]"),
+            new Edit(leg.FormKey, new SetName("Leg")),
+            new Edit(leg.FormKey, new AddNameTag(NameTagPosition.Prefix, "[PowerLegL]")),
+            new Edit(leg.FormKey, new AddNameTag(NameTagPosition.Prefix, "[T45]")),
         ]);
         edits.Select(e => e.Trait.Info.Name).ShouldBe(["PowerLegL", "PowerLegL", "T45#2"]);
     }
@@ -171,8 +171,8 @@ public sealed class FisSessionTests
     {
         var list = edits.Select(e => e.Edit).ToList();
         return NameTags.Compose(
-            list.OfType<SetName>().LastOrDefault()?.Name ?? name,
-            list.OfType<AddNameTag>().Where(t => t.Position == NameTagPosition.Prefix).Select(t => t.Text),
+            list.Select(e => e.Change).OfType<SetName>().LastOrDefault()?.Name ?? name,
+            list.Select(e => e.Change).OfType<AddNameTag>().Where(t => t.Position == NameTagPosition.Prefix).Select(t => t.Text),
             []);
     }
 

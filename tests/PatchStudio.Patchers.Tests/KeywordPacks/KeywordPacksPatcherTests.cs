@@ -62,6 +62,6 @@ public sealed class KeywordPacksPatcherTests
         var trait = BuiltPatchers.Open("packs", modlist).Traits.ShouldHaveSingleItem();
 
         trait.Expand(modlist.Context(armor)).ShouldHaveSingleItem()
-            .ShouldBe(new Contract.Edits.AddKeyword(armor.FormKey, new Contract.Edits.KeywordForm(copy.FormKey)));
+            .ShouldBe(new Contract.Edits.Edit(armor.FormKey, new Contract.Edits.AddKeyword(new Contract.Edits.KeywordForm(copy.FormKey))));
     }
 }

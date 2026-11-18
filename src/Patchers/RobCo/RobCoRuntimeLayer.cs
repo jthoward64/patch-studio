@@ -14,7 +14,7 @@ public sealed class RobCoRuntimeLayer : IRuntimeLayer
     internal RobCoRuntimeLayer(RobCoConfig config)
     {
         _config = config;
-        Info = new("RobCo Patcher", RuleLayerEdits.Of(config.ChangesSlots), new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"), "Changes RobCo Patcher makes from the item INI files installed");
+        Info = new("RobCo Patcher", RuleLayerChanges.Of(config.ChangesSlots), new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"), "Changes RobCo Patcher makes from the item INI files installed");
     }
 
     public RuntimeLayerInfo Info { get; }

@@ -39,7 +39,7 @@ public sealed class KeptTraitsTests
         await keptWeight.Commit.Execute().ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => keptWeight.Text == "40", "the kept plate's new weight").ConfigureAwait(true);
-        var set = project.Session!.Replay.Edits.Where(e => e.Edit is SetField { Field: RecordField.Weight }).ShouldHaveSingleItem();
+        var set = project.Session!.Replay.Edits.Where(e => e.Edit.Change is SetField { Field: RecordField.Weight }).ShouldHaveSingleItem();
         set.Edit.Target.ShouldBe(plate.Record.FormKey);
         liveWeight.Text.ShouldBe("5");
     });

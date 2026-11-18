@@ -6,10 +6,10 @@ using PatchStudio.Contract.Edits;
 namespace PatchStudio.Contract;
 
 /// <param name="Name">What the user sees, such as the framework's name.</param>
-/// <param name="Edits">The <see cref="Edit"/> types <see cref="IRuntimeLayer.Expand"/> can return; others it returns are left out.</param>
+/// <param name="Changes">The <see cref="Change"/> types <see cref="IRuntimeLayer.Expand"/> can return; Edits with others are left out.</param>
 /// <param name="Stage">When the framework patches in game, which orders the layers.</param>
 /// <param name="Description">What it applies and from where.</param>
-public sealed record RuntimeLayerInfo(string Name, IReadOnlySet<Type> Edits, RuntimeStage Stage, string? Description = null);
+public sealed record RuntimeLayerInfo(string Name, IReadOnlySet<Type> Changes, RuntimeStage Stage, string? Description = null);
 
 /// <summary>What a runtime framework does to records from the rule files installed, as Edits.</summary>
 public interface IRuntimeLayer

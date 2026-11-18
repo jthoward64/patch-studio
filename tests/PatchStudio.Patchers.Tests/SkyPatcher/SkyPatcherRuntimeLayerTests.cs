@@ -41,23 +41,23 @@ public sealed class SkyPatcherRuntimeLayerTests
 
         layer.ExpandDeclared(modlist.Context(helmet)).ShouldBe(
         [
-            new AddKeyword(helmet.FormKey, new KeywordForm(a.FormKey)),
-            new AddKeyword(helmet.FormKey, new KeywordForm(b.FormKey)),
-            new AddKeyword(helmet.FormKey, new KeywordForm(c.FormKey)),
-            new SetField(helmet.FormKey, RecordField.Weight, 3),
+            new Edit(helmet.FormKey, new AddKeyword(new KeywordForm(a.FormKey))),
+            new Edit(helmet.FormKey, new AddKeyword(new KeywordForm(b.FormKey))),
+            new Edit(helmet.FormKey, new AddKeyword(new KeywordForm(c.FormKey))),
+            new Edit(helmet.FormKey, new SetField(RecordField.Weight, 3)),
         ], ignoreOrder: true);
         layer.ExpandDeclared(modlist.Context(boots)).ShouldBe(
         [
-            new AddKeyword(boots.FormKey, new KeywordForm(b.FormKey)),
-            new AddKeyword(boots.FormKey, new KeywordForm(c.FormKey)),
+            new Edit(boots.FormKey, new AddKeyword(new KeywordForm(b.FormKey))),
+            new Edit(boots.FormKey, new AddKeyword(new KeywordForm(c.FormKey))),
         ], ignoreOrder: true);
         layer.ExpandDeclared(modlist.Context(hood)).ShouldBe(
         [
-            new AddKeyword(hood.FormKey, new KeywordForm(c.FormKey)),
-            new SetName(hood.FormKey, "Hooded"),
+            new Edit(hood.FormKey, new AddKeyword(new KeywordForm(c.FormKey))),
+            new Edit(hood.FormKey, new SetName("Hooded")),
         ], ignoreOrder: true);
         layer.Problems.Count.ShouldBe(2);
-        layer.Info.Edits.ShouldNotContain(typeof(AddBipedSlot));
+        layer.Info.Changes.ShouldNotContain(typeof(AddBipedSlot));
     }
 
     [Fact]
@@ -80,17 +80,17 @@ public sealed class SkyPatcherRuntimeLayerTests
         const string File = "SKSE/Plugins/SkyPatcher/armor/a.ini";
         layer.ExpandDeclared(modlist.Context(cuirass)).ShouldBe(
         [
-            new AddBipedSlot(cuirass.FormKey, 37),
-            new AddBipedSlot(cuirass.FormKey, 52),
-            new RemoveBipedSlot(cuirass.FormKey, 32),
+            new Edit(cuirass.FormKey, new AddBipedSlot(37)),
+            new Edit(cuirass.FormKey, new AddBipedSlot(52)),
+            new Edit(cuirass.FormKey, new RemoveBipedSlot(32)),
         ], ignoreOrder: true);
         layer.Expand(modlist.Context(cuirass)).ShouldBe(
         [
-            new RuntimeEdit(new AddBipedSlot(cuirass.FormKey, 37), new RuleSource(File, 1)),
-            new RuntimeEdit(new AddBipedSlot(cuirass.FormKey, 52), new RuleSource(File, 1)),
-            new RuntimeEdit(new RemoveBipedSlot(cuirass.FormKey, 32), new RuleSource(File, 2)),
+            new RuntimeEdit(new Edit(cuirass.FormKey, new AddBipedSlot(37)), new RuleSource(File, 1)),
+            new RuntimeEdit(new Edit(cuirass.FormKey, new AddBipedSlot(52)), new RuleSource(File, 1)),
+            new RuntimeEdit(new Edit(cuirass.FormKey, new RemoveBipedSlot(32)), new RuleSource(File, 2)),
         ]);
-        layer.Info.Edits.ShouldContain(typeof(AddBipedSlot));
+        layer.Info.Changes.ShouldContain(typeof(AddBipedSlot));
         layer.ExpandDeclared(modlist.Context(ring)).ShouldBeEmpty();
         layer.Problems.ShouldBeEmpty();
     }

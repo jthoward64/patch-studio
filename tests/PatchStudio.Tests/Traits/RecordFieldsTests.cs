@@ -37,7 +37,7 @@ public sealed class RecordFieldsTests
         await Ui.Until(() => weight.Text == "14" && ManualWeights(project).All(w => w == 14), "the new weight in place of the old").ConfigureAwait(true);
 
         ManualWeights(project).Count.ShouldBe(2);
-        project.Session!.Replay.Edits.Select(e => e.Edit).OfType<AddNameTag>().Select(t => t.Text).ShouldBe(["[X]", "[X]"]);
+        project.Session!.Replay.Edits.Select(e => e.Edit.Change).OfType<AddNameTag>().Select(t => t.Text).ShouldBe(["[X]", "[X]"]);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => weight.Text == "12", "undo to bring back the earlier weight").ConfigureAwait(true);
         await record.Clear.Execute().ToTask().ConfigureAwait(true);
@@ -105,13 +105,13 @@ public sealed class RecordFieldsTests
         slots.Adding = slots.Choices.Single(c => c.Slot == 52);
         await Ui.Until(() => slots.Chips.Any(c => c is { Slot: 52, IsPartial: false }), "slot 52 added to both").ConfigureAwait(true);
 
-        project.Session!.Replay.Edits.Select(e => e.Edit).Count(e => e is AddBipedSlot or RemoveBipedSlot).ShouldBe(4);
+        project.Session!.Replay.Edits.Select(e => e.Edit.Change).Count(c => c is AddBipedSlot or RemoveBipedSlot).ShouldBe(4);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => slots.Chips.All(c => c.Slot != 52), "undo to take slot 52 back off").ConfigureAwait(true);
     });
 
     private static List<double> ManualWeights(ProjectViewModel project) =>
-        [.. project.Session!.Replay.Edits.Select(e => e.Edit).OfType<SetField>().Where(f => f.Field == RecordField.Weight).Select(f => f.Value)];
+        [.. project.Session!.Replay.Edits.Select(e => e.Edit.Change).OfType<SetField>().Where(f => f.Field == RecordField.Weight).Select(f => f.Value)];
 
     private static SkyrimMo2 Armory()
     {

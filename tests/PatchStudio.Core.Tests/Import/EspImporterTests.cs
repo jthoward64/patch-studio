@@ -58,11 +58,11 @@ public sealed class EspImporterTests
 
         result.Actions.Cast<AddManualEdit>().Select(a => a.Edit).ShouldBe(
         [
-            new AddKeyword(cuirass.FormKey, new KeywordForm(light.FormKey)),
-            new RemoveKeyword(cuirass.FormKey, new KeywordForm(heavy.FormKey)),
-            new SetField(cuirass.FormKey, RecordField.Weight, 12),
-            new AddToFormList(forms.FormKey, cuirass.FormKey),
-            new DistributeItem(list.FormKey, cuirass.FormKey, 4, 1),
+            new Edit(cuirass.FormKey, new AddKeyword(new KeywordForm(light.FormKey))),
+            new Edit(cuirass.FormKey, new RemoveKeyword(new KeywordForm(heavy.FormKey))),
+            new Edit(cuirass.FormKey, new SetField(RecordField.Weight, 12)),
+            new Edit(forms.FormKey, new AddToFormList(cuirass.FormKey)),
+            new Edit(list.FormKey, new DistributeItem(cuirass.FormKey, 4, 1)),
         ], ignoreOrder: true);
         result.Carried.ShouldBe(["Armor EnchantmentAmount: 1 records", "Container changed entries: 1 records", "new records: 1 records"]);
     }

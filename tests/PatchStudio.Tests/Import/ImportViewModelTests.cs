@@ -43,9 +43,9 @@ public sealed class ImportViewModelTests
 
         project.Project.Actions.Cast<AddManualEdit>().Select(a => a.Edit).ShouldBe(
         [
-            new AddKeyword(plate.FormKey, new KeywordForm(game.Keyword("ArmorHeavy"))),
-            new RemoveKeyword(plate.FormKey, new KeywordForm(game.Keyword("ArmorLight"))),
-            new SetField(plate.FormKey, RecordField.Weight, 45),
+            new Edit(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("ArmorHeavy")))),
+            new Edit(plate.FormKey, new RemoveKeyword(new KeywordForm(game.Keyword("ArmorLight")))),
+            new Edit(plate.FormKey, new SetField(RecordField.Weight, 45)),
         ], ignoreOrder: true);
         import.Result.ShouldNotBeNull();
         import.Carried.ShouldBe(["new records: 1 records"]);

@@ -25,14 +25,14 @@ internal static class FisNaming
             yield break;
         }
         var parsed = config.Parse(name);
-        yield return new TraitEdit(owner, new SetName(record.FormKey, parsed.Rest));
+        yield return new TraitEdit(owner, new Edit(record.FormKey, new SetName(parsed.Rest)));
         if ((first?.Keyword ?? parsed.First) is { } firstTag)
         {
-            yield return new TraitEdit(owner, new AddNameTag(record.FormKey, NameTagPosition.Prefix, $"[{firstTag}]"));
+            yield return new TraitEdit(owner, new Edit(record.FormKey, new AddNameTag(NameTagPosition.Prefix, $"[{firstTag}]")));
         }
         if ((second?.Keyword ?? (first is null ? parsed.Second : null)) is { } secondTag)
         {
-            yield return new TraitEdit((ITrait?)second ?? owner, new AddNameTag(record.FormKey, NameTagPosition.Prefix, $"[{secondTag}]"));
+            yield return new TraitEdit((ITrait?)second ?? owner, new Edit(record.FormKey, new AddNameTag(NameTagPosition.Prefix, $"[{secondTag}]")));
         }
     }
 }

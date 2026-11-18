@@ -40,7 +40,7 @@ public sealed class Fallout4EditExportTests
         var session = Open(tree, goods);
         ListedRecord.Of(session, record.FormKey, kind);
 
-        using var written = Export(tree, session, [new SetField(record.FormKey, field, value)]);
+        using var written = Export(tree, session, [new Edit(record.FormKey, new SetField(field, value))]);
 
         Read(written.EnumerateMajorRecords().Single(r => r.FormKey == record.FormKey), field).ShouldBe(value, 0.001);
     }
@@ -63,10 +63,10 @@ public sealed class Fallout4EditExportTests
 
         using var written = Export(tree, session,
         [
-            new DistributeItem(list.FormKey, helmet.FormKey, 5, 2),
-            new DistributeItem(crate.FormKey, helmet.FormKey, 1, 3),
-            new DistributeItem(outfit.FormKey, helmet.FormKey),
-            new DistributeItem(guard.FormKey, helmet.FormKey, 1, 1),
+            new Edit(list.FormKey, new DistributeItem(helmet.FormKey, 5, 2)),
+            new Edit(crate.FormKey, new DistributeItem(helmet.FormKey, 1, 3)),
+            new Edit(outfit.FormKey, new DistributeItem(helmet.FormKey)),
+            new Edit(guard.FormKey, new DistributeItem(helmet.FormKey, 1, 1)),
         ]);
 
         var entry = written.LeveledItems.Single().Entries!.ShouldHaveSingleItem().Data!;
@@ -91,10 +91,10 @@ public sealed class Fallout4EditExportTests
 
         using var written = Export(tree, session,
         [
-            new SetName(coat.FormKey, "Coat"),
-            new AddNameTag(coat.FormKey, NameTagPosition.Prefix, "[Coat]"),
-            new RemoveKeyword(coat.FormKey, new KeywordForm(old.FormKey)),
-            new AddKeyword(coat.FormKey, new RuntimeKeyword("PS_Tested")),
+            new Edit(coat.FormKey, new SetName("Coat")),
+            new Edit(coat.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Coat]")),
+            new Edit(coat.FormKey, new RemoveKeyword(new KeywordForm(old.FormKey))),
+            new Edit(coat.FormKey, new AddKeyword(new RuntimeKeyword("PS_Tested"))),
         ]);
 
         var armor = written.Armors.Single();
@@ -120,11 +120,11 @@ public sealed class Fallout4EditExportTests
         }
         Edit[] edits =
         [
-            new SetField(coat.FormKey, RecordField.ArmorRating, 30),
-            new SetField(rifle.FormKey, RecordField.Damage, 24),
-            new SetField(rifle.FormKey, RecordField.Value, 120),
-            new AddKeyword(coat.FormKey, new KeywordForm(tag.FormKey)),
-            new DistributeItem(crate.FormKey, rifle.FormKey, 1, 2),
+            new Edit(coat.FormKey, new SetField(RecordField.ArmorRating, 30)),
+            new Edit(rifle.FormKey, new SetField(RecordField.Damage, 24)),
+            new Edit(rifle.FormKey, new SetField(RecordField.Value, 120)),
+            new Edit(coat.FormKey, new AddKeyword(new KeywordForm(tag.FormKey))),
+            new Edit(crate.FormKey, new DistributeItem(rifle.FormKey, 1, 2)),
         ];
         Export(tree, session, edits).Dispose();
         File.Copy(tree.Path("out/Out.esp"), tree.Path("game/Data/Out.esp"));

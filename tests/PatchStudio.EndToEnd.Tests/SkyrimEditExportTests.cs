@@ -40,7 +40,7 @@ public sealed class SkyrimEditExportTests
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
         ListedRecord.Of(session, record.FormKey, kind);
 
-        using var written = Export(game, session, [new SetField(record.FormKey, field, value)]);
+        using var written = Export(game, session, [new Edit(record.FormKey, new SetField(field, value))]);
 
         Read(written.EnumerateMajorRecords().Single(r => r.FormKey == record.FormKey), field).ShouldBe(value, 0.001);
     }
@@ -66,10 +66,10 @@ public sealed class SkyrimEditExportTests
 
         using var written = Export(game, session,
         [
-            new DistributeItem(list.FormKey, helmet.FormKey, 5, 2),
-            new DistributeItem(chest.FormKey, helmet.FormKey, 1, 3),
-            new DistributeItem(outfit.FormKey, helmet.FormKey),
-            new DistributeItem(guard.FormKey, helmet.FormKey, 1, 1),
+            new Edit(list.FormKey, new DistributeItem(helmet.FormKey, 5, 2)),
+            new Edit(chest.FormKey, new DistributeItem(helmet.FormKey, 1, 3)),
+            new Edit(outfit.FormKey, new DistributeItem(helmet.FormKey)),
+            new Edit(guard.FormKey, new DistributeItem(helmet.FormKey, 1, 1)),
         ]);
 
         var entry = written.LeveledItems.Single().Entries!.ShouldHaveSingleItem().Data!;
@@ -93,10 +93,10 @@ public sealed class SkyrimEditExportTests
 
         using var written = Export(game, session,
         [
-            new SetName(cuirass.FormKey, "Cuirass"),
-            new AddNameTag(cuirass.FormKey, NameTagPosition.Suffix, "[Light]"),
-            new RemoveKeyword(cuirass.FormKey, new KeywordForm(game.Keyword("ArmorLight"))),
-            new AddKeyword(cuirass.FormKey, new RuntimeKeyword("PS_Tested")),
+            new Edit(cuirass.FormKey, new SetName("Cuirass")),
+            new Edit(cuirass.FormKey, new AddNameTag(NameTagPosition.Suffix, "[Light]")),
+            new Edit(cuirass.FormKey, new RemoveKeyword(new KeywordForm(game.Keyword("ArmorLight")))),
+            new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Tested"))),
         ]);
 
         var armor = written.Armors.Single();
@@ -124,11 +124,11 @@ public sealed class SkyrimEditExportTests
         }
         Edit[] edits =
         [
-            new SetField(cuirass.FormKey, RecordField.ArmorRating, 30),
-            new SetField(sword.FormKey, RecordField.Damage, 9),
-            new SetField(sword.FormKey, RecordField.Value, 120),
-            new AddKeyword(cuirass.FormKey, new KeywordForm(tag.FormKey)),
-            new DistributeItem(chest.FormKey, sword.FormKey, 1, 2),
+            new Edit(cuirass.FormKey, new SetField(RecordField.ArmorRating, 30)),
+            new Edit(sword.FormKey, new SetField(RecordField.Damage, 9)),
+            new Edit(sword.FormKey, new SetField(RecordField.Value, 120)),
+            new Edit(cuirass.FormKey, new AddKeyword(new KeywordForm(tag.FormKey))),
+            new Edit(chest.FormKey, new DistributeItem(sword.FormKey, 1, 2)),
         ];
         Export(game, session, edits).Dispose();
         File.Copy(game.Tree.Path("out/Out.esp"), game.Tree.Path("game/Data/Out.esp"));

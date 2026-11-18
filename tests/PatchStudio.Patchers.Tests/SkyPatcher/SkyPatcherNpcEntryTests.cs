@@ -81,6 +81,30 @@ public sealed class SkyPatcherNpcEntryTests
         layer.ExpandDeclared(reread.Context(npc.Guard)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
     }
 
+    [Fact]
+    public void ListsEveryRuleAnNpcMatchesInOrderWithTheOutfitALaterLineOverridesWhileOnlyTheLastDecidesIt()
+    {
+        var npc = Npcs();
+        var other = _master.Outfits.AddNew("OtherOutfit");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files[$"{Root}.ini"] = Settings;
+        modlist.Files[$"{Root}/npc/a.ini"] = $"""
+            filterByNpcs={Pipe(npc.Guard)}:outfitDefault={Pipe(npc.Outfit)}:perksToAdd={Pipe(npc.Perk)}
+            filterByNpcs={Pipe(npc.Guard)}:outfitDefault={Pipe(other)}
+            filterByNpcs={Pipe(npc.Hermit)}:outfitDefault={Pipe(other)}
+            """;
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        static RuleSource Line(int line) => new($"{Root}/npc/a.ini", line);
+
+        layer.Rules.Select(r => r.Source).ShouldBe([Line(1), Line(2), Line(3)]);
+        layer.Matches(modlist.Context(npc.Guard)).ShouldBe(
+        [
+            new RuleMatch(Line(1), [new AddEntry(RecordList.Perks, npc.Perk.FormKey, 1), new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey)]),
+            new RuleMatch(Line(2), [new SetLink(RecordLink.DefaultOutfit, other.FormKey)]),
+        ], RuleMatchComparer.Instance);
+        layer.Expand(modlist.Context(npc.Guard)).Single(e => e.Edit.Change is SetLink).Source.ShouldBe(Line(2));
+    }
+
     private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";
 
     private (Npc Guard, Npc Hermit, Faction Guild, Faction Watch, Faction Town, Perk Perk, Spell Flames, Spell Old, Shout Shout, Outfit Outfit, Race Race) Npcs()

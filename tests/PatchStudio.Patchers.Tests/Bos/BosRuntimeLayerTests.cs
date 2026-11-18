@@ -61,6 +61,20 @@ public sealed class BosRuntimeLayerTests
         Changes(fieldChair).ShouldBe([new SetLink(RecordLink.BaseObject, bench.FormKey), new SetField(RecordField.Scale, 1.5)], ignoreOrder: true);
         Changes(luckyChair).ShouldBeEmpty();
         layer.Problems.ShouldHaveSingleItem().ShouldStartWith("a chance roll");
+        layer.Rules.Select(r => r.Source!.Line).ShouldBe([2, 4, 5, 7, 9]);
+        layer.Matches(modlist.Context(innChair)).ShouldBe(
+        [
+            new RuleMatch(new RuleSource("A_SWAP.ini", 7),
+            [
+                new SetLink(RecordLink.BaseObject, stool.FormKey),
+                new SetField(RecordField.PositionX, 1),
+                new SetField(RecordField.PositionY, 2),
+                new SetField(RecordField.PositionZ, 3),
+                new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true),
+            ]),
+        ], RuleMatchComparer.Instance);
+        layer.Matches(modlist.Context(luckyChair)).ShouldBe(
+            [new RuleMatch(new RuleSource("A_SWAP.ini", 5), [new SetLink(RecordLink.BaseObject, bench.FormKey)], Decided: false)], RuleMatchComparer.Instance);
     }
 
     [Fact]

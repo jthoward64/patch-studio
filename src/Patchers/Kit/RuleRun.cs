@@ -24,26 +24,49 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     private readonly Dictionary<(RecordList List, FormKey Form), (short Rank, RuleSource Source)> _entries = [];
     private readonly Dictionary<int, RuleSource> _slots = [];
     private readonly List<RuntimeEdit> _listed = [];
+    private readonly List<RuleMatch> _matches = [];
     private RuleSource? _name;
 
     /// <summary>The record as the rules so far leave it.</summary>
     public EffectiveContext Current { get; } = new(record, modlist);
+
+    /// <summary>Every rule applied, in order, and those whose match could not be told.</summary>
+    public IReadOnlyList<RuleMatch> Matches => _matches;
 
     /// <summary>Applies an installed rule when it matches the record as the rules so far leave it.</summary>
     /// <returns>Whether it matched; null when that cannot be told, and then it is not applied.</returns>
     public bool? Apply(CompiledRule rule)
     {
         var matched = rule.Matches(Current);
+        var source = rule.Rule.Source ?? throw new ArgumentException("An installed rule has the line it was read from", nameof(rule));
         if (matched == true)
         {
-            Apply(rule.Rule.Changes, rule.Rule.Source ?? throw new ArgumentException("An installed rule has the line it was read from", nameof(rule)));
+            Apply(rule.Rule.Changes, source);
+        }
+        else if (matched is null)
+        {
+            Undecided(rule.Rule.Changes, source);
         }
         return matched;
     }
 
+    /// <summary>Notes a rule whose match cannot be told, without applying it.</summary>
+    /// <param name="changes">What it would do.</param>
+    /// <param name="source">The rule.</param>
+    public void Undecided(IReadOnlyList<Change> changes, RuleSource source) => _matches.Add(new RuleMatch(source, changes, Decided: false));
+
     /// <summary>Applies changes outright, in order.</summary>
     public void Apply(IReadOnlyList<Change> changes, RuleSource source)
     {
+        // one line applied in steps is one match
+        if (_matches is [.., { Decided: true } last] && last.Source == source)
+        {
+            _matches[^1] = last with { Changes = [.. last.Changes, .. changes] };
+        }
+        else
+        {
+            _matches.Add(new RuleMatch(source, changes));
+        }
         foreach (var change in changes)
         {
             Current.Apply(change);

@@ -40,15 +40,19 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
     public IReadOnlyList<string> Problems => _config.Problems;
 
     /// <summary>The installed entries as rules, in the order SPID distributes them.</summary>
-    internal IReadOnlyList<Rule> Rules => _plan.Value.Rules;
+    public IReadOnlyList<Rule> Rules => _plan.Value.Rules;
 
     public void Connect(IRuntimeRecords records) => _records = records;
 
-    public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
+    public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];
+
+    public IEnumerable<RuleMatch> Matches(IRecordContext record) => Run(record)?.Matches ?? [];
+
+    private RuleRun? Run(IRecordContext record)
     {
         if (record.RecordType != "Npc" || _config.Entries.Count == 0 || record.FormKey == Player || record.Record.IsDeleted)
         {
-            return [];
+            return null;
         }
         var plan = _plan.Value;
         var run = new RuleRun(record, _modlist);
@@ -75,7 +79,7 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
             }
             npc.Changed();
         }
-        return [.. run.Edits()];
+        return run;
     }
 
     // items and packages: every passing line; skin and outfits: the first passing line that changes it, an outfit only on an NPC with

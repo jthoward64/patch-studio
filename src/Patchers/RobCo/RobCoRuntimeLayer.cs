@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.RobCo;
@@ -35,17 +36,23 @@ public sealed class RobCoRuntimeLayer : IRuntimeLayer
     public IReadOnlyList<string> Problems => _rules.Problems;
 
     // each line applies to every record before the next, so a keyword one line adds counts for the lines after it
-    public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
+    public IReadOnlyList<Rule> Rules => [.. _rules.ByFolder.SelectMany(f => f.Rules)];
+
+    public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];
+
+    public IEnumerable<RuleMatch> Matches(IRecordContext record) => Run(record)?.Matches ?? [];
+
+    private RuleRun? Run(IRecordContext record)
     {
         if (!_byType.TryGetValue(record.RecordType, out var rules))
         {
-            return [];
+            return null;
         }
         var run = new RuleRun(record, _modlist);
         foreach (var rule in rules)
         {
             run.Apply(rule);
         }
-        return [.. run.Edits()];
+        return run;
     }
 }

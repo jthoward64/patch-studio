@@ -33,11 +33,17 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
 
     public IReadOnlyList<string> Problems => _rules.Problems;
 
-    public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
+    public IReadOnlyList<Rule> Rules => [.. _rules.Lines.Select(l => l.Rule)];
+
+    public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];
+
+    public IEnumerable<RuleMatch> Matches(IRecordContext record) => Run(record)?.Matches ?? [];
+
+    private RuleRun? Run(IRecordContext record)
     {
         if (!_byType.TryGetValue(record.RecordType, out var index))
         {
-            return [];
+            return null;
         }
         var run = new RuleRun(record, _modlist);
         // an item's editor ID exists in game only through po3 Tweaks; races keep theirs
@@ -62,7 +68,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
                 }
             }
         }
-        return [.. run.Edits()];
+        return run;
     }
 
     private static int FirstMatching(RecordMatch[] lines, EffectiveContext record)

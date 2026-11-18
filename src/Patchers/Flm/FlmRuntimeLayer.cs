@@ -38,12 +38,16 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
     public IReadOnlyList<string> Problems => _config.Problems;
 
     /// <summary>The installed configs as rules, in the order FLM applies them.</summary>
-    internal IReadOnlyList<Rule> Rules => _resolved.Value.Rules;
+    public IReadOnlyList<Rule> Rules => _resolved.Value.Rules;
 
     public void Connect(IRuntimeRecords records) => _records = records;
 
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record) =>
         record.RecordType == "FormList" && _config.Entries.Count > 0 && Added().TryGetValue(record.FormKey, out var added) ? added : [];
+
+    // additions never override one another
+    public IEnumerable<RuleMatch> Matches(IRecordContext record) =>
+        Expand(record).GroupBy(e => e.Source).Select(g => new RuleMatch(g.Key, [.. g.Select(e => e.Edit.Change)]));
 
     private static (FlmMembership, IReadOnlyList<Rule>) Resolve(FlmConfig config, IModlistContext modlist)
     {

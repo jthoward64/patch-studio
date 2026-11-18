@@ -33,26 +33,35 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
     public IReadOnlyList<string> Problems => _config.Problems;
 
     /// <summary>The installed lines as rules on placed references, each carried as written under its section.</summary>
-    internal IReadOnlyList<Rule> Rules =>
+    public IReadOnlyList<Rule> Rules =>
     [
         .. _config.Lines.Select(l => new Rule(
             new AnyOf([new RecordTypeIs("PlacedObject"), new RecordTypeIs("PlacedNpc")]), [new FrameworkAction(BosConfig.Framework, l.Section, l.Text)], l.Source)),
     ];
 
-    public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
+    public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];
+
+    public IEnumerable<RuleMatch> Matches(IRecordContext record) => Run(record)?.Matches ?? [];
+
+    private RuleRun? Run(IRecordContext record)
     {
         if (record.RecordType is not ("PlacedObject" or "PlacedNpc") || _config.Lines.Count == 0 || record.Link(RecordLink.BaseObject) is not { } original)
         {
-            return [];
+            return null;
         }
         var plan = _plan.Value;
         var place = new Lazy<BosPlace>(() => new BosPlace(record, _modlist));
         var (decided, winner, target) = Swap(plan, record.FormKey, original, place);
+        var run = new RuleRun(record, _modlist);
         if (!decided)
         {
-            return [];
+            if (winner is null)
+            {
+                return null;
+            }
+            run.Undecided(target is { } maybe ? [new SetLink(RecordLink.BaseObject, maybe)] : [], winner.Source);
+            return run;
         }
-        var run = new RuleRun(record, _modlist);
         if (target is { } swapped && swapped != original)
         {
             run.Apply([new SetLink(RecordLink.BaseObject, swapped)], winner!.Source);
@@ -61,12 +70,12 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
         {
             run.Apply(found.Properties.Changes, found.Line.Source);
         }
-        return [.. run.Edits()];
+        return run;
     }
 
     // [References] by the reference, then conditional [Forms|...] by base, then [Forms] by base, each latest line first; a line that fails gives
-    // way to the one before it (Manager.cpp:208-247)
-    private (bool Decided, BosLine? Winner, FormKey? Target) Swap(BosPlan plan, FormKey reference, FormKey original, Lazy<BosPlace> place)
+    // way to the one before it (Manager.cpp:208-247); when undecided, the line that could not be told if one could
+    private (bool Decided, BosLine? Line, FormKey? Target) Swap(BosPlan plan, FormKey reference, FormKey original, Lazy<BosPlace> place)
     {
         foreach (var lines in Stages(plan.References.GetValueOrDefault(reference), plan.SwapGroups, plan.Forms.GetValueOrDefault(original), original, place))
         {
@@ -78,14 +87,14 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
             {
                 if (BosChance.Of(line.Chance) < 100 || plan.SwapOf(line).Undecided)
                 {
-                    return (false, null, null);
+                    return (false, line, plan.SwapOf(line).Target);
                 }
                 if (plan.SwapOf(line).Target is not { } target || BosPlan.Bound.FirstOrDefault(t => _modlist.IsRecordType(target, t) == true) is not { } type)
                 {
                     continue;
                 }
                 // a leveled list is worked out at the reference's level, and an encounter zone cancels the swap (Manager.cpp:236-247)
-                return type == "LeveledItem" ? (place.Value.InEncounterZone, null, null) : (true, line, target);
+                return type != "LeveledItem" ? (true, line, target) : place.Value.InEncounterZone ? (true, null, null) : (false, line, target);
             }
         }
         return (true, null, null);

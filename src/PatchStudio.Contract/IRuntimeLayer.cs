@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Contract;
 
@@ -40,6 +41,9 @@ public interface IRuntimeLayer
     /// <summary>Rule lines the layer cannot reproduce, and why; they are left out of <see cref="Expand"/>.</summary>
     IReadOnlyList<string> Problems { get; }
 
+    /// <summary>Every rule installed, each with the line it was read from.</summary>
+    IReadOnlyList<Rule> Rules => [];
+
     /// <summary>Called once by the host before any <see cref="Expand"/>, for a layer that reads records of other types.</summary>
     /// <param name="records">The records of the types in <see cref="RuntimeLayerInfo.Reads"/>.</param>
     void Connect(IRuntimeRecords records)
@@ -49,4 +53,8 @@ public interface IRuntimeLayer
     /// <summary>The Edits the framework makes to the record at runtime, each with the rule that decides it.</summary>
     /// <param name="record">The record as the plugins, the project's Edits and the layers of earlier <see cref="RuntimeLayerInfo.Stage"/>s leave it.</param>
     IEnumerable<RuntimeEdit> Expand(IRecordContext record);
+
+    /// <summary>Every rule the record matches in the order applied, including those a later rule overrides, and those that cannot be told.</summary>
+    /// <param name="record">As for <see cref="Expand"/>.</param>
+    IEnumerable<RuleMatch> Matches(IRecordContext record) => [];
 }

@@ -141,7 +141,9 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         {
             (rgba[i], rgba[i + 2]) = (rgba[i + 2], rgba[i]);
         }
-        return new Texture().SetLdrData(rgba, (uint)image.Width, (uint)image.Height).SetColorFormat(ColorFormat.RGBA).SetIsGammaSpace(gamma);
+        // Aura3D clamps by default; the games tile, and meshes such as vault suits map one side at u + 1
+        return new Texture().SetLdrData(rgba, (uint)image.Width, (uint)image.Height).SetColorFormat(ColorFormat.RGBA).SetIsGammaSpace(gamma)
+            .SetWrapS(TextureWrapMode.Repeat).SetWrapT(TextureWrapMode.Repeat);
     }
 
     private void Place()

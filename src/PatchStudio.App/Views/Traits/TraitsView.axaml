@@ -51,7 +51,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <Expander Header="{Binding Name}" HorizontalAlignment="Stretch">
         <ItemsControl ItemsSource="{Binding Children}">
           <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+            <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
         </ItemsControl>
       </Expander>
@@ -61,7 +61,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock Classes="subheader" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Children}">
           <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+            <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
         </ItemsControl>
       </StackPanel>
@@ -104,7 +104,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="vm:RecordFieldViewModel">
       <DockPanel IsVisible="{Binding Applies}">
-        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="120" />
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="{StaticResource FieldLabelWidth}" />
         <TextBox Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{Binding Label}">
           <TextBox.KeyBindings>
             <KeyBinding Gesture="Enter" Command="{Binding Commit}" />
@@ -138,13 +138,13 @@ SPDX-License-Identifier: GPL-3.0-only
       </DockPanel>
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitSelectViewModel">
-      <StackPanel Spacing="6">
+      <StackPanel Spacing="{StaticResource FormRowSpacing}">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="120"
+          <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="{StaticResource FieldLabelWidth}"
                      IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ContentControl Content="{Binding Dropdown}" />
         </DockPanel>
-        <TextBlock Classes="warning" Text="{Binding Warning, StringFormat='⚠ {0}'}" Margin="128,0,0,0"
+        <TextBlock Classes="warning" Text="{Binding Warning, StringFormat='⚠ {0}'}" Margin="{StaticResource FieldIndent}"
                    IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ContentControl Content="{Binding Refinement}" Margin="16,0,0,0"
                         IsVisible="{Binding Refinement, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -152,53 +152,55 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitListViewModel">
       <DockPanel>
-        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="120" VerticalAlignment="Top" Margin="0,4,8,0"
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0"
                    IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <StackPanel Spacing="4">
-          <ItemsControl ItemsSource="{Binding Chips}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:TraitRowViewModel">
-                <Border Classes="chip" ToolTip.Tip="{Binding Description}">
-                  <StackPanel Orientation="Horizontal" Spacing="4">
+          <DockPanel>
+            <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4" MaxDropDownHeight="400"
+                              PlaceholderText="{x:Static res:Strings.TraitsAdd}" TextSearch.TextBinding="{Binding Label, DataType=lvm:TraitOptionViewModel}"
+                              AutomationProperties.Name="{x:Static res:Strings.TraitsAdd}">
+              <c:SearchComboBox.ItemTemplate>
+                <DataTemplate x:DataType="lvm:TraitOptionViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
                     <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
                              ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
                       <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
                     </Viewbox>
-                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
-                    <Button Content="×" Command="{Binding Toggle}" IsVisible="{Binding !IsPartial}"
-                            AutomationProperties.Name="{Binding DisplayName, StringFormat='Remove {0}'}" />
-                    <Button Content="+" Command="{Binding Toggle}" IsVisible="{Binding IsPartial}"
-                            AutomationProperties.Name="{Binding DisplayName, StringFormat='Give {0} to every selected record'}" />
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                   </StackPanel>
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" HorizontalAlignment="Stretch" MaxDropDownHeight="400"
-                            PlaceholderText="{x:Static res:Strings.TraitsAdd}" TextSearch.TextBinding="{Binding Label, DataType=lvm:TraitOptionViewModel}"
-                            AutomationProperties.Name="{x:Static res:Strings.TraitsAdd}">
-            <c:SearchComboBox.ItemTemplate>
-              <DataTemplate x:DataType="lvm:TraitOptionViewModel">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
-                           ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
-                    <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
-                  </Viewbox>
-                  <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                </StackPanel>
-              </DataTemplate>
-            </c:SearchComboBox.ItemTemplate>
-          </c:SearchComboBox>
+                </DataTemplate>
+              </c:SearchComboBox.ItemTemplate>
+            </c:SearchComboBox>
+            <ItemsControl ItemsSource="{Binding Chips}" Margin="0,3,0,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TraitRowViewModel">
+                  <Border Classes="chip" ToolTip.Tip="{Binding Description}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
+                        <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
+                      </Viewbox>
+                      <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+                      <Button Content="×" Command="{Binding Toggle}" IsVisible="{Binding !IsPartial}"
+                              AutomationProperties.Name="{Binding DisplayName, StringFormat='Remove {0}'}" />
+                      <Button Content="+" Command="{Binding Toggle}" IsVisible="{Binding IsPartial}"
+                              AutomationProperties.Name="{Binding DisplayName, StringFormat='Give {0} to every selected record'}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DockPanel>
           <TextBlock Classes="warning" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
       </DockPanel>
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitPairViewModel">
       <DockPanel>
-        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="120" VerticalAlignment="Bottom" Margin="0,0,8,6" />
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Bottom" Margin="0,0,8,6" />
         <Grid ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto">
           <TextBlock Classes="subheader" Text="{Binding Left.Name}" />
           <TextBlock Grid.Column="2" Classes="subheader" Text="{Binding Right.Name}" />
@@ -210,9 +212,9 @@ SPDX-License-Identifier: GPL-3.0-only
       </DockPanel>
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitChoiceViewModel">
-      <StackPanel Spacing="6">
+      <StackPanel Spacing="{StaticResource FormRowSpacing}">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="120"
+          <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="{StaticResource FieldLabelWidth}"
                      IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ContentControl Content="{Binding Dropdown}" />
         </DockPanel>
@@ -221,12 +223,12 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
   </UserControl.DataTemplates>
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,6">
+    <StackPanel DockPanel.Dock="Top" Margin="{StaticResource SectionMargin}">
       <DockPanel>
-        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" Margin="8,0,0,0" />
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" Margin="4,0,0,0" />
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.TraitsFilter}" AutomationProperties.Name="{x:Static res:Strings.TraitsFilter}" />
       </DockPanel>
-      <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
+      <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled" Margin="0,4,0,0" IsVisible="{Binding !!Suggestions.Count}">
         <ItemsControl ItemsSource="{Binding Suggestions}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:SuggestionGroupViewModel">
@@ -264,7 +266,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
       <StackPanel>
         <StackPanel IsVisible="{Binding !Searching}">
-          <StackPanel Spacing="6" Margin="0,0,0,12" IsVisible="{Binding Record.HasSelection}">
+          <StackPanel Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource GroupMargin}" IsVisible="{Binding Record.HasSelection}">
             <DockPanel>
               <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.EditClear}" Command="{Binding Record.Clear}" />
               <TextBlock Text="{x:Static res:Strings.TraitsRecord}" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -273,40 +275,42 @@ SPDX-License-Identifier: GPL-3.0-only
             <ContentControl Content="{Binding Record.Prefix}" />
             <ContentControl Content="{Binding Record.Suffix}" />
             <DockPanel IsVisible="{Binding Record.Slots.Applies}">
-              <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditSlots}" MinWidth="120" VerticalAlignment="Top" Margin="0,4,8,0" />
+              <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditSlots}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
               <StackPanel Spacing="4">
-                <ItemsControl ItemsSource="{Binding Record.Slots.Chips}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:RecordSlotViewModel">
-                      <Border Classes="chip">
-                        <StackPanel Orientation="Horizontal" Spacing="2">
-                          <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                          <Button Content="×" Command="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Remove}"
-                                  IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Remove slot {0}'}" />
-                          <Button Content="+" Command="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Fill}"
-                                  IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Give slot {0} to every selected armor'}" />
-                        </StackPanel>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <c:SearchComboBox ItemsSource="{Binding Record.Slots.Choices}" SelectedItem="{Binding Record.Slots.Adding}" HorizontalAlignment="Stretch"
-                                  MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
-                                  TextSearch.TextBinding="{Binding Label, DataType=vm:SlotChoice}" AutomationProperties.Name="{x:Static res:Strings.EditSlots}">
-                  <c:SearchComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:SlotChoice">
-                      <TextBlock Text="{Binding Label}" />
-                    </DataTemplate>
-                  </c:SearchComboBox.ItemTemplate>
-                </c:SearchComboBox>
+                <DockPanel>
+                  <c:SearchComboBox ItemsSource="{Binding Record.Slots.Choices}" SelectedItem="{Binding Record.Slots.Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4"
+                                    MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
+                                    TextSearch.TextBinding="{Binding Label, DataType=vm:SlotChoice}" AutomationProperties.Name="{x:Static res:Strings.EditSlots}">
+                    <c:SearchComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SlotChoice">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </c:SearchComboBox.ItemTemplate>
+                  </c:SearchComboBox>
+                  <ItemsControl ItemsSource="{Binding Record.Slots.Chips}" Margin="0,3,0,0">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:RecordSlotViewModel">
+                        <Border Classes="chip">
+                          <StackPanel Orientation="Horizontal" Spacing="2">
+                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                            <Button Content="×" Command="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Remove}"
+                                    IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Remove slot {0}'}" />
+                            <Button Content="+" Command="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Fill}"
+                                    IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Give slot {0} to every selected armor'}" />
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </DockPanel>
               </StackPanel>
             </DockPanel>
             <ItemsControl ItemsSource="{Binding Record.Numbers}">
               <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+                <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
             </ItemsControl>
             <TextBlock Classes="warning" Text="{Binding Record.Message}" IsVisible="{Binding Record.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -314,7 +318,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <ItemsControl ItemsSource="{Binding Layouts}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="lvm:TraitLayoutViewModel">
-                <StackPanel Margin="0,0,0,12" Spacing="4">
+                <StackPanel Margin="{StaticResource GroupMargin}" Spacing="{StaticResource FormRowSpacing}">
                   <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                   <ContentControl Content="{Binding Root}" />
                 </StackPanel>

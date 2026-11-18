@@ -51,8 +51,9 @@ internal static class Formats
     public static readonly CompositeFormat ExportDone = CompositeFormat.Parse(Strings.ExportDone);
     public static readonly CompositeFormat ExportFailed = CompositeFormat.Parse(Strings.ExportFailed);
     public static readonly CompositeFormat ExportConflictCount = CompositeFormat.Parse(Strings.ExportConflictCount);
-    public static readonly CompositeFormat ExportConflictUndone = CompositeFormat.Parse(Strings.ExportConflictUndone);
-    public static readonly CompositeFormat ExportConflictUnapplied = CompositeFormat.Parse(Strings.ExportConflictUnapplied);
+    public static readonly CompositeFormat ExportConflictsMod = CompositeFormat.Parse(Strings.ExportConflictsMod);
+    public static readonly CompositeFormat ExportConflictsRule = CompositeFormat.Parse(Strings.ExportConflictsRule);
+    public static readonly CompositeFormat ExportConflictsChange = CompositeFormat.Parse(Strings.ExportConflictsChange);
     public static readonly CompositeFormat ExportConflictsFailed = CompositeFormat.Parse(Strings.ExportConflictsFailed);
     public static readonly CompositeFormat PatchersFailed = CompositeFormat.Parse(Strings.PatchersFailed);
 

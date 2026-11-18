@@ -109,7 +109,7 @@ public sealed class ExportViewModelTests
         var session = Open(game);
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
         var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
-        IReadOnlyList<string>? listed = null;
+        IReadOnlyList<ConflictGroup>? listed = null;
         using var handler = export.ShowConflicts.RegisterHandler(c =>
         {
             listed = c.Input;
@@ -120,7 +120,11 @@ public sealed class ExportViewModelTests
         await export.ShowConflictList.Execute().ToTask().ConfigureAwait(true);
 
         export.ConflictSummary.ShouldBe(Formats.Format(Formats.ExportConflictCount, 1));
-        listed.ShouldBe([Formats.Format(Formats.ExportConflictUndone, "Plate Cuirass", "keyword ArmorHeavy", "SkyPatcher")]);
+        var group = listed.ShouldHaveSingleItem();
+        group.Header.ShouldBe(Formats.Format(Formats.ExportConflictsMod, "SkyPatcher", 1));
+        var rule = group.Rules.ShouldHaveSingleItem();
+        rule.Header.ShouldBe(Formats.Format(Formats.ExportConflictsRule, "SkyPatcher", "SKSE/Plugins/SkyPatcher/armor/a.ini:1"));
+        rule.Changes.ShouldBe([Formats.Format(Formats.ExportConflictsChange, "Plate Cuirass", "keyword ArmorHeavy")]);
     });
 
     private static Armor Plate(SkyrimMo2 game)

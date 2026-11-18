@@ -324,11 +324,20 @@
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>Exported changes that do not last in game</value>
   </data>
-  <data name="ExportConflictUndone" xml:space="preserve">
-    <value>{0}: {1}, changed back by {2}</value>
+  <data name="ExportConflictsMod" xml:space="preserve">
+    <value>{0} ({1})</value>
   </data>
-  <data name="ExportConflictUnapplied" xml:space="preserve">
-    <value>{0}: {1}, which nothing applies in game</value>
+  <data name="ExportConflictsNoMod" xml:space="preserve">
+    <value>Not from a mod</value>
+  </data>
+  <data name="ExportConflictsUnapplied" xml:space="preserve">
+    <value>Applied by nothing in game</value>
+  </data>
+  <data name="ExportConflictsRule" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ExportConflictsChange" xml:space="preserve">
+    <value>{0}: {1}</value>
   </data>
   <data name="ExportConflictsFailed" xml:space="preserve">
     <value>Could not check what lasts in game: {0}</value>

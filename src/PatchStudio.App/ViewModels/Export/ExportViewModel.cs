@@ -45,7 +45,7 @@ internal sealed class ExportViewModel : ReactiveObject
         Observable.Switch(checks)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(c => Conflicts = c);
-        ShowConflictList = ReactiveCommand.CreateFromTask(() => ShowConflicts.Handle(Conflicts.Lines));
+        ShowConflictList = ReactiveCommand.CreateFromTask(() => ShowConflicts.Handle(ConflictGroup.Of(Conflicts.Found)));
         this.WhenAnyValue(e => e.Folder, e => e.Zip, ModFolderWarning).Subscribe(w => Warning = w);
         var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, (f, n, p, w) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
@@ -175,14 +175,14 @@ internal sealed class ExportViewModel : ReactiveObject
         }
     } = new([], null);
 
-    public string? ConflictSummary => Conflicts.Failure ?? (HasConflicts ? Formats.Format(Formats.ExportConflictCount, Conflicts.Lines.Count) : null);
+    public string? ConflictSummary => Conflicts.Failure ?? (HasConflicts ? Formats.Format(Formats.ExportConflictCount, Conflicts.Found.Count) : null);
 
-    public bool HasConflicts => Conflicts.Lines.Count > 0;
+    public bool HasConflicts => Conflicts.Found.Count > 0;
 
     public ReactiveCommand<Unit, Unit> ShowConflictList { get; }
 
     /// <summary>Asks the view to list the conflicts.</summary>
-    public Interaction<IReadOnlyList<string>, Unit> ShowConflicts { get; } = new();
+    public Interaction<IReadOnlyList<ConflictGroup>, Unit> ShowConflicts { get; } = new();
 
     /// <summary>Asks the view for a folder, starting at the one given.</summary>
     public Interaction<string, string?> PickFolder { get; } = new();
@@ -267,9 +267,7 @@ internal sealed class ExportViewModel : ReactiveObject
     private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name) =>
         name.Trim().Length == 0
             ? new ConflictCheck([], null)
-            : new ConflictCheck([.. session.RuntimeConflicts(format, name).Select(c => c.UndoneBy is { } rule
-                ? Formats.Format(Formats.ExportConflictUndone, c.RecordName, c.Change, rule.Framework)
-                : Formats.Format(Formats.ExportConflictUnapplied, c.RecordName, c.Change))], null);
+            : new ConflictCheck(session.RuntimeConflicts(format, name), null);
 
     private async Task ExportAsync()
     {
@@ -285,6 +283,6 @@ internal sealed class ExportViewModel : ReactiveObject
 /// <param name="Choices">The kinds of Edit some format can write.</param>
 internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, IReadOnlyList<FormatChoice> Choices);
 
-/// <param name="Lines">One per change that does not last in game.</param>
+/// <param name="Found">What does not last in game.</param>
 /// <param name="Failure">Why the check could not run; null when it ran.</param>
-internal sealed record ConflictCheck(IReadOnlyList<string> Lines, string? Failure);
+internal sealed record ConflictCheck(IReadOnlyList<RuntimeConflict> Found, string? Failure);

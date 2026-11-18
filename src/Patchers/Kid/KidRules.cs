@@ -37,7 +37,7 @@ internal sealed class KidRules
         var entries = modlist.FilesUnder("")
             .Where(p => !p.Contains('/', StringComparison.Ordinal) && p.Contains("_KID", StringComparison.Ordinal) && p.EndsWith(".ini", StringComparison.OrdinalIgnoreCase) && modlist.IsLoose(p))
             .Order(StringComparer.Ordinal)
-            .SelectMany(p => KidIni.Read(modlist, p))
+            .SelectMany(p => SimpleIni.Read(modlist, p))
             .ToList();
         var distribution = entries.Where(e => e.Key != GroupKey).ToList();
         var created = new Dictionary<string, string>(StringComparer.Ordinal);

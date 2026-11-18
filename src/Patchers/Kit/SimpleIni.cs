@@ -4,14 +4,14 @@
 using System.Text;
 using PatchStudio.Contract;
 
-namespace PatchStudio.Patchers.Kid;
+namespace PatchStudio.Patchers.Kit;
 
-/// <summary>A <c>_KID.ini</c> as SimpleIni 4.26 reads it for KID: the unnamed section's keys, every one kept, ordered by key name.</summary>
-internal static class KidIni
+/// <summary>An INI as SimpleIni reads it for KID (4.26) and FLM (4.19), multikey and without multi-line values: the unnamed section's keys, every one kept, ordered by key name.</summary>
+public static class SimpleIni
 {
     /// <param name="modlist">The data folder.</param>
     /// <param name="path">The file.</param>
-    /// <returns>Each entry with its line, in the order KID meets them: by key name in any case, file order among equal keys.</returns>
+    /// <returns>Each entry with its line, in the order the framework meets them: by key name in any case, file order among equal keys.</returns>
     public static IEnumerable<(RuleSource Source, string Key, string Value)> Read(IModlistContext modlist, string path)
     {
         using var stream = modlist.OpenFile(path)!;

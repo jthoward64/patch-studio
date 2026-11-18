@@ -75,6 +75,19 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public bool? IsRecordType(FormKey form, string recordType) => Winner(form)?.GetType().Name == recordType;
 
+    /// <summary>How many times <see cref="FindForm"/> was called.</summary>
+    public int EditorIdLookups { get; private set; }
+
+    // of several records with the editor ID, the one whose winning plugin loads last
+    public FormKey? FindForm(string editorId)
+    {
+        EditorIdLookups++;
+        return plugins.Reverse().SelectMany(p => p.EnumerateMajorRecords())
+            .FirstOrDefault(r => string.Equals(r.EditorID, editorId, StringComparison.OrdinalIgnoreCase) && ReferenceEquals(Winner(r.FormKey), r))?.FormKey;
+    }
+
+    public IRecordContext? Record(FormKey form, string recordType) => Winner(form) is { } record && record.GetType().Name == recordType ? Context(record) : null;
+
     public IRecordContext Context(IMajorRecordGetter record) =>
         new RecordContext(record, record.GetType().Name, record.FormKey.ModKey, FindKeyword, new EffectKeywords(Winner));
 

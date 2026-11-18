@@ -29,17 +29,10 @@ internal abstract record KidReference
         if (text.Count(c => c == '~') == 1)
         {
             var tilde = text.IndexOf('~', StringComparison.Ordinal);
-            return Hex(text[..tilde]) is { } id ? new Form(Resolve(id, text[(tilde + 1)..], modlist)) : null;
+            return Hex(text[..tilde]) is { } id ? new Form(FormRefs.Local(text[(tilde + 1)..], id, modlist)) : null;
         }
         return text.Length > 2 && text[0] == '0' && text[1] is 'x' or 'X' && text[2..].All(char.IsAsciiHexDigit) ? new RuntimeId(text) : new Name(text);
     }
-
-    // compileIndex << 24 + smallFileCompileIndex << 12 + ID, the ID unmasked: one too large for its plugin names another plugin's form
-    private static FormKey? Resolve(uint id, string plugin, IModlistContext modlist) =>
-        modlist.LoadOrder.FirstOrDefault(p => p.FileName.String.Equals(plugin, StringComparison.OrdinalIgnoreCase)) is { IsNull: false } key
-        && id <= (key.Type == ModType.Light ? 0xFFFu : 0xFFFFFFu)
-            ? new FormKey(key, id)
-            : null;
 
     // std::stoul(text, nullptr, 16): leading space and 0x allowed, stops at the first non-hex character
     private static uint? Hex(string text)

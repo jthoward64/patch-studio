@@ -36,31 +36,41 @@ public static class CNumbers
     /// <summary>As <c>std::stoi</c>: a base-10 integer in 32-bit range.</summary>
     public static CNumber Stoi(string text) => Integer(text, int.MinValue, int.MaxValue);
 
-    /// <summary>As <c>std::stoul</c> in base 10 on a 32-bit <c>unsigned long</c>; a minus sign wraps.</summary>
-    public static CNumber Stoul(string text)
+    /// <summary>As <c>std::stoul</c> on a 32-bit <c>unsigned long</c>; a minus sign wraps.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="radix">10, or 16, where a <c>0x</c> or <c>0X</c> before the digits is skipped.</param>
+    public static CNumber Stoul(string text, int radix = 10)
     {
-        var number = Integer(text, -(double)uint.MaxValue, uint.MaxValue);
+        var number = Integer(text, -(double)uint.MaxValue, uint.MaxValue, radix);
         return number.Value is < 0 ? number with { Value = uint.MaxValue + 1.0 + number.Value } : number;
     }
 
-    private static CNumber Integer(string text, double min, double max)
+    private static CNumber Integer(string text, double min, double max, int radix = 10)
     {
         var i = SkipSpace(text);
-        var start = i;
+        var negative = i < text.Length && text[i] == '-';
         if (i < text.Length && text[i] is '+' or '-')
         {
             i++;
         }
-        var digits = i;
-        while (i < text.Length && char.IsAsciiDigit(text[i]))
+        bool IsDigit(int at) => at < text.Length && (radix == 16 ? char.IsAsciiHexDigit(text[at]) : char.IsAsciiDigit(text[at]));
+        // strtoul takes the prefix only when a digit follows it
+        if (radix == 16 && i + 1 < text.Length && text[i] == '0' && text[i + 1] is 'x' or 'X' && IsDigit(i + 2))
         {
+            i += 2;
+        }
+        var digits = i;
+        var value = 0.0;
+        while (IsDigit(i))
+        {
+            value = (value * radix) + Convert.ToInt32(text[i].ToString(), radix);
             i++;
         }
         if (i == digits)
         {
             return new CNumber(null, CNumberError.InvalidArgument, false);
         }
-        var value = double.Parse(text[start..i], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+        value = negative ? -value : value;
         return value < min || value > max
             ? new CNumber(null, CNumberError.OutOfRange, false)
             : new CNumber(value, CNumberError.None, i == text.Length);

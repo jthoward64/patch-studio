@@ -4,6 +4,7 @@
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
@@ -25,6 +26,7 @@ internal sealed class TraitsTab : IDisposable
     private readonly Task<ProjectSession> _session;
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
     private readonly CompositeDisposable _subscriptions = [];
+    private readonly BehaviorSubject<TraitsTarget> _shownTargets = new(new TraitsTarget(null, []));
     private TraitsTarget _shown = new(null, []);
     // how many targets have been asked for, and which of them the Traits and the suggestions shown are for
     private int _asked;
@@ -54,6 +56,7 @@ internal sealed class TraitsTab : IDisposable
             .Subscribe(s =>
             {
                 (_shown, _traitsFor) = (s.Target, s.Number);
+                _shownTargets.OnNext(s.Target);
                 Traits.Show(s.Selection, s.Target.Rows.Count);
                 ShowWorking();
             }, e => problems([e.Message])));
@@ -73,9 +76,13 @@ internal sealed class TraitsTab : IDisposable
 
     public TraitsViewModel Traits { get; }
 
+    /// <summary>The records the tab shows, each time they change.</summary>
+    public IObservable<TraitsTarget> ShownTargets => _shownTargets;
+
     public void Dispose()
     {
         _subscriptions.Dispose();
+        _shownTargets.Dispose();
         Traits.Dispose();
     }
 
@@ -95,10 +102,16 @@ internal sealed class TraitsTab : IDisposable
             var manual = ManualEdits.State(records, replay, session.Modlist.Release);
             return new TraitSelection(
                 TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records, manual,
-                manual.Links.Keys.ToDictionary(l => l, l => session.Catalog(session.Records.Kinds.Single(k => k.Name == RecordLinks.Takes(l))).Records),
+                manual.Links.Keys.ToDictionary(l => l, l => LinkTargets(session, l, records)),
                 manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kinds.Single(k => k.Name == "Keyword")).Records.Where(k => k.Type == "AttachPoint")]);
         }, cancel).ConfigureAwait(false);
     }
+
+    // a link holding one type offers that type's records; a base object offers the types the records' current bases are
+    private static IReadOnlyList<RecordSummary> LinkTargets(ProjectSession session, RecordLink link, IReadOnlyList<Contract.IRecordContext> records) =>
+        RecordLinks.Takes(link) is { } type
+            ? session.Catalog(session.Records.Kinds.Single(k => k.Name == type)).Records
+            : [.. session.Records.Resolve([.. records.Select(r => r.Link(link)).OfType<FormKey>().Distinct()], []).Values.Select(r => r.Kind).Distinct().SelectMany(k => session.Catalog(k).Records)];
 
     private async Task<(IReadOnlyList<FormKey> Records, IReadOnlyList<SuggestionState> Suggestions)> SuggestionsAsync(TraitsTarget target, CancellationToken cancel)
     {

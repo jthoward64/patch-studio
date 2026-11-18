@@ -534,6 +534,12 @@
   <data name="EditAttachSlots" xml:space="preserve">
     <value>Attach slots</value>
   </data>
+  <data name="EditBaseObject" xml:space="preserve">
+    <value>Base object</value>
+  </data>
+  <data name="FlagInitiallyDisabled" xml:space="preserve">
+    <value>Starts disabled</value>
+  </data>
   <data name="EditLinkNone" xml:space="preserve">
     <value>None</value>
   </data>
@@ -956,5 +962,47 @@
   </data>
   <data name="NewLocationCells" xml:space="preserve">
     <value>The {0} selected cells will be in it.</value>
+  </data>
+  <data name="PanelReferences" xml:space="preserve">
+    <value>References</value>
+  </data>
+  <data name="ReferencesSwap" xml:space="preserve">
+    <value>Swap</value>
+  </data>
+  <data name="ReferencesSwapTitle" xml:space="preserve">
+    <value>Swap base object</value>
+  </data>
+  <data name="ReferencesSwapMenu" xml:space="preserve">
+    <value>Swap base object…</value>
+  </data>
+  <data name="ReferencesDisable" xml:space="preserve">
+    <value>Disable</value>
+  </data>
+  <data name="ReferencesEnable" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="ReferencesOpenTraits" xml:space="preserve">
+    <value>Open in a Traits tab</value>
+  </data>
+  <data name="ReferencesReading" xml:space="preserve">
+    <value>Reading placed references…</value>
+  </data>
+  <data name="ReferencesNone" xml:space="preserve">
+    <value>No placed references</value>
+  </data>
+  <data name="ReferencesColumnReference" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="ReferencesColumnBase" xml:space="preserve">
+    <value>Base object</value>
+  </data>
+  <data name="ReferencesColumnCell" xml:space="preserve">
+    <value>Cell</value>
+  </data>
+  <data name="ReferencesColumnPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ReferencesColumnDisabled" xml:space="preserve">
+    <value>Disabled</value>
   </data>
 </root>

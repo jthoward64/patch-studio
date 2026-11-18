@@ -1,0 +1,31 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Projects"
+        xmlns:tvm="using:PatchStudio.ViewModels.Traits"
+        xmlns:c="using:PatchStudio.Views.Controls"
+        x:Class="PatchStudio.Views.Projects.PickRecordWindow"
+        x:DataType="vm:PickRecordViewModel"
+        Title="{Binding Title}"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="12" Spacing="{StaticResource FormRowSpacing}">
+    <c:SearchComboBox Name="Picker" ItemsSource="{Binding Choices}" SelectedItem="{Binding Picked}" HorizontalAlignment="Stretch" MaxDropDownHeight="400"
+                      TextSearch.TextBinding="{Binding Label, DataType=tvm:LinkChoice}" AutomationProperties.Name="{Binding Title}">
+      <c:SearchComboBox.ItemTemplate>
+        <DataTemplate x:DataType="tvm:LinkChoice">
+          <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+      </c:SearchComboBox.ItemTemplate>
+    </c:SearchComboBox>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ReferencesSwap}" Click="Pick" IsDefault="True"
+              IsEnabled="{Binding Picked, Converter={x:Static ObjectConverters.IsNotNull}}" MinWidth="88" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="88" />
+    </StackPanel>
+  </StackPanel>
+</Window>

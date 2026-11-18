@@ -20,7 +20,7 @@ namespace PatchStudio.Views.Projects.Panels;
 [SuppressMessage("Performance", "CA1812", Justification = "Created by ProjectView.axaml")]
 internal sealed class PanelViews : IDataTemplate
 {
-    public bool Match(object? data) => data is RecordsPanel or TraitsPanel or KeptTraitsPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel;
+    public bool Match(object? data) => data is RecordsPanel or TraitsPanel or KeptTraitsPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel or ReferencesPanel;
 
     public Control? Build(object? param)
     {
@@ -33,6 +33,7 @@ internal sealed class PanelViews : IDataTemplate
             ModelPanel => new ModelView(),
             Mesh3DPanel => new Mesh3DView(),
             TexturePanel => new TextureView(),
+            ReferencesPanel => new ReferencesView(),
             _ => null,
         };
         view?.DataContext = ((IDockable)param!).Context;

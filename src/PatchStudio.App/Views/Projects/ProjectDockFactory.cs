@@ -18,7 +18,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     public override bool HideToolsOnClose { get; set; } = true;
 
     /// <summary>The panels by id, as layouts name them.</summary>
-    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Inspector", "Previews", "Model", "Mesh3D", "Texture"];
+    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Inspector", "Previews", "Model", "Mesh3D", "Texture", "References"];
 
     /// <summary>A new panel; null for an id no panel has.</summary>
     public static IDockable? Panel(string id) => id switch
@@ -30,6 +30,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         "Model" => new ModelPanel { Id = id, Title = Strings.PanelModel },
         "Mesh3D" => new Mesh3DPanel { Id = id, Title = Strings.PanelMesh3D },
         "Texture" => new TexturePanel { Id = id, Title = Strings.PanelTexture },
+        "References" => new ReferencesPanel { Id = id, Title = Strings.PanelReferences },
         _ => null,
     };
 
@@ -61,7 +62,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     public override IRootDock CreateLayout() =>
         Root(Split("Main", Orientation.Horizontal, double.NaN, Tools("RecordList", 0.3, "Records"), Documents(0.45), Tools("Details", 0.25, DetailIds)));
 
-    private static readonly string[] DetailIds = ["Inspector", "Previews", "Model", "Mesh3D", "Texture"];
+    private static readonly string[] DetailIds = ["Inspector", "Previews", "Model", "Mesh3D", "Texture", "References"];
 
     /// <summary>The dock for Traits, which holds nothing else.</summary>
     public DocumentDock Documents(double proportion = double.NaN)
@@ -109,6 +110,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
                 ModelPanel => project.Model,
                 Mesh3DPanel => project.Mesh3D,
                 TexturePanel => project.Texture,
+                ReferencesPanel => project.References,
                 _ => dockable.Context,
             };
         }
@@ -117,6 +119,17 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     public override void OnActiveDockableChanged(IDockable? dockable)
     {
         base.OnActiveDockableChanged(dockable);
+        switch (dockable)
+        {
+            case TraitsPanel:
+                project.CurrentTraits = null;
+                break;
+            case KeptTraitsPanel kept:
+                project.CurrentTraits = kept.Tab;
+                break;
+            default:
+                break;
+        }
         Shown(dockable);
     }
 
@@ -196,6 +209,9 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
                     break;
                 case TexturePanel when project.Texture is { } texture:
                     texture.IsShown = shown;
+                    break;
+                case ReferencesPanel when project.References is { } references:
+                    references.IsShown = shown;
                     break;
                 default:
                     break;

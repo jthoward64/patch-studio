@@ -1,0 +1,38 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:vm="using:PatchStudio.ViewModels.Projects"
+             x:Class="PatchStudio.Views.Projects.ReferencesView"
+             x:DataType="vm:ReferencesViewModel">
+  <UserControl.Resources>
+    <MenuFlyout x:Key="RowMenu">
+      <MenuItem Header="{x:Static res:Strings.ReferencesSwapMenu}" Command="{Binding Swap}" />
+      <MenuItem Header="{x:Static res:Strings.ReferencesDisable}" Command="{Binding Disable}" />
+      <MenuItem Header="{x:Static res:Strings.ReferencesEnable}" Command="{Binding Enable}" />
+      <Separator />
+      <MenuItem Header="{x:Static res:Strings.ReferencesOpenTraits}" Command="{Binding Open}" />
+    </MenuFlyout>
+  </UserControl.Resources>
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Classes="warning" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
+    <DataGrid Name="Rows" ItemsSource="{Binding Rows}" SelectionMode="Extended" IsReadOnly="True" CanUserResizeColumns="True"
+              SelectionChanged="SelectionChanged" DoubleTapped="RowDoubleTapped">
+      <DataGrid.Styles>
+        <Style Selector="DataGridRow">
+          <Setter Property="ContextFlyout" Value="{StaticResource RowMenu}" />
+        </Style>
+      </DataGrid.Styles>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnReference}" Binding="{Binding FormKey}" x:DataType="vm:ReferenceRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnBase}" Binding="{Binding Base}" x:DataType="vm:ReferenceRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnCell}" Binding="{Binding Cell}" x:DataType="vm:ReferenceRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnPlugin}" Binding="{Binding Plugin}" x:DataType="vm:ReferenceRowViewModel" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

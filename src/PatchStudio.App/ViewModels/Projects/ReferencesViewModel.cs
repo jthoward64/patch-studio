@@ -1,0 +1,130 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive;
+using System.Reactive.Linq;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Records;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Traits;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Projects;
+
+/// <summary>The placed references of the base objects the current Traits tab shows, with actions on the ones picked.</summary>
+internal sealed class ReferencesViewModel : ReactiveObject
+{
+    private readonly Func<TraitsTarget, Task<IReadOnlyList<ReferenceRowViewModel>>> _read;
+    private readonly Func<IReadOnlyList<IndexedReference>, ManualChange, Task<int>> _change;
+    private readonly Func<IReadOnlyList<IndexedReference>, Task<IReadOnlyList<LinkChoice>>> _bases;
+    private TraitsTarget? _target;
+    private int _asked;
+
+    /// <param name="read">The references of a tab's records; none for records that are not base objects.</param>
+    /// <param name="change">Makes a change to references as one undo step; returns how many Edits no writer could express.</param>
+    /// <param name="bases">The base objects references can be swapped to.</param>
+    /// <param name="keep">Opens references in a Traits tab of their own.</param>
+    public ReferencesViewModel(
+        Func<TraitsTarget, Task<IReadOnlyList<ReferenceRowViewModel>>> read, Func<IReadOnlyList<IndexedReference>, ManualChange, Task<int>> change,
+        Func<IReadOnlyList<IndexedReference>, Task<IReadOnlyList<LinkChoice>>> bases, Action<IReadOnlyList<IndexedReference>> keep)
+    {
+        (_read, _change, _bases) = (read, change, bases);
+        var picked = this.WhenAnyValue(r => r.SelectedRows).Select(rows => rows.Count > 0);
+        Disable = ReactiveCommand.CreateFromTask(() => SetDisabledAsync(true), picked);
+        Enable = ReactiveCommand.CreateFromTask(() => SetDisabledAsync(false), picked);
+        Swap = ReactiveCommand.CreateFromTask(SwapAsync, picked);
+        Open = ReactiveCommand.Create(() => keep([.. SelectedRows.Select(r => r.Reference)]), picked);
+        Observable.Merge(Disable.ThrownExceptions, Enable.ThrownExceptions, Swap.ThrownExceptions).Subscribe(e => Message = e.Message);
+    }
+
+    /// <summary>Whether the panel is in view; references are read only then.</summary>
+    public bool IsShown
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            if (value && _target is { } target)
+            {
+                _ = ShowAsync(target);
+            }
+        }
+    }
+
+    public IReadOnlyList<ReferenceRowViewModel> Rows
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>Pushed from the grid, which cannot bind its selected items.</summary>
+    public IReadOnlyList<ReferenceRowViewModel> SelectedRows
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>What the panel is doing or why it is empty; null while it lists references.</summary>
+    public string? Status
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Why the last change was not, or not wholly, made.</summary>
+    public string? Message
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public ReactiveCommand<Unit, Unit> Disable { get; }
+
+    public ReactiveCommand<Unit, Unit> Enable { get; }
+
+    public ReactiveCommand<Unit, Unit> Swap { get; }
+
+    public ReactiveCommand<Unit, Unit> Open { get; }
+
+    /// <summary>Asks for the base object to swap the picked references to: true once one is picked.</summary>
+    public Interaction<PickRecordViewModel, bool> AskBase { get; } = new();
+
+    /// <summary>Follows the records the current Traits tab shows.</summary>
+    public void Show(TraitsTarget target)
+    {
+        _target = target;
+        if (IsShown)
+        {
+            _ = ShowAsync(target);
+        }
+    }
+
+    private async Task ShowAsync(TraitsTarget target)
+    {
+        var asked = ++_asked;
+        Status = Strings.ReferencesReading;
+        var rows = await _read(target).ConfigureAwait(true);
+        if (asked != _asked)
+        {
+            return;
+        }
+        (Rows, SelectedRows, Status) = (rows, [], rows.Count == 0 ? Strings.ReferencesNone : null);
+    }
+
+    private async Task SetDisabledAsync(bool disabled) =>
+        Report(await _change([.. SelectedRows.Select(r => r.Reference)], (r, p, w) => ManualEdits.SetRecordFlag(r, p, RecordFlagKind.InitiallyDisabled, disabled, w)).ConfigureAwait(true));
+
+    private async Task SwapAsync()
+    {
+        var references = SelectedRows.Select(r => r.Reference).ToList();
+        var pick = new PickRecordViewModel(Strings.ReferencesSwapTitle, await _bases(references).ConfigureAwait(true));
+        if (!await AskBase.Handle(pick).ConfigureAwait(true) || pick.Picked?.Form is not { } form)
+        {
+            return;
+        }
+        Report(await _change(references, (r, p, w) => ManualEdits.SetLink(r, p, RecordLink.BaseObject, form, w)).ConfigureAwait(true));
+    }
+
+    private void Report(int skipped) => Message = skipped > 0 ? Formats.Format(Formats.EditSkipped, skipped) : null;
+}

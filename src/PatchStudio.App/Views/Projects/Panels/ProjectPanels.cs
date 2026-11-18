@@ -48,6 +48,9 @@ internal sealed class InspectorPanel : PanelTool;
 /// <summary>How installed mods show the focused record.</summary>
 internal sealed class PreviewsPanel : PanelTool;
 
+/// <summary>The placed references of the base objects the current Traits tab shows.</summary>
+internal sealed class ReferencesPanel : PanelTool;
+
 /// <summary>The meshes and textures the focused record is drawn from.</summary>
 internal sealed class ModelPanel : PanelTool;
 

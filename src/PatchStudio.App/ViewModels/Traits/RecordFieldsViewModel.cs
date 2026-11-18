@@ -55,6 +55,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
             Link(RecordLink.AttachPoint, Strings.EditAttachPoint),
             Link(RecordLink.InstanceNamingRule, Strings.EditInstanceNamingRule),
             Link(RecordLink.WorkbenchKeyword, Strings.EditWorkbenchKeyword),
+            Link(RecordLink.BaseObject, Strings.EditBaseObject),
         ];
         Flags =
         [
@@ -69,6 +70,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
             Flag(RecordFlagKind.SunlightShadows, Strings.FlagSunlightShadows),
             Flag(RecordFlagKind.DistantLodOnly, Strings.FlagDistantLodOnly),
             Flag(RecordFlagKind.PlayerFollowersCannotTravelHere, Strings.FlagPlayerFollowersCannotTravelHere),
+            Flag(RecordFlagKind.InitiallyDisabled, Strings.FlagInitiallyDisabled),
         ];
         Slots = new RecordSlotsViewModel(SetSlotAsync);
         AttachSlots = new RecordAttachSlotsViewModel(SetAttachSlotAsync);
@@ -92,7 +94,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
     /// <summary>A cell's location and other forms, a location's parent and a weapon's ammunition.</summary>
     public IReadOnlyList<RecordLinkViewModel> Links { get; }
 
-    /// <summary>A cell's flags.</summary>
+    /// <summary>A cell's flags, and whether a placed reference starts disabled.</summary>
     public IReadOnlyList<RecordFlagViewModel> Flags { get; }
 
     /// <summary>Whether any selected record has a flag.</summary>

@@ -42,6 +42,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly BehaviorSubject<bool> _changing = new(false);
     private readonly TraitsTab? _traits;
+    private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _thumbnails = [];
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _textures = [];
@@ -111,6 +112,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
                 .Select(rows => new TraitsTarget(Records.Kind, rows)), Act, icons, ShowProblems);
+            _icons = icons;
+            CurrentTraits = _traits;
+            References = new ReferencesViewModel(ReferenceRowsAsync, ChangeReferencesAsync, BasesAsync, KeepReferences);
+            _subscriptions.Add(Observable.Switch(this.WhenAnyValue(p => p.CurrentTraits).Select(tab => tab?.ShownTargets ?? Observable.Return(new TraitsTarget(null, []))))
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(References.Show));
             _subscriptions.Add(Records.KeepTraits.Subscribe(rows =>
             {
                 var target = new TraitsTarget(Records.Kind, rows);
@@ -306,6 +313,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
     public TraitsViewModel? Traits => _traits?.Traits;
 
+    /// <summary>The placed references of the base objects the current Traits tab shows; null when the modlist cannot be read.</summary>
+    public ReferencesViewModel? References { get; }
+
+    /// <summary>The Traits tab in front: a kept one, or the selection's, which setting null picks; set by the view.</summary>
+    public TraitsTab? CurrentTraits
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value ?? _traits);
+    }
+
     /// <summary>Traits kept for the records they were opened on, in the order opened.</summary>
     public ReadOnlyObservableCollection<TraitsTab> Kept { get; }
 
@@ -314,6 +331,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         if (_kept.Remove(tab))
         {
+            if (ReferenceEquals(CurrentTraits, tab))
+            {
+                CurrentTraits = null;
+            }
             tab.Dispose();
         }
     }
@@ -389,6 +410,61 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Records?.Reload();
         }
         _changed.OnNext(Unit.Default);
+    }
+
+    // the references of a tab's base objects; a tab of references or of nothing has none
+    private async Task<IReadOnlyList<ReferenceRowViewModel>> ReferenceRowsAsync(TraitsTarget target)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        if (target is not { Kind: { } kind, Rows.Count: > 0 } || session.Records.PlacedKinds.Contains(kind))
+        {
+            return [];
+        }
+        var bases = target.Rows.ToDictionary(r => r.Record.FormKey, r => r.Record.Name ?? r.Record.EditorId ?? r.Record.FormKey.ToString());
+        var references = await session.ReferencesOf(bases.Keys).ConfigureAwait(false);
+        return await Task.Run(() =>
+        {
+            var cells = session.Records.Catalog(session.Records.Kinds.Single(k => k.Name == "Cell"));
+            return (IReadOnlyList<ReferenceRowViewModel>)[.. references.Select(r =>
+                new ReferenceRowViewModel(r, bases.GetValueOrDefault(r.Base) ?? r.Base.ToString(), cells.Find(r.Cell)?.EditorId ?? r.Cell.ToString()))];
+        }).ConfigureAwait(false);
+    }
+
+    private async Task<int> ChangeReferencesAsync(IReadOnlyList<IndexedReference> references, ManualChange change)
+    {
+        var session = Session!;
+        var step = await Task.Run(() =>
+        {
+            IReadOnlyList<Contract.IRecordContext> records = [.. references.GroupBy(r => r.Kind)
+                .SelectMany(g => session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == g.Key), g.Select(r => r.Summary)))];
+            return change(records, session.Replay, session.Writers);
+        }).ConfigureAwait(true);
+        if (step.Actions.Count > 0)
+        {
+            await Act.Execute(step.Actions);
+        }
+        return step.Skipped;
+    }
+
+    // the records of the types the references' base objects are, so a chair is swapped for furniture
+    private async Task<IReadOnlyList<LinkChoice>> BasesAsync(IReadOnlyList<IndexedReference> references)
+    {
+        var session = Session!;
+        return await Task.Run(() => (IReadOnlyList<LinkChoice>)[.. session.Records.Resolve([.. references.Select(r => r.Base).Distinct()], []).Values
+            .Select(r => r.Kind).Distinct().SelectMany(k => session.Catalog(k).Records)
+            .Select(r => new LinkChoice(r.FormKey, LinkChoice.Of(r))).OrderBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)]).ConfigureAwait(true);
+    }
+
+    private void KeepReferences(IReadOnlyList<IndexedReference> references)
+    {
+        foreach (var group in references.GroupBy(r => r.Kind))
+        {
+            var kind = Session!.Records.PlacedKinds.Single(k => k.Name == group.Key);
+            IReadOnlyList<RecordRowViewModel> rows = [.. group.Select(r => new RecordRowViewModel(r.Summary, new Dictionary<int, string>()))];
+            var target = new TraitsTarget(kind, rows);
+            var title = rows is [var row] ? row.Record.FormKey.ToString() : Formats.Format(Formats.TraitsSelection, rows.Count);
+            _kept.Add(new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, _icons!, ShowProblems));
+        }
     }
 
     private static HashSet<FormKey> Created(ProjectSession session) => [.. ProjectRecords.Created(session.Project.Actions).Select(c => c.Record)];

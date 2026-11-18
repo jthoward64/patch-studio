@@ -3,7 +3,6 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
-using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists.Reading;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -18,10 +17,8 @@ public static class EspImporter
 {
     /// <summary>Diffs each record the plugin overrides against the version before it in the load order.</summary>
     /// <param name="records">The modlist's records.</param>
-    /// <param name="plugin">An active plugin, or the name of the plugin in <paramref name="file"/>.</param>
-    /// <param name="file">A plugin outside the load order; its records are diffed against the load order's winners, or
-    /// against the version before the plugin of the same name when that plugin is active.</param>
-    public static ImportResult Import(RecordResolver records, ModKey plugin, string? file = null)
+    /// <param name="plugin">An active plugin.</param>
+    public static ImportResult Import(RecordResolver records, ModKey plugin)
     {
         var reader = new PluginReader(records.Data);
         var fields = RecordReaders.For(records.Data.Source.Release);
@@ -29,7 +26,7 @@ public static class EspImporter
         var carried = new Dictionary<string, int>(StringComparer.Ordinal);
         void Carry(string what) => carried[what] = carried.GetValueOrDefault(what) + 1;
 
-        using var mod = file is null ? reader.Open(plugin) : reader.OpenFile(file);
+        using var mod = reader.Open(plugin);
         var overrides = new List<(RecordKind Kind, IMajorRecordGetter After, ModKey Before)>();
         foreach (var kind in records.Kinds)
         {
@@ -43,7 +40,7 @@ public static class EspImporter
             {
                 var chain = chains.GetValueOrDefault(record.FormKey) ?? [];
                 var at = chain.ToList().IndexOf(plugin);
-                var before = at > 0 ? chain[at - 1] : at < 0 && chain.Count > 0 ? chain[^1] : (ModKey?)null;
+                var before = at > 0 ? chain[at - 1] : (ModKey?)null;
                 if (record.FormKey.ModKey == plugin || before is not { } earlier)
                 {
                     Carry("new records");
@@ -72,29 +69,5 @@ public static class EspImporter
             }
         }
         return new ImportResult(actions, [.. carried.OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => $"{c.Key}: {c.Value} records")]);
-    }
-
-    /// <summary>Converts a Spriggit folder to a plugin with the user's Spriggit CLI, then imports it.</summary>
-    /// <param name="records">The modlist's records.</param>
-    /// <param name="folder">Spriggit's text for one plugin, in a folder named after the plugin.</param>
-    /// <param name="spriggit">The CLI.</param>
-    /// <exception cref="InvalidOperationException">Spriggit failed.</exception>
-    public static ImportResult ImportSpriggit(RecordResolver records, string folder, SpriggitCli spriggit)
-    {
-        var plugin = ModKey.FromFileName(Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)));
-        var staging = Directory.CreateTempSubdirectory("patchstudio-spriggit-").FullName;
-        try
-        {
-            var file = Path.Combine(staging, plugin.FileName);
-            if (spriggit.Deserialize(folder, file) is { } failed)
-            {
-                throw new InvalidOperationException(failed);
-            }
-            return Import(records, plugin, file);
-        }
-        finally
-        {
-            Directory.Delete(staging, recursive: true);
-        }
     }
 }

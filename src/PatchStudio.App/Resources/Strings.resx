@@ -579,12 +579,6 @@
   <data name="ExportZip" xml:space="preserve">
     <value>As one .zip archive</value>
   </data>
-  <data name="ImportSpriggit" xml:space="preserve">
-    <value>From a Spriggit folder…</value>
-  </data>
-  <data name="SpriggitMissing" xml:space="preserve">
-    <value>Spriggit is not installed: neither spriggit nor Spriggit.CLI is on the PATH.</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>Preview output</value>
   </data>

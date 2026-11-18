@@ -4,7 +4,6 @@
 using System.Reactive;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
-using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -30,16 +29,7 @@ internal sealed class ImportViewModel : ReactiveObject
             var plugin = Selected!.Value;
             await ApplyAsync(await Task.Run(() => EspImporter.Import(session.Records, plugin)).ConfigureAwait(true)).ConfigureAwait(true);
         }, this.WhenAnyValue(i => i.Selected).Select(s => s is not null));
-        ImportSpriggit = ReactiveCommand.CreateFromTask(async () =>
-        {
-            if (await PickSpriggitFolder.Handle(Unit.Default).ConfigureAwait(true) is not { } folder)
-            {
-                return;
-            }
-            var spriggit = SpriggitCli.Find() ?? throw new InvalidOperationException(Strings.SpriggitMissing);
-            await ApplyAsync(await Task.Run(() => EspImporter.ImportSpriggit(session.Records, folder, spriggit)).ConfigureAwait(true)).ConfigureAwait(true);
-        });
-        Import.ThrownExceptions.Merge(ImportSpriggit.ThrownExceptions).Subscribe(e => (Result, Carried) = (e.Message, []));
+        Import.ThrownExceptions.Subscribe(e => (Result, Carried) = (e.Message, []));
 
         async Task ApplyAsync(ImportResult result)
         {
@@ -92,12 +82,6 @@ internal sealed class ImportViewModel : ReactiveObject
     }
 
     public ReactiveCommand<Unit, Unit> Import { get; }
-
-    /// <summary>Converts a folder of Spriggit text to a plugin with the user's Spriggit CLI and imports it.</summary>
-    public ReactiveCommand<Unit, Unit> ImportSpriggit { get; }
-
-    /// <summary>Asks the view for a Spriggit folder, named after its plugin.</summary>
-    public Interaction<Unit, string?> PickSpriggitFolder { get; } = new();
 
     public ReactiveCommand<Unit, Unit> Close { get; }
 }

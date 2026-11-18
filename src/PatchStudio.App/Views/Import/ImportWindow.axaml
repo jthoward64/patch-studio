@@ -26,7 +26,6 @@ SPDX-License-Identifier: GPL-3.0-only
         </ItemsControl>
       </ScrollViewer>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-        <Button Content="{x:Static res:Strings.ImportSpriggit}" Command="{Binding ImportSpriggit}" />
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportRun}" Command="{Binding Import}" IsDefault="True" MinWidth="88" />
         <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="88" />
       </StackPanel>

@@ -25,10 +25,6 @@ public sealed class SpriggitCli(string executable)
     public string? Serialize(string plugin, string folder, GameRelease release) =>
         Run("serialize", "--InputPath", plugin, "--OutputPath", folder, "--GameRelease", release.ToString(), "--PackageName", "Spriggit.Yaml");
 
-    /// <summary>Writes the plugin the folder's text describes.</summary>
-    /// <returns>Why it failed; null when it succeeded.</returns>
-    public string? Deserialize(string folder, string plugin) => Run("deserialize", "--InputPath", folder, "--OutputPath", plugin);
-
     private string? Run(params string[] arguments)
     {
         var start = new ProcessStartInfo(executable) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };

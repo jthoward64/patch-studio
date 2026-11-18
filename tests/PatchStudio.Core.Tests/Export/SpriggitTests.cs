@@ -7,7 +7,6 @@ using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
-using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -54,25 +53,6 @@ public sealed class SpriggitTests
         File.ReadAllText(tree.Path("bin/args.log")).ShouldEndWith("/text/Mine.esp --GameRelease SkyrimSE --PackageName Spriggit.Yaml\n");
         new SpriggitWriter(session.Writers.OfType<EspWriter>().Single(), GameRelease.SkyrimSE, () => null)
             .Write(new WriteRequest([], records, session.Modlist, tree.Path("none"), "Mine")).Problems.ShouldHaveSingleItem().ShouldContain("not installed");
-    }
-
-    [Fact]
-    public void ImportsAFolderAsAPluginDiffedAgainstTheLoadOrdersWinner()
-    {
-        Assert.SkipUnless(OperatingSystem.IsLinux(), "the fake CLI is a shell script");
-        using var tree = new TempTree();
-        var (master, cuirass) = Master();
-        var session = Open(tree, master);
-        var text = new SkyrimMod(ModKey.FromFileName("Spriggit.esp"), SkyrimRelease.SkyrimSE);
-        text.Armors.GetOrAddAsOverride(cuirass).Name = "Plate";
-        var cli = Cli(tree);
-        text.WriteToBinary(tree.Path("bin/Spriggit.esp"));
-        tree.Dir("text/Spriggit.esp");
-
-        var result = EspImporter.ImportSpriggit(session.Records, tree.Path("text/Spriggit.esp"), cli);
-
-        result.Actions.ShouldBe([new AddManualEdit(new SetName(cuirass.FormKey, "Plate"))]);
-        File.ReadAllText(tree.Path("bin/args.log")).ShouldStartWith($"deserialize --InputPath {tree.Path("text/Spriggit.esp")} --OutputPath ");
     }
 
     private static (SkyrimMod Master, Armor Cuirass) Master()

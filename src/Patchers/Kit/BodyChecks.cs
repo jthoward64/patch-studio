@@ -54,6 +54,9 @@ public static class BodyChecks
     /// <summary>Straight out from the pelvis's skin, all round.</summary>
     public static CoverageCheck PelvisSkin { get; } = Skin(new SkinArea(BodyPart.Pelvis));
 
+    /// <summary>The lower half of the cleft between the buttocks: tight pants follow it, loose ones bridge it.</summary>
+    public static CoverageCheck ButtCleftLow { get; } = Skin(new SkinArea(BodyPart.Butt, SkinFacing.Back | SkinFacing.In, BodySide.Middle, 0.5f, 1f));
+
     /// <summary>Straight out from the buttocks' skin.</summary>
     public static CoverageCheck ButtSkin { get; } = Skin(new SkinArea(BodyPart.Butt));
 

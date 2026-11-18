@@ -74,7 +74,7 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => HotPants(sex, leg, Worn)),
         // cover in front and none behind
         .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered("crotch", Genitals(sex), 0.8, Worn), Open("rear", Rear, 0.3, Worn), Within(leg.Hem(Worn), 0, 0.15)]),
-        .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin($"{leg.Name} mid thigh", leg.AroundThigh(0.5f), 0, Tight)]),
+        .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin("cleft", ButtCleftLow, 0, 1)]),
         .. EitherLeg("sakr_kwd_pantsTagSheer", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), SeeThrough($"{leg.Name} mid thigh", leg.AroundThigh(0.5f), Sheer, 1)]),
         // long to the knee or below; short well below the buttocks; mini barely covering them; micro showing their bottom
         .. EitherLeg("sakr_kwd_skirtLong", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.45, 1)]),

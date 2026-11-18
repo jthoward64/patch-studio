@@ -39,12 +39,24 @@ public static class ManualEdits
                 fields[field] = values;
             }
         }
+        var links = new Dictionary<RecordLink, IReadOnlySet<FormKey?>>();
+        foreach (var link in Enum.GetValues<RecordLink>())
+        {
+            var values = records.Where(r => reader.HasLink(r.Record, link))
+                .Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).Links.TryGetValue(link, out var set) ? set : r.Link(link))
+                .ToHashSet();
+            if (values.Count > 0)
+            {
+                links[link] = values;
+            }
+        }
         var slotted = records.Where(r => r.BipedSlots is not null).Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).BipedSlots!).ToList();
         return new ManualState(
             records.Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Prefix)).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Suffix)).ToHashSet(),
             fields,
+            links,
             [.. BipedSlotNames.For(release).Select(n => new SlotHolding(n.Key, n.Value, slotted.Count(s => s.Contains(n.Key))))],
             slotted.Count);
     }
@@ -62,6 +74,14 @@ public static class ManualEdits
     public static ManualEditStep SetField(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordField field, double? value, IReadOnlyList<IWriter> writers) =>
         Replace(records, replay, e => e.Change is SetField set && set.Field == field, r => value is { } v ? new Edit(r.FormKey, new SetField(field, v)) : null, writers);
+
+    /// <summary>Sets a link on the records in place of their manual one; a null form empties it.</summary>
+    public static ManualEditStep SetLink(IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordLink link, FormKey? value, IReadOnlyList<IWriter> writers) =>
+        Replace(records, replay, e => e.Change is SetLink set && set.Link == link, r => new Edit(r.FormKey, new SetLink(link, value)), writers);
+
+    /// <summary>Takes back the records' manual Edits of a link.</summary>
+    public static ManualEditStep TakeBackLink(IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordLink link, IReadOnlyList<IWriter> writers) =>
+        Replace(records, replay, e => e.Change is SetLink set && set.Link == link, _ => null, writers);
 
     /// <summary>Gives the records a biped slot or takes it off, in place of their manual change to it; records without slots are left out.</summary>
     public static ManualEditStep SetSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, int slot, bool held, IReadOnlyList<IWriter> writers)

@@ -110,6 +110,38 @@ public sealed class ManualEditsTests
         state.Slots.Count.ShouldBe(32);
     }
 
+    [Fact]
+    public void KnowsTheSelectionsLinksAndSetsEmptiesOrTakesBackALink()
+    {
+        var town = FakeRecords.Mod.Locations.AddNew("ManualLinkTown");
+        var hold = FakeRecords.Mod.Locations.AddNew("ManualLinkHold");
+        var inn = new Cell(FakeRecords.Mod) { EditorID = "ManualLinkInn" };
+        inn.Location.SetTo(town);
+        var shack = new Cell(FakeRecords.Mod) { EditorID = "ManualLinkShack" };
+        town.ParentLocation.SetTo(hold);
+        var cells = new[] { inn, shack }.Select(c => new PatchStudio.Core.Records.RecordContext(c, "Cell", c.FormKey.ModKey, _ => null)).ToArray();
+        var place = new PatchStudio.Core.Records.RecordContext(town, "Location", town.FormKey.ModKey, _ => null);
+        var armor = FakeRecords.Armor("ManualLinkArmor", "Cuirass");
+        var emptied = new Edit(inn.FormKey, new SetLink(RecordLink.Location, null));
+        var replay = ProjectReplay.Replay([new AddRule(emptied)], PatcherSessions.Open([], null!), k => k == inn.FormKey ? cells[0] : k == shack.FormKey ? cells[1] : k == town.FormKey ? place : armor);
+
+        var state = ManualEdits.State([.. cells, place, armor], replay, GameRelease.SkyrimSE);
+        var set = ManualEdits.SetLink(cells, replay, RecordLink.Location, hold.FormKey, [Writer]);
+        var back = ManualEdits.TakeBackLink(cells, replay, RecordLink.Location, [Writer]);
+
+        state.Links.Keys.ShouldBe([RecordLink.Location, RecordLink.ParentLocation], ignoreOrder: true);
+        state.Links[RecordLink.Location].ShouldBe([null]);
+        state.Links[RecordLink.ParentLocation].ShouldBe([hold.FormKey]);
+        set.Actions.ShouldBe(
+        [
+            new RemoveRule(emptied),
+            new AddRule(new Edit(inn.FormKey, new SetLink(RecordLink.Location, hold.FormKey))),
+            new AddRule(new Edit(shack.FormKey, new SetLink(RecordLink.Location, hold.FormKey))),
+        ]);
+        back.Actions.ShouldBe([new RemoveRule(emptied)]);
+        ManualEdits.SetLink([armor], replay, RecordLink.Location, hold.FormKey, [Writer]).Skipped.ShouldBe(1);
+    }
+
     // made after its slots are set, as a record context reads them once
     private static PatchStudio.Core.Records.RecordContext Slotted(string editorId, params int[] slots)
     {

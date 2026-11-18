@@ -16,6 +16,9 @@ internal interface IRecordReader
     /// <summary>The form a link holds; null where the record type has no such link or it is empty.</summary>
     FormKey? Link(IMajorRecordGetter record, RecordLink link);
 
+    /// <summary>Whether the record type has the link.</summary>
+    bool HasLink(IMajorRecordGetter record, RecordLink link);
+
     /// <summary>A trait as <see cref="Contract.IRecordContext.Trait"/> gives it; null where the record has no such trait.</summary>
     string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait);
 

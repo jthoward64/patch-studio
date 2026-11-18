@@ -41,6 +41,12 @@ internal sealed class Fallout4RecordReader : IRecordReader
         _ => null,
     };
 
+    public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
+    {
+        (ICellGetter, RecordLink.Location) or (ILocationGetter, RecordLink.ParentLocation) => true,
+        _ => false,
+    };
+
     public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => null;
 
     public IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record) => record switch

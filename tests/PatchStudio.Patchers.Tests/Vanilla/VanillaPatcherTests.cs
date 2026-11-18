@@ -397,6 +397,32 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
+    public void OffersEveryWorkbenchTheLoadOrdersRecipesAreCraftedAtAsOneChoiceForARecipe()
+    {
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
+        var chem = master.Keywords.AddNew("WorkbenchChemlab");
+        master.Keywords.AddNew("WorkbenchUnused");
+        var stim = master.ConstructibleObjects.AddNew("co_Stimpak");
+        stim.WorkbenchKeyword.SetTo(chem);
+        var eco = new Fallout4.Fallout4Mod(ModKey.FromFileName("Dank_ECO.esp"), Fallout4.Fallout4Release.Fallout4);
+        var ammo = eco.Keywords.AddNew("ECO_BenchUW_AmmoStation");
+        eco.ConstructibleObjects.AddNew("co_ECO_Ammo").WorkbenchKeyword.SetTo(ammo);
+        var weapon = master.Weapons.AddNew("Pistol");
+        var modlist = new TestModlist(GameRelease.Fallout4, master, eco);
+
+        var session = BuiltPatchers.Open("vanilla", modlist);
+        var benches = session.Traits.Where(t => t.Info.Category == "Crafted at").ToList();
+
+        benches.Select(t => (t.Info.DisplayName, t.Info.ExclusiveGroup)).ShouldBe([("ECO Bench UW Ammo Station", "CraftedAt"), ("Workbench Chemlab", "CraftedAt")]);
+        var toAmmo = benches.Single(t => t.Info.Description == "ECO_BenchUW_AmmoStation");
+        toAmmo.AppliesTo(modlist.Context(weapon)).ShouldBeFalse();
+        toAmmo.IsPresent(modlist.Context(stim)).ShouldBeFalse();
+        benches.Single(t => t.Info.Description == "WorkbenchChemlab").IsPresent(modlist.Context(stim)).ShouldBeTrue();
+        toAmmo.Expand(modlist.Context(stim)).ShouldBe([new Edit(stim.FormKey, new SetLink(RecordLink.WorkbenchKeyword, ammo.FormKey))]);
+        session.Layout.ShouldBeOfType<TraitSection>().Children.OfType<TraitSelect>().Single(s => s.Name == "Crafted at").Traits.Count.ShouldBe(2);
+    }
+
+    [Fact]
     public void SuggestsFromTheItemsDataAndNameButNotAgainstItsKeywords()
     {
         var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);

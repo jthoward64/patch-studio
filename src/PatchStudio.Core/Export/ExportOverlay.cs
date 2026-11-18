@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 
 namespace PatchStudio.Core.Export;
@@ -38,6 +39,8 @@ internal sealed class ExportOverlay(IModlistContext modlist, string folder, IEnu
     public string? KeywordType(FormKey keyword) => modlist.KeywordType(keyword);
 
     public bool? IsRecordType(FormKey form, string recordType) => modlist.IsRecordType(form, recordType);
+
+    public IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => modlist.LinkValues(recordType, link);
 
     public IReadOnlySet<ModKey>? GamePlugins => modlist.GamePlugins;
 

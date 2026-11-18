@@ -4,6 +4,8 @@
 using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
 
 namespace PatchStudio.Core.Records;
@@ -14,6 +16,7 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
 {
     private readonly ConcurrentDictionary<RecordKind, Lazy<RecordCatalog>> _catalogs = [];
     private readonly RecordStore _store = new(data);
+    private readonly ConcurrentDictionary<(string, RecordLink), Lazy<IReadOnlySet<FormKey>>> _linkValues = [];
     private readonly Lazy<Task<ReferenceIndex>> _references = new(() => Task.Run(() => ReferenceIndex.Build(data)));
 
     // a record exists only while the plugin that creates it is active
@@ -38,6 +41,13 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
         kinds.FirstOrDefault(k => k.Name == recordType) is { } kind ? Catalog(kind).Find(form) is not null
         : PlacedKinds.Any(k => k.Name == recordType) ? ReferencesAsync().Result.Find(form)?.Kind == recordType
         : null;
+
+    /// <summary>The forms a link holds across the winning records of a type, read once; null for a type the game does not list.</summary>
+    public IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) =>
+        kinds.FirstOrDefault(k => k.Name == recordType) is { } kind
+            ? _linkValues.GetOrAdd((recordType, link), _ => new Lazy<IReadOnlySet<FormKey>>(() =>
+                Records(kind, Catalog(kind).Records).Values.Select(r => RecordReaders.Of(r).Link(r, link)).OfType<FormKey>().ToHashSet())).Value
+            : null;
 
     /// <summary>The winning records of a type.</summary>
     public IReadOnlyDictionary<FormKey, IMajorRecordGetter> Records(RecordKind kind, IEnumerable<RecordSummary> records) =>

@@ -77,6 +77,10 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public bool? IsRecordType(FormKey form, string recordType) => Winner(form)?.GetType().Name == recordType;
 
+    public IReadOnlySet<FormKey>? LinkValues(string recordType, PatchStudio.Contract.Edits.RecordLink link) =>
+        plugins.SelectMany(p => p.EnumerateMajorRecords()).Where(r => r.GetType().Name == recordType && ReferenceEquals(Winner(r.FormKey), r))
+            .Select(r => Context(r).Link(link)).OfType<FormKey>().ToHashSet();
+
     /// <summary>How many times <see cref="FindForm"/> was called.</summary>
     public int EditorIdLookups { get; private set; }
 

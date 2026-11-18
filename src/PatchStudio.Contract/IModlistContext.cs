@@ -84,4 +84,11 @@ public interface IModlistContext
     /// <param name="recordType">Its type's name, such as <c>FormList</c>; a record of another type is not found.</param>
     /// <returns>Null when the load order has no such record, and where the host cannot tell.</returns>
     IRecordContext? Record(FormKey form, string recordType) => null;
+
+    /// <summary>The forms a link holds across the load order's records of a type, before any Edit or runtime layer.</summary>
+    /// <param name="recordType">The records' type's name, such as <c>ConstructibleObject</c>.</param>
+    /// <param name="link">The link.</param>
+    /// <remarks>The host reads every record of the type on the first call.</remarks>
+    /// <returns>Null where the host cannot tell.</returns>
+    IReadOnlySet<FormKey>? LinkValues(string recordType, Edits.RecordLink link) => null;
 }

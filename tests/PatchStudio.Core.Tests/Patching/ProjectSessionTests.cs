@@ -176,6 +176,40 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void LayersRunInGameOrderEachHandedTheProjectsEditsAndWhatEarlierLayersDid()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var bare = new KeywordForm(master.Keywords.AddNew("Bare").FormKey);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        cuirass.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([32]) };
+        var skyPatcherRuns = 0;
+        IEnumerable<Edit> SkyPatcher(IRecordContext r)
+        {
+            Interlocked.Increment(ref skyPatcherRuns);
+            return r.Keywords.Contains(bare.FormKey) ? [new AddBipedSlot(r.FormKey, 52)] : [];
+        }
+        var skyPatcher = new FakeLayer(SkyPatcher, typeof(AddBipedSlot)) { Dll = "SkyPatcher.dll" };
+        var kid = new FakeLayer(r => r.BipedSlots!.Contains(32) ? [] : [new AddKeyword(r.FormKey, bare)], typeof(AddKeyword)) { Dll = "po3_KeywordItemDistributor.dll" };
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [skyPatcher, kid]));
+        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single();
+        IReadOnlyList<int> Slots() => [.. session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[cuirass.FormKey]!.Order()];
+
+        session.Patchers.RuntimeLayers.ShouldBe([kid, skyPatcher]);
+        Slots().ShouldBe([32]);
+        session.Do([new AddManualEdit(new RemoveBipedSlot(cuirass.FormKey, 32))]);
+        Slots().ShouldBe([52]);
+        session.Baseline(context).ShouldBe([new AddKeyword(cuirass.FormKey, bare), new AddBipedSlot(cuirass.FormKey, 52)]);
+        var runs = skyPatcherRuns;
+        Slots().ShouldBe([52]);
+        skyPatcherRuns.ShouldBe(runs);
+        session.Undo();
+        Slots().ShouldBe([32]);
+        session.Baseline(context).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void SlotsRunOnlyLayersThatChangeSlotsAndLayersKeepOnlyTheEditsTheyDeclare()
     {
         using var tree = new TempTree();
@@ -218,7 +252,9 @@ public sealed class ProjectSessionTests
 
     private sealed class FakeLayer(Func<IRecordContext, IEnumerable<Edit>> expand, params Type[] edits) : IRuntimeLayer
     {
-        public RuntimeLayerInfo Info { get; } = new("Fake", edits.ToHashSet());
+        public string Dll { get; init; } = "Fake.dll";
+
+        public RuntimeLayerInfo Info => new(Dll, edits.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, Dll));
 
         public IReadOnlyList<string> Problems => [];
 

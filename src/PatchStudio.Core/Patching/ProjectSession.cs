@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
@@ -31,7 +30,8 @@ public sealed class ProjectSession
     private readonly ActionHistory _history;
     private readonly Dictionary<EditType, string> _formats;
     private readonly Dictionary<FormKey, IRecordContext?> _contexts = [];
-    private readonly ConcurrentDictionary<(IRuntimeLayer Layer, FormKey Record), IReadOnlyList<Edit>> _baseline = [];
+    private readonly RuntimeChain _runtime;
+    private ILookup<FormKey, Edit> _editsOn = null!;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="project">The project as saved.</param>
@@ -51,6 +51,7 @@ public sealed class ProjectSession
         var races = Kind("Race");
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         Patchers = PatcherSessions.Open(patchers, Modlist);
+        _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist);
         var addons = Kind("ArmorAddon");
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]));
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
@@ -76,17 +77,25 @@ public sealed class ProjectSession
 
     /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
     public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems =>
-        [.. Patchers.RuntimeLayers.Select(l => (l.Info.Name, l.Problems)).Where(p => p.Problems.Count > 0)];
+        [.. _runtime.Layers.Select(l => (l.Info.Name, l.Problems)).Where(p => p.Problems.Count > 0)];
 
     /// <summary>What runtime frameworks do to the record; nothing when <see cref="UseBaseline"/> is off.</summary>
     public IReadOnlyList<Edit> Baseline(IRecordContext record) => UseBaseline ? RuntimeEffects(record) : [];
 
-    // only these layers can change a record's slots, so slots need no others
-    private IReadOnlyList<IRuntimeLayer> SlotLayers =>
-        [.. Patchers.RuntimeLayers.Where(l => l.Info.Edits.Contains(typeof(AddBipedSlot)) || l.Info.Edits.Contains(typeof(RemoveBipedSlot)))];
+    // slots need the layers up to the last that can change them, since a slot change can depend on what earlier layers did
+    private int SlotLayers =>
+        _runtime.Layers.Select((l, i) => l.Info.Edits.Contains(typeof(AddBipedSlot)) || l.Info.Edits.Contains(typeof(RemoveBipedSlot)) ? i + 1 : 0).DefaultIfEmpty().Max();
 
     /// <summary>The project's Edits as the current actions produce them.</summary>
-    public ReplayResult Replay { get; private set; }
+    public ReplayResult Replay
+    {
+        get;
+        private set
+        {
+            field = value;
+            _editsOn = value.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
+        }
+    }
 
     public Project Project
     {
@@ -245,10 +254,9 @@ public sealed class ProjectSession
     public ExportResult Export(ExportFormat format, string outputDirectory, string name) =>
         Exporter.Export(Plan(format), KnownRecords(), Modlist, outputDirectory, name, format == ExportFormat.PatcherConfig ? Patchers.GroupOf : null);
 
-    private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record) => RuntimeEffects(record, Patchers.RuntimeLayers);
+    private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record) => RuntimeEffects(record, _runtime.Layers.Count);
 
-    private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record, IEnumerable<IRuntimeLayer> layers) =>
-        [.. layers.SelectMany(l => _baseline.GetOrAdd((l, record.FormKey), _ => Untrusted.Try(() => l.Expand(record).Where(e => l.Info.Edits.Contains(e.GetType())).ToList()) ?? []))];
+    private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record, int layers) => _runtime.Effects(record, [.. _editsOn[record.FormKey]], layers);
 
     private IRecordContext? Known(FormKey record)
     {

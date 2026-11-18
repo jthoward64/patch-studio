@@ -50,7 +50,8 @@ public sealed class PatcherSessions
 
     public IEnumerable<IWriter> Writers => Sessions.SelectMany(s => s.Session.Writers);
 
-    public IEnumerable<IRuntimeLayer> RuntimeLayers => Sessions.SelectMany(s => s.Session.RuntimeLayers);
+    /// <summary>The runtime layers in the order their frameworks patch in game.</summary>
+    public IEnumerable<IRuntimeLayer> RuntimeLayers => Sessions.SelectMany(s => s.Session.RuntimeLayers).OrderBy(l => l.Info.Stage, RuntimeStage.GameOrder);
 
     public IEnumerable<IRecordPreview> Previews => Sessions.SelectMany(s => s.Session.Previews);
 

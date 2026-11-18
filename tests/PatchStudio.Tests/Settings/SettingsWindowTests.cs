@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Settings;
 using PatchStudio.Resources;
+using PatchStudio.Settings;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.Settings;
 using PatchStudio.Views.Settings;
@@ -33,6 +34,28 @@ public sealed class SettingsWindowTests
         CoreSettings.Load(path).DisabledPatchers.ShouldBe([kid.Id]);
         window.ViewModel!.Close.Execute().Subscribe();
         await Ui.Until(() => !window.IsVisible, "the dialog to close").ConfigureAwait(true);
+
+        errors.Logged.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task OpensOnTheGeneralPageWhoseCheckSavesAsItIsMade() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var tree = new TempTree();
+        var path = tree.Path("gui.xml");
+        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(tree.Path("settings.xml")));
+        var window = new SettingsWindow { ViewModel = new SettingsViewModel([new GeneralViewModel(GuiSettings.Load(path)), patchers]) };
+
+        window.Show();
+        await Ui.Until(() => window.GetVisualDescendants().OfType<CheckBox>().Any(c => Equals(c.Content, Strings.SettingsReopenLastProject)), "the general page on screen")
+            .ConfigureAwait(true);
+        Texts(window).ShouldContain(Strings.PatchersTitle);
+        window.GetVisualDescendants().OfType<CheckBox>().Single(c => Equals(c.Content, Strings.SettingsReopenLastProject)).IsChecked = false;
+        GuiSettings.Load(path).ReopenLastProject.ShouldBeFalse();
+        window.FindControl<ListBox>("Pages")!.SelectedIndex = 1;
+        await Ui.Until(() => BuiltPatchers.All.All(p => Texts(window).Contains(p.Manifest.Name)), "the patchers page on screen").ConfigureAwait(true);
+        window.Close();
 
         errors.Logged.ShouldBeEmpty();
     });

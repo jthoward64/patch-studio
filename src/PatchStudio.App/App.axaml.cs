@@ -18,11 +18,12 @@ internal sealed partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var patchers = PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers"));
+            var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), UserData.Default);
             using (WaylandSession.Name(WindowSession.MainWindow))
             {
-                desktop.MainWindow = new MainWindow { ViewModel = new MainWindowViewModel(patchers, UserData.Default) };
+                desktop.MainWindow = new MainWindow { ViewModel = main };
             }
+            ((System.Windows.Input.ICommand)main.ReopenLast).Execute(null);
         }
         base.OnFrameworkInitializationCompleted();
     }

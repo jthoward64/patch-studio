@@ -564,6 +564,12 @@
   <data name="SettingsTitle" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="SettingsGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="SettingsReopenLastProject" xml:space="preserve">
+    <value>Reopen the last project at startup</value>
+  </data>
   <data name="PatchersTitle" xml:space="preserve">
     <value>Patchers</value>
   </data>

@@ -15,6 +15,7 @@ using PatchStudio.ViewModels.Import;
 using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.Settings;
 using PatchStudio.ViewModels.Settings;
 using ReactiveUI.Reactive;
 
@@ -25,6 +26,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private readonly PatcherLoadResult _loaded;
     private readonly UserData _data;
     private readonly CoreSettings _settings;
+    private readonly GuiSettings _gui;
 
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="data">Where the user's modlists and settings are kept.</param>
@@ -32,12 +34,19 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         (_loaded, _data) = (patchers, data);
         _settings = CoreSettings.Load(data.Settings);
-        OpenSettings = ReactiveCommand.CreateFromTask(async () => await ShowSettings.Handle(new SettingsViewModel([new PatchersViewModel(_loaded, _settings)])).ConfigureAwait(true));
+        _gui = GuiSettings.Load(data.Gui);
+        this.WhenAnyValue(m => m.Project!.Path).Where(p => p is not null).Subscribe(path =>
+        {
+            _gui.LastProject = path;
+            _gui.Save();
+        });
+        OpenSettings = ReactiveCommand.CreateFromTask(async () => await ShowSettings.Handle(new SettingsViewModel([new GeneralViewModel(_gui), new PatchersViewModel(_loaded, _settings)])).ConfigureAwait(true));
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false });
         ManageModlists = ReactiveCommand.CreateFromTask(ShowModlistsAsync);
         NewProject = ReactiveCommand.CreateFromTask(NewProjectAsync);
         OpenProject = ReactiveCommand.CreateFromTask(OpenProjectAsync);
+        ReopenLast = ReactiveCommand.CreateFromTask(ReopenLastAsync);
         SaveProject = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: false), canSave);
         SaveProjectAs = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: true), canSave);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
@@ -47,7 +56,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         Observable.Merge(
                 ManageModlists.ThrownExceptions, NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, OpenSettings.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
             .Subscribe(e => Status = e.Message);
     }
 
@@ -158,6 +167,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> OpenProject { get; }
 
+    /// <summary>Opens the project last opened or saved, when the user wants it reopened and it is still there.</summary>
+    public ReactiveCommand<Unit, Unit> ReopenLast { get; }
+
     public ReactiveCommand<Unit, Unit> SaveProject { get; }
 
     public ReactiveCommand<Unit, Unit> SaveProjectAs { get; }
@@ -190,10 +202,22 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             return;
         }
-        if (await PickProjectToOpen.Handle(Unit.Default).ConfigureAwait(true) is not { } path)
+        if (await PickProjectToOpen.Handle(Unit.Default).ConfigureAwait(true) is { } path)
         {
-            return;
+            await OpenAsync(path).ConfigureAwait(true);
         }
+    }
+
+    private async Task ReopenLastAsync()
+    {
+        if (_gui.ReopenLastProject && _gui.LastProject is { } path && File.Exists(path))
+        {
+            await OpenAsync(path).ConfigureAwait(true);
+        }
+    }
+
+    private async Task OpenAsync(string path)
+    {
         var (loaded, library) = await Task.Run(() => (ProjectFile.Load(path), _data.Library())).ConfigureAwait(true);
         Project = new ProjectViewModel(path, loaded.Project, loaded.ReadOnly, library, EnabledPatchers(), _data.Layouts);
     }

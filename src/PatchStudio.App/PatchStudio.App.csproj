@@ -30,6 +30,9 @@
     <InternalsVisibleTo Include="PatchStudio.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="**/*.xsd" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />

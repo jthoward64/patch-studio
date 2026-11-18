@@ -9,8 +9,10 @@ using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
+using PatchStudio.Settings;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Patchers;
+using PatchStudio.ViewModels.Settings;
 using Shouldly;
 
 namespace PatchStudio.Tests;
@@ -26,7 +28,7 @@ public sealed class MainWindowViewModelTests
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
         main.ShowSettings.RegisterHandler(context =>
         {
-            context.Input.Selected.ShouldBeOfType<PatchersViewModel>();
+            context.Input.Selected.ShouldBeOfType<GeneralViewModel>();
             context.Input.Pages.OfType<PatchersViewModel>().Single().Patchers.Single(p => p.Name == BuiltPatchers.Get("vanilla").Manifest.Name).Enabled = false;
             context.SetOutput(Unit.Default);
         });
@@ -114,12 +116,79 @@ public sealed class MainWindowViewModelTests
         main.Status!.ShouldContain(file);
     });
 
+    [Fact]
+    public Task TheProjectLastSavedReopensAtStartupUnlessTheUserTurnedThatOff() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var data = Data(game, game.Write());
+        var patchers = PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers"));
+        var first = new MainWindowViewModel(patchers, data);
+        var file = game.Tree.Path("Armory" + ProjectFile.Extension);
+        first.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        first.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
+        await first.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => first.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        await first.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        await first.SaveProject.Execute().ToTask().ConfigureAwait(true);
+        first.Project.Dispose();
+
+        var reopened = new MainWindowViewModel(patchers, data);
+        await reopened.ReopenLast.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => reopened.Project?.Session is not null, "the last project to reopen").ConfigureAwait(true);
+        reopened.Project!.Path.ShouldBe(file);
+        reopened.Project.Project.Actions.ShouldBe([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])], Projects.Actions.Comparer);
+        reopened.Project.Dispose();
+
+        var off = GuiSettings.Load(data.Gui);
+        off.ReopenLastProject = false;
+        off.Save();
+        var notReopened = new MainWindowViewModel(patchers, data);
+        await notReopened.ReopenLast.Execute().ToTask().ConfigureAwait(true);
+        notReopened.Project.ShouldBeNull();
+        GuiSettings.Load(data.Gui).LastProject.ShouldBe(file);
+    });
+
+    [Fact]
+    public Task ALastProjectSinceDeletedOpensNothingAndSaysNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var data = Data(game, game.Write());
+        var gui = GuiSettings.Load(data.Gui);
+        gui.LastProject = game.Tree.Path("Gone" + ProjectFile.Extension);
+        gui.Save();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+
+        await main.ReopenLast.Execute().ToTask().ConfigureAwait(true);
+
+        main.Project.ShouldBeNull();
+        main.Status.ShouldBeNull();
+    });
+
+    [Fact]
+    public Task ALastProjectThatNoLongerOpensSaysWhy() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var data = Data(game, game.Write());
+        var gui = GuiSettings.Load(data.Gui);
+        gui.LastProject = game.Tree.File("Broken" + ProjectFile.Extension, "<not a project");
+        gui.Save();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+
+        // as the app runs it at startup
+        ((System.Windows.Input.ICommand)main.ReopenLast).Execute(null);
+        await Ui.Until(() => main.Status is not null, "the failure to show").ConfigureAwait(true);
+
+        main.Project.ShouldBeNull();
+        main.Status!.ShouldContain(gui.LastProject);
+    });
+
     // the user's files in the test's own folder, with the modlist stored and nothing discovered
     private static UserData Data(SkyrimMo2 game, Modlist modlist)
     {
         var modlists = game.Tree.Path("config/modlists.xml");
         Directory.CreateDirectory(Path.GetDirectoryName(modlists)!);
         ModlistStore.Save(modlists, new StoredModlists([modlist], [], ReadOnly: false));
-        return new UserData(modlists, game.Tree.Path("config/settings.xml"), () => []);
+        return new UserData(modlists, game.Tree.Path("config/settings.xml"), game.Tree.Path("config/gui.xml"), () => []);
     }
 }

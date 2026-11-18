@@ -23,12 +23,11 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
     /// <param name="read">Reads a record across its override chain.</param>
     public InspectorViewModel(Func<RecordKind, RecordSummary, Task<InspectedRecord>> read)
     {
-        var loads = _requests
+        _subscriptions.Add(_requests
             .Do(r => (Status, Error) = (Formats.Format(Formats.Reading, r.Record.Name ?? r.Record.EditorId ?? r.Record.FormKey.ToString()), null))
-            .Select(r => Observable.FromAsync(() => read(r.Kind, r.Record))
-                .Select(i => (Record: (InspectedRecord?)i, Error: (string?)null))
-                .Catch((Exception e) => Observable.Return<(InspectedRecord?, string?)>((null, e.Message))));
-        _subscriptions.Add(Observable.Switch(loads).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(Loaded));
+            .Latest((r, _) => read(r.Kind, r.Record))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(a => Loaded(a.Result, a.Error?.Message)));
         _subscriptions.Add(this.WhenAnyValue(i => i.ChangedOnly, i => i.HideHousekeeping, (_, _) => true)
             .Merge(this.WhenAnyValue(i => i.Search).Throttle(TimeSpan.FromMilliseconds(250)).Select(_ => true))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -96,12 +95,12 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         _requests.Dispose();
     }
 
-    private void Loaded((InspectedRecord? Record, string? Error) result)
+    private void Loaded(InspectedRecord? record, string? error)
     {
         Status = null;
-        Error = result.Error;
-        _inspected = result.Record;
-        Plugins = [.. result.Record?.Layers ?? []];
+        Error = error;
+        _inspected = record;
+        Plugins = [.. record?.Layers ?? []];
         Rebuild();
     }
 

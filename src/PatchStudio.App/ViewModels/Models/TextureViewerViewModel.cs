@@ -23,26 +23,19 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
     /// <param name="texture">A texture at full size; null when the data folder lacks it.</param>
     public TextureViewerViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelInfo>>> models, Func<string, Task<DdsImage?>> texture)
     {
-        var lists = _requests.Requests.Select(r => Observable.FromAsync(() => models(r.Kind, r.Record))
-            .Select(m => (Paths: TexturesOf(m), Error: (string?)null))
-            .Catch((Exception e) => Observable.Return<(IReadOnlyList<string> Paths, string? Error)>(([], e.Message))));
-        _subscriptions.Add(Observable.Switch(lists).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(l =>
+        _subscriptions.Add(_requests.Requests.Latest((r, _) => models(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
-            _listError = l.Error;
-            Paths = l.Paths;
-            Selected = l.Paths.Count > 0 ? l.Paths[0] : null;
-            if (l.Paths.Count == 0)
+            _listError = a.Error?.Message;
+            Paths = a.Result is { } found ? TexturesOf(found) : [];
+            Selected = Paths.Count > 0 ? Paths[0] : null;
+            if (Paths.Count == 0)
             {
                 _loads.OnNext(null);
             }
         }));
         _subscriptions.Add(this.WhenAnyValue(t => t.Selected).Skip(1).Subscribe(_loads.OnNext));
-        var images = _loads.Select(path => path is null
-            ? Observable.Return<(DdsImage? Image, string? Error)>((null, _listError ?? Strings.TextureNone))
-            : Observable.FromAsync(() => texture(path))
-                .Select(i => (Image: i, Error: i is null ? Strings.ModelTextureMissing : null))
-                .Catch((Exception e) => Observable.Return<(DdsImage? Image, string? Error)>((null, e.Message))));
-        _subscriptions.Add(Observable.Switch(images).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(i => (Image, Message) = i));
+        _subscriptions.Add(_loads.Latest((path, _) => path is null ? Task.FromResult<DdsImage?>(null) : texture(path)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+            (Image, Message) = (a.Result, a.Error?.Message ?? (a.Result is not null ? null : a.Request is null ? _listError ?? Strings.TextureNone : Strings.ModelTextureMissing))));
     }
 
     /// <summary>The textures of the focused record's meshes, each once.</summary>

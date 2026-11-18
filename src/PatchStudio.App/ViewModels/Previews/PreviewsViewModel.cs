@@ -3,7 +3,6 @@
 
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
-using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
@@ -20,11 +19,12 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
     /// <param name="files">Reads icons.</param>
     public PreviewsViewModel(Func<RecordKind, RecordSummary, Task<RecordPreviews>> read, IconFiles files)
     {
-        var loads = _requests.Requests.Select(r => Observable.FromAsync(() => read(r.Kind, r.Record))
-            .Select(p => (Previews: p.Shown, Error: p.Shown.Count > 0 ? null : p.Covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind))
-            .Catch((Exception e) => Observable.Return<(IReadOnlyList<ShownPreview> Previews, string? Error)>(([], e.Message))));
-        _subscriptions.Add(Observable.Switch(loads).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(r =>
-            (Previews, Message) = ([.. r.Previews.Select(p => new PreviewViewModel(p, files))], r.Error)));
+        _subscriptions.Add(_requests.Requests.Latest((r, _) => read(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        {
+            var shown = a.Result?.Shown ?? [];
+            Previews = [.. shown.Select(s => new PreviewViewModel(s, files))];
+            Message = a.Error?.Message ?? (shown.Count > 0 ? null : a.Result!.Covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind);
+        }));
     }
 
     public IReadOnlyList<PreviewViewModel> Previews

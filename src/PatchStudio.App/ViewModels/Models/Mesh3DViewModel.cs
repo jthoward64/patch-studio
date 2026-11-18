@@ -35,16 +35,15 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         Func<MaleFemaleGender> previewSex)
     {
         HasRays = rays is not null;
-        var lists = _requests.Requests.Do(r => _shown = r).Select(r => Observable.FromAsync(async () => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)))
-            .Select(f => (f.Files, f.Body, Error: (string?)null))
-            .Catch((Exception e) => Observable.Return<(IReadOnlyList<ModelFile> Files, IReadOnlyList<ModelFile> Body, string? Error)>(([], [], e.Message))));
-        _subscriptions.Add(Observable.Switch(lists).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(f =>
+        var lists = _requests.Requests.Do(r => _shown = r)
+            .Latest(async (r, _) => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)));
+        _subscriptions.Add(lists.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
-            _listError = f.Error;
-            _body = f.Body;
-            Files = f.Files;
-            Selected = f.Files.FirstOrDefault(m => m.Sex == previewSex()) ?? (f.Files.Count > 0 ? f.Files[0] : null);
-            if (f.Files.Count == 0)
+            _listError = a.Error?.Message;
+            _body = a.Result.Body ?? [];
+            Files = a.Result.Files ?? [];
+            Selected = Files.FirstOrDefault(m => m.Sex == previewSex()) ?? (Files.Count > 0 ? Files[0] : null);
+            if (Files.Count == 0)
             {
                 _draws.OnNext(null);
             }
@@ -52,21 +51,21 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(this.WhenAnyValue(m => m.Selected).Skip(1).Subscribe(_draws.OnNext));
         _subscriptions.Add(this.WhenAnyValue(m => m.ShowBody, m => m.ShowRays).Skip(1).Subscribe(_ => _draws.OnNext(Selected)));
         // no mesh is a drawing too, so it replaces a draw still running for the record before
-        var drawings = _draws.Select(f => f is null
-            ? Observable.Return<(IReadOnlyList<RenderPart> Parts, string? Error)>(([], _listError))
-            : Observable.FromAsync(async () =>
-                {
-                    var wearer = ShowBody && f.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
-                    var cast = ShowRays && rays is not null && f.Sex is { } raySex && _shown is { } shown ? rays(shown.Kind, shown.Record, raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
-                    var parts = await Task.WhenAll([draw(f), cast, .. wearer.Select(draw)]).ConfigureAwait(false);
-                    return (IReadOnlyList<RenderPart>)[.. parts.SelectMany(p => p)];
-                })
-                .Select(parts => (Parts: parts, Error: (string?)null))
-                .Catch((Exception e) => Observable.Return<(IReadOnlyList<RenderPart> Parts, string? Error)>(([], e.Message))));
-        _subscriptions.Add(Observable.Switch(drawings).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(d =>
+        var drawings = _draws.Latest(async (f, _) =>
         {
-            Parts = d.Parts;
-            Message = d.Error ?? (d.Parts.Count == 0 ? Strings.ModelNone : null);
+            if (f is null)
+            {
+                return [];
+            }
+            var wearer = ShowBody && f.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
+            var cast = ShowRays && rays is not null && f.Sex is { } raySex && _shown is { } shown ? rays(shown.Kind, shown.Record, raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
+            var parts = await Task.WhenAll([draw(f), cast, .. wearer.Select(draw)]).ConfigureAwait(false);
+            return (IReadOnlyList<RenderPart>)[.. parts.SelectMany(p => p)];
+        });
+        _subscriptions.Add(drawings.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        {
+            Parts = a.Result ?? [];
+            Message = a.Error?.Message ?? (a.Request is null ? _listError : null) ?? (Parts.Count == 0 ? Strings.ModelNone : null);
         }));
     }
 

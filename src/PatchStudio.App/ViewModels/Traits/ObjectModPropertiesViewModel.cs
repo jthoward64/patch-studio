@@ -40,15 +40,14 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, IDisposable
         Edit = ReactiveCommand.Create<ObjectModPropertyRowViewModel>(Load);
         StopEditing = ReactiveCommand.Create(() => { Editing = null; });
         _subscriptions = new System.Reactive.Disposables.CompositeDisposable(
-            Observable.Switch(this.WhenAnyValue(p => p.Name).Where(n => n is not null && !_loading)
-                .Select(n => Observable.FromAsync(() => use(n!)).Catch((Exception e) => Fail(e, ObjectModPropertyUse.None))))
+            this.WhenAnyValue(p => p.Name).Where(n => n is not null && !_loading)
+                .Latest((n, _) => use(n!))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(Default),
-            Observable.Switch(this.WhenAnyValue(p => p.FormKind).Select(k => k is null
-                    ? Observable.Return<IReadOnlyList<RecordSummary>>([])
-                    : Observable.FromAsync(() => forms(k.Kind)).Catch((Exception e) => Fail<IReadOnlyList<RecordSummary>>(e, []))))
+                .Subscribe(a => Default(Reported(a) ?? ObjectModPropertyUse.None)),
+            this.WhenAnyValue(p => p.FormKind)
+                .Latest((k, _) => k is null ? Task.FromResult<IReadOnlyList<RecordSummary>>([]) : forms(k.Kind))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(ShowForms));
+                .Subscribe(a => ShowForms(Reported(a) ?? [])));
     }
 
     /// <summary>Why a lookup failed.</summary>
@@ -322,10 +321,14 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, IDisposable
             ? long.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var integer) ? integer : null
             : double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var number) ? number : null;
 
-    private IObservable<T> Fail<T>(Exception error, T fallback)
+    // the result, or null once its error is told
+    private TResult? Reported<TRequest, TResult>(Answer<TRequest, TResult> answer)
     {
-        _errors.OnNext(error);
-        return Observable.Return(fallback);
+        if (answer.Error is { } error)
+        {
+            _errors.OnNext(error);
+        }
+        return answer.Result;
     }
 
     private string ValueLabel(ObjectModProperty property) => RecordLabels.PropertyValue(property, form => _formLabels.GetValueOrDefault(form) ?? form.ToString());

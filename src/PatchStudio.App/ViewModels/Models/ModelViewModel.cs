@@ -22,13 +22,11 @@ internal sealed class ModelViewModel : ReactiveObject, IDisposable
     /// <param name="texture">A texture at thumbnail size; null when the data folder lacks it.</param>
     public ModelViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelInfo>>> read, Func<string, int, Task<DdsImage?>> texture)
     {
-        var loads = _requests.Requests.Select(r => Observable.FromAsync(() => read(r.Kind, r.Record))
-            .Select(models => (Models: models, Error: (string?)null))
-            .Catch((Exception e) => Observable.Return<(IReadOnlyList<ModelInfo> Models, string? Error)>(([], e.Message))));
-        _subscriptions.Add(Observable.Switch(loads).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(r =>
+        _subscriptions.Add(_requests.Requests.Latest((r, _) => read(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
-            Meshes = [.. r.Models.Select(m => new MeshViewModel(m, path => texture(path, ThumbnailSize)))];
-            Message = r.Error ?? (r.Models.Count == 0 ? Strings.ModelNone : null);
+            var models = a.Result ?? [];
+            Meshes = [.. models.Select(m => new MeshViewModel(m, path => texture(path, ThumbnailSize)))];
+            Message = a.Error?.Message ?? (models.Count == 0 ? Strings.ModelNone : null);
         }));
     }
 

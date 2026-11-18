@@ -7,6 +7,8 @@ SPDX-License-Identifier: GPL-3.0-only
                      xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
                      xmlns:vm="using:PatchStudio.ViewModels.Settings"
                      xmlns:v="using:PatchStudio.Views.Settings"
+                     xmlns:mvm="using:PatchStudio.ViewModels.Modlists"
+                     xmlns:mv="using:PatchStudio.Views.Modlists"
                      xmlns:pvm="using:PatchStudio.ViewModels.Patchers"
                      xmlns:pv="using:PatchStudio.Views.Patchers"
                      xmlns:res="using:PatchStudio.Resources"
@@ -14,10 +16,11 @@ SPDX-License-Identifier: GPL-3.0-only
                      x:TypeArguments="vm:SettingsViewModel"
                      x:DataType="vm:SettingsViewModel"
                      Title="{x:Static res:Strings.SettingsTitle}"
-                     Width="760" Height="560"
+                     Width="1180" Height="780"
                      WindowStartupLocation="CenterOwner">
   <Window.DataTemplates>
     <DataTemplate DataType="vm:GeneralViewModel"><v:GeneralView /></DataTemplate>
+    <DataTemplate DataType="mvm:ModlistsViewModel"><mv:ModlistsView /></DataTemplate>
     <DataTemplate DataType="pvm:PatchersViewModel"><pv:PatchersView /></DataTemplate>
   </Window.DataTemplates>
   <DockPanel Margin="8">

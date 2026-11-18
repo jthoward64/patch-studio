@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.ObjectModel;
+using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
@@ -145,6 +146,17 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
     public bool HasDroppedPlugins => DroppedPlugins.Count > 0;
 
     public ReadOnlyObservableCollection<ModRowViewModel> Mods => _visibleMods;
+
+    /// <summary>What saving would keep, compared by value, complete or not.</summary>
+    public (Guid Id, string Name, bool Starred, ModlistSource? Source, string Excluded) State =>
+        (Id, Name, Starred, Source.Current, string.Join('\n', _excluded.Order(StringComparer.OrdinalIgnoreCase)));
+
+    /// <summary>Fires as anything in <see cref="State"/> may have changed.</summary>
+    public IObservable<Unit> Edited =>
+        Observable.Merge(
+            this.WhenAnyValue(i => i.Name, i => i.Starred).Select(_ => Unit.Default),
+            Source.Sources.Select(_ => Unit.Default),
+            _exclusions.Select(_ => Unit.Default));
 
     /// <returns>Null while the source is incomplete.</returns>
     public Modlist? ToModlist() =>

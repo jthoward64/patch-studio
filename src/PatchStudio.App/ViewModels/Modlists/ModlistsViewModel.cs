@@ -9,18 +9,22 @@ using DynamicData.Binding;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Modlists.Storage;
+using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Settings;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Modlists;
 
-/// <summary>The modlists dialog: stored and discovered modlists, edited as a working copy until saved.</summary>
-internal sealed class ModlistsViewModel : ReactiveObject, IDisposable
+/// <summary>The modlists settings page: stored and discovered modlists, edited as a working copy until applied.</summary>
+internal sealed class ModlistsViewModel : ReactiveObject, ISettingsPage, IDisposable
 {
     private readonly string _path;
     private readonly IReadOnlyList<Modlist> _discovered;
     private readonly SourceList<ModlistItemViewModel> _items = new();
     private readonly IDisposable _grouping;
+    private readonly IDisposable _edits;
+    private IReadOnlyList<(Guid, string, bool, ModlistSource?, string)> _applied;
 
     public ModlistsViewModel(string path, StoredModlists stored, IReadOnlyList<Modlist> discovered)
     {
@@ -44,11 +48,16 @@ internal sealed class ModlistsViewModel : ReactiveObject, IDisposable
             SelectedNode = item;
         });
         Delete = ReactiveCommand.Create(DeleteSelected, this.WhenAnyValue(d => d.Selected).Select(s => s is { Discovered: false }));
-        Save = ReactiveCommand.Create(SaveAll, Observable.Return(!ReadOnly));
-        Save.ThrownExceptions.Subscribe(e => Error = e.Message);
-        Cancel = ReactiveCommand.Create(() => { });
+        _applied = States();
+        _edits = _items.Connect().Select(_ => Unit.Default)
+            .Merge(_items.Connect().MergeMany(i => i.Edited))
+            .Subscribe(_ => this.RaisePropertyChanged(nameof(IsDirty)));
         SelectedNode = Groups.FirstOrDefault()?.Modlists.FirstOrDefault();
     }
+
+    public string Title => Strings.ModlistsTitle;
+
+    public bool IsDirty => !States().SequenceEqual(_applied);
 
     public ReadOnlyObservableCollection<ModlistGroupViewModel> Groups { get; }
 
@@ -76,12 +85,6 @@ internal sealed class ModlistsViewModel : ReactiveObject, IDisposable
     /// <summary>A newer version wrote the stored modlists, so they cannot be saved.</summary>
     public bool ReadOnly { get; }
 
-    public string? Error
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
     public static IReadOnlyList<NewModlistOption> NewOptions => SourceEditors.New;
 
     /// <summary>Asks the view for a path.</summary>
@@ -91,13 +94,33 @@ internal sealed class ModlistsViewModel : ReactiveObject, IDisposable
 
     public ReactiveCommand<Unit, Unit> Delete { get; }
 
-    /// <summary>True when saved, so the dialog can close.</summary>
-    public ReactiveCommand<Unit, bool> Save { get; }
-
-    public ReactiveCommand<Unit, Unit> Cancel { get; }
+    public string? Apply()
+    {
+        if (ReadOnly)
+        {
+            return Strings.ModlistsReadOnly;
+        }
+        var modlists = _items.Items.Select(i => i.ToModlist()).ToList();
+        if (modlists.Contains(null))
+        {
+            return Strings.ModlistsIncomplete;
+        }
+        try
+        {
+            ModlistStore.Save(_path, ModlistCatalog.Storable(modlists.OfType<Modlist>(), _discovered));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            return e.Message;
+        }
+        _applied = States();
+        this.RaisePropertyChanged(nameof(IsDirty));
+        return null;
+    }
 
     public void Dispose()
     {
+        _edits.Dispose();
         _grouping.Dispose();
         foreach (var item in _items.Items)
         {
@@ -124,15 +147,5 @@ internal sealed class ModlistsViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private bool SaveAll()
-    {
-        var modlists = _items.Items.Select(i => i.ToModlist()).ToList();
-        if (modlists.Contains(null))
-        {
-            Error = Strings.ModlistsIncomplete;
-            return false;
-        }
-        ModlistStore.Save(_path, ModlistCatalog.Storable(modlists.OfType<Modlist>(), _discovered));
-        return true;
-    }
+    private List<(Guid, string, bool, ModlistSource?, string)> States() => [.. _items.Items.Select(i => i.State)];
 }

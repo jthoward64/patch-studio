@@ -42,7 +42,6 @@ internal sealed class MainWindowViewModel : ReactiveObject
         OpenSettings = ReactiveCommand.CreateFromTask(ShowSettingsAsync);
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false });
-        ManageModlists = ReactiveCommand.CreateFromTask(ShowModlistsAsync);
         NewProject = ReactiveCommand.CreateFromTask(NewProjectAsync);
         OpenProject = ReactiveCommand.CreateFromTask(OpenProjectAsync);
         ReopenLast = ReactiveCommand.CreateFromTask(ReopenLastAsync);
@@ -54,7 +53,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             async () => await ShowLayouts.Handle(new LayoutsViewModel(Project!)).ConfigureAwait(true),
             this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         Observable.Merge(
-                ManageModlists.ThrownExceptions, NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
+                NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
                 SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
             .Subscribe(e => Status = e.Message);
     }
@@ -138,9 +137,6 @@ internal sealed class MainWindowViewModel : ReactiveObject
         }
     }
 
-    /// <summary>Asks the view to show the modlists dialog until it closes.</summary>
-    public Interaction<ModlistsViewModel, Unit> ShowModlists { get; } = new();
-
     /// <summary>Asks the view which modlist a new project patches.</summary>
     public Interaction<ModlistPickerViewModel, Modlist?> ChooseModlist { get; } = new();
 
@@ -165,8 +161,6 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Import { get; }
 
-    public ReactiveCommand<Unit, Unit> ManageModlists { get; }
-
     /// <summary>Asks the view to show the settings dialog until it closes.</summary>
     public Interaction<SettingsViewModel, Unit> ShowSettings { get; } = new();
 
@@ -185,16 +179,11 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     private Task<ModlistLibrary> LoadLibraryAsync() => Task.Run(_data.Library);
 
-    private async Task ShowModlistsAsync()
-    {
-        var library = await LoadLibraryAsync().ConfigureAwait(true);
-        using var dialog = new ModlistsViewModel(_data.Modlists, library.Stored, library.Discovered);
-        await ShowModlists.Handle(dialog).ConfigureAwait(true);
-    }
-
     private async Task ShowSettingsAsync()
     {
-        using var settings = new SettingsViewModel([new GeneralViewModel(_gui), new PatchersViewModel(_loaded, _settings)]);
+        var library = await LoadLibraryAsync().ConfigureAwait(true);
+        using var modlists = new ModlistsViewModel(_data.Modlists, library.Stored, library.Discovered);
+        using var settings = new SettingsViewModel([new GeneralViewModel(_gui), modlists, new PatchersViewModel(_loaded, _settings)]);
         await ShowSettings.Handle(settings).ConfigureAwait(true);
     }
 

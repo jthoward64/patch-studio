@@ -15,9 +15,6 @@
   <data name="PatcherSummary" xml:space="preserve">
     <value>Patchers loaded: {0}, failed: {1}</value>
   </data>
-  <data name="MenuModlists" xml:space="preserve">
-    <value>_Modlists…</value>
-  </data>
   <data name="ModlistsTitle" xml:space="preserve">
     <value>Modlists</value>
   </data>

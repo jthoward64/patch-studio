@@ -5,10 +5,14 @@ using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Sources;
+using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Settings;
 using PatchStudio.Resources;
 using PatchStudio.Settings;
+using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.Settings;
 using PatchStudio.Views.Settings;
@@ -52,6 +56,23 @@ public sealed class SettingsWindowTests
         settings.IsDirty.ShouldBeFalse();
         await settings.Ok.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !window.IsVisible, "the dialog to close").ConfigureAwait(true);
+
+        errors.Logged.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task TheModlistsPageShowsTheModlistsWithoutBindingErrors() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var tree = new TempTree();
+        var discovered = Modlist.Discovered("Found", new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt")));
+        using var modlists = new ModlistsViewModel(tree.Path("modlists.xml"), new StoredModlists([], [], ReadOnly: false), [discovered]);
+        using var settings = new SettingsViewModel([modlists]);
+        var window = new SettingsWindow { ViewModel = settings };
+
+        window.Show();
+        await Ui.Until(() => Texts(window).Contains("Found") && Texts(window).Contains(Strings.ModlistsTitle), "the modlists page on screen").ConfigureAwait(true);
+        window.Close();
 
         errors.Logged.ShouldBeEmpty();
     });

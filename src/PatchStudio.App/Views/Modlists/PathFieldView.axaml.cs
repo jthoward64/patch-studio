@@ -6,7 +6,7 @@ using Avalonia.Controls;
 
 namespace PatchStudio.Views.Modlists;
 
-[SuppressMessage("Performance", "CA1812", Justification = "Created by the data templates in ModlistsWindow.axaml")]
+[SuppressMessage("Performance", "CA1812", Justification = "Created by the data templates in ModlistsView.axaml")]
 internal sealed partial class PathFieldView : UserControl
 {
     public PathFieldView() => InitializeComponent();

@@ -50,7 +50,6 @@ SPDX-License-Identifier: GPL-3.0-only
           <MenuItem Header="{x:Static res:Strings.PanelTexture}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Texture" />
         </MenuItem>
       </MenuItem>
-      <MenuItem Header="{x:Static res:Strings.MenuModlists}" Command="{Binding ManageModlists}" />
       <MenuItem Header="{x:Static res:Strings.MenuSettings}" Command="{Binding OpenSettings}" />
     </Menu>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="{StaticResource StatusBarMargin}">

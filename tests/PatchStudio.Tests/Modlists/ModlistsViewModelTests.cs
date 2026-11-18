@@ -14,7 +14,7 @@ namespace PatchStudio.Tests.Modlists;
 public sealed class ModlistsViewModelTests
 {
     [Fact]
-    public Task AnAddedMo2ModlistLoadsItsModsAndSavesWithItsExclusions() => Headless.Run(async () =>
+    public Task AnAddedMo2ModlistLoadsItsModsAndIsAppliedWithItsExclusions() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory");
@@ -23,8 +23,10 @@ public sealed class ModlistsViewModelTests
         var ini = game.Tree.Path("MO2/ModOrganizer.ini");
         var store = game.Tree.Path("modlists.xml");
         using var dialog = new ModlistsViewModel(store, Empty, []);
+        dialog.IsDirty.ShouldBeFalse();
 
         await dialog.Add.Execute(Option(Strings.SourceMo2)).ToTask().ConfigureAwait(true);
+        dialog.IsDirty.ShouldBeTrue();
         var item = dialog.Selected!;
         item.Name = "Test list";
         var editor = item.Source.ShouldBeOfType<Mo2EditorViewModel>();
@@ -37,8 +39,9 @@ public sealed class ModlistsViewModelTests
         await Ui.Until(() => item.HasDroppedPlugins, "the excluded mod's plugin to drop").ConfigureAwait(true);
         item.DroppedPlugins.ShouldHaveSingleItem().ShouldContain("Wardrobe.esp");
 
-        (await dialog.Save.Execute().ToTask().ConfigureAwait(true)).ShouldBeTrue();
+        dialog.Apply().ShouldBeNull();
 
+        dialog.IsDirty.ShouldBeFalse();
         var saved = ModlistStore.Load(store).Modlists.ShouldHaveSingleItem();
         saved.Name.ShouldBe("Test list");
         saved.Source.ShouldBe(new Mo2Profile(ini, "P"));
@@ -60,17 +63,36 @@ public sealed class ModlistsViewModelTests
     });
 
     [Fact]
-    public Task AModlistMissingItsSourceIsNotSaved() => Headless.Run(async () =>
+    public Task AModlistMissingItsSourceIsNotAppliedAndStaysAChange() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
         var store = tree.Path("modlists.xml");
         using var dialog = new ModlistsViewModel(store, Empty, []);
 
         await dialog.Add.Execute(Option(Strings.SourceMo2)).ToTask().ConfigureAwait(true);
-        (await dialog.Save.Execute().ToTask().ConfigureAwait(true)).ShouldBeFalse();
+        dialog.Apply().ShouldBe(Strings.ModlistsIncomplete);
 
-        dialog.Error.ShouldBe(Strings.ModlistsIncomplete);
+        dialog.IsDirty.ShouldBeTrue();
         File.Exists(store).ShouldBeFalse();
+    });
+
+    [Fact]
+    public Task AnEditUndoneIsNoChangeAndAStoreFromANewerVersionIsNotApplied() => Headless.Run(() =>
+    {
+        using var tree = new TempTree();
+        var discovered = Modlist.Discovered("Found", new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt")));
+        using var dialog = new ModlistsViewModel(tree.Path("modlists.xml"), Empty with { ReadOnly = true }, [discovered]);
+        var item = dialog.Selected!;
+
+        item.Starred = !item.Starred;
+        dialog.IsDirty.ShouldBeTrue();
+        item.Starred = !item.Starred;
+        dialog.IsDirty.ShouldBeFalse();
+        item.Starred = !item.Starred;
+
+        dialog.Apply().ShouldBe(Strings.ModlistsReadOnly);
+        dialog.IsDirty.ShouldBeTrue();
+        return Task.CompletedTask;
     });
 
     [Fact]

@@ -64,6 +64,13 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>The latest selection's Traits or suggestions are still being worked out.</summary>
+    public bool Working
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Each patcher's Traits as it lays them out; updated in place.</summary>
     public ObservableCollection<TraitLayoutViewModel> Layouts { get; } = [];
 

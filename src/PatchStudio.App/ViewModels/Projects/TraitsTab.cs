@@ -25,6 +25,10 @@ internal sealed class TraitsTab : IDisposable
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
     private readonly CompositeDisposable _subscriptions = [];
     private TraitsTarget _shown = new(null, []);
+    // how many targets have been asked for, and which of them the Traits and the suggestions shown are for
+    private int _asked;
+    private int _traitsFor;
+    private int _suggestionsFor;
 
     /// <param name="title">What the tab is called.</param>
     /// <param name="session">The project, once open.</param>
@@ -37,18 +41,31 @@ internal sealed class TraitsTab : IDisposable
     {
         (Title, _session, _act) = (title, session, act);
         Traits = new TraitsViewModel(step => act.Execute(step).Subscribe(), icons, new RecordFieldsViewModel(ManualAsync, ClearEditsAsync));
-        var shared = targets.Publish().RefCount();
+        var shared = targets.Select((target, index) => (Target: target, Number: index + 1)).Publish();
+        _subscriptions.Add(shared.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(t =>
+        {
+            _asked = t.Number;
+            ShowWorking();
+        }));
         // suggestions can take seconds on records not seen before, so the Traits show without waiting for them
-        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(cancel => SelectionAsync(t, cancel)).Select(s => (Target: t, Selection: s))))
+        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(cancel => SelectionAsync(t.Target, cancel)).Select(s => (t.Target, t.Number, Selection: s))))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(s =>
             {
-                _shown = s.Target;
+                (_shown, _traitsFor) = (s.Target, s.Number);
                 Traits.Show(s.Selection, s.Target.Rows.Count);
+                ShowWorking();
             }, e => problems([e.Message])));
-        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(cancel => SuggestionsAsync(t, cancel))))
+        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(cancel => SuggestionsAsync(t.Target, cancel)).Select(s => (t.Number, s.Records, s.Suggestions))))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(s => Traits.ShowSuggestions(s.Records, s.Suggestions), e => problems([e.Message])));
+            .Subscribe(s =>
+            {
+                _suggestionsFor = s.Number;
+                Traits.ShowSuggestions(s.Records, s.Suggestions);
+                ShowWorking();
+            }, e => problems([e.Message])));
+        // connected once every subscriber is on, so a target sent on subscribing reaches them all
+        _subscriptions.Add(shared.Connect());
     }
 
     public string Title { get; }
@@ -60,6 +77,8 @@ internal sealed class TraitsTab : IDisposable
         _subscriptions.Dispose();
         Traits.Dispose();
     }
+
+    private void ShowWorking() => Traits.Working = _traitsFor != _asked || _suggestionsFor != _asked;
 
     private async Task<TraitSelection> SelectionAsync(TraitsTarget target, CancellationToken cancel)
     {

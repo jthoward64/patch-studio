@@ -228,6 +228,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" Margin="4,0,0,0" />
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.TraitsFilter}" AutomationProperties.Name="{x:Static res:Strings.TraitsFilter}" />
       </DockPanel>
+      <ProgressBar IsIndeterminate="True" Margin="0,4,0,0" IsVisible="{Binding Working}" />
       <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled" Margin="0,4,0,0" IsVisible="{Binding !!Suggestions.Count}">
         <ItemsControl ItemsSource="{Binding Suggestions}">
           <ItemsControl.ItemTemplate>

@@ -83,6 +83,10 @@ SPDX-License-Identifier: GPL-3.0-only
   </Style>
 
   <!-- a text box drawn as plain text until edited -->
+  <Style Selector="TextBlock.warning">
+    <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
   <Style Selector="TextBox.plain">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />

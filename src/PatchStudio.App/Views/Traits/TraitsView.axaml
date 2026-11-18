@@ -43,11 +43,6 @@ SPDX-License-Identifier: GPL-3.0-only
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="TextBlock.warning">
-      <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="TextWrapping" Value="Wrap" />
-    </Style>
     <Style Selector="Border.chip">
       <Setter Property="Background" Value="#22888888" />
       <Setter Property="CornerRadius" Value="10" />
@@ -129,7 +124,7 @@ SPDX-License-Identifier: GPL-3.0-only
                      IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ContentControl Content="{Binding Dropdown}" />
         </DockPanel>
-        <TextBlock Classes="warning" Text="{Binding Warning, StringFormat='⚠ {0}'}" Margin="{StaticResource FieldIndent}"
+        <TextBlock Classes="warning" FontSize="11" Text="{Binding Warning, StringFormat='⚠ {0}'}" Margin="{StaticResource FieldIndent}"
                    IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ContentControl Content="{Binding Refinement}" Margin="16,0,0,0"
                         IsVisible="{Binding Refinement, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -173,7 +168,7 @@ SPDX-License-Identifier: GPL-3.0-only
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </DockPanel>
-          <TextBlock Classes="warning" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Classes="warning" FontSize="11" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
       </DockPanel>
     </DataTemplate>
@@ -231,7 +226,7 @@ SPDX-License-Identifier: GPL-3.0-only
                             <TextBlock Text="{Binding Sex}" Opacity="0.6" FontSize="11" IsVisible="{Binding Sex, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Text="{Binding Reason}" Opacity="0.6" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reason}" />
                             <TextBlock Text="{Binding FollowsOn}" Opacity="0.6" FontSize="11" IsVisible="{Binding FollowsOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <TextBlock Classes="warning" Text="{Binding ClashWarning, StringFormat='⚠ {0}'}"
+                            <TextBlock Classes="warning" FontSize="11" Text="{Binding ClashWarning, StringFormat='⚠ {0}'}"
                                        IsVisible="{Binding ClashWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
                           </StackPanel>
                         </DockPanel>

@@ -15,9 +15,7 @@ internal static class FlmFiles
     /// <c>.ini</c> directly in <c>FLM</c>, in the folder's listing order. Both compare the extension exactly.</summary>
     public static IEnumerable<string> List(IModlistContext modlist)
     {
-        var root = modlist.FilesUnder("")
-            .Where(p => !p.Contains('/', StringComparison.Ordinal) && p.Contains("_FLM", StringComparison.Ordinal) && Ini(p) && modlist.IsLoose(p))
-            .Order(StringComparer.Ordinal);
+        var root = RootConfigs.List(modlist, "_FLM");
         var folder = FolderWalk.BreadthFirst(modlist, Folder)
             .Where(p => p.Count(c => c == '/') == 1 && Ini(p) && modlist.IsLoose(p));
         return root.Concat(folder);

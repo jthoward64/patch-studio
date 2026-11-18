@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Spid;
 
@@ -9,8 +10,5 @@ namespace PatchStudio.Patchers.Spid;
 internal static class SpidFiles
 {
     /// <summary>Loose <c>.ini</c> files directly in the data folder whose name holds <c>_DISTR</c>, the extension compared exactly, in byte order.</summary>
-    public static IEnumerable<string> List(IModlistContext modlist) =>
-        modlist.FilesUnder("")
-            .Where(p => !p.Contains('/', StringComparison.Ordinal) && p.Contains("_DISTR", StringComparison.Ordinal) && p.EndsWith(".ini", StringComparison.Ordinal) && modlist.IsLoose(p))
-            .Order(StringComparer.Ordinal);
+    public static IEnumerable<string> List(IModlistContext modlist) => RootConfigs.List(modlist, "_DISTR");
 }

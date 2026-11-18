@@ -43,12 +43,13 @@ public sealed class KidRulesTests
         })];
 
     [Fact]
-    public void FilesNeedKidInTheirNameInCapitalsAndMustBeLoose()
+    public void FilesNeedKidInTheirNameInCapitalsALowercaseIniExtensionAndMustBeLoose()
     {
         _modlist.Files["a_kid.ini"] = "Keyword = PS_Lower|Armor";
         _modlist.Files["b_KID_v2.ini"] = "Keyword = PS_Versioned|Armor";
         _modlist.Files["c_KID.ini"] = "Keyword = PS_Archived|Armor";
         _modlist.Archived.Add("c_KID.ini");
+        _modlist.Files["d_KID.INI"] = "Keyword = PS_Shouting|Armor";
 
         Added().ShouldBe(["PS_Versioned"]);
     }

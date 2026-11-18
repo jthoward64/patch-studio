@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Linq;
+using PatchStudio.ViewModels.Traits;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Projects;
+
+/// <summary>Ways a Traits tab shows its records.</summary>
+internal enum TraitsDocumentView
+{
+    /// <summary>The Traits and suggestions.</summary>
+    Traits,
+
+    /// <summary>The rules touching the records.</summary>
+    Rules,
+}
+
+/// <summary>A Traits tab's records, shown one of several ways; each tab keeps its own.</summary>
+internal sealed class TraitsDocumentViewModel : ReactiveObject
+{
+    /// <param name="traits">The Traits view.</param>
+    /// <param name="rules">Makes the Rules view, told whether it is in sight.</param>
+    public TraitsDocumentViewModel(TraitsViewModel traits, Func<IObservable<bool>, RulesViewModel> rules)
+    {
+        Traits = traits;
+        Rules = rules(this.WhenAnyValue(d => d.View).Select(v => v == TraitsDocumentView.Rules));
+    }
+
+    public TraitsViewModel Traits { get; }
+
+    public RulesViewModel Rules { get; }
+
+    public TraitsDocumentView View
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(ShowsTraits));
+            this.RaisePropertyChanged(nameof(ShowsRules));
+        }
+    }
+
+    /// <summary>Whether the Traits view is the one shown; setting it shows it.</summary>
+    public bool ShowsTraits
+    {
+        get => View == TraitsDocumentView.Traits;
+        set => View = value ? TraitsDocumentView.Traits : View;
+    }
+
+    /// <summary>Whether the Rules view is the one shown; setting it shows it.</summary>
+    public bool ShowsRules
+    {
+        get => View == TraitsDocumentView.Rules;
+        set => View = value ? TraitsDocumentView.Rules : View;
+    }
+}

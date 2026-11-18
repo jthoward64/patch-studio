@@ -104,7 +104,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             dockable.Context = dockable switch
             {
                 RecordsPanel => project.Records,
-                TraitsPanel => project.Traits,
+                TraitsPanel => project.Document,
                 InspectorPanel => project.Inspector,
                 PreviewsPanel => project.Previews,
                 ModelPanel => project.Model,
@@ -146,7 +146,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     /// <summary>Adds a kept tab of Traits beside Traits.</summary>
     public IDockable Keep(IRootDock root, TraitsTab tab)
     {
-        var panel = new KeptTraitsPanel(tab) { Id = "KeptTraits", Title = tab.Title, Context = tab.Traits, CanDrag = false, AllowedDropOperations = DockOperationMask.None };
+        var panel = new KeptTraitsPanel(tab) { Id = "KeptTraits", Title = tab.Title, Context = tab.Document, CanDrag = false, AllowedDropOperations = DockOperationMask.None };
         AddDockable(Docked(root).OfType<IDocumentDock>().First(), panel);
         return panel;
     }

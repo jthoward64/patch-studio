@@ -313,6 +313,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
     public TraitsViewModel? Traits => _traits?.Traits;
 
+    /// <summary>The live Traits tab's records, as Traits or as rules.</summary>
+    public TraitsDocumentViewModel? Document => _traits?.Document;
+
     /// <summary>The placed references of the base objects the current Traits tab shows; null when the modlist cannot be read.</summary>
     public ReferencesViewModel? References { get; }
 

@@ -8,7 +8,6 @@ using Dock.Model.Core;
 using PatchStudio.Views.Inspection;
 using PatchStudio.Views.Models;
 using PatchStudio.Views.Previews;
-using PatchStudio.Views.Traits;
 
 namespace PatchStudio.Views.Projects.Panels;
 
@@ -27,7 +26,7 @@ internal sealed class PanelViews : IDataTemplate
         Control? view = param switch
         {
             RecordsPanel records => new RecordListView(records),
-            TraitsPanel or KeptTraitsPanel => new TraitsView(),
+            TraitsPanel or KeptTraitsPanel => new TraitsDocumentView(),
             InspectorPanel => new InspectorView(),
             PreviewsPanel => new PreviewsView(),
             ModelPanel => new ModelView(),

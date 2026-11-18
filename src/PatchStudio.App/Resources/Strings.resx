@@ -1278,4 +1278,61 @@
   <data name="ChangeProperty" xml:space="preserve">
     <value>{0} {1} {2}</value>
   </data>
+  <data name="RulesView" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="RulesProject" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="RulesApplies" xml:space="preserve">
+    <value>Applies</value>
+  </data>
+  <data name="RulesOverridden" xml:space="preserve">
+    <value>Overridden by {0}</value>
+  </data>
+  <data name="RulesPartlyOverridden" xml:space="preserve">
+    <value>Partly overridden by {0}</value>
+  </data>
+  <data name="RulesUndecided" xml:space="preserve">
+    <value>Can't be told in the editor</value>
+  </data>
+  <data name="RulesNoChange" xml:space="preserve">
+    <value>Changes nothing here</value>
+  </data>
+  <data name="RulesRecords" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="RulesNone" xml:space="preserve">
+    <value>No rules touch these records</value>
+  </data>
+  <data name="RulesNoRecords" xml:space="preserve">
+    <value>Select records to see the rules touching them</value>
+  </data>
+  <data name="RulesWorking" xml:space="preserve">
+    <value>Reading rules…</value>
+  </data>
+  <data name="ChangeOverridden" xml:space="preserve">
+    <value>{0} (overridden by {1})</value>
+  </data>
+  <data name="RulesColumnFramework" xml:space="preserve">
+    <value>Framework</value>
+  </data>
+  <data name="RulesColumnLine" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="RulesColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="RulesColumnText" xml:space="preserve">
+    <value>As written</value>
+  </data>
+  <data name="RulesColumnDoes" xml:space="preserve">
+    <value>What it does</value>
+  </data>
+  <data name="RulesColumnRecords" xml:space="preserve">
+    <value>Records</value>
+  </data>
+  <data name="RulesColumnOutcome" xml:space="preserve">
+    <value>Outcome</value>
+  </data>
 </root>

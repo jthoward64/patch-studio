@@ -1,0 +1,84 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
+using Shouldly;
+
+namespace PatchStudio.Tests.Projects;
+
+/// <summary>A Traits tab shown as the rules touching its records: the project's own, then the installed lines frameworks match.</summary>
+public sealed class RulesViewTests
+{
+    private const string Kid = "Keyword Item Distributor (KID)";
+
+    [Fact]
+    public Task TheRulesViewListsTheProjectsRuleThenEachInstalledLineCountingTheRecordsItTouchesAndReadsNothingWhileHidden() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var plate = armory.Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.Weight) = ("Plate Cuirass", 30);
+        var helmet = armory.Armors.AddNew("IronHelmet");
+        (helmet.Name, helmet.Weight) = ("Iron Helmet", 5);
+        game.Files("Rules", "A_KID.ini", $"Keyword = Shiny|Armor\nKeyword = Heavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp\n");
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        var (plateRow, helmetRow) = (project.Records!.Rows.Single(r => r.Name == "Plate Cuirass"), project.Records.Rows.Single(r => r.Name == "Iron Helmet"));
+        ProjectSetup.Select(project, plateRow);
+        var weight = project.Traits!.Record.Numbers.Single(n => n.Label == Strings.EditWeight);
+        await Ui.Until(() => weight.Text == "30", "the plate's weight").ConfigureAwait(true);
+        weight.Text = "40";
+        await weight.Commit.Execute().ToTask().ConfigureAwait(true);
+        var document = project.Document!;
+
+        ProjectSetup.Select(project, plateRow, helmetRow);
+        await Ui.Until(() => !project.Traits.Working, "the Traits of both armors").ConfigureAwait(true);
+        document.Rules.Rows.ShouldBeEmpty();
+        document.ShowsRules = true;
+
+        await Ui.Until(() => document.Rules.Rows.Count == 3 && document.Rules.Rows.All(r => r.Records.EndsWith(" of 2", StringComparison.Ordinal)), "the rules of both armors", () => string.Join(" / ", document.Rules.Rows)).ConfigureAwait(true);
+        document.View.ShouldBe(TraitsDocumentView.Rules);
+        document.Rules.Status.ShouldBeNull();
+        document.Rules.Rows.ShouldBe(
+        [
+            new RuleRowViewModel(Strings.RulesProject, "", "", "", $"{Strings.EditWeight}: 40", "1 of 2", Strings.RulesApplies),
+            new RuleRowViewModel(Kid, "A_KID.ini:1", "Rules", "Keyword = Shiny|Armor", "Add keyword Shiny", "2 of 2", Strings.RulesApplies),
+            new RuleRowViewModel(Kid, "A_KID.ini:2", "Rules", $"Keyword = Heavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp", "Add keyword Heavy", "1 of 2", Strings.RulesApplies),
+        ]);
+    });
+
+    [Fact]
+    public void RecordsARuleTouchesAlikeShareARowAndOverriddenOrUndecidedChangesSaySo()
+    {
+        var sword = FormKey.Factory("000800:Skyrim.esm");
+        RuleSource Line(int line) => new("a.ini", line);
+        RecordRule Rule(int line, bool decided, params MatchedChange[] changes) => new("F", "Mod", Line(line), changes, decided);
+        var outfit = new SetLink(RecordLink.DefaultOutfit, sword);
+
+        var rows = RuleRows.Of(
+            [
+                [Rule(1, true, new MatchedChange(outfit, Line(2)), new MatchedChange(new AddEntry(RecordList.Perks, sword, 1))), Rule(2, true, new MatchedChange(outfit))],
+                [Rule(1, true, new MatchedChange(outfit, Line(2))), Rule(3, false, new MatchedChange(outfit))],
+                [Rule(1, true, new MatchedChange(outfit, Line(2))), Rule(3, false, new MatchedChange(outfit))],
+            ],
+            _ => "Sword",
+            source => $"line {source.Line}");
+
+        rows.Select(r => (r.Line, r.Records, r.Outcome)).ShouldBe(
+        [
+            ("a.ini:1", "1 of 3", Formats.Format(Formats.RulesPartlyOverridden, "a.ini:2")),
+            ("a.ini:2", "1 of 3", Strings.RulesApplies),
+            ("a.ini:1", "2 of 3", Formats.Format(Formats.RulesOverridden, "a.ini:2")),
+            ("a.ini:3", "2 of 3", Strings.RulesUndecided),
+        ]);
+        rows[0].Does.ShouldBe($"{Strings.EditDefaultOutfit}: Sword (overridden by a.ini:2); Add to {Strings.ListPerks}: Sword");
+        rows[3].Text.ShouldBe("line 3");
+    }
+}

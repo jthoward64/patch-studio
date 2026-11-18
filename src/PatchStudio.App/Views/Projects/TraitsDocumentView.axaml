@@ -1,0 +1,23 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:vm="using:PatchStudio.ViewModels.Projects"
+             xmlns:p="using:PatchStudio.Views.Projects"
+             xmlns:t="using:PatchStudio.Views.Traits"
+             x:Class="PatchStudio.Views.Projects.TraitsDocumentView"
+             x:DataType="vm:TraitsDocumentViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="4">
+      <ToggleButton Content="{x:Static res:Strings.TraitsTitle}" IsChecked="{Binding ShowsTraits}" />
+      <ToggleButton Content="{x:Static res:Strings.RulesView}" IsChecked="{Binding ShowsRules}" />
+    </StackPanel>
+    <Grid>
+      <t:TraitsView DataContext="{Binding Traits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsTraits}" />
+      <p:RulesView DataContext="{Binding Rules}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsRules}" />
+    </Grid>
+  </DockPanel>
+</UserControl>

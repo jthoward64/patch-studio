@@ -62,6 +62,10 @@ internal static class Formats
     public static readonly CompositeFormat ChangeAddToFormList = CompositeFormat.Parse(Strings.ChangeAddToFormList);
     public static readonly CompositeFormat ChangeAddToFormListPair = CompositeFormat.Parse(Strings.ChangeAddToFormListPair);
     public static readonly CompositeFormat ChangeProperty = CompositeFormat.Parse(Strings.ChangeProperty);
+    public static readonly CompositeFormat ChangeOverridden = CompositeFormat.Parse(Strings.ChangeOverridden);
+    public static readonly CompositeFormat RulesOverridden = CompositeFormat.Parse(Strings.RulesOverridden);
+    public static readonly CompositeFormat RulesPartlyOverridden = CompositeFormat.Parse(Strings.RulesPartlyOverridden);
+    public static readonly CompositeFormat RulesRecords = CompositeFormat.Parse(Strings.RulesRecords);
     public static readonly CompositeFormat RecordsPluginChoice = CompositeFormat.Parse(Strings.RecordsPluginChoice);
     public static readonly CompositeFormat RecordsOutfitsFailed = CompositeFormat.Parse(Strings.RecordsOutfitsFailed);
     public static readonly CompositeFormat RecordsStackCount = CompositeFormat.Parse(Strings.RecordsStackCount);

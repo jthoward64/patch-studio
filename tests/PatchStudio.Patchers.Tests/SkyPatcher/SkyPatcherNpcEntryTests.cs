@@ -1,0 +1,105 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.SkyPatcher;
+
+public sealed class SkyPatcherNpcEntryTests
+{
+    private const string Root = "SKSE/Plugins/SkyPatcher";
+    private const string Settings = "[Patcher]\niEnableNPCPatching=1\n";
+
+    private readonly SkyrimMod _master = new(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+
+    [Fact]
+    public void ReadsAnNpcsFactionsPerksSpellsAndShoutsAsEntriesAndItsOutfitSkinAndRaceAsLinksKeepingRankRangesAndEditorIdsAsWritten()
+    {
+        var npc = Npcs();
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files[$"{Root}.ini"] = Settings;
+        modlist.Files[$"{Root}/npc/a.ini"] = $"""
+            filterByNpcs={Pipe(npc.Guard)}:factionsToAdd={Pipe(npc.Guild)}=2,{Pipe(npc.Watch)}=300:factionsToRemove={Pipe(npc.Town)}:perksToAdd={Pipe(npc.Perk)}:spellsToAdd={Pipe(npc.Flames)}:spellsToRemove={Pipe(npc.Old)}:shoutsToAdd={Pipe(npc.Shout)}:outfitDefault={Pipe(npc.Outfit)}:skin=null:race={Pipe(npc.Race)}
+            filterByNpcs={Pipe(npc.Hermit)}:factionsToAdd={Pipe(npc.Guild)}=1~3:spellsToAdd=Flames
+            """;
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(npc.Guard)).Select(e => e.Change).ShouldBe(
+        [
+            new AddEntry(RecordList.Factions, npc.Guild.FormKey, 2),
+            new AddEntry(RecordList.Factions, npc.Watch.FormKey, 127),
+            new RemoveEntry(RecordList.Factions, npc.Town.FormKey),
+            new AddEntry(RecordList.Perks, npc.Perk.FormKey, 1),
+            new AddEntry(RecordList.Spells, npc.Flames.FormKey),
+            new RemoveEntry(RecordList.Spells, npc.Old.FormKey),
+            new AddEntry(RecordList.Spells, npc.Shout.FormKey),
+            new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey),
+            new SetLink(RecordLink.Skin, null),
+            new SetLink(RecordLink.Race, npc.Race.FormKey),
+        ], ignoreOrder: true);
+        layer.ExpandDeclared(modlist.Context(npc.Hermit)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void WritesEntriesAndLinksThatReadBackToTheSameChanges()
+    {
+        var npc = Npcs();
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files[$"{Root}.ini"] = Settings;
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        Change[] changes =
+        [
+            new AddEntry(RecordList.Factions, npc.Guild.FormKey, 2),
+            new RemoveEntry(RecordList.Factions, npc.Town.FormKey),
+            new AddEntry(RecordList.Perks, npc.Perk.FormKey, 1),
+            new AddEntry(RecordList.Spells, npc.Flames.FormKey),
+            new RemoveEntry(RecordList.Spells, npc.Old.FormKey),
+            new AddEntry(RecordList.Spells, npc.Shout.FormKey),
+            new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey),
+            new SetLink(RecordLink.Skin, null),
+        ];
+        Edit[] edits = [.. changes.Select(c => new Edit(npc.Guard.FormKey, c))];
+        var records = new Dictionary<FormKey, IRecordContext> { [npc.Guard.FormKey] = modlist.Context(npc.Guard) };
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[npc.Guard.FormKey]));
+        writer.CanExpress(new Edit(npc.Guard.FormKey, new SetLink(RecordLink.Race, null)), records[npc.Guard.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(npc.Guard.FormKey, new RemoveEntry(RecordList.Perks, npc.Perk.FormKey)), records[npc.Guard.FormKey]).ShouldBeFalse();
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out", "Group", _master.ModKey));
+
+        var written = result.Files.ShouldHaveSingleItem();
+        var reread = new TestModlist(GameRelease.SkyrimSE, _master);
+        reread.Files[$"{Root}.ini"] = Settings;
+        reread.Files[written] = File.ReadAllText(Path.Combine(output.Root, written));
+        var layer = BuiltPatchers.Open("skypatcher", reread).RuntimeLayers.ShouldHaveSingleItem();
+        layer.ExpandDeclared(reread.Context(npc.Guard)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
+    }
+
+    private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";
+
+    private (Npc Guard, Npc Hermit, Faction Guild, Faction Watch, Faction Town, Perk Perk, Spell Flames, Spell Old, Shout Shout, Outfit Outfit, Race Race) Npcs()
+    {
+        var town = _master.Factions.AddNew("TownFaction");
+        var guild = _master.Factions.AddNew("GuildFaction");
+        var watch = _master.Factions.AddNew("WatchFaction");
+        var perk = _master.Perks.AddNew("Armsman");
+        var flames = _master.Spells.AddNew("Flames");
+        var old = _master.Spells.AddNew("OldSpell");
+        var shout = _master.Shouts.AddNew("Unrelenting");
+        var outfit = _master.Outfits.AddNew("GuardOutfit");
+        var skin = _master.Armors.AddNew("SkinNaked");
+        var race = _master.Races.AddNew("NordRace");
+        var guard = _master.Npcs.AddNew("Guard");
+        guard.Factions.Add(new RankPlacement { Faction = town.ToLink() });
+        guard.ActorEffect = [old.ToLink<ISpellRecordGetter>()];
+        guard.WornArmor.SetTo(skin);
+        var hermit = _master.Npcs.AddNew("Hermit");
+        return (guard, hermit, guild, watch, town, perk, flames, old, shout, outfit, race);
+    }
+}

@@ -37,6 +37,9 @@ public interface IRecordContext
     /// <summary>The form a field holds; null for a record without the field or with it empty.</summary>
     FormKey? Link(RecordLink link) => null;
 
+    /// <summary>Whether a flag is on; null for a record without it.</summary>
+    bool? Flag(RecordFlagKind flag) => null;
+
     /// <summary>
     /// The keywords of the costliest effect the record carries: its own for a magic item, its enchantment's for an armor or weapon, its
     /// taught spell's for a book; empty when it carries none; null where the host cannot tell.

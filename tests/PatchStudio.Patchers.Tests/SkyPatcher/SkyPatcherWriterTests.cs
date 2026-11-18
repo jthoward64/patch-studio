@@ -86,12 +86,12 @@ public sealed class SkyPatcherWriterTests
     }
 
     [Fact]
-    public void WritesAnInteriorCellsFormsAndWaterHeightAsSkyPatcherReadsThemBack()
+    public void WritesAnInteriorCellsFormsWaterHeightAndFlagsAsSkyPatcherReadsThemBack()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
         var template = master.LightingTemplates.AddNew("Template");
         var zone = master.EncounterZones.AddNew("Zone");
-        var cave = new Cell(master) { EditorID = "Cave", Flags = Cell.Flag.IsInteriorCell };
+        var cave = new Cell(master) { EditorID = "Cave", Flags = Cell.Flag.IsInteriorCell | Cell.Flag.HandChanged };
         cave.Music.SetTo(master.MusicTypes.AddNew("Drums"));
         master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [cave] }] });
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
@@ -104,10 +104,13 @@ public sealed class SkyPatcherWriterTests
             new Edit(cave.FormKey, new SetLink(RecordLink.EncounterZone, zone.FormKey)),
             new Edit(cave.FormKey, new SetLink(RecordLink.Music, null)),
             new Edit(cave.FormKey, new SetField(RecordField.WaterHeight, -12.5)),
+            new Edit(cave.FormKey, new SetRecordFlag(RecordFlagKind.PublicArea, true)),
+            new Edit(cave.FormKey, new SetRecordFlag(RecordFlagKind.HandChanged, false)),
         ];
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new Edit(cave.FormKey, new SetRecordFlag(RecordFlagKind.SunlightShadows, true)), records[cave.FormKey]).ShouldBeFalse();
         writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Caves", "Caves", master.ModKey)).Problems.ShouldBeEmpty();
 
         const string File = "SKSE/Plugins/SkyPatcher/cell/Caves/Skyrim.esm.ini";

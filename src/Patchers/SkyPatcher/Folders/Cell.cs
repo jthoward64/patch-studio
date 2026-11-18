@@ -14,7 +14,7 @@ internal sealed class Cell : SkyPatcherFolder
 
     private static readonly HashSet<string> Filters =
     [
-        with(StringComparer.OrdinalIgnoreCase), .. Positive, "filterByCells", "filterByCellsExcluded", "skipRecordByLightingTemplateFromMod", "skipRecordByModNameContains", "fullName", "location", "waterHeight", "acousticSpace", "musicType", "skyRegion", "imageSpace", "encounterZone", "lightingTemplate",
+        with(StringComparer.OrdinalIgnoreCase), .. Positive, "filterByCells", "filterByCellsExcluded", "skipRecordByLightingTemplateFromMod", "skipRecordByModNameContains", "fullName", "location", "waterHeight", "setCellFlags", "removeCellFlags", "acousticSpace", "musicType", "skyRegion", "imageSpace", "encounterZone", "lightingTemplate",
     ];
 
     private static readonly (string Key, RecordLink Link)[] Links =
@@ -42,11 +42,22 @@ internal sealed class Cell : SkyPatcherFolder
         var actions = line.Text.Keys().Where(k => !Filters.Contains(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         return One(filter,
         [
+            .. Flags(line, SkyPatcherCellFlags.Keys.Set, on: true),
+            .. Flags(line, SkyPatcherCellFlags.Keys.Remove, on: false),
             .. Water(line),
             .. Links.SelectMany(l => SkyPatcherLinks.Read(line, l.Key, l.Link)),
             .. line.ListActions(actions),
             .. line.Name(),
         ]);
+    }
+
+    // cell.cpp:372-426: isinteriorcell is refused and an unknown name ignored, so neither does anything
+    private static IEnumerable<Change> Flags(SkyPatcherLineReader line, string key, bool on)
+    {
+        var names = line.Text.List(key);
+        var known = SkyPatcherCellFlags.Keys.Names.Where(n => names.Contains(n.Value, StringComparer.OrdinalIgnoreCase)).Select(n => (Change)new SetRecordFlag(n.Key, on));
+        var unmodelled = names.Where(SkyPatcherCellFlags.Unmodelled.Contains).ToList();
+        return [.. known, .. unmodelled.Count > 0 ? [new FrameworkAction(SkyPatcherLineReader.Framework, key, string.Join(',', unmodelled))] : Array.Empty<Change>()];
     }
 
     // cell.cpp:428-465: a float taking the whole text; null and default are the engine's own markers, kept as written

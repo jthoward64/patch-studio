@@ -98,14 +98,14 @@ public sealed class Fallout4EspWriterTests
     }
 
     [Fact]
-    public void WritesAnInteriorCellsFormsAndWaterHeight()
+    public void WritesAnInteriorCellsFormsWaterHeightAndFlags()
     {
         using var tree = new TempTree();
         var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
         var template = master.LightingTemplates.AddNew("Template");
         var zone = master.EncounterZones.AddNew("Zone");
         var music = master.MusicTypes.AddNew("Music");
-        var vault = new Cell(master) { EditorID = "Vault", Flags = Cell.Flag.IsInteriorCell };
+        var vault = new Cell(master) { EditorID = "Vault", Flags = Cell.Flag.IsInteriorCell | Cell.Flag.HasWater };
         vault.Music.SetTo(music);
         master.Cells.Records.Add(new CellBlock
         {
@@ -125,6 +125,8 @@ public sealed class Fallout4EspWriterTests
             new Edit(vault.FormKey, new SetLink(RecordLink.EncounterZone, zone.FormKey)),
             new Edit(vault.FormKey, new SetLink(RecordLink.Music, null)),
             new Edit(vault.FormKey, new SetField(RecordField.WaterHeight, 3)),
+            new Edit(vault.FormKey, new SetRecordFlag(RecordFlagKind.HasWater, false)),
+            new Edit(vault.FormKey, new SetRecordFlag(RecordFlagKind.SunlightShadows, true)),
         ];
         var records = resolver.Resolve([vault.FormKey], [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
@@ -138,5 +140,6 @@ public sealed class Fallout4EspWriterTests
         using var patch = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Cells.esp"), Fallout4Release.Fallout4);
         var cell = patch.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem();
         (cell.LightingTemplate.FormKey, cell.EncounterZone.FormKey, cell.Music.IsNull, cell.WaterHeight).ShouldBe((template.FormKey, zone.FormKey, true, 3f));
+        cell.Flags.ShouldBe(Cell.Flag.IsInteriorCell | Cell.Flag.SunlightShadows);
     }
 }

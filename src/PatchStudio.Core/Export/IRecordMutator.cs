@@ -18,6 +18,10 @@ internal interface IRecordMutator
 
     void SetLink(IMajorRecord record, RecordLink link, FormKey? value);
 
+    bool CanSetFlag(IMajorRecordGetter record, RecordFlagKind flag);
+
+    void SetFlag(IMajorRecord record, RecordFlagKind flag, bool on);
+
     /// <summary>Overrides a record that sits inside another, such as a cell, carrying the record and its parents' headers but none of its children.</summary>
     /// <param name="patch">The plugin the override goes in.</param>
     /// <param name="winner">The plugin whose version is overridden.</param>

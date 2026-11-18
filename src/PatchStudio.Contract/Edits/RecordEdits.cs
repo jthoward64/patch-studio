@@ -14,6 +14,7 @@ internal enum RecordPart
     Name,
     Field,
     Link,
+    Flag,
     BipedSlots,
 }
 
@@ -31,6 +32,9 @@ internal sealed class RecordEdits(IRecordContext record)
     /// <summary>The links changes set, with their last forms.</summary>
     public Dictionary<RecordLink, FormKey?> Links { get; } = [];
 
+    /// <summary>The flags changes set, with their last states.</summary>
+    public Dictionary<RecordFlagKind, bool> Flags { get; } = [];
+
     public HashSet<int>? BipedSlots { get; } = record.BipedSlots?.ToHashSet();
 
     private string? BaseName { get; set; } = record.Name;
@@ -40,6 +44,8 @@ internal sealed class RecordEdits(IRecordContext record)
     public double? Field(RecordField field) => Fields.TryGetValue(field, out var value) ? value : record.Field(field);
 
     public FormKey? Link(RecordLink link) => Links.TryGetValue(link, out var value) ? value : record.Link(link);
+
+    public bool? Flag(RecordFlagKind flag) => Flags.TryGetValue(flag, out var on) ? on : record.Flag(flag);
 
     // room for what a layer typically adds without growing
     private static HashSet<KeywordRef> Of(IReadOnlySet<FormKey> keywords)
@@ -83,6 +89,9 @@ internal sealed class RecordEdits(IRecordContext record)
             case SetLink set:
                 Links[set.Link] = set.Value;
                 return RecordPart.Link;
+            case SetRecordFlag set:
+                Flags[set.Flag] = set.On;
+                return RecordPart.Flag;
             case AddBipedSlot add:
                 return BipedSlots?.Add(add.Slot) == true ? RecordPart.BipedSlots : RecordPart.None;
             case RemoveBipedSlot remove:
@@ -95,5 +104,5 @@ internal sealed class RecordEdits(IRecordContext record)
     }
 
     public EffectiveRecord ToRecord() =>
-        new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet()) { Links = new Dictionary<RecordLink, FormKey?>(Links) };
+        new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet()) { Links = new Dictionary<RecordLink, FormKey?>(Links), Flags = new Dictionary<RecordFlagKind, bool>(Flags) };
 }

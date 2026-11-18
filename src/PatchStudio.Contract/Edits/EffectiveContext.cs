@@ -66,6 +66,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
             case RecordPart.None:
             case RecordPart.Field:
             case RecordPart.Link:
+            case RecordPart.Flag:
             case RecordPart.BipedSlots:
                 break;
             default:
@@ -81,6 +82,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <summary>The links changes set, with their last forms.</summary>
     public IReadOnlyDictionary<RecordLink, FormKey?> ChangedLinks => _edits.Links;
+
+    /// <summary>The flags changes set, with their last states.</summary>
+    public IReadOnlyDictionary<RecordFlagKind, bool> ChangedFlags => _edits.Flags;
 
     /// <inheritdoc/>
     public FormKey FormKey => record.FormKey;
@@ -108,6 +112,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <inheritdoc/>
     public FormKey? Link(RecordLink link) => _edits.Link(link);
+
+    /// <inheritdoc/>
+    public bool? Flag(RecordFlagKind flag) => _edits.Flag(flag);
 
     /// <inheritdoc/>
     public IReadOnlySet<FormKey>? EffectKeywords => record.EffectKeywords;

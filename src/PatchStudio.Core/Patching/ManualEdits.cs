@@ -50,6 +50,17 @@ public static class ManualEdits
                 links[link] = values;
             }
         }
+        var flags = new Dictionary<RecordFlagKind, IReadOnlySet<bool>>();
+        foreach (var flag in Enum.GetValues<RecordFlagKind>())
+        {
+            var states = records.Where(r => reader.Flag(r.Record, flag) is not null)
+                .Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).Flags.TryGetValue(flag, out var on) ? on : r.Flag(flag)!.Value)
+                .ToHashSet();
+            if (states.Count > 0)
+            {
+                flags[flag] = states;
+            }
+        }
         var slotted = records.Where(r => r.BipedSlots is not null).Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).BipedSlots!).ToList();
         return new ManualState(
             records.Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
@@ -57,6 +68,7 @@ public static class ManualEdits
             records.Select(r => Tag(r.FormKey, NameTagPosition.Suffix)).ToHashSet(),
             fields,
             links,
+            flags,
             [.. BipedSlotNames.For(release).Select(n => new SlotHolding(n.Key, n.Value, slotted.Count(s => s.Contains(n.Key))))],
             slotted.Count);
     }
@@ -82,6 +94,20 @@ public static class ManualEdits
     /// <summary>Takes back the records' manual Edits of a link.</summary>
     public static ManualEditStep TakeBackLink(IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordLink link, IReadOnlyList<IWriter> writers) =>
         Replace(records, replay, e => e.Change is SetLink set && set.Link == link, _ => null, writers);
+
+    /// <summary>Turns a flag on or off on the records, in place of their manual change to it; records without the flag are left out.</summary>
+    public static ManualEditStep SetRecordFlag(
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordFlagKind flag, bool on, IReadOnlyList<IWriter> writers)
+    {
+        var edits = replay.Edits.ToLookup(e => e.Edit.Target);
+        bool Same(Edit e) => e.Change is SetRecordFlag set && set.Flag == flag;
+        // an Edit only where the record would otherwise not be as asked
+        Edit? Make(IRecordContext record) =>
+            EffectiveRecord.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit)).Flags.GetValueOrDefault(flag, record.Flag(flag)!.Value) == on
+                ? null
+                : new Edit(record.FormKey, new SetRecordFlag(flag, on));
+        return Replace([.. records.Where(r => r.Flag(flag) is not null)], replay, Same, Make, writers);
+    }
 
     /// <summary>Gives the records a biped slot or takes it off, in place of their manual change to it; records without slots are left out.</summary>
     public static ManualEditStep SetSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, int slot, bool held, IReadOnlyList<IWriter> writers)

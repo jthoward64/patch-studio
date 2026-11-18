@@ -37,7 +37,7 @@ public static class ProjectRecords
         DistributeItem item => [item.Item],
         AddToFormList item => [item.Item],
         SetLink { Value: { } value } => [value],
-        AddKeyword or RemoveKeyword or SetLink or SetName or AddNameTag or SetField or AddToField or MultiplyField or AddBipedSlot or RemoveBipedSlot
+        AddKeyword or RemoveKeyword or SetLink or SetRecordFlag or SetName or AddNameTag or SetField or AddToField or MultiplyField or AddBipedSlot or RemoveBipedSlot
             or FrameworkAction => [],
     };
 

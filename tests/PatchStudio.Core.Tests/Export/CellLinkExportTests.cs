@@ -106,7 +106,7 @@ public sealed class CellLinkExportTests
     }
 
     [Fact]
-    public void WritesACellsFormsAndWaterHeight()
+    public void WritesACellsFormsWaterHeightAndFlags()
     {
         using var tree = new TempTree();
         var (data, ids) = Modlist(tree);
@@ -121,7 +121,12 @@ public sealed class CellLinkExportTests
             [RecordLink.EncounterZone] = FormKey.Factory("000A05:Base.esm"),
             [RecordLink.SkyRegion] = FormKey.Factory("000A06:Base.esm"),
         };
-        Edit[] edits = [.. forms.Select(f => new Edit(ids.Interior, new SetLink(f.Key, f.Value))), new Edit(ids.Interior, new SetField(RecordField.WaterHeight, -12.5))];
+        Edit[] edits =
+        [
+            .. forms.Select(f => new Edit(ids.Interior, new SetLink(f.Key, f.Value))),
+            new Edit(ids.Interior, new SetField(RecordField.WaterHeight, -12.5)),
+            new Edit(ids.Interior, new SetRecordFlag(RecordFlagKind.PublicArea, true)),
+        ];
         var records = resolver.Resolve([ids.Interior], [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: new PluginReader(data).Open);
@@ -135,6 +140,9 @@ public sealed class CellLinkExportTests
         (cell.LightingTemplate.FormKey, cell.ImageSpace.FormKey, cell.Music.FormKey, cell.AcousticSpace.FormKey, cell.EncounterZone.FormKey, cell.SkyAndWeatherFromRegion.FormKey)
             .ShouldBe((forms[RecordLink.LightingTemplate], forms[RecordLink.ImageSpace], forms[RecordLink.Music], forms[RecordLink.AcousticSpace], forms[RecordLink.EncounterZone], forms[RecordLink.SkyRegion]));
         cell.WaterHeight.ShouldBe(-12.5f);
+        cell.Flags.ShouldBe(Cell.Flag.IsInteriorCell | Cell.Flag.PublicArea);
+        records[ids.Interior].Flag(RecordFlagKind.PublicArea).ShouldBe(false);
+        records[ids.Interior].Flag(RecordFlagKind.SunlightShadows).ShouldBeNull();
     }
 
     [Fact]

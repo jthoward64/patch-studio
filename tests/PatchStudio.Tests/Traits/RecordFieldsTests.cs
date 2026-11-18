@@ -156,6 +156,30 @@ public sealed class RecordFieldsTests
         await Ui.Until(() => LinkEdits(project).Contains(new Edit(town.FormKey, new SetLink(RecordLink.ParentLocation, hold.FormKey))), "the town under the hold").ConfigureAwait(true);
     });
 
+    [Fact]
+    public Task ShowsAFlagTheCellsDifferOnAsMixedAndClickingItTurnsItOnForBoth() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var mod = game.Mod("Hamlet");
+        var hall = new Cell(mod) { EditorID = "Hall", Flags = Cell.Flag.IsInteriorCell | Cell.Flag.PublicArea };
+        var cellar = new Cell(mod) { EditorID = "Cellar", Flags = Cell.Flag.IsInteriorCell };
+        mod.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [hall, cellar] }] });
+        mod.Armors.AddNew("Filler1");
+        mod.Armors.AddNew("Filler2");
+        using var project = await Opened(game).ConfigureAwait(true);
+        project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "Cell");
+        await Ui.Until(() => project.Records.Rows.Select(r => r.Record.EditorId).Order().SequenceEqual(["Cellar", "Hall"]), "the cells to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, [.. project.Records.Rows]);
+        var record = project.Traits!.Record;
+        var publicArea = record.Flags.Single(f => f.Flag == RecordFlagKind.PublicArea);
+        await Ui.Until(() => record.HasFlags && publicArea is { Applies: true, IsChecked: null }, "public area mixed").ConfigureAwait(true);
+
+        record.Flags.Single(f => f.Flag == RecordFlagKind.SunlightShadows).Applies.ShouldBeFalse();
+        publicArea.IsChecked = true;
+        await Ui.Until(() => project.Session!.Replay.Edits.Select(e => e.Edit).SequenceEqual([new Edit(cellar.FormKey, new SetRecordFlag(RecordFlagKind.PublicArea, true))]), "the cellar made public").ConfigureAwait(true);
+        await Ui.Until(() => publicArea.IsChecked == true, "public area on for both").ConfigureAwait(true);
+    });
+
     private static List<Edit> LinkEdits(ProjectViewModel project) => [.. project.Session!.Replay.Edits.Select(e => e.Edit).Where(e => e.Change is SetLink)];
 
     private static List<double> ManualWeights(ProjectViewModel project) =>

@@ -142,6 +142,27 @@ public sealed class ManualEditsTests
         ManualEdits.SetLink([armor], replay, RecordLink.Location, hold.FormKey, [Writer]).Skipped.ShouldBe(1);
     }
 
+    [Fact]
+    public void KnowsWhichFlagsTheCellsHoldAndTurningOneTheWayThePluginHasItTakesBackOnlyTheManualChange()
+    {
+        var hall = new Cell(FakeRecords.Mod) { EditorID = "ManualFlagHall", Flags = Cell.Flag.IsInteriorCell | Cell.Flag.PublicArea };
+        var cellar = new Cell(FakeRecords.Mod) { EditorID = "ManualFlagCellar", Flags = Cell.Flag.IsInteriorCell };
+        var cells = new[] { hall, cellar }.Select(c => new PatchStudio.Core.Records.RecordContext(c, "Cell", c.FormKey.ModKey, _ => null)).ToArray();
+        var armor = FakeRecords.Armor("ManualFlagArmor", "Cuirass");
+        var closed = new Edit(hall.FormKey, new SetRecordFlag(RecordFlagKind.PublicArea, false));
+        var replay = ProjectReplay.Replay([new AddRule(closed)], PatcherSessions.Open([], null!), k => k == hall.FormKey ? cells[0] : k == cellar.FormKey ? cells[1] : armor);
+
+        var state = ManualEdits.State([.. cells, armor], replay, GameRelease.SkyrimSE);
+        var open = ManualEdits.SetRecordFlag(cells, replay, RecordFlagKind.PublicArea, true, [Writer]);
+
+        state.Flags[RecordFlagKind.PublicArea].ShouldBe([false]);
+        state.Flags[RecordFlagKind.ShowSky].ShouldBe([false]);
+        state.Flags.ContainsKey(RecordFlagKind.SunlightShadows).ShouldBeFalse();
+        ManualEdits.State([cells[1], armor], ProjectReplay.Replay([], PatcherSessions.Open([], null!), _ => armor), GameRelease.SkyrimSE).Flags.Count.ShouldBe(7);
+        open.Actions.ShouldBe([new RemoveRule(closed), new AddRule(new Edit(cellar.FormKey, new SetRecordFlag(RecordFlagKind.PublicArea, true)))]);
+        ManualEdits.SetRecordFlag([armor], replay, RecordFlagKind.PublicArea, true, [Writer]).Actions.ShouldBeEmpty();
+    }
+
     // made after its slots are set, as a record context reads them once
     private static PatchStudio.Core.Records.RecordContext Slotted(string editorId, params int[] slots)
     {

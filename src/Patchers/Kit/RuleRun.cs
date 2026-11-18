@@ -15,6 +15,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     private readonly Dictionary<KeywordRef, RuleSource> _keywords = [with(capacity: 16)];
     private readonly Dictionary<RecordField, RuleSource> _fields = [];
     private readonly Dictionary<RecordLink, RuleSource> _links = [];
+    private readonly Dictionary<RecordFlagKind, RuleSource> _flags = [];
     private readonly Dictionary<int, RuleSource> _slots = [];
     private readonly List<RuntimeEdit> _listed = [];
     private RuleSource? _name;
@@ -63,6 +64,9 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                 case SetLink set:
                     _links[set.Link] = source;
                     break;
+                case SetRecordFlag set:
+                    _flags[set.Flag] = source;
+                    break;
                 case AddBipedSlot add:
                     _slots[add.Slot] = source;
                     break;
@@ -104,6 +108,10 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         foreach (var (link, value) in Current.ChangedLinks.Where(l => l.Value != record.Link(l.Key)))
         {
             yield return Make(new SetLink(link, value), _links[link]);
+        }
+        foreach (var (flag, on) in Current.ChangedFlags.Where(f => f.Value != record.Flag(f.Key)))
+        {
+            yield return Make(new SetRecordFlag(flag, on), _flags[flag]);
         }
         if (Current.BipedSlots is { } slots && record.BipedSlots is { } slotsBefore)
         {

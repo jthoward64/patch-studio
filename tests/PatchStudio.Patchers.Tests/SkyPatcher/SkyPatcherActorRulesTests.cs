@@ -192,6 +192,24 @@ public sealed class SkyPatcherActorRulesTests
     }
 
     [Fact]
+    public void CellFlagsAreSetThenRemovedByNameIgnoringCaseWithInteriorAndUnknownNamesDoingNothing()
+    {
+        var hall = new Cell(_master) { EditorID = "FlagHall", Flags = Cell.Flag.IsInteriorCell | Cell.Flag.ShowSky };
+        var yard = new Cell(_master) { EditorID = "FlagYard", Flags = Cell.Flag.IsInteriorCell };
+        _master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [hall, yard] }] });
+        _modlist.Files[$"{Root}/cell/flags.ini"] = string.Join('\n',
+            $"filterByCells={Pipe(hall)}:setCellFlags=PublicArea, isinteriorcell, bogus, HasTempData:removeCellFlags=showsky",
+            $"filterByCells={Pipe(yard)}:setCellFlags=publicarea:removeCellFlags=publicarea,isinteriorcell");
+
+        var layer = Layer();
+
+        IReadOnlyList<Change> Of(Cell cell) => [.. layer.ExpandDeclared(_modlist.Context(cell)).Select(e => e.Change)];
+        Of(hall).ShouldBe([new SetRecordFlag(RecordFlagKind.PublicArea, true), new SetRecordFlag(RecordFlagKind.ShowSky, false)], ignoreOrder: true);
+        Of(yard).ShouldBeEmpty();
+        layer.Problems.ShouldContain(p => p.Contains("setCellFlags", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void LocationsTakeAParentLocationAsSkyPatcherResolvesIt()
     {
         var hold = _master.Locations.AddNew("Hold");

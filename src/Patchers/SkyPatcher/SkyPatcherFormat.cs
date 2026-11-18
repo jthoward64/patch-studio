@@ -36,6 +36,7 @@ internal static class SkyPatcherFormat
         // which cells the folder's form array holds at kDataLoaded is not determinable from source, so only interiors are written
         ["Cell"] = new("cell", "filterByCells", "iEnableCellPatching",
             Fields: Fields(("waterHeight", RecordField.WaterHeight)),
+            Flags: SkyPatcherCellFlags.Keys,
             Links: new Dictionary<RecordLink, LinkKey>
             {
                 [RecordLink.Location] = new("location"),

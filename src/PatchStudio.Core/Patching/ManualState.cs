@@ -12,6 +12,7 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Suffixes">The tag their manual Edits put after the name; null where they put none.</param>
 /// <param name="Fields">Each field's values among the records that have it; a field none of them has is left out.</param>
 /// <param name="Links">Each link's forms among the records that have it, null for empty; a link none of them has is left out.</param>
+/// <param name="Flags">Each flag's states among the records that have it; a flag none of them has is left out.</param>
 /// <param name="Slots">Every biped slot, with how many of the records that take biped slots hold it.</param>
 /// <param name="SlotRecords">How many of the records take biped slots.</param>
 public sealed record ManualState(
@@ -20,11 +21,13 @@ public sealed record ManualState(
     IReadOnlySet<string?> Suffixes,
     IReadOnlyDictionary<RecordField, IReadOnlySet<double>> Fields,
     IReadOnlyDictionary<RecordLink, IReadOnlySet<FormKey?>> Links,
+    IReadOnlyDictionary<RecordFlagKind, IReadOnlySet<bool>> Flags,
     IReadOnlyList<SlotHolding> Slots,
     int SlotRecords)
 {
     public static ManualState None { get; } =
-        new(new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>(), new Dictionary<RecordLink, IReadOnlySet<FormKey?>>(), [], 0);
+        new(new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>(), new Dictionary<RecordLink, IReadOnlySet<FormKey?>>(),
+            new Dictionary<RecordFlagKind, IReadOnlySet<bool>>(), [], 0);
 }
 
 /// <param name="Slot">The slot's number, 30 to 61.</param>

@@ -19,6 +19,9 @@ internal interface IRecordReader
     /// <summary>Whether the record type has the link.</summary>
     bool HasLink(IMajorRecordGetter record, RecordLink link);
 
+    /// <summary>Whether a flag is on; null where the record type has no such flag.</summary>
+    bool? Flag(IMajorRecordGetter record, RecordFlagKind flag);
+
     /// <summary>A trait as <see cref="Contract.IRecordContext.Trait"/> gives it; null where the record has no such trait.</summary>
     string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait);
 

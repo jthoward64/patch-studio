@@ -20,6 +20,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         AddToField add => mutator.CanSet(target.Record, add.Field),
         MultiplyField multiply => mutator.CanSet(target.Record, multiply.Field),
         SetLink set => mutator.CanSetLink(target.Record, set.Link),
+        SetRecordFlag set => mutator.CanSetFlag(target.Record, set.Flag),
         DistributeItem => mutator.CanDistributeTo(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
@@ -88,6 +89,10 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         foreach (var (link, value) in effective.Links)
         {
             mutator.SetLink(record, link, value);
+        }
+        foreach (var (flag, on) in effective.Flags)
+        {
+            mutator.SetFlag(record, flag, on);
         }
         foreach (var edit in edits)
         {

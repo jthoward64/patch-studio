@@ -112,6 +112,17 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         }
     }
 
+    public bool CanSetFlag(IMajorRecordGetter record, RecordFlagKind flag) => record is ICellGetter && Enum.TryParse<Cell.Flag>(flag.ToString(), out _);
+
+    public void SetFlag(IMajorRecord record, RecordFlagKind flag, bool on)
+    {
+        if (record is not ICell cell || !Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit))
+        {
+            throw new ArgumentException($"{record.GetType().Name} has no {flag}", nameof(flag));
+        }
+        cell.Flags = on ? cell.Flags | bit : cell.Flags & ~bit;
+    }
+
     public bool CanSetLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
         (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) => true,

@@ -53,9 +53,23 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
             Link(RecordLink.ParentLocation, Strings.EditParentLocation),
             Link(RecordLink.Ammo, Strings.EditAmmo),
         ];
+        Flags =
+        [
+            Flag(RecordFlagKind.HasWater, Strings.FlagHasWater),
+            Flag(RecordFlagKind.CantTravelFromHere, Strings.FlagCantTravelFromHere),
+            Flag(RecordFlagKind.NoLodWater, Strings.FlagNoLodWater),
+            Flag(RecordFlagKind.PublicArea, Strings.FlagPublicArea),
+            Flag(RecordFlagKind.HandChanged, Strings.FlagHandChanged),
+            Flag(RecordFlagKind.ShowSky, Strings.FlagShowSky),
+            Flag(RecordFlagKind.UseSkyLighting, Strings.FlagUseSkyLighting),
+            Flag(RecordFlagKind.HiddenFromInteriorCellList, Strings.FlagHiddenFromInteriorCellList),
+            Flag(RecordFlagKind.SunlightShadows, Strings.FlagSunlightShadows),
+            Flag(RecordFlagKind.DistantLodOnly, Strings.FlagDistantLodOnly),
+            Flag(RecordFlagKind.PlayerFollowersCannotTravelHere, Strings.FlagPlayerFollowersCannotTravelHere),
+        ];
         Slots = new RecordSlotsViewModel(SetSlotAsync);
         Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasSelection));
-        Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
+        Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
             .Subscribe(e => Message = e.Message);
     }
 
@@ -73,6 +87,16 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
 
     /// <summary>A cell's location and other forms, a location's parent and a weapon's ammunition.</summary>
     public IReadOnlyList<RecordLinkViewModel> Links { get; }
+
+    /// <summary>A cell's flags.</summary>
+    public IReadOnlyList<RecordFlagViewModel> Flags { get; }
+
+    /// <summary>Whether any selected record has a flag.</summary>
+    public bool HasFlags
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     public RecordSlotsViewModel Slots { get; }
 
@@ -101,6 +125,11 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
         {
             link.Show(state.Links.GetValueOrDefault(link.Link), targets.GetValueOrDefault(link.Link) ?? []);
         }
+        foreach (var flag in Flags)
+        {
+            flag.Show(state.Flags.GetValueOrDefault(flag.Flag));
+        }
+        HasFlags = Flags.Any(f => f.Applies);
         Slots.Show(state);
         foreach (var (kind, field) in _numbers)
         {
@@ -127,6 +156,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
         _numbers.Add((kind, field));
         return field;
     }
+
+    private RecordFlagViewModel Flag(RecordFlagKind flag, string label) =>
+        new(flag, label, on => ChangeAsync((r, p, w) => ManualEdits.SetRecordFlag(r, p, flag, on, w)));
 
     private RecordLinkViewModel Link(RecordLink link, string label) =>
         new(link, label, form => ChangeAsync((r, p, w) => ManualEdits.SetLink(r, p, link, form, w)));

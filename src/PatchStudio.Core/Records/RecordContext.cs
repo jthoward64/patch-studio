@@ -39,6 +39,8 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public FormKey? Link(RecordLink link) => RecordReaders.Of(record).Link(record, link);
 
+    public bool? Flag(RecordFlagKind flag) => RecordReaders.Of(record).Flag(record, flag);
+
     public string? Trait(RecordTrait trait) => RecordReaders.Of(record).Trait(record, trait);
 
     public IReadOnlySet<FormKey>? EffectKeywords => _effectKeywords.Value;

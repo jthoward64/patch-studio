@@ -54,6 +54,10 @@ internal sealed class Fallout4RecordReader : IRecordReader
         _ => null,
     };
 
+    // a flag is a cell's when Mutagen's cell flags name it
+    public bool? Flag(IMajorRecordGetter record, RecordFlagKind flag) =>
+        record is ICellGetter cell && Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit) ? cell.Flags.HasFlag(bit) : null;
+
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
         (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IWeaponGetter, RecordLink.Ammo) => true,

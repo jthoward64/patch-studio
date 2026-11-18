@@ -24,6 +24,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         AddToFormList => type.FormList,
         AddBipedSlot or RemoveBipedSlot => type.BipedSlots,
         SetLink link => type.Links?.GetValueOrDefault(link.Link) is { } key && (link.Value is { } form ? modlist.IsActive(form.ModKey) : key.Empties),
+        SetRecordFlag flag => type.Flags?.Names.ContainsKey(flag.Flag) ?? false,
         _ => false,
     };
 
@@ -86,6 +87,11 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         foreach (var (link, value) in effective.Links)
         {
             parts.Add($"{type.Links![link].Key}={(value is { } form ? FormRefs.Pipe(form) : "null")}");
+        }
+        if (type.Flags is { } flags)
+        {
+            AddList(parts, flags.Set, effective.Flags.Where(f => f.Value).Select(f => flags.Names[f.Key]));
+            AddList(parts, flags.Remove, effective.Flags.Where(f => !f.Value).Select(f => flags.Names[f.Key]));
         }
         var items = edits.Select(e => e.Change).OfType<DistributeItem>().ToList();
         AddList(parts, type.Distribution switch

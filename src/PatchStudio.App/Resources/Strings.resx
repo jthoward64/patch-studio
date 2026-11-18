@@ -384,6 +384,9 @@
   <data name="ExportKindSetField" xml:space="preserve">
     <value>Values</value>
   </data>
+  <data name="ExportKindSetRecordFlag" xml:space="preserve">
+    <value>Flags</value>
+  </data>
   <data name="ExportKindSetLink" xml:space="preserve">
     <value>Links</value>
   </data>
@@ -473,6 +476,42 @@
   </data>
   <data name="EditWaterHeight" xml:space="preserve">
     <value>Water height</value>
+  </data>
+  <data name="FlagHasWater" xml:space="preserve">
+    <value>Has water</value>
+  </data>
+  <data name="FlagCantTravelFromHere" xml:space="preserve">
+    <value>Can't fast travel from here</value>
+  </data>
+  <data name="FlagNoLodWater" xml:space="preserve">
+    <value>No distant water</value>
+  </data>
+  <data name="FlagPublicArea" xml:space="preserve">
+    <value>Public area</value>
+  </data>
+  <data name="FlagHandChanged" xml:space="preserve">
+    <value>Hand changed</value>
+  </data>
+  <data name="FlagShowSky" xml:space="preserve">
+    <value>Show sky</value>
+  </data>
+  <data name="FlagUseSkyLighting" xml:space="preserve">
+    <value>Use sky lighting</value>
+  </data>
+  <data name="FlagHiddenFromInteriorCellList" xml:space="preserve">
+    <value>Hidden from the interior cell list</value>
+  </data>
+  <data name="FlagSunlightShadows" xml:space="preserve">
+    <value>Sunlight shadows</value>
+  </data>
+  <data name="FlagDistantLodOnly" xml:space="preserve">
+    <value>Distant LOD only</value>
+  </data>
+  <data name="FlagPlayerFollowersCannotTravelHere" xml:space="preserve">
+    <value>Followers can't travel here</value>
+  </data>
+  <data name="EditFlags" xml:space="preserve">
+    <value>Flags</value>
   </data>
   <data name="EditLinkNone" xml:space="preserve">
     <value>None</value>

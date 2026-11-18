@@ -28,6 +28,9 @@ public static class Collisions
         var links = list.Where(e => e.Edit.Change is SetLink).GroupBy(e => (e.Edit.Target, ((SetLink)e.Edit.Change).Link))
             .Where(g => g.Select(e => ((SetLink)e.Edit.Change).Value).Distinct().Count() > 1)
             .Select(g => new Collision([.. g], "linked to different records"));
-        return [.. keyword, .. slots, .. names, .. fields, .. links];
+        var flags = list.Where(e => e.Edit.Change is SetRecordFlag).GroupBy(e => (e.Edit.Target, ((SetRecordFlag)e.Edit.Change).Flag))
+            .Where(g => g.Select(e => ((SetRecordFlag)e.Edit.Change).On).Distinct().Count() > 1)
+            .Select(g => new Collision([.. g], "flag turned both on and off"));
+        return [.. keyword, .. slots, .. names, .. fields, .. links, .. flags];
     }
 }

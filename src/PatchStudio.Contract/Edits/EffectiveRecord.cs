@@ -16,6 +16,9 @@ public sealed record EffectiveRecord(
     /// <summary>The links Edits set, with their last forms; null where one empties the link.</summary>
     public IReadOnlyDictionary<RecordLink, FormKey?> Links { get; init; } = new Dictionary<RecordLink, FormKey?>();
 
+    /// <summary>The flags Edits set, with their last states.</summary>
+    public IReadOnlyDictionary<RecordFlagKind, bool> Flags { get; init; } = new Dictionary<RecordFlagKind, bool>();
+
     /// <summary>Applies the Edits that target the record, in order.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
     /// <param name="edits">Edits targeting the record, in order; later ones win.</param>

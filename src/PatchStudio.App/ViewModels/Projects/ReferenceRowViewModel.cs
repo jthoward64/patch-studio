@@ -9,7 +9,8 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Reference">The reference as the load order leaves it.</param>
 /// <param name="Base">The base object's name or editor ID.</param>
 /// <param name="Cell">The cell's editor ID, or its FormKey.</param>
-internal sealed record ReferenceRowViewModel(IndexedReference Reference, string Base, string Cell)
+/// <param name="RuntimeBase">The base a runtime framework swaps it to in game, by name or editor ID; empty when none does.</param>
+internal sealed record ReferenceRowViewModel(IndexedReference Reference, string Base, string Cell, string RuntimeBase = "")
 {
     public string FormKey => Reference.Reference.ToString();
 

@@ -1011,6 +1011,9 @@
   <data name="ReferencesColumnBase" xml:space="preserve">
     <value>Base object</value>
   </data>
+  <data name="ReferencesColumnRuntimeBase" xml:space="preserve">
+    <value>Base in game</value>
+  </data>
   <data name="ReferencesColumnCell" xml:space="preserve">
     <value>Cell</value>
   </data>

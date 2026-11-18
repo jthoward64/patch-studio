@@ -425,8 +425,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return await Task.Run(() =>
         {
             var cells = session.Records.Catalog(session.Records.Kinds.Single(k => k.Name == "Cell"));
-            return (IReadOnlyList<ReferenceRowViewModel>)[.. references.Select(r =>
-                new ReferenceRowViewModel(r, bases.GetValueOrDefault(r.Base) ?? r.Base.ToString(), cells.Find(r.Cell)?.EditorId ?? r.Cell.ToString()))];
+            // the base the last runtime framework to swap it gives each reference, such as Base Object Swapper
+            var swapped = references.GroupBy(r => r.Kind)
+                .SelectMany(g => session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == g.Key), g.Select(r => r.Summary)))
+                .Select(c => (c.FormKey, Base: session.Baseline(c).Select(e => e.Edit.Change).OfType<Contract.Edits.SetLink>()
+                    .LastOrDefault(s => s.Link == Contract.Edits.RecordLink.BaseObject)?.Value))
+                .Where(c => c.Base is not null)
+                .ToDictionary(c => c.FormKey, c => c.Base!.Value);
+            var names = session.Records.Resolve(swapped.Values.Distinct(), [])
+                .ToDictionary(r => r.Key, r => (r.Value.Record as Mutagen.Bethesda.Plugins.Aspects.INamedGetter)?.Name ?? r.Value.Record.EditorID ?? r.Key.ToString());
+            return (IReadOnlyList<ReferenceRowViewModel>)[.. references.Select(r => new ReferenceRowViewModel(
+                r, bases.GetValueOrDefault(r.Base) ?? r.Base.ToString(), cells.Find(r.Cell)?.EditorId ?? r.Cell.ToString(),
+                swapped.TryGetValue(r.Reference, out var runtime) ? names.GetValueOrDefault(runtime) ?? runtime.ToString() : ""))];
         }).ConfigureAwait(false);
     }
 

@@ -25,6 +25,8 @@ internal static class SlaRules
     // back from the calf: a long cape hangs well behind it
     private static readonly CoverageCheck BehindCalf = new(new BodyPoint(BodyRegion.LeftCalf, 0.3f), new Aim(180), new Cone(10, 20), MaxDistance: 30);
 
+    private static readonly CoverageTerm[] Cape = [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 1, double.PositiveInfinity), Open("belly front", BellyFront, 0.3, Any)];
+
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         .. Both("SLA_ArmorPartTop", sex => Front(sex, Any)),
@@ -37,7 +39,7 @@ internal static class SlaRules
         .. EitherLeg("SLA_FullSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0.75, 1)]),
         .. EitherLeg("SLA_MiniSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0.1, 0.4)]),
         .. EitherLeg("SLA_MicroSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0, 0.05)]),
-        .. Both("SLA_ShowgirlSkirt", sex => [Covered("pelvis back", Seat, 0.8, Any), Open("genitals", Genitals(sex), 0.25, Any)]),
+        .. Both("SLA_ShowgirlSkirt", sex => [Covered("pelvis back", Seat, 0.8, Any), Open("genitals", Genitals(sex), 0.25, Any), Open("upper back, hanging", ChestBack, 0.5, HangingCloth)]),
         .. Both("SLA_PelvicCurtain", sex => [.. Hangs("genitals", Genitals(sex)), Open("between thighs", BetweenThighs, 0.3, Any)]),
         .. EitherLeg("SLA_PantiesNormal", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any)]),
         .. Thong(Any).SelectMany(back => EitherLeg("SLA_ThongT", (sex, leg) => [.. Panty(sex, leg, Any), .. back])),
@@ -58,8 +60,9 @@ internal static class SlaRules
         Female("SLA_KillerHeels", [.. HeelsByShape(Heeled, double.PositiveInfinity), Under("ankle", Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = [HeelsByFramework(Heeled, double.PositiveInfinity)] },
         Female("SLA_KillerHeels", [HeelsByFramework(Heeled, double.PositiveInfinity), Under("ankle", Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = HeelsByShape(Heeled, double.PositiveInfinity) },
         // capes hang off the back, past the calves or only to the waist
-        .. Both("SLA_ArmorCapeFull", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 1, double.PositiveInfinity), Covered("behind the calf", BehindCalf, 0.6, Any)]),
-        .. Both("SLA_ArmorCapeMini", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 1, double.PositiveInfinity), Open("behind the calf", BehindCalf, 0.2, Any)]),
+        // a cape hangs down the back and leaves the front open, as a robe does not
+        .. Both("SLA_ArmorCapeFull", _ => [.. Cape, Covered("behind the calf", BehindCalf, 0.6, Any)]),
+        .. Both("SLA_ArmorCapeMini", _ => [.. Cape, Open("behind the calf", BehindCalf, 0.2, Any)]),
         // body outfits, one to a piece: how much of the body, how tight, how see-through
         // as SexLab Aroused names them: Sexy, form-fitting but not revealing; Naked, showing too much to be clothed; Slooty,
         // revealing without a bikini's cut

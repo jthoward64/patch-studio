@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Patchers.Kit;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.OutfitKeywords;
@@ -103,6 +104,21 @@ public sealed class OutfitKeywordsPatcherTests
         suggested.ShouldAllBe(s => s.Clash == null);
         Suggested(new DismissSuggestion("outfit:suggest", "outfit:AND_Bra", [bikini.FormKey])).Select(s => s.Trait.QualifiedName)
             .ShouldNotContain("outfit:CoveredNipples");
+    }
+
+    [Theory]
+    [InlineData(0.01, true)]
+    [InlineData(0.2, false)]
+    public void JewelleryRulesPassOverAnItemKeyedAsANecklaceThatCoversMoreOfTheBodyThanJewellery(double body, bool ignored)
+    {
+        var skyrim = Plugin("Skyrim.esm", (0x10CD0A, "ClothingNecklace"));
+        _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, 0x838), SkyrimRelease.SkyrimSE) { EditorID = "AND_Ignore" });
+        var item = _armors.Armors.AddNew("Item");
+        item.Keywords = [skyrim.Keywords.Single().ToLink()];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, skyrim, _update, _andd, _caekd, _armors) { Coverage = new FakeCoverage { [BodyChecks.Body] = body } };
+        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "suggest");
+
+        recipe.TraitsFor(modlist.Context(item)).Contains("outfit:AND_Ignore").ShouldBe(ignored);
     }
 
     private TestModlist Modlist() => new(GameRelease.SkyrimSE, _update, _andd, _caekd, _armors);

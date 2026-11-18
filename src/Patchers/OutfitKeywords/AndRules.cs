@@ -29,16 +29,16 @@ internal static class AndRules
         // thong-like pants: the front and the tops of the thighs, not the rear
         .. Layer("AND_Hotpants", "AND_Hotpants_Male", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), Open("buttocks", Buttocks, 0.35, c), Covered("left high thigh", Leg.Left.AroundThigh(0.1f), 0.5, c), Covered("right high thigh", Leg.Right.AroundThigh(0.1f), 0.5, c)], Genitals),
         // cloth behind, none in front
-        .. Layer("AND_ShowgirlSkirt", "AND_HimboSkirt", (sex, c) => [Covered("pelvis back", Rear, 0.8, c), Open("genitals", Genitals(sex), 0.25, c)], _ => Rear),
+        .. Layer("AND_ShowgirlSkirt", "AND_HimboSkirt", (sex, c) => [Covered("pelvis back", Rear, 0.8, c), Open("genitals", Genitals(sex), 0.25, c), Open("upper back, hanging", ChestBack, 0.5, HangingCloth)], _ => Rear),
         // the crotch, then how much of the buttocks, a strip across them, or nothing behind or at the hips
         .. Layer("AND_Underwear", "AND_Underwear_Male", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), FullBack(c), .. HighThighsBare(c), Open("body", Body, UnderwearBody, c)], Genitals, noCover: true),
         .. Enumerable.Range(0, Thong().Count).SelectMany(form => Layer("AND_Thong", "AND_Thong_Male", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), .. Thong(c)[form], Open("body", Body, UnderwearBody, c)], Genitals, noCover: true)),
         .. Layer("AND_CString", "AND_BananaHammock", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), .. CStringBack(c), .. sex == MaleFemaleGender.Female ? [Open("left hip", LeftHip, 0.1, c), Open("right hip", RightHip, 0.1, c)] : Array.Empty<CoverageTerm>(), Open("body", Body, UnderwearBody, c)], Genitals),
         // worn but covering nothing: a frame round the breasts, a top that leaves them out, a bottom open at crotch and rear, crotchless panties
         .. ForEach("AND_Bra_NoCover", "AND_Bra_NoCover_Male", sex => [BreastsBare(sex, 0.1, Any), Within(new CoverageShare("chest back", ChestBack, Any), 0.05, 0.5), Open("body", Body, UnderwearBody, Any)]),
-        .. ForEach("AND_ArmorTop_NoCover", "AND_ArmorTop_NoCover_Male", sex => [BreastsBare(sex, 0.2, Any), Covered("chest back", ChestBack, 0.6, Any)]),
+        .. ForEach("AND_ArmorTop_NoCover", "AND_ArmorTop_NoCover_Male", sex => [BreastsBare(sex, 0.2, Any), Covered("chest back, close", ChestBack, 0.6, CloseCloth)]),
         .. ForEach("AND_ArmorBottom_NoCover", "AND_ArmorBottom_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.8, Any), Covered("right hip", RightHip, 0.8, Any), Open("genitals", Genitals(sex), 0.1, Any), Open("rear", ButtLowerHalf, 0.1, Any)]),
-        .. ForEach("AND_Underwear_NoCover", "AND_Underwear_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.3, Any), Covered("right hip", RightHip, 0.3, Any), Open("genitals", Genitals(sex), 0.1, Any), FullBack(Any), .. HighThighsBare(Any), Open("body", Body, UnderwearBody, Any)]),
+        .. ForEach("AND_Underwear_NoCover", "AND_Underwear_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.3, Any), Covered("right hip", RightHip, 0.3, Any), Open("genitals", Genitals(sex), 0.1, Any), FullBack(Any), Open("rear, hanging", ButtLowerHalfOuter, 0.5, Any), .. HighThighsBare(Any), Open("body", Body, UnderwearBody, Any)]),
         .. ForEach("AND_Thong_NoCover", "AND_Thong_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.3, Any), Covered("right hip", RightHip, 0.3, Any), Open("genitals", Genitals(sex), 0.1, Any), .. ThongBack(Any), Open("body", Body, UnderwearBody, Any)]),
         // curtains: cloth hanging over whatever is worn beneath. Panels open at a side, in front or behind; a skirt closed
         // round the thighs only while skin shows under it

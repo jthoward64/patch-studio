@@ -16,7 +16,7 @@ public sealed class AndCoverageRulesTests
 
     public AndCoverageRulesTests()
     {
-        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt"), (0x806u, "AND_ChestCurtain") })
+        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt"), (0x806u, "AND_ChestCurtain"), (0x83Bu, "AND_ArmorTop_NoCover"), (0x817u, "AND_ShowgirlSkirt") })
         {
             _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -84,6 +84,18 @@ public sealed class AndCoverageRulesTests
     [Fact]
     public void ACupClosingUnderAndRoundTheBreastIsNoChestCurtain() =>
         Suggested(new() { [BreastFronts] = 1, [BreastUndersides] = 1, [BreastOuterSides] = 1 }).ShouldNotContain("outfit:AND_ChestCurtain");
+
+    [Theory]
+    [InlineData(0.5f, true)]
+    [InlineData(7f, false)]
+    public void ATopCoveringNothingLiesOnTheBackWhereACapeHangsOffIt(float gap, bool top) =>
+        Suggested(new() { [ChestBack] = 1, Gaps = { [ChestBack] = gap } }).Contains("outfit:AND_ArmorTop_NoCover").ShouldBe(top);
+
+    [Theory]
+    [InlineData(0.5f, true)]
+    [InlineData(7f, false)]
+    public void AShowgirlSkirtHangsFromTheWaistWhereACapeHangsFromTheShoulders(float gap, bool skirt) =>
+        Suggested(new() { [Rear] = 1, [ChestBack] = 1, Gaps = { [ChestBack] = gap } }).Contains("outfit:AND_ShowgirlSkirt").ShouldBe(skirt);
 
     private List<string> Suggested(FakeCoverage coverage)
     {

@@ -2,18 +2,30 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
 /// <summary>The catalogue's suggestions for an armor, as Outfit Keyword Tagger's <c>Store::ArmorSuggestions</c> makes them.</summary>
-/// <remarks>Name rules, links from its keywords, then type rules; opposites dropped last.</remarks>
+/// <remarks>
+/// Name rules, links from its keywords, then type rules; opposites dropped last. Rules for rings, necklaces and circlets
+/// pass over an item that covers more of the body than jewellery does, such as a cape keyed as a necklace.
+/// </remarks>
 internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist)
 {
     private readonly NameWords[] _names = [.. catalog.NameRules.Select(r => new NameWords(r))];
+    // jewellery covers almost none of the body; a cape a tenth or more
+    private const double JewelleryBody = 0.03;
+
+    private static readonly ClothFilter AnyCloth = new(ClothOpacity.Any);
+
     private readonly ResolvedTypeRule[] _typeRules = [.. catalog.TypeRules.Select(r => new ResolvedTypeRule(r, Forms(r.HasAny, modlist), Forms(r.AlsoAny, modlist), Forms(r.HasAll, modlist), Forms(r.HasNone, modlist)))];
+
+    private readonly HashSet<FormKey> _jewellery = [.. Forms(["Skyrim.esm|0x10CD08", "Skyrim.esm|0x10CD09", "Skyrim.esm|0x10CD0A"], modlist)];
 
     /// <param name="record">The armor.</param>
     /// <param name="declined">Qualified Trait names the user dismissed; not offered.</param>
@@ -48,7 +60,8 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
             }
         }
         var rating = (record.Record as IArmorGetter)?.ArmorRating ?? 0;
-        foreach (var (add, reason) in TypeRules(current, rating))
+        var small = new Lazy<bool>(() => JewellerySized(record));
+        foreach (var (add, reason) in TypeRules(current, rating, small))
         {
             Add(add, reason);
         }
@@ -82,10 +95,14 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
             .SelectMany(l => (l.Set ?? l.Add ?? []).Select(k => (k, l.Reason ?? "")))
             .Where(k => k.k != editorId);
 
-    private IEnumerable<(string Keyword, string Reason)> TypeRules(IReadOnlySet<FormKey> has, float rating)
+    private IEnumerable<(string Keyword, string Reason)> TypeRules(IReadOnlySet<FormKey> has, float rating, Lazy<bool> jewellerySized)
     {
         foreach (var (rule, any, also, all, none) in _typeRules)
         {
+            if (any.Count > 0 && any.All(_jewellery.Contains) && any.Any(has.Contains) && !jewellerySized.Value)
+            {
+                continue;
+            }
             // a list asked for with no loaded keyword can never match
             if ((rule.HasAny is { Count: > 0 } && any.Count == 0) || (rule.AlsoAny is { Count: > 0 } && also.Count == 0))
             {
@@ -106,6 +123,10 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
             }
         }
     }
+
+    // as little of the body as jewellery covers; with no coverage or no women's mesh, taken as so
+    private bool JewellerySized(IRecordContext record) =>
+        modlist.Coverage?.Check(record, MaleFemaleGender.Female, [BodyChecks.Body]) is not [var body] || AnyCloth.Share(body) is not > JewelleryBody;
 
     // only keywords the load order has, as Outfit Keyword Tagger resolves them
     private static List<FormKey> Forms(IReadOnlyList<string>? references, IModlistContext modlist) =>

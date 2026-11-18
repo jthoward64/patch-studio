@@ -19,6 +19,11 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (IWeaponGetter w, RecordField.Weight) => w.Weight,
         (IWeaponGetter w, RecordField.Value) => w.Value,
         (IWeaponGetter w, RecordField.Damage) => w.BaseDamage,
+        (IWeaponGetter w, RecordField.Speed) => w.Speed,
+        (IWeaponGetter w, RecordField.Reach) => w.Reach,
+        (IWeaponGetter w, RecordField.RangeMin) => w.MinRange,
+        (IWeaponGetter w, RecordField.RangeMax) => w.MaxRange,
+        (IWeaponGetter w, RecordField.ActionPointCost) => w.ActionPointCost,
         (IAmmunitionGetter a, RecordField.Weight) => a.Weight,
         (IAmmunitionGetter a, RecordField.Value) => a.Value,
         (IAmmunitionGetter a, RecordField.Damage) => a.Damage,
@@ -38,12 +43,13 @@ internal sealed class Fallout4RecordReader : IRecordReader
     {
         (ICellGetter cell, RecordLink.Location) => cell.Location.FormKeyNullable,
         (ILocationGetter location, RecordLink.ParentLocation) => location.ParentLocation.FormKeyNullable,
+        (IWeaponGetter weapon, RecordLink.Ammo) => weapon.Ammo.FormKeyNullable,
         _ => null,
     };
 
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
-        (ICellGetter, RecordLink.Location) or (ILocationGetter, RecordLink.ParentLocation) => true,
+        (ICellGetter, RecordLink.Location) or (ILocationGetter, RecordLink.ParentLocation) or (IWeaponGetter, RecordLink.Ammo) => true,
         _ => false,
     };
 

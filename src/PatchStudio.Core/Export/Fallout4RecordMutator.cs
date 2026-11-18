@@ -14,7 +14,8 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     public bool CanSet(IMajorRecordGetter record, RecordField field) => (record, field) switch
     {
         (IArmorGetter, RecordField.Weight or RecordField.Value or RecordField.ArmorRating) => true,
-        (IWeaponGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
+        (IWeaponGetter, RecordField.Weight or RecordField.Value or RecordField.Damage or RecordField.Speed or RecordField.Reach or RecordField.RangeMin
+            or RecordField.RangeMax or RecordField.ActionPointCost) => true,
         (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
         (IIngestibleGetter or IBookGetter or IMiscItemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
         _ => false,
@@ -41,6 +42,21 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
                 break;
             case (IWeapon weapon, RecordField.Damage):
                 weapon.BaseDamage = (ushort)value;
+                break;
+            case (IWeapon weapon, RecordField.Speed):
+                weapon.Speed = (float)value;
+                break;
+            case (IWeapon weapon, RecordField.Reach):
+                weapon.Reach = (float)value;
+                break;
+            case (IWeapon weapon, RecordField.RangeMin):
+                weapon.MinRange = (float)value;
+                break;
+            case (IWeapon weapon, RecordField.RangeMax):
+                weapon.MaxRange = (float)value;
+                break;
+            case (IWeapon weapon, RecordField.ActionPointCost):
+                weapon.ActionPointCost = (float)value;
                 break;
             case (IAmmunition ammo, RecordField.Weight):
                 ammo.Weight = (float)value;
@@ -84,6 +100,7 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     {
         (ICellGetter, RecordLink.Location) => true,
         (ILocationGetter, RecordLink.ParentLocation) => true,
+        (IWeaponGetter, RecordLink.Ammo) => true,
         _ => false,
     };
 
@@ -96,6 +113,9 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
                 break;
             case (ILocation location, RecordLink.ParentLocation):
                 location.ParentLocation.SetTo(value);
+                break;
+            case (IWeapon weapon, RecordLink.Ammo):
+                weapon.Ammo.SetTo(value);
                 break;
             default:
                 throw new ArgumentException($"{record.GetType().Name} has no {link}", nameof(link));

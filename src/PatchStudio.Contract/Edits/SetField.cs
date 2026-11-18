@@ -17,6 +17,27 @@ public enum RecordField
 
     /// <summary>A weapon's base damage.</summary>
     Damage,
+
+    /// <summary>A weapon's attack speed multiplier.</summary>
+    Speed,
+
+    /// <summary>A weapon's reach multiplier.</summary>
+    Reach,
+
+    /// <summary>A weapon's critical hit damage.</summary>
+    CritDamage,
+
+    /// <summary>A weapon's stagger.</summary>
+    Stagger,
+
+    /// <summary>A ranged weapon's minimum range.</summary>
+    RangeMin,
+
+    /// <summary>A ranged weapon's maximum range.</summary>
+    RangeMax,
+
+    /// <summary>A Fallout 4 weapon's action point cost.</summary>
+    ActionPointCost,
 }
 
 /// <summary>Sets a numeric field.</summary>

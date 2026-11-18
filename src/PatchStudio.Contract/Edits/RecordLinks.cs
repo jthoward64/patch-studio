@@ -10,6 +10,7 @@ public static class RecordLinks
     public static string Takes(RecordLink link) => link switch
     {
         RecordLink.Location or RecordLink.ParentLocation => "Location",
+        RecordLink.Ammo => "Ammunition",
         _ => throw new ArgumentOutOfRangeException(nameof(link), link, null),
     };
 }

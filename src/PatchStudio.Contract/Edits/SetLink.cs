@@ -13,6 +13,9 @@ public enum RecordLink
 
     /// <summary>A location's parent location.</summary>
     ParentLocation,
+
+    /// <summary>A Fallout 4 weapon's ammunition.</summary>
+    Ammo,
 }
 
 /// <summary>Sets a field holding one form.</summary>

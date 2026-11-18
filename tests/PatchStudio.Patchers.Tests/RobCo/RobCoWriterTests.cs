@@ -69,6 +69,38 @@ public sealed class RobCoWriterTests
     }
 
     [Fact]
+    public void WritesAWeaponsRangesActionPointCostAndAmmunitionAsRobCoReadsThemBack()
+    {
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var shells = master.Ammunitions.AddNew("Shells");
+        var shotgun = master.Weapons.AddNew("Shotgun");
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+        modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableWeaponPatching=1\n";
+        var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
+        var records = new[] { modlist.Context(shotgun) }.ToDictionary(r => r.FormKey);
+        Edit[] edits =
+        [
+            new Edit(shotgun.FormKey, new SetField(RecordField.RangeMin, 64)),
+            new Edit(shotgun.FormKey, new SetField(RecordField.RangeMax, 512)),
+            new Edit(shotgun.FormKey, new SetField(RecordField.ActionPointCost, 25.5)),
+            new Edit(shotgun.FormKey, new SetLink(RecordLink.Ammo, shells.FormKey)),
+        ];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new Edit(shotgun.FormKey, new SetLink(RecordLink.Ammo, null)), records[shotgun.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(shotgun.FormKey, new SetField(RecordField.Speed, 2)), records[shotgun.FormKey]).ShouldBeFalse();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Guns", "Guns", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = "F4SE/Plugins/RobCo_Patcher/weapon/Guns/Fallout4.esm.ini";
+        var line = output.Lines(File).Skip(1).ShouldHaveSingleItem();
+        line.ShouldContain($"setNewAmmo=Fallout4.esm|{shells.FormKey.ID:X}");
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(records[shotgun.FormKey]).Select(e => e.Change)
+            .ShouldBe(edits.Select(e => e.Change), ignoreOrder: true);
+    }
+
+    [Fact]
     public void WritesTheSlotsAnArmorGainsAndLoses()
     {
         var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);

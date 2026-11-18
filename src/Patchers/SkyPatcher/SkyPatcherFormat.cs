@@ -12,7 +12,8 @@ internal static class SkyPatcherFormat
     private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
     {
         ["Armor"] = Item("armor", "filterByArmors", "Armor", ("damageResist", RecordField.ArmorRating)) with { BipedSlots = true },
-        ["Weapon"] = Item("weapon", "filterByWeapons", "Weapon", ("attackDamage", RecordField.Damage)),
+        ["Weapon"] = Item("weapon", "filterByWeapons", "Weapon", ("attackDamage", RecordField.Damage), ("critDamage", RecordField.CritDamage), ("speed", RecordField.Speed),
+            ("reach", RecordField.Reach), ("rangeMin", RecordField.RangeMin), ("rangeMax", RecordField.RangeMax), ("stagger", RecordField.Stagger)),
         ["Ammunition"] = new("ammo", "filterByAmmos", "iEnableAmmoPatching", true, false, true,
             Fields(("weight", RecordField.Weight), ("value", RecordField.Value), ("attackDamage", RecordField.Damage))),
         ["Book"] = Item("book", "filterByBooks", "Book"),
@@ -22,7 +23,7 @@ internal static class SkyPatcherFormat
         ["SoulGem"] = Item("soulGem", "filterBySoulGems", "SoulGem"),
         ["Scroll"] = Item("scroll", "filterByScrolls", "Scroll"),
         ["Location"] = new("location", "filterByLocations", "iEnableLocationPatching", true, true, true,
-            Links: new Dictionary<RecordLink, string> { [RecordLink.ParentLocation] = "parentLocation" }),
+            Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.ParentLocation] = new("parentLocation") }),
         ["MagicEffect"] = new("magicEffect", "filterByMgefs", "iEnableMagicEffectPatching", true, true, true),
         ["Spell"] = new("spell", "filterBySpells", "iEnableSpellPatching", true, true, true),
         ["ObjectEffect"] = new("enchantment", "filterByEnchs", "iEnableEnchantmentPatching", true, true, true),
@@ -34,7 +35,7 @@ internal static class SkyPatcherFormat
         ["FormList"] = new("formList", "filterByFormLists", "iEnableFormListPatching", FormList: true),
         // which cells the folder's form array holds at kDataLoaded is not determinable from source, so only interiors are written
         ["Cell"] = new("cell", "filterByCells", "iEnableCellPatching",
-            Links: new Dictionary<RecordLink, string> { [RecordLink.Location] = "location" }, Reaches: c => c.Trait(Contract.RecordTrait.InteriorCell) == "true"),
+            Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.Location] = new("location") }, Reaches: c => c.Trait(Contract.RecordTrait.InteriorCell) == "true"),
     };
 
     // a name cannot hold the tilde that ends it, the colon that splits clauses, or " ;" that starts a comment

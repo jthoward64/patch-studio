@@ -168,6 +168,28 @@ public sealed class SkyPatcherRulesTests
     }
 
     [Fact]
+    public void WeaponStatsReadInWeaponCppsOrderWithCriticalDamageClampedLikeAttackDamage()
+    {
+        var sword = _master.Weapons.AddNew("StatSword");
+        var axe = _master.Weapons.AddNew("StatAxe");
+        _modlist.Files[$"{Root}/weapon/stats.ini"] = $"""
+            filterByWeapons={Pipe(sword)}:speedMult=2:speed=1.5:reach=0.75:rangeMin=100:rangeMax=500:stagger=0.5:critDamage=70000.5
+            filterByWeapons={Pipe(axe)}:critDamage=-4:critDamageToAdd=6:critPercentMult=2
+            """;
+
+        Changes(sword).ShouldBe(
+        [
+            new SetField(RecordField.CritDamage, ushort.MaxValue),
+            new SetField(RecordField.Speed, 3),
+            new SetField(RecordField.Reach, 0.75),
+            new SetField(RecordField.RangeMin, 100),
+            new SetField(RecordField.RangeMax, 500),
+            new SetField(RecordField.Stagger, 0.5),
+        ], ignoreOrder: true);
+        Changes(axe).ShouldBe([new SetField(RecordField.CritDamage, 6)]);
+    }
+
+    [Fact]
     public void ListsFormListsAndContainersAreReadAndUndecidedSelectionsSaySo()
     {
         var ring = _master.Armors.AddNew("Ring");

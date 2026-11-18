@@ -429,6 +429,30 @@
   <data name="EditParentLocation" xml:space="preserve">
     <value>Parent location</value>
   </data>
+  <data name="EditCritDamage" xml:space="preserve">
+    <value>Critical damage</value>
+  </data>
+  <data name="EditSpeed" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="EditReach" xml:space="preserve">
+    <value>Reach</value>
+  </data>
+  <data name="EditStagger" xml:space="preserve">
+    <value>Stagger</value>
+  </data>
+  <data name="EditRangeMin" xml:space="preserve">
+    <value>Minimum range</value>
+  </data>
+  <data name="EditRangeMax" xml:space="preserve">
+    <value>Maximum range</value>
+  </data>
+  <data name="EditActionPointCost" xml:space="preserve">
+    <value>Action point cost</value>
+  </data>
+  <data name="EditAmmo" xml:space="preserve">
+    <value>Ammunition</value>
+  </data>
   <data name="EditLinkNone" xml:space="preserve">
     <value>None</value>
   </data>

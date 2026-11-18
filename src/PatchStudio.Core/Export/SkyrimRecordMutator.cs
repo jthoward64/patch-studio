@@ -14,7 +14,8 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     public bool CanSet(IMajorRecordGetter record, RecordField field) => (record, field) switch
     {
         (IArmorGetter, RecordField.Weight or RecordField.Value or RecordField.ArmorRating) => true,
-        (IWeaponGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
+        (IWeaponGetter, RecordField.Weight or RecordField.Value or RecordField.Damage or RecordField.Speed or RecordField.Reach or RecordField.Stagger
+            or RecordField.RangeMin or RecordField.RangeMax or RecordField.CritDamage) => true,
         (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
         (IIngestibleGetter or IIngredientGetter or IBookGetter or IMiscItemGetter or ISoulGemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
         _ => false,
@@ -33,14 +34,28 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
             case (IArmor armor, RecordField.ArmorRating):
                 armor.ArmorRating = (float)value;
                 break;
-            case (IWeapon weapon, _):
+            case (IWeapon weapon, RecordField.Weight or RecordField.Value or RecordField.Damage):
                 weapon.BasicStats ??= new WeaponBasicStats();
                 _ = field switch
                 {
                     RecordField.Weight => weapon.BasicStats.Weight = (float)value,
                     RecordField.Value => weapon.BasicStats.Value = (uint)value,
-                    RecordField.Damage => weapon.BasicStats.Damage = (ushort)value,
-                    _ => throw new NotSupportedException(field.ToString()),
+                    _ => weapon.BasicStats.Damage = (ushort)value,
+                };
+                break;
+            case (IWeapon weapon, RecordField.CritDamage):
+                weapon.Critical ??= new CriticalData();
+                weapon.Critical.Damage = (ushort)value;
+                break;
+            case (IWeapon weapon, RecordField.Speed or RecordField.Reach or RecordField.Stagger or RecordField.RangeMin or RecordField.RangeMax):
+                weapon.Data ??= new WeaponData();
+                _ = field switch
+                {
+                    RecordField.Speed => weapon.Data.Speed = (float)value,
+                    RecordField.Reach => weapon.Data.Reach = (float)value,
+                    RecordField.Stagger => weapon.Data.Stagger = (float)value,
+                    RecordField.RangeMin => weapon.Data.RangeMin = (float)value,
+                    _ => weapon.Data.RangeMax = (float)value,
                 };
                 break;
             case (IAmmunition ammo, RecordField.Weight):

@@ -36,7 +36,17 @@ internal sealed class Weapon : ScanFolder
         .. line.ValueActions("mirrorWeapon"),
         .. line.Set("attackDamage", RecordField.Damage, CNumbers.Stod, Damage),
         .. line.Add("attackDamageToAdd", RecordField.Damage, CNumbers.Stod),
-        .. line.ValueActions("critDamageSetToBase", "critDamage", "critDamageToAdd", "critDamageMult", "critPercentMult", "speed", "speedMult", "reach", "rangeMin", "rangeMax", "stagger"),
+        .. line.ValueActions("critDamageSetToBase"),
+        .. line.Set("critDamage", RecordField.CritDamage, CNumbers.Stod, Damage),
+        .. line.Add("critDamageToAdd", RecordField.CritDamage, CNumbers.Stod),
+        .. line.Multiply("critDamageMult", RecordField.CritDamage, CNumbers.Stod),
+        .. line.ValueActions("critPercentMult"),
+        .. line.Set("speed", RecordField.Speed, CNumbers.Stof),
+        .. line.Multiply("speedMult", RecordField.Speed, CNumbers.Stof),
+        .. line.Set("reach", RecordField.Reach, CNumbers.Stof),
+        .. line.Set("rangeMin", RecordField.RangeMin, CNumbers.Stof),
+        .. line.Set("rangeMax", RecordField.RangeMax, CNumbers.Stof),
+        .. line.Set("stagger", RecordField.Stagger, CNumbers.Stof),
         .. line.Multiply("attackDamageMult", RecordField.Damage, CNumbers.Stod),
         .. line.ValueActions("impactDataSet"),
         .. line.Text.Value("equipSound", notAfter: "un") is { } sound ? [new FrameworkAction(SkyPatcherLineReader.Framework, "equipSound", sound)] : Array.Empty<Change>(),
@@ -54,6 +64,6 @@ internal sealed class Weapon : ScanFolder
         .. line.ValueActions([.. Bounds.Keys, "acswMatch", "dwMatch"]),
     ];
 
-    // floored, clamped to 0-65535 (weapon.cpp:336-346)
+    // attack and critical damage: floored, clamped to 0-65535 (weapon.cpp:336-346)
     private static double Damage(double value) => Math.Clamp(Math.Floor(value), 0, ushort.MaxValue);
 }

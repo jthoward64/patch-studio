@@ -86,6 +86,36 @@ public sealed class SkyPatcherWriterTests
     }
 
     [Fact]
+    public void WritesAWeaponsStatsAsSkyPatcherReadsThemBack()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var sword = master.Weapons.AddNew("Sword");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableWeaponPatching=1\n";
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var records = new[] { modlist.Context(sword) }.ToDictionary(r => r.FormKey);
+        Edit[] edits =
+        [
+            new Edit(sword.FormKey, new SetField(RecordField.CritDamage, 20)),
+            new Edit(sword.FormKey, new SetField(RecordField.Speed, 1.25)),
+            new Edit(sword.FormKey, new SetField(RecordField.Reach, 0.75)),
+            new Edit(sword.FormKey, new SetField(RecordField.RangeMin, 100)),
+            new Edit(sword.FormKey, new SetField(RecordField.RangeMax, 500)),
+            new Edit(sword.FormKey, new SetField(RecordField.Stagger, 0.5)),
+        ];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new Edit(sword.FormKey, new SetField(RecordField.ActionPointCost, 2)), records[sword.FormKey]).ShouldBeFalse();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Blades", "Blades", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = "SKSE/Plugins/SkyPatcher/weapon/Blades/Skyrim.esm.ini";
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(records[sword.FormKey]).Select(e => e.Change)
+            .ShouldBe(edits.Select(e => e.Change), ignoreOrder: true);
+    }
+
+    [Fact]
     public void WritesALocationsParentAsSkyPatcherReadsItBack()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);

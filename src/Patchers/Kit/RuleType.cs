@@ -28,7 +28,7 @@ public enum RuleDistribution
 /// <param name="FormList">Parses <c>formsToAdd</c> for form lists.</param>
 /// <param name="Excluded">The key excluding records by form, if the type has one.</param>
 /// <param name="BipedSlots">Parses <c>bipedSlotsToAdd</c> and <c>bipedSlotsToRemove</c>, which change an armor and its addons.</param>
-/// <param name="Links">The key for each link it sets, a form or <c>null</c>.</param>
+/// <param name="Links">The key for each link it sets.</param>
 /// <param name="Reaches">Whether the patcher is known to reach a record of the type; null for every one.</param>
 public sealed record RuleType(
     string Folder,
@@ -42,5 +42,5 @@ public sealed record RuleType(
     bool FormList = false,
     string? Excluded = null,
     bool BipedSlots = false,
-    IReadOnlyDictionary<RecordLink, string>? Links = null,
+    IReadOnlyDictionary<RecordLink, LinkKey>? Links = null,
     Func<Contract.IRecordContext, bool>? Reaches = null);

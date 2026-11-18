@@ -131,6 +131,28 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void WeaponRangesActionPointCostAndTheLastAmmunitionOfSetNewAmmoAreRead()
+    {
+        var shells = _master.Ammunitions.AddNew("Shells");
+        var cells = _master.Ammunitions.AddNew("Cells");
+        var shotgun = _master.Weapons.AddNew("Shotgun");
+        var rifle = _master.Weapons.AddNew("Rifle");
+        _modlist.Files[$"{Root}/weapon/a.ini"] = $"""
+            filterByWeapons={Pipe(shotgun)}:minRange=64:maxRange=512:attackActionPointCost=25.5:setNewAmmo={Pipe(shells)},{Pipe(cells)},{Pipe(_a)}
+            filterByWeapons={Pipe(rifle)}:setNewAmmo={Pipe(_a)},Missing.esp|800
+            """;
+
+        Changes(shotgun).ShouldBe(
+        [
+            new SetField(RecordField.RangeMin, 64),
+            new SetField(RecordField.RangeMax, 512),
+            new SetField(RecordField.ActionPointCost, 25.5),
+            new SetLink(RecordLink.Ammo, cells.FormKey),
+        ], ignoreOrder: true);
+        Changes(rifle).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ALightPluginsFormTakesTheLowTwelveBits()
     {
         var light = new Fallout4Mod(ModKey.FromFileName("Small.esl"), Fallout4Release.Fallout4);

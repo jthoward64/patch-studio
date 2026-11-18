@@ -32,11 +32,19 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
             Number(RecordField.Value, Strings.EditValue),
             Number(RecordField.ArmorRating, Strings.EditArmorRating),
             Number(RecordField.Damage, Strings.EditDamage),
+            Number(RecordField.CritDamage, Strings.EditCritDamage),
+            Number(RecordField.Speed, Strings.EditSpeed),
+            Number(RecordField.Reach, Strings.EditReach),
+            Number(RecordField.Stagger, Strings.EditStagger),
+            Number(RecordField.RangeMin, Strings.EditRangeMin),
+            Number(RecordField.RangeMax, Strings.EditRangeMax),
+            Number(RecordField.ActionPointCost, Strings.EditActionPointCost),
         ];
         Links =
         [
             Link(RecordLink.Location, Strings.EditLocation),
             Link(RecordLink.ParentLocation, Strings.EditParentLocation),
+            Link(RecordLink.Ammo, Strings.EditAmmo),
         ];
         Slots = new RecordSlotsViewModel(SetSlotAsync);
         Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasSelection));
@@ -56,12 +64,12 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
 
     public RecordFieldViewModel Suffix { get; }
 
-    /// <summary>A cell's location and a location's parent.</summary>
+    /// <summary>A cell's location, a location's parent and a weapon's ammunition.</summary>
     public IReadOnlyList<RecordLinkViewModel> Links { get; }
 
     public RecordSlotsViewModel Slots { get; }
 
-    /// <summary>Weight, value, armor rating and damage.</summary>
+    /// <summary>Weight, value, armor rating, and a weapon's damage and other stats.</summary>
     public IReadOnlyList<RecordFieldViewModel> Numbers { get; }
 
     /// <summary>Why the last change was not, or not wholly, made.</summary>

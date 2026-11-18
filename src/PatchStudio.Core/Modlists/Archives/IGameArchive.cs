@@ -12,4 +12,13 @@ internal interface IGameArchive
     /// <param name="path">A path from <see cref="Files"/>; either separator, any case.</param>
     /// <returns>The file's contents, decompressed.</returns>
     Stream Open(string path);
+
+    /// <summary>A DDS texture from its first mip level no wider or taller than asked, the larger levels not read where the archive allows.</summary>
+    /// <param name="path">A path from <see cref="Files"/>; either separator, any case.</param>
+    /// <param name="maxSize">The largest width or height wanted.</param>
+    Stream OpenTexture(string path, int maxSize)
+    {
+        using var file = Open(path);
+        return DdsTrim.From(file, maxSize);
+    }
 }

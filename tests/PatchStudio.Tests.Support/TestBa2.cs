@@ -92,6 +92,42 @@ public static class TestBa2
         }
     }
 
+    /// <summary>A DX10 BA2 holding one texture split into chunks, each a run of its mip levels, packed.</summary>
+    public static void WriteChunkedTexture(string path, string name, int width, int height, byte format, IReadOnlyList<(int FirstMip, int LastMip, byte[] Data)> chunks)
+    {
+        var blobs = chunks.Select(c => Deflate(c.Data)).ToList();
+        var dataStart = 24L + 24 + (24L * chunks.Count);
+        using var writer = new BinaryWriter(File.Create(path));
+        writer.Write(Encoding.ASCII.GetBytes("BTDX"));
+        writer.Write(8u);
+        writer.Write(Encoding.ASCII.GetBytes("DX10"));
+        writer.Write(1u);
+        writer.Write(dataStart + blobs.Sum(b => b.Length));
+        writer.Write(new byte[12]);
+        writer.Write((byte)0);
+        writer.Write((byte)chunks.Count);
+        writer.Write((ushort)24);
+        writer.Write((ushort)height);
+        writer.Write((ushort)width);
+        writer.Write((byte)(chunks[^1].LastMip + 1));
+        writer.Write(format);
+        writer.Write((ushort)0x800);
+        var offset = dataStart;
+        for (var i = 0; i < chunks.Count; i++)
+        {
+            writer.Write(offset);
+            writer.Write((uint)blobs[i].Length);
+            writer.Write((uint)chunks[i].Data.Length);
+            writer.Write((ushort)chunks[i].FirstMip);
+            writer.Write((ushort)chunks[i].LastMip);
+            writer.Write(0xBAADF00Du);
+            offset += blobs[i].Length;
+        }
+        blobs.ForEach(writer.Write);
+        writer.Write((ushort)name.Length);
+        writer.Write(Encoding.ASCII.GetBytes(name));
+    }
+
     private static byte[] Deflate(byte[] contents)
     {
         using var output = new MemoryStream();

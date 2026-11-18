@@ -54,6 +54,19 @@ internal sealed class Ba2Archive : IGameArchive
 
     public IReadOnlyList<string> Files { get; }
 
+    public Stream OpenTexture(string path, int maxSize)
+    {
+        if (_general)
+        {
+            using var whole = Open(path);
+            return DdsTrim.From(whole, maxSize);
+        }
+        var texture = _textures[_indices[DataPath.Normalize(path)]];
+        using var file = File.OpenRead(_path);
+        using var dds = texture.ToDds(file, DdsLayout.Level(texture.Width, texture.Height, texture.Mips, maxSize));
+        return DdsTrim.From(dds, maxSize);
+    }
+
     public Stream Open(string path)
     {
         if (!_general)

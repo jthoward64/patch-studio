@@ -56,6 +56,21 @@ public sealed class GameData
         ArchivedFile archived => OpenArchive(archived.Archive).Open(archived.Path),
     };
 
+    /// <summary>A DDS texture from its first mip level no wider or taller than asked, read into memory, the larger levels not read where the file allows.</summary>
+    /// <param name="file">The texture.</param>
+    /// <param name="maxSize">The largest width or height wanted.</param>
+    public Stream OpenTexture(GameFile file, int maxSize) => file.Source switch
+    {
+        ArchivedFile archived => OpenArchive(archived.Archive).OpenTexture(archived.Path, maxSize),
+        _ => TrimmedLoose(file, maxSize),
+    };
+
+    private MemoryStream TrimmedLoose(GameFile file, int maxSize)
+    {
+        using var loose = OpenRead(file);
+        return DdsTrim.From(loose, maxSize);
+    }
+
     private IGameArchive OpenArchive(DataFile archive) =>
         _openArchives.GetOrAdd(archive.FullPath, path => new Lazy<IGameArchive>(() => GameArchives.Open(Source.Release, path))).Value;
 }

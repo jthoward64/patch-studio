@@ -36,7 +36,7 @@ public sealed class HeelHeights(ProjectSession session)
 
     private float? Text(string path)
     {
-        using var stream = session.Modlist.OpenFile(path);
+        using var stream = session.Modlist.ReadFile(path);
         if (stream is null)
         {
             return null;
@@ -55,7 +55,7 @@ public sealed class HeelHeights(ProjectSession session)
 
     private float? FromNif(string mesh)
     {
-        using var stream = session.Modlist.OpenFile(mesh);
+        using var stream = session.Modlist.ReadFile(mesh);
         if (stream is null)
         {
             return null;
@@ -106,7 +106,7 @@ public sealed class HeelHeights(ProjectSession session)
 
     private static void Load(ProjectSession session, string path, Dictionary<string, float> heights)
     {
-        using var stream = session.Modlist.OpenFile(path);
+        using var stream = session.Modlist.ReadFile(path);
         if (stream is null)
         {
             return;

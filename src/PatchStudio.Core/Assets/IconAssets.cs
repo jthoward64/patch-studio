@@ -15,7 +15,7 @@ public static class IconAssets
     public static SwfMovie? Movie(ProjectSession session, string path)
     {
         ArgumentNullException.ThrowIfNull(session);
-        using var stream = session.Modlist.OpenFile(path.Replace('\\', '/'));
+        using var stream = session.Modlist.ReadFile(path.Replace('\\', '/'));
         return stream is null ? null : SwfMovie.Read(stream);
     }
 
@@ -23,7 +23,7 @@ public static class IconAssets
     public static string? Svg(ProjectSession session, string path)
     {
         ArgumentNullException.ThrowIfNull(session);
-        using var stream = session.Modlist.OpenFile(path.Replace('\\', '/'));
+        using var stream = session.Modlist.ReadFile(path.Replace('\\', '/'));
         if (stream is null)
         {
             return null;

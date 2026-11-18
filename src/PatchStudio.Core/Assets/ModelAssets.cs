@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
@@ -90,7 +91,7 @@ public static class ModelAssets
     /// <exception cref="InvalidDataException">The file is not a DDS texture.</exception>
     public static (int Width, int Height)? TextureSize(ProjectSession session, string path)
     {
-        using var stream = OpenTexture(session, path);
+        using var stream = session.Modlist.OpenFile(TexturePath(path));
         return stream is null ? null : DdsImage.Size(stream);
     }
 
@@ -100,7 +101,7 @@ public static class ModelAssets
     /// <param name="maxSize">The largest width or height wanted.</param>
     public static DdsImage? Texture(ProjectSession session, string path, int maxSize = int.MaxValue)
     {
-        using var stream = OpenTexture(session, path);
+        using var stream = session.Modlist.ReadTexture(TexturePath(path), maxSize);
         return stream is null ? null : DdsImage.Decode(stream, maxSize);
     }
 
@@ -110,7 +111,7 @@ public static class ModelAssets
     /// <param name="maxSize">The largest width or height wanted.</param>
     public static AlphaMap? TextureAlpha(ProjectSession session, string path, int maxSize = int.MaxValue)
     {
-        using var stream = OpenTexture(session, path);
+        using var stream = session.Modlist.ReadTexture(TexturePath(path), maxSize);
         return stream is null ? null : AlphaMap.Read(stream, maxSize);
     }
 
@@ -123,7 +124,7 @@ public static class ModelAssets
         [
             .. new[] { file.Path }.Concat(file.Attachments).SelectMany(mesh =>
             {
-                using var stream = session.Modlist.OpenFile(mesh);
+                using var stream = session.Modlist.ReadFile(mesh);
                 return stream is null ? [] : NifGeometry.Read(stream, Skeleton).Select(part => part with { Shape = WithMaterial(session, part.Shape) });
             }),
         ];
@@ -146,8 +147,7 @@ public static class ModelAssets
             return shape;
         }
         var path = name.Replace('\\', '/').TrimStart('/');
-        using var stream = session.Modlist.OpenFile(path.StartsWith("materials/", StringComparison.OrdinalIgnoreCase) ? path : "Materials/" + path);
-        if (stream is null || BgsmMaterial.Read(stream) is not { } material)
+        if (Material(session, path.StartsWith("materials/", StringComparison.OrdinalIgnoreCase) ? path : "Materials/" + path) is not { } material)
         {
             return shape;
         }
@@ -157,10 +157,20 @@ public static class ModelAssets
         return shape with { Textures = textures, Alpha = alpha.Blend || alpha.Test ? alpha : null };
     }
 
-    private static Stream? OpenTexture(ProjectSession session, string path)
+    // each modlist's material files, read once however many shapes name them
+    private static readonly ConditionalWeakTable<ModlistContext, ConcurrentDictionary<string, BgsmMaterial?>> Materials = [];
+
+    private static BgsmMaterial? Material(ProjectSession session, string path) =>
+        Materials.GetValue(session.Modlist, _ => new(StringComparer.OrdinalIgnoreCase)).GetOrAdd(path, p =>
+        {
+            using var stream = session.Modlist.ReadFile(p);
+            return stream is null ? null : BgsmMaterial.Read(stream);
+        });
+
+    private static string TexturePath(string path)
     {
         var relative = path.Replace('\\', '/').TrimStart('/');
-        return session.Modlist.OpenFile(relative.StartsWith("textures/", StringComparison.OrdinalIgnoreCase) ? relative : "Textures/" + relative);
+        return relative.StartsWith("textures/", StringComparison.OrdinalIgnoreCase) ? relative : "Textures/" + relative;
     }
 
     private static ModelInfo Read(ProjectSession session, ModelFile file)
@@ -168,7 +178,7 @@ public static class ModelAssets
         var shapes = new List<NifShape>();
         foreach (var mesh in new[] { file.Path }.Concat(file.Attachments))
         {
-            using var stream = session.Modlist.OpenFile(mesh);
+            using var stream = session.Modlist.ReadFile(mesh);
             if (stream is null)
             {
                 return new ModelInfo(file, shapes, $"Not in the data folder: {mesh}");

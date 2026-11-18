@@ -105,7 +105,7 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
     // the forms the rules name, as the record panel names them
     private static Func<FormKey, string> Names(ProjectSession session, IEnumerable<RecordRule> rules)
     {
-        var names = session.Records.ResolveAmong(RuleRows.Forms(rules), session.Records.Kinds)
+        var names = session.Records.ResolveAmong(ChangeText.Forms(rules.SelectMany(r => r.Changes).Select(c => c.Change)), session.Records.Kinds)
             .ToDictionary(r => r.Key, r => session.Catalog(r.Value.Kind).Find(r.Key) is { } summary ? LinkChoice.Of(summary) : r.Key.ToString());
         return form => names.GetValueOrDefault(form) ?? form.ToString();
     }

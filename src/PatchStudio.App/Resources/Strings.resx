@@ -1204,40 +1204,31 @@
     <value>Regions</value>
   </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
-    <value>Add keyword {0}</value>
+    <value>Add keyword</value>
   </data>
   <data name="ChangeRemoveKeyword" xml:space="preserve">
-    <value>Remove keyword {0}</value>
+    <value>Remove keyword</value>
   </data>
   <data name="ChangeAddProperty" xml:space="preserve">
-    <value>Add property {0}</value>
+    <value>Add property</value>
   </data>
   <data name="ChangeRemoveProperty" xml:space="preserve">
-    <value>Remove property {0}</value>
-  </data>
-  <data name="ChangeSetName" xml:space="preserve">
-    <value>Name: {0}</value>
-  </data>
-  <data name="ChangeAddPrefix" xml:space="preserve">
-    <value>Put {0} before the name</value>
-  </data>
-  <data name="ChangeAddSuffix" xml:space="preserve">
-    <value>Put {0} after the name</value>
+    <value>Remove property</value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
-    <value>Add body slot {0}</value>
+    <value>Add body slot</value>
   </data>
   <data name="ChangeRemoveSlot" xml:space="preserve">
-    <value>Remove body slot {0}</value>
+    <value>Remove body slot</value>
   </data>
   <data name="ChangeSet" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
   <data name="ChangeAddTo" xml:space="preserve">
-    <value>{0}: add {1}</value>
+    <value>add {0}</value>
   </data>
   <data name="ChangeMultiply" xml:space="preserve">
-    <value>{0}: multiply by {1}</value>
+    <value>multiply by {0}</value>
   </data>
   <data name="ChangeOn" xml:space="preserve">
     <value>on</value>
@@ -1249,34 +1240,19 @@
     <value>{0}°</value>
   </data>
   <data name="ChangeAddEntry" xml:space="preserve">
-    <value>Add to {0}: {1}</value>
-  </data>
-  <data name="ChangeAddEntryRank" xml:space="preserve">
-    <value>Add to {0}: {1} at rank {2}</value>
+    <value>Add to {0}</value>
   </data>
   <data name="ChangeRemoveEntry" xml:space="preserve">
-    <value>Remove from {0}: {1}</value>
-  </data>
-  <data name="ChangeFrameworkAction" xml:space="preserve">
-    <value>{0}: {1} (not simulated)</value>
+    <value>Remove from {0}</value>
   </data>
   <data name="ChangeAddAttachSlot" xml:space="preserve">
-    <value>Add attach slot {0}</value>
+    <value>Add attach slot</value>
   </data>
   <data name="ChangeRemoveAttachSlot" xml:space="preserve">
-    <value>Remove attach slot {0}</value>
-  </data>
-  <data name="ChangeDistributeItem" xml:space="preserve">
-    <value>Give {0} × {1}</value>
-  </data>
-  <data name="ChangeDistributeItemLevel" xml:space="preserve">
-    <value>Give {0} × {1} from level {2}</value>
+    <value>Remove attach slot</value>
   </data>
   <data name="ChangeAddToFormList" xml:space="preserve">
-    <value>Add {0}</value>
-  </data>
-  <data name="ChangeAddToFormListPair" xml:space="preserve">
-    <value>Add {0}, with {1} added to {2}</value>
+    <value>Add</value>
   </data>
   <data name="ChangeProperty" xml:space="preserve">
     <value>{0} {1} {2}</value>
@@ -1370,5 +1346,62 @@
   </data>
   <data name="PreviewsNoneForKind" xml:space="preserve">
     <value>No installed patcher previews this kind of record.</value>
+  </data>
+  <data name="ChangePhrase" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ChangeEntryRank" xml:space="preserve">
+    <value>{0} at rank {1}</value>
+  </data>
+  <data name="ChangeNotSimulated" xml:space="preserve">
+    <value>{0} (not simulated)</value>
+  </data>
+  <data name="ChangeGive" xml:space="preserve">
+    <value>Give</value>
+  </data>
+  <data name="ChangeItemCount" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="ChangeItemCountLevel" xml:space="preserve">
+    <value>{0} × {1} from level {2}</value>
+  </data>
+  <data name="ChangeFormListPair" xml:space="preserve">
+    <value>{0}, with {1} added to {2}</value>
+  </data>
+  <data name="EditsView" xml:space="preserve">
+    <value>Edits</value>
+  </data>
+  <data name="EditsWorking" xml:space="preserve">
+    <value>Reading Edits…</value>
+  </data>
+  <data name="EditsNoRecords" xml:space="preserve">
+    <value>Select records to see their Edits</value>
+  </data>
+  <data name="EditsNone" xml:space="preserve">
+    <value>No Edits on these records</value>
+  </data>
+  <data name="EditsColumnRecord" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="EditsColumnChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="EditsColumnValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="EditsColumnFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="EditsColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="EditsColumnFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="EditsRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="EditsViewTip" xml:space="preserve">
+    <value>Show the Edits on the selected records: your own, from Traits, and those frameworks make in game</value>
   </data>
 </root>

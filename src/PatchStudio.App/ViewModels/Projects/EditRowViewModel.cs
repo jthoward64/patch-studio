@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Core.Patching;
+
+namespace PatchStudio.ViewModels.Projects;
+
+/// <summary>An Edit on one of a tab's records: the project's own, or one a framework makes in game.</summary>
+/// <param name="Record">The record's name or editor ID.</param>
+/// <param name="Change">What it changes, such as <c>Weight</c>.</param>
+/// <param name="Value">The value it gives.</param>
+/// <param name="From">The project, the Trait that made it, or the framework.</param>
+/// <param name="Mod">The mod installing a framework's line; empty otherwise.</param>
+/// <param name="File">A framework's line as <c>path:line</c>; empty otherwise.</param>
+/// <param name="Made">The Edit as the project or a framework makes it.</param>
+internal sealed record EditRowViewModel(string Record, string Change, string Value, string From, string Mod, string File, AppliedEdit Made)
+{
+    /// <summary>Whether it was made by hand, so can be changed or taken back here.</summary>
+    public bool IsManual => Made.Origin is ManualOrigin;
+}

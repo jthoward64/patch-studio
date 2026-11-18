@@ -13,6 +13,9 @@ internal enum TraitsDocumentView
     /// <summary>The Traits and suggestions.</summary>
     Traits,
 
+    /// <summary>The records' Edits.</summary>
+    Edits,
+
     /// <summary>The rules touching the records.</summary>
     Rules,
 }
@@ -21,14 +24,18 @@ internal enum TraitsDocumentView
 internal sealed class TraitsDocumentViewModel : ReactiveObject
 {
     /// <param name="traits">The Traits view.</param>
+    /// <param name="edits">Makes the Edits view, told whether it is in sight.</param>
     /// <param name="rules">Makes the Rules view, told whether it is in sight.</param>
-    public TraitsDocumentViewModel(TraitsViewModel traits, Func<IObservable<bool>, RulesViewModel> rules)
+    public TraitsDocumentViewModel(TraitsViewModel traits, Func<IObservable<bool>, EditsViewModel> edits, Func<IObservable<bool>, RulesViewModel> rules)
     {
         Traits = traits;
+        Edits = edits(this.WhenAnyValue(d => d.View).Select(v => v == TraitsDocumentView.Edits));
         Rules = rules(this.WhenAnyValue(d => d.View).Select(v => v == TraitsDocumentView.Rules));
     }
 
     public TraitsViewModel Traits { get; }
+
+    public EditsViewModel Edits { get; }
 
     public RulesViewModel Rules { get; }
 
@@ -39,6 +46,7 @@ internal sealed class TraitsDocumentViewModel : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(ShowsTraits));
+            this.RaisePropertyChanged(nameof(ShowsEdits));
             this.RaisePropertyChanged(nameof(ShowsRules));
         }
     }
@@ -48,6 +56,13 @@ internal sealed class TraitsDocumentViewModel : ReactiveObject
     {
         get => View == TraitsDocumentView.Traits;
         set => View = value ? TraitsDocumentView.Traits : View;
+    }
+
+    /// <summary>Whether the Edits view is the one shown; setting it shows it.</summary>
+    public bool ShowsEdits
+    {
+        get => View == TraitsDocumentView.Edits;
+        set => View = value ? TraitsDocumentView.Edits : View;
     }
 
     /// <summary>Whether the Rules view is the one shown; setting it shows it.</summary>

@@ -7,12 +7,39 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Resources;
 
+/// <summary>A change in words: what it changes and the value it gives.</summary>
+/// <param name="What">What it changes, such as <c>Weight</c> or <c>Add keyword</c>.</param>
+/// <param name="Value">The value, such as <c>40</c> or the keyword's name.</param>
+/// <param name="Sets">Whether it reads as what is set to the value, rather than as an action on it.</param>
+internal sealed record ChangeWords(string What, string Value, bool Sets);
+
 /// <summary>A change as the user reads it.</summary>
 internal static class ChangeText
 {
+    /// <summary>The change in one phrase, such as <c>Weight: 40</c> or <c>Add keyword Shiny</c>.</summary>
+    public static string Of(Change change, Func<FormKey, string> formName) =>
+        Words(change, formName) is var words && words.Sets
+            ? Formats.Format(Formats.ChangeSet, words.What, words.Value)
+            : Formats.Format(Formats.ChangePhrase, words.What, words.Value);
+
+    /// <summary>Every form the changes name, to look their names up at once.</summary>
+    public static IReadOnlySet<FormKey> Forms(IEnumerable<Change> changes)
+    {
+        HashSet<FormKey> forms = [];
+        foreach (var change in changes)
+        {
+            Words(change, form =>
+            {
+                forms.Add(form);
+                return "";
+            });
+        }
+        return forms;
+    }
+
     /// <param name="change">The change.</param>
     /// <param name="formName">A form's name or editor ID.</param>
-    public static string Of(Change change, Func<FormKey, string> formName)
+    public static ChangeWords Words(Change change, Func<FormKey, string> formName)
     {
         string Form(FormKey? form) => form is { } key ? formName(key) : Strings.EditLinkNone;
         string Keyword(KeywordRef keyword) => keyword switch
@@ -23,32 +50,33 @@ internal static class ChangeText
         };
         string Property(ObjectModProperty property) =>
             Formats.Format(Formats.ChangeProperty, property.Name, RecordLabels.PropertyFunction(property.Function), RecordLabels.PropertyValue(property, formName));
+        static ChangeWords Set(string what, string value) => new(what, value, true);
+        static ChangeWords Act(string what, string value) => new(what, value, false);
         return change switch
         {
-            AddKeyword add => Formats.Format(Formats.ChangeAddKeyword, Keyword(add.Keyword)),
-            RemoveKeyword remove => Formats.Format(Formats.ChangeRemoveKeyword, Keyword(remove.Keyword)),
-            AddObjectModProperty add => Formats.Format(Formats.ChangeAddProperty, Property(add.Property)),
-            RemoveObjectModProperty remove => Formats.Format(Formats.ChangeRemoveProperty, Property(remove.Property)),
-            SetName set => Formats.Format(Formats.ChangeSetName, set.Name),
-            AddNameTag { Position: NameTagPosition.Prefix } tag => Formats.Format(Formats.ChangeAddPrefix, tag.Text),
-            AddNameTag tag => Formats.Format(Formats.ChangeAddSuffix, tag.Text),
-            AddBipedSlot add => Formats.Format(Formats.ChangeAddSlot, add.Slot),
-            RemoveBipedSlot remove => Formats.Format(Formats.ChangeRemoveSlot, remove.Slot),
-            SetLink set => Formats.Format(Formats.ChangeSet, RecordLabels.Link(set.Link), Form(set.Value)),
-            SetField set => Formats.Format(Formats.ChangeSet, RecordLabels.Field(set.Field), Value(set.Field, set.Value)),
-            AddToField add => Formats.Format(Formats.ChangeAddTo, RecordLabels.Field(add.Field), Value(add.Field, add.Amount)),
-            MultiplyField multiply => Formats.Format(Formats.ChangeMultiply, RecordLabels.Field(multiply.Field), RecordLabels.Number(multiply.Factor)),
-            SetRecordFlag set => Formats.Format(Formats.ChangeSet, RecordLabels.Flag(set.Flag), set.On ? Strings.ChangeOn : Strings.ChangeOff),
-            AddEntry { List: RecordList.Factions } add => Formats.Format(Formats.ChangeAddEntryRank, RecordLabels.List(add.List), formName(add.Form), add.Rank),
-            AddEntry add => Formats.Format(Formats.ChangeAddEntry, RecordLabels.List(add.List), formName(add.Form)),
-            RemoveEntry remove => Formats.Format(Formats.ChangeRemoveEntry, RecordLabels.List(remove.List), formName(remove.Form)),
-            FrameworkAction action => Formats.Format(Formats.ChangeFrameworkAction, action.Key, action.Value),
-            AddAttachParentSlot add => Formats.Format(Formats.ChangeAddAttachSlot, formName(add.Slot)),
-            RemoveAttachParentSlot remove => Formats.Format(Formats.ChangeRemoveAttachSlot, formName(remove.Slot)),
-            DistributeItem { Level: > 1 } item => Formats.Format(Formats.ChangeDistributeItemLevel, item.Count, formName(item.Item), item.Level),
-            DistributeItem item => Formats.Format(Formats.ChangeDistributeItem, item.Count, formName(item.Item)),
-            AddToFormList { Pair: { } pair } add => Formats.Format(Formats.ChangeAddToFormListPair, formName(add.Item), formName(pair.Item), formName(pair.List)),
-            AddToFormList add => Formats.Format(Formats.ChangeAddToFormList, formName(add.Item)),
+            AddKeyword add => Act(Strings.ChangeAddKeyword, Keyword(add.Keyword)),
+            RemoveKeyword remove => Act(Strings.ChangeRemoveKeyword, Keyword(remove.Keyword)),
+            AddObjectModProperty add => Act(Strings.ChangeAddProperty, Property(add.Property)),
+            RemoveObjectModProperty remove => Act(Strings.ChangeRemoveProperty, Property(remove.Property)),
+            SetName set => Set(Strings.EditName, set.Name),
+            AddNameTag tag => Set(tag.Position == NameTagPosition.Prefix ? Strings.EditPrefix : Strings.EditSuffix, tag.Text),
+            AddBipedSlot add => Act(Strings.ChangeAddSlot, add.Slot.ToString(System.Globalization.CultureInfo.CurrentCulture)),
+            RemoveBipedSlot remove => Act(Strings.ChangeRemoveSlot, remove.Slot.ToString(System.Globalization.CultureInfo.CurrentCulture)),
+            SetLink set => Set(RecordLabels.Link(set.Link), Form(set.Value)),
+            SetField set => Set(RecordLabels.Field(set.Field), Value(set.Field, set.Value)),
+            AddToField add => Set(RecordLabels.Field(add.Field), Formats.Format(Formats.ChangeAddTo, Value(add.Field, add.Amount))),
+            MultiplyField multiply => Set(RecordLabels.Field(multiply.Field), Formats.Format(Formats.ChangeMultiply, RecordLabels.Number(multiply.Factor))),
+            SetRecordFlag set => Set(RecordLabels.Flag(set.Flag), set.On ? Strings.ChangeOn : Strings.ChangeOff),
+            AddEntry { List: RecordList.Factions } add => Set(Formats.Format(Formats.ChangeAddEntry, RecordLabels.List(add.List)), Formats.Format(Formats.ChangeEntryRank, formName(add.Form), add.Rank)),
+            AddEntry add => Set(Formats.Format(Formats.ChangeAddEntry, RecordLabels.List(add.List)), formName(add.Form)),
+            RemoveEntry remove => Set(Formats.Format(Formats.ChangeRemoveEntry, RecordLabels.List(remove.List)), formName(remove.Form)),
+            FrameworkAction action => Set(action.Key, Formats.Format(Formats.ChangeNotSimulated, action.Value)),
+            AddAttachParentSlot add => Act(Strings.ChangeAddAttachSlot, formName(add.Slot)),
+            RemoveAttachParentSlot remove => Act(Strings.ChangeRemoveAttachSlot, formName(remove.Slot)),
+            DistributeItem { Level: > 1 } item => Act(Strings.ChangeGive, Formats.Format(Formats.ChangeItemCountLevel, item.Count, formName(item.Item), item.Level)),
+            DistributeItem item => Act(Strings.ChangeGive, Formats.Format(Formats.ChangeItemCount, item.Count, formName(item.Item))),
+            AddToFormList { Pair: { } pair } add => Act(Strings.ChangeAddToFormList, Formats.Format(Formats.ChangeFormListPair, formName(add.Item), formName(pair.Item), formName(pair.List))),
+            AddToFormList add => Act(Strings.ChangeAddToFormList, formName(add.Item)),
             _ => throw new System.Diagnostics.UnreachableException(),
         };
     }

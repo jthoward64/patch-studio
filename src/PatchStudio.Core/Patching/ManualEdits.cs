@@ -189,8 +189,11 @@ public static class ManualEdits
     public static IReadOnlyList<ProjectAction> Clear(ReplayResult replay, IReadOnlySet<FormKey> records) =>
         [.. TakeBack(replay.Edits.Where(e => records.Contains(e.Edit.Target)))];
 
-    // a rule of one record loses the Edits taken back, and goes once it has none; a rule over more records stays, for a newer one to override
-    private static IEnumerable<ProjectAction> TakeBack(IEnumerable<AppliedEdit> edits)
+    /// <summary>Takes back Edits made by hand: a rule of one record loses them, and goes once it has none; a rule over more records stays, for
+    /// a newer one to override. Edits not made by hand are left be.</summary>
+    public static IReadOnlyList<ProjectAction> TakeBack(IEnumerable<AppliedEdit> edits) => [.. TakeBackEach(edits)];
+
+    private static IEnumerable<ProjectAction> TakeBackEach(IEnumerable<AppliedEdit> edits)
     {
         foreach (var made in edits.Where(e => e.Origin is ManualOrigin).GroupBy(e => ((ManualOrigin)e.Origin).Rule))
         {

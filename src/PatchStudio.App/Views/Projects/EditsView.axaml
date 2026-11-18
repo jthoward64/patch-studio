@@ -1,0 +1,30 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:vm="using:PatchStudio.ViewModels.Projects"
+             x:Class="PatchStudio.Views.Projects.EditsView"
+             x:DataType="vm:EditsViewModel">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
+    <DataGrid Name="Rows" ItemsSource="{Binding Rows}" SelectionMode="Extended" IsReadOnly="True" CanUserResizeColumns="True" CanUserSortColumns="True"
+              SelectionChanged="SelectionChanged" KeyDown="RowsKeyDown">
+      <DataGrid.ContextFlyout>
+        <MenuFlyout>
+          <MenuItem Header="{x:Static res:Strings.EditsRemove}" Command="{Binding Remove}" InputGesture="Delete" />
+        </MenuFlyout>
+      </DataGrid.ContextFlyout>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnRecord}" Binding="{Binding Record}" x:DataType="vm:EditRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnChange}" Binding="{Binding Change}" x:DataType="vm:EditRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnValue}" Binding="{Binding Value}" x:DataType="vm:EditRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnFrom}" Binding="{Binding From}" x:DataType="vm:EditRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnMod}" Binding="{Binding Mod}" x:DataType="vm:EditRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnFile}" Binding="{Binding File}" x:DataType="vm:EditRowViewModel" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

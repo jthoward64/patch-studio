@@ -42,21 +42,6 @@ internal static class RuleRows
     public static bool Holds(RuleRowViewModel row, string text) =>
         text.Length == 0 || new[] { row.Framework, row.Mod, row.Change, row.Line, row.File }.Any(f => f.Contains(text, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Every form the rules' changes name, to look their names up at once.</summary>
-    public static IReadOnlySet<FormKey> Forms(IEnumerable<RecordRule> rules)
-    {
-        HashSet<FormKey> forms = [];
-        foreach (var change in rules.SelectMany(r => r.Changes))
-        {
-            ChangeText.Of(change.Change, form =>
-            {
-                forms.Add(form);
-                return "";
-            });
-        }
-        return forms;
-    }
-
     private static string Does(RecordRule rule, Func<FormKey, string> formName) =>
         rule.Changes.Count == 0
             ? Strings.RulesNoChange

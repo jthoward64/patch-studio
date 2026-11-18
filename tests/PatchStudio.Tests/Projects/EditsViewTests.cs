@@ -1,0 +1,49 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
+using Mutagen.Bethesda;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Resources;
+using Shouldly;
+
+namespace PatchStudio.Tests.Projects;
+
+/// <summary>A Traits tab shown as its records' Edits: the project's own to take back, and those frameworks make in game, read only.</summary>
+public sealed class EditsViewTests
+{
+    [Fact]
+    public Task TheEditsViewListsAHandMadeEditAndAFrameworksAndRemovesOnlyTheHandMadeOne() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.Weight) = ("Plate Cuirass", 30);
+        game.Files("Rules", "A_KID.ini", "Keyword = Shiny|Armor\n");
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the plate to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        var weight = project.Traits!.Record.Numbers.Single(n => n.Label == Strings.EditWeight);
+        await Ui.Until(() => weight.Text == "30", "the plate's weight").ConfigureAwait(true);
+        weight.Text = "40";
+        await weight.Commit.Execute().ToTask().ConfigureAwait(true);
+        var edits = project.Document!.Edits;
+
+        project.Document.ShowsEdits = true;
+
+        await Ui.Until(() => edits.Rows.Count == 2 && edits.Rows.Any(r => r.IsManual), "the plate's Edits", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        edits.Rows.Select(r => (r.Record, r.Change, r.Value, r.From, r.Mod, r.File, r.IsManual)).ShouldBe(
+        [
+            ("Plate Cuirass", Strings.EditWeight, "40", Strings.RulesProject, "", "", true),
+            ("Plate Cuirass", Strings.ChangeAddKeyword, "Shiny", "Keyword Item Distributor (KID)", "Rules", "A_KID.ini:1", false),
+        ]);
+        edits.SelectedRows = [edits.Rows[1]];
+        (await edits.Remove.CanExecute.FirstAsync()).ShouldBeFalse();
+        edits.SelectedRows = edits.Rows;
+        await edits.Remove.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => edits.Rows.Count == 1, "only the framework's Edit left", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        edits.Rows.ShouldHaveSingleItem().IsManual.ShouldBeFalse();
+        project.Session!.Replay.Edits.ShouldNotContain(e => e.Edit.Change is SetField);
+    });
+}

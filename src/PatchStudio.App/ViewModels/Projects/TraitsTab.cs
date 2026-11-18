@@ -46,7 +46,8 @@ internal sealed class TraitsTab : IDisposable
         (Title, _session, _act) = (title, session, act);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync);
         Traits = new TraitsViewModel(step => act.Execute(step).Subscribe(), icons, _record);
-        Document = new TraitsDocumentViewModel(Traits, shown => new RulesViewModel(session, _shownTargets, shown, problems));
+        Document = new TraitsDocumentViewModel(
+            Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, problems));
         var shared = targets.Select((target, index) => (Target: target, Number: index + 1)).Publish();
         _subscriptions.Add(shared.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(t =>
         {
@@ -88,6 +89,7 @@ internal sealed class TraitsTab : IDisposable
     public void Dispose()
     {
         _subscriptions.Dispose();
+        Document.Edits.Dispose();
         Document.Rules.Dispose();
         _shownTargets.Dispose();
         Traits.Dispose();

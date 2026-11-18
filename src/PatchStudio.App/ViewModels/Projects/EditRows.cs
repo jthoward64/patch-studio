@@ -1,0 +1,32 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Patching;
+using PatchStudio.Resources;
+
+namespace PatchStudio.ViewModels.Projects;
+
+/// <summary>The rows of the Edits view: each record's Edits, the project's own first, then those frameworks make in game.</summary>
+internal static class EditRows
+{
+    /// <param name="edits">Each record with its name and its Edits in that order.</param>
+    /// <param name="formName">A form's name or editor ID.</param>
+    /// <param name="traitName">A Trait's name from its qualified name.</param>
+    public static IReadOnlyList<EditRowViewModel> Of(
+        IEnumerable<(string Record, IReadOnlyList<AppliedEdit> Edits)> edits, Func<FormKey, string> formName, Func<string, string> traitName) =>
+    [
+        .. edits.SelectMany(r => r.Edits.Select(edit =>
+        {
+            var words = ChangeText.Words(edit.Edit.Change, formName);
+            var (from, mod, file) = edit.Origin switch
+            {
+                ManualOrigin => (Strings.RulesProject, "", ""),
+                TraitOrigin trait => (traitName(trait.Trait), "", ""),
+                RuntimeOrigin runtime => (runtime.Framework, runtime.Mod ?? "", runtime.Rule.ToString()),
+                _ => throw new System.Diagnostics.UnreachableException(),
+            };
+            return new EditRowViewModel(r.Record, words.What, words.Value, from, mod, file, edit);
+        })),
+    ];
+}

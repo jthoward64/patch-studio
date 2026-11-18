@@ -252,6 +252,8 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:element name="addToFormList">
         <xs:complexType>
           <xs:attribute name="item" type="p:Form" use="required"/>
+          <xs:attribute name="pairList" type="p:Form"/>
+          <xs:attribute name="pairItem" type="p:Form"/>
         </xs:complexType>
       </xs:element>
       <xs:element name="frameworkAction" type="p:FrameworkEntry"/>

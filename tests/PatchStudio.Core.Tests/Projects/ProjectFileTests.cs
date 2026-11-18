@@ -143,6 +143,7 @@ public sealed class ProjectFileTests
                 new RemoveBipedSlot(61),
                 new DistributeItem(Boots, 1, 2),
                 new AddToFormList(Boots),
+                new AddToFormList(Boots, new FormListEntry(List, Heavy)),
                 new FrameworkAction("robco", "fullName", "~Plate~"),
             ]);
         ProjectAction[] actions = [new AddRule(rule), new RemoveRule(rule)];

@@ -22,7 +22,9 @@ internal static class ChangeXml
         SetField c => Element("setField", ("field", c.Field.ToString()), ("value", c.Value.ToString("R", CultureInfo.InvariantCulture))),
         DistributeItem c => Element(
             "distributeItem", ("item", c.Item.ToString()), ("level", Number(c.Level)), ("count", Number(c.Count))),
-        AddToFormList c => Element("addToFormList", ("item", c.Item.ToString())),
+        AddToFormList c => Element(
+            "addToFormList",
+            [("item", c.Item.ToString()), .. c.Pair is { } pair ? [("pairList", pair.List.ToString()), ("pairItem", pair.Item.ToString())] : Array.Empty<(string, string)>()]),
         AddBipedSlot c => Element("addBipedSlot", ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
         RemoveBipedSlot c => Element("removeBipedSlot", ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
         AddToField c => Element("addToField", ("field", c.Field.ToString()), ("amount", c.Amount.ToString("R", CultureInfo.InvariantCulture))),
@@ -46,7 +48,8 @@ internal static class ChangeXml
             && short.TryParse(Text(e, "level"), CultureInfo.InvariantCulture, out var level)
             && short.TryParse(Text(e, "count"), CultureInfo.InvariantCulture, out var count) =>
             new DistributeItem(item, level, count),
-        "addToFormList" when Form(e, "item") is { } item => new AddToFormList(item),
+        "addToFormList" when Form(e, "item") is { } item =>
+            new AddToFormList(item, Form(e, "pairList") is { } list && Form(e, "pairItem") is { } paired ? new FormListEntry(list, paired) : null),
         "addBipedSlot" when Slot(e) is { } slot => new AddBipedSlot(slot),
         "removeBipedSlot" when Slot(e) is { } slot => new RemoveBipedSlot(slot),
         "addToField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field)

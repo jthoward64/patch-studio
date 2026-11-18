@@ -34,4 +34,34 @@ public sealed class FlmWriterTests
             $"FormList = 0x{list.FormKey.ID:X}~Skyrim.esm|0x{a.FormKey.ID:X}~Skyrim.esm, 0x{b.FormKey.ID:X}~Skyrim.esm",
         ]);
     }
+
+    [Fact]
+    public void WritesAPairAddedTogetherOnceAsItsPairKeyAndAPairOfOtherListsAsPlainAdditions()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var seeds = master.FormLists.AddNew("flPlanterPlantableItem");
+        var plants = master.FormLists.AddNew("flPlanterPlantedFlora");
+        var other = master.FormLists.AddNew("Other");
+        var seed = master.Ingredients.AddNew("Seed");
+        var plant = master.Florae.AddNew("Plant");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var writer = BuiltPatchers.Open("flm", modlist).Writers.ShouldHaveSingleItem();
+        Edit[] edits =
+        [
+            new Edit(plants.FormKey, new AddToFormList(plant.FormKey, new FormListEntry(seeds.FormKey, seed.FormKey))),
+            new Edit(seeds.FormKey, new AddToFormList(seed.FormKey, new FormListEntry(plants.FormKey, plant.FormKey))),
+            new Edit(other.FormKey, new AddToFormList(seed.FormKey, new FormListEntry(plants.FormKey, plant.FormKey))),
+        ];
+        var records = new[] { seeds, plants, other }.ToDictionary(l => l.FormKey, modlist.Context);
+        using var output = new TempTree();
+
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+
+        output.Lines("Out_FLM.ini").ShouldBe(
+        [
+            "; Written by PatchStudio",
+            $"Plant = 0x{seed.FormKey.ID:X}~Skyrim.esm|0x{plant.FormKey.ID:X}~Skyrim.esm",
+            $"FormList = 0x{other.FormKey.ID:X}~Skyrim.esm|0x{seed.FormKey.ID:X}~Skyrim.esm",
+        ]);
+    }
 }

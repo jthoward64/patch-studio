@@ -23,8 +23,8 @@ internal static class RuleRows
                 .Select(rule => (rule.Framework, rule.Source, rule.Mod, Does: Does(rule, formName), Outcome: Outcome(rule)))
                 .GroupBy(r => r)
                 .Select(g => new RuleRowViewModel(
-                    g.Key.Framework ?? Strings.RulesProject, g.Key.Source?.ToString() ?? "", g.Key.Mod ?? "", g.Key.Source is { } source ? line(source) : "",
-                    g.Key.Does, Formats.Format(Formats.RulesRecords, g.Count(), total), g.Key.Outcome)),
+                    g.Key.Framework ?? Strings.RulesProject, g.Key.Mod ?? "", g.Key.Does, Formats.Format(Formats.RulesRecords, g.Count(), total), g.Key.Outcome,
+                    g.Key.Source is { } source ? line(source) : "", g.Key.Source?.ToString() ?? "")),
         ];
     }
 

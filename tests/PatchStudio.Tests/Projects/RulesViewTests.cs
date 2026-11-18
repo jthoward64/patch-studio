@@ -43,14 +43,14 @@ public sealed class RulesViewTests
         document.Rules.Rows.ShouldBeEmpty();
         document.ShowsRules = true;
 
-        await Ui.Until(() => document.Rules.Rows.Count == 3 && document.Rules.Rows.All(r => r.Records.EndsWith(" of 2", StringComparison.Ordinal)), "the rules of both armors", () => string.Join(" / ", document.Rules.Rows)).ConfigureAwait(true);
+        await Ui.Until(() => document.Rules.Rows.Count == 3 && document.Rules.Rows.All(r => r.Records.EndsWith(" of 2 records", StringComparison.Ordinal)), "the rules of both armors", () => string.Join(" / ", document.Rules.Rows)).ConfigureAwait(true);
         document.View.ShouldBe(TraitsDocumentView.Rules);
         document.Rules.Status.ShouldBeNull();
         document.Rules.Rows.ShouldBe(
         [
-            new RuleRowViewModel(Strings.RulesProject, "", "", "", $"{Strings.EditWeight}: 40", "1 of 2", Strings.RulesApplies),
-            new RuleRowViewModel(Kid, "A_KID.ini:1", "Rules", "Keyword = Shiny|Armor", "Add keyword Shiny", "2 of 2", Strings.RulesApplies),
-            new RuleRowViewModel(Kid, "A_KID.ini:2", "Rules", $"Keyword = Heavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp", "Add keyword Heavy", "1 of 2", Strings.RulesApplies),
+            new RuleRowViewModel(Strings.RulesProject, "", $"{Strings.EditWeight}: 40", "1 of 2 records", Strings.RulesApplies, "", ""),
+            new RuleRowViewModel(Kid, "Rules", "Add keyword Shiny", "2 of 2 records", Strings.RulesApplies, "Keyword = Shiny|Armor", "A_KID.ini:1"),
+            new RuleRowViewModel(Kid, "Rules", "Add keyword Heavy", "1 of 2 records", Strings.RulesApplies, $"Keyword = Heavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp", "A_KID.ini:2"),
         ]);
     });
 
@@ -71,14 +71,14 @@ public sealed class RulesViewTests
             _ => "Sword",
             source => $"line {source.Line}");
 
-        rows.Select(r => (r.Line, r.Records, r.Outcome)).ShouldBe(
+        rows.Select(r => (r.File, r.Records, r.Result)).ShouldBe(
         [
-            ("a.ini:1", "1 of 3", Formats.Format(Formats.RulesPartlyOverridden, "a.ini:2")),
-            ("a.ini:2", "1 of 3", Strings.RulesApplies),
-            ("a.ini:1", "2 of 3", Formats.Format(Formats.RulesOverridden, "a.ini:2")),
-            ("a.ini:3", "2 of 3", Strings.RulesUndecided),
+            ("a.ini:1", "1 of 3 records", Formats.Format(Formats.RulesPartlyOverridden, "a.ini:2")),
+            ("a.ini:2", "1 of 3 records", Strings.RulesApplies),
+            ("a.ini:1", "2 of 3 records", Formats.Format(Formats.RulesOverridden, "a.ini:2")),
+            ("a.ini:3", "2 of 3 records", Strings.RulesUndecided),
         ]);
-        rows[0].Does.ShouldBe($"{Strings.EditDefaultOutfit}: Sword (overridden by a.ini:2); Add to {Strings.ListPerks}: Sword");
-        rows[3].Text.ShouldBe("line 3");
+        rows[0].Change.ShouldBe($"{Strings.EditDefaultOutfit}: Sword (overridden by a.ini:2); Add to {Strings.ListPerks}: Sword");
+        rows[3].Line.ShouldBe("line 3");
     }
 }

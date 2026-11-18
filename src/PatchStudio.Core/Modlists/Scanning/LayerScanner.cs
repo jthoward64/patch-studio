@@ -67,7 +67,7 @@ internal sealed class LayerScanner(IEnumerable<string> managedRoots)
             return true;
         }
         var target = SymbolicLinks.Target(ref entry);
-        return map.FollowsLinks && File.Exists(target) && !SymbolicLinks.IsUnderAny(target, _managed);
+        return map.FollowsLinks && !SymbolicLinks.IsUnderAny(target, _managed) && File.Exists(target);
     }
 
     // a directory link back into its own layer is an alias of content enumerated anyway

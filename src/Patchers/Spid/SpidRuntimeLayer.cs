@@ -28,7 +28,7 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
     {
         _config = config;
         _modlist = modlist;
-        _editorIds = modlist.FileExists("SKSE/Plugins/po3_Tweaks.dll");
+        _editorIds = modlist.FileExists(Po3Tweaks.Path);
         _plan = new(() => SpidPlan.Make(config, modlist));
     }
 

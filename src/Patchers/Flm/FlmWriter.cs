@@ -11,7 +11,6 @@ namespace PatchStudio.Patchers.Flm;
 /// <summary>Writes form list additions as <c>FormList = list|forms</c> lines, and pairs added together as their pair key's lines.</summary>
 public sealed class FlmWriter : IWriter
 {
-    private const int FormsPerLine = 100;
 
     public WriterInfo Info { get; } = new("flm", "FormList Manipulator", "A _FLM.ini adding forms to form lists at runtime.");
 
@@ -35,14 +34,14 @@ public sealed class FlmWriter : IWriter
         var lists = items
             .GroupBy(i => i.Target)
             .OrderBy(g => FormRefs.Tilde(g.Key), StringComparer.Ordinal)
-            .SelectMany(g => g.Select(i => i.Item).Distinct().Order(StringComparer.Ordinal).Chunk(FormsPerLine)
+            .SelectMany(g => g.Select(i => i.Item).Distinct().Order(StringComparer.Ordinal).Chunk(WrittenConfigs.FormsPerLine)
                 .Select(chunk => $"FormList = {FormRefs.Tilde(g.Key)}|{string.Join(", ", chunk)}"));
         var events = actions.Where(a => a.Action.Key == FlmRules.ModEventKey)
             .Select(a => a.Action.Value.Split('|', 2) is [var name, var forms] ? $"ModEvent = {name}|{FormRefs.Tilde(a.Target)}|{forms}" : null)
             .OfType<string>().Distinct().Order(StringComparer.Ordinal);
         // in the order they were named, which is the definitions' order
         var definitions = collections.Select(c => $"Collection = {c.Value}{c.Key[FlmCollections.NameOf(c.Key).Length..]}");
-        File.WriteAllLines(Path.Combine(request.OutputDirectory, fileName), ["; Written by PatchStudio", .. definitions, .. pairs, .. lists, .. events]);
+        File.WriteAllLines(Path.Combine(request.OutputDirectory, fileName), [$"; {WrittenConfigs.Header}", .. definitions, .. pairs, .. lists, .. events]);
         return new WriteResult([fileName], []);
     }
 

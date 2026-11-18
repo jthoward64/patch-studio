@@ -10,7 +10,6 @@ namespace PatchStudio.Patchers.Kid;
 /// <summary>Writes added keywords as KID rules, one line per keyword and type, filtered to the records by form.</summary>
 public sealed class KidWriter(IModlistContext modlist) : IWriter
 {
-    private const int FormsPerLine = 100;
 
     public WriterInfo Info { get; } = new("kid", "Keyword Item Distributor (KID)", "A _KID.ini adding keywords at runtime; KID cannot remove keywords.");
 
@@ -44,10 +43,10 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
         var fileName = request.Name + "_KID.ini";
         Directory.CreateDirectory(request.OutputDirectory);
         using var writer = new StreamWriter(Path.Combine(request.OutputDirectory, fileName));
-        writer.WriteLine("; Written by PatchStudio");
+        writer.WriteLine($"; {WrittenConfigs.Header}");
         foreach (var ((type, keyword), forms) in rules)
         {
-            foreach (var chunk in forms.Chunk(FormsPerLine))
+            foreach (var chunk in forms.Chunk(WrittenConfigs.FormsPerLine))
             {
                 writer.WriteLine($"Keyword = {keyword}|{type}|{string.Join(',', chunk)}|NONE|100");
             }

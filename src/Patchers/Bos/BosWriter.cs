@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Globalization;
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Bos;
 
@@ -48,10 +48,10 @@ public sealed class BosWriter : IWriter
                 continue;
             }
             var effective = EffectiveRecord.Of(target, [.. edits.Where(e => e.Change is not FrameworkAction)]);
-            var key = Reference(edits.Key);
+            var key = FormRefs.Tilde(edits.Key);
             if (effective.Links.GetValueOrDefault(RecordLink.BaseObject) is { } swapped)
             {
-                Add("References", $"{key}|{Reference(swapped)}");
+                Add("References", $"{key}|{FormRefs.Tilde(swapped)}");
             }
             if (Properties(target, effective) is { Length: > 0 } properties)
             {
@@ -62,7 +62,7 @@ public sealed class BosWriter : IWriter
         Directory.CreateDirectory(request.OutputDirectory);
         File.WriteAllLines(
             Path.Combine(request.OutputDirectory, fileName),
-            ["; Written by PatchStudio", .. sections.SelectMany(s => (IEnumerable<string>)[$"[{s.Key}]", .. s.Value])]);
+            [$"; {WrittenConfigs.Header}", .. sections.SelectMany(s => (IEnumerable<string>)[$"[{s.Key}]", .. s.Value])]);
         return new WriteResult([fileName], []);
     }
 
@@ -100,5 +100,4 @@ public sealed class BosWriter : IWriter
     };
 
     // HEX~Plugin, the ID local to the plugin
-    private static string Reference(FormKey form) => $"0x{form.ID:X}~{form.ModKey.FileName}";
 }

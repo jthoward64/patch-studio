@@ -51,7 +51,7 @@ internal sealed class KidRules
         }
         rules.Created = created;
         // an item's editor ID exists in game only through po3 Tweaks; races keep theirs
-        var tweaks = modlist.FileExists("SKSE/Plugins/po3_Tweaks.dll");
+        var tweaks = modlist.FileExists(Po3Tweaks.Path);
         foreach (var (source, key, value) in entries)
         {
             if (key == GroupKey)

@@ -72,7 +72,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             var path = $"{format.Root}/{folder}/{group}/{plugin.FileName}.ini";
             var full = Path.Combine(request.OutputDirectory, path);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-            File.WriteAllLines(full, [$"{format.Comment} Written by PatchStudio", .. lines]);
+            File.WriteAllLines(full, [$"{format.Comment} {WrittenConfigs.Header}", .. lines]);
             files.Add(path);
             if (!RuleFormat.Enabled(settings, type.Switch))
             {

@@ -12,7 +12,6 @@ namespace PatchStudio.Patchers.Spid;
 /// <remarks>Lines are already in SPID's sanitized form, which it would otherwise write back into the file.</remarks>
 public sealed class SpidWriter(IModlistContext modlist) : IWriter
 {
-    private const int FormsPerLine = 100;
 
     public WriterInfo Info { get; } = new("spid", "Spell Perk Item Distributor", "A _DISTR.ini distributing keywords, items, factions, perks, spells, packages and outfits to NPCs at runtime.");
 
@@ -82,9 +81,9 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
         File.WriteAllLines(
             Path.Combine(request.OutputDirectory, fileName),
             [
-                "; Written by PatchStudio",
+                $"; {WrittenConfigs.Header}",
                 .. lines.OrderBy(l => l.Key.Head + l.Key.Tail, StringComparer.Ordinal)
-                    .SelectMany(l => l.Value.Chunk(FormsPerLine).Select(chunk => l.Key.Head + string.Join(',', chunk) + l.Key.Tail)),
+                    .SelectMany(l => l.Value.Chunk(WrittenConfigs.FormsPerLine).Select(chunk => l.Key.Head + string.Join(',', chunk) + l.Key.Tail)),
                 .. carried,
             ]);
         return new WriteResult([fileName], []);

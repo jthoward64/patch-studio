@@ -67,6 +67,16 @@ internal sealed class MainWindowViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = "PatchStudio";
 
+    /// <summary>The window's size as the user last left it.</summary>
+    public WindowSize? WindowSize => _gui.MainWindow;
+
+    /// <summary>Keeps the window's size for the next launch.</summary>
+    public void KeepWindowSize(WindowSize size)
+    {
+        _gui.MainWindow = size;
+        _gui.Save();
+    }
+
     /// <summary>Asks the user whether to save a project's changes; null to cancel, true to save, false to discard.</summary>
     public Interaction<string, bool?> AskToSave { get; } = new();
 

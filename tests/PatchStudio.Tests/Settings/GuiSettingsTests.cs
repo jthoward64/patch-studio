@@ -21,6 +21,8 @@ public sealed class GuiSettingsTests
         settings.PreviewSex.ShouldBe(MaleFemaleGender.Male);
         settings.ReopenLastProject = false;
         settings.PreviewSex = MaleFemaleGender.Female;
+        settings.MainWindow.ShouldBeNull();
+        settings.MainWindow = new WindowSize(1024.5, 700, Maximized: true);
         settings.LastProject = "/projects/Armory.patchstudio";
         settings.Save();
 
@@ -28,12 +30,14 @@ public sealed class GuiSettingsTests
         loaded.ReopenLastProject.ShouldBeFalse();
         loaded.LastProject.ShouldBe("/projects/Armory.patchstudio");
         loaded.PreviewSex.ShouldBe(MaleFemaleGender.Female);
+        loaded.MainWindow.ShouldBe(new WindowSize(1024.5, 700, Maximized: true));
     }
 
     [Theory]
     [InlineData("<not xml")]
     [InlineData("""<gui xmlns="urn:patchstudio:gui" version="1"><projects reopenLast="maybe" /></gui>""")]
     [InlineData("""<gui xmlns="urn:patchstudio:gui" version="1"><projects reopenLast="false" /><preview sex="either" /></gui>""")]
+    [InlineData("""<gui xmlns="urn:patchstudio:gui" version="1"><projects reopenLast="false" /><window width="0" height="600" maximized="false" /></gui>""")]
     public void AnUnreadableFileHoldsTheDefaults(string contents)
     {
         using var tree = new TempTree();
@@ -43,5 +47,6 @@ public sealed class GuiSettingsTests
         settings.ReopenLastProject.ShouldBeTrue();
         settings.LastProject.ShouldBeNull();
         settings.PreviewSex.ShouldBe(MaleFemaleGender.Male);
+        settings.MainWindow.ShouldBeNull();
     }
 }

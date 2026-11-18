@@ -27,6 +27,9 @@ internal sealed class GuiSettings
         ReopenLastProject = (bool?)projects?.Attribute("reopenLast") ?? true;
         LastProject = (string?)projects?.Attribute("last");
         PreviewSex = (string?)file.Root?.Element(Namespace + "preview")?.Attribute("sex") == "female" ? MaleFemaleGender.Female : MaleFemaleGender.Male;
+        MainWindow = file.Root?.Element(Namespace + "window") is { } window
+            ? new WindowSize((double)window.Attribute("width")!, (double)window.Attribute("height")!, (bool)window.Attribute("maximized")!)
+            : null;
     }
 
     public static string DefaultPath { get; } =
@@ -41,6 +44,9 @@ internal sealed class GuiSettings
     /// <summary>Whose model the 3D preview shows first when a record has one for each.</summary>
     public MaleFemaleGender PreviewSex { get; set; }
 
+    /// <summary>The main window's size as the user last left it, for when the compositor does not restore it.</summary>
+    public WindowSize? MainWindow { get; set; }
+
     public static GuiSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>
@@ -50,5 +56,12 @@ internal sealed class GuiSettings
                 Namespace + "projects",
                 new XAttribute("reopenLast", ReopenLastProject),
                 LastProject is null ? null : new XAttribute("last", LastProject)),
-            new XElement(Namespace + "preview", new XAttribute("sex", PreviewSex == MaleFemaleGender.Female ? "female" : "male"))));
+            new XElement(Namespace + "preview", new XAttribute("sex", PreviewSex == MaleFemaleGender.Female ? "female" : "male")),
+            MainWindow is null
+                ? null
+                : new XElement(
+                    Namespace + "window",
+                    new XAttribute("width", MainWindow.Width),
+                    new XAttribute("height", MainWindow.Height),
+                    new XAttribute("maximized", MainWindow.Maximized))));
 }

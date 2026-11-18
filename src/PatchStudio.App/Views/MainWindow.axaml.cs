@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.Settings;
 using PatchStudio.ViewModels;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Import;
@@ -22,11 +24,14 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     private static readonly FilePickerFileType ProjectFiles = new(Strings.ProjectFileType) { Patterns = ["*" + ProjectFile.Extension] };
 
     private bool _closing;
+    private readonly Size _defaultSize;
 
     public MainWindow()
     {
         InitializeComponent();
+        _defaultSize = new Size(Width, Height);
         Closing += AskBeforeClosing;
+        Closed += (_, _) => ViewModel?.KeepWindowSize(SizeLeft());
         this.WhenActivated(disposables =>
         {
             disposables(ViewModel!.ShowModlists.RegisterHandler(async context =>
@@ -74,6 +79,26 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 context.SetOutput(picked?.TryGetLocalPath());
             }));
         });
+    }
+
+    // before the window is shown, so a compositor restoring its session overrides it
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (ViewModel?.WindowSize is { } size)
+        {
+            (Width, Height) = (size.Width, size.Height);
+            WindowState = size.Maximized ? WindowState.Maximized : WindowState.Normal;
+        }
+    }
+
+    // only a window neither maximized nor minimized shows the size to unmaximize to
+    private WindowSize SizeLeft()
+    {
+        var normal = WindowState == WindowState.Normal ? ClientSize
+            : ViewModel?.WindowSize is { } last ? new Size(last.Width, last.Height)
+            : _defaultSize;
+        return new WindowSize(normal.Width, normal.Height, WindowState == WindowState.Maximized);
     }
 
     // a closing window cannot wait, so cancel, ask, then close again

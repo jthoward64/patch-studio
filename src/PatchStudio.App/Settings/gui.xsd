@@ -3,7 +3,8 @@
 SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 SPDX-License-Identifier: GPL-3.0-only
 -->
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:patchstudio:gui" elementFormDefault="qualified">
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:patchstudio:gui"
+           targetNamespace="urn:patchstudio:gui" elementFormDefault="qualified">
   <xs:element name="gui">
     <xs:complexType>
       <xs:sequence>
@@ -25,8 +26,22 @@ SPDX-License-Identifier: GPL-3.0-only
             </xs:attribute>
           </xs:complexType>
         </xs:element>
+        <xs:element name="window" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="width" type="s:Length" use="required"/>
+            <xs:attribute name="height" type="s:Length" use="required"/>
+            <xs:attribute name="maximized" type="xs:boolean" use="required"/>
+          </xs:complexType>
+        </xs:element>
       </xs:sequence>
       <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
     </xs:complexType>
   </xs:element>
+
+  <xs:simpleType name="Length">
+    <xs:restriction base="xs:double">
+      <xs:minExclusive value="0"/>
+      <xs:maxInclusive value="100000"/>
+    </xs:restriction>
+  </xs:simpleType>
 </xs:schema>

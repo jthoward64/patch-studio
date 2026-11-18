@@ -17,16 +17,19 @@ public sealed class CoverageCaster
     private readonly IReadOnlyList<(MeshPart Part, TriangleTree Tree)> _shapes;
     private readonly Func<MeshPart, AlphaMap?> _diffuse;
     private readonly FlatShapes _flat;
+    private readonly bool[][] _swinging;
 
     /// <param name="parts">The armor's shapes, and the wearer's body unless given apart, placed; skin shapes are the skin.</param>
     /// <param name="diffuse">A shape's diffuse texture's alpha, for where a ray hits a cut-out shape; null when it is not known.</param>
     /// <param name="body">A naked body already placed, whose trees are shared rather than built again; null when it is among the parts.</param>
-    public CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, AlphaMap?> diffuse, NakedBody? body = null)
+    /// <param name="swings">Whether cloth swings free of the body on a bone; null when none does.</param>
+    public CoverageCaster(IEnumerable<MeshPart> parts, Func<MeshPart, AlphaMap?> diffuse, NakedBody? body = null, Func<string, bool>? swings = null)
     {
         var own = Trees(parts);
         _shapes = [.. own, .. body?.Trees ?? []];
         _diffuse = diffuse;
         _flat = body is null ? FlatShapes.Of(own) : FlatShapes.Of(own).Then(body.Flat);
+        _swinging = [.. _shapes.Select(s => swings is null || s.Part.Shape.Skin ? [] : s.Part.Bones.Select(swings).ToArray())];
     }
 
     /// <summary>A triangle tree for each drawn shape a ray can meet.</summary>
@@ -121,7 +124,11 @@ public sealed class CoverageCaster
         {
             return new RayHit(ray, null, null, null, skin);
         }
-        return new RayHit(ray, hit.Distance, _shapes[hit.Shape].Part.Name, AlphaOf(hit), skin, hit.Exit >= 0 ? hit.Exit : null);
+        var part = _shapes[hit.Shape].Part;
+        var triangle = (hit.Triangle - _flat.TriangleBase[hit.Shape]) * 3;
+        var indices = part.Indices.Span;
+        var swings = _swinging[hit.Shape].Length > 0 && Marked(part.VertexBones.Span, _swinging[hit.Shape], indices[triangle], indices[triangle + 1], indices[triangle + 2]);
+        return new RayHit(ray, hit.Distance, part.Name, AlphaOf(hit), skin, hit.Exit >= 0 ? hit.Exit : null, Swings: swings);
     }
 
     // for each triangle, a bit for each other side whose cloth it is: two or more corners weighted most to its bones
@@ -137,12 +144,12 @@ public sealed class CoverageCaster
                 {
                     continue;
                 }
-                var skipped = part.Bones.Select(sides[k].Bones).ToArray();
+                var marked = part.Bones.Select(sides[k].Bones).ToArray();
                 var vertexBones = part.VertexBones.Span;
                 var indices = part.Indices.Span;
                 for (var t = 0; t + 2 < indices.Length; t += 3)
                 {
-                    if (Skipped(vertexBones, skipped, indices[t], indices[t + 1], indices[t + 2]))
+                    if (Marked(vertexBones, marked, indices[t], indices[t + 1], indices[t + 2]))
                     {
                         masks[_flat.TriangleBase[s] + (t / 3)] |= (byte)(1 << k);
                     }
@@ -175,12 +182,12 @@ public sealed class CoverageCaster
         return new HitAlpha(alpha.Blend, alpha.Test, alpha.Threshold, texture);
     }
 
-    // at least two of its corners weighted most to ignored bones
-    private static bool Skipped(ReadOnlySpan<ushort> vertexBones, bool[] skipped, uint a, uint b, uint c) =>
-        (Ignored(vertexBones, skipped, a) ? 1 : 0) + (Ignored(vertexBones, skipped, b) ? 1 : 0) + (Ignored(vertexBones, skipped, c) ? 1 : 0) >= 2;
+    // at least two of its corners weighted most to the bones marked
+    private static bool Marked(ReadOnlySpan<ushort> vertexBones, bool[] marked, uint a, uint b, uint c) =>
+        (IsMarked(vertexBones, marked, a) ? 1 : 0) + (IsMarked(vertexBones, marked, b) ? 1 : 0) + (IsMarked(vertexBones, marked, c) ? 1 : 0) >= 2;
 
-    private static bool Ignored(ReadOnlySpan<ushort> vertexBones, bool[] skipped, uint vertex) =>
-        vertex < vertexBones.Length && vertexBones[(int)vertex] < skipped.Length && skipped[vertexBones[(int)vertex]];
+    private static bool IsMarked(ReadOnlySpan<ushort> vertexBones, bool[] marked, uint vertex) =>
+        vertex < vertexBones.Length && vertexBones[(int)vertex] < marked.Length && marked[vertexBones[(int)vertex]];
 
     private static Vector2 Uv(ReadOnlySpan<float> uvs, uint index) => new(uvs[(int)index * 2], uvs[((int)index * 2) + 1]);
 

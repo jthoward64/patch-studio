@@ -17,9 +17,6 @@ internal static class AndRules
 {
     private static readonly ClothFilter Any = new(ClothOpacity.Any);
 
-    // cloth this far off the skin hangs, as a curtain does
-    private const double Hanging = 1.5;
-
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [BreastsCovered(sex, 0.8, c), Covered("chest back", ChestBack, 0.6, c)], Breasts, noCover: true),
@@ -64,8 +61,6 @@ internal static class AndRules
         sex == MaleFemaleGender.Female
             ? [Open("genitals", Vulva, 0.25), Open("left nipple", LeftNipple, 0.25), Open("right nipple", RightNipple, 0.25)]
             : [Open("genitals", Groin, 0.25)];
-
-    private static CoverageTerm[] Hangs(string name, CoverageCheck check) => [Covered(name, check, 0.6, Any), OffSkin(name, check, Hanging, double.PositiveInfinity)];
 
     // the keyword, its see-through grades, and where it has one, its no-cover form for cloth nearly all see-through
     private static IEnumerable<CoverageRule> Layer(string female, string male, Func<MaleFemaleGender, ClothFilter, CoverageTerm[]> terms, Func<MaleFemaleGender, CoverageCheck> key, bool noCover = false) =>

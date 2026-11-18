@@ -41,7 +41,7 @@ internal static class SlaRules
         .. EitherLeg("SLA_MiniSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0.1, 0.4)]),
         .. EitherLeg("SLA_MicroSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0, 0.05)]),
         .. Both("SLA_ShowgirlSkirt", sex => [Covered("pelvis back", PelvisBackSkin, 0.8, Any), Open("genitals", Genitals(sex), 0.25, Any)]),
-        .. Both("SLA_PelvicCurtain", sex => [Covered("genitals", Genitals(sex), 0.6, Any), OffSkin("genitals", Genitals(sex), 1.5, double.PositiveInfinity), Open("between thighs", BetweenThighs, 0.3, Any)]),
+        .. Both("SLA_PelvicCurtain", sex => [.. Hangs("genitals", Genitals(sex)), Open("between thighs", BetweenThighs, 0.3, Any)]),
         .. EitherLeg("SLA_PantiesNormal", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any)]),
         .. Thong(Any).SelectMany(back => EitherLeg("SLA_ThongT", (sex, leg) => [.. Panty(sex, leg, Any), .. back])),
         // full behind, cut high at the sides
@@ -75,6 +75,6 @@ internal static class SlaRules
         .. Both("SLA_ArmorLewdLeotard", sex => [.. Front(sex, Any), Covered("belly", BellyFront, 0.6, Any), Covered("genitals", Genitals(sex), 0.6, Any), Within(Leg.Left.Hem(Any), 0, 0.1), Open("body", Body, 0.6, Any)], BodyPieces),
         .. Both("SLA_ArmorSpendex", _ => [Covered("body", Body, 0.6, Any), OffSkin("body", Body, 0, 0.6)], BodyPieces),
         .. Both("SLA_ArmorTransparent", _ => [Covered("body", Body, 0.3, Any), SeeThrough("body", Body, 0.3, 1)], BodyPieces),
-        .. Both("SLA_ArmorCurtain", sex => [Covered("genitals", Genitals(sex), 0.6, Any), OffSkin("genitals", Genitals(sex), 1.5, double.PositiveInfinity), Open("between thighs", BetweenThighs, 0.3, Any)], BodyPieces),
+        .. Both("SLA_ArmorCurtain", sex => [.. Hangs("genitals", Genitals(sex)), Open("between thighs", BetweenThighs, 0.3, Any)], BodyPieces),
     ];
 }

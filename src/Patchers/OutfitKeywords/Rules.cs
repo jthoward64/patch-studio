@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Coverage;
 using PatchStudio.Patchers.Kit;
+using static PatchStudio.Patchers.Kit.Terms;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
@@ -11,6 +13,19 @@ internal static class Rules
 {
     /// <summary>Keywords a body piece carries: Advanced Nudity Detection takes one as covering everything unless told otherwise, and the body outfit keywords go on them alone.</summary>
     public static RecordTest BodyPieces { get; } = RecordTest.AnyKeyword("ArmorCuirass", "ClothingBody");
+
+    // cloth this far off the skin hangs, as a curtain does
+    private const double Hanging = 1.5;
+
+    private static readonly ClothFilter Swinging = new(ClothOpacity.Any) { Swinging = true };
+
+    /// <summary>Cloth a curtain hangs: mostly covering, off the skin, and mostly weighted to bones that swing free of the body.</summary>
+    public static CoverageTerm[] Hangs(string name, CoverageCheck check) =>
+    [
+        Covered(name, check, 0.6, new ClothFilter(ClothOpacity.Any)),
+        OffSkin(name, check, Hanging, double.PositiveInfinity),
+        Covered($"{name} by swinging cloth", check, 0.5, Swinging),
+    ];
 
     public static IReadOnlyList<MaleFemaleGender> Sexes { get; } = [MaleFemaleGender.Female, MaleFemaleGender.Male];
 

@@ -18,16 +18,24 @@ public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, dou
     /// <summary>Whether only cloth met before the ray reaches the skin counts, as a sole is met from below and a trouser leg above the foot is not; where the ray crosses no skin, any.</summary>
     public bool BeforeSkin { get; init; }
 
+    /// <summary>Whether only cloth that swings free of the body counts, or with a gap asked for, cloth that swings or stands in it.</summary>
+    public bool Swinging { get; init; }
+
     /// <summary>Opaque cloth at any distance.</summary>
     public static ClothFilter Opaque { get; } = new();
 
     /// <summary>Whether a ray met cloth that counts.</summary>
     /// <param name="hit">The ray's hit.</param>
-    public bool Counts(RayHit hit) =>
-        Met(hit) is { } distance
-        && (!BeforeSkin || hit.Skin is not { } reached || distance <= reached)
-        && ((double.IsNegativeInfinity(MinGap) && double.IsPositiveInfinity(MaxGap))
-            || (hit.Skin is { } skin && distance - skin >= MinGap && distance - skin <= MaxGap));
+    public bool Counts(RayHit hit)
+    {
+        if (Met(hit) is not { } distance || (BeforeSkin && hit.Skin is { } reached && distance > reached))
+        {
+            return false;
+        }
+        var anyGap = double.IsNegativeInfinity(MinGap) && double.IsPositiveInfinity(MaxGap);
+        var inGap = !anyGap && hit.Skin is { } skin && distance - skin >= MinGap && distance - skin <= MaxGap;
+        return Swinging ? hit.Swings || inGap : anyGap || inGap;
+    }
 
     /// <summary>How far along the ray the nearest cloth of the opacity asked sits, a cut-out's holes being see-through; null when it met none.</summary>
     /// <param name="hit">The ray's hit.</param>

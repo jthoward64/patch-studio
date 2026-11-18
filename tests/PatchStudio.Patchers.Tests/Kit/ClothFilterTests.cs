@@ -67,6 +67,21 @@ public sealed class ClothFilterTests
     }
 
     [Fact]
+    public void SwingingCountsClothThatSwingsOrWithAGapClothInItToo()
+    {
+        var (swings, hangs, hugs) = (Hit(5, 4.8f) with { Swings = true }, Hit(5, 2f), Hit(5, 4.8f));
+        var swinging = new ClothFilter(ClothOpacity.Any) { Swinging = true };
+        var hanging = swinging with { MinGap = 1.5 };
+
+        swinging.Counts(swings).ShouldBeTrue();
+        swinging.Counts(hangs).ShouldBeFalse();
+        hanging.Counts(swings).ShouldBeTrue();
+        hanging.Counts(hangs).ShouldBeTrue();
+        hanging.Counts(hugs).ShouldBeFalse();
+        hanging.Counts(Hit(null, 4.8f)).ShouldBeFalse();
+    }
+
+    [Fact]
     public void ACutOutsHolesAreSeeThroughClothAndTheSurfaceBehindIsMetAsDrawn()
     {
         var holesOnly = Hit(null, 4.8f) with { CutOut = 5 };

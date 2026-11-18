@@ -114,6 +114,18 @@ public sealed class CoverageCasterTests
         caster.Cast(Forward, new OtherSide(bone => bone.StartsWith("RLeg_", StringComparison.Ordinal), 1)).Blocked.ShouldBeTrue();
     }
 
+    [Fact]
+    public void ClothWeightedToSwingingBonesSwings()
+    {
+        static bool Swings(string bone) => bone == "SkirtFront1";
+        var skirt = Wall("Skirt", 10) with { Bones = ["NPC Pelvis", "SkirtFront1"], VertexBones = new ushort[] { 1, 1, 1, 0 } };
+        var belt = Wall("Belt", 10) with { Bones = ["NPC Pelvis", "SkirtFront1"], VertexBones = new ushort[] { 0, 0, 1, 1 } };
+
+        new CoverageCaster([skirt], _ => null, swings: Swings).Cast(Forward).Swings.ShouldBeTrue();
+        new CoverageCaster([belt], _ => null, swings: Swings).Cast(Forward).Swings.ShouldBeFalse();
+        new CoverageCaster([skirt], _ => null).Cast(Forward).Swings.ShouldBeFalse();
+    }
+
     // a 20 by 20 square facing the ray, y units in front
     private static MeshPart Wall(string name, float y, bool skin = false, ShapeAlpha? alpha = null) => new(
         name,

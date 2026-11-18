@@ -29,7 +29,7 @@ public static class ArmorRaces
     public static RaceSupport Of(RecordResolver records, RecordKind kind, IEnumerable<RecordSummary> summaries)
     {
         var reader = RecordReaders.For(records.Data.Source.Release);
-        var addonKind = records.Kinds.Single(k => k.Name == "ArmorAddon");
+        var addonKind = records.Kind("ArmorAddon");
         var read = records.Records(kind, summaries);
         Dictionary<FormKey, IReadOnlySet<FormKey>> byRecord;
         if (kind == addonKind)
@@ -44,7 +44,7 @@ public static class ArmorRaces
                 .ToDictionary(a => a.Key, a => reader.Races(a.Value));
             byRecord = addons.ToDictionary(a => a.Key, a => (IReadOnlySet<FormKey>)a.Value.SelectMany(addon => addonRaces.GetValueOrDefault(addon, NoRaces)).ToHashSet());
         }
-        var raceCatalog = records.Catalog(records.Kinds.Single(k => k.Name == "Race"));
+        var raceCatalog = records.Catalog(records.Kind("Race"));
         var names = byRecord.Values.SelectMany(r => r).Distinct().ToDictionary(r => r, r => Name(raceCatalog.Find(r), r));
         return new RaceSupport(byRecord, names);
     }

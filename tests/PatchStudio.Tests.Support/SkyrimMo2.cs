@@ -71,7 +71,7 @@ public sealed class SkyrimMo2 : IDisposable
     public static ProjectSession Open(Modlist modlist, Project project, SessionOptions? options = null)
     {
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), project, BuiltPatchers.All, options: options ?? SessionOptions.Default with { Coverage = true });
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;
     }

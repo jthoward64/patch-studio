@@ -81,7 +81,7 @@ public sealed class ModManagerExportTests
     // listed once, made heavy, exported against the mod's plugin and read back
     private static void Exported(TempTree tree, ProjectSession session, SkyrimMod master, Armor plate)
     {
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         session.Records.Catalog(armor).Records.Select(r => r.FormKey).ShouldBe([plate.FormKey]);
         ListedRecord.Of(session, plate.FormKey);
 

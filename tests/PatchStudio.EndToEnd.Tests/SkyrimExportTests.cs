@@ -133,7 +133,7 @@ public sealed class SkyrimExportTests
         game.Tree.Lines($"out/{Path}").ShouldContain($"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:bipedSlotsToAdd=22:bipedSlotsToRemove=2");
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
         var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
-        var armor = installed.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = installed.Records.Kind("Armor");
 
         installed.EffectiveSlots(armor, installed.Records.Catalog(armor).Records)[plate.FormKey]!.ShouldBe([52]);
     }
@@ -155,7 +155,7 @@ public sealed class SkyrimExportTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableCellPatching=1\niEnableLocationPatching=1\n");
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
-        var cells = session.Records.Kinds.Single(k => k.Name == "Cell");
+        var cells = session.Records.Kind("Cell");
         var innContext = session.Contexts(cells, session.Records.Catalog(cells).Records.Where(r => r.FormKey == inn.FormKey));
         session.Do(NewLocations.Plan(session.Project.Actions, "PS_Hamlet", "Hamlet", hold.FormKey, innContext, session.Replay, session.Writers).Actions);
         session.Do([new AddRule(new Edit(cellar.FormKey, new SetLink(RecordLink.Location, hold.FormKey)))]);

@@ -426,10 +426,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         var references = await session.ReferencesOf(bases.Keys).ConfigureAwait(false);
         return await Task.Run(() =>
         {
-            var cells = session.Records.Catalog(session.Records.Kinds.Single(k => k.Name == "Cell"));
+            var cells = session.Records.Catalog(session.Records.Kind("Cell"));
             // the base the last runtime framework to swap it gives each reference, such as Base Object Swapper
             var swapped = references.GroupBy(r => r.Kind)
-                .SelectMany(g => session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == g.Key), g.Select(r => r.Summary)))
+                .SelectMany(g => session.Contexts(session.Records.PlacedKind(g.Key), g.Select(r => r.Summary)))
                 .Select(c => (c.FormKey, Base: session.Baseline(c).Select(e => e.Edit.Change).OfType<Contract.Edits.SetLink>()
                     .LastOrDefault(s => s.Link == Contract.Edits.RecordLink.BaseObject)?.Value))
                 .Where(c => c.Base is not null)
@@ -448,7 +448,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         var step = await Task.Run(() =>
         {
             IReadOnlyList<Contract.IRecordContext> records = [.. references.GroupBy(r => r.Kind)
-                .SelectMany(g => session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == g.Key), g.Select(r => r.Summary)))];
+                .SelectMany(g => session.Contexts(session.Records.PlacedKind(g.Key), g.Select(r => r.Summary)))];
             return change(records, session.Replay, session.Writers);
         }).ConfigureAwait(true);
         if (step.Actions.Count > 0)
@@ -471,7 +471,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         foreach (var group in references.GroupBy(r => r.Kind))
         {
-            var kind = Session!.Records.PlacedKinds.Single(k => k.Name == group.Key);
+            var kind = Session!.Records.PlacedKind(group.Key);
             IReadOnlyList<RecordRowViewModel> rows = [.. group.Select(r => new RecordRowViewModel(r.Summary, new Dictionary<int, string>()))];
             var target = new TraitsTarget(kind, rows);
             var title = rows is [var row] ? row.Record.FormKey.ToString() : Formats.Format(Formats.TraitsSelection, rows.Count);
@@ -485,7 +485,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         var session = Session!;
         var kind = Records?.Kind;
-        var locations = session.Records.Kinds.Single(k => k.Name == RecordLinks.Takes(RecordLink.Location)!);
+        var locations = session.Records.Kind(RecordLinks.Takes(RecordLink.Location)!);
         var asked = new NewLocationViewModel(await Task.Run(() => session.Catalog(locations).Records).ConfigureAwait(true), cells.Count);
         if (!await AskNewLocation.Handle(asked).ConfigureAwait(true))
         {

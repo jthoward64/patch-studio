@@ -36,8 +36,8 @@ public sealed class ArmorRacesTests
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var records = new RecordResolver(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), RecordKinds.For(GameRelease.SkyrimSE));
-        var armor = records.Kinds.Single(k => k.Name == "Armor");
-        var addon = records.Kinds.Single(k => k.Name == "ArmorAddon");
+        var armor = records.Kind("Armor");
+        var addon = records.Kind("ArmorAddon");
 
         var armors = ArmorRaces.Of(records, armor, records.Catalog(armor).Records);
         var addons = ArmorRaces.Of(records, addon, records.Catalog(addon).Records);
@@ -48,6 +48,6 @@ public sealed class ArmorRacesTests
         armors.Names[khajiit.FormKey].ShouldBe("KhajiitRace");
         addons.ByRecord[lizard.FormKey].ShouldBe([argonian.FormKey]);
         armor.Raced.ShouldBeTrue();
-        records.Kinds.Single(k => k.Name == "Weapon").Raced.ShouldBeFalse();
+        records.Kind("Weapon").Raced.ShouldBeFalse();
     }
 }

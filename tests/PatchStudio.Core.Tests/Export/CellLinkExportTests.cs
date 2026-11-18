@@ -29,7 +29,7 @@ public sealed class CellLinkExportTests
         using var tree = new TempTree();
         var (data, ids) = Modlist(tree);
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         Edit[] edits =
         [
             new Edit(ids.Interior, new SetLink(RecordLink.Location, ids.Home)),
@@ -67,7 +67,7 @@ public sealed class CellLinkExportTests
         using var tree = new TempTree();
         var (data, ids) = Modlist(tree);
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         Edit[] edits = [new Edit(ids.World, new SetName("Wide World"))];
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
@@ -89,7 +89,7 @@ public sealed class CellLinkExportTests
         using var tree = new TempTree();
         var (data, ids) = Modlist(tree);
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         Edit[] edits = [new Edit(ids.Home, new SetLink(RecordLink.ParentLocation, ids.Town))];
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
@@ -111,7 +111,7 @@ public sealed class CellLinkExportTests
         using var tree = new TempTree();
         var (data, ids) = Modlist(tree);
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         var forms = new Dictionary<RecordLink, FormKey>
         {
             [RecordLink.LightingTemplate] = FormKey.Factory("000A01:Base.esm"),
@@ -151,7 +151,7 @@ public sealed class CellLinkExportTests
         using var tree = new TempTree();
         var (data, ids) = Modlist(tree);
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         Edit[] edits = [new Edit(ids.Interior, new SetLink(RecordLink.Location, null))];
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
@@ -171,7 +171,7 @@ public sealed class CellLinkExportTests
         using var tree = new TempTree();
         var (data, ids) = Modlist(tree);
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         Edit[] edits = [new Edit(ids.Interior, new SetLink(RecordLink.Location, ids.Home))];
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));

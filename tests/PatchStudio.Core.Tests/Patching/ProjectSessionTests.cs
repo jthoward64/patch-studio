@@ -84,7 +84,7 @@ public sealed class ProjectSessionTests
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]")), new Edit(list.FormKey, new DistributeItem(r.FormKey))]);
         var session = new ProjectSession(data, new Project(Guid.Empty, []), [new FakePatcher("t", [tag])]);
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         var summary = session.Records.Catalog(armor).Records.Single();
         session.Contexts(armor, [summary]).ShouldHaveSingleItem().Name.ShouldBe("Iron Cuirass");
 
@@ -180,7 +180,7 @@ public sealed class ProjectSessionTests
         hood.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([30, 31]) };
         var layer = new FakeLayer(r => r.FormKey == hood.FormKey ? [new Edit(r.FormKey, new RemoveBipedSlot(31))] : [], typeof(RemoveBipedSlot));
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         session.Do([new AddRule(new Edit(cuirass.FormKey, new AddBipedSlot(52)))]);
 
         var slots = session.EffectiveSlots(armor, session.Records.Catalog(armor).Records);
@@ -190,7 +190,7 @@ public sealed class ProjectSessionTests
         session.UseBaseline = false;
         session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[hood.FormKey]!.Order().ShouldBe([30, 31]);
         armor.Slotted.ShouldBeTrue();
-        session.Records.Kinds.Single(k => k.Name == "Weapon").Slotted.ShouldBeFalse();
+        session.Records.Kind("Weapon").Slotted.ShouldBeFalse();
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class ProjectSessionTests
         var skyPatcher = new FakeLayer(SkyPatcher, typeof(AddBipedSlot)) { Dll = "SkyPatcher.dll" };
         var kid = new FakeLayer(r => r.BipedSlots!.Contains(32) ? [] : [new Edit(r.FormKey, new AddKeyword(bare))], typeof(AddKeyword)) { Dll = "po3_KeywordItemDistributor.dll" };
         var session = Open(tree, master, new FakePatcher("t", [], layers: [skyPatcher, kid]));
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single();
         IReadOnlyList<int> Slots() => [.. session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[cuirass.FormKey]!.Order()];
 
@@ -238,7 +238,7 @@ public sealed class ProjectSessionTests
         var keywordRuns = 0;
         var keywords = new FakeLayer(r => { Interlocked.Increment(ref keywordRuns); return [new Edit(r.FormKey, new AddKeyword(hooded)), new Edit(r.FormKey, new RemoveBipedSlot(30))]; }, typeof(AddKeyword));
         var session = Open(tree, master, new FakePatcher("t", [], layers: [keywords]));
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
 
         session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[hood.FormKey]!.Order().ShouldBe([30, 31]);
         keywordRuns.ShouldBe(0);
@@ -254,7 +254,7 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         master.Armors.AddNew("Cuirass");
         var session = Open(tree, master, new FakePatcher("t", []));
-        var location = session.Records.Kinds.Single(k => k.Name == "Location");
+        var location = session.Records.Kind("Location");
         var key = ProjectRecords.Next([]);
         var create = new CreateRecord("Location", key, "PS_Den");
 
@@ -281,7 +281,7 @@ public sealed class ProjectSessionTests
         master.Armors.AddNew("Cuirass");
         master.Armors.AddNew("Helmet");
         var session = Open(tree, master, new FakePatcher("t", []));
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         var records = session.Catalog(armor).Records;
 
         var first = session.Contexts(armor, records.Take(1));
@@ -323,7 +323,7 @@ public sealed class ProjectSessionTests
             SubBlocks = [new CellSubBlock { BlockNumber = 0, GroupType = GroupTypeEnum.InteriorCellSubBlock, Cells = [inn] }],
         });
         var session = Open(tree, master, new FakePatcher("t", []));
-        var cellKind = session.Records.Kinds.Single(k => k.Name == "Cell");
+        var cellKind = session.Records.Kind("Cell");
         var cells = session.Contexts(cellKind, session.Catalog(cellKind).Records);
 
         var step = NewLocations.Plan(session.Project.Actions, "PS_Inn", "The Inn", hold.FormKey, cells, session.Replay, session.Writers);
@@ -346,7 +346,7 @@ public sealed class ProjectSessionTests
             patch.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem().Location.FormKey.ShouldBe(location.FormKey);
         }
         session.Undo().Edits.ShouldBeEmpty();
-        session.Catalog(session.Records.Kinds.Single(k => k.Name == "Location")).Records.Select(r => r.FormKey).ShouldBe([hold.FormKey]);
+        session.Catalog(session.Records.Kind("Location")).Records.Select(r => r.FormKey).ShouldBe([hold.FormKey]);
     }
 
     [Fact]
@@ -433,7 +433,7 @@ public sealed class ProjectSessionTests
             .Select(a => new Edit(r.FormKey, new AddToFormList(a.FormKey)));
         flm = new FakeLayer(Collect, typeof(AddToFormList)) { Dll = "Collector.dll", After = "po3_KeywordItemDistributor.dll", Reads = new HashSet<string> { "Armor" } };
         var session = Open(tree, master, new FakePatcher("t", [], layers: [later, flm, kid]));
-        var lists = session.Records.Kinds.Single(k => k.Name == "FormList");
+        var lists = session.Records.Kind("FormList");
         var context = session.Contexts(lists, session.Records.Catalog(lists).Records).Single();
         IEnumerable<FormKey> Added() => session.Baseline(context).Select(e => e.Edit.Change).OfType<AddToFormList>().Select(a => a.Item);
 
@@ -481,7 +481,7 @@ public sealed class ProjectSessionTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var session = new ProjectSession(data, new Project(Guid.Empty, []), [patcher]);
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;
     }

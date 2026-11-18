@@ -66,5 +66,5 @@ public sealed class KeywordUsage(RecordResolver records)
 
     private (RecordKind, Type)? Mods(string kind, Type getter) => Kind(kind) is { } found ? (found, getter) : null;
 
-    private RecordKind? Kind(string name) => records.Kinds.FirstOrDefault(k => k.Name == name);
+    private RecordKind? Kind(string name) => records.FindKind(name);
 }

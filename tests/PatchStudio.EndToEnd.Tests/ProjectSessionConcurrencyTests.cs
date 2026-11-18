@@ -45,7 +45,7 @@ public sealed class ProjectSessionConcurrencyTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
-        var kind = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var kind = session.Records.Kind("Armor");
         var catalog = session.Records.Catalog(kind).Records;
         var clock = Stopwatch.StartNew();
 

@@ -21,7 +21,7 @@ public sealed class BosEndToEndTests
         using var tree = new TempTree();
         var (session, chair, bench) = Session(tree);
         var reference = (await session.ReferencesOf([chair.FormKey])).ShouldHaveSingleItem();
-        var context = session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
+        var context = session.Contexts(session.Records.PlacedKind(reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
 
         session.Baseline(context).Select(e => e.Edit.Change).ShouldBe([new SetLink(RecordLink.BaseObject, bench.FormKey)]);
     }
@@ -32,7 +32,7 @@ public sealed class BosEndToEndTests
         using var tree = new TempTree();
         var (session, chair, bench) = Session(tree);
         var reference = (await session.ReferencesOf([chair.FormKey])).ShouldHaveSingleItem();
-        var context = session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
+        var context = session.Contexts(session.Records.PlacedKind(reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
 
         session.Do([new AddRule(new Edit(reference.Reference, new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true)))]);
 
@@ -73,7 +73,7 @@ public sealed class BosEndToEndTests
         using var tree = new TempTree();
         var (session, chair, bench) = Session(tree, "[Forms]\nChair|Bench|flagsC(0x00000800)\n");
         var reference = (await session.ReferencesOf([chair.FormKey])).ShouldHaveSingleItem();
-        var context = session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
+        var context = session.Contexts(session.Records.PlacedKind(reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
 
         session.Do([new AddRule(new Edit(reference.Reference, new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true)))]);
 

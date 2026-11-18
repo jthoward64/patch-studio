@@ -36,7 +36,7 @@ public sealed class SpriggitTests
         session.Do([new AddRule(new Edit(cuirass.FormKey, new SetName("Plate")))]);
         var cli = Cli(tree);
         var writer = new SpriggitWriter(session.Writers.OfType<EspWriter>().Single(), GameRelease.SkyrimSE, () => cli);
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         var records = session.Contexts(armor, session.Records.Catalog(armor).Records).ToDictionary(r => r.FormKey, r => r);
 
         tree.File("out/Mine.esp/records/Dropped.yaml", "");
@@ -70,7 +70,7 @@ public sealed class SpriggitTests
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), new Project(Guid.Empty, []), []);
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;
     }

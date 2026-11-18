@@ -30,6 +30,15 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     /// <summary>The placed reference types, which <see cref="Kinds"/> leaves out.</summary>
     public IReadOnlyList<RecordKind> PlacedKinds { get; } = PatchStudio.Core.Records.PlacedKinds.For(data.Source.Release);
 
+    /// <summary>The listed record type of a name; null for one the game does not list.</summary>
+    public RecordKind? FindKind(string name) => kinds.FirstOrDefault(k => k.Name == name);
+
+    /// <summary>The listed record type of a name the game is known to list.</summary>
+    public RecordKind Kind(string name) => FindKind(name) ?? throw new KeyNotFoundException($"No record type {name}");
+
+    /// <summary>The placed reference type of a name.</summary>
+    public RecordKind PlacedKind(string name) => PlacedKinds.FirstOrDefault(k => k.Name == name) ?? throw new KeyNotFoundException($"No placed reference type {name}");
+
     /// <summary>The placed references by base object, read in the background the first time they are asked for.</summary>
     public Task<ReferenceIndex> ReferencesAsync() => _references.Value;
 
@@ -39,13 +48,13 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
 
     /// <summary>Whether a form is a winning record of a type; null for a type the game does not list.</summary>
     public bool? IsRecordType(FormKey form, string recordType) =>
-        kinds.FirstOrDefault(k => k.Name == recordType) is { } kind ? Catalog(kind).Find(form) is not null
+        FindKind(recordType) is { } kind ? Catalog(kind).Find(form) is not null
         : PlacedKinds.Any(k => k.Name == recordType) ? ReferencesAsync().Result.Find(form)?.Kind == recordType
         : null;
 
     /// <summary>The forms a link holds across the winning records of a type, read once; null for a type the game does not list.</summary>
     public IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) =>
-        kinds.FirstOrDefault(k => k.Name == recordType) is { } kind
+        FindKind(recordType) is { } kind
             ? _linkValues.GetOrAdd((recordType, link), _ => new Lazy<IReadOnlySet<FormKey>>(() =>
                 Records(kind, Catalog(kind).Records).Values.Select(r => RecordReaders.Of(r).Link(r, link)).OfType<FormKey>().ToHashSet())).Value
             : null;
@@ -54,7 +63,7 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     /// <param name="recordType">The mods' type, such as <c>WeaponModification</c>.</param>
     /// <param name="name">The property's name.</param>
     public ObjectModPropertyUse ObjectModPropertyUse(string recordType, string name) =>
-        kinds.FirstOrDefault(k => k.Name == recordType) is { } kind
+        FindKind(recordType) is { } kind
             ? _propertyUses.GetOrAdd((recordType, name), _ => new Lazy<ObjectModPropertyUse>(() =>
             {
                 // the mod types share one group, so a kind lists them all
@@ -73,7 +82,7 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
 
     /// <summary>The winning records of a type; null for a type the game does not list.</summary>
     public IReadOnlyList<FormKey>? FormsOf(string recordType) =>
-        kinds.FirstOrDefault(k => k.Name == recordType) is { } kind ? [.. Catalog(kind).Records.Select(r => r.FormKey)] : null;
+        FindKind(recordType) is { } kind ? [.. Catalog(kind).Records.Select(r => r.FormKey)] : null;
 
     /// <summary>The winning records of a type.</summary>
     public IReadOnlyDictionary<FormKey, IMajorRecordGetter> Records(RecordKind kind, IEnumerable<RecordSummary> records) =>
@@ -115,7 +124,7 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
         var found = new Dictionary<FormKey, ResolvedRecord>();
         foreach (var group in keys.Where(k => _active.Value.Contains(k.ModKey)).Select(index.Find).OfType<IndexedReference>().GroupBy(r => r.Kind))
         {
-            var kind = PlacedKinds.Single(k => k.Name == group.Key);
+            var kind = PlacedKind(group.Key);
             foreach (var (key, record) in _store.Get(kind, [.. group.Select(r => r.Summary)]))
             {
                 found[key] = new ResolvedRecord(kind, record, group.First(r => r.Reference == key).Overrides[^1]);

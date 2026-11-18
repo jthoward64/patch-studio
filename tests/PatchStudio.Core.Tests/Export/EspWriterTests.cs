@@ -26,7 +26,7 @@ public sealed class EspWriterTests
         using var tree = new TempTree();
         var (data, ids) = Modlist(tree);
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         var cuirass = ids.Cuirass;
         Edit[] edits =
         [

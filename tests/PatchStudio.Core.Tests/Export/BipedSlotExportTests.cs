@@ -74,10 +74,10 @@ public sealed class BipedSlotExportTests
         tree.File("plugins.txt", "*Base.esm\n");
         var data = GameData.Load(DataSource.FromGameData(release, tree.Path("game"), tree.Path("plugins.txt")));
         var resolver = new RecordResolver(data, RecordKinds.For(release));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         var records = resolver.Resolve(targets, [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
-        var addons = resolver.Kinds.Single(k => k.Name == "ArmorAddon");
+        var addons = resolver.Kind("ArmorAddon");
         return (new EspWriter(release, data.LoadOrder, GameLanguage.Of(data.Source), keys => resolver.Resolve(keys, [addons])), records, modlist);
     }
 }

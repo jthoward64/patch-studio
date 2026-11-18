@@ -74,7 +74,7 @@ public sealed class ProjectSession
         var effects = new EffectKeywords(key => Records.ResolveAmong([key], carriers).GetValueOrDefault(key)?.Record);
         var editorIds = new EditorIdIndex(data, Records.Kinds);
         Modlist = new ModlistContext(
-            data, Records.Catalog(Kind("Keyword")), options.Coverage ? () => new SessionCoverage(this) : null, usage.On, effects, Records.IsRecordType, editorIds.Find,
+            data, Records.Catalog(Records.Kind("Keyword")), options.Coverage ? () => new SessionCoverage(this) : null, usage.On, effects, Records.IsRecordType, editorIds.Find,
             LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf);
         // read ahead, off the session's thread
         _ = Task.Run(() =>
@@ -82,13 +82,13 @@ public sealed class ProjectSession
             usage.On("Armor");
             usage.On("Weapon");
         });
-        var races = Kind("Race");
+        var races = Records.Kind("Race");
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         _patchers = [.. patchers];
         progress?.Report(OpenStage.OpeningPatchers);
         Patchers = PatcherSessions.Open(_patchers, Modlist, options.QuietPatchers);
         _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf, RecordsOf, () => _editsOn, working);
-        var addons = Kind("ArmorAddon");
+        var addons = Records.Kind("ArmorAddon");
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open);
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
         _history = new ActionHistory(project.Actions);
@@ -351,7 +351,7 @@ public sealed class ProjectSession
 
     // every record of a type, the project's own included, for runtime layers that read across records
     private IReadOnlyList<IRecordContext> RecordsOf(string recordType) =>
-        Records.Kinds.FirstOrDefault(k => k.Name == recordType) is { } kind ? Contexts(kind, Catalog(kind).Records) : [];
+        Records.FindKind(recordType) is { } kind ? Contexts(kind, Catalog(kind).Records) : [];
 
     private IRecordContext? Known(FormKey record)
     {
@@ -361,13 +361,11 @@ public sealed class ProjectSession
         }
     }
 
-    private RecordKind Kind(string name) => Records.Kinds.Single(k => k.Name == name);
-
     private ReferencePlacement? Placement(FormKey reference) =>
         Records.ReferencesAsync().Result is var index && index.Find(reference) is { } found ? new ReferencePlacement(found.Cell, index.WorldspaceOf(found.Cell)) : null;
 
     private RecordContext? LoadOrderRecord(FormKey form, string recordType) =>
-        Records.Kinds.FirstOrDefault(k => k.Name == recordType) is { } kind && Records.ResolveAmong([form], [kind]).GetValueOrDefault(form) is { } found
+        Records.FindKind(recordType) is { } kind && Records.ResolveAmong([form], [kind]).GetValueOrDefault(form) is { } found
             ? Modlist.ContextOf(found.Record, found.Kind, found.Plugin)
             : null;
 

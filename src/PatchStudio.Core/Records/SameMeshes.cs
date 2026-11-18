@@ -60,7 +60,7 @@ public static class SameMeshes
         {
             return read.ToDictionary(r => r.Key, r => reader.Meshes(r.Value, textures));
         }
-        var addonKind = records.Kinds.Single(k => k.Name == "ArmorAddon");
+        var addonKind = records.Kind("ArmorAddon");
         var catalog = records.Catalog(addonKind);
         var addonKeys = records.Records(addonKind, addons.Values.SelectMany(a => a).Distinct().Select(catalog.Find).OfType<RecordSummary>())
             .ToDictionary(a => a.Key, a => reader.Meshes(a.Value, textures));

@@ -144,7 +144,7 @@ public sealed class NpcRecordTests
 
     private static Dictionary<FormKey, IRecordContext> Contexts(ProjectSession session)
     {
-        var npcs = session.Records.Kinds.Single(k => k.Name == "Npc");
+        var npcs = session.Records.Kind("Npc");
         return session.Contexts(npcs, session.Records.Catalog(npcs).Records).ToDictionary(c => c.FormKey);
     }
 }

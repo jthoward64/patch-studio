@@ -31,7 +31,7 @@ public sealed class Fallout4ExportTests
         mod.WriteToBinary(tree.Path("game/Data/Outfitter.esp"));
         var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Outfitter.esp\n")));
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
 
         var replay = session.Do([new ApplyTrait("vanilla:ObjectTypeArmor", [coat.FormKey])]);
@@ -68,7 +68,7 @@ public sealed class Fallout4ExportTests
         tree.Lines($"out/{Path}").ShouldContain($"filterByArmors=Fallout4.esm|{vest.FormKey.ID:X}:bipedSlotsToAdd=11:bipedSlotsToRemove=3");
         tree.File($"game/Data/{Path}", File.ReadAllText(tree.Path($"out/{Path}")));
         var installed = Open(modlist);
-        var armor = installed.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = installed.Records.Kind("Armor");
 
         installed.EffectiveSlots(armor, installed.Records.Catalog(armor).Records)[vest.FormKey]!.ShouldBe([41]);
     }
@@ -111,7 +111,7 @@ public sealed class Fallout4ExportTests
         calibers.WriteToBinary(tree.Path("game/Data/Calibers.esp"));
         var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Dank_ECO.esp\n*Calibers.esp\n")));
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
-        var ammunition = session.Records.Kinds.Single(k => k.Name == "Ammunition");
+        var ammunition = session.Records.Kind("Ammunition");
         session.Contexts(ammunition, session.Records.Catalog(ammunition).Records);
 
         var replay = session.Do([new ApplyTrait("packs:ECO_AmmoConversion_mod_ECO_W_AC_455Caliber", [rounds.FormKey])]);
@@ -131,7 +131,7 @@ public sealed class Fallout4ExportTests
     private static ProjectSession Open(Modlist modlist)
     {
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
-        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;
     }

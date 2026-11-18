@@ -15,7 +15,7 @@ public static class ListedRecord
     /// <param name="kind">Its record type, as Mutagen names it.</param>
     public static IRecordContext Of(ProjectSession session, FormKey record, string kind = "Armor")
     {
-        var type = session.Records.Kinds.Single(k => k.Name == kind);
+        var type = session.Records.Kind(kind);
         return session.Contexts(type, session.Records.Catalog(type).Records.Where(r => r.FormKey == record)).Single();
     }
 }

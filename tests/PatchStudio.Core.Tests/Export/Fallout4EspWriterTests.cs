@@ -34,7 +34,7 @@ public sealed class Fallout4EspWriterTests
         tree.File("plugins.txt", "*Base.esm\n");
         var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         Edit[] edits =
         [
             new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("PS_Tag"))),
@@ -80,7 +80,7 @@ public sealed class Fallout4EspWriterTests
         tree.File("plugins.txt", "*Base.esm\n");
         var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         Edit[] edits = [new Edit(vault.FormKey, new SetLink(RecordLink.ParentLocation, sanctuary.FormKey)), new Edit(sanctuary.FormKey, new SetLink(RecordLink.ParentLocation, null))];
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
@@ -118,7 +118,7 @@ public sealed class Fallout4EspWriterTests
         tree.File("plugins.txt", "*Base.esm\n");
         var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         Edit[] edits =
         [
             new Edit(vault.FormKey, new SetLink(RecordLink.LightingTemplate, template.FormKey)),
@@ -160,7 +160,7 @@ public sealed class Fallout4EspWriterTests
         tree.File("plugins.txt", "*Base.esm\n");
         var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4));
-        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         Edit[] edits =
         [
             new Edit(framework.FormKey, new SetField(RecordField.GlobalValue, 1)),

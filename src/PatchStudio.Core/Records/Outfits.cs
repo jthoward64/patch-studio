@@ -11,7 +11,7 @@ public static class Outfits
     /// <summary>Every outfit with items, as the load order leaves it, in label order.</summary>
     public static IReadOnlyList<OutfitGroup> Of(ProjectSession session)
     {
-        if (session.Records.Kinds.FirstOrDefault(k => k.Name == "Outfit") is not { } kind)
+        if (session.Records.FindKind("Outfit") is not { } kind)
         {
             return [];
         }

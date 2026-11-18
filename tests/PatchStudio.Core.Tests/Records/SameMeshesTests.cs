@@ -31,7 +31,7 @@ public sealed class SameMeshesTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var records = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
-        var armor = records.Kinds.Single(k => k.Name == "Armor");
+        var armor = records.Kind("Armor");
 
         var same = SameMeshes.As(records, armor, records.Catalog(armor).Records.Where(r => r.FormKey == plain.FormKey), textures: true);
 
@@ -63,7 +63,7 @@ public sealed class SameMeshesTests
         mod.WriteToBinary(tree.Path($"{mods}/Stats/Stats.esp"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Stats.esp\n");
         var records = new RecordResolver(GameData.Load(TestAmethyst.Profile(tree, "+Stats\n+Base\n")), RecordKinds.For(GameRelease.SkyrimSE));
-        var armor = records.Kinds.Single(k => k.Name == "Armor");
+        var armor = records.Kind("Armor");
 
         var stack = SameMeshes.Stacks(records, armor, records.Catalog(armor).Records, textures: true).ShouldHaveSingleItem();
 
@@ -89,7 +89,7 @@ public sealed class SameMeshesTests
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var records = new RecordResolver(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), RecordKinds.For(GameRelease.SkyrimSE));
-        var armor = records.Kinds.Single(k => k.Name == "Armor");
+        var armor = records.Kind("Armor");
         var all = records.Catalog(armor).Records;
 
         SameMeshes.Stacks(records, armor, all, textures: true).ShouldHaveSingleItem().ShouldBe([plain.FormKey, copy.FormKey], ignoreOrder: true);

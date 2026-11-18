@@ -68,9 +68,10 @@ public sealed class PatcherSessions
     {
         var sessions = new List<(PatcherManifest, IPatcherSession)>();
         var failures = new List<SessionFailure>();
-        foreach (var patcher in patchers)
+        List<IPatcher> all = [.. patchers];
+        // a partition each, so one slow patcher holds up no other
+        foreach (var (patcher, session, error) in all.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Clamp(all.Count, 1, 512)).Select(Opened))
         {
-            var session = Untrusted.Try(() => new Box(patcher.Open(modlist)), out var error);
             if (error is not null)
             {
                 failures.Add(new SessionFailure(patcher.Manifest, error));
@@ -81,6 +82,8 @@ public sealed class PatcherSessions
             }
         }
         return new PatcherSessions(sessions, failures, quiet ?? new HashSet<string>());
+
+        (IPatcher, Box?, Exception?) Opened(IPatcher patcher) => (patcher, Untrusted.Try(() => new Box(patcher.Open(modlist)), out var error), error);
     }
 
     public SessionTrait? FindTrait(string qualifiedName) => _traits.GetValueOrDefault(qualifiedName);

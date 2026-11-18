@@ -30,8 +30,13 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     /// <summary>The record as the rules so far leave it.</summary>
     public EffectiveContext Current { get; } = new(record, modlist);
 
-    /// <summary>Every rule applied, in order, and those whose match could not be told.</summary>
-    public IReadOnlyList<RuleMatch> Matches => _matches;
+    /// <summary>Every rule applied, in order, and those whose match could not be told; each change a later rule overrides names that rule.</summary>
+    public IReadOnlyList<RuleMatch> Matches =>
+    [
+        .. _matches.Select(m => m.Decided
+            ? m with { Changes = [.. m.Changes.Select(c => c.OverriddenBy is null && Winner(c.Change) is { } winner && winner != m.Source ? c with { OverriddenBy = winner } : c)] }
+            : m),
+    ];
 
     /// <summary>Applies an installed rule when it matches the record as the rules so far leave it.</summary>
     /// <returns>Whether it matched; null when that cannot be told, and then it is not applied.</returns>
@@ -53,7 +58,14 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     /// <summary>Notes a rule whose match cannot be told, without applying it.</summary>
     /// <param name="changes">What it would do.</param>
     /// <param name="source">The rule.</param>
-    public void Undecided(IReadOnlyList<Change> changes, RuleSource source) => _matches.Add(new RuleMatch(source, changes, Decided: false));
+    public void Undecided(IReadOnlyList<Change> changes, RuleSource source) => _matches.Add(new RuleMatch(source, [.. changes.Select(c => new MatchedChange(c))], Decided: false));
+
+    /// <summary>Notes a rule that matches but gives way whole to another, as a framework that applies only one of its rules does, without applying it.</summary>
+    /// <param name="changes">What it would do.</param>
+    /// <param name="source">The rule.</param>
+    /// <param name="by">The rule applied instead.</param>
+    public void Overridden(IReadOnlyList<Change> changes, RuleSource source, RuleSource by) =>
+        _matches.Add(new RuleMatch(source, [.. changes.Select(c => new MatchedChange(c, by))]));
 
     /// <summary>Applies changes outright, in order.</summary>
     public void Apply(IReadOnlyList<Change> changes, RuleSource source)
@@ -61,11 +73,11 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         // one line applied in steps is one match
         if (_matches is [.., { Decided: true } last] && last.Source == source)
         {
-            _matches[^1] = last with { Changes = [.. last.Changes, .. changes] };
+            _matches[^1] = last with { Changes = [.. last.Changes, .. changes.Select(c => new MatchedChange(c))] };
         }
         else
         {
-            _matches.Add(new RuleMatch(source, changes));
+            _matches.Add(new RuleMatch(source, [.. changes.Select(c => new MatchedChange(c))]));
         }
         foreach (var change in changes)
         {
@@ -216,6 +228,29 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
             yield return listed;
         }
     }
+
+    // the rule that last changed the part a change touches; null for changes that add alongside one another
+    private RuleSource? Winner(Change change) => change switch
+    {
+        AddKeyword add => _keywords[add.Keyword],
+        RemoveKeyword remove => _keywords[remove.Keyword],
+        SetName or AddNameTag => _name,
+        SetField set => _fields[set.Field],
+        AddToField add => _fields[add.Field],
+        MultiplyField multiply => _fields[multiply.Field],
+        SetLink set => _links[set.Link],
+        SetRecordFlag set => _flags[set.Flag],
+        AddEntry add => _entries[(add.List, add.Form)].Source,
+        RemoveEntry remove => _entries[(remove.List, remove.Form)].Source,
+        AddAttachParentSlot add => _attachSlots[add.Slot],
+        RemoveAttachParentSlot remove => _attachSlots[remove.Slot],
+        AddObjectModProperty add => _properties[add.Property],
+        RemoveObjectModProperty remove => _properties[remove.Property],
+        AddBipedSlot add => _slots[add.Slot],
+        RemoveBipedSlot remove => _slots[remove.Slot],
+        DistributeItem or AddToFormList or FrameworkAction => null,
+        _ => throw new System.Diagnostics.UnreachableException(),
+    };
 
     private RuntimeEdit Make(Change change, RuleSource source) => new(new Edit(record.FormKey, change), source);
 }

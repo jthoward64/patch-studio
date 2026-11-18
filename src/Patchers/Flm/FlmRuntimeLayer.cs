@@ -47,7 +47,7 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
 
     // additions never override one another
     public IEnumerable<RuleMatch> Matches(IRecordContext record) =>
-        Expand(record).GroupBy(e => e.Source).Select(g => new RuleMatch(g.Key, [.. g.Select(e => e.Edit.Change)]));
+        Expand(record).GroupBy(e => e.Source).Select(g => new RuleMatch(g.Key, [.. g.Select(e => new MatchedChange(e.Edit.Change))]));
 
     private static (FlmMembership, IReadOnlyList<Rule>) Resolve(FlmConfig config, IModlistContext modlist)
     {

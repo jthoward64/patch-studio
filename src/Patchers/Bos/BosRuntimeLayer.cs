@@ -51,7 +51,7 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
         }
         var plan = _plan.Value;
         var place = new Lazy<BosPlace>(() => new BosPlace(record, _modlist));
-        var (decided, winner, target) = Swap(plan, record.FormKey, original, place);
+        var (decided, winner, target, passed) = Swap(plan, record.FormKey, original, place);
         var run = new RuleRun(record, _modlist);
         if (!decided)
         {
@@ -62,71 +62,123 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
             run.Undecided(target is { } maybe ? [new SetLink(RecordLink.BaseObject, maybe)] : [], winner.Source);
             return run;
         }
-        if (target is { } swapped && swapped != original)
+        // a cancelled swap has no properties of its own
+        var (won, outweighed) = Properties(plan, record.FormKey, original, target is null ? null : winner, place);
+        // BOS applies one line of each kind, so the lines it passes over give way whole to it; they come first, as the winners are applied last
+        foreach (var (line, other) in Enumerable.Reverse(passed))
         {
-            run.Apply([new SetLink(RecordLink.BaseObject, swapped)], winner!.Source);
+            run.Overridden([new SetLink(RecordLink.BaseObject, other), .. BosProperties.Parse(line.Properties) is { Valid: true, Undecided: false } own ? own.Changes : []], line.Source, winner!.Source);
         }
-        if (Properties(plan, record.FormKey, original, winner, place) is { } found)
+        foreach (var (line, shadowed) in Enumerable.Reverse(outweighed))
         {
-            run.Apply(found.Properties.Changes, found.Line.Source);
+            run.Overridden(shadowed.Changes, line.Source, won!.Value.Line.Source);
+        }
+        if (winner is not null)
+        {
+            run.Apply(target is { } swapped ? [new SetLink(RecordLink.BaseObject, swapped)] : [], winner.Source);
+        }
+        if (won is { } properties)
+        {
+            run.Apply(properties.Properties.Changes, properties.Line.Source);
         }
         return run;
     }
 
     // [References] by the reference, then conditional [Forms|...] by base, then [Forms] by base, each latest line first; a line that fails gives
-    // way to the one before it (Manager.cpp:208-247); when undecided, the line that could not be told if one could
-    private (bool Decided, BosLine? Line, FormKey? Target) Swap(BosPlan plan, FormKey reference, FormKey original, Lazy<BosPlace> place)
+    // way to the one before it (Manager.cpp:208-247). Undecided: the line that could not be told, if one could. Decided: the line that swaps,
+    // with no target when an encounter zone cancels it, and the lines below it that would swap
+    private (bool Decided, BosLine? Line, FormKey? Target, List<(BosLine Line, FormKey Target)> Shadowed) Swap(
+        BosPlan plan, FormKey reference, FormKey original, Lazy<BosPlace> place)
     {
+        (BosLine Line, FormKey? Target)? won = null;
+        List<(BosLine, FormKey)> shadowed = [];
         foreach (var lines in Stages(plan.References.GetValueOrDefault(reference), plan.SwapGroups, plan.Forms.GetValueOrDefault(original), original, place))
         {
             if (lines is null)
             {
-                return (false, null, null);
+                if (won is null)
+                {
+                    return (false, null, null, []);
+                }
+                break;
             }
             foreach (var line in Enumerable.Reverse(lines))
             {
-                if (BosChance.Of(line.Chance) < 100 || plan.SwapOf(line).Undecided)
+                var swap = plan.SwapOf(line);
+                if (won is not null)
                 {
-                    return (false, line, plan.SwapOf(line).Target);
+                    if (swap.Target is { } passed)
+                    {
+                        shadowed.Add((line, passed));
+                    }
+                    continue;
                 }
-                if (plan.SwapOf(line).Target is not { } target || BosPlan.Bound.FirstOrDefault(t => _modlist.IsRecordType(target, t) == true) is not { } type)
+                if (BosChance.Of(line.Chance) < 100 || swap.Undecided)
+                {
+                    return (false, line, swap.Target, []);
+                }
+                if (swap.Target is not { } target || BosPlan.Bound.FirstOrDefault(t => _modlist.IsRecordType(target, t) == true) is not { } type)
                 {
                     continue;
                 }
                 // a leveled list is worked out at the reference's level, and an encounter zone cancels the swap (Manager.cpp:236-247)
-                return type != "LeveledItem" ? (true, line, target) : place.Value.InEncounterZone ? (true, null, null) : (false, line, target);
+                if (type == "LeveledItem" && !place.Value.InEncounterZone)
+                {
+                    return (false, line, target, []);
+                }
+                won = (line, type == "LeveledItem" ? null : target);
             }
         }
-        return (true, null, null);
+        return (true, won?.Line, won?.Target, shadowed);
     }
 
     // the swap line's own, then [Transforms] by the reference, then conditional ones by base, then [Transforms] by the original base; the first
-    // that counts wins (Manager.cpp:261-274); null when none does, or which does cannot be told
-    private static (BosLine Line, BosProperties Properties)? Properties(BosPlan plan, FormKey reference, FormKey original, BosLine? winner, Lazy<BosPlace> place)
+    // that counts wins (Manager.cpp:261-274), and none when which does cannot be told; with the lines below it that would count
+    private static ((BosLine Line, BosProperties Properties)? Won, List<(BosLine Line, BosProperties Properties)> Shadowed) Properties(
+        BosPlan plan, FormKey reference, FormKey original, BosLine? swapLine, Lazy<BosPlace> place)
     {
-        if (winner is not null && BosProperties.Parse(winner.Properties) is { Valid: true } own)
+        (BosLine, BosProperties)? won = null;
+        List<(BosLine, BosProperties)> shadowed = [];
+        if (swapLine is not null && BosProperties.Parse(swapLine.Properties) is { Valid: true } own)
         {
-            return own.Undecided ? null : (winner, own);
+            if (own.Undecided)
+            {
+                return (null, []);
+            }
+            won = (swapLine, own);
         }
         foreach (var lines in Stages(plan.Transforms.GetValueOrDefault(reference), plan.TransformGroups, plan.Transforms.GetValueOrDefault(original), original, place))
         {
             if (lines is null)
             {
-                return null;
+                if (won is null)
+                {
+                    return (null, []);
+                }
+                break;
             }
             foreach (var line in Enumerable.Reverse(lines))
             {
-                if (BosChance.Of(line.Chance) < 100)
+                var properties = BosProperties.Parse(line.Properties);
+                if (won is not null)
                 {
-                    return null;
+                    if (properties is { Valid: true, Undecided: false })
+                    {
+                        shadowed.Add((line, properties));
+                    }
+                    continue;
                 }
-                if (BosProperties.Parse(line.Properties) is { Valid: true } properties)
+                if (BosChance.Of(line.Chance) < 100 || properties is { Valid: true, Undecided: true })
                 {
-                    return properties.Undecided ? null : (line, properties);
+                    return (null, []);
+                }
+                if (properties.Valid)
+                {
+                    won = (line, properties);
                 }
             }
         }
-        return null;
+        return (won, shadowed);
     }
 
     // the lines keyed by the reference, then each passing group's by base, then those keyed by base; null where a group's conditions cannot be told

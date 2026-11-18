@@ -45,6 +45,7 @@ public sealed class BosRuntimeLayerTests
             Chair|Stool|pos(1,2,3),flags(0x00000800)
             [Transforms]
             {Id(fieldChair)}|scaleA(150)
+            Chair|scaleA(200)
             """;
         var layer = BuiltPatchers.Open("bos", modlist).RuntimeLayers.ShouldHaveSingleItem();
         IEnumerable<Change> Changes(PlacedObject reference) => layer.ExpandDeclared(modlist.Context(reference)).Select(e => e.Change);
@@ -57,24 +58,27 @@ public sealed class BosRuntimeLayerTests
             new SetField(RecordField.PositionZ, 3),
             new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true),
         ], ignoreOrder: true);
-        Changes(namedChair).ShouldBe([new SetLink(RecordLink.BaseObject, stool.FormKey)]);
+        Changes(namedChair).ShouldBe([new SetLink(RecordLink.BaseObject, stool.FormKey), new SetField(RecordField.Scale, 2)], ignoreOrder: true);
         Changes(fieldChair).ShouldBe([new SetLink(RecordLink.BaseObject, bench.FormKey), new SetField(RecordField.Scale, 1.5)], ignoreOrder: true);
         Changes(luckyChair).ShouldBeEmpty();
         layer.Problems.ShouldHaveSingleItem().ShouldStartWith("a chance roll");
-        layer.Rules.Select(r => r.Source!.Line).ShouldBe([2, 4, 5, 7, 9]);
+        layer.Rules.Select(r => r.Source!.Line).ShouldBe([2, 4, 5, 7, 9, 10]);
+        // BOS applies one swap and one set of properties, so the lines it passes over give way whole to the one it applies
         layer.Matches(modlist.Context(innChair)).ShouldBe(
         [
-            new RuleMatch(new RuleSource("A_SWAP.ini", 7),
-            [
-                new SetLink(RecordLink.BaseObject, stool.FormKey),
-                new SetField(RecordField.PositionX, 1),
-                new SetField(RecordField.PositionY, 2),
-                new SetField(RecordField.PositionZ, 3),
-                new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true),
-            ]),
+            new RuleMatch(Line(2), [new(new SetLink(RecordLink.BaseObject, bench.FormKey), Line(7))]),
+            new RuleMatch(Line(10), [new(new SetField(RecordField.Scale, 2), Line(7))]),
+            new RuleMatch(Line(7), [.. Moved(stool).Select(c => new MatchedChange(c))]),
+        ], RuleMatchComparer.Instance);
+        layer.Matches(modlist.Context(namedChair)).ShouldBe(
+        [
+            new RuleMatch(Line(2), [new(new SetLink(RecordLink.BaseObject, bench.FormKey), Line(4))]),
+            new RuleMatch(Line(7), [.. Moved(stool).Select(c => new MatchedChange(c, Line(4)))]),
+            new RuleMatch(Line(4), [new(new SetLink(RecordLink.BaseObject, stool.FormKey))]),
+            new RuleMatch(Line(10), [new(new SetField(RecordField.Scale, 2))]),
         ], RuleMatchComparer.Instance);
         layer.Matches(modlist.Context(luckyChair)).ShouldBe(
-            [new RuleMatch(new RuleSource("A_SWAP.ini", 5), [new SetLink(RecordLink.BaseObject, bench.FormKey)], Decided: false)], RuleMatchComparer.Instance);
+            [new RuleMatch(Line(5), [new(new SetLink(RecordLink.BaseObject, bench.FormKey))], Decided: false)], RuleMatchComparer.Instance);
     }
 
     [Fact]
@@ -109,6 +113,17 @@ public sealed class BosRuntimeLayerTests
         layer.ExpandDeclared(reread.Context(moved)).Select(e => e.Change).ShouldBe(
             [.. changes, new SetField(RecordField.PositionY, 0), new SetField(RecordField.PositionZ, 0)], ignoreOrder: true);
     }
+
+    private static RuleSource Line(int line) => new("A_SWAP.ini", line);
+
+    private static Change[] Moved(Furniture to) =>
+    [
+        new SetLink(RecordLink.BaseObject, to.FormKey),
+        new SetField(RecordField.PositionX, 1),
+        new SetField(RecordField.PositionY, 2),
+        new SetField(RecordField.PositionZ, 3),
+        new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true),
+    ];
 
     private static string Id(PlacedObject record) => $"{record.FormKey.ID:X}~Skyrim.esm";
 

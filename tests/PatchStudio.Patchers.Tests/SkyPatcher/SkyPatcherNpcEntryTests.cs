@@ -99,8 +99,8 @@ public sealed class SkyPatcherNpcEntryTests
         layer.Rules.Select(r => r.Source).ShouldBe([Line(1), Line(2), Line(3)]);
         layer.Matches(modlist.Context(npc.Guard)).ShouldBe(
         [
-            new RuleMatch(Line(1), [new AddEntry(RecordList.Perks, npc.Perk.FormKey, 1), new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey)]),
-            new RuleMatch(Line(2), [new SetLink(RecordLink.DefaultOutfit, other.FormKey)]),
+            new RuleMatch(Line(1), [new(new AddEntry(RecordList.Perks, npc.Perk.FormKey, 1)), new(new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey), Line(2))]),
+            new RuleMatch(Line(2), [new(new SetLink(RecordLink.DefaultOutfit, other.FormKey))]),
         ], RuleMatchComparer.Instance);
         layer.Expand(modlist.Context(npc.Guard)).Single(e => e.Edit.Change is SetLink).Source.ShouldBe(Line(2));
     }

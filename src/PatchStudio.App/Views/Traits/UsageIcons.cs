@@ -3,7 +3,6 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data.Converters;
 using Avalonia.Media;
 using PatchStudio.Resources;
 
@@ -12,10 +11,6 @@ namespace PatchStudio.Views.Traits;
 /// <summary>The glyph in <c>Styles/UsageIcons.axaml</c> for the record types a Trait is used on, and what it means; nothing when unknown.</summary>
 internal static class UsageIcons
 {
-    public static FuncValueConverter<IReadOnlySet<string>?, Geometry?> Glyph { get; } = new(GlyphOf);
-
-    public static FuncValueConverter<IReadOnlySet<string>?, string?> Tip { get; } = new(TipOf);
-
     public static Geometry? GlyphOf(IReadOnlySet<string>? usedOn) => Find(usedOn switch
     {
         null => null,

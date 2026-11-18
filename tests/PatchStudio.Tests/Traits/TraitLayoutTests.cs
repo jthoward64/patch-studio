@@ -3,7 +3,7 @@
 
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
-using Path = Avalonia.Controls.Shapes.Path;
+using Avalonia.Automation;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -64,11 +64,16 @@ public sealed class TraitLayoutTests
         var window = new Window { Width = 800, Height = 900, Content = new TraitsView { DataContext = project.Traits } };
         window.Show();
         var weapon = UsageIcons.GlyphOf(new HashSet<string> { "Weapon" }).ShouldNotBeNull();
-        await Ui.Until(() => window.GetVisualDescendants().OfType<Path>().Any(p => ReferenceEquals(p.Data, weapon) && p.IsEffectivelyVisible), "the weapon glyph on screen")
-            .ConfigureAwait(true);
+        await Ui.Until(() => Glyph(window, weapon) is { IsEffectivelyVisible: true }, "the weapon glyph on screen").ConfigureAwait(true);
+        var glyph = Glyph(window, weapon)!;
+        AutomationProperties.GetName(glyph).ShouldBe(UsageIcons.TipOf(new HashSet<string> { "Weapon" }));
+        glyph.Foreground.ShouldNotBeNull().ShouldBe(glyph.FindAncestorOfType<CheckBox>()!.Foreground);
         window.Close();
         errors.Logged.ShouldBeEmpty();
     });
+
+    private static UsageGlyph? Glyph(Window window, Avalonia.Media.Geometry glyph) =>
+        window.GetVisualDescendants().OfType<UsageGlyph>().FirstOrDefault(g => ReferenceEquals(g.Glyph, glyph));
 
     private static Task Shows(ViewModels.Projects.ProjectViewModel project, string weight) =>
         Ui.Until(

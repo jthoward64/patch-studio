@@ -18,10 +18,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <DataTemplate x:DataType="vm:TraitRowViewModel">
           <CheckBox IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150" Margin="0,0,8,0">
             <StackPanel Orientation="Horizontal" Spacing="4">
-              <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
-                       ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
-                <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
-              </Viewbox>
+              <t:UsageGlyph UsedOn="{Binding UsedOn}" />
               <TextBlock Text="{Binding DisplayName}" />
             </StackPanel>
           </CheckBox>
@@ -32,10 +29,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <RadioButton IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150" Margin="0,0,8,0"
                        GroupName="{x:Null}">
             <StackPanel Orientation="Horizontal" Spacing="4">
-              <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
-                       ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
-                <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
-              </Viewbox>
+              <t:UsageGlyph UsedOn="{Binding UsedOn}" />
               <TextBlock Text="{Binding DisplayName}" />
             </StackPanel>
           </RadioButton>
@@ -64,12 +58,6 @@ SPDX-License-Identifier: GPL-3.0-only
       <Setter Property="Padding" Value="4,0" />
       <Setter Property="MinHeight" Value="0" />
       <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="Viewbox.usage">
-      <Setter Property="Width" Value="14" />
-      <Setter Property="Height" Value="14" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="Opacity" Value="0.75" />
     </Style>
     <Style Selector="TextBlock.label">
       <Setter Property="Opacity" Value="0.7" />
@@ -131,10 +119,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <Border Width="18" Height="18" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
                   <previews:IconView DataContext="{Binding Icon}" />
                 </Border>
-                <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
-                         ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
-                  <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
-                </Viewbox>
+                <t:UsageGlyph UsedOn="{Binding UsedOn}" />
                 <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
               </StackPanel>
             </DataTemplate>
@@ -167,10 +152,7 @@ SPDX-License-Identifier: GPL-3.0-only
               <c:SearchComboBox.ItemTemplate>
                 <DataTemplate x:DataType="lvm:TraitOptionViewModel">
                   <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
-                             ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
-                      <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
-                    </Viewbox>
+                    <t:UsageGlyph UsedOn="{Binding UsedOn}" />
                     <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                   </StackPanel>
                 </DataTemplate>
@@ -184,10 +166,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <DataTemplate x:DataType="vm:TraitRowViewModel">
                   <Border Classes="chip" ToolTip.Tip="{Binding Tip}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                      <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
-                               ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
-                        <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
-                      </Viewbox>
+                      <t:UsageGlyph UsedOn="{Binding UsedOn}" />
                       <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
                       <Button Content="×" Command="{Binding Toggle}" IsVisible="{Binding !IsPartial}"
                               AutomationProperties.Name="{Binding DisplayName, StringFormat='Remove {0}'}" />

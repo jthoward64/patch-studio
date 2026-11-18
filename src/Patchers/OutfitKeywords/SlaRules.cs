@@ -17,6 +17,9 @@ internal static class SlaRules
     // the share of the waist a string's side strings cover, and a C-string's absent ones do not
     private const double SideStrings = 0.02;
 
+    // how far a heel lifts the foot to count as one, in game units
+    private const double Heeled = 2;
+
     private static readonly ClothFilter Any = new(ClothOpacity.Any);
 
     // back from the calf: a long cape hangs well behind it
@@ -49,10 +52,11 @@ internal static class SlaRules
         .. EitherLeg("SLA_HasLeggings", (_, leg) => [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6), OffSkin($"{leg.Name} calf", leg.AroundCalf(0.5f), 0, 1), Covered($"{leg.Name} low thigh", leg.AroundThigh(0.9f), 0.6), Open("under the left foot", LeftUnderFoot[2], 0.2, UnderFootCloth), Open("under the right foot", RightUnderFoot[2], 0.2, UnderFootCloth)]),
         .. EitherLeg("SLA_HasStockings", (_, leg) => Stockings(leg)),
         // by the shoe's shape and by what a heels framework records, each given beside the other so a mismatch shows
-        Female("SLA_BootsHeels", HeelsByShape(2, 7.9)) with { Reported = [HeelsByFramework(2, 7.9)] },
-        Female("SLA_BootsHeels", [HeelsByFramework(2, 7.9)]) with { Reported = HeelsByShape(2, 7.9) },
-        Female("SLA_KillerHeels", HeelsByShape(8, double.PositiveInfinity)) with { Reported = [HeelsByFramework(8, double.PositiveInfinity)] },
-        Female("SLA_KillerHeels", [HeelsByFramework(8, double.PositiveInfinity)]) with { Reported = HeelsByShape(8, double.PositiveInfinity) },
+        // heeled boots, which cover the ankle, and heeled shoes, which do not; any heel, by shape or by a heels framework
+        Female("SLA_BootsHeels", [.. HeelsByShape(Heeled, double.PositiveInfinity), Covered("ankle", Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = [HeelsByFramework(Heeled, double.PositiveInfinity)] },
+        Female("SLA_BootsHeels", [HeelsByFramework(Heeled, double.PositiveInfinity), Covered("ankle", Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = HeelsByShape(Heeled, double.PositiveInfinity) },
+        Female("SLA_KillerHeels", [.. HeelsByShape(Heeled, double.PositiveInfinity), Under("ankle", Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = [HeelsByFramework(Heeled, double.PositiveInfinity)] },
+        Female("SLA_KillerHeels", [HeelsByFramework(Heeled, double.PositiveInfinity), Under("ankle", Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = HeelsByShape(Heeled, double.PositiveInfinity) },
         // capes hang off the back, past the calves or only to the waist
         .. Both("SLA_ArmorCapeFull", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 1, double.PositiveInfinity), Covered("behind the calf", BehindCalf, 0.6, Any)]),
         .. Both("SLA_ArmorCapeMini", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 1, double.PositiveInfinity), Open("behind the calf", BehindCalf, 0.2, Any)]),

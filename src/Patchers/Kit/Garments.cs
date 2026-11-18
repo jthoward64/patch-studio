@@ -53,10 +53,21 @@ public static class Garments
 
     /// <summary>The crotch, rear and hips, and a trouser leg's inner wall close by; the length is the caller's. Low-slung or string-sided pants leave much of the hips bare.</summary>
     public static CoverageTerm[] Pants(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
+        [.. Trunk(sex, cloth), Covered($"{leg.Name} inner thigh", leg.InnerThigh, 0.6, cloth)];
+
+    /// <summary>Pants whose legs may end high on the thigh: the legs' inner walls are looked for at the top of the thighs.</summary>
+    public static CoverageTerm[] Shorts(MaleFemaleGender sex, ClothFilter? cloth = null) =>
+        [.. Trunk(sex, cloth), Covered("inner thighs' top", InnerThighsTop, 0.6, cloth)];
+
+    private static CoverageTerm[] Trunk(MaleFemaleGender sex, ClothFilter? cloth) =>
     [
         Covered("crotch", Genitals(sex), 0.8, cloth), Covered("rear", Rear, 0.8, cloth), Covered("between thighs", BetweenThighs, 0.8, cloth),
-        Covered("left hip", LeftHip, 0.4, cloth), Covered("right hip", RightHip, 0.4, cloth), Covered($"{leg.Name} inner thigh", leg.InnerThigh, 0.6, cloth),
+        Covered("left hip", LeftHip, 0.4, cloth), Covered("right hip", RightHip, 0.4, cloth),
     ];
+
+    /// <summary>The top of both thighs mostly bare, as underwear leaves them and a skirt hanging over them does not.</summary>
+    public static CoverageTerm[] HighThighsBare(ClothFilter? cloth = null) =>
+        [.. Leg.Both.Select(p => Open($"{p.Measured.Name} high thigh", p.Measured.AroundThigh(0.1f), 0.3, cloth))];
 
     /// <summary>
     /// Hot pants: the crotch and seat, cut so short the bottom of the buttocks shows and the thigh is bare, with more at the

@@ -16,7 +16,7 @@ public sealed class AndCoverageRulesTests
 
     public AndCoverageRulesTests()
     {
-        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString") })
+        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear") })
         {
             _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -41,6 +41,14 @@ public sealed class AndCoverageRulesTests
     [Fact]
     public void AStringWithSideStringsIsNoCString() =>
         Suggested(new() { [Vulva] = 1, [WaistRing] = 0.1 }).ShouldNotContain("outfit:AND_CString");
+
+    [Fact]
+    public void UnderwearLeavesTheTopOfTheThighsBare() =>
+        Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.2 }).ShouldContain("outfit:AND_Underwear");
+
+    [Fact]
+    public void ASkirtHangingOverTheTopOfTheThighsIsNoUnderwear() =>
+        Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.2, [Leg.Left.AroundThigh(0.1f)] = 1, [Leg.Right.AroundThigh(0.1f)] = 1 }).ShouldNotContain("outfit:AND_Underwear");
 
     private List<string> Suggested(FakeCoverage coverage)
     {

@@ -70,7 +70,7 @@ internal static class CoverageRules
         // as SAKR describes them: long to the knee or below; shorts bare much of the thigh but cover the buttocks; hot pants
         // so short the bottom of the buttocks shows; the hem in steps of 0.1 from 0.05, the knee at 0.5
         .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.45, 1)]),
-        .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0, 0.35), Covered("buttocks", Buttocks, ButtocksCovered, Worn)]),
+        .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Shorts(sex, Worn), Within(leg.Hem(Worn), 0, 0.35), Covered("buttocks", Buttocks, ButtocksCovered, Worn)]),
         .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => HotPants(sex, leg, Worn)),
         // cover in front and none behind, with some of the belly as a panty has not
         .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered("crotch", Genitals(sex), 0.8, Worn), Open("rear", ButtLowerHalf, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15), Covered("belly", BellyFront, 0.2, Worn)]),

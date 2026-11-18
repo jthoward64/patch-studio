@@ -27,6 +27,8 @@ internal sealed class KidRules
 
     public IReadOnlyList<string> Problems => _problems.Lines;
 
+    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+
     /// <summary>Keywords KID creates, by lowercase editor ID, with the spelling it creates them with.</summary>
     public IReadOnlyDictionary<string, string> Created { get; private set; } = new Dictionary<string, string>();
 

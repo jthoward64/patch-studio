@@ -31,6 +31,8 @@ internal sealed class SkyPatcherRules
 
     public IReadOnlyList<string> Problems => _problems.Lines;
 
+    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+
     public static SkyPatcherRules Read(IModlistContext modlist)
     {
         var settings = IniValues.Open(modlist, "SKSE/Plugins/SkyPatcher.ini");

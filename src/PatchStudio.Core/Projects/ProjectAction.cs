@@ -57,6 +57,17 @@ public sealed record ReplaceRule(Rule Old, IReadOnlyList<Rule> New) : ProjectAct
     public override int GetHashCode() => HashCode.Combine(Old, New.Count);
 }
 
+/// <summary>Takes installed rule files' rules into the project: the frameworks are run in the editor without them, as the project's rules now say what they did.</summary>
+/// <param name="Files">The files, as data folder paths.</param>
+public sealed record IgnoreRuleFiles(IReadOnlyList<string> Files) : ProjectAction
+{
+    /// <inheritdoc/>
+    public bool Equals(IgnoreRuleFiles? other) => other is not null && Files.SequenceEqual(other.Files, StringComparer.OrdinalIgnoreCase);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Files.Count;
+}
+
 /// <summary>Creates a record of the project's own, to be edited like any other; its name and other fields are rules on it.</summary>
 /// <param name="RecordType">Its type, as <see cref="Contract.IRecordContext.RecordType"/> names it, such as <c>Location</c>.</param>
 /// <param name="Record">Its FormKey in the project's plugin, given when it is created.</param>

@@ -28,6 +28,8 @@ internal sealed class RobCoRules
 
     public IReadOnlyList<string> Problems => _problems.Lines;
 
+    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+
     public static RobCoRules Read(IModlistContext modlist)
     {
         var settings = IniValues.Open(modlist, RobCoFormat.Settings);

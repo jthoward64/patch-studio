@@ -121,7 +121,7 @@ public static class ProjectReplay
                         steps.InsertRange(replaced, replace.New.Select(r => (r, (string?)null)));
                     }
                     break;
-                case CreateRecord:
+                case CreateRecord or IgnoreRuleFiles:
                     break;
                 case SetFlag flag:
                     foreach (var record in flag.Records)

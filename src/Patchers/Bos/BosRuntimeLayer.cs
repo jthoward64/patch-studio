@@ -32,6 +32,8 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
 
     public IReadOnlyList<string> Problems => _config.Problems;
 
+    public IReadOnlySet<string> ProblemFiles => _config.ProblemFiles;
+
     /// <summary>The installed lines as rules on placed references, each carried as written under its section.</summary>
     public IReadOnlyList<Rule> Rules =>
     [

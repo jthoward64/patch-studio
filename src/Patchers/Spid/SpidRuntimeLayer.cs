@@ -39,6 +39,8 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
 
     public IReadOnlyList<string> Problems => _config.Problems;
 
+    public IReadOnlySet<string> ProblemFiles => _config.ProblemFiles;
+
     /// <summary>The installed entries as rules, in the order SPID distributes them.</summary>
     public IReadOnlyList<Rule> Rules => _plan.Value.Rules;
 

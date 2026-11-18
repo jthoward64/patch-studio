@@ -43,6 +43,13 @@ SPDX-License-Identifier: GPL-3.0-only
                   <xs:attribute name="editorId" type="xs:string" use="required"/>
                 </xs:complexType>
               </xs:element>
+              <xs:element name="ignoreRuleFiles">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="file" type="xs:string" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
               <xs:element name="setFlag">
                 <xs:complexType>
                   <xs:sequence>
@@ -97,6 +104,9 @@ SPDX-License-Identifier: GPL-3.0-only
         </xs:complexType>
       </xs:element>
     </xs:sequence>
+    <!-- the installed file and line an imported rule was read from -->
+    <xs:attribute name="source" type="xs:string"/>
+    <xs:attribute name="line" type="xs:positiveInteger"/>
   </xs:complexType>
 
   <xs:group name="Filter">

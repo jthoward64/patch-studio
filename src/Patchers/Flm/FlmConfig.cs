@@ -22,6 +22,8 @@ internal sealed class FlmConfig
 
     public IReadOnlyList<string> Problems => _problems.Lines;
 
+    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+
     public static FlmConfig Read(IModlistContext modlist)
     {
         var files = FlmFiles.List(modlist)

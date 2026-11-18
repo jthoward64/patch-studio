@@ -41,6 +41,9 @@ public interface IRuntimeLayer
     /// <summary>Rule lines the layer cannot reproduce, and why; they are left out of <see cref="Expand"/>.</summary>
     IReadOnlyList<string> Problems { get; }
 
+    /// <summary>The files of the lines in <see cref="Problems"/>, as data folder paths.</summary>
+    IReadOnlySet<string> ProblemFiles => new HashSet<string>();
+
     /// <summary>Every rule installed, each with the line it was read from.</summary>
     IReadOnlyList<Rule> Rules => [];
 

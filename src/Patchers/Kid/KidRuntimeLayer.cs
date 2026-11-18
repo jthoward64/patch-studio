@@ -33,6 +33,8 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
 
     public IReadOnlyList<string> Problems => _rules.Problems;
 
+    public IReadOnlySet<string> ProblemFiles => _rules.ProblemFiles;
+
     public IReadOnlyList<Rule> Rules => [.. _rules.Lines.Select(l => l.Rule)];
 
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];

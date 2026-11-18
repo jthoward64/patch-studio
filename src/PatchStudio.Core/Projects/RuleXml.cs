@@ -14,9 +14,13 @@ namespace PatchStudio.Core.Projects;
 /// <summary>A project's own rules as project file elements: the filter, then the changes in order.</summary>
 internal static class RuleXml
 {
-    /// <summary>The rule's content, for an action element to hold.</summary>
-    public static IEnumerable<XElement> ToXml(Rule rule) =>
-        [Filter(rule.Filter), new XElement(Name("changes"), rule.Changes.Select(ChangeXml.ToXml))];
+    /// <summary>The rule's content, for an action element to hold: where it came from, if anywhere, then its filter and changes.</summary>
+    public static IEnumerable<XObject> ToXml(Rule rule) =>
+    [
+        .. rule.Source is { } source ? [new XAttribute("source", source.Path), new XAttribute("line", source.Line)] : Array.Empty<XObject>(),
+        Filter(rule.Filter),
+        new XElement(Name("changes"), rule.Changes.Select(ChangeXml.ToXml)),
+    ];
 
     /// <summary>The rule an action element holds.</summary>
     /// <returns>Null when its filter or a change is none this version knows, or is incomplete.</returns>
@@ -28,7 +32,10 @@ internal static class RuleXml
             return null;
         }
         var changes = changesElement.Elements().Select(ChangeXml.FromXml).ToList();
-        return changes.Count > 0 && !changes.Contains(null) ? new Rule(filter, [.. changes.OfType<Contract.Edits.Change>()]) : null;
+        var source = (string?)action.Attribute("source") is { Length: > 0 } path && int.TryParse((string?)action.Attribute("line"), CultureInfo.InvariantCulture, out var line)
+            ? new RuleSource(path, line)
+            : null;
+        return changes.Count > 0 && !changes.Contains(null) ? new Rule(filter, [.. changes.OfType<Contract.Edits.Change>()], source) : null;
     }
 
     private static XElement Filter(RuleFilter filter) => filter switch

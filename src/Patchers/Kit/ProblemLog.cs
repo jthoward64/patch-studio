@@ -9,6 +9,10 @@ public sealed class ProblemLog
     private const int Examples = 20;
 
     private readonly Dictionary<string, (int Count, List<string> Examples)> _problems = [with(StringComparer.Ordinal)];
+    private readonly HashSet<string> _files = [with(StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>The files of every line not reproduced, from sources given as <c>file:line</c>.</summary>
+    public IReadOnlySet<string> Files => _files;
 
     public IReadOnlyList<string> Lines =>
         [.. _problems.Select(p => $"{p.Key}: {p.Value.Count} lines, such as {string.Join("; ", p.Value.Examples)}")];
@@ -23,5 +27,6 @@ public sealed class ProblemLog
             examples.Add(source);
         }
         _problems[reason] = (count + 1, examples);
+        _files.Add(source.AsSpan().LastIndexOf(':') is var colon and > 0 && int.TryParse(source.AsSpan(colon + 1), out _) ? source[..colon] : source);
     }
 }

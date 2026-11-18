@@ -25,7 +25,7 @@ public sealed class RobCoPatcher : IPatcher
             : Openings.OnlyFor(GameCategory.Fallout4);
 
     private static FolderRuleLayer Layer(RobCoRules rules, IModlistContext modlist) => new(
-        [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, modlist, slots => new(
+        [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, rules.ProblemFiles, modlist, slots => new(
             "RobCo Patcher",
             new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(AddAttachParentSlot), typeof(RemoveAttachParentSlot), typeof(AddObjectModProperty) },
             new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"),

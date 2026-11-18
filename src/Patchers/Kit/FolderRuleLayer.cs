@@ -16,14 +16,15 @@ public sealed class FolderRuleLayer : IRuntimeLayer
 
     /// <param name="byFolder">Each folder's record types and rules, in the order the framework applies the folders.</param>
     /// <param name="problems">What reading the rules found wrong.</param>
+    /// <param name="problemFiles">The files of the lines in <paramref name="problems"/>.</param>
     /// <param name="modlist">The modlist the rules match in.</param>
     /// <param name="info">The layer's description, given whether any rule changes biped slots.</param>
     public FolderRuleLayer(
-        IReadOnlyList<(IReadOnlyList<string> RecordTypes, IReadOnlyList<Rule> Rules)> byFolder, IReadOnlyList<string> problems, IModlistContext modlist,
-        Func<bool, RuntimeLayerInfo> info)
+        IReadOnlyList<(IReadOnlyList<string> RecordTypes, IReadOnlyList<Rule> Rules)> byFolder, IReadOnlyList<string> problems, IReadOnlySet<string> problemFiles,
+        IModlistContext modlist, Func<bool, RuntimeLayerInfo> info)
     {
         _modlist = modlist;
-        Problems = problems;
+        (Problems, ProblemFiles) = (problems, problemFiles);
         Rules = [.. byFolder.SelectMany(f => f.Rules)];
         // each type's rules in folder order, as the folders apply one after another; one that can never match changes nothing
         _byType = byFolder.SelectMany(f => f.RecordTypes.Distinct().Select(t => (Type: t, f.Rules)))
@@ -35,6 +36,8 @@ public sealed class FolderRuleLayer : IRuntimeLayer
     public RuntimeLayerInfo Info { get; }
 
     public IReadOnlyList<string> Problems { get; }
+
+    public IReadOnlySet<string> ProblemFiles { get; }
 
     // each line applies to every record before the next, so a keyword one line adds counts for the lines after it
     public IReadOnlyList<Rule> Rules { get; }

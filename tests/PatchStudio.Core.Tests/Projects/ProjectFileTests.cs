@@ -44,6 +44,8 @@ public sealed class ProjectFileTests
             new CreateRecord("Location", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Den"),
             new SetFlag(FlagKind.Suspect, [Cuirass, Boots]),
             new SetFlag(FlagKind.None, [Boots]),
+            new AddRule(new Rule(new RecordTypeIs("Armor"), [new AddKeyword(new KeywordForm(Heavy))], new RuleSource("Data/SKSE/Plugins/SkyPatcher/armor/Mod/a.ini", 3))),
+            new IgnoreRuleFiles(["Data/SKSE/Plugins/SkyPatcher/armor/Mod/a.ini", "Heavy_KID.ini"]),
         ];
         var id = Guid.NewGuid();
 
@@ -183,8 +185,9 @@ public sealed class ProjectFileTests
         ReplaceRule a => $"replace {Describe(a.Old)} with {string.Join(';', a.New.Select(Describe))}",
         ApplyTrait or RemoveTrait or DismissSuggestion => throw new System.Diagnostics.UnreachableException(),
         SetFlag a => $"flag {a.Flag} {string.Join(',', a.Records)}",
+        IgnoreRuleFiles a => $"ignore {string.Join(',', a.Files)}",
     };
 
     private static string Describe(Rule rule) =>
-        $"{(rule.Filter is AnyOf any ? $"any of {string.Join(',', any.Filters)}" : rule.Filter.ToString())} {string.Join(',', rule.Changes)}";
+        $"{rule.Source} {(rule.Filter is AnyOf any ? $"any of {string.Join(',', any.Filters)}" : rule.Filter.ToString())} {string.Join(',', rule.Changes)}";
 }

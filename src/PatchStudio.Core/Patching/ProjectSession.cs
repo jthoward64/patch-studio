@@ -33,7 +33,12 @@ public sealed class ProjectSession
     private readonly Dictionary<EditType, string> _formats;
     private readonly Dictionary<FormKey, IRecordContext?> _contexts = [];
     private readonly IReadOnlyList<IPatcher> _patchers;
-    private readonly RuntimeChain _runtime;
+    private readonly IReadOnlySet<string>? _quiet;
+    private readonly IProgress<RuntimeWork?>? _working;
+    private RuntimeChain _runtime;
+
+    // the rule files the project's actions took in, which the runtime chain runs without
+    private IReadOnlySet<string> _ignored = new HashSet<string>();
     private ILookup<FormKey, Edit> _editsOn = null!;
 
     // the records the actions create, rebuilt when those actions change
@@ -93,6 +98,7 @@ public sealed class ProjectSession
         progress?.Report(OpenStage.OpeningPatchers);
         Patchers = PatcherSessions.Open(_patchers, Modlist, options.QuietPatchers);
         LogPatchers();
+        (_quiet, _working) = (options.QuietPatchers, working);
         _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf, RecordsOf, () => _editsOn, working);
         var addons = Records.Kind("ArmorAddon");
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open);
@@ -132,6 +138,26 @@ public sealed class ProjectSession
             .Where(r => r.Source is not null)
             .Select(r => new RecordRule(layer.Info.Name, Modlist.ModOf(r.Source!.Path), r.Source, [.. r.Changes.Select(c => new MatchedChange(c))]))),
     ];
+
+    /// <summary>Every installed rule file of the frameworks the project has not taken in, in the order they patch.</summary>
+    public IReadOnlyList<Import.RuleFile> RuleFiles()
+    {
+        lock (_lock)
+        {
+            return Import.RuleImport.Files(Patchers.RuntimeLayers, Modlist.ModOf, _ignored);
+        }
+    }
+
+    /// <summary>How many Edits the file's rules make on the modlist as the project's own rules.</summary>
+    public int EditsOf(Import.RuleFile file)
+    {
+        var actions = file.Rules.Select(r => (ProjectAction)new AddRule(r)).ToList();
+        lock (_lock)
+        {
+            Resolve(actions.SelectMany(ActionTargets.Of));
+            return ProjectReplay.Replay(actions, Patchers, k => _contexts.GetValueOrDefault(k), Modlist, RecordsOf).Edits.Count;
+        }
+    }
 
     /// <summary>The rules touching the record: the project's own, then those runtime frameworks match unless <see cref="UseBaseline"/> is off.</summary>
     /// <remarks>A change a later rule's change to the same part overrides names that rule; frameworks apply after the project's own.</remarks>
@@ -410,6 +436,7 @@ public sealed class ProjectSession
     private ReplayResult Refresh()
     {
         var started = Since.Now();
+        Ignore(_history.Actions.OfType<IgnoreRuleFiles>().SelectMany(i => i.Files).ToHashSet(StringComparer.OrdinalIgnoreCase));
         Create();
         Resolve(_history.Actions.SelectMany(ActionTargets.Of));
         var replay = ProjectReplay.Replay(
@@ -418,6 +445,19 @@ public sealed class ProjectSession
         var result = _createProblems.Count == 0 ? replay : replay with { Problems = [.. replay.Problems, .. _createProblems] };
         Log.For("Replay").Replayed(_history.Actions.Count, result.Edits.Count, result.Problems.Count, started);
         return result;
+    }
+
+    // the frameworks opened again on the modlist without the files, when those change
+    private void Ignore(HashSet<string> files)
+    {
+        if (files.SetEquals(_ignored))
+        {
+            return;
+        }
+        _ignored = files;
+        var visible = files.Count == 0 ? (IModlistContext)Modlist : new HiddenFiles(Modlist, files);
+        var layers = files.Count == 0 ? Patchers.RuntimeLayers : PatcherSessions.Open(_patchers, visible, _quiet).RuntimeLayers;
+        _runtime = new RuntimeChain([.. layers], visible, Modlist.ModOf, RecordsOf, () => _editsOn, _working);
     }
 
     // replays actions not yet recorded, for some records only

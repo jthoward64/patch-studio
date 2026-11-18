@@ -37,6 +37,8 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
 
     public IReadOnlyList<string> Problems => _config.Problems;
 
+    public IReadOnlySet<string> ProblemFiles => _config.ProblemFiles;
+
     /// <summary>The installed configs as rules, in the order FLM applies them.</summary>
     public IReadOnlyList<Rule> Rules => _resolved.Value.Rules;
 

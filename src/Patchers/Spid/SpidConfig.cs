@@ -28,6 +28,8 @@ internal sealed class SpidConfig
 
     public IReadOnlyList<string> Problems => _problems.Lines;
 
+    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+
     public static SpidConfig Read(IModlistContext modlist)
     {
         var config = new SpidConfig();

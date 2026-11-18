@@ -25,7 +25,7 @@ public sealed class SkyPatcherPatcher : IPatcher
             : Openings.OnlyFor(GameCategory.Skyrim);
 
     private static FolderRuleLayer Layer(SkyPatcherRules rules, IModlistContext modlist) => new(
-        [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, modlist, slots => new(
+        [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, rules.ProblemFiles, modlist, slots => new(
             "SkyPatcher",
             new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(SetRecordFlag), typeof(AddEntry), typeof(RemoveEntry) },
             new RuntimeStage(ExtenderMessage.SkseDataLoaded, "SkyPatcher.dll"),

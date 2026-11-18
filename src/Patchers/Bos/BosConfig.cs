@@ -20,6 +20,8 @@ internal sealed class BosConfig
 
     public IReadOnlyList<string> Problems => _problems.Lines;
 
+    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+
     public static BosConfig Read(IModlistContext modlist)
     {
         var config = new BosConfig();

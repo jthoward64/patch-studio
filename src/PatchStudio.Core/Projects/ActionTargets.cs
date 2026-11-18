@@ -21,6 +21,7 @@ public static class ActionTargets
         CreateRecord create => [create.Record],
         DismissSuggestion dismiss => dismiss.Records,
         SetFlag flag => flag.Records,
+        IgnoreRuleFiles => [],
         _ => throw new UnreachableException(),
     };
 }

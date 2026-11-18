@@ -15,7 +15,8 @@ internal static class SkyPatcherLinks
     /// <param name="line">The line.</param>
     /// <param name="key">The key setting the field.</param>
     /// <param name="link">The field.</param>
-    public static IEnumerable<Change> Read(SkyPatcherLineReader line, string key, RecordLink link)
+    /// <param name="empties">Whether <c>null</c> is known to empty the field; when not, such a line is carried as written.</param>
+    public static IEnumerable<Change> Read(SkyPatcherLineReader line, string key, RecordLink link, bool empties = true)
     {
         if (line.Text.Value(key) is not { } value)
         {
@@ -23,7 +24,7 @@ internal static class SkyPatcherLinks
         }
         if (IsNull(value))
         {
-            return [new SetLink(link, null)];
+            return empties ? [new SetLink(link, null)] : [new FrameworkAction(SkyPatcherLineReader.Framework, key, value)];
         }
         if (!value.Contains('|', StringComparison.Ordinal))
         {

@@ -35,6 +35,7 @@ public enum RuleDistribution
 /// <param name="AttachParentSlots">Parses <c>attachParentSlotKeywordsToAdd</c> and <c>attachParentSlotKeywordsToRemove</c>.</param>
 /// <param name="KeywordKeys">The keys it adds and removes keywords with, when not <c>keywordsToAdd</c> and <c>keywordsToRemove</c>.</param>
 /// <param name="Reaches">Whether the patcher is known to reach a record of the type; null for every one.</param>
+/// <param name="Entries">The keys for each list of the record it puts forms in and takes them out of.</param>
 public sealed record RuleType(
     string Folder,
     string Filter,
@@ -53,4 +54,5 @@ public sealed record RuleType(
     bool AttachParentSlots = false,
     IReadOnlyDictionary<RecordFlagKind, string>? FlagSwitches = null,
     string? Feature = null,
-    Func<Contract.IRecordContext, bool>? Reaches = null);
+    Func<Contract.IRecordContext, bool>? Reaches = null,
+    IReadOnlyDictionary<Contract.RecordList, EntryKeys>? Entries = null);

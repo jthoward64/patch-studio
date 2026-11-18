@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
@@ -39,7 +40,28 @@ internal static class SkyPatcherFormat
         ["Spell"] = new("spell", "filterBySpells", "iEnableSpellPatching", true, true, true),
         ["ObjectEffect"] = new("enchantment", "filterByEnchs", "iEnableEnchantmentPatching", true, true, true),
         ["Race"] = new("race", "filterByRaces", "iEnableRacePatching", true, true),
-        ["Npc"] = new("npc", "filterByNpcs", "iEnableNPCPatching", true, true, true, Distribution: RuleDistribution.Npc),
+        ["Npc"] = new("npc", "filterByNpcs", "iEnableNPCPatching", true, true, true, Distribution: RuleDistribution.Npc,
+            Links: new Dictionary<RecordLink, LinkKey>
+            {
+                // only skin is known to clear on null (npc.cpp:1125-1140)
+                [RecordLink.DefaultOutfit] = new("outfitDefault", Empties: false, Accepts: ["Outfit"]),
+                [RecordLink.SleepOutfit] = new("outfitSleep", Empties: false, Accepts: ["Outfit"]),
+                [RecordLink.Skin] = new("skin", Accepts: ["Armor"]),
+                [RecordLink.Race] = new("race", Empties: false, Accepts: ["Race"]),
+                [RecordLink.Class] = new("class", Empties: false, Accepts: ["Class"]),
+                [RecordLink.VoiceType] = new("voiceType", Empties: false, Accepts: ["VoiceType"]),
+            },
+            Entries: new Dictionary<RecordList, EntryKeys>
+            {
+                [RecordList.Factions] = new(new Dictionary<string, (string, string?)> { ["Faction"] = ("factionsToAdd", "factionsToRemove") }, Ranked: true),
+                [RecordList.Perks] = new(new Dictionary<string, (string, string?)> { ["Perk"] = ("perksToAdd", null) }),
+                [RecordList.Spells] = new(new Dictionary<string, (string, string?)>
+                {
+                    ["Spell"] = ("spellsToAdd", "spellsToRemove"),
+                    ["LeveledSpell"] = ("levSpellsToAdd", "levSpellsToRemove"),
+                    ["Shout"] = ("shoutsToAdd", "shoutsToRemove"),
+                }),
+            }),
         ["LeveledItem"] = new("leveledList", "filterByLLs", "iEnableLeveledListPatching", Distribution: RuleDistribution.LeveledList),
         ["Container"] = new("container", "filterByContainers", "iEnableContainerPatching", Distribution: RuleDistribution.Container),
         ["Outfit"] = new("outfit", "filterByOutfits", "iEnableOutfitPatching", Distribution: RuleDistribution.FormsToAdd),

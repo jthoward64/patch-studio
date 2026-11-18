@@ -29,8 +29,16 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         SetRecordFlag flag => (type.Flags?.Names.ContainsKey(flag.Flag) ?? false) || (flag.On && (type.FlagSwitches?.ContainsKey(flag.Flag) ?? false)),
         AddAttachParentSlot add => type.AttachParentSlots && modlist.IsActive(add.Slot.ModKey),
         RemoveAttachParentSlot => type.AttachParentSlots,
+        AddEntry add => modlist.IsActive(add.Form.ModKey) && EntryKey(type, add.List, add.Form) is not null,
+        RemoveEntry remove => EntryKey(type, remove.List, remove.Form)?.Remove is not null,
         _ => false,
     };
+
+    // the keys for a form of a list, by the form's type
+    private (string Add, string? Remove)? EntryKey(RuleType type, RecordList list, FormKey form) =>
+        type.Entries?.GetValueOrDefault(list) is { } keys && keys.ByType.FirstOrDefault(k => modlist.IsRecordType(form, k.Key) == true) is { Key: not null } found
+            ? found.Value
+            : null;
 
     public WriteResult Write(WriteRequest request)
     {
@@ -101,6 +109,20 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         {
             AddList(parts, "attachParentSlotKeywordsToAdd", wantedAttachSlots.Except(attachSlots).Select(FormRefs.Pipe));
             AddList(parts, "attachParentSlotKeywordsToRemove", attachSlots.Except(wantedAttachSlots).Select(FormRefs.Pipe));
+        }
+        foreach (var (list, wantedEntries) in effective.Entries)
+        {
+            var before = target.Entries(list) ?? new HashSet<FormKey>();
+            var ranks = edits.Select(e => e.Change).OfType<AddEntry>().Where(a => a.List == list).GroupBy(a => a.Form).ToDictionary(g => g.Key, g => g.Last().Rank);
+            var ranked = type.Entries![list].Ranked;
+            foreach (var group in wantedEntries.Except(before).GroupBy(f => EntryKey(type, list, f)!.Value.Add, StringComparer.Ordinal))
+            {
+                AddList(parts, group.Key, group.Select(f => ranked ? $"{FormRefs.Pipe(f)}={ranks.GetValueOrDefault(f)}" : FormRefs.Pipe(f)));
+            }
+            foreach (var group in before.Except(wantedEntries).GroupBy(f => EntryKey(type, list, f)!.Value.Remove!, StringComparer.Ordinal))
+            {
+                AddList(parts, group.Key, group.Select(FormRefs.Pipe));
+            }
         }
         foreach (var (flag, on) in effective.Flags.Where(f => f.Value && (type.FlagSwitches?.ContainsKey(f.Key) ?? false)))
         {

@@ -3,6 +3,7 @@
 
 using System.Text.RegularExpressions;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
@@ -74,11 +75,26 @@ internal sealed partial class Npc : ScanFolder
         .. line.ListActions("aggressionRadiusRanges", "setRandomVisualStyle", "addRandomVisualStyle"),
         .. line.AddKeywords(),
         .. line.RemoveKeywords(),
-        .. line.ListActions("factionsToRemove", "factionsToAdd", "changeStats"),
+        .. Entries(line, "factionsToRemove", RecordList.Factions, "Faction", add: false),
+        .. Factions(line),
+        .. line.ListActions("changeStats"),
         .. line.ValueActions("levelRange", "healthBonus", "staminaBonus", "magickaBonus"),
-        .. line.ListActions("perksToAdd"),
-        .. line.ValueActions("outfitDefault", "outfitSleep", "deathItem", "skin", "race", "class", "haircolor", "voiceType", "weight", "height", "level", "calcLevelMin", "calcLevelMax"),
-        .. line.ListActions("spellsToAdd", "spellsToRemove", "levSpellsToAdd", "levSpellsToRemove", "shoutsToAdd", "shoutsToRemove"),
+        .. Entries(line, "perksToAdd", RecordList.Perks, "Perk", add: true),
+        .. SkyPatcherLinks.Read(line, "outfitDefault", RecordLink.DefaultOutfit, empties: false),
+        .. SkyPatcherLinks.Read(line, "outfitSleep", RecordLink.SleepOutfit, empties: false),
+        .. line.ValueActions("deathItem"),
+        .. SkyPatcherLinks.Read(line, "skin", RecordLink.Skin),
+        .. SkyPatcherLinks.Read(line, "race", RecordLink.Race, empties: false),
+        .. SkyPatcherLinks.Read(line, "class", RecordLink.Class, empties: false),
+        .. line.ValueActions("haircolor"),
+        .. SkyPatcherLinks.Read(line, "voiceType", RecordLink.VoiceType, empties: false),
+        .. line.ValueActions("weight", "height", "level", "calcLevelMin", "calcLevelMax"),
+        .. Entries(line, "spellsToAdd", RecordList.Spells, "Spell", add: true),
+        .. Entries(line, "spellsToRemove", RecordList.Spells, "Spell", add: false),
+        .. Entries(line, "levSpellsToAdd", RecordList.Spells, "LeveledSpell", add: true),
+        .. Entries(line, "levSpellsToRemove", RecordList.Spells, "LeveledSpell", add: false),
+        .. Entries(line, "shoutsToAdd", RecordList.Spells, "Shout", add: true),
+        .. Entries(line, "shoutsToRemove", RecordList.Spells, "Shout", add: false),
         .. line.ValueActions("clearInventory"),
         .. line.ListActions("objectsToRemove", "removeInventoryObjectsByCount", "removeInventoryObjectsByKeywords"),
         .. Objects(line),
@@ -97,6 +113,48 @@ internal sealed partial class Npc : ScanFolder
     // the race's keywords are not read here, so a keyword the NPC lacks leaves the match undecided
     private static AnyOf? Has(SkyPatcherLineReader line, string reference) =>
         line.HasKeyword(reference) is { } has ? new AnyOf([has, new FrameworkFilter(SkyPatcherLineReader.Framework, "raceKeyword", reference)]) : null;
+
+    // forms of one type put in or taken out of a list of the NPC; a list naming any form by editor ID is carried as written, as the
+    // game's editor ID map is not the load order's. A perk joins at rank 1 (npc.cpp:1075-1092); a form of another type does nothing.
+    private static IEnumerable<Change> Entries(SkyPatcherLineReader line, string key, RecordList list, string recordType, bool add)
+    {
+        var references = line.Text.List(key);
+        if (references.Count == 0)
+        {
+            return [];
+        }
+        if (references.Any(r => !r.Contains('|', StringComparison.Ordinal)))
+        {
+            return line.ListActions(key);
+        }
+        return line.Forms(key).Where(f => line.Modlist.IsRecordType(f, recordType) == true)
+            .Select(f => add ? (Change)new AddEntry(list, f, list == RecordList.Perks ? (short)1 : (short)0) : new RemoveEntry(list, f));
+    }
+
+    // factionsToAdd=Plugin|ID=rank[~rank], rank clamped to 0-127 (npc.cpp:844-872); a rank range, rolled in game, or a faction by editor ID
+    // carries the key as written
+    private static IEnumerable<Change> Factions(SkyPatcherLineReader line)
+    {
+        if (line.Text.ListText("factionsToAdd") is not { } value)
+        {
+            return [];
+        }
+        var matches = ObjectEntries().Matches(value);
+        List<Change> added = [];
+        foreach (Match match in matches)
+        {
+            var rank = CText.Trim(match.Groups[2].Value);
+            if (rank.Contains('~', StringComparison.Ordinal) || CNumbers.Stoi(rank).Value is not { } number)
+            {
+                return line.ListActions("factionsToAdd");
+            }
+            if (SkyPatcherForms.Resolve(CText.Trim(match.Groups[1].Value), line.Modlist) is { } faction && line.Modlist.IsRecordType(faction, "Faction") == true)
+            {
+                added.Add(new AddEntry(RecordList.Factions, faction, (short)Math.Clamp(number, 0, 127)));
+            }
+        }
+        return matches.Count == line.Text.List("factionsToAdd").Count ? added : line.ListActions("factionsToAdd");
+    }
 
     // objectsToAdd=Plugin|ID=count, repeated (parsetable.h:159-163)
     private static IEnumerable<Change> Objects(SkyPatcherLineReader line)

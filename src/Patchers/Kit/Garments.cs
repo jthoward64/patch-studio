@@ -43,6 +43,16 @@ public static class Garments
         Covered("left hip", LeftHip, 0.4, cloth), Covered("right hip", RightHip, 0.4, cloth), Covered($"{leg.Name} inner thigh", leg.InnerThigh, 0.6, cloth),
     ];
 
+    /// <summary>
+    /// Hot pants: the crotch and seat, cut so short the bottom of the buttocks shows and the thigh is bare, with more at the
+    /// hip than a panty has.
+    /// </summary>
+    public static CoverageTerm[] HotPants(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
+    [
+        Covered("crotch", Genitals(sex), 0.8, cloth), Covered("seat", PelvisBackSkin, 0.6, cloth), Within(leg.Hem(cloth), 0, 0.15),
+        Within(new CoverageShare("buttocks", ButtSkin, cloth), 0.2, 0.8), Open("buttocks' bottom", ButtLow, Math.BitDecrement(0.5), cloth), Covered($"{leg.Name} hip", leg.Hip, 0.2, cloth),
+    ];
+
     /// <summary>At the hips and hanging clear of the inner thigh; the length is the caller's. A low-slung skirt leaves much of the hips bare.</summary>
     public static CoverageTerm[] Skirt(Leg leg, ClothFilter? cloth = null) =>
         [Covered("left hip", LeftHip, 0.4, cloth), Covered("right hip", RightHip, 0.4, cloth), Open($"{leg.Name} inner thigh", leg.InnerThigh, 0.3, cloth)];

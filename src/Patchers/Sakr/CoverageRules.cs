@@ -70,7 +70,7 @@ internal static class CoverageRules
         // so short the bottom of the buttocks shows; the hem in steps of 0.1 from 0.05, the knee at 0.5
         .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.45, 1)]),
         .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0, 0.35), Covered("buttocks", ButtSkin, ButtocksCovered, Worn)]),
-        .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0, 0.15), Within(new CoverageShare("buttocks", ButtSkin, Worn), 0.2, ButtocksCovered)]),
+        .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => HotPants(sex, leg, Worn)),
         // cover in front and none behind
         .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered("crotch", Genitals(sex), 0.8, Worn), Open("rear", Rear, 0.3, Worn), Within(leg.Hem(Worn), 0, 0.15)]),
         .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin($"{leg.Name} mid thigh", leg.AroundThigh(0.5f), 0, Tight)]),

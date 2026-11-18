@@ -35,6 +35,9 @@ public sealed record Leg(string Name, BodySide Side)
     /// <summary>The thigh's skin facing the other leg: a trouser leg's inner wall is near it, a skirt hangs beyond.</summary>
     public CoverageCheck InnerThigh => BodyChecks.Skin(new SkinArea(BodyPart.Thigh, SkinFacing.In, Side, 0.2f, 0.6f)) with { MaxDistance = 9 };
 
+    /// <summary>The hip on this leg's side.</summary>
+    public CoverageCheck Hip => BodyChecks.Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Out, Side));
+
     /// <summary>Five steps down each of thigh and calf: 0 is the hip, 0.5 the knee, 1 the ankle.</summary>
     /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
     public CoverageHem Hem(ClothFilter? cloth = null) => new(

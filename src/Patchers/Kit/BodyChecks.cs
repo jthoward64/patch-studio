@@ -30,6 +30,12 @@ public static class BodyChecks
     /// <summary>Round the top of the pelvis, front, sides and back: where a string's side strings run.</summary>
     public static CoverageCheck WaistRing { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front | SkinFacing.Back | SkinFacing.Out, To: 0.3f));
 
+    /// <summary>Straight out from the pelvis's back: the seat of a pair of pants.</summary>
+    public static CoverageCheck PelvisBackSkin { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Back));
+
+    /// <summary>Straight out from the buttocks' lower third, which hot pants leave showing.</summary>
+    public static CoverageCheck ButtLow { get; } = Skin(new SkinArea(BodyPart.Butt, From: 0.66f));
+
     /// <summary>Straight out from the pelvis's front: a panty's front.</summary>
     public static CoverageCheck PelvisFrontSkin { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front));
 

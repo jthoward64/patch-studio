@@ -28,6 +28,20 @@ internal static class RuleRows
         ];
     }
 
+    /// <summary>The rows for every installed rule, one each, with no records to count or judge them on.</summary>
+    /// <param name="rules">The installed rules.</param>
+    /// <param name="formName">A form's name or editor ID.</param>
+    /// <param name="line">An installed line as written.</param>
+    public static IReadOnlyList<RuleRowViewModel> Installed(IEnumerable<RecordRule> rules, Func<FormKey, string> formName, Func<RuleSource, string> line) =>
+    [
+        .. rules.Select(r => new RuleRowViewModel(
+            r.Framework ?? Strings.RulesProject, r.Mod ?? "", Does(r, formName), "", "", r.Source is { } source ? line(source) : "", r.Source?.ToString() ?? "")),
+    ];
+
+    /// <summary>Whether a row holds the text, in any case, in its framework, mod, change, line or file.</summary>
+    public static bool Holds(RuleRowViewModel row, string text) =>
+        text.Length == 0 || new[] { row.Framework, row.Mod, row.Change, row.Line, row.File }.Any(f => f.Contains(text, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Every form the rules' changes name, to look their names up at once.</summary>
     public static IReadOnlySet<FormKey> Forms(IEnumerable<RecordRule> rules)
     {

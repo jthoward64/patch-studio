@@ -1335,4 +1335,13 @@
   <data name="RulesColumnResult" xml:space="preserve">
     <value>Result</value>
   </data>
+  <data name="RulesShowAll" xml:space="preserve">
+    <value>Show all installed rules</value>
+  </data>
+  <data name="RulesFilter" xml:space="preserve">
+    <value>Filter by framework, mod, change, line or file</value>
+  </data>
+  <data name="RulesNoneInstalled" xml:space="preserve">
+    <value>No rules are installed</value>
+  </data>
 </root>

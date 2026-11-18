@@ -120,6 +120,14 @@ public sealed class ProjectSession
     public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => UseBaseline ? RuntimeEffects(record) : [];
 
     /// <summary>The rules touching the record: the project's own, then those runtime frameworks match unless <see cref="UseBaseline"/> is off.</summary>
+    /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
+    public IReadOnlyList<RecordRule> InstalledRules() =>
+    [
+        .. _runtime.Layers.SelectMany(layer => (Untrusted.Try(() => layer.Rules.ToList()) ?? [])
+            .Where(r => r.Source is not null)
+            .Select(r => new RecordRule(layer.Info.Name, Modlist.ModOf(r.Source!.Path), r.Source, [.. r.Changes.Select(c => new MatchedChange(c))]))),
+    ];
+
     /// <remarks>A change a later rule's change to the same part overrides names that rule; frameworks apply after the project's own.</remarks>
     public IReadOnlyList<RecordRule> Rules(IRecordContext record) => RuleOverrides.Mark<RecordRule>(
         [

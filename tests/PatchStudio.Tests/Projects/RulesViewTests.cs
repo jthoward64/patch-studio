@@ -52,6 +52,20 @@ public sealed class RulesViewTests
             new RuleRowViewModel(Kid, "Rules", "Add keyword Shiny", "2 of 2 records", Strings.RulesApplies, "Keyword = Shiny|Armor", "A_KID.ini:1"),
             new RuleRowViewModel(Kid, "Rules", "Add keyword Heavy", "1 of 2 records", Strings.RulesApplies, $"Keyword = Heavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp", "A_KID.ini:2"),
         ]);
+
+        // every installed line, with no records to count or judge, then filtered in either mode
+        document.Rules.ShowsAll = true;
+        await Ui.Until(() => document.Rules.Rows.Count == 2 && document.Rules.Rows.All(r => r.Records.Length == 0), "every installed rule",
+            () => string.Join(" / ", document.Rules.Rows)).ConfigureAwait(true);
+        document.Rules.Rows.Select(r => (r.Framework, r.Mod, r.Change, r.Result, r.File)).ShouldBe(
+            [(Kid, "Rules", "Add keyword Shiny", "", "A_KID.ini:1"), (Kid, "Rules", "Add keyword Heavy", "", "A_KID.ini:2")]);
+        document.Rules.Filter = "HEAVY";
+        document.Rules.Rows.ShouldHaveSingleItem().File.ShouldBe("A_KID.ini:2");
+        document.Rules.ShowsAll = false;
+        await Ui.Until(() => document.Rules.Rows is [{ Records: "1 of 2 records" }], "the filtered rules of both armors",
+            () => string.Join(" / ", document.Rules.Rows)).ConfigureAwait(true);
+        document.Rules.Filter = "";
+        document.Rules.Rows.Count.ShouldBe(3);
     });
 
     [Fact]

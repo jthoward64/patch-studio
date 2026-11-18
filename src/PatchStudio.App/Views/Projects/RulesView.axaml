@@ -9,6 +9,10 @@ SPDX-License-Identifier: GPL-3.0-only
              x:Class="PatchStudio.Views.Projects.RulesView"
              x:DataType="vm:RulesViewModel">
   <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="4">
+      <CheckBox DockPanel.Dock="Left" Content="{x:Static res:Strings.RulesShowAll}" IsChecked="{Binding ShowsAll}" Margin="0,0,8,0" />
+      <TextBox Text="{Binding Filter}" PlaceholderText="{x:Static res:Strings.RulesFilter}" AutomationProperties.Name="{x:Static res:Strings.RulesFilter}" />
+    </DockPanel>
     <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
     <DataGrid ItemsSource="{Binding Rows}" IsReadOnly="True" CanUserResizeColumns="True" CanUserSortColumns="True">
       <DataGrid.Columns>

@@ -23,6 +23,28 @@ internal sealed class DataFolderTree
     /// <param name="folder">The folder, when it exists.</param>
     public bool TryGetFolder(string path, out DataFolder folder) => _folders.TryGetValue(path, out folder!);
 
+    /// <returns>The files in the folder and every folder under it; none when it does not exist.</returns>
+    /// <param name="path">A folder relative to the data folder; <c>""</c> is the data folder.</param>
+    public IEnumerable<GameFile> FilesUnder(string path)
+    {
+        if (!_folders.TryGetValue(path, out var top))
+        {
+            yield break;
+        }
+        var pending = new Stack<DataFolder>([top]);
+        while (pending.TryPop(out var folder))
+        {
+            foreach (var file in folder.Files.Values)
+            {
+                yield return file;
+            }
+            foreach (var child in folder.Folders.Values)
+            {
+                pending.Push(child);
+            }
+        }
+    }
+
     /// <param name="path">A file relative to the data folder.</param>
     /// <param name="file">The file, when it exists.</param>
     public bool TryGetFile(string path, out GameFile file)

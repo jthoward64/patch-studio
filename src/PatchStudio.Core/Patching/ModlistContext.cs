@@ -85,12 +85,7 @@ public sealed class ModlistContext : IModlistContext
 
     public bool IsLoose(string path) => Data.TryGet(path, out var file) && file.Source is DataFile;
 
-    public IEnumerable<string> FilesUnder(string folder)
-    {
-        var normalized = DataPath.Normalize(folder).Trim('/');
-        var prefix = normalized.Length == 0 ? "" : normalized + "/";
-        return Data.Files.Select(f => f.Path).Where(p => p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
-    }
+    public IEnumerable<string> FilesUnder(string folder) => Data.FilesUnder(folder);
 
     /// <summary>A context for a record, resolving keywords against this load order.</summary>
     /// <param name="record">The winning version.</param>

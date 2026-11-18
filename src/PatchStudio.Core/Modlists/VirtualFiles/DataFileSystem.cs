@@ -17,7 +17,7 @@ public sealed class DataFileSystem : IFileSystem
     public DataFileSystem(GameData data)
     {
         var real = new FileSystem();
-        var tree = new DataFolderTree(data);
+        var tree = data.Tree;
         var guard = new DataFolderGuard(_paths);
         File = new DataFiles(this, real.File, data, tree, _paths, guard);
         Directory = new DataDirectories(this, real.Directory, tree, _paths, guard);

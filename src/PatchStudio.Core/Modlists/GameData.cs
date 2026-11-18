@@ -12,6 +12,7 @@ namespace PatchStudio.Core.Modlists;
 public sealed class GameData
 {
     private readonly ConcurrentDictionary<string, Lazy<IGameArchive>> _openArchives = [with(StringComparer.Ordinal)];
+    private readonly Lazy<DataFolderTree> _tree;
     private readonly Lazy<DataFileSystem> _fileSystem;
 
     private GameData(DataSource source, DataFileIndex loose, PluginLoadOrder loadOrder, ArchiveIndex archives)
@@ -20,6 +21,7 @@ public sealed class GameData
         Loose = loose;
         LoadOrder = loadOrder;
         Archives = archives;
+        _tree = new(() => new DataFolderTree(this));
         _fileSystem = new(() => new DataFileSystem(this));
     }
 
@@ -33,6 +35,13 @@ public sealed class GameData
 
     /// <summary>The data folder as the game sees it, for Mutagen to read plugins from; built on first use.</summary>
     public DataFileSystem FileSystem => _fileSystem.Value;
+
+    /// <summary>Every file the game sees, by folder; built on first use.</summary>
+    internal DataFolderTree Tree => _tree.Value;
+
+    /// <returns>Every file the game sees in the folder and the folders under it, at its winning source; archives themselves are left out.</returns>
+    /// <param name="folder">Relative to the data folder; either separator, any case; <c>""</c> for the whole data folder.</param>
+    public IEnumerable<string> FilesUnder(string folder) => Tree.FilesUnder(DataPath.Normalize(folder)).Select(f => f.Path);
 
     public static GameData Load(DataSource source)
     {

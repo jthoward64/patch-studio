@@ -29,6 +29,26 @@ public sealed class GameDataTests
         data.TryGet("missing.nif", out _).ShouldBeFalse();
     }
 
+    [Fact]
+    public void ListsTheFilesUnderAFolderLooseAndArchivedButNotItsNamesakesOrTheArchives()
+    {
+        using var tree = new TempTree();
+        tree.File("game/Data/SKSE/Plugins/Rules/a.ini", "");
+        tree.File("game/Data/SKSE/Plugins/Rules/Deeper/b.ini", "");
+        tree.File("game/Data/SKSE/Plugins/RulesOther/c.ini", "");
+        tree.File("game/Data/root.ini", "");
+        TestBa2.Write(tree.Path("game/Data/Test.ba2"), [("skse/plugins/rules/d.ini", "archived")]);
+        tree.File("game/Fallout4_Default.ini", "[Archive]\nSResourceArchiveList=Test.ba2\n");
+
+        var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
+
+        data.FilesUnder(@"skse\PLUGINS\rules\").Select(p => p.ToUpperInvariant()).Order(StringComparer.Ordinal).ShouldBe(
+            ["SKSE/PLUGINS/RULES/A.INI", "SKSE/PLUGINS/RULES/D.INI", "SKSE/PLUGINS/RULES/DEEPER/B.INI"]);
+        data.FilesUnder("").Select(p => p.ToUpperInvariant()).ShouldContain("ROOT.INI");
+        data.FilesUnder("").ShouldNotContain(p => p.EndsWith(".ba2", StringComparison.OrdinalIgnoreCase));
+        data.FilesUnder("Missing").ShouldBeEmpty();
+    }
+
     private static string Read(GameData data, GameFile file)
     {
         using var reader = new StreamReader(data.OpenRead(file));

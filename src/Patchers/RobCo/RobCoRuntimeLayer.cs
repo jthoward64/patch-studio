@@ -25,7 +25,7 @@ public sealed class RobCoRuntimeLayer : IRuntimeLayer
         var slots = rules.ByFolder.SelectMany(f => f.Rules).SelectMany(r => r.Changes).Any(c => c is AddBipedSlot or RemoveBipedSlot);
         Info = new(
             "RobCo Patcher",
-            new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(AddAttachParentSlot), typeof(RemoveAttachParentSlot) },
+            new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(AddAttachParentSlot), typeof(RemoveAttachParentSlot), typeof(AddObjectModProperty) },
             new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"),
             "Changes RobCo Patcher makes from the INI files installed");
     }

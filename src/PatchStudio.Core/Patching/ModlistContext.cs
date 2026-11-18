@@ -81,6 +81,10 @@ public sealed class ModlistContext : IModlistContext
 
     public IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => _linkValues?.Invoke(recordType, link);
 
+    public int? ObjectModPropertyId(string recordType, string name) => ObjectModPropertyIds.Id(recordType, name);
+
+    public string? ObjectModPropertyName(string recordType, int id) => ObjectModPropertyIds.Name(recordType, id);
+
     public IRecordContext? Record(FormKey form, string recordType) => _record?.Invoke(form, recordType);
 
     public IReadOnlySet<ModKey> GamePlugins => Data.LoadOrder.Official;

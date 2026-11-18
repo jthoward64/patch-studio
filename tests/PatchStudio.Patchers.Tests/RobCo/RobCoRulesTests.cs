@@ -8,6 +8,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using Shouldly;
+using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
 namespace PatchStudio.Patchers.Tests.RobCo;
 
@@ -234,6 +235,32 @@ public sealed class RobCoRulesTests
         Changes(gun).ShouldBe([new RemoveAttachParentSlot(_a.FormKey)]);
         Changes(vest).ShouldBe([Adds(_a), new AddAttachParentSlot(_b.FormKey)], ignoreOrder: true);
         Changes(mod).ShouldBe([new AddAttachParentSlot(_a.FormKey)]);
+    }
+
+    [Fact]
+    public void ObjectModPropertiesToAddAreReadByTheNamesOfEachModsTarget()
+    {
+        var shells = _master.Ammunitions.AddNew("Shells");
+        var shellList = _master.LeveledItems.AddNew("LL_Shells");
+        var gunMod = new WeaponModification(_master) { EditorID = "GunMod" };
+        var vestMod = new ArmorModification(_master) { EditorID = "VestMod" };
+        var botMod = new NpcModification(_master) { EditorID = "BotMod" };
+        _master.ObjectModifications.Add(gunMod);
+        _master.ObjectModifications.Add(vestMod);
+        _master.ObjectModifications.Add(botMod);
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] += "\niEnableObjectModificationPatching=1\n";
+        _modlist.Files[$"{Root}/objectModification/a.ini"] = $"filterByOMod={Pipe(gunMod)},{Pipe(vestMod)},{Pipe(botMod)}"
+            + $":oModPropertiesToAdd=Ammo~form~set~{Pipe(shells)}, attackdamage~float~mul~0.25, npcaddammolist ~ form,int ~ set ~ {Pipe(shellList)} ~ 3, rating~float~add~5, bogus~float~set~1";
+
+        Changes(gunMod).ShouldBe(
+        [
+            new AddObjectModProperty(new ObjectModProperty("Ammo", ObjectModValueType.FormInt, ObjectModFunction.Set, Form: shells.FormKey)),
+            new AddObjectModProperty(new ObjectModProperty("AttackDamage", ObjectModValueType.Number, ObjectModFunction.MultAndAdd, 0.25)),
+            new AddObjectModProperty(new ObjectModProperty("NPCAmmoList", ObjectModValueType.FormInt, ObjectModFunction.Set, Form: shellList.FormKey)),
+        ], ignoreOrder: true);
+        Changes(vestMod).ShouldBe([new AddObjectModProperty(new ObjectModProperty("Rating", ObjectModValueType.Number, ObjectModFunction.Add, 5))]);
+        Changes(botMod).ShouldBeEmpty();
+        Layer().Problems.ShouldContain(p => p.Contains("oModPropertiesToAdd", StringComparison.Ordinal));
     }
 
     [Fact]

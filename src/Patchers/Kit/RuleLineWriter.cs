@@ -31,6 +31,8 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         RemoveAttachParentSlot => type.AttachParentSlots,
         AddEntry add => modlist.IsActive(add.Form.ModKey) && EntryKey(type, add.List, add.Form) is not null,
         RemoveEntry remove => EntryKey(type, remove.List, remove.Form)?.Remove is not null,
+        AddObjectModProperty add => type.Properties?.AddEntry(modlist, target, add.Property) is not null && (add.Property.Form is not { } added || modlist.IsActive(added.ModKey)),
+        RemoveObjectModProperty remove => type.Properties?.Remove(modlist, target, remove.Property) is not null,
         _ => false,
     };
 
@@ -148,6 +150,17 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             _ => FormRefs.Pipe(i.Item),
         }));
         AddList(parts, "formsToAdd", edits.Select(e => e.Change).OfType<AddToFormList>().Select(a => FormRefs.Pipe(a.Item)));
+        if (type.Properties is { } properties && target.ObjectModProperties is { } propertiesBefore && effective.ObjectModProperties is { } propertiesAfter)
+        {
+            var kept = propertiesAfter.ToList();
+            foreach (var gone in propertiesBefore.Where(p => !kept.Remove(p)))
+            {
+                var (key, entry) = properties.Remove(modlist, target, gone)!.Value;
+                AddList(parts, key, [entry]);
+            }
+            var had = propertiesBefore.ToList();
+            AddList(parts, properties.Add, propertiesAfter.Where(p => !had.Remove(p)).Select(p => properties.AddEntry(modlist, target, p)!));
+        }
         if (edits.Any(e => e.Change is SetName or AddNameTag) && effective.Name is { } name)
         {
             parts.Add($"fullName=~{name}~");
@@ -155,10 +168,20 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         return string.Join(':', parts);
     }
 
+    // a key the patcher reads once per line: values for one already on the line join its list
     private static void AddList(List<string> parts, string key, IEnumerable<string> values)
     {
         var list = values.ToList();
-        if (list.Count > 0)
+        if (list.Count == 0)
+        {
+            return;
+        }
+        var at = parts.FindIndex(p => p.StartsWith(key + "=", StringComparison.Ordinal));
+        if (at >= 0)
+        {
+            parts[at] = $"{parts[at]},{string.Join(',', list)}";
+        }
+        else
         {
             parts.Add($"{key}={string.Join(',', list)}");
         }

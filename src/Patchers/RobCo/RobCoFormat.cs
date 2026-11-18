@@ -14,6 +14,7 @@ internal static class RobCoFormat
 
     // an NPC's object mods have no keywords property (utility.cpp:136-138)
     private static readonly RuleType ObjectModification = new("objectModification", "filterByOMod", "iEnableObjectModificationPatching", AttachParentSlots: true,
+        Properties: RobCoObjectModProperties.Keys,
         Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.AttachPoint] = new("setAttachPoint") });
 
     private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
@@ -29,8 +30,8 @@ internal static class RobCoFormat
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.Ammo] = new("setNewAmmo", Empties: false), [RecordLink.InstanceNamingRule] = new("instanceNamingRule") }),
         ["ConstructibleObject"] = new("constructibleObject", "filterByCobjs", "iEnableConstructibleObjectPatching",
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.WorkbenchKeyword] = new("workbenchKeyword") }),
-        ["WeaponModification"] = ObjectModification with { AddsKeywords = true, RemovesKeywords = true, KeywordKeys = RobCoObjectModKeywords.Keys },
-        ["ArmorModification"] = ObjectModification with { AddsKeywords = true, RemovesKeywords = true, KeywordKeys = RobCoObjectModKeywords.Keys },
+        ["WeaponModification"] = ObjectModification with { AddsKeywords = true, RemovesKeywords = true, KeywordKeys = RobCoObjectModProperties.KeywordKeys },
+        ["ArmorModification"] = ObjectModification with { AddsKeywords = true, RemovesKeywords = true, KeywordKeys = RobCoObjectModProperties.KeywordKeys },
         ["NpcModification"] = ObjectModification,
         ["ObjectModification"] = ObjectModification,
         ["Ammunition"] = new("ammo", "filterByAmmos", "iEnableAmmoPatching", true, false, true,

@@ -91,4 +91,14 @@ public interface IModlistContext
     /// <remarks>The host reads every record of the type on the first call.</remarks>
     /// <returns>Null where the host cannot tell.</returns>
     IReadOnlySet<FormKey>? LinkValues(string recordType, Edits.RecordLink link) => null;
+
+    /// <summary>The game's id for a Fallout 4 object mod property name, as <see cref="Edits.ObjectModProperty.Name"/> gives it.</summary>
+    /// <param name="recordType">The mod's type: <c>WeaponModification</c>, <c>ArmorModification</c> or <c>NpcModification</c>.</param>
+    /// <param name="name">The property's name.</param>
+    /// <returns>Null for a name the mod type does not take, and where the host cannot tell.</returns>
+    int? ObjectModPropertyId(string recordType, string name) => null;
+
+    /// <summary>The name of a Fallout 4 object mod property by the game's id.</summary>
+    /// <returns>Null for an id the mod type does not have, and where the host cannot tell.</returns>
+    string? ObjectModPropertyName(string recordType, int id) => null;
 }

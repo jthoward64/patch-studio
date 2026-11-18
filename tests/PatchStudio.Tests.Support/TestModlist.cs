@@ -77,6 +77,10 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public bool? IsRecordType(FormKey form, string recordType) => Winner(form)?.GetType().Name == recordType;
 
+    public int? ObjectModPropertyId(string recordType, string name) => PatchStudio.Core.Records.ObjectModPropertyIds.Id(recordType, name);
+
+    public string? ObjectModPropertyName(string recordType, int id) => PatchStudio.Core.Records.ObjectModPropertyIds.Name(recordType, id);
+
     public IReadOnlySet<FormKey>? LinkValues(string recordType, PatchStudio.Contract.Edits.RecordLink link) =>
         plugins.SelectMany(p => p.EnumerateMajorRecords()).Where(r => r.GetType().Name == recordType && ReferenceEquals(Winner(r.FormKey), r))
             .Select(r => Context(r).Link(link)).OfType<FormKey>().ToHashSet();

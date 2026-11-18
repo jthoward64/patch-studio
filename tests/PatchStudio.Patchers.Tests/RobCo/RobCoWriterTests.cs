@@ -218,6 +218,53 @@ public sealed class RobCoWriterTests
     }
 
     [Fact]
+    public void FillsAnObjectModsEmptyAmmoPropertiesByNameAndAddsFilledOnesThatReadBack()
+    {
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var shells = master.Ammunitions.AddNew("Shells");
+        var shellList = master.LeveledItems.AddNew("LL_Shells");
+        var conversion = new WeaponModification(master) { EditorID = "mod_ECO_W_AC_Shells" };
+        foreach (var property in new[] { Weapon.Property.NPCAmmoList, Weapon.Property.Ammo })
+        {
+            conversion.Properties.Add(new ObjectModFormLinkIntProperty<Weapon.Property>
+            {
+                Property = property,
+                Record = new FormLink<IFallout4MajorRecordGetter>(FormKey.Null),
+                FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Set,
+            });
+        }
+        master.ObjectModifications.Add(conversion);
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+        modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableObjectModificationPatching=1\n";
+        var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
+        var records = new[] { modlist.Context(conversion) }.ToDictionary(r => r.FormKey);
+        static PatchStudio.Contract.Edits.ObjectModProperty Empty(string name) => new(name, ObjectModValueType.FormInt, ObjectModFunction.Set);
+        Edit[] edits =
+        [
+            new Edit(conversion.FormKey, new RemoveObjectModProperty(Empty("Ammo"))),
+            new Edit(conversion.FormKey, new AddObjectModProperty(Empty("Ammo") with { Form = shells.FormKey })),
+            new Edit(conversion.FormKey, new RemoveObjectModProperty(Empty("NPCAmmoList"))),
+            new Edit(conversion.FormKey, new AddObjectModProperty(Empty("NPCAmmoList") with { Form = shellList.FormKey })),
+        ];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new Edit(conversion.FormKey, new AddObjectModProperty(new("Ammo", ObjectModValueType.FormInt, ObjectModFunction.Set, 3, Form: shells.FormKey))), records[conversion.FormKey])
+            .ShouldBeFalse();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO", "ECO", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = "F4SE/Plugins/RobCo_Patcher/objectModification/ECO/Fallout4.esm.ini";
+        output.Lines(File).Skip(1).ShouldBe(
+        [
+            $"filterByOMod=Fallout4.esm|{conversion.FormKey.ID:X}:removeOModProperties=npcaddammolist,ammo"
+                + $":oModPropertiesToAdd=ammo~form~set~Fallout4.esm|{shells.FormKey.ID:X},npcaddammolist~form~set~Fallout4.esm|{shellList.FormKey.ID:X}",
+        ]);
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(records[conversion.FormKey]).Select(e => e.Change)
+            .ShouldBe(edits.Select(e => e.Change).OfType<AddObjectModProperty>(), ignoreOrder: true);
+    }
+
+    [Fact]
     public void WritesTheSlotsAnArmorGainsAndLoses()
     {
         var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);

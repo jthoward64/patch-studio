@@ -36,6 +36,8 @@ SPDX-License-Identifier: GPL-3.0-only
               <TextBlock Text="{Binding Busy.Shown.Text}" TextWrapping="Wrap" />
               <ProgressBar Maximum="1" Value="{Binding Busy.Shown.Done, FallbackValue=0}"
                            IsIndeterminate="{Binding Busy.Shown.Done, Converter={x:Static ObjectConverters.IsNull}}" />
+              <Button Content="{x:Static res:Strings.BusyCancel}" Command="{Binding Busy.Shown.Cancel}" HorizontalAlignment="Right"
+                      IsVisible="{Binding Busy.Shown.Cancel, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
             </StackPanel>
           </Border>
         </Grid>

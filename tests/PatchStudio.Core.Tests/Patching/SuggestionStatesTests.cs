@@ -63,6 +63,21 @@ public sealed class SuggestionStatesTests
     }
 
     [Fact]
+    public void AcceptingTakesEachTraitOnceForAllItsRecordsAndLeavesClashes()
+    {
+        var chain = Chain.Open(clash: true);
+        var (plain, clashing, heavy) = (FakeRecords.Armor("AcceptPlain", "Heavy Cuirass"), FakeRecords.Armor("AcceptClash", "Heavy Light Cuirass"), FakeRecords.Armor("AcceptHeavy", "Heavy Helmet"));
+        var replay = ProjectReplay.Replay([], chain.Sessions, f => new[] { plain, clashing, heavy }.Single(r => r.FormKey == f));
+        // two batches, as the record list works through a large selection
+        var states = SuggestionStates.For(chain.Sessions, replay, [plain, clashing], Modlist, TestContext.Current.CancellationToken)
+            .Concat(SuggestionStates.For(chain.Sessions, replay, [heavy], Modlist, TestContext.Current.CancellationToken));
+
+        var both = $"{plain.FormKey},{heavy.FormKey}";
+        SuggestionStates.Accepting(states).Select(a => (a.Trait, string.Join(',', a.Records), a.Recipe)).ShouldBe(
+            [("p:heavy", both, "p:byName"), ("p:sturdy", both, "p:byKeyword"), ("p:tough", both, "p:byKeyword")]);
+    }
+
+    [Fact]
     public void StopsFollowingOnAfterABoundedNumberOfPasses()
     {
         var record = FakeRecords.Armor("Endless", "Endless");

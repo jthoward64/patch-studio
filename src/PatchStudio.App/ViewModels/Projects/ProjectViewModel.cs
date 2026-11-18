@@ -34,6 +34,9 @@ namespace PatchStudio.ViewModels.Projects;
 /// <summary>An open project: its file, its modlist, the records it shows and the Traits applied to them.</summary>
 internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 {
+    // records worked out between progress updates and chances to cancel
+    private const int SuggestionBatch = 64;
+
     private readonly Task<ProjectSession>? _session;
     private readonly CompositeDisposable _subscriptions = [];
     private Project _saved;
@@ -41,6 +44,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private readonly Subject<Unit> _changed = new();
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly BehaviorSubject<bool> _changing = new(false);
+    private readonly BehaviorSubject<BusyWork?> _suggesting = new(null);
     private readonly TraitsTab? _traits;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
@@ -74,7 +78,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Redo()), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canAct, (r, a) => r && a));
         NewLocation = ReactiveCommand.CreateFromTask(() => CreateLocationAsync([]), canAct);
         NewLocationFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(CreateLocationAsync, canAct);
-        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, NewLocation.ThrownExceptions, NewLocationFor.ThrownExceptions)
+        ApplySuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ApplySuggestionsAsync, canAct);
+        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, NewLocation.ThrownExceptions, NewLocationFor.ThrownExceptions,
+                ApplySuggestionsFor.ThrownExceptions)
             .Subscribe(e => ShowProblems([e.Message])));
 
         if (modlist?.Source.ReadGame() is { } game)
@@ -100,8 +106,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Inspector = new InspectorViewModel(InspectAsync);
             // runtime frameworks' work first, then a change being applied, then the record list reading its records
             Busy = new BusyOverlay(Observable.CombineLatest(
-                _runtimeWork, _changing, Records.WhenAnyValue(r => r.Status),
-                (runtime, changing, reading) => runtime ?? (changing ? new BusyWork(Strings.UpdatingProject, null) : reading is null ? null : new BusyWork(reading, null))));
+                _runtimeWork, _suggesting, _changing, Records.WhenAnyValue(r => r.Status),
+                (runtime, suggesting, changing, reading) =>
+                    runtime ?? suggesting ?? (changing ? new BusyWork(Strings.UpdatingProject, null) : reading is null ? null : new BusyWork(reading, null))));
             _subscriptions.Add(Busy);
             var icons = new IconFiles(MovieAsync, SvgAsync);
             Previews = new PreviewsViewModel(PreviewAsync, icons);
@@ -127,6 +134,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             }));
             _subscriptions.Add(_changed.Subscribe(_ => Records.RefreshSlots()));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => NewLocationFor.Execute(rows).Subscribe(_ => { }, _ => { })));
+            _subscriptions.Add(Records.ApplySuggestions.Subscribe(rows => ApplySuggestionsFor.Execute(rows).Subscribe(_ => { }, _ => { })));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
                 .Where(row => row is not null && Records.Kind is not null)
@@ -285,6 +293,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <summary>Asks for a location of the project's own and creates it with the cells in it.</summary>
     public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> NewLocationFor { get; }
 
+    /// <summary>Applies every suggestion for the records, and what follows from them, as one undo step; clashing ones are left and listed as problems.</summary>
+    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> ApplySuggestionsFor { get; }
+
     /// <summary>Asks the user what a new location is called and where it sits: true to create it.</summary>
     public Interaction<NewLocationViewModel, bool> AskNewLocation { get; } = new();
 
@@ -350,6 +361,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         _changed.Dispose();
         _runtimeWork.Dispose();
         _changing.Dispose();
+        _suggesting.Dispose();
         _traits?.Dispose();
         foreach (var tab in _kept)
         {
@@ -517,6 +529,54 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         ShowProblems(problems);
         var manual = replay.Edits.Where(e => e.Origin is ManualOrigin).Select(e => e.Edit.Target).ToHashSet();
         Records?.Mark(record => manual.Contains(record) || (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0), record => replay.Flags.GetValueOrDefault(record));
+    }
+
+    private async Task ApplySuggestionsAsync(IReadOnlyList<RecordRowViewModel> rows)
+    {
+        if (Records?.Kind is not { } kind || rows.Count == 0)
+        {
+            return;
+        }
+        var session = Session!;
+        using var cancel = new CancellationTokenSource();
+        using var stop = ReactiveCommand.Create(cancel.Cancel);
+        List<SuggestionState> states = [];
+        var done = 0;
+        try
+        {
+            foreach (var batch in rows.Chunk(SuggestionBatch))
+            {
+                _suggesting.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
+                states.AddRange(await Task.Run(() =>
+                {
+                    var replay = session.Replay;
+                    var records = session.Contexts(kind, batch.Select(r => r.Record));
+                    return SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline, cancel.Token), session.Modlist, cancel.Token);
+                }, cancel.Token).ConfigureAwait(true));
+                done += batch.Length;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        finally
+        {
+            _suggesting.OnNext(null);
+        }
+        if (SuggestionStates.Accepting(states) is { Count: > 0 } accepting)
+        {
+            await ChangeAsync(s => s.Do(accepting)).ConfigureAwait(true);
+        }
+        var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
+        var clashes = states.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
+            .SelectMany(s => s.Records.Select(r => Formats.Format(Formats.SuggestionsLeftClashing, names[r], s.Trait.Trait.Info.DisplayName,
+                session.Patchers.FindTrait(s.Clash!)?.Trait.Info.DisplayName ?? s.Clash)))
+            .ToArray();
+        if (clashes.Length > 0)
+        {
+            ShowProblems(clashes);
+        }
     }
 
     private void ShowProblems(string[] problems)

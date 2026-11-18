@@ -963,6 +963,18 @@
   <data name="MenuNewLocation" xml:space="preserve">
     <value>New _location…</value>
   </data>
+  <data name="RecordsApplySuggestions" xml:space="preserve">
+    <value>Apply all suggestions</value>
+  </data>
+  <data name="ApplyingSuggestions" xml:space="preserve">
+    <value>Working out suggestions: {0} of {1} records</value>
+  </data>
+  <data name="SuggestionsLeftClashing" xml:space="preserve">
+    <value>{0}: {1} and {2} clash, so neither was applied</value>
+  </data>
+  <data name="BusyCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>New location for these cells…</value>
   </data>

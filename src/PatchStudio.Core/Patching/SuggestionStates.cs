@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
 
@@ -56,6 +57,15 @@ public static class SuggestionStates
         }
         return [.. recipes.SelectMany((recipe, i) => byTrait[i].Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex, e.Key.Guess, e.Key.Clash)))];
     }
+
+    /// <summary>Accepts the suggestions but those that clash: one action per Recipe and Trait, for every record either is suggested for.</summary>
+    /// <param name="states">Suggestions, such as those for several batches of records.</param>
+    public static IReadOnlyList<ApplyTrait> Accepting(IEnumerable<SuggestionState> states) =>
+        [
+            .. states.Where(s => s.Clash is null)
+                .GroupBy(s => (Recipe: s.Recipe.QualifiedName, Trait: s.Trait.QualifiedName))
+                .Select(g => new ApplyTrait(g.Key.Trait, [.. g.SelectMany(s => s.Records).Distinct()], g.Key.Recipe)),
+        ];
 
     // record by record, so the coverage one record's Recipes share is still cached when the next Recipe asks
     private static List<Found> Suggest(

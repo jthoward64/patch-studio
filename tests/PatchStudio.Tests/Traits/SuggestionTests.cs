@@ -3,7 +3,6 @@
 
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -93,16 +92,7 @@ public sealed class SuggestionTests
     public Task OneAcceptAllTakesWhatFollowsFromTheSuggestionsToo() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
-        foreach (var (id, name) in new[] { (0x6BBD2u, "ArmorHeavy"), (0x6C0ECu, "ArmorCuirass"), (0x8F959u, "VendorItemArmor") })
-        {
-            game.Master.Keywords.Add(new Keyword(new FormKey(game.Master.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = name });
-        }
-        var orf = game.Plugin(ModKey.FromFileName("Outfit Recognition Framework.esp"));
-        orf.Keywords.Add(new Keyword(new FormKey(orf.ModKey, 0x817), SkyrimRelease.SkyrimSE) { EditorID = "ORF_Sturdy" });
-        // a heavy cuirass of 40 or more is sturdy, which outfit keywords only sees once vanilla's heavy and cuirass keywords are on it
-        var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass");
-        (cuirass.Name, cuirass.ArmorRating) = ("Cuirass", 50);
-        cuirass.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.HeavyArmor, FirstPersonFlags = BipedObjectFlag.Body };
+        var cuirass = SturdyCuirasses.Add(game, "Cuirass").Single();
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, project.Records!.Rows.Single());
@@ -113,7 +103,7 @@ public sealed class SuggestionTests
         await project.Traits!.AcceptAll.Execute().ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => Suggested(project).Count == 0 && !project.Traits.Working, "nothing left suggested", () => string.Join(", ", Suggested(project))).ConfigureAwait(true);
-        project.Session!.Replay.Traits[cuirass.FormKey].Keys.Order().ShouldBe(["outfit:ORF_Sturdy", "vanilla:ArmorCuirass", "vanilla:ArmorHeavy", "vanilla:VendorItemArmor"]);
+        project.Session!.Replay.Traits[cuirass].Keys.Order().ShouldBe(SturdyCuirasses.Accepted);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         project.Project.Actions.ShouldBeEmpty();
         project.CanUndo.ShouldBeFalse();

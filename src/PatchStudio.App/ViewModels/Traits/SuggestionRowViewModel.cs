@@ -37,9 +37,6 @@ internal sealed class SuggestionRowViewModel(SuggestionState state, string? clas
 
     public string Records { get; } = Formats.Format(Formats.SuggestionRecords, state.Records.Count);
 
-    /// <summary>Applies the Trait, recording which Recipe suggested it.</summary>
-    public ProjectAction Accepting => Accepted(state);
-
     public ReactiveCommand<Unit, Unit> Accept { get; } = ReactiveCommand.Create(() => act([Accepted(state)]));
 
     public ReactiveCommand<Unit, Unit> Dismiss { get; } = ReactiveCommand.Create(() =>

@@ -61,6 +61,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _act = act;
         KeepTraits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         NewLocation = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
+        ApplySuggestions = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         _readOutfits = outfits;
         FlagChoices = [.. Enum.GetValues<FlagKind>().Where(f => f != FlagKind.None).Append(FlagKind.None).Select(f => new FlagChoice(f))];
         var flags = FlagChoices.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
@@ -325,6 +326,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>Asks for a new location for the cells acted on.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> NewLocation { get; }
+
+    /// <summary>Asks for every suggestion to be applied to the rows acted on.</summary>
+    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> ApplySuggestions { get; }
 
     /// <returns>A field of each row, a line each in list order; rows without it are left out.</returns>
     public string Lines(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, string?> field)

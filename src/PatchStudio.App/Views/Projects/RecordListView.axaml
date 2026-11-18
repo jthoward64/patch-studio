@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <MenuFlyout x:Key="ColumnMenu" />
     <MenuFlyout x:Key="RowMenu">
       <MenuItem Header="{x:Static res:Strings.RecordsKeepTraits}" Click="KeepTraits" />
+      <MenuItem Header="{x:Static res:Strings.RecordsApplySuggestions}" Click="ApplySuggestions" />
       <MenuItem Name="NewLocationMenu" Header="{x:Static res:Strings.RecordsNewLocation}" Click="NewLocation" />
       <Separator />
       <MenuItem Header="{x:Static res:Strings.RecordsCopyName}" Click="CopyName" />

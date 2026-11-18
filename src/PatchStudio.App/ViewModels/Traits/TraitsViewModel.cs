@@ -32,6 +32,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private IReadOnlyList<TraitRowViewModel> _rows = [];
     private List<FormKey> _records = [];
     private IReadOnlyList<FormKey> _suggested = [];
+    private IReadOnlyList<SuggestionState> _suggestionStates = [];
 
     /// <param name="act">Records project actions as one undo step.</param>
     /// <param name="files">Reads icons.</param>
@@ -41,7 +42,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         (_act, _files, Record) = (act, files, record);
         _shownLayouts = new(Layouts);
         AcceptAll = ReactiveCommand.Create(
-            () => act([.. Suggestions.SelectMany(g => g.Rows).Where(r => !r.Clashes).Select(r => r.Accepting)]),
+            () => act(SuggestionStates.Accepting(_suggestionStates)),
             this.WhenAnyValue(t => t.Suggestions, groups => groups.SelectMany(g => g.Rows).Any(r => !r.Clashes)));
         _search = this.WhenAnyValue(t => t.Search).Throttle(TimeSpan.FromMilliseconds(200))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -122,7 +123,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         _records = records;
         if (!_records.SequenceEqual(_suggested))
         {
-            Suggestions = [];
+            (Suggestions, _suggestionStates) = ([], []);
         }
         _rows = [.. selection.Traits.Select(Row)];
         var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
@@ -147,7 +148,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="suggestions">What Recipes suggest for them.</param>
     public void ShowSuggestions(IReadOnlyList<FormKey> records, IReadOnlyList<SuggestionState> suggestions)
     {
-        _suggested = records;
+        (_suggested, _suggestionStates) = (records, suggestions);
         Suggestions =
         [
             .. suggestions.GroupBy(s => s.Recipe.QualifiedName).Select(g => new SuggestionGroupViewModel(

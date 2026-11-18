@@ -19,6 +19,12 @@ internal sealed class KidRecord(IRecordContext record, IModlistContext modlist)
 
     public string Name { get; } = KidText.Lower(record.Name ?? "");
 
+    /// <summary>Its keywords that are forms, KID's included.</summary>
+    public IEnumerable<FormKey> Keywords => _keywords;
+
+    /// <summary>The keywords KID created that it holds, by editor ID.</summary>
+    public IEnumerable<string> RuntimeKeywords => _runtime;
+
     public bool Has(FormKey keyword) => _keywords.Contains(keyword);
 
     public bool HasRuntime(string editorId) => _runtime.Contains(editorId);

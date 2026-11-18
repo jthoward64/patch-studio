@@ -47,7 +47,7 @@ public sealed class KidRuntimeLayerTests
         layer.Problems.ShouldContain(p => p.StartsWith("chance below 100", StringComparison.Ordinal) && p.Contains(": 1 lines", StringComparison.Ordinal));
         marker.FormKey.ShouldNotBe(heavy.FormKey);
 
-        IEnumerable<string> Added(IRuntimeLayer l, IRecordContext r) => l.Expand(r).Cast<AddKeyword>().Select(a => a.Keyword switch
+        IEnumerable<string> Added(IRuntimeLayer l, IRecordContext r) => l.ExpandDeclared(r).Cast<AddKeyword>().Select(a => a.Keyword switch
         {
             KeywordForm form => modlist.KeywordEditorId(form.FormKey)!,
             RuntimeKeyword runtime => runtime.EditorId,
@@ -67,7 +67,7 @@ public sealed class KidRuntimeLayerTests
 
         var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
-        layer.Expand(modlist.Context(helmet)).ShouldBe([new AddKeyword(helmet.FormKey, new RuntimeKeyword("PS_FromPlugin"))]);
+        layer.ExpandDeclared(modlist.Context(helmet)).ShouldBe([new AddKeyword(helmet.FormKey, new RuntimeKeyword("PS_FromPlugin"))]);
         layer.Problems.ShouldHaveSingleItem().ShouldContain("unreadable plugin names");
     }
 
@@ -83,8 +83,26 @@ public sealed class KidRuntimeLayerTests
 
         var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
-        layer.Expand(modlist.Context(helmet)).ShouldBe([new AddKeyword(helmet.FormKey, new RuntimeKeyword("Bee"))]);
+        layer.ExpandDeclared(modlist.Context(helmet)).ShouldBe([new AddKeyword(helmet.FormKey, new RuntimeKeyword("Bee"))]);
         layer.Problems.ShouldHaveSingleItem().ShouldContain("bare form ID");
+    }
+
+    [Fact]
+    public void AWholeEditorIdOrNameMatchesWhateverItsCase()
+    {
+        var helmet = Armor("IronHelmet", "Iron Helmet", ArmorType.HeavyArmor);
+        var boots = Armor("IronBoots", "Iron Boots", ArmorType.HeavyArmor);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_KID.ini"] = """
+            Keyword = PS_ById|Armor|IRONHELMET
+            Keyword = PS_ByName|Armor|iron boots
+            Keyword = PS_Part|Armor|Iron
+            """;
+
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(helmet)).ShouldBe([new AddKeyword(helmet.FormKey, new RuntimeKeyword("PS_ById"))]);
+        layer.ExpandDeclared(modlist.Context(boots)).ShouldBe([new AddKeyword(boots.FormKey, new RuntimeKeyword("PS_ByName"))]);
     }
 
     private Armor Armor(string editorId, string name, ArmorType type, params Keyword[] keywords)

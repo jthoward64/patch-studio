@@ -13,9 +13,11 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
     // KID orders rules so a keyword used as a filter is distributed first; repeating until nothing changes reaches the same end
     private const int MaxPasses = 16;
 
+    private static readonly KidRuleIndex Empty = new([]);
+
     private readonly IModlistContext _modlist;
     private readonly KidConfig _config;
-    private readonly Dictionary<string, IndexedRule[]> _general;
+    private readonly Dictionary<string, KidRuleIndex> _general;
     private readonly ILookup<FormKey, IndexedRule> _byRecord;
     private readonly ILookup<KidKeyword, IReadOnlySet<KidKeyword>> _groups;
 
@@ -28,7 +30,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
         var rules = config.Rules.Select((r, i) => (Indexed: new IndexedRule(i, r, r.Filters.WatchesKeywords(IsKeyword)), Records: r.Filters.OnlyRecords(IsKeyword))).ToList();
         // a rule naming only records by form can match only those, so it is looked up by record
         _general = rules.Where(r => r.Records is null).GroupBy(r => r.Indexed.Rule.RecordType, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.Select(r => r.Indexed).ToArray(), StringComparer.Ordinal);
+            .ToDictionary(g => g.Key, g => new KidRuleIndex([.. g.Select(r => r.Indexed)]), StringComparer.Ordinal);
         _byRecord = rules.Where(r => r.Records is not null).SelectMany(r => r.Records!.Select(k => (Key: k, r.Indexed))).ToLookup(p => p.Key, p => p.Indexed);
     }
 
@@ -38,20 +40,21 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
 
     public IEnumerable<Edit> Expand(IRecordContext record)
     {
-        var general = _general.GetValueOrDefault(record.RecordType) ?? [];
+        var general = _general.GetValueOrDefault(record.RecordType) ?? Empty;
         var named = _byRecord[record.FormKey].Where(r => r.Rule.RecordType == record.RecordType).ToList();
-        if (general.Length == 0 && named.Count == 0)
+        if (general == Empty && named.Count == 0)
         {
             return [];
         }
-        var rules = named.Count == 0 ? general : [.. general.Concat(named).OrderBy(r => r.Order)];
         var state = new KidRecord(record, _modlist);
         var added = new List<KidKeyword>();
         for (var pass = 0; pass < MaxPasses; pass++)
         {
             var changed = false;
-            foreach (var (_, rule, watchesKeywords) in rules)
+            var candidates = general.For(state, named);
+            while (candidates.Next(out var candidate))
             {
+                var (_, rule, watchesKeywords) = candidate;
                 // after the first pass only rules that look at keywords can newly match
                 if ((pass > 0 && !watchesKeywords) || state.Holds(rule.Keyword) || Excluded(state, rule.Keyword)
                     || (rule.Traits is { } traits && !traits(record.Record)) || !rule.Filters.Matches(state))
@@ -60,6 +63,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
                 }
                 state.Add(rule.Keyword);
                 added.Add(rule.Keyword);
+                candidates.Include(general.Holding(rule.Keyword));
                 changed = true;
             }
             if (!changed)
@@ -72,6 +76,4 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
 
     private bool Excluded(KidRecord state, KidKeyword keyword) =>
         _groups[keyword].Any(g => g.Any(other => other != keyword && state.Holds(other)));
-
-    private sealed record IndexedRule(int Order, KidRule Rule, bool WatchesKeywords);
 }

@@ -74,6 +74,9 @@ internal sealed class KidFilters(IReadOnlyList<IReadOnlyList<KidEntry>> andGroup
 
     public static readonly KidFilters None = new([], []);
 
+    /// <summary>Exact entries, one of which must hold for a match; empty when there are none.</summary>
+    public IReadOnlyList<KidFilter> Required => _exact;
+
     private readonly KidFilter[] _excluded = [.. any.Where(e => e.Negated).Select(e => e.Filter)];
     private readonly KidFilter[] _exact = [.. any.Where(e => !e.Negated && !e.Partial).Select(e => e.Filter)];
     private readonly KidFilter[] _partial = [.. any.Where(e => !e.Negated && e.Partial).Select(e => e.Filter)];

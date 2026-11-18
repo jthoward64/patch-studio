@@ -99,6 +99,20 @@ public sealed class CellLinkExportTests
             .ShouldBe([$"Plugin: {ids.Interior}: Cell records cannot be overridden from a plugin"]);
     }
 
+    [Fact]
+    public void TellsWhetherAFormIsARecordOfAType()
+    {
+        using var tree = new TempTree();
+        var (data, ids) = Modlist(tree);
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
+
+        resolver.IsRecordType(ids.Home, "Location").ShouldBe(true);
+        resolver.IsRecordType(ids.Home, "Static").ShouldBe(false);
+        resolver.IsRecordType(ids.Interior, "Cell").ShouldBe(true);
+        resolver.IsRecordType(FormKey.Factory("000FFF:Base.esm"), "Location").ShouldBe(false);
+        resolver.IsRecordType(ids.Home, "NoSuchType").ShouldBeNull();
+    }
+
     private sealed record Ids(FormKey Interior, FormKey Exterior, FormKey World, FormKey Town, FormKey Home);
 
     private static (GameData Data, Ids Ids) Modlist(TempTree tree)

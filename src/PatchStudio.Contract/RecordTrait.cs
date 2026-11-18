@@ -20,4 +20,7 @@ public enum RecordTrait
 
     /// <summary>Whether ammunition is a bolt: <c>true</c> or <c>false</c>.</summary>
     Bolt,
+
+    /// <summary>Whether a cell is an interior: <c>true</c> or <c>false</c>.</summary>
+    InteriorCell,
 }

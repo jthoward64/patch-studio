@@ -51,7 +51,7 @@ public sealed class ProjectSession
         var usage = new KeywordUsage(Records);
         RecordKind[] carriers = [.. Records.Kinds.Where(k => k.Name is "ObjectEffect" or "Spell" or "MagicEffect")];
         var effects = new EffectKeywords(key => Records.ResolveAmong([key], carriers).GetValueOrDefault(key)?.Record);
-        Modlist = new ModlistContext(data, Records.Catalog(Kind("Keyword")), () => new SessionCoverage(this), usage.On, effects);
+        Modlist = new ModlistContext(data, Records.Catalog(Kind("Keyword")), () => new SessionCoverage(this), usage.On, effects, Records.IsRecordType);
         // read ahead, off the session's thread
         _ = Task.Run(() =>
         {

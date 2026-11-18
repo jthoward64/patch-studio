@@ -127,4 +127,29 @@ public sealed class SkyPatcherActorRulesTests
         layer.ExpandDeclared(_modlist.Context(cell)).Select(e => e.Change).ShouldBe([new SetName("Tavern")]);
         layer.Problems.ShouldContain(p => p.Contains("fogNear", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void CellsTakeALocationAsSkyPatcherResolvesIt()
+    {
+        var town = _master.Locations.AddNew("Town");
+        var rock = _master.Statics.AddNew("Rock");
+        var cells = Enumerable.Range(0, 6).Select(i => new Cell(_master) { EditorID = $"Cell{i}", Flags = Cell.Flag.IsInteriorCell }).ToArray();
+        cells[1].Location.SetTo(town);
+        _master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [.. cells] }] });
+        _modlist.Files[$"{Root}/cell/a.ini"] = string.Join('\n',
+            $"filterByCells={Pipe(cells[0])}:location={Pipe(town)}",
+            $"filterByCells={Pipe(cells[1])}:location= NULL ",
+            $"filterByCells={Pipe(cells[2])}:location={Pipe(rock)}",
+            $"filterByCells={Pipe(cells[3])}:location=Missing.esp|800",
+            $"filterByCells={Pipe(cells[4])}:location=Town",
+            $"filterByCells={Pipe(cells[5])}:location=none");
+
+        var layer = Layer();
+
+        IReadOnlyList<Change> Of(Cell cell) => [.. layer.ExpandDeclared(_modlist.Context(cell)).Select(e => e.Change)];
+        Of(cells[0]).ShouldBe([new SetLink(RecordLink.Location, town.FormKey)]);
+        Of(cells[1]).ShouldBe([new SetLink(RecordLink.Location, null)]);
+        cells[2..].Select(c => Of(c).Count).ShouldBe([0, 0, 0, 0]);
+        layer.Problems.ShouldBe([$"actions this reproduction does not apply (location): 1 lines, such as {Root}/cell/a.ini:5"]);
+    }
 }

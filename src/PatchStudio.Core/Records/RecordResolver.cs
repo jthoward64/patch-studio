@@ -25,6 +25,10 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     public RecordCatalog Catalog(RecordKind kind) =>
         _catalogs.GetOrAdd(kind, k => new Lazy<RecordCatalog>(() => RecordCatalog.Read(data, k))).Value;
 
+    /// <summary>Whether a form is a winning record of a type; null for a type the game does not list.</summary>
+    public bool? IsRecordType(FormKey form, string recordType) =>
+        kinds.FirstOrDefault(k => k.Name == recordType) is { } kind ? Catalog(kind).Find(form) is not null : null;
+
     /// <summary>The winning records of a type.</summary>
     public IReadOnlyDictionary<FormKey, IMajorRecordGetter> Records(RecordKind kind, IEnumerable<RecordSummary> records) =>
         _store.Get(kind, records);

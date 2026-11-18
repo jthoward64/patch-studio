@@ -25,7 +25,7 @@ internal sealed class SkyPatcherRuntimeLayer : IRuntimeLayer
         var slots = rules.ByFolder.SelectMany(f => f.Rules).SelectMany(r => r.Changes).Any(c => c is AddBipedSlot or RemoveBipedSlot);
         Info = new(
             "SkyPatcher",
-            new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList) },
+            new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink) },
             new RuntimeStage(ExtenderMessage.SkseDataLoaded, "SkyPatcher.dll"),
             "Changes SkyPatcher makes from the INI files installed");
     }

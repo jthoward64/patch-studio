@@ -55,4 +55,10 @@ public interface IModlistContext
     /// <param name="recordType">A record type's name, such as <c>Armor</c>.</param>
     /// <returns>Null where the host does not offer it or cannot read the type's records.</returns>
     IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => null;
+
+    /// <summary>Whether a form is a record of a type in the load order.</summary>
+    /// <param name="form">The form.</param>
+    /// <param name="recordType">A record type's name, such as <c>Location</c>.</param>
+    /// <returns>Null where the host cannot tell.</returns>
+    bool? IsRecordType(FormKey form, string recordType) => null;
 }

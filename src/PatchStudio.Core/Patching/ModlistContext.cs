@@ -21,17 +21,20 @@ public sealed class ModlistContext : IModlistContext
     private readonly Lazy<ICoverage?> _coverage;
     private readonly Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? _keywordsUsedOn;
     private readonly EffectKeywords? _effects;
+    private readonly Func<FormKey, string, bool?>? _isRecordType;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="keywords">Every keyword record in the load order.</param>
     /// <param name="coverage">What of the body armor covers, made once a patcher first asks.</param>
     /// <param name="keywordsUsedOn">The keywords each record type's winning records use, with their plugins; null for a type that cannot be read.</param>
     /// <param name="effects">Follows records to the effects they carry; null to leave them unknown.</param>
+    /// <param name="isRecordType">Whether a form is a record of a type; null to leave it unknown.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
-        EffectKeywords? effects = null)
+        EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null)
     {
         _effects = effects;
+        _isRecordType = isRecordType;
         Data = data;
         _keywordsUsedOn = keywordsUsedOn;
         _coverage = new Lazy<ICoverage?>(coverage ?? (() => null));
@@ -52,6 +55,8 @@ public sealed class ModlistContext : IModlistContext
     public ICoverage? Coverage => _coverage.Value;
 
     public IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => _keywordsUsedOn?.Invoke(recordType);
+
+    public bool? IsRecordType(FormKey form, string recordType) => _isRecordType?.Invoke(form, recordType);
 
     public GameData Data { get; }
 

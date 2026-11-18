@@ -86,6 +86,43 @@ public sealed class SkyPatcherWriterTests
     }
 
     [Fact]
+    public void WritesAnInteriorCellsLocationAsSkyPatcherReadsItBackAndRefusesExteriorCells()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var town = master.Locations.AddNew("Town");
+        var home = new Cell(master) { EditorID = "Home", Flags = Cell.Flag.IsInteriorCell };
+        var inn = new Cell(master) { EditorID = "Inn", Flags = Cell.Flag.IsInteriorCell };
+        inn.Location.SetTo(town);
+        master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [home, inn] }] });
+        var field = new Cell(master) { EditorID = "Field" };
+        master.Worldspaces.AddNew("World").SubCells.Add(new WorldspaceBlock { Items = [new WorldspaceSubBlock { Items = [field] }] });
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableCellPatching=1\n";
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var records = new IRecordContext[] { modlist.Context(home), modlist.Context(inn), modlist.Context(field) }.ToDictionary(r => r.FormKey);
+        Edit[] edits = [new Edit(home.FormKey, new SetLink(RecordLink.Location, town.FormKey)), new Edit(inn.FormKey, new SetLink(RecordLink.Location, null))];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new Edit(field.FormKey, new SetLink(RecordLink.Location, town.FormKey)), records[field.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(home.FormKey, new SetLink(RecordLink.Location, FormKey.Factory("000800:PatchStudioProject.esp"))), records[home.FormKey]).ShouldBeFalse();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Homes", "Homes", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = "SKSE/Plugins/SkyPatcher/cell/Homes/Skyrim.esm.ini";
+        output.Lines(File).Skip(1).ShouldBe(
+        [
+            $"filterByCells=Skyrim.esm|{home.FormKey.ID:X}:location=Skyrim.esm|{town.FormKey.ID:X}",
+            $"filterByCells=Skyrim.esm|{inn.FormKey.ID:X}:location=null",
+        ]);
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        foreach (var edit in edits)
+        {
+            layer.ExpandDeclared(records[edit.Target]).Select(e => e.Change).ShouldBe([edit.Change]);
+        }
+    }
+
+    [Fact]
     public void WritesTheSlotsAnArmorGainsAndLoses()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);

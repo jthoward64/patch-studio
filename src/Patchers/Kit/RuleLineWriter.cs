@@ -13,7 +13,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
 {
     public WriterInfo Info => info;
 
-    public bool CanExpress(Edit edit, IRecordContext target) => format.Types.GetValueOrDefault(target.RecordType) is { } type && edit.Change switch
+    public bool CanExpress(Edit edit, IRecordContext target) => format.Types.GetValueOrDefault(target.RecordType) is { } type && type.Reaches?.Invoke(target) != false && edit.Change switch
     {
         AddKeyword add => type.AddsKeywords && FormRefs.Resolve(modlist, add.Keyword) is not null,
         RemoveKeyword remove => type.RemovesKeywords && FormRefs.Resolve(modlist, remove.Keyword) is not null,
@@ -23,6 +23,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         DistributeItem => type.Distribution != RuleDistribution.None,
         AddToFormList => type.FormList,
         AddBipedSlot or RemoveBipedSlot => type.BipedSlots,
+        SetLink link => (type.Links?.ContainsKey(link.Link) ?? false) && (link.Value is not { } form || modlist.IsActive(form.ModKey)),
         _ => false,
     };
 
@@ -81,6 +82,10 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         foreach (var (field, value) in effective.Fields)
         {
             parts.Add($"{type.Fields![field]}={value.ToString(CultureInfo.InvariantCulture)}");
+        }
+        foreach (var (link, value) in effective.Links)
+        {
+            parts.Add($"{type.Links![link]}={(value is { } form ? FormRefs.Pipe(form) : "null")}");
         }
         var items = edits.Select(e => e.Change).OfType<DistributeItem>().ToList();
         AddList(parts, type.Distribution switch

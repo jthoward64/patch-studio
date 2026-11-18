@@ -52,6 +52,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (IWeaponGetter weapon, Contract.RecordTrait.Templated) => Flag(!weapon.Template.IsNull),
         (IWeaponGetter { Data: { } data }, Contract.RecordTrait.WeaponAnimation) => data.AnimationType.ToString(),
         (IAmmunitionGetter ammo, Contract.RecordTrait.Bolt) => Flag(!ammo.Flags.HasFlag(Ammunition.Flag.NonBolt)),
+        (ICellGetter cell, Contract.RecordTrait.InteriorCell) => Flag(cell.Flags.HasFlag(Cell.Flag.IsInteriorCell)),
         _ => null,
     };
 

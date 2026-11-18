@@ -32,6 +32,12 @@ public static class CoverageRays
         return [.. directions.Select(d => new CoverageRay(origin - (d * inset), d, check.MinDistance, check.MaxDistance + inset))];
     }
 
+    /// <summary>The rays a check casts from each of a region's or area's starts.</summary>
+    /// <param name="check">The check.</param>
+    /// <param name="origins">Where the rays start.</param>
+    public static IReadOnlyList<CoverageRay> For(CoverageCheck check, RayOrigins origins) =>
+        [.. origins.Starts.SelectMany(s => For(check, s.Point, s.Axis, origins.Inset, origins.Normal))];
+
     private static Vector3[] ConeDirections(Frame frame, Vector3 aim, Cone cone)
     {
         if (cone.HalfAngle <= 0)

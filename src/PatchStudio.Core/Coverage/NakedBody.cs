@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
+using PatchStudio.Contract.Coverage;
 using PatchStudio.Core.Assets;
 
 namespace PatchStudio.Core.Coverage;
@@ -9,6 +11,7 @@ namespace PatchStudio.Core.Coverage;
 public sealed class NakedBody
 {
     private readonly Lazy<SkinSamples> _samples;
+    private readonly ConcurrentDictionary<CoverageCheck, Lazy<CastRays?>> _skinRays = new();
 
     /// <param name="parts">The body's shapes, placed.</param>
     public NakedBody(IReadOnlyList<MeshPart> parts)
@@ -32,6 +35,12 @@ public sealed class NakedBody
     internal IReadOnlyList<(MeshPart Part, TriangleTree Tree)> Trees { get; }
 
     internal FlatShapes Flat { get; }
+
+    /// <summary>A skin check's rays, made the first time they are asked for; null when the area has no skin.</summary>
+    /// <param name="check">The check.</param>
+    /// <param name="area">The check's origin.</param>
+    internal CastRays? SkinRays(CoverageCheck check, SkinArea area) =>
+        _skinRays.GetOrAdd(check, _ => new(() => Samples.In(area) is { } origins ? new CastRays(CoverageRays.For(check, origins)) : null)).Value;
 
     /// <summary>Reads a wearer's naked body.</summary>
     /// <param name="session">The project.</param>

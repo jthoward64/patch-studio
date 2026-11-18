@@ -27,22 +27,23 @@ public static class CoverageAssets
         var wearer = new Wearer(b => skeleton is not null && skeleton.TryGet(b, out var t) ? t.Translation : null, body.Skin);
         var game = session.Records.Data.Source.Release.ToCategory();
         // every check's rays cast together, then handed back to each check
-        var requests = checks.Select(check => check.Origin switch
+        List<CastRays?> sets = [.. checks.Select(check => check.Origin switch
         {
-            BodyPoint point => (Origin: RegionBones.Of(game, point.Region).Select(o => o.Locate(wearer, point.Along)).FirstOrDefault(o => o is not null), Side: RegionBones.OtherSide(game, point.Region)),
-            SkinArea area => (Origin: body.Samples.In(area), Side: null),
+            BodyPoint point => RegionBones.Of(game, point.Region).Select(o => o.Locate(wearer, point.Along)).FirstOrDefault(o => o is not null) is { } origins
+                ? new CastRays(CoverageRays.For(check, origins), RegionBones.OtherSide(game, point.Region))
+                : null,
+            SkinArea area => body.SkinRays(check, area),
             _ => throw new ArgumentOutOfRangeException(nameof(checks), check.Origin, null),
-        }).ToList();
-        List<List<CoverageRay>?> rays = [.. checks.Select((check, i) => requests[i].Origin is { } start ? start.Starts.SelectMany(s => CoverageRays.For(check, s.Point, s.Axis, start.Inset, start.Normal)).ToList() : null)];
-        var hits = caster.Cast([.. rays.SelectMany((list, i) => (list ?? []).Select(ray => (ray, requests[i].Side)))]);
+        })];
+        var hits = caster.Cast([.. sets.OfType<CastRays>()]);
         var results = new List<CoverageResult>(checks.Count);
         var next = 0;
         for (var i = 0; i < checks.Count; i++)
         {
-            if (rays[i] is { } list)
+            if (sets[i] is { } set)
             {
-                results.Add(new CoverageResult(checks[i], [.. Enumerable.Range(next, list.Count).Select(h => hits[h])]));
-                next += list.Count;
+                results.Add(new CoverageResult(checks[i], [.. Enumerable.Range(next, set.Rays.Count).Select(h => hits[h])]));
+                next += set.Rays.Count;
             }
             else
             {

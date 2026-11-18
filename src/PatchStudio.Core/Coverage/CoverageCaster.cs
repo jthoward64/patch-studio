@@ -32,28 +32,44 @@ public sealed class CoverageCaster
 
     /// <param name="ray">The ray.</param>
     /// <param name="side">The other limb's cloth, which the ray passes through; null when it meets all cloth.</param>
-    public RayHit Cast(CoverageRay ray, OtherSide? side = null) => Cast([(ray, side)])[0];
+    public RayHit Cast(CoverageRay ray, OtherSide? side = null) => Cast([new CastRays([ray], side)])[0];
 
-    /// <summary>Casts rays together, each with the other limb's cloth it passes through, if any.</summary>
-    /// <param name="rays">The rays.</param>
-    public IReadOnlyList<RayHit> Cast(IReadOnlyList<(CoverageRay Ray, OtherSide? Side)> rays)
+    /// <summary>Casts sets of rays together, their hits in the same order.</summary>
+    /// <param name="sets">The rays.</param>
+    internal IReadOnlyList<RayHit> Cast(IReadOnlyList<CastRays> sets)
     {
-        List<OtherSide> sides = [.. rays.Select(r => r.Side).OfType<OtherSide>().Distinct()];
+        List<OtherSide> sides = [.. sets.Select(s => s.Side).OfType<OtherSide>().Distinct()];
         if (sides.Count > 8)
         {
-            throw new ArgumentException("At most eight other sides can be cast together", nameof(rays));
+            throw new ArgumentException("At most eight other sides can be cast together", nameof(sets));
         }
-        TraceRay[] traced = [.. rays.Select(r => new TraceRay
+        var traced = new TraceRay[sets.Sum(s => s.Traced.Length)];
+        var at = 0;
+        foreach (var set in sets)
         {
-            Origin = new Float3(r.Ray.Origin.X, r.Ray.Origin.Y, r.Ray.Origin.Z),
-            Direction = new Float3(r.Ray.Direction.X, r.Ray.Direction.Y, r.Ray.Direction.Z),
-            Min = r.Ray.MinDistance,
-            Max = r.Ray.MaxDistance,
-            Side = r.Side is null ? -1 : sides.IndexOf(r.Side),
-            Beyond = r.Side?.Beyond ?? 0,
-        })];
-        var hits = Tracer.Cast(new TraceGeometry(OneAtLeast(_flat.Positions), OneAtLeast(_flat.Triangles), OneAtLeast(_flat.Nodes), OneAtLeast(_flat.Order), OneAtLeast(_flat.Shapes), Masks(sides)), traced);
-        return [.. rays.Select((r, i) => Hit(r.Ray, hits[i]))];
+            set.Traced.CopyTo(traced, at);
+            if (set.Side is { } side)
+            {
+                var bit = sides.IndexOf(side);
+                for (var i = at; i < at + set.Traced.Length; i++)
+                {
+                    traced[i].Side = bit;
+                }
+            }
+            at += set.Traced.Length;
+        }
+        var masks = Masks(sides);
+        var hits = Tracer.Cast(new TraceGeometry(OneAtLeast(_flat.Positions), OneAtLeast(_flat.Triangles), OneAtLeast(_flat.Nodes), OneAtLeast(_flat.Order), OneAtLeast(_flat.Shapes), masks), traced);
+        var mapped = new RayHit[traced.Length];
+        at = 0;
+        foreach (var set in sets)
+        {
+            for (var i = 0; i < set.Rays.Count; i++, at++)
+            {
+                mapped[at] = Hit(set.Rays[i], hits[at]);
+            }
+        }
+        return mapped;
     }
 
     private RayHit Hit(CoverageRay ray, TraceHit hit)

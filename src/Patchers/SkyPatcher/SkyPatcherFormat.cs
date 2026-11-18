@@ -9,6 +9,12 @@ namespace PatchStudio.Patchers.SkyPatcher;
 /// <summary>SkyPatcher's files and keys, as the parse tables in Zzyxz/SkyPatcher 48d1779 define them.</summary>
 internal static class SkyPatcherFormat
 {
+    // runtime only, after a reference's 3D loads; NPC bases cannot be placed this way
+    private static readonly RuleType Reference = new("reference", "filterByRefs", "iEnableReferencePatching",
+        Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.BaseObject] = new("replaceBaseObject", Empties: false, Accepts: SkyPatcherReferenceBases.Types) },
+        FlagSwitches: new Dictionary<RecordFlagKind, string> { [RecordFlagKind.InitiallyDisabled] = "disable" },
+        Feature: "iUpdateRefs");
+
     private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
     {
         ["Armor"] = Item("armor", "filterByArmors", "Armor", ("damageResist", RecordField.ArmorRating)) with { BipedSlots = true },
@@ -26,6 +32,8 @@ internal static class SkyPatcherFormat
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.ParentLocation] = new("parentLocation") }),
         ["ConstructibleObject"] = new("constructibleObject", "filterByCobjs", "iEnableConstructibleObjectPatching",
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.WorkbenchKeyword] = new("workbenchKeyword") }),
+        ["PlacedObject"] = Reference,
+        ["PlacedNpc"] = Reference,
         ["MagicEffect"] = new("magicEffect", "filterByMgefs", "iEnableMagicEffectPatching", true, true, true),
         ["Spell"] = new("spell", "filterBySpells", "iEnableSpellPatching", true, true, true),
         ["ObjectEffect"] = new("enchantment", "filterByEnchs", "iEnableEnchantmentPatching", true, true, true),

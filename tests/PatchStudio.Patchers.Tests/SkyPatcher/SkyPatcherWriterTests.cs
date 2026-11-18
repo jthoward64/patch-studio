@@ -120,6 +120,51 @@ public sealed class SkyPatcherWriterTests
     }
 
     [Fact]
+    public void WritesAReferencesNewBaseAndDisableAsSkyPatcherReadsThemBackAndSaysWhenUpdateRefsIsOff()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var chair = master.Furniture.AddNew("Chair");
+        var bench = master.Furniture.AddNew("Bench");
+        var guard = master.Npcs.AddNew("Guard");
+        var seat = new PlacedObject(master) { EditorID = "Seat", Base = new FormLinkNullable<IPlaceableObjectGetter>(chair.FormKey) };
+        var sentry = new PlacedNpc(master) { EditorID = "Sentry", Base = new FormLinkNullable<INpcGetter>(guard.FormKey) };
+        var inn = new Cell(master) { EditorID = "Inn", Flags = Cell.Flag.IsInteriorCell };
+        inn.Temporary.Add(seat);
+        inn.Persistent.Add(sentry);
+        master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [inn] }] });
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableReferencePatching=1\n";
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var records = new IRecordContext[] { modlist.Context(seat), modlist.Context(sentry) }.ToDictionary(r => r.FormKey);
+        Edit[] edits =
+        [
+            new Edit(seat.FormKey, new SetLink(RecordLink.BaseObject, bench.FormKey)),
+            new Edit(sentry.FormKey, new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true)),
+        ];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new Edit(seat.FormKey, new SetLink(RecordLink.BaseObject, guard.FormKey)), records[seat.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(seat.FormKey, new SetRecordFlag(RecordFlagKind.InitiallyDisabled, false)), records[seat.FormKey]).ShouldBeFalse();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Refs", "Refs", master.ModKey)).Problems
+            .ShouldBe(["reference: [Features] iUpdateRefs is not on in SKSE/Plugins/SkyPatcher.ini, so SkyPatcher does not apply this folder"]);
+
+        const string File = "SKSE/Plugins/SkyPatcher/reference/Refs/Skyrim.esm.ini";
+        output.Lines(File).Skip(1).ShouldBe(
+        [
+            $"filterByRefs=Skyrim.esm|{seat.FormKey.ID:X}:replaceBaseObject=Skyrim.esm|{bench.FormKey.ID:X}",
+            $"filterByRefs=Skyrim.esm|{sentry.FormKey.ID:X}:disable=true",
+        ], ignoreOrder: true);
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] += "[Features]\niUpdateRefs=1\n";
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        foreach (var edit in edits)
+        {
+            layer.ExpandDeclared(records[edit.Target]).Select(e => e.Change).ShouldBe([edit.Change]);
+        }
+    }
+
+    [Fact]
     public void WritesARecipesWorkbenchAsSkyPatcherReadsItBack()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);

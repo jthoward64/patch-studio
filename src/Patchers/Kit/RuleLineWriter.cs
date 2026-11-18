@@ -23,8 +23,10 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         DistributeItem => type.Distribution != RuleDistribution.None,
         AddToFormList => type.FormList,
         AddBipedSlot or RemoveBipedSlot => type.BipedSlots,
-        SetLink link => type.Links?.GetValueOrDefault(link.Link) is { } key && (link.Value is { } form ? modlist.IsActive(form.ModKey) : key.Empties),
-        SetRecordFlag flag => type.Flags?.Names.ContainsKey(flag.Flag) ?? false,
+        SetLink link => type.Links?.GetValueOrDefault(link.Link) is { } key && (link.Value is { } form
+            ? modlist.IsActive(form.ModKey) && (key.Accepts is null || key.Accepts.Any(t => modlist.IsRecordType(form, t) == true))
+            : key.Empties),
+        SetRecordFlag flag => (type.Flags?.Names.ContainsKey(flag.Flag) ?? false) || (flag.On && (type.FlagSwitches?.ContainsKey(flag.Flag) ?? false)),
         AddAttachParentSlot add => type.AttachParentSlots && modlist.IsActive(add.Slot.ModKey),
         RemoveAttachParentSlot => type.AttachParentSlots,
         _ => false,
@@ -37,7 +39,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             return new WriteResult([], [$"{info.DisplayName} writes a file per group and patched plugin"]);
         }
         var problems = new List<string>();
-        var folders = new SortedDictionary<string, (string Switch, List<string> Lines)>(StringComparer.Ordinal);
+        var folders = new SortedDictionary<string, (RuleType Type, List<string> Lines)>(StringComparer.Ordinal);
         foreach (var edits in request.Edits.GroupBy(e => e.Target))
         {
             if (!request.Records.TryGetValue(edits.Key, out var target) || format.Types.GetValueOrDefault(target.RecordType) is not { } type)
@@ -47,14 +49,14 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             }
             if (!folders.TryGetValue(type.Folder, out var folder))
             {
-                folders[type.Folder] = folder = (type.Switch, []);
+                folders[type.Folder] = folder = (type, []);
             }
             folder.Lines.Add(Line(type, target, [.. edits]));
         }
 
         var settings = IniValues.Open(modlist, format.Settings);
         var files = new List<string>();
-        foreach (var (folder, (@switch, lines)) in folders)
+        foreach (var (folder, (type, lines)) in folders)
         {
             // named for the plugin, so the patcher skips it while that plugin is not loaded
             var path = $"{format.Root}/{folder}/{group}/{plugin.FileName}.ini";
@@ -62,9 +64,13 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             File.WriteAllLines(full, [$"{format.Comment} Written by PatchStudio", .. lines]);
             files.Add(path);
-            if (!RuleFormat.Enabled(settings, @switch))
+            if (!RuleFormat.Enabled(settings, type.Switch))
             {
-                problems.Add($"{folder}: {@switch} is not on in {format.Settings}, so {info.DisplayName} skips this folder");
+                problems.Add($"{folder}: {type.Switch} is not on in {format.Settings}, so {info.DisplayName} skips this folder");
+            }
+            if (type.Feature is { } feature && !RuleFormat.Enabled(settings, feature, "Features"))
+            {
+                problems.Add($"{folder}: [Features] {feature} is not on in {format.Settings}, so {info.DisplayName} does not apply this folder");
             }
         }
         return new WriteResult(files, problems);
@@ -95,6 +101,10 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         {
             AddList(parts, "attachParentSlotKeywordsToAdd", wantedAttachSlots.Except(attachSlots).Select(FormRefs.Pipe));
             AddList(parts, "attachParentSlotKeywordsToRemove", attachSlots.Except(wantedAttachSlots).Select(FormRefs.Pipe));
+        }
+        foreach (var (flag, on) in effective.Flags.Where(f => f.Value && (type.FlagSwitches?.ContainsKey(f.Key) ?? false)))
+        {
+            parts.Add($"{type.FlagSwitches![flag]}=true");
         }
         if (type.Flags is { } flags)
         {

@@ -18,6 +18,9 @@ internal abstract class SkyPatcherFolder
     /// <summary>Whether the folder is on when its switch is missing.</summary>
     public virtual bool OnByDefault => false;
 
+    /// <summary>A <c>[Features]</c> switch the folder also needs to have any effect.</summary>
+    public virtual string? Feature => null;
+
     /// <summary>The record types it patches.</summary>
     public abstract IReadOnlyList<string> RecordTypes { get; }
 

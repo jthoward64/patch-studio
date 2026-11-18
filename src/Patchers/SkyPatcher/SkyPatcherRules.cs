@@ -38,7 +38,8 @@ internal sealed class SkyPatcherRules
         var editorIds = modlist.FileExists("SKSE/Plugins/po3_Tweaks.dll");
         List<(SkyPatcherFolder, IReadOnlyList<Rule>)> folders = [];
         var rules = new SkyPatcherRules(folders);
-        foreach (var folder in Folders.Where(f => settings?.Get("Patcher", f.Switch) is null ? f.OnByDefault : RuleFormat.Enabled(settings, f.Switch)))
+        foreach (var folder in Folders.Where(f => (settings?.Get("Patcher", f.Switch) is null ? f.OnByDefault : RuleFormat.Enabled(settings, f.Switch))
+            && (f.Feature is null || RuleFormat.Enabled(settings, f.Feature, "Features"))))
         {
             List<Rule> read = [];
             folders.Add((folder, read));

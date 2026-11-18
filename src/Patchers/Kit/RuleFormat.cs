@@ -21,6 +21,6 @@ public sealed record RuleFormat(
     Func<string, bool> Nameable)
 {
     /// <summary>Whether a folder's switch is on, as <c>GetPrivateProfileInt</c> reads it.</summary>
-    public static bool Enabled(IniValues? settings, string @switch) =>
-        settings?.Get("Patcher", @switch) is { } value && int.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var number) && number != 0;
+    public static bool Enabled(IniValues? settings, string @switch, string section = "Patcher") =>
+        settings?.Get(section, @switch) is { } value && int.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var number) && number != 0;
 }

@@ -30,6 +30,8 @@ public enum RuleDistribution
 /// <param name="BipedSlots">Parses <c>bipedSlotsToAdd</c> and <c>bipedSlotsToRemove</c>, which change an armor and its addons.</param>
 /// <param name="Links">The key for each link it sets.</param>
 /// <param name="Flags">The keys it turns flags on and off with.</param>
+/// <param name="FlagSwitches">Switch keys that turn a flag on, written <c>key=true</c>; they cannot turn it off.</param>
+/// <param name="Feature">A <c>[Features]</c> switch the folder also needs, beside its own.</param>
 /// <param name="AttachParentSlots">Parses <c>attachParentSlotKeywordsToAdd</c> and <c>attachParentSlotKeywordsToRemove</c>.</param>
 /// <param name="KeywordKeys">The keys it adds and removes keywords with, when not <c>keywordsToAdd</c> and <c>keywordsToRemove</c>.</param>
 /// <param name="Reaches">Whether the patcher is known to reach a record of the type; null for every one.</param>
@@ -49,4 +51,6 @@ public sealed record RuleType(
     FlagKeys? Flags = null,
     KeywordKeys? KeywordKeys = null,
     bool AttachParentSlots = false,
+    IReadOnlyDictionary<RecordFlagKind, string>? FlagSwitches = null,
+    string? Feature = null,
     Func<Contract.IRecordContext, bool>? Reaches = null);

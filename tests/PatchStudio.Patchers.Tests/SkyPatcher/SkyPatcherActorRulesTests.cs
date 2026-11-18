@@ -210,6 +210,33 @@ public sealed class SkyPatcherActorRulesTests
     }
 
     [Fact]
+    public void ReferencesTakeABoundBaseOfAnAllowedTypeAndADisableSwitchOnlyWithUpdateRefsOn()
+    {
+        var chair = _master.Furniture.AddNew("Chair");
+        var rock = _master.Statics.AddNew("Rock");
+        var guard = _master.Npcs.AddNew("Guard");
+        var refs = Enumerable.Range(0, 4).Select(i => new PlacedObject(_master) { EditorID = $"Ref{i}", Base = new FormLinkNullable<IPlaceableObjectGetter>(chair.FormKey) }).ToArray();
+        var inn = new Cell(_master) { EditorID = "RefInn", Flags = Cell.Flag.IsInteriorCell };
+        inn.Temporary.AddRange(refs);
+        _master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [inn] }] });
+        _modlist.Files[$"{Root}/reference/a.ini"] = string.Join('\n',
+            $"filterByRefs={Pipe(refs[0])}:replaceBaseObject={Pipe(rock)}:disable= On ",
+            $"filterByRefs={Pipe(refs[1])}:replaceBaseObject={Pipe(guard)}:disable=false",
+            $"filterByRefs={Pipe(refs[2])}:replaceBaseObject=Rock",
+            $"filterByRefs={Pipe(refs[3])}:disable=no");
+        IReadOnlyList<Change> Of(PlacedObject reference) => [.. Layer().ExpandDeclared(_modlist.Context(reference)).Select(e => e.Change)];
+
+        refs.Select(r => Of(r).Count).ShouldBe([0, 0, 0, 0]);
+        _modlist.Files["SKSE/Plugins/SkyPatcher.ini"] += "\niEnableReferencePatching=1\n[Features]\niUpdateRefs=1\n";
+
+        Of(refs[0]).ShouldBe([new SetLink(RecordLink.BaseObject, rock.FormKey), new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true)], ignoreOrder: true);
+        Of(refs[1]).ShouldBeEmpty();
+        Of(refs[2]).ShouldBeEmpty();
+        Of(refs[3]).ShouldBeEmpty();
+        Layer().Problems.ShouldContain(p => p.Contains("replaceBaseObject", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void LocationsTakeAParentLocationAsSkyPatcherResolvesIt()
     {
         var hold = _master.Locations.AddNew("Hold");

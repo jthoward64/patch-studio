@@ -57,9 +57,6 @@ public static class BodyChecks
     /// <summary>Straight out from the upper back's skin.</summary>
     public static CoverageCheck ChestBack { get; } = Skin(new SkinArea(BodyPart.Chest, SkinFacing.Back, From: 0.3f, To: 0.7f));
 
-    /// <summary>Across the back in an X.</summary>
-    public static CoverageCheck BackCross { get; } = new(new BodyPoint(BodyRegion.Chest, 0.4f), new Aim(180), new Fan(35, 7, Fans: 2));
-
     public static CoverageCheck ChestLeftSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(75), new Cone(12, 5));
 
     public static CoverageCheck ChestRightSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(-75), new Cone(12, 5));
@@ -84,11 +81,6 @@ public static class BodyChecks
     public static CoverageCheck LeftUpperArm { get; } = Skin(new SkinArea(BodyPart.UpperArm, Side: BodySide.Left));
 
     public static CoverageCheck RightUpperArm { get; } = Skin(new SkinArea(BodyPart.UpperArm, Side: BodySide.Right));
-
-    /// <summary>The top of the shoulder: on a sideways bone azimuth 90 is up.</summary>
-    public static CoverageCheck LeftShoulderTop { get; } = new(new BodyPoint(BodyRegion.LeftShoulder, 0.6f), new Aim(90), new Fan(30, 5), MaxDistance: 15);
-
-    public static CoverageCheck RightShoulderTop { get; } = new(new BodyPoint(BodyRegion.RightShoulder, 0.6f), new Aim(90), new Fan(30, 5), MaxDistance: 15);
 
     /// <summary>Up and back over the head from the head bone: a hood's cloth, or a helmet's.</summary>
     public static CoverageCheck OverHead { get; } = new(new BodyPoint(BodyRegion.Neck, 1), new Aim(180, 60), new Cone(30, 9), MaxDistance: 25);

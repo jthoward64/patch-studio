@@ -6,7 +6,6 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
-using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -112,7 +111,7 @@ internal sealed class TraitsTab : IDisposable
             var manual = ManualEdits.State(records, replay, session.Modlist.Release, session.Writers);
             return new TraitSelection(
                 TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records, manual,
-                manual.Links.Keys.ToDictionary(l => l, l => LinkTargets(session, l, records)),
+                manual.Links.Keys.ToDictionary(l => l, l => LinkTargets.Of(session, l, records)),
                 manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kind("Keyword")).Records.Where(k => k.Type == "AttachPoint")],
                 PropertyForms(session, manual),
                 manual.ObjectModRecords == 0 ? [] : session.Records.Kinds);
@@ -137,11 +136,6 @@ internal sealed class TraitsTab : IDisposable
     }
 
     // a link holding one type offers that type's records; a base object offers the types the records' current bases are
-    private static IReadOnlyList<RecordSummary> LinkTargets(ProjectSession session, RecordLink link, IReadOnlyList<Contract.IRecordContext> records) =>
-        RecordLinks.Takes(link) is { } type
-            ? session.Catalog(session.Records.Kind(type)).Records
-            : [.. session.Records.Resolve([.. records.Select(r => r.Link(link)).OfType<FormKey>().Distinct()], []).Values.Select(r => r.Kind).Distinct().SelectMany(k => session.Catalog(k).Records)];
-
     private async Task<(IReadOnlyList<FormKey> Records, IReadOnlyList<SuggestionState> Suggestions)> SuggestionsAsync(TraitsTarget target, CancellationToken cancel)
     {
         if (target is not { Kind: { } kind, Rows.Count: > 0 })

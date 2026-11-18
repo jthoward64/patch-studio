@@ -1404,4 +1404,10 @@
   <data name="EditsViewTip" xml:space="preserve">
     <value>Show the Edits on the selected records: your own, from Traits, and those frameworks make in game</value>
   </data>
+  <data name="EditsApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="EditsEdit" xml:space="preserve">
+    <value>Edit…</value>
+  </data>
 </root>

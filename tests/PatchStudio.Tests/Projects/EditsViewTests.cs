@@ -76,4 +76,55 @@ public sealed class EditsViewTests
         await Ui.Until(() => edits.Rows.Count == 0, "the weight taken back", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
         project.Session.Replay.Edits.ShouldBeEmpty();
     });
+
+    [Fact]
+    public Task EditGivesHandMadeEditsOfOneKindANewValueOnEachOfTheirRecordsAndIsGreyedOutForMixedKinds() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var plate = armory.Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.Weight) = ("Plate Cuirass", 30);
+        var helmet = armory.Armors.AddNew("IronHelmet");
+        (helmet.Name, helmet.Weight) = ("Iron Helmet", 5);
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        var (plateRow, helmetRow) = (project.Records!.Rows.Single(r => r.Name == "Plate Cuirass"), project.Records.Rows.Single(r => r.Name == "Iron Helmet"));
+        var record = project.Traits!.Record;
+        var weight = record.Numbers.Single(n => n.Label == Strings.EditWeight);
+        ProjectSetup.Select(project, plateRow);
+        await Ui.Until(() => weight.Text == "30", "the plate's weight").ConfigureAwait(true);
+        weight.Text = "40";
+        await weight.Commit.Execute().ToTask().ConfigureAwait(true);
+        record.Name.Text = "Shiny Plate";
+        await record.Name.Commit.Execute().ToTask().ConfigureAwait(true);
+        ProjectSetup.Select(project, helmetRow);
+        await Ui.Until(() => weight.Text == "5", "the helmet's weight").ConfigureAwait(true);
+        weight.Text = "6";
+        await weight.Commit.Execute().ToTask().ConfigureAwait(true);
+        ProjectSetup.Select(project, plateRow, helmetRow);
+        var edits = project.Document!.Edits;
+        project.Document.ShowsEdits = true;
+        await Ui.Until(() => edits.Rows.Count == 3, "the armors' Edits", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        var weights = edits.Rows.Where(r => r.Change == Strings.EditWeight).ToList();
+        string? asked = null;
+        using var answer = edits.AskValue.RegisterHandler(context =>
+        {
+            asked = context.Input.Text;
+            context.Input.Text = "25";
+            context.SetOutput(true);
+        });
+
+        edits.SelectedRows = [weights[0], edits.Rows.Single(r => r.Change == Strings.EditName)];
+        (await edits.Edit.CanExecute.FirstAsync()).ShouldBeFalse();
+        edits.SelectedRows = weights;
+        await edits.Edit.Execute().ToTask().ConfigureAwait(true);
+
+        asked.ShouldBe("");
+        project.Session!.Replay.Edits.Select(e => (e.Edit.Target, e.Edit.Change)).ShouldBe(
+        [
+            (plate.FormKey, new SetName("Shiny Plate")),
+            (plate.FormKey, new SetField(RecordField.Weight, 25)),
+            (helmet.FormKey, new SetField(RecordField.Weight, 25)),
+        ], ignoreOrder: true);
+    });
 }

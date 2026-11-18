@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-only
               SelectionChanged="SelectionChanged" KeyDown="RowsKeyDown" DoubleTapped="RowDoubleTapped" BeginningEdit="RowBeginningEdit" CellEditEnding="RowCellEditEnding">
       <DataGrid.ContextFlyout>
         <MenuFlyout>
+          <MenuItem Header="{x:Static res:Strings.EditsEdit}" Command="{Binding Edit}" />
           <MenuItem Header="{x:Static res:Strings.EditsRemove}" Command="{Binding Remove}" InputGesture="Delete" />
         </MenuFlyout>
       </DataGrid.ContextFlyout>

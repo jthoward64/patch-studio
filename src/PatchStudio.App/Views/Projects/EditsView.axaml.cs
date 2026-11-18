@@ -11,8 +11,18 @@ internal sealed partial class EditsView : UserControl
 {
     // a value is edited in place only from a double-click, never from a click on a selected cell
     private bool _editing;
+    private IDisposable? _asking;
 
-    public EditsView() => InitializeComponent();
+    public EditsView()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            _asking?.Dispose();
+            _asking = List?.AskValue.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new EditValueWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true)));
+        };
+    }
 
     private EditsViewModel? List => DataContext as EditsViewModel;
 
@@ -45,6 +55,10 @@ internal sealed partial class EditsView : UserControl
             Rows.CurrentColumn = Rows.Columns.OfType<DataGridTemplateColumn>().Single();
             Rows.BeginEdit();
             _editing = false;
+        }
+        else if (row.IsManual)
+        {
+            _ = list.EditRowAsync(row);
         }
     }
 

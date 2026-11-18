@@ -4,6 +4,7 @@
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -41,7 +42,8 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             }, e => problems([e.Message])));
         var manual = this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.IsManual));
         Remove = ReactiveCommand.CreateFromObservable(() => act.Execute(ManualEdits.TakeBack(SelectedRows.Where(r => r.IsManual).Select(r => r.Made))), manual);
-        _subscriptions.Add(Remove.ThrownExceptions.Subscribe(e => problems([e.Message])));
+        Edit = ReactiveCommand.CreateFromTask(() => EditAsync(SelectedRows), this.WhenAnyValue(e => e.SelectedRows).Select(rows => Shared(rows) is not null));
+        _subscriptions.Add(Remove.ThrownExceptions.Merge(Edit.ThrownExceptions).Subscribe(e => problems([e.Message])));
     }
 
     public IReadOnlyList<EditRowViewModel> Rows
@@ -73,12 +75,75 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     /// <summary>Takes back the selected Edits made by hand, as one undo step.</summary>
     public ReactiveCommand<Unit, Unit> Remove { get; }
 
+    /// <summary>Asks a new value for the selected Edits made by hand, all of one kind, and gives it to their records as one undo step.</summary>
+    public ReactiveCommand<Unit, Unit> Edit { get; }
+
+    /// <summary>Asks the new value; true once given.</summary>
+    public Interaction<EditValueViewModel, bool> AskValue { get; } = new();
+
     /// <summary>Gives a row's typed value the text, on its record only.</summary>
-    public Task TypeAsync(EditRowViewModel row, string text)
+    public Task TypeAsync(EditRowViewModel row, string text) => TypeAsync([row], text);
+
+    /// <summary>Sets a row's flag the other way, on its record only.</summary>
+    public Task FlipAsync(EditRowViewModel row) => ChangeAsync([row], InlineEdits.Flipping((SetRecordFlag)row.Made.Edit.Change));
+
+    /// <summary>Asks a new value for one row's Edit, for a value not edited in place.</summary>
+    public Task EditRowAsync(EditRowViewModel row) => EditAsync([row]);
+
+    // the one change the rows' hand-made Edits make, when they all change the same part and it takes a value
+    private static Change? Shared(IReadOnlyList<EditRowViewModel> rows)
+    {
+        var changes = rows.Where(r => r.IsManual).Select(r => r.Made.Edit.Change).ToList();
+        return changes is [var first, ..] && first is SetName or AddNameTag or SetField or SetRecordFlag or SetLink
+            && changes.All(c => Equals(ChangeParts.Of(c), ChangeParts.Of(first))) ? first : null;
+    }
+
+    private async Task EditAsync(IReadOnlyList<EditRowViewModel> rows)
+    {
+        if (Shared(rows) is not { } change)
+        {
+            return;
+        }
+        var manual = rows.Where(r => r.IsManual).ToList();
+        var values = manual.Select(r => r.Value).Distinct().ToList();
+        var session = await _session.ConfigureAwait(true);
+        var ask = change switch
+        {
+            SetRecordFlag => new EditValueViewModel(manual[0].Change, EditValueKind.Flag, []) { IsOn = manual.All(r => ((SetRecordFlag)r.Made.Edit.Change).On) },
+            SetLink set => await LinkAsync(session, manual, set).ConfigureAwait(true),
+            _ => new EditValueViewModel(manual[0].Change, EditValueKind.Typed, []) { Text = values is [var only] ? only : "" },
+        };
+        if (!await AskValue.Handle(ask).ConfigureAwait(true))
+        {
+            return;
+        }
+        switch (change)
+        {
+            case SetRecordFlag flag:
+                await ChangeAsync(manual, (r, p, w) => ManualEdits.SetRecordFlag(r, p, flag.Flag, ask.IsOn, w)).ConfigureAwait(true);
+                break;
+            case SetLink set:
+                await ChangeAsync(manual, (r, p, w) => ManualEdits.SetLink(r, p, set.Link, ask.Picked?.Form, w)).ConfigureAwait(true);
+                break;
+            default:
+                await TypeAsync(manual, ask.Text).ConfigureAwait(true);
+                break;
+        }
+    }
+
+    private static async Task<EditValueViewModel> LinkAsync(ProjectSession session, List<EditRowViewModel> rows, SetLink set)
+    {
+        var choices = await Task.Run(() => (IReadOnlyList<LinkChoice>)[.. LinkTargets.Of(session, set.Link, session.Contexts(rows[0].Kind, rows.Select(r => r.Summary)))
+            .Select(r => new LinkChoice(r.FormKey, LinkChoice.Of(r)))]).ConfigureAwait(true);
+        var forms = rows.Select(r => ((SetLink)r.Made.Edit.Change).Value).Distinct().ToList();
+        return new EditValueViewModel(rows[0].Change, EditValueKind.Link, choices) { Picked = forms is [var only] ? choices.FirstOrDefault(c => c.Form == only) : null };
+    }
+
+    private Task TypeAsync(List<EditRowViewModel> rows, string text)
     {
         try
         {
-            return ChangeAsync(row, InlineEdits.Typing(row.Made.Edit.Change, text));
+            return ChangeAsync(rows, InlineEdits.Typing(rows[0].Made.Edit.Change, text));
         }
         catch (FormatException e)
         {
@@ -87,14 +152,11 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         }
     }
 
-    /// <summary>Sets a row's flag the other way, on its record only.</summary>
-    public Task FlipAsync(EditRowViewModel row) => ChangeAsync(row, InlineEdits.Flipping((Contract.Edits.SetRecordFlag)row.Made.Edit.Change));
-
-    // the record panel's own change, made to the row's record alone as one undo step
-    private async Task ChangeAsync(EditRowViewModel row, ManualChange change)
+    // the record panel's own change, made to the rows' records alone as one undo step
+    private async Task ChangeAsync(List<EditRowViewModel> rows, ManualChange change)
     {
         var session = await _session.ConfigureAwait(true);
-        var step = await Task.Run(() => change(session.Contexts(row.Kind, [row.Summary]), session.Replay, session.Writers)).ConfigureAwait(true);
+        var step = await Task.Run(() => change(session.Contexts(rows[0].Kind, rows.Select(r => r.Summary)), session.Replay, session.Writers)).ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {
             await _act.Execute(step.Actions);
@@ -106,6 +168,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     {
         _subscriptions.Dispose();
         Remove.Dispose();
+        Edit.Dispose();
     }
 
     private static async Task<IReadOnlyList<EditRowViewModel>> RowsAsync(Task<ProjectSession> sessionTask, TraitsTarget target, CancellationToken cancel)

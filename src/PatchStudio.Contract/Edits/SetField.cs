@@ -41,6 +41,9 @@ public enum RecordField
 
     /// <summary>An interior cell's water height, or an exterior one's own in place of its worldspace's.</summary>
     WaterHeight,
+
+    /// <summary>An NPC's level; none for one whose level follows the player's.</summary>
+    Level,
 }
 
 /// <summary>Sets a numeric field.</summary>

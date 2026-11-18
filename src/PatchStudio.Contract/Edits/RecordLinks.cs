@@ -20,6 +20,14 @@ public static class RecordLinks
         RecordLink.AcousticSpace => "AcousticSpace",
         RecordLink.EncounterZone => "EncounterZone",
         RecordLink.SkyRegion => "Region",
+        RecordLink.Race => "Race",
+        RecordLink.Class => "Class",
+        RecordLink.CombatStyle => "CombatStyle",
+        RecordLink.DefaultOutfit or RecordLink.SleepOutfit => "Outfit",
+        RecordLink.VoiceType => "VoiceType",
+        RecordLink.Skin => "Armor",
+        // a leveled NPC can be a template too, which one type cannot say
+        RecordLink.Template => "Npc",
         _ => throw new ArgumentOutOfRangeException(nameof(link), link, null),
     };
 }

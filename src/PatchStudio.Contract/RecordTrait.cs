@@ -23,4 +23,16 @@ public enum RecordTrait
 
     /// <summary>Whether a cell is an interior: <c>true</c> or <c>false</c>.</summary>
     InteriorCell,
+
+    /// <summary>Whether an NPC is female: <c>true</c> or <c>false</c>.</summary>
+    Female,
+
+    /// <summary>Whether an NPC is unique: <c>true</c> or <c>false</c>.</summary>
+    Unique,
+
+    /// <summary>Whether an NPC is summonable: <c>true</c> or <c>false</c>.</summary>
+    Summonable,
+
+    /// <summary>Whether an NPC's level follows the player's: <c>true</c> or <c>false</c>.</summary>
+    PcLevelMult,
 }

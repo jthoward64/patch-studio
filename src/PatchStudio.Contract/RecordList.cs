@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Contract;
+
+/// <summary>A list of forms a record holds, which <see cref="IRecordContext.Entries"/> reads.</summary>
+public enum RecordList
+{
+    /// <summary>The factions an NPC is in.</summary>
+    Factions,
+
+    /// <summary>The spells, leveled spells and shouts an NPC has.</summary>
+    Spells,
+
+    /// <summary>The perks an NPC has.</summary>
+    Perks,
+
+    /// <summary>An NPC's AI packages.</summary>
+    Packages,
+}

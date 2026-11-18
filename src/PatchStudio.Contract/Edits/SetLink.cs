@@ -46,6 +46,30 @@ public enum RecordLink
 
     /// <summary>The base object a placed reference places.</summary>
     BaseObject,
+
+    /// <summary>An NPC's race.</summary>
+    Race,
+
+    /// <summary>An NPC's class.</summary>
+    Class,
+
+    /// <summary>An NPC's combat style.</summary>
+    CombatStyle,
+
+    /// <summary>The outfit an NPC wears by default.</summary>
+    DefaultOutfit,
+
+    /// <summary>The outfit an NPC wears to sleep.</summary>
+    SleepOutfit,
+
+    /// <summary>An NPC's voice type.</summary>
+    VoiceType,
+
+    /// <summary>The armor an NPC wears as its skin.</summary>
+    Skin,
+
+    /// <summary>The NPC or leveled NPC an NPC takes what its template flags name from.</summary>
+    Template,
 }
 
 /// <summary>Sets a field holding one form.</summary>

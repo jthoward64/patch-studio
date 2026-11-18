@@ -124,6 +124,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     public IReadOnlySet<FormKey>? EffectKeywords => record.EffectKeywords;
 
     /// <inheritdoc/>
+    public IReadOnlySet<FormKey>? Entries(RecordList list) => record.Entries(list);
+
+    /// <inheritdoc/>
     public string? Trait(RecordTrait trait)
     {
         // no change touches a trait, so each is read from the record once

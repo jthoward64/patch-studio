@@ -89,6 +89,8 @@ internal sealed class Fallout4RecordReader : IRecordReader
         }
     }
 
+    public IReadOnlySet<FormKey>? Entries(IMajorRecordGetter record, Contract.RecordList list) => null;
+
     public IReadOnlySet<FormKey>? AttachParentSlots(IMajorRecordGetter record) => record switch
     {
         IWeaponGetter weapon => Slots(weapon.AttachParentSlots),

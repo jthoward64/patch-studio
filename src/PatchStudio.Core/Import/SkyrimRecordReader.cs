@@ -41,6 +41,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (IKeyGetter k, RecordField.Weight) => k.Weight,
         (IKeyGetter k, RecordField.Value) => k.Value,
         (ICellGetter c, RecordField.WaterHeight) => c.WaterHeight,
+        (INpcGetter { Configuration.Level: INpcLevelGetter level }, RecordField.Level) => level.Level,
         _ => null,
     };
 
@@ -57,6 +58,14 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (ICellGetter cell, RecordLink.SkyRegion) => cell.SkyAndWeatherFromRegion.FormKeyNullable,
         (ILocationGetter location, RecordLink.ParentLocation) => location.ParentLocation.FormKeyNullable,
         (IConstructibleObjectGetter recipe, RecordLink.WorkbenchKeyword) => recipe.WorkbenchKeyword.FormKeyNullable,
+        (INpcGetter npc, RecordLink.Race) => npc.Race.FormKeyNullable,
+        (INpcGetter npc, RecordLink.Class) => npc.Class.FormKeyNullable,
+        (INpcGetter npc, RecordLink.CombatStyle) => npc.CombatStyle.FormKeyNullable,
+        (INpcGetter npc, RecordLink.DefaultOutfit) => npc.DefaultOutfit.FormKeyNullable,
+        (INpcGetter npc, RecordLink.SleepOutfit) => npc.SleepingOutfit.FormKeyNullable,
+        (INpcGetter npc, RecordLink.VoiceType) => npc.Voice.FormKeyNullable,
+        (INpcGetter npc, RecordLink.Skin) => npc.WornArmor.FormKeyNullable,
+        (INpcGetter npc, RecordLink.Template) => npc.Template.FormKeyNullable,
         _ => null,
     };
 
@@ -93,7 +102,10 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
-        (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject) or (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
+        (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject)
+            or (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword)
+            or (INpcGetter, RecordLink.Race or RecordLink.Class or RecordLink.CombatStyle or RecordLink.DefaultOutfit or RecordLink.SleepOutfit or RecordLink.VoiceType
+                or RecordLink.Skin or RecordLink.Template) => true,
         _ => false,
     };
 
@@ -107,10 +119,25 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (IWeaponGetter { Data: { } data }, Contract.RecordTrait.WeaponAnimation) => data.AnimationType.ToString(),
         (IAmmunitionGetter ammo, Contract.RecordTrait.Bolt) => Flag(!ammo.Flags.HasFlag(Ammunition.Flag.NonBolt)),
         (ICellGetter cell, Contract.RecordTrait.InteriorCell) => Flag(cell.Flags.HasFlag(Cell.Flag.IsInteriorCell)),
+        (INpcGetter npc, Contract.RecordTrait.Female) => Flag(npc.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Female)),
+        (INpcGetter npc, Contract.RecordTrait.Unique) => Flag(npc.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Unique)),
+        (INpcGetter npc, Contract.RecordTrait.Summonable) => Flag(npc.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Summonable)),
+        (INpcGetter npc, Contract.RecordTrait.PcLevelMult) => Flag(npc.Configuration.Level is IPcLevelMultGetter),
+        _ => null,
+    };
+
+    public IReadOnlySet<FormKey>? Entries(IMajorRecordGetter record, Contract.RecordList list) => (record, list) switch
+    {
+        (INpcGetter npc, Contract.RecordList.Factions) => Set(npc.Factions.Select(f => f.Faction.FormKey)),
+        (INpcGetter npc, Contract.RecordList.Spells) => Set((npc.ActorEffect ?? []).Select(s => s.FormKey)),
+        (INpcGetter npc, Contract.RecordList.Perks) => Set((npc.Perks ?? []).Select(p => p.Perk.FormKey)),
+        (INpcGetter npc, Contract.RecordList.Packages) => Set(npc.Packages.Select(p => p.FormKey)),
         _ => null,
     };
 
     private static string Flag(bool value) => value ? "true" : "false";
+
+    private static HashSet<FormKey> Set(IEnumerable<FormKey> forms) => [.. forms];
 
     public IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record) => record switch
     {

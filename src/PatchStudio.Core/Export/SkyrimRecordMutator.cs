@@ -145,6 +145,8 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) => true,
         (ILocationGetter, RecordLink.ParentLocation) => true,
         (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
+        (INpcGetter, RecordLink.Race or RecordLink.Class or RecordLink.CombatStyle or RecordLink.DefaultOutfit or RecordLink.SleepOutfit or RecordLink.VoiceType
+            or RecordLink.Skin or RecordLink.Template) => true,
         _ => false,
     };
 
@@ -184,6 +186,30 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
                 break;
             case (IConstructibleObject recipe, RecordLink.WorkbenchKeyword):
                 recipe.WorkbenchKeyword.SetTo(value);
+                break;
+            case (INpc npc, RecordLink.Race):
+                npc.Race.SetTo(value ?? FormKey.Null);
+                break;
+            case (INpc npc, RecordLink.Class):
+                npc.Class.SetTo(value ?? FormKey.Null);
+                break;
+            case (INpc npc, RecordLink.CombatStyle):
+                npc.CombatStyle.SetTo(value);
+                break;
+            case (INpc npc, RecordLink.DefaultOutfit):
+                npc.DefaultOutfit.SetTo(value);
+                break;
+            case (INpc npc, RecordLink.SleepOutfit):
+                npc.SleepingOutfit.SetTo(value);
+                break;
+            case (INpc npc, RecordLink.VoiceType):
+                npc.Voice.SetTo(value);
+                break;
+            case (INpc npc, RecordLink.Skin):
+                npc.WornArmor.SetTo(value);
+                break;
+            case (INpc npc, RecordLink.Template):
+                npc.Template.SetTo(value);
                 break;
             default:
                 throw new ArgumentException($"{record.GetType().Name} has no {link}", nameof(link));

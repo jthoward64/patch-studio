@@ -35,7 +35,7 @@ internal abstract record SpidReference
         {
             return new PluginFile(text);
         }
-        if (text.Length > 2 && text[0] == '0' && text[1] is 'x' or 'X' && text[2..].All(char.IsAsciiHexDigit)
+        if (FormRefs.IsRuntimeIdText(text)
             && CNumbers.Stoul(text, 16).Value is { } runtime)
         {
             return new RuntimeId((uint)runtime);

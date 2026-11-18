@@ -12,7 +12,6 @@ namespace PatchStudio.Patchers.Sakr;
 /// <remarks>Keywords are found by editor ID: SAKR REDUX renumbered most of them under the same plugin name.</remarks>
 public sealed class SakrPatcher : IPatcher
 {
-    private static readonly IReadOnlySet<string> Armor = new HashSet<string> { "Armor" };
 
     public PatcherManifest Manifest { get; } = new("sakr", "Skimpy Armor Keyword Resource", new Version(1, 0), HostContract.Version);
 
@@ -32,7 +31,7 @@ public sealed class SakrPatcher : IPatcher
             .. loaded.Select(k => new KeywordTrait(
                 new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, k.Keyword.EditorId, $"{k.Keyword.Sex}: {k.Keyword.GroupLabel}", k.Keyword.Radio ? Group(k.Keyword) : null, Group: "SAKR"),
                 k.Form!.Value,
-                Armor,
+                ItemTypes.Armor,
                 k.Keyword.Radio ? [.. groups[Group(k.Keyword)].Where(f => f != k.Form)] : Array.Empty<FormKey>())),
         ],
         modlist.Coverage is { } coverage

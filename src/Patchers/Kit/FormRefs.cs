@@ -42,6 +42,9 @@ public static class FormRefs
         return new FormKey(plugin, (uint)value & (plugin.Type == ModType.Light ? 0xFFFu : 0xFFFFFFu));
     }
 
+    /// <summary>Whether the text is <c>0x</c> then only hex digits, as CLibUtil's <c>string::is_only_hex</c> asks of a runtime form ID.</summary>
+    public static bool IsRuntimeIdText(string text) => text.Length > 2 && text[0] == '0' && text[1] is 'x' or 'X' && text[2..].All(char.IsAsciiHexDigit);
+
     /// <summary>A keyword as a config line names it: a loaded one by editor ID where no other keyword shares it, else by ID; a runtime one by editor ID.</summary>
     public static string KeywordText(IModlistContext modlist, KeywordRef keyword) => keyword switch
     {

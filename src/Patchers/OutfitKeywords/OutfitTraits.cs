@@ -9,7 +9,6 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 
 internal static class OutfitTraits
 {
-    private static readonly IReadOnlySet<string> Armor = new HashSet<string> { "Armor" };
 
     /// <summary>A Trait per loaded keyword of the groups this patcher owns; opposites exclude each other.</summary>
     public static IReadOnlyList<ITrait> Build(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist)
@@ -30,7 +29,7 @@ internal static class OutfitTraits
                 return new KeywordTrait(
                     new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), GroupNames.Of(k.Group.Name), group, Group: GroupNames.ShortOf(k.Group.Name)),
                     k.Form!.Value,
-                    Armor,
+                    ItemTypes.Armor,
                     others);
             }),
         ];

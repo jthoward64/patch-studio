@@ -30,7 +30,7 @@ internal abstract record KidReference
             var tilde = text.IndexOf('~', StringComparison.Ordinal);
             return Hex(text[..tilde]) is { } id ? new Form(FormRefs.Local(text[(tilde + 1)..], id, modlist)) : null;
         }
-        return text.Length > 2 && text[0] == '0' && text[1] is 'x' or 'X' && text[2..].All(char.IsAsciiHexDigit) ? new RuntimeId(text) : new Name(text);
+        return FormRefs.IsRuntimeIdText(text) ? new RuntimeId(text) : new Name(text);
     }
 
     // CLibUtil string::to_num<RE::FormID>(text, true) is std::stoul(text, nullptr, 16); a throw skips the line

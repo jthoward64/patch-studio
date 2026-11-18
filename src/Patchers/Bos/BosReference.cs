@@ -20,7 +20,7 @@ internal static class BosReference
             var tilde = text.IndexOf('~', StringComparison.Ordinal);
             return CNumbers.Stoul(text[..tilde], 16).Value is { } id ? FormRefs.Local(text[(tilde + 1)..], (uint)id, modlist) : null;
         }
-        if (text.Length > 2 && text[0] == '0' && text[1] is 'x' or 'X' && text[2..].All(char.IsAsciiHexDigit))
+        if (FormRefs.IsRuntimeIdText(text))
         {
             return CNumbers.Stoul(text, 16).Value is { } runtime ? FormRefs.Runtime((uint)runtime, modlist) : null;
         }

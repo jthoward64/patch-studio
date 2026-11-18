@@ -37,8 +37,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private IReadOnlyList<RecordRowViewModel> _picked = [];
     private readonly Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> _races;
 
-    /// <param name="kinds">The types to choose from.</param>
-    /// <param name="initial">The type shown first.</param>
     /// <param name="read">Reads, or returns the cached, records of a type.</param>
     /// <param name="sameMeshes">The records of a type built from the same meshes as some of them, texture overrides too when asked.</param>
     /// <param name="outfits">The outfits and what they list, read once.</param>
@@ -49,7 +47,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="stacks">The records built from the same meshes as another, texture overrides too when asked, a group each, led by the one to show.</param>
     /// <param name="act">Records actions as one undo step.</param>
     public RecordListViewModel(
-        IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read,
+        Func<RecordKind, Task<RecordCatalog>> read,
         Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlySet<FormKey>>> sameMeshes,
         Func<Task<IReadOnlyList<OutfitGroup>>> outfits,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots,
@@ -59,7 +57,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     {
         _races = races;
         _slotNames = slotNames;
-        Kinds = kinds;
         _act = act;
         KeepTraits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         _readOutfits = outfits;
@@ -107,10 +104,22 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(Observable.Switch(_slotRequests.Select(_ => SlotsOf(slots)))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(ShowSlots));
-        Kind = initial;
     }
 
-    public IReadOnlyList<RecordKind> Kinds { get; }
+    /// <summary>The types to choose from; none until <see cref="Offer"/>.</summary>
+    public IReadOnlyList<RecordKind> Kinds
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <param name="kinds">The types to choose from.</param>
+    /// <param name="initial">The type shown first.</param>
+    public void Offer(IReadOnlyList<RecordKind> kinds, RecordKind? initial)
+    {
+        Kinds = kinds;
+        Kind = initial;
+    }
 
     public RecordKind? Kind
     {

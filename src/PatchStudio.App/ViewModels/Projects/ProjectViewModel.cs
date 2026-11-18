@@ -74,8 +74,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Status = Strings.OpeningPatchers;
             _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), project, patchers));
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
-            var kinds = RecordKinds.For(game);
-            Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync, OutfitsAsync, SlotsAsync, BipedSlotNames.For(game), BipedSlotGroups.For(game), RacesAsync, StacksAsync, step => Act.Execute(step).Subscribe());
+            Records = new RecordListViewModel(ReadAsync, SameMeshesAsync, OutfitsAsync, SlotsAsync, BipedSlotNames.For(game), BipedSlotGroups.For(game), RacesAsync, StacksAsync, step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);
             var icons = new IconFiles(MovieAsync, SvgAsync);
             Previews = new PreviewsViewModel(PreviewAsync, icons);
@@ -300,6 +299,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             return;
         }
         Session = opened.Result;
+        var kinds = Session.Records.Kinds;
+        Records?.Offer(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"));
         Refresh(Session.Replay);
     }
 

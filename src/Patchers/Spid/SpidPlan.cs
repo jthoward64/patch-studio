@@ -1,0 +1,85 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+
+namespace PatchStudio.Patchers.Spid;
+
+/// <summary>SPID's entries with their forms looked up, in the order it distributes them (LookupForms.cpp:12-75, Distribute.cpp:10-132).</summary>
+internal sealed class SpidPlan
+{
+    private SpidPlan(IReadOnlyList<SpidResolved> resolved, IReadOnlyList<SpidKeywordNode> keywords, IReadOnlyList<IReadOnlyList<FormKey>> groups) =>
+        (Resolved, Keywords, Groups) = (resolved, keywords, groups);
+
+    /// <summary>Every entry SPID keeps, each type's in its order: typed lines, then Spell lines, then Form lines.</summary>
+    public IReadOnlyList<SpidResolved> Resolved { get; }
+
+    /// <summary>The keywords in dependency order.</summary>
+    public IReadOnlyList<SpidKeywordNode> Keywords { get; }
+
+    /// <summary>The item lines with one count.</summary>
+    public IEnumerable<SpidResolved> Items => Resolved.Where(r => r.Change is DistributeItem);
+
+    /// <summary>Exclusive groups' forms.</summary>
+    public IReadOnlyList<IReadOnlyList<FormKey>> Groups { get; }
+
+    /// <summary>The entries as rules on NPCs, their filters kept as written.</summary>
+    public IReadOnlyList<Rule> Rules => [.. Resolved.Select(r => new Rule(
+        new AllOf([new RecordTypeIs("Npc"), new FrameworkFilter(SpidResolved.Framework, "filters", string.Join('|', r.Entry.Value.Split('|').Skip(1)))]),
+        [r.Change], r.Entry.Source))];
+
+    public static SpidPlan Make(SpidConfig config, IModlistContext modlist)
+    {
+        var resolved = config.Entries
+            .Select(e => SpidResolved.Resolve(e, modlist))
+            .OfType<SpidResolved>()
+            .Select((r, i) => (Resolved: r, Index: i))
+            .OrderBy(r => r.Resolved.Type)
+            .ThenBy(r => Rank(r.Resolved.Entry))
+            .ThenBy(r => r.Index)
+            .Select(r => r.Resolved)
+            .ToList();
+        var keywords = SpidOrder.Of([.. resolved.Where(r => r.Change is AddKeyword)], modlist);
+        return new SpidPlan(resolved, keywords, GroupsOf(config.Groups, modlist));
+    }
+
+    // a typed line's list comes first, then the Spell key's, then the Form key's
+    private static int Rank(SpidEntry entry) => entry.Type switch
+    {
+        SpidType.Form => 2,
+        SpidType.Spell => 1,
+        _ => 0,
+    };
+
+    // lines of one name add to one group, a removal taking a form out again; empty groups are dropped (ExclusiveGroups.cpp:72-92)
+    private static List<IReadOnlyList<FormKey>> GroupsOf(IReadOnlyList<SpidGroupLine> lines, IModlistContext modlist)
+    {
+        var groups = new Dictionary<string, List<FormKey>>(StringComparer.Ordinal);
+        foreach (var line in lines)
+        {
+            if (!groups.TryGetValue(line.Name, out var group))
+            {
+                groups[line.Name] = group = [];
+            }
+            foreach (var (reference, removed) in line.Forms)
+            {
+                if (reference.Form(modlist) is not { } form)
+                {
+                    continue;
+                }
+                if (removed)
+                {
+                    group.Remove(form);
+                }
+                else if (!group.Contains(form))
+                {
+                    group.Add(form);
+                }
+            }
+        }
+        return [.. groups.Values.Where(g => g.Count > 0)];
+    }
+}

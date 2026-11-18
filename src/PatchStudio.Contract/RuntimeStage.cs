@@ -11,6 +11,9 @@ public enum ExtenderMessage
 
     /// <summary>F4SE's <c>kGameDataReady</c>.</summary>
     F4seGameDataReady,
+
+    /// <summary>A Skyrim actor loading into the world, long after <see cref="SkseDataLoaded"/>; frameworks patch the actor's base then.</summary>
+    SkseActorLoad,
 }
 
 /// <summary>When a runtime framework patches records in game, which orders its layer among the others.</summary>

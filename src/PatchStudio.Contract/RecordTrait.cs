@@ -35,4 +35,7 @@ public enum RecordTrait
 
     /// <summary>Whether an NPC's level follows the player's: <c>true</c> or <c>false</c>.</summary>
     PcLevelMult,
+
+    /// <summary>Whether a race is a child race: <c>true</c> or <c>false</c>.</summary>
+    Child,
 }

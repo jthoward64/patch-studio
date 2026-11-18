@@ -9,20 +9,26 @@ namespace PatchStudio.Responsiveness.Tests;
 internal static class ResponsivenessReport
 {
     /// <returns>Each step's time to ready and its stalls, then every stall in order.</returns>
-    public static string Of(string modlist, string? failure, IReadOnlyList<StepTime> steps, IReadOnlyList<Stall> stalls)
+    /// <param name="modlist">What was worked through.</param>
+    /// <param name="failure">Why the run stopped early; null when every step ran.</param>
+    /// <param name="peak">The process's largest working set, in bytes.</param>
+    /// <param name="steps">The steps run, in order.</param>
+    /// <param name="stalls">Every stall, in order.</param>
+    public static string Of(string modlist, string? failure, long peak, IReadOnlyList<StepTime> steps, IReadOnlyList<Stall> stalls)
     {
         var text = new StringBuilder();
         Line(text, $"{modlist}");
+        Line(text, string.Create(CultureInfo.InvariantCulture, $"peak working set {peak / (1024 * 1024)} MB, GC {(System.Runtime.GCSettings.IsServerGC ? "server" : "workstation")}"));
         if (failure is not null)
         {
             Line(text, $"stopped early: {failure}");
         }
         Line(text, "");
-        Line(text, $"{"step",-32} {"ready",9} {"stalls",7} {"longest",9} {"stalled",9}");
+        Line(text, $"{"step",-32} {"ready",9} {"stalls",7} {"longest",9} {"stalled",9} {"gc paused",10} {"gen2",5}");
         foreach (var step in steps)
         {
             var own = stalls.Where(s => s.Step == step.Step).ToList();
-            Line(text, $"{step.Step,-32} {Ms(step.Ready),9} {own.Count,7} {Ms(own.Count == 0 ? TimeSpan.Zero : own.Max(s => s.Waited)),9} {Ms(Sum(own)),9}");
+            Line(text, $"{step.Step,-32} {Ms(step.Ready),9} {own.Count,7} {Ms(own.Count == 0 ? TimeSpan.Zero : own.Max(s => s.Waited)),9} {Ms(Sum(own)),9} {Ms(step.GcPaused),10} {step.FullCollections,5}");
         }
         Line(text, "");
         Line(text, "stalls, in order:");

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using PatchStudio.Tests;
 
 namespace PatchStudio.Responsiveness.Tests;
@@ -23,17 +24,35 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
     public async Task Run(string name, Action act, Func<bool> ready, Func<string>? state = null)
     {
         _watch.Step = name;
+        Mark();
+        var (paused, full) = (GC.GetTotalPauseDuration(), GC.CollectionCount(2));
         var clock = Stopwatch.StartNew();
         act();
         await Ui.Until(ready, name, state, patience).ConfigureAwait(true);
-        _done.Add(new StepTime(name, clock.Elapsed));
+        var shown = clock.Elapsed;
         var settling = Stopwatch.StartNew();
         await Ui.Until(() => settling.Elapsed > settle, "the step to settle").ConfigureAwait(true);
+        _done.Add(new StepTime(name, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full));
     }
 
     /// <param name="modlist">What was worked through.</param>
     /// <param name="failure">Why the run stopped early; null when every step ran.</param>
-    public string Report(string modlist, string? failure) => ResponsivenessReport.Of(modlist, failure, _done, _watch.Stalls());
+    public string Report(string modlist, string? failure)
+    {
+        using var self = Process.GetCurrentProcess();
+        return ResponsivenessReport.Of(modlist, failure, self.PeakWorkingSet64, _done, _watch.Stalls());
+    }
 
     public void Dispose() => _watch.Dispose();
+
+    // busy long enough for a sampling trace to catch, so it can split the UI thread's time by step
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void Mark()
+    {
+        var spin = Stopwatch.StartNew();
+        while (spin.ElapsedMilliseconds < 5)
+        {
+            Thread.SpinWait(100);
+        }
+    }
 }

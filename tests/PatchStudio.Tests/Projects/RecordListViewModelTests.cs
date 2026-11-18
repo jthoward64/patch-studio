@@ -210,6 +210,31 @@ public sealed class RecordListViewModelTests
         lead.StackCount.ShouldBeNull();
     });
 
+    [Fact]
+    public Task SelectingAStackSelectsEveryRecordInIt() => Headless.Run(async () =>
+    {
+        using var game = Stacks();
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors").ConfigureAwait(true);
+        records.StackSameMeshes = true;
+        await Ui.Until(() => records.Rows.Count == 2, "the cuirasses stacked").ConfigureAwait(true);
+        var lead = records.Rows.Single(r => r.Name == "Plate Cuirass");
+        var tough = lead.Stacked.ShouldHaveSingleItem();
+
+        records.ActedOn(lead).ShouldBe([lead, tough]);
+        ProjectSetup.Select(project, lead);
+        records.SelectedRows.ShouldBe([lead, tough]);
+        records.Lines(records.SelectedRows, r => r.Name).Split(Environment.NewLine).ShouldBe(["Plate Cuirass", "A Tough Cuirass"]);
+        records.Flag(FlagKind.Done, records.ActedOn(null));
+        await Ui.Until(() => project.Project.Actions.Count == 1, "the flag recorded").ConfigureAwait(true);
+        project.Project.Actions.Single().ShouldBeOfType<SetFlag>().Records.ShouldBe([lead.Record.FormKey, tough.Record.FormKey], ignoreOrder: true);
+
+        records.StackSameMeshes = false;
+        await Ui.Until(() => records.Rows.Count == 3, "the cuirasses unstacked").ConfigureAwait(true);
+        records.SelectedRows.ShouldBe([lead]);
+    });
+
     // a cuirass and a helmet, and a later plugin's cuirass built from the same addon
     private static SkyrimMo2 Stacks()
     {

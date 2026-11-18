@@ -33,6 +33,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private Lazy<Task<IReadOnlyList<OutfitGroup>>> _outfits;
     private IDisposable? _outfitChoices;
     private IDisposable? _raceChoices;
+    // the rows selected in the list itself, before their stacks are added
+    private IReadOnlyList<RecordRowViewModel> _picked = [];
     private readonly Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> _races;
 
     /// <param name="kinds">The types to choose from.</param>
@@ -181,11 +183,15 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Every selected row; <see cref="Selected"/> is the one focused.</summary>
+    /// <summary>Every selected row, with the records stacked under any of them; <see cref="Selected"/> is the one focused.</summary>
     public IReadOnlyList<RecordRowViewModel> SelectedRows
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            _picked = value;
+            this.RaiseAndSetIfChanged(ref field, WithStacks(value));
+        }
     } = [];
 
     /// <summary>Only records built from the same meshes as the selection when this was turned on.</summary>
@@ -283,10 +289,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     public ReadOnlyObservableCollection<RecordRowViewModel> Rows => _visibleRows;
 
-    /// <returns>The selection when the row is in it, else the row alone.</returns>
+    /// <returns>The selection when the row is in it, else the row and the records stacked under it.</returns>
     /// <param name="row">The row a menu was opened on.</param>
     public IReadOnlyList<RecordRowViewModel> ActedOn(RecordRowViewModel? row) =>
-        row is null || SelectedRows.Contains(row) ? SelectedRows : [row];
+        row is null || SelectedRows.Contains(row) ? SelectedRows : WithStacks([row]);
 
     /// <summary>Asks for the Traits of the rows a row is acted on with, in a tab of their own.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> KeepTraits { get; }
@@ -295,7 +301,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public string Lines(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, string?> field)
     {
         var wanted = rows.ToHashSet();
-        return string.Join(Environment.NewLine, Rows.Where(wanted.Contains).Select(field).Where(v => !string.IsNullOrEmpty(v)));
+        return string.Join(Environment.NewLine, Rows.SelectMany(r => r.Stacked.Prepend(r)).Where(wanted.Contains).Select(field).Where(v => !string.IsNullOrEmpty(v)));
     }
 
     /// <returns>The listed rows not selected.</returns>
@@ -382,6 +388,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             });
     }
 
+    private static IReadOnlyList<RecordRowViewModel> WithStacks(IReadOnlyList<RecordRowViewModel> rows) =>
+        rows.Any(r => r.Stacked.Count > 0) ? [.. rows.Concat(rows.SelectMany(r => r.Stacked)).Distinct()] : rows;
+
     private void Stack(IReadOnlyList<IReadOnlyList<FormKey>> stacks)
     {
         var rows = _rows.Items.ToDictionary(r => r.Record.FormKey);
@@ -401,6 +410,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                 }
             }
         }
+        SelectedRows = [.. _picked.Where(r => r.StackedUnder is null)];
         _marks.OnNext(_marks.Value + 1);
     }
 

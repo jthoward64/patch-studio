@@ -8,16 +8,14 @@ using PatchStudio.Contract;
 namespace PatchStudio.Patchers.OutfitKeywords;
 
 /// <summary>The catalogue's suggestions for an armor, as Outfit Keyword Tagger's <c>Store::ArmorSuggestions</c> makes them.</summary>
-/// <remarks>Name rules, links from its keywords, type rules, then what those suggest in turn; opposites dropped last.</remarks>
+/// <remarks>Name rules, links from its keywords, then type rules; opposites dropped last.</remarks>
 internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist)
 {
-    private const int FollowUpPasses = 8;
-
     private readonly NameWords[] _names = [.. catalog.NameRules.Select(r => new NameWords(r))];
     private readonly ResolvedTypeRule[] _typeRules = [.. catalog.TypeRules.Select(r => new ResolvedTypeRule(r, Forms(r.HasAny, modlist), Forms(r.AlsoAny, modlist), Forms(r.HasAll, modlist), Forms(r.HasNone, modlist)))];
 
     /// <param name="record">The armor.</param>
-    /// <param name="declined">Qualified Trait names the user dismissed: not offered, and assumed absent for follow-ups.</param>
+    /// <param name="declined">Qualified Trait names the user dismissed; not offered.</param>
     public IReadOnlyList<(OutfitKeyword Keyword, string Reason)> For(IRecordContext record, IReadOnlySet<string> declined)
     {
         var current = record.Keywords;
@@ -54,27 +52,6 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
             Add(add, reason);
         }
 
-        // bounded: each pass looks only at what the one before added
-        var assumed = current.ToHashSet();
-        var done = 0;
-        for (var pass = 0; pass < FollowUpPasses && done < found.Count; pass++)
-        {
-            var end = found.Count;
-            var fresh = found.Skip(done).Take(end - done).Where(f => !declined.Contains(f.Keyword.Trait)).ToList();
-            assumed.UnionWith(fresh.Select(f => f.Keyword.Form!.Value));
-            foreach (var (keyword, _) in fresh)
-            {
-                foreach (var (linked, reason) in Linked(keyword.EditorId))
-                {
-                    Add(linked, $"With {keyword.EditorId} - {reason}");
-                }
-            }
-            foreach (var (add, reason) in TypeRules(assumed, rating))
-            {
-                Add(add, $"With the suggestions above - {reason}");
-            }
-            done = end;
-        }
         return [.. DropOpposed(found, current).Where(f => !declined.Contains(f.Keyword.Trait))];
     }
 

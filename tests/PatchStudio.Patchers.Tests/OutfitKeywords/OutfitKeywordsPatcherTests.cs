@@ -5,6 +5,8 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.OutfitKeywords;
@@ -47,7 +49,7 @@ public sealed class OutfitKeywordsPatcherTests
     }
 
     [Fact]
-    public void SuggestsFromWholeWordsInTheNameAndFollowsLinks()
+    public void SuggestsFromWholeWordsInTheName()
     {
         var bikini = _armors.Armors.AddNew("Bikini");
         bikini.Name = "Steel Bikini";
@@ -56,19 +58,31 @@ public sealed class OutfitKeywordsPatcherTests
         var modlist = Modlist();
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.ShouldHaveSingleItem();
 
-        var suggested = recipe.TraitsFor(modlist.Context(bikini)).ToList();
-
-        suggested.ShouldBeSubsetOf(["outfit:AND_Bra", "outfit:AND_Thong", "outfit:ExposedNavel", "vanilla:Survival_ArmorCold", "outfit:CoveredNipples", "outfit:ExposedNipples", "outfit:CoveredNavel"]);
-        suggested.ShouldContain("outfit:AND_Bra");
-        suggested.ShouldContain("vanilla:Survival_ArmorCold");
-        suggested.ShouldContain("outfit:CoveredNipples");
+        recipe.Suggest(modlist.Context(bikini), new HashSet<string>()).Single(s => s.Trait == "outfit:AND_Bra").Reason.ShouldBe("Name contains \"bikini\"");
         recipe.TraitsFor(modlist.Context(plural)).ShouldBeEmpty();
-        suggested.ShouldNotContain("outfit:ExposedNipples");
+    }
+
+    [Fact]
+    public void WhatTheLinksAddFollowsFromTheSuggestionsAndGoesWithADismissedOne()
+    {
+        var bikini = _armors.Armors.AddNew("Bikini");
+        bikini.Name = "Steel Bikini";
+        var modlist = Modlist();
+        var sessions = PatcherSessions.Open(BuiltPatchers.All, modlist);
         var context = modlist.Context(bikini);
-        recipe.Suggest(context, new HashSet<string>()).Single(s => s.Trait == "outfit:AND_Bra").Reason.ShouldBe("Name contains \"bikini\"");
-        var withoutBra = recipe.Suggest(context, new HashSet<string> { "outfit:AND_Bra" }).Select(s => s.Trait).ToList();
-        withoutBra.ShouldNotContain("outfit:AND_Bra");
-        withoutBra.ShouldNotContain("outfit:CoveredNipples");
+        IReadOnlyList<SuggestionState> Suggested(params ProjectAction[] actions) =>
+            SuggestionStates.For(sessions, ProjectReplay.Replay(actions, sessions, _ => context), [context], modlist, TestContext.Current.CancellationToken);
+
+        var suggested = Suggested();
+
+        suggested.Select(s => s.Trait.QualifiedName).ShouldBeSubsetOf(
+            ["outfit:AND_Bra", "outfit:AND_Thong", "outfit:ExposedNavel", "vanilla:Survival_ArmorCold", "outfit:CoveredNipples", "outfit:CoveredNavel", "vanilla:VendorItemArmor"]);
+        suggested.Single(s => s.Trait.QualifiedName == "outfit:AND_Bra").Guess.ShouldBeTrue();
+        suggested.Single(s => s.Trait.QualifiedName == "outfit:CoveredNipples").Guess.ShouldBeFalse();
+        suggested.ShouldContain(s => s.Trait.QualifiedName == "vanilla:Survival_ArmorCold");
+        suggested.ShouldAllBe(s => s.Clash == null);
+        Suggested(new DismissSuggestion("outfit:suggest", "outfit:AND_Bra", [bikini.FormKey])).Select(s => s.Trait.QualifiedName)
+            .ShouldNotContain("outfit:CoveredNipples");
     }
 
     private TestModlist Modlist() => new(GameRelease.SkyrimSE, _update, _andd, _caekd, _armors);

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Caching;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
@@ -157,15 +157,28 @@ public static class ModelAssets
         return shape with { Textures = textures, Alpha = alpha.Blend || alpha.Test ? alpha : null };
     }
 
-    // each modlist's material files, read once however many shapes name them
-    private static readonly ConditionalWeakTable<ModlistContext, ConcurrentDictionary<string, BgsmMaterial?>> Materials = [];
+    // each modlist's material files, read once however many shapes name them while kept; counted, as each is a few texture paths
+    private static readonly ConditionalWeakTable<ModlistContext, ByteGenerations<string, Lazy<BgsmMaterial?>>> Materials = [];
 
-    private static BgsmMaterial? Material(ProjectSession session, string path) =>
-        Materials.GetValue(session.Modlist, _ => new(StringComparer.OrdinalIgnoreCase)).GetOrAdd(path, p =>
+    private static BgsmMaterial? Material(ProjectSession session, string path)
+    {
+        var materials = Materials.GetValue(session.Modlist, _ => new(2048, StringComparer.OrdinalIgnoreCase));
+        if (materials.TryGet(path, out var kept))
         {
-            using var stream = session.Modlist.ReadFile(p);
+            return kept.Value;
+        }
+        var made = new Lazy<BgsmMaterial?>(() =>
+        {
+            using var stream = session.Modlist.ReadFile(path);
             return stream is null ? null : BgsmMaterial.Read(stream);
         });
+        kept = materials.GetOrAdd(path, made);
+        if (ReferenceEquals(kept, made))
+        {
+            materials.Charge(1);
+        }
+        return kept.Value;
+    }
 
     private static string TexturePath(string path)
     {

@@ -78,16 +78,13 @@ public static class BodyChecks
     /// <summary>Straight out from the belly's front.</summary>
     public static CoverageCheck BellyFront { get; } = Skin(new SkinArea(BodyPart.Belly, SkinFacing.Front, To: 0.4f));
 
-    /// <summary>
-    /// Forward and a little down from the belly's bones. Kept on the bones: where the belly's skin part ends differs too much
-    /// between bodies (Fusion Girl weights the upper belly to the chest) for a band of it to find the navel.
-    /// </summary>
+    /// <summary>Forward and a little down from the belly's bones, at the navel.</summary>
     public static CoverageCheck Navel { get; } = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 7));
 
     /// <summary>Cloth under the foot: what a ray from below meets before the foot's skin.</summary>
     public static ClothFilter UnderFootCloth { get; } = new(ClothOpacity.Any) { BeforeSkin = true };
 
-    /// <summary>Round the waist from side to side across the front, from its bone; kept on the bone, as <see cref="Navel"/> is.</summary>
+    /// <summary>Round the waist from side to side across the front.</summary>
     public static CoverageCheck Waist { get; } = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
 
     /// <summary>Straight out from the upper arm's skin.</summary>

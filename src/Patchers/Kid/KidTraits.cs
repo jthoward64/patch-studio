@@ -3,8 +3,9 @@
 
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Kid;
 
@@ -27,9 +28,10 @@ internal static partial class KidTraits
     };
 
     /// <summary>A check per token; null when a token is one this reproduction does not know.</summary>
-    public static Func<IMajorRecordGetter, bool>? Parse(string type, IReadOnlyList<string> tokens)
+    /// <remarks>What an Edit can change is read from the record as handed, the rest from the winning record.</remarks>
+    public static Func<IRecordContext, bool>? Parse(string type, IReadOnlyList<string> tokens)
     {
-        var checks = new List<Func<IMajorRecordGetter, bool>>();
+        var checks = new List<Func<IRecordContext, bool>>();
         foreach (var token in tokens)
         {
             var check = type switch
@@ -47,31 +49,31 @@ internal static partial class KidTraits
         return record => checks.All(c => c(record));
     }
 
-    private static Func<IMajorRecordGetter, bool>? Armor(string token) => token switch
+    private static Func<IRecordContext, bool>? Armor(string token) => token switch
     {
-        "E" => r => r is IArmorGetter { ObjectEffect.IsNull: false },
-        "-E" => r => r is IArmorGetter { ObjectEffect.IsNull: true },
-        "T" => r => r is IArmorGetter { TemplateArmor.IsNull: false },
-        "-T" => r => r is IArmorGetter { TemplateArmor.IsNull: true },
-        "HEAVY" => r => (r as IArmorGetter)?.BodyTemplate?.ArmorType == ArmorType.HeavyArmor,
-        "LIGHT" => r => (r as IArmorGetter)?.BodyTemplate?.ArmorType == ArmorType.LightArmor,
-        "CLOTHING" => r => (r as IArmorGetter)?.BodyTemplate?.ArmorType == ArmorType.Clothing,
-        _ when Range(token, "AR") is { } range => r => r is IArmorGetter a && range.Contains(a.ArmorRating),
-        _ when Range(token, "W") is { } range => r => r is IArmorGetter a && range.Contains(a.Weight),
+        "E" => r => r.Record is IArmorGetter { ObjectEffect.IsNull: false },
+        "-E" => r => r.Record is IArmorGetter { ObjectEffect.IsNull: true },
+        "T" => r => r.Record is IArmorGetter { TemplateArmor.IsNull: false },
+        "-T" => r => r.Record is IArmorGetter { TemplateArmor.IsNull: true },
+        "HEAVY" => r => (r.Record as IArmorGetter)?.BodyTemplate?.ArmorType == ArmorType.HeavyArmor,
+        "LIGHT" => r => (r.Record as IArmorGetter)?.BodyTemplate?.ArmorType == ArmorType.LightArmor,
+        "CLOTHING" => r => (r.Record as IArmorGetter)?.BodyTemplate?.ArmorType == ArmorType.Clothing,
+        _ when Range(token, "AR") is { } range => r => r.Record is IArmorGetter && range.Contains(r.Field(RecordField.ArmorRating)),
+        _ when Range(token, "W") is { } range => r => r.Record is IArmorGetter && range.Contains(r.Field(RecordField.Weight)),
         _ when int.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out var slot) && slot is >= 30 and <= 61 =>
-            r => r is IArmorGetter { BodyTemplate: { } body } && ((uint)body.FirstPersonFlags & (1u << (slot - 30))) != 0,
+            r => r.Record is IArmorGetter && r.BipedSlots?.Contains(slot) == true,
         _ => null,
     };
 
-    private static Func<IMajorRecordGetter, bool>? Weapon(string token) => token switch
+    private static Func<IRecordContext, bool>? Weapon(string token) => token switch
     {
-        "E" => r => r is IWeaponGetter { ObjectEffect.IsNull: false },
-        "-E" => r => r is IWeaponGetter { ObjectEffect.IsNull: true },
-        "T" => r => r is IWeaponGetter { Template.IsNull: false },
-        "-T" => r => r is IWeaponGetter { Template.IsNull: true },
-        _ when Range(token, "W") is { } range => r => r is IWeaponGetter { BasicStats: { } stats } && range.Contains(stats.Weight),
-        _ when Range(token, "D") is { } range => r => r is IWeaponGetter { BasicStats: { } stats } && range.Contains(stats.Damage),
-        _ when WeaponTypes.TryGetValue(token, out var animation) => r => (r as IWeaponGetter)?.Data?.AnimationType == animation,
+        "E" => r => r.Record is IWeaponGetter { ObjectEffect.IsNull: false },
+        "-E" => r => r.Record is IWeaponGetter { ObjectEffect.IsNull: true },
+        "T" => r => r.Record is IWeaponGetter { Template.IsNull: false },
+        "-T" => r => r.Record is IWeaponGetter { Template.IsNull: true },
+        _ when Range(token, "W") is { } range => r => r.Record is IWeaponGetter && range.Contains(r.Field(RecordField.Weight)),
+        _ when Range(token, "D") is { } range => r => r.Record is IWeaponGetter && range.Contains(r.Field(RecordField.Damage)),
+        _ when WeaponTypes.TryGetValue(token, out var animation) => r => (r.Record as IWeaponGetter)?.Data?.AnimationType == animation,
         _ => null,
     };
 
@@ -96,6 +98,6 @@ internal static partial class KidTraits
 
     private sealed record NumberRange(double Min, double Max)
     {
-        public bool Contains(double value) => value >= Min && value <= Max;
+        public bool Contains(double? value) => value >= Min && value <= Max;
     }
 }

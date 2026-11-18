@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Contract;
 
@@ -29,6 +30,9 @@ public interface IRecordContext
 
     /// <summary>The biped slots it takes, by number from 30; null for a record without them.</summary>
     IReadOnlySet<int>? BipedSlots => null;
+
+    /// <summary>A numeric field's value; null for a record without it.</summary>
+    double? Field(RecordField field) => null;
 
     /// <summary>The winning record itself, for fields this view does not lift out.</summary>
     IMajorRecordGetter Record { get; }

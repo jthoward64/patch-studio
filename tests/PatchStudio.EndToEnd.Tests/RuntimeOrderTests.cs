@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Projects;
+using Shouldly;
+
+namespace PatchStudio.EndToEnd.Tests;
+
+public sealed class RuntimeOrderTests
+{
+    [Fact]
+    public void KidSeesTheProjectsSlotsAndFieldsAndSkyPatcherSeesWhatKidAdded()
+    {
+        using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        plate.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.HeavyArmor, FirstPersonFlags = BipedObjectFlag.Body };
+        game.Files("Kid", "Armory_KID.ini", "Keyword = ArmorHeavy|Armor|NONE|32|100\nKeyword = PS_Rated|Armor|NONE|AR(60)|100\n");
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher/armor/a.ini", "filterByKeywords=ArmorHeavy:bipedSlotsToAdd=22\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single(c => c.FormKey == plate.FormKey);
+        IReadOnlyList<int> Slots() => [.. session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[plate.FormKey]!.Order()];
+        var heavy = new AddKeyword(plate.FormKey, new KeywordForm(game.Keyword("ArmorHeavy")));
+        var rated = new AddKeyword(plate.FormKey, new RuntimeKeyword("PS_Rated"));
+
+        session.Baseline(context).ShouldBe([heavy, new AddBipedSlot(plate.FormKey, 52)]);
+        Slots().ShouldBe([32, 52]);
+
+        session.Do([new AddManualEdit(new RemoveBipedSlot(plate.FormKey, 32)), new AddManualEdit(new SetField(plate.FormKey, RecordField.ArmorRating, 60))]);
+        session.Baseline(context).ShouldBe([rated]);
+        Slots().ShouldBeEmpty();
+
+        session.Undo();
+        session.Baseline(context).ShouldBe([heavy, new AddBipedSlot(plate.FormKey, 52)]);
+        Slots().ShouldBe([32, 52]);
+    }
+}

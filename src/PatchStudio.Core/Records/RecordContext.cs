@@ -5,6 +5,8 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Import;
 
 namespace PatchStudio.Core.Records;
 
@@ -29,6 +31,8 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
         (record as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [];
 
     public IReadOnlySet<int>? BipedSlots { get; } = BipedSlotMask.Of(record);
+
+    public double? Field(RecordField field) => RecordReaders.Of(record).Get(record, field);
 
     public IMajorRecordGetter Record => record;
 

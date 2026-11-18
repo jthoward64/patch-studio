@@ -57,7 +57,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
                 var (_, rule, watchesKeywords) = candidate;
                 // after the first pass only rules that look at keywords can newly match
                 if ((pass > 0 && !watchesKeywords) || state.Holds(rule.Keyword) || Excluded(state, rule.Keyword)
-                    || (rule.Traits is { } traits && !traits(record.Record)) || !rule.Filters.Matches(state))
+                    || (rule.Traits is { } traits && !traits(record)) || !rule.Filters.Matches(state))
                 {
                     continue;
                 }

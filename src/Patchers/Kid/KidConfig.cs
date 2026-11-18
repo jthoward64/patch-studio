@@ -104,7 +104,7 @@ internal sealed class KidConfig
             Problem("chance below 100, rolled per item at runtime", source);
             return;
         }
-        Func<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter, bool>? traits = null;
+        Func<IRecordContext, bool>? traits = null;
         if (Field(fields, 3) is { } traitField)
         {
             traits = KidTraits.Parse(fields[1], [.. traitField.Split(',').Select(t => t.Trim()).Where(t => t.Length > 0)]);

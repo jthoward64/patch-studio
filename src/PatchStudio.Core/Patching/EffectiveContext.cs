@@ -36,6 +36,8 @@ public sealed class EffectiveContext(IRecordContext record, EffectiveRecord effe
 
     public IReadOnlySet<int>? BipedSlots => effective.BipedSlots;
 
+    public double? Field(RecordField field) => effective.Fields.TryGetValue(field, out var value) ? value : record.Field(field);
+
     public IMajorRecordGetter Record => record.Record;
 
     public bool HasKeyword(string editorId) => modlist.FindKeyword(editorId) is { } keyword && Keywords.Contains(keyword);

@@ -11,8 +11,13 @@ namespace PatchStudio.Patchers.Spid;
 /// <summary>SPID's entries with their forms looked up, in the order it distributes them (LookupForms.cpp:12-75, Distribute.cpp:10-132).</summary>
 internal sealed class SpidPlan
 {
-    private SpidPlan(IReadOnlyList<SpidResolved> resolved, IReadOnlyList<SpidKeywordNode> keywords, IReadOnlyList<IReadOnlyList<FormKey>> groups) =>
-        (Resolved, Keywords, Groups) = (resolved, keywords, groups);
+    private SpidPlan(IReadOnlyList<SpidResolved> resolved, IReadOnlyList<SpidKeywordNode> keywords, IReadOnlyList<IReadOnlyList<FormKey>> groups)
+    {
+        (Resolved, Keywords) = (resolved, keywords);
+        Partners = groups.SelectMany(g => g.Select(f => (Form: f, Others: g.Where(o => o != f))))
+            .GroupBy(p => p.Form)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<FormKey>)[.. g.SelectMany(p => p.Others).Distinct()]);
+    }
 
     /// <summary>Every entry SPID keeps, each type's in its order: typed lines, then Spell lines, then Form lines.</summary>
     public IReadOnlyList<SpidResolved> Resolved { get; }
@@ -23,8 +28,8 @@ internal sealed class SpidPlan
     /// <summary>The item lines with one count.</summary>
     public IEnumerable<SpidResolved> Items => Resolved.Where(r => r.Change is DistributeItem);
 
-    /// <summary>Exclusive groups' forms.</summary>
-    public IReadOnlyList<IReadOnlyList<FormKey>> Groups { get; }
+    /// <summary>Each form of an exclusive group with the other forms of its groups.</summary>
+    public IReadOnlyDictionary<FormKey, IReadOnlyList<FormKey>> Partners { get; }
 
     /// <summary>The entries as rules on NPCs, their filters kept as written.</summary>
     public IReadOnlyList<Rule> Rules => [.. Resolved.Select(r => new Rule(

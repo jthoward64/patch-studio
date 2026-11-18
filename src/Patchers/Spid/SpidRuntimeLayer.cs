@@ -22,7 +22,7 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
     private readonly Lazy<SpidPlan> _plan;
     private readonly Lock _gate = new();
     private IRuntimeRecords? _records;
-    private (long Version, Dictionary<FormKey, IRecordContext> Races)? _races;
+    private (long Version, SpidMatcher Matcher)? _matcher;
 
     internal SpidRuntimeLayer(SpidConfig config, IModlistContext modlist)
     {
@@ -51,21 +51,22 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
             return [];
         }
         var plan = _plan.Value;
-        var matcher = new SpidMatcher(_modlist, Races(), _editorIds);
         var run = new RuleRun(record, _modlist);
+        var npc = Matcher().For(run.Current);
         // each keyword is the NPC's at once, so later keyword lines and the item lines see it
         foreach (var node in plan.Keywords)
         {
-            if (matcher.KeywordIds(run.Current).Contains(node.EditorId) || Excluded(plan, matcher, run.Current, node.Keyword))
+            if (npc.HasKeyword(node.EditorId) || Excluded(plan, npc, node.Keyword))
             {
                 continue;
             }
-            if (node.Lines.FirstOrDefault(l => matcher.Matches(l, run.Current) == true) is { } line)
+            if (node.Lines.FirstOrDefault(l => npc.Matches(l) == true) is { } line)
             {
                 run.Apply([line.Change], line.Entry.Source);
+                npc.Gained(node.EditorId);
             }
         }
-        foreach (var line in plan.Items.Where(l => matcher.Matches(l, run.Current) == true))
+        foreach (var line in plan.Items.Where(l => npc.Matches(l) == true))
         {
             run.Apply([line.Change], line.Entry.Source);
         }
@@ -73,28 +74,22 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
     }
 
     // a keyword is skipped when the NPC has another form of a group holding it
-    private bool Excluded(SpidPlan plan, SpidMatcher matcher, IRecordContext npc, KeywordRef keyword)
-    {
-        if (keyword is not KeywordForm form)
-        {
-            return false;
-        }
-        var ids = matcher.KeywordIds(npc);
-        return plan.Groups.Where(g => g.Contains(form.FormKey)).SelectMany(g => g).Where(m => m != form.FormKey).Any(m =>
-            _modlist.KeywordEditorId(m) is { } id ? ids.Contains(id) : matcher.Has(SpidFilterForm.Classify(m, _modlist), npc) == true);
-    }
+    private bool Excluded(SpidPlan plan, SpidNpc npc, KeywordRef keyword) =>
+        keyword is KeywordForm form && plan.Partners.TryGetValue(form.FormKey, out var partners)
+        && partners.Any(m => _modlist.KeywordEditorId(m) is { } id ? npc.HasKeyword(id) : npc.Has(m) == true);
 
     // races as the frameworks before SPID leave them, read again when any record's Edits change
-    private Dictionary<FormKey, IRecordContext> Races()
+    private SpidMatcher Matcher()
     {
         var version = _records?.Version ?? 0;
         lock (_gate)
         {
-            if (_races is not { } cached || cached.Version != version)
+            if (_matcher is not { } cached || cached.Version != version)
             {
-                _races = cached = (version, _records?.All("Race").ToDictionary(r => r.FormKey) ?? []);
+                var races = _records?.All("Race").ToDictionary(r => r.FormKey) ?? [];
+                _matcher = cached = (version, new SpidMatcher(_modlist, races, _editorIds));
             }
-            return cached.Races;
+            return cached.Matcher;
         }
     }
 }

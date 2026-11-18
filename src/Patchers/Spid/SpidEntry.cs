@@ -65,5 +65,5 @@ internal sealed record SpidEntry(
     RuleSource Source, string Key, SpidType Type, SpidReference Form, string Value, SpidStrings Strings, SpidForms Forms, SpidLevels Levels, SpidTraits Traits,
     (int Min, int Max) Count, double Chance);
 
-/// <summary>A Linked or Death line, kept as written.</summary>
+/// <summary>A Linked, Death or ExclusiveGroup line, kept as written.</summary>
 internal sealed record SpidCarried(RuleSource Source, string Key, string Value);

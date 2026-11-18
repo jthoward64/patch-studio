@@ -11,9 +11,11 @@ namespace PatchStudio.Patchers.Spid;
 /// <summary>SPID's entries with their forms looked up, in the order it distributes them (LookupForms.cpp:12-75, Distribute.cpp:10-132).</summary>
 internal sealed class SpidPlan
 {
-    private SpidPlan(IReadOnlyList<SpidResolved> resolved, IReadOnlyList<SpidKeywordNode> keywords, IReadOnlyList<IReadOnlyList<FormKey>> groups)
+    private readonly IReadOnlyList<SpidCarried> _carried;
+
+    private SpidPlan(IReadOnlyList<SpidResolved> resolved, IReadOnlyList<SpidKeywordNode> keywords, IReadOnlyList<IReadOnlyList<FormKey>> groups, IReadOnlyList<SpidCarried> carried)
     {
-        (Resolved, Keywords) = (resolved, keywords);
+        (Resolved, Keywords, _carried) = (resolved, keywords, carried);
         Partners = groups.SelectMany(g => g.Select(f => (Form: f, Others: g.Where(o => o != f))))
             .GroupBy(p => p.Form)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<FormKey>)[.. g.SelectMany(p => p.Others).Distinct()]);
@@ -31,10 +33,14 @@ internal sealed class SpidPlan
     /// <summary>Each form of an exclusive group with the other forms of its groups.</summary>
     public IReadOnlyDictionary<FormKey, IReadOnlyList<FormKey>> Partners { get; }
 
-    /// <summary>The entries as rules on NPCs, their filters kept as written.</summary>
-    public IReadOnlyList<Rule> Rules => [.. Resolved.Select(r => new Rule(
-        new AllOf([new RecordTypeIs("Npc"), new FrameworkFilter(SpidResolved.Framework, "filters", string.Join('|', r.Entry.Value.Split('|').Skip(1)))]),
-        [r.Change], r.Entry.Source))];
+    /// <summary>The entries as rules on NPCs, their filters kept as written, then the lines carried as written.</summary>
+    public IReadOnlyList<Rule> Rules =>
+    [
+        .. Resolved.Select(r => new Rule(
+            new AllOf([new RecordTypeIs("Npc"), new FrameworkFilter(SpidResolved.Framework, "filters", string.Join('|', r.Entry.Value.Split('|').Skip(1)))]),
+            [r.Change], r.Entry.Source)),
+        .. _carried.Select(c => new Rule(new RecordTypeIs("Npc"), [new FrameworkAction(SpidResolved.Framework, c.Key, c.Value)], c.Source)),
+    ];
 
     public static SpidPlan Make(SpidConfig config, IModlistContext modlist)
     {
@@ -48,7 +54,7 @@ internal sealed class SpidPlan
             .Select(r => r.Resolved)
             .ToList();
         var keywords = SpidOrder.Of([.. resolved.Where(r => r.Change is AddKeyword)], modlist);
-        return new SpidPlan(resolved, keywords, GroupsOf(config.Groups, modlist));
+        return new SpidPlan(resolved, keywords, GroupsOf(config.Groups, modlist), config.Carried);
     }
 
     // a typed line's list comes first, then the Spell key's, then the Form key's

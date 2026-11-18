@@ -46,4 +46,64 @@ public sealed class SpidWriterTests
             $"Keyword = PS_Cursed|NONE|{Tilde(b.FormKey)}",
         ]);
     }
+
+    [Fact]
+    public void WritesFactionsPerksSpellsShoutsPackagesOutfitsAndSkinsThatReadBackToTheSameChangesAndCarriedLinesAsWritten()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var race = master.Races.AddNew("NordRace");
+        var guild = master.Factions.AddNew("GuildFaction");
+        var perk = master.Perks.AddNew("Armsman");
+        var flames = master.Spells.AddNew("Flames");
+        var shout = master.Shouts.AddNew("Unrelenting");
+        var patrol = master.Packages.AddNew("Patrol");
+        var plain = master.Outfits.AddNew("PlainOutfit");
+        var fancy = master.Outfits.AddNew("FancyOutfit");
+        var skin = master.Armors.AddNew("SkinScaled");
+        var guard = master.Npcs.AddNew("Guard");
+        guard.Race.SetTo(race);
+        guard.DefaultOutfit.SetTo(plain);
+        var hermit = master.Npcs.AddNew("Hermit");
+        hermit.Race.SetTo(race);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var writer = BuiltPatchers.Open("spid", modlist).Writers.ShouldHaveSingleItem();
+        Change[] changes =
+        [
+            new AddEntry(RecordList.Factions, guild.FormKey, 1),
+            new AddEntry(RecordList.Perks, perk.FormKey, 1),
+            new AddEntry(RecordList.Spells, flames.FormKey),
+            new AddEntry(RecordList.Spells, shout.FormKey),
+            new AddEntry(RecordList.Packages, patrol.FormKey),
+            new SetLink(RecordLink.DefaultOutfit, fancy.FormKey),
+            new SetLink(RecordLink.SleepOutfit, plain.FormKey),
+            new SetLink(RecordLink.Skin, skin.FormKey),
+        ];
+        Edit[] edits = [.. changes.Select(c => new Edit(guard.FormKey, c)), new(guard.FormKey, new FrameworkAction("spid", "DeathItem", "Gold001|NONE"))];
+        var records = new IRecordContext[] { modlist.Context(guard), modlist.Context(hermit) }.ToDictionary(r => r.FormKey);
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new Edit(guard.FormKey, new AddEntry(RecordList.Factions, guild.FormKey, 2)), records[guard.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(guard.FormKey, new RemoveEntry(RecordList.Spells, flames.FormKey)), records[guard.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(guard.FormKey, new SetLink(RecordLink.Race, race.FormKey)), records[guard.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(hermit.FormKey, new SetLink(RecordLink.DefaultOutfit, fancy.FormKey)), records[hermit.FormKey]).ShouldBeFalse();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+
+        output.Lines("Out_DISTR.ini").ShouldContain("DeathItem = Gold001|NONE");
+        var reread = new TestModlist(GameRelease.SkyrimSE, master);
+        reread.Files["Out_DISTR.ini"] = File.ReadAllText(Path.Combine(output.Root, "Out_DISTR.ini"));
+        var layer = BuiltPatchers.Open("spid", reread).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new Races(reread, race));
+        layer.ExpandDeclared(reread.Context(guard)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
+    }
+
+    // races as the plugins leave them
+    private sealed class Races(TestModlist modlist, params Race[] races) : IRuntimeRecords
+    {
+        public IProgress<RuntimeWork?> Progress { get; } = new Progress<RuntimeWork?>();
+
+        public long Version => 0;
+
+        public IReadOnlyList<IRecordContext> All(string recordType) => [.. races.Select(modlist.Context)];
+    }
 }

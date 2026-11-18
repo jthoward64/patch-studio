@@ -20,7 +20,7 @@ internal sealed class SpidConfig
     /// <summary>Regular lines, file by file in byte order and each file's by key.</summary>
     public IReadOnlyList<SpidEntry> Entries => _entries;
 
-    /// <summary>Linked and Death lines, kept as written.</summary>
+    /// <summary>Linked, Death and ExclusiveGroup lines, kept as written.</summary>
     public IReadOnlyList<SpidCarried> Carried => _carried;
 
     /// <summary>Exclusive group lines in the order read.</summary>
@@ -44,6 +44,7 @@ internal sealed class SpidConfig
         var where = source.ToString();
         if (key == "ExclusiveGroup")
         {
+            _carried.Add(new SpidCarried(source, key, value));
             Group(source, value);
             return;
         }

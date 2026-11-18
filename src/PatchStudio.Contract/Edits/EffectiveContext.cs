@@ -3,27 +3,30 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
-using PatchStudio.Contract;
-using PatchStudio.Contract.Edits;
+namespace PatchStudio.Contract.Edits;
 
-namespace PatchStudio.Core.Patching;
-
-/// <summary>A record's context with the project's keywords and name in place of the load order's.</summary>
+/// <summary>A record's context once Edits apply: their keywords, name, fields and slots in place of the load order's.</summary>
 /// <param name="record">The record as the load order leaves it.</param>
 /// <param name="effective">The record once the Edits apply.</param>
-/// <param name="modlist">Resolves keywords named by editor ID; one the load order lacks is left out.</param>
+/// <param name="modlist">Resolves keywords named by editor ID; one the load order lacks is left out of <see cref="Keywords"/>.</param>
 public sealed class EffectiveContext(IRecordContext record, EffectiveRecord effective, IModlistContext modlist) : IRecordContext
 {
+    /// <inheritdoc/>
     public FormKey FormKey => record.FormKey;
 
+    /// <inheritdoc/>
     public ModKey Plugin => record.Plugin;
 
+    /// <inheritdoc/>
     public string RecordType => record.RecordType;
 
+    /// <inheritdoc/>
     public string? EditorId => record.EditorId;
 
+    /// <inheritdoc/>
     public string? Name => effective.Name;
 
+    /// <inheritdoc/>
     public IReadOnlySet<FormKey> Keywords { get; } = effective.Keywords
         .Select(k => k switch
         {
@@ -34,11 +37,16 @@ public sealed class EffectiveContext(IRecordContext record, EffectiveRecord effe
         .OfType<FormKey>()
         .ToHashSet();
 
+    /// <inheritdoc/>
     public IReadOnlySet<int>? BipedSlots => effective.BipedSlots;
 
+    /// <inheritdoc/>
     public double? Field(RecordField field) => effective.Fields.TryGetValue(field, out var value) ? value : record.Field(field);
 
+    /// <inheritdoc/>
     public IMajorRecordGetter Record => record.Record;
 
-    public bool HasKeyword(string editorId) => modlist.FindKeyword(editorId) is { } keyword && Keywords.Contains(keyword);
+    /// <inheritdoc/>
+    public bool HasKeyword(string editorId) =>
+        effective.Keywords.Contains(new RuntimeKeyword(editorId)) || (modlist.FindKeyword(editorId) is { } keyword && Keywords.Contains(keyword));
 }

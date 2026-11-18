@@ -23,3 +23,13 @@ public enum RecordField
 /// <param name="Field">Which field.</param>
 /// <param name="Value">The new value.</param>
 public sealed record SetField(RecordField Field, double Value) : Change;
+
+/// <summary>Adds to a numeric field the record has.</summary>
+/// <param name="Field">Which field.</param>
+/// <param name="Amount">What is added; negative to take away.</param>
+public sealed record AddToField(RecordField Field, double Amount) : Change;
+
+/// <summary>Multiplies a numeric field the record has.</summary>
+/// <param name="Field">Which field.</param>
+/// <param name="Factor">What it is multiplied by.</param>
+public sealed record MultiplyField(RecordField Field, double Factor) : Change;

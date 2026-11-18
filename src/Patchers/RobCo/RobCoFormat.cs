@@ -30,21 +30,6 @@ internal static class RobCoFormat
         ["Container"] = new("leveledList", "filterByContainers", "iEnableLeveledListPatching", Distribution: RuleDistribution.Container),
     };
 
-    // filter keys each item patcher parses; any other filter key it never reads
-    private static readonly Dictionary<string, HashSet<string>> ParsedFilterKeys = new(StringComparer.Ordinal)
-    {
-        ["armor"] = Keys("filterByArmors", "filterByArmorsExcluded", "filterByKeywords", "filterByKeywordsOr", "filterByKeywordsExcluded",
-            "filterByBipedSlots", "filterByBipedSlotsOr", "filterByBipedSlotsExcluded", "filterByModNames"),
-        ["weapon"] = Keys("filterByWeapons", "filterByFlagsExcluded", "filterByWeaponsExcluded", "filterByAmmos", "filterByKeywords",
-            "filterByKeywordsOr", "filterByKeywordsExcluded", "filterByHasAmmoFromWeaponList", "filterByModNames"),
-        ["ammo"] = Keys("filterByAmmos", "filterByNameContainsAnd", "filterByNameContainsOr", "filterByNameContainsExclude",
-            "filterByWeightLessThan", "filterByModNames"),
-        ["ingestible"] = Keys("filterByAlchs", "filterByAlchsExcluded", "filterByKeywords", "filterByKeywordsOr", "filterByKeywordsExcluded",
-            "filterByMgefs", "filterByMgefsOr", "filterByMgefsExcluded", "filterByType", "filterByModNames"),
-        ["misc"] = Keys("filterByMiscs", "filterByHasComponent", "filterByHasNoComponent", "filterByKeywords", "filterByKeywordsOr",
-            "filterByKeywordsExcluded", "filterByModNames"),
-    };
-
     // only a tilde breaks fullName=~...~
     public static readonly RuleFormat Format = new(
         Root, Settings, "//", Types, i => $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}~0", n => !n.Contains('~', StringComparison.Ordinal));
@@ -53,13 +38,5 @@ internal static class RobCoFormat
 
     public static RuleType? Of(string recordType) => Types.GetValueOrDefault(recordType);
 
-    /// <summary>Whether the runtime layer reproduces this type's lines: items whose patchers match by form and keyword.</summary>
-    public static bool Evaluated(RuleType type) => ParsedFilterKeys.ContainsKey(type.Folder);
-
-    /// <summary>Whether RobCo Patcher's patcher for this type reads the filter key at all.</summary>
-    public static bool ParsesFilter(RuleType type, string key) => ParsedFilterKeys.TryGetValue(type.Folder, out var keys) && keys.Contains(key);
-
     private static Dictionary<RecordField, string> Fields(params (string Key, RecordField Field)[] fields) => fields.ToDictionary(f => f.Field, f => f.Key);
-
-    private static HashSet<string> Keys(params string[] keys) => new(keys, StringComparer.OrdinalIgnoreCase);
 }

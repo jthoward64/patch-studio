@@ -1,0 +1,135 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
+
+namespace PatchStudio.Patchers.RobCo;
+
+/// <summary>One line's filters and actions as the folders build them, with RobCo's resolution: unresolved entries are skipped.</summary>
+internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
+{
+    public const string Framework = "robco";
+
+    private static readonly RuleFilter Everything = new AllOf([]);
+
+    public RobCoText Text => text;
+
+    public IModlistContext Modlist => modlist;
+
+    /// <summary>Whether a list key lists anything, resolved or not; a blank entry counts.</summary>
+    public bool Listed(string key) => text.List(key).Count > 0;
+
+    /// <summary>Records named outright: the forms of a list key.</summary>
+    public RuleFilter Named(string key) => new AnyOf([.. Forms(key).Select(f => new FormIs(f))]);
+
+    /// <summary>The forms a list key resolves to.</summary>
+    public IReadOnlyList<FormKey> Forms(string key) => [.. text.List(key).Select(r => RobCoForms.Resolve(r, modlist)).OfType<FormKey>()];
+
+    /// <summary>The keywords a list key resolves to.</summary>
+    public IReadOnlyList<FormKey> Keywords(string key) => [.. text.List(key).Select(r => RobCoForms.Keyword(r, modlist)).OfType<FormKey>()];
+
+    /// <summary>A filter group of an AND and an OR list: null when neither lists anything; a listed AND list holds only through a resolved keyword.</summary>
+    /// <param name="all">Every resolved entry must hold.</param>
+    /// <param name="any">Some resolved entry must hold.</param>
+    /// <param name="has">What having a keyword means; carrying it when null.</param>
+    public RuleFilter? KeywordGroup(string all, string any, Func<FormKey, RuleFilter>? has = null) =>
+        Group(all, any, Keywords, has ?? (k => new HasKeyword(new KeywordForm(k))));
+
+    /// <inheritdoc cref="KeywordGroup"/>
+    public RuleFilter? Group(string all, string any, Func<string, IReadOnlyList<FormKey>> resolve, Func<FormKey, RuleFilter> has)
+    {
+        if (!Listed(all) && !Listed(any))
+        {
+            return null;
+        }
+        List<RuleFilter> parts = [];
+        if (Listed(all))
+        {
+            var resolved = resolve(all);
+            parts.Add(resolved.Count == 0 ? new AnyOf([]) : new AllOf([.. resolved.Select(has)]));
+        }
+        if (Listed(any))
+        {
+            parts.Add(new AnyOf([.. resolve(any).Select(has)]));
+        }
+        return new AllOf(parts);
+    }
+
+    /// <summary>Any resolved keyword of the list is present; nothing when none resolves.</summary>
+    public RuleFilter AnyKeyword(string key, Func<FormKey, RuleFilter>? has = null) =>
+        new AnyOf([.. Keywords(key).Select(has ?? (k => new HasKeyword(new KeywordForm(k))))]);
+
+    /// <summary>The <c>filterByModNames</c> gate: the defining plugin is one listed, case-insensitive; null when none is listed.</summary>
+    public RuleFilter? ModNames() =>
+        Listed("filterByModNames") ? new AnyOf([.. text.List("filterByModNames").Select(n => new DefinedIn(n, TextCase.AsciiInsensitive))]) : null;
+
+    /// <summary>A filter this reproduction does not decide, kept as written; null when absent.</summary>
+    public RuleFilter? UnmodelledFilter(string key) => text.Value(key) is { } value ? new FrameworkFilter(Framework, key, value) : null;
+
+    /// <summary>Every record of the types, gated by plugin, then the positive filters, then the exclusions.</summary>
+    public RuleFilter Scan(IEnumerable<string> types, IEnumerable<RuleFilter?> positive, bool everything, IEnumerable<RuleFilter?> excluded) =>
+        All(
+            Types(types),
+            ModNames(),
+            new Negated(new IsDeleted()),
+            new AnyOf([.. positive.OfType<RuleFilter>(), .. everything ? [Everything] : Array.Empty<RuleFilter>()]),
+            new Negated(new AnyOf([.. excluded.OfType<RuleFilter>()])));
+
+    /// <summary>Records named outright, patched whatever else the line says, or else the scan when it runs.</summary>
+    public RuleFilter NamedOrScan(IEnumerable<string> types, string namedKey, RuleFilter? scan) =>
+        All(Types(types), ModNames(), new AnyOf([Named(namedKey), .. scan is null ? Array.Empty<RuleFilter>() : [scan]]));
+
+    public static RuleFilter Types(IEnumerable<string> types) => new AnyOf([.. types.Select(t => new RecordTypeIs(t))]);
+
+    public static RuleFilter All(params RuleFilter?[] filters) => new AllOf([.. filters.OfType<RuleFilter>()]);
+
+    /// <summary>Adds the resolved keywords of a list key.</summary>
+    public IEnumerable<Change> AddKeywords(string key) => Keywords(key).Select(k => new AddKeyword(new KeywordForm(k)));
+
+    /// <summary>Removes the resolved keywords of a list key.</summary>
+    public IEnumerable<Change> RemoveKeywords(string key) => Keywords(key).Select(k => new RemoveKeyword(new KeywordForm(k)));
+
+    /// <summary>The <c>fullName</c> action.</summary>
+    public IEnumerable<Change> Name(bool caseSensitive = false) => text.Name(caseSensitive) is { } name ? [new SetName(name)] : [];
+
+    /// <summary>A field set from a number, as the key's parse and range leave it; nothing when it does not parse or is out of range.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="field">The field it sets.</param>
+    /// <param name="parse">The <c>std::sto*</c> the key uses.</param>
+    /// <param name="range">Truncation and range of the field it writes; null to keep the value as parsed.</param>
+    public IEnumerable<Change> Set(string key, RecordField field, Func<string, CNumber> parse, (double Min, double Max)? range = null) =>
+        Number(key, parse, range) is { } value ? [new SetField(field, value)] : [];
+
+    /// <summary>An amount added to a field.</summary>
+    public IEnumerable<Change> Add(string key, RecordField field, Func<string, CNumber> parse) =>
+        Number(key, parse, null) is { } value ? [new AddToField(field, value)] : [];
+
+    /// <summary>A factor a field is multiplied by.</summary>
+    public IEnumerable<Change> Multiply(string key, RecordField field, Func<string, CNumber> parse) =>
+        Number(key, parse, null) is { } value ? [new MultiplyField(field, value)] : [];
+
+    /// <summary>Biped slots from a list of bit numbers.</summary>
+    public IEnumerable<int> Slots(string key) => text.List(key).Select(RuleSlots.Read).OfType<int>();
+
+    /// <summary>An action this reproduction does not apply, kept as written; nothing when absent.</summary>
+    public IEnumerable<Change> UnmodelledActions(params string[] keys) =>
+        keys.Select(k => (Key: k, Value: text.Value(k))).Where(k => k.Value is not null).Select(k => new FrameworkAction(Framework, k.Key, k.Value!));
+
+    private double? Number(string key, Func<string, CNumber> parse, (double Min, double Max)? range)
+    {
+        if (text.Value(key) is not { } raw || parse(raw) is not { Value: { } value })
+        {
+            return null;
+        }
+        if (range is not { } bounds)
+        {
+            return value;
+        }
+        var truncated = Math.Truncate(value);
+        return truncated >= bounds.Min && truncated <= bounds.Max ? truncated : null;
+    }
+}

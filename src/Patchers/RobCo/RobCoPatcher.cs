@@ -19,6 +19,6 @@ public sealed class RobCoPatcher : IPatcher
             ? new PatcherSession(
                 [],
                 writers: [new RuleLineWriter(Writer, RobCoFormat.Format, modlist)],
-                runtimeLayers: [new RobCoRuntimeLayer(RobCoConfig.Read(modlist, RobCoFormat.All))])
+                runtimeLayers: [new RobCoRuntimeLayer(RobCoRules.Read(modlist), modlist)])
             : null;
 }

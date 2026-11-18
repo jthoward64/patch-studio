@@ -221,7 +221,7 @@ public sealed class VanillaPatcherTests
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
         var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
         var context = modlist.Context(ring);
-        var moved = new Core.Patching.EffectiveContext(
+        var moved = new Contract.Edits.EffectiveContext(
             context, EffectiveRecord.Of(context, [new Edit(ring.FormKey, new AddBipedSlot(32)), new Edit(ring.FormKey, new RemoveBipedSlot(36))]), modlist);
 
         recipe.Suggest(context, new HashSet<string>()).Select(s => s.Trait).ShouldContain("vanilla:ClothingRing");

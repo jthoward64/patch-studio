@@ -24,6 +24,7 @@ public sealed record EffectiveRecord(
         var suffixes = new List<string>();
         var fields = new Dictionary<RecordField, double>();
         var slots = record.BipedSlots?.ToHashSet();
+        double? Current(RecordField field) => fields.TryGetValue(field, out var set) ? set : record.Field(field);
         foreach (var edit in edits.Where(e => e.Target == record.FormKey))
         {
             switch (edit.Change)
@@ -46,13 +47,21 @@ public sealed record EffectiveRecord(
                 case SetField field:
                     fields[field.Field] = field.Value;
                     break;
+                case AddToField add when Current(add.Field) is { } value:
+                    fields[add.Field] = value + add.Amount;
+                    break;
+                case MultiplyField multiply when Current(multiply.Field) is { } value:
+                    fields[multiply.Field] = value * multiply.Factor;
+                    break;
+                case AddToField or MultiplyField:
+                    break;
                 case AddBipedSlot add:
                     slots?.Add(add.Slot);
                     break;
                 case RemoveBipedSlot remove:
                     slots?.Remove(remove.Slot);
                     break;
-                case DistributeItem or AddToFormList:
+                case DistributeItem or AddToFormList or FrameworkAction:
                     break;
                 default:
                     throw new UnreachableException();

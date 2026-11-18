@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Diagnostics;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
@@ -18,10 +17,12 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         AddKeyword or RemoveKeyword => target.Record is IKeywordedGetter,
         SetName or AddNameTag => target.Record is INamedGetter,
         SetField set => mutator.CanSet(target.Record, set.Field),
+        AddToField add => mutator.CanSet(target.Record, add.Field),
+        MultiplyField multiply => mutator.CanSet(target.Record, multiply.Field),
         DistributeItem => mutator.CanDistributeTo(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
-        _ => throw new UnreachableException(),
+        FrameworkAction => false,
     };
 
     /// <summary>The biped slots the Edits give a record and take off it, which its addons follow.</summary>

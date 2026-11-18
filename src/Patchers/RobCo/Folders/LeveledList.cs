@@ -1,0 +1,75 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Globalization;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
+
+namespace PatchStudio.Patchers.RobCo.Folders;
+
+/// <summary>object_leveledLists.cpp: named leveled lists and containers, or every leveled list with <c>noFilterLL=true</c>, each with a chance roll.</summary>
+internal sealed class LeveledList : RobCoFolder
+{
+    public override string Name => "leveledList";
+
+    public override string Switch => "iEnableLeveledListPatching";
+
+    public override IReadOnlyList<string> RecordTypes { get; } = ["LeveledItem", "Container"];
+
+    public override IEnumerable<Rule> Read(RobCoLineReader line)
+    {
+        var text = line.Text;
+        // chance is parsed strictly (object_leveledLists.cpp:722-731)
+        RuleFilter? roll = text.Squeezed("chance") is { } chance && CNumbers.Stoi(chance) is { Value: { } percent, Whole: true } ? new Chance(percent) : null;
+        var every = text.Squeezed("noFilterLL")?.Equals("true", StringComparison.OrdinalIgnoreCase) == true;
+        var lists = RobCoLineReader.All(
+            RobCoLineReader.Types(["LeveledItem"]),
+            line.ModNames(),
+            every ? new AnyOf([line.Named("filterByLLs"), new Negated(new IsDeleted())]) : line.Named("filterByLLs"),
+            roll);
+        var containers = RobCoLineReader.All(RobCoLineReader.Types(["Container"]), line.ModNames(), line.Named("filterByContainers"), roll);
+        return
+        [
+            .. One(lists,
+            [
+                .. line.UnmodelledActions("removeFromLLs", "removeObjectsByKeyword", "addTemplateKeywords", "clear", "calcForLevel", "calcEachItem", "calcLevelAndEachItem", "calcUseAll"),
+                .. Entries(line, "addToLLs", 4).SelectMany(e => ListEntry(line, e)),
+            ]),
+            .. One(containers,
+            [
+                .. Entries(line, "addToContainers", 2).SelectMany(e => ContainerEntry(line, e)),
+                .. line.UnmodelledActions("removeFromContainers"),
+            ]),
+        ];
+    }
+
+    // extractToArr2D: the value cut after its first '=', split on ',' then '~', parts trimmed of spaces (utility.cpp:1100-1145)
+    private static IEnumerable<string[]> Entries(RobCoLineReader line, string key, int parts)
+    {
+        if (line.Text.Value(key) is not { } value)
+        {
+            return [];
+        }
+        var equals = value.IndexOf('=', StringComparison.Ordinal);
+        var list = equals >= 0 ? value[(equals + 1)..] : value;
+        return list.Split(',').Select(e => e.Split('~').Select(p => p.Trim(' ')).ToArray()).Where(e => e.Length >= parts);
+    }
+
+    // FORM~level~count~chanceNone, strict integers; a chance of none other than 0 is not a plain distribution
+    private static IEnumerable<Change> ListEntry(RobCoLineReader line, string[] entry)
+    {
+        if (RobCoForms.Resolve(entry[0], line.Modlist) is not { } item || Strict(entry[1]) is not { } level || Strict(entry[2]) is not { } count || Strict(entry[3]) is not { } chanceNone)
+        {
+            return [];
+        }
+        return chanceNone == 0
+            ? [new DistributeItem(item, level, count)]
+            : [new FrameworkAction(RobCoLineReader.Framework, "addToLLs", string.Join('~', entry))];
+    }
+
+    private static IEnumerable<Change> ContainerEntry(RobCoLineReader line, string[] entry) =>
+        RobCoForms.Resolve(entry[0], line.Modlist) is { } item && Strict(entry[1]) is { } count ? [new DistributeItem(item, Count: count)] : [];
+
+    private static short? Strict(string text) => short.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) ? value : null;
+}

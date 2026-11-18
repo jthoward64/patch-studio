@@ -25,6 +25,9 @@ internal static class EditXml
         AddToFormList c => Element("addToFormList", edit.Target, ("item", c.Item.ToString())),
         AddBipedSlot c => Element("addBipedSlot", edit.Target, ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
         RemoveBipedSlot c => Element("removeBipedSlot", edit.Target, ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
+        AddToField c => Element("addToField", edit.Target, ("field", c.Field.ToString()), ("amount", c.Amount.ToString("R", CultureInfo.InvariantCulture))),
+        MultiplyField c => Element("multiplyField", edit.Target, ("field", c.Field.ToString()), ("factor", c.Factor.ToString("R", CultureInfo.InvariantCulture))),
+        FrameworkAction c => Element("frameworkAction", edit.Target, ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
     };
 
     /// <returns>Null when the element is no Edit this version knows, or is incomplete.</returns>
@@ -47,6 +50,14 @@ internal static class EditXml
         "addToFormList" when Form(e, "item") is { } item => new AddToFormList(item),
         "addBipedSlot" when Slot(e) is { } slot => new AddBipedSlot(slot),
         "removeBipedSlot" when Slot(e) is { } slot => new RemoveBipedSlot(slot),
+        "addToField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field)
+            && double.TryParse(Text(e, "amount"), NumberStyles.Float, CultureInfo.InvariantCulture, out var amount) =>
+            new AddToField(field, amount),
+        "multiplyField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field)
+            && double.TryParse(Text(e, "factor"), NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) =>
+            new MultiplyField(field, factor),
+        "frameworkAction" when Text(e, "framework") is { } framework && Text(e, "key") is { } key && Text(e, "value") is { } value =>
+            new FrameworkAction(framework, key, value),
         _ => null,
     };
 

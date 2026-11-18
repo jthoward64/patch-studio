@@ -1,0 +1,278 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.RobCo;
+
+/// <summary>RobCo Patcher's reading and matching as docs/rule-syntax/robco.md maps them from its source.</summary>
+public sealed class RobCoRulesTests
+{
+    private const string Root = "F4SE/Plugins/RobCo_Patcher";
+
+    private readonly Fallout4Mod _master = new(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+    private readonly Keyword _a;
+    private readonly Keyword _b;
+    private readonly TestModlist _modlist;
+
+    public RobCoRulesTests()
+    {
+        _a = _master.Keywords.AddNew("A");
+        _b = _master.Keywords.AddNew("B");
+        _modlist = new TestModlist(GameRelease.Fallout4, _master);
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = """
+            [Patcher]
+            iEnableArmorPatching=1
+            iEnableWeaponPatching=1
+            iEnableAmmoPatching=1
+            iEnableMiscPatching=1
+            iEnableRacePatching=1
+            iEnableNPCPatching=1
+            iEnableFormlistPatching=1
+            iEnableLeveledListPatching=1
+            """;
+    }
+
+    private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";
+
+    private IRuntimeLayer Layer() => BuiltPatchers.Open("robco", _modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+    private IReadOnlyList<Change> Changes(IMajorRecordGetter record) => [.. Layer().ExpandDeclared(_modlist.Context(record)).Select(e => e.Change)];
+
+    private static AddKeyword Adds(Keyword keyword) => new(new KeywordForm(keyword.FormKey));
+
+    [Fact]
+    public void FilesMustEndInIniAndAPluginNamedFileNeedsThatWholeName()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        _modlist.Files[$"{Root}/armor/a.ini.bak"] = $"filterByArmors={Pipe(vest)}:keywordsToAdd={Pipe(_a)}";
+        _modlist.Files[$"{Root}/armor/Fallout4.esm_extra.ini"] = $"filterByArmors={Pipe(vest)}:keywordsToAdd={Pipe(_a)}";
+        _modlist.Files[$"{Root}/armor/Missing.ESP.ini"] = $"filterByArmors={Pipe(vest)}:keywordsToAdd={Pipe(_b)}";
+
+        Changes(vest).ShouldBe([Adds(_b)]);
+    }
+
+    [Fact]
+    public void FilesApplyBreadthFirstInWineOrder()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        _modlist.Files[$"{Root}/armor/b.ini"] = $"filterByArmors={Pipe(vest)}:weight=2";
+        _modlist.Files[$"{Root}/armor/A.ini"] = $"filterByArmors={Pipe(vest)}:weight=1";
+        _modlist.Files[$"{Root}/armor/a/z.ini"] = $"filterByArmors={Pipe(vest)}:weight=3";
+        _modlist.Files[$"{Root}/armor/c.ini"] = $"filterByArmors={Pipe(vest)}:weightMult=10";
+
+        Changes(vest).ShouldBe([new SetField(RecordField.Weight, 3)]);
+    }
+
+    [Fact]
+    public void OnlyASlashStartsAComment()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"""
+            ;filterByArmors={Pipe(vest)}:keywordsToAdd={Pipe(_a)}
+             //filterByArmors={Pipe(vest)}:keywordsToAdd={Pipe(_b)}
+            //filterByArmors={Pipe(vest)}:weight=1
+            """;
+
+        // the leading ';' and the leading space hide the first key, so neither line names the vest: both match every armor
+        Changes(vest).ShouldBe([Adds(_a), Adds(_b)], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void AByteOrderMarkHidesTheFirstKeyOfTheFile()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        var coat = _master.Armors.AddNew("Coat");
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"﻿filterByArmors={Pipe(vest)}:keywordsToAdd={Pipe(_a)}";
+
+        Changes(coat).ShouldBe([Adds(_a)]);
+    }
+
+    [Fact]
+    public void ABlankListEntryCountsSoTheLineMatchesNothing()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"filterByKeywords= :keywordsToAdd={Pipe(_a)}";
+
+        Changes(vest).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AnAndListHoldsThroughTheKeywordsThatResolve()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        vest.Keywords = [_a.ToLink()];
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"filterByKeywords={Pipe(_a)},Missing.esp|800,Fallout4.esm|FFFFF:keywordsToAdd={Pipe(_b)}";
+
+        Changes(vest).ShouldBe([Adds(_b)]);
+    }
+
+    [Fact]
+    public void NumbersReadAsTheStandardLibraryReadsThemInTheFolderOrderOfActions()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        var coat = _master.Armors.AddNew("Coat");
+        var cape = _master.Armors.AddNew("Cape");
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"""
+            filterByArmors={Pipe(vest)}:damageResistMult=2:damageResist=10abc
+            filterByArmors={Pipe(coat)}:damageResist=70000:weight=-1.5e1
+            filterByArmors={Pipe(cape)}:damageResist=-5:damageResistToAdd=3
+            """;
+
+        Changes(vest).ShouldBe([new SetField(RecordField.ArmorRating, 20)]);
+        Changes(coat).ShouldBe([new SetField(RecordField.Weight, -15)]);
+        Changes(cape).ShouldBe([new SetField(RecordField.ArmorRating, 3)]);
+    }
+
+    [Fact]
+    public void ALightPluginsFormTakesTheLowTwelveBits()
+    {
+        var light = new Fallout4Mod(ModKey.FromFileName("Small.esl"), Fallout4Release.Fallout4);
+        var vest = light.Armors.AddNew("Vest");
+        var modlist = new TestModlist(GameRelease.Fallout4, _master, light);
+        foreach (var file in _modlist.Files)
+        {
+            modlist.Files[file.Key] = file.Value;
+        }
+        modlist.Files[$"{Root}/armor/a.ini"] = $"filterByArmors=Small.esl|FE{vest.FormKey.ID:X6}:keywordsToAdd={Pipe(_a)}";
+
+        BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(modlist.Context(vest)).Select(e => e.Change).ShouldBe([Adds(_a)]);
+    }
+
+    [Fact]
+    public void AmmoNeverReadsKeywordFiltersAndALineWithoutFiltersMatchesNoAmmo()
+    {
+        var round = _master.Ammunitions.AddNew("Round");
+        round.Keywords = [_a.ToLink()];
+        _modlist.Files[$"{Root}/ammo/a.ini"] = $"""
+            filterByKeywords={Pipe(_b)}:weight=1
+            keywordsToAdd={Pipe(_b)}
+            filterByWeightLessThan= :fullName=~Any~
+            """;
+
+        Changes(round).ShouldBe([new SetName("Any")]);
+    }
+
+    [Fact]
+    public void NamedWeaponsAmmoAndMiscBypassExclusions()
+    {
+        var gun = _master.Weapons.AddNew("Gun");
+        var round = _master.Ammunitions.AddNew("Round");
+        round.Name = "Round";
+        var junk = _master.MiscItems.AddNew("Junk");
+        gun.Keywords = [_a.ToLink()];
+        junk.Keywords = [_a.ToLink()];
+        _modlist.Files[$"{Root}/weapon/a.ini"] = $"filterByWeapons={Pipe(gun)}:filterByKeywordsExcluded={Pipe(_a)}:keywordsToAdd={Pipe(_b)}";
+        _modlist.Files[$"{Root}/ammo/a.ini"] = $"filterByAmmos={Pipe(round)}:filterByNameContainsExclude=round:keywordsToAdd={Pipe(_b)}";
+        _modlist.Files[$"{Root}/misc/a.ini"] = $"filterByMiscs={Pipe(junk)}:filterByKeywordsExcluded={Pipe(_a)}:keywordsToAdd={Pipe(_b)}";
+
+        Changes(gun).ShouldBe([Adds(_b)]);
+        Changes(round).ShouldBe([Adds(_b)]);
+        Changes(junk).ShouldBe([Adds(_b)]);
+    }
+
+    [Fact]
+    public void MiscWithoutFiltersMatchesNothingAndNoneIsAbsent()
+    {
+        var junk = _master.MiscItems.AddNew("Junk");
+        junk.Keywords = [_a.ToLink()];
+        _modlist.Files[$"{Root}/misc/a.ini"] = $"""
+            weight=4
+            filterByHasComponent=none:filterByKeywords={Pipe(_a)}:keywordsToAdd={Pipe(_b)}
+            """;
+
+        Changes(junk).ShouldBe([Adds(_b)]);
+    }
+
+    [Fact]
+    public void ScansSkipDeletedRecords()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        vest.IsDeleted = true;
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"keywordsToAdd={Pipe(_a)}";
+
+        Changes(vest).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ANumberRobCoCannotReadStopsEverythingAfterIt()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        var gun = _master.Weapons.AddNew("Gun");
+        _modlist.Files[$"{Root}/weapon/a.ini"] = $"""
+            filterByWeapons={Pipe(gun)}:keywordsToAdd={Pipe(_a)}
+            filterByWeapons={Pipe(gun)}:changeDamageTypes=Fallout4.esm|60A87=.
+            filterByWeapons={Pipe(gun)}:keywordsToAdd={Pipe(_b)}
+            """;
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"keywordsToAdd={Pipe(_a)}";
+
+        var layer = Layer();
+
+        layer.ExpandDeclared(_modlist.Context(gun)).Select(e => e.Change).ShouldBe([Adds(_a)]);
+        layer.ExpandDeclared(_modlist.Context(vest)).ShouldBeEmpty();
+        layer.Problems.ShouldContain(p => p.Contains("weapon/a.ini:2", StringComparison.Ordinal) && p.Contains("stops", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void WeaponNamesNeedTheKeysExactCaseAndNamesAreTrimmed()
+    {
+        var gun = _master.Weapons.AddNew("Gun");
+        var vest = _master.Armors.AddNew("Vest");
+        _modlist.Files[$"{Root}/weapon/a.ini"] = $"filterByWeapons={Pipe(gun)}:FullName=~Rifle~";
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"filterByArmors={Pipe(vest)}:FullName=~  Jacket ~";
+
+        Changes(gun).ShouldBeEmpty();
+        Changes(vest).ShouldBe([new SetName("Jacket")]);
+    }
+
+    [Fact]
+    public void RacesNpcsFormListsAndLeveledListsAreRead()
+    {
+        var human = _master.Races.AddNew("Human");
+        var settler = _master.Npcs.AddNew("Settler");
+        settler.Keywords = [_a.ToLink()];
+        var list = _master.FormLists.AddNew("List");
+        var loot = _master.LeveledItems.AddNew("Loot");
+        var gun = _master.Weapons.AddNew("Gun");
+        _modlist.Files[$"{Root}/race/a.ini"] = $"filterByRaces={Pipe(human)}:keywordsToAdd={Pipe(_b)}";
+        _modlist.Files[$"{Root}/npc/a.ini"] = $"filterByKeywords={Pipe(_a)}:keywordsToAdd={Pipe(_b)}:objectsToAdd={Pipe(gun)}=2";
+        _modlist.Files[$"{Root}/formList/a.ini"] = $"filterByFormLists={Pipe(list)}:formsToAdd={Pipe(gun)}";
+        _modlist.Files[$"{Root}/leveledList/a.ini"] = $"filterByLLs={Pipe(loot)}:addToLLs={Pipe(gun)}~5~1~0";
+
+        Changes(human).ShouldBe([Adds(_b)]);
+        Changes(settler).ShouldBe([Adds(_b), new DistributeItem(gun.FormKey, Count: 2)]);
+        Changes(list).ShouldBe([new AddToFormList(gun.FormKey)]);
+        Changes(loot).ShouldBe([new DistributeItem(gun.FormKey, 5, 1)]);
+    }
+
+    [Fact]
+    public void ARollOrAFilterLeftUndecidedAppliesToNothingAndSaysSo()
+    {
+        var human = _master.Races.AddNew("Human");
+        var settler = _master.Npcs.AddNew("Settler");
+        _modlist.Files[$"{Root}/race/a.ini"] = $"filterByRaces={Pipe(human)}:chance=50:keywordsToAdd={Pipe(_b)}";
+        _modlist.Files[$"{Root}/npc/a.ini"] = $"filterByKeywords={Pipe(_a)}:keywordsToAdd={Pipe(_b)}";
+
+        var layer = Layer();
+
+        layer.ExpandDeclared(_modlist.Context(human)).ShouldBeEmpty();
+        layer.ExpandDeclared(_modlist.Context(settler)).ShouldBeEmpty();
+        layer.Problems.ShouldContain(p => p.Contains("raceKeyword", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ASwitchedOffFolderIsNotRead()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableArmorPatching=0\n";
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"keywordsToAdd={Pipe(_a)}";
+
+        Changes(vest).ShouldBeEmpty();
+    }
+}

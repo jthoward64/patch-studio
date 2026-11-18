@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
+
+namespace PatchStudio.Patchers.RobCo.Folders;
+
+/// <summary>object_races.cpp: one scan by names and keywords, then exclusions and a chance roll.</summary>
+internal sealed class Race : RobCoFolder
+{
+    private static readonly string[] Positive = ["filterByRaces", "filterByKeywords", "filterByKeywordsOr"];
+
+    public override string Name => "race";
+
+    public override string Switch => "iEnableRacePatching";
+
+    public override IReadOnlyList<string> RecordTypes { get; } = ["Race"];
+
+    public override IEnumerable<Rule> Read(RobCoLineReader line)
+    {
+        var positive = new[] { line.Listed("filterByRaces") ? line.Named("filterByRaces") : null, line.KeywordGroup("filterByKeywords", "filterByKeywordsOr") };
+        var everything = !Positive.Any(line.Listed);
+        var filter = line.Scan(RecordTypes, positive, everything, [line.AnyKeyword("filterByKeywordsExcluded"), line.Named("filterByRacesExcluded")]);
+        return One(RobCoLineReader.All(filter, Roll(line.Text)),
+        [
+            .. line.UnmodelledActions("changeAVIFS"),
+            .. line.AddKeywords("keywordsToAdd"),
+            .. line.RemoveKeywords("keywordsToRemove"),
+            .. line.UnmodelledActions("spellsToAdd"),
+        ]);
+    }
+
+    /// <summary>The <c>chance</c> roll, <c>rand 1..100 &gt; chance</c> dropping the record; null without one.</summary>
+    public static RuleFilter? Roll(RobCoText text) => text.Squeezed("chance") is { } chance && CNumbers.Stoi(chance).Value is { } percent ? new Chance(percent) : null;
+}

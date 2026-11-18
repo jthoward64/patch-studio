@@ -27,3 +27,10 @@ public sealed record DefinedIn(string Plugin, TextCase Case) : RuleFilter
     /// <inheritdoc/>
     public override bool? Matches(IRecordContext record, IModlistContext modlist) => AsciiText.Equal(record.FormKey.ModKey.FileName.String, Plugin, Case);
 }
+
+/// <summary>The winning record is marked deleted.</summary>
+public sealed record IsDeleted : RuleFilter
+{
+    /// <inheritdoc/>
+    public override bool? Matches(IRecordContext record, IModlistContext modlist) => record.Record.IsDeleted;
+}

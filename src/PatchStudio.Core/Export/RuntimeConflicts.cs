@@ -79,6 +79,8 @@ public static class RuntimeConflicts
             RemoveKeyword remove => new KeywordAspect(remove.Keyword),
             SetName or AddNameTag => new NameAspect(),
             SetField set => new FieldAspect(set.Field),
+            AddToField add => new FieldAspect(add.Field),
+            MultiplyField multiply => new FieldAspect(multiply.Field),
             AddBipedSlot add => new SlotAspect(add.Slot),
             RemoveBipedSlot remove => new SlotAspect(remove.Slot),
             _ => null,
@@ -123,7 +125,13 @@ public static class RuntimeConflicts
     {
         public override object? In(EffectiveRecord record) => record.Fields.TryGetValue(Field, out var value) ? value : null;
 
-        public override bool Touches(Edit edit) => edit.Change is SetField set && set.Field == Field;
+        public override bool Touches(Edit edit) => edit.Change switch
+        {
+            SetField set => set.Field == Field,
+            AddToField add => add.Field == Field,
+            MultiplyField multiply => multiply.Field == Field,
+            _ => false,
+        };
 
         public override string Describe(IModlistContext modlist) => Field.ToString();
     }

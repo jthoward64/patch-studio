@@ -2,37 +2,44 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.RobCo;
 
-/// <summary>What RobCo Patcher's installed item lines do to a record: keywords, name, fields and biped slots.</summary>
+/// <summary>What RobCo Patcher's installed rules do to a record, folder by folder and line by line as it applies them.</summary>
 public sealed class RobCoRuntimeLayer : IRuntimeLayer
 {
-    private readonly RobCoConfig _config;
+    private readonly RobCoRules _rules;
+    private readonly IModlistContext _modlist;
 
-    internal RobCoRuntimeLayer(RobCoConfig config)
+    internal RobCoRuntimeLayer(RobCoRules rules, IModlistContext modlist)
     {
-        _config = config;
-        Info = new("RobCo Patcher", RuleLayerChanges.Of(config.ChangesSlots), new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"), "Changes RobCo Patcher makes from the item INI files installed");
+        _rules = rules;
+        _modlist = modlist;
+        var slots = rules.ByFolder.SelectMany(f => f.Rules).SelectMany(r => r.Changes).Any(c => c is AddBipedSlot or RemoveBipedSlot);
+        Info = new(
+            "RobCo Patcher",
+            new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList) },
+            new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"),
+            "Changes RobCo Patcher makes from the INI files installed");
     }
 
     public RuntimeLayerInfo Info { get; }
 
-    public IReadOnlyList<string> Problems => _config.Problems;
+    public IReadOnlyList<string> Problems => _rules.Problems;
 
-    // each line applies at once, so a keyword one line adds counts for the lines after it
+    // each line applies to every record before the next, so a keyword one line adds counts for the lines after it
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
     {
-        if (RobCoFormat.Of(record.RecordType) is not { } type || !RobCoFormat.Evaluated(type))
+        var run = new RuleRun(record, _modlist);
+        foreach (var (folder, rules) in _rules.ByFolder.Where(f => f.Folder.RecordTypes.Contains(record.RecordType)))
         {
-            return [];
+            foreach (var rule in rules)
+            {
+                run.Apply(rule);
+            }
         }
-        var outcome = new RuleLineOutcome(record);
-        foreach (var line in _config.Lines(type.Folder).Where(l => l.Matches(record.FormKey, outcome.Has)))
-        {
-            outcome.Apply(line.Source, line.Add, line.Remove, line.Name, line.Fields, line.SlotsAdd, line.SlotsRemove);
-        }
-        return [.. outcome.Edits()];
+        return [.. run.Edits()];
     }
 }

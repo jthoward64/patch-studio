@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
+
+namespace PatchStudio.Patchers.RobCo.Folders;
+
+/// <summary>object_weapons.cpp: named weapons are patched outright, then the rest scanned unless only names are given.</summary>
+internal sealed class Weapon : RobCoFolder
+{
+    public override string Name => "weapon";
+
+    public override string Switch => "iEnableWeaponPatching";
+
+    public override IReadOnlyList<string> RecordTypes { get; } = ["Weapon"];
+
+    public override bool Aborts(RobCoText text) => BadNumbers(text, "changeDamageTypes", FormNumbers) || BadNumbers(text, "damageTypesToChange", FormNumbers);
+
+    public override IEnumerable<Rule> Read(RobCoLineReader line)
+    {
+        var text = line.Text;
+        var weaponList = text.Value("filterByHasAmmoFromWeaponList") is not null;
+        var others = line.Listed("filterByAmmos") || line.Listed("filterByKeywords") || line.Listed("filterByKeywordsOr") || weaponList;
+        var scan = line.Listed("filterByWeapons") && !others
+            ? null
+            : line.Scan(
+                RecordTypes,
+                [
+                    line.Listed("filterByAmmos") ? line.UnmodelledFilter("filterByAmmos") : null,
+                    line.KeywordGroup("filterByKeywords", "filterByKeywordsOr"),
+                    line.UnmodelledFilter("filterByHasAmmoFromWeaponList"),
+                ],
+                !line.Listed("filterByWeapons") && !others,
+                [line.AnyKeyword("filterByKeywordsExcluded"), line.Named("filterByWeaponsExcluded"), line.UnmodelledFilter("filterByFlagsExcluded")]);
+        return One(line.NamedOrScan(RecordTypes, "filterByWeapons", scan),
+        [
+            .. line.UnmodelledActions("minRange", "maxRange"),
+            .. line.Set("attackDamage", RecordField.Damage, CNumbers.Stod, (0, ushort.MaxValue)),
+            .. line.Add("attackDamageToAdd", RecordField.Damage, CNumbers.Stod),
+            .. line.Multiply("attackDamageMult", RecordField.Damage, CNumbers.Stod),
+            .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
+            .. line.Set("value", RecordField.Value, CNumbers.Stod, (0, uint.MaxValue)),
+            .. line.UnmodelledActions(
+                "attackActionPointCost", "weaponHitType", "soundLevel", "bashDamage", "coneIronSightsMultiplier", "recoilDiminishSpringForce",
+                "recoilPerShotMin", "recoilPerShotMax", "outOfRangeDamageMult", "attachParentSlotKeywordsToAdd", "attachParentSlotKeywordsToRemove"),
+            .. line.AddKeywords("keywordsToAdd"),
+            .. line.RemoveKeywords("keywordsToRemove"),
+            .. line.UnmodelledActions("setNewAmmo", "setNewAmmoList", "aimModel", "changeDamageTypes", "damageTypesToChange", "damageTypesToRemove"),
+            .. line.Name(caseSensitive: true),
+            .. line.UnmodelledActions("overrideProjectile", "instanceNamingRule"),
+        ]);
+    }
+}

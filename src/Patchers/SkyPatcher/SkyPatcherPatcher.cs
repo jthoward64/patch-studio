@@ -16,13 +16,13 @@ public sealed class SkyPatcherPatcher : IPatcher
 
     public PatcherManifest Manifest { get; } = new("skypatcher", "SkyPatcher", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log) =>
+    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
         modlist.Release.ToCategory() == GameCategory.Skyrim
-            ? new PatcherSession(
+            ? PatcherOpening.Opened(new PatcherSession(
                 [],
                 writers: [new RuleLineWriter(Writer, SkyPatcherFormat.Format, modlist)],
-                runtimeLayers: [Layer(SkyPatcherRules.Read(modlist), modlist)])
-            : null;
+                runtimeLayers: [Layer(SkyPatcherRules.Read(modlist), modlist)]))
+            : Openings.OnlyFor(GameCategory.Skyrim);
 
     private static FolderRuleLayer Layer(SkyPatcherRules rules, IModlistContext modlist) => new(
         [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, modlist, slots => new(

@@ -11,7 +11,7 @@ public sealed class TestPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("test", "Test", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log) => new Session();
+    public PatcherOpening Open(IModlistContext modlist, ILogger log) => PatcherOpening.Opened(new Session());
 
     private sealed class Session : IPatcherSession
     {

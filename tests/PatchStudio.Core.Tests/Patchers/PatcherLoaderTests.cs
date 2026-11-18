@@ -23,7 +23,7 @@ public sealed class PatcherLoaderTests
         patcher.Manifest.Id.ShouldBe("test");
         AssemblyLoadContext.GetLoadContext(patcher.GetType().Assembly).ShouldNotBe(AssemblyLoadContext.Default);
         patcher.Manifest.Name.ShouldBe("Test");
-        patcher.Open(null!, NullLogger.Instance).ShouldNotBeNull().Traits.ShouldHaveSingleItem().Info.Name.ShouldBe("tag");
+        patcher.Open(null!, NullLogger.Instance).Session.ShouldNotBeNull().Traits.ShouldHaveSingleItem().Info.Name.ShouldBe("tag");
     }
 
     [Fact]

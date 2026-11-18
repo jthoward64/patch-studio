@@ -16,13 +16,13 @@ public sealed class RobCoPatcher : IPatcher
 
     public PatcherManifest Manifest { get; } = new("robco", "RobCo Patcher", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log) =>
+    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
         modlist.Release.ToCategory() == GameCategory.Fallout4
-            ? new PatcherSession(
+            ? PatcherOpening.Opened(new PatcherSession(
                 [],
                 writers: [new RuleLineWriter(Writer, RobCoFormat.Format, modlist)],
-                runtimeLayers: [Layer(RobCoRules.Read(modlist), modlist)])
-            : null;
+                runtimeLayers: [Layer(RobCoRules.Read(modlist), modlist)]))
+            : Openings.OnlyFor(GameCategory.Fallout4);
 
     private static FolderRuleLayer Layer(RobCoRules rules, IModlistContext modlist) => new(
         [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, modlist, slots => new(

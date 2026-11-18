@@ -16,22 +16,22 @@ public sealed class InventoryInjectorPatcher : IPatcher
 
     public PatcherManifest Manifest { get; } = new("inventoryinjector", "InventoryInjector", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log)
+    public PatcherOpening Open(IModlistContext modlist, ILogger log)
     {
         if (modlist.Release.ToCategory() != GameCategory.Skyrim)
         {
-            return null;
+            return Openings.OnlyFor(GameCategory.Skyrim);
         }
         string[] missing = [.. modlist.IsActive(SkyUI) ? [] : new[] { "SkyUI" }, .. modlist.FileExists("SKSE/Plugins/InventoryInjector.dll") ? [] : new[] { "Inventory Injector" }];
         if (missing.Length > 0 && !modlist.OffersMissing)
         {
-            return null;
+            return Openings.Needs(missing);
         }
         // other mods ship the rules, so tagging items for them is worth doing without the framework; there is no menu to preview
         var files = RuleFiles.Load(modlist);
-        var traits = RuleTraits.Build(files.Rules, modlist, missing.Length > 0 ? string.Join(" and ", missing) : null);
-        return missing.Length == 0 ? new PatcherSession(traits, previews: [new InjectorPreview(modlist, files)])
-            : traits.Count > 0 ? new PatcherSession(traits)
-            : null;
+        var traits = RuleTraits.Build(files.Rules, modlist, missing.Length > 0 ? Openings.Listed(missing) : null);
+        return missing.Length == 0 ? PatcherOpening.Opened(new PatcherSession(traits, previews: [new InjectorPreview(modlist, files)]))
+            : traits.Count > 0 ? PatcherOpening.Opened(new PatcherSession(traits))
+            : Openings.Needs(missing);
     }
 }

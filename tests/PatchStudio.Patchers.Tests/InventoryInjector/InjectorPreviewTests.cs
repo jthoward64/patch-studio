@@ -110,12 +110,12 @@ public sealed class InjectorPreviewTests
     }
 
     [Fact]
-    public void OpensOnlyWithTheDllAndSkyUI()
+    public void OpensOnlyWithTheDllAndSkyUISayingWhichIsMissing()
     {
-        BuiltPatchers.Get("inventoryinjector").Open(new TestModlist(GameRelease.SkyrimSE, _skyui, _first), NullLogger.Instance).ShouldBeNull();
+        BuiltPatchers.Get("inventoryinjector").Open(new TestModlist(GameRelease.SkyrimSE, _skyui, _first), NullLogger.Instance).Reason.ShouldBe("Needs Inventory Injector");
         var withoutSkyUI = new TestModlist(GameRelease.SkyrimSE, _first);
         withoutSkyUI.Files["SKSE/Plugins/InventoryInjector.dll"] = "";
-        BuiltPatchers.Get("inventoryinjector").Open(withoutSkyUI, NullLogger.Instance).ShouldBeNull();
+        BuiltPatchers.Get("inventoryinjector").Open(withoutSkyUI, NullLogger.Instance).Reason.ShouldBe("Needs SkyUI");
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public sealed class InjectorPreviewTests
     {
         _first.Keywords.AddNew("ClothingCirclet");
         var modlist = new TestModlist(GameRelease.SkyrimSE, _first) { OffersMissing = true };
-        BuiltPatchers.Get("inventoryinjector").Open(modlist, NullLogger.Instance).ShouldBeNull();
+        BuiltPatchers.Get("inventoryinjector").Open(modlist, NullLogger.Instance).Reason.ShouldBe("Needs SkyUI and Inventory Injector");
         modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = /*lang=json*/ """
             { "rules": [ { "match": { "formType": "Armor", "keywords": "ClothingCirclet" }, "assign": { "subTypeDisplay": "Circlet" } } ] }
             """;
@@ -133,7 +133,7 @@ public sealed class InjectorPreviewTests
         session.Traits.ShouldHaveSingleItem().Info.Missing.ShouldBe("SkyUI and Inventory Injector");
         session.Previews.ShouldBeEmpty();
         modlist.OffersMissing = false;
-        BuiltPatchers.Get("inventoryinjector").Open(modlist, NullLogger.Instance).ShouldBeNull();
+        BuiltPatchers.Get("inventoryinjector").Open(modlist, NullLogger.Instance).Reason.ShouldBe("Needs SkyUI and Inventory Injector");
     }
 
     private static EffectiveContext Effective(TestModlist modlist, IRecordContext record, IEnumerable<IFormLinkGetter<IKeywordGetter>>? keywords) =>

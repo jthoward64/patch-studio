@@ -31,5 +31,5 @@ public sealed class FakePatcher(
 
     public IReadOnlyList<IRecordPreview> Previews => previews ?? [];
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log) => this;
+    public PatcherOpening Open(IModlistContext modlist, ILogger log) => PatcherOpening.Opened(this);
 }

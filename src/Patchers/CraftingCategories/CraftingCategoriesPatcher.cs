@@ -16,13 +16,18 @@ public sealed class CraftingCategoriesPatcher : IPatcher
 
     public PatcherManifest Manifest { get; } = new("craftingcategories", "CraftingCategories", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log)
+    public PatcherOpening Open(IModlistContext modlist, ILogger log)
     {
-        if (modlist.Release.ToCategory() != GameCategory.Skyrim || !modlist.IsActive(SkyUI) || !modlist.FileExists("SKSE/Plugins/CraftingCategories.dll"))
+        if (modlist.Release.ToCategory() != GameCategory.Skyrim)
         {
-            return null;
+            return Openings.OnlyFor(GameCategory.Skyrim);
+        }
+        string[] missing = [.. modlist.IsActive(SkyUI) ? [] : new[] { "SkyUI" }, .. modlist.FileExists("SKSE/Plugins/CraftingCategories.dll") ? [] : new[] { "Crafting Categories" }];
+        if (missing.Length > 0)
+        {
+            return Openings.Needs(missing);
         }
         var (manager, problems) = CategoryFiles.Load(modlist);
-        return new PatcherSession([], previews: [new CraftingPreview(modlist, manager, problems)]);
+        return PatcherOpening.Opened(new PatcherSession([], previews: [new CraftingPreview(modlist, manager, problems)]));
     }
 }

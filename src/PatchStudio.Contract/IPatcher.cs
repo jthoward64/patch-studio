@@ -14,6 +14,6 @@ public interface IPatcher
     /// <summary>What the patcher offers for one modlist.</summary>
     /// <param name="modlist">The modlist.</param>
     /// <param name="log">Where the patcher logs, under its own category.</param>
-    /// <returns>Null when the patcher does not apply: another game, or the mod it targets is not loaded.</returns>
-    IPatcherSession? Open(IModlistContext modlist, ILogger log);
+    /// <returns>Its session, or why it does not apply: another game, or the mod it targets is not loaded.</returns>
+    PatcherOpening Open(IModlistContext modlist, ILogger log);
 }

@@ -15,10 +15,13 @@ public sealed class PatcherSessions
 
     private readonly IReadOnlySet<string> _quiet;
 
-    private PatcherSessions(IReadOnlyList<(PatcherManifest Patcher, IPatcherSession Session)> sessions, IReadOnlyList<SessionFailure> failures, IReadOnlySet<string> quiet)
+    private PatcherSessions(
+        IReadOnlyList<(PatcherManifest Patcher, IPatcherSession Session)> sessions, IReadOnlyList<SessionFailure> failures, IReadOnlyList<(PatcherManifest Patcher, string Reason)> closed,
+        IReadOnlySet<string> quiet)
     {
         Sessions = sessions;
         Failures = failures;
+        Closed = closed;
         _quiet = quiet;
         _layouts = new(() =>
         [
@@ -45,6 +48,9 @@ public sealed class PatcherSessions
     /// <summary>Patchers whose session threw while opening.</summary>
     public IReadOnlyList<SessionFailure> Failures { get; }
 
+    /// <summary>Patchers that do not apply to the modlist, with why.</summary>
+    public IReadOnlyList<(PatcherManifest Patcher, string Reason)> Closed { get; }
+
     public IEnumerable<SessionTrait> Traits => _traits.Values;
 
     /// <summary>How each patcher lays out its Traits; a patcher whose layout throws is left out.</summary>
@@ -69,22 +75,27 @@ public sealed class PatcherSessions
     {
         var sessions = new List<(PatcherManifest, IPatcherSession)>();
         var failures = new List<SessionFailure>();
+        var closed = new List<(PatcherManifest, string)>();
         List<IPatcher> all = [.. patchers];
         // a partition each, so one slow patcher holds up no other
-        foreach (var (patcher, session, error) in all.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Clamp(all.Count, 1, 512)).Select(Opened))
+        foreach (var (patcher, opening, error) in all.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Clamp(all.Count, 1, 512)).Select(Opened))
         {
-            if (error is not null)
+            if (error is not null || opening is null)
             {
-                failures.Add(new SessionFailure(patcher.Manifest, error));
+                failures.Add(new SessionFailure(patcher.Manifest, error ?? new InvalidOperationException("Open returned null")));
             }
-            else if (session?.Session is { } opened)
+            else if (opening.Session is { } opened)
             {
                 sessions.Add((patcher.Manifest, opened));
             }
+            else
+            {
+                closed.Add((patcher.Manifest, opening.Reason!));
+            }
         }
-        return new PatcherSessions(sessions, failures, quiet ?? new HashSet<string>());
+        return new PatcherSessions(sessions, failures, closed, quiet ?? new HashSet<string>());
 
-        (IPatcher, Box?, Exception?) Opened(IPatcher patcher) => (patcher, Untrusted.Try(() => new Box(patcher.Open(modlist, Log.For("Patchers." + patcher.Manifest.Id))), out var error), error);
+        (IPatcher, PatcherOpening?, Exception?) Opened(IPatcher patcher) => (patcher, Untrusted.Try(() => patcher.Open(modlist, Log.For("Patchers." + patcher.Manifest.Id)), out var error), error);
     }
 
     public SessionTrait? FindTrait(string qualifiedName) => _traits.GetValueOrDefault(qualifiedName);
@@ -121,5 +132,4 @@ public sealed class PatcherSessions
         }
     }
 
-    private sealed record Box(IPatcherSession? Session);
 }

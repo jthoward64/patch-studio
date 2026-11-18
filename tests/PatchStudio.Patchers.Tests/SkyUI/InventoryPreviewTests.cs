@@ -81,7 +81,7 @@ public sealed class InventoryPreviewTests
 
     [Fact]
     public void OpensOnlyWhenSkyUIIsLoaded() =>
-        BuiltPatchers.Get("skyui").Open(new TestModlist(GameRelease.SkyrimSE, _items), NullLogger.Instance).ShouldBeNull();
+        BuiltPatchers.Get("skyui").Open(new TestModlist(GameRelease.SkyrimSE, _items), NullLogger.Instance).Reason.ShouldBe("Needs SkyUI");
 
     private static EffectiveContext Effective(TestModlist modlist, IRecordContext record, IEnumerable<IFormLinkGetter<IKeywordGetter>> keywords) =>
         EffectiveWith.Keywords(record, modlist, keywords.Select(k => new KeywordForm(k.FormKey)));

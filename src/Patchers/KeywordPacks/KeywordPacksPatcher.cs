@@ -13,7 +13,7 @@ public sealed class KeywordPacksPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("packs", "Keyword packs", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log)
+    public PatcherOpening Open(IModlistContext modlist, ILogger log)
     {
         var families = modlist.Release.ToCategory() switch
         {
@@ -23,13 +23,13 @@ public sealed class KeywordPacksPatcher : IPatcher
         };
         if (families is null)
         {
-            return null;
+            return Openings.OnlyFor(GameCategory.Skyrim, GameCategory.Fallout4);
         }
         IReadOnlyList<ITrait> keywords = KeywordTraits.Build(modlist, families, _ => true);
         if (modlist.Release.ToCategory() != GameCategory.Fallout4)
         {
-            return new PatcherSession(keywords);
+            return PatcherOpening.Opened(new PatcherSession(keywords));
         }
-        return new PatcherSession([.. keywords, .. EcoEntryPoint.For(modlist) is { } eco ? [eco] : Array.Empty<ITrait>(), .. new EcoAmmoFramework(modlist).Conversions()]);
+        return PatcherOpening.Opened(new PatcherSession([.. keywords, .. EcoEntryPoint.For(modlist) is { } eco ? [eco] : Array.Empty<ITrait>(), .. new EcoAmmoFramework(modlist).Conversions()]));
     }
 }

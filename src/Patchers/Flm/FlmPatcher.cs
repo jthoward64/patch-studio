@@ -13,6 +13,6 @@ public sealed class FlmPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("flm", "FormList Manipulator", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log) =>
-        modlist.Release.ToCategory() == GameCategory.Skyrim ? new PatcherSession([], writers: [new FlmWriter()], runtimeLayers: [new FlmRuntimeLayer(FlmConfig.Read(modlist), modlist)]) : null;
+    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
+        modlist.Release.ToCategory() == GameCategory.Skyrim ? PatcherOpening.Opened(new PatcherSession([], writers: [new FlmWriter()], runtimeLayers: [new FlmRuntimeLayer(FlmConfig.Read(modlist), modlist)])) : Openings.OnlyFor(GameCategory.Skyrim);
 }

@@ -15,7 +15,7 @@ public sealed class VanillaPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("vanilla", "Vanilla", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log)
+    public PatcherOpening Open(IModlistContext modlist, ILogger log)
     {
         var (families, advanced) = modlist.Release.ToCategory() switch
         {
@@ -25,15 +25,15 @@ public sealed class VanillaPatcher : IPatcher
         };
         if (families is null || advanced is null)
         {
-            return null;
+            return Openings.OnlyFor(GameCategory.Skyrim, GameCategory.Fallout4);
         }
         var masters = BaseMasters(modlist);
         var traits = KeywordTraits.Build(modlist, families, masters.Contains);
         IReadOnlyList<ITrait> all = [.. traits, .. CraftedAt(modlist)];
-        return new PatcherSession(
+        return PatcherOpening.Opened(new PatcherSession(
             all,
             [modlist.Release.ToCategory() == GameCategory.Skyrim ? new SkyrimSuggestions(traits) : new Fallout4Suggestions(traits)],
-            layout: KeywordLayout.Build(all, WarnOn, advanced));
+            layout: KeywordLayout.Build(all, WarnOn, advanced)));
     }
 
     // a recipe moves to any workbench the load order's recipes are crafted at, a mod's included

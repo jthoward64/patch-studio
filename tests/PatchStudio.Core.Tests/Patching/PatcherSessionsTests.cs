@@ -11,7 +11,7 @@ namespace PatchStudio.Core.Tests.Patching;
 public sealed class PatcherSessionsTests
 {
     [Fact]
-    public void PatchersOpenTogetherAndTheirSessionsKeepTheirOrder()
+    public void PatchersOpenTogetherAndTheirSessionsKeepTheirOrderWithThoseThatDoNotApplySayingWhy()
     {
         using var others = new CountdownEvent(4);
         var firstSawOthers = false;
@@ -23,6 +23,7 @@ public sealed class PatcherSessionsTests
             new Opening(new FakePatcher("p3", []), () => throw new InvalidOperationException("broken")),
             new Opening(new FakePatcher("p4", []), () => others.Signal()),
             new Opening(new FakePatcher("p5", []), () => others.Signal()),
+            new Declining("p6", "Needs SkyUI"),
         ];
 
         var sessions = PatcherSessions.Open(patchers, null!);
@@ -30,6 +31,7 @@ public sealed class PatcherSessionsTests
         firstSawOthers.ShouldBeTrue("the first patcher to be opening while the later ones open");
         sessions.Sessions.Select(s => s.Patcher.Id).ShouldBe(["p0", "p1", "p2", "p4", "p5"]);
         sessions.Failures.ShouldHaveSingleItem().Patcher.Id.ShouldBe("p3");
+        sessions.Closed.Select(c => (c.Patcher.Id, c.Reason)).ShouldBe([("p6", "Needs SkyUI")]);
     }
 
     // runs its action as it opens, then opens the patcher it wraps
@@ -37,10 +39,17 @@ public sealed class PatcherSessionsTests
     {
         public PatcherManifest Manifest => patcher.Manifest;
 
-        public IPatcherSession? Open(IModlistContext modlist, ILogger log)
+        public PatcherOpening Open(IModlistContext modlist, ILogger log)
         {
             opening();
             return patcher.Open(modlist, log);
         }
+    }
+
+    private sealed class Declining(string id, string reason) : IPatcher
+    {
+        public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
+
+        public PatcherOpening Open(IModlistContext modlist, ILogger log) => PatcherOpening.NotOpened(reason);
     }
 }

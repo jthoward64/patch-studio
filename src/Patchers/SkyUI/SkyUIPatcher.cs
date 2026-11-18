@@ -16,8 +16,8 @@ public sealed class SkyUIPatcher : IPatcher
 
     public PatcherManifest Manifest { get; } = new("skyui", "SkyUI", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log) =>
-        modlist.Release.ToCategory() == GameCategory.Skyrim && modlist.IsActive(Plugin)
-            ? new PatcherSession([], previews: [new InventoryPreview()])
-            : null;
+    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
+        modlist.Release.ToCategory() != GameCategory.Skyrim ? Openings.OnlyFor(GameCategory.Skyrim)
+        : modlist.IsActive(Plugin) ? PatcherOpening.Opened(new PatcherSession([], previews: [new InventoryPreview()]))
+        : Openings.Needs("SkyUI");
 }

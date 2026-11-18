@@ -15,15 +15,15 @@ public sealed class OutfitKeywordsPatcher : IPatcher
 
     public PatcherManifest Manifest { get; } = new("outfit", "Outfit keywords", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log)
+    public PatcherOpening Open(IModlistContext modlist, ILogger log)
     {
         if (modlist.Release.ToCategory() != GameCategory.Skyrim)
         {
-            return null;
+            return Openings.OnlyFor(GameCategory.Skyrim);
         }
         var catalog = Catalog.Value;
         var keywords = OutfitKeyword.Resolve(catalog, modlist, Manifest.Id);
-        return new PatcherSession(
+        return PatcherOpening.Opened(new PatcherSession(
             OutfitTraits.Build(catalog, keywords, modlist),
             [
                 new SuggestRecipe(new Suggestions(catalog, keywords, modlist)),
@@ -34,6 +34,6 @@ public sealed class OutfitKeywordsPatcher : IPatcher
                         CoverageRules.All,
                         id => keywords.TryGetValue(id, out var k) && k.Form is not null ? k.Trait : null)]
                     : Array.Empty<IRecipe>(),
-            ]);
+            ]));
     }
 }

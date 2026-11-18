@@ -45,7 +45,7 @@ public sealed class SakrPatcherTests
         var top = armors.Armors.AddNew("Top");
         var modlist = new TestModlist(GameRelease.Fallout4, armors);
 
-        BuiltPatchers.Get("sakr").Open(modlist, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance).ShouldBeNull();
+        BuiltPatchers.Get("sakr").Open(modlist, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance).Reason.ShouldBe("Needs Skimpy Armor Keyword Resource");
         modlist.OffersMissing = true;
         var bikini = BuiltPatchers.Open("sakr", modlist).Traits.Single(t => t.Info.Name == "sakr_kwd_braBikini");
 

@@ -24,5 +24,5 @@ public static class BuiltPatchers
 
     public static IPatcher Get(string id) => All.Single(p => p.Manifest.Id == id);
 
-    public static IPatcherSession Open(string id, IModlistContext modlist) => Get(id).Open(modlist, NullLogger.Instance).ShouldNotBeNull();
+    public static IPatcherSession Open(string id, IModlistContext modlist) => Get(id).Open(modlist, NullLogger.Instance).Session.ShouldNotBeNull();
 }

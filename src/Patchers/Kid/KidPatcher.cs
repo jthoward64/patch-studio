@@ -13,8 +13,8 @@ public sealed class KidPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("kid", "Keyword Item Distributor (KID)", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log) =>
+    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
         modlist.Release.ToCategory() == GameCategory.Skyrim
-            ? new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: [new KidRuntimeLayer(modlist, KidRules.Read(modlist))])
-            : null;
+            ? PatcherOpening.Opened(new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: [new KidRuntimeLayer(modlist, KidRules.Read(modlist))]))
+            : Openings.OnlyFor(GameCategory.Skyrim);
 }

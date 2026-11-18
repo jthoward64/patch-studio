@@ -13,6 +13,6 @@ public sealed class SpidPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("spid", "Spell Perk Item Distributor", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist, ILogger log) =>
-        modlist.Release.ToCategory() == GameCategory.Skyrim ? new PatcherSession([], writers: [new SpidWriter(modlist)], runtimeLayers: [new SpidRuntimeLayer(SpidConfig.Read(modlist), modlist)]) : null;
+    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
+        modlist.Release.ToCategory() == GameCategory.Skyrim ? PatcherOpening.Opened(new PatcherSession([], writers: [new SpidWriter(modlist)], runtimeLayers: [new SpidRuntimeLayer(SpidConfig.Read(modlist), modlist)])) : Openings.OnlyFor(GameCategory.Skyrim);
 }

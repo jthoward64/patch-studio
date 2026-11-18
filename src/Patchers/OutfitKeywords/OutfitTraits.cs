@@ -10,7 +10,7 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 internal static class OutfitTraits
 {
 
-    /// <summary>A Trait per loaded keyword of the groups this patcher owns; opposites exclude each other.</summary>
+    /// <summary>A Trait per keyword of the groups this patcher owns that the load order has, or every one when it offers missing mods'; opposites exclude each other.</summary>
     public static IReadOnlyList<ITrait> Build(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist)
     {
         var opposite = new Dictionary<string, (string Group, string Other)>(StringComparer.Ordinal);
@@ -22,16 +22,21 @@ internal static class OutfitTraits
         var prefixes = catalog.Groups.ToDictionary(g => g.Name, g => SharedPrefix(g.Keywords.Select(k => k.EditorId)));
         return
         [
-            .. keywords.Values.Where(k => k.Owned && k.Form is not null).Select(k =>
-            {
-                var (group, other) = opposite.GetValueOrDefault(k.EditorId);
-                FormKey[] others = other is not null && keywords.TryGetValue(other, out var o) && o.Form is { } form ? [form] : [];
-                return new KeywordTrait(
-                    new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), GroupNames.Of(k.Group.Name), group, Group: GroupNames.ShortOf(k.Group.Name)),
-                    k.Form!.Value,
-                    ItemTypes.Armor,
-                    others);
-            }),
+            .. keywords.Values.Where(k => k.Owned).Select(k => (Keyword: k, Offered: CatalogKeywords.Offered(modlist, k.Form, k.Catalogued, k.EditorId)))
+                .Where(k => k.Offered is not null).Select(o =>
+                {
+                    var k = o.Keyword;
+                    var (group, other) = opposite.GetValueOrDefault(k.EditorId);
+                    FormKey[] others = other is not null && keywords.TryGetValue(other, out var x) && x.Form is { } form ? [form] : [];
+                    // a keyword no plugin defines but its framework's is missing only when that plugin is
+                    var missing = k.Form is null && !modlist.IsActive(k.Plugin) ? k.Plugin.FileName.String : null;
+                    return new KeywordTrait(
+                        new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), GroupNames.Of(k.Group.Name), group,
+                            Group: GroupNames.ShortOf(k.Group.Name), Missing: missing),
+                        o.Offered!,
+                        ItemTypes.Armor,
+                        others);
+                }),
         ];
     }
 

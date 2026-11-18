@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Kit;
 
@@ -33,7 +34,7 @@ public static class KeywordTraits
                 m.Family.Notes?.GetValueOrDefault(m.EditorId) is { } note
                     ? new TraitInfo(m.EditorId, note.Name, $"{note.Description} ({m.EditorId})", m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group)
                     : new TraitInfo(m.EditorId, DisplayNames.FromEditorId(m.Family.Stem(m.EditorId), m.Family.Prefix), m.EditorId, m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group),
-                m.Keyword,
+                new KeywordForm(m.Keyword),
                 m.Family.RecordTypes,
                 m.Family.ExclusiveGroup is { } group ? [.. groups[group].Where(k => k != m.Keyword)] : [],
                 modlist)),

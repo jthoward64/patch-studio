@@ -22,16 +22,19 @@ public sealed class SakrPatcher : IPatcher
         {
             return null;
         }
-        var loaded = SakrCatalog.All
+        // the catalogue gives editor IDs only, so a keyword the load order lacks is offered for a runtime distributor to resolve
+        var offered = SakrCatalog.All
             .Select(k => (Keyword: k, Form: modlist.FindKeyword(k.EditorId)))
-            .Where(k => k.Form is not null)
+            .Select(k => (k.Keyword, k.Form, Offered: CatalogKeywords.Offered(modlist, k.Form, null, k.Keyword.EditorId)))
+            .Where(k => k.Offered is not null)
             .ToList();
-        var groups = loaded.Where(k => k.Keyword.Radio).ToLookup(k => Group(k.Keyword), k => k.Form!.Value);
-        return loaded.Count == 0 ? null : new PatcherSession(
+        var groups = offered.Where(k => k.Keyword.Radio && k.Form is not null).ToLookup(k => Group(k.Keyword), k => k.Form!.Value);
+        return offered.Count == 0 ? null : new PatcherSession(
         [
-            .. loaded.Select(k => new KeywordTrait(
-                new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, k.Keyword.EditorId, $"{k.Keyword.Sex}: {k.Keyword.GroupLabel}", k.Keyword.Radio ? Group(k.Keyword) : null, Group: "SAKR"),
-                k.Form!.Value,
+            .. offered.Select(k => new KeywordTrait(
+                new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, k.Keyword.EditorId, $"{k.Keyword.Sex}: {k.Keyword.GroupLabel}", k.Keyword.Radio ? Group(k.Keyword) : null,
+                    Group: "SAKR", Missing: k.Form is null ? Manifest.Name : null),
+                k.Offered!,
                 ItemTypes.Armor,
                 k.Keyword.Radio ? [.. groups[Group(k.Keyword)].Where(f => f != k.Form)] : Array.Empty<FormKey>())),
         ],
@@ -40,7 +43,7 @@ public sealed class SakrPatcher : IPatcher
                 new RecipeInfo("coverage", "Skimpy Armor Keyword Resource (SAKR) tags from coverage", "Top and pants tags that follow from what the armor's meshes cover, measured from the body's bones"),
                 coverage,
                 CoverageRules.All,
-                id => loaded.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null)]
+                id => offered.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null)]
             : null);
     }
 

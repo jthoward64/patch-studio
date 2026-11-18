@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.InventoryInjector;
@@ -36,7 +37,7 @@ internal static class RuleTraits
                 shows is string text ? $"{text} ({keyword.Keyword})" : keyword.Keyword,
                 $"Adds {keyword.Keyword}, which {rule.Name} matches.",
                 "InventoryInjector");
-            traits[keyword.Keyword] = new KeywordTrait(info, form, types, []);
+            traits[keyword.Keyword] = new KeywordTrait(info, new KeywordForm(form), types, []);
         }
         return [.. traits.Values];
     }

@@ -37,4 +37,19 @@ public sealed class SakrPatcherTests
             new Edit(top.FormKey, new AddKeyword(new KeywordForm(bikini.FormKey))),
         ]);
     }
+
+    [Fact]
+    public void WithoutSakrOffersItsKeywordsByEditorIdOnlyWhenMissingModsAreOffered()
+    {
+        var armors = new Fallout4Mod(ModKey.FromFileName("Armors.esp"), Fallout4Release.Fallout4);
+        var top = armors.Armors.AddNew("Top");
+        var modlist = new TestModlist(GameRelease.Fallout4, armors);
+
+        BuiltPatchers.Get("sakr").Open(modlist, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance).ShouldBeNull();
+        modlist.OffersMissing = true;
+        var bikini = BuiltPatchers.Open("sakr", modlist).Traits.Single(t => t.Info.Name == "sakr_kwd_braBikini");
+
+        bikini.Info.Missing.ShouldBe("Skimpy Armor Keyword Resource");
+        bikini.Expand(modlist.Context(top)).ShouldBe([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("sakr_kwd_braBikini")))]);
+    }
 }

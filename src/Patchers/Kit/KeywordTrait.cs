@@ -9,27 +9,27 @@ namespace PatchStudio.Patchers.Kit;
 
 /// <summary>Adds one keyword, removing the other keywords of its exclusive group the record carries.</summary>
 /// <param name="info">Identity and grouping.</param>
-/// <param name="keyword">The keyword added.</param>
+/// <param name="keyword">The keyword added: one a plugin defines, or one named by editor ID for a runtime distributor to resolve.</param>
 /// <param name="recordTypes">The record types it may apply to.</param>
 /// <param name="othersInGroup">The keywords it replaces.</param>
 /// <param name="usage">Where the load order uses the keyword, for <see cref="UsedOn"/>; null to leave it unknown.</param>
-public sealed class KeywordTrait(TraitInfo info, FormKey keyword, IReadOnlySet<string> recordTypes, IReadOnlyCollection<FormKey> othersInGroup, IModlistContext? usage = null)
+public sealed class KeywordTrait(TraitInfo info, KeywordRef keyword, IReadOnlySet<string> recordTypes, IReadOnlyCollection<FormKey> othersInGroup, IModlistContext? usage = null)
     : ITrait
 {
     private readonly Lazy<IReadOnlySet<string>?> _usedOn = new(() => UsedOnBy(keyword, recordTypes, usage));
 
     public TraitInfo Info => info;
 
-    public FormKey Keyword => keyword;
+    public KeywordRef Keyword => keyword;
 
     public bool AppliesTo(IRecordContext record) => recordTypes.Contains(record.RecordType);
 
     /// <summary>Going by the keyword's own plugin where it uses the keyword, and by every plugin where it does not.</summary>
     public IReadOnlySet<string>? UsedOn => _usedOn.Value;
 
-    private static HashSet<string>? UsedOnBy(FormKey keyword, IReadOnlySet<string> recordTypes, IModlistContext? usage)
+    private static HashSet<string>? UsedOnBy(KeywordRef reference, IReadOnlySet<string> recordTypes, IModlistContext? usage)
     {
-        if (usage is null || recordTypes.Count < 2)
+        if (usage is null || recordTypes.Count < 2 || reference is not KeywordForm { FormKey: var keyword })
         {
             return null;
         }
@@ -49,11 +49,15 @@ public sealed class KeywordTrait(TraitInfo info, FormKey keyword, IReadOnlySet<s
         return [.. (own.Count > 0 ? own : users).Select(u => u.Type)];
     }
 
-    public bool IsPresent(IRecordContext record) => record.Keywords.Contains(keyword);
+    public bool IsPresent(IRecordContext record) => keyword switch
+    {
+        KeywordForm form => record.Keywords.Contains(form.FormKey),
+        RuntimeKeyword runtime => record.HasKeyword(runtime.EditorId),
+    };
 
     public IEnumerable<Edit> Expand(IRecordContext record) =>
     [
         .. othersInGroup.Where(record.Keywords.Contains).Select(k => new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(k)))),
-        new Edit(record.FormKey, new AddKeyword(new KeywordForm(keyword))),
+        new Edit(record.FormKey, new AddKeyword(keyword)),
     ];
 }

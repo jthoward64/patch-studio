@@ -48,6 +48,12 @@ public interface IModlistContext
     /// <summary>Paths of the files under a folder of the data folder, at any depth; an empty folder is the data folder.</summary>
     IEnumerable<string> FilesUnder(string folder);
 
+    /// <summary>
+    /// Whether to offer Traits for mods the load order lacks, where a patcher knows their records without them and its editor stays useful;
+    /// such Traits name the mod in <see cref="TraitInfo.Missing"/>.
+    /// </summary>
+    bool OffersMissing => false;
+
     /// <summary>What of the body armor covers; null where the host offers no coverage.</summary>
     Coverage.ICoverage? Coverage => null;
 

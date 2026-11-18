@@ -31,6 +31,8 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public ICoverage? Coverage { get; set; }
 
+    public bool OffersMissing { get; set; }
+
     public IReadOnlySet<ModKey>? GamePlugins { get; set; }
 
     public bool IsActive(ModKey plugin) => plugins.Any(p => p.ModKey == plugin);

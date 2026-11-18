@@ -13,8 +13,12 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <param name="Form">The keyword; null when no loaded plugin defines it.</param>
 /// <param name="Group">The catalogue group it is listed in first.</param>
 /// <param name="Entry">Its catalogue entry.</param>
-internal sealed record OutfitKeyword(string EditorId, string Trait, FormKey? Form, CatalogGroup Group, CatalogKeyword Entry)
+/// <param name="Catalogued">Its form as the catalogue gives it; null for one a runtime distributor creates.</param>
+internal sealed record OutfitKeyword(string EditorId, string Trait, FormKey? Form, CatalogGroup Group, CatalogKeyword Entry, FormKey? Catalogued)
 {
+    /// <summary>The plugin that defines it, or whose framework it serves.</summary>
+    public ModKey Plugin => ModKey.FromFileName(Entry.Plugin ?? Group.Plugin);
+
     // groups the Vanilla patcher offers already, so their keywords are its Traits
     private static readonly HashSet<string> VanillaGroups = ["Vanilla", "Survival"];
 
@@ -29,7 +33,9 @@ internal sealed record OutfitKeyword(string EditorId, string Trait, FormKey? For
             foreach (var entry in group.Keywords)
             {
                 var owner = VanillaGroups.Contains(group.Name) ? "vanilla" : patcherId;
-                keywords.TryAdd(entry.EditorId, new OutfitKeyword(entry.EditorId, $"{owner}:{entry.EditorId}", Loaded(entry, group, modlist), group, entry));
+                var catalogued = CataloguedForm(entry, group);
+                keywords.TryAdd(entry.EditorId, new OutfitKeyword(
+                    entry.EditorId, $"{owner}:{entry.EditorId}", Loaded(entry, catalogued, modlist), group, entry, catalogued));
             }
         }
         return keywords;
@@ -41,13 +47,11 @@ internal sealed record OutfitKeyword(string EditorId, string Trait, FormKey? For
             ? new FormKey(ModKey.FromFileName(plugin), local)
             : null;
 
-    private static FormKey? Loaded(CatalogKeyword entry, CatalogGroup group, IModlistContext modlist)
-    {
-        if (entry.Runtime)
-        {
-            return modlist.FindKeyword(entry.EditorId);
-        }
-        var form = entry.FormId is { } id ? Parse($"{entry.Plugin ?? group.Plugin}|{id}") : null;
-        return form is { } key && modlist.KeywordEditorId(key) is not null ? key : null;
-    }
+    private static FormKey? CataloguedForm(CatalogKeyword entry, CatalogGroup group) =>
+        !entry.Runtime && entry.FormId is { } id ? Parse($"{entry.Plugin ?? group.Plugin}|{id}") : null;
+
+    private static FormKey? Loaded(CatalogKeyword entry, FormKey? catalogued, IModlistContext modlist) =>
+        entry.Runtime ? modlist.FindKeyword(entry.EditorId)
+        : catalogued is { } key && modlist.KeywordEditorId(key) is not null ? key
+        : null;
 }

@@ -32,6 +32,26 @@ public sealed class OutfitKeywordsPatcherTests
     }
 
     [Fact]
+    public void OffersAMissingModsKeywordsByTheCataloguesFormsOnlyWhenAsked()
+    {
+        var top = _armors.Armors.AddNew("Top");
+        var modlist = Modlist();
+        BuiltPatchers.Open("outfit", modlist).Traits.ShouldNotContain(t => t.Info.Name == "EroticArmor");
+
+        modlist.OffersMissing = true;
+        var traits = BuiltPatchers.Open("outfit", modlist).Traits;
+
+        var erotic = traits.Single(t => t.Info.Name == "EroticArmor");
+        erotic.Info.Missing.ShouldBe("SexLabAroused.esm");
+        erotic.Expand(modlist.Context(top)).ShouldBe([new Edit(top.FormKey, new AddKeyword(new KeywordForm(new FormKey(ModKey.FromFileName("SexLabAroused.esm"), 0x8C7F6))))]);
+        // KID creates it, so its framework being installed is all it needs
+        var underwear = traits.Single(t => t.Info.Name == "ClothingUnderwear");
+        underwear.Info.Missing.ShouldBeNull();
+        underwear.Expand(modlist.Context(top)).ShouldBe([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("ClothingUnderwear")))]);
+        traits.Single(t => t.Info.Name == "AND_Bra").Info.Missing.ShouldBeNull();
+    }
+
+    [Fact]
     public void OppositesReplaceEachOther()
     {
         var covered = _caekd.Keywords.Single(k => k.EditorID == "CoveredNipples");

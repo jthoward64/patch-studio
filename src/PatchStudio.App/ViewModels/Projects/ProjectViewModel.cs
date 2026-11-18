@@ -363,7 +363,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             session.Contexts(kind, [record]);
             return RecordInspector.Read(
-                session.Records.Data, kind, record, session.Layers(record.FormKey, Strings.RuntimeLayer, Strings.EditsLayer), session.Modlist.KeywordEditorId);
+                session.Records.Data, kind, record, session.Layers(record.FormKey, Strings.EditsLayer), session.Modlist.KeywordEditorId);
         }).ConfigureAwait(false);
     }
 

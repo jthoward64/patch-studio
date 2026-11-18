@@ -160,26 +160,28 @@ public sealed class ProjectSession
         TraitStates.Effective(Replay, Contexts(kind, records), Modlist, r => UseBaseline ? RuntimeEffects(r, SlotLayers) : [])
             .ToDictionary(r => r.FormKey, r => r.BipedSlots);
 
-    /// <summary>The record after the plugins: with runtime frameworks, then with the project's Edits, each only when it changes something.</summary>
+    /// <summary>The record after the plugins: with each runtime framework that changes it in turn, then with the project's Edits.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
-    /// <param name="runtimeName">The name of the runtime layer.</param>
     /// <param name="editsName">The name of the Edits layer.</param>
-    public IReadOnlyList<(string Name, IMajorRecordGetter Record)> Layers(FormKey record, string runtimeName, string editsName)
+    /// <returns>Each framework's layer named for it; a layer only where something changes.</returns>
+    public IReadOnlyList<(string Name, IMajorRecordGetter Record)> Layers(FormKey record, string editsName)
     {
         if (Known(record) is not { } context)
         {
             return [];
         }
-        var baseline = Baseline(context).Select(e => e.Edit).ToList();
-        var edits = Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit).ToList();
+        var applied = new List<Edit>();
         var layers = new List<(string, IMajorRecordGetter)>();
-        if (baseline.Count > 0)
+        // the chain runs frameworks in order, so grouping keeps it
+        foreach (var stage in Baseline(context).GroupBy(e => e.Origin is RuntimeOrigin runtime ? runtime.Framework : ""))
         {
-            layers.Add((runtimeName, EditPreview.Of(context, baseline, Modlist)));
+            applied.AddRange(stage.Select(e => e.Edit));
+            layers.Add((stage.Key, EditPreview.Of(context, [.. applied], Modlist)));
         }
+        var edits = Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit).ToList();
         if (edits.Count > 0)
         {
-            layers.Add((editsName, EditPreview.Of(context, [.. baseline, .. edits], Modlist)));
+            layers.Add((editsName, EditPreview.Of(context, [.. applied, .. edits], Modlist)));
         }
         return layers;
     }

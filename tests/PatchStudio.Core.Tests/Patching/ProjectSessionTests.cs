@@ -72,7 +72,7 @@ public sealed class ProjectSessionTests
 
         session.Do([new ApplyTrait("t:tag", [cuirass.FormKey])]).Edits.Count.ShouldBe(2);
 
-        var layers = session.Layers(cuirass.FormKey, "Runtime", "Edits");
+        var layers = session.Layers(cuirass.FormKey, "Edits");
         var edited = layers.ShouldHaveSingleItem().Record.ShouldBeOfType<Armor>();
         edited.Name!.String.ShouldBe("Iron Cuirass [X]");
         var inspected = RecordInspector.Read(data, armor, summary, layers);
@@ -87,7 +87,7 @@ public sealed class ProjectSessionTests
 
         session.Undo().Edits.ShouldBeEmpty();
         session.CanRedo.ShouldBeTrue();
-        session.Layers(cuirass.FormKey, "Runtime", "Edits").ShouldBeEmpty();
+        session.Layers(cuirass.FormKey, "Edits").ShouldBeEmpty();
         session.Redo().Edits.Count.ShouldBe(2);
         session.Project.Actions.ShouldHaveSingleItem();
     }

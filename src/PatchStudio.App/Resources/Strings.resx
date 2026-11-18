@@ -408,9 +408,6 @@
   <data name="EditInvalidNumber" xml:space="preserve">
     <value>{0}: not a number</value>
   </data>
-  <data name="RuntimeLayer" xml:space="preserve">
-    <value>Runtime</value>
-  </data>
   <data name="MenuView" xml:space="preserve">
     <value>_View</value>
   </data>

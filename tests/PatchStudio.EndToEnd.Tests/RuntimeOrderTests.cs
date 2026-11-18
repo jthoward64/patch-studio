@@ -37,6 +37,14 @@ public sealed class RuntimeOrderTests
             new RuntimeOrigin("SkyPatcher", new RuleSource("SKSE/Plugins/SkyPatcher/armor/a.ini", 1), "SkyPatcher"),
         ]);
         Slots().ShouldBe([32, 52]);
+        var layers = session.Layers(plate.FormKey, "Edits");
+        layers.Select(l => l.Name).ShouldBe(["Keyword Item Distributor (KID)", "SkyPatcher"]);
+        var kid = layers[0].Record.ShouldBeAssignableTo<IArmorGetter>()!;
+        kid.Keywords!.Select(k => k.FormKey).ShouldContain(game.Keyword("ArmorHeavy"));
+        kid.BodyTemplate!.FirstPersonFlags.ShouldBe(BipedObjectFlag.Body);
+        var skyPatcher = layers[1].Record.ShouldBeAssignableTo<IArmorGetter>()!;
+        skyPatcher.Keywords!.Select(k => k.FormKey).ShouldContain(game.Keyword("ArmorHeavy"));
+        skyPatcher.BodyTemplate!.FirstPersonFlags.ShouldBe(BipedObjectFlag.Body | (BipedObjectFlag)BipedSlotFlags.Of([52]));
 
         session.Do([new AddManualEdit(new RemoveBipedSlot(plate.FormKey, 32)), new AddManualEdit(new SetField(plate.FormKey, RecordField.ArmorRating, 60))]);
         session.Baseline(context).Select(e => e.Edit).ShouldBe([rated]);

@@ -2,29 +2,44 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher;
 
-/// <summary>What SkyPatcher's installed item lines do to a record: keywords, name, fields and biped slots.</summary>
-internal sealed class SkyPatcherRuntimeLayer(SkyPatcherConfig config, RuleFormat format) : IRuntimeLayer
+/// <summary>What SkyPatcher's installed rules do to a record, folder by folder and line by line as it applies them.</summary>
+internal sealed class SkyPatcherRuntimeLayer : IRuntimeLayer
 {
-    public RuntimeLayerInfo Info { get; } = new("SkyPatcher", RuleLayerChanges.Of(config.ChangesSlots), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "SkyPatcher.dll"), "Changes SkyPatcher makes from the item INI files installed");
+    private readonly SkyPatcherRules _rules;
+    private readonly IModlistContext _modlist;
 
-    public IReadOnlyList<string> Problems => config.Problems;
+    public SkyPatcherRuntimeLayer(SkyPatcherRules rules, IModlistContext modlist)
+    {
+        _rules = rules;
+        _modlist = modlist;
+        var slots = rules.ByFolder.SelectMany(f => f.Rules).SelectMany(r => r.Changes).Any(c => c is AddBipedSlot or RemoveBipedSlot);
+        Info = new(
+            "SkyPatcher",
+            new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList) },
+            new RuntimeStage(ExtenderMessage.SkseDataLoaded, "SkyPatcher.dll"),
+            "Changes SkyPatcher makes from the INI files installed");
+    }
 
-    // each line applies before the next, so a keyword one line adds counts for the lines after it
+    public RuntimeLayerInfo Info { get; }
+
+    public IReadOnlyList<string> Problems => _rules.Problems;
+
+    // each line applies to every record before the next, so a keyword one line adds counts for the lines after it
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
     {
-        if (format.Types.GetValueOrDefault(record.RecordType) is not { } type || !SkyPatcherFilters.IsItemFolder(type.Folder))
+        var run = new RuleRun(record, _modlist);
+        foreach (var (_, rules) in _rules.ByFolder.Where(f => f.Folder.RecordTypes.Contains(record.RecordType)))
         {
-            return [];
+            foreach (var rule in rules)
+            {
+                run.Apply(rule);
+            }
         }
-        var outcome = new RuleLineOutcome(record);
-        foreach (var line in config.Lines(type.Folder).Where(l => l.Matches(record, outcome.Has)))
-        {
-            outcome.Apply(line.Source, line.Add, line.Remove, line.Name, line.Fields, line.SlotsAdd, line.SlotsRemove);
-        }
-        return [.. outcome.Edits()];
+        return [.. run.Edits()];
     }
 }

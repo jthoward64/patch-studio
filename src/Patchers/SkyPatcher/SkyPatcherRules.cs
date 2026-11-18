@@ -1,0 +1,74 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Text;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
+using PatchStudio.Patchers.SkyPatcher.Folders;
+
+namespace PatchStudio.Patchers.SkyPatcher;
+
+/// <summary>The installed SkyPatcher rules of each folder, in the order SkyPatcher applies them.</summary>
+internal sealed class SkyPatcherRules
+{
+    public const string Root = "SKSE/Plugins/SkyPatcher";
+
+    /// <summary>The folders read, in the order main.cpp:1485-1735 runs them.</summary>
+    public static IReadOnlyList<SkyPatcherFolder> Folders { get; } =
+    [
+        new Ammo(), new Weapon(), new Armor(), new Ingestible(), new Ingredient(), new Light(), new Outfit(), new Scroll(), new Misc(), new SoulGem(),
+        new ConstructibleObject(), new Book(), new LeveledList(), new Container(), new FormList(),
+    ];
+
+    private readonly ProblemLog _problems = new();
+
+    private SkyPatcherRules(IReadOnlyList<(SkyPatcherFolder Folder, IReadOnlyList<Rule> Rules)> folders) => ByFolder = folders;
+
+    /// <summary>Each switched-on folder with its rules.</summary>
+    public IReadOnlyList<(SkyPatcherFolder Folder, IReadOnlyList<Rule> Rules)> ByFolder { get; }
+
+    public IReadOnlyList<string> Problems => _problems.Lines;
+
+    public static SkyPatcherRules Read(IModlistContext modlist)
+    {
+        var settings = IniValues.Open(modlist, "SKSE/Plugins/SkyPatcher.ini");
+        // an item's editor ID exists in game only through po3 Tweaks' GetFormEditorID
+        var editorIds = modlist.FileExists("SKSE/Plugins/po3_Tweaks.dll");
+        List<(SkyPatcherFolder, IReadOnlyList<Rule>)> folders = [];
+        var rules = new SkyPatcherRules(folders);
+        foreach (var folder in Folders.Where(f => settings?.Get("Patcher", f.Switch) is null ? f.OnByDefault : RuleFormat.Enabled(settings, f.Switch)))
+        {
+            List<Rule> read = [];
+            folders.Add((folder, read));
+            foreach (var path in SkyPatcherFiles.List(modlist, $"{Root}/{folder.Name}"))
+            {
+                rules.ReadFile(modlist, folder, path, editorIds, read);
+            }
+        }
+        return rules;
+    }
+
+    private void ReadFile(IModlistContext modlist, SkyPatcherFolder folder, string path, bool editorIds, List<Rule> read)
+    {
+        using var stream = modlist.OpenFile(path)!;
+        using var reader = new StreamReader(stream, Encoding.Latin1, detectEncodingFromByteOrderMarks: false);
+        var lines = reader.ReadToEnd().Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (SkyPatcherText.Parse(lines[i]) is not { } text)
+            {
+                continue;
+            }
+            var source = new RuleSource(path, i + 1);
+            foreach (var rule in folder.Read(new SkyPatcherLineReader(text, modlist, editorIds)))
+            {
+                read.Add(rule with { Source = source });
+                foreach (var problem in RuleProblems.Of(rule))
+                {
+                    _problems.Add(problem, source.ToString());
+                }
+            }
+        }
+    }
+}

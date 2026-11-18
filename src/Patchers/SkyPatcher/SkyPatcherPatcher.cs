@@ -19,6 +19,6 @@ public sealed class SkyPatcherPatcher : IPatcher
             ? new PatcherSession(
                 [],
                 writers: [new RuleLineWriter(Writer, SkyPatcherFormat.Format, modlist)],
-                runtimeLayers: [new SkyPatcherRuntimeLayer(SkyPatcherConfig.Read(modlist, SkyPatcherFormat.Format), SkyPatcherFormat.Format)])
+                runtimeLayers: [new SkyPatcherRuntimeLayer(SkyPatcherRules.Read(modlist), modlist)])
             : null;
 }

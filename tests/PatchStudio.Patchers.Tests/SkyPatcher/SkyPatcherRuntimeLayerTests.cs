@@ -26,6 +26,7 @@ public sealed class SkyPatcherRuntimeLayerTests
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
         static string Pipe(FormKey k) => $"Skyrim.esm|{k.ID:X}";
         modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableArmorPatching=1\n";
+        modlist.Binary["SKSE/Plugins/po3_Tweaks.dll"] = [];
         modlist.Files["SKSE/Plugins/SkyPatcher/armor/a.ini"] = $"""
             filterByArmors={Pipe(helmet.FormKey)}:keywordsToAdd={Pipe(a.FormKey)}
             filterByKeywords={Pipe(a.FormKey)}:filterByEditorIdContains=boots:keywordsToAdd=MarkB
@@ -56,7 +57,7 @@ public sealed class SkyPatcherRuntimeLayerTests
             new Edit(hood.FormKey, new AddKeyword(new KeywordForm(c.FormKey))),
             new Edit(hood.FormKey, new SetName("Hooded")),
         ], ignoreOrder: true);
-        layer.Problems.Count.ShouldBe(2);
+        layer.Problems.ShouldBeEmpty();
         layer.Info.Changes.ShouldNotContain(typeof(AddBipedSlot));
     }
 

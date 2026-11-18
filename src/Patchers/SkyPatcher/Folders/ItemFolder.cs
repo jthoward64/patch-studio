@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+
+namespace PatchStudio.Patchers.SkyPatcher.Folders;
+
+/// <summary>
+/// An item folder (section 7): named records patched outright; unless only names are given, every live record scanned, gated by
+/// <c>filterByModNames</c>, matching any positive group or every record when no positive key is given, then exclusions and restrictions.
+/// </summary>
+internal abstract class ItemFolder : SkyPatcherFolder
+{
+    /// <summary>The key naming records.</summary>
+    protected abstract string NamedKey { get; }
+
+    /// <summary>The key excluding records by form; null for none.</summary>
+    protected virtual string? ExcludedKey => NamedKey + "Excluded";
+
+    /// <summary>Whether it reads <c>filterByKeywords</c>, <c>Or</c> and <c>Excluded</c> as the record's keywords.</summary>
+    protected virtual bool Keywords => true;
+
+    /// <summary>Whether it reads <c>filterByEditorIdContains</c>, <c>Or</c> and <c>Excluded</c>.</summary>
+    protected virtual bool EditorIds => true;
+
+    /// <summary>Whether it reads <c>filterByNameContains</c>, <c>Or</c> and <c>Excluded</c>.</summary>
+    protected virtual bool Names => false;
+
+    /// <summary>Whether it reads <c>hasPlugins</c> and <c>hasPluginsOr</c>.</summary>
+    protected virtual bool HasPlugins => false;
+
+    /// <summary>The folder's own positive groups: whether its key is given, and the group; a null group holds for nothing.</summary>
+    protected virtual IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) => [];
+
+    /// <summary>The folder's own exclusions.</summary>
+    protected virtual IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [];
+
+    /// <summary>Conditions every scanned record must also meet.</summary>
+    protected virtual IEnumerable<RuleFilter?> Restrictions(SkyPatcherLineReader line) => [];
+
+    /// <summary>The line's actions in the order <c>patch()</c> applies them.</summary>
+    protected abstract IEnumerable<Change> Actions(SkyPatcherLineReader line);
+
+    public override IEnumerable<Rule> Read(SkyPatcherLineReader line)
+    {
+        if (HasPlugins && line.Gated())
+        {
+            return [];
+        }
+        List<(bool Given, RuleFilter? Group)> groups = [];
+        if (Keywords)
+        {
+            groups.Add(Given(line.Group("filterByKeywords", "filterByKeywordsOr", line.HasKeyword)));
+        }
+        if (EditorIds)
+        {
+            groups.Add(Given(line.Group("filterByEditorIdContains", "filterByEditorIdContainsOr", line.EditorIdContains)));
+        }
+        if (Names)
+        {
+            groups.Add(Given(line.Group("filterByNameContains", "filterByNameContainsOr", SkyPatcherLineReader.NameContains)));
+        }
+        groups.AddRange(OwnGroups(line));
+        var named = line.Listed(NamedKey);
+        var given = groups.Any(g => g.Given);
+        RuleFilter? scan = null;
+        if (!named || given)
+        {
+            List<RuleFilter?> excluded = [.. OwnExclusions(line)];
+            if (Keywords)
+            {
+                excluded.Add(line.AnyOf("filterByKeywordsExcluded", line.HasKeyword));
+            }
+            if (EditorIds)
+            {
+                excluded.Add(line.AnyOf("filterByEditorIdContainsExcluded", line.EditorIdContains));
+            }
+            if (Names)
+            {
+                excluded.Add(line.AnyOf("filterByNameContainsExcluded", SkyPatcherLineReader.NameContains));
+            }
+            if (ExcludedKey is { } key)
+            {
+                excluded.Add(line.Named(key));
+            }
+            scan = SkyPatcherLineReader.All(
+            [
+                line.ModNames(),
+                new Negated(new IsDeleted()),
+                new AnyOf([.. groups.Where(g => g.Given).Select(g => g.Group ?? SkyPatcherLineReader.Nothing), .. given ? [] : new[] { SkyPatcherLineReader.Everything }]),
+                new Negated(new AnyOf([.. excluded.OfType<RuleFilter>()])),
+                .. Restrictions(line),
+            ]);
+        }
+        var filter = SkyPatcherLineReader.All(SkyPatcherLineReader.Types(RecordTypes), new AnyOf([line.Named(NamedKey), .. scan is null ? [] : new[] { scan }]));
+        return One(filter, Actions(line));
+    }
+
+    protected static (bool Given, RuleFilter? Group) Given(RuleFilter? group) => (group is not null, group);
+}

@@ -40,7 +40,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         _current = null;
     }
 
-    /// <summary>What the rules change, each with the rule that last decided it; field arithmetic as the value it leaves.</summary>
+    /// <summary>What the rules change, each with the rule that last decided it; field arithmetic as the value it leaves, and no <see cref="FrameworkAction"/>, which is not simulated.</summary>
     public IEnumerable<RuntimeEdit> Edits()
     {
         var effective = EffectiveRecord.Of(record, _applied.Select(a => a.Edit));
@@ -79,7 +79,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                 yield return Make(new RemoveBipedSlot(slot), Last(c => c is RemoveBipedSlot remove && remove.Slot == slot));
             }
         }
-        foreach (var applied in _applied.Where(a => a.Edit.Change is DistributeItem or AddToFormList or FrameworkAction))
+        foreach (var applied in _applied.Where(a => a.Edit.Change is DistributeItem or AddToFormList))
         {
             yield return applied;
         }

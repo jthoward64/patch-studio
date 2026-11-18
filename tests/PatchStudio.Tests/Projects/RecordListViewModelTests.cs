@@ -69,7 +69,7 @@ public sealed class RecordListViewModelTests
         await project.Act.Execute([new AddManualEdit(new Contract.Edits.AddBipedSlot(plate, 52))]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => row.BipedSlots?.SetEquals([32, 52]) ?? false, "the added slot", () => string.Join(", ", row.BipedSlots ?? new HashSet<int>())).ConfigureAwait(true);
         row.Slots.ShouldBe("32, 52");
-        row.SlotNames!.Split(Environment.NewLine).ShouldBe(["32 Body", "52 Pelvis, under (panties)"]);
+        row.SlotNames!.Split(Environment.NewLine).ShouldBe(["32 Body", "52 Pelvis, under (panties, genitals)"]);
         records.Rows.Single(r => r.Name == "Iron Helmet").Slots.ShouldBeNull();
         records.ShowsSlots.ShouldBeTrue();
 

@@ -6,8 +6,8 @@ using Mutagen.Bethesda;
 namespace PatchStudio.Core.Records;
 
 /// <summary>
-/// What each biped slot is for: the game's own name, or for slots it leaves unnamed, what mods put there, with examples
-/// from real load orders in brackets.
+/// What each biped slot is for: the game's own name, or for slots it leaves unnamed, what mods' menus call it, with what
+/// real load orders put there in brackets.
 /// </summary>
 public static class BipedSlotNames
 {
@@ -31,19 +31,19 @@ public static class BipedSlotNames
         [45] = "Neck (collars, scarves)",
         [46] = "Chest, outer (cloaks, capes)",
         [47] = "Back (backpacks, wings)",
-        [48] = "Misc (accessories, horns)",
+        [48] = "Misc (accessories, horns, body physics)",
         [49] = "Pelvis, outer (skirts, belts, pants)",
         [50] = "Decapitated head",
         [51] = "Decapitation",
-        [52] = "Pelvis, under (panties)",
+        [52] = "Pelvis, under (panties, genitals)",
         [53] = "Right leg",
         [54] = "Left leg (stockings)",
-        [55] = "Face, alternate (blindfolds, glasses)",
+        [55] = "Face, jewelry (blindfolds, glasses)",
         [56] = "Chest, under (bras)",
         [57] = "Shoulders (pauldrons)",
         [58] = "Left arm (harnesses)",
         [59] = "Right arm (cuffs)",
-        [60] = "Misc (piercings)",
+        [60] = "Misc (piercings, body physics)",
         [61] = "FX (nails)",
     };
 

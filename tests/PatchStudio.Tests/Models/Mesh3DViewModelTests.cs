@@ -19,7 +19,7 @@ public sealed class Mesh3DViewModelTests
     private static readonly ModelFile Ground = new("Ground", "ground.nif");
 
     [Fact]
-    public Task DrawsTheMeshOfTheSexChosenAsEachRecordIsShownOrTheFirstWhenNoneIsOfIt() => Headless.Run(async () =>
+    public Task DrawsTheMeshOfTheSexChosenAsEachRecordIsShownOrTheFirstWhenNoneIsOfItAndOffersAChoiceOnlyBetweenSeveral() => Headless.Run(async () =>
     {
         var sex = MaleFemaleGender.Female;
         var files = new Dictionary<string, IReadOnlyList<ModelFile>> { ["Both"] = [Male, Female], ["Ground"] = [Ground] };
@@ -36,8 +36,12 @@ public sealed class Mesh3DViewModelTests
         sex = MaleFemaleGender.Male;
         mesh.Show(Armor, Record("Both", 2));
         await Ui.Until(() => mesh.Selected == Male, "the male mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+        mesh.HasChoice.ShouldBeTrue();
+        mesh.Only.ShouldBeNull();
         mesh.Show(Armor, Record("Ground", 3));
         await Ui.Until(() => mesh.Selected == Ground, "the only mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+        mesh.HasChoice.ShouldBeFalse();
+        mesh.Only.ShouldBe(Ground);
     });
 
     [Fact]

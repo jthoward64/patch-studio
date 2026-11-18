@@ -74,8 +74,19 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
     public IReadOnlyList<ModelFile> Files
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasChoice));
+            this.RaisePropertyChanged(nameof(Only));
+        }
     } = [];
+
+    /// <summary>Whether there is more than one mesh to choose from.</summary>
+    public bool HasChoice => Files.Count > 1;
+
+    /// <summary>The focused record's mesh when it has exactly one.</summary>
+    public ModelFile? Only => Files.Count == 1 ? Files[0] : null;
 
     /// <summary>The mesh drawn.</summary>
     public ModelFile? Selected

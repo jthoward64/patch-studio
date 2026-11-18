@@ -24,16 +24,17 @@ public static class SuggestionStates
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static IReadOnlyList<SuggestionState> For(PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, CancellationToken cancel = default)
     {
-        var states = new List<SuggestionState>();
-        foreach (var recipe in sessions.Recipes)
+        List<SessionRecipe> recipes = [.. sessions.Recipes];
+        // a suggestion from the women's meshes and one from the men's are separate rows
+        var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
+        // record by record, so the coverage one record's Recipes share is still cached when the next Recipe asks
+        foreach (var record in records)
         {
-            // a suggestion from the women's meshes and one from the men's are separate rows
-            var byTrait = new Dictionary<(string Trait, MaleFemaleGender? Sex), (SessionTrait Trait, List<FormKey> Records, string Reason)>();
-            foreach (var record in records)
+            var applied = replay.Traits.GetValueOrDefault(record.FormKey) ?? new Dictionary<string, string?>();
+            for (var i = 0; i < recipes.Count; i++)
             {
                 cancel.ThrowIfCancellationRequested();
-                var applied = replay.Traits.GetValueOrDefault(record.FormKey) ?? new Dictionary<string, string?>();
-                var suggested = Untrusted.Try(() => recipe.Recipe.Suggest(record, replay.DismissedFor(record.FormKey)).ToList()) ?? [];
+                var suggested = Untrusted.Try(() => recipes[i].Recipe.Suggest(record, replay.DismissedFor(record.FormKey)).ToList()) ?? [];
                 foreach (var suggestion in suggested)
                 {
                     if (sessions.FindTrait(suggestion.Trait) is not { } trait || applied.ContainsKey(suggestion.Trait)
@@ -42,15 +43,14 @@ public static class SuggestionStates
                     {
                         continue;
                     }
-                    if (!byTrait.TryGetValue((suggestion.Trait, suggestion.Sex), out var entry))
+                    if (!byTrait[i].TryGetValue((suggestion.Trait, suggestion.Sex), out var entry))
                     {
-                        byTrait[(suggestion.Trait, suggestion.Sex)] = entry = (trait, [], suggestion.Reason);
+                        byTrait[i][(suggestion.Trait, suggestion.Sex)] = entry = (trait, [], suggestion.Reason);
                     }
                     entry.Records.Add(record.FormKey);
                 }
             }
-            states.AddRange(byTrait.Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex)));
         }
-        return states;
+        return [.. recipes.SelectMany((recipe, i) => byTrait[i].Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex)))];
     }
 }

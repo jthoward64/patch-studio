@@ -1,0 +1,64 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Globalization;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Resources;
+using Shouldly;
+
+namespace PatchStudio.Tests.Traits;
+
+public sealed class ChangeTextTests
+{
+    private static readonly FormKey Sword = FormKey.Factory("000800:Skyrim.esm");
+    private static readonly FormKey Guild = FormKey.Factory("000801:Skyrim.esm");
+
+    [Fact]
+    public void EveryFieldLinkFlagAndListHasALabel()
+    {
+        static string[] Labels<T>(Func<T, string> label)
+            where T : struct, Enum => [.. Enum.GetValues<T>().Select(label)];
+        foreach (var labels in new[] { Labels<RecordField>(RecordLabels.Field), Labels<RecordLink>(RecordLabels.Link), Labels<RecordFlagKind>(RecordLabels.Flag), Labels<RecordList>(RecordLabels.List) })
+        {
+            labels.ShouldAllBe(l => !string.IsNullOrWhiteSpace(l));
+        }
+    }
+
+    [Fact]
+    public void WordsEveryKindOfChangeNamingFormsAndRotationsInDegrees()
+    {
+        var culture = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        try
+        {
+            Change[] every =
+            [
+                new AddKeyword(new KeywordForm(Sword)), new RemoveKeyword(new RuntimeKeyword("Made")), new SetName("Blade"), new AddNameTag(NameTagPosition.Prefix, "Old"),
+                new AddObjectModProperty(new ObjectModProperty("Damage", ObjectModValueType.Number, ObjectModFunction.Add, 2)),
+                new RemoveObjectModProperty(new ObjectModProperty("Damage", ObjectModValueType.Number, ObjectModFunction.Add, 2)),
+                new AddBipedSlot(32), new RemoveBipedSlot(33), new SetLink(RecordLink.DefaultOutfit, null), new SetField(RecordField.RotationZ, Math.PI / 2),
+                new AddToField(RecordField.PositionX, 5), new MultiplyField(RecordField.Scale, 1.5), new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true),
+                new AddEntry(RecordList.Factions, Guild, 2), new RemoveEntry(RecordList.Spells, Sword), new FrameworkAction("spid", "Outfit", "Rags|NONE"),
+                new AddAttachParentSlot(Sword), new RemoveAttachParentSlot(Sword), new DistributeItem(Sword, 1, 2), new AddToFormList(Sword, new FormListEntry(Guild, Sword)),
+            ];
+            typeof(Change).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Change)) && !t.IsAbstract).ShouldBe(every.Select(c => c.GetType()).Distinct(), ignoreOrder: true);
+            var words = every.ToDictionary(c => c, c => ChangeText.Of(c, form => form == Sword ? "Iron Sword" : "Guild"));
+
+            words.Values.ShouldAllBe(w => !string.IsNullOrWhiteSpace(w));
+            words[every[0]].ShouldBe("Add keyword Iron Sword");
+            words[every[1]].ShouldBe("Remove keyword Made");
+            words[every[8]].ShouldBe($"Outfit: {Strings.EditLinkNone}");
+            words[every[9]].ShouldBe("Rotation Z: 90°");
+            words[every[12]].ShouldBe("Starts disabled: on".Replace("Starts disabled", Strings.FlagInitiallyDisabled, StringComparison.Ordinal));
+            words[every[13]].ShouldBe("Add to Factions: Guild at rank 2");
+            words[every[15]].ShouldBe("Outfit: Rags|NONE (not simulated)");
+            words[every[18]].ShouldBe("Give 2 × Iron Sword");
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+}

@@ -211,7 +211,7 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, IDisposable
         CollectionSync.To(Rows, [.. state.ObjectModProperties
             .OrderBy(p => p.Key.Name, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Key.Function).ThenBy(p => p.Key.Value)
             .Select(p => Rows.FirstOrDefault(r => r.Property == p.Key && r.IsPartial == (p.Value < state.ObjectModRecords))
-                ?? new ObjectModPropertyRowViewModel(p.Key, FunctionLabel(p.Key.Function), ValueLabel(p.Key), p.Value < state.ObjectModRecords))]);
+                ?? new ObjectModPropertyRowViewModel(p.Key, RecordLabels.PropertyFunction(p.Key.Function), ValueLabel(p.Key), p.Value < state.ObjectModRecords))]);
         if (Editing is { } editing && !state.ObjectModProperties.ContainsKey(editing.Property))
         {
             Editing = null;
@@ -238,8 +238,8 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, IDisposable
         }
         Type = Types.Single(t => t.Type == property.Type);
         Function = Functions.FirstOrDefault(f => f.Function == property.Function);
-        ValueText = Number(property.Value);
-        Value2Text = Number(property.Value2);
+        ValueText = RecordLabels.Number(property.Value);
+        Value2Text = RecordLabels.Number(property.Value2);
         IsOn = property.Value != 0;
         Form = property.Form is { } form ? new LinkChoice(form, _formLabels.GetValueOrDefault(form) ?? form.ToString()) : null;
         Editing = row;
@@ -268,7 +268,7 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, IDisposable
             ? []
             : [.. ObjectModPropertyIds.Functions(Type.Type)
                 .Where(f => !(Name == "Keywords" && Type.Type == ObjectModValueType.FormInt && f == ObjectModFunction.Add))
-                .Select(f => new ObjectModFunctionChoice(f, FunctionLabel(f)))];
+                .Select(f => new ObjectModFunctionChoice(f, RecordLabels.PropertyFunction(f)))];
         Function = Functions.FirstOrDefault(f => f.Function == Function?.Function) ?? (Functions.Count > 0 ? Functions[0] : null);
     }
 
@@ -328,21 +328,7 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, IDisposable
         return Observable.Return(fallback);
     }
 
-    private string ValueLabel(ObjectModProperty property)
-    {
-        string Form() => property.Form is { } form ? _formLabels.GetValueOrDefault(form) ?? form.ToString() : Strings.EditLinkNone;
-        return property switch
-        {
-            { Type: ObjectModValueType.Bool } => property.Value != 0 ? Strings.EditPropertyTrue : Strings.EditPropertyFalse,
-            { Type: ObjectModValueType.FormInt } => Form(),
-            { Type: ObjectModValueType.FormFloat } => Formats.Format(Formats.EditPropertyFormValue, Form(), Number(property.Value)),
-            { Function: ObjectModFunction.MultAndAdd } => Formats.Format(Formats.EditPropertyMultAndAddValue, Number(property.Value), Number(property.Value2)),
-            _ => Number(property.Value),
-        };
-    }
-
-    // plugins store floats, so seven digits leave out their rounding noise
-    private static string Number(double value) => value.ToString("G7", CultureInfo.CurrentCulture);
+    private string ValueLabel(ObjectModProperty property) => RecordLabels.PropertyValue(property, form => _formLabels.GetValueOrDefault(form) ?? form.ToString());
 
     private static string TypeLabel(ObjectModValueType type) => type switch
     {
@@ -352,15 +338,5 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, IDisposable
         ObjectModValueType.FormInt => Strings.EditPropertyTypeForm,
         ObjectModValueType.FormFloat => Strings.EditPropertyTypeFormNumber,
         _ => Strings.EditPropertyTypeNumber,
-    };
-
-    private static string FunctionLabel(ObjectModFunction function) => function switch
-    {
-        ObjectModFunction.Add => Strings.EditPropertyAdd,
-        ObjectModFunction.MultAndAdd => Strings.EditPropertyMultAndAdd,
-        ObjectModFunction.Remove => Strings.EditPropertyRemove,
-        ObjectModFunction.And => Strings.EditPropertyAnd,
-        ObjectModFunction.Or => Strings.EditPropertyOr,
-        _ => Strings.EditPropertySet,
     };
 }

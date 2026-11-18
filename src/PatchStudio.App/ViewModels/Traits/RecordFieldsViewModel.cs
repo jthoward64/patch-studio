@@ -31,55 +31,55 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         Suffix = new(Strings.EditSuffix, text => ChangeAsync((r, p, w) => ManualEdits.SetTag(r, p, NameTagPosition.Suffix, text, w)));
         Numbers =
         [
-            Number(RecordField.Weight, Strings.EditWeight),
-            Number(RecordField.Value, Strings.EditValue),
-            Number(RecordField.ArmorRating, Strings.EditArmorRating),
-            Number(RecordField.Damage, Strings.EditDamage),
-            Number(RecordField.CritDamage, Strings.EditCritDamage),
-            Number(RecordField.Speed, Strings.EditSpeed),
-            Number(RecordField.Reach, Strings.EditReach),
-            Number(RecordField.Stagger, Strings.EditStagger),
-            Number(RecordField.RangeMin, Strings.EditRangeMin),
-            Number(RecordField.RangeMax, Strings.EditRangeMax),
-            Number(RecordField.ActionPointCost, Strings.EditActionPointCost),
-            Number(RecordField.CritChanceMult, Strings.EditCritChanceMult),
-            Number(RecordField.CritDamageMult, Strings.EditCritDamageMult),
-            Number(RecordField.BashDamage, Strings.EditBashDamage),
-            Number(RecordField.WaterHeight, Strings.EditWaterHeight),
-            Number(RecordField.GlobalValue, Strings.EditGlobalValue),
+            Number(RecordField.Weight),
+            Number(RecordField.Value),
+            Number(RecordField.ArmorRating),
+            Number(RecordField.Damage),
+            Number(RecordField.CritDamage),
+            Number(RecordField.Speed),
+            Number(RecordField.Reach),
+            Number(RecordField.Stagger),
+            Number(RecordField.RangeMin),
+            Number(RecordField.RangeMax),
+            Number(RecordField.ActionPointCost),
+            Number(RecordField.CritChanceMult),
+            Number(RecordField.CritDamageMult),
+            Number(RecordField.BashDamage),
+            Number(RecordField.WaterHeight),
+            Number(RecordField.GlobalValue),
         ];
         Links =
         [
-            Link(RecordLink.Location, Strings.EditLocation),
-            Link(RecordLink.LightingTemplate, Strings.EditLightingTemplate),
-            Link(RecordLink.ImageSpace, Strings.EditImageSpace),
-            Link(RecordLink.Music, Strings.EditMusic),
-            Link(RecordLink.AcousticSpace, Strings.EditAcousticSpace),
-            Link(RecordLink.EncounterZone, Strings.EditEncounterZone),
-            Link(RecordLink.SkyRegion, Strings.EditSkyRegion),
-            Link(RecordLink.ParentLocation, Strings.EditParentLocation),
-            Link(RecordLink.Ammo, Strings.EditAmmo),
-            Link(RecordLink.AttachPoint, Strings.EditAttachPoint),
-            Link(RecordLink.InstanceNamingRule, Strings.EditInstanceNamingRule),
-            Link(RecordLink.WorkbenchKeyword, Strings.EditWorkbenchKeyword),
-            Link(RecordLink.CreatedObject, Strings.EditCreatedObject),
-            Link(RecordLink.NpcAmmoList, Strings.EditNpcAmmoList),
-            Link(RecordLink.BaseObject, Strings.EditBaseObject),
+            Link(RecordLink.Location),
+            Link(RecordLink.LightingTemplate),
+            Link(RecordLink.ImageSpace),
+            Link(RecordLink.Music),
+            Link(RecordLink.AcousticSpace),
+            Link(RecordLink.EncounterZone),
+            Link(RecordLink.SkyRegion),
+            Link(RecordLink.ParentLocation),
+            Link(RecordLink.Ammo),
+            Link(RecordLink.AttachPoint),
+            Link(RecordLink.InstanceNamingRule),
+            Link(RecordLink.WorkbenchKeyword),
+            Link(RecordLink.CreatedObject),
+            Link(RecordLink.NpcAmmoList),
+            Link(RecordLink.BaseObject),
         ];
         Flags =
         [
-            Flag(RecordFlagKind.HasWater, Strings.FlagHasWater),
-            Flag(RecordFlagKind.CantTravelFromHere, Strings.FlagCantTravelFromHere),
-            Flag(RecordFlagKind.NoLodWater, Strings.FlagNoLodWater),
-            Flag(RecordFlagKind.PublicArea, Strings.FlagPublicArea),
-            Flag(RecordFlagKind.HandChanged, Strings.FlagHandChanged),
-            Flag(RecordFlagKind.ShowSky, Strings.FlagShowSky),
-            Flag(RecordFlagKind.UseSkyLighting, Strings.FlagUseSkyLighting),
-            Flag(RecordFlagKind.HiddenFromInteriorCellList, Strings.FlagHiddenFromInteriorCellList),
-            Flag(RecordFlagKind.SunlightShadows, Strings.FlagSunlightShadows),
-            Flag(RecordFlagKind.DistantLodOnly, Strings.FlagDistantLodOnly),
-            Flag(RecordFlagKind.PlayerFollowersCannotTravelHere, Strings.FlagPlayerFollowersCannotTravelHere),
-            Flag(RecordFlagKind.InitiallyDisabled, Strings.FlagInitiallyDisabled),
+            Flag(RecordFlagKind.HasWater),
+            Flag(RecordFlagKind.CantTravelFromHere),
+            Flag(RecordFlagKind.NoLodWater),
+            Flag(RecordFlagKind.PublicArea),
+            Flag(RecordFlagKind.HandChanged),
+            Flag(RecordFlagKind.ShowSky),
+            Flag(RecordFlagKind.UseSkyLighting),
+            Flag(RecordFlagKind.HiddenFromInteriorCellList),
+            Flag(RecordFlagKind.SunlightShadows),
+            Flag(RecordFlagKind.DistantLodOnly),
+            Flag(RecordFlagKind.PlayerFollowersCannotTravelHere),
+            Flag(RecordFlagKind.InitiallyDisabled),
         ];
         Slots = new RecordSlotsViewModel(SetSlotAsync);
         AttachSlots = new RecordAttachSlotsViewModel(SetAttachSlotAsync);
@@ -176,9 +176,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
 
     public void Dispose() => Properties.Dispose();
 
-    private RecordFieldViewModel Number(RecordField kind, string label)
+    private RecordFieldViewModel Number(RecordField kind)
     {
-        var field = new RecordFieldViewModel(label, text =>
+        var field = new RecordFieldViewModel(RecordLabels.Field(kind), text =>
         {
             if (text is null)
             {
@@ -186,7 +186,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
             }
             if (!double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value))
             {
-                throw new FormatException(Formats.Format(Formats.EditInvalidNumber, label));
+                throw new FormatException(Formats.Format(Formats.EditInvalidNumber, RecordLabels.Field(kind)));
             }
             return ChangeAsync((r, p, w) => ManualEdits.SetField(r, p, kind, value, w));
         });
@@ -194,11 +194,11 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         return field;
     }
 
-    private RecordFlagViewModel Flag(RecordFlagKind flag, string label) =>
-        new(flag, label, on => ChangeAsync((r, p, w) => ManualEdits.SetRecordFlag(r, p, flag, on, w)));
+    private RecordFlagViewModel Flag(RecordFlagKind flag) =>
+        new(flag, RecordLabels.Flag(flag), on => ChangeAsync((r, p, w) => ManualEdits.SetRecordFlag(r, p, flag, on, w)));
 
-    private RecordLinkViewModel Link(RecordLink link, string label) =>
-        new(link, label, form => ChangeAsync((r, p, w) => ManualEdits.SetLink(r, p, link, form, w)));
+    private RecordLinkViewModel Link(RecordLink link) =>
+        new(link, RecordLabels.Link(link), form => ChangeAsync((r, p, w) => ManualEdits.SetLink(r, p, link, form, w)));
 
     private async Task<bool> ChangeAsync(ManualChange change)
     {

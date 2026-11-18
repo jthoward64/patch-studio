@@ -1,0 +1,126 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Globalization;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+
+namespace PatchStudio.Resources;
+
+/// <summary>What the user sees for the parts of a record that changes touch.</summary>
+internal static class RecordLabels
+{
+    public static string Field(RecordField value) => value switch
+    {
+        RecordField.Weight => Strings.EditWeight,
+        RecordField.Value => Strings.EditValue,
+        RecordField.ArmorRating => Strings.EditArmorRating,
+        RecordField.Damage => Strings.EditDamage,
+        RecordField.Speed => Strings.EditSpeed,
+        RecordField.Reach => Strings.EditReach,
+        RecordField.CritDamage => Strings.EditCritDamage,
+        RecordField.Stagger => Strings.EditStagger,
+        RecordField.RangeMin => Strings.EditRangeMin,
+        RecordField.RangeMax => Strings.EditRangeMax,
+        RecordField.ActionPointCost => Strings.EditActionPointCost,
+        RecordField.CritChanceMult => Strings.EditCritChanceMult,
+        RecordField.CritDamageMult => Strings.EditCritDamageMult,
+        RecordField.BashDamage => Strings.EditBashDamage,
+        RecordField.WaterHeight => Strings.EditWaterHeight,
+        RecordField.GlobalValue => Strings.EditGlobalValue,
+        RecordField.Level => Strings.EditLevel,
+        RecordField.PositionX => Strings.EditPositionX,
+        RecordField.PositionY => Strings.EditPositionY,
+        RecordField.PositionZ => Strings.EditPositionZ,
+        RecordField.RotationX => Strings.EditRotationX,
+        RecordField.RotationY => Strings.EditRotationY,
+        RecordField.RotationZ => Strings.EditRotationZ,
+        RecordField.Scale => Strings.EditScale,
+        _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
+    };
+
+    public static string Link(RecordLink value) => value switch
+    {
+        RecordLink.Location => Strings.EditLocation,
+        RecordLink.ParentLocation => Strings.EditParentLocation,
+        RecordLink.Ammo => Strings.EditAmmo,
+        RecordLink.LightingTemplate => Strings.EditLightingTemplate,
+        RecordLink.ImageSpace => Strings.EditImageSpace,
+        RecordLink.Music => Strings.EditMusic,
+        RecordLink.AcousticSpace => Strings.EditAcousticSpace,
+        RecordLink.EncounterZone => Strings.EditEncounterZone,
+        RecordLink.SkyRegion => Strings.EditSkyRegion,
+        RecordLink.AttachPoint => Strings.EditAttachPoint,
+        RecordLink.InstanceNamingRule => Strings.EditInstanceNamingRule,
+        RecordLink.WorkbenchKeyword => Strings.EditWorkbenchKeyword,
+        RecordLink.CreatedObject => Strings.EditCreatedObject,
+        RecordLink.NpcAmmoList => Strings.EditNpcAmmoList,
+        RecordLink.BaseObject => Strings.EditBaseObject,
+        RecordLink.Race => Strings.EditRace,
+        RecordLink.Class => Strings.EditClass,
+        RecordLink.CombatStyle => Strings.EditCombatStyle,
+        RecordLink.DefaultOutfit => Strings.EditDefaultOutfit,
+        RecordLink.SleepOutfit => Strings.EditSleepOutfit,
+        RecordLink.VoiceType => Strings.EditVoiceType,
+        RecordLink.Skin => Strings.EditSkin,
+        RecordLink.Template => Strings.EditTemplate,
+        RecordLink.ParentWorldspace => Strings.EditParentWorldspace,
+        _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
+    };
+
+    public static string Flag(RecordFlagKind value) => value switch
+    {
+        RecordFlagKind.HasWater => Strings.FlagHasWater,
+        RecordFlagKind.CantTravelFromHere => Strings.FlagCantTravelFromHere,
+        RecordFlagKind.NoLodWater => Strings.FlagNoLodWater,
+        RecordFlagKind.PublicArea => Strings.FlagPublicArea,
+        RecordFlagKind.HandChanged => Strings.FlagHandChanged,
+        RecordFlagKind.ShowSky => Strings.FlagShowSky,
+        RecordFlagKind.UseSkyLighting => Strings.FlagUseSkyLighting,
+        RecordFlagKind.HiddenFromInteriorCellList => Strings.FlagHiddenFromInteriorCellList,
+        RecordFlagKind.SunlightShadows => Strings.FlagSunlightShadows,
+        RecordFlagKind.DistantLodOnly => Strings.FlagDistantLodOnly,
+        RecordFlagKind.PlayerFollowersCannotTravelHere => Strings.FlagPlayerFollowersCannotTravelHere,
+        RecordFlagKind.InitiallyDisabled => Strings.FlagInitiallyDisabled,
+        _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
+    };
+
+    public static string List(RecordList value) => value switch
+    {
+        RecordList.Factions => Strings.ListFactions,
+        RecordList.Spells => Strings.ListSpells,
+        RecordList.Perks => Strings.ListPerks,
+        RecordList.Packages => Strings.ListPackages,
+        RecordList.Regions => Strings.ListRegions,
+        _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
+    };
+
+    public static string PropertyFunction(ObjectModFunction function) => function switch
+    {
+        ObjectModFunction.Add => Strings.EditPropertyAdd,
+        ObjectModFunction.MultAndAdd => Strings.EditPropertyMultAndAdd,
+        ObjectModFunction.Remove => Strings.EditPropertyRemove,
+        ObjectModFunction.And => Strings.EditPropertyAnd,
+        ObjectModFunction.Or => Strings.EditPropertyOr,
+        _ => Strings.EditPropertySet,
+    };
+
+    /// <param name="property">The property.</param>
+    /// <param name="formName">A form's name, for a property whose value is one.</param>
+    public static string PropertyValue(ObjectModProperty property, Func<FormKey, string> formName)
+    {
+        string Form() => property.Form is { } form ? formName(form) : Strings.EditLinkNone;
+        return property switch
+        {
+            { Type: ObjectModValueType.Bool } => property.Value != 0 ? Strings.EditPropertyTrue : Strings.EditPropertyFalse,
+            { Type: ObjectModValueType.FormInt } => Form(),
+            { Type: ObjectModValueType.FormFloat } => Formats.Format(Formats.EditPropertyFormValue, Form(), Number(property.Value)),
+            { Function: ObjectModFunction.MultAndAdd } => Formats.Format(Formats.EditPropertyMultAndAddValue, Number(property.Value), Number(property.Value2)),
+            _ => Number(property.Value),
+        };
+    }
+
+    // plugins store floats, so seven digits leave out their rounding noise
+    public static string Number(double value) => value.ToString("G7", CultureInfo.CurrentCulture);
+}

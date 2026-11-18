@@ -1134,4 +1134,148 @@
   <data name="EditNpcAmmoList" xml:space="preserve">
     <value>NPC ammo list</value>
   </data>
+  <data name="EditLevel" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="EditPositionX" xml:space="preserve">
+    <value>Position X</value>
+  </data>
+  <data name="EditPositionY" xml:space="preserve">
+    <value>Position Y</value>
+  </data>
+  <data name="EditPositionZ" xml:space="preserve">
+    <value>Position Z</value>
+  </data>
+  <data name="EditRotationX" xml:space="preserve">
+    <value>Rotation X</value>
+  </data>
+  <data name="EditRotationY" xml:space="preserve">
+    <value>Rotation Y</value>
+  </data>
+  <data name="EditRotationZ" xml:space="preserve">
+    <value>Rotation Z</value>
+  </data>
+  <data name="EditScale" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="EditRace" xml:space="preserve">
+    <value>Race</value>
+  </data>
+  <data name="EditClass" xml:space="preserve">
+    <value>Class</value>
+  </data>
+  <data name="EditCombatStyle" xml:space="preserve">
+    <value>Combat style</value>
+  </data>
+  <data name="EditDefaultOutfit" xml:space="preserve">
+    <value>Outfit</value>
+  </data>
+  <data name="EditSleepOutfit" xml:space="preserve">
+    <value>Sleep outfit</value>
+  </data>
+  <data name="EditVoiceType" xml:space="preserve">
+    <value>Voice type</value>
+  </data>
+  <data name="EditSkin" xml:space="preserve">
+    <value>Skin</value>
+  </data>
+  <data name="EditTemplate" xml:space="preserve">
+    <value>Template</value>
+  </data>
+  <data name="EditParentWorldspace" xml:space="preserve">
+    <value>Parent worldspace</value>
+  </data>
+  <data name="ListFactions" xml:space="preserve">
+    <value>Factions</value>
+  </data>
+  <data name="ListSpells" xml:space="preserve">
+    <value>Spells</value>
+  </data>
+  <data name="ListPerks" xml:space="preserve">
+    <value>Perks</value>
+  </data>
+  <data name="ListPackages" xml:space="preserve">
+    <value>Packages</value>
+  </data>
+  <data name="ListRegions" xml:space="preserve">
+    <value>Regions</value>
+  </data>
+  <data name="ChangeAddKeyword" xml:space="preserve">
+    <value>Add keyword {0}</value>
+  </data>
+  <data name="ChangeRemoveKeyword" xml:space="preserve">
+    <value>Remove keyword {0}</value>
+  </data>
+  <data name="ChangeAddProperty" xml:space="preserve">
+    <value>Add property {0}</value>
+  </data>
+  <data name="ChangeRemoveProperty" xml:space="preserve">
+    <value>Remove property {0}</value>
+  </data>
+  <data name="ChangeSetName" xml:space="preserve">
+    <value>Name: {0}</value>
+  </data>
+  <data name="ChangeAddPrefix" xml:space="preserve">
+    <value>Put {0} before the name</value>
+  </data>
+  <data name="ChangeAddSuffix" xml:space="preserve">
+    <value>Put {0} after the name</value>
+  </data>
+  <data name="ChangeAddSlot" xml:space="preserve">
+    <value>Add body slot {0}</value>
+  </data>
+  <data name="ChangeRemoveSlot" xml:space="preserve">
+    <value>Remove body slot {0}</value>
+  </data>
+  <data name="ChangeSet" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ChangeAddTo" xml:space="preserve">
+    <value>{0}: add {1}</value>
+  </data>
+  <data name="ChangeMultiply" xml:space="preserve">
+    <value>{0}: multiply by {1}</value>
+  </data>
+  <data name="ChangeOn" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="ChangeOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="ChangeDegrees" xml:space="preserve">
+    <value>{0}°</value>
+  </data>
+  <data name="ChangeAddEntry" xml:space="preserve">
+    <value>Add to {0}: {1}</value>
+  </data>
+  <data name="ChangeAddEntryRank" xml:space="preserve">
+    <value>Add to {0}: {1} at rank {2}</value>
+  </data>
+  <data name="ChangeRemoveEntry" xml:space="preserve">
+    <value>Remove from {0}: {1}</value>
+  </data>
+  <data name="ChangeFrameworkAction" xml:space="preserve">
+    <value>{0}: {1} (not simulated)</value>
+  </data>
+  <data name="ChangeAddAttachSlot" xml:space="preserve">
+    <value>Add attach slot {0}</value>
+  </data>
+  <data name="ChangeRemoveAttachSlot" xml:space="preserve">
+    <value>Remove attach slot {0}</value>
+  </data>
+  <data name="ChangeDistributeItem" xml:space="preserve">
+    <value>Give {0} × {1}</value>
+  </data>
+  <data name="ChangeDistributeItemLevel" xml:space="preserve">
+    <value>Give {0} × {1} from level {2}</value>
+  </data>
+  <data name="ChangeAddToFormList" xml:space="preserve">
+    <value>Add {0}</value>
+  </data>
+  <data name="ChangeAddToFormListPair" xml:space="preserve">
+    <value>Add {0}, with {1} added to {2}</value>
+  </data>
+  <data name="ChangeProperty" xml:space="preserve">
+    <value>{0} {1} {2}</value>
+  </data>
 </root>

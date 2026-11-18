@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using Noggog;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using Shouldly;
 
@@ -60,6 +61,39 @@ public sealed class BosRuntimeLayerTests
         Changes(fieldChair).ShouldBe([new SetLink(RecordLink.BaseObject, bench.FormKey), new SetField(RecordField.Scale, 1.5)], ignoreOrder: true);
         Changes(luckyChair).ShouldBeEmpty();
         layer.Problems.ShouldHaveSingleItem().ShouldStartWith("a chance roll");
+    }
+
+    [Fact]
+    public void WritesSwapsTransformsAndStartingDisabledThatReadBackToTheSameChanges()
+    {
+        var chair = _master.Furniture.AddNew("Chair");
+        var stool = _master.Furniture.AddNew("Stool");
+        var town = _master.Locations.AddNew("TownLocation");
+        var inn = Cell("InnCell", town);
+        var moved = Place(inn, chair);
+        var turned = Place(inn, chair);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        var writer = BuiltPatchers.Open("bos", modlist).Writers.ShouldHaveSingleItem();
+        Change[] changes =
+        [
+            new SetLink(RecordLink.BaseObject, stool.FormKey),
+            new SetField(RecordField.PositionX, 5),
+            new SetField(RecordField.Scale, 1.5),
+            new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true),
+        ];
+        Edit[] edits = [.. changes.Select(c => new Edit(moved.FormKey, c)), new(turned.FormKey, new SetField(RecordField.RotationZ, Math.PI / 2))];
+        var records = new[] { moved, turned }.ToDictionary(r => r.FormKey, modlist.Context);
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+
+        output.Lines("Out_SWAP.ini").ShouldContain($"0x{turned.FormKey.ID:X}~Skyrim.esm|rot(0,0,90)");
+        var reread = new TestModlist(GameRelease.SkyrimSE, _master);
+        reread.Files["Out_SWAP.ini"] = File.ReadAllText(Path.Combine(output.Root, "Out_SWAP.ini"));
+        var layer = BuiltPatchers.Open("bos", reread).RuntimeLayers.ShouldHaveSingleItem();
+        layer.ExpandDeclared(reread.Context(moved)).Select(e => e.Change).ShouldBe(
+            [.. changes, new SetField(RecordField.PositionY, 0), new SetField(RecordField.PositionZ, 0)], ignoreOrder: true);
     }
 
     private static string Id(PlacedObject record) => $"{record.FormKey.ID:X}~Skyrim.esm";

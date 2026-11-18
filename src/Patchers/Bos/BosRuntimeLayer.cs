@@ -4,6 +4,7 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Bos;
@@ -30,6 +31,13 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
         "Base swaps, transforms and flags Base Object Swapper gives placed references from the _SWAP.ini files installed");
 
     public IReadOnlyList<string> Problems => _config.Problems;
+
+    /// <summary>The installed lines as rules on placed references, each carried as written under its section.</summary>
+    internal IReadOnlyList<Rule> Rules =>
+    [
+        .. _config.Lines.Select(l => new Rule(
+            new AnyOf([new RecordTypeIs("PlacedObject"), new RecordTypeIs("PlacedNpc")]), [new FrameworkAction(BosConfig.Framework, l.Section, l.Text)], l.Source)),
+    ];
 
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
     {

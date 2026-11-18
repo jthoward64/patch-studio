@@ -19,7 +19,7 @@ public sealed class EditsFileTests
     private readonly SkyrimMod _armors = new(ModKey.FromFileName("Armors.esp"), SkyrimRelease.SkyrimSE);
 
     [Fact]
-    public void TheInstalledEditsAreARuntimeLayerAndExportsMergeIntoThem()
+    public void TheInstalledEditsAreNotARuntimeLayerAndExportsMergeIntoThem()
     {
         var bra = _andd.Keywords.AddNew("AND_Bra");
         var old = _armors.Keywords.AddNew("Old");
@@ -36,11 +36,7 @@ public sealed class EditsFileTests
             """;
         var session = BuiltPatchers.Open("okt", modlist);
 
-        session.RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(modlist.Context(top)).ShouldBe(
-        [
-            new AddKeyword(top.FormKey, new KeywordForm(bra.FormKey)),
-            new RemoveKeyword(top.FormKey, new KeywordForm(old.FormKey)),
-        ]);
+        session.RuntimeLayers.ShouldBeEmpty();
 
         var writer = session.Writers.ShouldHaveSingleItem();
         using var output = new TempTree();

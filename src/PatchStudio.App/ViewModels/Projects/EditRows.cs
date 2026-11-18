@@ -23,8 +23,8 @@ internal static class EditRows
             var words = ChangeText.Words(edit.Edit.Change, formName);
             var (from, mod, file) = edit.Origin switch
             {
-                ManualOrigin => (Strings.RulesProject, "", ""),
-                TraitOrigin trait => (traitName(trait.Trait), "", ""),
+                ProjectOrigin { Trait: { } trait } => (traitName(trait), "", ""),
+                ProjectOrigin => (Strings.RulesProject, "", ""),
                 RuntimeOrigin runtime => (runtime.Framework, runtime.Mod ?? "", runtime.Rule.ToString()),
                 _ => throw new System.Diagnostics.UnreachableException(),
             };

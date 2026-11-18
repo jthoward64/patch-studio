@@ -6,6 +6,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
+using PatchStudio.Contract.Rules;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Export;
@@ -118,14 +119,14 @@ public sealed class ExportPlanTests
         var whole = new FakeWriter("whole", _ => true, Record, oneFile: true);
         AppliedEdit[] edits =
         [
-            new(new Edit(b, new AddKeyword(new RuntimeKeyword("K"))), new TraitOrigin("outfit:SLA_K")),
+            new(new Edit(b, new AddKeyword(new RuntimeKeyword("K"))), new ProjectOrigin(new Rule(new FormIs(b), [new HasTrait("outfit:SLA_K")]), "outfit:SLA_K")),
             AppliedEdit.Manual(new Edit(a, new SetName("One"))),
-            new(new Edit(a, new AddKeyword(new RuntimeKeyword("L"))), new TraitOrigin("outfit:SLA_L")),
+            new(new Edit(a, new AddKeyword(new RuntimeKeyword("L"))), new ProjectOrigin(new Rule(new FormIs(a), [new HasTrait("outfit:SLA_L")]), "outfit:SLA_L")),
             AppliedEdit.Manual(new Edit(b, new SetName("Two"))),
         ];
         var plan = new ExportPlan([new WriterAssignment(split, edits), new WriterAssignment(whole, edits)], [], [], []);
 
-        var result = Exporter.Export(plan, records, null!, "out", "Mine", o => o is TraitOrigin ? "S:LA" : "Manual");
+        var result = Exporter.Export(plan, records, null!, "out", "Mine", o => o is ProjectOrigin { ByHand: false } ? "S:LA" : "Manual");
 
         batches.ShouldBe(
         [

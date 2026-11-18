@@ -19,7 +19,7 @@ namespace PatchStudio.ViewModels.Projects;
 internal sealed record EditRowViewModel(string Record, string Change, string Value, string From, string Mod, string File, AppliedEdit Made, RecordKind Kind, RecordSummary Summary)
 {
     /// <summary>Whether it was made by hand, so can be changed or taken back here.</summary>
-    public bool IsManual => Made.Origin is ManualOrigin;
+    public bool IsManual => Made.Origin is ProjectOrigin { ByHand: true };
 
     /// <summary>Whether its value is typed in place.</summary>
     public bool IsTyped => IsManual && InlineEdits.Typed(Made.Edit.Change);

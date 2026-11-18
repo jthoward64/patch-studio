@@ -35,12 +35,12 @@ public sealed class ProjectReplayTests
 
         result.Edits.ShouldBe(
         [
-            new AppliedEdit(new Edit(_cuirass.FormKey, new AddKeyword(new KeywordForm(Heavy))), new TraitOrigin("vanilla:heavy")),
-            new AppliedEdit(new Edit(_robe.FormKey, new AddKeyword(new KeywordForm(Heavy))), new TraitOrigin("vanilla:heavy")),
+            new AppliedEdit(new Edit(_cuirass.FormKey, new AddKeyword(new KeywordForm(Heavy))), new ProjectOrigin(Applying("vanilla:heavy", _cuirass.FormKey, _robe.FormKey), "vanilla:heavy")),
+            new AppliedEdit(new Edit(_robe.FormKey, new AddKeyword(new KeywordForm(Heavy))), new ProjectOrigin(Applying("vanilla:heavy", _cuirass.FormKey, _robe.FormKey), "vanilla:heavy")),
         ]);
         result.Problems.ShouldBeEmpty();
         Replay(new DismissSuggestion("vanilla:byName", "vanilla:heavy", [_cuirass.FormKey]), new ApplyRecipe("vanilla:byName", [_cuirass.FormKey]))
-            .Edits.Select(e => e.Origin).Distinct().ShouldBe([new TraitOrigin("vanilla:tag", "vanilla:byName")]);
+            .Edits.Select(e => e.Origin).Distinct().ShouldBe([new ProjectOrigin(new Rule(new FormIs(_cuirass.FormKey), []), "vanilla:tag", "vanilla:byName")]);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class ProjectReplayTests
             (new Edit(_cuirass.FormKey, new AddKeyword(new KeywordForm(Heavy))), "vanilla"),
             (name, PatcherSessions.ManualGroup),
         ], ignoreOrder: true);
-        sessions.GroupOf(new TraitOrigin("gone:trait")).ShouldBe("gone");
+        sessions.GroupOf(new ProjectOrigin(Applying("gone:trait", _cuirass.FormKey), "gone:trait")).ShouldBe("gone");
     }
 
     [Fact]
@@ -91,7 +91,8 @@ public sealed class ProjectReplayTests
     {
         var result = Replay(new ApplyRecipe("vanilla:byName", [_cuirass.FormKey, _robe.FormKey]));
 
-        result.Edits.Select(e => e.Origin).Distinct().ShouldBe([new TraitOrigin("vanilla:heavy", "vanilla:byName"), new TraitOrigin("vanilla:tag", "vanilla:byName")]);
+        var recipe = new Rule(new AnyOf([new FormIs(_cuirass.FormKey), new FormIs(_robe.FormKey)]), []);
+        result.Edits.Select(e => e.Origin).Distinct().ShouldBe([new ProjectOrigin(recipe, "vanilla:heavy", "vanilla:byName"), new ProjectOrigin(recipe, "vanilla:tag", "vanilla:byName")]);
         result.Edits.ShouldAllBe(e => e.Edit.Target == _cuirass.FormKey);
         result.Problems.ShouldBeEmpty();
     }
@@ -151,7 +152,7 @@ public sealed class ProjectReplayTests
 
         var result = GestureReplay.Replay([new ApplyTrait("combine:second", [_cuirass.FormKey]), new ApplyTrait("combine:first", [_cuirass.FormKey])], sessions, _ => _cuirass);
 
-        result.Edits.ShouldBe([new AppliedEdit(new Edit(_cuirass.FormKey, new SetName("second first")), new TraitOrigin("combine:second"))]);
+        result.Edits.ShouldBe([new AppliedEdit(new Edit(_cuirass.FormKey, new SetName("second first")), new ProjectOrigin(Applying("combine:second", _cuirass.FormKey), "combine:second"))]);
     }
 
     [Fact]
@@ -167,8 +168,8 @@ public sealed class ProjectReplayTests
 
         result.Edits.ShouldBe(
         [
-            new AppliedEdit(new Edit(heavy.FormKey, new AddNameTag(NameTagPosition.Suffix, "[M]")), new ManualOrigin(rule)),
-            new AppliedEdit(new Edit(_robe.FormKey, new AddNameTag(NameTagPosition.Suffix, "[M]")), new ManualOrigin(rule)),
+            new AppliedEdit(new Edit(heavy.FormKey, new AddNameTag(NameTagPosition.Suffix, "[M]")), new ProjectOrigin(rule)),
+            new AppliedEdit(new Edit(_robe.FormKey, new AddNameTag(NameTagPosition.Suffix, "[M]")), new ProjectOrigin(rule)),
         ]);
         result.Problems.ShouldBeEmpty();
         GestureReplay.Replay([new AddRule(rule), new RemoveRule(rule)], Sessions, _ => null, null, _ => [heavy]).Edits.ShouldBeEmpty();
@@ -196,8 +197,8 @@ public sealed class ProjectReplayTests
 
         result.Edits.ShouldBe(
         [
-            new AppliedEdit(new Edit(_cuirass.FormKey, new AddNameTag(NameTagPosition.Prefix, "[A]")), new TraitOrigin("vanilla:tag")),
-            new AppliedEdit(new Edit(boots.FormKey, new AddNameTag(NameTagPosition.Prefix, "[A]")), new TraitOrigin("vanilla:tag")),
+            new AppliedEdit(new Edit(_cuirass.FormKey, new AddNameTag(NameTagPosition.Prefix, "[A]")), new ProjectOrigin(iron, "vanilla:tag")),
+            new AppliedEdit(new Edit(boots.FormKey, new AddNameTag(NameTagPosition.Prefix, "[A]")), new ProjectOrigin(iron, "vanilla:tag")),
         ]);
         result.Traits.Keys.ShouldBe([_cuirass.FormKey, boots.FormKey], ignoreOrder: true);
         result.Traits[boots.FormKey]["vanilla:tag"].ShouldBeNull();
@@ -247,6 +248,8 @@ public sealed class ProjectReplayTests
         Replay(new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]), new AddRule(removed)).Edits.Select(e => e.Edit).ShouldBe([added, removed]);
         Replay(new AddRule(removed), new ApplyTrait("vanilla:heavy", [_cuirass.FormKey])).Edits.Select(e => e.Edit).ShouldBe([removed, added]);
     }
+
+    private static Rule Applying(string trait, params FormKey[] records) => new(FormSets.Filter(records), [new HasTrait(trait)]);
 
     private ReplayResult Replay(params ProjectAction[] actions) =>
         GestureReplay.Replay(actions, Sessions, k => k == _cuirass.FormKey ? _cuirass : k == _robe.FormKey ? _robe : null);

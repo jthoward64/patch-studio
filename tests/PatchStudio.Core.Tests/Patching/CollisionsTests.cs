@@ -4,6 +4,7 @@
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
+using PatchStudio.Contract.Rules;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Patching;
@@ -15,7 +16,7 @@ public sealed class CollisionsTests
     {
         var item = FakeRecords.Armor("Collide", "Collide").FormKey;
         var keyword = new KeywordForm(FakeRecords.Keyword("Kw"));
-        var trait = new TraitOrigin("p:t");
+        var trait = new ProjectOrigin(new Rule(new FormIs(FakeRecords.Keyword("T")), [new HasTrait("p:t")]), "p:t");
         var cell = FakeRecords.Keyword("CellA");
         var other = FakeRecords.Keyword("CellB");
         var town = FakeRecords.Keyword("Town");
@@ -46,7 +47,7 @@ public sealed class CollisionsTests
         var list = FakeRecords.Keyword("List");
         var form = FakeRecords.Keyword("Entry");
         var gone = FakeRecords.Keyword("Gone");
-        var trait = new TraitOrigin("p:t");
+        var trait = new ProjectOrigin(new Rule(new FormIs(FakeRecords.Keyword("T")), [new HasTrait("p:t")]), "p:t");
         AppliedEdit[] edits =
         [
             new(new Edit(item, new SetField(RecordField.Value, 5)), trait),

@@ -108,8 +108,8 @@ public sealed class PatcherSessions
     /// <summary>The group an Edit belongs to: its Trait's, or <see cref="ManualGroup"/>; a Trait no patcher offers now is its patcher ID.</summary>
     public string GroupOf(EditOrigin origin) => origin switch
     {
-        TraitOrigin trait => FindTrait(trait.Trait)?.Group ?? QualifiedNames.PatcherOf(trait.Trait),
-        ManualOrigin => ManualGroup,
+        ProjectOrigin { Trait: { } trait } => FindTrait(trait)?.Group ?? QualifiedNames.PatcherOf(trait),
+        ProjectOrigin => ManualGroup,
         RuntimeOrigin runtime => runtime.Framework,
     };
 

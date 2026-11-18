@@ -309,6 +309,27 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void ATraitARuleAppliesToEveryArmorShowsAmongEachOnesRulesAndUntickingItOnOneIsOneUndoStep()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("IronCuirass");
+        var boots = master.Armors.AddNew("IronBoots");
+        var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
+        var session = Open(tree, master, new FakePatcher("t", [tag]));
+        var every = new Rule(new RecordTypeIs("Armor"), [new HasTrait("t:tag")]);
+        var armor = session.Records.Kind("Armor");
+        var contexts = session.Contexts(armor, session.Records.Catalog(armor).Records);
+
+        session.Do([new AddRule(every)]).Traits.Keys.ShouldBe([cuirass.FormKey, boots.FormKey], ignoreOrder: true);
+        contexts.ShouldAllBe(c => session.Rules(c).Any(r => r.Changes.Single().Change == new HasTrait("t:tag", null)));
+
+        session.Do([new RemoveTrait("t:tag", [boots.FormKey])]).Traits.Keys.ShouldBe([cuirass.FormKey]);
+        session.Project.Actions.ShouldBe([new AddRule(every), new AddRule(new Rule(new FormIs(boots.FormKey), [new NotTrait("t:tag")]))]);
+        session.Undo().Traits.Keys.ShouldBe([cuirass.FormKey, boots.FormKey], ignoreOrder: true);
+    }
+
+    [Fact]
     public void ANewLocationIsCreatedNamedUnderItsParentWithTheCellsInItAndExportsSoAsOneUndoStep()
     {
         using var tree = new TempTree();

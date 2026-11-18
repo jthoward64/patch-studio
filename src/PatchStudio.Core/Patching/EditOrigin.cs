@@ -6,13 +6,15 @@ namespace PatchStudio.Core.Patching;
 /// <summary>What produced an Edit.</summary>
 public closed record EditOrigin;
 
-/// <summary>A rule of the project's own made the Edit, such as one the user made directly on a record.</summary>
-/// <param name="Rule">The rule.</param>
-public sealed record ManualOrigin(Contract.Rules.Rule Rule) : EditOrigin;
-
-/// <param name="Trait">The Trait's qualified name.</param>
+/// <summary>A rule of the project's own made the Edit, by hand or through a Trait it applies.</summary>
+/// <param name="Rule">The rule; for a Trait, the one that last applied it.</param>
+/// <param name="Trait">The Trait's qualified name; null for an Edit the rule makes itself, such as one the user made directly on a record.</param>
 /// <param name="Recipe">The Recipe that applied the Trait, if one did.</param>
-public sealed record TraitOrigin(string Trait, string? Recipe = null) : EditOrigin;
+public sealed record ProjectOrigin(Contract.Rules.Rule Rule, string? Trait = null, string? Recipe = null) : EditOrigin
+{
+    /// <summary>Whether the rule makes the Edit itself rather than through a Trait.</summary>
+    public bool ByHand => Trait is null;
+}
 
 /// <summary>A runtime framework makes the Edit in game.</summary>
 /// <param name="Framework">The framework's name.</param>
@@ -25,5 +27,5 @@ public sealed record RuntimeOrigin(string Framework, Contract.RuleSource Rule, s
 public sealed record AppliedEdit(Contract.Edits.Edit Edit, EditOrigin Origin)
 {
     /// <summary>An Edit made directly on its record: a rule of the project's own filtered to that record.</summary>
-    public static AppliedEdit Manual(Contract.Edits.Edit edit) => new(edit, new ManualOrigin(Contract.Rules.Rule.For(edit)));
+    public static AppliedEdit Manual(Contract.Edits.Edit edit) => new(edit, new ProjectOrigin(Contract.Rules.Rule.For(edit)));
 }

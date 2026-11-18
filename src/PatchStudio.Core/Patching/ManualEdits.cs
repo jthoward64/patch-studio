@@ -29,7 +29,7 @@ public static class ManualEdits
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
         var effective = records.Select(r => EffectiveContext.Of(r, edits[r.FormKey].Select(e => e.Edit), modlist)).ToList();
         string? Tag(FormKey record, NameTagPosition position) =>
-            edits[record].Where(e => e.Origin is ManualOrigin).Select(e => e.Edit.Change).OfType<AddNameTag>().LastOrDefault(t => t.Position == position)?.Text;
+            edits[record].Where(e => e.Origin is ProjectOrigin { ByHand: true }).Select(e => e.Edit.Change).OfType<AddNameTag>().LastOrDefault(t => t.Position == position)?.Text;
         var fields = new Dictionary<RecordField, IReadOnlySet<double>>();
         foreach (var field in Enum.GetValues<RecordField>())
         {
@@ -61,7 +61,7 @@ public static class ManualEdits
         var properties = effective.Select(r => r.ObjectModProperties).OfType<IReadOnlyList<ObjectModProperty>>().ToList();
         var slotted = effective.Select(r => r.BipedSlots).OfType<IReadOnlySet<int>>().ToList();
         return new ManualState(
-            records.Any(r => edits[r.FormKey].Any(e => e.Origin is ManualOrigin)),
+            records.Any(r => edits[r.FormKey].Any(e => e.Origin is ProjectOrigin { ByHand: true })),
             records.Any(r => Expressible(new Edit(r.FormKey, new SetName("Name")), r, writers)),
             records.Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Prefix)).ToHashSet(),
@@ -115,7 +115,7 @@ public static class ManualEdits
             {
                 continue;
             }
-            var manual = all.Where(e => e.Origin is ManualOrigin && (Touches(e.Edit, old) || Touches(e.Edit, added))).ToList();
+            var manual = all.Where(e => e.Origin is ProjectOrigin { ByHand: true } && (Touches(e.Edit, old) || Touches(e.Edit, added))).ToList();
             // an Edit only where the record would otherwise not be as asked
             var without = EffectiveContext.Of(record, all.Except(manual).Select(e => e.Edit), modlist).ObjectModProperties!;
             List<Edit> made =
@@ -146,7 +146,7 @@ public static class ManualEdits
         bool Same(Edit e) => ChangeParts.Decides(e.Change, "flag", flag);
         // an Edit only where the record would otherwise not be as asked
         Edit? Make(IRecordContext record) =>
-            EffectiveContext.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit), modlist).Flag(flag) == on
+            EffectiveContext.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ProjectOrigin { ByHand: true } && Same(e.Edit))).Select(e => e.Edit), modlist).Flag(flag) == on
                 ? null
                 : new Edit(record.FormKey, new SetRecordFlag(flag, on));
         return Replace([.. records.Where(r => r.Flag(flag) is not null)], replay, Same, Make, writers);
@@ -159,7 +159,7 @@ public static class ManualEdits
         bool Same(Edit e) => ChangeParts.Decides(e.Change, "slot", slot);
         // an Edit only where the record would otherwise not be as asked
         Edit? Make(IRecordContext record) =>
-            EffectiveContext.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit), modlist).BipedSlots!.Contains(slot) == held
+            EffectiveContext.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ProjectOrigin { ByHand: true } && Same(e.Edit))).Select(e => e.Edit), modlist).BipedSlots!.Contains(slot) == held
                 ? null
                 : new Edit(record.FormKey, held ? new AddBipedSlot(slot) : new RemoveBipedSlot(slot));
         return Replace([.. records.Where(r => r.BipedSlots is not null)], replay, Same, Make, writers);
@@ -172,7 +172,7 @@ public static class ManualEdits
         bool Same(Edit e) => ChangeParts.Decides(e.Change, "attach", slot);
         // an Edit only where the record would otherwise not be as asked
         Edit? Make(IRecordContext record) =>
-            EffectiveContext.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit), modlist).AttachParentSlots!.Contains(slot) == held
+            EffectiveContext.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ProjectOrigin { ByHand: true } && Same(e.Edit))).Select(e => e.Edit), modlist).AttachParentSlots!.Contains(slot) == held
                 ? null
                 : new Edit(record.FormKey, held ? new AddAttachParentSlot(slot) : new RemoveAttachParentSlot(slot));
         return Replace([.. records.Where(r => r.AttachParentSlots is not null)], replay, Same, Make, writers);
@@ -188,7 +188,7 @@ public static class ManualEdits
 
     private static IEnumerable<ProjectAction> TakeBackEach(IEnumerable<AppliedEdit> edits)
     {
-        foreach (var made in edits.Where(e => e.Origin is ManualOrigin).GroupBy(e => ((ManualOrigin)e.Origin).Rule))
+        foreach (var made in edits.Where(e => e.Origin is ProjectOrigin { ByHand: true }).GroupBy(e => ((ProjectOrigin)e.Origin).Rule))
         {
             var rule = made.Key;
             if (RuleScope.Forms(rule.Filter) is not { Count: 1 })

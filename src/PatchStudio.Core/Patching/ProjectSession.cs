@@ -137,7 +137,7 @@ public sealed class ProjectSession
     /// <remarks>A change a later rule's change to the same part overrides names that rule; frameworks apply after the project's own.</remarks>
     public IReadOnlyList<RecordRule> Rules(IRecordContext record) => RuleOverrides.Mark<RecordRule>(
         [
-            .. Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ManualOrigin>().Select(o => o.Rule).Distinct()
+            .. Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
                 .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))])),
             .. UseBaseline ? _runtime.Matches(record) : [],
         ],

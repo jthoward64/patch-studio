@@ -531,7 +531,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             .. replay.Problems,
         ];
         ShowProblems(problems);
-        var manual = replay.Edits.Where(e => e.Origin is ManualOrigin).Select(e => e.Edit.Target).ToHashSet();
+        var manual = replay.Edits.Where(e => e.Origin is ProjectOrigin { ByHand: true }).Select(e => e.Edit.Target).ToHashSet();
         Records?.Mark(record => manual.Contains(record) || (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0), record => replay.Flags.GetValueOrDefault(record));
     }
 

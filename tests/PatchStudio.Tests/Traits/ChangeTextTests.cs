@@ -42,6 +42,7 @@ public sealed class ChangeTextTests
                 new AddToField(RecordField.PositionX, 5), new MultiplyField(RecordField.Scale, 1.5), new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true),
                 new AddEntry(RecordList.Factions, Guild, 2), new RemoveEntry(RecordList.Spells, Sword), new FrameworkAction("spid", "Outfit", "Rags|NONE"),
                 new AddAttachParentSlot(Sword), new RemoveAttachParentSlot(Sword), new DistributeItem(Sword, 1, 2), new AddToFormList(Sword, new FormListEntry(Guild, Sword)),
+                new HasTrait("sakr:Heavy", "sakr:Armor"), new NotTrait("sakr:Heavy"), new SuppressSuggestion("sakr:Heavy"),
             ];
             typeof(Change).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Change)) && !t.IsAbstract).ShouldBe(every.Select(c => c.GetType()).Distinct(), ignoreOrder: true);
             var words = every.ToDictionary(c => c, c => ChangeText.Of(c, form => form == Sword ? "Iron Sword" : "Guild"));
@@ -55,6 +56,8 @@ public sealed class ChangeTextTests
             words[every[13]].ShouldBe("Add to Factions: Guild at rank 2");
             words[every[15]].ShouldBe("Outfit: Rags|NONE (not simulated)");
             words[every[18]].ShouldBe("Give 2 × Iron Sword");
+            words[new HasTrait("sakr:Heavy", "sakr:Armor")].ShouldBe($"{Strings.ChangeApplyTrait} sakr:Heavy");
+            words[new SuppressSuggestion("sakr:Heavy")].ShouldBe($"{Strings.ChangeSuppressSuggestion} sakr:Heavy");
         }
         finally
         {

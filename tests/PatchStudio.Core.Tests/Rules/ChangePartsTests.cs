@@ -22,4 +22,12 @@ public sealed class ChangePartsTests
         ChangeParts.Decides(new AddEntry(RecordList.Factions, slot, 3), "entry", (RecordList.Factions, slot)).ShouldBeTrue();
         ChangeParts.Decides(new DistributeItem(slot, 1), "entry", (RecordList.Factions, slot)).ShouldBeFalse();
     }
+
+    [Fact]
+    public void ApplyingAndTakingOffATraitDecideTheSamePartAndSuppressingItsSuggestionAnother()
+    {
+        ChangeParts.Of(new HasTrait("sakr:Heavy", "sakr:Armor")).ShouldBe(ChangeParts.Of(new NotTrait("sakr:Heavy")));
+        ChangeParts.Of(new HasTrait("sakr:Heavy")).ShouldNotBe(ChangeParts.Of(new HasTrait("sakr:Light")));
+        ChangeParts.Of(new SuppressSuggestion("sakr:Heavy")).ShouldNotBe(ChangeParts.Of(new NotTrait("sakr:Heavy")));
+    }
 }

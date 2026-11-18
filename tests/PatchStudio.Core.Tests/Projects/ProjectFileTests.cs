@@ -159,6 +159,10 @@ public sealed class ProjectFileTests
                 new AddEntry(RecordList.Factions, Boots, 2),
                 new RemoveEntry(RecordList.Spells, Boots),
                 new FrameworkAction("robco", "fullName", "~Plate~"),
+                new HasTrait("sakr:Heavy"),
+                new HasTrait("sakr:Heavy", "sakr:Armor"),
+                new NotTrait("sakr:Heavy"),
+                new SuppressSuggestion("sakr:Heavy"),
             ]);
         ProjectAction[] actions = [new AddRule(rule), new RemoveRule(rule)];
 

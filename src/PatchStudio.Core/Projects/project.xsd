@@ -306,8 +306,20 @@ SPDX-License-Identifier: GPL-3.0-only
         </xs:complexType>
       </xs:element>
       <xs:element name="frameworkAction" type="p:FrameworkEntry"/>
+      <xs:element name="hasTrait">
+        <xs:complexType>
+          <xs:attribute name="trait" type="p:QualifiedName" use="required"/>
+          <xs:attribute name="recipe" type="p:QualifiedName"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="notTrait" type="p:TraitChange"/>
+      <xs:element name="suppressSuggestion" type="p:TraitChange"/>
     </xs:choice>
   </xs:group>
+
+  <xs:complexType name="TraitChange">
+    <xs:attribute name="trait" type="p:QualifiedName" use="required"/>
+  </xs:complexType>
 
   <xs:complexType name="BipedSlotChange">
     <xs:attribute name="slot" type="p:BipedSlot" use="required"/>

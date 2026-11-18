@@ -25,6 +25,9 @@ public static class ChangeParts
         RemoveObjectModProperty remove => ("property", remove.Property),
         AddBipedSlot add => ("slot", add.Slot),
         RemoveBipedSlot remove => ("slot", remove.Slot),
+        HasTrait has => ("trait", has.Trait),
+        NotTrait not => ("trait", not.Trait),
+        SuppressSuggestion suppress => ("suggestion", suppress.Trait),
         DistributeItem or AddToFormList or FrameworkAction => null,
         _ => throw new ArgumentOutOfRangeException(nameof(change), change, null),
     };

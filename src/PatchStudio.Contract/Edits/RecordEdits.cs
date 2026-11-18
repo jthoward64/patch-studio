@@ -133,7 +133,7 @@ internal sealed class RecordEdits(IRecordContext record)
                 return Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None;
             case RemoveEntry remove:
                 return Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None;
-            case DistributeItem or AddToFormList or FrameworkAction:
+            case DistributeItem or AddToFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion:
                 return RecordPart.None;
             default:
                 throw new UnreachableException();

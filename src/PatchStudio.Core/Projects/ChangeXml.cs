@@ -38,6 +38,9 @@ internal static class ChangeXml
         AddEntry c => Element("addEntry", ("list", c.List.ToString()), ("form", c.Form.ToString()), ("rank", c.Rank.ToString(CultureInfo.InvariantCulture))),
         RemoveEntry c => Element("removeEntry", ("list", c.List.ToString()), ("form", c.Form.ToString())),
         FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
+        HasTrait c => Element("hasTrait", [("trait", c.Trait), .. c.Recipe is { } recipe ? [("recipe", recipe)] : Array.Empty<(string, string)>()]),
+        NotTrait c => Element("notTrait", ("trait", c.Trait)),
+        SuppressSuggestion c => Element("suppressSuggestion", ("trait", c.Trait)),
     };
 
     /// <returns>Null when the element is no change this version knows, or is incomplete.</returns>
@@ -76,6 +79,9 @@ internal static class ChangeXml
         "removeEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form => new RemoveEntry(list, form),
         "frameworkAction" when Text(e, "framework") is { } framework && Text(e, "key") is { } key && Text(e, "value") is { } value =>
             new FrameworkAction(framework, key, value),
+        "hasTrait" when Text(e, "trait") is { } trait => new HasTrait(trait, Text(e, "recipe")),
+        "notTrait" when Text(e, "trait") is { } trait => new NotTrait(trait),
+        "suppressSuggestion" when Text(e, "trait") is { } trait => new SuppressSuggestion(trait),
         _ => null,
     };
 

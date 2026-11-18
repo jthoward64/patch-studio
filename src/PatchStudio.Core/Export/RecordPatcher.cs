@@ -30,7 +30,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         DistributeItem => mutator.CanDistributeTo(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
-        FrameworkAction => false,
+        FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => false,
     };
 
     /// <summary>The biped slots the Edits give a record and take off it, which its addons follow.</summary>

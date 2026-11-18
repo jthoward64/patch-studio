@@ -44,7 +44,7 @@ public static class ProjectRecords
         RemoveEntry entry => [entry.Form],
         RemoveAttachParentSlot slot => [slot.Slot],
         AddKeyword or RemoveKeyword or SetLink or SetRecordFlag or AddObjectModProperty or RemoveObjectModProperty or SetName or AddNameTag or SetField or AddToField or MultiplyField or AddBipedSlot or RemoveBipedSlot
-            or FrameworkAction => [],
+            or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => [],
     };
 
     /// <summary>The created records as records of the game, with the types they name.</summary>

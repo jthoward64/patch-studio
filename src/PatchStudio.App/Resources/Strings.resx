@@ -1290,6 +1290,15 @@
   <data name="ChangeAddToFormList" xml:space="preserve">
     <value>Add</value>
   </data>
+  <data name="ChangeApplyTrait" xml:space="preserve">
+    <value>Apply Trait</value>
+  </data>
+  <data name="ChangeRemoveTrait" xml:space="preserve">
+    <value>Remove Trait</value>
+  </data>
+  <data name="ChangeSuppressSuggestion" xml:space="preserve">
+    <value>Stop suggesting</value>
+  </data>
   <data name="ChangeProperty" xml:space="preserve">
     <value>{0} {1} {2}</value>
   </data>

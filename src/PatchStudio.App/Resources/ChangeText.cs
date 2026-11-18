@@ -77,6 +77,9 @@ internal static class ChangeText
             DistributeItem item => Act(Strings.ChangeGive, Formats.Format(Formats.ChangeItemCount, item.Count, formName(item.Item))),
             AddToFormList { Pair: { } pair } add => Act(Strings.ChangeAddToFormList, Formats.Format(Formats.ChangeFormListPair, formName(add.Item), formName(pair.Item), formName(pair.List))),
             AddToFormList add => Act(Strings.ChangeAddToFormList, formName(add.Item)),
+            HasTrait has => Act(Strings.ChangeApplyTrait, has.Trait),
+            NotTrait not => Act(Strings.ChangeRemoveTrait, not.Trait),
+            SuppressSuggestion suppress => Act(Strings.ChangeSuppressSuggestion, suppress.Trait),
             _ => throw new System.Diagnostics.UnreachableException(),
         };
     }

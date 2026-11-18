@@ -12,6 +12,37 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:t="using:PatchStudio.Views.Traits"
              x:Class="PatchStudio.Views.Traits.TraitsView"
              x:DataType="vm:TraitsViewModel">
+  <UserControl.Resources>
+    <t:RowTemplates x:Key="RowTemplates">
+      <t:RowTemplates.Check>
+        <DataTemplate x:DataType="vm:TraitRowViewModel">
+          <CheckBox IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150" Margin="0,0,8,0">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
+                       ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
+                <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
+              </Viewbox>
+              <TextBlock Text="{Binding DisplayName}" />
+            </StackPanel>
+          </CheckBox>
+        </DataTemplate>
+      </t:RowTemplates.Check>
+      <t:RowTemplates.Radio>
+        <DataTemplate x:DataType="vm:TraitRowViewModel">
+          <RadioButton IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150" Margin="0,0,8,0"
+                       GroupName="{x:Null}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
+                       ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
+                <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
+              </Viewbox>
+              <TextBlock Text="{Binding DisplayName}" />
+            </StackPanel>
+          </RadioButton>
+        </DataTemplate>
+      </t:RowTemplates.Radio>
+    </t:RowTemplates>
+  </UserControl.Resources>
   <UserControl.Styles>
     <Style Selector="TextBlock.subheader">
       <Setter Property="Opacity" Value="0.7" />
@@ -69,36 +100,10 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataTemplate DataType="lvm:TraitChecksViewModel">
       <StackPanel Spacing="2">
         <TextBlock Classes="subheader" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <ItemsControl ItemsSource="{Binding Rows}" Tag="{Binding Radio}">
+        <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{Binding Radio, DataType=lvm:TraitChecksViewModel, Converter={StaticResource RowTemplates}}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:TraitRowViewModel">
-              <Panel MinWidth="150" Margin="0,0,8,0">
-                <CheckBox IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}"
-                          IsVisible="{Binding !$parent[ItemsControl].((lvm:TraitChecksViewModel)DataContext).Radio}">
-                  <StackPanel Orientation="Horizontal" Spacing="4">
-                    <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
-                             ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
-                      <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
-                    </Viewbox>
-                    <TextBlock Text="{Binding DisplayName}" />
-                  </StackPanel>
-                </CheckBox>
-                <RadioButton IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}"
-                             IsVisible="{Binding $parent[ItemsControl].((lvm:TraitChecksViewModel)DataContext).Radio}" GroupName="{x:Null}">
-                  <StackPanel Orientation="Horizontal" Spacing="4">
-                    <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
-                             ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">
-                      <Path Classes="glyph" Data="{Binding UsedOn, Converter={x:Static t:UsageIcons.Glyph}}" />
-                    </Viewbox>
-                    <TextBlock Text="{Binding DisplayName}" />
-                  </StackPanel>
-                </RadioButton>
-              </Panel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
         </ItemsControl>
       </StackPanel>
     </DataTemplate>

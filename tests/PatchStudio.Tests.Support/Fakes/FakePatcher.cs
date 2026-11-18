@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Contract.Layout;
 
 namespace PatchStudio.Tests.Support.Fakes;
 
@@ -11,7 +12,8 @@ public sealed class FakePatcher(
     IReadOnlyList<IRecipe>? recipes = null,
     IReadOnlyList<IRuntimeLayer>? layers = null,
     IReadOnlyList<IRecordPreview>? previews = null,
-    Func<IRecordContext, IReadOnlyList<ITrait>, IEnumerable<TraitEdit>>? expand = null) : IPatcher, IPatcherSession
+    Func<IRecordContext, IReadOnlyList<ITrait>, IEnumerable<TraitEdit>>? expand = null,
+    TraitNode? layout = null) : IPatcher, IPatcherSession
 {
     public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
 
@@ -19,6 +21,8 @@ public sealed class FakePatcher(
         expand?.Invoke(record, applied) ?? applied.SelectMany(t => t.Expand(record).Select(e => new TraitEdit(t, e)));
 
     public IReadOnlyList<ITrait> Traits => traits;
+
+    public TraitNode Layout => layout ?? TraitLayouts.ByCategory(traits);
 
     public IReadOnlyList<IRecipe> Recipes => recipes ?? [];
 

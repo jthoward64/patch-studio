@@ -105,11 +105,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(ReadAsync, SameMeshesAsync, OutfitsAsync, ListedAsync, BipedSlotNames.For(game), BipedSlotGroups.For(game), RacesAsync, StacksAsync, step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);
-            // runtime frameworks' work first, then a change being applied, then the record list reading its records
+            // opening first, then runtime frameworks' work, then a change being applied, then the record list reading its records
             Busy = new BusyOverlay(Observable.CombineLatest(
-                _runtimeWork, _suggesting, _changing, Records.WhenAnyValue(r => r.Status),
-                (runtime, suggesting, changing, reading) =>
-                    runtime ?? suggesting ?? (changing ? new BusyWork(Strings.UpdatingProject, null) : reading is null ? null : new BusyWork(reading, null))));
+                this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _suggesting, _changing, Records.WhenAnyValue(r => r.Status),
+                (opening, runtime, suggesting, changing, reading) =>
+                    opening ?? runtime ?? suggesting ?? (changing ? new BusyWork(Strings.UpdatingProject, null) : reading is null ? null : new BusyWork(reading, null))));
             _subscriptions.Add(Busy);
             var icons = new IconFiles(MovieAsync, SvgAsync);
             Previews = new PreviewsViewModel(PreviewAsync, icons);
@@ -190,11 +190,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>What opening the project is doing, while it is.</summary>
-    public string? Status => Opening is { } stage ? OpenStages.Text(stage) : null;
-
-    /// <summary>How much of opening the project is done, from 0 to 1.</summary>
-    public double Progress => Opening is { } stage ? OpenStages.Done(stage) : 1;
+    /// <summary>What opening the project is doing and how much of it is done, while it is.</summary>
+    public BusyWork? OpenWork => Opening is { } stage ? new BusyWork(OpenStages.Text(stage), OpenStages.Done(stage)) : null;
 
     // the step opening is at; null once the session has opened or failed to
     private OpenStage? Opening
@@ -203,8 +200,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         set
         {
             field = value;
-            this.RaisePropertyChanged(nameof(Status));
-            this.RaisePropertyChanged(nameof(Progress));
+            this.RaisePropertyChanged(nameof(OpenWork));
         }
     }
 

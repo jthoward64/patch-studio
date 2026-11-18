@@ -17,10 +17,6 @@ SPDX-License-Identifier: GPL-3.0-only
           <TextBlock Text="{x:Static res:Strings.ProjectReadOnly}" TextWrapping="Wrap" />
         </Border>
         <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <StackPanel Spacing="4" Margin="{StaticResource SectionMargin}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
-          <TextBlock Text="{Binding Status}" Opacity="0.7" />
-          <ProgressBar Maximum="1" Value="{Binding Progress}" />
-        </StackPanel>
       </StackPanel>
       <Grid>
         <dock:DockControl x:Name="Panels" InitializeFactory="True" InitializeLayout="False">
@@ -41,7 +37,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </DockPanel>
           <ContentControl x:Name="ExpandedPanel" />
         </DockPanel>
-        <!-- work that holds up the record list: the panels are shaded and take no input until it is done -->
+        <!-- work that holds up the project, opening it included: the panels are shaded and take no input until it is done -->
         <Grid IsVisible="{Binding Busy.Shown, Converter={x:Static ObjectConverters.IsNotNull}}">
           <Border Background="{DynamicResource SurfaceGround}" Opacity="0.7" />
           <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="320" Padding="16">

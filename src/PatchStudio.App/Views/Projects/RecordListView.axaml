@@ -145,10 +145,6 @@ SPDX-License-Identifier: GPL-3.0-only
       </ContentControl>
       <TextBlock Text="{x:Static res:Strings.RecordsPickType}" Opacity="0.6"
                  IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.IsNull}}" />
-      <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <TextBlock Text="{Binding Status}" Opacity="0.7" />
-        <ProgressBar IsIndeterminate="True" />
-      </StackPanel>
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Unreadable}" TextWrapping="Wrap" IsVisible="{Binding Unreadable, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>

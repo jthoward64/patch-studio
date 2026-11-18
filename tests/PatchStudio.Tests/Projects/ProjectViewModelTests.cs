@@ -59,18 +59,18 @@ public sealed class ProjectViewModelTests
     });
 
     [Fact]
-    public Task OpeningShowsEveryStepInOrderWithTheBarFillingThenClears() => Headless.Run(async () =>
+    public Task OpeningGivesTheOverlayEveryStepInOrderWithTheBarFillingThenClears() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         game.Mod("Armory").Armors.AddNew("PlateCuirass");
         using var project = ProjectSetup.Open(game.Write());
-        var shown = new List<(string? Status, double Progress)>();
-        using var watching = project.WhenAnyValue(p => p.Status, p => p.Progress, (status, progress) => (status, progress)).Subscribe(shown.Add);
+        var shown = new List<BusyWork>();
+        using var watching = project.WhenAnyValue(p => p.OpenWork).Subscribe(w => { if (w is not null) { shown.Add(w); } });
         await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
 
-        shown.Select(s => s.Status).OfType<string>().Distinct().ShouldBe(Enum.GetValues<OpenStage>().Select(OpenStages.Text));
-        shown.Select(s => s.Progress).ShouldBeInOrder(SortDirection.Ascending);
-        (project.Status, project.Progress).ShouldBe((null, 1));
+        shown.Select(s => s.Text).Distinct().ShouldBe(Enum.GetValues<OpenStage>().Select(OpenStages.Text));
+        shown.Select(s => s.Done).ShouldBeInOrder(SortDirection.Ascending);
+        project.OpenWork.ShouldBeNull();
     });
 
     [Fact]

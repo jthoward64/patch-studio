@@ -72,29 +72,29 @@ public static class TraitStates
     {
         var effective = Effective(replay, records, modlist, baseline, cancel);
         var original = records.ToDictionary(r => r.FormKey);
-        var states = new List<TraitState>();
-        foreach (var trait in sessions.Traits)
+        return [.. sessions.Traits.AsParallel().AsOrdered().WithCancellation(cancel).Select(State).OfType<TraitState>()];
+
+        TraitState? State(SessionTrait trait)
         {
-            cancel.ThrowIfCancellationRequested();
             var applicable = effective.Where(r => Untrusted.Try(() => trait.Trait.AppliesTo(r) ? r : null) is not null).ToList();
-            if (applicable.Count > 0)
+            if (applicable.Count == 0)
             {
-                bool Applied(IRecordContext r) => replay.Traits.TryGetValue(r.FormKey, out var on) && on.ContainsKey(trait.QualifiedName);
-                var present = applicable.Where(r => Applied(r) || Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
-                var applied = applicable.Where(Applied).Select(r => r.FormKey).ToHashSet();
-                var given = applicable.Select(r => original[r.FormKey]).Where(r => Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
-                var usedOn = Untrusted.Try(() => trait.Trait.UsedOn);
-                // a runtime rule gives it where its own Edits are among the frameworks'
-                var givenBy = present.Where(r => !applied.Contains(r) && !given.Contains(r)).Select(r => original[r])
-                    .SelectMany(r => Untrusted.Try(() => trait.Trait.Expand(r).ToHashSet()) is { } edits
-                        ? baseline(r).Where(b => edits.Contains(b.Edit)).Select(b => b.Origin).OfType<RuntimeOrigin>()
-                        : [])
-                    .Distinct().ToList();
-                states.Add(new TraitState(
-                    trait, [.. applicable.Select(r => r.FormKey)], applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet(), givenBy));
+                return null;
             }
+            bool Applied(IRecordContext r) => replay.Traits.TryGetValue(r.FormKey, out var on) && on.ContainsKey(trait.QualifiedName);
+            var present = applicable.Where(r => Applied(r) || Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
+            var applied = applicable.Where(Applied).Select(r => r.FormKey).ToHashSet();
+            var given = applicable.Select(r => original[r.FormKey]).Where(r => Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
+            var usedOn = Untrusted.Try(() => trait.Trait.UsedOn);
+            // a runtime rule gives it where its own Edits are among the frameworks'
+            var givenBy = present.Where(r => !applied.Contains(r) && !given.Contains(r)).Select(r => original[r])
+                .SelectMany(r => Untrusted.Try(() => trait.Trait.Expand(r).ToHashSet()) is { } edits
+                    ? baseline(r).Where(b => edits.Contains(b.Edit)).Select(b => b.Origin).OfType<RuntimeOrigin>()
+                    : [])
+                .Distinct().ToList();
+            return new TraitState(
+                trait, [.. applicable.Select(r => r.FormKey)], applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet(), givenBy);
         }
-        return states;
     }
 
     /// <summary>The records as runtime frameworks and then the project's Edits leave them.</summary>

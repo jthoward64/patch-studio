@@ -29,7 +29,7 @@ internal static class AndRules
         // the crotch, then how much of the buttocks, a strip across them, or nothing behind or at the hips
         .. Layer("AND_Underwear", "AND_Underwear_Male", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), FullBack(c), Open("body", Body, UnderwearBody, c)], Genitals, noCover: true),
         .. Enumerable.Range(0, Thong().Count).SelectMany(form => Layer("AND_Thong", "AND_Thong_Male", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), .. Thong(c)[form], Open("body", Body, UnderwearBody, c)], Genitals, noCover: true)),
-        .. Layer("AND_CString", "AND_BananaHammock", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), Open("rear", RearDense, 0.12, c), .. sex == MaleFemaleGender.Female ? [Open("left hip", LeftHip, 0.1, c), Open("right hip", RightHip, 0.1, c)] : Array.Empty<CoverageTerm>(), Open("body", Body, UnderwearBody, c)], Genitals),
+        .. Layer("AND_CString", "AND_BananaHammock", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), .. CStringBack(c), .. sex == MaleFemaleGender.Female ? [Open("left hip", LeftHip, 0.1, c), Open("right hip", RightHip, 0.1, c)] : Array.Empty<CoverageTerm>(), Open("body", Body, UnderwearBody, c)], Genitals),
         // worn but covering nothing: a frame round the breasts, a top that leaves them out, a bottom open at crotch and rear, crotchless panties
         .. ForEach("AND_Bra_NoCover", "AND_Bra_NoCover_Male", sex => [BreastsBare(sex, 0.1, Any), Within(new CoverageShare("chest back", ChestBack, Any), 0.05, 0.5), Open("body", Body, UnderwearBody, Any)]),
         .. ForEach("AND_ArmorTop_NoCover", "AND_ArmorTop_NoCover_Male", sex => [BreastsBare(sex, 0.2, Any), Covered("chest back", ChestBack, 0.6, Any)]),
@@ -45,7 +45,7 @@ internal static class AndRules
         .. ForEach("AND_Microskirt", "AND_Microskirt_Male", sex => [Covered("left hip", LeftHip, 0.8, Any), Covered("right hip", RightHip, 0.8, Any), Covered("pelvis front", PelvisFrontSkin, 0.5, Any), Open("genitals", Genitals(sex), 0.25), Open("rear", ButtLowerHalf, 0.25), Open($"{Leg.Left.Name} inner thigh", Leg.Left.InnerThigh, 0.3, Any)]),
         // pasties: a patch over the nipples, or the vulva alone with nothing between the thighs or behind
         .. ForEach("AND_NipplePasties", "AND_NipplePasties_Male", _ => [Within(new CoverageShare("breasts", BreastSkin), 0.02, 0.15), Open("body", Body, 0.05)]),
-        Female("AND_VaginaPasties", [Covered("genitals", Vulva, 0.6), Open("between thighs", BetweenThighs, 0.1), Open("rear", RearDense, 0.05), Open("left hip", LeftHip, 0.05), Open("right hip", RightHip, 0.05), Open("body", Body, 0.03)]),
+        Female("AND_VaginaPasties", [Covered("genitals", Vulva, 0.6), Open("between thighs", BetweenThighs, 0.1), Open("cleft", ButtCleft, 0.05), Open("left hip", LeftHip, 0.05), Open("right hip", RightHip, 0.05), Open("body", Body, 0.03)]),
         // how much of the body is covered, and whether what is worn hides anything; the naked ones only on body pieces
         .. ForEach("AND_CoversAll", "AND_CoversAll_Male", _ => [Covered("body", Body, 0.95)]),
         .. ForEach("AND_NearlyNaked", "AND_NearlyNaked_Male", sex => [Covered("body", Body, 0.01), Open("body", Body, 0.15), .. Bare(sex)], BodyPieces),

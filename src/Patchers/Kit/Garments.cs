@@ -118,6 +118,15 @@ public static class Garments
     public static CoverageTerm[] StringBack(ClothFilter? cloth = null) =>
         [Open("buttocks", ButtSkin, 0.12, cloth), Under("cleft", ButtCleft, StripCleft, cloth), Under("front", PelvisFrontSkin, DecentFront, cloth)];
 
+    // the share of the waist a string's side strings cover, and a C-string's absent ones do not
+    private const double SideStrings = 0.02;
+
+    /// <summary>A G-string: a string behind, held up by strings round the waist.</summary>
+    public static CoverageTerm[] GStringBack(ClothFilter? cloth = null) => [.. StringBack(cloth), Covered("waist", WaistRing, SideStrings, cloth)];
+
+    /// <summary>A C-string: a string behind, or nothing, and nothing round the waist.</summary>
+    public static CoverageTerm[] CStringBack(ClothFilter? cloth = null) => [.. StringBack(cloth), Under("waist", WaistRing, SideStrings, cloth)];
+
     /// <summary>Cloth hugging the low thigh and calf, with nothing between the thighs as pants and pantyhose have.</summary>
     public static CoverageTerm[] Stockings(Leg leg) =>
     [

@@ -101,9 +101,6 @@ public static class BodyChecks
     /// <summary>Back and down over the buttocks.</summary>
     public static CoverageCheck Rear { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(20, 36));
 
-    /// <summary>As <see cref="Rear"/>, close enough together that a thong's strip meets several rays and a string one or two.</summary>
-    public static CoverageCheck RearDense { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(25, 31));
-
     public static CoverageCheck BetweenThighs { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(180, -70), new Cone(10, 20), MaxDistance: 20);
 
     public static CoverageCheck PelvisBelow { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -90), new Cone(15, 36));

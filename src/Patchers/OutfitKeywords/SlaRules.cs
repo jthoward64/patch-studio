@@ -14,9 +14,6 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <remarks>These name a garment's shape, so see-through cloth counts except where the keyword is about what shows.</remarks>
 internal static class SlaRules
 {
-    // the share of the waist a string's side strings cover, and a C-string's absent ones do not
-    private const double SideStrings = 0.02;
-
     // SexLab Aroused rates the body armor, in the body's slot; a modular set's other pieces, in other slots, are not rated
     private static readonly RecordTest BodySlot = new("a body piece in the body slot", r => BodyPieces.Holds(r) && r.Record is Mutagen.Bethesda.Skyrim.IArmorGetter { BodyTemplate: { } t } && t.FirstPersonFlags.HasFlag(Mutagen.Bethesda.Skyrim.BipedObjectFlag.Body));
 
@@ -47,9 +44,9 @@ internal static class SlaRules
         // full behind, cut high at the sides
         .. EitherLeg("SLA_ThongLowleg", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any), Open("left hip", LeftHip, 0.2, Any), Open("right hip", RightHip, 0.2, Any)]),
         // a string behind and at the hips, or none at all
-        .. EitherLeg("SLA_ThongGstring", (sex, leg) => [.. Panty(sex, leg, Any), .. StringBack(Any), Covered("waist", WaistRing, SideStrings, Any)]),
-        .. EitherLeg("SLA_ThongCString", (sex, leg) => [.. Panty(sex, leg, Any), .. StringBack(Any), Under("waist", WaistRing, SideStrings, Any)]),
-        .. Both("SLA_PastiesCrotch", sex => [Covered("genitals", Genitals(sex), 0.6, Any), Open("between thighs", BetweenThighs, 0.1, Any), Open("rear", RearDense, 0.05, Any), Open("body", Body, 0.03, Any)]),
+        .. EitherLeg("SLA_ThongGstring", (sex, leg) => [.. Panty(sex, leg, Any), .. GStringBack(Any)]),
+        .. EitherLeg("SLA_ThongCString", (sex, leg) => [.. Panty(sex, leg, Any), .. CStringBack(Any)]),
+        .. Both("SLA_PastiesCrotch", sex => [Covered("genitals", Genitals(sex), 0.6, Any), Open("between thighs", BetweenThighs, 0.1, Any), Open("cleft", ButtCleft, 0.05, Any), Open("body", Body, 0.03, Any)]),
         // opaque and close round the lower leg, or see-through as stockings are
         // nothing under the foot, as a boot has
         .. EitherLeg("SLA_HasLeggings", (_, leg) => [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6), OffSkin($"{leg.Name} calf", leg.AroundCalf(0.5f), 0, 1), Covered($"{leg.Name} low thigh", leg.AroundThigh(0.9f), 0.6), Open("under the left foot", LeftUnderFoot[2], 0.2, UnderFootCloth), Open("under the right foot", RightUnderFoot[2], 0.2, UnderFootCloth)]),

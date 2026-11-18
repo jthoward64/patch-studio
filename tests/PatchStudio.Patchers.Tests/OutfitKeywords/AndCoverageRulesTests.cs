@@ -14,7 +14,13 @@ public sealed class AndCoverageRulesTests
 {
     private readonly SkyrimMod _andd = new(ModKey.FromFileName("Advanced Nudity Detection.esp"), SkyrimRelease.SkyrimSE);
 
-    public AndCoverageRulesTests() => _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, 0x824), SkyrimRelease.SkyrimSE) { EditorID = "AND_Microskirt" });
+    public AndCoverageRulesTests()
+    {
+        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString") })
+        {
+            _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
+        }
+    }
 
     [Fact]
     public void AMicroskirtCoversTheHipsAndThePelvisFrontAndLeavesTheButtocksBottomBare() =>
@@ -27,6 +33,14 @@ public sealed class AndCoverageRulesTests
     [Fact]
     public void ASkirtThatStartsBelowThePelvisFrontIsNoMicroskirt() =>
         Suggested(new() { [LeftHip] = 1, [RightHip] = 1, [Leg.Left.InnerThigh] = 0 }).ShouldNotContain("outfit:AND_Microskirt");
+
+    [Fact]
+    public void ACStringCoversTheGenitalsWithNothingBehindOrRoundTheWaist() =>
+        Suggested(new() { [Vulva] = 1 }).ShouldContain("outfit:AND_CString");
+
+    [Fact]
+    public void AStringWithSideStringsIsNoCString() =>
+        Suggested(new() { [Vulva] = 1, [WaistRing] = 0.1 }).ShouldNotContain("outfit:AND_CString");
 
     private List<string> Suggested(FakeCoverage coverage)
     {

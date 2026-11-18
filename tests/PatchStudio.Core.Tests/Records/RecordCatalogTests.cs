@@ -41,4 +41,28 @@ public sealed class RecordCatalogTests
         ]);
         catalog.Records[0].Overrides.Select(p => p.FileName.String).ShouldBe(["Base.esm", "Patch.esp"]);
     }
+
+    [Fact]
+    public void ReadsEachArmorsAndWeaponsTypeFromTheWinningPlugin()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        cuirass.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.HeavyArmor };
+        master.Armors.AddNew("Ring");
+        master.Weapons.AddNew("Bow").Data = new WeaponData { AnimationType = WeaponAnimationType.Bow };
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
+        patch.Armors.GetOrAddAsOverride(cuirass).BodyTemplate!.ArmorType = ArmorType.LightArmor;
+        tree.Dir($"{mods}/Patch");
+        patch.WriteToBinary(tree.Path($"{mods}/Patch/Patch.esp"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Patch.esp\n");
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n"));
+        var kinds = RecordKinds.For(GameRelease.SkyrimSE);
+
+        RecordCatalog.Read(data, kinds.Single(k => k.Name == "Armor")).Records.Select(r => (r.EditorId, r.Type)).ShouldBe([("Cuirass", "Light armor"), ("Ring", null)]);
+        RecordCatalog.Read(data, kinds.Single(k => k.Name == "Weapon")).Records.ShouldHaveSingleItem().Type.ShouldBe("Bow");
+    }
 }

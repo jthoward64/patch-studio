@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
+using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Reading;
 
@@ -39,10 +40,11 @@ public sealed class RecordCatalog
     public static RecordCatalog Read(GameData data, RecordKind kind)
     {
         var reader = new PluginReader(data);
+        var records = RecordReaders.For(data.Source.Release);
         var plugins = data.LoadOrder.Active.Select(p => p.ModKey).ToList();
         var perPlugin = new IReadOnlyList<RecordSummary>?[plugins.Count];
         var errors = new Exception?[plugins.Count];
-        Parallel.For(0, plugins.Count, i => perPlugin[i] = Untrusted.Try(() => ReadPlugin(reader, plugins[i], kind), out errors[i]));
+        Parallel.For(0, plugins.Count, i => perPlugin[i] = Untrusted.Try(() => ReadPlugin(reader, records, plugins[i], kind), out errors[i]));
 
         var winners = new Dictionary<FormKey, RecordSummary>();
         foreach (var record in perPlugin.OfType<IReadOnlyList<RecordSummary>>().SelectMany(r => r))
@@ -57,9 +59,9 @@ public sealed class RecordCatalog
             [.. plugins.Zip(errors).Where(p => p.Second is not null).Select(p => new UnreadablePlugin(p.First, p.Second!))]);
     }
 
-    private static List<RecordSummary> ReadPlugin(PluginReader reader, ModKey plugin, RecordKind kind)
+    private static List<RecordSummary> ReadPlugin(PluginReader reader, IRecordReader records, ModKey plugin, RecordKind kind)
     {
         using var mod = reader.Open(plugin);
-        return [.. mod.EnumerateMajorRecords(kind.Getter).Select(r => new RecordSummary(r.FormKey, r.EditorID, (r as INamedGetter)?.Name, [plugin]))];
+        return [.. mod.EnumerateMajorRecords(kind.Getter).Select(r => new RecordSummary(r.FormKey, r.EditorID, (r as INamedGetter)?.Name, [plugin], records.Type(r)))];
     }
 }

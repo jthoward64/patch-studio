@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Import;
 
@@ -47,6 +48,13 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record) =>
         record is IFormListGetter list ? [.. list.Items.Select(i => i.FormKey)] : [];
+
+    public string? Type(IMajorRecordGetter record) => record switch
+    {
+        IArmorGetter { BodyTemplate: { } body } => ItemTypes.Name(body.ArmorType),
+        IWeaponGetter { Data: { } data } => ItemTypes.Name(data.AnimationType),
+        _ => null,
+    };
 
     public string? Meshes(IMajorRecordGetter record) => record switch
     {

@@ -17,6 +17,9 @@ public sealed record RecordKind(Type Getter, string Name, string? Signature)
     /// <summary>Its records can carry keywords.</summary>
     public bool Keyworded => Getter.IsAssignableTo(typeof(IKeywordedGetter));
 
+    /// <summary>Its records have a type, such as heavy armor or a bow.</summary>
+    public bool Typed => ItemTypes.On(Getter);
+
     /// <summary>Its records carry biped slots.</summary>
     public bool Slotted => BipedSlotMask.On(Getter);
 }

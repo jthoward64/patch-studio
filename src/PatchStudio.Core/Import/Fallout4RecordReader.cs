@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Import;
 
@@ -43,6 +44,8 @@ internal sealed class Fallout4RecordReader : IRecordReader
 
     public IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record) =>
         record is IFormListGetter list ? [.. list.Items.Select(i => i.FormKey)] : [];
+
+    public string? Type(IMajorRecordGetter record) => record is IWeaponGetter weapon ? ItemTypes.Name(weapon.AnimationType) : null;
 
     public string? Meshes(IMajorRecordGetter record) => record switch
     {

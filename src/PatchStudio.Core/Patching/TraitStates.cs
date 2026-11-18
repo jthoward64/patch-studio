@@ -15,6 +15,7 @@ namespace PatchStudio.Core.Patching;
 /// <param name="OriginalOn">Those that have what it gives as the load order leaves them, before any Edit.</param>
 /// <param name="UsedOn">The Trait's <see cref="Contract.ITrait.UsedOn"/>.</param>
 /// <param name="RecordTypes">The types of <paramref name="Records"/>.</param>
+/// <param name="GivenBy">The runtime rules that give it where it is present, not applied and not from the load order.</param>
 public sealed record TraitState(
     SessionTrait Trait,
     IReadOnlyList<FormKey> Records,
@@ -22,7 +23,8 @@ public sealed record TraitState(
     IReadOnlySet<FormKey> PresentOn,
     IReadOnlySet<FormKey> OriginalOn,
     IReadOnlySet<string>? UsedOn = null,
-    IReadOnlySet<string>? RecordTypes = null)
+    IReadOnlySet<string>? RecordTypes = null,
+    IReadOnlyList<RuntimeOrigin>? GivenBy = null)
 {
     /// <summary>How the record types the load order uses it on match the records' types.</summary>
     public TraitFit Fit =>
@@ -79,7 +81,14 @@ public static class TraitStates
                 var applied = applicable.Where(Applied).Select(r => r.FormKey).ToHashSet();
                 var given = applicable.Select(r => original[r.FormKey]).Where(r => Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
                 var usedOn = Untrusted.Try(() => trait.Trait.UsedOn);
-                states.Add(new TraitState(trait, [.. applicable.Select(r => r.FormKey)], applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet()));
+                // a runtime rule gives it where its own Edits are among the frameworks'
+                var givenBy = present.Where(r => !applied.Contains(r) && !given.Contains(r)).Select(r => original[r])
+                    .SelectMany(r => Untrusted.Try(() => trait.Trait.Expand(r).ToHashSet()) is { } edits
+                        ? baseline(r).Where(b => edits.Contains(b.Edit)).Select(b => b.Origin).OfType<RuntimeOrigin>()
+                        : [])
+                    .Distinct().ToList();
+                states.Add(new TraitState(
+                    trait, [.. applicable.Select(r => r.FormKey)], applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet(), givenBy));
             }
         }
         return states;

@@ -342,6 +342,15 @@
   <data name="ExportConflictsFailed" xml:space="preserve">
     <value>Could not check what lasts in game: {0}</value>
   </data>
+  <data name="TraitsGivenBy" xml:space="preserve">
+    <value>Given in game by {0}, {1}</value>
+  </data>
+  <data name="TraitsGivenByMod" xml:space="preserve">
+    <value>Given in game by {0}, {1}, from {2}</value>
+  </data>
+  <data name="TraitsGivenByMany" xml:space="preserve">
+    <value>Given in game by {0} rules</value>
+  </data>
   <data name="ExportChoices" xml:space="preserve">
     <value>Format for each kind of change</value>
   </data>

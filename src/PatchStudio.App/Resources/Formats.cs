@@ -50,6 +50,9 @@ internal static class Formats
     public static readonly CompositeFormat ExportUnexpressed = CompositeFormat.Parse(Strings.ExportUnexpressed);
     public static readonly CompositeFormat ExportDone = CompositeFormat.Parse(Strings.ExportDone);
     public static readonly CompositeFormat ExportFailed = CompositeFormat.Parse(Strings.ExportFailed);
+    public static readonly CompositeFormat TraitsGivenBy = CompositeFormat.Parse(Strings.TraitsGivenBy);
+    public static readonly CompositeFormat TraitsGivenByMod = CompositeFormat.Parse(Strings.TraitsGivenByMod);
+    public static readonly CompositeFormat TraitsGivenByMany = CompositeFormat.Parse(Strings.TraitsGivenByMany);
     public static readonly CompositeFormat ExportConflictCount = CompositeFormat.Parse(Strings.ExportConflictCount);
     public static readonly CompositeFormat ExportConflictsMod = CompositeFormat.Parse(Strings.ExportConflictsMod);
     public static readonly CompositeFormat ExportConflictsRule = CompositeFormat.Parse(Strings.ExportConflictsRule);

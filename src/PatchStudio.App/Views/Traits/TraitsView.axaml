@@ -76,7 +76,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:TraitRowViewModel">
               <Panel MinWidth="150" Margin="0,0,8,0">
-                <CheckBox IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Description}"
+                <CheckBox IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}"
                           IsVisible="{Binding !$parent[ItemsControl].((lvm:TraitChecksViewModel)DataContext).Radio}">
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -86,7 +86,7 @@ SPDX-License-Identifier: GPL-3.0-only
                     <TextBlock Text="{Binding DisplayName}" />
                   </StackPanel>
                 </CheckBox>
-                <RadioButton IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Description}"
+                <RadioButton IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}"
                              IsVisible="{Binding $parent[ItemsControl].((lvm:TraitChecksViewModel)DataContext).Radio}" GroupName="{x:Null}">
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -177,7 +177,7 @@ SPDX-License-Identifier: GPL-3.0-only
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:TraitRowViewModel">
-                  <Border Classes="chip" ToolTip.Tip="{Binding Description}">
+                  <Border Classes="chip" ToolTip.Tip="{Binding Tip}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                       <Viewbox Classes="usage" IsVisible="{Binding UsedOn, Converter={x:Static ObjectConverters.IsNotNull}}"
                                ToolTip.Tip="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}" AutomationProperties.Name="{Binding UsedOn, Converter={x:Static t:UsageIcons.Tip}}">

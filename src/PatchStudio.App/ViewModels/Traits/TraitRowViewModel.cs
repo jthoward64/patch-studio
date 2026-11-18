@@ -5,6 +5,7 @@ using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Traits;
@@ -30,6 +31,7 @@ internal sealed class TraitRowViewModel : ReactiveObject
             this.RaisePropertyChanged(nameof(IsChecked));
             this.RaisePropertyChanged(nameof(IsPartial));
             this.RaisePropertyChanged(nameof(UsedOn));
+            this.RaisePropertyChanged(nameof(Tip));
         }
     }
 
@@ -39,6 +41,17 @@ internal sealed class TraitRowViewModel : ReactiveObject
     public string DisplayName => State.Trait.Trait.Info.DisplayName;
 
     public string? Description => State.Trait.Trait.Info.Description;
+
+    /// <summary>Its description, then the runtime rules that give it to the records in game.</summary>
+    public string? Tip => string.Join('\n', new[] { Description, GivenBy }.OfType<string>()) is { Length: > 0 } tip ? tip : null;
+
+    private string? GivenBy => State.GivenBy switch
+    {
+        null or [] => null,
+        [{ Mod: { } mod } rule] => Formats.Format(Formats.TraitsGivenByMod, rule.Framework, rule.Rule, mod),
+        [var rule] => Formats.Format(Formats.TraitsGivenBy, rule.Framework, rule.Rule),
+        var rules => Formats.Format(Formats.TraitsGivenByMany, rules.Count),
+    };
 
     /// <summary>True when all the selected records it applies to have what it gives, null when some do.</summary>
     public bool? IsChecked => State.PresentOnAll ? true : State.PresentOnNone ? false : null;

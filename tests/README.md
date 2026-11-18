@@ -25,6 +25,11 @@ project whose name ends in `.Tests`.
 - `PatchStudio.Screenshot.Tests`: the app's windows drawn with Skia and written as PNGs to the folder
   `PATCHSTUDIO_SCREENSHOTS` names, for looking at spacing and colour; skipped without it. It shares `PatchStudio.Tests`'
   headless helpers as linked files.
+- `PatchStudio.Responsiveness.Tests`: a modlist found on this computer opened in the real main window on the
+  headless platform and worked through as a user would, with a report of how long each step took to show its result and
+  every time the UI thread stopped answering for over 50 ms; skipped unless `PATCHSTUDIO_RESPONSIVENESS_MODLIST` names
+  the modlist and `PATCHSTUDIO_RESPONSIVENESS` a folder for the report. One modlist per run, since a real modlist's
+  session takes gigabytes. Its test executable can run under `dotnet-trace collect` for the stacks behind the stalls.
 - `PatchStudio.Tests.Support`: shared helpers and fakes; excluded from coverage, like the fixture patcher.
 
 Where a test host does not ship Kit itself, each patcher loads its own copy and coverlet instruments only one of them,

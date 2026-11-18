@@ -1,0 +1,39 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Diagnostics;
+using PatchStudio.Tests;
+
+namespace PatchStudio.Responsiveness.Tests;
+
+/// <summary>Runs what a user does one step at a time, timing each until its result is on screen, with the UI thread watched throughout.</summary>
+internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan settle) : IDisposable
+{
+    private readonly StallWatch _watch = new(threshold);
+    private readonly List<StepTime> _done = [];
+
+    /// <summary>The step running, or the last one run.</summary>
+    public string Current => _watch.Step;
+
+    /// <summary>Does it, waits until it shows, then lets the UI thread settle so late work is still counted against the step.</summary>
+    /// <param name="name">What the user does, for the report.</param>
+    /// <param name="act">Doing it.</param>
+    /// <param name="ready">Its result is on screen.</param>
+    /// <param name="state">What there was instead, for a timeout.</param>
+    public async Task Run(string name, Action act, Func<bool> ready, Func<string>? state = null)
+    {
+        _watch.Step = name;
+        var clock = Stopwatch.StartNew();
+        act();
+        await Ui.Until(ready, name, state, patience).ConfigureAwait(true);
+        _done.Add(new StepTime(name, clock.Elapsed));
+        var settling = Stopwatch.StartNew();
+        await Ui.Until(() => settling.Elapsed > settle, "the step to settle").ConfigureAwait(true);
+    }
+
+    /// <param name="modlist">What was worked through.</param>
+    /// <param name="failure">Why the run stopped early; null when every step ran.</param>
+    public string Report(string modlist, string? failure) => ResponsivenessReport.Of(modlist, failure, _done, _watch.Stalls());
+
+    public void Dispose() => _watch.Dispose();
+}

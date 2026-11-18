@@ -19,15 +19,15 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
     private readonly KidConfig _config;
     private readonly Dictionary<string, KidRuleIndex> _general;
     private readonly ILookup<FormKey, IndexedRule> _byRecord;
-    private readonly ILookup<KidKeyword, IReadOnlySet<KidKeyword>> _groups;
 
     internal KidRuntimeLayer(IModlistContext modlist, KidConfig config)
     {
         _modlist = modlist;
         _config = config;
-        _groups = config.ExclusiveGroups.SelectMany(g => g.Select(k => (Keyword: k, Group: g))).ToLookup(p => p.Keyword, p => p.Group);
+        var groups = config.ExclusiveGroups.SelectMany(g => g.Select(k => (Keyword: k, Group: g))).ToLookup(p => p.Keyword, p => p.Group);
+        KidKeyword[] Excluding(KidKeyword keyword) => [.. groups[keyword].SelectMany(g => g).Where(k => k != keyword).Distinct()];
         bool IsKeyword(FormKey form) => modlist.KeywordEditorId(form) is not null;
-        var rules = config.Rules.Select((r, i) => (Indexed: new IndexedRule(i, r, r.Filters.WatchesKeywords(IsKeyword)), Records: r.Filters.OnlyRecords(IsKeyword))).ToList();
+        var rules = config.Rules.Select((r, i) => (Indexed: new IndexedRule(i, r, r.Filters.WatchesKeywords(IsKeyword), Excluding(r.Keyword)), Records: r.Filters.OnlyRecords(IsKeyword))).ToList();
         // a rule naming only records by form can match only those, so it is looked up by record
         _general = rules.Where(r => r.Records is null).GroupBy(r => r.Indexed.Rule.RecordType, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => new KidRuleIndex([.. g.Select(r => r.Indexed)]), StringComparer.Ordinal);
@@ -54,9 +54,9 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
             var candidates = general.For(state, named);
             while (candidates.Next(out var candidate))
             {
-                var (_, rule, watchesKeywords) = candidate;
+                var (_, rule, watchesKeywords, excluding) = candidate;
                 // after the first pass only rules that look at keywords can newly match
-                if ((pass > 0 && !watchesKeywords) || state.Holds(rule.Keyword) || Excluded(state, rule.Keyword)
+                if ((pass > 0 && !watchesKeywords) || state.Holds(rule.Keyword) || Excluded(state, excluding)
                     || (rule.Traits is { } traits && !traits(record)) || !rule.Filters.Matches(state))
                 {
                     continue;
@@ -75,6 +75,15 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
             new AddKeyword(record.FormKey, r.Keyword.Form is { } form ? new KeywordForm(form) : new RuntimeKeyword(r.Keyword.EditorId!)), r.Source))];
     }
 
-    private bool Excluded(KidRecord state, KidKeyword keyword) =>
-        _groups[keyword].Any(g => g.Any(other => other != keyword && state.Holds(other)));
+    private static bool Excluded(KidRecord state, KidKeyword[] excluding)
+    {
+        foreach (var other in excluding)
+        {
+            if (state.Holds(other))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 }

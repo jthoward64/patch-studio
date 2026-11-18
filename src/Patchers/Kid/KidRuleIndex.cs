@@ -8,7 +8,8 @@ namespace PatchStudio.Patchers.Kid;
 /// <param name="Order">Its place among every rule installed; unique.</param>
 /// <param name="Rule">The rule.</param>
 /// <param name="WatchesKeywords">Whether keywords added since can make it match.</param>
-internal sealed record IndexedRule(int Order, KidRule Rule, bool WatchesKeywords);
+/// <param name="Excluding">The keywords sharing an exclusive group with its keyword, any of which a record holding keeps it from matching.</param>
+internal sealed record IndexedRule(int Order, KidRule Rule, bool WatchesKeywords, KidKeyword[] Excluding);
 
 /// <summary>One record type's general rules, found through what their required entries name instead of tried one by one.</summary>
 internal sealed class KidRuleIndex
@@ -42,20 +43,20 @@ internal sealed class KidRuleIndex
     /// <param name="others">Rules to try as well.</param>
     public KidCandidates For(KidRecord record, IEnumerable<IndexedRule> others)
     {
-        var hits = new SortedSet<IndexedRule>(others, ByOrder);
-        hits.UnionWith(Find(_byForm, record.Record.FormKey));
+        var hits = new List<IndexedRule>(others);
+        hits.AddRange(Find(_byForm, record.Record.FormKey));
         foreach (var keyword in record.Keywords)
         {
-            hits.UnionWith(Find(_byForm, keyword));
+            hits.AddRange(Find(_byForm, keyword));
         }
-        hits.UnionWith(Find(_byText, record.EditorId));
-        hits.UnionWith(Find(_byText, record.Name));
-        hits.UnionWith(Find(_byPlugin, record.Record.FormKey.ModKey.FileName.String));
+        hits.AddRange(Find(_byText, record.EditorId));
+        hits.AddRange(Find(_byText, record.Name));
+        hits.AddRange(Find(_byPlugin, record.Record.FormKey.ModKey.FileName.String));
         foreach (var keyword in record.RuntimeKeywords)
         {
-            hits.UnionWith(Find(_byRuntime, keyword));
+            hits.AddRange(Find(_byRuntime, keyword));
         }
-        return new KidCandidates(Scanned, hits);
+        return new KidCandidates(Scanned, new SortedSet<IndexedRule>(hits, ByOrder));
     }
 
     /// <summary>The indexed rules a record can newly match once it holds the keyword.</summary>

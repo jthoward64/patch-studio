@@ -77,13 +77,58 @@ internal sealed class KidFilters(IReadOnlyList<IReadOnlyList<KidEntry>> andGroup
     /// <summary>Exact entries, one of which must hold for a match; empty when there are none.</summary>
     public IReadOnlyList<KidFilter> Required => _exact;
 
+    private readonly KidEntry[][] _andGroups = [.. andGroups.Select(g => g.ToArray())];
     private readonly KidFilter[] _excluded = [.. any.Where(e => e.Negated).Select(e => e.Filter)];
     private readonly KidFilter[] _exact = [.. any.Where(e => !e.Negated && !e.Partial).Select(e => e.Filter)];
     private readonly KidFilter[] _partial = [.. any.Where(e => !e.Negated && e.Partial).Select(e => e.Filter)];
 
-    public bool Matches(KidRecord record) =>
-        (andGroups.Count == 0 || andGroups.Any(g => g.All(e => e.Holds(record))))
-        && !_excluded.Any(f => f.Matches(record))
-        && (_exact.Length == 0 || _exact.Any(f => f.Matches(record)))
-        && (_partial.Length == 0 || _partial.Any(f => f.Matches(record)));
+    // loops rather than LINQ: this runs for every candidate rule on every record
+    public bool Matches(KidRecord record)
+    {
+        if (_andGroups.Length > 0 && !AnyGroupHolds(record))
+        {
+            return false;
+        }
+        foreach (var filter in _excluded)
+        {
+            if (filter.Matches(record))
+            {
+                return false;
+            }
+        }
+        return (_exact.Length == 0 || AnyMatches(_exact, record)) && (_partial.Length == 0 || AnyMatches(_partial, record));
+    }
+
+    private bool AnyGroupHolds(KidRecord record)
+    {
+        foreach (var group in _andGroups)
+        {
+            var holds = true;
+            foreach (var entry in group)
+            {
+                if (!entry.Holds(record))
+                {
+                    holds = false;
+                    break;
+                }
+            }
+            if (holds)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool AnyMatches(KidFilter[] filters, KidRecord record)
+    {
+        foreach (var filter in filters)
+        {
+            if (filter.Matches(record))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 }

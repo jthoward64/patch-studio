@@ -4,6 +4,7 @@
 using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
@@ -15,20 +16,26 @@ namespace PatchStudio.ViewModels.Traits;
 /// <summary>The name, name tags and fields the user sets by hand on the selected records.</summary>
 internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
 {
+    // how many skipped records a field names before saying how many more there are
+    private const int SkippedNamed = 10;
+
     private readonly Func<ManualChange, Task<ManualEditStep>> _change;
+    private readonly Func<FormKey, string> _name;
     private readonly List<(RecordField Kind, RecordFieldViewModel Field)> _numbers = [];
 
-    /// <param name="change">Makes a change to the selection as one undo step; returns it, with how many Edits no writer could express.</param>
+    /// <param name="change">Makes a change to the selection as one undo step; returns it, with the records no writer could express it on.</param>
     /// <param name="clear">Takes back the selection's manual Edits.</param>
     /// <param name="propertyUse">How the load order's object mods of the selection's type use a property name.</param>
     /// <param name="records">The records of a type.</param>
+    /// <param name="name">A selected record's name, as the user knows it.</param>
     public RecordFieldsViewModel(
-        Func<ManualChange, Task<ManualEditStep>> change, Func<Task> clear, Func<string, Task<ObjectModPropertyUse>> propertyUse, Func<RecordKind, Task<IReadOnlyList<RecordSummary>>> records)
+        Func<ManualChange, Task<ManualEditStep>> change, Func<Task> clear, Func<string, Task<ObjectModPropertyUse>> propertyUse, Func<RecordKind, Task<IReadOnlyList<RecordSummary>>> records,
+        Func<FormKey, string> name)
     {
-        _change = change;
-        Name = new(Strings.EditName, text => ChangeAsync((r, p, w) => ManualEdits.SetName(r, p, text, w)));
-        Prefix = new(Strings.EditPrefix, text => ChangeAsync((r, p, w) => ManualEdits.SetTag(r, p, NameTagPosition.Prefix, text, w)));
-        Suffix = new(Strings.EditSuffix, text => ChangeAsync((r, p, w) => ManualEdits.SetTag(r, p, NameTagPosition.Suffix, text, w)));
+        (_change, _name) = (change, name);
+        Name = Text(Strings.EditName, text => (r, p, w) => ManualEdits.SetName(r, p, text, w));
+        Prefix = Text(Strings.EditPrefix, text => (r, p, w) => ManualEdits.SetTag(r, p, NameTagPosition.Prefix, text, w));
+        Suffix = Text(Strings.EditSuffix, text => (r, p, w) => ManualEdits.SetTag(r, p, NameTagPosition.Suffix, text, w));
         Numbers =
         [
             Number(RecordField.Weight),
@@ -172,47 +179,76 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     }
 
     /// <summary>Forgets why the last change was not made, once the selection moves on.</summary>
-    public void ClearMessage() => Message = null;
+    public void ClearMessage()
+    {
+        Message = null;
+        foreach (var item in (ISkippable[])[Name, Prefix, Suffix, .. Numbers, .. Links, .. Flags, Slots, AttachSlots, Properties])
+        {
+            item.Skipped = null;
+        }
+    }
 
     public void Dispose() => Properties.Dispose();
 
     private RecordFieldViewModel Number(RecordField kind)
     {
-        var field = new RecordFieldViewModel(RecordLabels.Field(kind), text =>
+        RecordFieldViewModel field = null!;
+        field = new RecordFieldViewModel(RecordLabels.Field(kind), text =>
         {
             if (text is null)
             {
-                return ChangeAsync((r, p, w) => ManualEdits.SetField(r, p, kind, null, w));
+                return ChangeAsync(field, (r, p, w) => ManualEdits.SetField(r, p, kind, null, w));
             }
             if (!double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value))
             {
                 throw new FormatException(Formats.Format(Formats.EditInvalidNumber, RecordLabels.Field(kind)));
             }
-            return ChangeAsync((r, p, w) => ManualEdits.SetField(r, p, kind, value, w));
+            return ChangeAsync(field, (r, p, w) => ManualEdits.SetField(r, p, kind, value, w));
         });
         _numbers.Add((kind, field));
         return field;
     }
 
-    private RecordFlagViewModel Flag(RecordFlagKind flag) =>
-        new(flag, RecordLabels.Flag(flag), on => ChangeAsync((r, p, w) => ManualEdits.SetRecordFlag(r, p, flag, on, w)));
+    private RecordFieldViewModel Text(string label, Func<string?, ManualChange> change)
+    {
+        RecordFieldViewModel field = null!;
+        return field = new(label, text => ChangeAsync(field, change(text)));
+    }
 
-    private RecordLinkViewModel Link(RecordLink link) =>
-        new(link, RecordLabels.Link(link), form => ChangeAsync((r, p, w) => ManualEdits.SetLink(r, p, link, form, w)));
+    private RecordFlagViewModel Flag(RecordFlagKind flag)
+    {
+        RecordFlagViewModel item = null!;
+        return item = new(flag, RecordLabels.Flag(flag), on => ChangeAsync(item, (r, p, w) => ManualEdits.SetRecordFlag(r, p, flag, on, w)));
+    }
 
-    private async Task<bool> ChangeAsync(ManualChange change)
+    private RecordLinkViewModel Link(RecordLink link)
+    {
+        RecordLinkViewModel item = null!;
+        return item = new(link, RecordLabels.Link(link), form => ChangeAsync(item, (r, p, w) => ManualEdits.SetLink(r, p, link, form, w)));
+    }
+
+    // the item changed is flagged with the records it was left out on
+    private async Task<bool> ChangeAsync(ISkippable item, ManualChange change)
     {
         var step = await _change(change).ConfigureAwait(true);
-        Message = step.Skipped > 0 ? Formats.Format(Formats.EditSkipped, step.Skipped) : null;
+        Message = step.Skipped.Count > 0 ? Formats.Format(Formats.EditSkipped, step.Skipped.Count) : null;
+        item.Skipped = step.Skipped.Count > 0 ? Formats.Format(Formats.EditSkippedOn, Named(step.Skipped)) : null;
         return step.Actions.Count > 0;
     }
 
-    private Task<bool> SetAttachSlotAsync(AttachSlotChange change) => ChangeAsync((r, p, w) => ManualEdits.SetAttachParentSlot(r, p, change.Slot, change.Held, w));
+    private string Named(IReadOnlyList<FormKey> records)
+    {
+        var named = string.Join(", ", records.Take(SkippedNamed).Select(_name));
+        return records.Count > SkippedNamed ? Formats.Format(Formats.EditSkippedMore, named, records.Count - SkippedNamed) : named;
+    }
+
+    private Task<bool> SetAttachSlotAsync(AttachSlotChange change) =>
+        ChangeAsync(AttachSlots, (r, p, w) => ManualEdits.SetAttachParentSlot(r, p, change.Slot, change.Held, w));
 
     private Task<bool> ChangePropertyAsync(ObjectModPropertyChange change) =>
-        ChangeAsync((r, p, w) => ManualEdits.ChangeObjectModProperty(r, p, change.Old, change.New, w));
+        ChangeAsync(Properties, (r, p, w) => ManualEdits.ChangeObjectModProperty(r, p, change.Old, change.New, w));
 
-    private Task<bool> SetSlotAsync(SlotChange change) => ChangeAsync((r, p, w) => ManualEdits.SetSlot(r, p, change.Slot, change.Held, w));
+    private Task<bool> SetSlotAsync(SlotChange change) => ChangeAsync(Slots, (r, p, w) => ManualEdits.SetSlot(r, p, change.Slot, change.Held, w));
 
     private static string? Only(IReadOnlySet<string?> values) => values.Count == 1 ? values.Single() : null;
 

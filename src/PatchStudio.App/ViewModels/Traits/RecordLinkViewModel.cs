@@ -12,7 +12,7 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>A link the user sets by hand on the selected records, picked from the records it can hold.</summary>
-internal sealed class RecordLinkViewModel : ReactiveObject
+internal sealed class RecordLinkViewModel : ReactiveObject, ISkippable
 {
     private static readonly LinkChoice None = new(null, Strings.EditLinkNone);
     private LinkChoice? _selected;
@@ -29,6 +29,13 @@ internal sealed class RecordLinkViewModel : ReactiveObject
     public RecordLink Link { get; }
 
     public string Label { get; }
+
+    /// <inheritdoc />
+    public string? Skipped
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Whether any selected record has it.</summary>
     public bool Applies

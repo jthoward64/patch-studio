@@ -27,6 +27,8 @@ internal static class Formats
     public static readonly CompositeFormat ApplyingSuggestions = CompositeFormat.Parse(Strings.ApplyingSuggestions);
     public static readonly CompositeFormat SuggestionsLeftClashing = CompositeFormat.Parse(Strings.SuggestionsLeftClashing);
     public static readonly CompositeFormat EditSkipped = CompositeFormat.Parse(Strings.EditSkipped);
+    public static readonly CompositeFormat EditSkippedOn = CompositeFormat.Parse(Strings.EditSkippedOn);
+    public static readonly CompositeFormat EditSkippedMore = CompositeFormat.Parse(Strings.EditSkippedMore);
     public static readonly CompositeFormat EditInvalidNumber = CompositeFormat.Parse(Strings.EditInvalidNumber);
     public static readonly CompositeFormat EditPropertyEditing = CompositeFormat.Parse(Strings.EditPropertyEditing);
     public static readonly CompositeFormat EditPropertyFormValue = CompositeFormat.Parse(Strings.EditPropertyFormValue);

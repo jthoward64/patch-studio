@@ -11,9 +11,16 @@ namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>The attach parent slots the selected weapons, armor or object mods offer, as chips, and a search to add more.</summary>
 /// <param name="set">Gives the selected records a slot, or takes it off them.</param>
-internal sealed class RecordAttachSlotsViewModel(Func<AttachSlotChange, Task> set) : ReactiveObject
+internal sealed class RecordAttachSlotsViewModel(Func<AttachSlotChange, Task> set) : ReactiveObject, ISkippable
 {
     public ReactiveCommand<AttachSlotChange, Unit> Change { get; } = ReactiveCommand.CreateFromTask(set);
+
+    /// <inheritdoc />
+    public string? Skipped
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Whether any selected record offers attach parent slots.</summary>
     public bool Applies

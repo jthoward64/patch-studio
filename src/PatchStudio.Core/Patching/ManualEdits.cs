@@ -13,8 +13,8 @@ using PatchStudio.Core.Projects;
 namespace PatchStudio.Core.Patching;
 
 /// <param name="Actions">The manual Edits taken back and added, as one undo step.</param>
-/// <param name="Skipped">Edits left out because no installed writer can express them on that record.</param>
-public sealed record ManualEditStep(IReadOnlyList<ProjectAction> Actions, int Skipped);
+/// <param name="Skipped">The records Edits were left out on because no installed writer can express them there.</param>
+public sealed record ManualEditStep(IReadOnlyList<ProjectAction> Actions, IReadOnlyList<FormKey> Skipped);
 
 public static class ManualEdits
 {
@@ -114,7 +114,7 @@ public static class ManualEdits
         static bool Touches(Edit e, ObjectModProperty? property) =>
             property is not null && ((e.Change is AddObjectModProperty a && a.Property == property) || (e.Change is RemoveObjectModProperty r && r.Property == property));
         var actions = new List<ProjectAction>();
-        var skipped = 0;
+        List<FormKey> skipped = [];
         foreach (var record in records.Where(r => r.ObjectModProperties is not null && (added is null || ObjectModPropertyIds.Id(r.RecordType, added.Name) is not null)))
         {
             var all = edits[record.FormKey].ToList();
@@ -132,7 +132,7 @@ public static class ManualEdits
             ];
             if (made.Any(edit => !Expressible(edit, record, writers)))
             {
-                skipped++;
+                skipped.Add(record.FormKey);
                 continue;
             }
             actions.AddRange(TakeBack(manual));
@@ -221,13 +221,13 @@ public static class ManualEdits
     {
         var manual = replay.Edits.Where(e => same(e.Edit)).ToLookup(e => e.Edit.Target);
         var actions = new List<ProjectAction>();
-        var skipped = 0;
+        List<FormKey> skipped = [];
         foreach (var record in records)
         {
             var edit = make(record);
             if (edit is not null && !Expressible(edit, record, writers))
             {
-                skipped++;
+                skipped.Add(record.FormKey);
                 continue;
             }
             actions.AddRange(TakeBack(manual[record.FormKey]));

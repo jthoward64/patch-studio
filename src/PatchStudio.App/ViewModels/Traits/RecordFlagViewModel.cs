@@ -8,7 +8,7 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>A flag the user turns on or off by hand on the selected records.</summary>
-internal sealed class RecordFlagViewModel : ReactiveObject
+internal sealed class RecordFlagViewModel : ReactiveObject, ISkippable
 {
     private bool? _checked;
 
@@ -24,6 +24,13 @@ internal sealed class RecordFlagViewModel : ReactiveObject
     public RecordFlagKind Flag { get; }
 
     public string Label { get; }
+
+    /// <inheritdoc />
+    public string? Skipped
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Whether any selected record has it.</summary>
     public bool Applies

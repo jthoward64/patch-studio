@@ -161,7 +161,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         {
             await _act.Execute(step.Actions);
         }
-        Message = step.Skipped > 0 ? Formats.Format(Formats.EditSkipped, step.Skipped) : null;
+        Message = step.Skipped.Count > 0 ? Formats.Format(Formats.EditSkipped, step.Skipped.Count) : null;
     }
 
     public void Dispose()

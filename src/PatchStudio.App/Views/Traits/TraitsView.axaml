@@ -43,6 +43,13 @@ SPDX-License-Identifier: GPL-3.0-only
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <!-- beside something set by hand whose last change was left out on some records, which its tooltip names -->
+    <Style Selector="TextBlock.skipped">
+      <Setter Property="Text" Value="⚠" />
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="4,0,0,0" />
+    </Style>
     <Style Selector="Border.chip">
       <Setter Property="Background" Value="#22888888" />
       <Setter Property="CornerRadius" Value="10" />
@@ -88,6 +95,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataTemplate DataType="vm:RecordFieldViewModel">
       <DockPanel IsVisible="{Binding Applies}">
         <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="{StaticResource FieldLabelWidth}" />
+        <TextBlock Classes="skipped" DockPanel.Dock="Right" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <TextBox Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{Binding Label}">
           <TextBox.KeyBindings>
             <KeyBinding Gesture="Enter" Command="{Binding Commit}" />
@@ -257,6 +265,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <DataTemplate x:DataType="vm:RecordLinkViewModel">
                   <DockPanel IsVisible="{Binding Applies}">
                     <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+                    <TextBlock Classes="skipped" DockPanel.Dock="Right" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" PlaceholderText="{Binding Placeholder}" HorizontalAlignment="Stretch"
                                       MaxDropDownHeight="400" TextSearch.TextBinding="{Binding Label, DataType=vm:LinkChoice}" AutomationProperties.Name="{Binding Label}">
                       <c:SearchComboBox.ItemTemplate>
@@ -277,13 +286,17 @@ SPDX-License-Identifier: GPL-3.0-only
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:RecordFlagViewModel">
-                    <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsVisible="{Binding Applies}" Margin="0,0,12,0" />
+                    <StackPanel Orientation="Horizontal" IsVisible="{Binding Applies}" Margin="0,0,12,0">
+                      <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" />
+                      <TextBlock Classes="skipped" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </DockPanel>
             <DockPanel IsVisible="{Binding Record.Slots.Applies}">
               <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditSlots}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
+              <TextBlock Classes="skipped" DockPanel.Dock="Right" ToolTip.Tip="{Binding Record.Slots.Skipped}" IsVisible="{Binding Record.Slots.Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <StackPanel Spacing="4">
                 <DockPanel>
                   <c:SearchComboBox ItemsSource="{Binding Record.Slots.Choices}" SelectedItem="{Binding Record.Slots.Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4"
@@ -318,6 +331,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </DockPanel>
             <DockPanel IsVisible="{Binding Record.AttachSlots.Applies}">
               <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditAttachSlots}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
+              <TextBlock Classes="skipped" DockPanel.Dock="Right" ToolTip.Tip="{Binding Record.AttachSlots.Skipped}" IsVisible="{Binding Record.AttachSlots.Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <StackPanel Spacing="4">
                 <c:SearchComboBox ItemsSource="{Binding Record.AttachSlots.Choices}" SelectedItem="{Binding Record.AttachSlots.Adding}" HorizontalAlignment="Stretch"
                                   MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
@@ -350,6 +364,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </DockPanel>
             <DockPanel IsVisible="{Binding Record.Properties.Applies}">
               <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditProperties}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
+              <TextBlock Classes="skipped" DockPanel.Dock="Right" ToolTip.Tip="{Binding Record.Properties.Skipped}" IsVisible="{Binding Record.Properties.Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <StackPanel Spacing="4">
                 <ItemsControl ItemsSource="{Binding Record.Properties.Rows}">
                   <ItemsControl.ItemTemplate>

@@ -468,7 +468,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             await Act.Execute(step.Actions);
         }
-        return step.Skipped;
+        return step.Skipped.Count;
     }
 
     // the records of the types the references' base objects are, so a chair is swapped for furniture
@@ -508,9 +508,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             session.Project.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenParent,
             cells.Count == 0 || kind is null ? [] : session.Contexts(kind, cells.Select(r => r.Record)), session.Replay, session.Writers)).ConfigureAwait(true);
         await ChangeAsync(s => s.Do(step.Actions)).ConfigureAwait(true);
-        if (step.Skipped > 0)
+        if (step.Skipped.Count > 0)
         {
-            ShowProblems([Formats.Format(Formats.EditSkipped, step.Skipped)]);
+            ShowProblems([Formats.Format(Formats.EditSkipped, step.Skipped.Count)]);
         }
     }
 

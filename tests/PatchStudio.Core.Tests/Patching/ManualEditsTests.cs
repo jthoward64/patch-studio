@@ -30,9 +30,10 @@ public sealed class ManualEditsTests
             new RemoveRule(new Edit(armor.FormKey, new SetField(RecordField.Weight, 10))),
             new AddRule(new Edit(armor.FormKey, new SetField(RecordField.Weight, 12))),
         ]);
-        weight.Skipped.ShouldBe(0);
+        weight.Skipped.ShouldBeEmpty();
         var damage = ManualEdits.SetField([armor], replay, RecordField.Damage, 3, [Writer]);
-        (damage.Actions.Count, damage.Skipped).ShouldBe((0, 1));
+        damage.Actions.ShouldBeEmpty();
+        damage.Skipped.ShouldBe([armor.FormKey]);
     }
 
     [Fact]
@@ -159,7 +160,7 @@ public sealed class ManualEditsTests
             new AddRule(new Edit(shack.FormKey, new SetLink(RecordLink.Location, hold.FormKey))),
         ]);
         back.Actions.ShouldBe([new RemoveRule(emptied)]);
-        ManualEdits.SetLink([armor], replay, RecordLink.Location, hold.FormKey, [Writer]).Skipped.ShouldBe(1);
+        ManualEdits.SetLink([armor], replay, RecordLink.Location, hold.FormKey, [Writer]).Skipped.ShouldBe([armor.FormKey]);
     }
 
     [Fact]
@@ -244,7 +245,8 @@ public sealed class ManualEditsTests
             new RemoveRule(added),
             new AddRule(new Edit(light.FormKey, new AddObjectModProperty(weight with { Value = 1 }))),
         ]);
-        (loaded.Actions.Count, loaded.Skipped).ShouldBe((2, 0));
+        loaded.Actions.Count.ShouldBe(2);
+        loaded.Skipped.ShouldBeEmpty();
     }
 
     // made after its slots are set, as a record context reads them once

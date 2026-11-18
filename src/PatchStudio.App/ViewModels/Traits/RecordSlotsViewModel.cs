@@ -11,10 +11,17 @@ namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>The biped slots the selected armors hold, as chips, and a search to add more.</summary>
 /// <param name="set">Gives the selected armors a slot, or takes it off them.</param>
-internal sealed class RecordSlotsViewModel(Func<SlotChange, Task> set) : ReactiveObject
+internal sealed class RecordSlotsViewModel(Func<SlotChange, Task> set) : ReactiveObject, ISkippable
 {
     /// <summary>Gives the selected armors a slot, or takes it off them.</summary>
     public ReactiveCommand<SlotChange, Unit> Change { get; } = ReactiveCommand.CreateFromTask(set);
+
+    /// <inheritdoc />
+    public string? Skipped
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Whether any selected record takes biped slots.</summary>
     public bool Applies

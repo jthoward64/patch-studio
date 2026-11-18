@@ -975,6 +975,12 @@
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} and {2} clash, so neither was applied</value>
   </data>
+  <data name="EditSkippedOn" xml:space="preserve">
+    <value>Not changed on {0}: no installed framework can write this change there</value>
+  </data>
+  <data name="EditSkippedMore" xml:space="preserve">
+    <value>{0} and {1} more</value>
+  </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Cancel</value>
   </data>

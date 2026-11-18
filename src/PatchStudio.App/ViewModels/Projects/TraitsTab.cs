@@ -43,7 +43,8 @@ internal sealed class TraitsTab : IDisposable
         IconFiles icons, Action<string[]> problems)
     {
         (Title, _session, _act) = (title, session, act);
-        _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync);
+        _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync,
+            record => _shown.Rows.FirstOrDefault(r => r.Record.FormKey == record)?.Name ?? record.ToString());
         Traits = new TraitsViewModel(step => act.Execute(step).Subscribe(), icons, _record);
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown));
@@ -171,7 +172,7 @@ internal sealed class TraitsTab : IDisposable
     {
         if (_shown is not { Kind: { } kind } shown)
         {
-            return new ManualEditStep([], 0);
+            return new ManualEditStep([], []);
         }
         var session = await _session.ConfigureAwait(true);
         var step = await Task.Run(() => change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Replay, session.Writers)).ConfigureAwait(true);

@@ -329,7 +329,7 @@ public sealed class ProjectSessionTests
         var step = NewLocations.Plan(session.Project.Actions, "PS_Inn", "The Inn", hold.FormKey, cells, session.Replay, session.Writers);
         session.Do(step.Actions).Problems.ShouldBeEmpty();
 
-        step.Skipped.ShouldBe(0);
+        step.Skipped.ShouldBeEmpty();
         var created = ProjectRecords.Next([]);
         session.Replay.Edits.Select(e => e.Edit).ShouldBe(
         [

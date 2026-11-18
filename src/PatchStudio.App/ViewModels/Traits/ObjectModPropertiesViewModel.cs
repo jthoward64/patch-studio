@@ -16,7 +16,7 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>The properties the selected Fallout 4 object mods carry, and an editor to add one or replace one with another.</summary>
-internal sealed class ObjectModPropertiesViewModel : ReactiveObject, IDisposable
+internal sealed class ObjectModPropertiesViewModel : ReactiveObject, ISkippable, IDisposable
 {
     private readonly Subject<Exception> _errors = new();
     private readonly System.Reactive.Disposables.CompositeDisposable _subscriptions;
@@ -64,6 +64,13 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, IDisposable
     public ReactiveCommand<ObjectModPropertyRowViewModel, Unit> Edit { get; }
 
     public ReactiveCommand<Unit, Unit> StopEditing { get; }
+
+    /// <inheritdoc />
+    public string? Skipped
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Whether any selected record is an object mod.</summary>
     public bool Applies

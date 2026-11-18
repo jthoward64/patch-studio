@@ -472,23 +472,21 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             return;
         }
         _raceChoices = Observable.FromAsync(() => _races(catalog.Kind, catalog.Records))
+            .Select(support => (support.ByRecord, Choices: support.ByRecord.Values.SelectMany(r => r).GroupBy(r => r)
+                .Select(g => (Name: support.Names[g.Key], g.Key, Count: g.Count()))
+                .OrderByDescending(r => r.Count)
+                .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(r => new RaceChoice(r.Key, Formats.Format(Formats.RecordsPluginChoice, r.Name, r.Count)))
+                .ToList()))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(
-                support =>
+                races =>
                 {
                     foreach (var row in _rows.Items)
                     {
-                        row.Races = support.ByRecord.GetValueOrDefault(row.Record.FormKey);
+                        row.Races = races.ByRecord.GetValueOrDefault(row.Record.FormKey);
                     }
-                    Races =
-                    [
-                        anyRace,
-                        .. support.ByRecord.Values.SelectMany(r => r).GroupBy(r => r)
-                            .Select(g => (Name: support.Names[g.Key], g.Key, Count: g.Count()))
-                            .OrderByDescending(r => r.Count)
-                            .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
-                            .Select(r => new RaceChoice(r.Key, Formats.Format(Formats.RecordsPluginChoice, r.Name, r.Count))),
-                    ];
+                    Races = [anyRace, .. races.Choices];
                     _marks.OnNext(_marks.Value + 1);
                 },
                 e => Races = [anyRace, new RaceChoice(null, Formats.Format(Formats.RecordsRacesFailed, e.Message))]);

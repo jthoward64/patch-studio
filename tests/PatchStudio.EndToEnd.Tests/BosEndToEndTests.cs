@@ -45,7 +45,7 @@ public sealed class BosEndToEndTests
         session.Rules(context).ShouldHaveSingleItem().Framework.ShouldBeNull();
     }
 
-    private static (ProjectSession Session, Furniture Chair, Furniture Bench) Session(TempTree tree)
+    private static (ProjectSession Session, Furniture Chair, Furniture Bench) Session(TempTree tree, string swap = "[Forms]\nChair|Bench\n")
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
@@ -61,10 +61,29 @@ public sealed class BosEndToEndTests
         });
         tree.Dir($"{mods}/Base");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
-        tree.File($"{mods}/Rules/A_SWAP.ini", "[Forms]\nChair|Bench\n");
+        tree.File($"{mods}/Rules/A_SWAP.ini", swap);
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Rules\n+Base\n")), new Project(Guid.Empty, []), BuiltPatchers.All);
         return (session, chair, bench);
+    }
+
+    [Fact]
+    public async Task AProjectEditAFrameworkChangesAgainInGameIsOverriddenByItsLine()
+    {
+        using var tree = new TempTree();
+        var (session, chair, bench) = Session(tree, "[Forms]\nChair|Bench|flagsC(0x00000800)\n");
+        var reference = (await session.ReferencesOf([chair.FormKey])).ShouldHaveSingleItem();
+        var context = session.Contexts(session.Records.PlacedKinds.Single(k => k.Name == reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
+
+        session.Do([new AddRule(new Edit(reference.Reference, new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true)))]);
+
+        var line = new RuleSource("A_SWAP.ini", 2);
+        session.Rules(context).ShouldBe(
+        [
+            new RecordRule(null, null, null, [new MatchedChange(new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true), line)]),
+            new RecordRule("Base Object Swapper (BOS)", "Rules", line,
+                [new MatchedChange(new SetLink(RecordLink.BaseObject, bench.FormKey)), new MatchedChange(new SetRecordFlag(RecordFlagKind.InitiallyDisabled, false))]),
+        ], new RecordRuleComparer());
     }
 
     // a rule's changes are a list, which records compare by reference

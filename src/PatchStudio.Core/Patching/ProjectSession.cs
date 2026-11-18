@@ -120,12 +120,14 @@ public sealed class ProjectSession
     public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => UseBaseline ? RuntimeEffects(record) : [];
 
     /// <summary>The rules touching the record: the project's own, then those runtime frameworks match unless <see cref="UseBaseline"/> is off.</summary>
-    public IReadOnlyList<RecordRule> Rules(IRecordContext record) =>
-    [
-        .. Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ManualOrigin>().Select(o => o.Rule).Distinct()
-            .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))])),
-        .. UseBaseline ? _runtime.Matches(record) : [],
-    ];
+    /// <remarks>A change a later rule's change to the same part overrides names that rule; frameworks apply after the project's own.</remarks>
+    public IReadOnlyList<RecordRule> Rules(IRecordContext record) => RuleOverrides.Mark<RecordRule>(
+        [
+            .. Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ManualOrigin>().Select(o => o.Rule).Distinct()
+                .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))])),
+            .. UseBaseline ? _runtime.Matches(record) : [],
+        ],
+        r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });
 
     // slots need the layers up to the last that can change them, since a slot change can depend on what earlier layers did
     private int SlotLayers =>

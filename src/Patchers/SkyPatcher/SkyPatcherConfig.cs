@@ -17,6 +17,9 @@ internal sealed class SkyPatcherConfig
     /// <summary>A folder's lines in the order SkyPatcher applies them.</summary>
     public IReadOnlyList<SkyPatcherLine> Lines(string folder) => _lines.GetValueOrDefault(folder) ?? [];
 
+    /// <summary>Whether a line adds or removes biped slots.</summary>
+    public bool ChangesSlots => _lines.Values.Any(lines => lines.Any(l => l.SlotsAdd.Count + l.SlotsRemove.Count > 0));
+
     public static SkyPatcherConfig Read(IModlistContext modlist, RuleFormat format)
     {
         var config = new SkyPatcherConfig();

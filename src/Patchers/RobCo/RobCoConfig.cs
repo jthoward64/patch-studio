@@ -17,6 +17,9 @@ internal sealed class RobCoConfig
     /// <summary>A folder's lines in the order RobCo applies them.</summary>
     public IReadOnlyList<RobCoLine> Lines(string folder) => _lines.GetValueOrDefault(folder) ?? [];
 
+    /// <summary>Whether a line adds or removes biped slots.</summary>
+    public bool ChangesSlots => _lines.Values.Any(lines => lines.Any(l => l.SlotsAdd.Count + l.SlotsRemove.Count > 0));
+
     public static RobCoConfig Read(IModlistContext modlist, IEnumerable<RuleType> types)
     {
         var config = new RobCoConfig();

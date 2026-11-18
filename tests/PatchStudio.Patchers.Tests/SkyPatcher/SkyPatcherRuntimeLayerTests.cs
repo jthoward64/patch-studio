@@ -56,6 +56,7 @@ public sealed class SkyPatcherRuntimeLayerTests
             new SetName(hood.FormKey, "Hooded"),
         ], ignoreOrder: true);
         layer.Problems.Count.ShouldBe(2);
+        layer.Info.Edits.ShouldNotContain(typeof(AddBipedSlot));
     }
 
     [Fact]
@@ -81,6 +82,7 @@ public sealed class SkyPatcherRuntimeLayerTests
             new AddBipedSlot(cuirass.FormKey, 52),
             new RemoveBipedSlot(cuirass.FormKey, 32),
         ], ignoreOrder: true);
+        layer.Info.Edits.ShouldContain(typeof(AddBipedSlot));
         layer.ExpandDeclared(modlist.Context(ring)).ShouldBeEmpty();
         layer.Problems.ShouldBeEmpty();
     }

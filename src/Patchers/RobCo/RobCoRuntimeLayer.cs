@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.RobCo;
 
@@ -11,9 +12,13 @@ public sealed class RobCoRuntimeLayer : IRuntimeLayer
 {
     private readonly RobCoConfig _config;
 
-    internal RobCoRuntimeLayer(RobCoConfig config) => _config = config;
+    internal RobCoRuntimeLayer(RobCoConfig config)
+    {
+        _config = config;
+        Info = new("RobCo Patcher", RuleLayerEdits.Of(config.ChangesSlots), new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"), "Changes RobCo Patcher makes from the item INI files installed");
+    }
 
-    public RuntimeLayerInfo Info { get; } = new("RobCo Patcher", new HashSet<Type> { typeof(AddKeyword), typeof(RemoveKeyword), typeof(SetName), typeof(SetField), typeof(AddBipedSlot), typeof(RemoveBipedSlot) }, new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"), "Changes RobCo Patcher makes from the item INI files installed");
+    public RuntimeLayerInfo Info { get; }
 
     public IReadOnlyList<string> Problems => _config.Problems;
 

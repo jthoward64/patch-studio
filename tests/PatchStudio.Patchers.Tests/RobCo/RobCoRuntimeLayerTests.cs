@@ -33,6 +33,7 @@ public sealed class RobCoRuntimeLayerTests
             new AddBipedSlot(vest.FormKey, 45),
             new RemoveBipedSlot(vest.FormKey, 33),
         ], ignoreOrder: true);
+        layer.Info.Edits.ShouldContain(typeof(AddBipedSlot));
         layer.Problems.ShouldBeEmpty();
     }
 
@@ -82,6 +83,7 @@ public sealed class RobCoRuntimeLayerTests
         ], ignoreOrder: true);
         layer.ExpandDeclared(modlist.Context(junk)).ShouldBeEmpty();
         layer.Problems.Count.ShouldBe(3);
+        layer.Info.Edits.ShouldNotContain(typeof(AddBipedSlot));
         layer.Problems.ShouldContain(p => p.StartsWith("filter keys RobCo Patcher does not read for armor", StringComparison.Ordinal));
         layer.Problems.ShouldContain(p => p.Contains("filterByBipedSlots", StringComparison.Ordinal));
         layer.Problems.ShouldContain(p => p.Contains("weightMult", StringComparison.Ordinal));

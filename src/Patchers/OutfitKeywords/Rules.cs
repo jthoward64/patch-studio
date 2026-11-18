@@ -19,6 +19,9 @@ internal static class Rules
 
     private static readonly ClothFilter Swinging = new(ClothOpacity.Any) { Swinging = true };
 
+    /// <summary>Cloth standing off the skin far enough to hang.</summary>
+    public static ClothFilter HangingCloth { get; } = new(ClothOpacity.Any, MinGap: Hanging);
+
     /// <summary>Cloth a curtain hangs: mostly covering, off the skin, and mostly weighted to bones that swing free of the body.</summary>
     public static CoverageTerm[] Hangs(string name, CoverageCheck check) =>
     [

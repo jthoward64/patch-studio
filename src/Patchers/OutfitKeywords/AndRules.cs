@@ -45,7 +45,10 @@ internal static class AndRules
         .. OpenSided("AND_PelvicCurtain", side => [Covered("front, hanging", PelvisFrontOuter, 0.5, Any), side], PelvisFrontOuter),
         .. OpenSided("AND_AssCurtain", side => [Covered("rear, hanging", ButtLowerHalfOuter, 0.5, Any), side], ButtLowerHalfOuter),
         .. Curtain("AND_Miniskirt", _ => [Covered("front, hanging", PelvisFrontOuter, 0.5, Any), Covered("rear, hanging", ButtLowerHalfOuter, 0.5, Any), Covered("left outer thigh", LeftOuterThigh, 0.5, Any), Covered("right outer thigh", RightOuterThigh, 0.5, Any), Open("20 degrees under", FlashRing(PelvisUnder, StraightDown, 20), 0.5)], _ => PelvisFrontOuter),
-        .. Curtain("AND_ChestCurtain", sex => [.. Hangs("chest", BreastsOrChest(sex)), Open("left side", ChestLeftSide, 0.3, Any), Open("right side", ChestRightSide, 0.3, Any)], BreastsOrChest),
+        // strips over the breasts hanging free below them; however little they cover, that is only flash risk
+        .. Curtain("AND_ChestCurtain", sex => sex == MaleFemaleGender.Female
+            ? [Covered("breasts' fronts", BreastFronts, 0.1, Any), Covered("under the breasts, hanging", BreastUndersides, 0.3, HangingCloth), Open("breasts' outer sides", BreastOuterSides, 0.5, Any)]
+            : [Covered("chest, hanging", ChestFront, 0.6, HangingCloth), Open("left side", ChestLeftSide, 0.3, Any), Open("right side", ChestRightSide, 0.3, Any)], sex => sex == MaleFemaleGender.Female ? BreastFronts : ChestFront),
         // a skirt so short it covers nothing that matters: round the hips, not over the genitals or rear
         .. ForEach("AND_Microskirt", "AND_Microskirt_Male", sex => [Covered("left hip", LeftHip, 0.8, Any), Covered("right hip", RightHip, 0.8, Any), Covered("pelvis front", PelvisFront, 0.5, Any), Open("genitals", Genitals(sex), 0.25), Open("rear", ButtLowerHalf, 0.25), Open($"{Leg.Left.Name} inner thigh", Leg.Left.InnerThigh, 0.3, Any)]),
         // pasties: a patch over the nipples, or the vulva alone with nothing between the thighs or behind

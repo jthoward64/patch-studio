@@ -18,6 +18,12 @@ public static class BodyChecks
     /// <summary>Straight out from the underside of the breasts.</summary>
     public static CoverageCheck BreastUndersides { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Down));
 
+    /// <summary>Straight out from both breasts' fronts, the middle of their height.</summary>
+    public static CoverageCheck BreastFronts { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Front, From: 0.3f, To: 0.7f));
+
+    /// <summary>Straight out from the breasts' outer sides, which a cup wraps and a hanging strip leaves bare.</summary>
+    public static CoverageCheck BreastOuterSides { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Out));
+
     /// <summary>Straight out from the chest's skin, front, sides and back, but not the breasts'.</summary>
     public static CoverageCheck Chest { get; } = Skin(new SkinArea(BodyPart.Chest));
 

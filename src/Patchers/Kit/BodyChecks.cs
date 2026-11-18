@@ -81,9 +81,10 @@ public static class BodyChecks
 
     public static CoverageCheck PelvisBelow { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -90), new Cone(15, 9));
 
-    public static CoverageCheck LeftHip { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(90, -10), new Cone(15, 5));
+    /// <summary>Straight out from the hips' skin, each side.</summary>
+    public static CoverageCheck LeftHip { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Out, BodySide.Left));
 
-    public static CoverageCheck RightHip { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(-90, -10), new Cone(15, 5));
+    public static CoverageCheck RightHip { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Out, BodySide.Right));
 
     /// <summary>From each vulva bone the skeleton has, or the pelvis without them.</summary>
     public static CoverageCheck Vulva { get; } = new(new BodyPoint(BodyRegion.Vulva), new Aim(0, -60), new Cone(15, 9), MaxDistance: 20);
@@ -110,5 +111,5 @@ public static class BodyChecks
     private static CoverageCheck UnderFoot(BodyRegion sole, float along) => new(new BodyPoint(sole, along), new Aim(Elevation: 90), new Cone(), MinDistance: 0, MaxDistance: 50);
 
     /// <summary>Straight out from the skin of an area.</summary>
-    public static CoverageCheck Skin(SkinArea area) => new(area, new Aim(Elevation: 90), new Cone(), MaxDistance: 15);
+    public static CoverageCheck Skin(SkinArea area) => new(area, new Aim(Elevation: 90), new Cone(), MinDistance: 0, MaxDistance: 15);
 }

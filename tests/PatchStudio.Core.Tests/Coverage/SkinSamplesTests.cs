@@ -19,7 +19,7 @@ public sealed class SkinSamplesTests
         origins.ShouldNotBeNull();
         origins.Starts.Count.ShouldBe(10);
         origins.Starts.ShouldAllBe(s => s.Axis == -Vector3.UnitY && s.Point.Y == -5);
-        origins.Inset.ShouldBe(0.5f);
+        origins.Inset.ShouldBe(1.5f);
         origins.Normal.ShouldBeTrue();
     }
 

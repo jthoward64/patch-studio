@@ -18,8 +18,8 @@ namespace PatchStudio.Core.Coverage;
 /// </remarks>
 public sealed class SkinSamples
 {
-    // how far inside the skin each ray starts, so cloth lying on it is crossed
-    private const float Inset = 0.5f;
+    // how far inside the skin each ray starts, so cloth lying on it, or sunk into it by a body it was not built for, is crossed
+    private const float Inset = 1.5f;
 
     private readonly List<Sample> _samples;
 

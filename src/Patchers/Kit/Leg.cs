@@ -5,40 +5,42 @@ using PatchStudio.Contract.Coverage;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>One leg, as coverage checks name its parts.</summary>
+/// <summary>One leg, as coverage checks name its parts: bands of its skin, measured from the hip down.</summary>
 /// <param name="Name">How a reason names it.</param>
-/// <param name="Thigh">Its thigh.</param>
-/// <param name="Calf">Its calf.</param>
-/// <param name="Inward">The azimuth toward the other leg: the body's right from the left leg, its left from the right.</param>
-public sealed record Leg(string Name, BodyRegion Thigh, BodyRegion Calf, float Inward)
+/// <param name="Side">Which side of the body it is on.</param>
+public sealed record Leg(string Name, BodySide Side)
 {
-    public static Leg Left { get; } = new("left", BodyRegion.LeftThigh, BodyRegion.LeftCalf, -90);
+    public static Leg Left { get; } = new("left", BodySide.Left);
 
-    public static Leg Right { get; } = new("right", BodyRegion.RightThigh, BodyRegion.RightCalf, 90);
+    public static Leg Right { get; } = new("right", BodySide.Right);
 
     /// <summary>Each leg, with the other beside it.</summary>
     public static IReadOnlyList<(Leg Measured, Leg Other)> Both { get; } = [(Left, Right), (Right, Left)];
 
     private static readonly float[] Steps = [0.1f, 0.3f, 0.5f, 0.7f, 0.9f];
 
-    // round the leg from its outer side, short of the quarter facing the other leg: at the top of the thigh a ray that
-    // way crosses into the other leg, whose cloth is not this leg's; the inner thigh check covers that side
-    private static readonly Fan AroundLeg = new(135, 7);
+    // half the height of a band of skin round the leg
+    private const float Band = 0.1f;
 
-    /// <summary>Round the thigh at a point along it.</summary>
-    public CoverageCheck AroundThigh(float along) => new(new BodyPoint(Thigh, along), new Aim(-Inward), AroundLeg);
+    // round the leg but for the side facing the other leg, whose rays cross into the other leg's cloth; the inner thigh
+    // check covers that side
+    private const SkinFacing Round = SkinFacing.Front | SkinFacing.Back | SkinFacing.Out;
 
-    /// <summary>Round the calf at a point along it.</summary>
-    public CoverageCheck AroundCalf(float along) => new(new BodyPoint(Calf, along), new Aim(-Inward), AroundLeg);
+    /// <summary>Round the thigh at a point down it: 0 at the hip, 1 at the knee.</summary>
+    public CoverageCheck AroundThigh(float along) => BodyChecks.Skin(new SkinArea(BodyPart.Thigh, Round, Side, along - Band, along + Band));
 
-    /// <summary>Toward the other leg: a trouser leg's inner wall is near, a skirt hangs beyond this.</summary>
-    public CoverageCheck InnerThigh => new(new BodyPoint(Thigh, 0.4f), new Aim(Inward), new Cone(10, 5), MaxDistance: 9);
+    /// <summary>Round the calf at a point down it: 0 at the knee, 1 at the ankle.</summary>
+    public CoverageCheck AroundCalf(float along) => BodyChecks.Skin(new SkinArea(BodyPart.Calf, Round, Side, along - Band, along + Band));
+
+    /// <summary>The thigh's skin facing the other leg: a trouser leg's inner wall is near it, a skirt hangs beyond.</summary>
+    public CoverageCheck InnerThigh => BodyChecks.Skin(new SkinArea(BodyPart.Thigh, SkinFacing.In, Side, 0.2f, 0.6f)) with { MaxDistance = 9 };
 
     /// <summary>Five steps down each of thigh and calf: 0 is the hip, 0.5 the knee, 1 the ankle.</summary>
     /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
     public CoverageHem Hem(ClothFilter? cloth = null) => new(
         $"{Name} leg",
-        [.. Steps.Select(a => (a / 2d, AroundThigh(a))), .. Steps.Select(a => (0.5 + (a / 2d), AroundCalf(a)))],
+        // rounded, as the steps are floats and the bounds rules set on the hem fall on them
+        [.. Steps.Select(a => (Math.Round(a / 2d, 2), AroundThigh(a))), .. Steps.Select(a => (Math.Round(0.5 + (a / 2d), 2), AroundCalf(a)))],
         Covered: 0.5,
         cloth);
 }

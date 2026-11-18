@@ -42,6 +42,12 @@ public static class BodyChecks
     /// <summary>Straight out from the shoulders' skin: a sleeveless top leaves it bare.</summary>
     public static CoverageCheck ShoulderSkin { get; } = Skin(new SkinArea(BodyPart.Shoulder));
 
+    /// <summary>
+    /// The inside of the thighs at their top, toward each other: pantyhose cover it with their gusset, stockings stop below
+    /// it. Not <see cref="BetweenThighs"/>, the space under the crotch a curtain or pants close.
+    /// </summary>
+    public static CoverageCheck InnerThighsTop { get; } = Skin(new SkinArea(BodyPart.Thigh, SkinFacing.In, To: 0.3f)) with { MaxDistance = 9 };
+
     /// <summary>Straight out from the buttocks' skin.</summary>
     public static CoverageCheck ButtSkin { get; } = Skin(new SkinArea(BodyPart.Butt));
 

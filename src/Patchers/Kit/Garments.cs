@@ -118,6 +118,6 @@ public static class Garments
     public static CoverageTerm[] Stockings(Leg leg) =>
     [
         Covered($"{leg.Name} low thigh stocking", leg.AroundThigh(0.9f), 0.6, Stocking), Covered($"{leg.Name} calf stocking", leg.AroundCalf(0.5f), 0.6, Stocking),
-        Open("between thighs", BetweenThighs, 0.3, new ClothFilter(ClothOpacity.Any)),
+        Open("inner thighs' top", InnerThighsTop, 0.3, new ClothFilter(ClothOpacity.Any)),
     ];
 }

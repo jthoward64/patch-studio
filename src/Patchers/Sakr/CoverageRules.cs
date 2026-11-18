@@ -122,7 +122,7 @@ internal static class CoverageRules
     private static IEnumerable<CoverageRule> ArmorBottom(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms) => EitherLeg(keyword, terms, ArmorRecord);
 
     private static CoverageTerm[] KneeHigh(Leg leg) =>
-        [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6, Stocking), Open("between thighs", BetweenThighs, 0.3, Worn)];
+        [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6, Stocking), Open("inner thighs' top", InnerThighsTop, 0.3, Worn)];
 
     // how high a heel is by its shape, and how far a framework raises the wearer
     private static IEnumerable<CoverageRule> Heels(string keyword, (double From, double To) lift, (double From, double To) raised)

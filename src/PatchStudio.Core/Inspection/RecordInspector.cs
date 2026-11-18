@@ -44,6 +44,6 @@ public static class RecordInspector
     private static IReadOnlyList<FieldNode>? ReadLayer(PluginReader reader, ModKey plugin, RecordKind kind, FormKey key)
     {
         using var mod = reader.Open(plugin);
-        return mod.EnumerateMajorRecords(kind.Getter).FirstOrDefault(r => r.FormKey == key) is { } found ? RecordFields.Read(found) : null;
+        return mod.EnumerateMajorRecords(kind.Getter).FirstOrDefault(r => r.FormKey == key) is { } found ? RecordFields.Read(RecordCopy.WithoutChildren(found)) : null;
     }
 }

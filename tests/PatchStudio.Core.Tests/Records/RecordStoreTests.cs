@@ -36,6 +36,27 @@ public sealed class RecordStoreTests
     }
 
     [Fact]
+    public void KeepsACellWithoutItsPlacedReferences()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var inside = new Cell(master) { EditorID = "Inside", Flags = Cell.Flag.IsInteriorCell };
+        inside.Temporary.Add(new PlacedObject(master));
+        inside.Persistent.Add(new PlacedObject(master));
+        master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [inside] }] });
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
+        var kind = RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == "Cell");
+
+        var cell = new RecordStore(data).Get(kind, RecordCatalog.Read(data, kind).Records).Values.ShouldHaveSingleItem().ShouldBeAssignableTo<ICellGetter>()!;
+
+        (cell.EditorID, cell.Persistent.Count, cell.Temporary.Count).ShouldBe(("Inside", 0, 0));
+    }
+
+    [Fact]
     public void ReadsARecordItCannotCopyOnce()
     {
         using var tree = new TempTree();

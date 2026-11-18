@@ -24,7 +24,7 @@ public sealed class RecordStore
     private readonly ConcurrentDictionary<ModKey, Lock> _plugins = [];
 
     public RecordStore(GameData data)
-        : this(data, r => r.DeepCopy())
+        : this(data, RecordCopy.WithoutChildren)
     {
     }
 

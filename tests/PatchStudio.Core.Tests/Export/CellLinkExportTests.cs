@@ -62,6 +62,28 @@ public sealed class CellLinkExportTests
     }
 
     [Fact]
+    public void WritesARenamedWorldspaceWithoutItsCells()
+    {
+        using var tree = new TempTree();
+        var (data, ids) = Modlist(tree);
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        Edit[] edits = [new Edit(ids.World, new SetName("Wide World"))];
+        var records = resolver.Resolve(edits.Select(e => e.Target), [])
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
+        var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: new PluginReader(data).Open);
+
+        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        Exporter.Export(plan, records, modlist, tree.Path("out"), "World", groupOf: null).Problems.ShouldBeEmpty();
+
+        using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/World.esp"), SkyrimRelease.SkyrimSE);
+        var world = patch.Worldspaces.ShouldHaveSingleItem();
+        (world.FormKey, world.Name?.String).ShouldBe((ids.World, "Wide World"));
+        patch.EnumerateMajorRecords<ICellGetter>().ShouldBeEmpty();
+        patch.EnumerateMajorRecords<IPlacedObjectGetter>().ShouldBeEmpty();
+    }
+
+    [Fact]
     public void EmptiesACellsLocationWhenTheLinkIsSetToNothing()
     {
         using var tree = new TempTree();

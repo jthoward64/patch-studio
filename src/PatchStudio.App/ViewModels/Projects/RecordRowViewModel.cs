@@ -38,6 +38,13 @@ internal sealed class RecordRowViewModel(RecordSummary record) : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Its biped slots as runtime frameworks and the project leave them; null until read, or for a record without them.</summary>
+    public IReadOnlySet<int>? BipedSlots
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Whether the search matches its name, editor ID, form ID or plugins.</summary>
     public bool Matches(string search) =>
         Name.Contains(search, StringComparison.OrdinalIgnoreCase)

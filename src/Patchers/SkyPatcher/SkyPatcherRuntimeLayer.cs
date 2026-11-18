@@ -10,7 +10,7 @@ namespace PatchStudio.Patchers.SkyPatcher;
 /// <summary>What SkyPatcher's installed item lines do to a record: keywords, name and fields.</summary>
 internal sealed class SkyPatcherRuntimeLayer(SkyPatcherConfig config, RuleFormat format) : IRuntimeLayer
 {
-    public RuntimeLayerInfo Info { get; } = new("SkyPatcher", "Changes SkyPatcher makes from the item INI files installed");
+    public RuntimeLayerInfo Info { get; } = new("SkyPatcher", new HashSet<Type> { typeof(AddKeyword), typeof(RemoveKeyword), typeof(SetName), typeof(SetField) }, "Changes SkyPatcher makes from the item INI files installed");
 
     public IReadOnlyList<string> Problems => config.Problems;
 

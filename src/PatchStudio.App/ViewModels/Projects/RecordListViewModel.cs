@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.ObjectModel;
+using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
@@ -21,6 +22,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly SourceList<RecordRowViewModel> _rows = new();
     // refilters after changes are marked; refreshing the rows instead would replace them, losing the grid's selection
     private readonly BehaviorSubject<int> _marks = new(0);
+    private readonly Subject<Unit> _slotRequests = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, string?> _changes = _ => null;
     private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
@@ -34,11 +36,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="read">Reads, or returns the cached, records of a type.</param>
     /// <param name="sameMeshes">The records of a type built from the same meshes as some of them.</param>
     /// <param name="outfits">The outfits and what they list, read once.</param>
+    /// <param name="slots">Records' biped slots as runtime frameworks and the project leave them.</param>
     /// <param name="act">Records actions as one undo step.</param>
     public RecordListViewModel(
         IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlySet<FormKey>>> sameMeshes,
-        Func<Task<IReadOnlyList<OutfitGroup>>> outfits, Action<IReadOnlyList<ProjectAction>> act)
+        Func<Task<IReadOnlyList<OutfitGroup>>> outfits,
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots,
+        Action<IReadOnlyList<ProjectAction>> act)
     {
         Kinds = kinds;
         _act = act;
@@ -68,6 +73,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(Observable.Switch(loads)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(Show));
+        _subscriptions.Add(Observable.Switch(_slotRequests.Select(_ => SlotsOf(slots)))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(ShowSlots));
         Kind = initial;
     }
 
@@ -216,6 +224,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _marks.OnNext(_marks.Value + 1);
     }
 
+    /// <summary>Reads the listed records' biped slots again, after the project or the runtime frameworks' part in it changes.</summary>
+    public void RefreshSlots() => _slotRequests.OnNext(Unit.Default);
+
     /// <summary>Flags the rows as one undo step; <see cref="FlagKind.None"/> clears their flags.</summary>
     public void Flag(FlagKind flag, IReadOnlyList<RecordRowViewModel> rows)
     {
@@ -230,6 +241,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _outfitChoices?.Dispose();
         _rows.Dispose();
         _marks.Dispose();
+        _slotRequests.Dispose();
     }
 
     private static Func<RecordRowViewModel, bool> Matching(
@@ -240,6 +252,35 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         && (flags.Count == 0 || flags.Contains(row.Flag))
         && (plugin?.Plugin is not { } only || row.Record.Origin == only)
         && (outfit?.Outfit is not { } group || group.Items.Contains(row.Record.FormKey));
+
+    private IObservable<(IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>? Slots, string? Error)> SlotsOf(
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots)
+    {
+        if (Kind is not { Slotted: true } kind || _rows.Count == 0)
+        {
+            return Observable.Empty<(IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>?, string?)>();
+        }
+        List<RecordSummary> records = [.. _rows.Items.Select(r => r.Record)];
+        return Observable.FromAsync(() => slots(kind, records))
+            .Select(found => ((IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>?)found, (string?)null))
+            .Catch((Exception e) => Observable.Return<(IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>?, string?)>((null, e.Message)));
+    }
+
+    private void ShowSlots((IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>? Slots, string? Error) result)
+    {
+        if (result.Error is not null)
+        {
+            Error = result.Error;
+            return;
+        }
+        foreach (var row in _rows.Items)
+        {
+            if (result.Slots!.TryGetValue(row.Record.FormKey, out var slots))
+            {
+                row.BipedSlots = slots;
+            }
+        }
+    }
 
     private void Show((RecordCatalog? Catalog, string? Error) result)
     {
@@ -277,5 +318,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             rows.Clear();
             rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r) { Changes = _changes(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
+        RefreshSlots();
     }
 }

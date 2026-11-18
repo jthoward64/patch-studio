@@ -70,7 +70,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), project, patchers));
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
             var kinds = RecordKinds.For(game);
-            Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync, OutfitsAsync, step => Act.Execute(step).Subscribe());
+            Records = new RecordListViewModel(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"), ReadAsync, SameMeshesAsync, OutfitsAsync, SlotsAsync, step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);
             var icons = new IconFiles(MovieAsync, SvgAsync);
             Previews = new PreviewsViewModel(PreviewAsync, icons);
@@ -78,6 +78,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, RaysAsync);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
             Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe(), icons, new RecordFieldsViewModel(ManualAsync, ClearEditsAsync));
+            _subscriptions.Add(_changed.Subscribe(_ => Records.RefreshSlots()));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
                 .Where(row => row is not null && Records.Kind is not null)
@@ -547,6 +548,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     {
         var session = await _session!.ConfigureAwait(false);
         return await Task.Run(() => SameMeshes.As(session.Records, kind, records)).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>> SlotsAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
+    {
+        var session = await _session!.ConfigureAwait(false);
+        return await Task.Run(() => session.EffectiveSlots(kind, records)).ConfigureAwait(false);
     }
 
     private async Task<RecordCatalog> ReadAsync(RecordKind kind)

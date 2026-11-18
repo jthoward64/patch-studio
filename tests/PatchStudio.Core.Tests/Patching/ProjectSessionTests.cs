@@ -99,7 +99,7 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var keyword = new KeywordForm(master.Keywords.AddNew("Hooded").FormKey);
         var hood = master.Armors.AddNew("Hood");
-        var layer = new FakeLayer(r => [new AddKeyword(r.FormKey, keyword)]);
+        var layer = new FakeLayer(r => [new AddKeyword(r.FormKey, keyword)], typeof(AddKeyword));
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
         session.Do([new AddManualEdit(new RemoveKeyword(hood.FormKey, keyword))]);
 
@@ -116,7 +116,7 @@ public sealed class ProjectSessionTests
         var hood = master.Armors.AddNew("Hood");
         hood.Name = "Hood";
         var hooded = new KeywordForm(master.Keywords.AddNew("Hooded").FormKey);
-        var layer = new FakeLayer(r => [new AddKeyword(r.FormKey, hooded)]);
+        var layer = new FakeLayer(r => [new AddKeyword(r.FormKey, hooded)], typeof(AddKeyword));
         IRecordPreview[] previews =
         [
             new FakePreview("Names", (_, e) => [new PreviewRow("Name", e.Name ?? ""), new PreviewRow("Hooded", e.Keywords.Contains(hooded) ? "yes" : "no")]),
@@ -151,6 +151,50 @@ public sealed class ProjectSessionTests
         group.Items.ShouldNotContain(hood.FormKey);
     }
 
+    [Fact]
+    public void EffectiveSlotsApplyRuntimeFrameworksAndTheProjectsEdits()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        cuirass.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([32]) };
+        var hood = master.Armors.AddNew("Hood");
+        hood.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([30, 31]) };
+        var layer = new FakeLayer(r => r.FormKey == hood.FormKey ? [new RemoveBipedSlot(r.FormKey, 31)] : [], typeof(RemoveBipedSlot));
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
+        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+        session.Do([new AddManualEdit(new AddBipedSlot(cuirass.FormKey, 52))]);
+
+        var slots = session.EffectiveSlots(armor, session.Records.Catalog(armor).Records);
+
+        slots[cuirass.FormKey]!.Order().ShouldBe([32, 52]);
+        slots[hood.FormKey]!.Order().ShouldBe([30]);
+        session.UseBaseline = false;
+        session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[hood.FormKey]!.Order().ShouldBe([30, 31]);
+        armor.Slotted.ShouldBeTrue();
+        session.Records.Kinds.Single(k => k.Name == "Weapon").Slotted.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SlotsRunOnlyLayersThatChangeSlotsAndLayersKeepOnlyTheEditsTheyDeclare()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hooded = new KeywordForm(master.Keywords.AddNew("Hooded").FormKey);
+        var hood = master.Armors.AddNew("Hood");
+        hood.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([30, 31]) };
+        var keywordRuns = 0;
+        var keywords = new FakeLayer(r => { Interlocked.Increment(ref keywordRuns); return [new AddKeyword(r.FormKey, hooded), new RemoveBipedSlot(r.FormKey, 30)]; }, typeof(AddKeyword));
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [keywords]));
+        var armor = session.Records.Kinds.Single(k => k.Name == "Armor");
+
+        session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[hood.FormKey]!.Order().ShouldBe([30, 31]);
+        keywordRuns.ShouldBe(0);
+
+        var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single();
+        session.Baseline(context).ShouldBe([new AddKeyword(hood.FormKey, hooded)]);
+    }
+
     // writes the master, opens it as the only plugin and reads its armors
     private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher)
     {
@@ -172,9 +216,9 @@ public sealed class ProjectSessionTests
         public IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective) => show(record, effective);
     }
 
-    private sealed class FakeLayer(Func<IRecordContext, IEnumerable<Edit>> expand) : IRuntimeLayer
+    private sealed class FakeLayer(Func<IRecordContext, IEnumerable<Edit>> expand, params Type[] edits) : IRuntimeLayer
     {
-        public RuntimeLayerInfo Info { get; } = new("Fake");
+        public RuntimeLayerInfo Info { get; } = new("Fake", edits.ToHashSet());
 
         public IReadOnlyList<string> Problems => [];
 

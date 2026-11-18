@@ -13,7 +13,7 @@ public sealed class RobCoRuntimeLayer : IRuntimeLayer
 
     internal RobCoRuntimeLayer(RobCoConfig config) => _config = config;
 
-    public RuntimeLayerInfo Info { get; } = new("RobCo Patcher", "Changes RobCo Patcher makes from the item INI files installed");
+    public RuntimeLayerInfo Info { get; } = new("RobCo Patcher", new HashSet<Type> { typeof(AddKeyword), typeof(RemoveKeyword), typeof(SetName), typeof(SetField) }, "Changes RobCo Patcher makes from the item INI files installed");
 
     public IReadOnlyList<string> Problems => _config.Problems;
 

@@ -38,19 +38,19 @@ public sealed class SkyPatcherRuntimeLayerTests
 
         var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
-        layer.Expand(modlist.Context(helmet)).ShouldBe(
+        layer.ExpandDeclared(modlist.Context(helmet)).ShouldBe(
         [
             new AddKeyword(helmet.FormKey, new KeywordForm(a.FormKey)),
             new AddKeyword(helmet.FormKey, new KeywordForm(b.FormKey)),
             new AddKeyword(helmet.FormKey, new KeywordForm(c.FormKey)),
             new SetField(helmet.FormKey, RecordField.Weight, 3),
         ], ignoreOrder: true);
-        layer.Expand(modlist.Context(boots)).ShouldBe(
+        layer.ExpandDeclared(modlist.Context(boots)).ShouldBe(
         [
             new AddKeyword(boots.FormKey, new KeywordForm(b.FormKey)),
             new AddKeyword(boots.FormKey, new KeywordForm(c.FormKey)),
         ], ignoreOrder: true);
-        layer.Expand(modlist.Context(hood)).ShouldBe(
+        layer.ExpandDeclared(modlist.Context(hood)).ShouldBe(
         [
             new AddKeyword(hood.FormKey, new KeywordForm(c.FormKey)),
             new SetName(hood.FormKey, "Hooded"),

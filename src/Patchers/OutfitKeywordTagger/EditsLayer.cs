@@ -29,7 +29,7 @@ internal sealed class EditsLayer : IRuntimeLayer
         }
     }
 
-    public RuntimeLayerInfo Info { get; } = new("Outfit Keyword Tagger", "Keywords Outfit Keyword Tagger changes on armors from Edits.json");
+    public RuntimeLayerInfo Info { get; } = new("Outfit Keyword Tagger", new HashSet<Type> { typeof(AddKeyword), typeof(RemoveKeyword) }, "Keywords Outfit Keyword Tagger changes on armors from Edits.json");
 
     public IReadOnlyList<string> Problems => [];
 

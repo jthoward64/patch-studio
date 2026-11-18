@@ -31,7 +31,7 @@ public sealed class ProjectSession
     private readonly ActionHistory _history;
     private readonly Dictionary<EditType, string> _formats;
     private readonly Dictionary<FormKey, IRecordContext?> _contexts = [];
-    private readonly ConcurrentDictionary<FormKey, IReadOnlyList<Edit>> _baseline = [];
+    private readonly ConcurrentDictionary<(IRuntimeLayer Layer, FormKey Record), IReadOnlyList<Edit>> _baseline = [];
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="project">The project as saved.</param>
@@ -80,6 +80,10 @@ public sealed class ProjectSession
 
     /// <summary>What runtime frameworks do to the record; nothing when <see cref="UseBaseline"/> is off.</summary>
     public IReadOnlyList<Edit> Baseline(IRecordContext record) => UseBaseline ? RuntimeEffects(record) : [];
+
+    // only these layers can change a record's slots, so slots need no others
+    private IReadOnlyList<IRuntimeLayer> SlotLayers =>
+        [.. Patchers.RuntimeLayers.Where(l => l.Info.Edits.Contains(typeof(AddBipedSlot)) || l.Info.Edits.Contains(typeof(RemoveBipedSlot)))];
 
     /// <summary>The project's Edits as the current actions produce them.</summary>
     public ReplayResult Replay { get; private set; }
@@ -139,6 +143,11 @@ public sealed class ProjectSession
             return [.. found.Keys.Select(k => _contexts[k]!)];
         }
     }
+
+    /// <summary>Each record's biped slots as <see cref="Baseline"/> and then the project's Edits leave them; null for one without slots.</summary>
+    public IReadOnlyDictionary<FormKey, IReadOnlySet<int>?> EffectiveSlots(RecordKind kind, IEnumerable<RecordSummary> records) =>
+        TraitStates.Effective(Replay, Contexts(kind, records), Modlist, r => UseBaseline ? RuntimeEffects(r, SlotLayers) : [])
+            .ToDictionary(r => r.FormKey, r => r.BipedSlots);
 
     /// <summary>The record after the plugins: with runtime frameworks, then with the project's Edits, each only when it changes something.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
@@ -236,8 +245,10 @@ public sealed class ProjectSession
     public ExportResult Export(ExportFormat format, string outputDirectory, string name) =>
         Exporter.Export(Plan(format), KnownRecords(), Modlist, outputDirectory, name, format == ExportFormat.PatcherConfig ? Patchers.GroupOf : null);
 
-    private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record) =>
-        _baseline.GetOrAdd(record.FormKey, _ => [.. Patchers.RuntimeLayers.SelectMany(l => Untrusted.Try(() => l.Expand(record).ToList()) ?? [])]);
+    private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record) => RuntimeEffects(record, Patchers.RuntimeLayers);
+
+    private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record, IEnumerable<IRuntimeLayer> layers) =>
+        [.. layers.SelectMany(l => _baseline.GetOrAdd((l, record.FormKey), _ => Untrusted.Try(() => l.Expand(record).Where(e => l.Info.Edits.Contains(e.GetType())).ToList()) ?? []))];
 
     private IRecordContext? Known(FormKey record)
     {

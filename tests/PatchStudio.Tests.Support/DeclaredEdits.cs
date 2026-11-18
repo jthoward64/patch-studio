@@ -1,0 +1,19 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Tests.Support;
+
+public static class DeclaredEdits
+{
+    /// <summary>The layer's Edits for the record, failing on any type its info leaves undeclared.</summary>
+    public static IReadOnlyList<Edit> ExpandDeclared(this IRuntimeLayer layer, IRecordContext record)
+    {
+        List<Edit> edits = [.. layer.Expand(record)];
+        edits.Select(e => e.GetType()).Where(t => !layer.Info.Edits.Contains(t)).ShouldBeEmpty($"{layer.Info.Name} returned Edits it does not declare");
+        return edits;
+    }
+}

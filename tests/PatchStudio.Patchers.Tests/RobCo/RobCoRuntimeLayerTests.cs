@@ -42,20 +42,20 @@ public sealed class RobCoRuntimeLayerTests
 
         var layer = BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
-        layer.Expand(modlist.Context(vest)).ShouldBe(
+        layer.ExpandDeclared(modlist.Context(vest)).ShouldBe(
         [
             new AddKeyword(vest.FormKey, new KeywordForm(a.FormKey)),
             new AddKeyword(vest.FormKey, new KeywordForm(b.FormKey)),
             new AddKeyword(vest.FormKey, new KeywordForm(c.FormKey)),
             new SetField(vest.FormKey, RecordField.Weight, 9),
         ], ignoreOrder: true);
-        layer.Expand(modlist.Context(coat)).ShouldBe(
+        layer.ExpandDeclared(modlist.Context(coat)).ShouldBe(
         [
             new AddKeyword(coat.FormKey, new KeywordForm(c.FormKey)),
             new SetName(coat.FormKey, "Long: Coat"),
             new SetField(coat.FormKey, RecordField.Weight, 7),
         ], ignoreOrder: true);
-        layer.Expand(modlist.Context(junk)).ShouldBeEmpty();
+        layer.ExpandDeclared(modlist.Context(junk)).ShouldBeEmpty();
         layer.Problems.Count.ShouldBe(3);
         layer.Problems.ShouldContain(p => p.StartsWith("filter keys RobCo Patcher does not read for armor", StringComparison.Ordinal));
         layer.Problems.ShouldContain(p => p.Contains("filterByBipedSlots", StringComparison.Ordinal));

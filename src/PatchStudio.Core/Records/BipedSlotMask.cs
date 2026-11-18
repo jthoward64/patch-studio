@@ -14,6 +14,11 @@ public static class BipedSlotMask
     /// <returns>Null for a record without biped slots.</returns>
     public static IReadOnlySet<int>? Of(IMajorRecordGetter record) => Flags(record) is { } flags ? BipedSlotFlags.Slots(flags) : null;
 
+    /// <summary>Whether records with this Mutagen getter interface carry biped slots.</summary>
+    public static bool On(Type getter) =>
+        getter == typeof(Skyrim.IArmorGetter) || getter == typeof(Skyrim.IArmorAddonGetter)
+        || getter == typeof(Fallout4.IArmorGetter) || getter == typeof(Fallout4.IArmorAddonGetter);
+
     /// <summary>Whether two versions of an armor differ in their body template only by its biped slots.</summary>
     public static bool OnlySlotsDiffer(IMajorRecordGetter before, IMajorRecordGetter after) => (before, after) switch
     {

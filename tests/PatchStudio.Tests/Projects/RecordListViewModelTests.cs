@@ -55,13 +55,31 @@ public sealed class RecordListViewModelTests
         project.Project.Actions.ShouldBeEmpty();
     });
 
-    // two armors in one plugin and one in another
+    [Fact]
+    public Task RowsShowSlotsAsTheProjectLeavesThemAndFollowItsChanges() => Headless.Run(async () =>
+    {
+        using var game = Armory(out var plate);
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors to be listed").ConfigureAwait(true);
+        var row = records.Rows.Single(r => r.Record.FormKey == plate);
+        await Ui.Until(() => row.BipedSlots?.SetEquals([32]) ?? false, "the plugin's slots").ConfigureAwait(true);
+
+        await project.Act.Execute([new AddManualEdit(new Contract.Edits.AddBipedSlot(plate, 52))]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => row.BipedSlots?.SetEquals([32, 52]) ?? false, "the added slot", () => string.Join(", ", row.BipedSlots ?? new HashSet<int>())).ConfigureAwait(true);
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => row.BipedSlots?.SetEquals([32]) ?? false, "the slot undone", () => string.Join(", ", row.BipedSlots ?? new HashSet<int>())).ConfigureAwait(true);
+    });
+
+    // two armors in one plugin and one in another; the cuirass takes slot 32
     private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate)
     {
         var game = new SkyrimMo2("ArmorHeavy");
         var armory = game.Mod("Armory");
         var cuirass = armory.Armors.AddNew("PlateCuirass");
         cuirass.Name = "Plate Cuirass";
+        cuirass.BodyTemplate = new Mutagen.Bethesda.Skyrim.BodyTemplate { FirstPersonFlags = (Mutagen.Bethesda.Skyrim.BipedObjectFlag)Contract.BipedSlotFlags.Of([32]) };
         armory.Armors.AddNew("IronHelmet").Name = "Iron Helmet";
         game.Mod("Wardrobe").Armors.AddNew("FurBoots").Name = "Fur Boots";
         plate = cuirass.FormKey;

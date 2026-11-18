@@ -32,7 +32,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
         _byRecord = rules.Where(r => r.Records is not null).SelectMany(r => r.Records!.Select(k => (Key: k, r.Indexed))).ToLookup(p => p.Key, p => p.Indexed);
     }
 
-    public RuntimeLayerInfo Info { get; } = new("Keyword Item Distributor (KID)", "Keywords Keyword Item Distributor adds from the _KID.ini files installed");
+    public RuntimeLayerInfo Info { get; } = new("Keyword Item Distributor (KID)", new HashSet<Type> { typeof(AddKeyword) }, "Keywords Keyword Item Distributor adds from the _KID.ini files installed");
 
     public IReadOnlyList<string> Problems => _config.Problems;
 

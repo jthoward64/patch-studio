@@ -36,7 +36,7 @@ public sealed class EditsFileTests
             """;
         var session = BuiltPatchers.Open("okt", modlist);
 
-        session.RuntimeLayers.ShouldHaveSingleItem().Expand(modlist.Context(top)).ShouldBe(
+        session.RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(modlist.Context(top)).ShouldBe(
         [
             new AddKeyword(top.FormKey, new KeywordForm(bra.FormKey)),
             new RemoveKeyword(top.FormKey, new KeywordForm(old.FormKey)),

@@ -20,16 +20,20 @@ namespace PatchStudio.Core.Coverage;
 /// </remarks>
 /// <param name="session">The project.</param>
 /// <param name="generation">The bytes of casts each of the cache's two generations holds.</param>
-public sealed class SessionCoverage(ProjectSession session, long generation = SessionCoverage.Generation) : ICoverage
+/// <param name="bodies">The naked bodies each of their two generations holds.</param>
+public sealed class SessionCoverage(ProjectSession session, long generation = SessionCoverage.Generation, int bodies = SessionCoverage.Bodies) : ICoverage
 {
     private const long Generation = 256L << 20;
+
+    private const int Bodies = 16;
     private const long AskedGeneration = 16L << 20;
 
     // a result's bytes besides its hits, and an asked key's besides its text
     private const int EntryBytes = 64;
 
     private readonly ByteGenerations<string, Lazy<IReadOnlyList<CoverageResult>?>> _results = new(generation, StringComparer.Ordinal);
-    private readonly ConcurrentDictionary<string, Lazy<NakedBody>> _bodies = new(StringComparer.Ordinal);
+    // counted, not sized: a body grows as its checks' rays are kept
+    private readonly ByteGenerations<string, Lazy<NakedBody>> _bodies = new(bodies, StringComparer.Ordinal);
     // the checks asked for each record and wearer since the project's Edits last changed, by the key their cast is cached under
     private readonly ByteGenerations<(FormKey, MaleFemaleGender, long), ConcurrentDictionary<string, IReadOnlyList<CoverageCheck>>> _asked = new(AskedGeneration);
     private readonly HeelHeights _heels = new(session);
@@ -60,11 +64,26 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
             return cached.Value;
         }
         var made = new Lazy<IReadOnlyList<CoverageResult>?>(() =>
-            CoverageAssets.Check(session, files, _bodies.GetOrAdd(bodyKey, _ => new Lazy<NakedBody>(() => NakedBody.Of(session, naked))).Value, _textures, checks));
+            CoverageAssets.Check(session, files, Body(bodyKey, naked), _textures, checks));
         var kept = _results.GetOrAdd(key, made);
         if (ReferenceEquals(kept, made))
         {
             _results.Charge(Size(made.Value));
+        }
+        return kept.Value;
+    }
+
+    private NakedBody Body(string key, IReadOnlyList<ModelFile> naked)
+    {
+        if (_bodies.TryGet(key, out var kept))
+        {
+            return kept.Value;
+        }
+        var made = new Lazy<NakedBody>(() => NakedBody.Of(session, naked));
+        kept = _bodies.GetOrAdd(key, made);
+        if (ReferenceEquals(kept, made))
+        {
+            _bodies.Charge(1);
         }
         return kept.Value;
     }

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PatchStudio.App\PatchStudio.App.csproj" />
+    <ProjectReference Include="..\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\PatchStudio.Tests\Headless.cs" Link="Shared\Headless.cs" />
+    <Compile Include="..\PatchStudio.Tests\Ui.cs" Link="Shared\Ui.cs" />
+    <Compile Include="..\PatchStudio.Tests\Projects\ProjectSetup.cs" Link="Shared\ProjectSetup.cs" />
+  </ItemGroup>
+  <Import Project="..\..\build\Patchers.targets" />
+</Project>

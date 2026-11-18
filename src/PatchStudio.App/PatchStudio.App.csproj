@@ -28,6 +28,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Tests" />
+    <InternalsVisibleTo Include="PatchStudio.Screenshot.Tests" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="**/*.xsd" />

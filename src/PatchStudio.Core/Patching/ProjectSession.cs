@@ -34,6 +34,11 @@ public sealed class ProjectSession
     private readonly RuntimeChain _runtime;
     private ILookup<FormKey, Edit> _editsOn = null!;
 
+    // the records the actions create, rebuilt when those actions change
+    private IReadOnlyList<CreateRecord> _creates = [];
+    private IReadOnlyDictionary<FormKey, ResolvedRecord> _created = new Dictionary<FormKey, ResolvedRecord>();
+    private List<string> _createProblems = [];
+
     /// <param name="data">The modlist's data.</param>
     /// <param name="project">The project as saved.</param>
     /// <param name="patchers">The installed patchers.</param>
@@ -145,19 +150,31 @@ public sealed class ProjectSession
 
     public ReplayResult Redo() => Change(_history.Redo);
 
+    /// <summary>Every record of a type: the load order's, then those the project creates.</summary>
+    public RecordCatalog Catalog(RecordKind kind)
+    {
+        IReadOnlyList<ResolvedRecord> created;
+        lock (_lock)
+        {
+            created = [.. _created.Values.Where(r => r.Kind == kind)];
+        }
+        return Records.Catalog(kind).With([.. created.Select(r => new RecordSummary(r.Record.FormKey, r.Record.EditorID, null, [r.Plugin]))]);
+    }
+
     /// <summary>Contexts for records of one type, as Traits see them.</summary>
     public IReadOnlyList<IRecordContext> Contexts(RecordKind kind, IEnumerable<RecordSummary> records)
     {
         var summaries = records.ToList();
         var plugins = summaries.ToDictionary(s => s.FormKey, s => s.Plugin);
-        var found = Records.Records(kind, summaries);
+        var found = Records.Records(kind, summaries.Where(s => s.Plugin != ProjectRecords.Plugin));
         lock (_lock)
         {
             foreach (var (key, record) in found)
             {
                 _contexts[key] = Modlist.ContextOf(record, kind, plugins[key]);
             }
-            return [.. found.Keys.Select(k => _contexts[k]!)];
+            // created records keep the contexts they were made with
+            return [.. summaries.Where(r => found.ContainsKey(r.FormKey) || _created.ContainsKey(r.FormKey)).Select(r => _contexts[r.FormKey]!)];
         }
     }
 
@@ -298,15 +315,37 @@ public sealed class ProjectSession
         }
     }
 
-    // resolves every record the actions and their Edits name, then replays
+    // creates the records the actions create, resolves every record the actions and their Edits name, then replays
     private ReplayResult Refresh()
     {
+        Create();
         Resolve(_history.Actions.SelectMany(ActionTargets.Of));
         var replay = ProjectReplay.Replay(
             _history.Actions, Patchers, k => _contexts.GetValueOrDefault(k), Modlist,
             type => Records.Kinds.FirstOrDefault(k => k.Name == type) is { } kind ? Contexts(kind, Records.Catalog(kind).Records) : []);
         Resolve(replay.Edits.Select(e => e.Edit.Target));
-        return replay;
+        return _createProblems.Count == 0 ? replay : replay with { Problems = [.. replay.Problems, .. _createProblems] };
+    }
+
+    private void Create()
+    {
+        var creates = ProjectRecords.Created(_history.Actions);
+        if (creates.SequenceEqual(_creates))
+        {
+            return;
+        }
+        foreach (var gone in _created.Keys)
+        {
+            _contexts.Remove(gone);
+        }
+        var problems = new List<string>();
+        _created = ProjectRecords.Build(Records.Data.Source.Release, Records.Kinds, creates, problems);
+        foreach (var (key, record) in _created)
+        {
+            _contexts[key] = Modlist.ContextOf(record.Record, record.Kind, record.Plugin);
+        }
+        _creates = creates;
+        _createProblems = problems;
     }
 
     private void Resolve(IEnumerable<FormKey> records)

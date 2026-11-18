@@ -43,6 +43,12 @@ public sealed record RemoveRule(Rule Rule) : ProjectAction
     }
 }
 
+/// <summary>Creates a record of the project's own, to be edited like any other; its name and other fields are rules on it.</summary>
+/// <param name="RecordType">Its type, as <see cref="Contract.IRecordContext.RecordType"/> names it, such as <c>Location</c>.</param>
+/// <param name="Record">Its FormKey in the project's plugin, given when it is created.</param>
+/// <param name="EditorId">Its editor ID.</param>
+public sealed record CreateRecord(string RecordType, FormKey Record, string EditorId) : ProjectAction;
+
 /// <param name="Recipe">The Recipe that suggested it.</param>
 /// <param name="Trait">The suggested Trait's qualified name, no longer offered for these records.</param>
 /// <param name="Records">The records it was dismissed for.</param>

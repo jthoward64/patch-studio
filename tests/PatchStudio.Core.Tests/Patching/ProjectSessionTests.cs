@@ -246,6 +246,32 @@ public sealed class ProjectSessionTests
         session.Baseline(context).Select(e => e.Edit).ShouldBe([new Edit(hood.FormKey, new AddKeyword(hooded))]);
     }
 
+    [Fact]
+    public void ARecordTheProjectCreatesIsListedEditedThroughRulesAndGoesWithItsAction()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        var session = Open(tree, master, new FakePatcher("t", []));
+        var location = session.Records.Kinds.Single(k => k.Name == "Location");
+        var key = ProjectRecords.Next([]);
+        var create = new CreateRecord("Location", key, "PS_Den");
+
+        var replay = session.Do([create, new AddRule(new Edit(key, new SetName("The Den")))]);
+
+        replay.Problems.ShouldBeEmpty();
+        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(key, new SetName("The Den"))]);
+        key.ShouldBe(new FormKey(ProjectRecords.Plugin, 0x800));
+        ProjectRecords.Next([create]).ShouldBe(new FormKey(ProjectRecords.Plugin, 0x801));
+        var listed = session.Catalog(location).Records.ShouldHaveSingleItem();
+        (listed.FormKey, listed.EditorId).ShouldBe((key, "PS_Den"));
+        var context = session.Contexts(location, [listed]).ShouldHaveSingleItem();
+        (context.RecordType, context.EditorId, context.Plugin).ShouldBe(("Location", "PS_Den", ProjectRecords.Plugin));
+        session.Undo().Edits.ShouldBeEmpty();
+        session.Catalog(location).Records.ShouldBeEmpty();
+        session.Do([new CreateRecord("Cell", key, "PS_Cell")]).Problems.ShouldHaveSingleItem().ShouldContain("cannot be created", Case.Sensitive);
+    }
+
     // writes the master, opens it as the only plugin and reads its armors
     private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher)
     {

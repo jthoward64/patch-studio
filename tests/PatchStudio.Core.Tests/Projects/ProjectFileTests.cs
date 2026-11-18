@@ -39,6 +39,7 @@ public sealed class ProjectFileTests
             new AddRule(new Edit(List, new DistributeItem(Cuirass, 5, 2))),
             new AddRule(new Edit(List, new AddToFormList(Boots))),
             new RemoveRule(new Edit(Cuirass, new SetField(RecordField.Weight, 12.25))),
+            new CreateRecord("Location", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Den"),
             new SetFlag(FlagKind.Suspect, [Cuirass, Boots]),
             new SetFlag(FlagKind.None, [Boots]),
         ];
@@ -159,6 +160,7 @@ public sealed class ProjectFileTests
         ApplyRecipe a => $"recipe {a.Recipe} {string.Join(',', a.Records)}",
         AddRule a => $"add {a.Rule.Filter} {string.Join(',', a.Rule.Changes)}",
         RemoveRule a => $"undo {a.Rule.Filter} {string.Join(',', a.Rule.Changes)}",
+        CreateRecord a => $"create {a.RecordType} {a.Record} {a.EditorId}",
         DismissSuggestion a => $"dismiss {a.Recipe} {a.Trait} {string.Join(',', a.Records)}",
         SetFlag a => $"flag {a.Flag} {string.Join(',', a.Records)}",
     };

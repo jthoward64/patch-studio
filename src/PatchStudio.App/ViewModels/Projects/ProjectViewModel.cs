@@ -560,6 +560,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private async Task<RecordCatalog> ReadAsync(RecordKind kind)
     {
         var session = await _session!.ConfigureAwait(false);
-        return await Task.Run(() => session.Records.Catalog(kind)).ConfigureAwait(false);
+        return await Task.Run(() => session.Catalog(kind)).ConfigureAwait(false);
     }
 }

@@ -1,0 +1,52 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Projects;
+using PatchStudio.Core.Records;
+
+namespace PatchStudio.Core.Patching;
+
+/// <summary>The records a project creates, held in a plugin of the project's own that its actions describe and that is never saved.</summary>
+public static class ProjectRecords
+{
+    /// <summary>The plugin created records belong to until export.</summary>
+    public static readonly ModKey Plugin = ModKey.FromFileName("PatchStudioProject.esp");
+
+    // the first ID a plugin's own records take
+    private const uint FirstId = 0x800;
+
+    /// <summary>The FormKey for the next record the project creates.</summary>
+    public static FormKey Next(IEnumerable<ProjectAction> actions) =>
+        new(Plugin, actions.OfType<CreateRecord>().Select(c => c.Record.ID + 1).Append(FirstId).Max());
+
+    /// <summary>The records the actions create, each once.</summary>
+    public static IReadOnlyList<CreateRecord> Created(IEnumerable<ProjectAction> actions) => [.. actions.OfType<CreateRecord>().DistinctBy(c => c.Record)];
+
+    /// <summary>The created records as records of the game, with the types they name.</summary>
+    /// <param name="release">The game.</param>
+    /// <param name="kinds">The record types the game has.</param>
+    /// <param name="created">The records to create.</param>
+    /// <param name="problems">Told of a record whose type the game lacks or that cannot stand on its own in a plugin.</param>
+    public static IReadOnlyDictionary<FormKey, ResolvedRecord> Build(
+        GameRelease release, IReadOnlyList<RecordKind> kinds, IEnumerable<CreateRecord> created, ICollection<string> problems)
+    {
+        var mod = ModFactory.Activator(Plugin, release);
+        var records = new Dictionary<FormKey, ResolvedRecord>();
+        foreach (var create in created)
+        {
+            if (kinds.FirstOrDefault(k => k.Name == create.RecordType) is not { } kind
+                || Untrusted.Try(() => mod.TryGetTopLevelGroup(kind.Getter), out _) is not { } group)
+            {
+                problems.Add($"Record {create.EditorId} is a {create.RecordType}, which cannot be created in a plugin of its own");
+                continue;
+            }
+            var record = group.AddNew(create.Record);
+            record.EditorID = create.EditorId;
+            records[create.Record] = new ResolvedRecord(kind, record, Plugin);
+        }
+        return records;
+    }
+}

@@ -16,6 +16,7 @@ internal static class ActionXml
         ApplyRecipe a => Targeted("applyRecipe", "recipe", a.Recipe, a.Records),
         AddRule a => new XElement(Name("addRule"), RuleXml.ToXml(a.Rule)),
         RemoveRule a => new XElement(Name("removeRule"), RuleXml.ToXml(a.Rule)),
+        CreateRecord a => new XElement(Name("createRecord"), new XAttribute("type", a.RecordType), new XAttribute("record", a.Record.ToString()), new XAttribute("editorId", a.EditorId)),
         DismissSuggestion a => Targeted("dismiss", "recipe", a.Recipe, a.Records, new XAttribute("trait", a.Trait)),
         SetFlag a => Targeted("setFlag", "flag", a.Flag.ToString(), a.Records),
     };
@@ -28,6 +29,8 @@ internal static class ActionXml
         "applyRecipe" when Records(e) is { } records && (string?)e.Attribute("recipe") is { } recipe => new ApplyRecipe(recipe, records),
         "addRule" when RuleXml.FromXml(e) is { } rule => new AddRule(rule),
         "removeRule" when RuleXml.FromXml(e) is { } rule => new RemoveRule(rule),
+        "createRecord" when (string?)e.Attribute("type") is { Length: > 0 } type && FormKey.TryFactory((string?)e.Attribute("record"), out var record)
+            && (string?)e.Attribute("editorId") is { } editorId => new CreateRecord(type, record, editorId),
         "dismiss" when Records(e) is { } records && (string?)e.Attribute("recipe") is { } recipe && (string?)e.Attribute("trait") is { } trait
             => new DismissSuggestion(recipe, trait, records),
         "setFlag" when Records(e) is { } records && Enum.TryParse<FlagKind>((string?)e.Attribute("flag"), out var flag) && Enum.IsDefined(flag)

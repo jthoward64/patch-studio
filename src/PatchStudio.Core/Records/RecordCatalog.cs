@@ -34,6 +34,9 @@ public sealed class RecordCatalog
 
     public IReadOnlyList<RecordSummary> Records { get; }
 
+    /// <summary>The catalog with records of the project's own after the load order's.</summary>
+    public RecordCatalog With(IReadOnlyList<RecordSummary> created) => created.Count == 0 ? this : new(Kind, [.. Records, .. created], Unreadable);
+
     /// <summary>Active plugins whose records could not be read; their records are missing.</summary>
     public IReadOnlyList<UnreadablePlugin> Unreadable { get; }
 

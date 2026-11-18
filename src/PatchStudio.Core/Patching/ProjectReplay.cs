@@ -68,6 +68,8 @@ public static class ProjectReplay
                 case RemoveRule remove:
                     rules.Remove(remove.Rule);
                     break;
+                case CreateRecord:
+                    break;
                 case DismissSuggestion dismiss:
                     foreach (var record in dismiss.Records)
                     {

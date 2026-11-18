@@ -24,7 +24,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     public static IDockable? Panel(string id) => id switch
     {
         "Records" => new RecordsPanel { Id = id, Title = Strings.PanelRecords },
-        "Traits" => new TraitsPanel { Id = id, Title = Strings.TraitsTitle, CanClose = false, CanDrag = false, AllowedDropOperations = DockOperationMask.None },
+        "Traits" => new TraitsPanel { Id = id, Title = Strings.EditorTitle, CanClose = false, CanDrag = false, AllowedDropOperations = DockOperationMask.None },
         "Inspector" => new InspectorPanel { Id = id, Title = Strings.PanelInspector },
         "Previews" => new PreviewsPanel { Id = id, Title = Strings.PanelPreviews },
         "Model" => new ModelPanel { Id = id, Title = Strings.PanelModel },

@@ -115,7 +115,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
             Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, options.Coverage ? RaysAsync : null, previewSex);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
-            _traits = new TraitsTab(Strings.TraitsTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
+            _traits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
                 .Select(rows => new TraitsTarget(Records.Kind, rows)), Act, icons, ShowProblems);

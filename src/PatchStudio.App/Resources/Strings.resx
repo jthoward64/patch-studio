@@ -240,6 +240,9 @@
   <data name="MenuExport" xml:space="preserve">
     <value>_Export…</value>
   </data>
+  <data name="EditorTitle" xml:space="preserve">
+    <value>Editor</value>
+  </data>
   <data name="TraitsTitle" xml:space="preserve">
     <value>Traits</value>
   </data>
@@ -259,7 +262,7 @@
     <value>{0} selected</value>
   </data>
   <data name="RecordsKeepTraits" xml:space="preserve">
-    <value>Open Traits in a new tab</value>
+    <value>Open in a new Editor tab</value>
   </data>
   <data name="EditsLayer" xml:space="preserve">
     <value>Edits</value>
@@ -688,7 +691,7 @@
     <value>Standard</value>
   </data>
   <data name="LayoutStacked" xml:space="preserve">
-    <value>Records above Traits</value>
+    <value>Records above the Editor</value>
   </data>
   <data name="LayoutRecords" xml:space="preserve">
     <value>Records first</value>
@@ -1021,7 +1024,7 @@
     <value>Enable</value>
   </data>
   <data name="ReferencesOpenTraits" xml:space="preserve">
-    <value>Open in a Traits tab</value>
+    <value>Open in an Editor tab</value>
   </data>
   <data name="ReferencesReading" xml:space="preserve">
     <value>Reading placed references…</value>

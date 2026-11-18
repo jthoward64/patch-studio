@@ -74,7 +74,7 @@ public sealed class KeptTraitsTests
 
         var kept = project.Kept.ShouldHaveSingleItem();
         var documents = Documents(dock);
-        documents.VisibleDockables!.Select(d => d.Title).ShouldBe([Resources.Strings.TraitsTitle, "Plate Cuirass"]);
+        documents.VisibleDockables!.Select(d => d.Title).ShouldBe([Resources.Strings.EditorTitle, "Plate Cuirass"]);
         documents.ActiveDockable.ShouldBeOfType<KeptTraitsPanel>().Context.ShouldBeSameAs(kept.Document);
         LayoutStore.Save((IRootDock)dock.Layout!, game.Tree.Path("saved.xml")).ShouldBeTrue();
         (await File.ReadAllTextAsync(game.Tree.Path("saved.xml"), TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldNotContain("Kept");

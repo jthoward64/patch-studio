@@ -15,3 +15,16 @@ public sealed record HasKeyword(KeywordRef Keyword) : RuleFilter
         RuntimeKeyword runtime => record.HasKeyword(runtime.EditorId),
     };
 }
+
+/// <summary>The costliest effect the record carries has the keyword, as <see cref="IRecordContext.EffectKeywords"/> finds it.</summary>
+public sealed record EffectHasKeyword(KeywordRef Keyword) : RuleFilter
+{
+    /// <inheritdoc/>
+    public override bool? Matches(IRecordContext record, IModlistContext modlist) => record.EffectKeywords is { } keywords
+        ? Keyword switch
+        {
+            KeywordForm form => keywords.Contains(form.FormKey),
+            RuntimeKeyword runtime => modlist.FindKeyword(runtime.EditorId) is { } found && keywords.Contains(found),
+        }
+        : null;
+}

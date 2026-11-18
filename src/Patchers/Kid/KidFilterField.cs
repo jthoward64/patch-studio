@@ -13,8 +13,8 @@ namespace PatchStudio.Patchers.Kid;
 /// <param name="editorIds">Whether such a record's editor ID exists in game.</param>
 internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionary<string, string> created, string recordType, bool editorIds)
 {
-    private static readonly HashSet<string> Enchantable = ["Armor", "Weapon"];
-    private static readonly HashSet<string> Magical = ["Ingestible", "Scroll", "Spell", "ObjectEffect", "Ingredient", "Book"];
+    // the types KID looks through to an effect for keywords
+    private static readonly HashSet<string> Carriers = ["Armor", "Weapon", "Ingestible", "Scroll", "Spell", "ObjectEffect", "Ingredient", "Book"];
 
     private readonly HashSet<KidKeyword> _references = [];
     private readonly List<string> _partials = [];
@@ -28,6 +28,9 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
 
     /// <summary>Index keys one of which a record must have; null when there are none to index by.</summary>
     public IReadOnlyList<string>? Required { get; private set; }
+
+    /// <summary>Lowercase partial strings one of which a record's texts must hold, when there are no exact entries; null when there are none to index by.</summary>
+    public IReadOnlyList<string>? Needles { get; private set; }
 
     /// <summary>Reads the field.</summary>
     /// <returns>Why KID skips the line; null when it does not.</returns>
@@ -43,6 +46,8 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
         List<RuleFilter> exact = [];
         List<RuleFilter> partial = [];
         List<string>? keys = [];
+        List<string> needles = [];
+        var indexable = true;
         var hadExact = false;
         var hadExcluded = false;
         foreach (var piece in field.Split(',').Select(p => p.Trim()).Where(p => p.Length > 0 && !p.Equals("NONE", StringComparison.OrdinalIgnoreCase)))
@@ -84,6 +89,9 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                 if (read is not null)
                 {
                     partial.Add(read.Value.Filter);
+                    // a model path or an empty string cannot narrow which records to try
+                    indexable &= read.Value.Filter is not FrameworkFilter && rest.Length > 0;
+                    needles.Add(KidText.Lower(rest));
                 }
             }
             else
@@ -121,6 +129,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
             ]);
         Filter = new AllOf([.. groups.Count > 0 ? [new AnyOf(groups)] : Array.Empty<RuleFilter>(), .. or is null ? [] : new[] { or }]);
         Required = exact.Count > 0 ? keys : null;
+        Needles = exact.Count == 0 && partial.Count > 0 && indexable ? needles : null;
         return null;
     }
 
@@ -184,12 +193,6 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
     {
         _references.Add(keyword);
         RuleFilter holds = new HasKeyword(keyword.Ref);
-        var effect = new FrameworkFilter(KidRules.Framework, "effectKeyword", keyword.Form?.ToString() ?? keyword.EditorId!);
-        return (recordType switch
-        {
-            _ when Enchantable.Contains(recordType) => new AnyOf([holds, new AllOf([new TraitIs(RecordTrait.Enchanted, "true"), effect])]),
-            _ when Magical.Contains(recordType) => new AnyOf([holds, effect]),
-            _ => holds,
-        }, key);
+        return (Carriers.Contains(recordType) ? new AnyOf([holds, new EffectHasKeyword(keyword.Ref)]) : holds, key);
     }
 }

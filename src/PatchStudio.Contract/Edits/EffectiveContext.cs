@@ -11,8 +11,41 @@ namespace PatchStudio.Contract.Edits;
 /// <param name="modlist">Resolves keywords named by editor ID; one the load order lacks is left out of <see cref="Keywords"/>.</param>
 public sealed class EffectiveContext(IRecordContext record, EffectiveRecord effective, IModlistContext modlist) : IRecordContext
 {
+    // each read once; a second thread reading at the same time computes the same text
+    private (bool Read, string? Text) _editorId;
+    private (bool Read, string? Text) _name;
+    private (bool Read, string? Text) _keywordIds;
+
     /// <inheritdoc/>
     public FormKey FormKey => record.FormKey;
+
+    /// <summary>A text of the record lowered A to Z, keyword editor IDs one per line; null when it has none; kept once read.</summary>
+    internal string? Lowered(Rules.TextSource source, IModlistContext modlist)
+    {
+        switch (source)
+        {
+            case Rules.TextSource.EditorId:
+                if (!_editorId.Read)
+                {
+                    _editorId = (true, EditorId is { } editorId ? Rules.AsciiText.Lower(editorId) : null);
+                }
+                return _editorId.Text;
+            case Rules.TextSource.Name:
+                if (!_name.Read)
+                {
+                    _name = (true, Name is { } name ? Rules.AsciiText.Lower(name) : null);
+                }
+                return _name.Text;
+            case Rules.TextSource.KeywordEditorIds:
+                if (!_keywordIds.Read)
+                {
+                    _keywordIds = (true, Rules.AsciiText.Lower(string.Join('\n', [.. Keywords.Select(modlist.KeywordEditorId).OfType<string>(), .. effective.Keywords.OfType<RuntimeKeyword>().Select(k => k.EditorId)])));
+                }
+                return _keywordIds.Text;
+            default:
+                throw new System.Diagnostics.UnreachableException();
+        }
+    }
 
     /// <inheritdoc/>
     public ModKey Plugin => record.Plugin;
@@ -42,6 +75,9 @@ public sealed class EffectiveContext(IRecordContext record, EffectiveRecord effe
 
     /// <inheritdoc/>
     public double? Field(RecordField field) => effective.Fields.TryGetValue(field, out var value) ? value : record.Field(field);
+
+    /// <inheritdoc/>
+    public IReadOnlySet<FormKey>? EffectKeywords => record.EffectKeywords;
 
     /// <inheritdoc/>
     public string? Trait(RecordTrait trait) => record.Trait(trait);

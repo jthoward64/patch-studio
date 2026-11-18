@@ -98,7 +98,7 @@ internal sealed class KidRules
                 new AllOf([new RecordTypeIs(recordType), .. Chance(Field(fields, 4)), .. traits, .. filters.Filter is { } filter ? [filter] : Array.Empty<RuleFilter>()]),
                 [new AddKeyword(keyword.Ref)],
                 source);
-            _lines.Add(new KidLine(rule, keyword, recordType, filters.Required, filters.References, filters.Partials));
+            _lines.Add(new KidLine(rule, keyword, recordType, filters.Required, filters.References, filters.Partials, filters.Needles));
             foreach (var problem in RuleProblems.Of(rule))
             {
                 _problems.Add(problem, source.ToString());

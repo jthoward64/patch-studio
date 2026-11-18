@@ -34,6 +34,12 @@ public interface IRecordContext
     /// <summary>A numeric field's value; null for a record without it.</summary>
     double? Field(RecordField field) => null;
 
+    /// <summary>
+    /// The keywords of the costliest effect the record carries: its own for a magic item, its enchantment's for an armor or weapon, its
+    /// taught spell's for a book; empty when it carries none; null where the host cannot tell.
+    /// </summary>
+    IReadOnlySet<FormKey>? EffectKeywords => null;
+
     /// <summary>A fact about the record only its game's record shape holds; null for a record without it.</summary>
     string? Trait(RecordTrait trait) => null;
 

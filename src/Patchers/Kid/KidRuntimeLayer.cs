@@ -39,7 +39,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
             return [];
         }
         var run = new RuleRun(record, _modlist);
-        var candidates = index.For(Keys(record));
+        var candidates = index.For(Keys(record), Texts(record));
         while (candidates.Min is var position && candidates.Count > 0)
         {
             candidates.Remove(position);
@@ -53,19 +53,43 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
             {
                 run.Apply(line.Rule.Changes, line.Rule.Source!);
                 candidates.UnionWith(index.Holding(KidIndex.Key(node.Keyword)).Where(p => p > position));
+                if ((node.Keyword.EditorId ?? _modlist.KeywordEditorId(node.Keyword.Form!.Value)) is { } added)
+                {
+                    candidates.UnionWith(index.HoldingText(KidText.Lower(added)).Where(p => p > position));
+                }
             }
         }
         return [.. run.Edits()];
     }
 
+    // what partial strings search: the editor ID where the game keeps it, the name, each keyword's editor ID, lowercased
+    private IEnumerable<string> Texts(IRecordContext record)
+    {
+        if (record.EditorId is { } editorId && (_tweaks || record.RecordType == "Race"))
+        {
+            yield return KidText.Lower(editorId);
+        }
+        if (record.Name is { } name)
+        {
+            yield return KidText.Lower(name);
+        }
+        foreach (var keyword in record.Keywords)
+        {
+            if (_modlist.KeywordEditorId(keyword) is { } id)
+            {
+                yield return KidText.Lower(id);
+            }
+        }
+    }
+
     private static bool Holds(IRecordContext record, KidKeyword keyword) =>
         keyword.Form is { } form ? record.Keywords.Contains(form) : record.HasKeyword(keyword.EditorId!);
 
-    // what the index finds a record's lines by: the form, its keywords, its lowercase editor ID and name, its plugin
+    // what the index finds a record's lines by: the form, its keywords and its effect's, its lowercase editor ID and name, its plugin
     private IEnumerable<string> Keys(IRecordContext record)
     {
         yield return $"f:{record.FormKey}";
-        foreach (var keyword in record.Keywords)
+        foreach (var keyword in record.Keywords.Concat(record.EffectKeywords ?? new HashSet<Mutagen.Bethesda.Plugins.FormKey>()))
         {
             yield return $"f:{keyword}";
         }

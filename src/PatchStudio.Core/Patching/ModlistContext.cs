@@ -20,13 +20,18 @@ public sealed class ModlistContext : IModlistContext
     private readonly Dictionary<FormKey, string> _keywordIds;
     private readonly Lazy<ICoverage?> _coverage;
     private readonly Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? _keywordsUsedOn;
+    private readonly EffectKeywords? _effects;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="keywords">Every keyword record in the load order.</param>
     /// <param name="coverage">What of the body armor covers, made once a patcher first asks.</param>
     /// <param name="keywordsUsedOn">The keywords each record type's winning records use, with their plugins; null for a type that cannot be read.</param>
-    public ModlistContext(GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null)
+    /// <param name="effects">Follows records to the effects they carry; null to leave them unknown.</param>
+    public ModlistContext(
+        GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
+        EffectKeywords? effects = null)
     {
+        _effects = effects;
         Data = data;
         _keywordsUsedOn = keywordsUsedOn;
         _coverage = new Lazy<ICoverage?>(coverage ?? (() => null));
@@ -92,5 +97,5 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="kind">Its type.</param>
     /// <param name="plugin">The plugin it comes from.</param>
     public RecordContext ContextOf(Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record, RecordKind kind, ModKey plugin) =>
-        new(record, kind.Name, plugin, FindKeyword);
+        new(record, kind.Name, plugin, FindKeyword, _effects);
 }

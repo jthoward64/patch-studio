@@ -69,7 +69,11 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
     public IEnumerable<string> FilesUnder(string folder) =>
         Files.Keys.Concat(Binary.Keys).Where(p => p.StartsWith(Normalize(folder).Trim('/') is { Length: > 0 } f ? f + "/" : "", StringComparison.OrdinalIgnoreCase));
 
-    public IRecordContext Context(IMajorRecordGetter record) => new RecordContext(record, record.GetType().Name, record.FormKey.ModKey, FindKeyword);
+    public IRecordContext Context(IMajorRecordGetter record) =>
+        new RecordContext(record, record.GetType().Name, record.FormKey.ModKey, FindKeyword, new EffectKeywords(Winner));
+
+    // the last plugin's version of a record, as the load order leaves it
+    private IMajorRecordGetter? Winner(FormKey key) => plugins.Reverse().SelectMany(p => p.EnumerateMajorRecords()).FirstOrDefault(r => r.FormKey == key);
 
     private static string Normalize(string path) => path.Replace('\\', '/');
 }

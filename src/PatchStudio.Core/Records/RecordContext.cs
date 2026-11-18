@@ -15,8 +15,11 @@ namespace PatchStudio.Core.Records;
 /// <param name="recordType">The record type's name.</param>
 /// <param name="plugin">The plugin whose version wins.</param>
 /// <param name="findKeyword">Resolves a keyword editor ID in the load order.</param>
-public sealed class RecordContext(IMajorRecordGetter record, string recordType, ModKey plugin, Func<string, FormKey?> findKeyword) : IRecordContext
+/// <param name="effects">Follows the record to the effect it carries; null where the host cannot.</param>
+public sealed class RecordContext(IMajorRecordGetter record, string recordType, ModKey plugin, Func<string, FormKey?> findKeyword, EffectKeywords? effects = null) : IRecordContext
 {
+    private readonly Lazy<IReadOnlySet<FormKey>?> _effectKeywords = new(() => effects?.Of(record));
+
     public FormKey FormKey => record.FormKey;
 
     public ModKey Plugin => plugin;
@@ -35,6 +38,8 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
     public double? Field(RecordField field) => RecordReaders.Of(record).Get(record, field);
 
     public string? Trait(RecordTrait trait) => RecordReaders.Of(record).Trait(record, trait);
+
+    public IReadOnlySet<FormKey>? EffectKeywords => _effectKeywords.Value;
 
     public IMajorRecordGetter Record => record;
 

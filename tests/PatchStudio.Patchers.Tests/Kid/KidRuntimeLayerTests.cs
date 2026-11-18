@@ -44,10 +44,7 @@ public sealed class KidRuntimeLayerTests
         Added(layer, modlist.Context(bikini)).ShouldBe(["PS_Swim"]);
         layer.Expand(modlist.Context(bikini)).ShouldHaveSingleItem().Source.ShouldBe(new RuleSource("A_KID.ini", 6));
         Added(layer, modlist.Context(leather)).ShouldBeEmpty();
-        layer.Problems.Count.ShouldBe(2);
-        layer.Problems.ShouldContain(p => p.StartsWith("a chance roll", StringComparison.Ordinal) && p.Contains("A_KID.ini:8", StringComparison.Ordinal));
-        // an enchanted armor's effect could carry the filter keyword, which is not read
-        layer.Problems.ShouldContain(p => p.Contains("effectKeyword", StringComparison.Ordinal));
+        layer.Problems.ShouldHaveSingleItem().ShouldStartWith("a chance roll");
         marker.FormKey.ShouldNotBe(heavy.FormKey);
 
         IEnumerable<string> Added(IRuntimeLayer l, IRecordContext r) => l.ExpandDeclared(r).Select(e => e.Change).Cast<AddKeyword>().Select(a => a.Keyword switch

@@ -14,9 +14,10 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
 {
     private readonly List<RuntimeEdit> _applied = [];
     private EffectiveContext? _current;
+    private EffectiveRecord? _effective;
 
     /// <summary>The record as the rules so far leave it.</summary>
-    public IRecordContext Current => _current ??= new EffectiveContext(record, EffectiveRecord.Of(record, _applied.Select(a => a.Edit)), modlist);
+    public IRecordContext Current => _current ??= new EffectiveContext(record, _effective ??= EffectiveRecord.Of(record, _applied.Select(a => a.Edit)), modlist);
 
     /// <summary>Applies an installed rule when it matches the record as the rules so far leave it.</summary>
     /// <returns>Whether it matched; null when that cannot be told, and then it is not applied.</returns>
@@ -38,12 +39,13 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
             _applied.Add(new RuntimeEdit(new Edit(record.FormKey, change), source));
         }
         _current = null;
+        _effective = null;
     }
 
     /// <summary>What the rules change, each with the rule that last decided it; field arithmetic as the value it leaves, and no <see cref="FrameworkAction"/>, which is not simulated.</summary>
     public IEnumerable<RuntimeEdit> Edits()
     {
-        var effective = EffectiveRecord.Of(record, _applied.Select(a => a.Edit));
+        var effective = _effective ??= EffectiveRecord.Of(record, _applied.Select(a => a.Edit));
         var before = record.Keywords.Select(k => (KeywordRef)new KeywordForm(k)).ToHashSet();
         RuleSource Last(Func<Change, bool> touches) => _applied.Last(a => touches(a.Edit.Change)).Source;
         foreach (var keyword in effective.Keywords.Where(k => !before.Contains(k)))

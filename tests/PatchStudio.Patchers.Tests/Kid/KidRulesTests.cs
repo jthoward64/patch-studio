@@ -15,12 +15,16 @@ public sealed class KidRulesTests
 {
     private readonly SkyrimMod _master = new(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
     private readonly Keyword _heavy;
+    private readonly Keyword _fire;
+    private readonly Keyword _frost;
     private readonly Armor _helmet;
     private readonly TestModlist _modlist;
 
     public KidRulesTests()
     {
         _heavy = _master.Keywords.AddNew("ArmorHeavy");
+        _fire = _master.Keywords.AddNew("MagicDamageFire");
+        _frost = _master.Keywords.AddNew("MagicDamageFrost");
         _helmet = _master.Armors.AddNew("IronHelmet");
         _helmet.Name = "Iron Helmet";
         _helmet.Keywords = [_heavy.ToLink()];
@@ -125,6 +129,32 @@ public sealed class KidRulesTests
             """;
 
         Added().ShouldBe(["PS_A", "PS_B"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void AKeywordFilterAlsoMatchesTheCostliestEffectOfAnEnchantment()
+    {
+        var burn = _master.MagicEffects.AddNew("Burn");
+        burn.BaseCost = 2;
+        burn.Keywords = [_fire.ToLink()];
+        var chill = _master.MagicEffects.AddNew("Chill");
+        chill.BaseCost = 1;
+        chill.Keywords = [_frost.ToLink()];
+        var enchantment = _master.ObjectEffects.AddNew("Fiery");
+        enchantment.Effects.Add(new Effect { BaseEffect = chill.ToNullableLink(), Data = new EffectData { Magnitude = 10, Duration = 0 } });
+        enchantment.Effects.Add(new Effect { BaseEffect = burn.ToNullableLink(), Data = new EffectData { Magnitude = 10, Duration = 0 } });
+        _helmet.ObjectEffect.SetTo(enchantment);
+        _modlist.Files["A_KID.ini"] = """
+            Keyword = PS_Fire|Armor|MagicDamageFire
+            Keyword = PS_Frost|Armor|MagicDamageFrost
+            Keyword = PS_NotFire|Armor|-MagicDamageFire
+            """;
+
+        _modlist.Context(_helmet).EffectKeywords.ShouldBe([_fire.FormKey]);
+        var layer = Layer();
+
+        Added().ShouldBe(["PS_Fire"]);
+        layer.Problems.ShouldBeEmpty();
     }
 
     [Fact]

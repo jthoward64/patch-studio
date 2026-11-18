@@ -16,11 +16,13 @@ public closed record RuleFilter
 /// <summary>Every filter matches; with none, every record does.</summary>
 public sealed record AllOf(IReadOnlyList<RuleFilter> Filters) : RuleFilter
 {
+    private readonly RuleFilter[] _filters = [.. Filters];
+
     /// <inheritdoc/>
     public override bool? Matches(IRecordContext record, IModlistContext modlist)
     {
         bool? result = true;
-        foreach (var filter in Filters)
+        foreach (var filter in _filters)
         {
             switch (filter.Matches(record, modlist))
             {
@@ -46,11 +48,13 @@ public sealed record AllOf(IReadOnlyList<RuleFilter> Filters) : RuleFilter
 /// <summary>At least one filter matches; with none, no record does.</summary>
 public sealed record AnyOf(IReadOnlyList<RuleFilter> Filters) : RuleFilter
 {
+    private readonly RuleFilter[] _filters = [.. Filters];
+
     /// <inheritdoc/>
     public override bool? Matches(IRecordContext record, IModlistContext modlist)
     {
         bool? result = false;
-        foreach (var filter in Filters)
+        foreach (var filter in _filters)
         {
             switch (filter.Matches(record, modlist))
             {

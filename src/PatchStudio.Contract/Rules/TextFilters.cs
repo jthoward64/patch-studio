@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Contract.Rules;
 
@@ -41,8 +42,20 @@ public enum TextCase
 /// <summary>One of the record's texts matches; a record without that text never does.</summary>
 public sealed record TextMatches(TextSource Source, TextMatch Match, string Text, TextCase Case) : RuleFilter
 {
+    private readonly string _lowered = AsciiText.Lower(Text);
+
     /// <inheritdoc/>
-    public override bool? Matches(IRecordContext record, IModlistContext modlist) => Source switch
+    public override bool? Matches(IRecordContext record, IModlistContext modlist) => record switch
+    {
+        // a record's lowered texts, kept while it stays as it is, each line one text
+        EffectiveContext effective when Case == TextCase.AsciiInsensitive && Match == TextMatch.Contains && !_lowered.Contains('\n', StringComparison.Ordinal) =>
+            effective.Lowered(Source, modlist) is { } text && text.Contains(_lowered, StringComparison.Ordinal),
+        EffectiveContext effective when Case == TextCase.AsciiInsensitive && Match == TextMatch.Equals && Source != TextSource.KeywordEditorIds =>
+            effective.Lowered(Source, modlist) == _lowered,
+        _ => Slow(record, modlist),
+    };
+
+    private bool Slow(IRecordContext record, IModlistContext modlist) => Source switch
     {
         TextSource.EditorId => Holds(record.EditorId),
         TextSource.Name => Holds(record.Name),

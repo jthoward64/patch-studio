@@ -102,6 +102,22 @@ public sealed class SkinSamplesTests
     }
 
     [Fact]
+    public void TheMiddleIsWithinAQuarterOfThePartsHalfWidthOfIt()
+    {
+        // buttocks 16 units wide, a strip of them 2 units wide down the middle
+        var samples = SkinSamples.Of(
+        [
+            Square("Left", "NPC L Butt", new Vector3(-5, -5, 0), -Vector3.UnitY, 3),
+            Square("Right", "NPC R Butt", new Vector3(5, -5, 0), -Vector3.UnitY, 3),
+            Square("Cleft", "NPC L Butt", new Vector3(0, -4, 0), -Vector3.UnitY, 1),
+        ], 400);
+
+        var middle = samples.In(new SkinArea(BodyPart.Butt, SkinFacing.Back, BodySide.Middle))!.Starts;
+        middle.ShouldNotBeEmpty();
+        middle.ShouldAllBe(s => s.Point.Y == -4);
+    }
+
+    [Fact]
     public void NoSkinIsNoOrigin() => SkinSamples.Of([], 100).In(new SkinArea(null)).ShouldBeNull();
 
     [Theory]

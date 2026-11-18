@@ -39,7 +39,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             _gui.LastProject = path;
             _gui.Save();
         });
-        OpenSettings = ReactiveCommand.CreateFromTask(async () => await ShowSettings.Handle(new SettingsViewModel([new GeneralViewModel(_gui), new PatchersViewModel(_loaded, _settings)])).ConfigureAwait(true));
+        OpenSettings = ReactiveCommand.CreateFromTask(ShowSettingsAsync);
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false });
         ManageModlists = ReactiveCommand.CreateFromTask(ShowModlistsAsync);
@@ -190,6 +190,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         using var dialog = new ModlistsViewModel(_data.Modlists, library.Stored, library.Discovered);
         await ShowModlists.Handle(dialog).ConfigureAwait(true);
+    }
+
+    private async Task ShowSettingsAsync()
+    {
+        using var settings = new SettingsViewModel([new GeneralViewModel(_gui), new PatchersViewModel(_loaded, _settings)]);
+        await ShowSettings.Handle(settings).ConfigureAwait(true);
     }
 
     private async Task NewProjectAsync()

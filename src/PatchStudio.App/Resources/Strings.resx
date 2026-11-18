@@ -573,6 +573,12 @@
   <data name="SettingsTitle" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="SettingsApply" xml:space="preserve">
+    <value>_Apply</value>
+  </data>
+  <data name="SettingsUnapplied" xml:space="preserve">
+    <value>The settings have changes that are not applied.</value>
+  </data>
   <data name="SettingsGeneral" xml:space="preserve">
     <value>General</value>
   </data>

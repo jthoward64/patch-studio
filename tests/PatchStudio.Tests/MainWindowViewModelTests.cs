@@ -33,6 +33,7 @@ public sealed class MainWindowViewModelTests
         {
             context.Input.Selected.ShouldBeOfType<GeneralViewModel>();
             context.Input.Pages.OfType<PatchersViewModel>().Single().Patchers.Single(p => p.Name == BuiltPatchers.Get("vanilla").Manifest.Name).Enabled = false;
+            context.Input.Ok.Execute().Subscribe();
             context.SetOutput(Unit.Default);
         });
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));

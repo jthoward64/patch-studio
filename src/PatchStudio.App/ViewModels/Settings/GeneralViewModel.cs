@@ -9,39 +9,49 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Settings;
 
 /// <summary>The settings page for how the app starts and behaves.</summary>
-internal sealed class GeneralViewModel(GuiSettings settings) : ReactiveObject, ISettingsPage
+internal sealed class GeneralViewModel : ReactiveObject, ISettingsPage
 {
+    private readonly GuiSettings _settings;
+
+    public GeneralViewModel(GuiSettings settings)
+    {
+        _settings = settings;
+        ReopenLastProject = settings.ReopenLastProject;
+        PreviewSex = PreviewSexes.Single(c => c.Sex == settings.PreviewSex);
+    }
+
     public string Title => Strings.SettingsGeneral;
 
     public IReadOnlyList<SexChoice> PreviewSexes { get; } = [new(MaleFemaleGender.Male, Strings.SexMale), new(MaleFemaleGender.Female, Strings.SexFemale)];
 
-    public SexChoice PreviewSex
+    public bool ReopenLastProject
     {
-        get => PreviewSexes.Single(c => c.Sex == settings.PreviewSex);
+        get;
         set
         {
-            if (value.Sex == settings.PreviewSex)
-            {
-                return;
-            }
-            settings.PreviewSex = value.Sex;
-            settings.Save();
-            this.RaisePropertyChanged();
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsDirty));
         }
     }
 
-    public bool ReopenLastProject
+    public SexChoice PreviewSex
     {
-        get => settings.ReopenLastProject;
+        get;
         set
         {
-            if (value == settings.ReopenLastProject)
-            {
-                return;
-            }
-            settings.ReopenLastProject = value;
-            settings.Save();
-            this.RaisePropertyChanged();
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsDirty));
         }
+    }
+
+    public bool IsDirty => ReopenLastProject != _settings.ReopenLastProject || PreviewSex.Sex != _settings.PreviewSex;
+
+    public string? Apply()
+    {
+        _settings.ReopenLastProject = ReopenLastProject;
+        _settings.PreviewSex = PreviewSex.Sex;
+        _settings.Save();
+        this.RaisePropertyChanged(nameof(IsDirty));
+        return null;
     }
 }

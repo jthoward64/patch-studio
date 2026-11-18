@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda.Plugins.Records;
@@ -19,51 +20,45 @@ namespace PatchStudio.Tests.Settings;
 public sealed class SettingsWindowTests
 {
     [Fact]
-    public Task ShowsThePatchersPageWhoseChecksSaveAsTheyAreMade() => Headless.Run(async () =>
+    public Task ChangesOnEveryPageAreKeptOnlyOnceAppliedAndOkCloses() => Headless.Run(async () =>
     {
         using var errors = BindingErrors.Capture();
         using var tree = new TempTree();
-        var path = tree.Path("settings.xml");
-        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(path));
-        var window = new SettingsWindow { ViewModel = new SettingsViewModel([patchers]) };
+        var (gui, core) = (tree.Path("gui.xml"), tree.Path("settings.xml"));
+        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(core));
+        using var settings = new SettingsViewModel([new GeneralViewModel(GuiSettings.Load(gui)), patchers]);
+        var window = new SettingsWindow { ViewModel = settings };
         var kid = BuiltPatchers.Get("kid").Manifest;
+        bool? canApply = null;
+        using var watch = settings.Apply.CanExecute.Subscribe(c => canApply = c);
 
         window.Show();
-        await Ui.Until(() => Texts(window).Contains(Strings.PatchersTitle) && BuiltPatchers.All.All(p => Texts(window).Contains(p.Manifest.Name)), "the patchers page on screen")
-            .ConfigureAwait(true);
-        window.GetVisualDescendants().OfType<CheckBox>().Single(c => AutomationName(c) == kid.Name).IsChecked = false;
-        CoreSettings.Load(path).DisabledPatchers.ShouldBe([kid.Id]);
-        window.ViewModel!.Close.Execute().Subscribe();
+        await Ui.Until(() => Controls<CheckBox>(window).Any(c => Equals(c.Content, Strings.SettingsReopenLastProject)), "the general page on screen").ConfigureAwait(true);
+        canApply.ShouldBe(false);
+        Controls<CheckBox>(window).Single(c => Equals(c.Content, Strings.SettingsReopenLastProject)).IsChecked = false;
+        Controls<ComboBox>(window).Single(c => c.Name == "PreviewSex").SelectedIndex = 1;
+        window.FindControl<ListBox>("Pages")!.SelectedIndex = 1;
+        await Ui.Until(() => BuiltPatchers.All.All(p => Texts(window).Contains(p.Manifest.Name)), "the patchers page on screen").ConfigureAwait(true);
+        Controls<CheckBox>(window).Single(c => AutomationName(c) == kid.Name).IsChecked = false;
+
+        File.Exists(gui).ShouldBeFalse();
+        File.Exists(core).ShouldBeFalse();
+        canApply.ShouldBe(true);
+        (await settings.Apply.Execute().ToTask().ConfigureAwait(true)).ShouldBeTrue();
+        GuiSettings.Load(gui).ReopenLastProject.ShouldBeFalse();
+        GuiSettings.Load(gui).PreviewSex.ShouldBe(MaleFemaleGender.Female);
+        CoreSettings.Load(core).DisabledPatchers.ShouldBe([kid.Id]);
+        canApply.ShouldBe(false);
+        settings.IsDirty.ShouldBeFalse();
+        await settings.Ok.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !window.IsVisible, "the dialog to close").ConfigureAwait(true);
 
         errors.Logged.ShouldBeEmpty();
     });
 
-    [Fact]
-    public Task OpensOnTheGeneralPageWhoseCheckSavesAsItIsMade() => Headless.Run(async () =>
-    {
-        using var errors = BindingErrors.Capture();
-        using var tree = new TempTree();
-        var path = tree.Path("gui.xml");
-        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(tree.Path("settings.xml")));
-        var window = new SettingsWindow { ViewModel = new SettingsViewModel([new GeneralViewModel(GuiSettings.Load(path)), patchers]) };
+    private static List<string?> Texts(Window window) => [.. Controls<TextBlock>(window).Select(t => t.Text)];
 
-        window.Show();
-        await Ui.Until(() => window.GetVisualDescendants().OfType<CheckBox>().Any(c => Equals(c.Content, Strings.SettingsReopenLastProject)), "the general page on screen")
-            .ConfigureAwait(true);
-        Texts(window).ShouldContain(Strings.PatchersTitle);
-        window.GetVisualDescendants().OfType<CheckBox>().Single(c => Equals(c.Content, Strings.SettingsReopenLastProject)).IsChecked = false;
-        GuiSettings.Load(path).ReopenLastProject.ShouldBeFalse();
-        window.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "PreviewSex").SelectedIndex = 1;
-        GuiSettings.Load(path).PreviewSex.ShouldBe(MaleFemaleGender.Female);
-        window.FindControl<ListBox>("Pages")!.SelectedIndex = 1;
-        await Ui.Until(() => BuiltPatchers.All.All(p => Texts(window).Contains(p.Manifest.Name)), "the patchers page on screen").ConfigureAwait(true);
-        window.Close();
-
-        errors.Logged.ShouldBeEmpty();
-    });
-
-    private static List<string?> Texts(Window window) => [.. window.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)];
+    private static IEnumerable<T> Controls<T>(Window window) => window.GetVisualDescendants().OfType<T>();
 
     private static string? AutomationName(Control control) => Avalonia.Automation.AutomationProperties.GetName(control);
 }

@@ -23,14 +23,13 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 {
     private static readonly FilePickerFileType ProjectFiles = new(Strings.ProjectFileType) { Patterns = ["*" + ProjectFile.Extension] };
 
-    private bool _closing;
     private readonly Size _defaultSize;
 
     public MainWindow()
     {
         InitializeComponent();
         _defaultSize = new Size(Width, Height);
-        Closing += AskBeforeClosing;
+        CloseGuard.Attach(this, () => ViewModel?.Project is { IsDirty: true }, () => ViewModel!.ResolveUnsavedAsync());
         Closed += (_, _) => ViewModel?.KeepWindowSize(SizeLeft());
         this.WhenActivated(disposables =>
         {
@@ -99,20 +98,5 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             : ViewModel?.WindowSize is { } last ? new Size(last.Width, last.Height)
             : _defaultSize;
         return new WindowSize(normal.Width, normal.Height, WindowState == WindowState.Maximized);
-    }
-
-    // a closing window cannot wait, so cancel, ask, then close again
-    private async void AskBeforeClosing(object? sender, WindowClosingEventArgs e)
-    {
-        if (_closing || ViewModel?.Project is not { IsDirty: true })
-        {
-            return;
-        }
-        e.Cancel = true;
-        if (await ViewModel.ResolveUnsavedAsync().ConfigureAwait(true))
-        {
-            _closing = true;
-            Close();
-        }
     }
 }

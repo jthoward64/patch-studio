@@ -730,7 +730,7 @@
     <value>Reopen the last project at startup</value>
   </data>
   <data name="SettingsPreviewSex" xml:space="preserve">
-    <value>3D preview shows armor on a</value>
+    <value>Default 3D preview</value>
   </data>
   <data name="SexMale" xml:space="preserve">
     <value>Male</value>

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.Concurrent;
+using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Disposables;
@@ -37,6 +38,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private Project _saved;
     private bool _disposed;
     private readonly Subject<Unit> _changed = new();
+    private readonly TraitsTab? _traits;
+    private readonly ObservableCollection<TraitsTab> _kept = [];
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _thumbnails = [];
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _textures = [];
     private readonly ConcurrentDictionary<string, Task<SwfMovie?>> _movies = new(StringComparer.OrdinalIgnoreCase);
@@ -51,6 +54,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, LayoutLibrary layouts, Func<MaleFemaleGender> previewSex)
     {
         Layouts = layouts;
+        Kept = new(_kept);
         Path = path;
         Project = project;
         _saved = project;
@@ -78,7 +82,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
             Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, RaysAsync, previewSex);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
-            Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe(), icons, new RecordFieldsViewModel(ManualAsync, ClearEditsAsync));
+            _traits = new TraitsTab(Strings.TraitsTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
+                .Merge(_changed.Select(_ => Records.SelectedRows))
+                .Throttle(TimeSpan.FromMilliseconds(100))
+                .Select(rows => new TraitsTarget(Records.Kind, rows)), Act, icons, ShowProblems);
+            _subscriptions.Add(Records.KeepTraits.Subscribe(rows =>
+            {
+                var target = new TraitsTarget(Records.Kind, rows);
+                var title = rows is [var row] ? row.Name : Formats.Format(Formats.TraitsSelection, rows.Count);
+                _kept.Add(new TraitsTab(title, _session, _changed.Select(_ => target).StartWith(target), Act, icons, ShowProblems));
+            }));
             _subscriptions.Add(_changed.Subscribe(_ => Records.RefreshSlots()));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
@@ -98,19 +111,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                     Mesh3D!.Show(Records.Kind!, row.Record);
                     Texture!.Show(Records.Kind!, row.Record);
                 }));
-            var selections = Records.WhenAnyValue(r => r.SelectedRows)
-                .Merge(_changed.Select(_ => Records.SelectedRows))
-                .Throttle(TimeSpan.FromMilliseconds(100))
-                .Publish()
-                .RefCount();
-            // suggestions can take seconds on records not seen before, so the Traits show without waiting for them
-            _subscriptions.Add(Observable.Switch(selections
-                    .Select(rows => Observable.FromAsync(() => SelectionAsync(Records.Kind, rows)).Select(s => (Selection: s, rows.Count))))
-                .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(s => Traits.Show(s.Selection, s.Count), e => ShowProblems([e.Message])));
-            _subscriptions.Add(Observable.Switch(selections.Select(rows => Observable.FromAsync(() => SuggestionsAsync(Records.Kind, rows))))
-                .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(s => Traits.ShowSuggestions(s.Records, s.Suggestions), e => ShowProblems([e.Message])));
         }
     }
 
@@ -255,14 +255,30 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     public TextureViewerViewModel? Texture { get; }
 
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
-    public TraitsViewModel? Traits { get; }
+    public TraitsViewModel? Traits => _traits?.Traits;
+
+    /// <summary>Traits kept for the records they were opened on, in the order opened.</summary>
+    public ReadOnlyObservableCollection<TraitsTab> Kept { get; }
+
+    /// <summary>Closes a kept tab of Traits.</summary>
+    public void Release(TraitsTab tab)
+    {
+        if (_kept.Remove(tab))
+        {
+            tab.Dispose();
+        }
+    }
 
     public void Dispose()
     {
         _disposed = true;
         _subscriptions.Dispose();
         _changed.Dispose();
-        Traits?.Dispose();
+        _traits?.Dispose();
+        foreach (var tab in _kept)
+        {
+            tab.Dispose();
+        }
         Inspector?.Dispose();
         Previews?.Dispose();
         Model?.Dispose();
@@ -334,61 +350,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return joined.Length == 0 ? null : joined;
     }
 
-    private async Task<int> ManualAsync(ManualChange change)
-    {
-        var (session, kind, rows) = (Session!, Records!.Kind!, Records.SelectedRows);
-        var step = await Task.Run(() => change(session.Contexts(kind, rows.Select(r => r.Record)), session.Replay, session.Writers)).ConfigureAwait(true);
-        if (step.Actions.Count > 0)
-        {
-            await Act.Execute(step.Actions);
-        }
-        return step.Skipped;
-    }
-
-    private async Task ClearEditsAsync()
-    {
-        var records = Records!.SelectedRows.Select(r => r.Record.FormKey).ToHashSet();
-        await Act.Execute(ManualEdits.Clear(Session!.Replay, records));
-    }
-
     private void ShowProblems(string[] problems)
     {
         Problems = problems;
         ProblemSummary = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length);
-    }
-
-    private async Task<TraitSelection> SelectionAsync(RecordKind? kind, IReadOnlyList<RecordRowViewModel> rows)
-    {
-        if (kind is null || rows.Count == 0 || _session is null)
-        {
-            return TraitSelection.None;
-        }
-        var session = await _session.ConfigureAwait(false);
-        return await Task.Run(() =>
-        {
-            var records = session.Contexts(kind, rows.Select(r => r.Record));
-            var replay = session.Replay;
-            return new TraitSelection(
-                TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline), session.Patchers.Layouts, records,
-                ManualEdits.State(records, replay, session.Modlist.Release));
-        }).ConfigureAwait(false);
-    }
-
-    private async Task<(IReadOnlyList<FormKey> Records, IReadOnlyList<SuggestionState> Suggestions)> SuggestionsAsync(
-        RecordKind? kind, IReadOnlyList<RecordRowViewModel> rows)
-    {
-        if (kind is null || rows.Count == 0 || _session is null)
-        {
-            return ([], []);
-        }
-        var session = await _session.ConfigureAwait(false);
-        return await Task.Run(() =>
-        {
-            var replay = session.Replay;
-            var records = session.Contexts(kind, rows.Select(r => r.Record));
-            return ((IReadOnlyList<FormKey>)[.. records.Select(r => r.FormKey)],
-                SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline)));
-        }).ConfigureAwait(false);
     }
 
     private async Task<InspectedRecord> InspectAsync(RecordKind kind, RecordSummary record)

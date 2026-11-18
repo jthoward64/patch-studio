@@ -88,9 +88,9 @@ internal static class LayoutStore
             name,
             new XAttribute("id", dock.Id),
             new XAttribute("proportion", dock.Proportion.ToString(CultureInfo.InvariantCulture)),
-            dock.ActiveDockable is { } active ? new XAttribute("active", active.Id) : null,
+            dock.ActiveDockable is { } active and not KeptTraitsPanel ? new XAttribute("active", active.Id) : null,
             more,
-            (dock.VisibleDockables ?? []).Select(Describe));
+            (dock.VisibleDockables ?? []).Where(d => d is not KeptTraitsPanel).Select(Describe));
 
     private static IDockable? Build(XElement e, ProjectDockFactory factory)
     {

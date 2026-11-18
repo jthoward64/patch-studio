@@ -14,6 +14,8 @@ SPDX-License-Identifier: GPL-3.0-only
   <UserControl.Resources>
     <MenuFlyout x:Key="ColumnMenu" />
     <MenuFlyout x:Key="RowMenu">
+      <MenuItem Header="{x:Static res:Strings.RecordsKeepTraits}" Click="KeepTraits" />
+      <Separator />
       <MenuItem Header="{x:Static res:Strings.RecordsCopyName}" Click="CopyName" />
       <MenuItem Header="{x:Static res:Strings.RecordsCopyEditorId}" Click="CopyEditorId" />
       <MenuItem Header="{x:Static res:Strings.RecordsCopyFormKey}" Click="CopyFormKey" />
@@ -93,7 +95,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Unreadable}" TextWrapping="Wrap" IsVisible="{Binding Unreadable, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
-    <DataGrid Name="Records" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="SelectionChanged" CellPointerPressed="CellPressed" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,6,0,0"
+    <DataGrid Name="Records" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="SelectionChanged" CellPointerPressed="CellPressed" DoubleTapped="RowDoubleTapped" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,6,0,0"
               GridLinesVisibility="None" HeadersVisibility="Column" CanUserSortColumns="True" CanUserResizeColumns="True">
       <DataGrid.Styles>
         <Style Selector="DataGridColumnHeader">

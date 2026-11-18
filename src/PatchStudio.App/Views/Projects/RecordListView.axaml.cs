@@ -4,6 +4,7 @@
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using PatchStudio.Core.Projects;
@@ -151,11 +152,29 @@ internal sealed partial class RecordListView : UserControl
     // a handled press skips the grid's selecting the row; the menu opens on release regardless
     private void CellPressed(object? sender, DataGridCellPointerPressedEventArgs e)
     {
-        if (e.PointerPressedEventArgs.GetCurrentPoint(this).Properties.IsRightButtonPressed)
+        var pressed = e.PointerPressedEventArgs.GetCurrentPoint(this).Properties;
+        if (pressed.IsRightButtonPressed)
         {
             e.PointerPressedEventArgs.Handled = true;
         }
+        else if (pressed.IsMiddleButtonPressed)
+        {
+            e.PointerPressedEventArgs.Handled = true;
+            Keep(e.Row.DataContext as RecordRowViewModel);
+        }
     }
+
+    private void RowDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is Control { DataContext: RecordRowViewModel row })
+        {
+            Keep(row);
+        }
+    }
+
+    private void KeepTraits(object? sender, RoutedEventArgs e) => Keep(_menuRow);
+
+    private void Keep(RecordRowViewModel? row) => _list?.KeepTraits.Execute(row).Subscribe();
 
     private void FillFlagMenu(MenuItem menu)
     {

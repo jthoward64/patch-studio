@@ -20,14 +20,14 @@ namespace PatchStudio.Views.Projects.Panels;
 [SuppressMessage("Performance", "CA1812", Justification = "Created by ProjectView.axaml")]
 internal sealed class PanelViews : IDataTemplate
 {
-    public bool Match(object? data) => data is RecordsPanel or TraitsPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel;
+    public bool Match(object? data) => data is RecordsPanel or TraitsPanel or KeptTraitsPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel;
 
     public Control? Build(object? param)
     {
         Control? view = param switch
         {
             RecordsPanel records => new RecordListView(records),
-            TraitsPanel => new TraitsView(),
+            TraitsPanel or KeptTraitsPanel => new TraitsView(),
             InspectorPanel => new InspectorView(),
             PreviewsPanel => new PreviewsView(),
             ModelPanel => new ModelView(),

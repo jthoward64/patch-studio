@@ -252,6 +252,9 @@
   <data name="TraitsSelection" xml:space="preserve">
     <value>{0} selected</value>
   </data>
+  <data name="RecordsKeepTraits" xml:space="preserve">
+    <value>Open Traits in a new tab</value>
+  </data>
   <data name="EditsLayer" xml:space="preserve">
     <value>Edits</value>
   </data>

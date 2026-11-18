@@ -3,6 +3,7 @@
 
 using Dock.Controls.DeferredContentControl;
 using Dock.Model.Inpc.Controls;
+using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects.Panels;
 
@@ -29,6 +30,15 @@ internal sealed class RecordsPanel : PanelTool
 /// <summary>The Traits and suggestions for the selection, the layout's one document.</summary>
 internal sealed class TraitsPanel : Document, IDeferredContentPresentation
 {
+    bool IDeferredContentPresentation.DeferContentPresentation => false;
+}
+
+/// <summary>Traits kept for the records they were opened on.</summary>
+/// <param name="tab">Shows them; released when the panel closes.</param>
+internal sealed class KeptTraitsPanel(TraitsTab tab) : Document, IDeferredContentPresentation
+{
+    public TraitsTab Tab { get; } = tab;
+
     bool IDeferredContentPresentation.DeferContentPresentation => false;
 }
 

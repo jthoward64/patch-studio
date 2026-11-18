@@ -51,6 +51,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _slotNames = slotNames;
         Kinds = kinds;
         _act = act;
+        KeepTraits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         _readOutfits = outfits;
         FlagChoices = [.. Enum.GetValues<FlagKind>().Where(f => f != FlagKind.None).Append(FlagKind.None).Select(f => new FlagChoice(f))];
         var flags = FlagChoices.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
@@ -241,6 +242,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="row">The row a menu was opened on.</param>
     public IReadOnlyList<RecordRowViewModel> ActedOn(RecordRowViewModel? row) =>
         row is null || SelectedRows.Contains(row) ? SelectedRows : [row];
+
+    /// <summary>Asks for the Traits of the rows a row is acted on with, in a tab of their own.</summary>
+    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> KeepTraits { get; }
 
     /// <returns>A field of each row, a line each in list order; rows without it are left out.</returns>
     public string Lines(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, string?> field)

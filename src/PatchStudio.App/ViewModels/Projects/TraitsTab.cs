@@ -1,0 +1,117 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive;
+using System.Reactive.Disposables;
+using System.Reactive.Linq;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Core.Records;
+using PatchStudio.ViewModels.Previews;
+using PatchStudio.ViewModels.Traits;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Projects;
+
+/// <summary>Records of a kind to show the Traits of.</summary>
+internal sealed record TraitsTarget(RecordKind? Kind, IReadOnlyList<RecordRowViewModel> Rows);
+
+/// <summary>A tab of Traits: the selection as it changes, or records kept in a tab of their own.</summary>
+/// <remarks>Fields set by hand apply to the records the tab last showed.</remarks>
+internal sealed class TraitsTab : IDisposable
+{
+    private readonly Task<ProjectSession> _session;
+    private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
+    private readonly CompositeDisposable _subscriptions = [];
+    private TraitsTarget _shown = new(null, []);
+
+    /// <param name="title">What the tab is called.</param>
+    /// <param name="session">The project, once open.</param>
+    /// <param name="targets">The records to show, each time they or the project change.</param>
+    /// <param name="act">Records project actions as one undo step.</param>
+    /// <param name="icons">Reads icons.</param>
+    /// <param name="problems">Shows failures.</param>
+    public TraitsTab(string title, Task<ProjectSession> session, IObservable<TraitsTarget> targets, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
+        IconFiles icons, Action<string[]> problems)
+    {
+        (Title, _session, _act) = (title, session, act);
+        Traits = new TraitsViewModel(step => act.Execute(step).Subscribe(), icons, new RecordFieldsViewModel(ManualAsync, ClearEditsAsync));
+        var shared = targets.Publish().RefCount();
+        // suggestions can take seconds on records not seen before, so the Traits show without waiting for them
+        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(() => SelectionAsync(t)).Select(s => (Target: t, Selection: s))))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(s =>
+            {
+                _shown = s.Target;
+                Traits.Show(s.Selection, s.Target.Rows.Count);
+            }, e => problems([e.Message])));
+        _subscriptions.Add(Observable.Switch(shared.Select(t => Observable.FromAsync(() => SuggestionsAsync(t))))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(s => Traits.ShowSuggestions(s.Records, s.Suggestions), e => problems([e.Message])));
+    }
+
+    public string Title { get; }
+
+    public TraitsViewModel Traits { get; }
+
+    public void Dispose()
+    {
+        _subscriptions.Dispose();
+        Traits.Dispose();
+    }
+
+    private async Task<TraitSelection> SelectionAsync(TraitsTarget target)
+    {
+        if (target is not { Kind: { } kind, Rows.Count: > 0 })
+        {
+            return TraitSelection.None;
+        }
+        var session = await _session.ConfigureAwait(false);
+        return await Task.Run(() =>
+        {
+            var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
+            var replay = session.Replay;
+            return new TraitSelection(
+                TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline), session.Patchers.Layouts, records,
+                ManualEdits.State(records, replay, session.Modlist.Release));
+        }).ConfigureAwait(false);
+    }
+
+    private async Task<(IReadOnlyList<FormKey> Records, IReadOnlyList<SuggestionState> Suggestions)> SuggestionsAsync(TraitsTarget target)
+    {
+        if (target is not { Kind: { } kind, Rows.Count: > 0 })
+        {
+            return ([], []);
+        }
+        var session = await _session.ConfigureAwait(false);
+        return await Task.Run(() =>
+        {
+            var replay = session.Replay;
+            var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
+            return ((IReadOnlyList<FormKey>)[.. records.Select(r => r.FormKey)],
+                SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline)));
+        }).ConfigureAwait(false);
+    }
+
+    private async Task<int> ManualAsync(ManualChange change)
+    {
+        if (_shown is not { Kind: { } kind } shown)
+        {
+            return 0;
+        }
+        var session = await _session.ConfigureAwait(true);
+        var step = await Task.Run(() => change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Replay, session.Writers)).ConfigureAwait(true);
+        if (step.Actions.Count > 0)
+        {
+            await _act.Execute(step.Actions);
+        }
+        return step.Skipped;
+    }
+
+    private async Task ClearEditsAsync()
+    {
+        var session = await _session.ConfigureAwait(true);
+        await _act.Execute(ManualEdits.Clear(session.Replay, _shown.Rows.Select(r => r.Record.FormKey).ToHashSet()));
+    }
+}

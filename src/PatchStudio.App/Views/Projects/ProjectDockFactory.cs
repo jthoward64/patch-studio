@@ -123,7 +123,19 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     public override void OnDockableClosed(IDockable? dockable)
     {
         base.OnDockableClosed(dockable);
+        if (dockable is KeptTraitsPanel kept)
+        {
+            project.Release(kept.Tab);
+        }
         Shown(dockable);
+    }
+
+    /// <summary>Adds a kept tab of Traits beside Traits.</summary>
+    public IDockable Keep(IRootDock root, TraitsTab tab)
+    {
+        var panel = new KeptTraitsPanel(tab) { Id = "KeptTraits", Title = tab.Title, Context = tab.Traits, CanDrag = false, AllowedDropOperations = DockOperationMask.None };
+        AddDockable(Docked(root).OfType<IDocumentDock>().First(), panel);
+        return panel;
     }
 
     /// <summary>Brings a panel to the front, reopening it if closed: in its dock, or the inspector's when that dock is gone.</summary>

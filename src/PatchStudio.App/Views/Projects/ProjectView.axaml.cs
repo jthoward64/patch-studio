@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Disposables;
+using System.Reactive.Linq;
 using Avalonia.Controls;
 using Dock.Model.Controls;
 using PatchStudio.ViewModels.Projects;
@@ -56,8 +58,16 @@ internal sealed partial class ProjectView : UserControl
         factory.InitLayout(layout);
         Panels.Factory = factory;
         Panels.Layout = layout;
+        foreach (var tab in project.Kept)
+        {
+            factory.Keep(layout, tab);
+        }
         factory.Shown(layout);
+        var kept = Observable.FromEventPattern<NotifyCollectionChangedEventHandler, NotifyCollectionChangedEventArgs>(
+                h => ((INotifyCollectionChanged)project.Kept).CollectionChanged += h, h => ((INotifyCollectionChanged)project.Kept).CollectionChanged -= h)
+            .SelectMany(e => e.EventArgs.NewItems?.OfType<TraitsTab>() ?? []);
         _requests = StableCompositeDisposable.Create(
+            kept.Subscribe(tab => factory.SetActiveDockable(factory.Keep(layout, tab))),
             project.ResetLayout.Subscribe(_ => Lay(project, project.Layouts.Default)),
             project.ApplyLayout.Subscribe(c => Lay(project, c)),
             project.ShowPanel.Subscribe(id => factory.Show(layout, id)),

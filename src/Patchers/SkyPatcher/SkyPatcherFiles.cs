@@ -17,5 +17,5 @@ internal static class SkyPatcherFiles
 
     private static bool ForLoadedPlugin(IModlistContext modlist, string stem) =>
         !PluginExtensions.Any(e => stem.Contains(e, StringComparison.OrdinalIgnoreCase))
-        || modlist.LoadOrder.Any(p => p.FileName.String.Equals(stem, StringComparison.OrdinalIgnoreCase));
+        || modlist.ActivePlugin(stem) is not null;
 }

@@ -29,6 +29,8 @@ internal sealed class ExportOverlay(IModlistContext modlist, string folder, IEnu
 
     public bool IsActive(ModKey plugin) => modlist.IsActive(plugin);
 
+    public ModKey? ActivePlugin(string fileName) => modlist.ActivePlugin(fileName);
+
     public FormKey? FindKeyword(string editorId) => modlist.FindKeyword(editorId);
 
     public string? KeywordEditorId(FormKey keyword) => modlist.KeywordEditorId(keyword);

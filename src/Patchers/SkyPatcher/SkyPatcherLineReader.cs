@@ -80,7 +80,7 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
     /// <summary>Whether <c>hasPlugins</c> or <c>hasPluginsOr</c> skips the line.</summary>
     public bool Gated()
     {
-        bool Installed(string name) => modlist.LoadOrder.Any(p => p.FileName.String.Equals(name, StringComparison.OrdinalIgnoreCase));
+        bool Installed(string name) => modlist.ActivePlugin(name) is not null;
         var all = text.List("hasPlugins");
         var any = text.List("hasPluginsOr");
         return (all.Count > 0 && !all.All(Installed)) || (any.Count > 0 && !any.Any(Installed));

@@ -22,5 +22,5 @@ internal static class RobCoFiles
     // strstr on the stem is case-sensitive; the plugin lookup is not
     private static bool ForLoadedPlugin(IModlistContext modlist, string stem) =>
         !PluginExtensions.Any(e => stem.Contains(e, StringComparison.Ordinal))
-        || modlist.LoadOrder.Any(p => p.FileName.String.Equals(stem, StringComparison.OrdinalIgnoreCase));
+        || modlist.ActivePlugin(stem) is not null;
 }

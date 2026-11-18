@@ -39,7 +39,7 @@ public static class FormRefs
     /// <summary>A form named by a loaded plugin's file name, in any case, and an ID local to it, as CommonLibSSE's <c>LookupFormID</c> takes it.</summary>
     /// <returns>Null when the plugin is not loaded, or the ID is too large for it: added unmasked to the plugin's index, it names another plugin's form.</returns>
     public static FormKey? Local(string plugin, uint id, IModlistContext modlist) =>
-        modlist.LoadOrder.FirstOrDefault(p => p.FileName.String.Equals(plugin, StringComparison.OrdinalIgnoreCase)) is { IsNull: false } key
+        modlist.ActivePlugin(plugin) is { } key
         && id <= (key.Type == ModType.Light ? 0xFFFu : 0xFFFFFFu)
             ? new FormKey(key, id)
             : null;

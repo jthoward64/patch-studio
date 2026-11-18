@@ -54,7 +54,6 @@ internal sealed class KidRules
         rules.Created = created;
         // an item's editor ID exists in game only through po3 Tweaks; races keep theirs
         var tweaks = modlist.FileExists("SKSE/Plugins/po3_Tweaks.dll");
-        var plugins = modlist.LoadOrder.Select(p => p.FileName.String).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var (source, key, value) in entries)
         {
             if (key == GroupKey)
@@ -63,14 +62,14 @@ internal sealed class KidRules
             }
             else
             {
-                rules.ReadLine(source, value, modlist, plugins, created, tweaks);
+                rules.ReadLine(source, value, modlist, created, tweaks);
             }
         }
         return rules;
     }
 
     // keyword|Type|filters|traits|chance, fields untrimmed
-    private void ReadLine(RuleSource source, string value, IModlistContext modlist, IReadOnlySet<string> plugins, IReadOnlyDictionary<string, string> created, bool tweaks)
+    private void ReadLine(RuleSource source, string value, IModlistContext modlist, IReadOnlyDictionary<string, string> created, bool tweaks)
     {
         var fields = value.Split('|');
         if (fields.Length < 2 || KidTypes.RecordType(fields[1]) is not { } recordType)
@@ -86,7 +85,7 @@ internal sealed class KidRules
                 source.ToString());
             return;
         }
-        var filters = new KidFilterField(modlist, plugins, created, recordType, tweaks || recordType == "Race");
+        var filters = new KidFilterField(modlist, created, recordType, tweaks || recordType == "Race");
         try
         {
             if (filters.Read(Field(fields, 2)) is { } skipped)

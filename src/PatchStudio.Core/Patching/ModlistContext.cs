@@ -16,6 +16,7 @@ namespace PatchStudio.Core.Patching;
 public sealed class ModlistContext : IModlistContext
 {
     private readonly HashSet<ModKey> _active;
+    private readonly Dictionary<string, ModKey> _byFileName;
     private readonly Dictionary<string, FormKey> _keywords;
     private readonly Dictionary<FormKey, string> _keywordIds;
     private readonly Dictionary<FormKey, string> _keywordTypes;
@@ -49,6 +50,11 @@ public sealed class ModlistContext : IModlistContext
         LoadOrder = [.. data.LoadOrder.Active.Select(p => p.ModKey)];
         Language = GameLanguage.Name(data.Source);
         _active = [.. LoadOrder];
+        _byFileName = [with(StringComparer.OrdinalIgnoreCase)];
+        foreach (var plugin in LoadOrder)
+        {
+            _byFileName.TryAdd(plugin.FileName.String, plugin);
+        }
         _keywords = [with(StringComparer.OrdinalIgnoreCase)];
         _keywordIds = [];
         _keywordTypes = keywords.Records.Where(k => k.Type is not null).ToDictionary(k => k.FormKey, k => k.Type!);
@@ -80,6 +86,8 @@ public sealed class ModlistContext : IModlistContext
     public string Language { get; }
 
     public bool IsActive(ModKey plugin) => _active.Contains(plugin);
+
+    public ModKey? ActivePlugin(string fileName) => _byFileName.TryGetValue(fileName, out var plugin) ? (ModKey?)plugin : null;
 
     public FormKey? FindKeyword(string editorId) => _keywords.TryGetValue(editorId, out var keyword) ? keyword : null;
 

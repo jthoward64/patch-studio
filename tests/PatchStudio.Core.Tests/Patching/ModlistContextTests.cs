@@ -40,6 +40,8 @@ public sealed class ModlistContextTests
 
         modlist.Release.ShouldBe(GameRelease.SkyrimSE);
         modlist.IsActive(ModKey.FromFileName("Patch.esp")).ShouldBeTrue();
+        modlist.ActivePlugin("PATCH.ESP").ShouldBe(ModKey.FromFileName("Patch.esp"));
+        modlist.ActivePlugin("Missing.esp").ShouldBeNull();
         modlist.FindKeyword("armorheavy").ShouldBe(heavy.FormKey);
         modlist.KeywordEditorId(heavy.FormKey).ShouldBe("ArmorHeavy");
         modlist.FindKeyword("Missing").ShouldBeNull();

@@ -16,7 +16,7 @@ internal static class SkyPatcherForms
     {
         var bar = reference.IndexOf('|', StringComparison.Ordinal);
         if (bar < 0
-            || modlist.LoadOrder.FirstOrDefault(p => p.FileName.String.Equals(reference[..bar], StringComparison.OrdinalIgnoreCase)) is not { IsNull: false } plugin
+            || modlist.ActivePlugin(reference[..bar]) is not { } plugin
             || Hex(reference[(bar + 1)..]) is not { } id)
         {
             return null;

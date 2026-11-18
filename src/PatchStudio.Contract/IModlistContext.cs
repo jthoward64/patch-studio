@@ -22,6 +22,9 @@ public interface IModlistContext
     /// <summary>Whether the plugin is in the active load order.</summary>
     bool IsActive(ModKey plugin);
 
+    /// <returns>The active plugin with this file name, in any case; null when none is.</returns>
+    ModKey? ActivePlugin(string fileName);
+
     /// <summary>The keyword with this editor ID that wins the load order, if any.</summary>
     FormKey? FindKeyword(string editorId);
 

@@ -78,5 +78,5 @@ internal static class FlmFilter
     }
 
     private static bool Loaded(string plugin, IModlistContext modlist) =>
-        modlist.LoadOrder.Any(p => p.FileName.String.Equals(plugin, StringComparison.OrdinalIgnoreCase));
+        modlist.ActivePlugin(plugin) is not null;
 }

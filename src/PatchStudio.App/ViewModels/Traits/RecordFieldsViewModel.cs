@@ -15,15 +15,15 @@ namespace PatchStudio.ViewModels.Traits;
 /// <summary>The name, name tags and fields the user sets by hand on the selected records.</summary>
 internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
 {
-    private readonly Func<ManualChange, Task<int>> _change;
+    private readonly Func<ManualChange, Task<ManualEditStep>> _change;
     private readonly List<(RecordField Kind, RecordFieldViewModel Field)> _numbers = [];
 
-    /// <param name="change">Makes a change to the selection as one undo step; returns how many Edits no writer could express.</param>
+    /// <param name="change">Makes a change to the selection as one undo step; returns it, with how many Edits no writer could express.</param>
     /// <param name="clear">Takes back the selection's manual Edits.</param>
     /// <param name="propertyUse">How the load order's object mods of the selection's type use a property name.</param>
     /// <param name="records">The records of a type.</param>
     public RecordFieldsViewModel(
-        Func<ManualChange, Task<int>> change, Func<Task> clear, Func<string, Task<ObjectModPropertyUse>> propertyUse, Func<RecordKind, Task<IReadOnlyList<RecordSummary>>> records)
+        Func<ManualChange, Task<ManualEditStep>> change, Func<Task> clear, Func<string, Task<ObjectModPropertyUse>> propertyUse, Func<RecordKind, Task<IReadOnlyList<RecordSummary>>> records)
     {
         _change = change;
         Name = new(Strings.EditName, text => ChangeAsync((r, p, w) => ManualEdits.SetName(r, p, text, w)));
@@ -84,13 +84,20 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         Slots = new RecordSlotsViewModel(SetSlotAsync);
         AttachSlots = new RecordAttachSlotsViewModel(SetAttachSlotAsync);
         Properties = new ObjectModPropertiesViewModel(ChangePropertyAsync, propertyUse, records);
-        Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasSelection));
+        Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasManualEdits));
         Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, AttachSlots.Change.ThrownExceptions, Properties.Errors,
             Properties.Change.ThrownExceptions, Properties.Add.ThrownExceptions, Properties.Replace.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
             .Subscribe(e => Message = e.Message);
     }
 
     public bool HasSelection
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Whether any selected record has an Edit made by hand.</summary>
+    public bool HasManualEdits
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
@@ -142,9 +149,10 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     public void Show(ManualState state, bool selected, IReadOnlyDictionary<RecordLink, IReadOnlyList<RecordSummary>> targets, IReadOnlyList<RecordSummary> attachPoints)
     {
         HasSelection = selected;
-        Name.Show(selected, Only(state.Names), state.Names.Count > 1);
-        Prefix.Show(selected, Only(state.Prefixes), state.Prefixes.Count > 1);
-        Suffix.Show(selected, Only(state.Suffixes), state.Suffixes.Count > 1);
+        HasManualEdits = state.HasManualEdits;
+        Name.Show(state.Nameable, Only(state.Names), state.Names.Count > 1);
+        Prefix.Show(state.Nameable, Only(state.Prefixes), state.Prefixes.Count > 1);
+        Suffix.Show(state.Nameable, Only(state.Suffixes), state.Suffixes.Count > 1);
         foreach (var link in Links)
         {
             link.Show(state.Links.GetValueOrDefault(link.Link), targets.GetValueOrDefault(link.Link) ?? []);
@@ -163,6 +171,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         }
     }
 
+    /// <summary>Forgets why the last change was not made, once the selection moves on.</summary>
+    public void ClearMessage() => Message = null;
+
     public void Dispose() => Properties.Dispose();
 
     private RecordFieldViewModel Number(RecordField kind, string label)
@@ -175,8 +186,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
             }
             if (!double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value))
             {
-                Message = Formats.Format(Formats.EditInvalidNumber, label);
-                return Task.FromResult(false);
+                throw new FormatException(Formats.Format(Formats.EditInvalidNumber, label));
             }
             return ChangeAsync((r, p, w) => ManualEdits.SetField(r, p, kind, value, w));
         });
@@ -192,9 +202,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
 
     private async Task<bool> ChangeAsync(ManualChange change)
     {
-        var skipped = await _change(change).ConfigureAwait(true);
-        Message = skipped > 0 ? Formats.Format(Formats.EditSkipped, skipped) : null;
-        return true;
+        var step = await _change(change).ConfigureAwait(true);
+        Message = step.Skipped > 0 ? Formats.Format(Formats.EditSkipped, step.Skipped) : null;
+        return step.Actions.Count > 0;
     }
 
     private Task<bool> SetAttachSlotAsync(AttachSlotChange change) => ChangeAsync((r, p, w) => ManualEdits.SetAttachParentSlot(r, p, change.Slot, change.Held, w));

@@ -14,7 +14,7 @@ internal sealed class RecordFieldViewModel : ReactiveObject
     private string? _shown;
 
     /// <param name="label">What it is.</param>
-    /// <param name="commit">Sets the text on the records, null taking back what was set by hand; false when it cannot be set.</param>
+    /// <param name="commit">Sets the text on the records, null taking back what was set by hand; false when none took it; throws to keep text it refuses for correcting.</param>
     public RecordFieldViewModel(string label, Func<string?, Task<bool>> commit)
     {
         (Label, _commit) = (label, commit);
@@ -75,6 +75,10 @@ internal sealed class RecordFieldViewModel : ReactiveObject
         if (await _commit(text.Length == 0 ? null : text).ConfigureAwait(true))
         {
             _shown = Text;
+        }
+        else
+        {
+            Text = _shown ?? "";
         }
     }
 }

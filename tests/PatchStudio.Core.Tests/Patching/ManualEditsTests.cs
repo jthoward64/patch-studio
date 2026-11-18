@@ -74,14 +74,29 @@ public sealed class ManualEditsTests
             PatcherSessions.Open([], null!),
             r => r == plate.FormKey ? plate : helmet);
 
-        var state = ManualEdits.State([plate, helmet], replay, GameRelease.SkyrimSE);
+        var state = ManualEdits.State([plate, helmet], replay, GameRelease.SkyrimSE, [Writer]);
 
+        state.HasManualEdits.ShouldBeTrue();
+        state.Nameable.ShouldBeTrue();
         state.Names.ShouldBe(["Plate", "Helmet"], ignoreOrder: true);
         state.Prefixes.ShouldBe(["[H]", null], ignoreOrder: true);
         state.Suffixes.ShouldBe([null]);
         state.Fields[RecordField.Weight].ShouldBe([30]);
         state.Fields[RecordField.Value].ShouldBe([100]);
         state.Fields.ContainsKey(RecordField.Damage).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void TheSelectionTakesANameOnlyWhereAWriterCanExpressOne()
+    {
+        var armor = FakeRecords.Armor("ManualNameableArmor", "Cuirass");
+        var tent = new PatchStudio.Core.Records.RecordContext(FakeRecords.Mod.Statics.AddNew("ManualNameableTent"), "Static", FakeRecords.Mod.ModKey, _ => null);
+        var replay = ProjectReplay.Replay([], PatcherSessions.Open([], null!), r => r == armor.FormKey ? armor : tent);
+
+        ManualEdits.State([tent], replay, GameRelease.SkyrimSE, [Writer]).Nameable.ShouldBeFalse();
+        ManualEdits.State([tent], replay, GameRelease.SkyrimSE, [Writer]).HasManualEdits.ShouldBeFalse();
+        ManualEdits.State([tent, armor], replay, GameRelease.SkyrimSE, [Writer]).Nameable.ShouldBeTrue();
+        ManualEdits.State([armor], replay, GameRelease.SkyrimSE, []).Nameable.ShouldBeFalse();
     }
 
     [Fact]
@@ -104,7 +119,7 @@ public sealed class ManualEditsTests
         var sword = new PatchStudio.Core.Records.RecordContext(FakeRecords.Mod.Weapons.AddNew("ManualSlotsSword"), "Weapon", FakeRecords.Mod.ModKey, _ => null);
         var replay = ProjectReplay.Replay([new AddRule(new Edit(helmet.FormKey, new AddBipedSlot(32)))], PatcherSessions.Open([], null!), r => r == plate.FormKey ? plate : helmet);
 
-        var state = ManualEdits.State([plate, helmet, sword], replay, GameRelease.SkyrimSE);
+        var state = ManualEdits.State([plate, helmet, sword], replay, GameRelease.SkyrimSE, [Writer]);
 
         state.SlotRecords.ShouldBe(2);
         state.Slots.Where(s => s.Holding > 0).Select(s => (s.Slot, s.Name, s.Holding)).ShouldBe([(30, "Head", 1), (32, "Body", 2), (33, "Hands", 1)]);
@@ -126,7 +141,7 @@ public sealed class ManualEditsTests
         var emptied = new Edit(inn.FormKey, new SetLink(RecordLink.Location, null));
         var replay = ProjectReplay.Replay([new AddRule(emptied)], PatcherSessions.Open([], null!), k => k == inn.FormKey ? cells[0] : k == shack.FormKey ? cells[1] : k == town.FormKey ? place : armor);
 
-        var state = ManualEdits.State([.. cells, place, armor], replay, GameRelease.SkyrimSE);
+        var state = ManualEdits.State([.. cells, place, armor], replay, GameRelease.SkyrimSE, [Writer]);
         var set = ManualEdits.SetLink(cells, replay, RecordLink.Location, hold.FormKey, [Writer]);
         var back = ManualEdits.TakeBackLink(cells, replay, RecordLink.Location, [Writer]);
 
@@ -157,13 +172,13 @@ public sealed class ManualEditsTests
         var closed = new Edit(hall.FormKey, new SetRecordFlag(RecordFlagKind.PublicArea, false));
         var replay = ProjectReplay.Replay([new AddRule(closed)], PatcherSessions.Open([], null!), k => k == hall.FormKey ? cells[0] : k == cellar.FormKey ? cells[1] : armor);
 
-        var state = ManualEdits.State([.. cells, armor], replay, GameRelease.SkyrimSE);
+        var state = ManualEdits.State([.. cells, armor], replay, GameRelease.SkyrimSE, [Writer]);
         var open = ManualEdits.SetRecordFlag(cells, replay, RecordFlagKind.PublicArea, true, [Writer]);
 
         state.Flags[RecordFlagKind.PublicArea].ShouldBe([false]);
         state.Flags[RecordFlagKind.ShowSky].ShouldBe([false]);
         state.Flags.ContainsKey(RecordFlagKind.SunlightShadows).ShouldBeFalse();
-        ManualEdits.State([cells[1], armor], ProjectReplay.Replay([], PatcherSessions.Open([], null!), _ => armor), GameRelease.SkyrimSE).Flags.Count.ShouldBe(7);
+        ManualEdits.State([cells[1], armor], ProjectReplay.Replay([], PatcherSessions.Open([], null!), _ => armor), GameRelease.SkyrimSE, [Writer]).Flags.Count.ShouldBe(7);
         open.Actions.ShouldBe([new RemoveRule(closed), new AddRule(new Edit(cellar.FormKey, new SetRecordFlag(RecordFlagKind.PublicArea, true)))]);
         ManualEdits.SetRecordFlag([armor], replay, RecordFlagKind.PublicArea, true, [Writer]).Actions.ShouldBeEmpty();
     }
@@ -182,7 +197,7 @@ public sealed class ManualEditsTests
         var replay = ProjectReplay.Replay([new AddRule(added)], PatcherSessions.Open([], null!), k => k == lined.FormKey ? records[0] : records[1]);
         var writer = new EspWriter(GameRelease.Fallout4, null!, Mutagen.Bethesda.Strings.Language.English);
 
-        var state = ManualEdits.State(records, replay, GameRelease.Fallout4);
+        var state = ManualEdits.State(records, replay, GameRelease.Fallout4, [writer]);
         var both = ManualEdits.SetAttachParentSlot(records, replay, lining.FormKey, true, [writer]);
         var off = ManualEdits.SetAttachParentSlot(records, replay, entry.FormKey, false, [writer]);
 
@@ -215,7 +230,7 @@ public sealed class ManualEditsTests
         var replay = ProjectReplay.Replay([new AddRule(added)], PatcherSessions.Open([], null!), k => records.Single(r => r.FormKey == k));
         var writer = new EspWriter(GameRelease.Fallout4, null!, Mutagen.Bethesda.Strings.Language.English);
 
-        var state = ManualEdits.State(records, replay, GameRelease.Fallout4);
+        var state = ManualEdits.State(records, replay, GameRelease.Fallout4, [writer]);
         var lighter = ManualEdits.ChangeObjectModProperty(records, replay, weight, weight with { Value = 1 }, [writer]);
         var loaded = ManualEdits.ChangeObjectModProperty(records, replay, null, ammo, [writer]);
 

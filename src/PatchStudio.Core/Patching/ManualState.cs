@@ -7,6 +7,8 @@ using PatchStudio.Contract.Edits;
 namespace PatchStudio.Core.Patching;
 
 /// <summary>What the selected records hold in each field the user can set by hand, as the distinct values across them.</summary>
+/// <param name="HasManualEdits">Whether any of them has an Edit made by hand.</param>
+/// <param name="Nameable">Whether an installed writer can name any of them.</param>
 /// <param name="Names">Their names, without tags; null for a record without one.</param>
 /// <param name="Prefixes">The tag their manual Edits put before the name; null where they put none.</param>
 /// <param name="Suffixes">The tag their manual Edits put after the name; null where they put none.</param>
@@ -21,6 +23,8 @@ namespace PatchStudio.Core.Patching;
 /// <param name="ObjectModRecords">How many of the records are object mods.</param>
 /// <param name="ObjectModPropertyNames">The property names any of those mods takes.</param>
 public sealed record ManualState(
+    bool HasManualEdits,
+    bool Nameable,
     IReadOnlySet<string?> Names,
     IReadOnlySet<string?> Prefixes,
     IReadOnlySet<string?> Suffixes,
@@ -36,7 +40,7 @@ public sealed record ManualState(
     IReadOnlyList<string> ObjectModPropertyNames)
 {
     public static ManualState None { get; } =
-        new(new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>(), new Dictionary<RecordLink, IReadOnlySet<FormKey?>>(),
+        new(false, false, new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>(), new Dictionary<RecordLink, IReadOnlySet<FormKey?>>(),
             new Dictionary<RecordFlagKind, IReadOnlySet<bool>>(), [], 0, new Dictionary<FormKey, int>(), 0, new Dictionary<ObjectModProperty, int>(), 0, []);
 }
 

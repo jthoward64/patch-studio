@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -62,11 +63,65 @@ public sealed class RecordFieldsTests
         await Ui.Until(() => weight.Text == "30", "the plate's weight").ConfigureAwait(true);
 
         weight.Text = "heavy";
-        await weight.Commit.Execute().ToTask().ConfigureAwait(true);
+        await Should.ThrowAsync<FormatException>(weight.Commit.Execute().ToTask()).ConfigureAwait(true);
 
         record.Message.ShouldNotBeNull().ShouldContain(Resources.Strings.EditWeight);
         weight.Text.ShouldBe("heavy");
         project.Project.Actions.ShouldBeEmpty();
+        ProjectSetup.Select(project, project.Records.Rows[1]);
+        await Ui.Until(() => record.Message is null, "the message to go with the selection").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AStaticNoWriterCanNameShowsNoNameFieldsAndSaysNoTraitsApply() => Headless.Run(async () =>
+    {
+        using var game = Armory();
+        game.Mod("Armory").Statics.AddNew("KhajiitTentLarge");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Kinds.Count > 0, "the project to open").ConfigureAwait(true);
+        var traits = project.Traits!;
+        traits.EmptyText.ShouldBe(Resources.Strings.TraitsEmpty);
+        project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "Static");
+        await Ui.Until(() => project.Records.Rows.Count == 1, "the tent to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records.Rows[0]);
+        var record = traits.Record;
+        await Ui.Until(() => record.HasSelection, "the tent selected").ConfigureAwait(true);
+
+        (record.Name.Applies, record.Prefix.Applies, record.Suffix.Applies).ShouldBe((false, false, false));
+        (traits.Empty, traits.EmptyText).ShouldBe((true, Resources.Strings.TraitsNoneApply));
+        record.HasManualEdits.ShouldBeFalse();
+        (await record.Clear.CanExecute.FirstAsync()).ShouldBeFalse();
+    });
+
+    [Fact]
+    public Task RemovingManualEditsIsOfferedOnlyOnceTheSelectionHasOne() => Headless.Run(async () =>
+    {
+        using var game = Armory();
+        using var project = await Opened(game).ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows[0]);
+        var record = project.Traits!.Record;
+        await Ui.Until(() => record.Name is { Applies: true, Text: "Plate Cuirass" }, "the plate's name").ConfigureAwait(true);
+        (await record.Clear.CanExecute.FirstAsync()).ShouldBeFalse();
+
+        record.Suffix.Text = "!!!!";
+        await record.Suffix.Commit.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => record.HasManualEdits, "the suffix to count as a manual edit").ConfigureAwait(true);
+        (await record.Clear.CanExecute.FirstAsync()).ShouldBeTrue();
+    });
+
+    [Fact]
+    public Task TextNoRecordTookGoesBackToWhatTheRecordsHold() => Headless.Run(async () =>
+    {
+        var field = new RecordFieldViewModel("Name", _ => Task.FromResult(false));
+        field.Show(true, "Tent", false);
+        field.Text = "Cat Tent";
+
+        await field.Commit.Execute().ToTask().ConfigureAwait(true);
+
+        field.Text.ShouldBe("Tent");
+        field.Show(true, "Tent", false);
+        field.Text.ShouldBe("Tent");
     });
 
     [Fact]

@@ -453,7 +453,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </StackPanel>
-        <TextBlock Text="{x:Static res:Strings.TraitsEmpty}" Opacity="0.6" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"
+        <TextBlock Text="{Binding EmptyText}" Opacity="0.6" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"
                    Margin="0,24,0,0" IsVisible="{Binding Empty}" />
         <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding Searching}">
             <ItemsControl.ItemTemplate>

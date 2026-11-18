@@ -249,6 +249,9 @@
   <data name="TraitsEmpty" xml:space="preserve">
     <value>Select records to see the Traits that apply to them.</value>
   </data>
+  <data name="TraitsNoneApply" xml:space="preserve">
+    <value>No Traits apply to the selected records.</value>
+  </data>
   <data name="TraitsSelection" xml:space="preserve">
     <value>{0} selected</value>
   </data>
@@ -568,7 +571,7 @@
     <value>Remove manual edits</value>
   </data>
   <data name="EditSkipped" xml:space="preserve">
-    <value>{0} Edits skipped: no installed format can write them on those records.</value>
+    <value>Skipped {0} of the selected records: no installed format can write that change on them.</value>
   </data>
   <data name="EditInvalidNumber" xml:space="preserve">
     <value>{0}: not a number</value>

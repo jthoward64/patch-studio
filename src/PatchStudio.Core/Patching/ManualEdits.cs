@@ -22,7 +22,8 @@ public static class ManualEdits
     /// <param name="records">The selected records, as the load order leaves them.</param>
     /// <param name="replay">The project's Edits.</param>
     /// <param name="release">The game, for reading fields.</param>
-    public static ManualState State(IReadOnlyList<IRecordContext> records, ReplayResult replay, GameRelease release)
+    /// <param name="writers">The installed writers, which decide whether the records can take a name.</param>
+    public static ManualState State(IReadOnlyList<IRecordContext> records, ReplayResult replay, GameRelease release, IReadOnlyList<IWriter> writers)
     {
         var reader = RecordReaders.For(release);
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
@@ -67,6 +68,8 @@ public static class ManualEdits
         var properties = modded.Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).ObjectModProperties!).ToList();
         var slotted = records.Where(r => r.BipedSlots is not null).Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).BipedSlots!).ToList();
         return new ManualState(
+            records.Any(r => edits[r.FormKey].Any(e => e.Origin is ManualOrigin)),
+            records.Any(r => Expressible(new Edit(r.FormKey, new SetName("Name")), r, writers)),
             records.Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Prefix)).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Suffix)).ToHashSet(),
@@ -127,7 +130,7 @@ public static class ManualEdits
                 .. old is not null && old != added && without.Contains(old) ? [new Edit(record.FormKey, new RemoveObjectModProperty(old))] : Array.Empty<Edit>(),
                 .. added is not null && !without.Contains(added) ? [new Edit(record.FormKey, new AddObjectModProperty(added))] : Array.Empty<Edit>(),
             ];
-            if (made.Any(edit => !writers.Any(w => Untrusted.Try(() => w.CanExpress(edit, record) ? w : null) is not null)))
+            if (made.Any(edit => !Expressible(edit, record, writers)))
             {
                 skipped++;
                 continue;
@@ -219,7 +222,7 @@ public static class ManualEdits
         foreach (var record in records)
         {
             var edit = make(record);
-            if (edit is not null && !writers.Any(w => Untrusted.Try(() => w.CanExpress(edit, record) ? w : null) is not null))
+            if (edit is not null && !Expressible(edit, record, writers))
             {
                 skipped++;
                 continue;
@@ -232,4 +235,7 @@ public static class ManualEdits
         }
         return new ManualEditStep(actions, skipped);
     }
+
+    private static bool Expressible(Edit edit, IRecordContext record, IReadOnlyList<IWriter> writers) =>
+        writers.Any(w => Untrusted.Try(() => w.CanExpress(edit, record) ? w : null) is not null);
 }

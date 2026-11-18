@@ -102,7 +102,7 @@ internal sealed class TraitsTab : IDisposable
         {
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
             var replay = session.Replay;
-            var manual = ManualEdits.State(records, replay, session.Modlist.Release);
+            var manual = ManualEdits.State(records, replay, session.Modlist.Release, session.Writers);
             return new TraitSelection(
                 TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records, manual,
                 manual.Links.Keys.ToDictionary(l => l, l => LinkTargets(session, l, records)),
@@ -151,11 +151,11 @@ internal sealed class TraitsTab : IDisposable
         }, cancel).ConfigureAwait(false);
     }
 
-    private async Task<int> ManualAsync(ManualChange change)
+    private async Task<ManualEditStep> ManualAsync(ManualChange change)
     {
         if (_shown is not { Kind: { } kind } shown)
         {
-            return 0;
+            return new ManualEditStep([], 0);
         }
         var session = await _session.ConfigureAwait(true);
         var step = await Task.Run(() => change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Replay, session.Writers)).ConfigureAwait(true);
@@ -163,7 +163,7 @@ internal sealed class TraitsTab : IDisposable
         {
             await _act.Execute(step.Actions);
         }
-        return step.Skipped;
+        return step;
     }
 
     private async Task ClearEditsAsync()

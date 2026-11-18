@@ -29,7 +29,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private readonly Dictionary<string, string> _chosen = [];
     private readonly StagedSync<TraitLayoutViewModel> _shownLayouts;
     private IReadOnlyList<TraitRowViewModel> _rows = [];
-    private IReadOnlyList<FormKey> _records = [];
+    private List<FormKey> _records = [];
     private IReadOnlyList<FormKey> _suggested = [];
 
     /// <param name="act">Records project actions as one undo step.</param>
@@ -91,6 +91,13 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
 
+    /// <summary>Why nothing shows: no records selected, or none of the Traits apply to them.</summary>
+    public string EmptyText
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = Strings.TraitsEmpty;
+
     /// <param name="selection">The Traits and layouts for the selection.</param>
     /// <param name="selected">How many records are selected.</param>
     public void Show(TraitSelection selection, int selected)
@@ -103,6 +110,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         {
             // a branch chosen by hand belongs to the records it was chosen for
             _chosen.Clear();
+            Record.ClearMessage();
         }
         _records = records;
         if (!_records.SequenceEqual(_suggested))
@@ -169,6 +177,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             .ToList();
         CollectionSync.To(Groups, groups);
         Empty = Searching ? Groups.Count == 0 : Layouts.Count == 0;
+        EmptyText = _records.Count == 0 ? Strings.TraitsEmpty : Strings.TraitsNoneApply;
     }
 
     private TraitRowViewModel Row(TraitState state)

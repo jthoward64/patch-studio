@@ -2,14 +2,29 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Avalonia;
+using Microsoft.Extensions.Logging;
+using PatchStudio.Core.Logging;
 using ReactiveUI.Avalonia.Reactive;
 
 namespace PatchStudio;
 
-internal static class Program
+internal static partial class Program
 {
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args)
+    {
+        using var logging = LogSetup.Start(Console.Out, DebugBuild);
+        var version = typeof(Program).Assembly.GetName().Version;
+        var log = Log.For("PatchStudio");
+        Starting(log, version);
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+#if DEBUG
+    private const bool DebugBuild = true;
+#else
+    private const bool DebugBuild = false;
+#endif
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder
         .Configure<App>()
@@ -17,4 +32,7 @@ internal static class Program
         .UseWaylandWithFallback()
         .With(WindowSession.WaylandOptions())
         .UseReactiveUI(_ => { });
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Starting PatchStudio {Version}")]
+    private static partial void Starting(ILogger logger, Version? version);
 }

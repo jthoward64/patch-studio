@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <PackageReference Include="Mutagen.Bethesda.Core" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="Mutagen.Bethesda.Fallout4" />
     <PackageReference Include="Mutagen.Bethesda.Skyrim" />
     <PackageReference Include="Nifly" />

@@ -18,6 +18,7 @@
     <PackageVersion Include="Mutagen.Bethesda.Fallout4" Version="0.54.4" />
     <PackageVersion Include="Mutagen.Bethesda.Skyrim" Version="0.54.4" />
     <PackageVersion Include="DynamicData" Version="9.4.31" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
     <PackageVersion Include="Aura3D.Avalonia" Version="0.0.5" />
     <PackageVersion Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
     <PackageVersion Include="Semi.Avalonia.AvaloniaEdit" Version="12.0.0" />

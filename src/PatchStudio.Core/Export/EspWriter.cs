@@ -42,6 +42,8 @@ public sealed class EspWriter(
     {
         var fileName = request.Name + ".esp";
         var patch = ModFactory.Activator(ModKey.FromFileName(fileName), release);
+        // created records keep their project IDs, so records the export defines start past them
+        patch.NextFormID = request.Records.Keys.Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID + 1).Append(patch.NextFormID).Max();
         var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => _mutator.DefineKeyword(patch, editorId)));
         var problems = new List<string>();
         var winners = new HashSet<ModKey>();
@@ -112,7 +114,7 @@ public sealed class EspWriter(
         return new WriteResult([fileName], problems);
     }
 
-    // a created record takes the next FormKey of the plugin it is written to
+    // a created record keeps its ID in the plugin it is written to
     private static void Create(IMod patch, IRecordContext target, IMajorRecord record, Dictionary<FormKey, FormKey> created, List<string> problems)
     {
         if (patch.TryGetTopLevelGroup(record.GetType()) is not { } group)
@@ -120,7 +122,7 @@ public sealed class EspWriter(
             problems.Add($"{target.FormKey}: {target.RecordType} records cannot be created in a plugin of their own");
             return;
         }
-        created[target.FormKey] = group.DuplicateInAsNewUntypedRecord(record).FormKey;
+        created[target.FormKey] = group.DuplicateInAsNewUntypedRecord(record, new FormKey(patch.ModKey, target.FormKey.ID)).FormKey;
     }
 
     private static IEnumerable<FormKey> Links(IMod patch) => patch.EnumerateMajorRecords().SelectMany(r => r.EnumerateFormLinks().Select(l => l.FormKey));

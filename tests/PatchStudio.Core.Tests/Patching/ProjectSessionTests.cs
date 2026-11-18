@@ -380,6 +380,31 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void ACreatedRecordKeepsItsProjectFormIdInTheExportedPluginAndKeywordsTheExportDefinesTakeLaterOnes()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        var session = Open(tree, master, new FakePatcher("t", []));
+        var den = ProjectRecords.Next([]);
+        var hall = new FormKey(ProjectRecords.Plugin, den.ID + 1);
+        session.Do(
+        [
+            new CreateRecord("Location", den, "PS_Den"),
+            new CreateRecord("Location", hall, "PS_Hall"),
+            new AddRule(new Edit(hall, new SetName("The Hall"))),
+            new AddRule(new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Fresh")))),
+        ]).Problems.ShouldBeEmpty();
+
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+
+        result.Problems.ShouldBeEmpty();
+        using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
+        patch.Locations.ShouldHaveSingleItem().FormKey.ShouldBe(new FormKey(patch.ModKey, hall.ID));
+        patch.Keywords.ShouldHaveSingleItem().FormKey.ID.ShouldBeGreaterThan(hall.ID);
+    }
+
+    [Fact]
     public void ALinkToACreatedRecordTheExportCannotFindIsClearedAndTheRestWritten()
     {
         using var tree = new TempTree();

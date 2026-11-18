@@ -8,10 +8,11 @@ namespace PatchStudio.Patchers.Kid;
 
 /// <summary>A filter field as KID's <c>DistributableFilterSet</c> reads and checks it (BaseFilters.cpp:9-219).</summary>
 /// <param name="modlist">Resolves forms and keywords.</param>
+/// <param name="plugins">The load order's file names, in any case.</param>
 /// <param name="created">Keywords KID creates, by lowercase editor ID, with the spelling it creates them with.</param>
 /// <param name="recordType">The record type the line distributes to.</param>
 /// <param name="editorIds">Whether such a record's editor ID exists in game.</param>
-internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionary<string, string> created, string recordType, bool editorIds)
+internal sealed class KidFilterField(IModlistContext modlist, IReadOnlySet<string> plugins, IReadOnlyDictionary<string, string> created, string recordType, bool editorIds)
 {
     // the types KID looks through to an effect for keywords
     private static readonly HashSet<string> Carriers = ["Armor", "Weapon", "Ingestible", "Scroll", "Spell", "ObjectEffect", "Ingredient", "Book"];
@@ -182,7 +183,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
             case KidReference.RuntimeId runtime:
                 return (new FrameworkFilter(KidRules.Framework, "runtimeFormId", runtime.Text), null);
             case KidReference.Name { IsPlugin: true } plugin:
-                return modlist.LoadOrder.Any(p => p.FileName.String.Equals(plugin.Text, StringComparison.OrdinalIgnoreCase))
+                return plugins.Contains(plugin.Text)
                     ? (new DefinedIn(plugin.Text, TextCase.AsciiInsensitive), KidKey.Of(KidKeyKind.Plugin, KidText.Lower(plugin.Text)))
                     : null;
             case KidReference.Name name when modlist.FindKeyword(name.Text) is { } keyword:

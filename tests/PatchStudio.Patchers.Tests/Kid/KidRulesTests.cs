@@ -107,6 +107,17 @@ public sealed class KidRulesTests
     }
 
     [Fact]
+    public void APluginEntryMatchesTheLoadOrderInAnyCaseAndOneNotLoadedSkipsTheLine()
+    {
+        _modlist.Files["A_KID.ini"] = """
+            Keyword = PS_Defined|Armor|SKYRIM.esm
+            Keyword = PS_Missing|Armor|Missing.esp
+            """;
+
+        Added().ShouldBe(["PS_Defined"]);
+    }
+
+    [Fact]
     public void PartialStringsFindKeywordEditorIdsInAnyCase()
     {
         _modlist.Files["A_KID.ini"] = "Keyword = PS_Heavy|Armor|*ARMORheavy";

@@ -25,8 +25,34 @@ public sealed class CoreSettingsTests
         File.ReadAllText(path).ShouldContain("""<disabled id="kid" />""");
     }
 
+    [Fact]
+    public void KeepsQuietPatchersAndCoverageAndDefaultsToSuggestingWithoutCoverage()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("settings.xml");
+
+        var settings = CoreSettings.Load(path);
+        settings.QuietPatchers.ShouldBeEmpty();
+        settings.Coverage.ShouldBeFalse();
+        settings.QuietPatchers.Add("okt");
+        settings.DisabledPatchers.Add("kid");
+        settings.Coverage = true;
+        settings.Save();
+
+        var loaded = CoreSettings.Load(path);
+        loaded.QuietPatchers.ShouldBe(["okt"]);
+        loaded.DisabledPatchers.ShouldBe(["kid"]);
+        loaded.Coverage.ShouldBeTrue();
+
+        loaded.Coverage = false;
+        loaded.Save();
+        CoreSettings.Load(path).Coverage.ShouldBeFalse();
+    }
+
     [Theory]
     [InlineData("<not xml")]
+    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="1"><patchers><quiet id="okt" /><quiet id="okt" /></patchers></settings>""")]
+    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="1"><coverage /></settings>""")]
     [InlineData("""<patchers version="1"><disabled id="okt" /></patchers>""")]
     [InlineData("""<settings xmlns="urn:patchstudio:settings" version="1"><patchers><disabled id="okt" /><disabled id="okt" /></patchers></settings>""")]
     [InlineData("""<settings xmlns="urn:patchstudio:settings"><patchers><disabled id="okt" /></patchers></settings>""")]

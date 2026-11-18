@@ -22,8 +22,10 @@ public sealed class CoreSettings
     private CoreSettings(SettingsFile file)
     {
         _file = file;
-        DisabledPatchers = [with(StringComparer.Ordinal), .. (file.Root?.Element(Namespace + "patchers")?.Elements(Namespace + "disabled") ?? [])
-            .Select(e => (string?)e.Attribute("id")).OfType<string>()];
+        var patchers = file.Root?.Element(Namespace + "patchers");
+        DisabledPatchers = Ids(patchers, "disabled");
+        QuietPatchers = Ids(patchers, "quiet");
+        Coverage = (bool?)file.Root?.Element(Namespace + "coverage")?.Attribute("enabled") ?? false;
     }
 
     public static string DefaultPath { get; } =
@@ -35,15 +37,26 @@ public sealed class CoreSettings
     /// <summary>The IDs of the installed patchers the user turned off.</summary>
     public HashSet<string> DisabledPatchers { get; }
 
+    /// <summary>The IDs of the installed patchers whose suggestions the user turned off.</summary>
+    public HashSet<string> QuietPatchers { get; }
+
+    /// <summary>Whether patchers may measure what armor covers from its meshes; off until turned on.</summary>
+    public bool Coverage { get; set; }
+
     public static CoreSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>
         _file.Save(new XElement(
             Namespace + "settings",
-            new XElement(
-                Namespace + "patchers",
-                DisabledPatchers.Order(StringComparer.Ordinal).Select(id => new XElement(Namespace + "disabled", new XAttribute("id", id))))));
+            new XElement(Namespace + "patchers", Elements(DisabledPatchers, "disabled"), Elements(QuietPatchers, "quiet")),
+            Coverage ? new XElement(Namespace + "coverage", new XAttribute("enabled", true)) : null));
 
     /// <summary>The loaded patchers the user has not turned off.</summary>
     public IEnumerable<LoadedPatcher> EnabledPatchers(PatcherLoadResult loaded) => loaded.Loaded.Where(p => !DisabledPatchers.Contains(p.Patcher.Manifest.Id));
+
+    private static HashSet<string> Ids(XElement? patchers, string name) =>
+        [with(StringComparer.Ordinal), .. (patchers?.Elements(Namespace + name) ?? []).Select(e => (string?)e.Attribute("id")).OfType<string>()];
+
+    private static IEnumerable<XElement> Elements(HashSet<string> ids, string name) =>
+        ids.Order(StringComparer.Ordinal).Select(id => new XElement(Namespace + name, new XAttribute("id", id)));
 }

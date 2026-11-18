@@ -164,9 +164,9 @@ SPDX-License-Identifier: GPL-3.0-only
                       <t:UsageGlyph UsedOn="{Binding UsedOn}" />
                       <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
                       <Button Content="×" Command="{Binding Toggle}" IsVisible="{Binding !IsPartial}"
-                              AutomationProperties.Name="{Binding DisplayName, StringFormat='Remove {0}'}" />
+                              AutomationProperties.Name="{Binding DisplayName, StringFormat='Remove {0}'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                       <Button Content="+" Command="{Binding Toggle}" IsVisible="{Binding IsPartial}"
-                              AutomationProperties.Name="{Binding DisplayName, StringFormat='Give {0} to every selected record'}" />
+                              AutomationProperties.Name="{Binding DisplayName, StringFormat='Give {0} to every selected record'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                     </StackPanel>
                   </Border>
                 </DataTemplate>
@@ -215,7 +215,8 @@ SPDX-License-Identifier: GPL-3.0-only
               <Border Classes="card" Padding="8,6" Margin="0,0,0,6">
                 <StackPanel Spacing="4">
                   <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionAcceptAll}" Command="{Binding AcceptAll}" />
+                    <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionAcceptAll}" Command="{Binding AcceptAll}"
+                            ToolTip.Tip="{x:Static res:Strings.SuggestionAcceptAllTip}" />
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
                   </DockPanel>
                   <ItemsControl ItemsSource="{Binding Rows}">
@@ -223,9 +224,9 @@ SPDX-License-Identifier: GPL-3.0-only
                       <DataTemplate x:DataType="vm:SuggestionRowViewModel">
                         <DockPanel Margin="0,2">
                           <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionDismiss}" Command="{Binding Dismiss}" Margin="4,0,0,0"
-                                  AutomationProperties.Name="{Binding DisplayName, StringFormat='Dismiss {0}'}" />
+                                  AutomationProperties.Name="{Binding DisplayName, StringFormat='Dismiss {0}'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                           <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionAccept}" Command="{Binding Accept}" Margin="8,0,0,0"
-                                  AutomationProperties.Name="{Binding DisplayName, StringFormat='Accept {0}'}" />
+                                  AutomationProperties.Name="{Binding DisplayName, StringFormat='Accept {0}'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                           <TextBlock DockPanel.Dock="Right" Text="{Binding Records}" Opacity="0.6" VerticalAlignment="Center" Margin="8,0,0,0" />
                           <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding DisplayName}" />
@@ -248,7 +249,8 @@ SPDX-License-Identifier: GPL-3.0-only
         <StackPanel IsVisible="{Binding !Searching}">
           <StackPanel Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource GroupMargin}" IsVisible="{Binding Record.HasSelection}">
             <DockPanel>
-              <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.EditClear}" Command="{Binding Record.Clear}" />
+              <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.EditClear}" Command="{Binding Record.Clear}"
+                      ToolTip.Tip="{x:Static res:Strings.EditClearTip}" ToolTip.ShowOnDisabled="True" />
               <TextBlock Text="{x:Static res:Strings.TraitsRecord}" FontWeight="SemiBold" VerticalAlignment="Center" />
             </DockPanel>
             <ContentControl Content="{Binding Record.Name}" />
@@ -307,9 +309,9 @@ SPDX-License-Identifier: GPL-3.0-only
                           <StackPanel Orientation="Horizontal" Spacing="2">
                             <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                             <Button Content="×" Command="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Remove}"
-                                    IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Remove slot {0}'}" />
+                                    IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Remove slot {0}'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                             <Button Content="+" Command="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Fill}"
-                                    IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Give slot {0} to every selected armor'}" />
+                                    IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Give slot {0} to every selected armor'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                           </StackPanel>
                         </Border>
                       </DataTemplate>
@@ -340,9 +342,9 @@ SPDX-License-Identifier: GPL-3.0-only
                         <StackPanel Orientation="Horizontal" Spacing="2">
                           <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                           <Button Content="×" Command="{Binding $parent[ItemsControl].((vm:RecordAttachSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Remove}"
-                                  IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Remove attach slot {0}'}" />
+                                  IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Remove attach slot {0}'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                           <Button Content="+" Command="{Binding $parent[ItemsControl].((vm:RecordAttachSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Fill}"
-                                  IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Give attach slot {0} to every selected record'}" />
+                                  IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Give attach slot {0} to every selected record'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                         </StackPanel>
                       </Border>
                     </DataTemplate>
@@ -359,11 +361,11 @@ SPDX-License-Identifier: GPL-3.0-only
                       <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
                           <Button Content="{x:Static res:Strings.EditPropertyEdit}" Command="{Binding $parent[ItemsControl].((vm:ObjectModPropertiesViewModel)DataContext).Edit}"
-                                  CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Edit property {0}'}" />
+                                  CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Edit property {0}'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                           <Button Content="×" Command="{Binding $parent[ItemsControl].((vm:ObjectModPropertiesViewModel)DataContext).Change}" CommandParameter="{Binding Remove}"
-                                  IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Name, StringFormat='Remove property {0}'}" />
+                                  IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Name, StringFormat='Remove property {0}'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                           <Button Content="+" Command="{Binding $parent[ItemsControl].((vm:ObjectModPropertiesViewModel)DataContext).Change}" CommandParameter="{Binding Fill}"
-                                  IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Name, StringFormat='Give property {0} to every selected mod'}" />
+                                  IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Name, StringFormat='Give property {0} to every selected mod'}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                         </StackPanel>
                         <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
                           <Run Text="{Binding Name}" FontWeight="SemiBold" />
@@ -425,10 +427,10 @@ SPDX-License-Identifier: GPL-3.0-only
                       </c:SearchComboBox>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                      <Button Content="{x:Static res:Strings.EditPropertyAddButton}" Command="{Binding Record.Properties.Add}" />
-                      <Button Content="{x:Static res:Strings.EditPropertyReplaceButton}" Command="{Binding Record.Properties.Replace}"
+                      <Button Content="{x:Static res:Strings.EditPropertyAddButton}" Command="{Binding Record.Properties.Add}" ToolTip.Tip="{x:Static res:Strings.EditPropertyAddTip}" />
+                      <Button Content="{x:Static res:Strings.EditPropertyReplaceButton}" Command="{Binding Record.Properties.Replace}" ToolTip.Tip="{x:Static res:Strings.EditPropertyReplaceTip}"
                               IsVisible="{Binding Record.Properties.Editing, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                      <Button Content="{x:Static res:Strings.EditPropertyCancel}" Command="{Binding Record.Properties.StopEditing}"
+                      <Button Content="{x:Static res:Strings.EditPropertyCancel}" Command="{Binding Record.Properties.StopEditing}" ToolTip.Tip="{x:Static res:Strings.EditPropertyCancelTip}"
                               IsVisible="{Binding Record.Properties.Editing, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
                   </StackPanel>

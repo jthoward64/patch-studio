@@ -12,8 +12,8 @@ SPDX-License-Identifier: GPL-3.0-only
              x:DataType="vm:TraitsDocumentViewModel">
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="4">
-      <ToggleButton Content="{x:Static res:Strings.TraitsTitle}" IsChecked="{Binding ShowsTraits}" />
-      <ToggleButton Content="{x:Static res:Strings.RulesView}" IsChecked="{Binding ShowsRules}" />
+      <ToggleButton Content="{x:Static res:Strings.TraitsTitle}" IsChecked="{Binding ShowsTraits}" ToolTip.Tip="{x:Static res:Strings.TraitsViewTip}" />
+      <ToggleButton Content="{x:Static res:Strings.RulesView}" IsChecked="{Binding ShowsRules}" ToolTip.Tip="{x:Static res:Strings.RulesViewTip}" />
     </StackPanel>
     <Grid>
       <t:TraitsView DataContext="{Binding Traits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsTraits}" />

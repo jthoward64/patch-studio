@@ -1347,4 +1347,25 @@
   <data name="RulesNoneInstalled" xml:space="preserve">
     <value>No rules are installed</value>
   </data>
+  <data name="EditClearTip" xml:space="preserve">
+    <value>Remove every edit made by hand on the selected records, leaving what their Traits and patchers give them</value>
+  </data>
+  <data name="SuggestionAcceptAllTip" xml:space="preserve">
+    <value>Accept every suggestion in this group for the selected records</value>
+  </data>
+  <data name="EditPropertyAddTip" xml:space="preserve">
+    <value>Add this property to the selected object mods</value>
+  </data>
+  <data name="EditPropertyReplaceTip" xml:space="preserve">
+    <value>Replace the property being edited on the selected object mods with this one</value>
+  </data>
+  <data name="EditPropertyCancelTip" xml:space="preserve">
+    <value>Stop editing the property, leaving it as it was</value>
+  </data>
+  <data name="TraitsViewTip" xml:space="preserve">
+    <value>Show the Traits of the selected records</value>
+  </data>
+  <data name="RulesViewTip" xml:space="preserve">
+    <value>Show the rules that touch the selected records</value>
+  </data>
 </root>

@@ -36,6 +36,7 @@ internal static class KidOrder
                 .ToHashSet());
         var sorted = nodes.OrderBy(n => dependencies[n.Node.Keyword].Count).ThenBy(n => n.First).Select(n => n.Node).ToList();
         var byKeyword = sorted.ToDictionary(n => n.Keyword);
+        var rank = sorted.Select((n, i) => (n.Keyword, i)).ToDictionary(n => n.Keyword, n => n.i);
         var done = new HashSet<KidKeyword>();
         var visiting = new HashSet<KidKeyword>();
         var order = new List<KidNode>();
@@ -46,9 +47,9 @@ internal static class KidOrder
             {
                 return;
             }
-            foreach (var dependency in sorted.Where(n => dependencies[node.Keyword].Contains(n.Keyword)))
+            foreach (var dependency in dependencies[node.Keyword].OrderBy(k => rank[k]))
             {
-                Visit(byKeyword[dependency.Keyword]);
+                Visit(byKeyword[dependency]);
             }
             visiting.Remove(node.Keyword);
             done.Add(node.Keyword);

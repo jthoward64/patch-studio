@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
 
@@ -12,7 +13,7 @@ public sealed class KeywordPacksPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("packs", "Keyword packs", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist)
+    public IPatcherSession? Open(IModlistContext modlist, ILogger log)
     {
         var families = modlist.Release.ToCategory() switch
         {

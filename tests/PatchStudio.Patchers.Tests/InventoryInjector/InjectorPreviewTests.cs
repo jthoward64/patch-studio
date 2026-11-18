@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Microsoft.Extensions.Logging.Abstractions;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
@@ -111,10 +112,10 @@ public sealed class InjectorPreviewTests
     [Fact]
     public void OpensOnlyWithTheDllAndSkyUI()
     {
-        BuiltPatchers.Get("inventoryinjector").Open(new TestModlist(GameRelease.SkyrimSE, _skyui, _first)).ShouldBeNull();
+        BuiltPatchers.Get("inventoryinjector").Open(new TestModlist(GameRelease.SkyrimSE, _skyui, _first), NullLogger.Instance).ShouldBeNull();
         var withoutSkyUI = new TestModlist(GameRelease.SkyrimSE, _first);
         withoutSkyUI.Files["SKSE/Plugins/InventoryInjector.dll"] = "";
-        BuiltPatchers.Get("inventoryinjector").Open(withoutSkyUI).ShouldBeNull();
+        BuiltPatchers.Get("inventoryinjector").Open(withoutSkyUI, NullLogger.Instance).ShouldBeNull();
     }
 
     private static EffectiveRecord Effective(IEnumerable<IFormLinkGetter<IKeywordGetter>>? keywords) =>

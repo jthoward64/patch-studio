@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Layout;
 
@@ -30,5 +31,5 @@ public sealed class FakePatcher(
 
     public IReadOnlyList<IRecordPreview> Previews => previews ?? [];
 
-    public IPatcherSession? Open(IModlistContext modlist) => this;
+    public IPatcherSession? Open(IModlistContext modlist, ILogger log) => this;
 }

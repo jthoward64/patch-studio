@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
 
@@ -14,7 +15,7 @@ public sealed class OutfitKeywordsPatcher : IPatcher
 
     public PatcherManifest Manifest { get; } = new("outfit", "Outfit keywords", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist)
+    public IPatcherSession? Open(IModlistContext modlist, ILogger log)
     {
         if (modlist.Release.ToCategory() != GameCategory.Skyrim)
         {

@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
 
@@ -15,7 +16,7 @@ public sealed class CraftingCategoriesPatcher : IPatcher
 
     public PatcherManifest Manifest { get; } = new("craftingcategories", "CraftingCategories", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist)
+    public IPatcherSession? Open(IModlistContext modlist, ILogger log)
     {
         if (modlist.Release.ToCategory() != GameCategory.Skyrim || !modlist.IsActive(SkyUI) || !modlist.FileExists("SKSE/Plugins/CraftingCategories.dll"))
         {

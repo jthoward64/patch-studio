@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
 
@@ -12,6 +13,6 @@ public sealed class BosPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("bos", "Base Object Swapper", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist) =>
+    public IPatcherSession? Open(IModlistContext modlist, ILogger log) =>
         modlist.Release.ToCategory() == GameCategory.Skyrim ? new PatcherSession([], writers: [new BosWriter()], runtimeLayers: [new BosRuntimeLayer(BosConfig.Read(modlist), modlist)]) : null;
 }

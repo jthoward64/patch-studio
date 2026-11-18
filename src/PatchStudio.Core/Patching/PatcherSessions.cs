@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Core.Logging;
 
 namespace PatchStudio.Core.Patching;
 
@@ -83,7 +84,7 @@ public sealed class PatcherSessions
         }
         return new PatcherSessions(sessions, failures, quiet ?? new HashSet<string>());
 
-        (IPatcher, Box?, Exception?) Opened(IPatcher patcher) => (patcher, Untrusted.Try(() => new Box(patcher.Open(modlist)), out var error), error);
+        (IPatcher, Box?, Exception?) Opened(IPatcher patcher) => (patcher, Untrusted.Try(() => new Box(patcher.Open(modlist, Log.For("Patchers." + patcher.Manifest.Id))), out var error), error);
     }
 
     public SessionTrait? FindTrait(string qualifiedName) => _traits.GetValueOrDefault(qualifiedName);

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
@@ -10,7 +11,7 @@ public sealed class TestPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("test", "Test", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist) => new Session();
+    public IPatcherSession? Open(IModlistContext modlist, ILogger log) => new Session();
 
     private sealed class Session : IPatcherSession
     {

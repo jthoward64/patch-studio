@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Microsoft.Extensions.Logging.Abstractions;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
@@ -82,7 +83,7 @@ public sealed class InventoryPreviewTests
 
     [Fact]
     public void OpensOnlyWhenSkyUIIsLoaded() =>
-        BuiltPatchers.Get("skyui").Open(new TestModlist(GameRelease.SkyrimSE, _items)).ShouldBeNull();
+        BuiltPatchers.Get("skyui").Open(new TestModlist(GameRelease.SkyrimSE, _items), NullLogger.Instance).ShouldBeNull();
 
     private static EffectiveRecord Effective(IEnumerable<IFormLinkGetter<IKeywordGetter>> keywords) =>
         new(keywords.Select(k => (KeywordRef)new KeywordForm(k.FormKey)).ToHashSet(), null, new Dictionary<RecordField, double>());

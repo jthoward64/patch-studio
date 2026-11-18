@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Runtime.Loader;
 using PatchStudio.Contract;
 using PatchStudio.Core.Patchers;
@@ -22,7 +23,7 @@ public sealed class PatcherLoaderTests
         patcher.Manifest.Id.ShouldBe("test");
         AssemblyLoadContext.GetLoadContext(patcher.GetType().Assembly).ShouldNotBe(AssemblyLoadContext.Default);
         patcher.Manifest.Name.ShouldBe("Test");
-        patcher.Open(null!).ShouldNotBeNull().Traits.ShouldHaveSingleItem().Info.Name.ShouldBe("tag");
+        patcher.Open(null!, NullLogger.Instance).ShouldNotBeNull().Traits.ShouldHaveSingleItem().Info.Name.ShouldBe("tag");
     }
 
     [Fact]

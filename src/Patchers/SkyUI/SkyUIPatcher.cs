@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
 
@@ -15,7 +16,7 @@ public sealed class SkyUIPatcher : IPatcher
 
     public PatcherManifest Manifest { get; } = new("skyui", "SkyUI", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist) =>
+    public IPatcherSession? Open(IModlistContext modlist, ILogger log) =>
         modlist.Release.ToCategory() == GameCategory.Skyrim && modlist.IsActive(Plugin)
             ? new PatcherSession([], previews: [new InventoryPreview(modlist)])
             : null;

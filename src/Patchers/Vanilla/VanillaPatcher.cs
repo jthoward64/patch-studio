@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
@@ -14,7 +15,7 @@ public sealed class VanillaPatcher : IPatcher
 {
     public PatcherManifest Manifest { get; } = new("vanilla", "Vanilla", new Version(1, 0), HostContract.Version);
 
-    public IPatcherSession? Open(IModlistContext modlist)
+    public IPatcherSession? Open(IModlistContext modlist, ILogger log)
     {
         var (families, advanced) = modlist.Release.ToCategory() switch
         {

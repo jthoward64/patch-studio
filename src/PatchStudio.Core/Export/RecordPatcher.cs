@@ -19,6 +19,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         SetField set => mutator.CanSet(target.Record, set.Field),
         AddToField add => mutator.CanSet(target.Record, add.Field),
         MultiplyField multiply => mutator.CanSet(target.Record, multiply.Field),
+        SetLink set => mutator.CanSetLink(target.Record, set.Link),
         DistributeItem => mutator.CanDistributeTo(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
@@ -39,6 +40,16 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
     public IMajorRecord Patch(IRecordContext target, IReadOnlyList<Edit> edits)
     {
         var record = (IMajorRecord)target.Record.DeepCopy();
+        Apply(record, target, edits);
+        return record;
+    }
+
+    /// <summary>Applies Edits to an override of the record.</summary>
+    /// <param name="record">The override, as the load order's version left it.</param>
+    /// <param name="target">The record as the load order leaves it.</param>
+    /// <param name="edits">Edits targeting the record, in order.</param>
+    public void Apply(IMajorRecord record, IRecordContext target, IReadOnlyList<Edit> edits)
+    {
         var effective = EffectiveRecord.Of(target, edits);
         if (record is IKeywordedGetter)
         {
@@ -74,6 +85,10 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         {
             mutator.Set(record, field, value);
         }
+        foreach (var (link, value) in effective.Links)
+        {
+            mutator.SetLink(record, link, value);
+        }
         foreach (var edit in edits)
         {
             switch (edit.Change)
@@ -88,6 +103,5 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
                     break;
             }
         }
-        return record;
     }
 }

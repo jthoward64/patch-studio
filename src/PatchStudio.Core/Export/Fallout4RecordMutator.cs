@@ -80,6 +80,27 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         }
     }
 
+    public bool CanSetLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
+    {
+        (ICellGetter, RecordLink.Location) => true,
+        _ => false,
+    };
+
+    public void SetLink(IMajorRecord record, RecordLink link, FormKey? value)
+    {
+        switch (record, link)
+        {
+            case (ICell cell, RecordLink.Location):
+                cell.Location.SetTo(value);
+                break;
+            default:
+                throw new ArgumentException($"{record.GetType().Name} has no {link}", nameof(link));
+        }
+    }
+
+    public IMajorRecord OverrideNested(IMod patch, IModGetter winner, FormKey key, Type getter) =>
+        ((IFallout4ModGetter)winner).ToImmutableLinkCache().ResolveContext(key, getter).GetOrAddAsOverride((IFallout4Mod)patch);
+
     public bool CanDistributeTo(IMajorRecordGetter record) => record is ILeveledItemGetter or IContainerGetter or IOutfitGetter or INpcGetter;
 
     public void Distribute(IMajorRecord record, FormKey item, short level, short count)

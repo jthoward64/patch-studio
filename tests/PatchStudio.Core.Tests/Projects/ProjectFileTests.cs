@@ -136,6 +136,8 @@ public sealed class ProjectFileTests
                 new SetField(RecordField.Weight, 1.5),
                 new AddToField(RecordField.Value, -3),
                 new MultiplyField(RecordField.ArmorRating, 1.25),
+                new SetLink(RecordLink.Location, Boots),
+                new SetLink(RecordLink.Location, null),
                 new AddBipedSlot(52),
                 new RemoveBipedSlot(61),
                 new DistributeItem(Boots, 1, 2),

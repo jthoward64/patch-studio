@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Loqui;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Binary.Parameters;
@@ -19,8 +20,13 @@ namespace PatchStudio.Core.Export;
 /// <param name="loadOrder">Orders the plugin's masters.</param>
 /// <param name="language">The language names are written in.</param>
 /// <param name="resolve">Finds records' winning versions, for the armor addons that follow an armor's biped slots; null leaves addons alone.</param>
+/// <param name="open">Opens a plugin, for records that sit inside others such as cells; null leaves those unwritten.</param>
 public sealed class EspWriter(
-    GameRelease release, PluginLoadOrder loadOrder, Language language, Func<IReadOnlyCollection<FormKey>, IReadOnlyDictionary<FormKey, ResolvedRecord>>? resolve = null)
+    GameRelease release,
+    PluginLoadOrder loadOrder,
+    Language language,
+    Func<IReadOnlyCollection<FormKey>, IReadOnlyDictionary<FormKey, ResolvedRecord>>? resolve = null,
+    Func<ModKey, IModDisposeGetter>? open = null)
     : IWriter
 {
     public const string Id = "esp";
@@ -46,13 +52,21 @@ public sealed class EspWriter(
                 problems.Add($"{edits.Key}: record not found");
                 continue;
             }
-            var record = patcher.Patch(target, [.. edits]);
-            if (patch.TryGetTopLevelGroup(record.GetType()) is not { } group)
+            if (patch.TryGetTopLevelGroup(target.Record.GetType()) is { } group)
+            {
+                group.AddUntyped(patcher.Patch(target, [.. edits]));
+            }
+            else if (open is not null)
+            {
+                using var winner = open(target.Plugin);
+                var getter = LoquiRegistration.GetRegister(target.Record.GetType()).GetterType;
+                patcher.Apply(_mutator.OverrideNested(patch, winner, target.FormKey, getter), target, [.. edits]);
+            }
+            else
             {
                 problems.Add($"{edits.Key}: {target.RecordType} records cannot be overridden from a plugin");
                 continue;
             }
-            group.AddUntyped(record);
             winners.Add(target.Plugin);
             Follow(target, [.. edits], patch, addons, winners);
         }

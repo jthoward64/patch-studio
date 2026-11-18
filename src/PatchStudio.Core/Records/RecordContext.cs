@@ -37,6 +37,8 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public double? Field(RecordField field) => RecordReaders.Of(record).Get(record, field);
 
+    public FormKey? Link(RecordLink link) => RecordReaders.Of(record).Link(record, link);
+
     public string? Trait(RecordTrait trait) => RecordReaders.Of(record).Trait(record, trait);
 
     public IReadOnlySet<FormKey>? EffectKeywords => _effectKeywords.Value;

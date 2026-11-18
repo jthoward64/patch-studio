@@ -7,7 +7,7 @@ namespace PatchStudio.Core.Patching;
 
 public static class Collisions
 {
-    /// <returns>Keywords or biped slots both added and removed, and names or fields set to different values.</returns>
+    /// <returns>Keywords or biped slots both added and removed, and names, fields or links set to different values.</returns>
     public static IReadOnlyList<Collision> Find(IEnumerable<AppliedEdit> edits)
     {
         var list = edits.ToList();
@@ -25,6 +25,9 @@ public static class Collisions
         var fields = list.Where(e => e.Edit.Change is SetField).GroupBy(e => (e.Edit.Target, ((SetField)e.Edit.Change).Field))
             .Where(g => g.Select(e => ((SetField)e.Edit.Change).Value).Distinct().Count() > 1)
             .Select(g => new Collision([.. g], "set to different values"));
-        return [.. keyword, .. slots, .. names, .. fields];
+        var links = list.Where(e => e.Edit.Change is SetLink).GroupBy(e => (e.Edit.Target, ((SetLink)e.Edit.Change).Link))
+            .Where(g => g.Select(e => ((SetLink)e.Edit.Change).Value).Distinct().Count() > 1)
+            .Select(g => new Collision([.. g], "linked to different records"));
+        return [.. keyword, .. slots, .. names, .. fields, .. links];
     }
 }

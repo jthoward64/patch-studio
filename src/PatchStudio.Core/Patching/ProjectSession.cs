@@ -60,7 +60,7 @@ public sealed class ProjectSession
         Patchers = PatcherSessions.Open(_patchers, Modlist);
         _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf);
         var addons = Kind("ArmorAddon");
-        var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]));
+        var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open);
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
         _history = new ActionHistory(project.Actions);
         _formats = [with(project.Formats)];

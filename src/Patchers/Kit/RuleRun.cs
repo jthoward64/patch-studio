@@ -14,6 +14,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     // the last change to touch a part decides it, whether it adds or removes
     private readonly Dictionary<KeywordRef, RuleSource> _keywords = [with(capacity: 16)];
     private readonly Dictionary<RecordField, RuleSource> _fields = [];
+    private readonly Dictionary<RecordLink, RuleSource> _links = [];
     private readonly Dictionary<int, RuleSource> _slots = [];
     private readonly List<RuntimeEdit> _listed = [];
     private RuleSource? _name;
@@ -59,6 +60,9 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                 case MultiplyField multiply:
                     _fields[multiply.Field] = source;
                     break;
+                case SetLink set:
+                    _links[set.Link] = source;
+                    break;
                 case AddBipedSlot add:
                     _slots[add.Slot] = source;
                     break;
@@ -96,6 +100,10 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         foreach (var (field, value) in Current.ChangedFields)
         {
             yield return Make(new SetField(field, value), _fields[field]);
+        }
+        foreach (var (link, value) in Current.ChangedLinks.Where(l => l.Value != record.Link(l.Key)))
+        {
+            yield return Make(new SetLink(link, value), _links[link]);
         }
         if (Current.BipedSlots is { } slots && record.BipedSlots is { } slotsBefore)
         {

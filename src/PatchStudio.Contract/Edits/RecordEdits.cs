@@ -13,6 +13,7 @@ internal enum RecordPart
     Keywords,
     Name,
     Field,
+    Link,
     BipedSlots,
 }
 
@@ -27,6 +28,9 @@ internal sealed class RecordEdits(IRecordContext record)
     /// <summary>The fields changes set, with their last values.</summary>
     public Dictionary<RecordField, double> Fields { get; } = [];
 
+    /// <summary>The links changes set, with their last forms.</summary>
+    public Dictionary<RecordLink, FormKey?> Links { get; } = [];
+
     public HashSet<int>? BipedSlots { get; } = record.BipedSlots?.ToHashSet();
 
     private string? BaseName { get; set; } = record.Name;
@@ -34,6 +38,8 @@ internal sealed class RecordEdits(IRecordContext record)
     public string? Name => NameTags.Compose(BaseName, _prefixes, _suffixes);
 
     public double? Field(RecordField field) => Fields.TryGetValue(field, out var value) ? value : record.Field(field);
+
+    public FormKey? Link(RecordLink link) => Links.TryGetValue(link, out var value) ? value : record.Link(link);
 
     // room for what a layer typically adds without growing
     private static HashSet<KeywordRef> Of(IReadOnlySet<FormKey> keywords)
@@ -74,6 +80,9 @@ internal sealed class RecordEdits(IRecordContext record)
                 return RecordPart.Field;
             case AddToField or MultiplyField:
                 return RecordPart.None;
+            case SetLink set:
+                Links[set.Link] = set.Value;
+                return RecordPart.Link;
             case AddBipedSlot add:
                 return BipedSlots?.Add(add.Slot) == true ? RecordPart.BipedSlots : RecordPart.None;
             case RemoveBipedSlot remove:
@@ -85,5 +94,6 @@ internal sealed class RecordEdits(IRecordContext record)
         }
     }
 
-    public EffectiveRecord ToRecord() => new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet());
+    public EffectiveRecord ToRecord() =>
+        new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet()) { Links = new Dictionary<RecordLink, FormKey?>(Links) };
 }

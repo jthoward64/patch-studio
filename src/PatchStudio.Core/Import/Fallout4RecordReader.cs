@@ -34,6 +34,12 @@ internal sealed class Fallout4RecordReader : IRecordReader
     };
 
     // the traits are Skyrim's
+    public FormKey? Link(IMajorRecordGetter record, RecordLink link) => (record, link) switch
+    {
+        (ICellGetter cell, RecordLink.Location) => cell.Location.FormKeyNullable,
+        _ => null,
+    };
+
     public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => null;
 
     public IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record) => record switch

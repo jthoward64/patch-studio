@@ -81,6 +81,7 @@ public static class RuntimeConflicts
             SetField set => new FieldAspect(set.Field),
             AddToField add => new FieldAspect(add.Field),
             MultiplyField multiply => new FieldAspect(multiply.Field),
+            SetLink set => new LinkAspect(set.Link),
             AddBipedSlot add => new SlotAspect(add.Slot),
             RemoveBipedSlot remove => new SlotAspect(remove.Slot),
             _ => null,
@@ -134,6 +135,15 @@ public static class RuntimeConflicts
         };
 
         public override string Describe(IModlistContext modlist) => Field.ToString();
+    }
+
+    private sealed record LinkAspect(RecordLink Link) : Aspect
+    {
+        public override object? In(EffectiveRecord record) => record.Links.TryGetValue(Link, out var value) ? value : null;
+
+        public override bool Touches(Edit edit) => edit.Change is SetLink set && set.Link == Link;
+
+        public override string Describe(IModlistContext modlist) => Link.ToString();
     }
 
     private sealed record SlotAspect(int Slot) : Aspect

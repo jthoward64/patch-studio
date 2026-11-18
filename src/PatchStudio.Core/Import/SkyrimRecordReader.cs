@@ -37,6 +37,12 @@ internal sealed class SkyrimRecordReader : IRecordReader
         _ => null,
     };
 
+    public FormKey? Link(IMajorRecordGetter record, RecordLink link) => (record, link) switch
+    {
+        (ICellGetter cell, RecordLink.Location) => cell.Location.FormKeyNullable,
+        _ => null,
+    };
+
     public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => (record, trait) switch
     {
         (IArmorGetter { BodyTemplate: { } body }, Contract.RecordTrait.ArmorType) => body.ArmorType.ToString(),

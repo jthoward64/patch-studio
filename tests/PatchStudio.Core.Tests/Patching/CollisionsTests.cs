@@ -15,6 +15,9 @@ public sealed class CollisionsTests
         var item = FakeRecords.Armor("Collide", "Collide").FormKey;
         var keyword = new KeywordForm(FakeRecords.Keyword("Kw"));
         var trait = new TraitOrigin("p:t");
+        var cell = FakeRecords.Keyword("CellA");
+        var other = FakeRecords.Keyword("CellB");
+        var town = FakeRecords.Keyword("Town");
         AppliedEdit[] edits =
         [
             new(new Edit(item, new AddKeyword(keyword)), trait),
@@ -25,9 +28,13 @@ public sealed class CollisionsTests
             new(new Edit(item, new SetField(RecordField.Weight, 1)), trait),
             new(new Edit(item, new SetField(RecordField.Value, 1)), trait),
             new(new Edit(item, new SetField(RecordField.Value, 2)), trait),
+            new(new Edit(cell, new SetLink(RecordLink.Location, town)), trait),
+            new(new Edit(cell, new SetLink(RecordLink.Location, town)), trait),
+            new(new Edit(other, new SetLink(RecordLink.Location, town)), trait),
+            AppliedEdit.Manual(new Edit(other, new SetLink(RecordLink.Location, null))),
         ];
 
         Collisions.Find(edits).Select(c => (c.Reason, c.Edits.Count)).ShouldBe(
-            [("added and removed", 2), ("named differently", 2), ("set to different values", 2)]);
+            [("added and removed", 2), ("named differently", 2), ("set to different values", 2), ("linked to different records", 2)]);
     }
 }

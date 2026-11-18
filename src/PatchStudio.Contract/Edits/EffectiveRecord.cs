@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
+
 namespace PatchStudio.Contract.Edits;
 
 /// <summary>A record's keywords, name and fields once Edits apply on top of the load order.</summary>
@@ -11,6 +13,9 @@ namespace PatchStudio.Contract.Edits;
 public sealed record EffectiveRecord(
     IReadOnlySet<KeywordRef> Keywords, string? Name, IReadOnlyDictionary<RecordField, double> Fields, IReadOnlySet<int>? BipedSlots = null)
 {
+    /// <summary>The links Edits set, with their last forms; null where one empties the link.</summary>
+    public IReadOnlyDictionary<RecordLink, FormKey?> Links { get; init; } = new Dictionary<RecordLink, FormKey?>();
+
     /// <summary>Applies the Edits that target the record, in order.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
     /// <param name="edits">Edits targeting the record, in order; later ones win.</param>

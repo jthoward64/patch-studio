@@ -384,6 +384,9 @@
   <data name="ExportKindSetField" xml:space="preserve">
     <value>Values</value>
   </data>
+  <data name="ExportKindSetLink" xml:space="preserve">
+    <value>Links</value>
+  </data>
   <data name="ExportKindDistributeItem" xml:space="preserve">
     <value>Items distributed</value>
   </data>

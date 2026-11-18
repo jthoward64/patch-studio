@@ -27,6 +27,7 @@ internal static class ChangeXml
         RemoveBipedSlot c => Element("removeBipedSlot", ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
         AddToField c => Element("addToField", ("field", c.Field.ToString()), ("amount", c.Amount.ToString("R", CultureInfo.InvariantCulture))),
         MultiplyField c => Element("multiplyField", ("field", c.Field.ToString()), ("factor", c.Factor.ToString("R", CultureInfo.InvariantCulture))),
+        SetLink c => Element("setLink", [("link", c.Link.ToString()), .. c.Value is { } form ? [("form", form.ToString())] : Array.Empty<(string, string)>()]),
         FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
     };
 
@@ -54,6 +55,7 @@ internal static class ChangeXml
         "multiplyField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field)
             && double.TryParse(Text(e, "factor"), NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) =>
             new MultiplyField(field, factor),
+        "setLink" when Enum.TryParse<RecordLink>(Text(e, "link"), out var link) => new SetLink(link, Form(e, "form")),
         "frameworkAction" when Text(e, "framework") is { } framework && Text(e, "key") is { } key && Text(e, "value") is { } value =>
             new FrameworkAction(framework, key, value),
         _ => null,

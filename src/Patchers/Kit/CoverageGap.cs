@@ -16,7 +16,7 @@ public sealed record CoverageGap(string Name, CoverageCheck Check) : CoverageMea
 
     public override double? Value(CoverageReadings readings)
     {
-        List<double> gaps = [.. (readings.Result(Check).Hits ?? []).Where(h => h.Distance > h.Skin).Select(h => (double)(h.Distance!.Value - h.Skin!.Value)).Order()];
+        List<double> gaps = [.. (readings.Result(Check).Hits ?? []).Where(h => h.Drawn > h.Skin).Select(h => (double)(h.Drawn!.Value - h.Skin!.Value)).Order()];
         return gaps.Count == 0 ? null : gaps.Count % 2 == 1 ? gaps[gaps.Count / 2] : (gaps[(gaps.Count / 2) - 1] + gaps[gaps.Count / 2]) / 2;
     }
 

@@ -7,12 +7,12 @@ using PatchStudio.Core.Assets;
 
 namespace PatchStudio.Core.Coverage;
 
-/// <summary>Finds the first armor surface along rays, and where they cross the wearer's skin, which is not a surface that covers.</summary>
+/// <summary>Finds the first armor surface drawn solid along rays, the see-through ones before it, and where they cross the wearer's skin, which is not a surface that covers.</summary>
 /// <remarks>Rays are cast in batches on the <see cref="Tracer"/>'s device.</remarks>
 public sealed class CoverageCaster
 {
-    // the most cut-out surfaces a ray is cast on through
-    private const int MaxCutOuts = 8;
+    // the most see-through surfaces a ray is cast on through
+    private const int MaxPassed = 8;
 
     private readonly IReadOnlyList<(MeshPart Part, TriangleTree Tree)> _shapes;
     private readonly Func<MeshPart, AlphaMap?> _diffuse;
@@ -67,68 +67,82 @@ public sealed class CoverageCaster
         var masks = Masks(sides);
         var geometry = new TraceGeometry(OneAtLeast(_flat.Positions), OneAtLeast(_flat.Triangles), OneAtLeast(_flat.Nodes), OneAtLeast(_flat.Order), OneAtLeast(_flat.Shapes), masks);
         var hits = Tracer.Cast(geometry, traced);
-        var cutOut = PassCutOuts(geometry, traced, hits);
+        var (cutOut, sheer) = PassSeeThrough(geometry, traced, hits);
         var mapped = new RayHit[traced.Length];
         at = 0;
         foreach (var set in sets)
         {
             for (var i = 0; i < set.Rays.Count; i++, at++)
             {
-                mapped[at] = Hit(set.Rays[i], hits[at]) with { CutOut = cutOut[at] };
+                mapped[at] = Hit(set.Rays[i], hits[at], cutOut[at], sheer.TryGetValue(at, out var layer) ? layer : null);
             }
         }
         return mapped;
     }
 
-    // rays meeting a cut-out where its texture cuts it away cast on from there, to the first surface drawn; where each
-    // first passed a cut-out
-    private float?[] PassCutOuts(TraceGeometry geometry, TraceRay[] rays, TraceHit[] hits)
+    // rays meeting a surface not drawn solid where they meet it, a cut-out's hole or sheer cloth, cast on from there to
+    // the first surface drawn solid; where each first passed a hole, and the first sheer cloth it passed
+    private (float?[] CutOut, Dictionary<int, (TraceHit Hit, HitAlpha Alpha)> Sheer) PassSeeThrough(TraceGeometry geometry, TraceRay[] rays, TraceHit[] hits)
     {
         var cutOut = new float?[hits.Length];
+        Dictionary<int, (TraceHit, HitAlpha)> sheer = [];
         var cast = Enumerable.Range(0, hits.Length).ToList();
-        for (var pass = 0; pass < MaxCutOuts; pass++)
+        for (var pass = 0; pass < MaxPassed; pass++)
         {
-            List<int> cut = [.. cast.Where(i => hits[i].Shape >= 0 && AlphaOf(hits[i]) is { Cut: true })];
-            if (cut.Count == 0)
+            List<(int Ray, HitAlpha Alpha)> passed = [.. cast.Where(i => hits[i].Shape >= 0).Select(i => (i, AlphaOf(hits[i]))).Where(p => !p.Item2.Opaque)];
+            if (passed.Count == 0)
             {
                 break;
             }
-            var again = new TraceRay[cut.Count];
-            for (var k = 0; k < cut.Count; k++)
+            var again = new TraceRay[passed.Count];
+            for (var k = 0; k < passed.Count; k++)
             {
-                var (ray, hit) = (rays[cut[k]], hits[cut[k]]);
-                cutOut[cut[k]] ??= hit.Distance;
+                var ((i, alpha), ray, hit) = (passed[k], rays[passed[k].Ray], hits[passed[k].Ray]);
+                if (alpha.Cut)
+                {
+                    cutOut[i] ??= hit.Distance;
+                }
+                else
+                {
+                    sheer.TryAdd(i, (hit, alpha));
+                }
                 (ray.Min, ray.After) = (hit.Distance, hit.Triangle);
                 again[k] = ray;
             }
             var next = Tracer.Cast(geometry, again);
-            for (var k = 0; k < cut.Count; k++)
+            for (var k = 0; k < passed.Count; k++)
             {
-                hits[cut[k]] = next[k];
+                hits[passed[k].Ray] = next[k];
             }
-            cast = cut;
+            cast = [.. passed.Select(p => p.Ray)];
         }
-        return cutOut;
+        return (cutOut, sheer);
     }
 
-    private HitAlpha? AlphaOf(TraceHit hit)
+    private HitAlpha AlphaOf(TraceHit hit)
     {
         var part = _shapes[hit.Shape].Part;
         return Alpha(part, (hit.Triangle - _flat.TriangleBase[hit.Shape]) * 3, hit.U, hit.V);
     }
 
-    private RayHit Hit(CoverageRay ray, TraceHit hit)
+    private RayHit Hit(CoverageRay ray, TraceHit hit, float? cutOut, (TraceHit Hit, HitAlpha Alpha)? sheer)
     {
+        // the skin is found along the whole ray, wherever a pass started
         float? skin = hit.Skin >= 0 ? hit.Skin : null;
+        SheerLayer? layer = sheer is var (met, alpha) ? new SheerLayer(met.Distance, alpha) : null;
         if (hit.Shape < 0)
         {
-            return new RayHit(ray, null, null, null, skin);
+            return new RayHit(ray, null, null, null, skin, CutOut: cutOut, Swings: sheer is { } s && Swings(s.Hit), Sheer: layer);
         }
+        return new RayHit(ray, hit.Distance, _shapes[hit.Shape].Part.Name, AlphaOf(hit), skin, hit.Exit >= 0 ? hit.Exit : null, cutOut, Swings(sheer?.Hit ?? hit), layer);
+    }
+
+    private bool Swings(TraceHit hit)
+    {
         var part = _shapes[hit.Shape].Part;
         var triangle = (hit.Triangle - _flat.TriangleBase[hit.Shape]) * 3;
         var indices = part.Indices.Span;
-        var swings = _swinging[hit.Shape].Length > 0 && Marked(part.VertexBones.Span, _swinging[hit.Shape], indices[triangle], indices[triangle + 1], indices[triangle + 2]);
-        return new RayHit(ray, hit.Distance, part.Name, AlphaOf(hit), skin, hit.Exit >= 0 ? hit.Exit : null, Swings: swings);
+        return _swinging[hit.Shape].Length > 0 && Marked(part.VertexBones.Span, _swinging[hit.Shape], indices[triangle], indices[triangle + 1], indices[triangle + 2]);
     }
 
     // for each triangle, a bit for each other side whose cloth it is: two or more corners weighted most to its bones

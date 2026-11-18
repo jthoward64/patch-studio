@@ -15,7 +15,7 @@ public sealed record CoverageTransparency(string Name, CoverageCheck Check) : Co
 
     public override double? Value(CoverageReadings readings)
     {
-        List<double> met = [.. (readings.Result(Check).Hits ?? []).Where(h => h.Blocked || h.CutOut is not null).Select(h => h.Blocked ? h.Alpha?.Transparency ?? 0 : 1)];
+        List<double> met = [.. (readings.Result(Check).Hits ?? []).Where(h => h.Drawn is not null || h.CutOut is not null).Select(h => h.Sheer?.Alpha.Transparency ?? (h.Blocked ? h.Alpha?.Transparency ?? 0 : 1))];
         return met.Count == 0 ? null : met.Average();
     }
 

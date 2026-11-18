@@ -29,7 +29,7 @@ public static class CoverageRayMesh
     private static IEnumerable<(RayKind Kind, bool Beyond, Vector3 From, Vector3 To)> Segments(RayHit hit)
     {
         var (start, direction, kind) = (hit.Ray.Origin, hit.Ray.Direction, Kind(hit));
-        if (hit.Distance is not { } distance)
+        if (hit.Drawn is not { } distance)
         {
             return [(kind, false, start, start + (direction * MathF.Min(Open, hit.Ray.MaxDistance)))];
         }
@@ -37,7 +37,7 @@ public static class CoverageRayMesh
         return [(kind, false, start, met), (kind, true, met, met + (direction * MathF.Min(Beyond, hit.Ray.MaxDistance - distance)))];
     }
 
-    private static RayKind Kind(RayHit hit) => hit.Blocked ? hit.Alpha is { Opaque: false } ? RayKind.SeeThrough : RayKind.Blocked : RayKind.Open;
+    private static RayKind Kind(RayHit hit) => hit.Sheer is not null || hit.Alpha is { Opaque: false } ? RayKind.SeeThrough : hit.Blocked ? RayKind.Blocked : RayKind.Open;
 
     private static MeshPart Prisms(string name, IEnumerable<(Vector3 From, Vector3 To)> segments)
     {

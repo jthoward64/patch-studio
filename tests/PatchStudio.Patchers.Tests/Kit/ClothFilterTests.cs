@@ -102,6 +102,30 @@ public sealed class ClothFilterTests
         new CoverageTransparency("thigh", Thigh).Value(new CoverageReadings(_ => result))!.Value.ShouldBe(0.5, tolerance: 1e-9);
     }
 
+    [Fact]
+    public void SheerClothIsSeeThroughAndTheSolidClothBehindItCovers()
+    {
+        var robe = new SheerLayer(5, new HitAlpha(true, false, 0, 128));
+        var robeAlone = Hit(null, 4.8f) with { Sheer = robe };
+        var robeOverBikini = Hit(6, 4.8f) with { Sheer = robe };
+
+        new ClothFilter().Counts(robeAlone).ShouldBeFalse();
+        new ClothFilter().Met(robeOverBikini).ShouldBe(6);
+        new ClothFilter(ClothOpacity.SeeThrough).Met(robeOverBikini).ShouldBe(5);
+        new ClothFilter(ClothOpacity.Any).Met(robeAlone).ShouldBe(5);
+    }
+
+    [Fact]
+    public void TheGapAndWhatShowsThroughAreTheSheerClothsWhereItIsDrawnFirst()
+    {
+        var robe = new SheerLayer(5, new HitAlpha(true, false, 0, 0));
+        var result = new CoverageResult(Thigh, [Hit(null, 4f) with { Sheer = robe }, Hit(6, 4f) with { Sheer = robe }]);
+        var readings = new CoverageReadings(_ => result);
+
+        new CoverageGap("thigh", Thigh).Value(readings)!.Value.ShouldBe(1, tolerance: 1e-5);
+        new CoverageTransparency("thigh", Thigh).Value(readings)!.Value.ShouldBe(1, tolerance: 1e-9);
+    }
+
     private static RayHit Hit(float? distance, float? skin, bool opaque = true) =>
         new(new CoverageRay(Vector3.Zero, Vector3.UnitX, 0, 40), distance, distance is null ? null : "Cloth", distance is null ? null : new HitAlpha(!opaque, false, 0, null), skin);
 }

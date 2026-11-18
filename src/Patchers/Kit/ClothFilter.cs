@@ -37,13 +37,13 @@ public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, dou
         return Swinging ? hit.Swings || inGap : anyGap || inGap;
     }
 
-    /// <summary>How far along the ray the nearest cloth of the opacity asked sits, a cut-out's holes being see-through; null when it met none.</summary>
+    /// <summary>How far along the ray the nearest cloth of the opacity asked sits, a cut-out's holes and sheer cloth being see-through; null when it met none.</summary>
     /// <param name="hit">The ray's hit.</param>
     public float? Met(RayHit hit) => Opacity switch
     {
         ClothOpacity.Opaque => hit.Alpha is { Opaque: false } ? null : hit.Distance,
-        ClothOpacity.SeeThrough => hit.CutOut ?? (hit.Alpha is { Opaque: false } ? hit.Distance : null),
-        _ => hit.CutOut ?? hit.Distance,
+        ClothOpacity.SeeThrough => hit.Passed ?? (hit.Alpha is { Opaque: false } ? hit.Distance : null),
+        _ => hit.Passed ?? hit.Distance,
     };
 
     /// <summary>The share of a result's rays that met cloth that counts; null when the skeleton lacks the region's bones.</summary>

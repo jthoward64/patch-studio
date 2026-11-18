@@ -65,11 +65,11 @@ public sealed class CoverageCasterTests
     public void ACutOutSurfaceReportsTheTexturesAlphaWhereItWasHit()
     {
         var lace = Wall("Lace", 10, alpha: new ShapeAlpha(true, true, 128));
-        var faint = new PixelAlpha(2, 2, new byte[] { 200, 200, 200, 200 });
+        var solid = new PixelAlpha(2, 2, new byte[] { 255, 255, 255, 255 });
 
-        var hit = new CoverageCaster([lace], _ => faint).Cast(Forward);
+        var hit = new CoverageCaster([lace], _ => solid).Cast(Forward);
 
-        hit.Alpha.ShouldBe(new HitAlpha(true, true, 128, 200));
+        hit.Alpha.ShouldBe(new HitAlpha(true, true, 128, 255));
         hit.CutOut.ShouldBeNull();
     }
 
@@ -102,6 +102,35 @@ public sealed class CoverageCasterTests
     }
 
     [Fact]
+    public void ARayPassesSheerClothToTheSolidClothBehindItAndNotesWhereItPassed()
+    {
+        var robe = Wall("Robe", 10, alpha: new ShapeAlpha(true, false, 0));
+        var half = new PixelAlpha(2, 2, new byte[] { 128, 128, 128, 128 });
+
+        var hit = new CoverageCaster([robe, Wall("Bikini", 20)], s => s.Name == "Robe" ? half : null).Cast(Forward);
+
+        hit.Shape.ShouldBe("Bikini");
+        hit.Distance!.Value.ShouldBe(20, 0.001);
+        hit.Alpha!.Value.Opaque.ShouldBeTrue();
+        hit.Sheer!.Value.Distance.ShouldBe(10, 0.001);
+        hit.Sheer!.Value.Alpha.ShouldBe(new HitAlpha(true, false, 0, 128));
+        hit.Drawn!.Value.ShouldBe(10, 0.001);
+        hit.Passed!.Value.ShouldBe(10, 0.001);
+    }
+
+    [Fact]
+    public void SheerClothWithNothingBehindIsDrawnButNotSolid()
+    {
+        var robe = Wall("Robe", 10, alpha: new ShapeAlpha(true, false, 0));
+
+        var hit = new CoverageCaster([robe], _ => null).Cast(Forward);
+
+        hit.Blocked.ShouldBeFalse();
+        hit.Sheer!.Value.Alpha.Transparency.ShouldBe(0.5);
+        hit.Drawn!.Value.ShouldBe(10, 0.001);
+    }
+
+    [Fact]
     public void ClothWeightedToIgnoredBonesIsPassedThrough()
     {
         var otherLeg = Wall("Trousers", 10) with { Bones = ["RLeg_Thigh"], VertexBones = new ushort[] { 0, 0, 0, 0 } };
@@ -124,6 +153,15 @@ public sealed class CoverageCasterTests
         new CoverageCaster([skirt], _ => null, swings: Swings).Cast(Forward).Swings.ShouldBeTrue();
         new CoverageCaster([belt], _ => null, swings: Swings).Cast(Forward).Swings.ShouldBeFalse();
         new CoverageCaster([skirt], _ => null).Cast(Forward).Swings.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void WhetherTheFirstSurfaceDrawnSwingsIsGivenThoughItIsSheer()
+    {
+        static bool Swings(string bone) => bone == "SkirtFront1";
+        var skirt = Wall("Skirt", 10, alpha: new ShapeAlpha(true, false, 0)) with { Bones = ["NPC Pelvis", "SkirtFront1"], VertexBones = new ushort[] { 1, 1, 1, 0 } };
+
+        new CoverageCaster([skirt, Wall("Panty", 20)], _ => null, swings: Swings).Cast(Forward).Swings.ShouldBeTrue();
     }
 
     // a 20 by 20 square facing the ray, y units in front

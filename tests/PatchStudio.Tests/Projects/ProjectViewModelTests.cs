@@ -45,6 +45,20 @@ public sealed class ProjectViewModelTests
     });
 
     [Fact]
+    public Task OpeningPicksNoRecordTypeAndListsNothingUntilTheUserPicksOne() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        using var project = ProjectSetup.Open(game.Write(), kind: null);
+        await Ui.Until(() => project.Session is not null && project.Records!.Kinds.Count > 0, "the project to open").ConfigureAwait(true);
+
+        project.Records!.Kind.ShouldBeNull();
+        project.Records.Rows.ShouldBeEmpty();
+        project.Records.Kind = project.Records.Kinds.Single(k => k.Name == "Armor");
+        await Ui.Until(() => project.Records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task OpeningShowsEveryStepInOrderWithTheBarFillingThenClears() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

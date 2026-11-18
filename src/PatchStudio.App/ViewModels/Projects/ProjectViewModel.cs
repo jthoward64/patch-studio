@@ -375,8 +375,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             return;
         }
         Session = opened.Result;
-        var kinds = Session.Records.Kinds;
-        Records?.Offer(kinds, kinds.FirstOrDefault(k => k.Name == "Armor"));
+        Records?.Offer(Session.Records.Kinds);
         Refresh(Session.Replay);
     }
 

@@ -253,6 +253,7 @@ public sealed class MainWindowViewModelTests
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         var project = main.Project!;
+        ProjectSetup.PickKind(project);
         await Ui.Until(() => project.Records?.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         project.Mesh3D!.IsShown = true;
         ProjectSetup.Select(project, project.Records!.Rows.Single());

@@ -198,6 +198,9 @@
   <data name="RecordKind" xml:space="preserve">
     <value>Record type</value>
   </data>
+  <data name="RecordsPickType" xml:space="preserve">
+    <value>Pick a record type to list its records.</value>
+  </data>
   <data name="InspectorEmpty" xml:space="preserve">
     <value>Select a record to inspect it.</value>
   </data>

@@ -54,6 +54,7 @@ public sealed class ProjectReleaseTests
     {
         var previous = main.Project;
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        ProjectSetup.PickKind(main.Project!);
         await Ui.Until(() => main.Project != previous && main.Project?.Session is not null && main.Project.Records!.Rows.Count == 1, "the new project to open")
             .ConfigureAwait(true);
         ProjectSetup.Select(main.Project!, main.Project!.Records!.Rows.Single());

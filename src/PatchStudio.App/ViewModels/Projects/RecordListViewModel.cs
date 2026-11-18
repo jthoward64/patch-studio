@@ -117,12 +117,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     } = [];
 
     /// <param name="kinds">The types to choose from.</param>
-    /// <param name="initial">The type shown first.</param>
-    public void Offer(IReadOnlyList<RecordKind> kinds, RecordKind? initial)
-    {
-        Kinds = kinds;
-        Kind = initial;
-    }
+    public void Offer(IReadOnlyList<RecordKind> kinds) => Kinds = kinds;
 
     public RecordKind? Kind
     {

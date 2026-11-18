@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
@@ -14,11 +15,33 @@ namespace PatchStudio.Tests.Projects;
 internal static class ProjectSetup
 {
     /// <summary>A new project over the modlist, as the app opens one, with every built patcher, layouts in a folder of its own, and male meshes previewed first.</summary>
-    public static ProjectViewModel Open(Modlist modlist, string? layouts = null, SessionOptions? options = null) =>
-        new(null, new Project(modlist.Id, []), readOnly: false, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), BuiltPatchers.All,
+    /// <param name="modlist">The modlist.</param>
+    /// <param name="layouts">The layouts folder; a new one when null.</param>
+    /// <param name="options">How the session opens; the default when null.</param>
+    /// <param name="kind">The record type picked once the project offers its types, as a user picks one; null to pick none.</param>
+    public static ProjectViewModel Open(Modlist modlist, string? layouts = null, SessionOptions? options = null, string? kind = "Armor")
+    {
+        var project = new ProjectViewModel(
+            null, new Project(modlist.Id, []), readOnly: false, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), BuiltPatchers.All,
             options ?? SessionOptions.Default,
             new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
             () => MaleFemaleGender.Male);
+        if (kind is not null)
+        {
+            PickKind(project, kind);
+        }
+        return project;
+    }
+
+    /// <summary>Picks a record type once the project offers its types, as a user picks one, unless one is picked by then.</summary>
+    public static void PickKind(ProjectViewModel project, string kind = "Armor")
+    {
+        if (project.Records is { } records)
+        {
+            records.WhenAnyValue(r => r.Kinds).Where(k => k.Count > 0).Take(1)
+                .Subscribe(kinds => records.Kind ??= kinds.FirstOrDefault(k => k.Name == kind));
+        }
+    }
 
     /// <summary>Selects rows as the record grid does on a click, the first focused.</summary>
     public static void Select(ProjectViewModel project, params RecordRowViewModel[] rows)

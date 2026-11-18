@@ -100,6 +100,8 @@ SPDX-License-Identifier: GPL-3.0-only
                       ToolTip.Tip="{x:Static res:Strings.RecordsLackingRaceTip}" />
         <CheckBox Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" VerticalAlignment="Center" />
       </WrapPanel>
+      <TextBlock Text="{x:Static res:Strings.RecordsPickType}" Opacity="0.6"
+                 IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.IsNull}}" />
       <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Text="{Binding Status}" Opacity="0.7" />
         <ProgressBar IsIndeterminate="True" />

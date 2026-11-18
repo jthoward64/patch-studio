@@ -87,7 +87,7 @@ public sealed class ProjectSessionConcurrencyTests
                 {
                     var replay = session.Replay;
                     var records = session.Contexts(kind, Some(n));
-                    SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
+                    SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline, TestContext.Current.CancellationToken), session.Modlist, TestContext.Current.CancellationToken);
                 }),
                 Worker(stride + 12, n =>
                 {

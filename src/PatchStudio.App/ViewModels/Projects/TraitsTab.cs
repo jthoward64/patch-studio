@@ -148,7 +148,7 @@ internal sealed class TraitsTab : IDisposable
             var replay = session.Replay;
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
             return ((IReadOnlyList<FormKey>)[.. records.Select(r => r.FormKey)],
-                SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline, cancel), cancel));
+                SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline, cancel), session.Modlist, cancel));
         }, cancel).ConfigureAwait(false);
     }
 

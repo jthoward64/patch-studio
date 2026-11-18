@@ -114,7 +114,7 @@ public sealed class OutfitKeywordsCoverageTests
     }
 
     private static List<string> Suggested(ProjectSession session, FormKey armor) =>
-        [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armor)], TestContext.Current.CancellationToken).Where(s => s.Recipe.QualifiedName == Recipe).Select(s => s.Trait.QualifiedName)];
+        [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armor)], session.Modlist, TestContext.Current.CancellationToken).Where(s => s.Recipe.QualifiedName == Recipe).Select(s => s.Trait.QualifiedName)];
 
     private static FormKey Keyword(SkyrimMo2 game, string editorId)
     {

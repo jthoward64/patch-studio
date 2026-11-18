@@ -68,7 +68,7 @@ public sealed class SuggestionTests
 
         await Ui.Until(() => gated.Tab.Traits.Suggestions.Count > 0 && !gated.Tab.Traits.Working, "the kept armor's suggestions").ConfigureAwait(true);
 
-        gated.Asked.ShouldBe(["Kept"]);
+        gated.Asked.Distinct().ShouldBe(["Kept"]);
     });
 
     [Fact]

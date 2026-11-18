@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.Concurrent;
+using Mutagen.Bethesda;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -11,6 +13,68 @@ namespace PatchStudio.Core.Tests.Patching;
 
 public sealed class SuggestionStatesTests
 {
+    private static readonly TestModlist Modlist = new(GameRelease.SkyrimSE, FakeRecords.Mod);
+
+    [Fact]
+    public void FollowsOnFromWhatIsSuggestedUntilNothingNewComes()
+    {
+        var chain = Chain.Open();
+        var cuirass = FakeRecords.Armor("FollowCuirass", "Heavy Cuirass");
+        var replay = ProjectReplay.Replay([], chain.Sessions, _ => cuirass);
+
+        var states = SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, TestContext.Current.CancellationToken);
+
+        states.Select(s => (s.Trait.QualifiedName, s.Guess, s.Clash)).ShouldBe([("p:heavy", true, null), ("p:sturdy", false, null), ("p:tough", false, null)]);
+    }
+
+    [Fact]
+    public void ADismissedSuggestionTakesWhatFollowsFromItWithIt()
+    {
+        var chain = Chain.Open();
+        var cuirass = FakeRecords.Armor("DismissCuirass", "Heavy Cuirass");
+        var replay = ProjectReplay.Replay([new DismissSuggestion("p:byName", "p:heavy", [cuirass.FormKey])], chain.Sessions, _ => cuirass);
+
+        SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, TestContext.Current.CancellationToken).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AnAppliedTraitIsBuiltOnWithoutBeingSuggested()
+    {
+        var chain = Chain.Open();
+        var cuirass = FakeRecords.Armor("AppliedCuirass", "Plain Cuirass");
+        var replay = ProjectReplay.Replay([new ApplyTrait("p:heavy", [cuirass.FormKey])], chain.Sessions, _ => cuirass);
+        var effective = TraitStates.Effective(replay, [cuirass], Modlist, _ => [], TestContext.Current.CancellationToken);
+
+        var states = SuggestionStates.For(chain.Sessions, replay, effective, Modlist, TestContext.Current.CancellationToken);
+
+        states.Select(s => (s.Trait.QualifiedName, s.Guess)).ShouldBe([("p:sturdy", true), ("p:tough", false)]);
+    }
+
+    [Fact]
+    public void TraitsSuggestedFromOneExclusiveGroupAreFlaggedAndNotBuiltOn()
+    {
+        var chain = Chain.Open(clash: true);
+        var cuirass = FakeRecords.Armor("ClashCuirass", "Heavy Light Cuirass");
+        var replay = ProjectReplay.Replay([], chain.Sessions, _ => cuirass);
+
+        var states = SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, TestContext.Current.CancellationToken);
+
+        states.Select(s => (s.Trait.QualifiedName, s.Clash)).ShouldBe([("p:heavy", "p:light"), ("p:light", "p:heavy")]);
+    }
+
+    [Fact]
+    public void StopsFollowingOnAfterABoundedNumberOfPasses()
+    {
+        var record = FakeRecords.Armor("Endless", "Endless");
+        var traits = Enumerable.Range(0, 20).Select(i => new FakeTrait($"t{i}", r => [new Edit(r.FormKey, new SetName($"t{i}"))])).ToList();
+        // each name suggests the next Trait, so following on never ends by itself
+        var next = new FakeRecipe("next", r => [r.Name == "Endless" ? "p:t0" : $"p:t{int.Parse(r.Name![1..], System.Globalization.CultureInfo.InvariantCulture) + 1}"]);
+        var sessions = PatcherSessions.Open([new FakePatcher("p", [.. traits], [next])], null!);
+        var replay = ProjectReplay.Replay([], sessions, _ => record);
+
+        SuggestionStates.For(sessions, replay, [record], Modlist, TestContext.Current.CancellationToken).Count.ShouldBe(SuggestionStates.Passes);
+    }
+
     [Fact]
     public void ListsWhatIsStillSuggestedPerTrait()
     {
@@ -26,7 +90,7 @@ public sealed class SuggestionStatesTests
             sessions,
             r => r == iron.FormKey ? iron : steel);
 
-        var states = SuggestionStates.For(sessions, replay, [iron, steel], TestContext.Current.CancellationToken);
+        var states = SuggestionStates.For(sessions, replay, [iron, steel], Modlist, TestContext.Current.CancellationToken);
 
         states.Select(s => (s.Trait.QualifiedName, string.Join(',', s.Records))).ShouldBe(
         [
@@ -43,7 +107,7 @@ public sealed class SuggestionStatesTests
         var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("iron", _ => []), new FakeTrait("any", _ => [])], [new ByEditorId()])], null!);
         var replay = ProjectReplay.Replay([], sessions, f => records.Single(r => r.FormKey == f));
 
-        var states = SuggestionStates.For(sessions, replay, records, TestContext.Current.CancellationToken);
+        var states = SuggestionStates.For(sessions, replay, records, Modlist, TestContext.Current.CancellationToken);
 
         states.Select(s => (s.Trait.QualifiedName, s.Reason, string.Join(',', s.Records))).ShouldBe(
         [
@@ -76,7 +140,7 @@ public sealed class SuggestionStatesTests
         var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("tag", _ => [])], [first, second])], null!);
         var replay = ProjectReplay.Replay([], sessions, f => records.Single(r => r.FormKey == f));
 
-        Should.Throw<OperationCanceledException>(() => SuggestionStates.For(sessions, replay, records, cancel.Token));
+        Should.Throw<OperationCanceledException>(() => SuggestionStates.For(sessions, replay, records, Modlist, cancel.Token));
 
         cancelledOn.ShouldBe(["Cancel0"]);
         askedAfter.ShouldNotContain("Cancel0");
@@ -95,7 +159,7 @@ public sealed class SuggestionStatesTests
         var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("tag", _ => [])], [byName])], null!);
         var replay = ProjectReplay.Replay([], sessions, _ => record);
 
-        Should.Throw<OperationCanceledException>(() => SuggestionStates.For(sessions, replay, [record], new CancellationToken(true)));
+        Should.Throw<OperationCanceledException>(() => SuggestionStates.For(sessions, replay, [record], Modlist, new CancellationToken(true)));
 
         asked.ShouldBeEmpty();
     }
@@ -109,5 +173,27 @@ public sealed class SuggestionStatesTests
 
         public IEnumerable<Suggestion> Suggest(IRecordContext record, IReadOnlySet<string> dismissed) =>
             new[] { record.Name == "Iron Helmet" ? "p:iron" : null, "p:any" }.OfType<string>().Select(t => new Suggestion(t, record.EditorId!));
+    }
+
+    // byName guesses heavy (and light, when clashing) from the name; heavy and light add their keyword, sturdy follows from heavy's and tough from sturdy's
+    private sealed record Chain(PatcherSessions Sessions)
+    {
+        public static Chain Open(bool clash = false)
+        {
+            var (heavyKeyword, lightKeyword, sturdyKeyword) = (FakeRecords.Keyword("ChainHeavy"), FakeRecords.Keyword("ChainLight"), FakeRecords.Keyword("ChainSturdy"));
+            var group = clash ? "weight" : null;
+            ITrait[] traits =
+            [
+                new FakeTrait("heavy", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(heavyKeyword)))], group),
+                new FakeTrait("light", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(lightKeyword)))], group),
+                new FakeTrait("sturdy", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(sturdyKeyword)))]),
+                new FakeTrait("tough", _ => []),
+            ];
+            var byName = new FakeRecipe("byName", r => [.. r.Name!.Contains("Heavy", StringComparison.Ordinal) ? ["p:heavy"] : Array.Empty<string>(),
+                .. clash && r.Name.Contains("Light", StringComparison.Ordinal) ? ["p:light"] : Array.Empty<string>()]);
+            var byKeyword = new FakeRecipe("byKeyword", r => [.. r.Keywords.Contains(heavyKeyword) ? ["p:sturdy"] : Array.Empty<string>(),
+                .. r.Keywords.Contains(sturdyKeyword) ? ["p:tough"] : Array.Empty<string>()]);
+            return new Chain(PatcherSessions.Open([new FakePatcher("p", traits, [byName, byKeyword])], null!));
+        }
     }
 }

@@ -111,7 +111,7 @@ public sealed class SakrCoverageTests
     }
 
     private static List<SuggestionState> Coverage(ProjectSession session, FormKey armor) =>
-        [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armor)], TestContext.Current.CancellationToken).Where(s => s.Recipe.QualifiedName == "sakr:coverage")];
+        [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armor)], session.Modlist, TestContext.Current.CancellationToken).Where(s => s.Recipe.QualifiedName == "sakr:coverage")];
 
     private static List<string> Suggested(ProjectSession session, FormKey armor) => [.. Coverage(session, armor).Select(s => s.Trait.QualifiedName)];
 }

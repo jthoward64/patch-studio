@@ -52,17 +52,6 @@ SPDX-License-Identifier: GPL-3.0-only
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Margin" Value="4,0,0,0" />
     </Style>
-    <Style Selector="Border.chip">
-      <Setter Property="Background" Value="#22888888" />
-      <Setter Property="CornerRadius" Value="10" />
-      <Setter Property="Padding" Value="8,1,2,1" />
-      <Setter Property="Margin" Value="0,0,4,4" />
-    </Style>
-    <Style Selector="Border.chip Button">
-      <Setter Property="Padding" Value="4,0" />
-      <Setter Property="MinHeight" Value="0" />
-      <Setter Property="Background" Value="Transparent" />
-    </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="lvm:TraitFoldViewModel">
@@ -164,17 +153,14 @@ SPDX-License-Identifier: GPL-3.0-only
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:TraitRowViewModel">
-                  <Border Classes="chip" ToolTip.Tip="{Binding Tip}">
+                  <c:Chip ToolTip.Tip="{Binding Tip}" IsPartial="{Binding IsPartial}" RemoveCommand="{Binding Toggle}" GiveCommand="{Binding Toggle}"
+                          RemoveName="{Binding DisplayName, StringFormat={x:Static res:Strings.TraitRemoveNamed}}" GiveName="{Binding DisplayName, StringFormat={x:Static res:Strings.TraitGiveNamed}}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                       <t:UsageGlyph UsedOn="{Binding UsedOn}" />
                       <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
                       <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                      <Button Content="×" Command="{Binding Toggle}" IsVisible="{Binding !IsPartial}"
-                              AutomationProperties.Name="{Binding DisplayName, StringFormat={x:Static res:Strings.TraitRemoveNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
-                      <Button Content="+" Command="{Binding Toggle}" IsVisible="{Binding IsPartial}"
-                              AutomationProperties.Name="{Binding DisplayName, StringFormat={x:Static res:Strings.TraitGiveNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                     </StackPanel>
-                  </Border>
+                  </c:Chip>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -317,15 +303,9 @@ SPDX-License-Identifier: GPL-3.0-only
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:RecordSlotViewModel">
-                        <Border Classes="chip">
-                          <StackPanel Orientation="Horizontal" Spacing="2">
-                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                            <Button Content="×" Command="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Remove}"
-                                    IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat={x:Static res:Strings.SlotRemoveNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
-                            <Button Content="+" Command="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Fill}"
-                                    IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat={x:Static res:Strings.SlotGiveNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
-                          </StackPanel>
-                        </Border>
+                        <c:Chip Content="{Binding Label}" IsPartial="{Binding IsPartial}"
+                                RemoveCommand="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" RemoveParameter="{Binding Remove}" RemoveName="{Binding Label, StringFormat={x:Static res:Strings.SlotRemoveNamed}}"
+                                GiveCommand="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" GiveParameter="{Binding Fill}" GiveName="{Binding Label, StringFormat={x:Static res:Strings.SlotGiveNamed}}" />
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
@@ -351,15 +331,9 @@ SPDX-License-Identifier: GPL-3.0-only
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:RecordAttachSlotViewModel">
-                      <Border Classes="chip">
-                        <StackPanel Orientation="Horizontal" Spacing="2">
-                          <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                          <Button Content="×" Command="{Binding $parent[ItemsControl].((vm:RecordAttachSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Remove}"
-                                  IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat={x:Static res:Strings.AttachSlotRemoveNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
-                          <Button Content="+" Command="{Binding $parent[ItemsControl].((vm:RecordAttachSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Fill}"
-                                  IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat={x:Static res:Strings.AttachSlotGiveNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
-                        </StackPanel>
-                      </Border>
+                      <c:Chip Content="{Binding Label}" IsPartial="{Binding IsPartial}"
+                              RemoveCommand="{Binding $parent[ItemsControl].((vm:RecordAttachSlotsViewModel)DataContext).Change}" RemoveParameter="{Binding Remove}" RemoveName="{Binding Label, StringFormat={x:Static res:Strings.AttachSlotRemoveNamed}}"
+                              GiveCommand="{Binding $parent[ItemsControl].((vm:RecordAttachSlotsViewModel)DataContext).Change}" GiveParameter="{Binding Fill}" GiveName="{Binding Label, StringFormat={x:Static res:Strings.AttachSlotGiveNamed}}" />
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>

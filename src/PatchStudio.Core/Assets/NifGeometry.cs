@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Numerics;
+using System.Runtime.InteropServices;
 using NiflySharp;
 using NiflySharp.Blocks;
+using NiflySharp.Structs;
 
 namespace PatchStudio.Core.Assets;
 
@@ -36,10 +38,10 @@ public static class NifGeometry
             var toGlobal = shape.IsSkinned ? SkinPlacement.ToGlobal(file, shape, skeleton?.Invoke(bones)) : NodeChain(file, shape);
             parts.Add(new MeshPart(
                 shape.Name?.String ?? "",
-                positions.SelectMany(p => Components(toGlobal.Apply(p))).ToArray(),
-                normals is { Count: > 0 } && normals.Count == positions.Count ? normals.SelectMany(n => Components(toGlobal.Turn(n))).ToArray() : [],
-                uvs is { Count: > 0 } && uvs.Count == positions.Count ? uvs.SelectMany(t => new[] { t.U, t.V }).ToArray() : [],
-                triangles.SelectMany(t => new uint[] { t.V1, t.V2, t.V3 }).ToArray(),
+                Flat(positions, toGlobal.Apply),
+                normals is { Count: > 0 } && normals.Count == positions.Count ? Flat(normals, toGlobal.Turn) : [],
+                uvs is { Count: > 0 } && uvs.Count == positions.Count ? Flat(uvs) : [],
+                Flat(triangles),
                 NifShapes.Describe(file, shape))
             {
                 Bones = bones,
@@ -60,5 +62,37 @@ public static class NifGeometry
         return toGlobal;
     }
 
-    private static float[] Components(Vector3 v) => [v.X, v.Y, v.Z];
+    private static float[] Flat(List<Vector3> list, Func<Vector3, Vector3> place)
+    {
+        var vectors = CollectionsMarshal.AsSpan(list);
+        var flat = new float[vectors.Length * 3];
+        for (var i = 0; i < vectors.Length; i++)
+        {
+            var v = place(vectors[i]);
+            (flat[i * 3], flat[(i * 3) + 1], flat[(i * 3) + 2]) = (v.X, v.Y, v.Z);
+        }
+        return flat;
+    }
+
+    private static float[] Flat(List<TexCoord> list)
+    {
+        var uvs = CollectionsMarshal.AsSpan(list);
+        var flat = new float[uvs.Length * 2];
+        for (var i = 0; i < uvs.Length; i++)
+        {
+            (flat[i * 2], flat[(i * 2) + 1]) = (uvs[i].U, uvs[i].V);
+        }
+        return flat;
+    }
+
+    private static uint[] Flat(List<Triangle> list)
+    {
+        var triangles = CollectionsMarshal.AsSpan(list);
+        var flat = new uint[triangles.Length * 3];
+        for (var i = 0; i < triangles.Length; i++)
+        {
+            (flat[i * 3], flat[(i * 3) + 1], flat[(i * 3) + 2]) = (triangles[i].V1, triangles[i].V2, triangles[i].V3);
+        }
+        return flat;
+    }
 }

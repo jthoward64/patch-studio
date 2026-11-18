@@ -12,7 +12,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <TextBlock DockPanel.Dock="Top" Classes="warning" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
     <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
     <DataGrid Name="Rows" ItemsSource="{Binding Rows}" SelectionMode="Extended" IsReadOnly="True" CanUserResizeColumns="True"
-              SelectionChanged="SelectionChanged" DoubleTapped="RowDoubleTapped">
+              SelectionChanged="SelectionChanged" DoubleTapped="RowDoubleTapped" CellPointerPressed="CellPressed" ContextRequested="MenuRequested">
       <!-- on the grid, not each row, so its commands bind to the panel rather than a row -->
       <DataGrid.ContextFlyout>
         <MenuFlyout>

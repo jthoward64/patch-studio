@@ -30,11 +30,11 @@ internal sealed class ReferencesViewModel : ReactiveObject
         Func<IReadOnlyList<IndexedReference>, Task<IReadOnlyList<LinkChoice>>> bases, Action<IReadOnlyList<IndexedReference>> keep)
     {
         (_read, _change, _bases) = (read, change, bases);
-        var picked = this.WhenAnyValue(r => r.SelectedRows).Select(rows => rows.Count > 0);
+        var picked = this.WhenAnyValue(r => r.SelectedRows, r => r.MenuRow, (_, _) => ActedOn.Count > 0);
         Disable = ReactiveCommand.CreateFromTask(() => SetDisabledAsync(true), picked);
         Enable = ReactiveCommand.CreateFromTask(() => SetDisabledAsync(false), picked);
         Swap = ReactiveCommand.CreateFromTask(SwapAsync, picked);
-        Open = ReactiveCommand.Create(() => keep([.. SelectedRows.Select(r => r.Reference)]), picked);
+        Open = ReactiveCommand.Create(() => keep([.. ActedOn.Select(r => r.Reference)]), picked);
         Observable.Merge(Disable.ThrownExceptions, Enable.ThrownExceptions, Swap.ThrownExceptions).Subscribe(e => Message = e.Message);
     }
 
@@ -64,6 +64,16 @@ internal sealed class ReferencesViewModel : ReactiveObject
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
+
+    /// <summary>The row a menu was opened on, which right-clicking does not select; null for the selection.</summary>
+    public ReferenceRowViewModel? MenuRow
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The selection when the menu row is in it or there is none, else the menu row alone.</summary>
+    public IReadOnlyList<ReferenceRowViewModel> ActedOn => MenuRow is not { } row || SelectedRows.Contains(row) ? SelectedRows : [row];
 
     /// <summary>What the panel is doing or why it is empty; null while it lists references.</summary>
     public string? Status
@@ -109,15 +119,15 @@ internal sealed class ReferencesViewModel : ReactiveObject
         {
             return;
         }
-        (Rows, SelectedRows, Status) = (rows, [], rows.Count == 0 ? Strings.ReferencesNone : null);
+        (Rows, SelectedRows, MenuRow, Status) = (rows, [], null, rows.Count == 0 ? Strings.ReferencesNone : null);
     }
 
     private async Task SetDisabledAsync(bool disabled) =>
-        Report(await _change([.. SelectedRows.Select(r => r.Reference)], (r, p, w) => ManualEdits.SetRecordFlag(r, p, RecordFlagKind.InitiallyDisabled, disabled, w)).ConfigureAwait(true));
+        Report(await _change([.. ActedOn.Select(r => r.Reference)], (r, p, w) => ManualEdits.SetRecordFlag(r, p, RecordFlagKind.InitiallyDisabled, disabled, w)).ConfigureAwait(true));
 
     private async Task SwapAsync()
     {
-        var references = SelectedRows.Select(r => r.Reference).ToList();
+        var references = ActedOn.Select(r => r.Reference).ToList();
         var pick = new PickRecordViewModel(Strings.ReferencesSwapTitle, await _bases(references).ConfigureAwait(true));
         if (!await AskBase.Handle(pick).ConfigureAwait(true) || pick.Picked?.Form is not { } form)
         {

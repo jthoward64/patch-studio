@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
@@ -58,7 +59,8 @@ public sealed class SkyrimMo2 : IDisposable
         foreach (var mod in _plugins)
         {
             Tree.Dir($"MO2/mods/{mod.ModKey.Name}");
-            mod.WriteToBinary(Tree.Path($"MO2/mods/{mod.ModKey.Name}/{mod.ModKey.FileName}"));
+            // a framework's keywords can sit below 0x800 as real plugins' do, though nothing here makes the plugin need a master
+            mod.WriteToBinary(Tree.Path($"MO2/mods/{mod.ModKey.Name}/{mod.ModKey.FileName}"), new BinaryWriteParameters { LowerRangeDisallowedHandler = new NoCheckIfLowerRangeDisallowed() });
         }
         Tree.File("MO2/profiles/P/plugins.txt", string.Concat(_plugins.Select(m => $"*{m.ModKey.FileName}\n")));
         return Modlist.Discovered("Test", new Mo2Profile(ini, "P"));

@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Text.Json;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
@@ -97,7 +96,7 @@ public sealed class OutfitKeywordsCoverageTests
     // the vendored Skyrim outfits on that body and the 3BA skeleton, with the frameworks' keyword plugins
     private static Worn Outfits(SkyrimMo2 game, string body)
     {
-        Frameworks(game, "ANDD Female", "ANDD Male", "SLA");
+        OutfitFrameworks.Load(game, "ANDD Female", "ANDD Male", "SLA");
         var race = SkyrimWearers.Race(game, body, "3ba");
         var mod = game.Mod("Outfits");
         return new Worn(
@@ -120,30 +119,5 @@ public sealed class OutfitKeywordsCoverageTests
     {
         using var plugin = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("MO2/mods/Advanced Nudity Detection/Advanced Nudity Detection.esp"), SkyrimRelease.SkyrimSE);
         return plugin.Keywords.Single(k => k.EditorID == editorId).FormKey;
-    }
-
-    // each keyword group's plugin, with the keywords at the IDs Outfit Keyword Tagger's catalogue gives them
-    private static void Frameworks(SkyrimMo2 game, params string[] groups)
-    {
-        using var stream = BuiltPatchers.Get("outfit").GetType().Assembly.GetManifestResourceStream("Keywords.json")!;
-        using var catalog = JsonDocument.Parse(stream);
-        var plugins = new Dictionary<string, SkyrimMod>(StringComparer.OrdinalIgnoreCase);
-        foreach (var group in catalog.RootElement.GetProperty("groups").EnumerateArray().Where(g => groups.Contains(g.GetProperty("name_en").GetString())))
-        {
-            foreach (var keyword in group.GetProperty("keywords").EnumerateArray())
-            {
-                var file = keyword.TryGetProperty("plugin", out var own) ? own.GetString()! : group.GetProperty("plugin").GetString()!;
-                if (!plugins.TryGetValue(file, out var plugin))
-                {
-                    plugins[file] = plugin = game.Plugin(ModKey.FromFileName(file));
-                }
-                // groups share some keywords
-                var key = new FormKey(plugin.ModKey, Convert.ToUInt32(keyword.GetProperty("formID").GetString(), 16));
-                if (!plugin.Keywords.ContainsKey(key))
-                {
-                    plugin.Keywords.Add(new Keyword(key, SkyrimRelease.SkyrimSE) { EditorID = keyword.GetProperty("editorID").GetString() });
-                }
-            }
-        }
     }
 }

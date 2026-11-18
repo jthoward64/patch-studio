@@ -28,4 +28,7 @@ public static class ChangeParts
         DistributeItem or AddToFormList or FrameworkAction => null,
         _ => throw new ArgumentOutOfRangeException(nameof(change), change, null),
     };
+
+    /// <summary>Whether the change decides the part <see cref="Of"/> names by this kind and key.</summary>
+    public static bool Decides(Change change, string kind, object? key) => Of(change) is { } part && part.Equals((kind, key));
 }

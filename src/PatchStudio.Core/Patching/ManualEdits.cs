@@ -101,7 +101,7 @@ public static class ManualEdits
 
     /// <summary>Sets a link on the records in place of their manual one; a null form empties it.</summary>
     public static ManualEditStep SetLink(IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordLink link, FormKey? value, IReadOnlyList<IWriter> writers) =>
-        Replace(records, replay, e => e.Change is SetLink set && set.Link == link, r => new Edit(r.FormKey, new SetLink(link, value)), writers);
+        Replace(records, replay, e => ChangeParts.Decides(e.Change, "link", link), r => new Edit(r.FormKey, new SetLink(link, value)), writers);
 
     /// <summary>
     /// Takes a Fallout 4 object mod property off the records carrying it and gives them another in its place, both or neither for each record.
@@ -112,7 +112,7 @@ public static class ManualEdits
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
         static bool Touches(Edit e, ObjectModProperty? property) =>
-            property is not null && ((e.Change is AddObjectModProperty a && a.Property == property) || (e.Change is RemoveObjectModProperty r && r.Property == property));
+            property is not null && ChangeParts.Decides(e.Change, "property", property);
         var actions = new List<ProjectAction>();
         List<FormKey> skipped = [];
         foreach (var record in records.Where(r => r.ObjectModProperties is not null && (added is null || ObjectModPropertyIds.Id(r.RecordType, added.Name) is not null)))
@@ -143,14 +143,14 @@ public static class ManualEdits
 
     /// <summary>Takes back the records' manual Edits of a link.</summary>
     public static ManualEditStep TakeBackLink(IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordLink link, IReadOnlyList<IWriter> writers) =>
-        Replace(records, replay, e => e.Change is SetLink set && set.Link == link, _ => null, writers);
+        Replace(records, replay, e => ChangeParts.Decides(e.Change, "link", link), _ => null, writers);
 
     /// <summary>Turns a flag on or off on the records, in place of their manual change to it; records without the flag are left out.</summary>
     public static ManualEditStep SetRecordFlag(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordFlagKind flag, bool on, IReadOnlyList<IWriter> writers)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
-        bool Same(Edit e) => e.Change is SetRecordFlag set && set.Flag == flag;
+        bool Same(Edit e) => ChangeParts.Decides(e.Change, "flag", flag);
         // an Edit only where the record would otherwise not be as asked
         Edit? Make(IRecordContext record) =>
             EffectiveRecord.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit)).Flags.GetValueOrDefault(flag, record.Flag(flag)!.Value) == on
@@ -163,7 +163,7 @@ public static class ManualEdits
     public static ManualEditStep SetSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, int slot, bool held, IReadOnlyList<IWriter> writers)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
-        bool Same(Edit e) => (e.Change is AddBipedSlot a && a.Slot == slot) || (e.Change is RemoveBipedSlot r && r.Slot == slot);
+        bool Same(Edit e) => ChangeParts.Decides(e.Change, "slot", slot);
         // an Edit only where the record would otherwise not be as asked
         Edit? Make(IRecordContext record) =>
             EffectiveRecord.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit)).BipedSlots!.Contains(slot) == held
@@ -176,7 +176,7 @@ public static class ManualEdits
     public static ManualEditStep SetAttachParentSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, FormKey slot, bool held, IReadOnlyList<IWriter> writers)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target);
-        bool Same(Edit e) => (e.Change is AddAttachParentSlot a && a.Slot == slot) || (e.Change is RemoveAttachParentSlot r && r.Slot == slot);
+        bool Same(Edit e) => ChangeParts.Decides(e.Change, "attach", slot);
         // an Edit only where the record would otherwise not be as asked
         Edit? Make(IRecordContext record) =>
             EffectiveRecord.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit)).AttachParentSlots!.Contains(slot) == held

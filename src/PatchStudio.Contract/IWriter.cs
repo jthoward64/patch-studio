@@ -21,6 +21,9 @@ public interface IWriter
     /// <summary>Whether the format can express the Edit on that record.</summary>
     bool CanExpress(Edit edit, IRecordContext target);
 
+    /// <summary>Whether the format can write the rule as one, so the framework finds the records in game.</summary>
+    bool CanExpress(WrittenRule rule) => false;
+
     /// <summary>Writes the Edits into the output folder.</summary>
     WriteResult Write(WriteRequest request);
 }
@@ -32,9 +35,24 @@ public interface IWriter
 /// <param name="Name">Base name for the files written, such as the plugin's.</param>
 /// <param name="Group">The group of every Edit, as <see cref="TraitInfo.Group"/> names them; null when the Edits span groups.</param>
 /// <param name="Plugin">The plugin defining every record the Edits target; null when they span plugins.</param>
+/// <param name="Rules">Rules to write as rules, only those the writer said it can write; with them the Edits may be empty.</param>
 public sealed record WriteRequest(
     IReadOnlyList<Edit> Edits, IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, IRecordContext> Records,
-    IModlistContext Modlist, string OutputDirectory, string Name, string? Group = null, Mutagen.Bethesda.Plugins.ModKey? Plugin = null);
+    IModlistContext Modlist, string OutputDirectory, string Name, string? Group = null, Mutagen.Bethesda.Plugins.ModKey? Plugin = null,
+    IReadOnlyList<WrittenRule>? Rules = null);
+
+/// <summary>A rule of the project's own to write as a rule: the changes for every record of the type the filter matches in game.</summary>
+/// <param name="Filter">Which records, as the game leaves them once plugins load.</param>
+/// <param name="RecordType">The one record type it is limited to, as <see cref="IRecordContext.RecordType"/> names it.</param>
+/// <param name="Changes">What it does to each, the same on all.</param>
+public sealed record WrittenRule(Rules.RuleFilter Filter, string RecordType, IReadOnlyList<Change> Changes)
+{
+    /// <inheritdoc/>
+    public bool Equals(WrittenRule? other) => other is not null && Filter.Equals(other.Filter) && RecordType == other.RecordType && Changes.SequenceEqual(other.Changes);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Filter, RecordType, Changes.Count);
+}
 
 /// <param name="Files">Paths written, relative to the output folder.</param>
 /// <param name="Problems">Edits not written and why.</param>

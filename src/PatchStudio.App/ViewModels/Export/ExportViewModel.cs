@@ -271,18 +271,20 @@ internal sealed class ExportViewModel : ReactiveObject
     private static PlanSummary Summarize(ProjectSession session, ExportFormat format)
     {
         var plan = session.Plan(format);
-        if (plan.Assignments.Count == 0 && plan.Unexpressed.Count == 0 && plan.NotExported.Count == 0)
+        if (plan.Assignments.Count == 0 && plan.Rules.Count == 0 && plan.Unexpressed.Count == 0 && plan.NotExported.Count == 0)
         {
             return new PlanSummary([Strings.ExportNothing], false, []);
         }
         string[] lines =
         [
             .. plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, a.Writer.Info.DisplayName, a.Edits.Count)),
+            .. plan.Rules.GroupBy(r => r.Writer).Select(g => Formats.Format(Formats.ExportPlanRules, g.Key.Info.DisplayName, g.Count())),
+            .. plan.Notes.Count > 0 ? [Formats.Format(Formats.ExportPlanNotes, plan.Notes.Count)] : Array.Empty<string>(),
             .. plan.NotExported.Count > 0 ? [Formats.Format(Formats.ExportNotExportedCount, plan.NotExported.Count)] : Array.Empty<string>(),
             .. plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, plan.Unexpressed.Count)] : Array.Empty<string>(),
         ];
         var missing = plan.MissingMasters(session.Modlist);
-        return new PlanSummary(lines, plan.Assignments.Count > 0, plan.Choices,
+        return new PlanSummary(lines, plan.Assignments.Count > 0 || plan.Rules.Count > 0, plan.Choices,
             missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, string.Join(", ", missing.Select(m => m.FileName.String))) : null);
     }
 

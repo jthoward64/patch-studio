@@ -16,7 +16,8 @@ internal sealed record ReplayStep(Rule Rule, RecordMatch? Match, SessionRecipe? 
 /// <param name="Edits">The record's Edits in the order they apply.</param>
 /// <param name="Traits">The Traits in force on it, each with the Recipe that applied it.</param>
 /// <param name="Suppressed">The Traits Recipes no longer suggest for it.</param>
-internal sealed record RecordReplayResult(IReadOnlyList<AppliedEdit> Edits, IReadOnlyDictionary<string, string?> Traits, IReadOnlySet<string> Suppressed);
+/// <param name="Filtered">The positions of the steps with a filter that matched it.</param>
+internal sealed record RecordReplayResult(IReadOnlyList<AppliedEdit> Edits, IReadOnlyDictionary<string, string?> Traits, IReadOnlySet<string> Suppressed, IReadOnlyList<int> Filtered);
 
 /// <summary>Runs the steps that may apply to one record in order, each filter seeing the record as the steps before it leave it.</summary>
 internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessions, IModlistContext modlist, ICollection<string> problems)
@@ -25,6 +26,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
     // a Trait whose patcher is not installed stays in force by name, expanding to nothing
     private readonly List<(string Name, SessionTrait? Trait, string? Recipe, Rule Rule, int Position)> _traits = [];
     private readonly HashSet<string> _suppressed = [with(StringComparer.Ordinal)];
+    private readonly List<int> _filtered = [];
 
     // the record as the steps so far leave it, built when a filter first needs it and again after the Traits in force change
     private EffectiveContext? _view;
@@ -36,9 +38,13 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
         foreach (var position in indices)
         {
             var step = steps[position];
-            if (step.Match is { } match && match(View()) != true)
+            if (step.Match is { } match)
             {
-                continue;
+                if (match(View()) != true)
+                {
+                    continue;
+                }
+                _filtered.Add(position);
             }
             if (step.Recipe is { } recipe)
             {
@@ -59,7 +65,8 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
         return new RecordReplayResult(
             Edits(),
             _traits.ToDictionary(t => t.Name, t => t.Recipe, StringComparer.Ordinal),
-            _suppressed);
+            _suppressed,
+            _filtered);
     }
 
     private void Apply(Change change, Rule rule, int position)

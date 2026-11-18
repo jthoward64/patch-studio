@@ -62,6 +62,7 @@ public static class ProjectReplay
         var edits = new List<AppliedEdit>();
         var traits = new Dictionary<FormKey, IReadOnlyDictionary<string, string?>>();
         var dismissed = new Dictionary<FormKey, IReadOnlySet<string>>();
+        var matched = new Dictionary<Rule, List<FormKey>>();
         foreach (var (key, (record, indices)) in candidates)
         {
             var result = new RecordReplay(record, sessions, modlist!, problems).Run(compiled, indices);
@@ -70,12 +71,23 @@ public static class ProjectReplay
             {
                 traits[key] = result.Traits;
             }
+            foreach (var position in result.Filtered)
+            {
+                if (!matched.TryGetValue(compiled[position].Rule, out var those))
+                {
+                    matched[compiled[position].Rule] = those = [];
+                }
+                those.Add(key);
+            }
             if (result.Suppressed.Count > 0)
             {
                 dismissed[key] = result.Suppressed;
             }
         }
-        return new ReplayResult(edits, traits, [.. problems.Distinct(StringComparer.Ordinal)], dismissed, flags);
+        return new ReplayResult(edits, traits, [.. problems.Distinct(StringComparer.Ordinal)], dismissed, flags)
+        {
+            Matched = matched.ToDictionary(m => m.Key, m => (IReadOnlyList<FormKey>)m.Value),
+        };
     }
 
     /// <summary>The project's own rules in order, as its actions leave them; Recipes applied to records are left out.</summary>

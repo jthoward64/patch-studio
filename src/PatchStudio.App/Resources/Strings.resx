@@ -306,6 +306,12 @@
   <data name="ExportPlanWriter" xml:space="preserve">
     <value>{0}: {1} Edits</value>
   </data>
+  <data name="ExportPlanRules" xml:space="preserve">
+    <value>{0}: {1} rules, finding their records in game</value>
+  </data>
+  <data name="ExportPlanNotes" xml:space="preserve">
+    <value>{0} rules written record by record; the preview says why</value>
+  </data>
   <data name="ExportUnexpressed" xml:space="preserve">
     <value>{0} Edits the chosen formats cannot write are left out</value>
   </data>

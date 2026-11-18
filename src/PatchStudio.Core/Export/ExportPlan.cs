@@ -27,6 +27,12 @@ public sealed record FormatChoice(EditType Type, IReadOnlyList<IWriter> Writers,
 public sealed record ExportPlan(
     IReadOnlyList<WriterAssignment> Assignments, IReadOnlyList<AppliedEdit> Unexpressed, IReadOnlyList<AppliedEdit> NotExported, IReadOnlyList<FormatChoice> Choices)
 {
+    /// <summary>The project's rules written as rules, their Edits no longer in <see cref="Assignments"/>.</summary>
+    public IReadOnlyList<RuleAssignment> Rules { get; init; } = [];
+
+    /// <summary>Why each of the project's filtered rules not in <see cref="Rules"/> is written record by record.</summary>
+    public IReadOnlyList<string> Notes { get; init; } = [];
+
     /// <summary>Plugins the load order lacks that a plugin written from the plan needs as masters, for keywords of mods not installed.</summary>
     /// <remarks>Config files name such keywords harmlessly; a plugin missing a master does not load at all.</remarks>
     public IReadOnlyList<ModKey> MissingMasters(IModlistContext modlist) =>

@@ -350,7 +350,8 @@ public sealed class ProjectSession
     }
 
     public ExportPlan Plan(ExportFormat format) =>
-        ExportPlan.Make(Replay.Edits, WritersFor(format), KnownRecords(), format == ExportFormat.PatcherConfig ? Formats : null);
+        RuleExports.Lift(
+            ExportPlan.Make(Replay.Edits, WritersFor(format), KnownRecords(), format == ExportFormat.PatcherConfig ? Formats : null), Replay.Matched, RecordsOf, Modlist);
 
     /// <summary>What an export would change that runtime frameworks change back in game.</summary>
     /// <param name="format">What to write.</param>

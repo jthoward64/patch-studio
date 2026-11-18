@@ -47,6 +47,12 @@ internal sealed class Fallout4RecordReader : IRecordReader
 
     public string? Type(IMajorRecordGetter record) => record is IWeaponGetter weapon ? ItemTypes.Name(weapon.AnimationType) : null;
 
+    public IReadOnlyList<FormKey> Addons(IMajorRecordGetter record) =>
+        record is IArmorGetter armor ? [.. armor.Armatures.Select(a => a.ArmorAddon.FormKey)] : [];
+
+    public IReadOnlySet<FormKey> Races(IMajorRecordGetter record) =>
+        record is IArmorAddonGetter addon ? addon.AdditionalRaces.Select(r => r.FormKey).Append(addon.Race.FormKey).Where(r => !r.IsNull).ToHashSet() : [];
+
     public string? Meshes(IMajorRecordGetter record) => record switch
     {
         IArmorGetter a => a.Armatures.Count == 0 ? null : string.Join(',', a.Armatures.Select(m => m.ArmorAddon.FormKey.ToString()).Order(StringComparer.Ordinal)),

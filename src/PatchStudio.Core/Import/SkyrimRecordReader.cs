@@ -56,6 +56,12 @@ internal sealed class SkyrimRecordReader : IRecordReader
         _ => null,
     };
 
+    public IReadOnlyList<FormKey> Addons(IMajorRecordGetter record) =>
+        record is IArmorGetter armor ? [.. armor.Armature.Select(a => a.FormKey)] : [];
+
+    public IReadOnlySet<FormKey> Races(IMajorRecordGetter record) =>
+        record is IArmorAddonGetter addon ? addon.AdditionalRaces.Select(r => r.FormKey).Append(addon.Race.FormKey).Where(r => !r.IsNull).ToHashSet() : [];
+
     public string? Meshes(IMajorRecordGetter record) => record switch
     {
         IArmorGetter a => a.Armature.Count == 0 ? null : string.Join(',', a.Armature.Select(l => l.FormKey.ToString()).Order(StringComparer.Ordinal)),

@@ -22,6 +22,12 @@ internal interface IRecordReader
     /// <summary>An armor's or weapon's type, as <see cref="Records.ItemTypes"/> names it; null for other records.</summary>
     string? Type(IMajorRecordGetter record);
 
+    /// <summary>An armor's addons; empty for other records.</summary>
+    IReadOnlyList<FormKey> Addons(IMajorRecordGetter record);
+
+    /// <summary>The races an armor addon is built for, its additional races included; empty for other records.</summary>
+    IReadOnlySet<FormKey> Races(IMajorRecordGetter record);
+
     /// <summary>What the record is built from: an armor's addons, another item's model; null when it has none.</summary>
     string? Meshes(IMajorRecordGetter record);
 }

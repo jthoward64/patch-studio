@@ -273,6 +273,47 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void ANewLocationIsCreatedNamedUnderItsParentWithTheCellsInItAndExportsSoAsOneUndoStep()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        var hold = master.Locations.AddNew("Hold");
+        var inn = new Cell(master) { EditorID = "Inn", Flags = Cell.Flag.IsInteriorCell };
+        master.Cells.Records.Add(new CellBlock
+        {
+            BlockNumber = 0,
+            GroupType = GroupTypeEnum.InteriorCellBlock,
+            SubBlocks = [new CellSubBlock { BlockNumber = 0, GroupType = GroupTypeEnum.InteriorCellSubBlock, Cells = [inn] }],
+        });
+        var session = Open(tree, master, new FakePatcher("t", []));
+        var cellKind = session.Records.Kinds.Single(k => k.Name == "Cell");
+        var cells = session.Contexts(cellKind, session.Catalog(cellKind).Records);
+
+        var step = NewLocations.Plan(session.Project.Actions, "PS_Inn", "The Inn", hold.FormKey, cells, session.Replay, session.Writers);
+        session.Do(step.Actions).Problems.ShouldBeEmpty();
+
+        step.Skipped.ShouldBe(0);
+        var created = ProjectRecords.Next([]);
+        session.Replay.Edits.Select(e => e.Edit).ShouldBe(
+        [
+            new Edit(created, new SetName("The Inn")),
+            new Edit(created, new SetLink(RecordLink.ParentLocation, hold.FormKey)),
+            new Edit(inn.FormKey, new SetLink(RecordLink.Location, created)),
+        ], ignoreOrder: true);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        result.Problems.ShouldBeEmpty();
+        using (var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE))
+        {
+            var location = patch.Locations.ShouldHaveSingleItem();
+            (location.EditorID, location.Name?.String, location.ParentLocation.FormKey).ShouldBe(("PS_Inn", "The Inn", hold.FormKey));
+            patch.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem().Location.FormKey.ShouldBe(location.FormKey);
+        }
+        session.Undo().Edits.ShouldBeEmpty();
+        session.Catalog(session.Records.Kinds.Single(k => k.Name == "Location")).Records.Select(r => r.FormKey).ShouldBe([hold.FormKey]);
+    }
+
+    [Fact]
     public void AnExportedPluginCreatesTheProjectsRecordsWithItsOwnFormKeysAndLinksToThem()
     {
         using var tree = new TempTree();

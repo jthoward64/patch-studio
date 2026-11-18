@@ -79,14 +79,8 @@ internal sealed class RecordLinkViewModel : ReactiveObject
         Applies = values is not null;
         Mixed = values is { Count: > 1 };
         var known = Choices.Where(c => c.Form is not null).ToDictionary(c => c.Form!.Value);
-        CollectionSync.To(Choices, [None, .. targets.Select(t => known.GetValueOrDefault(t.FormKey) is { } same && same.Label == Of(t) ? same : new LinkChoice(t.FormKey, Of(t))).OrderBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)]);
+        CollectionSync.To(Choices, [None, .. targets.Select(t => known.GetValueOrDefault(t.FormKey) is { } same && same.Label == LinkChoice.Of(t) ? same : new LinkChoice(t.FormKey, LinkChoice.Of(t))).OrderBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)]);
         _selected = values is { Count: 1 } ? Choices.FirstOrDefault(c => c.Form == values.Single()) : null;
         this.RaisePropertyChanged(nameof(Selected));
     }
-
-    private static string Of(RecordSummary record) => record switch
-    {
-        { Name: { } name, EditorId: { } editorId } => $"{name} ({editorId})",
-        _ => record.Name ?? record.EditorId ?? record.FormKey.ToString(),
-    };
 }

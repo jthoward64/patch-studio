@@ -24,6 +24,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly BehaviorSubject<int> _marks = new(0);
     private readonly Subject<Unit> _slotRequests = new();
     private readonly Subject<Unit> _stackRequests = new();
+    private readonly Subject<Unit> _reloads = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, string?> _changes = _ => null;
     private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
@@ -59,6 +60,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _slotNames = slotNames;
         _act = act;
         KeepTraits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
+        NewLocation = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         _readOutfits = outfits;
         FlagChoices = [.. Enum.GetValues<FlagKind>().Where(f => f != FlagKind.None).Append(FlagKind.None).Select(f => new FlagChoice(f))];
         var flags = FlagChoices.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
@@ -89,6 +91,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .Bind(out _visibleRows)
             .Subscribe(_ => Summary = Formats.Format(Formats.RecordsSummary, _visibleRows.Count)));
         var loads = this.WhenAnyValue(l => l.Kind)
+            .Merge(_reloads.Select(_ => Kind))
             .Where(k => k is not null)
             .Do(k => (Status, Error, Unreadable) = (Formats.Format(Formats.Reading, k!.Name), null, null))
             .Select(k => Observable.FromAsync(() => read(k!))
@@ -131,8 +134,16 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             this.RaisePropertyChanged(nameof(ShowsSlots));
             this.RaisePropertyChanged(nameof(ShowsTypes));
             this.RaisePropertyChanged(nameof(ShowsRaces));
+            this.RaisePropertyChanged(nameof(ShowsCells));
         }
     }
+
+    /// <summary>Whether the records are cells, which a new location can be made for.</summary>
+    public bool ShowsCells => Kind?.Name == "Cell";
+
+    /// <summary>Reads the shown type's records again, as when the project creates or takes away records.</summary>
+    /// <remarks>The rows are replaced, so the selection is lost.</remarks>
+    public void Reload() => _reloads.OnNext(Unit.Default);
 
     /// <summary>Whether the type's records are built for races.</summary>
     public bool ShowsRaces => Kind?.Raced ?? false;
@@ -313,6 +324,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Asks for the Traits of the rows a row is acted on with, in a tab of their own.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> KeepTraits { get; }
 
+    /// <summary>Asks for a new location for the cells acted on.</summary>
+    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> NewLocation { get; }
+
     /// <returns>A field of each row, a line each in list order; rows without it are left out.</returns>
     public string Lines(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, string?> field)
     {
@@ -360,6 +374,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _marks.Dispose();
         _slotRequests.Dispose();
         _stackRequests.Dispose();
+        _reloads.Dispose();
     }
 
     // a type without slots is never narrowed by them

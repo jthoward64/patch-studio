@@ -10,6 +10,7 @@ using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core;
 using PatchStudio.Core.Assets;
@@ -69,7 +70,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Act = ReactiveCommand.CreateFromTask<IReadOnlyList<ProjectAction>>(step => ChangeAsync(s => s.Do(step)), canAct);
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Undo()), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canAct, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Redo()), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canAct, (r, a) => r && a));
-        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions).Subscribe(e => ShowProblems([e.Message])));
+        NewLocation = ReactiveCommand.CreateFromTask(() => CreateLocationAsync([]), canAct);
+        NewLocationFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(CreateLocationAsync, canAct);
+        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, NewLocation.ThrownExceptions, NewLocationFor.ThrownExceptions)
+            .Subscribe(e => ShowProblems([e.Message])));
 
         if (modlist?.Source.ReadGame() is { } game)
         {
@@ -101,6 +105,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                 _kept.Add(new TraitsTab(title, _session, _changed.Select(_ => target).StartWith(target), Act, icons, ShowProblems));
             }));
             _subscriptions.Add(_changed.Subscribe(_ => Records.RefreshSlots()));
+            _subscriptions.Add(Records.NewLocation.Subscribe(rows => NewLocationFor.Execute(rows).Subscribe(_ => { }, _ => { })));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
                 .Where(row => row is not null && Records.Kind is not null)
@@ -253,6 +258,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 
     public ReactiveCommand<Unit, Unit> Undo { get; }
 
+    /// <summary>Asks for a location of the project's own and creates it.</summary>
+    public ReactiveCommand<Unit, Unit> NewLocation { get; }
+
+    /// <summary>Asks for a location of the project's own and creates it with the cells in it.</summary>
+    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> NewLocationFor { get; }
+
+    /// <summary>Asks the user what a new location is called and where it sits: true to create it.</summary>
+    public Interaction<NewLocationViewModel, bool> AskNewLocation { get; } = new();
+
     public ReactiveCommand<Unit, Unit> Redo { get; }
 
     /// <summary>The record list; null when the modlist cannot be read.</summary>
@@ -333,13 +347,40 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             return;
         }
         var session = Session!;
+        var created = Created(session);
         var replay = await Task.Run(() => change(session)).ConfigureAwait(true);
         if (_disposed)
         {
             return;
         }
         Refresh(replay);
+        if (!created.SetEquals(Created(session)))
+        {
+            Records?.Reload();
+        }
         _changed.OnNext(Unit.Default);
+    }
+
+    private static HashSet<FormKey> Created(ProjectSession session) => [.. ProjectRecords.Created(session.Project.Actions).Select(c => c.Record)];
+
+    private async Task CreateLocationAsync(IReadOnlyList<RecordRowViewModel> cells)
+    {
+        var session = Session!;
+        var kind = Records?.Kind;
+        var locations = session.Records.Kinds.Single(k => k.Name == RecordLinks.Takes(RecordLink.Location));
+        var asked = new NewLocationViewModel(await Task.Run(() => session.Catalog(locations).Records).ConfigureAwait(true), cells.Count);
+        if (!await AskNewLocation.Handle(asked).ConfigureAwait(true))
+        {
+            return;
+        }
+        var step = await Task.Run(() => NewLocations.Plan(
+            session.Project.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenParent,
+            cells.Count == 0 || kind is null ? [] : session.Contexts(kind, cells.Select(r => r.Record)), session.Replay, session.Writers)).ConfigureAwait(true);
+        await ChangeAsync(s => s.Do(step.Actions)).ConfigureAwait(true);
+        if (step.Skipped > 0)
+        {
+            ShowProblems([Formats.Format(Formats.EditSkipped, step.Skipped)]);
+        }
     }
 
     private void Refresh(ReplayResult replay)

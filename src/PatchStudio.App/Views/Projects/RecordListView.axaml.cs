@@ -40,7 +40,12 @@ internal sealed partial class RecordListView : UserControl
         var menu = (MenuFlyout)Resources["ColumnMenu"]!;
         menu.Opening += (_, _) => FillColumnMenu(menu);
         var rowMenu = (MenuFlyout)Resources["RowMenu"]!;
-        rowMenu.Opening += (_, _) => _menuRow = rowMenu.Target?.DataContext as RecordRowViewModel;
+        var newLocation = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "NewLocationMenu");
+        rowMenu.Opening += (_, _) =>
+        {
+            _menuRow = rowMenu.Target?.DataContext as RecordRowViewModel;
+            newLocation.IsVisible = _list?.ShowsCells ?? false;
+        };
         FillFlagMenu(rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "FlagMenu"));
         AttachedToVisualTree += (_, _) => _panel.PropertyChanged += PanelChanged;
         DetachedFromVisualTree += (_, _) => _panel.PropertyChanged -= PanelChanged;
@@ -191,6 +196,8 @@ internal sealed partial class RecordListView : UserControl
     }
 
     private void KeepTraits(object? sender, RoutedEventArgs e) => Keep(_menuRow);
+
+    private void NewLocation(object? sender, RoutedEventArgs e) => _list?.NewLocation.Execute(_menuRow).Subscribe();
 
     private void Keep(RecordRowViewModel? row) => _list?.KeepTraits.Execute(row).Subscribe();
 

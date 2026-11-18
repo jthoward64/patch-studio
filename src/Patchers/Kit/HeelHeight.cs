@@ -30,7 +30,7 @@ public sealed record HeelHeight(string Name, IReadOnlyList<CoverageCheck> Steps)
     // where along each ray the cloth it meets sits, up and down
     private static double? Height(CoverageResult result)
     {
-        List<double> heights = [.. (result.Hits ?? []).Where(BodyChecks.UnderFootCloth.Counts).Select(h => (double)(h.Ray.Origin.Z + (h.Ray.Direction.Z * h.Distance!.Value))).Order()];
+        List<double> heights = [.. (result.Hits ?? []).Where(BodyChecks.UnderFootCloth.Counts).Select(h => (double)(h.Ray.Origin.Z + (h.Ray.Direction.Z * BodyChecks.UnderFootCloth.Met(h)!.Value))).Order()];
         return heights.Count == 0 ? null : heights[heights.Count / 2];
     }
 }

@@ -48,6 +48,7 @@ internal struct TraceShape
 }
 
 /// <summary>A ray, and the other-side mask bit it passes through, or -1; passing only beyond <see cref="Beyond"/> times x more than 1, when not 0.</summary>
+/// <remarks>At <see cref="Min"/> itself, only triangles after <see cref="After"/> are met, -1 meeting all.</remarks>
 internal struct TraceRay
 {
     public Float3 Origin;
@@ -56,6 +57,7 @@ internal struct TraceRay
     public float Max;
     public int Side;
     public float Beyond;
+    public int After;
 }
 
 /// <summary>What a ray met: the shape, or -1, and the triangle's first index; the skin crossing and the exit, or -1.</summary>
@@ -118,7 +120,7 @@ internal static class TraceKernel
                     {
                         var t = scene.Order[i];
                         // of surfaces at the same distance, the first triangle
-                        if (Intersect(scene, ray, t, out var distance, out var u, out var v) && distance >= ray.Min && Nearer(distance, t, limit, hit.Triangle) && !PassedThrough(scene, ray, t, distance))
+                        if (Intersect(scene, ray, t, out var distance, out var u, out var v) && Nearer(ray.Min, ray.After, distance, t) && Nearer(distance, t, limit, hit.Triangle) && !PassedThrough(scene, ray, t, distance))
                         {
                             limit = distance;
                             hit.Shape = s;
@@ -222,8 +224,9 @@ internal static class TraceKernel
         return exit;
     }
 
-    private static bool Nearer(float distance, int triangle, float limit, int best) =>
-        distance < limit || (distance == limit && (best < 0 || triangle < best));
+    // whether a comes before b: nearer, or as near and an earlier triangle; b's triangle -1 when none is met yet
+    private static bool Nearer(float aDistance, int aTriangle, float bDistance, int bTriangle) =>
+        aDistance < bDistance || (aDistance == bDistance && (bTriangle < 0 || aTriangle < bTriangle));
 
     private static bool PassedThrough(TraceScene scene, TraceRay ray, int triangle, float distance)
     {

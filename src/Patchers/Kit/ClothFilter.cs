@@ -24,16 +24,19 @@ public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, dou
     /// <summary>Whether a ray met cloth that counts.</summary>
     /// <param name="hit">The ray's hit.</param>
     public bool Counts(RayHit hit) =>
-        hit.Distance is { } distance
-        && Opacity switch
-        {
-            ClothOpacity.Opaque => hit.Alpha is not { Opaque: false },
-            ClothOpacity.SeeThrough => hit.Alpha is { Opaque: false },
-            _ => true,
-        }
+        Met(hit) is { } distance
         && (!BeforeSkin || hit.Skin is not { } reached || distance <= reached)
         && ((double.IsNegativeInfinity(MinGap) && double.IsPositiveInfinity(MaxGap))
             || (hit.Skin is { } skin && distance - skin >= MinGap && distance - skin <= MaxGap));
+
+    /// <summary>How far along the ray the nearest cloth of the opacity asked sits, a cut-out's holes being see-through; null when it met none.</summary>
+    /// <param name="hit">The ray's hit.</param>
+    public float? Met(RayHit hit) => Opacity switch
+    {
+        ClothOpacity.Opaque => hit.Alpha is { Opaque: false } ? null : hit.Distance,
+        ClothOpacity.SeeThrough => hit.CutOut ?? (hit.Alpha is { Opaque: false } ? hit.Distance : null),
+        _ => hit.CutOut ?? hit.Distance,
+    };
 
     /// <summary>The share of a result's rays that met cloth that counts; null when the skeleton lacks the region's bones.</summary>
     /// <param name="result">The check's result.</param>

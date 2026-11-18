@@ -26,6 +26,7 @@ internal sealed class CastRays
                 Max = ray.MaxDistance,
                 Side = -1,
                 Beyond = side?.Beyond ?? 0,
+                After = -1,
             };
         }
     }

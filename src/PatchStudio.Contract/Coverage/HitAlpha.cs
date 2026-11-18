@@ -16,6 +16,9 @@ public readonly record struct HitAlpha(bool Blended, bool Tested, byte Threshold
         : Blended ? TextureAlpha is { } alpha ? 1 - (alpha / 255d) : 0.5
         : 0;
 
+    /// <summary>Whether the texture cuts the surface away at the hit, so it is not drawn there.</summary>
+    public bool Cut => Tested && TextureAlpha is { } alpha && alpha <= Threshold;
+
     /// <summary>Whether the surface is drawn solid at the hit: almost nothing shows through it.</summary>
     public bool Opaque => Transparency < 0.05;
 }

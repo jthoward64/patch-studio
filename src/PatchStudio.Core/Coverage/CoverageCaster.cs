@@ -11,6 +11,9 @@ namespace PatchStudio.Core.Coverage;
 /// <remarks>Rays are cast in batches on the <see cref="Tracer"/>'s device.</remarks>
 public sealed class CoverageCaster
 {
+    // the most cut-out surfaces a ray is cast on through
+    private const int MaxCutOuts = 8;
+
     private readonly IReadOnlyList<(MeshPart Part, TriangleTree Tree)> _shapes;
     private readonly Func<MeshPart, AlphaMap?> _diffuse;
     private readonly FlatShapes _flat;
@@ -59,17 +62,54 @@ public sealed class CoverageCaster
             at += set.Traced.Length;
         }
         var masks = Masks(sides);
-        var hits = Tracer.Cast(new TraceGeometry(OneAtLeast(_flat.Positions), OneAtLeast(_flat.Triangles), OneAtLeast(_flat.Nodes), OneAtLeast(_flat.Order), OneAtLeast(_flat.Shapes), masks), traced);
+        var geometry = new TraceGeometry(OneAtLeast(_flat.Positions), OneAtLeast(_flat.Triangles), OneAtLeast(_flat.Nodes), OneAtLeast(_flat.Order), OneAtLeast(_flat.Shapes), masks);
+        var hits = Tracer.Cast(geometry, traced);
+        var cutOut = PassCutOuts(geometry, traced, hits);
         var mapped = new RayHit[traced.Length];
         at = 0;
         foreach (var set in sets)
         {
             for (var i = 0; i < set.Rays.Count; i++, at++)
             {
-                mapped[at] = Hit(set.Rays[i], hits[at]);
+                mapped[at] = Hit(set.Rays[i], hits[at]) with { CutOut = cutOut[at] };
             }
         }
         return mapped;
+    }
+
+    // rays meeting a cut-out where its texture cuts it away cast on from there, to the first surface drawn; where each
+    // first passed a cut-out
+    private float?[] PassCutOuts(TraceGeometry geometry, TraceRay[] rays, TraceHit[] hits)
+    {
+        var cutOut = new float?[hits.Length];
+        for (var pass = 0; pass < MaxCutOuts; pass++)
+        {
+            List<int> cut = [.. Enumerable.Range(0, hits.Length).Where(i => hits[i].Shape >= 0 && AlphaOf(hits[i]) is { Cut: true })];
+            if (cut.Count == 0)
+            {
+                break;
+            }
+            var again = new TraceRay[cut.Count];
+            for (var k = 0; k < cut.Count; k++)
+            {
+                var (ray, hit) = (rays[cut[k]], hits[cut[k]]);
+                cutOut[cut[k]] ??= hit.Distance;
+                (ray.Min, ray.After) = (hit.Distance, hit.Triangle);
+                again[k] = ray;
+            }
+            var next = Tracer.Cast(geometry, again);
+            for (var k = 0; k < cut.Count; k++)
+            {
+                hits[cut[k]] = next[k];
+            }
+        }
+        return cutOut;
+    }
+
+    private HitAlpha? AlphaOf(TraceHit hit)
+    {
+        var part = _shapes[hit.Shape].Part;
+        return Alpha(part, (hit.Triangle - _flat.TriangleBase[hit.Shape]) * 3, hit.U, hit.V);
     }
 
     private RayHit Hit(CoverageRay ray, TraceHit hit)
@@ -79,8 +119,7 @@ public sealed class CoverageCaster
         {
             return new RayHit(ray, null, null, null, skin);
         }
-        var part = _shapes[hit.Shape].Part;
-        return new RayHit(ray, hit.Distance, part.Name, Alpha(part, (hit.Triangle - _flat.TriangleBase[hit.Shape]) * 3, hit.U, hit.V), skin, hit.Exit >= 0 ? hit.Exit : null);
+        return new RayHit(ray, hit.Distance, _shapes[hit.Shape].Part.Name, AlphaOf(hit), skin, hit.Exit >= 0 ? hit.Exit : null);
     }
 
     // for each triangle, a bit for each other side whose cloth it is: two or more corners weighted most to its bones

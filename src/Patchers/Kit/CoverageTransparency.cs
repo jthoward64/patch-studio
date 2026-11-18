@@ -5,7 +5,7 @@ using PatchStudio.Contract.Coverage;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>How much shows through the cloth a check's rays meet, from 0 to 1: their mean <see cref="HitAlpha.Transparency"/>.</summary>
+/// <summary>How much shows through the cloth a check's rays meet, from 0 to 1: the mean <see cref="HitAlpha.Transparency"/> of the first surface drawn, all where a ray passed only a cut-out's holes.</summary>
 /// <param name="Name">How a reason names it, such as "breasts".</param>
 /// <param name="Check">The check.</param>
 /// <remarks>Null when no ray meets cloth.</remarks>
@@ -15,7 +15,7 @@ public sealed record CoverageTransparency(string Name, CoverageCheck Check) : Co
 
     public override double? Value(CoverageReadings readings)
     {
-        List<double> met = [.. (readings.Result(Check).Hits ?? []).Where(h => h.Blocked).Select(h => h.Alpha?.Transparency ?? 0)];
+        List<double> met = [.. (readings.Result(Check).Hits ?? []).Where(h => h.Blocked || h.CutOut is not null).Select(h => h.Blocked ? h.Alpha?.Transparency ?? 0 : 1)];
         return met.Count == 0 ? null : met.Average();
     }
 

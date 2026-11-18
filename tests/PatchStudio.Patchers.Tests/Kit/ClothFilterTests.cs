@@ -66,6 +66,27 @@ public sealed class ClothFilterTests
         new CoverageGap("thigh", Thigh).Value(new CoverageReadings(_ => result))!.Value.ShouldBe(1, tolerance: 1e-5);
     }
 
+    [Fact]
+    public void ACutOutsHolesAreSeeThroughClothAndTheSurfaceBehindIsMetAsDrawn()
+    {
+        var holesOnly = Hit(null, 4.8f) with { CutOut = 5 };
+        var laceOverLining = Hit(6, 4.8f) with { CutOut = 5 };
+
+        new ClothFilter().Counts(holesOnly).ShouldBeFalse();
+        new ClothFilter(ClothOpacity.SeeThrough).Met(holesOnly).ShouldBe(5);
+        new ClothFilter(ClothOpacity.Any).Met(holesOnly).ShouldBe(5);
+        new ClothFilter().Met(laceOverLining).ShouldBe(6);
+        new ClothFilter(ClothOpacity.SeeThrough).Met(laceOverLining).ShouldBe(5);
+    }
+
+    [Fact]
+    public void WhatShowsThroughIsTheFirstSurfaceDrawnsAndAllThroughHolesAlone()
+    {
+        var result = new CoverageResult(Thigh, [Hit(null, 4.8f) with { CutOut = 5 }, Hit(6, 4.8f) with { CutOut = 5 }, Hit(null, 4.8f)]);
+
+        new CoverageTransparency("thigh", Thigh).Value(new CoverageReadings(_ => result))!.Value.ShouldBe(0.5, tolerance: 1e-9);
+    }
+
     private static RayHit Hit(float? distance, float? skin, bool opaque = true) =>
         new(new CoverageRay(Vector3.Zero, Vector3.UnitX, 0, 40), distance, distance is null ? null : "Cloth", distance is null ? null : new HitAlpha(!opaque, false, 0, null), skin);
 }

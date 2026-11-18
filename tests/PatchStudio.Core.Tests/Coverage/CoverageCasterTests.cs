@@ -64,13 +64,41 @@ public sealed class CoverageCasterTests
     [Fact]
     public void ACutOutSurfaceReportsTheTexturesAlphaWhereItWasHit()
     {
+        var lace = Wall("Lace", 10, alpha: new ShapeAlpha(true, true, 128));
+        var faint = new PixelAlpha(2, 2, new byte[] { 200, 200, 200, 200 });
+
+        var hit = new CoverageCaster([lace], _ => faint).Cast(Forward);
+
+        hit.Alpha.ShouldBe(new HitAlpha(true, true, 128, 200));
+        hit.CutOut.ShouldBeNull();
+    }
+
+    [Fact]
+    public void ARayPassesACutOutsHolesToTheFirstSurfaceDrawn()
+    {
         var lace = Wall("Lace", 10, alpha: new ShapeAlpha(false, true, 128));
-        var transparent = new PixelAlpha(2, 2, new byte[4]);
+        var holes = new PixelAlpha(2, 2, new byte[4]);
 
-        var hit = new CoverageCaster([lace], _ => transparent).Cast(Forward);
+        var alone = new CoverageCaster([lace], _ => holes).Cast(Forward);
+        var overLining = new CoverageCaster([lace, Wall("Lining", 20)], _ => holes).Cast(Forward);
 
-        hit.Alpha.ShouldBe(new HitAlpha(false, true, 128, 0));
-        hit.Alpha!.Value.Opaque.ShouldBeFalse();
+        alone.Blocked.ShouldBeFalse();
+        alone.CutOut.ShouldBe(10);
+        overLining.Shape.ShouldBe("Lining");
+        overLining.Distance!.Value.ShouldBe(20, 0.001);
+        overLining.CutOut.ShouldBe(10);
+    }
+
+    [Fact]
+    public void ARayPassesACutOutsHolesToASurfaceAtTheSameDistance()
+    {
+        var lace = Wall("Lace", 10, alpha: new ShapeAlpha(false, true, 128));
+        var holes = new PixelAlpha(2, 2, new byte[4]);
+
+        var hit = new CoverageCaster([lace, Wall("Lining", 10)], _ => holes).Cast(Forward);
+
+        hit.Shape.ShouldBe("Lining");
+        hit.CutOut.ShouldBe(10);
     }
 
     [Fact]

@@ -9,7 +9,9 @@ namespace PatchStudio.Contract.Coverage;
 /// <param name="Alpha">That surface's transparency.</param>
 /// <param name="Skin">How far along it the ray first crosses the wearer's skin; null when it crosses none within range.</param>
 /// <param name="Through">How far along it the ray leaves the shape it met, at that shape's next surface; null when it meets none soon after, as a single sheet.</param>
-public readonly record struct RayHit(CoverageRay Ray, float? Distance, string? Shape, HitAlpha? Alpha, float? Skin = null, float? Through = null)
+/// <param name="CutOut">How far along it the ray first passed a cut-out surface where its texture cuts it away, as lace's holes; null when it passed none.</param>
+/// <remarks>The surface met is the first drawn where the ray crosses it: a cut-out's holes are passed through.</remarks>
+public readonly record struct RayHit(CoverageRay Ray, float? Distance, string? Shape, HitAlpha? Alpha, float? Skin = null, float? Through = null, float? CutOut = null)
 {
     /// <summary>Whether it met an armor surface within range.</summary>
     public bool Blocked => Distance is not null;

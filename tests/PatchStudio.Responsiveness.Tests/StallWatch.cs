@@ -57,9 +57,18 @@ internal sealed class StallWatch : IDisposable
 
     private void Watch()
     {
+        string ui;
+        try
+        {
+            ui = Dispatcher.UIThread.InvokeAsync(ThreadSchedule.File, DispatcherPriority.Send).GetTask().WaitAsync(_stop.Token).GetAwaiter().GetResult();
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
         while (!_stop.IsCancellationRequested)
         {
-            var (step, sent) = (_step, _clock.Elapsed);
+            var (step, sent, paused, schedule) = (_step, _clock.Elapsed, GC.GetTotalPauseDuration(), ThreadSchedule.Read(ui));
             try
             {
                 Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Send).GetTask().Wait(_stop.Token);
@@ -73,7 +82,7 @@ internal sealed class StallWatch : IDisposable
             {
                 lock (_lock)
                 {
-                    _stalls.Add(new Stall(step, sent, waited));
+                    _stalls.Add(new Stall(step, sent, waited, GC.GetTotalPauseDuration() - paused, ThreadSchedule.Read(ui) - schedule));
                 }
             }
             _stop.Token.WaitHandle.WaitOne(Interval);

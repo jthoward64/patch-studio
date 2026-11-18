@@ -31,10 +31,10 @@ internal static class ResponsivenessReport
             Line(text, $"{step.Step,-32} {Ms(step.Ready),9} {own.Count,7} {Ms(own.Count == 0 ? TimeSpan.Zero : own.Max(s => s.Waited)),9} {Ms(Sum(own)),9} {Ms(step.GcPaused),10} {step.FullCollections,5} {Ms(step.UiCpu),9} {Mb(step.UiAllocated),9}");
         }
         Line(text, "");
-        Line(text, "stalls, in order:");
+        Line(text, "stalls, in order (sent, waited; meanwhile gc paused, ui thread running, ui thread waiting for a cpu):");
         foreach (var stall in stalls)
         {
-            Line(text, $"  {Ms(stall.At),9} {Ms(stall.Waited),9}  {stall.Step}");
+            Line(text, $"  {Ms(stall.At),9} {Ms(stall.Waited),9} {Ms(stall.GcPaused),9} {Ms(stall.Ui.Cpu),9} {Ms(stall.Ui.Queued),9}  {stall.Step}");
         }
         return text.ToString();
     }

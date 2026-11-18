@@ -5,6 +5,7 @@
     <RootNamespace>PatchStudio</RootNamespace>
     <NeutralLanguage>en</NeutralLanguage>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Aura3D.Avalonia" />

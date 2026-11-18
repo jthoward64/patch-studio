@@ -47,4 +47,5 @@ SPDX-License-Identifier: GPL-3.0-only
   <Thickness x:Key="StatusBarMargin">8 2</Thickness>
   <Thickness x:Key="PanelPadding">4</Thickness>
   <Thickness x:Key="SectionMargin">0 0 0 4</Thickness>
+  <x:Double x:Key="ToolbarSpacing">4</x:Double>
 </ResourceDictionary>

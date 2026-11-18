@@ -59,7 +59,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     };
 
     public override IRootDock CreateLayout() =>
-        Root(Split("Main", Orientation.Horizontal, double.NaN, Tools("RecordList", 0.25, "Records"), Documents(0.5), Tools("Details", 0.25, DetailIds)));
+        Root(Split("Main", Orientation.Horizontal, double.NaN, Tools("RecordList", 0.3, "Records"), Documents(0.45), Tools("Details", 0.25, DetailIds)));
 
     private static readonly string[] DetailIds = ["Inspector", "Previews", "Model", "Mesh3D", "Texture"];
 

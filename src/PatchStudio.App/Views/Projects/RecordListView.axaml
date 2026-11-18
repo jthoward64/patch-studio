@@ -25,9 +25,9 @@ SPDX-License-Identifier: GPL-3.0-only
     </MenuFlyout>
   </UserControl.Resources>
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="8">
-      <DockPanel>
-        <c:SearchComboBox DockPanel.Dock="Left" Width="240" Margin="0,0,8,0" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"
+    <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
+      <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}">
+        <c:SearchComboBox DockPanel.Dock="Left" Width="200" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"
                           PlaceholderText="{x:Static res:Strings.RecordKind}" AutomationProperties.Name="{x:Static res:Strings.RecordKind}">
           <TextSearch.TextBinding>
             <MultiBinding StringFormat="{}{0} {1}">
@@ -44,22 +44,32 @@ SPDX-License-Identifier: GPL-3.0-only
             </DataTemplate>
           </c:SearchComboBox.ItemTemplate>
         </c:SearchComboBox>
-        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" Margin="8,0,0,0" />
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" />
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}" />
       </DockPanel>
-      <DockPanel>
-        <CheckBox DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" Margin="8,0,0,0" />
-        <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsLackingRace}" IsChecked="{Binding LackingRace}" Margin="8,0,0,0" IsVisible="{Binding ShowsRaces}"
-                      ToolTip.Tip="{x:Static res:Strings.RecordsLackingRaceTip}" />
-        <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsSameMeshes}" IsChecked="{Binding SameMeshesOnly}" Margin="8,0,0,0"
-                      ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
-        <DropDownButton Name="SlotButton" DockPanel.Dock="Right" Content="{Binding SlotSummary}" Margin="8,0,0,0" IsVisible="{Binding ShowsSlots}"
-                        AutomationProperties.Name="{x:Static res:Strings.RecordsSlots}">
-          <DropDownButton.Flyout>
-            <MenuFlyout />
-          </DropDownButton.Flyout>
-        </DropDownButton>
-        <DropDownButton DockPanel.Dock="Right" Content="{Binding FlagSummary}" Margin="8,0,0,0" AutomationProperties.Name="{x:Static res:Strings.RecordsFlags}">
+      <WrapPanel ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
+        <c:SearchComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" Width="140"
+                          TextSearch.TextBinding="{Binding Label, DataType=vm:PluginChoice}"
+                          AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
+          <c:SearchComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:PluginChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
+        <c:SearchComboBox ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" Width="140" IsVisible="{Binding ShowsOutfits}"
+                          TextSearch.TextBinding="{Binding Label, DataType=vm:OutfitChoice}"
+                          AutomationProperties.Name="{x:Static res:Strings.RecordsOutfit}">
+          <c:SearchComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:OutfitChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
+        <c:SearchComboBox ItemsSource="{Binding Races}" SelectedItem="{Binding Race}" Width="140" IsVisible="{Binding ShowsRaces}"
+                          TextSearch.TextBinding="{Binding Label, DataType=vm:RaceChoice}"
+                          AutomationProperties.Name="{x:Static res:Strings.RecordsRace}">
+          <c:SearchComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:RaceChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
+        <DropDownButton Content="{Binding FlagSummary}" AutomationProperties.Name="{x:Static res:Strings.RecordsFlags}">
           <DropDownButton.Flyout>
             <MenuFlyout ItemsSource="{Binding FlagChoices}">
               <MenuFlyout.ItemContainerTheme>
@@ -73,30 +83,18 @@ SPDX-License-Identifier: GPL-3.0-only
             </MenuFlyout>
           </DropDownButton.Flyout>
         </DropDownButton>
-        <Grid ColumnDefinitions="*,8,*,8,*">
-          <c:SearchComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" HorizontalAlignment="Stretch"
-                            TextSearch.TextBinding="{Binding Label, DataType=vm:PluginChoice}"
-                            AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
-            <c:SearchComboBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:PluginChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-            </c:SearchComboBox.ItemTemplate>
-          </c:SearchComboBox>
-          <c:SearchComboBox Grid.Column="2" ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" HorizontalAlignment="Stretch" IsVisible="{Binding ShowsOutfits}"
-                            TextSearch.TextBinding="{Binding Label, DataType=vm:OutfitChoice}"
-                            AutomationProperties.Name="{x:Static res:Strings.RecordsOutfit}">
-            <c:SearchComboBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:OutfitChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-            </c:SearchComboBox.ItemTemplate>
-          </c:SearchComboBox>
-          <c:SearchComboBox Grid.Column="4" ItemsSource="{Binding Races}" SelectedItem="{Binding Race}" HorizontalAlignment="Stretch" IsVisible="{Binding ShowsRaces}"
-                            TextSearch.TextBinding="{Binding Label, DataType=vm:RaceChoice}"
-                            AutomationProperties.Name="{x:Static res:Strings.RecordsRace}">
-            <c:SearchComboBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:RaceChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-            </c:SearchComboBox.ItemTemplate>
-          </c:SearchComboBox>
-        </Grid>
-      </DockPanel>
+        <DropDownButton Name="SlotButton" Content="{Binding SlotSummary}" IsVisible="{Binding ShowsSlots}"
+                        AutomationProperties.Name="{x:Static res:Strings.RecordsSlots}">
+          <DropDownButton.Flyout>
+            <MenuFlyout />
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <ToggleButton Content="{x:Static res:Strings.RecordsSameMeshes}" IsChecked="{Binding SameMeshesOnly}"
+                      ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
+        <ToggleButton Content="{x:Static res:Strings.RecordsLackingRace}" IsChecked="{Binding LackingRace}" IsVisible="{Binding ShowsRaces}"
+                      ToolTip.Tip="{x:Static res:Strings.RecordsLackingRaceTip}" />
+        <CheckBox Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" VerticalAlignment="Center" />
+      </WrapPanel>
       <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Text="{Binding Status}" Opacity="0.7" />
         <ProgressBar IsIndeterminate="True" />
@@ -104,7 +102,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Unreadable}" TextWrapping="Wrap" IsVisible="{Binding Unreadable, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
-    <DataGrid Name="Records" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="SelectionChanged" CellPointerPressed="CellPressed" DoubleTapped="RowDoubleTapped" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,6,0,0"
+    <DataGrid Name="Records" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="SelectionChanged" CellPointerPressed="CellPressed" DoubleTapped="RowDoubleTapped" AutoGenerateColumns="False" IsReadOnly="True"
               GridLinesVisibility="None" HeadersVisibility="Column" CanUserSortColumns="True" CanUserResizeColumns="True">
       <DataGrid.Styles>
         <Style Selector="DataGridColumnHeader">

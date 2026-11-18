@@ -1,0 +1,158 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.LogicalTree;
+using Dock.Avalonia.Controls;
+using Dock.Model.Controls;
+using Dock.Model.Core;
+using Dock.Model.Inpc.Controls;
+using PatchStudio.Core.Patchers;
+using PatchStudio.Resources;
+using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.Views;
+using PatchStudio.Views.Projects;
+using Shouldly;
+
+namespace PatchStudio.Tests.Views;
+
+/// <summary>Panels closed from their tabs and brought back from the View menu.</summary>
+public sealed class PanelClosingTests
+{
+    public static TheoryData<string> Presets => [.. LayoutLibrary.Presets];
+
+    private static IEnumerable<string> ToolIds => ProjectDockFactory.PanelIds.Where(id => id != "Traits");
+
+    [Theory]
+    [MemberData(nameof(Presets))]
+    public Task EveryToolClosesAndReopensInItsDockAndTraitsStays(string preset) => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var root = factory.Preset(preset);
+        factory.InitLayout(root);
+        var homes = ToolIds.ToDictionary(id => id, id => Find(root, id).Owner.ShouldNotBeNull());
+
+        foreach (var id in ToolIds)
+        {
+            factory.CloseDockable(Find(root, id));
+        }
+        var traits = Find(root, "Traits");
+        factory.CloseDockable(traits);
+
+        root.HiddenDockables.ShouldNotBeNull().Select(p => p.Id).ShouldBe(ToolIds, ignoreOrder: true);
+        traits.Owner.ShouldBeAssignableTo<IDocumentDock>().ShouldNotBeNull().VisibleDockables!.ShouldContain(traits);
+        foreach (var id in ToolIds)
+        {
+            factory.Show(root, id);
+            var panel = Find(root, id);
+            panel.Owner.ShouldBeSameAs(homes[id], $"{id} reopened elsewhere");
+            panel.Owner.ShouldBeAssignableTo<IDock>().ShouldNotBeNull().ActiveDockable.ShouldBeSameAs(panel, $"{id} reopened behind another tab");
+        }
+        root.HiddenDockables.ShouldBeEmpty();
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task AClosedPanelDoesNoWorkUntilItIsReopened() => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var root = factory.Preset(LayoutLibrary.StandardPreset);
+        factory.InitLayout(root);
+        var previews = project.Previews.ShouldNotBeNull();
+        factory.Show(root, "Previews");
+        previews.IsShown.ShouldBeTrue();
+
+        factory.CloseDockable(Find(root, "Previews"));
+        previews.IsShown.ShouldBeFalse();
+
+        factory.Show(root, "Previews");
+        previews.IsShown.ShouldBeTrue();
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task APanelWhoseDockIsGoneReopensBesideTheInspector() => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var root = factory.Preset(LayoutLibrary.StandardPreset);
+        factory.InitLayout(root);
+        var records = Find(root, "Records");
+        factory.CloseDockable(records);
+        records.OriginalOwner = new ToolDock { Id = "Gone" };
+
+        factory.Show(root, "Records");
+
+        records.Owner.ShouldNotBeNull().Id.ShouldBe("Details");
+        ProjectDockFactory.Dockables(root).ShouldContain(records);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task ClosedPanelsStayClosedWhenTheLayoutIsLoadedAndReopenInTheirDock() => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var saved = factory.Preset(LayoutLibrary.StandardPreset);
+        factory.InitLayout(saved);
+        factory.CloseDockable(Find(saved, "Records"));
+        factory.CloseDockable(Find(saved, "Texture"));
+        LayoutStore.Save(saved, game.Tree.Path("saved.xml")).ShouldBeTrue();
+
+        var loaded = LayoutStore.Load(factory, game.Tree.Path("saved.xml")).ShouldNotBeNull();
+        factory.InitLayout(loaded);
+
+        loaded.HiddenDockables.ShouldNotBeNull().Select(p => p.Id).ShouldBe(["Records", "Texture"], ignoreOrder: true);
+        Find(loaded, "Texture").Context.ShouldBeSameAs(project.Texture);
+        factory.Show(loaded, "Records");
+        factory.Show(loaded, "Texture");
+        Find(loaded, "Records").Owner.ShouldNotBeNull().Id.ShouldBe("RecordList");
+        Find(loaded, "Texture").Owner.ShouldNotBeNull().Id.ShouldBe("Details");
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task TheViewMenuReopensAPanelInTheProjectView() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var view = new ProjectView { DataContext = project };
+        var window = new Window { Width = 1200, Height = 800, Content = view };
+        window.Show();
+        var dock = view.GetLogicalDescendants().OfType<DockControl>().Single();
+        var factory = (ProjectDockFactory)dock.Factory!;
+        var root = (IRootDock)dock.Layout!;
+        factory.CloseDockable(Find(root, "Model"));
+
+        await project.ShowPanel.Execute("Model").ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => root.HiddenDockables?.Count == 0, "Model to reopen").ConfigureAwait(true);
+        Find(root, "Model").Owner.ShouldNotBeNull().Id.ShouldBe("Details");
+        window.Close();
+    });
+
+    [Fact]
+    public Task TheViewMenuListsEveryPanelButTraitsByItsTitle() => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        var data = new UserData(game.Tree.Path("config/modlists.xml"), game.Tree.Path("config/settings.xml"), game.Tree.Path("config/gui.xml"), () => []);
+        var window = new MainWindow { ViewModel = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data) };
+        var panels = window.GetLogicalDescendants().OfType<MenuItem>().Single(m => Equals(m.Header, Strings.MenuPanels));
+
+        var items = panels.Items.OfType<MenuItem>().ToList();
+        items.Select(m => m.CommandParameter).ShouldBe(ToolIds);
+        items.Select(m => m.Header).ShouldBe(ToolIds.Select(id => (object?)ProjectDockFactory.Panel(id)!.Title));
+        return Task.CompletedTask;
+    });
+
+    private static IDockable Find(IRootDock root, string id) => ProjectDockFactory.Dockables(root).Single(d => d.Id == id);
+}

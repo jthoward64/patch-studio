@@ -14,19 +14,22 @@ namespace PatchStudio.Views.Projects;
 /// <summary>A project's panels: Traits as the document, the record list, the inspector and previews as tools around it.</summary>
 internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
 {
+    // a closed tool waits in the root's hidden dockables, remembering its dock
+    public override bool HideToolsOnClose { get; set; } = true;
+
     /// <summary>The panels by id, as layouts name them.</summary>
     public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Inspector", "Previews", "Model", "Mesh3D", "Texture"];
 
     /// <summary>A new panel; null for an id no panel has.</summary>
     public static IDockable? Panel(string id) => id switch
     {
-        "Records" => new RecordsPanel { Id = id, Title = Strings.PanelRecords, CanClose = false },
+        "Records" => new RecordsPanel { Id = id, Title = Strings.PanelRecords },
         "Traits" => new TraitsPanel { Id = id, Title = Strings.TraitsTitle, CanClose = false, CanDrag = false, AllowedDropOperations = DockOperationMask.None },
-        "Inspector" => new InspectorPanel { Id = id, Title = Strings.PanelInspector, CanClose = false },
-        "Previews" => new PreviewsPanel { Id = id, Title = Strings.PanelPreviews, CanClose = false },
-        "Model" => new ModelPanel { Id = id, Title = Strings.PanelModel, CanClose = false },
-        "Mesh3D" => new Mesh3DPanel { Id = id, Title = Strings.PanelMesh3D, CanClose = false },
-        "Texture" => new TexturePanel { Id = id, Title = Strings.PanelTexture, CanClose = false },
+        "Inspector" => new InspectorPanel { Id = id, Title = Strings.PanelInspector },
+        "Previews" => new PreviewsPanel { Id = id, Title = Strings.PanelPreviews },
+        "Model" => new ModelPanel { Id = id, Title = Strings.PanelModel },
+        "Mesh3D" => new Mesh3DPanel { Id = id, Title = Strings.PanelMesh3D },
+        "Texture" => new TexturePanel { Id = id, Title = Strings.PanelTexture },
         _ => null,
     };
 
@@ -117,6 +120,47 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         Shown(dockable);
     }
 
+    public override void OnDockableClosed(IDockable? dockable)
+    {
+        base.OnDockableClosed(dockable);
+        Shown(dockable);
+    }
+
+    /// <summary>Brings a panel to the front, reopening it if closed: in its dock, or the inspector's when that dock is gone.</summary>
+    public void Show(IRootDock root, string id)
+    {
+        if (root.HiddenDockables?.FirstOrDefault(d => d.Id == id) is { } closed)
+        {
+            var docked = closed.OriginalOwner is { } owner && Docked(root).Contains(owner);
+            if (!docked)
+            {
+                closed.OriginalOwner = null;
+            }
+            RestoreDockable(closed);
+            if (!docked)
+            {
+                Home(root, closed);
+            }
+        }
+        if (Docked(root).FirstOrDefault(d => d.Id == id) is { } panel)
+        {
+            SetActiveDockable(panel);
+        }
+    }
+
+    /// <summary>Adds a tool to the inspector's dock, or another tool dock when the inspector's is gone.</summary>
+    /// <returns>Whether the layout had a tool dock to take it.</returns>
+    public bool Home(IRootDock root, IDockable tool)
+    {
+        var docks = Docked(root).OfType<IToolDock>().ToList();
+        if ((docks.FirstOrDefault(d => d.VisibleDockables?.Any(v => v.Id == "Inspector") == true) ?? docks.FirstOrDefault()) is not { } dock)
+        {
+            return false;
+        }
+        AddDockable(dock, tool);
+        return true;
+    }
+
     // a panel is in view when it is the tab its dock shows; panels out of view do no work
     public void Shown(IDockable? layout)
     {
@@ -156,13 +200,17 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         return dockable;
     }
 
-    /// <summary>Every dockable in the layout, floating windows included.</summary>
-    public static IEnumerable<IDockable> Dockables(IDockable dockable)
+    /// <summary>Every dockable in the layout, closed panels included.</summary>
+    public static IEnumerable<IDockable> Dockables(IDockable dockable) => Walk(dockable, closed: true);
+
+    private static IEnumerable<IDockable> Docked(IDockable dockable) => Walk(dockable, closed: false);
+
+    private static IEnumerable<IDockable> Walk(IDockable dockable, bool closed)
     {
         yield return dockable;
         var children = (dockable as IDock)?.VisibleDockables ?? [];
-        var windows = (dockable as IRootDock)?.Windows?.Select(w => w.Layout).OfType<IDockable>() ?? [];
-        foreach (var child in children.Concat(windows).SelectMany(Dockables))
+        var hidden = closed ? (dockable as IRootDock)?.HiddenDockables ?? [] : [];
+        foreach (var child in children.Concat(hidden).SelectMany(c => Walk(c, closed)))
         {
             yield return child;
         }

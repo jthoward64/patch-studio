@@ -41,6 +41,14 @@ SPDX-License-Identifier: GPL-3.0-only
                   IsChecked="{Binding Project.UseBaseline, FallbackValue=True}" IsEnabled="{Binding Project, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <MenuItem Header="{x:Static res:Strings.MenuLayouts}" Command="{Binding ManageLayouts}" />
         <MenuItem Header="{x:Static res:Strings.MenuResetLayout}" Command="{Binding Project.ResetLayout, FallbackValue={x:Null}}" />
+        <MenuItem Header="{x:Static res:Strings.MenuPanels}">
+          <MenuItem Header="{x:Static res:Strings.PanelRecords}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Records" />
+          <MenuItem Header="{x:Static res:Strings.PanelInspector}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Inspector" />
+          <MenuItem Header="{x:Static res:Strings.PanelPreviews}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Previews" />
+          <MenuItem Header="{x:Static res:Strings.PanelModel}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Model" />
+          <MenuItem Header="{x:Static res:Strings.PanelMesh3D}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Mesh3D" />
+          <MenuItem Header="{x:Static res:Strings.PanelTexture}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Texture" />
+        </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuModlists}" Command="{Binding ManageModlists}" />
       <MenuItem Header="{x:Static res:Strings.MenuSettings}" Command="{Binding OpenSettings}" />

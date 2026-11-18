@@ -534,6 +534,9 @@
   <data name="MenuResetLayout" xml:space="preserve">
     <value>Reset panel layout</value>
   </data>
+  <data name="MenuPanels" xml:space="preserve">
+    <value>Panels</value>
+  </data>
   <data name="ExportZip" xml:space="preserve">
     <value>As one .zip archive</value>
   </data>

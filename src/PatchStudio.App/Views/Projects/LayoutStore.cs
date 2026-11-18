@@ -23,45 +23,40 @@ internal static class LayoutStore
 
     /// <summary>A layout, rebuilt; null when there is none or it cannot be read.</summary>
     /// <remarks>
-    /// A tool the layout lacks, such as one added since it was saved, joins the tabs of the inspector's dock; a layout
-    /// without Traits, which has no dock to join, is dropped.
+    /// A closed panel stays closed. A tool the layout lacks, such as one added since it was saved, joins the tabs of the
+    /// inspector's dock; a layout without Traits, which has no dock to join, is dropped.
     /// </remarks>
     /// <param name="factory">Builds the docks and panels.</param>
     /// <param name="path">The layout in use, or a saved one.</param>
     public static IRootDock? Load(ProjectDockFactory factory, string path) => Safely(() =>
     {
         var root = XDocument.Load(path).Root;
-        if (root is null || (int?)root.Attribute("version") != Version || root.Elements().SingleOrDefault() is not { } main
+        if (root is null || (int?)root.Attribute("version") != Version || root.Elements().SingleOrDefault(e => e.Name != "closed") is not { } main
             || Build(main, factory) is not { } dock)
         {
             return null;
         }
         var layout = factory.Root(dock);
+        Close(layout, root.Elements("closed"), factory);
         var panels = ProjectDockFactory.Dockables(layout).ToList();
-        var missing = ProjectDockFactory.PanelIds.Where(id => panels.All(p => p.Id != id)).ToList();
-        if (missing.Count == 0)
+        var missing = ProjectDockFactory.PanelIds.Where(id => panels.All(p => p.Id != id)).Select(ProjectDockFactory.Panel).ToList();
+        return missing.All(p => p is ITool tool && factory.Home(layout, tool)) ? layout : null;
+    });
+
+    // closed tools wait in the root, each remembering the dock it was closed from
+    private static void Close(IRootDock layout, IEnumerable<XElement> closed, ProjectDockFactory factory)
+    {
+        var docks = ProjectDockFactory.Dockables(layout).OfType<IDock>().ToList();
+        foreach (var e in closed)
         {
-            return layout;
-        }
-        if (missing.Any(id => ProjectDockFactory.Panel(id) is not ITool))
-        {
-            return null;
-        }
-        var docks = panels.OfType<IToolDock>().ToList();
-        var tools = docks.FirstOrDefault(d => d.VisibleDockables?.Any(v => v.Id == "Inspector") == true) ?? docks.FirstOrDefault();
-        if (tools?.VisibleDockables is not { } tabs)
-        {
-            return null;
-        }
-        foreach (var id in missing)
-        {
-            if (ProjectDockFactory.Panel(id) is { } panel)
+            if (ProjectDockFactory.Panel((string?)e.Attribute("panel") ?? "") is ITool panel)
             {
-                tabs.Add(panel);
+                panel.OriginalOwner = docks.FirstOrDefault(d => d.Id == (string?)e.Attribute("dock"));
+                panel.Owner = layout;
+                (layout.HiddenDockables ??= factory.CreateList<IDockable>()).Add(panel);
             }
         }
-        return layout;
-    });
+    }
 
     /// <returns>Whether the layout was saved.</returns>
     public static bool Save(IRootDock layout, string path) => Safely(() =>
@@ -71,7 +66,9 @@ internal static class LayoutStore
             return false;
         }
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        new XDocument(new XElement("layout", new XAttribute("version", Version), Describe(main))).Save(path);
+        var closed = (layout.HiddenDockables ?? []).Select(p =>
+            new XElement("closed", new XAttribute("panel", p.Id), p.OriginalOwner is { } dock ? new XAttribute("dock", dock.Id) : null));
+        new XDocument(new XElement("layout", new XAttribute("version", Version), Describe(main), closed)).Save(path);
         return true;
     });
 

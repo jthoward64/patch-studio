@@ -60,6 +60,7 @@ internal sealed partial class ProjectView : UserControl
         _requests = StableCompositeDisposable.Create(
             project.ResetLayout.Subscribe(_ => Lay(project, project.Layouts.Default)),
             project.ApplyLayout.Subscribe(c => Lay(project, c)),
+            project.ShowPanel.Subscribe(id => factory.Show(layout, id)),
             project.SaveLayout.RegisterHandler(context =>
             {
                 if (project.Layouts.PathOf(context.Input) is { } path && Panels.Layout is IRootDock current)

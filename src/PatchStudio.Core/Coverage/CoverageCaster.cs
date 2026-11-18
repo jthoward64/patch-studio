@@ -82,9 +82,10 @@ public sealed class CoverageCaster
     private float?[] PassCutOuts(TraceGeometry geometry, TraceRay[] rays, TraceHit[] hits)
     {
         var cutOut = new float?[hits.Length];
+        var cast = Enumerable.Range(0, hits.Length).ToList();
         for (var pass = 0; pass < MaxCutOuts; pass++)
         {
-            List<int> cut = [.. Enumerable.Range(0, hits.Length).Where(i => hits[i].Shape >= 0 && AlphaOf(hits[i]) is { Cut: true })];
+            List<int> cut = [.. cast.Where(i => hits[i].Shape >= 0 && AlphaOf(hits[i]) is { Cut: true })];
             if (cut.Count == 0)
             {
                 break;
@@ -102,6 +103,7 @@ public sealed class CoverageCaster
             {
                 hits[cut[k]] = next[k];
             }
+            cast = cut;
         }
         return cutOut;
     }

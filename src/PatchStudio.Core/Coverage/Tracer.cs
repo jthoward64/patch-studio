@@ -77,17 +77,21 @@ internal static class Tracer
             }
             Accelerator.Bind();
             var worker = _workers.Value!;
-            var scene = new TraceScene
+            if (!ReferenceEquals(worker.Geometry, geometry))
             {
-                Positions = worker.Positions.Upload(worker.Stream, geometry.Positions),
-                Triangles = worker.Triangles.Upload(worker.Stream, geometry.Triangles),
-                Nodes = worker.Nodes.Upload(worker.Stream, geometry.Nodes),
-                Order = worker.Order.Upload(worker.Stream, geometry.Order),
-                Shapes = worker.Shapes.Upload(worker.Stream, geometry.Shapes),
-                Masks = worker.Masks.Upload(worker.Stream, geometry.Masks),
-            };
+                worker.Scene = new TraceScene
+                {
+                    Positions = worker.Positions.Upload(worker.Stream, geometry.Positions),
+                    Triangles = worker.Triangles.Upload(worker.Stream, geometry.Triangles),
+                    Nodes = worker.Nodes.Upload(worker.Stream, geometry.Nodes),
+                    Order = worker.Order.Upload(worker.Stream, geometry.Order),
+                    Shapes = worker.Shapes.Upload(worker.Stream, geometry.Shapes),
+                    Masks = worker.Masks.Upload(worker.Stream, geometry.Masks),
+                };
+                worker.Geometry = geometry;
+            }
             var hits = worker.Hits.Room(rays.Length);
-            _kernel(worker.Stream, rays.Length, scene, worker.Rays.Upload(worker.Stream, rays), hits);
+            _kernel(worker.Stream, rays.Length, worker.Scene, worker.Rays.Upload(worker.Stream, rays), hits);
             var result = new TraceHit[rays.Length];
             hits.CopyToCPU(worker.Stream, result);
             worker.Stream.Synchronize();
@@ -99,6 +103,11 @@ internal static class Tracer
     private sealed class Worker(Accelerator accelerator)
     {
         public AcceleratorStream Stream { get; } = accelerator.CreateStream();
+
+        // the geometry last uploaded, cast against again without uploading it
+        public TraceGeometry? Geometry { get; set; }
+
+        public TraceScene Scene { get; set; }
 
         public Buffer<Float3> Positions { get; } = new(accelerator);
 

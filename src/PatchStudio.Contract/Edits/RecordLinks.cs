@@ -11,6 +11,12 @@ public static class RecordLinks
     {
         RecordLink.Location or RecordLink.ParentLocation => "Location",
         RecordLink.Ammo => "Ammunition",
+        RecordLink.LightingTemplate => "LightingTemplate",
+        RecordLink.ImageSpace => "ImageSpace",
+        RecordLink.Music => "MusicType",
+        RecordLink.AcousticSpace => "AcousticSpace",
+        RecordLink.EncounterZone => "EncounterZone",
+        RecordLink.SkyRegion => "Region",
         _ => throw new ArgumentOutOfRangeException(nameof(link), link, null),
     };
 }

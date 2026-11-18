@@ -38,6 +38,9 @@ public enum RecordField
 
     /// <summary>A Fallout 4 weapon's action point cost.</summary>
     ActionPointCost,
+
+    /// <summary>An interior cell's water height, or an exterior one's own in place of its worldspace's.</summary>
+    WaterHeight,
 }
 
 /// <summary>Sets a numeric field.</summary>

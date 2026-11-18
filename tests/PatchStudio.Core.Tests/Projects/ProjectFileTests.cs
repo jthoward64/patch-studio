@@ -141,6 +141,8 @@ public sealed class ProjectFileTests
                 new SetLink(RecordLink.Location, null),
                 new SetLink(RecordLink.ParentLocation, Boots),
                 new SetLink(RecordLink.Ammo, Boots),
+                new SetLink(RecordLink.SkyRegion, null),
+                new SetField(RecordField.WaterHeight, -10.5),
                 new SetField(RecordField.ActionPointCost, 25),
                 new AddBipedSlot(52),
                 new RemoveBipedSlot(61),

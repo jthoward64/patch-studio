@@ -453,6 +453,27 @@
   <data name="EditAmmo" xml:space="preserve">
     <value>Ammunition</value>
   </data>
+  <data name="EditLightingTemplate" xml:space="preserve">
+    <value>Lighting template</value>
+  </data>
+  <data name="EditImageSpace" xml:space="preserve">
+    <value>Image space</value>
+  </data>
+  <data name="EditMusic" xml:space="preserve">
+    <value>Music</value>
+  </data>
+  <data name="EditAcousticSpace" xml:space="preserve">
+    <value>Acoustic space</value>
+  </data>
+  <data name="EditEncounterZone" xml:space="preserve">
+    <value>Encounter zone</value>
+  </data>
+  <data name="EditSkyRegion" xml:space="preserve">
+    <value>Sky and weather region</value>
+  </data>
+  <data name="EditWaterHeight" xml:space="preserve">
+    <value>Water height</value>
+  </data>
   <data name="EditLinkNone" xml:space="preserve">
     <value>None</value>
   </data>

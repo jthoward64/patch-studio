@@ -35,6 +35,7 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (IMiscItemGetter m, RecordField.Value) => m.Value,
         (IKeyGetter k, RecordField.Weight) => k.Weight,
         (IKeyGetter k, RecordField.Value) => k.Value,
+        (ICellGetter c, RecordField.WaterHeight) => c.WaterHeight,
         _ => null,
     };
 
@@ -42,6 +43,12 @@ internal sealed class Fallout4RecordReader : IRecordReader
     public FormKey? Link(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
         (ICellGetter cell, RecordLink.Location) => cell.Location.FormKeyNullable,
+        (ICellGetter cell, RecordLink.LightingTemplate) => cell.LightingTemplate.FormKeyNullable,
+        (ICellGetter cell, RecordLink.ImageSpace) => cell.ImageSpace.FormKeyNullable,
+        (ICellGetter cell, RecordLink.Music) => cell.Music.FormKeyNullable,
+        (ICellGetter cell, RecordLink.AcousticSpace) => cell.AcousticSpace.FormKeyNullable,
+        (ICellGetter cell, RecordLink.EncounterZone) => cell.EncounterZone.FormKeyNullable,
+        (ICellGetter cell, RecordLink.SkyRegion) => cell.SkyAndWeatherFromRegion.FormKeyNullable,
         (ILocationGetter location, RecordLink.ParentLocation) => location.ParentLocation.FormKeyNullable,
         (IWeaponGetter weapon, RecordLink.Ammo) => weapon.Ammo.FormKeyNullable,
         _ => null,
@@ -49,7 +56,7 @@ internal sealed class Fallout4RecordReader : IRecordReader
 
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
-        (ICellGetter, RecordLink.Location) or (ILocationGetter, RecordLink.ParentLocation) or (IWeaponGetter, RecordLink.Ammo) => true,
+        (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IWeaponGetter, RecordLink.Ammo) => true,
         _ => false,
     };
 

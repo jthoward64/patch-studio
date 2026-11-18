@@ -16,6 +16,24 @@ public enum RecordLink
 
     /// <summary>A Fallout 4 weapon's ammunition.</summary>
     Ammo,
+
+    /// <summary>A cell's lighting template.</summary>
+    LightingTemplate,
+
+    /// <summary>A cell's image space.</summary>
+    ImageSpace,
+
+    /// <summary>A cell's music type.</summary>
+    Music,
+
+    /// <summary>A cell's acoustic space.</summary>
+    AcousticSpace,
+
+    /// <summary>A cell's encounter zone.</summary>
+    EncounterZone,
+
+    /// <summary>The region a cell takes its sky and weather from.</summary>
+    SkyRegion,
 }
 
 /// <summary>Sets a field holding one form.</summary>

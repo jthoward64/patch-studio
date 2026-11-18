@@ -39,10 +39,17 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
             Number(RecordField.RangeMin, Strings.EditRangeMin),
             Number(RecordField.RangeMax, Strings.EditRangeMax),
             Number(RecordField.ActionPointCost, Strings.EditActionPointCost),
+            Number(RecordField.WaterHeight, Strings.EditWaterHeight),
         ];
         Links =
         [
             Link(RecordLink.Location, Strings.EditLocation),
+            Link(RecordLink.LightingTemplate, Strings.EditLightingTemplate),
+            Link(RecordLink.ImageSpace, Strings.EditImageSpace),
+            Link(RecordLink.Music, Strings.EditMusic),
+            Link(RecordLink.AcousticSpace, Strings.EditAcousticSpace),
+            Link(RecordLink.EncounterZone, Strings.EditEncounterZone),
+            Link(RecordLink.SkyRegion, Strings.EditSkyRegion),
             Link(RecordLink.ParentLocation, Strings.EditParentLocation),
             Link(RecordLink.Ammo, Strings.EditAmmo),
         ];
@@ -64,12 +71,12 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
 
     public RecordFieldViewModel Suffix { get; }
 
-    /// <summary>A cell's location, a location's parent and a weapon's ammunition.</summary>
+    /// <summary>A cell's location and other forms, a location's parent and a weapon's ammunition.</summary>
     public IReadOnlyList<RecordLinkViewModel> Links { get; }
 
     public RecordSlotsViewModel Slots { get; }
 
-    /// <summary>Weight, value, armor rating, and a weapon's damage and other stats.</summary>
+    /// <summary>Weight, value, armor rating, a weapon's damage and other stats, and a cell's water height.</summary>
     public IReadOnlyList<RecordFieldViewModel> Numbers { get; }
 
     /// <summary>Why the last change was not, or not wholly, made.</summary>

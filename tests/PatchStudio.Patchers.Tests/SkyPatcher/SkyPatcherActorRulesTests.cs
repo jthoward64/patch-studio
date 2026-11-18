@@ -154,6 +154,44 @@ public sealed class SkyPatcherActorRulesTests
     }
 
     [Fact]
+    public void CellsTakeTheirFormsAndAWholeWaterHeightAsSkyPatcherReadsThem()
+    {
+        var template = _master.LightingTemplates.AddNew("Template");
+        var space = _master.ImageSpaces.AddNew("Space");
+        var music = _master.MusicTypes.AddNew("Music");
+        var acoustic = _master.AcousticSpaces.AddNew("Acoustic");
+        var zone = _master.EncounterZones.AddNew("Zone");
+        var region = _master.Regions.AddNew("Region");
+        var cells = Enumerable.Range(0, 4).Select(i => new Cell(_master) { EditorID = $"Formed{i}", Flags = Cell.Flag.IsInteriorCell }).ToArray();
+        cells[1].Music.SetTo(music);
+        _master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [.. cells] }] });
+        _modlist.Files[$"{Root}/cell/forms.ini"] = string.Join('\n',
+            $"filterByCells={Pipe(cells[0])}:lightingTemplate={Pipe(template)}:imageSpace={Pipe(space)}:musicType={Pipe(music)}:acousticSpace={Pipe(acoustic)}:encounterZone={Pipe(zone)}:skyRegion={Pipe(region)}:waterHeight=-12.5",
+            $"filterByCells={Pipe(cells[1])}:imageSpace={Pipe(music)}:musicType=null:waterHeight=10abc",
+            $"filterByCells={Pipe(cells[2])}:waterHeight=default",
+            $"filterByCells={Pipe(cells[3])}:encounterZone=Zone");
+
+        var layer = Layer();
+
+        IReadOnlyList<Change> Of(Cell cell) => [.. layer.ExpandDeclared(_modlist.Context(cell)).Select(e => e.Change)];
+        Of(cells[0]).ShouldBe(
+        [
+            new SetField(RecordField.WaterHeight, -12.5),
+            new SetLink(RecordLink.AcousticSpace, acoustic.FormKey),
+            new SetLink(RecordLink.Music, music.FormKey),
+            new SetLink(RecordLink.SkyRegion, region.FormKey),
+            new SetLink(RecordLink.ImageSpace, space.FormKey),
+            new SetLink(RecordLink.EncounterZone, zone.FormKey),
+            new SetLink(RecordLink.LightingTemplate, template.FormKey),
+        ], ignoreOrder: true);
+        Of(cells[1]).ShouldBe([new SetLink(RecordLink.Music, null)]);
+        Of(cells[2]).ShouldBeEmpty();
+        Of(cells[3]).ShouldBeEmpty();
+        layer.Problems.ShouldContain(p => p.Contains("waterHeight", StringComparison.Ordinal));
+        layer.Problems.ShouldContain(p => p.Contains("encounterZone", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void LocationsTakeAParentLocationAsSkyPatcherResolvesIt()
     {
         var hold = _master.Locations.AddNew("Hold");

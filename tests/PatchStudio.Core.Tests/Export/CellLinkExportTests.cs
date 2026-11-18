@@ -106,6 +106,38 @@ public sealed class CellLinkExportTests
     }
 
     [Fact]
+    public void WritesACellsFormsAndWaterHeight()
+    {
+        using var tree = new TempTree();
+        var (data, ids) = Modlist(tree);
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var forms = new Dictionary<RecordLink, FormKey>
+        {
+            [RecordLink.LightingTemplate] = FormKey.Factory("000A01:Base.esm"),
+            [RecordLink.ImageSpace] = FormKey.Factory("000A02:Base.esm"),
+            [RecordLink.Music] = FormKey.Factory("000A03:Base.esm"),
+            [RecordLink.AcousticSpace] = FormKey.Factory("000A04:Base.esm"),
+            [RecordLink.EncounterZone] = FormKey.Factory("000A05:Base.esm"),
+            [RecordLink.SkyRegion] = FormKey.Factory("000A06:Base.esm"),
+        };
+        Edit[] edits = [.. forms.Select(f => new Edit(ids.Interior, new SetLink(f.Key, f.Value))), new Edit(ids.Interior, new SetField(RecordField.WaterHeight, -12.5))];
+        var records = resolver.Resolve([ids.Interior], [])
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
+        var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: new PluginReader(data).Open);
+
+        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        plan.Unexpressed.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), "Cells", groupOf: null).Problems.ShouldBeEmpty();
+
+        using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Cells.esp"), SkyrimRelease.SkyrimSE);
+        var cell = patch.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem();
+        (cell.LightingTemplate.FormKey, cell.ImageSpace.FormKey, cell.Music.FormKey, cell.AcousticSpace.FormKey, cell.EncounterZone.FormKey, cell.SkyAndWeatherFromRegion.FormKey)
+            .ShouldBe((forms[RecordLink.LightingTemplate], forms[RecordLink.ImageSpace], forms[RecordLink.Music], forms[RecordLink.AcousticSpace], forms[RecordLink.EncounterZone], forms[RecordLink.SkyRegion]));
+        cell.WaterHeight.ShouldBe(-12.5f);
+    }
+
+    [Fact]
     public void EmptiesACellsLocationWhenTheLinkIsSetToNothing()
     {
         using var tree = new TempTree();

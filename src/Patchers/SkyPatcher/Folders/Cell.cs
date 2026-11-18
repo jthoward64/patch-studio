@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -13,7 +14,13 @@ internal sealed class Cell : SkyPatcherFolder
 
     private static readonly HashSet<string> Filters =
     [
-        with(StringComparer.OrdinalIgnoreCase), .. Positive, "filterByCells", "filterByCellsExcluded", "skipRecordByLightingTemplateFromMod", "skipRecordByModNameContains", "fullName", "location",
+        with(StringComparer.OrdinalIgnoreCase), .. Positive, "filterByCells", "filterByCellsExcluded", "skipRecordByLightingTemplateFromMod", "skipRecordByModNameContains", "fullName", "location", "waterHeight", "acousticSpace", "musicType", "skyRegion", "imageSpace", "encounterZone", "lightingTemplate",
+    ];
+
+    private static readonly (string Key, RecordLink Link)[] Links =
+    [
+        ("acousticSpace", RecordLink.AcousticSpace), ("musicType", RecordLink.Music), ("location", RecordLink.Location), ("skyRegion", RecordLink.SkyRegion),
+        ("imageSpace", RecordLink.ImageSpace), ("encounterZone", RecordLink.EncounterZone), ("lightingTemplate", RecordLink.LightingTemplate),
     ];
 
     public override string Name => "cell";
@@ -33,6 +40,23 @@ internal sealed class Cell : SkyPatcherFolder
             new AnyOf([.. named ? [line.Named("filterByCells")] : Array.Empty<RuleFilter>(), .. groups, .. named || groups.Count > 0 ? [] : new[] { SkyPatcherLineReader.Everything }]),
             new Negated(line.Named("filterByCellsExcluded")));
         var actions = line.Text.Keys().Where(k => !Filters.Contains(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        return One(filter, [.. SkyPatcherLinks.Read(line, "location", RecordLink.Location), .. line.ListActions(actions), .. line.Name()]);
+        return One(filter,
+        [
+            .. Water(line),
+            .. Links.SelectMany(l => SkyPatcherLinks.Read(line, l.Key, l.Link)),
+            .. line.ListActions(actions),
+            .. line.Name(),
+        ]);
     }
+
+    // cell.cpp:428-465: a float taking the whole text; null and default are the engine's own markers, kept as written
+    private static IEnumerable<Change> Water(SkyPatcherLineReader line) => line.Text.Value("waterHeight") switch
+    {
+        null => [],
+        var value when value.Equals("null", StringComparison.OrdinalIgnoreCase) || value.Equals("default", StringComparison.OrdinalIgnoreCase) =>
+            [new FrameworkAction(SkyPatcherLineReader.Framework, "waterHeight", value)],
+        _ => line.Set("waterHeight", RecordField.WaterHeight, Strict),
+    };
+
+    private static CNumber Strict(string text) => CNumbers.Stof(text) is var number && number is { Whole: true, Value: { } value } && double.IsFinite(value) ? number : number with { Value = null };
 }

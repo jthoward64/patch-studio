@@ -35,7 +35,17 @@ internal static class SkyPatcherFormat
         ["FormList"] = new("formList", "filterByFormLists", "iEnableFormListPatching", FormList: true),
         // which cells the folder's form array holds at kDataLoaded is not determinable from source, so only interiors are written
         ["Cell"] = new("cell", "filterByCells", "iEnableCellPatching",
-            Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.Location] = new("location") }, Reaches: c => c.Trait(Contract.RecordTrait.InteriorCell) == "true"),
+            Fields: Fields(("waterHeight", RecordField.WaterHeight)),
+            Links: new Dictionary<RecordLink, LinkKey>
+            {
+                [RecordLink.Location] = new("location"),
+                [RecordLink.LightingTemplate] = new("lightingTemplate"),
+                [RecordLink.ImageSpace] = new("imageSpace"),
+                [RecordLink.Music] = new("musicType"),
+                [RecordLink.AcousticSpace] = new("acousticSpace"),
+                [RecordLink.EncounterZone] = new("encounterZone"),
+                [RecordLink.SkyRegion] = new("skyRegion"),
+            }, Reaches: c => c.Trait(Contract.RecordTrait.InteriorCell) == "true"),
     };
 
     // a name cannot hold the tilde that ends it, the colon that splits clauses, or " ;" that starts a comment

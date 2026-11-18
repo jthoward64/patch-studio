@@ -96,4 +96,47 @@ public sealed class Fallout4EspWriterTests
         written[vault.FormKey].ParentLocation.FormKey.ShouldBe(sanctuary.FormKey);
         written[sanctuary.FormKey].ParentLocation.IsNull.ShouldBeTrue();
     }
+
+    [Fact]
+    public void WritesAnInteriorCellsFormsAndWaterHeight()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var template = master.LightingTemplates.AddNew("Template");
+        var zone = master.EncounterZones.AddNew("Zone");
+        var music = master.MusicTypes.AddNew("Music");
+        var vault = new Cell(master) { EditorID = "Vault", Flags = Cell.Flag.IsInteriorCell };
+        vault.Music.SetTo(music);
+        master.Cells.Records.Add(new CellBlock
+        {
+            BlockNumber = 0,
+            GroupType = GroupTypeEnum.InteriorCellBlock,
+            SubBlocks = [new CellSubBlock { BlockNumber = 0, GroupType = GroupTypeEnum.InteriorCellSubBlock, Cells = [vault] }],
+        });
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Base.esm"));
+        tree.File("plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        Edit[] edits =
+        [
+            new Edit(vault.FormKey, new SetLink(RecordLink.LightingTemplate, template.FormKey)),
+            new Edit(vault.FormKey, new SetLink(RecordLink.EncounterZone, zone.FormKey)),
+            new Edit(vault.FormKey, new SetLink(RecordLink.Music, null)),
+            new Edit(vault.FormKey, new SetField(RecordField.WaterHeight, 3)),
+        ];
+        var records = resolver.Resolve([vault.FormKey], [])
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
+        var writer = new EspWriter(GameRelease.Fallout4, data.LoadOrder, GameLanguage.Of(data.Source), open: new Core.Modlists.Reading.PluginReader(data).Open);
+
+        records[vault.FormKey].Link(RecordLink.Music).ShouldBe(music.FormKey);
+        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        plan.Unexpressed.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), "Cells", groupOf: null).Problems.ShouldBeEmpty();
+
+        using var patch = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Cells.esp"), Fallout4Release.Fallout4);
+        var cell = patch.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem();
+        (cell.LightingTemplate.FormKey, cell.EncounterZone.FormKey, cell.Music.IsNull, cell.WaterHeight).ShouldBe((template.FormKey, zone.FormKey, true, 3f));
+    }
 }

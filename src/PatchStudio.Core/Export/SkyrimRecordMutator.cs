@@ -18,6 +18,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
             or RecordField.RangeMin or RecordField.RangeMax or RecordField.CritDamage) => true,
         (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
         (IIngestibleGetter or IIngredientGetter or IBookGetter or IMiscItemGetter or ISoulGemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
+        (ICellGetter, RecordField.WaterHeight) => true,
         _ => false,
     };
 
@@ -103,6 +104,9 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
             case (IKey item, RecordField.Value):
                 item.Value = (uint)value;
                 break;
+            case (ICell cell, RecordField.WaterHeight):
+                cell.WaterHeight = (float)value;
+                break;
             default:
                 throw new NotSupportedException($"{field} on {record.GetType().Name}");
         }
@@ -110,7 +114,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
 
     public bool CanSetLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
-        (ICellGetter, RecordLink.Location) => true,
+        (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) => true,
         (ILocationGetter, RecordLink.ParentLocation) => true,
         _ => false,
     };
@@ -121,6 +125,24 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         {
             case (ICell cell, RecordLink.Location):
                 cell.Location.SetTo(value);
+                break;
+            case (ICell cell, RecordLink.LightingTemplate):
+                cell.LightingTemplate.SetTo(value);
+                break;
+            case (ICell cell, RecordLink.ImageSpace):
+                cell.ImageSpace.SetTo(value);
+                break;
+            case (ICell cell, RecordLink.Music):
+                cell.Music.SetTo(value);
+                break;
+            case (ICell cell, RecordLink.AcousticSpace):
+                cell.AcousticSpace.SetTo(value);
+                break;
+            case (ICell cell, RecordLink.EncounterZone):
+                cell.EncounterZone.SetTo(value);
+                break;
+            case (ICell cell, RecordLink.SkyRegion):
+                cell.SkyAndWeatherFromRegion.SetTo(value);
                 break;
             case (ILocation location, RecordLink.ParentLocation):
                 location.ParentLocation.SetTo(value);

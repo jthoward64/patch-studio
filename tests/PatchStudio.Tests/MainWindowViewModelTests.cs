@@ -48,6 +48,32 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task ReviewingProblemsListsTheProjectsProblems() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var modlist = game.Write();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        IReadOnlyList<string>? listed = null;
+        main.ShowProblems.RegisterHandler(context =>
+        {
+            listed = context.Input;
+            context.SetOutput(Unit.Default);
+        });
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        await main.Project!.Act.Execute([new ApplyTrait("gone:Trait", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project.ProblemSummary is not null, "the problem with the gone Trait").ConfigureAwait(true);
+
+        await main.ReviewProblems.Execute().ToTask().ConfigureAwait(true);
+
+        listed.ShouldNotBeNull().ShouldBe(main.Project.Problems);
+        listed.ShouldContain(p => p.Contains("gone:Trait", StringComparison.Ordinal));
+        main.Project.Dispose();
+    });
+
+    [Fact]
     public Task TheTitleNamesTheModlistAndOnceSavedTheProjectBeforeIt() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

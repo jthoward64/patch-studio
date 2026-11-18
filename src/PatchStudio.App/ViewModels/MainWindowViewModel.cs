@@ -52,9 +52,16 @@ internal sealed class MainWindowViewModel : ReactiveObject
         ManageLayouts = ReactiveCommand.CreateFromTask(
             async () => await ShowLayouts.Handle(new LayoutsViewModel(Project!)).ConfigureAwait(true),
             this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
+        ReviewProblems = ReactiveCommand.CreateFromTask(async () =>
+        {
+            if (Project is { Problems.Count: > 0 } project)
+            {
+                await ShowProblems.Handle(project.Problems).ConfigureAwait(true);
+            }
+        });
         Observable.Merge(
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
             .Subscribe(e => Status = e.Message);
     }
 
@@ -158,6 +165,11 @@ internal sealed class MainWindowViewModel : ReactiveObject
     public Interaction<LayoutsViewModel, Unit> ShowLayouts { get; } = new();
 
     public ReactiveCommand<Unit, Unit> ManageLayouts { get; }
+
+    /// <summary>Asks the view to list the project's problems until the list is closed.</summary>
+    public Interaction<IReadOnlyList<string>, Unit> ShowProblems { get; } = new();
+
+    public ReactiveCommand<Unit, Unit> ReviewProblems { get; }
 
     public ReactiveCommand<Unit, Unit> Import { get; }
 

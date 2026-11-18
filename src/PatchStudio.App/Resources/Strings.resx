@@ -405,6 +405,9 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>Don't save</value>
   </data>
+  <data name="ProblemsTitle" xml:space="preserve">
+    <value>Problems</value>
+  </data>
   <data name="WindowTitle" xml:space="preserve">
     <value>{0}{1} - PatchStudio</value>
   </data>

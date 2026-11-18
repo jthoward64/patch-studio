@@ -1,0 +1,23 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        x:Class="PatchStudio.Views.ProblemsWindow"
+        Title="{x:Static res:Strings.ProblemsTitle}"
+        Width="640" Height="420"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,8,0,0" Content="{x:Static res:Strings.ExportClose}" Click="CloseClicked"
+            IsDefault="True" IsCancel="True" MinWidth="88" />
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl x:Name="List">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" /></DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

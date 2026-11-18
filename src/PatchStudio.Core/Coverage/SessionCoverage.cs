@@ -30,9 +30,9 @@ public sealed class SessionCoverage(ProjectSession session) : ICoverage
             return null;
         }
         List<ModelFile> naked = [.. ModelAssets.Naked(session, record).Where(f => f.Sex == sex)];
-        var bodyKey = Key(naked);
+        var bodyKey = ModelFile.Key(naked);
         // checks are records, whose text names every value, so equal checks give equal keys
-        var key = string.Join("\n", [Key(files), bodyKey, .. checks.Select(c => c.ToString())]);
+        var key = string.Join("\n", [ModelFile.Key(files), bodyKey, .. checks.Select(c => c.ToString())]);
         _asked.GetOrAdd((record.FormKey, sex), _ => new(StringComparer.Ordinal)).TryAdd(key, 0);
         return _results.GetOrAdd(key, _ => new Lazy<IReadOnlyList<CoverageResult>?>(() =>
             CoverageAssets.Check(session, files, _bodies.GetOrAdd(bodyKey, _ => new Lazy<NakedBody>(() => NakedBody.Of(session, naked))).Value, _textures, checks))).Value;
@@ -47,8 +47,4 @@ public sealed class SessionCoverage(ProjectSession session) : ICoverage
         _asked.TryGetValue((record, sex), out var keys)
             ? [.. keys.Keys.Select(k => _results[k]).Where(r => r.IsValueCreated).SelectMany(r => r.Value ?? [])]
             : [];
-
-    // what of a set of meshes a cast reads: the files, the skeleton each is placed on, and what is drawn with them
-    private static string Key(IEnumerable<ModelFile> files) =>
-        string.Join("|", files.Select(f => $"{f.Path}>{f.Skeleton}>{f.Sex}>{string.Join(",", f.Attachments)}"));
 }

@@ -13,4 +13,8 @@ public sealed record ModelFile(string Label, string Path, string? Skeleton = nul
 {
     /// <summary>Meshes drawn with it in the same space, relative to the data folder, such as the mods a power armor piece is built from.</summary>
     public IReadOnlyList<string> Attachments { get; init; } = [];
+
+    /// <summary>What of a set of meshes a cast reads: the files, the skeleton each is placed on, and what is drawn with them; equal for sets that cast alike.</summary>
+    public static string Key(IEnumerable<ModelFile> files) =>
+        string.Join("|", files.Select(f => $"{f.Path}>{f.Skeleton}>{f.Sex}>{string.Join(",", f.Attachments)}"));
 }

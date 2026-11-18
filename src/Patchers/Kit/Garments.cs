@@ -30,7 +30,15 @@ public static class Garments
 
     /// <summary>The breasts' skin, or a man's chest.</summary>
     public static CoverageTerm[] Front(MaleFemaleGender sex, ClothFilter? cloth = null) =>
-        sex == MaleFemaleGender.Female ? [Covered("breasts", BreastSkin, 0.4, cloth)] : [Covered("chest front", ChestFront, 0.8, cloth)];
+        [BreastsCovered(sex, sex == MaleFemaleGender.Female ? 0.4 : 0.8, cloth)];
+
+    /// <summary><see cref="BodyChecks.Breasts"/> at least this covered.</summary>
+    public static CoverageTerm BreastsCovered(MaleFemaleGender sex, double atLeast, ClothFilter? cloth = null) => Covered(BreastsName(sex), Breasts(sex), atLeast, cloth);
+
+    /// <summary><see cref="BodyChecks.Breasts"/> at most this covered.</summary>
+    public static CoverageTerm BreastsBare(MaleFemaleGender sex, double atMost, ClothFilter? cloth = null) => Open(BreastsName(sex), Breasts(sex), atMost, cloth);
+
+    private static string BreastsName(MaleFemaleGender sex) => sex == MaleFemaleGender.Female ? "breasts" : "chest front";
 
     /// <summary>
     /// A top rather than a bra: the breasts and more of the chest or belly than a bra covers. <see cref="Bra"/> takes what

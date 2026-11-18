@@ -114,6 +114,9 @@ public static class BodyChecks
 
     public static IReadOnlyList<CoverageCheck> RightUnderFoot { get; } = [.. AlongFoot.Select(a => UnderFoot(BodyRegion.RightSole, a))];
 
+    /// <summary>The breasts of a woman, the chest's front of a man.</summary>
+    public static CoverageCheck Breasts(MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? ChestFront : BreastSkin;
+
     /// <summary>The genitals of a wearer of that sex.</summary>
     public static CoverageCheck Genitals(MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? Groin : Vulva;
 

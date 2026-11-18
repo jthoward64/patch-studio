@@ -59,6 +59,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" IsVisible="{Binding ToPatcherConfig}" />
       <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" Foreground="{DynamicResource SemiColorWarning}"
                  IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding Working}" />
       <Border Classes="card" Padding="8,4">
         <ItemsControl ItemsSource="{Binding Plan.Lines}">
           <ItemsControl.ItemTemplate>

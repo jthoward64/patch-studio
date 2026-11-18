@@ -35,6 +35,28 @@ public sealed class ExportViewModelTests
     });
 
     [Fact]
+    public Task TheDialogShowsItIsWorkingWhileThePlanTheConflictCheckAndAnExportRun() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
+        var firstCheck = export.Conflicts;
+        var working = new List<bool>();
+        using var watch = export.WhenAnyValue(e => e.Working).Subscribe(working.Add);
+
+        await Ui.Until(() => export.Plan.CanWrite && !ReferenceEquals(export.Conflicts, firstCheck) && !export.Working, "the plan and the check").ConfigureAwait(true);
+        working.ShouldContain(true);
+        working.Clear();
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !export.Working, "the export to finish").ConfigureAwait(true);
+
+        working.ShouldContain(true);
+        export.Result.ShouldNotBeNull();
+    });
+
+    [Fact]
     public Task APluginExportPreviewsAndWritesThePluginWithTheProjectsKeywords() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

@@ -14,6 +14,9 @@ namespace PatchStudio.ViewModels.Export;
 internal sealed class ExportViewModel : ReactiveObject
 {
     private readonly ProjectSession _session;
+    private bool _planning;
+    private bool _checking;
+    private bool _running;
 
     /// <param name="session">The project.</param>
     /// <param name="choose">Records in the project the writer ID chosen for a kind of Edit, null for none.</param>
@@ -28,28 +31,45 @@ internal sealed class ExportViewModel : ReactiveObject
         var format = this.WhenAnyValue(e => e.Format).DistinctUntilChanged();
         this.WhenAnyValue(e => e.ToPatcherConfig).Where(config => !config).Subscribe(_ => Zip = false);
         Choose = ReactiveCommand.Create<(EditType Type, string? Writer)>(choice => choose(choice.Type, choice.Writer));
+        // each request says it is pending, then gives its result
         var plans = format.CombineLatest(Choose.StartWith(Unit.Default), (f, _) => f)
             .Select(f => Observable.FromAsync(() => Task.Run(() => Summarize(session, f)))
-                .Catch((Exception e) => Observable.Return(new PlanSummary([e.Message], false, []))));
+                .Catch((Exception e) => Observable.Return(new PlanSummary([e.Message], false, [])))
+                .Select(p => (PlanSummary?)p)
+                .StartWith((PlanSummary?)null));
         Observable.Switch(plans)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(p =>
             {
-                Plan = p;
-                Choices = [.. p.Choices.Select(c => new FormatChoiceViewModel(c, (type, writer) => Choose.Execute((type, writer)).Subscribe()))];
+                SetWorking(ref _planning, p is null);
+                if (p is not null)
+                {
+                    Plan = p;
+                    Choices = [.. p.Choices.Select(c => new FormatChoiceViewModel(c, (type, writer) => Choose.Execute((type, writer)).Subscribe()))];
+                }
             });
         // the name decides which files the export writes, and so where its rules fall among the installed ones
         var checks = format.CombineLatest(Choose.StartWith(Unit.Default), this.WhenAnyValue(e => e.Name).Throttle(TimeSpan.FromMilliseconds(250)), (f, _, n) => (Format: f, Name: n))
             .Select(c => Observable.FromAsync(() => Task.Run(() => Check(session, c.Format, c.Name)))
-                .Catch((Exception e) => Observable.Return(new ConflictCheck([], Formats.Format(Formats.ExportConflictsFailed, e.Message)))));
+                .Catch((Exception e) => Observable.Return(new ConflictCheck([], Formats.Format(Formats.ExportConflictsFailed, e.Message))))
+                .Select(c => (ConflictCheck?)c)
+                .StartWith((ConflictCheck?)null));
         Observable.Switch(checks)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(c => Conflicts = c);
+            .Subscribe(c =>
+            {
+                SetWorking(ref _checking, c is null);
+                if (c is not null)
+                {
+                    Conflicts = c;
+                }
+            });
         ShowConflictList = ReactiveCommand.CreateFromTask(() => ShowConflicts.Handle(ConflictGroup.Of(Conflicts.Found)));
         this.WhenAnyValue(e => e.Folder, e => e.Zip, ModFolderWarning).Subscribe(w => Warning = w);
         var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, (f, n, p, w) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Preview = ReactiveCommand.CreateFromTask(PreviewAsync, ready);
+        Export.IsExecuting.CombineLatest(Preview.IsExecuting, (exporting, previewing) => exporting || previewing).Subscribe(r => SetWorking(ref _running, r));
         Preview.ThrownExceptions.Subscribe(e => (Output, Result) = ([], Formats.Format(Formats.ExportFailed, e.Message)));
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, e.Message), []));
         Choose.ThrownExceptions.Subscribe(e => Result = Formats.Format(Formats.ExportFailed, e.Message));
@@ -72,6 +92,9 @@ internal sealed class ExportViewModel : ReactiveObject
 
     /// <summary>The mod manager's folder of mods; null when the modlist does not come from one.</summary>
     public string? ModsDirectory { get; }
+
+    /// <summary>The plan, the conflict check, a preview or an export is still running.</summary>
+    public bool Working => _planning || _checking || _running;
 
     public bool HasModsDirectory => ModsDirectory is not null;
 
@@ -222,6 +245,12 @@ internal sealed class ExportViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> Browse { get; }
 
     public ReactiveCommand<Unit, Unit> Close { get; }
+
+    private void SetWorking(ref bool part, bool value)
+    {
+        part = value;
+        this.RaisePropertyChanged(nameof(Working));
+    }
 
     // a mod manager reads a mod's files from its folder, not from an archive inside it
     private string? ModFolderWarning(string folder, bool zip)

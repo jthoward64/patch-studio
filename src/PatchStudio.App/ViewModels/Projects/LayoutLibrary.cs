@@ -11,15 +11,15 @@ namespace PatchStudio.ViewModels.Projects;
 internal sealed class LayoutLibrary(string folder)
 {
     public const string StandardPreset = "standard";
-    public const string ColumnsPreset = "columns";
+    public const string StackedPreset = "stacked";
     public const string RecordsPreset = "records";
 
     /// <summary>The layouts that ship, by ID, standard first.</summary>
-    public static IReadOnlyList<string> Presets { get; } = [StandardPreset, ColumnsPreset, RecordsPreset];
+    public static IReadOnlyList<string> Presets { get; } = [StandardPreset, StackedPreset, RecordsPreset];
 
     public static string PresetName(string id) => id switch
     {
-        ColumnsPreset => Strings.LayoutColumns,
+        StackedPreset => Strings.LayoutStacked,
         RecordsPreset => Strings.LayoutRecords,
         _ => Strings.LayoutStandard,
     };

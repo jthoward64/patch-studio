@@ -11,7 +11,7 @@ using PatchStudio.Views.Projects.Panels;
 
 namespace PatchStudio.Views.Projects;
 
-/// <summary>A project's panels: the record list with the inspector and previews beside it, Traits and editing below them.</summary>
+/// <summary>A project's panels: Traits as the document, the record list, the inspector and previews as tools around it.</summary>
 internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
 {
     /// <summary>The panels by id, as layouts name them.</summary>
@@ -21,7 +21,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     public static IDockable? Panel(string id) => id switch
     {
         "Records" => new RecordsPanel { Id = id, Title = Strings.PanelRecords, CanClose = false },
-        "Traits" => new TraitsPanel { Id = id, Title = Strings.TraitsTitle, CanClose = false },
+        "Traits" => new TraitsPanel { Id = id, Title = Strings.TraitsTitle, CanClose = false, CanDrag = false, AllowedDropOperations = DockOperationMask.None },
         "Inspector" => new InspectorPanel { Id = id, Title = Strings.PanelInspector, CanClose = false },
         "Previews" => new PreviewsPanel { Id = id, Title = Strings.PanelPreviews, CanClose = false },
         "Model" => new ModelPanel { Id = id, Title = Strings.PanelModel, CanClose = false },
@@ -46,82 +46,50 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     /// <summary>A layout that ships; the standard one for an unknown ID.</summary>
     public IRootDock Preset(string id) => id switch
     {
-        LayoutLibrary.ColumnsPreset => Columns(),
-        LayoutLibrary.RecordsPreset => RecordsFirst(),
+        LayoutLibrary.StackedPreset => Root(Split("Main", Orientation.Vertical, double.NaN,
+            Tools("RecordList", 0.4, "Records"),
+            Split("Work", Orientation.Horizontal, 0.6, Documents(0.7), Tools("Details", 0.3, DetailIds)))),
+        LayoutLibrary.RecordsPreset => Root(Split("Main", Orientation.Horizontal, double.NaN,
+            Tools("RecordList", 0.6, "Records"),
+            Split("Work", Orientation.Vertical, 0.4, Documents(0.6), Tools("Details", 0.4, DetailIds)))),
         _ => CreateLayout(),
     };
 
-    public override IRootDock CreateLayout()
-    {
-        var records = Panel("Records")!;
-        var recordDock = new ToolDock { Id = "RecordList", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.7 };
-        var traits = Panel("Traits")!;
-        var inspector = Panel("Inspector")!;
-        var details = new ToolDock
-        {
-            Id = "Details",
-            Proportion = 0.3,
-            VisibleDockables = CreateList(inspector, Panel("Previews")!, Panel("Model")!, Panel("Mesh3D")!, Panel("Texture")!),
-            ActiveDockable = inspector,
-        };
-        var actions = new ToolDock { Id = "Actions", Proportion = 0.35, VisibleDockables = CreateList(traits), ActiveDockable = traits };
-        var top = new ProportionalDock
-        {
-            Id = "Top",
-            Orientation = Orientation.Horizontal,
-            Proportion = 0.65,
-            VisibleDockables = CreateList<IDockable>(recordDock, new ProportionalDockSplitter(), details),
-            ActiveDockable = recordDock,
-        };
-        var main = new ProportionalDock
-        {
-            Id = "Main",
-            Orientation = Orientation.Vertical,
-            VisibleDockables = CreateList<IDockable>(top, new ProportionalDockSplitter(), actions),
-            ActiveDockable = top,
-        };
-        return Root(main);
-    }
+    public override IRootDock CreateLayout() =>
+        Root(Split("Main", Orientation.Horizontal, double.NaN, Tools("RecordList", 0.25, "Records"), Documents(0.5), Tools("Details", 0.25, DetailIds)));
 
-    // records, then the Traits and editing, then the inspector and previews, side by side
-    private IRootDock Columns()
-    {
-        var records = Panel("Records")!;
-        var traits = Panel("Traits")!;
-        var inspector = Panel("Inspector")!;
-        var recordDock = new ToolDock { Id = "RecordList", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.4 };
-        var actions = new ToolDock { Id = "Actions", Proportion = 0.3, VisibleDockables = CreateList(traits), ActiveDockable = traits };
-        var details = new ToolDock { Id = "Details", Proportion = 0.3, VisibleDockables = CreateList(inspector, Panel("Previews")!, Panel("Model")!, Panel("Mesh3D")!, Panel("Texture")!), ActiveDockable = inspector };
-        return Root(new ProportionalDock
-        {
-            Id = "Main",
-            Orientation = Orientation.Horizontal,
-            VisibleDockables = CreateList<IDockable>(recordDock, new ProportionalDockSplitter(), actions, new ProportionalDockSplitter(), details),
-            ActiveDockable = recordDock,
-        });
-    }
+    private static readonly string[] DetailIds = ["Inspector", "Previews", "Model", "Mesh3D", "Texture"];
 
-    // the record list wide, every tool as a tab beside it
-    private IRootDock RecordsFirst()
+    /// <summary>The dock for Traits, which holds nothing else.</summary>
+    public DocumentDock Documents(double proportion = double.NaN)
     {
-        var records = Panel("Records")!;
         var traits = Panel("Traits")!;
-        var recordDock = new ToolDock { Id = "RecordList", VisibleDockables = CreateList(records), ActiveDockable = records, Proportion = 0.68 };
-        var tools = new ToolDock
+        return new DocumentDock
         {
-            Id = "Tools",
-            Proportion = 0.32,
-            VisibleDockables = CreateList(traits, Panel("Inspector")!, Panel("Previews")!, Panel("Model")!, Panel("Mesh3D")!, Panel("Texture")!),
+            Id = "Documents",
+            Proportion = proportion,
+            CanCreateDocument = false,
+            AllowedDropOperations = DockOperationMask.Left | DockOperationMask.Right | DockOperationMask.Top | DockOperationMask.Bottom,
+            VisibleDockables = CreateList(traits),
             ActiveDockable = traits,
         };
-        return Root(new ProportionalDock
-        {
-            Id = "Main",
-            Orientation = Orientation.Horizontal,
-            VisibleDockables = CreateList<IDockable>(recordDock, new ProportionalDockSplitter(), tools),
-            ActiveDockable = recordDock,
-        });
     }
+
+    private ToolDock Tools(string id, double proportion, params string[] panels)
+    {
+        var tools = panels.Select(p => Panel(p)!).ToArray();
+        return new ToolDock { Id = id, Proportion = proportion, VisibleDockables = CreateList(tools), ActiveDockable = tools[0] };
+    }
+
+    // the docks side by side or stacked, a splitter between each
+    private ProportionalDock Split(string id, Orientation orientation, double proportion, params IDockable[] docks) => new()
+    {
+        Id = id,
+        Orientation = orientation,
+        Proportion = proportion,
+        VisibleDockables = CreateList([.. docks.SelectMany((d, i) => i == 0 ? [d] : new IDockable[] { new ProportionalDockSplitter(), d })]),
+        ActiveDockable = docks[0],
+    };
 
     // fresh or restored, each panel gets its view model
     public override void InitLayout(IDockable layout)

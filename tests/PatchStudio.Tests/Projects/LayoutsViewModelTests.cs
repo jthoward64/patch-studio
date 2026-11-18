@@ -88,11 +88,11 @@ public sealed class LayoutsViewModelTests
         LayoutChoice? applied = null;
         using var watch = project.ApplyLayout.Subscribe(c => applied = c);
         var dialog = new LayoutsViewModel(project);
-        dialog.Selected = dialog.Layouts.Single(l => l.Choice == new LayoutChoice(true, LayoutLibrary.ColumnsPreset));
+        dialog.Selected = dialog.Layouts.Single(l => l.Choice == new LayoutChoice(true, LayoutLibrary.StackedPreset));
 
         await dialog.Apply.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => applied is not null, "the project to be handed the layout").ConfigureAwait(true);
 
-        applied.ShouldBe(new LayoutChoice(true, LayoutLibrary.ColumnsPreset));
+        applied.ShouldBe(new LayoutChoice(true, LayoutLibrary.StackedPreset));
     });
 }

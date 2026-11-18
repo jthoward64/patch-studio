@@ -26,8 +26,11 @@ internal sealed class RecordsPanel : PanelTool
     } = new HashSet<string>();
 }
 
-/// <summary>The Traits and suggestions for the selection.</summary>
-internal sealed class TraitsPanel : PanelTool;
+/// <summary>The Traits and suggestions for the selection, the layout's one document.</summary>
+internal sealed class TraitsPanel : Document, IDeferredContentPresentation
+{
+    bool IDeferredContentPresentation.DeferContentPresentation => false;
+}
 
 /// <summary>The focused record's fields across its layers.</summary>
 internal sealed class InspectorPanel : PanelTool;

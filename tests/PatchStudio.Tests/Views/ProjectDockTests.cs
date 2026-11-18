@@ -43,6 +43,55 @@ public sealed class ProjectDockTests
         return Task.CompletedTask;
     });
 
+    [Theory]
+    [MemberData(nameof(Layouts))]
+    public Task TraitsIsTheOnlyDocumentAndCanNotBeClosedOrMoved(string layout) => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var root = Lay(factory, layout, game.Tree.Path("saved.xml"));
+
+        var documents = ProjectDockFactory.Dockables(root).OfType<IDocumentDock>().ShouldHaveSingleItem();
+        documents.CanCreateDocument.ShouldBeFalse();
+        var traits = documents.VisibleDockables.ShouldNotBeNull().ShouldHaveSingleItem().ShouldBeAssignableTo<IDocument>().ShouldNotBeNull();
+        traits.Id.ShouldBe("Traits");
+        traits.CanClose.ShouldBeFalse();
+        traits.CanDrag.ShouldBeFalse();
+        traits.ShouldNotBeAssignableTo<ITool>();
+        ProjectDockFactory.Dockables(root).Where(d => d is IDocument and not ITool).ShouldHaveSingleItem();
+        return Task.CompletedTask;
+    });
+
+    [Theory]
+    [MemberData(nameof(Layouts))]
+    public Task ToolsStayOutOfTheDocumentsAndTraitsOutOfTheTools(string layout) => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var root = Lay(factory, layout, game.Tree.Path("saved.xml"));
+        var dock = new DockControl { Factory = factory, Layout = root };
+        var documents = ProjectDockFactory.Dockables(root).OfType<IDocumentDock>().Single();
+        var traits = documents.VisibleDockables!.OfType<IDocument>().Single();
+        var toolDocks = ProjectDockFactory.Dockables(root).OfType<IToolDock>().ToList();
+        var records = toolDocks.Single(d => d.VisibleDockables!.Any(p => p.Id == "Records"));
+        var inspector = ProjectDockFactory.Dockables(root).OfType<ITool>().Single(t => t.Id == "Inspector");
+
+        foreach (var tool in ProjectDockFactory.Dockables(root).OfType<ITool>())
+        {
+            dock.DockManager.ValidateTool(tool, documents, DragAction.Move, DockOperation.Fill, bExecute: false).ShouldBeFalse($"{tool.Id} can join the documents");
+            dock.DockManager.ValidateTool(tool, traits, DragAction.Move, DockOperation.Fill, bExecute: false).ShouldBeFalse($"{tool.Id} can join Traits");
+        }
+        foreach (var tools in toolDocks)
+        {
+            dock.DockManager.ValidateDocument(traits, tools, DragAction.Move, DockOperation.Fill, bExecute: false).ShouldBeFalse($"Traits can join {tools.Id}");
+        }
+        dock.DockManager.ValidateTool(inspector, records, DragAction.Move, DockOperation.Fill, bExecute: false).ShouldBeTrue("tools can no longer move between tool docks");
+        dock.DockManager.ValidateTool(inspector, documents, DragAction.Move, DockOperation.Left, bExecute: false).ShouldBeTrue("tools can no longer split beside Traits");
+        return Task.CompletedTask;
+    });
+
     // a preset, or the standard one saved and loaded back
     private static IRootDock Lay(ProjectDockFactory factory, string layout, string path)
     {

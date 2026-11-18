@@ -19,10 +19,13 @@ namespace PatchStudio.Views.Projects;
 /// </remarks>
 internal static class LayoutStore
 {
-    private const int Version = 1;
+    private const int Version = 2;
 
     /// <summary>A layout, rebuilt; null when there is none or it cannot be read.</summary>
-    /// <remarks>A panel the layout lacks, such as one added since it was saved, joins the tabs of the inspector's dock.</remarks>
+    /// <remarks>
+    /// A tool the layout lacks, such as one added since it was saved, joins the tabs of the inspector's dock; a layout
+    /// without Traits, which has no dock to join, is dropped.
+    /// </remarks>
     /// <param name="factory">Builds the docks and panels.</param>
     /// <param name="path">The layout in use, or a saved one.</param>
     public static IRootDock? Load(ProjectDockFactory factory, string path) => Safely(() =>
@@ -39,6 +42,10 @@ internal static class LayoutStore
         if (missing.Count == 0)
         {
             return layout;
+        }
+        if (missing.Any(id => ProjectDockFactory.Panel(id) is not ITool))
+        {
+            return null;
         }
         var docks = panels.OfType<IToolDock>().ToList();
         var tools = docks.FirstOrDefault(d => d.VisibleDockables?.Any(v => v.Id == "Inspector") == true) ?? docks.FirstOrDefault();
@@ -73,6 +80,7 @@ internal static class LayoutStore
         IProportionalDockSplitter => new XElement("splitter"),
         IProportionalDock dock => Dock("split", dock, new XAttribute("orientation", dock.Orientation)),
         IToolDock dock => Dock("tools", dock),
+        IDocumentDock dock => Dock("documents", dock),
         RecordsPanel { HiddenColumns.Count: > 0 } records =>
             new XElement("panel", new XAttribute("id", dockable.Id), new XAttribute("hidden", string.Join(' ', records.HiddenColumns.Order(StringComparer.Ordinal)))),
         _ => new XElement("panel", new XAttribute("id", dockable.Id)),
@@ -106,6 +114,7 @@ internal static class LayoutStore
         {
             "split" => new ProportionalDock { Orientation = Enum.TryParse<Orientation>((string?)e.Attribute("orientation"), out var o) ? o : Orientation.Horizontal },
             "tools" => new ToolDock(),
+            "documents" => factory.Documents(),
             _ => null,
         };
         if (dock is null)

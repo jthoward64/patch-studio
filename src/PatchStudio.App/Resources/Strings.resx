@@ -480,8 +480,8 @@
   <data name="LayoutStandard" xml:space="preserve">
     <value>Standard</value>
   </data>
-  <data name="LayoutColumns" xml:space="preserve">
-    <value>Three columns</value>
+  <data name="LayoutStacked" xml:space="preserve">
+    <value>Records above Traits</value>
   </data>
   <data name="LayoutRecords" xml:space="preserve">
     <value>Records first</value>

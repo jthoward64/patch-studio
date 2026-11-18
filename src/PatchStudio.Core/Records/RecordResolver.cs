@@ -51,13 +51,15 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
             }
             var catalog = Catalog(kind);
             List<RecordSummary> summaries = [.. missing.Select(catalog.Find).OfType<RecordSummary>()];
-            var plugins = summaries.ToDictionary(s => s.FormKey, s => s.Plugin);
             // a plugin is read through for any record of a kind, so everything of that kind it wins is kept from the same pass
-            var read = _store.Get(kind, summaries.Select(s => s.Plugin).Distinct().SelectMany(catalog.WonBy));
-            foreach (var key in plugins.Keys.Where(read.ContainsKey))
+            _store.Read(kind, summaries.Where(s => !_store.Tried(s.FormKey)).Select(s => s.Plugin).Distinct().SelectMany(catalog.WonBy));
+            foreach (var summary in summaries)
             {
-                found[key] = new ResolvedRecord(kind, read[key], plugins[key]);
-                missing.Remove(key);
+                if (_store.Find(summary.FormKey) is { } record)
+                {
+                    found[summary.FormKey] = new ResolvedRecord(kind, record, summary.Plugin);
+                    missing.Remove(summary.FormKey);
+                }
             }
         }
         return found;

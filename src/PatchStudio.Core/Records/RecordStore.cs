@@ -17,6 +17,12 @@ public sealed class RecordStore
     private readonly Func<IMajorRecordGetter, IMajorRecordGetter> _copy;
     private readonly ConcurrentDictionary<FormKey, IMajorRecordGetter> _records = [];
 
+    // read but not kept: missing from the winning plugin, or with a field Mutagen cannot read
+    private readonly ConcurrentDictionary<FormKey, byte> _unread = [];
+
+    // held while a plugin is read, so two threads wanting its records read it once
+    private readonly ConcurrentDictionary<ModKey, Lock> _plugins = [];
+
     public RecordStore(GameData data)
         : this(data, r => r.DeepCopy())
     {
@@ -31,22 +37,43 @@ public sealed class RecordStore
     public IReadOnlyDictionary<FormKey, IMajorRecordGetter> Get(RecordKind kind, IEnumerable<RecordSummary> records)
     {
         var wanted = records.ToList();
-        Parallel.ForEach(wanted.Where(r => !_records.ContainsKey(r.FormKey)).GroupBy(r => r.Plugin), group =>
+        Read(kind, wanted);
+        return wanted.Where(r => _records.ContainsKey(r.FormKey)).ToDictionary(r => r.FormKey, r => _records[r.FormKey]);
+    }
+
+    /// <summary>Reads the records not read before, each plugin involved once.</summary>
+    internal void Read(RecordKind kind, IEnumerable<RecordSummary> records) =>
+        Parallel.ForEach(records.Where(r => !Tried(r.FormKey)).GroupBy(r => r.Plugin), group =>
         {
-            var keys = group.Select(r => r.FormKey).ToHashSet();
-            using var mod = _reader.Open(group.Key);
-            foreach (var record in mod.EnumerateMajorRecords(kind.Getter).Where(r => keys.Contains(r.FormKey)))
+            lock (_plugins.GetOrAdd(group.Key, _ => new Lock()))
             {
-                try
+                var keys = group.Select(r => r.FormKey).Where(k => !Tried(k)).ToHashSet();
+                if (keys.Count == 0)
                 {
-                    _records[record.FormKey] = _copy(record);
+                    return;
                 }
-                catch (RecordException)
+                using var mod = _reader.Open(group.Key);
+                foreach (var record in mod.EnumerateMajorRecords(kind.Getter).Where(r => keys.Contains(r.FormKey)))
                 {
-                    // copying reads every field, and Mutagen leaves some Fallout 4 object template properties unread
+                    try
+                    {
+                        _records[record.FormKey] = _copy(record);
+                    }
+                    catch (RecordException)
+                    {
+                        // copying reads every field, and Mutagen leaves some Fallout 4 object template properties unread
+                    }
+                }
+                foreach (var key in keys.Where(k => !_records.ContainsKey(k)))
+                {
+                    _unread.TryAdd(key, 0);
                 }
             }
         });
-        return wanted.Where(r => _records.ContainsKey(r.FormKey)).ToDictionary(r => r.FormKey, r => _records[r.FormKey]);
-    }
+
+    /// <summary>A record read before, if it was kept.</summary>
+    internal IMajorRecordGetter? Find(FormKey key) => _records.GetValueOrDefault(key);
+
+    /// <summary>Whether a record has been read, kept or not.</summary>
+    internal bool Tried(FormKey key) => _records.ContainsKey(key) || _unread.ContainsKey(key);
 }

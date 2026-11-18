@@ -34,4 +34,35 @@ public sealed class RecordStoreTests
 
         records.Keys.ShouldBe([good.FormKey]);
     }
+
+    [Fact]
+    public void ReadsARecordItCannotCopyOnce()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Good");
+        var broken = master.Armors.AddNew("Broken");
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
+        var armor = RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == "Armor");
+        var tries = 0;
+        var store = new RecordStore(data, r =>
+        {
+            if (r.FormKey != broken.FormKey)
+            {
+                return r.DeepCopy();
+            }
+            Interlocked.Increment(ref tries);
+            throw RecordException.Enrich(new NotImplementedException(), r);
+        });
+        var records = RecordCatalog.Read(data, armor).Records;
+
+        store.Get(armor, records);
+        store.Get(armor, records);
+
+        tries.ShouldBe(1);
+    }
 }

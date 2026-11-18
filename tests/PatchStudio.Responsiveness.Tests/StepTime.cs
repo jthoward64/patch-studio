@@ -7,4 +7,6 @@ namespace PatchStudio.Responsiveness.Tests;
 /// <param name="Ready">How long until its result was on screen.</param>
 /// <param name="GcPaused">How long the garbage collector held every thread still, settling included.</param>
 /// <param name="FullCollections">How many gen 2 collections ran, settling included.</param>
-internal sealed record StepTime(string Step, TimeSpan Ready, TimeSpan GcPaused, int FullCollections);
+/// <param name="UiCpu">The UI thread's CPU time, settling included.</param>
+/// <param name="UiAllocated">The bytes the UI thread allocated, settling included.</param>
+internal sealed record StepTime(string Step, TimeSpan Ready, TimeSpan GcPaused, int FullCollections, TimeSpan UiCpu, long UiAllocated);

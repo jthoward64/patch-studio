@@ -25,14 +25,15 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
     {
         _watch.Step = name;
         Mark();
-        var (paused, full) = (GC.GetTotalPauseDuration(), GC.CollectionCount(2));
+        var (paused, full, cpu, allocated) = (GC.GetTotalPauseDuration(), GC.CollectionCount(2), ThreadClock.Cpu(), GC.GetAllocatedBytesForCurrentThread());
         var clock = Stopwatch.StartNew();
         act();
         await Ui.Until(ready, name, state, patience).ConfigureAwait(true);
         var shown = clock.Elapsed;
         var settling = Stopwatch.StartNew();
         await Ui.Until(() => settling.Elapsed > settle, "the step to settle").ConfigureAwait(true);
-        _done.Add(new StepTime(name, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full));
+        _done.Add(new StepTime(
+            name, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full, ThreadClock.Cpu() - cpu, GC.GetAllocatedBytesForCurrentThread() - allocated));
     }
 
     /// <param name="modlist">What was worked through.</param>

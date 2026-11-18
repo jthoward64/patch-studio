@@ -24,11 +24,11 @@ internal static class ResponsivenessReport
             Line(text, $"stopped early: {failure}");
         }
         Line(text, "");
-        Line(text, $"{"step",-32} {"ready",9} {"stalls",7} {"longest",9} {"stalled",9} {"gc paused",10} {"gen2",5}");
+        Line(text, $"{"step",-32} {"ready",9} {"stalls",7} {"longest",9} {"stalled",9} {"gc paused",10} {"gen2",5} {"ui cpu",9} {"ui alloc",9}");
         foreach (var step in steps)
         {
             var own = stalls.Where(s => s.Step == step.Step).ToList();
-            Line(text, $"{step.Step,-32} {Ms(step.Ready),9} {own.Count,7} {Ms(own.Count == 0 ? TimeSpan.Zero : own.Max(s => s.Waited)),9} {Ms(Sum(own)),9} {Ms(step.GcPaused),10} {step.FullCollections,5}");
+            Line(text, $"{step.Step,-32} {Ms(step.Ready),9} {own.Count,7} {Ms(own.Count == 0 ? TimeSpan.Zero : own.Max(s => s.Waited)),9} {Ms(Sum(own)),9} {Ms(step.GcPaused),10} {step.FullCollections,5} {Ms(step.UiCpu),9} {Mb(step.UiAllocated),9}");
         }
         Line(text, "");
         Line(text, "stalls, in order:");
@@ -42,6 +42,8 @@ internal static class ResponsivenessReport
     private static TimeSpan Sum(IEnumerable<Stall> stalls) => stalls.Aggregate(TimeSpan.Zero, (sum, s) => sum + s.Waited);
 
     private static string Ms(TimeSpan time) => string.Create(CultureInfo.InvariantCulture, $"{time.TotalMilliseconds:F0} ms");
+
+    private static string Mb(long bytes) => string.Create(CultureInfo.InvariantCulture, $"{bytes / (1024.0 * 1024):F0} MB");
 
     private static void Line(StringBuilder text, string line) => text.Append(line).Append('\n');
 }

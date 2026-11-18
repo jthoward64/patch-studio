@@ -25,15 +25,16 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
     /// <param name="files">The meshes a record is drawn from.</param>
     /// <param name="draw">A mesh's shapes with their textures.</param>
     /// <param name="body">The body a record is worn over.</param>
-    /// <param name="rays">The coverage rays patchers cast for a record on a wearer of that sex.</param>
+    /// <param name="rays">The coverage rays patchers cast for a record on a wearer of that sex; null where there is no coverage.</param>
     /// <param name="previewSex">Whose mesh to draw first when a record has one for each.</param>
     public Mesh3DViewModel(
         Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> files,
         Func<ModelFile, Task<IReadOnlyList<RenderPart>>> draw,
         Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> body,
-        Func<RecordKind, RecordSummary, MaleFemaleGender, Task<IReadOnlyList<RenderPart>>> rays,
+        Func<RecordKind, RecordSummary, MaleFemaleGender, Task<IReadOnlyList<RenderPart>>>? rays,
         Func<MaleFemaleGender> previewSex)
     {
+        CanShowRays = rays is not null;
         var lists = _requests.Requests.Do(r => _shown = r).Select(r => Observable.FromAsync(async () => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)))
             .Select(f => (f.Files, f.Body, Error: (string?)null))
             .Catch((Exception e) => Observable.Return<(IReadOnlyList<ModelFile> Files, IReadOnlyList<ModelFile> Body, string? Error)>(([], [], e.Message))));
@@ -56,7 +57,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
             : Observable.FromAsync(async () =>
                 {
                     var wearer = ShowBody && f.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
-                    var cast = ShowRays && f.Sex is { } raySex && _shown is { } shown ? rays(shown.Kind, shown.Record, raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
+                    var cast = ShowRays && rays is not null && f.Sex is { } raySex && _shown is { } shown ? rays(shown.Kind, shown.Record, raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
                     var parts = await Task.WhenAll([draw(f), cast, .. wearer.Select(draw)]).ConfigureAwait(false);
                     return (IReadOnlyList<RenderPart>)[.. parts.SelectMany(p => p)];
                 })
@@ -89,6 +90,9 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
+
+    /// <summary>Whether there are coverage rays to draw.</summary>
+    public bool CanShowRays { get; }
 
     /// <summary>Whether the rays patchers cast to measure coverage are drawn with the mesh.</summary>
     public bool ShowRays

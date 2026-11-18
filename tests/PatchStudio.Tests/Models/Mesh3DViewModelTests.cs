@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Records;
 using PatchStudio.ViewModels.Models;
+using Shouldly;
 
 namespace PatchStudio.Tests.Models;
 
@@ -37,6 +38,25 @@ public sealed class Mesh3DViewModelTests
         await Ui.Until(() => mesh.Selected == Male, "the male mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
         mesh.Show(Armor, Record("Ground", 3));
         await Ui.Until(() => mesh.Selected == Ground, "the only mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task WithoutCoverageThereAreNoRaysToShowAndOnlyTheMeshIsDrawn() => Headless.Run(async () =>
+    {
+        var part = new RenderPart(null!, null!, null);
+        using var mesh = new Mesh3DViewModel(
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([Female]),
+            _ => Task.FromResult<IReadOnlyList<RenderPart>>([part]),
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
+            null,
+            () => MaleFemaleGender.Female);
+        mesh.IsShown = true;
+
+        mesh.CanShowRays.ShouldBeFalse();
+        mesh.ShowRays = true;
+        mesh.Show(Armor, Record("Both", 1));
+        await Ui.Until(() => mesh.Parts.Count > 0, "the mesh drawn", () => $"{mesh.Parts.Count}").ConfigureAwait(true);
+        mesh.Parts.ShouldBe([part]);
     });
 
     private static RecordSummary Record(string editorId, uint id) => new(new FormKey(ModKey.FromFileName("Armory.esp"), id), editorId, null, []);

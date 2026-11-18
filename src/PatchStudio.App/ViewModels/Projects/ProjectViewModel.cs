@@ -50,9 +50,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <param name="readOnly">The file is from a newer version and cannot be saved.</param>
     /// <param name="library">The modlists.</param>
     /// <param name="patchers">The installed patchers.</param>
+    /// <param name="options">Whether there is coverage and which patchers suggest.</param>
     /// <param name="layouts">The panel layouts the view lays the project out with.</param>
     /// <param name="previewSex">Whose mesh the 3D preview draws first, read as each record is shown.</param>
-    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, LayoutLibrary layouts, Func<MaleFemaleGender> previewSex)
+    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, Func<MaleFemaleGender> previewSex)
     {
         Layouts = layouts;
         Kept = new(_kept);
@@ -80,14 +81,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                     Opening = stage;
                 }
             });
-            _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source, progress), project, patchers, progress));
+            _session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source, progress), project, patchers, progress, options));
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(ReadAsync, SameMeshesAsync, OutfitsAsync, SlotsAsync, BipedSlotNames.For(game), BipedSlotGroups.For(game), RacesAsync, StacksAsync, step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);
             var icons = new IconFiles(MovieAsync, SvgAsync);
             Previews = new PreviewsViewModel(PreviewAsync, icons);
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
-            Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, RaysAsync, previewSex);
+            Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, options.Coverage ? RaysAsync : null, previewSex);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
             _traits = new TraitsTab(Strings.TraitsTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))

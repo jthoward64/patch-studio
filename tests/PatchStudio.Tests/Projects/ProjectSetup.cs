@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Modlists.Storage;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.ViewModels.Projects;
 
@@ -13,8 +14,9 @@ namespace PatchStudio.Tests.Projects;
 internal static class ProjectSetup
 {
     /// <summary>A new project over the modlist, as the app opens one, with every built patcher, layouts in a folder of its own, and male meshes previewed first.</summary>
-    public static ProjectViewModel Open(Modlist modlist, string? layouts = null) =>
+    public static ProjectViewModel Open(Modlist modlist, string? layouts = null, SessionOptions? options = null) =>
         new(null, new Project(modlist.Id, []), readOnly: false, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), BuiltPatchers.All,
+            options ?? SessionOptions.Default,
             new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
             () => MaleFemaleGender.Male);
 

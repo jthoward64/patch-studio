@@ -1485,4 +1485,37 @@
   <data name="RecordsFiltersActive" xml:space="preserve">
     <value>Filters ({0})</value>
   </data>
+  <data name="TraitRemoveNamed" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="TraitGiveNamed" xml:space="preserve">
+    <value>Give {0} to every selected record</value>
+  </data>
+  <data name="SuggestionDismissNamed" xml:space="preserve">
+    <value>Dismiss {0}</value>
+  </data>
+  <data name="SuggestionAcceptNamed" xml:space="preserve">
+    <value>Accept {0}</value>
+  </data>
+  <data name="SlotRemoveNamed" xml:space="preserve">
+    <value>Remove slot {0}</value>
+  </data>
+  <data name="SlotGiveNamed" xml:space="preserve">
+    <value>Give slot {0} to every selected armor</value>
+  </data>
+  <data name="AttachSlotRemoveNamed" xml:space="preserve">
+    <value>Remove attach slot {0}</value>
+  </data>
+  <data name="AttachSlotGiveNamed" xml:space="preserve">
+    <value>Give attach slot {0} to every selected record</value>
+  </data>
+  <data name="PropertyEditNamed" xml:space="preserve">
+    <value>Edit property {0}</value>
+  </data>
+  <data name="PropertyRemoveNamed" xml:space="preserve">
+    <value>Remove property {0}</value>
+  </data>
+  <data name="PropertyGiveNamed" xml:space="preserve">
+    <value>Give property {0} to every selected mod</value>
+  </data>
 </root>

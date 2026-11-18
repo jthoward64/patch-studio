@@ -32,6 +32,10 @@ internal sealed partial class RecordListView : UserControl
     {
         InitializeComponent();
         _panel = panel;
+        foreach (var column in Records.Columns)
+        {
+            column.CustomSortComparer = new EmptyLastComparer(Records, row => SortValue((RecordRowViewModel)row, Id(column)));
+        }
         ShowColumns();
         var menu = (MenuFlyout)Resources["ColumnMenu"]!;
         menu.Opening += (_, _) => FillColumnMenu(menu);
@@ -148,6 +152,20 @@ internal sealed partial class RecordListView : UserControl
     }
 
     private static string Id(DataGridColumn column) => (string)column.Tag;
+
+    private static IComparable? SortValue(RecordRowViewModel row, string column) => column switch
+    {
+        "Flag" => row.Flag == FlagKind.None ? null : row.Flag,
+        "Name" => row.Name,
+        "EditorId" => row.EditorId,
+        "FormId" => row.FormId,
+        "Plugin" => row.Plugin,
+        "Origin" => row.Origin,
+        "Type" => row.Type,
+        "Slots" => row.Slots,
+        "Changes" => row.Changes,
+        _ => throw new System.Diagnostics.UnreachableException(column),
+    };
 
     // a handled press skips the grid's selecting the row; the menu opens on release regardless
     private void CellPressed(object? sender, DataGridCellPointerPressedEventArgs e)

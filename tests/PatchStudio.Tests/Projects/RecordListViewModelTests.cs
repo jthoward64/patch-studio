@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
 using Mutagen.Bethesda;
 using PatchStudio.Core.Projects;
 using PatchStudio.ViewModels.Projects;
@@ -154,6 +155,36 @@ public sealed class RecordListViewModelTests
         await Ui.Until(() => records.Rows.Count == 1, "the sword").ConfigureAwait(true);
         records.ShowsRaces.ShouldBeFalse();
         records.Races.ShouldHaveSingleItem();
+    });
+
+    [Fact]
+    public Task RowsWithoutAValueSortLastEitherWay() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _);
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        var view = new global::PatchStudio.Views.Projects.RecordListView { DataContext = records };
+        var window = new Avalonia.Controls.Window { Width = 1400, Height = 900, Content = view };
+        window.Show();
+        await Ui.Until(() => project.Session is not null && records.Rows.Count(r => r.BipedSlots is not null) == 3, "the armors and their slots").ConfigureAwait(true);
+        var grid = view.FindControl<Avalonia.Controls.DataGrid>("Records")!;
+        string[] Order() => [.. grid.CollectionView.Cast<RecordRowViewModel>().Select(r => r.Name)];
+        Avalonia.Controls.DataGridColumn Column(string id) => grid.Columns.Single(c => (string)c.Tag! == id);
+
+        Task Sorted(string id, System.ComponentModel.ListSortDirection direction, Func<string[], bool> done)
+        {
+            Column(id).Sort(direction);
+            return Ui.Until(() => done(Order()), $"{id} sorted {direction}", () => string.Join(", ", Order()));
+        }
+
+        await Sorted("Slots", System.ComponentModel.ListSortDirection.Ascending, o => o.SequenceEqual(["Plate Cuirass", "Fur Boots", "Iron Helmet"])).ConfigureAwait(true);
+        await Sorted("Slots", System.ComponentModel.ListSortDirection.Descending, o => o.SequenceEqual(["Fur Boots", "Plate Cuirass", "Iron Helmet"])).ConfigureAwait(true);
+
+        records.Flag(FlagKind.Done, [.. records.Rows.Where(r => r.Name == "Iron Helmet")]);
+        await Ui.Until(() => records.Rows.Single(r => r.Name == "Iron Helmet").Flag == FlagKind.Done, "the helmet flagged").ConfigureAwait(true);
+        await Sorted("Flag", System.ComponentModel.ListSortDirection.Descending, o => o[0] == "Iron Helmet").ConfigureAwait(true);
+        await Sorted("Flag", System.ComponentModel.ListSortDirection.Ascending, o => o[0] == "Iron Helmet").ConfigureAwait(true);
+        window.Close();
     });
 
     // two armors in one plugin and one in another, and a sword; the cuirass takes slot 32, the boots 37

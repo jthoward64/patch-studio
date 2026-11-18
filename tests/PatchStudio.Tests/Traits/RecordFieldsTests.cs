@@ -161,7 +161,7 @@ public sealed class RecordFieldsTests
 
         await slots.Change.Execute(slots.Chips.Single(c => c.Slot == 32).Fill).ToTask().ConfigureAwait(true);
         await Ui.Until(() => slots.Chips.Any(c => c is { Slot: 32, IsPartial: false }), "body on both").ConfigureAwait(true);
-        await slots.Change.Execute(new SlotChange(31, false)).ToTask().ConfigureAwait(true);
+        await slots.Change.Execute(new ChipChange<int>(31, false)).ToTask().ConfigureAwait(true);
         await Ui.Until(() => slots.Chips.All(c => c.Slot != 31), "hair taken off").ConfigureAwait(true);
         slots.Adding = slots.Choices.Single(c => c.Slot == 52);
         await Ui.Until(() => slots.Chips.Any(c => c is { Slot: 52, IsPartial: false }), "slot 52 added to both").ConfigureAwait(true);
@@ -263,7 +263,7 @@ public sealed class RecordFieldsTests
         var slots = project.Traits!.Record.AttachSlots;
         await Ui.Until(() => slots.Applies && slots.Chips.Count == 1, "the lining slot").ConfigureAwait(true);
 
-        slots.Chips.Single().ShouldBe(new RecordAttachSlotViewModel(lining.FormKey, "ap_armor_Lining", IsPartial: true));
+        slots.Chips.Select(c => (c.Slot, c.Label, c.IsPartial)).ShouldBe([(lining.FormKey, "ap_armor_Lining", true)]);
         slots.Choices.Select(c => c.Label).ShouldBe(["ap_any_ECO_EE"]);
         slots.Adding = slots.Choices.Single();
         await Ui.Until(() => slots.Chips.Any(c => c is { Label: "ap_any_ECO_EE", IsPartial: false }), "the entry point slot on both").ConfigureAwait(true);

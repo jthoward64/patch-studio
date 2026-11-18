@@ -60,6 +60,8 @@ public sealed class ViewBindingTests
 
         await Ui.Until(() => Named() is not null, "a slot's remove button", () => string.Join(", ", window.GetVisualDescendants().OfType<Button>().Select(AutomationProperties.GetName))).ConfigureAwait(true);
         ToolTip.GetTip(Named()!).ShouldBe(AutomationProperties.GetName(Named()!));
+        Named()!.Command!.Execute(Named()!.CommandParameter);
+        await Ui.Until(() => Named() is null && project.Traits!.Record.Slots.Chips.Count == 0, "the slot taken off by its button").ConfigureAwait(true);
         window.Close();
     });
 

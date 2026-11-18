@@ -88,8 +88,8 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
             Flag(RecordFlagKind.PlayerFollowersCannotTravelHere),
             Flag(RecordFlagKind.InitiallyDisabled),
         ];
-        Slots = new RecordSlotsViewModel(SetSlotAsync);
-        AttachSlots = new RecordAttachSlotsViewModel(SetAttachSlotAsync);
+        Slots = new RecordChips<int>(Strings.EditSlots, Strings.SlotRemoveNamed, Strings.SlotGiveNamed, SetSlotAsync);
+        AttachSlots = new RecordChips<FormKey>(Strings.EditAttachSlots, Strings.AttachSlotRemoveNamed, Strings.AttachSlotGiveNamed, SetAttachSlotAsync);
         Properties = new ObjectModPropertiesViewModel(ChangePropertyAsync, propertyUse, records);
         Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasManualEdits));
         Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, AttachSlots.Change.ThrownExceptions, Properties.Errors,
@@ -129,10 +129,10 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public RecordSlotsViewModel Slots { get; }
+    public RecordChips<int> Slots { get; }
 
     /// <summary>The attach parent slots of Fallout 4 weapons, armor and object mods.</summary>
-    public RecordAttachSlotsViewModel AttachSlots { get; }
+    public RecordChips<FormKey> AttachSlots { get; }
 
     /// <summary>The properties of Fallout 4 object mods.</summary>
     public ObjectModPropertiesViewModel Properties { get; }
@@ -169,8 +169,14 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
             flag.Show(state.Flags.GetValueOrDefault(flag.Flag));
         }
         HasFlags = Flags.Any(f => f.Applies);
-        Slots.Show(state);
-        AttachSlots.Show(state, attachPoints);
+        Slots.Show(state.SlotRecords > 0,
+            state.Slots.Where(s => s.Holding > 0).Select(s => (s.Slot, SlotLabel(s), s.Holding < state.SlotRecords)),
+            state.Slots.Where(s => s.Holding == 0).Select(s => (s.Slot, SlotLabel(s))));
+        var points = attachPoints.ToDictionary(a => a.FormKey, a => a.EditorId ?? a.FormKey.ToString());
+        string Point(FormKey slot) => points.GetValueOrDefault(slot) ?? slot.ToString();
+        AttachSlots.Show(state.AttachSlotRecords > 0,
+            state.AttachParentSlots.OrderBy(s => Point(s.Key), StringComparer.OrdinalIgnoreCase).Select(s => (s.Key, Point(s.Key), s.Value < state.AttachSlotRecords)),
+            attachPoints.Where(a => !state.AttachParentSlots.ContainsKey(a.FormKey)).OrderBy(a => Point(a.FormKey), StringComparer.OrdinalIgnoreCase).Select(a => (a.FormKey, Point(a.FormKey))));
         foreach (var (kind, field) in _numbers)
         {
             var values = state.Fields.GetValueOrDefault(kind);
@@ -242,13 +248,15 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         return records.Count > SkippedNamed ? Formats.Format(Formats.EditSkippedMore, named, records.Count - SkippedNamed) : named;
     }
 
-    private Task<bool> SetAttachSlotAsync(AttachSlotChange change) =>
+    private Task<bool> SetAttachSlotAsync(ChipChange<FormKey> change) =>
         ChangeAsync(AttachSlots, (r, p, m, w) => ManualEdits.SetAttachParentSlot(r, p, change.Slot, change.Held, m, w));
 
     private Task<bool> ChangePropertyAsync(ObjectModPropertyChange change) =>
         ChangeAsync(Properties, (r, p, m, w) => ManualEdits.ChangeObjectModProperty(r, p, change.Old, change.New, m, w));
 
-    private Task<bool> SetSlotAsync(SlotChange change) => ChangeAsync(Slots, (r, p, m, w) => ManualEdits.SetSlot(r, p, change.Slot, change.Held, m, w));
+    private Task<bool> SetSlotAsync(ChipChange<int> change) => ChangeAsync(Slots, (r, p, m, w) => ManualEdits.SetSlot(r, p, change.Slot, change.Held, m, w));
+
+    private static string SlotLabel(SlotHolding slot) => $"{slot.Slot.ToString(CultureInfo.CurrentCulture)} {slot.Name}";
 
     private static string? Only(IReadOnlySet<string?> values) => values.Count == 1 ? values.Single() : null;
 

@@ -28,7 +28,7 @@ public sealed class SkippedEditsTests
         weight.Skipped.ShouldBe(Formats.Format(Formats.EditSkippedOn, "Armor 0, Armor 1"));
         record.Message.ShouldBe(Formats.Format(Formats.EditSkipped, 2));
         Flagged(record).ShouldBe([weight]);
-        await record.Slots.Change.Execute(new SlotChange(32, true)).ToTask().ConfigureAwait(true);
+        await record.Slots.Change.Execute(new ChipChange<int>(32, true)).ToTask().ConfigureAwait(true);
         Flagged(record).ShouldBe<ISkippable>([weight, record.Slots], ignoreOrder: true);
         record.ClearMessage();
         Flagged(record).ShouldBeEmpty();

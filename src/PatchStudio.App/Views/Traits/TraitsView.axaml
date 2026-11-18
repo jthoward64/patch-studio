@@ -54,6 +54,35 @@ SPDX-License-Identifier: GPL-3.0-only
     </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:RecordChips">
+      <DockPanel IsVisible="{Binding Applies}">
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
+        <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <DockPanel>
+          <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4"
+                            MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
+                            TextSearch.TextBinding="{Binding Label, DataType=vm:ChipOption}" AutomationProperties.Name="{Binding Name}">
+            <c:SearchComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ChipOption">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </c:SearchComboBox.ItemTemplate>
+          </c:SearchComboBox>
+          <ItemsControl ItemsSource="{Binding Chips}" Margin="0,3,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RecordChip">
+                <c:Chip Content="{Binding Label}" IsPartial="{Binding IsPartial}"
+                        RemoveCommand="{Binding $parent[ItemsControl].((vm:RecordChips)DataContext).ChangeCommand}" RemoveParameter="{Binding Remove}" RemoveName="{Binding RemoveName}"
+                        GiveCommand="{Binding $parent[ItemsControl].((vm:RecordChips)DataContext).ChangeCommand}" GiveParameter="{Binding Fill}" GiveName="{Binding GiveName}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </DockPanel>
+    </DataTemplate>
     <DataTemplate DataType="lvm:TraitFoldViewModel">
       <Expander Header="{Binding Name}" HorizontalAlignment="Stretch">
         <ItemsControl ItemsSource="{Binding Children}">
@@ -283,62 +312,8 @@ SPDX-License-Identifier: GPL-3.0-only
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </DockPanel>
-            <DockPanel IsVisible="{Binding Record.Slots.Applies}">
-              <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditSlots}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
-              <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Record.Slots.Skipped}" IsVisible="{Binding Record.Slots.Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              <StackPanel Spacing="4">
-                <DockPanel>
-                  <c:SearchComboBox ItemsSource="{Binding Record.Slots.Choices}" SelectedItem="{Binding Record.Slots.Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4"
-                                    MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
-                                    TextSearch.TextBinding="{Binding Label, DataType=vm:SlotChoice}" AutomationProperties.Name="{x:Static res:Strings.EditSlots}">
-                    <c:SearchComboBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:SlotChoice">
-                        <TextBlock Text="{Binding Label}" />
-                      </DataTemplate>
-                    </c:SearchComboBox.ItemTemplate>
-                  </c:SearchComboBox>
-                  <ItemsControl ItemsSource="{Binding Record.Slots.Chips}" Margin="0,3,0,0">
-                    <ItemsControl.ItemsPanel>
-                      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:RecordSlotViewModel">
-                        <c:Chip Content="{Binding Label}" IsPartial="{Binding IsPartial}"
-                                RemoveCommand="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" RemoveParameter="{Binding Remove}" RemoveName="{Binding Label, StringFormat={x:Static res:Strings.SlotRemoveNamed}}"
-                                GiveCommand="{Binding $parent[ItemsControl].((vm:RecordSlotsViewModel)DataContext).Change}" GiveParameter="{Binding Fill}" GiveName="{Binding Label, StringFormat={x:Static res:Strings.SlotGiveNamed}}" />
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </DockPanel>
-              </StackPanel>
-            </DockPanel>
-            <DockPanel IsVisible="{Binding Record.AttachSlots.Applies}">
-              <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditAttachSlots}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
-              <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Record.AttachSlots.Skipped}" IsVisible="{Binding Record.AttachSlots.Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              <StackPanel Spacing="4">
-                <c:SearchComboBox ItemsSource="{Binding Record.AttachSlots.Choices}" SelectedItem="{Binding Record.AttachSlots.Adding}" HorizontalAlignment="Stretch"
-                                  MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
-                                  TextSearch.TextBinding="{Binding Label, DataType=vm:AttachSlotChoice}" AutomationProperties.Name="{x:Static res:Strings.EditAttachSlots}">
-                  <c:SearchComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:AttachSlotChoice">
-                      <TextBlock Text="{Binding Label}" />
-                    </DataTemplate>
-                  </c:SearchComboBox.ItemTemplate>
-                </c:SearchComboBox>
-                <ItemsControl ItemsSource="{Binding Record.AttachSlots.Chips}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:RecordAttachSlotViewModel">
-                      <c:Chip Content="{Binding Label}" IsPartial="{Binding IsPartial}"
-                              RemoveCommand="{Binding $parent[ItemsControl].((vm:RecordAttachSlotsViewModel)DataContext).Change}" RemoveParameter="{Binding Remove}" RemoveName="{Binding Label, StringFormat={x:Static res:Strings.AttachSlotRemoveNamed}}"
-                              GiveCommand="{Binding $parent[ItemsControl].((vm:RecordAttachSlotsViewModel)DataContext).Change}" GiveParameter="{Binding Fill}" GiveName="{Binding Label, StringFormat={x:Static res:Strings.AttachSlotGiveNamed}}" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </DockPanel>
+            <ContentControl Content="{Binding Record.Slots}" />
+            <ContentControl Content="{Binding Record.AttachSlots}" />
             <DockPanel IsVisible="{Binding Record.Properties.Applies}">
               <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditProperties}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
               <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Record.Properties.Skipped}" IsVisible="{Binding Record.Properties.Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />

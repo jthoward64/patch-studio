@@ -187,6 +187,45 @@ public sealed class RecordListViewModelTests
         window.Close();
     });
 
+    [Fact]
+    public Task StackingFoldsRecordsBuiltFromTheSameMeshesUnderTheOneLoadedFirst() => Headless.Run(async () =>
+    {
+        using var game = Stacks();
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors").ConfigureAwait(true);
+        Task Shows(string what, params string[] names) =>
+            Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(names.Order()), what, () => string.Join(", ", ProjectSetup.Listed(project)));
+
+        records.StackSameMeshes = true;
+        await Shows("the cuirasses stacked", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
+        var lead = records.Rows.Single(r => r.Name == "Plate Cuirass");
+        lead.StackCount.ShouldBe("(+1)");
+        lead.StackNames.ShouldBe("A Tough Cuirass");
+        records.Search = "tough";
+        await Shows("the stack found by its other record", "Plate Cuirass").ConfigureAwait(true);
+        records.Search = "";
+        records.StackSameMeshes = false;
+        await Shows("every armor unstacked", "Plate Cuirass", "A Tough Cuirass", "Iron Helmet").ConfigureAwait(true);
+        lead.StackCount.ShouldBeNull();
+    });
+
+    // a cuirass and a helmet, and a later plugin's cuirass built from the same addon
+    private static SkyrimMo2 Stacks()
+    {
+        var game = new SkyrimMo2("ArmorHeavy");
+        var armory = game.Mod("Armory");
+        var addon = armory.ArmorAddons.AddNew("PlateAA");
+        var cuirass = armory.Armors.AddNew("PlateCuirass");
+        cuirass.Name = "Plate Cuirass";
+        cuirass.Armature.Add(addon);
+        armory.Armors.AddNew("IronHelmet").Name = "Iron Helmet";
+        var tough = game.Mod("Stats").Armors.AddNew("ToughCuirass");
+        tough.Name = "A Tough Cuirass";
+        tough.Armature.Add(addon);
+        return game;
+    }
+
     // two armors in one plugin and one in another, and a sword; the cuirass takes slot 32, the boots 37
     private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate)
     {

@@ -41,4 +41,32 @@ public sealed class SameMeshesTests
         keys[boots.FormKey].ShouldNotBe(keys[plain.FormKey]);
         keys.Count.ShouldBe(3);
     }
+
+    [Fact]
+    public void AStackIsLedByTheRecordWhosePluginLoadsFirst()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var suitAddon = master.ArmorAddons.AddNew("VaultSuitAA");
+        var suit = master.Armors.AddNew("VaultSuit");
+        suit.Name = "Vault Suit";
+        suit.Armature.Add(suitAddon.ToLink());
+        master.Armors.AddNew("Ring");
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        var mod = new SkyrimMod(ModKey.FromFileName("Stats.esp"), SkyrimRelease.SkyrimSE);
+        var tough = mod.Armors.AddNew("ToughVaultSuit");
+        tough.Name = "A Tough Vault Suit";
+        tough.Armature.Add(suitAddon.ToLink());
+        tree.Dir($"{mods}/Stats");
+        mod.WriteToBinary(tree.Path($"{mods}/Stats/Stats.esp"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Stats.esp\n");
+        var records = new RecordResolver(GameData.Load(TestAmethyst.Profile(tree, "+Stats\n+Base\n")), RecordKinds.For(GameRelease.SkyrimSE));
+        var armor = records.Kinds.Single(k => k.Name == "Armor");
+
+        var stack = SameMeshes.Stacks(records, armor, records.Catalog(armor).Records).ShouldHaveSingleItem();
+
+        stack.ShouldBe([suit.FormKey, tough.FormKey]);
+    }
 }

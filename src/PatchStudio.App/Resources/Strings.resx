@@ -609,6 +609,15 @@
   <data name="PatcherDetails" xml:space="preserve">
     <value>{0} {1}, {2}</value>
   </data>
+  <data name="RecordsStackSameMeshes" xml:space="preserve">
+    <value>Stack by mesh</value>
+  </data>
+  <data name="RecordsStackSameMeshesTip" xml:space="preserve">
+    <value>Show records built from the same meshes as one row, led by the one whose plugin loads first; selecting it selects them all</value>
+  </data>
+  <data name="RecordsStackCount" xml:space="preserve">
+    <value>(+{0})</value>
+  </data>
   <data name="RecordsAnyRace" xml:space="preserve">
     <value>Any race</value>
   </data>

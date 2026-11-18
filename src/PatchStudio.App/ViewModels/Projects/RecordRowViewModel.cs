@@ -5,6 +5,7 @@ using System.Globalization;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
+using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -55,6 +56,27 @@ internal sealed class RecordRowViewModel(RecordSummary record, IReadOnlyDictiona
             this.RaisePropertyChanged(nameof(SlotNames));
         }
     }
+
+    /// <summary>The row of the stack it is folded into; null when it leads a stack or is in none.</summary>
+    public RecordRowViewModel? StackedUnder { get; set; }
+
+    /// <summary>The other records of the stack it leads, built from the same meshes.</summary>
+    public IReadOnlyList<RecordRowViewModel> Stacked
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(StackCount));
+            this.RaisePropertyChanged(nameof(StackNames));
+        }
+    } = [];
+
+    /// <summary>How many records are folded into it, such as <c>(+3)</c>; null for none.</summary>
+    public string? StackCount => Stacked.Count > 0 ? Formats.Format(Formats.RecordsStackCount, Stacked.Count) : null;
+
+    /// <summary>The records folded into it, a line each.</summary>
+    public string? StackNames => Stacked.Count > 0 ? string.Join(Environment.NewLine, Stacked.Select(r => r.Name.Length > 0 ? r.Name : r.EditorId)) : null;
 
     /// <summary>The races it is built for; null until read, or for a record not built for races.</summary>
     public IReadOnlySet<FormKey>? Races { get; set; }

@@ -35,6 +35,7 @@ internal static class Formats
     public static readonly CompositeFormat PatcherDetails = CompositeFormat.Parse(Strings.PatcherDetails);
     public static readonly CompositeFormat RecordsPluginChoice = CompositeFormat.Parse(Strings.RecordsPluginChoice);
     public static readonly CompositeFormat RecordsOutfitsFailed = CompositeFormat.Parse(Strings.RecordsOutfitsFailed);
+    public static readonly CompositeFormat RecordsStackCount = CompositeFormat.Parse(Strings.RecordsStackCount);
     public static readonly CompositeFormat RecordsRacesFailed = CompositeFormat.Parse(Strings.RecordsRacesFailed);
     public static readonly CompositeFormat ExportPreviewBinary = CompositeFormat.Parse(Strings.ExportPreviewBinary);
     public static readonly CompositeFormat TextureSize = CompositeFormat.Parse(Strings.TextureSize);

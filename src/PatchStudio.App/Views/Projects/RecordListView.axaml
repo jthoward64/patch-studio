@@ -91,6 +91,8 @@ SPDX-License-Identifier: GPL-3.0-only
         </DropDownButton>
         <ToggleButton Content="{x:Static res:Strings.RecordsSameMeshes}" IsChecked="{Binding SameMeshesOnly}"
                       ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
+        <ToggleButton Content="{x:Static res:Strings.RecordsStackSameMeshes}" IsChecked="{Binding StackSameMeshes}"
+                      ToolTip.Tip="{x:Static res:Strings.RecordsStackSameMeshesTip}" />
         <ToggleButton Content="{x:Static res:Strings.RecordsLackingRace}" IsChecked="{Binding LackingRace}" IsVisible="{Binding ShowsRaces}"
                       ToolTip.Tip="{x:Static res:Strings.RecordsLackingRaceTip}" />
         <CheckBox Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" VerticalAlignment="Center" />
@@ -130,7 +132,17 @@ SPDX-License-Identifier: GPL-3.0-only
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static res:Strings.ColumnName}" Tag="Name" Binding="{Binding Name}" Width="2*" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnName}" Tag="Name" Width="2*" x:DataType="vm:RecordRowViewModel">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:RecordRowViewModel">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Theme="{DynamicResource DataGridCellTextBlockTheme}" Text="{Binding Name}" />
+                <TextBlock Text="{Binding StackCount}" ToolTip.Tip="{Binding StackNames}" Opacity="0.65" VerticalAlignment="Center"
+                           IsVisible="{Binding StackCount, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnEditorId}" Tag="EditorId" Binding="{Binding EditorId}" Width="2*" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnFormId}" Tag="FormId" Binding="{Binding FormId}" Width="90" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnPlugin}" Tag="Plugin" Binding="{Binding Plugin}" Width="*" x:DataType="vm:RecordRowViewModel" />

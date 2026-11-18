@@ -23,6 +23,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     // refilters after changes are marked; refreshing the rows instead would replace them, losing the grid's selection
     private readonly BehaviorSubject<int> _marks = new(0);
     private readonly Subject<Unit> _slotRequests = new();
+    private readonly Subject<Unit> _stackRequests = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, string?> _changes = _ => null;
     private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
@@ -43,6 +44,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="slotNames">What the game's biped slots are for.</param>
     /// <param name="slotGroups">The game's slots grouped by the part of the body they cover.</param>
     /// <param name="races">The races records are built for.</param>
+    /// <param name="stacks">The records built from the same meshes as another, a group each, led by the one to show.</param>
     /// <param name="act">Records actions as one undo step.</param>
     public RecordListViewModel(
         IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read,
@@ -50,7 +52,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         Func<Task<IReadOnlyList<OutfitGroup>>> outfits,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots,
         IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups,
-        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> races, Action<IReadOnlyList<ProjectAction>> act)
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> races,
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks, Action<IReadOnlyList<ProjectAction>> act)
     {
         _races = races;
         _slotNames = slotNames;
@@ -95,6 +98,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(Observable.Switch(loads)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(Show));
+        _subscriptions.Add(this.WhenAnyValue(l => l.StackSameMeshes).Skip(1).Subscribe(_ => _stackRequests.OnNext(Unit.Default)));
+        _subscriptions.Add(Observable.Switch(_stackRequests.Select(_ => StacksOf(stacks)))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(Stack));
         _subscriptions.Add(Observable.Switch(_slotRequests.Select(_ => SlotsOf(slots)))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(ShowSlots));
@@ -183,6 +190,13 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>Only records built from the same meshes as the selection when this was turned on.</summary>
     public bool SameMeshesOnly
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Records built from the same meshes show as one row, led by the one whose plugin loads first.</summary>
+    public bool StackSameMeshes
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
@@ -323,12 +337,22 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _rows.Dispose();
         _marks.Dispose();
         _slotRequests.Dispose();
+        _stackRequests.Dispose();
     }
 
     // a type without slots is never narrowed by them
     private HashSet<int> Used(SlotUse use, RecordKind? kind) => kind?.Slotted ?? false ? [.. SlotChoices.Where(c => c.Use == use).Select(c => c.Slot)] : [];
 
+    // a stack shows as its lead when any of its records matches
     private static Func<RecordRowViewModel, bool> Matching(
+        string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes, IReadOnlySet<FlagKind> flags,
+        HashSet<int> include, HashSet<int> exclude, FormKey? race, bool lacking)
+    {
+        var matches = RecordMatching(search, changedOnly, plugin, outfit, meshes, flags, include, exclude, race, lacking);
+        return row => row.StackedUnder is null && (matches(row) || row.Stacked.Any(matches));
+    }
+
+    private static Func<RecordRowViewModel, bool> RecordMatching(
         string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes, IReadOnlySet<FlagKind> flags,
         HashSet<int> include, HashSet<int> exclude, FormKey? race, bool lacking) => row =>
         (search.Length == 0 || row.Matches(search))
@@ -340,6 +364,45 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         && (race is not { } wanted || (row.Races?.Contains(wanted) ?? false) != lacking)
         && (plugin?.Plugin is not { } only || row.Record.Origin == only)
         && (outfit?.Outfit is not { } group || group.Items.Contains(row.Record.FormKey));
+
+    // stacking off folds nothing
+    private IObservable<IReadOnlyList<IReadOnlyList<FormKey>>> StacksOf(
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks)
+    {
+        if (!StackSameMeshes || Kind is not { } kind || _rows.Count == 0)
+        {
+            return Observable.Return<IReadOnlyList<IReadOnlyList<FormKey>>>([]);
+        }
+        List<RecordSummary> records = [.. _rows.Items.Select(r => r.Record)];
+        return Observable.FromAsync(() => stacks(kind, records))
+            .Catch((Exception e) =>
+            {
+                Error = e.Message;
+                return Observable.Return<IReadOnlyList<IReadOnlyList<FormKey>>>([]);
+            });
+    }
+
+    private void Stack(IReadOnlyList<IReadOnlyList<FormKey>> stacks)
+    {
+        var rows = _rows.Items.ToDictionary(r => r.Record.FormKey);
+        foreach (var row in rows.Values)
+        {
+            (row.StackedUnder, row.Stacked) = (null, []);
+        }
+        foreach (var stack in stacks)
+        {
+            List<RecordRowViewModel> members = [.. stack.Select(rows.GetValueOrDefault).OfType<RecordRowViewModel>()];
+            if (members is [var lead, _, ..])
+            {
+                lead.Stacked = members[1..];
+                foreach (var member in members.Skip(1))
+                {
+                    member.StackedUnder = lead;
+                }
+            }
+        }
+        _marks.OnNext(_marks.Value + 1);
+    }
 
     private IObservable<(IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>? Slots, string? Error)> SlotsOf(
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots)
@@ -441,5 +504,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r, _slotNames) { Changes = _changes(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
         RefreshSlots();
+        _stackRequests.OnNext(Unit.Default);
     }
 }

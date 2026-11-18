@@ -14,6 +14,9 @@ public enum ExtenderMessage
 
     /// <summary>A Skyrim actor loading into the world, long after <see cref="SkseDataLoaded"/>; frameworks patch the actor's base then.</summary>
     SkseActorLoad,
+
+    /// <summary>A Skyrim placed reference initialising in game; frameworks patch the reference then.</summary>
+    SkseReferenceInit,
 }
 
 /// <summary>When a runtime framework patches records in game, which orders its layer among the others.</summary>

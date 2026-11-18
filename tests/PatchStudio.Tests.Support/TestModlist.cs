@@ -96,6 +96,24 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
             .FirstOrDefault(r => string.Equals(r.EditorID, editorId, StringComparison.OrdinalIgnoreCase) && ReferenceEquals(Winner(r.FormKey), r))?.FormKey;
     }
 
+    // the last plugin placing the reference, in a Skyrim cell; an exterior cell's worldspace
+    public ReferencePlacement? Placement(FormKey reference)
+    {
+        foreach (var plugin in plugins.Reverse().OfType<Mutagen.Bethesda.Skyrim.ISkyrimModGetter>())
+        {
+            var worldspaces = plugin.Worldspaces.SelectMany(w => w.EnumerateMajorRecords<Mutagen.Bethesda.Skyrim.ICellGetter>().Select(c => (Cell: c.FormKey, World: w.FormKey)))
+                .ToDictionary(c => c.Cell, c => c.World);
+            foreach (var cell in plugin.EnumerateMajorRecords<Mutagen.Bethesda.Skyrim.ICellGetter>())
+            {
+                if (cell.Persistent.Concat(cell.Temporary).Any(r => r.FormKey == reference))
+                {
+                    return new ReferencePlacement(cell.FormKey, worldspaces.TryGetValue(cell.FormKey, out var world) ? world : null);
+                }
+            }
+        }
+        return null;
+    }
+
     public IRecordContext? Record(FormKey form, string recordType) => Winner(form) is { } record && record.GetType().Name == recordType ? Context(record) : null;
 
     public IRecordContext Context(IMajorRecordGetter record) =>

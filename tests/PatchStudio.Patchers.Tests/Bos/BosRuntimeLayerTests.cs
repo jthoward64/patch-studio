@@ -1,0 +1,85 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using Noggog;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.Bos;
+
+public sealed class BosRuntimeLayerTests
+{
+    private readonly SkyrimMod _master = new(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+
+    [Fact]
+    public void SwapsMovesScalesAndDisablesReferencesInBossOrderDecidingConditionsByWhereTheyArePlaced()
+    {
+        var chair = _master.Furniture.AddNew("Chair");
+        var bench = _master.Furniture.AddNew("Bench");
+        var stool = _master.Furniture.AddNew("Stool");
+        var town = _master.Locations.AddNew("TownLocation");
+        var inn = Cell("InnCell", town);
+        var innChair = Place(inn, chair);
+        var namedChair = Place(inn, chair);
+        var luckyChair = Place(inn, chair);
+        var world = _master.Worldspaces.AddNew("World");
+        var field = new Cell(_master.GetNextFormKey(), SkyrimRelease.SkyrimSE) { EditorID = "Field", Grid = new CellGrid { Point = new P2Int(1, 1) } };
+        var fieldChair = Place(field, chair);
+        world.SubCells.Add(new WorldspaceBlock
+        {
+            GroupType = GroupTypeEnum.ExteriorCellBlock,
+            Items = [new WorldspaceSubBlock { GroupType = GroupTypeEnum.ExteriorCellSubBlock, Items = [field] }],
+        });
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_SWAP.ini"] = $"""
+            [Forms]
+            Chair|Bench
+            [References]
+            {Id(namedChair)}|Stool
+            {Id(luckyChair)}|Bench|NONE|chance(50)
+            [Forms|TownLocation]
+            Chair|Stool|pos(1,2,3),flags(0x00000800)
+            [Transforms]
+            {Id(fieldChair)}|scaleA(150)
+            """;
+        var layer = BuiltPatchers.Open("bos", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        IEnumerable<Change> Changes(PlacedObject reference) => layer.ExpandDeclared(modlist.Context(reference)).Select(e => e.Change);
+
+        Changes(innChair).ShouldBe(
+        [
+            new SetLink(RecordLink.BaseObject, stool.FormKey),
+            new SetField(RecordField.PositionX, 1),
+            new SetField(RecordField.PositionY, 2),
+            new SetField(RecordField.PositionZ, 3),
+            new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true),
+        ], ignoreOrder: true);
+        Changes(namedChair).ShouldBe([new SetLink(RecordLink.BaseObject, stool.FormKey)]);
+        Changes(fieldChair).ShouldBe([new SetLink(RecordLink.BaseObject, bench.FormKey), new SetField(RecordField.Scale, 1.5)], ignoreOrder: true);
+        Changes(luckyChair).ShouldBeEmpty();
+        layer.Problems.ShouldHaveSingleItem().ShouldStartWith("a chance roll");
+    }
+
+    private static string Id(PlacedObject record) => $"{record.FormKey.ID:X}~Skyrim.esm";
+
+    private Cell Cell(string editorId, Location location)
+    {
+        var cell = new Cell(_master.GetNextFormKey(), SkyrimRelease.SkyrimSE) { EditorID = editorId, Flags = Mutagen.Bethesda.Skyrim.Cell.Flag.IsInteriorCell };
+        cell.Location.SetTo(location);
+        _master.Cells.Records.Add(new CellBlock
+        {
+            GroupType = GroupTypeEnum.InteriorCellBlock,
+            SubBlocks = [new CellSubBlock { GroupType = GroupTypeEnum.InteriorCellSubBlock, Cells = [cell] }],
+        });
+        return cell;
+    }
+
+    private PlacedObject Place(Cell cell, Furniture furniture)
+    {
+        var placed = new PlacedObject(_master.GetNextFormKey(), SkyrimRelease.SkyrimSE) { Base = new FormLinkNullable<IPlaceableObjectGetter>(furniture.FormKey) };
+        cell.Temporary.Add(placed);
+        return placed;
+    }
+}

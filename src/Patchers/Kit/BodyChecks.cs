@@ -66,9 +66,9 @@ public static class BodyChecks
     /// <summary>Straight out from the upper back's skin.</summary>
     public static CoverageCheck ChestBack { get; } = Skin(new SkinArea(BodyPart.Chest, SkinFacing.Back, From: 0.3f, To: 0.7f));
 
-    public static CoverageCheck ChestLeftSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(75), new Cone(12, 5));
+    public static CoverageCheck ChestLeftSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(75), new Cone(12, 20));
 
-    public static CoverageCheck ChestRightSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(-75), new Cone(12, 5));
+    public static CoverageCheck ChestRightSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(-75), new Cone(12, 20));
 
     /// <summary>Straight out from each breast's front, the middle of its height, where the nipple is.</summary>
     public static CoverageCheck LeftNipple { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Front, BodySide.Left, 0.3f, 0.7f));
@@ -79,13 +79,13 @@ public static class BodyChecks
     public static CoverageCheck BellyFront { get; } = Skin(new SkinArea(BodyPart.Belly, SkinFacing.Front, To: 0.4f));
 
     /// <summary>Forward and a little down from the belly's bones, at the navel.</summary>
-    public static CoverageCheck Navel { get; } = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 7));
+    public static CoverageCheck Navel { get; } = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 28));
 
     /// <summary>Cloth under the foot: what a ray from below meets before the foot's skin.</summary>
     public static ClothFilter UnderFootCloth { get; } = new(ClothOpacity.Any) { BeforeSkin = true };
 
     /// <summary>Round the waist from side to side across the front.</summary>
-    public static CoverageCheck Waist { get; } = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
+    public static CoverageCheck Waist { get; } = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 49));
 
     /// <summary>Straight out from the upper arm's skin.</summary>
     public static CoverageCheck LeftUpperArm { get; } = Skin(new SkinArea(BodyPart.UpperArm, Side: BodySide.Left));
@@ -93,19 +93,19 @@ public static class BodyChecks
     public static CoverageCheck RightUpperArm { get; } = Skin(new SkinArea(BodyPart.UpperArm, Side: BodySide.Right));
 
     /// <summary>Up and back over the head from the head bone: a hood's cloth, or a helmet's.</summary>
-    public static CoverageCheck OverHead { get; } = new(new BodyPoint(BodyRegion.Neck, 1), new Aim(180, 60), new Cone(30, 9), MaxDistance: 25);
+    public static CoverageCheck OverHead { get; } = new(new BodyPoint(BodyRegion.Neck, 1), new Aim(180, 60), new Cone(30, 36), MaxDistance: 25);
 
-    public static CoverageCheck PelvisFront { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -20), new Cone(20, 9));
+    public static CoverageCheck PelvisFront { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -20), new Cone(20, 36));
 
     /// <summary>Back and down over the buttocks.</summary>
-    public static CoverageCheck Rear { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(20, 9));
+    public static CoverageCheck Rear { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(20, 36));
 
     /// <summary>As <see cref="Rear"/>, close enough together that a thong's strip meets several rays and a string one or two.</summary>
     public static CoverageCheck RearDense { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(25, 31));
 
-    public static CoverageCheck BetweenThighs { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(180, -70), new Cone(10, 5), MaxDistance: 20);
+    public static CoverageCheck BetweenThighs { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(180, -70), new Cone(10, 20), MaxDistance: 20);
 
-    public static CoverageCheck PelvisBelow { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -90), new Cone(15, 9));
+    public static CoverageCheck PelvisBelow { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -90), new Cone(15, 36));
 
     /// <summary>Straight out from the hips' skin, each side.</summary>
     public static CoverageCheck LeftHip { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Out, BodySide.Left));
@@ -113,10 +113,10 @@ public static class BodyChecks
     public static CoverageCheck RightHip { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Out, BodySide.Right));
 
     /// <summary>From each vulva bone the skeleton has, or the pelvis without them.</summary>
-    public static CoverageCheck Vulva { get; } = new(new BodyPoint(BodyRegion.Vulva), new Aim(0, -60), new Cone(15, 9), MaxDistance: 20);
+    public static CoverageCheck Vulva { get; } = new(new BodyPoint(BodyRegion.Vulva), new Aim(0, -60), new Cone(15, 36), MaxDistance: 20);
 
     /// <summary>From the male genitals' base bones, or the pelvis without them; they sit further forward than the vulva.</summary>
-    public static CoverageCheck Groin { get; } = new(new BodyPoint(BodyRegion.Groin), new Aim(0, -30), new Cone(20, 9), MaxDistance: 20);
+    public static CoverageCheck Groin { get; } = new(new BodyPoint(BodyRegion.Groin), new Aim(0, -30), new Cone(20, 36), MaxDistance: 20);
 
     private static readonly float[] AlongFoot = [0, 0.2f, 0.4f, 0.6f, 0.8f, 1];
 
@@ -135,7 +135,7 @@ public static class BodyChecks
     /// <param name="from">Where under the curtain to look from.</param>
     /// <param name="aim">Which way the ring centres on.</param>
     /// <param name="degrees">The ring's half angle: the narrower, the higher the risk.</param>
-    public static CoverageCheck FlashRing(BodyPoint from, Aim aim, float degrees) => new(from, aim, new Cone(degrees, 12, Ring: true), MaxDistance: 80);
+    public static CoverageCheck FlashRing(BodyPoint from, Aim aim, float degrees) => new(from, aim, new Cone(degrees, 48, Ring: true), MaxDistance: 80);
 
     private static CoverageCheck UnderFoot(BodyRegion sole, float along) => new(new BodyPoint(sole, along), new Aim(Elevation: 90), new Cone(), MinDistance: 0, MaxDistance: 50);
 

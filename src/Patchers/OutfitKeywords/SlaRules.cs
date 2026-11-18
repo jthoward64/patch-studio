@@ -26,7 +26,7 @@ internal static class SlaRules
     private static readonly ClothFilter Any = new(ClothOpacity.Any);
 
     // back from the calf: a long cape hangs well behind it
-    private static readonly CoverageCheck BehindCalf = new(new BodyPoint(BodyRegion.LeftCalf, 0.3f), new Aim(180), new Cone(10, 5), MaxDistance: 30);
+    private static readonly CoverageCheck BehindCalf = new(new BodyPoint(BodyRegion.LeftCalf, 0.3f), new Aim(180), new Cone(10, 20), MaxDistance: 30);
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [

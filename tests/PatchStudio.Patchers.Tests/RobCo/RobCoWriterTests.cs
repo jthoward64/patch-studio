@@ -85,6 +85,6 @@ public sealed class RobCoWriterTests
         writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Slots", "Slots", master.ModKey)).Problems.ShouldBeEmpty();
 
         output.Lines("F4SE/Plugins/RobCo_Patcher/armor/Slots/Fallout4.esm.ini").Skip(1).ShouldBe(
-            [$"filterByArmors=Fallout4.esm|{vest.FormKey.ID:X}:bipedSlotsToAdd=41,45:bipedSlotsToRemove=33"]);
+            [$"filterByArmors=Fallout4.esm|{vest.FormKey.ID:X}:bipedSlotsToAdd=11,15:bipedSlotsToRemove=3"]);
     }
 }

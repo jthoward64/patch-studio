@@ -76,8 +76,8 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         AddList(parts, "keywordsToRemove", target.Keywords.Where(k => !keywords.Contains(k)).Select(FormRefs.Pipe));
         var slots = target.BipedSlots ?? new HashSet<int>();
         var wanted = effective.BipedSlots ?? slots;
-        AddList(parts, "bipedSlotsToAdd", wanted.Except(slots).Order().Select(s => s.ToString(CultureInfo.InvariantCulture)));
-        AddList(parts, "bipedSlotsToRemove", slots.Except(wanted).Order().Select(s => s.ToString(CultureInfo.InvariantCulture)));
+        AddList(parts, "bipedSlotsToAdd", wanted.Except(slots).Order().Select(RuleSlots.Write));
+        AddList(parts, "bipedSlotsToRemove", slots.Except(wanted).Order().Select(RuleSlots.Write));
         foreach (var (field, value) in effective.Fields)
         {
             parts.Add($"{type.Fields![field]}={value.ToString(CultureInfo.InvariantCulture)}");

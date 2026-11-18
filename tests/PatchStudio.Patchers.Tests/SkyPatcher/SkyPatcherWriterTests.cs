@@ -76,6 +76,6 @@ public sealed class SkyPatcherWriterTests
         writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Slots", "Slots", master.ModKey)).Problems.ShouldBeEmpty();
 
         output.Lines("SKSE/Plugins/SkyPatcher/armor/Slots/Skyrim.esm.ini").Skip(1).ShouldBe(
-            [$"filterByArmors=Skyrim.esm|{cuirass.FormKey.ID:X}:bipedSlotsToAdd=52:bipedSlotsToRemove=32"]);
+            [$"filterByArmors=Skyrim.esm|{cuirass.FormKey.ID:X}:bipedSlotsToAdd=22:bipedSlotsToRemove=2"]);
     }
 }

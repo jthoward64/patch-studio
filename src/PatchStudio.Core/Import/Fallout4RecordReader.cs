@@ -51,6 +51,10 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (ICellGetter cell, RecordLink.SkyRegion) => cell.SkyAndWeatherFromRegion.FormKeyNullable,
         (ILocationGetter location, RecordLink.ParentLocation) => location.ParentLocation.FormKeyNullable,
         (IWeaponGetter weapon, RecordLink.Ammo) => weapon.Ammo.FormKeyNullable,
+        (IAObjectModificationGetter omod, RecordLink.AttachPoint) => omod.AttachPoint.FormKeyNullable,
+        (IWeaponGetter weapon, RecordLink.InstanceNamingRule) => weapon.InstanceNaming.FormKeyNullable,
+        (IArmorGetter armor, RecordLink.InstanceNamingRule) => armor.InstanceNaming.FormKeyNullable,
+        (IConstructibleObjectGetter recipe, RecordLink.WorkbenchKeyword) => recipe.WorkbenchKeyword.FormKeyNullable,
         _ => null,
     };
 
@@ -60,7 +64,8 @@ internal sealed class Fallout4RecordReader : IRecordReader
 
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
-        (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IWeaponGetter, RecordLink.Ammo) => true,
+        (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IWeaponGetter, RecordLink.Ammo or RecordLink.InstanceNamingRule)
+            or (IArmorGetter, RecordLink.InstanceNamingRule) or (IAObjectModificationGetter, RecordLink.AttachPoint) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
         _ => false,
     };
 

@@ -24,6 +24,8 @@ internal static class SkyPatcherFormat
         ["Scroll"] = Item("scroll", "filterByScrolls", "Scroll"),
         ["Location"] = new("location", "filterByLocations", "iEnableLocationPatching", true, true, true,
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.ParentLocation] = new("parentLocation") }),
+        ["ConstructibleObject"] = new("constructibleObject", "filterByCobjs", "iEnableConstructibleObjectPatching",
+            Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.WorkbenchKeyword] = new("workbenchKeyword") }),
         ["MagicEffect"] = new("magicEffect", "filterByMgefs", "iEnableMagicEffectPatching", true, true, true),
         ["Spell"] = new("spell", "filterBySpells", "iEnableSpellPatching", true, true, true),
         ["ObjectEffect"] = new("enchantment", "filterByEnchs", "iEnableEnchantmentPatching", true, true, true),

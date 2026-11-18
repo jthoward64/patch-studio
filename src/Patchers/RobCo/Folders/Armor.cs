@@ -51,7 +51,7 @@ internal sealed class Armor : RobCoFolder
             .. line.Slots("bipedSlotsToRemove").Select(s => (Change)new RemoveBipedSlot(s)),
             .. line.UnmodelledActions("changeDamageTypes", "changeDamageTypesByMult"),
             .. line.Name(),
-            .. line.UnmodelledActions("instanceNamingRule"),
+            .. RobCoLinks.Read(line, "instanceNamingRule", RecordLink.InstanceNamingRule, nullIgnoresCase: true),
         ]);
     }
 

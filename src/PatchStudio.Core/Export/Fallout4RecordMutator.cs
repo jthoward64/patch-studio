@@ -115,7 +115,10 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     {
         (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) => true,
         (ILocationGetter, RecordLink.ParentLocation) => true,
-        (IWeaponGetter, RecordLink.Ammo) => true,
+        (IWeaponGetter, RecordLink.Ammo or RecordLink.InstanceNamingRule) => true,
+        (IArmorGetter, RecordLink.InstanceNamingRule) => true,
+        (IAObjectModificationGetter, RecordLink.AttachPoint) => true,
+        (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
         _ => false,
     };
 
@@ -149,6 +152,18 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
                 break;
             case (IWeapon weapon, RecordLink.Ammo):
                 weapon.Ammo.SetTo(value);
+                break;
+            case (IWeapon weapon, RecordLink.InstanceNamingRule):
+                weapon.InstanceNaming.SetTo(value);
+                break;
+            case (IArmor armor, RecordLink.InstanceNamingRule):
+                armor.InstanceNaming.SetTo(value);
+                break;
+            case (IAObjectModification omod, RecordLink.AttachPoint):
+                omod.AttachPoint.SetTo(value);
+                break;
+            case (IConstructibleObject recipe, RecordLink.WorkbenchKeyword):
+                recipe.WorkbenchKeyword.SetTo(value);
                 break;
             default:
                 throw new ArgumentException($"{record.GetType().Name} has no {link}", nameof(link));

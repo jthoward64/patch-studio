@@ -52,7 +52,8 @@ internal sealed class Weapon : RobCoFolder
             .. Ammo(line),
             .. line.UnmodelledActions("setNewAmmoList", "aimModel", "changeDamageTypes", "damageTypesToChange", "damageTypesToRemove"),
             .. line.Name(caseSensitive: true),
-            .. line.UnmodelledActions("overrideProjectile", "instanceNamingRule"),
+            .. line.UnmodelledActions("overrideProjectile"),
+            .. RobCoLinks.Read(line, "instanceNamingRule", RecordLink.InstanceNamingRule, nullIgnoresCase: true),
         ]);
     }
 

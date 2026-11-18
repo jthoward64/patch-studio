@@ -1,0 +1,90 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Games;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Records;
+using Shouldly;
+using Fallout4 = Mutagen.Bethesda.Fallout4;
+using Skyrim = Mutagen.Bethesda.Skyrim;
+
+namespace PatchStudio.Core.Tests.Export;
+
+public sealed class AttachExportTests
+{
+    [Fact]
+    public void ReadsAndWritesAnObjectModsAttachPointInstanceNamingRulesAndARecipesWorkbench()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
+        var muzzle = master.Keywords.AddNew("ap_gun_Muzzle");
+        var any = master.Keywords.AddNew("ap_any_EE");
+        var bench = master.Keywords.AddNew("WorkbenchWeapon");
+        var naming = master.InstanceNamingRules.AddNew("dn_CommonGun");
+        var suppressor = new Fallout4.WeaponModification(master) { EditorID = "mod_Suppressor" };
+        master.ObjectModifications.Add(suppressor);
+        suppressor.AttachPoint.SetTo(muzzle);
+        var pistol = master.Weapons.AddNew("Pistol");
+        pistol.InstanceNaming.SetTo(naming);
+        var vest = master.Armors.AddNew("Vest");
+        var recipe = master.ConstructibleObjects.AddNew("co_Suppressor");
+        tree.Dir("game/Data");
+        Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+        Edit[] edits =
+        [
+            new Edit(suppressor.FormKey, new SetLink(RecordLink.AttachPoint, any.FormKey)),
+            new Edit(pistol.FormKey, new SetLink(RecordLink.InstanceNamingRule, null)),
+            new Edit(vest.FormKey, new SetLink(RecordLink.InstanceNamingRule, naming.FormKey)),
+            new Edit(recipe.FormKey, new SetLink(RecordLink.WorkbenchKeyword, bench.FormKey)),
+        ];
+
+        var (records, path) = Export(tree, GameRelease.Fallout4, edits);
+
+        (records[suppressor.FormKey].Link(RecordLink.AttachPoint), records[pistol.FormKey].Link(RecordLink.InstanceNamingRule)).ShouldBe((muzzle.FormKey, naming.FormKey));
+        using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(path, Fallout4.Fallout4Release.Fallout4);
+        patch.ObjectModifications.ShouldHaveSingleItem().AttachPoint.FormKey.ShouldBe(any.FormKey);
+        patch.Weapons.ShouldHaveSingleItem().InstanceNaming.IsNull.ShouldBeTrue();
+        patch.Armors.ShouldHaveSingleItem().InstanceNaming.FormKey.ShouldBe(naming.FormKey);
+        patch.ConstructibleObjects.ShouldHaveSingleItem().WorkbenchKeyword.FormKey.ShouldBe(bench.FormKey);
+    }
+
+    [Fact]
+    public void ReadsAndWritesASkyrimRecipesWorkbench()
+    {
+        using var tree = new TempTree();
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Base.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        var forge = master.Keywords.AddNew("CraftingSmithingForge");
+        var anvil = master.Keywords.AddNew("CraftingSmithingSkyforge");
+        var recipe = master.ConstructibleObjects.AddNew("RecipeSword");
+        recipe.WorkbenchKeyword.SetTo(forge);
+        tree.Dir("game/Data");
+        Skyrim.SkyrimModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+
+        var (records, path) = Export(tree, GameRelease.SkyrimSE, [new Edit(recipe.FormKey, new SetLink(RecordLink.WorkbenchKeyword, anvil.FormKey))]);
+
+        records[recipe.FormKey].Link(RecordLink.WorkbenchKeyword).ShouldBe(forge.FormKey);
+        using var patch = Skyrim.SkyrimMod.CreateFromBinaryOverlay(path, Skyrim.SkyrimRelease.SkyrimSE);
+        patch.ConstructibleObjects.ShouldHaveSingleItem().WorkbenchKeyword.FormKey.ShouldBe(anvil.FormKey);
+    }
+
+    private static (Dictionary<FormKey, IRecordContext> Records, string Path) Export(TempTree tree, GameRelease release, Edit[] edits)
+    {
+        tree.File("plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(DataSource.FromGameData(release, tree.Path("game"), tree.Path("plugins.txt")));
+        var resolver = new RecordResolver(data, RecordKinds.For(release));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        var records = resolver.Resolve(edits.Select(e => e.Target).Distinct(), [])
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
+        var writer = new EspWriter(release, data.LoadOrder, GameLanguage.Of(data.Source));
+        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        plan.Unexpressed.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), "Attach", groupOf: null).Problems.ShouldBeEmpty();
+        return (records, tree.Path("out/Attach.esp"));
+    }
+}

@@ -11,6 +11,8 @@ public static class RecordLinks
     {
         RecordLink.Location or RecordLink.ParentLocation => "Location",
         RecordLink.Ammo => "Ammunition",
+        RecordLink.AttachPoint or RecordLink.WorkbenchKeyword => "Keyword",
+        RecordLink.InstanceNamingRule => "InstanceNamingRules",
         RecordLink.LightingTemplate => "LightingTemplate",
         RecordLink.ImageSpace => "ImageSpace",
         RecordLink.Music => "MusicType",

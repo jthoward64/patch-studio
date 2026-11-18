@@ -516,6 +516,15 @@
   <data name="EditFlags" xml:space="preserve">
     <value>Flags</value>
   </data>
+  <data name="EditAttachPoint" xml:space="preserve">
+    <value>Attach point</value>
+  </data>
+  <data name="EditInstanceNamingRule" xml:space="preserve">
+    <value>Instance naming rules</value>
+  </data>
+  <data name="EditWorkbenchKeyword" xml:space="preserve">
+    <value>Crafted at</value>
+  </data>
   <data name="EditLinkNone" xml:space="preserve">
     <value>None</value>
   </data>

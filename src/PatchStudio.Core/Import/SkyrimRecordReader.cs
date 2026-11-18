@@ -54,6 +54,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (ICellGetter cell, RecordLink.EncounterZone) => cell.EncounterZone.FormKeyNullable,
         (ICellGetter cell, RecordLink.SkyRegion) => cell.SkyAndWeatherFromRegion.FormKeyNullable,
         (ILocationGetter location, RecordLink.ParentLocation) => location.ParentLocation.FormKeyNullable,
+        (IConstructibleObjectGetter recipe, RecordLink.WorkbenchKeyword) => recipe.WorkbenchKeyword.FormKeyNullable,
         _ => null,
     };
 
@@ -63,7 +64,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
-        (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) => true,
+        (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
         _ => false,
     };
 

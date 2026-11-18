@@ -153,6 +153,45 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void NamingRulesWorkbenchesAndAttachPointsAreReadWithEachFoldersNullAndAnAttachPointNeedsAnAttachPointKeyword()
+    {
+        var naming = _master.InstanceNamingRules.AddNew("dn_Gun");
+        var bench = _master.Keywords.AddNew("WorkbenchWeapon");
+        var muzzle = _master.Keywords.AddNew("ap_gun_Muzzle");
+        muzzle.Type = Keyword.TypeEnum.AttachPoint;
+        var vest = _master.Armors.AddNew("Vest");
+        vest.InstanceNaming.SetTo(naming);
+        var pistol = _master.Weapons.AddNew("Pistol");
+        var recipe = _master.ConstructibleObjects.AddNew("Recipe");
+        recipe.WorkbenchKeyword.SetTo(bench);
+        var other = _master.ConstructibleObjects.AddNew("Other");
+        other.WorkbenchKeyword.SetTo(bench);
+        var suppressor = new WeaponModification(_master) { EditorID = "Suppressor" };
+        var scope = new WeaponModification(_master) { EditorID = "Scope" };
+        _master.ObjectModifications.Add(suppressor);
+        _master.ObjectModifications.Add(scope);
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] += "\niEnableConstructibleObjectPatching=1\niEnableObjectModificationPatching=1\n";
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"filterByArmors={Pipe(vest)}:instanceNamingRule=NULL";
+        _modlist.Files[$"{Root}/weapon/a.ini"] = $"filterByWeapons={Pipe(pistol)}:instanceNamingRule={Pipe(naming)}";
+        _modlist.Files[$"{Root}/constructibleObject/a.ini"] = $"""
+            filterByCobjs={Pipe(recipe)}:workbenchKeyword=null
+            filterByCobjs={Pipe(other)}:workbenchKeyword=NULL
+            """;
+        _modlist.Files[$"{Root}/objectModification/a.ini"] = $"""
+            filterByOMod={Pipe(suppressor)}:setAttachPoint={Pipe(muzzle)}
+            filterByOMod={Pipe(scope)}:setAttachPoint={Pipe(bench)}
+            """;
+
+        Changes(vest).ShouldBe([new SetLink(RecordLink.InstanceNamingRule, null)]);
+        Changes(pistol).ShouldBe([new SetLink(RecordLink.InstanceNamingRule, naming.FormKey)]);
+        Changes(recipe).ShouldBe([new SetLink(RecordLink.WorkbenchKeyword, null)]);
+        Changes(other).ShouldBeEmpty();
+        Changes(suppressor).ShouldBe([new SetLink(RecordLink.AttachPoint, muzzle.FormKey)]);
+        Changes(scope).ShouldBeEmpty();
+        Layer().Problems.ShouldContain(p => p.Contains("setAttachPoint", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ALightPluginsFormTakesTheLowTwelveBits()
     {
         var light = new Fallout4Mod(ModKey.FromFileName("Small.esl"), Fallout4Release.Fallout4);

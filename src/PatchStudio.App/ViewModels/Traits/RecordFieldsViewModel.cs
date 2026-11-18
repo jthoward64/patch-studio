@@ -52,6 +52,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
             Link(RecordLink.SkyRegion, Strings.EditSkyRegion),
             Link(RecordLink.ParentLocation, Strings.EditParentLocation),
             Link(RecordLink.Ammo, Strings.EditAmmo),
+            Link(RecordLink.AttachPoint, Strings.EditAttachPoint),
+            Link(RecordLink.InstanceNamingRule, Strings.EditInstanceNamingRule),
+            Link(RecordLink.WorkbenchKeyword, Strings.EditWorkbenchKeyword),
         ];
         Flags =
         [

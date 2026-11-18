@@ -129,7 +129,11 @@ public sealed class ManualEditsTests
         var set = ManualEdits.SetLink(cells, replay, RecordLink.Location, hold.FormKey, [Writer]);
         var back = ManualEdits.TakeBackLink(cells, replay, RecordLink.Location, [Writer]);
 
-        state.Links.Keys.ShouldBe(Enum.GetValues<RecordLink>().Where(l => l != RecordLink.Ammo), ignoreOrder: true);
+        state.Links.Keys.ShouldBe(
+        [
+            RecordLink.Location, RecordLink.LightingTemplate, RecordLink.ImageSpace, RecordLink.Music, RecordLink.AcousticSpace, RecordLink.EncounterZone,
+            RecordLink.SkyRegion, RecordLink.ParentLocation,
+        ], ignoreOrder: true);
         state.Links[RecordLink.Location].ShouldBe([null]);
         state.Links[RecordLink.ParentLocation].ShouldBe([hold.FormKey]);
         set.Actions.ShouldBe(

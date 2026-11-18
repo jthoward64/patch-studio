@@ -120,6 +120,30 @@ public sealed class SkyPatcherWriterTests
     }
 
     [Fact]
+    public void WritesARecipesWorkbenchAsSkyPatcherReadsItBack()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var forge = master.Keywords.AddNew("CraftingSmithingForge");
+        var tanning = master.Keywords.AddNew("CraftingTanningRack");
+        var recipe = master.ConstructibleObjects.AddNew("RecipeLeather");
+        recipe.WorkbenchKeyword.SetTo(forge);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableConstructibleObjectPatching=1\n";
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var records = new[] { modlist.Context(recipe) }.ToDictionary(r => r.FormKey);
+        Edit[] edits = [new Edit(recipe.FormKey, new SetLink(RecordLink.WorkbenchKeyword, tanning.FormKey))];
+        using var output = new TempTree();
+
+        writer.CanExpress(edits[0], records[recipe.FormKey]).ShouldBeTrue();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Benches", "Benches", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = "SKSE/Plugins/SkyPatcher/constructibleObject/Benches/Skyrim.esm.ini";
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(records[recipe.FormKey]).Select(e => e.Change)
+            .ShouldBe([edits[0].Change]);
+    }
+
+    [Fact]
     public void WritesAWeaponsStatsAsSkyPatcherReadsThemBack()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);

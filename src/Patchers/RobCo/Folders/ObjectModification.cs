@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.RobCo.Folders;
@@ -54,7 +55,8 @@ internal sealed class ObjectModification : RobCoFolder
         [
             .. line.UnmodelledActions("changeOModPropertiesFloat", "changeOModPropertiesVP", "changeOModPropertiesForm", "removeOModPropertiesForm", "removeOModPropertiesVP", "removeOModProperties", "oModPropertiesToAdd"),
             .. line.Name(caseSensitive: true),
-            .. line.UnmodelledActions("changeOModFunctionType", "attachParentSlotKeywordsToAdd", "attachParentSlotKeywordsToRemove", "setAttachPoint"),
+            .. line.UnmodelledActions("changeOModFunctionType", "attachParentSlotKeywordsToAdd", "attachParentSlotKeywordsToRemove"),
+            .. RobCoLinks.Read(line, "setAttachPoint", RecordLink.AttachPoint, keywordType: "AttachPoint"),
         ]);
     }
 

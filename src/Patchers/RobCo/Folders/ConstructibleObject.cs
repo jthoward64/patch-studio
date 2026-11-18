@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.RobCo.Folders;
@@ -24,6 +25,6 @@ internal sealed class ConstructibleObject : RobCoFolder
                 [line.Listed("filterByWorkbenchKeywordsOr") ? line.UnmodelledFilter("filterByWorkbenchKeywordsOr") : null, line.Listed("filterByCategoryKeywordsOr") ? line.UnmodelledFilter("filterByCategoryKeywordsOr") : null],
                 !line.Listed("filterByCobjs") && !keyed,
                 []);
-        return One(line.NamedOrScan(RecordTypes, "filterByCobjs", scan), line.UnmodelledActions("workbenchKeyword", "categoryKeywordsToRemove", "categoryKeywordsToAdd"));
+        return One(line.NamedOrScan(RecordTypes, "filterByCobjs", scan), [.. RobCoLinks.Read(line, "workbenchKeyword", RecordLink.WorkbenchKeyword), .. line.UnmodelledActions("categoryKeywordsToRemove", "categoryKeywordsToAdd")]);
     }
 }

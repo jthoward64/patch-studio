@@ -40,7 +40,8 @@ internal sealed class ConstructibleObject : ScanFolder
     [
         .. line.ValueActions("clear"),
         .. line.ListActions("removeFromCobjsByCount", "removeFromCobjs", "addToCobjs", "addToCobjsAdjusted", "replaceInCobjs", "changeCobjsCount", "changeCobjsCountByMult"),
-        .. line.ValueActions("workbenchKeyword", "createdObject", "count", "countMult"),
+        .. SkyPatcherLinks.Read(line, "workbenchKeyword", RecordLink.WorkbenchKeyword),
+        .. line.ValueActions("createdObject", "count", "countMult"),
         .. line.ListActions("keywordsToAdd", "keywordsToRemove"),
     ];
 

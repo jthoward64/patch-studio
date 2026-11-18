@@ -127,6 +127,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     {
         (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) => true,
         (ILocationGetter, RecordLink.ParentLocation) => true,
+        (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
         _ => false,
     };
 
@@ -157,6 +158,9 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
                 break;
             case (ILocation location, RecordLink.ParentLocation):
                 location.ParentLocation.SetTo(value);
+                break;
+            case (IConstructibleObject recipe, RecordLink.WorkbenchKeyword):
+                recipe.WorkbenchKeyword.SetTo(value);
                 break;
             default:
                 throw new ArgumentException($"{record.GetType().Name} has no {link}", nameof(link));

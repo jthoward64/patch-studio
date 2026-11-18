@@ -34,6 +34,15 @@ public enum RecordLink
 
     /// <summary>The region a cell takes its sky and weather from.</summary>
     SkyRegion,
+
+    /// <summary>The attach point keyword a Fallout 4 object modification fills.</summary>
+    AttachPoint,
+
+    /// <summary>A Fallout 4 weapon's or armor's instance naming rules.</summary>
+    InstanceNamingRule,
+
+    /// <summary>The workbench keyword a recipe is crafted at.</summary>
+    WorkbenchKeyword,
 }
 
 /// <summary>Sets a field holding one form.</summary>

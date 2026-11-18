@@ -101,6 +101,46 @@ public sealed class RobCoWriterTests
     }
 
     [Fact]
+    public void WritesAttachPointsNamingRulesAndWorkbenchesAsRobCoReadsThemBack()
+    {
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var muzzle = master.Keywords.AddNew("ap_gun_Muzzle");
+        muzzle.Type = Keyword.TypeEnum.AttachPoint;
+        var bench = master.Keywords.AddNew("WorkbenchWeapon");
+        var naming = master.InstanceNamingRules.AddNew("dn_Armor");
+        var suppressor = new WeaponModification(master) { EditorID = "Suppressor" };
+        master.ObjectModifications.Add(suppressor);
+        var vest = master.Armors.AddNew("Vest");
+        vest.InstanceNaming.SetTo(naming);
+        var recipe = master.ConstructibleObjects.AddNew("Recipe");
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+        modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableArmorPatching=1\niEnableConstructibleObjectPatching=1\niEnableObjectModificationPatching=1\n";
+        var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
+        var records = new IRecordContext[] { modlist.Context(suppressor), modlist.Context(vest), modlist.Context(recipe) }.ToDictionary(r => r.FormKey);
+        Edit[] edits =
+        [
+            new Edit(suppressor.FormKey, new SetLink(RecordLink.AttachPoint, muzzle.FormKey)),
+            new Edit(vest.FormKey, new SetLink(RecordLink.InstanceNamingRule, null)),
+            new Edit(recipe.FormKey, new SetLink(RecordLink.WorkbenchKeyword, bench.FormKey)),
+        ];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO", "ECO", master.ModKey)).Problems.ShouldBeEmpty();
+
+        foreach (var folder in new[] { "objectModification", "armor", "constructibleObject" })
+        {
+            var file = $"F4SE/Plugins/RobCo_Patcher/{folder}/ECO/Fallout4.esm.ini";
+            modlist.Files[file] = string.Join('\n', output.Lines(file));
+        }
+        var layer = BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        foreach (var edit in edits)
+        {
+            layer.ExpandDeclared(records[edit.Target]).Select(e => e.Change).ShouldBe([edit.Change]);
+        }
+    }
+
+    [Fact]
     public void WritesTheSlotsAnArmorGainsAndLoses()
     {
         var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);

@@ -16,8 +16,14 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
     /// <summary>The framework's writer ID, which <see cref="FrameworkAction"/>s carry.</summary>
     public const string Framework = "flm";
 
-    /// <summary>The <see cref="FrameworkAction.Key"/> of a collection's members, its value the collection's name.</summary>
+    /// <summary>The <see cref="FrameworkAction.Key"/> of a collection's members, its value the collection's <see cref="FlmCollections.Definition"/>.</summary>
     public const string CollectionKey = "Collection";
+
+    /// <summary>The <see cref="FrameworkAction.Key"/> of a form named by a runtime form ID past the game's own masters, its value as written.</summary>
+    public const string RuntimeIdKey = "RuntimeId";
+
+    /// <summary>The <see cref="FrameworkAction.Key"/> of a mod event's additions, its value <c>Event|forms</c>.</summary>
+    public const string ModEventKey = "ModEvent";
 
     private readonly Dictionary<string, IReadOnlyList<FormKey>> _aliases = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, IReadOnlyList<Change>> _groups = [with(StringComparer.Ordinal)];
@@ -44,7 +50,7 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
                     staged.Add((add.Apply, new Rule(Lists(lists), changes, add.Source)));
                     break;
                 case FlmEntry.ModEvent modEvent when Destinations(modEvent.Destination) is { Count: > 0 } lists && Changes(modEvent.Items) is { Count: > 0 } changes:
-                    staged.Add((FlmApply.FormList, new Rule(Lists(lists), [new FrameworkAction(Framework, "ModEvent", $"{modEvent.Event}|{Written(changes)}")], modEvent.Source)));
+                    staged.Add((FlmApply.FormList, new Rule(Lists(lists), [new FrameworkAction(Framework, ModEventKey, $"{modEvent.Event}|{Written(changes)}")], modEvent.Source)));
                     break;
                 case FlmEntry.Pair pair:
                     staged.AddRange(Pair(pair).Select(r => (pair.Lists.Apply, r)));
@@ -103,7 +109,7 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
     [
         .. items.SelectMany(item => item switch
         {
-            FlmItem.Form { Reference: FlmReference.RuntimeId runtime } when runtime.Resolve(modlist) is null => [new FrameworkAction(Framework, "RuntimeId", runtime.Text)],
+            FlmItem.Form { Reference: FlmReference.RuntimeId runtime } when runtime.Resolve(modlist) is null => [new FrameworkAction(Framework, RuntimeIdKey, runtime.Text)],
             FlmItem.Form form => form.Reference.Resolve(modlist) is { } found ? [new AddToFormList(found)] : [],
             FlmItem.ListCopy copy => List(copy.List) is { } list ? Contents(list).Select(f => (Change)new AddToFormList(f)) : [],
             FlmItem.Named named => _groups.GetValueOrDefault(named.Name, []).Concat(Collection(named.Name)),
@@ -112,7 +118,7 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
     ];
 
     private IEnumerable<Change> Collection(string name) =>
-        collections.Declares(name) ? [new FrameworkAction(Framework, CollectionKey, name)] : [];
+        collections.Declares(name) ? [new FrameworkAction(Framework, CollectionKey, collections.Definition(name))] : [];
 
     private FormKey? List(FlmReference reference) =>
         reference.Resolve(modlist) is { } form && modlist.Record(form, "FormList") is not null ? form : null;
@@ -126,7 +132,7 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
     private static string Written(IEnumerable<Change> changes) => string.Join(',', changes.Select(c => c switch
     {
         AddToFormList add => FormRefs.Tilde(add.Item),
-        FrameworkAction { Key: "Collection" } collection => "#" + collection.Value,
+        FrameworkAction { Key: CollectionKey } collection => "#" + FlmCollections.NameOf(collection.Value),
         FrameworkAction action => action.Value,
         _ => throw new System.Diagnostics.UnreachableException(),
     }));

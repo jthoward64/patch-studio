@@ -71,6 +71,50 @@ public sealed class FlmCollectionTests
     }
 
     [Fact]
+    public void WritesCollectionsRuntimeIdsAndModEventsSoReadingTheFileBackAddsTheSameForms()
+    {
+        var a = _master.Keywords.AddNew("KwA");
+        var b = _master.Keywords.AddNew("KwB");
+        var onlyA = Armor("OnlyA", a);
+        var both = Armor("Both", a, b);
+        var plain = Armor("Plain");
+        var list = _master.FormLists.AddNew("PS_List");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        var writer = BuiltPatchers.Open("flm", modlist).Writers.ShouldHaveSingleItem();
+        Edit[] edits =
+        [
+            new(list.FormKey, new AddToFormList(plain.FormKey)),
+            new(list.FormKey, new FrameworkAction("flm", "Collection", "C|armor|KwA,-KwB")),
+            new(list.FormKey, new FrameworkAction("flm", "Collection", "C|weapon|KwB")),
+            new(list.FormKey, new FrameworkAction("flm", "RuntimeId", "0x05012345")),
+            new(list.FormKey, new FrameworkAction("flm", "ModEvent", $"Ready|0x{plain.FormKey.ID:X}~Skyrim.esm")),
+        ];
+        var records = new Dictionary<FormKey, IRecordContext> { [list.FormKey] = modlist.Context(list) };
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[list.FormKey]));
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+
+        var target = $"0x{list.FormKey.ID:X}~Skyrim.esm";
+        output.Lines("Out_FLM.ini").ShouldBe(
+        [
+            "; Written by PatchStudio",
+            "Collection = C|armor|KwA,-KwB",
+            "Collection = C_2|weapon|KwB",
+            $"FormList = {target}|#C, #C_2, 0x05012345, 0x{plain.FormKey.ID:X}~Skyrim.esm",
+            $"ModEvent = Ready|{target}|0x{plain.FormKey.ID:X}~Skyrim.esm",
+        ]);
+        var reread = new TestModlist(GameRelease.SkyrimSE, _master);
+        reread.Files["Out_FLM.ini"] = File.ReadAllText(Path.Combine(output.Root, "Out_FLM.ini"));
+        var layer = BuiltPatchers.Open("flm", reread).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new Records(reread, [onlyA, both, plain]));
+        // C_2 is matched against the armor C has FLM scan, as every collection is matched against every scanned type
+        layer.ExpandDeclared(reread.Context(list)).Select(e => ((AddToFormList)e.Change).Item)
+            .ShouldBe([onlyA.FormKey, both.FormKey, plain.FormKey], ignoreOrder: true);
+        layer.Problems.Count.ShouldBe(2);
+    }
+
+    [Fact]
     public void EveryRecordTypeACollectionScansIsOneSkyrimHas()
     {
         string[] formTypes =

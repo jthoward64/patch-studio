@@ -15,9 +15,11 @@ internal sealed class FlmCollections
     private readonly HashSet<string> _registered = [with(StringComparer.Ordinal)];
     private readonly HashSet<string> _formTypes = [with(StringComparer.Ordinal)];
 
-    private FlmCollections()
-    {
-    }
+    // each name's form type: the registered line's, else the first line's that stored keywords
+    private readonly Dictionary<string, string> _formTypeOf = [with(StringComparer.Ordinal)];
+    private readonly IModlistContext _modlist;
+
+    private FlmCollections(IModlistContext modlist) => _modlist = modlist;
 
     /// <summary>The record types FLM scans, in its order; armor twice when a magiceffect collection is registered beside an armor one.</summary>
     public IReadOnlyList<string> Scanned => [.. FlmFormTypes.Scanned.Where(s => _formTypes.Contains(s.FormType)).Select(s => s.RecordType)];
@@ -27,18 +29,43 @@ internal sealed class FlmCollections
 
     public static FlmCollections Resolve(IReadOnlyList<FlmEntry.Collection> collections, IModlistContext modlist)
     {
-        var resolved = new FlmCollections();
+        var resolved = new FlmCollections(modlist);
         foreach (var collection in collections.Where(c => !resolved._registered.Contains(c.Name)))
         {
-            if (!resolved.Store(collection, modlist) || collection.Filter != FlmFilterResult.Met)
+            if (!resolved.Store(collection, modlist))
             {
                 continue;
             }
+            resolved._formTypeOf.TryAdd(collection.Name, collection.FormType);
+            if (collection.Filter != FlmFilterResult.Met)
+            {
+                continue;
+            }
+            resolved._formTypeOf[collection.Name] = collection.FormType;
             resolved._formTypes.Add(collection.FormType);
             resolved._registered.Add(collection.Name);
         }
         return resolved;
     }
+
+    /// <summary>A collection's line as FLM would read it to the same effect: <c>Name|FormType|Keyword,-Keyword</c>, keywords by editor ID
+    /// where that names them alone.</summary>
+    public string Definition(string name)
+    {
+        var (required, excluded) = _keywords.GetValueOrDefault(name, ([], []));
+        IEnumerable<string> keywords = [.. required.Select(Written), .. excluded.Select(k => "-" + Written(k))];
+        return $"{name}|{_formTypeOf.GetValueOrDefault(name, "armor")}|{string.Join(',', keywords)}";
+    }
+
+    /// <summary>The name a <see cref="Definition"/> starts with.</summary>
+    public static string NameOf(string definition) => definition.Split('|')[0];
+
+    private string Written(KeywordRef keyword) => keyword switch
+    {
+        KeywordForm form => Kit.FormRefs.UniqueEditorId(_modlist, form.FormKey) ?? Kit.FormRefs.Tilde(form.FormKey),
+        RuntimeKeyword runtime => runtime.EditorId,
+        _ => throw new System.Diagnostics.UnreachableException(),
+    };
 
     /// <summary>The names of the stored collections, in the order <see cref="Match"/> gives their indexes.</summary>
     public IReadOnlyList<string> Names => [.. _keywords.Keys];

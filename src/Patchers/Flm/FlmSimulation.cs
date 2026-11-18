@@ -63,7 +63,7 @@ internal static class FlmSimulation
     {
         AddToFormList add => [add],
         FrameworkAction { Framework: FlmRules.Framework, Key: FlmRules.CollectionKey } collection =>
-            members.GetValueOrDefault(collection.Value, []).Select(m => new AddToFormList(m)),
+            members.GetValueOrDefault(FlmCollections.NameOf(collection.Value), []).Select(m => new AddToFormList(m)),
         _ => [],
     };
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using PatchStudio.Contract;
@@ -18,8 +19,10 @@ internal sealed record FisConfig(FisTags Tags, FisColors Colors, FisCategories C
 {
     public const string ConfigPath = "Interface/ItemSorter/FIS (FallUI Item Sorter).xml";
 
-    /// <summary>A name split into the tags FallUI reads and the rest.</summary>
-    public FisName Parse(string name) => FisName.Parse(name, TagPattern, Tags);
+    private readonly ConcurrentDictionary<string, FisName> _parsed = new(StringComparer.Ordinal);
+
+    /// <summary>A name split into the tags FallUI reads and the rest; each name is read once.</summary>
+    public FisName Parse(string name) => _parsed.GetOrAdd(name, static (n, config) => FisName.Parse(n, config.TagPattern, config.Tags), this);
 
     /// <returns>Null when FIS is not installed.</returns>
     public static FisConfig? Load(IModlistContext modlist)

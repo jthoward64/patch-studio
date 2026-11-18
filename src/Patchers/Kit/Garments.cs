@@ -61,7 +61,7 @@ public static class Garments
     public static CoverageTerm[] HotPants(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
     [
         Covered("crotch", Genitals(sex), 0.8, cloth), Covered("seat", PelvisBackSkin, 0.6, cloth), Within(leg.Hem(cloth), 0, 0.15),
-        Within(new CoverageShare("buttocks", ButtSkin, cloth), 0.2, 0.8), Open("buttocks' bottom", ButtLow, Math.BitDecrement(0.5), cloth), Covered($"{leg.Name} hip", leg.Hip, 0.2, cloth),
+        Within(new CoverageShare("buttocks", ButtSkin, cloth), 0.2, 0.8), Under("buttocks' bottom", ButtLow, 0.5, cloth), Covered($"{leg.Name} hip", leg.Hip, 0.2, cloth),
     ];
 
     /// <summary>At the hips and hanging clear of the inner thigh; the length is the caller's. A low-slung skirt leaves much of the hips bare.</summary>
@@ -76,7 +76,7 @@ public static class Garments
 
     /// <summary>A bra: this much of the breasts' skin, and less of the chest and belly than a <see cref="Top"/>.</summary>
     public static CoverageTerm[] Bra(double atLeast, double atMost, ClothFilter? cloth = null) =>
-        [Within(new CoverageShare("breasts", BreastSkin, cloth), atLeast, atMost), Within(BeyondBreasts(cloth), 0, Math.BitDecrement(TopBeyondBreasts))];
+        [Within(new CoverageShare("breasts", BreastSkin, cloth), atLeast, atMost), Under(BeyondBreasts(cloth), TopBeyondBreasts)];
 
     private static CoverageMostShare BeyondBreasts(ClothFilter? cloth) => new("chest or belly", [new CoverageShare("chest", ChestSkin, cloth), new CoverageShare("belly", BellySkin, cloth)]);
 
@@ -98,7 +98,7 @@ public static class Garments
 
     /// <summary>A strip down the cleft between the buttocks, little of them else.</summary>
     public static CoverageTerm[] ThongBack(ClothFilter? cloth = null) =>
-        [Open("buttocks", ButtSkin, Math.BitDecrement(FullBackButtocks), cloth), Covered("cleft", ButtCleft, StripCleft, cloth)];
+        [Under("buttocks", ButtSkin, FullBackButtocks, cloth), Covered("cleft", ButtCleft, StripCleft, cloth)];
 
     /// <summary>
     /// A thong: little of the buttocks, and either a strip down the cleft or, where the strip is too thin to see, the front
@@ -107,12 +107,12 @@ public static class Garments
     public static IReadOnlyList<CoverageTerm[]> Thong(ClothFilter? cloth = null) =>
     [
         ThongBack(cloth),
-        [Open("buttocks", ButtSkin, Math.BitDecrement(FullBackButtocks), cloth), Open("cleft", ButtCleft, Math.BitDecrement(StripCleft), cloth), Covered("front", PelvisFrontSkin, DecentFront, cloth)],
+        [Under("buttocks", ButtSkin, FullBackButtocks, cloth), Under("cleft", ButtCleft, StripCleft, cloth), Covered("front", PelvisFrontSkin, DecentFront, cloth)],
     ];
 
     /// <summary>A string, or nothing, behind, and barely the crotch in front: the cleft and the pelvis's front mostly bare.</summary>
     public static CoverageTerm[] StringBack(ClothFilter? cloth = null) =>
-        [Open("buttocks", ButtSkin, 0.12, cloth), Open("cleft", ButtCleft, Math.BitDecrement(StripCleft), cloth), Open("front", PelvisFrontSkin, Math.BitDecrement(DecentFront), cloth)];
+        [Open("buttocks", ButtSkin, 0.12, cloth), Under("cleft", ButtCleft, StripCleft, cloth), Under("front", PelvisFrontSkin, DecentFront, cloth)];
 
     /// <summary>Cloth hugging the low thigh and calf, with nothing between the thighs as pants and pantyhose have.</summary>
     public static CoverageTerm[] Stockings(Leg leg) =>

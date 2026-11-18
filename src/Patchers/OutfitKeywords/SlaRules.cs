@@ -42,7 +42,7 @@ internal static class SlaRules
         .. EitherLeg("SLA_ThongLowleg", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any), Open("left hip", LeftHip, 0.2, Any), Open("right hip", RightHip, 0.2, Any)]),
         // a string behind and at the hips, or none at all
         .. EitherLeg("SLA_ThongGstring", (sex, leg) => [.. Panty(sex, leg, Any), .. StringBack(Any), Covered("waist", WaistRing, SideStrings, Any)]),
-        .. EitherLeg("SLA_ThongCString", (sex, leg) => [.. Panty(sex, leg, Any), .. StringBack(Any), Open("waist", WaistRing, Math.BitDecrement(SideStrings), Any)]),
+        .. EitherLeg("SLA_ThongCString", (sex, leg) => [.. Panty(sex, leg, Any), .. StringBack(Any), Under("waist", WaistRing, SideStrings, Any)]),
         .. Both("SLA_PastiesCrotch", sex => [Covered("genitals", Genitals(sex), 0.6, Any), Open("between thighs", BetweenThighs, 0.1, Any), Open("rear", RearDense, 0.05, Any), Open("body", Body, 0.03, Any)]),
         // opaque and close round the lower leg, or see-through as stockings are
         // nothing under the foot, as a boot has

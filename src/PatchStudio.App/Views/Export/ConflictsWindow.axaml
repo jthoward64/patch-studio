@@ -10,9 +10,9 @@ SPDX-License-Identifier: GPL-3.0-only
         Title="{x:Static res:Strings.ExportConflictsTitle}"
         Width="720" Height="480"
         WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="12">
-    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,8,0,0" Content="{x:Static res:Strings.ExportClose}" Click="CloseClicked"
-            IsDefault="True" IsCancel="True" MinWidth="88" />
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="{StaticResource DialogFooterMargin}" Content="{x:Static res:Strings.ExportClose}" Click="CloseClicked"
+            IsDefault="True" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
       <ItemsControl x:Name="Groups">
         <ItemsControl.ItemTemplate>

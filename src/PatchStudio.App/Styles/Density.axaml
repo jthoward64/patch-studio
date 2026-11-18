@@ -54,4 +54,9 @@ SPDX-License-Identifier: GPL-3.0-only
   <!-- a field label's width and the gap after it -->
   <Thickness x:Key="FieldIndent">108 0 0 0</Thickness>
   <x:Double x:Key="ListAddWidth">140</x:Double>
+  <Thickness x:Key="DialogPadding">8</Thickness>
+  <!-- the gap above a dialog's buttons -->
+  <Thickness x:Key="DialogFooterMargin">0 8 0 0</Thickness>
+  <x:Double x:Key="DialogButtonSpacing">8</x:Double>
+  <x:Double x:Key="DialogButtonWidth">88</x:Double>
 </ResourceDictionary>

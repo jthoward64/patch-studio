@@ -8,8 +8,13 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Modlists.PathFieldView"
              x:DataType="vm:PathFieldViewModel">
-  <Grid ColumnDefinitions="170,*,Auto">
-    <TextBlock Text="{Binding Label}" Opacity="0.75" VerticalAlignment="Center" />
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" MinWidth="{StaticResource FieldLabelWidth}" SharedSizeGroup="FieldLabel" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+    <TextBlock Text="{Binding Label}" Classes="label" />
     <TextBox Grid.Column="1" Text="{Binding Value}" IsVisible="{Binding Editable}" AutomationProperties.Name="{Binding Label}" />
     <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" ToolTip.Tip="{Binding Value}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsVisible="{Binding !Editable}" />
     <Button Grid.Column="2" Margin="8,0,0,0" Content="{x:Static res:Strings.Browse}" Command="{Binding Browse}" IsVisible="{Binding Editable}" />

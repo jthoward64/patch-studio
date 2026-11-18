@@ -70,6 +70,13 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="Fill" Value="{DynamicResource SemiColorWarning}" />
   </Style>
 
+  <!-- a form field's label, beside its field -->
+  <Style Selector="TextBlock.label">
+    <Setter Property="Opacity" Value="0.7" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,0,8,0" />
+  </Style>
+
   <!-- a text box drawn as plain text until edited -->
   <Style Selector="TextBox.plain">
     <Setter Property="Background" Value="Transparent" />

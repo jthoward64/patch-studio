@@ -9,12 +9,12 @@ SPDX-License-Identifier: GPL-3.0-only
         Title="{x:Static res:Strings.UnsavedTitle}"
         Width="440" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner">
-  <StackPanel Margin="12" Spacing="8">
+  <StackPanel Margin="{StaticResource DialogPadding}" Spacing="{StaticResource DialogButtonSpacing}">
     <TextBlock x:Name="Message" TextWrapping="Wrap" />
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.UnsavedSave}" Click="Save" IsDefault="True" MinWidth="88" />
-      <Button Content="{x:Static res:Strings.UnsavedDiscard}" Click="Discard" MinWidth="88" />
-      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="88" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.UnsavedSave}" Click="Save" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.UnsavedDiscard}" Click="Discard" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     </StackPanel>
   </StackPanel>
 </Window>

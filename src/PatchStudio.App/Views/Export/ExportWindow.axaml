@@ -15,23 +15,36 @@ SPDX-License-Identifier: GPL-3.0-only
                      Title="{x:Static res:Strings.ExportTitle}"
                      Width="900" Height="820"
                      WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="8">
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
-      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ExportRun}" Command="{Binding Export}" IsDefault="True" MinWidth="88" />
-      <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="88" />
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}" Margin="{StaticResource DialogFooterMargin}">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ExportRun}" Command="{Binding Export}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     </StackPanel>
-    <StackPanel Spacing="8">
-      <StackPanel Spacing="4">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="{StaticResource FormRowSpacing}">
+      <TextBlock Text="{Binding Result}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ScrollViewer MaxHeight="120">
+        <ItemsControl ItemsSource="{Binding Problems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Opacity="0.8" FontSize="11" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource FormRowSpacing}">
+      <StackPanel Margin="{StaticResource GroupMargin}">
         <RadioButton GroupName="ExportFormat" Content="{x:Static res:Strings.ExportToPlugin}" IsChecked="{Binding !ToPatcherConfig, Mode=OneWay}" />
         <CheckBox Content="{x:Static res:Strings.ExportAsSpriggit}" IsChecked="{Binding AsSpriggit}" IsVisible="{Binding !ToPatcherConfig}" Margin="24,0,0,0" />
         <RadioButton GroupName="ExportFormat" Content="{x:Static res:Strings.ExportToConfig}" IsChecked="{Binding ToPatcherConfig}" />
       </StackPanel>
-      <StackPanel Spacing="4" IsVisible="{Binding HasChoices}">
+      <StackPanel Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource GroupMargin}" IsVisible="{Binding HasChoices}">
         <TextBlock Text="{x:Static res:Strings.ExportChoices}" Opacity="0.7" />
         <ItemsControl ItemsSource="{Binding Choices}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:FormatChoiceViewModel">
-              <DockPanel Margin="0,2">
+              <DockPanel>
                 <ComboBox DockPanel.Dock="Right" MinWidth="240" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding Label}">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:FormatOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
@@ -43,24 +56,22 @@ SPDX-License-Identifier: GPL-3.0-only
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </StackPanel>
-      <StackPanel Spacing="4">
-        <TextBlock Text="{x:Static res:Strings.ExportFolder}" Opacity="0.7" />
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportModFolder}" Command="{Binding UseModFolder}" Margin="8,0,0,0"
-                  IsVisible="{Binding HasModsDirectory}" ToolTip.Tip="{Binding ModsDirectory}" />
-          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Browse}" Command="{Binding Browse}" Margin="8,0,0,0" />
-          <TextBox Text="{Binding Folder}" AutomationProperties.Name="{x:Static res:Strings.ExportFolder}" />
-        </DockPanel>
-      </StackPanel>
-      <StackPanel Spacing="4">
-        <TextBlock Text="{x:Static res:Strings.ExportName}" Opacity="0.7" />
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.ExportFolder}" MinWidth="{StaticResource FieldLabelWidth}" />
+        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportModFolder}" Command="{Binding UseModFolder}" Margin="8,0,0,0"
+                IsVisible="{Binding HasModsDirectory}" ToolTip.Tip="{Binding ModsDirectory}" />
+        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Browse}" Command="{Binding Browse}" Margin="8,0,0,0" />
+        <TextBox Text="{Binding Folder}" AutomationProperties.Name="{x:Static res:Strings.ExportFolder}" />
+      </DockPanel>
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.ExportName}" MinWidth="{StaticResource FieldLabelWidth}" />
         <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ExportName}" />
-      </StackPanel>
-      <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" IsVisible="{Binding ToPatcherConfig}" />
+      </DockPanel>
+      <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" IsVisible="{Binding ToPatcherConfig}" Margin="{StaticResource FieldIndent}" />
       <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" Foreground="{DynamicResource SemiColorWarning}"
                  IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding Working}" />
-      <Border Classes="card" Padding="8,4">
+      <Border Classes="card" Padding="8,4" Margin="0,4,0,0">
         <ItemsControl ItemsSource="{Binding Plan.Lines}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
@@ -73,24 +84,16 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock Text="{Binding ConflictSummary}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource SemiColorWarning}" />
       </DockPanel>
       <Button Content="{x:Static res:Strings.ExportPreview}" Command="{Binding Preview}" HorizontalAlignment="Left" />
-      <Grid ColumnDefinitions="260,8,*" Height="280" IsVisible="{Binding HasOutput}">
-        <ListBox ItemsSource="{Binding Output}" SelectedItem="{Binding SelectedOutput}" AutomationProperties.Name="{x:Static res:Strings.ExportPreviewFiles}">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="export:OutputFile"><TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" /></DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-        <Border Grid.Column="2" Classes="card" Padding="4">
-          <ae:TextEditor x:Name="OutputEditor" IsReadOnly="True" FontFamily="monospace" ShowLineNumbers="True" />
-        </Border>
-      </Grid>
-      <TextBlock Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <ScrollViewer MaxHeight="120">
-        <ItemsControl ItemsSource="{Binding Problems}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Opacity="0.8" FontSize="11" /></DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
     </StackPanel>
+    <Grid ColumnDefinitions="260,8,*" MinHeight="200" Margin="0,4,0,0" IsVisible="{Binding HasOutput}">
+      <ListBox ItemsSource="{Binding Output}" SelectedItem="{Binding SelectedOutput}" AutomationProperties.Name="{x:Static res:Strings.ExportPreviewFiles}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="export:OutputFile"><TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" /></DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Border Grid.Column="2" Classes="card" Padding="4">
+        <ae:TextEditor x:Name="OutputEditor" IsReadOnly="True" FontFamily="monospace" ShowLineNumbers="True" />
+      </Border>
+    </Grid>
   </DockPanel>
 </rxui:ReactiveWindow>

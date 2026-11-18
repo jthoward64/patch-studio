@@ -20,7 +20,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </Style>
   </UserControl.Styles>
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="6">
+    <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource FormRowSpacing}" Grid.IsSharedSizeScope="True">
       <StackPanel Spacing="2">
         <TextBox Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Classes="plain" AutomationProperties.Name="{x:Static res:Strings.ModlistName}" />
         <TextBlock Text="{Binding SourceLabel}" Opacity="0.65" Margin="6,0,0,0" />
@@ -40,10 +40,10 @@ SPDX-License-Identifier: GPL-3.0-only
       </DockPanel>
     </StackPanel>
     <Expander DockPanel.Dock="Bottom" Header="{Binding DroppedHeader}" IsVisible="{Binding HasDroppedPlugins}"
-              HorizontalAlignment="Stretch" Margin="0,6,0,0">
+              HorizontalAlignment="Stretch" Margin="0,4,0,0">
       <ListBox ItemsSource="{Binding DroppedPlugins}" MaxHeight="200" />
     </Expander>
-    <DataGrid ItemsSource="{Binding Mods}" AutoGenerateColumns="False" Margin="0,6,0,0"
+    <DataGrid ItemsSource="{Binding Mods}" AutoGenerateColumns="False" Margin="0,4,0,0"
               GridLinesVisibility="None" HeadersVisibility="Column" CanUserResizeColumns="True">
       <DataGrid.Columns>
         <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnExclude}" Width="96" x:DataType="vm:ModRowViewModel">

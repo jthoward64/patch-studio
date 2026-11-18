@@ -14,8 +14,8 @@ SPDX-License-Identifier: GPL-3.0-only
                      Title="{x:Static res:Strings.ImportTitle}"
                      Width="560" Height="620"
                      WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="8">
-    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource DialogFooterMargin}">
       <TextBlock Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{x:Static res:Strings.ImportCarried}" Opacity="0.7" IsVisible="{Binding HasCarried}" />
       <ScrollViewer MaxHeight="120">
@@ -25,13 +25,13 @@ SPDX-License-Identifier: GPL-3.0-only
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportRun}" Command="{Binding Import}" IsDefault="True" MinWidth="88" />
-        <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="88" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportRun}" Command="{Binding Import}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
       </StackPanel>
     </StackPanel>
-    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.ImportHint}" Opacity="0.65" TextWrapping="Wrap" Margin="0,0,0,8" />
-    <TextBox DockPanel.Dock="Top" Margin="0,0,0,8" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.ImportSearch}"
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.ImportHint}" Opacity="0.65" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
+    <TextBox DockPanel.Dock="Top" Margin="{StaticResource SectionMargin}" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.ImportSearch}"
              AutomationProperties.Name="{x:Static res:Strings.ImportSearch}" />
     <Border Classes="card" Padding="6">
       <ListBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Selected}">

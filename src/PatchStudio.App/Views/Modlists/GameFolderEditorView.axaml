@@ -8,9 +8,13 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Modlists.GameFolderEditorView"
              x:DataType="vm:GameFolderEditorViewModel">
-  <StackPanel Spacing="6">
-    <Grid ColumnDefinitions="170,*">
-      <TextBlock Text="{x:Static res:Strings.FieldGame}" Opacity="0.75" VerticalAlignment="Center" />
+  <StackPanel Spacing="{StaticResource FormRowSpacing}">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" MinWidth="{StaticResource FieldLabelWidth}" SharedSizeGroup="FieldLabel" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="{x:Static res:Strings.FieldGame}" Classes="label" />
       <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:GameFolderEditorViewModel.Games}" SelectedItem="{Binding Game}" IsVisible="{Binding Editable}">
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="vm:GameOption">

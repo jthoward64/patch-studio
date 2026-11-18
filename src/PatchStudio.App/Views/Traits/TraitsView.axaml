@@ -59,11 +59,6 @@ SPDX-License-Identifier: GPL-3.0-only
       <Setter Property="MinHeight" Value="0" />
       <Setter Property="Background" Value="Transparent" />
     </Style>
-    <Style Selector="TextBlock.label">
-      <Setter Property="Opacity" Value="0.7" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="Margin" Value="0,0,8,0" />
-    </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="lvm:TraitFoldViewModel">

@@ -14,15 +14,15 @@ SPDX-License-Identifier: GPL-3.0-only
                      Title="{x:Static res:Strings.ChooseModlistTitle}"
                      Width="560" Height="640"
                      WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="8">
-    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.Choose}" Command="{Binding Choose}" IsDefault="True" MinWidth="88" />
-        <Button Content="{x:Static res:Strings.ModlistsCancel}" Command="{Binding Cancel}" IsCancel="True" MinWidth="88" />
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{StaticResource DialogButtonSpacing}">
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.Choose}" Command="{Binding Choose}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Command="{Binding Cancel}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
       </StackPanel>
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" />
     </DockPanel>
-    <TextBox DockPanel.Dock="Top" Margin="0,0,0,8" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.ModlistsSearch}"
+    <TextBox DockPanel.Dock="Top" Margin="{StaticResource SectionMargin}" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.ModlistsSearch}"
              AutomationProperties.Name="{x:Static res:Strings.ModlistsSearch}" />
     <Border Classes="card" Padding="6">
       <ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}">

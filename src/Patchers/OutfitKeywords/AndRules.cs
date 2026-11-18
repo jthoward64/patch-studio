@@ -17,6 +17,10 @@ internal static class AndRules
 {
     private static readonly ClothFilter Any = new(ClothOpacity.Any);
 
+    // under the crotch, looking down: where a pelvic curtain flashes
+    private static readonly BodyPoint PelvisUnder = new(BodyRegion.Pelvis, 0);
+    private static readonly Aim StraightDown = new(0, -90);
+
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [BreastsCovered(sex, 0.8, c), Covered("chest back", ChestBack, 0.6, c)], BreastsOrChest, noCover: true),
@@ -36,10 +40,11 @@ internal static class AndRules
         .. ForEach("AND_ArmorBottom_NoCover", "AND_ArmorBottom_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.8, Any), Covered("right hip", RightHip, 0.8, Any), Open("genitals", Genitals(sex), 0.1, Any), Open("rear", ButtLowerHalf, 0.1, Any)]),
         .. ForEach("AND_Underwear_NoCover", "AND_Underwear_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.3, Any), Covered("right hip", RightHip, 0.3, Any), Open("genitals", Genitals(sex), 0.1, Any), FullBack(Any), .. HighThighsBare(Any), Open("body", Body, UnderwearBody, Any)]),
         .. ForEach("AND_Thong_NoCover", "AND_Thong_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.3, Any), Covered("right hip", RightHip, 0.3, Any), Open("genitals", Genitals(sex), 0.1, Any), .. ThongBack(Any), Open("body", Body, UnderwearBody, Any)]),
-        // curtains: cloth hanging off the body with open space beneath, only in front, only behind, or both
-        .. Curtain("AND_PelvicCurtain", sex => [.. Hangs("genitals", Genitals(sex)), Open("between thighs", BetweenThighs, 0.3, Any), Open("rear", ButtLowerHalf, 0.3, Any)], Genitals),
-        .. Curtain("AND_AssCurtain", sex => [.. Hangs("rear", ButtLowerHalf), Open("between thighs", BetweenThighs, 0.3, Any), Open("genitals", Genitals(sex), 0.3, Any)], _ => Rear),
-        .. Curtain("AND_Miniskirt", sex => [.. Hangs("genitals", Genitals(sex)), .. Hangs("rear", ButtLowerHalf), Open("between thighs", BetweenThighs, 0.3, Any)], Genitals),
+        // curtains: cloth hanging over whatever is worn beneath. Panels open at a side, in front or behind; a skirt closed
+        // round the thighs only while skin shows under it
+        .. OpenSided("AND_PelvicCurtain", side => [Covered("front, hanging", PelvisFrontOuter, 0.5, Any), side], PelvisFrontOuter),
+        .. OpenSided("AND_AssCurtain", side => [Covered("rear, hanging", ButtLowerHalfOuter, 0.5, Any), side], ButtLowerHalfOuter),
+        .. Curtain("AND_Miniskirt", _ => [Covered("front, hanging", PelvisFrontOuter, 0.5, Any), Covered("rear, hanging", ButtLowerHalfOuter, 0.5, Any), Covered("left outer thigh", LeftOuterThigh, 0.5, Any), Covered("right outer thigh", RightOuterThigh, 0.5, Any), Open("20 degrees under", FlashRing(PelvisUnder, StraightDown, 20), 0.5)], _ => PelvisFrontOuter),
         .. Curtain("AND_ChestCurtain", sex => [.. Hangs("chest", BreastsOrChest(sex)), Open("left side", ChestLeftSide, 0.3, Any), Open("right side", ChestRightSide, 0.3, Any)], BreastsOrChest),
         // a skirt so short it covers nothing that matters: round the hips, not over the genitals or rear
         .. ForEach("AND_Microskirt", "AND_Microskirt_Male", sex => [Covered("left hip", LeftHip, 0.8, Any), Covered("right hip", RightHip, 0.8, Any), Covered("pelvis front", PelvisFront, 0.5, Any), Open("genitals", Genitals(sex), 0.25), Open("rear", ButtLowerHalf, 0.25), Open($"{Leg.Left.Name} inner thigh", Leg.Left.InnerThigh, 0.3, Any)]),
@@ -51,8 +56,8 @@ internal static class AndRules
         .. ForEach("AND_NearlyNaked", "AND_NearlyNaked_Male", sex => [Covered("body", Body, 0.01), Open("body", Body, 0.15), .. Bare(sex)], BodyPieces),
         .. ForEach("AND_EffectivelyNaked", "AND_EffectivelyNaked_Male", sex => [Open("body", Body, 0.01), .. Bare(sex)], BodyPieces),
         // a curtain flashes when skin shows that close to straight under it: the narrower the gap, the higher the risk
-        .. Flash("Pelvic", new BodyPoint(BodyRegion.Pelvis, 0), new Aim(0, -90), ["AND_PelvicCurtain", "AND_PelvicCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
-        .. Flash("Ass", new BodyPoint(BodyRegion.Pelvis, 0), new Aim(180, -70), ["AND_AssCurtain", "AND_AssCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
+        .. Flash("Pelvic", PelvisUnder, StraightDown, ["AND_PelvicCurtain", "AND_PelvicCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
+        .. Flash("Ass", PelvisUnder, new Aim(180, -70), ["AND_AssCurtain", "AND_AssCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
         .. Flash("Chest", new BodyPoint(BodyRegion.Belly, 1), new Aim(0, 70), ["AND_ChestCurtain", "AND_ChestCurtainT"]),
     ];
 
@@ -73,6 +78,12 @@ internal static class AndRules
             Graded(keyword, "T", sex, terms(sex, Any), key(sex), 0.4, 0.65),
             Graded(keyword, "T_High", sex, terms(sex, Any), key(sex), 0.65, 0.85),
         }.Concat(noCover ? [new CoverageRule(Suffixed(keyword, "_NoCover"), sex, [.. terms(sex, Any), SeeThrough("cloth", key(sex), 0.85, 1)])] : [])
+        select rule;
+
+    // a curtain open at either side: one rule a side, the side measured beside the rest
+    private static IEnumerable<CoverageRule> OpenSided(string female, Func<CoverageTerm, CoverageTerm[]> terms, CoverageCheck key) =>
+        from side in new[] { Open("left outer thigh", LeftOuterThigh, 0.5, Any), Open("right outer thigh", RightOuterThigh, 0.5, Any) }
+        from rule in Curtain(female, _ => terms(side), _ => key)
         select rule;
 
     // a curtain, and its one see-through form; men's end in _Male

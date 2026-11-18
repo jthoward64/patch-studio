@@ -42,6 +42,17 @@ public static class BodyChecks
     /// <summary>Straight out from the pelvis's front: a panty's front.</summary>
     public static CoverageCheck PelvisFront { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front));
 
+    /// <summary>Straight out from the middle of the lower pelvis's front, past cloth lying on the skin: a flap or skirt hanging in front.</summary>
+    public static CoverageCheck PelvisFrontOuter { get; } = Outer(Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front, BodySide.Middle, 0.5f, 1)));
+
+    /// <summary>Straight out from the buttocks' lower half, past cloth lying on the skin: a flap or skirt hanging behind.</summary>
+    public static CoverageCheck ButtLowerHalfOuter { get; } = Outer(ButtLowerHalf);
+
+    /// <summary>Straight out from the outer side of the left thigh's top: a skirt closes round it, a flap leaves it bare.</summary>
+    public static CoverageCheck LeftOuterThigh { get; } = Skin(new SkinArea(BodyPart.Thigh, SkinFacing.Out, BodySide.Left, 0, 0.3f));
+
+    public static CoverageCheck RightOuterThigh { get; } = Skin(new SkinArea(BodyPart.Thigh, SkinFacing.Out, BodySide.Right, 0, 0.3f));
+
     /// <summary>Straight out from the shoulders' skin: a sleeveless top leaves it bare.</summary>
     public static CoverageCheck Shoulders { get; } = Skin(new SkinArea(BodyPart.Shoulder));
 
@@ -139,4 +150,7 @@ public static class BodyChecks
 
     /// <summary>Straight out from the skin of an area.</summary>
     public static CoverageCheck Skin(SkinArea area) => new(area, new Aim(Elevation: 90), new Cone(), MinDistance: 0, MaxDistance: 15);
+
+    // skin rays start 1.5 inside the skin, so this passes cloth within 1.5 of it
+    private static CoverageCheck Outer(CoverageCheck skin) => skin with { MinDistance = 3 };
 }

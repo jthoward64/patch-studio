@@ -16,7 +16,7 @@ public sealed class AndCoverageRulesTests
 
     public AndCoverageRulesTests()
     {
-        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear") })
+        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt") })
         {
             _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -49,6 +49,33 @@ public sealed class AndCoverageRulesTests
     [Fact]
     public void ASkirtHangingOverTheTopOfTheThighsIsNoUnderwear() =>
         Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.2, [Leg.Left.AroundThigh(0.1f)] = 1, [Leg.Right.AroundThigh(0.1f)] = 1 }).ShouldNotContain("outfit:AND_Underwear");
+
+    [Fact]
+    public void ARigidFlapOpenAtTheSidesIsAPelvicCurtainOverUnderwearBetweenTheThighs() =>
+        Suggested(new() { [PelvisFrontOuter] = 1, [Vulva] = 1, [BetweenThighs] = 1 }).ShouldContain("outfit:AND_PelvicCurtain");
+
+    [Fact]
+    public void PanelsOpenAtTheSidesBehindAreAnAssCurtain() =>
+        Suggested(new() { [ButtLowerHalfOuter] = 1, [RightOuterThigh] = 1 }).ShouldContain("outfit:AND_AssCurtain");
+
+    [Fact]
+    public void ASkirtClosedRoundTheThighsWithSkinShowingUnderItIsAMiniskirtNotAPelvicCurtain()
+    {
+        var suggested = Suggested(new() { [PelvisFrontOuter] = 1, [ButtLowerHalfOuter] = 1, [LeftOuterThigh] = 1, [RightOuterThigh] = 1 });
+
+        suggested.ShouldContain("outfit:AND_Miniskirt");
+        suggested.ShouldNotContain("outfit:AND_PelvicCurtain");
+    }
+
+    [Fact]
+    public void ALongSkirtHidingTheSkinUnderItIsNoCurtain()
+    {
+        var under = FlashRing(new(PatchStudio.Contract.Coverage.BodyRegion.Pelvis, 0), new(0, -90), 20);
+        var suggested = Suggested(new() { [PelvisFrontOuter] = 1, [ButtLowerHalfOuter] = 1, [LeftOuterThigh] = 1, [RightOuterThigh] = 1, [under] = 1 });
+
+        suggested.ShouldNotContain("outfit:AND_Miniskirt");
+        suggested.ShouldNotContain("outfit:AND_PelvicCurtain");
+    }
 
     private List<string> Suggested(FakeCoverage coverage)
     {

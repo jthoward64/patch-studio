@@ -118,6 +118,24 @@ public sealed class InjectorPreviewTests
         BuiltPatchers.Get("inventoryinjector").Open(withoutSkyUI, NullLogger.Instance).ShouldBeNull();
     }
 
+    [Fact]
+    public void WithoutTheFrameworkOffersTheRulesTraitsOnlyWhenMissingModsAreOfferedAndThereAreRules()
+    {
+        _first.Keywords.AddNew("ClothingCirclet");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _first) { OffersMissing = true };
+        BuiltPatchers.Get("inventoryinjector").Open(modlist, NullLogger.Instance).ShouldBeNull();
+        modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = /*lang=json*/ """
+            { "rules": [ { "match": { "formType": "Armor", "keywords": "ClothingCirclet" }, "assign": { "subTypeDisplay": "Circlet" } } ] }
+            """;
+
+        var session = BuiltPatchers.Open("inventoryinjector", modlist);
+
+        session.Traits.ShouldHaveSingleItem().Info.Missing.ShouldBe("SkyUI and Inventory Injector");
+        session.Previews.ShouldBeEmpty();
+        modlist.OffersMissing = false;
+        BuiltPatchers.Get("inventoryinjector").Open(modlist, NullLogger.Instance).ShouldBeNull();
+    }
+
     private static EffectiveRecord Effective(IEnumerable<IFormLinkGetter<IKeywordGetter>>? keywords) =>
         new((keywords ?? []).Select(k => (KeywordRef)new KeywordForm(k.FormKey)).ToHashSet(), null, new Dictionary<RecordField, double>());
 

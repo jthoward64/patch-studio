@@ -18,11 +18,20 @@ public sealed class InventoryInjectorPatcher : IPatcher
 
     public IPatcherSession? Open(IModlistContext modlist, ILogger log)
     {
-        if (modlist.Release.ToCategory() != GameCategory.Skyrim || !modlist.IsActive(SkyUI) || !modlist.FileExists("SKSE/Plugins/InventoryInjector.dll"))
+        if (modlist.Release.ToCategory() != GameCategory.Skyrim)
         {
             return null;
         }
+        string[] missing = [.. modlist.IsActive(SkyUI) ? [] : new[] { "SkyUI" }, .. modlist.FileExists("SKSE/Plugins/InventoryInjector.dll") ? [] : new[] { "Inventory Injector" }];
+        if (missing.Length > 0 && !modlist.OffersMissing)
+        {
+            return null;
+        }
+        // other mods ship the rules, so tagging items for them is worth doing without the framework; there is no menu to preview
         var files = RuleFiles.Load(modlist);
-        return new PatcherSession(RuleTraits.Build(files.Rules, modlist), previews: [new InjectorPreview(modlist, files)]);
+        var traits = RuleTraits.Build(files.Rules, modlist, missing.Length > 0 ? string.Join(" and ", missing) : null);
+        return missing.Length == 0 ? new PatcherSession(traits, previews: [new InjectorPreview(modlist, files)])
+            : traits.Count > 0 ? new PatcherSession(traits)
+            : null;
     }
 }

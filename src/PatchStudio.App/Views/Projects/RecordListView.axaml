@@ -115,15 +115,16 @@ SPDX-License-Identifier: GPL-3.0-only
         <Style Selector="DataGridColumnHeader">
           <Setter Property="ContextFlyout" Value="{StaticResource ColumnMenu}" />
         </Style>
-        <Style Selector="DataGridRow">
+        <Style Selector="DataGridRow" x:DataType="vm:RecordRowViewModel">
           <Setter Property="ContextFlyout" Value="{StaticResource RowMenu}" />
+          <Setter Property="Background" Value="{Binding Shade, Converter={x:Static pv:RowShades.Brush}}" />
         </Style>
       </DataGrid.Styles>
       <DataGrid.Columns>
-        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnFlag}" Tag="Flag" SortMemberPath="Flag" Width="36" x:DataType="vm:RecordRowViewModel">
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnFlag}" Tag="Flag" SortMemberPath="Flag" Width="28" x:DataType="vm:RecordRowViewModel">
           <DataGridTemplateColumn.HeaderTemplate>
             <DataTemplate>
-              <Viewbox Width="14" Height="14" AutomationProperties.Name="{x:Static res:Strings.ColumnFlag}" ToolTip.Tip="{x:Static res:Strings.ColumnFlag}">
+              <Viewbox Width="12" Height="12" AutomationProperties.Name="{x:Static res:Strings.ColumnFlag}" ToolTip.Tip="{x:Static res:Strings.ColumnFlag}">
                 <Path Classes="glyph" Data="{StaticResource FlagIconFlagged}" />
               </Viewbox>
             </DataTemplate>
@@ -137,7 +138,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnName}" Tag="Name" Width="2*" x:DataType="vm:RecordRowViewModel">
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnName}" Tag="Name" Width="2*" MinWidth="220" x:DataType="vm:RecordRowViewModel">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:RecordRowViewModel">
               <StackPanel Orientation="Horizontal">
@@ -148,19 +149,18 @@ SPDX-License-Identifier: GPL-3.0-only
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static res:Strings.ColumnEditorId}" Tag="EditorId" Binding="{Binding EditorId}" Width="2*" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnEditorId}" Tag="EditorId" Binding="{Binding EditorId}" Width="2*" MinWidth="120" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnFormId}" Tag="FormId" Binding="{Binding FormId}" Width="90" x:DataType="vm:RecordRowViewModel" />
-        <DataGridTextColumn Header="{x:Static res:Strings.ColumnPlugin}" Tag="Plugin" Binding="{Binding Plugin}" Width="*" x:DataType="vm:RecordRowViewModel" />
-        <DataGridTextColumn Header="{x:Static res:Strings.ColumnOrigin}" Tag="Origin" Binding="{Binding Origin}" Width="*" x:DataType="vm:RecordRowViewModel" />
-        <DataGridTextColumn Header="{x:Static res:Strings.ColumnType}" Tag="Type" Binding="{Binding Type}" Width="*" x:DataType="vm:RecordRowViewModel" />
-        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnSlots}" Tag="Slots" SortMemberPath="Slots" Width="*" x:DataType="vm:RecordRowViewModel">
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnPlugin}" Tag="Plugin" Binding="{Binding Plugin}" Width="*" MinWidth="100" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnOrigin}" Tag="Origin" Binding="{Binding Origin}" Width="*" MinWidth="100" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnType}" Tag="Type" Binding="{Binding Type}" Width="*" MinWidth="90" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnSlots}" Tag="Slots" SortMemberPath="Slots" Width="*" MinWidth="70" x:DataType="vm:RecordRowViewModel">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:RecordRowViewModel">
               <TextBlock Theme="{DynamicResource DataGridCellTextBlockTheme}" Text="{Binding Slots}" ToolTip.Tip="{Binding SlotNames}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static res:Strings.ColumnChanges}" Tag="Changes" Binding="{Binding Changes}" Width="2*" x:DataType="vm:RecordRowViewModel" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

@@ -32,12 +32,22 @@ internal sealed class RecordRowViewModel(RecordSummary record, IReadOnlyDictiona
     /// <summary>An armor's or weapon's type, such as heavy armor or a bow.</summary>
     public string? Type => record.Type;
 
-    /// <summary>What the project changes on it, such as the Traits applied.</summary>
-    public string? Changes
+    /// <summary>Whether the project changes it, by a Trait or by hand.</summary>
+    public bool Edited
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Shade));
+        }
     }
+
+    /// <summary>Whether a plugin other than the one that adds it wins.</summary>
+    public bool Overridden => Plugin != Origin;
+
+    /// <summary>What the row's shading says, the project's changes before an override.</summary>
+    public RowShade Shade => Edited ? RowShade.Edited : Overridden ? RowShade.Overridden : RowShade.None;
 
     public FlagKind Flag
     {

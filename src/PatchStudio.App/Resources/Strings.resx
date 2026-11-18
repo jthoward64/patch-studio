@@ -193,7 +193,7 @@
     <value>Plugin</value>
   </data>
   <data name="ColumnOrigin" xml:space="preserve">
-    <value>Origin</value>
+    <value>Base</value>
   </data>
   <data name="RecordKind" xml:space="preserve">
     <value>Record type</value>
@@ -284,9 +284,6 @@
   </data>
   <data name="OpenReplaying" xml:space="preserve">
     <value>Applying the project's changes…</value>
-  </data>
-  <data name="ColumnChanges" xml:space="preserve">
-    <value>Changes</value>
   </data>
   <data name="ColumnType" xml:space="preserve">
     <value>Type</value>
@@ -1409,5 +1406,8 @@
   </data>
   <data name="EditsEdit" xml:space="preserve">
     <value>Edit…</value>
+  </data>
+  <data name="RecordsColumnNoRoom" xml:space="preserve">
+    <value>Hidden until the list is wide enough for it</value>
   </data>
 </root>

@@ -30,7 +30,8 @@ public sealed class RecordListViewModelTests
         records.ChangedOnly = true;
 
         await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Plate Cuirass"]), "only the changed armor", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
-        records.Rows.Single().Changes.ShouldNotBeNull();
+        records.Rows.Single().Edited.ShouldBeTrue();
+        records.Rows.Single().Shade.ShouldBe(RowShade.Edited);
     });
 
     [Fact]

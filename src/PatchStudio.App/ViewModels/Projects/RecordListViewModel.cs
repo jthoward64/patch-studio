@@ -26,7 +26,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly Subject<Unit> _stackRequests = new();
     private readonly Subject<Unit> _reloads = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
-    private Func<FormKey, string?> _changes = _ => null;
+    private Func<FormKey, bool> _edited = _ => false;
     private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly Func<Task<IReadOnlyList<OutfitGroup>>> _readOutfits;
@@ -336,14 +336,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         return [.. Rows.Where(r => !selected.Contains(r))];
     }
 
-    /// <param name="changes">What the project changes on a record; null for nothing.</param>
+    /// <param name="edited">Whether the project changes a record.</param>
     /// <param name="flags">A record's flag.</param>
-    public void Mark(Func<FormKey, string?> changes, Func<FormKey, FlagKind> flags)
+    public void Mark(Func<FormKey, bool> edited, Func<FormKey, FlagKind> flags)
     {
-        (_changes, _flags) = (changes, flags);
+        (_edited, _flags) = (edited, flags);
         foreach (var row in _rows.Items)
         {
-            row.Changes = changes(row.Record.FormKey);
+            row.Edited = edited(row.Record.FormKey);
             row.Flag = flags(row.Record.FormKey);
         }
         _marks.OnNext(_marks.Value + 1);
@@ -389,7 +389,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         HashSet<int> include, HashSet<int> exclude, FormKey? race, bool lacking) => row =>
         (search.Length == 0 || row.Matches(search))
         && (meshes is null || meshes.Contains(row.Record.FormKey))
-        && (!changedOnly || row.Changes is not null)
+        && (!changedOnly || row.Edited)
         && (flags.Count == 0 || flags.Contains(row.Flag))
         && (include.Count == 0 || (row.BipedSlots?.Overlaps(include) ?? false))
         && (exclude.Count == 0 || !(row.BipedSlots?.Overlaps(exclude) ?? false))
@@ -537,7 +537,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _rows.Edit(rows =>
         {
             rows.Clear();
-            rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r, _slotNames) { Changes = _changes(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
+            rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
         RefreshSlots();
         _stackRequests.OnNext(Unit.Default);

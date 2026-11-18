@@ -78,7 +78,7 @@ internal static class LayoutStore
         IProportionalDock dock => Dock("split", dock, new XAttribute("orientation", dock.Orientation)),
         IToolDock dock => Dock("tools", dock),
         IDocumentDock dock => Dock("documents", dock),
-        RecordsPanel { HiddenColumns.Count: > 0 } records =>
+        RecordsPanel records =>
             new XElement("panel", new XAttribute("id", dockable.Id), new XAttribute("hidden", string.Join(' ', records.HiddenColumns.Order(StringComparer.Ordinal)))),
         _ => new XElement("panel", new XAttribute("id", dockable.Id)),
     };

@@ -13,7 +13,7 @@ namespace PatchStudio.Tests.Views;
 public sealed class RecordListMenuTests
 {
     [Fact]
-    public Task AColumnHeadersMenuOffersEachColumnTheListShowsAndHidesOne() => Headless.Run(async () =>
+    public Task AColumnHeadersMenuOffersEachColumnOfTheKindAndHidesOne() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
@@ -25,7 +25,7 @@ public sealed class RecordListMenuTests
         await Ui.Until(() => window.GetVisualDescendants().OfType<DataGridColumnHeader>().Any(h => h.Content is "Editor ID" && h.Bounds.Width > 0), "the headers").ConfigureAwait(true);
         var header = window.GetVisualDescendants().OfType<DataGridColumnHeader>().First(h => h.Content is "Editor ID");
         var columns = view.FindControl<DataGrid>("Records")!.Columns;
-        var shown = columns.Where(c => c.IsVisible).Select(c => c.Header).ToList();
+        var shown = columns.Select(c => c.Header).ToList();
 
         var menu = (MenuFlyout)header.ContextFlyout!;
         menu.ShowAt(header);
@@ -36,6 +36,27 @@ public sealed class RecordListMenuTests
 
         presenter.GetRealizedContainers().OfType<MenuItem>().Single(i => i.Header is "Editor ID").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
         await Ui.Until(() => !columns.Single(c => c.Header is "Editor ID").IsVisible, "the Editor ID column hidden").ConfigureAwait(true);
+        window.Close();
+    });
+
+    [Fact]
+    public Task ANarrowListDropsTheLeastWantedColumnsAndBringsThemBackWhenWidened() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        var view = new RecordListView { DataContext = project.Records };
+        var window = new Window { Width = 480, Height = 600, Content = view };
+        var columns = view.FindControl<DataGrid>("Records")!.Columns;
+        string[] Shown() => [.. columns.Where(c => c.IsVisible).Select(c => (string)c.Tag!)];
+        window.Show();
+
+        await Ui.Until(() => !Shown().Contains("EditorId"), "the narrow list's columns", () => string.Join(", ", Shown())).ConfigureAwait(true);
+        Shown().ShouldBe(["Flag", "Name", "Slots", "Type"], ignoreOrder: true);
+        window.Width = 1400;
+        await Ui.Until(() => Shown().Contains("Origin"), "the wide list's columns", () => string.Join(", ", Shown())).ConfigureAwait(true);
+        Shown().ShouldBe(["Flag", "Name", "EditorId", "FormId", "Origin", "Type", "Slots"], ignoreOrder: true);
         window.Close();
     });
 }

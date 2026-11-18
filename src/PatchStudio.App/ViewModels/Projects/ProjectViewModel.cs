@@ -515,19 +515,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         ];
         ShowProblems(problems);
         var manual = replay.Edits.Where(e => e.Origin is ManualOrigin).Select(e => e.Edit.Target).ToHashSet();
-        Records?.Mark(record => Changes(session, replay, manual, record), record => replay.Flags.GetValueOrDefault(record));
-    }
-
-    private static string? Changes(ProjectSession session, ReplayResult replay, HashSet<FormKey> manual, FormKey record)
-    {
-        var applied = replay.Traits.TryGetValue(record, out var traits) ? traits.Keys : [];
-        var names = applied.Select(t => session.Patchers.FindTrait(t)?.Trait.Info.DisplayName ?? t);
-        if (manual.Contains(record))
-        {
-            names = names.Append(Strings.EditsLayer);
-        }
-        var joined = string.Join(", ", names);
-        return joined.Length == 0 ? null : joined;
+        Records?.Mark(record => manual.Contains(record) || (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0), record => replay.Flags.GetValueOrDefault(record));
     }
 
     private void ShowProblems(string[] problems)

@@ -18,6 +18,9 @@ namespace PatchStudio.Views.Projects;
 
 internal sealed partial class RecordListView : UserControl
 {
+    // the order columns give way in as the list narrows, last to go first
+    private static readonly string[] Priority = ["Name", "Flag", "Slots", "Type", "EditorId", "Plugin", "FormId", "Origin"];
+
     private readonly RecordsPanel _panel;
     private readonly AvaloniaList<MenuItem> _columnItems = [];
     private bool _replacingSelection;
@@ -39,6 +42,13 @@ internal sealed partial class RecordListView : UserControl
             column.CustomSortComparer = new EmptyLastComparer(Records, row => SortValue((RecordRowViewModel)row, Id(column)));
         }
         ShowColumns();
+        Records.SizeChanged += (_, e) =>
+        {
+            if (e.WidthChanged)
+            {
+                ShowColumns();
+            }
+        };
         var menu = (MenuFlyout)Resources["ColumnMenu"]!;
         // a presenter made over a still empty Items keeps its placeholder source and never sees what is added later
         menu.ItemsSource = _columnItems;
@@ -122,11 +132,17 @@ internal sealed partial class RecordListView : UserControl
 
     private void ShowColumns()
     {
+        var fitting = ColumnFit.Fitting(
+            Records.Columns.Where(Wanted).OrderBy(c => Array.IndexOf(Priority, Id(c))).Select(c => (Id(c), c.Width.IsAbsolute ? c.Width.Value : c.MinWidth)),
+            Records.Bounds.Width);
         foreach (var column in Records.Columns)
         {
-            column.IsVisible = Applies(column) && !_panel.HiddenColumns.Contains(Id(column));
+            column.IsVisible = fitting.Contains(Id(column));
         }
     }
+
+    // shown when there is room
+    private bool Wanted(DataGridColumn column) => Applies(column) && !_panel.HiddenColumns.Contains(Id(column));
 
     // whether the column has anything to show for the type listed
     private bool Applies(DataGridColumn column) => Id(column) switch
@@ -136,10 +152,10 @@ internal sealed partial class RecordListView : UserControl
         _ => true,
     };
 
-    // the last visible column stays, so the headers holding this menu never all go
+    // the last wanted column stays, so the headers holding this menu never all go
     private void FillColumnMenu()
     {
-        var visible = Records.Columns.Count(c => c.IsVisible);
+        var wanted = Records.Columns.Count(Wanted);
         _columnItems.Clear();
         foreach (var column in Records.Columns.Where(Applies))
         {
@@ -148,12 +164,16 @@ internal sealed partial class RecordListView : UserControl
             {
                 Header = column.Header,
                 ToggleType = MenuItemToggleType.CheckBox,
-                IsChecked = column.IsVisible,
-                IsEnabled = !column.IsVisible || visible > 1,
+                IsChecked = Wanted(column),
+                IsEnabled = !Wanted(column) || wanted > 1,
             };
+            if (Wanted(column) && !column.IsVisible)
+            {
+                ToolTip.SetTip(item, Strings.RecordsColumnNoRoom);
+            }
             item.Click += (_, _) =>
             {
-                HashSet<string> hidden = column.IsVisible ? [.. _panel.HiddenColumns, id] : [.. _panel.HiddenColumns.Where(h => h != id)];
+                HashSet<string> hidden = Wanted(column) ? [.. _panel.HiddenColumns, id] : [.. _panel.HiddenColumns.Where(h => h != id)];
                 _panel.HiddenColumns = hidden;
             };
             _columnItems.Add(item);
@@ -172,7 +192,6 @@ internal sealed partial class RecordListView : UserControl
         "Origin" => row.Origin,
         "Type" => row.Type,
         "Slots" => row.Slots,
-        "Changes" => row.Changes,
         _ => throw new System.Diagnostics.UnreachableException(column),
     };
 

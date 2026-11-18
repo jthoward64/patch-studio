@@ -49,7 +49,7 @@ public sealed class RecordFieldsTests
         await Ui.Until(() => weight.Text == "12", "undo to bring back the earlier weight").ConfigureAwait(true);
         await record.Clear.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Session!.Replay.Edits.Count == 0 && weight.Mixed, "the manual edits to be taken back").ConfigureAwait(true);
-        rows.ShouldAllBe(r => r.Changes == null);
+        rows.ShouldAllBe(r => !r.Edited);
     });
 
     [Fact]

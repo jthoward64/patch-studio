@@ -24,7 +24,7 @@ internal sealed class RecordsPanel : PanelTool
     {
         get;
         set => SetProperty(ref field, value);
-    } = new HashSet<string>();
+    } = new HashSet<string> { "Plugin" };
 }
 
 /// <summary>The Traits and suggestions for the selection, the layout's one document.</summary>

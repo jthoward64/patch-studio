@@ -23,7 +23,7 @@ internal static class SkyrimFamilies
         new("Jewelry and accessories", "Clothing", ItemTypes.Armor),
         new("Weapon material", "WeapMaterial", ItemTypes.Weapon, "WeaponMaterial"),
         new("Weapon material", "DLC1WeapMaterial", ItemTypes.Weapon, "WeaponMaterial"),
-        new("Weapon material", "DLC2WeapMaterial", ItemTypes.Weapon, "WeaponMaterial"),
+        new("Weapon material", "DLC2WeaponMaterial", ItemTypes.Weapon, "WeaponMaterial"),
         new("Weapon type", "WeapType", ItemTypes.Weapon, "WeaponType"),
         new("Survival", "Survival_Armor", ItemTypes.Armor, "Warmth", new HashSet<string> { "Survival_ArmorWarm", "Survival_ArmorCold" }),
         new("Survival", "Survival_", ItemTypes.Armor, Only: new HashSet<string> { "Survival_BodyAndHead" }),

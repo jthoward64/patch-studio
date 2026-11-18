@@ -40,6 +40,28 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
+    public void OffersEachMastersWeaponMaterialsInOneExclusiveGroup()
+    {
+        var skyrim = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        skyrim.Keywords.AddNew("WeapMaterialIron");
+        var dawnguard = new Skyrim.SkyrimMod(ModKey.FromFileName("Dawnguard.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        dawnguard.Keywords.AddNew("DLC1WeapMaterialDragonbone");
+        var dragonborn = new Skyrim.SkyrimMod(ModKey.FromFileName("Dragonborn.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        dragonborn.Keywords.AddNew("DLC2WeaponMaterialNordic");
+        dragonborn.Keywords.AddNew("DLC2WeaponMaterialStalhrim");
+
+        var session = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.SkyrimSE, skyrim, dawnguard, dragonborn));
+
+        session.Traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category, t.Info.ExclusiveGroup)).ShouldBe(
+        [
+            ("WeapMaterialIron", "Iron", "Weapon material", "WeaponMaterial"),
+            ("DLC1WeapMaterialDragonbone", "Dragonbone", "Weapon material", "WeaponMaterial"),
+            ("DLC2WeaponMaterialNordic", "Nordic", "Weapon material", "WeaponMaterial"),
+            ("DLC2WeaponMaterialStalhrim", "Stalhrim", "Weapon material", "WeaponMaterial"),
+        ], ignoreOrder: true);
+    }
+
+    [Fact]
     public void KnowsWhichRecordTypesUseAKeywordGoingByItsOwnPluginWhenItUsesItAndEveryPluginWhenNot()
     {
         var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);

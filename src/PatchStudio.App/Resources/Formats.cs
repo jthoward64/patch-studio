@@ -66,6 +66,8 @@ internal static class Formats
     public static readonly CompositeFormat RecordsPluginChoice = CompositeFormat.Parse(Strings.RecordsPluginChoice);
     public static readonly CompositeFormat RecordsOutfitsFailed = CompositeFormat.Parse(Strings.RecordsOutfitsFailed);
     public static readonly CompositeFormat RecordsStackCount = CompositeFormat.Parse(Strings.RecordsStackCount);
+
+    public static readonly CompositeFormat RecordsNameBefore = CompositeFormat.Parse(Strings.RecordsNameBefore);
     public static readonly CompositeFormat RecordsSameMeshesAs = CompositeFormat.Parse(Strings.RecordsSameMeshesAs);
     public static readonly CompositeFormat RecordsSameMeshesAsMany = CompositeFormat.Parse(Strings.RecordsSameMeshesAsMany);
     public static readonly CompositeFormat RecordsFiltersActive = CompositeFormat.Parse(Strings.RecordsFiltersActive);

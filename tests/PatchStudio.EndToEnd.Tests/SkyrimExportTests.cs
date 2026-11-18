@@ -135,7 +135,7 @@ public sealed class SkyrimExportTests
         var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
         var armor = installed.Records.Kind("Armor");
 
-        installed.EffectiveSlots(armor, installed.Records.Catalog(armor).Records)[plate.FormKey]!.ShouldBe([52]);
+        installed.SlotsListed(armor)[plate.FormKey]!.ShouldBe([52]);
     }
 
     [Fact]

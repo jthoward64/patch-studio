@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
@@ -17,7 +18,21 @@ internal sealed class RecordRowViewModel(RecordSummary record, IReadOnlyDictiona
 {
     public RecordSummary Record => record;
 
-    public string Name { get; } = record.Name ?? "";
+    /// <summary>The name as runtime frameworks and the project leave it.</summary>
+    public string Name
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(NameBefore));
+        }
+    } = record.Name ?? "";
+
+    /// <summary>The plugins' name, where the project or a framework gives it another; null otherwise and for a record the project creates.</summary>
+    public string? NameBefore => record.Plugin != ProjectRecords.Plugin && Name != (record.Name ?? "")
+        ? Formats.Format(Formats.RecordsNameBefore, record.Name ?? record.EditorId)
+        : null;
 
     public string? EditorId => record.EditorId;
 
@@ -102,6 +117,7 @@ internal sealed class RecordRowViewModel(RecordSummary record, IReadOnlyDictiona
     /// <summary>Whether the search matches its name, editor ID, form ID or plugins.</summary>
     public bool Matches(string search) =>
         Name.Contains(search, StringComparison.OrdinalIgnoreCase)
+        || (record.Name?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
         || (EditorId?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
         || FormIdSearch.Matches(search, record.FormKey)
         || Plugin.Contains(search, StringComparison.OrdinalIgnoreCase)

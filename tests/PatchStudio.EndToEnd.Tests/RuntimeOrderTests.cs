@@ -26,7 +26,7 @@ public sealed class RuntimeOrderTests
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
         var armor = session.Records.Kind("Armor");
         var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single(c => c.FormKey == plate.FormKey);
-        IReadOnlyList<int> Slots() => [.. session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[plate.FormKey]!.Order()];
+        IReadOnlyList<int> Slots() => [.. session.SlotsListed(armor)[plate.FormKey]!.Order()];
         var heavy = new Edit(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("ArmorHeavy"))));
         var rated = new Edit(plate.FormKey, new AddKeyword(new RuntimeKeyword("PS_Rated")));
 

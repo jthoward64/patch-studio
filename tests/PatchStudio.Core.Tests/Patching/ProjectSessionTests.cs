@@ -170,7 +170,7 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void EffectiveSlotsApplyRuntimeFrameworksAndTheProjectsEdits()
+    public void ListedSlotsApplyRuntimeFrameworksAndTheProjectsEdits()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
@@ -183,12 +183,12 @@ public sealed class ProjectSessionTests
         var armor = session.Records.Kind("Armor");
         session.Do([new AddRule(new Edit(cuirass.FormKey, new AddBipedSlot(52)))]);
 
-        var slots = session.EffectiveSlots(armor, session.Records.Catalog(armor).Records);
+        var slots = session.SlotsListed(armor);
 
         slots[cuirass.FormKey]!.Order().ShouldBe([32, 52]);
         slots[hood.FormKey]!.Order().ShouldBe([30]);
         session.UseBaseline = false;
-        session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[hood.FormKey]!.Order().ShouldBe([30, 31]);
+        session.SlotsListed(armor)[hood.FormKey]!.Order().ShouldBe([30, 31]);
         armor.Slotted.ShouldBeTrue();
         session.Records.Kind("Weapon").Slotted.ShouldBeFalse();
     }
@@ -212,7 +212,7 @@ public sealed class ProjectSessionTests
         var session = Open(tree, master, new FakePatcher("t", [], layers: [skyPatcher, kid]));
         var armor = session.Records.Kind("Armor");
         var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single();
-        IReadOnlyList<int> Slots() => [.. session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[cuirass.FormKey]!.Order()];
+        IReadOnlyList<int> Slots() => [.. session.SlotsListed(armor)[cuirass.FormKey]!.Order()];
 
         session.Patchers.RuntimeLayers.ShouldBe([kid, skyPatcher]);
         Slots().ShouldBe([32]);
@@ -240,7 +240,7 @@ public sealed class ProjectSessionTests
         var session = Open(tree, master, new FakePatcher("t", [], layers: [keywords]));
         var armor = session.Records.Kind("Armor");
 
-        session.EffectiveSlots(armor, session.Records.Catalog(armor).Records)[hood.FormKey]!.Order().ShouldBe([30, 31]);
+        session.SlotsListed(armor)[hood.FormKey]!.Order().ShouldBe([30, 31]);
         keywordRuns.ShouldBe(0);
 
         var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single();

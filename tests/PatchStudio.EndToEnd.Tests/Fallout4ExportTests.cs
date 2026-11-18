@@ -70,7 +70,7 @@ public sealed class Fallout4ExportTests
         var installed = Open(modlist);
         var armor = installed.Records.Kind("Armor");
 
-        installed.EffectiveSlots(armor, installed.Records.Catalog(armor).Records)[vest.FormKey]!.ShouldBe([41]);
+        installed.SlotsListed(armor)[vest.FormKey]!.ShouldBe([41]);
     }
 
     [Fact]

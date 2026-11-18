@@ -144,8 +144,10 @@ public sealed class ProjectSession
         r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });
 
     // slots need the layers up to the last that can change them, since a slot change can depend on what earlier layers did
-    private int SlotLayers =>
-        _runtime.Layers.Select((l, i) => l.Info.Changes.Contains(typeof(AddBipedSlot)) || l.Info.Changes.Contains(typeof(RemoveBipedSlot)) ? i + 1 : 0).DefaultIfEmpty().Max();
+    // the runtime layers to run for what a record list shows: up to the last that can change a name, or slots where the type has them
+    private int ListedLayers(bool slotted) =>
+        _runtime.Layers.Select((l, i) => l.Info.Changes.Contains(typeof(SetName)) || l.Info.Changes.Contains(typeof(AddNameTag))
+            || (slotted && (l.Info.Changes.Contains(typeof(AddBipedSlot)) || l.Info.Changes.Contains(typeof(RemoveBipedSlot)))) ? i + 1 : 0).DefaultIfEmpty().Max();
 
     /// <summary>The project's Edits as the current actions produce them.</summary>
     public ReplayResult Replay
@@ -245,10 +247,16 @@ public sealed class ProjectSession
         }
     }
 
-    /// <summary>Each record's biped slots as <see cref="Baseline"/> and then the project's Edits leave them; null for one without slots.</summary>
-    public IReadOnlyDictionary<FormKey, IReadOnlySet<int>?> EffectiveSlots(RecordKind kind, IEnumerable<RecordSummary> records) =>
-        TraitStates.Effective(Replay, Contexts(kind, records), Modlist, r => UseBaseline ? RuntimeEffects(r, SlotLayers) : [])
-            .ToDictionary(r => r.FormKey, r => r.BipedSlots);
+    /// <summary>The records as <see cref="Baseline"/> and then the project's Edits leave what a record list shows of them: name, and slots for a
+    /// type with them.</summary>
+    /// <returns>Only records whose name or slots something could change; for a type without slots, those an Edit or a runtime framework renames.</returns>
+    public IReadOnlyList<IRecordContext> Listed(RecordKind kind, IReadOnlyList<RecordSummary> records)
+    {
+        var layers = UseBaseline ? ListedLayers(kind.Slotted) : 0;
+        var edited = Replay.Edits.Select(e => e.Edit.Target).ToHashSet();
+        List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || layers > 0 || edited.Contains(r.FormKey))];
+        return wanted.Count == 0 ? [] : TraitStates.Effective(Replay, Contexts(kind, wanted), Modlist, r => RuntimeEffects(r, layers));
+    }
 
     /// <summary>The record after the plugins: with each runtime framework that changes it in turn, then with the project's Edits.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>

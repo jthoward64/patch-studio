@@ -8,6 +8,7 @@ using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using DynamicData;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
@@ -22,7 +23,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly SourceList<RecordRowViewModel> _rows = new();
     // refilters after changes are marked; refreshing the rows instead would replace them, losing the grid's selection
     private readonly BehaviorSubject<int> _marks = new(0);
-    private readonly Subject<Unit> _slotRequests = new();
+    private readonly Subject<Unit> _listRequests = new();
     private readonly Subject<Unit> _stackRequests = new();
     private readonly Subject<Unit> _reloads = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
@@ -42,7 +43,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="read">Reads, or returns the cached, records of a type.</param>
     /// <param name="sameMeshes">The records of a type built from the same meshes as some of them, texture overrides too when asked.</param>
     /// <param name="outfits">The outfits and what they list, read once.</param>
-    /// <param name="slots">Records' biped slots as runtime frameworks and the project leave them.</param>
+    /// <param name="listed">Records as runtime frameworks and the project leave their names and biped slots; only those something could change.</param>
     /// <param name="slotNames">What the game's biped slots are for.</param>
     /// <param name="slotGroups">The game's slots grouped by the part of the body they cover.</param>
     /// <param name="races">The races records are built for.</param>
@@ -52,7 +53,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         Func<RecordKind, Task<RecordCatalog>> read,
         Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlySet<FormKey>>> sameMeshes,
         Func<Task<IReadOnlyList<OutfitGroup>>> outfits,
-        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots,
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed,
         IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> races,
         Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks, Action<IReadOnlyList<ProjectAction>> act)
@@ -112,9 +113,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                 Error = a.Error?.Message ?? Error;
                 Stack(a.Result ?? []);
             }));
-        _subscriptions.Add(_slotRequests.Latest((_, _) => SlotsOf(slots))
+        _subscriptions.Add(_listRequests.Latest((_, _) => ListedOf(listed))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(a => ShowSlots(a.Result, a.Error?.Message)));
+            .Subscribe(a => ShowListed(a.Result, a.Error?.Message)));
     }
 
     /// <summary>The types to choose from; none until <see cref="Offer"/>.</summary>
@@ -387,8 +388,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _marks.OnNext(_marks.Value + 1);
     }
 
-    /// <summary>Reads the listed records' biped slots again, after the project or the runtime frameworks' part in it changes.</summary>
-    public void RefreshSlots() => _slotRequests.OnNext(Unit.Default);
+    /// <summary>Reads the listed records' names and biped slots again, after the project or the runtime frameworks' part in it changes.</summary>
+    public void RefreshListed() => _listRequests.OnNext(Unit.Default);
 
     /// <summary>Flags the rows as one undo step; <see cref="FlagKind.None"/> clears their flags.</summary>
     public void Flag(FlagKind flag, IReadOnlyList<RecordRowViewModel> rows)
@@ -405,7 +406,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _raceChoices?.Dispose();
         _rows.Dispose();
         _marks.Dispose();
-        _slotRequests.Dispose();
+        _listRequests.Dispose();
         _stackRequests.Dispose();
         _reloads.Dispose();
     }
@@ -478,12 +479,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _marks.OnNext(_marks.Value + 1);
     }
 
-    // null for records without slots
-    private async Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>?> SlotsOf(
-        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots) =>
-        Kind is not { Slotted: true } kind || _rows.Count == 0 ? null : await slots(kind, [.. _rows.Items.Select(r => r.Record)]).ConfigureAwait(false);
+    // null with nothing listed
+    private async Task<IReadOnlyList<IRecordContext>?> ListedOf(Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed) =>
+        Kind is not { } kind || _rows.Count == 0 ? null : await listed(kind, [.. _rows.Items.Select(r => r.Record)]).ConfigureAwait(false);
 
-    private void ShowSlots(IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>? found, string? error)
+    private void ShowListed(IReadOnlyList<IRecordContext>? found, string? error)
     {
         if (error is not null)
         {
@@ -494,11 +494,15 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         {
             return;
         }
+        var byKey = found.ToDictionary(r => r.FormKey);
         foreach (var row in _rows.Items)
         {
-            if (found.TryGetValue(row.Record.FormKey, out var slots))
+            // a record left out is as the plugins have it
+            var effective = byKey.GetValueOrDefault(row.Record.FormKey);
+            row.Name = effective?.Name ?? row.Record.Name ?? "";
+            if (effective is not null && Kind is { Slotted: true })
             {
-                row.BipedSlots = slots;
+                row.BipedSlots = effective.BipedSlots;
             }
         }
         _marks.OnNext(_marks.Value + 1);
@@ -572,7 +576,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             rows.Clear();
             rows.AddRange(catalog?.Records.Select(r => new RecordRowViewModel(r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
-        RefreshSlots();
+        RefreshListed();
         _stackRequests.OnNext(Unit.Default);
     }
 }

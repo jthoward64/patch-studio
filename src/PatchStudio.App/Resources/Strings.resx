@@ -843,6 +843,9 @@
   <data name="RecordsStackCount" xml:space="preserve">
     <value>(+{0})</value>
   </data>
+  <data name="RecordsNameBefore" xml:space="preserve">
+    <value>In the plugins: {0}</value>
+  </data>
   <data name="RecordsAnyRace" xml:space="preserve">
     <value>Any race</value>
   </data>

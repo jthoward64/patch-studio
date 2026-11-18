@@ -102,7 +102,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             });
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options, working));
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
-            Records = new RecordListViewModel(ReadAsync, SameMeshesAsync, OutfitsAsync, SlotsAsync, BipedSlotNames.For(game), BipedSlotGroups.For(game), RacesAsync, StacksAsync, step => Act.Execute(step).Subscribe());
+            Records = new RecordListViewModel(ReadAsync, SameMeshesAsync, OutfitsAsync, ListedAsync, BipedSlotNames.For(game), BipedSlotGroups.For(game), RacesAsync, StacksAsync, step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);
             // runtime frameworks' work first, then a change being applied, then the record list reading its records
             Busy = new BusyOverlay(Observable.CombineLatest(
@@ -136,7 +136,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                 var title = rows is [var row] ? row.Name : Formats.Format(Formats.TraitsSelection, rows.Count);
                 _kept.Add(new TraitsTab(title, _session, _changed.Select(_ => target).StartWith(target), Act, icons, ShowProblems));
             }));
-            _subscriptions.Add(_changed.Subscribe(_ => Records.RefreshSlots()));
+            _subscriptions.Add(_changed.Subscribe(_ => Records.RefreshListed()));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => NewLocationFor.Execute(rows).Subscribe(_ => { }, _ => { })));
             _subscriptions.Add(Records.ApplySuggestions.Subscribe(rows => ApplySuggestionsFor.Execute(rows).Subscribe(_ => { }, _ => { })));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
@@ -752,10 +752,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return await Task.Run(() => SameMeshes.As(session.Records, kind, records, textures)).ConfigureAwait(false);
     }
 
-    private async Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>> SlotsAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
+    private async Task<IReadOnlyList<IRecordContext>> ListedAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
         var session = await _session!.ConfigureAwait(false);
-        return await Task.Run(() => session.EffectiveSlots(kind, records)).ConfigureAwait(false);
+        return await Task.Run(() => session.Listed(kind, records)).ConfigureAwait(false);
     }
 
     private async Task<IReadOnlyList<IReadOnlyList<FormKey>>> StacksAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, bool textures)

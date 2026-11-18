@@ -185,7 +185,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:RecordRowViewModel">
               <StackPanel Orientation="Horizontal">
-                <TextBlock Theme="{DynamicResource DataGridCellTextBlockTheme}" Text="{Binding Name}" />
+                <TextBlock Theme="{DynamicResource DataGridCellTextBlockTheme}" Text="{Binding Name}" ToolTip.Tip="{Binding NameBefore}" />
                 <TextBlock Text="{Binding StackCount}" ToolTip.Tip="{Binding StackNames}" Opacity="0.65" VerticalAlignment="Center"
                            IsVisible="{Binding StackCount, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>

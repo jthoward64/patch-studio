@@ -58,6 +58,28 @@ public sealed class RecordListViewModelTests
     });
 
     [Fact]
+    public Task RowsShowTheNameAfterEditsWithThePluginsNameInTheirTipAndFoundByEither() => Headless.Run(async () =>
+    {
+        using var game = Armory(out var plate);
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors to be listed").ConfigureAwait(true);
+        var row = records.Rows.Single(r => r.Record.FormKey == plate);
+        row.NameBefore.ShouldBeNull();
+
+        await project.Act.Execute([new AddRule(new Contract.Edits.Edit(plate, new Contract.Edits.SetName("Gilded Cuirass")))]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => row.Name == "Gilded Cuirass", "the edited name", () => row.Name).ConfigureAwait(true);
+        row.NameBefore.ShouldBe(Resources.Formats.Format(Resources.Formats.RecordsNameBefore, "Plate Cuirass"));
+        records.Search = "plate cuirass";
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Gilded Cuirass"]), "the plugin's name to find it", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+        records.Search = "";
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => row.Name == "Plate Cuirass", "the plugin's name back", () => row.Name).ConfigureAwait(true);
+        row.NameBefore.ShouldBeNull();
+    });
+
+    [Fact]
     public Task RowsShowSlotsAsTheProjectLeavesThemAndFollowItsChanges() => Headless.Run(async () =>
     {
         using var game = Armory(out var plate);

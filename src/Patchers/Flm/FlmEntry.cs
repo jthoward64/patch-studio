@@ -59,6 +59,13 @@ internal abstract record FlmEntry(RuleSource Source)
     /// <summary>A pair key's line whose filter is met.</summary>
     public sealed record Pair(RuleSource Source, FlmPair Lists, FlmReference First, FlmReference Second) : FlmEntry(Source);
 
+    /// <summary><c>Collection = Name|FormType|Keyword,-Keyword,...[|Filter]</c>, its form type in lower case and its filter decided.</summary>
+    public sealed record Collection(RuleSource Source, string Name, string FormType, IReadOnlyList<FlmCollectionKeyword> Keywords, FlmFilterResult Filter)
+        : FlmEntry(Source);
+
     /// <summary><c>ModEvent = Event|List|Item,...</c>: additions made when another mod sends the event.</summary>
     public sealed record ModEvent(RuleSource Source, string Event, FlmDestination Destination, IReadOnlyList<FlmItem> Items) : FlmEntry(Source);
 }
+
+/// <summary>A keyword a collection's members must have, or must not when excluded.</summary>
+internal sealed record FlmCollectionKeyword(FlmReference Keyword, bool Excluded);

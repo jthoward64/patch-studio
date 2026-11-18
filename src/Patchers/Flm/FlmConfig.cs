@@ -11,13 +11,13 @@ internal sealed class FlmConfig
 {
     private readonly ProblemLog _problems = new();
 
-    private FlmConfig(IReadOnlyList<FlmEntry> entries, IReadOnlySet<string> collections) => (Entries, Collections) = (entries, collections);
+    private FlmConfig(IReadOnlyList<FlmEntry.Collection> collections, IReadOnlyList<FlmEntry> entries) => (Collections, Entries) = (collections, entries);
+
+    /// <summary>Collections in the order FLM parses them: file by file, after each file's filters.</summary>
+    public IReadOnlyList<FlmEntry.Collection> Collections { get; }
 
     /// <summary>Aliases, groups and additions, in the order FLM parses them: file by file, each file's aliases and groups first.</summary>
     public IReadOnlyList<FlmEntry> Entries { get; }
-
-    /// <summary>The names collections are declared under.</summary>
-    public IReadOnlySet<string> Collections { get; }
 
     public IReadOnlyList<string> Problems => _problems.Lines;
 
@@ -27,21 +27,19 @@ internal sealed class FlmConfig
             .Select(p => SimpleIni.Read(modlist, p).Select(e => (e.Source, Key: FlmText.Lower(e.Key), Value: FlmText.Sanitize(e.Value))).ToList())
             .ToList();
         var filters = new Dictionary<string, bool>(StringComparer.Ordinal);
-        var collections = new HashSet<string>(StringComparer.Ordinal);
+        List<FlmEntry.Collection> collections = [];
+        List<FlmEntry> entries = [];
+        var config = new FlmConfig(collections, entries);
+        var parser = new FlmLineParser(modlist, filters, config._problems);
+        // a collection sees the filters of its own file and earlier ones
         foreach (var file in files)
         {
             foreach (var (_, _, value) in file.Where(e => e.Key == "filter"))
             {
                 Filter(value, filters, modlist);
             }
-            foreach (var sections in file.Where(e => e.Key == "collection").Select(e => FlmText.Split(e.Value, '|')).Where(s => s.Length is 3 or 4))
-            {
-                collections.Add(sections[0]);
-            }
+            collections.AddRange(file.Where(e => e.Key == "collection").Select(e => parser.ParseCollection(e.Value, e.Source)).OfType<FlmEntry.Collection>());
         }
-        List<FlmEntry> entries = [];
-        var config = new FlmConfig(entries, collections);
-        var parser = new FlmLineParser(modlist, filters, collections, config._problems);
         foreach (var file in files)
         {
             var named = file.Where(e => e.Key is "alias" or "group");

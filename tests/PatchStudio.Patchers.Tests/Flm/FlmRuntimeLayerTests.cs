@@ -120,7 +120,6 @@ public sealed class FlmRuntimeLayerTests
         layer.Problems.Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
             "a form by a runtime form ID past the game's own masters, which depends on the load order, carried as written and not simulated",
-            "a collection's forms, not worked out yet, carried as written and not simulated",
             "an ID FLM cannot read, which throws out of FLM, and what the game does then is unknown, so the line is left out",
             "additions made only when another mod sends the mod event, carried as written and not simulated",
         ], ignoreOrder: true);

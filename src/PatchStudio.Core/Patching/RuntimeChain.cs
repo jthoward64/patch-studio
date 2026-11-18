@@ -15,6 +15,8 @@ public sealed class RuntimeChain
     private readonly Func<string, string?> _modOf;
     private readonly Func<ILookup<FormKey, Edit>> _edits;
     private readonly int _firstReader;
+    private readonly Lock _versionLock = new();
+    private ILookup<FormKey, Edit>? _versioned;
     private readonly ConcurrentDictionary<FormKey, Run> _runs = [];
 
     /// <param name="layers">The layers in the order their frameworks patch in game.</param>
@@ -44,6 +46,24 @@ public sealed class RuntimeChain
     /// <param name="record">The record as the load order leaves it.</param>
     /// <param name="count">How many layers to run, from the first.</param>
     public IReadOnlyList<AppliedEdit> Effects(IRecordContext record, int count) => [.. Outputs(record, count).SelectMany(o => o)];
+
+    // a new Edits lookup is a new version
+    private long Version
+    {
+        get
+        {
+            var all = _edits();
+            lock (_versionLock)
+            {
+                if (!ReferenceEquals(all, _versioned))
+                {
+                    _versioned = all;
+                    field++;
+                }
+                return field;
+            }
+        }
+    }
 
     // the record as its Edits and the first count layers leave it
     private EffectiveContext Handed(IRecordContext record, int count) =>
@@ -92,6 +112,8 @@ public sealed class RuntimeChain
     // the records a layer reads, run through the layers before it only
     private sealed class Earlier(RuntimeChain chain, int layer, IReadOnlySet<string> reads, Func<string, IReadOnlyList<IRecordContext>> recordsOf) : IRuntimeRecords
     {
+        public long Version => chain.Version;
+
         public IEnumerable<IRecordContext> All(string recordType) =>
             reads.Contains(recordType)
                 ? recordsOf(recordType).Select(r => chain.Handed(r, layer))

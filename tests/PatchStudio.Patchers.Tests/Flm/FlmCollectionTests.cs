@@ -1,0 +1,104 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.Flm;
+
+public sealed class FlmCollectionTests
+{
+    private readonly SkyrimMod _master = new(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+
+    [Fact]
+    public void AddsTheRecordsOfEveryScannedTypeACollectionMatchesWithFlmsQuirks()
+    {
+        var a = _master.Keywords.AddNew("KwA");
+        var b = _master.Keywords.AddNew("KwB");
+        var onlyA = Armor("OnlyA", a);
+        var both = Armor("Both", a, b);
+        var bare = Armor("Bare");
+        var onlyB = Armor("OnlyB", b);
+        var sword = _master.Weapons.AddNew("Sword");
+        sword.Keywords = [a.ToLink()];
+        var spell = _master.Spells.AddNew("Flames");
+        spell.Keywords = [a.ToLink()];
+        var lists = Enumerable.Range(1, 6).Select(i => _master.FormLists.AddNew($"L{i}")).ToArray();
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_FLM.ini"] = """
+            Collection = OnlyA|Armor|KwA,-KwB
+            Collection = NotB|armor|-KwB
+            Collection = Spells|spell|KwA
+            Collection = Broken|weapon|KwA,0x999~Skyrim.esm
+            Collection = Filtered|weapon|KwB|+Missing.esp
+            Collection = Kid|armor|KidMade
+            FormList = L1|#OnlyA
+            FormList = L2|#NotB
+            FormList = L3|#Spells
+            FormList = L4|#Filtered
+            FormList = L5|#Broken
+            FormList = L6|#Kid
+            """;
+        var records = new Records(modlist, [onlyA, both, bare, onlyB, sword, spell]);
+        records.Edits[onlyB.FormKey] = [new Edit(onlyB.FormKey, new AddKeyword(new RuntimeKeyword("KidMade")))];
+        var layer = BuiltPatchers.Open("flm", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Info.Reads.ShouldBe(["Armor", "Spell", "Weapon"], ignoreOrder: true);
+        layer.Info.Stage.After.ShouldBe("po3_KeywordItemDistributor.dll");
+        layer.Connect(records);
+        IEnumerable<FormKey> Added(FormList list) => layer.ExpandDeclared(modlist.Context(list)).Select(e => ((AddToFormList)e.Change).Item);
+
+        // weapons are not scanned: the only weapon collection with a met filter names a form that is no keyword
+        Added(lists[0]).ShouldBe([onlyA.FormKey, spell.FormKey]);
+        Added(lists[1]).ShouldBe([onlyA.FormKey, spell.FormKey]);
+        Added(lists[2]).ShouldBe([onlyA.FormKey, both.FormKey, spell.FormKey]);
+        Added(lists[3]).ShouldBe([both.FormKey, onlyB.FormKey]);
+        Added(lists[4]).ShouldBeEmpty();
+        Added(lists[5]).ShouldBe([onlyB.FormKey]);
+        layer.Expand(modlist.Context(lists[5])).Single().Source.ShouldBe(new RuleSource("A_FLM.ini", 12));
+
+        records.Edits[bare.FormKey] = [new Edit(bare.FormKey, new AddKeyword(new RuntimeKeyword("KidMade")))];
+        Added(lists[5]).ShouldBe([onlyB.FormKey]);
+        records.Version++;
+        Added(lists[5]).ShouldBe([bare.FormKey, onlyB.FormKey]);
+    }
+
+    [Fact]
+    public void EveryRecordTypeACollectionScansIsOneSkyrimHas()
+    {
+        string[] formTypes =
+        [
+            "armor", "weapon", "ammo", "magiceffect", "alchemyitem", "scroll", "location", "ingredient", "book", "misc", "key", "soulgem", "activator",
+            "flora", "furniture", "race", "talkingactivator", "enchantment", "npc", "spell",
+        ];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_FLM.ini"] = string.Join('\n', formTypes.Select(t => $"Collection = {t}|{t}|KwA"));
+
+        var reads = BuiltPatchers.Open("flm", modlist).RuntimeLayers.Single().Info.Reads.ShouldNotBeNull();
+
+        reads.Count.ShouldBe(19);
+        reads.Except(Core.Records.RecordKinds.For(GameRelease.SkyrimSE).Select(k => k.Name)).ShouldBeEmpty();
+    }
+
+    private Armor Armor(string editorId, params Keyword[] keywords)
+    {
+        var armor = _master.Armors.AddNew(editorId);
+        armor.Keywords = [.. keywords.Select(k => k.ToLink())];
+        return armor;
+    }
+
+    // records as the frameworks before FLM leave them: the plugins' with the Edits given
+    private sealed class Records(TestModlist modlist, IReadOnlyList<IMajorRecordGetter> records) : IRuntimeRecords
+    {
+        public Dictionary<FormKey, IReadOnlyList<Edit>> Edits { get; } = [];
+
+        public long Version { get; set; }
+
+        public IEnumerable<IRecordContext> All(string recordType) =>
+            records.Where(r => r.GetType().Name == recordType).Select(r => EffectiveContext.Of(modlist.Context(r), Edits.GetValueOrDefault(r.FormKey, []), modlist));
+    }
+}

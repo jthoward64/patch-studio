@@ -9,9 +9,8 @@ namespace PatchStudio.Patchers.Flm;
 /// <summary>Parses FLM's lines into entries, deciding their filters; a line FLM drops gives none.</summary>
 /// <param name="modlist">Which plugins are loaded.</param>
 /// <param name="filters">Named filters FLM has read, by lower-case name, with whether each is met.</param>
-/// <param name="collections">Names of the collections declared.</param>
 /// <param name="problems">Where lines not reproduced, or reproduced only in part, are told.</param>
-internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary<string, bool> filters, IReadOnlySet<string> collections, ProblemLog problems)
+internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary<string, bool> filters, ProblemLog problems)
 {
     private static readonly Dictionary<string, (FlmApply Apply, string EditorId)> Singles = new(StringComparer.Ordinal)
     {
@@ -68,17 +67,44 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
     private static FlmDestination Destination(string text) =>
         text is ['#', .. var alias] ? new FlmDestination.Alias(alias) : new FlmDestination.List(FlmReference.Parse(text));
 
+    /// <summary>A collection line, in the pass that reads it, with the filters read so far; null for one FLM drops before storing anything.</summary>
+    public FlmEntry.Collection? ParseCollection(string value, RuleSource source)
+    {
+        var sections = FlmText.Split(value, '|');
+        if (sections.Length is not (3 or 4) || FlmFormTypes.RecordType(FlmText.Lower(sections[1])) is null)
+        {
+            return null;
+        }
+        List<FlmCollectionKeyword> keywords =
+        [
+            .. FlmText.Split(sections[2], ',').Select(k => k is ['-', .. var excluded]
+                ? new FlmCollectionKeyword(FlmReference.Parse(excluded), true)
+                : new FlmCollectionKeyword(FlmReference.Parse(k), false)),
+        ];
+        if (Throws(keywords.Select(k => k.Keyword), source))
+        {
+            return null;
+        }
+        return new FlmEntry.Collection(source, sections[0], FlmText.Lower(sections[1]), keywords, Filter(sections, 3));
+    }
+
     // an entry's optional filter slot: unmet skips it, invalid makes it invalid; either way FLM adds nothing
-    private bool Met(string[] sections, int slot)
+    private bool Met(string[] sections, int slot) => Filter(sections, slot) == FlmFilterResult.Met;
+
+    private FlmFilterResult Filter(string[] sections, int slot)
     {
         if (sections.Length <= slot)
         {
-            return true;
+            return FlmFilterResult.Met;
         }
         var filter = sections[slot];
-        return filter is ['#', .. var name]
-            ? filters.TryGetValue(FlmText.Lower(name), out var met) && met
-            : FlmFilter.Evaluate(FlmText.SanitizeFilter(filter), modlist) == FlmFilterResult.Met;
+        if (filter is ['#', .. var name])
+        {
+            return !filters.TryGetValue(FlmText.Lower(name), out var met) ? FlmFilterResult.Invalid
+                : met ? FlmFilterResult.Met
+                : FlmFilterResult.Unmet;
+        }
+        return FlmFilter.Evaluate(FlmText.SanitizeFilter(filter), modlist);
     }
 
     // what FLM does with a reference it cannot read is unknown, so the line is left out; what it carries unsimulated is told
@@ -102,10 +128,6 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
         if (items.OfType<FlmItem.Form>().Any(i => Unresolvable(i.Reference)))
         {
             problems.Add("a form by a runtime form ID past the game's own masters, which depends on the load order, carried as written and not simulated", where);
-        }
-        if (items.OfType<FlmItem.Named>().Any(i => collections.Contains(i.Name)))
-        {
-            problems.Add("a collection's forms, not worked out yet, carried as written and not simulated", where);
         }
         return entry;
     }

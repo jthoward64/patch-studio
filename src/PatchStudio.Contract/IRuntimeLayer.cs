@@ -15,6 +15,9 @@ public sealed record RuntimeLayerInfo(string Name, IReadOnlySet<Type> Changes, R
 /// <summary>Every record of a type as the project's Edits and the layers before one leave it.</summary>
 public interface IRuntimeRecords
 {
+    /// <summary>Changes whenever any record's Edits before the layers change, so what was read from <see cref="All"/> may differ.</summary>
+    long Version { get; }
+
     /// <param name="recordType">A type the layer names in <see cref="RuntimeLayerInfo.Reads"/>.</param>
     IEnumerable<IRecordContext> All(string recordType);
 }

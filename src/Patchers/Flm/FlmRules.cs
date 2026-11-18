@@ -11,17 +11,21 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Flm;
 
 /// <summary>FLM's configs as rules, their forms looked up as FLM does at data load (Manipulator.hpp:743-1486).</summary>
-internal sealed class FlmRules(FlmConfig config, IModlistContext modlist)
+internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IModlistContext modlist)
 {
     /// <summary>The framework's writer ID, which <see cref="FrameworkAction"/>s carry.</summary>
     public const string Framework = "flm";
+
+    /// <summary>The <see cref="FrameworkAction.Key"/> of a collection's members, its value the collection's name.</summary>
+    public const string CollectionKey = "Collection";
 
     private readonly Dictionary<string, IReadOnlyList<FormKey>> _aliases = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, IReadOnlyList<Change>> _groups = [with(StringComparer.Ordinal)];
 
     /// <summary>Each line's rules in the order FLM applies them: pair and vanilla list keys first, then FormList lines.</summary>
-    /// <remarks>A pair is two rules, one per list, each addition naming the other half.</remarks>
-    public static IReadOnlyList<Rule> Resolve(FlmConfig config, IModlistContext modlist) => new FlmRules(config, modlist).Resolve();
+    /// <remarks>A pair is two rules, one per list, each addition naming the other half; a collection's members are a
+    /// <see cref="FrameworkAction"/> naming it, its members worked out by <see cref="FlmCollections.Members"/>.</remarks>
+    public static IReadOnlyList<Rule> Resolve(FlmConfig config, FlmCollections collections, IModlistContext modlist) => new FlmRules(config, collections, modlist).Resolve();
 
     private List<Rule> Resolve()
     {
@@ -108,7 +112,7 @@ internal sealed class FlmRules(FlmConfig config, IModlistContext modlist)
     ];
 
     private IEnumerable<Change> Collection(string name) =>
-        config.Collections.Contains(name) ? [new FrameworkAction(Framework, "Collection", name)] : [];
+        collections.Declares(name) ? [new FrameworkAction(Framework, CollectionKey, name)] : [];
 
     private FormKey? List(FlmReference reference) =>
         reference.Resolve(modlist) is { } form && modlist.Record(form, "FormList") is not null ? form : null;

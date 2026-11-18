@@ -14,8 +14,9 @@ internal static class FlmSimulation
 {
     /// <param name="rules">The rules in the order FLM applies them.</param>
     /// <param name="modlist">The lists as plugins leave them.</param>
+    /// <param name="members">Each collection's members.</param>
     /// <returns>Each list's additions, in order, with the line that makes each.</returns>
-    public static IReadOnlyDictionary<FormKey, RuntimeEdit[]> Run(IReadOnlyList<Rule> rules, IModlistContext modlist)
+    public static IReadOnlyDictionary<FormKey, RuntimeEdit[]> Run(IReadOnlyList<Rule> rules, IModlistContext modlist, IReadOnlyDictionary<string, IReadOnlyList<FormKey>> members)
     {
         var contents = new Dictionary<FormKey, HashSet<FormKey>>();
         var added = new Dictionary<FormKey, List<RuntimeEdit>>();
@@ -40,7 +41,7 @@ internal static class FlmSimulation
         {
             foreach (var list in RuleScope.Forms(rule.Filter) ?? new HashSet<FormKey>())
             {
-                foreach (var add in rule.Changes.OfType<AddToFormList>())
+                foreach (var add in rule.Changes.SelectMany(c => Additions(c, members)))
                 {
                     // a form already in its list is skipped; a pair is added whole or not at all
                     if (Contents(list).Contains(add.Item) || (add.Pair is { } pair && Contents(pair.List).Contains(pair.Item)))
@@ -57,4 +58,12 @@ internal static class FlmSimulation
         }
         return added.ToDictionary(a => a.Key, a => a.Value.ToArray());
     }
+
+    private static IEnumerable<AddToFormList> Additions(Change change, IReadOnlyDictionary<string, IReadOnlyList<FormKey>> members) => change switch
+    {
+        AddToFormList add => [add],
+        FrameworkAction { Framework: FlmRules.Framework, Key: FlmRules.CollectionKey } collection =>
+            members.GetValueOrDefault(collection.Value, []).Select(m => new AddToFormList(m)),
+        _ => [],
+    };
 }

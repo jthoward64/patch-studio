@@ -29,7 +29,7 @@ public sealed class PluginReader
     public PluginReader(GameData data)
     {
         _data = data;
-        _fileSystem = new DataFileSystem(data);
+        _fileSystem = data.FileSystem;
         Language = GameLanguage.Of(data.Source);
         Parameters = new BinaryReadParameters
         {

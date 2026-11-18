@@ -4,6 +4,7 @@
 using System.Collections.Concurrent;
 using PatchStudio.Core.Modlists.Archives;
 using PatchStudio.Core.Modlists.LoadOrder;
+using PatchStudio.Core.Modlists.VirtualFiles;
 
 namespace PatchStudio.Core.Modlists;
 
@@ -11,6 +12,7 @@ namespace PatchStudio.Core.Modlists;
 public sealed class GameData
 {
     private readonly ConcurrentDictionary<string, Lazy<IGameArchive>> _openArchives = [with(StringComparer.Ordinal)];
+    private readonly Lazy<DataFileSystem> _fileSystem;
 
     private GameData(DataSource source, DataFileIndex loose, PluginLoadOrder loadOrder, ArchiveIndex archives)
     {
@@ -18,6 +20,7 @@ public sealed class GameData
         Loose = loose;
         LoadOrder = loadOrder;
         Archives = archives;
+        _fileSystem = new(() => new DataFileSystem(this));
     }
 
     public DataSource Source { get; }
@@ -27,6 +30,9 @@ public sealed class GameData
     public PluginLoadOrder LoadOrder { get; }
 
     public ArchiveIndex Archives { get; }
+
+    /// <summary>The data folder as the game sees it, for Mutagen to read plugins from; built on first use.</summary>
+    public DataFileSystem FileSystem => _fileSystem.Value;
 
     public static GameData Load(DataSource source)
     {

@@ -42,4 +42,26 @@ public sealed class PluginReaderTests
         reader.Language.ShouldBe(language);
         ((ISkyrimModGetter)plugin).Armors.ShouldHaveSingleItem().Name?.String.ShouldBe(name);
     }
+
+    [Fact]
+    public void ReadersOverTheSameGameDataShareOneDataFolder()
+    {
+        using var tree = new TempTree();
+        var key = ModKey.FromFileName("Armory.esp");
+        var mod = new SkyrimMod(key, SkyrimRelease.SkyrimSE);
+        mod.Armors.AddNew("IronCuirass");
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        tree.Dir($"{mods}/Armory");
+        mod.WriteToBinary(tree.Path($"{mods}/Armory/Armory.esp"));
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Armory\n"));
+
+        var first = new PluginReader(data);
+        var second = new PluginReader(data);
+        using var fromFirst = first.Open(key);
+        using var fromSecond = second.Open(key);
+
+        second.Parameters.FileSystem.ShouldBeSameAs(first.Parameters.FileSystem);
+        ((ISkyrimModGetter)fromFirst).Armors.ShouldHaveSingleItem().EditorID.ShouldBe("IronCuirass");
+        ((ISkyrimModGetter)fromSecond).Armors.ShouldHaveSingleItem().EditorID.ShouldBe("IronCuirass");
+    }
 }

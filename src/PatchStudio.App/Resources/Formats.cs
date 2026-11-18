@@ -28,6 +28,7 @@ internal static class Formats
     public static readonly CompositeFormat BaselineProblems = CompositeFormat.Parse(Strings.BaselineProblems);
     public static readonly CompositeFormat UnsavedMessage = CompositeFormat.Parse(Strings.UnsavedMessage);
     public static readonly CompositeFormat WindowTitle = CompositeFormat.Parse(Strings.WindowTitle);
+    public static readonly CompositeFormat ProjectOnModlist = CompositeFormat.Parse(Strings.ProjectOnModlist);
     public static readonly CompositeFormat ImportDone = CompositeFormat.Parse(Strings.ImportDone);
     public static readonly CompositeFormat ExportChoice = CompositeFormat.Parse(Strings.ExportChoice);
     public static readonly CompositeFormat ExportNotExportedCount = CompositeFormat.Parse(Strings.ExportNotExportedCount);

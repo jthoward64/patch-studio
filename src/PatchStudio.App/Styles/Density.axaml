@@ -41,4 +41,10 @@ SPDX-License-Identifier: GPL-3.0-only
   <Thickness x:Key="ExpanderContentPadding">12 2 12 6</Thickness>
   <Thickness x:Key="DataGridCellTextBlockDefaultMargin">8 0</Thickness>
   <Thickness x:Key="DataGridColumnHeaderPadding">8 4</Thickness>
+
+  <!-- the app's own layout spacing, by what it separates -->
+  <Thickness x:Key="WindowPadding">4 4 4 0</Thickness>
+  <Thickness x:Key="StatusBarMargin">8 2</Thickness>
+  <Thickness x:Key="PanelPadding">4</Thickness>
+  <Thickness x:Key="SectionMargin">0 0 0 4</Thickness>
 </ResourceDictionary>

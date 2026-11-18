@@ -102,7 +102,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             }
             else
             {
-                _title = value.WhenAnyValue(p => p.IsDirty, p => p.DisplayName, (dirty, name) => Formats.Format(Formats.WindowTitle, name, dirty ? " *" : ""))
+                _title = value.WhenAnyValue(p => p.IsDirty, p => p.DisplayName, (dirty, name) => Formats.Format(Formats.WindowTitle, Named(name, value.ModlistName), dirty ? " *" : ""))
                     .Subscribe(t => Title = t);
             }
         }
@@ -270,4 +270,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
             project.MarkSaved();
         }
     }
+
+    // a project saved under a name of its own also names its modlist
+    private static string Named(string project, string? modlist) =>
+        modlist is null || modlist == project ? project : Formats.Format(Formats.ProjectOnModlist, project, modlist);
 }

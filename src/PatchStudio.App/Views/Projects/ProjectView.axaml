@@ -10,19 +10,18 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Projects.ProjectView"
              x:DataType="vm:ProjectViewModel">
-  <Border Classes="card" Padding="8">
+  <Border Classes="card" Padding="{StaticResource PanelPadding}">
     <DockPanel>
-      <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,6">
-        <TextBlock Text="{Binding ModlistName}" FontSize="16" FontWeight="SemiBold" />
-        <Border Classes="card" Padding="8,4" IsVisible="{Binding ReadOnly}">
+      <StackPanel DockPanel.Dock="Top">
+        <Border Classes="card" Padding="8,4" Margin="{StaticResource SectionMargin}" IsVisible="{Binding ReadOnly}">
           <TextBlock Text="{x:Static res:Strings.ProjectReadOnly}" TextWrapping="Wrap" />
         </Border>
-        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel Spacing="4" Margin="{StaticResource SectionMargin}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
           <TextBlock Text="{Binding Status}" Opacity="0.7" />
           <ProgressBar IsIndeterminate="True" />
         </StackPanel>
-        <Expander Header="{Binding ProblemSummary}" HorizontalAlignment="Stretch"
+        <Expander Header="{Binding ProblemSummary}" HorizontalAlignment="Stretch" Margin="{StaticResource SectionMargin}"
                   IsVisible="{Binding ProblemSummary, Converter={x:Static ObjectConverters.IsNotNull}}">
           <ScrollViewer MaxHeight="180">
             <ItemsControl ItemsSource="{Binding Problems}">

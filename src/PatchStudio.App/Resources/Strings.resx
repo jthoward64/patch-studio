@@ -411,6 +411,9 @@
   <data name="WindowTitle" xml:space="preserve">
     <value>{0}{1} - PatchStudio</value>
   </data>
+  <data name="ProjectOnModlist" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>Untitled</value>
   </data>

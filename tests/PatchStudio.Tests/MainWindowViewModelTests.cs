@@ -48,6 +48,28 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task TheTitleNamesTheModlistAndOnceSavedTheProjectBeforeIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var modlist = game.Write();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armory" + ProjectFile.Extension)));
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        main.Title.ShouldBe($"{modlist.Name} - PatchStudio");
+        await main.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project.IsDirty, "the change").ConfigureAwait(true);
+        main.Title.ShouldBe($"{modlist.Name} * - PatchStudio");
+        await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => main.Title == $"Armory ({modlist.Name}) - PatchStudio", "the saved project's name", () => main.Title).ConfigureAwait(true);
+        main.Project.Dispose();
+    });
+
+    [Fact]
     public Task ANewProjectSavedAndOpenedAgainKeepsItsChanges() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

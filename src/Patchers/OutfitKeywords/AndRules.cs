@@ -19,11 +19,11 @@ internal static class AndRules
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
-        .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [BreastsCovered(sex, 0.8, c), Covered("chest back", ChestBack, 0.6, c)], Breasts, noCover: true),
-        .. Layer("AND_Bra", "AND_Bra_Male", (sex, c) => [BreastsCovered(sex, 0.3, c), Open("chest back", ChestBack, 0.5, c), Open("navel", Navel, 0.25, c), Open("body", Body, UnderwearBody, c)], Breasts, noCover: true),
-        .. Layer("AND_ArmorBottom", "AND_ArmorBottom_Male", (_, c) => [Covered("pelvis front", PelvisFrontSkin, 0.8, c), Covered("pelvis back", Rear, 0.8, c), Covered("pelvis below", PelvisBelow, 0.8, c), Covered("between thighs", BetweenThighs, 0.8, c), Covered("left hip", LeftHip, 0.8, c), Covered("right hip", RightHip, 0.8, c)], _ => PelvisFrontSkin, noCover: true),
+        .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [BreastsCovered(sex, 0.8, c), Covered("chest back", ChestBack, 0.6, c)], BreastsOrChest, noCover: true),
+        .. Layer("AND_Bra", "AND_Bra_Male", (sex, c) => [BreastsCovered(sex, 0.3, c), Open("chest back", ChestBack, 0.5, c), Open("navel", Navel, 0.25, c), Open("body", Body, UnderwearBody, c)], BreastsOrChest, noCover: true),
+        .. Layer("AND_ArmorBottom", "AND_ArmorBottom_Male", (_, c) => [Covered("pelvis front", PelvisFront, 0.8, c), Covered("pelvis back", Rear, 0.8, c), Covered("pelvis below", PelvisBelow, 0.8, c), Covered("between thighs", BetweenThighs, 0.8, c), Covered("left hip", LeftHip, 0.8, c), Covered("right hip", RightHip, 0.8, c)], _ => PelvisFront, noCover: true),
         // thong-like pants: the front and the tops of the thighs, not the rear
-        .. Layer("AND_Hotpants", "AND_Hotpants_Male", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), Open("buttocks", ButtSkin, 0.35, c), Covered("left high thigh", Leg.Left.AroundThigh(0.1f), 0.5, c), Covered("right high thigh", Leg.Right.AroundThigh(0.1f), 0.5, c)], Genitals),
+        .. Layer("AND_Hotpants", "AND_Hotpants_Male", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), Open("buttocks", Buttocks, 0.35, c), Covered("left high thigh", Leg.Left.AroundThigh(0.1f), 0.5, c), Covered("right high thigh", Leg.Right.AroundThigh(0.1f), 0.5, c)], Genitals),
         // cloth behind, none in front
         .. Layer("AND_ShowgirlSkirt", "AND_HimboSkirt", (sex, c) => [Covered("pelvis back", Rear, 0.8, c), Open("genitals", Genitals(sex), 0.25, c)], _ => Rear),
         // the crotch, then how much of the buttocks, a strip across them, or nothing behind or at the hips
@@ -40,11 +40,11 @@ internal static class AndRules
         .. Curtain("AND_PelvicCurtain", sex => [.. Hangs("genitals", Genitals(sex)), Open("between thighs", BetweenThighs, 0.3, Any), Open("rear", ButtLowerHalf, 0.3, Any)], Genitals),
         .. Curtain("AND_AssCurtain", sex => [.. Hangs("rear", ButtLowerHalf), Open("between thighs", BetweenThighs, 0.3, Any), Open("genitals", Genitals(sex), 0.3, Any)], _ => Rear),
         .. Curtain("AND_Miniskirt", sex => [.. Hangs("genitals", Genitals(sex)), .. Hangs("rear", ButtLowerHalf), Open("between thighs", BetweenThighs, 0.3, Any)], Genitals),
-        .. Curtain("AND_ChestCurtain", sex => [.. Hangs("chest", Breasts(sex)), Open("left side", ChestLeftSide, 0.3, Any), Open("right side", ChestRightSide, 0.3, Any)], Breasts),
+        .. Curtain("AND_ChestCurtain", sex => [.. Hangs("chest", BreastsOrChest(sex)), Open("left side", ChestLeftSide, 0.3, Any), Open("right side", ChestRightSide, 0.3, Any)], BreastsOrChest),
         // a skirt so short it covers nothing that matters: round the hips, not over the genitals or rear
-        .. ForEach("AND_Microskirt", "AND_Microskirt_Male", sex => [Covered("left hip", LeftHip, 0.8, Any), Covered("right hip", RightHip, 0.8, Any), Covered("pelvis front", PelvisFrontSkin, 0.5, Any), Open("genitals", Genitals(sex), 0.25), Open("rear", ButtLowerHalf, 0.25), Open($"{Leg.Left.Name} inner thigh", Leg.Left.InnerThigh, 0.3, Any)]),
+        .. ForEach("AND_Microskirt", "AND_Microskirt_Male", sex => [Covered("left hip", LeftHip, 0.8, Any), Covered("right hip", RightHip, 0.8, Any), Covered("pelvis front", PelvisFront, 0.5, Any), Open("genitals", Genitals(sex), 0.25), Open("rear", ButtLowerHalf, 0.25), Open($"{Leg.Left.Name} inner thigh", Leg.Left.InnerThigh, 0.3, Any)]),
         // pasties: a patch over the nipples, or the vulva alone with nothing between the thighs or behind
-        .. ForEach("AND_NipplePasties", "AND_NipplePasties_Male", _ => [Within(new CoverageShare("breasts", BreastSkin), 0.02, 0.15), Open("body", Body, 0.05)]),
+        .. ForEach("AND_NipplePasties", "AND_NipplePasties_Male", _ => [Within(new CoverageShare("breasts", Breasts), 0.02, 0.15), Open("body", Body, 0.05)]),
         Female("AND_VaginaPasties", [Covered("genitals", Vulva, 0.6), Open("between thighs", BetweenThighs, 0.1), Open("cleft", ButtCleft, 0.05), Open("left hip", LeftHip, 0.05), Open("right hip", RightHip, 0.05), Open("body", Body, 0.03)]),
         // how much of the body is covered, and whether what is worn hides anything; the naked ones only on body pieces
         .. ForEach("AND_CoversAll", "AND_CoversAll_Male", _ => [Covered("body", Body, 0.95)]),

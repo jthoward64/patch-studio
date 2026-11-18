@@ -36,20 +36,20 @@ internal static class CoverageRules
 
     // or by its shape: standing well off the chest and modelled solid, as plates and vests are and cloth, a single sheet,
     // is not
-    private static readonly CoverageTerm[] ArmorShape = [Covered("chest", ChestSkin, 0.3, Worn), OffSkin("chest", ChestSkin, 1, double.PositiveInfinity), Solid("chest", ChestSkin, 0.25)];
+    private static readonly CoverageTerm[] ArmorShape = [Covered("chest", Chest, 0.3, Worn), OffSkin("chest", Chest, 1, double.PositiveInfinity), Solid("chest", Chest, 0.25)];
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         // sleeveless, or a tube top
-        .. Both("sakr_kwd_topTagTankTop", sex => [.. Top(sex), Under("shoulders", ShoulderSkin, 0.5)]),
+        .. Both("sakr_kwd_topTagTankTop", sex => [.. Top(sex), Under("shoulders", Shoulders, 0.5)]),
         .. Both("sakr_kwd_topTagHalterTop", sex => [.. Top(sex), Under("back", ChestBack, 0.5)]),
         .. Both("sakr_kwd_topTagCropTop", sex => [.. Top(sex), Open("belly", BellyFront, 0.3)]),
         // open at the sides, or so short beneath that the breasts' undersides show
         Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female), Open("left side", ChestLeftSide, 0.3), Open("right side", ChestRightSide, 0.3)]),
-        Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female, Worn), Open("under the breasts", BreastUnderSkin, 0.3, Worn)]),
+        Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female, Worn), Open("under the breasts", BreastUndersides, 0.3, Worn)]),
         Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female), Under("breasts' sides", BreastSides, 0.7)]),
-        .. Both("sakr_kwd_topTagTight", sex => [.. Top(sex), Covered("chest back", ChestBack, 0.6), .. sex == MaleFemaleGender.Female ? [OffSkin("breasts", BreastSkin, 0, TightOverBreasts)] : new[] { OffSkin("chest front", ChestFront, 0, Tight), OffSkin("chest back", ChestBack, 0, Tight) }]),
-        .. Both("sakr_kwd_topTagSheer", sex => [.. Top(sex, Worn), SeeThrough("chest", sex == MaleFemaleGender.Female ? BreastSkin : ChestFront, Sheer, 1)]),
+        .. Both("sakr_kwd_topTagTight", sex => [.. Top(sex), Covered("chest back", ChestBack, 0.6), .. sex == MaleFemaleGender.Female ? [OffSkin("breasts", Breasts, 0, TightOverBreasts)] : new[] { OffSkin("chest front", ChestFront, 0, Tight), OffSkin("chest back", ChestBack, 0, Tight) }]),
+        .. Both("sakr_kwd_topTagSheer", sex => [.. Top(sex, Worn), SeeThrough("chest", sex == MaleFemaleGender.Female ? Breasts : ChestFront, Sheer, 1)]),
         // how far down the breastbone the neckline stays open: none, between the breasts, or past the nipples
         // between the steps of a sixth it is measured in
         Female("sakr_kwd_topFull", [.. Top(MaleFemaleGender.Female), Within(Cleavage, 0, 0.25)]),
@@ -62,15 +62,15 @@ internal static class CoverageRules
         // armor pieces: most of the upper body, the breasts only, or barely the nipples
         .. ArmorTop("sakr_kwd_armorTopFull", sex => [.. Front(sex), Covered("chest back", ChestBack, 0.6), Covered("belly", BellyFront, 0.6)]),
         .. ArmorTop("sakr_kwd_armorTopBreast", sex => [.. Front(sex), Open("belly", BellyFront, 0.3)]),
-        .. ArmorTop("sakr_kwd_armorTopLewd", sex => sex == MaleFemaleGender.Female ? [Within(new CoverageShare("breasts", BreastSkin, Worn), 0.05, 0.4)] : [Covered("chest front", ChestFront, 0.05), Open("chest front", ChestFront, 0.4)]),
+        .. ArmorTop("sakr_kwd_armorTopLewd", sex => sex == MaleFemaleGender.Female ? [Within(new CoverageShare("breasts", Breasts, Worn), 0.05, 0.4)] : [Covered("chest front", ChestFront, 0.05), Open("chest front", ChestFront, 0.4)]),
         // most of the legs, the butt and groin only, or barely the groin
         .. ArmorBottom("sakr_kwd_armorBottomFull", (_, leg) => [Within(leg.Hem(Worn), 0.5, 1)]),
         .. ArmorBottom("sakr_kwd_armorBottomButt", (sex, leg) => [Covered("crotch", Genitals(sex), 0.6), Covered("rear", Rear, 0.8), Within(leg.Hem(Worn), 0, 0.3)]),
-        .. ArmorBottom("sakr_kwd_armorBottomLewd", (sex, leg) => [Covered("crotch", Genitals(sex), 0.3), Open("buttocks", ButtSkin, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15)]),
+        .. ArmorBottom("sakr_kwd_armorBottomLewd", (sex, leg) => [Covered("crotch", Genitals(sex), 0.3), Open("buttocks", Buttocks, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15)]),
         // as SAKR describes them: long to the knee or below; shorts bare much of the thigh but cover the buttocks; hot pants
         // so short the bottom of the buttocks shows; the hem in steps of 0.1 from 0.05, the knee at 0.5
         .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.45, 1)]),
-        .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0, 0.35), Covered("buttocks", ButtSkin, ButtocksCovered, Worn)]),
+        .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0, 0.35), Covered("buttocks", Buttocks, ButtocksCovered, Worn)]),
         .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => HotPants(sex, leg, Worn)),
         // cover in front and none behind, with some of the belly as a panty has not
         .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered("crotch", Genitals(sex), 0.8, Worn), Open("rear", ButtLowerHalf, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15), Covered("belly", BellyFront, 0.2, Worn)]),
@@ -79,15 +79,15 @@ internal static class CoverageRules
         // long to the knee or below; short well below the buttocks; mini barely covering them; micro showing their bottom
         .. EitherLeg("sakr_kwd_skirtLong", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.4, 1)]),
         .. EitherLeg("sakr_kwd_skirtShort", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 0.35)]),
-        .. EitherLeg("sakr_kwd_skirtMini", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), Covered("buttocks", ButtSkin, ButtocksCovered, Worn)]),
-        .. EitherLeg("sakr_kwd_skirtMicro", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), Open("buttocks", ButtSkin, ButtocksCovered, Worn)]),
+        .. EitherLeg("sakr_kwd_skirtMini", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), Covered("buttocks", Buttocks, ButtocksCovered, Worn)]),
+        .. EitherLeg("sakr_kwd_skirtMicro", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), Open("buttocks", Buttocks, ButtocksCovered, Worn)]),
         .. EitherLeg("sakr_kwd_skirtTagTight", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 1), OffSkin($"{leg.Name} high thigh", leg.AroundThigh(0.1f), 0, Tight)]),
         .. EitherLeg("sakr_kwd_skirtTagSheer", (_, leg) => [.. Skirt(leg, Worn), Within(leg.Hem(Worn), 0.15, 1), SeeThrough($"{leg.Name} high thigh", leg.AroundThigh(0.1f), Sheer, 1)]),
         // how much of the breasts' skin is covered, and not the belly as a top would
         Female("sakr_kwd_braNormal", [.. Bra(0.6, 1, Worn)]),
         Female("sakr_kwd_braBikini", [.. Bra(0.25, 0.6, Worn)]),
         Female("sakr_kwd_braMicroBikini", [.. Bra(0.02, 0.25, Worn)]),
-        Female("sakr_kwd_braTagSheer", [.. Bra(0.05, 1, Worn), SeeThrough("breasts", BreastSkin, Sheer, 1)]),
+        Female("sakr_kwd_braTagSheer", [.. Bra(0.05, 1, Worn), SeeThrough("breasts", Breasts, Sheer, 1)]),
         // the crotch covered and not the thighs or belly; then how much of the buttocks, or of a strip across them
         .. EitherLeg("sakr_kwd_pantyNormal", (sex, leg) => [.. Panty(sex, leg, Worn), FullBack(Worn)]),
         .. Thong(Worn).SelectMany(back => EitherLeg("sakr_kwd_pantyThong", (sex, leg) => [.. Panty(sex, leg, Worn), .. back])),

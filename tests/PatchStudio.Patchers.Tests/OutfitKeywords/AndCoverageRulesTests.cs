@@ -24,11 +24,11 @@ public sealed class AndCoverageRulesTests
 
     [Fact]
     public void AMicroskirtCoversTheHipsAndThePelvisFrontAndLeavesTheButtocksBottomBare() =>
-        Suggested(new() { [LeftHip] = 1, [RightHip] = 1, [PelvisFrontSkin] = 1 }).ShouldContain("outfit:AND_Microskirt");
+        Suggested(new() { [LeftHip] = 1, [RightHip] = 1, [PelvisFront] = 1 }).ShouldContain("outfit:AND_Microskirt");
 
     [Fact]
     public void ASkirtOverTheButtocksBottomIsNoMicroskirt() =>
-        Suggested(new() { [LeftHip] = 1, [RightHip] = 1, [PelvisFrontSkin] = 1, [ButtLowerHalf] = 1 }).ShouldNotContain("outfit:AND_Microskirt");
+        Suggested(new() { [LeftHip] = 1, [RightHip] = 1, [PelvisFront] = 1, [ButtLowerHalf] = 1 }).ShouldNotContain("outfit:AND_Microskirt");
 
     [Fact]
     public void ASkirtThatStartsBelowThePelvisFrontIsNoMicroskirt() =>

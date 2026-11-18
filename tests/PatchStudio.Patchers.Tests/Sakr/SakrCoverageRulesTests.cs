@@ -24,7 +24,7 @@ public sealed class SakrCoverageRulesTests
     [Fact]
     public void ThongCutPantsAreThongPantsThoughTheirStripCoversTheRearBetweenTheButtocks()
     {
-        var suggested = Suggested(new() { [Vulva] = 1, [Rear] = 1, [ButtCleft] = 1, [PelvisFrontSkin] = 1, [BellyFront] = 1, [Body] = 0.5 });
+        var suggested = Suggested(new() { [Vulva] = 1, [Rear] = 1, [ButtCleft] = 1, [PelvisFront] = 1, [BellyFront] = 1, [Body] = 0.5 });
 
         suggested.ShouldContain("sakr:sakr_kwd_pantsThong");
         suggested.ShouldNotContain("sakr:sakr_kwd_pantyThong");
@@ -33,7 +33,7 @@ public sealed class SakrCoverageRulesTests
     [Fact]
     public void AThongPantyIsAPantyNotThongPants()
     {
-        var suggested = Suggested(new() { [Vulva] = 1, [Rear] = 1, [ButtCleft] = 1, [PelvisFrontSkin] = 1, [Body] = 0.1 });
+        var suggested = Suggested(new() { [Vulva] = 1, [Rear] = 1, [ButtCleft] = 1, [PelvisFront] = 1, [Body] = 0.1 });
 
         suggested.ShouldContain("sakr:sakr_kwd_pantyThong");
         suggested.ShouldNotContain("sakr:sakr_kwd_pantsThong");

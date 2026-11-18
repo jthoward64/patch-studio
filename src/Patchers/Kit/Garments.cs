@@ -32,11 +32,11 @@ public static class Garments
     public static CoverageTerm[] Front(MaleFemaleGender sex, ClothFilter? cloth = null) =>
         [BreastsCovered(sex, sex == MaleFemaleGender.Female ? 0.4 : 0.8, cloth)];
 
-    /// <summary><see cref="BodyChecks.Breasts"/> at least this covered.</summary>
-    public static CoverageTerm BreastsCovered(MaleFemaleGender sex, double atLeast, ClothFilter? cloth = null) => Covered(BreastsName(sex), Breasts(sex), atLeast, cloth);
+    /// <summary><see cref="BodyChecks.BreastsOrChest"/> at least this covered.</summary>
+    public static CoverageTerm BreastsCovered(MaleFemaleGender sex, double atLeast, ClothFilter? cloth = null) => Covered(BreastsName(sex), BreastsOrChest(sex), atLeast, cloth);
 
-    /// <summary><see cref="BodyChecks.Breasts"/> at most this covered.</summary>
-    public static CoverageTerm BreastsBare(MaleFemaleGender sex, double atMost, ClothFilter? cloth = null) => Open(BreastsName(sex), Breasts(sex), atMost, cloth);
+    /// <summary><see cref="BodyChecks.BreastsOrChest"/> at most this covered.</summary>
+    public static CoverageTerm BreastsBare(MaleFemaleGender sex, double atMost, ClothFilter? cloth = null) => Open(BreastsName(sex), BreastsOrChest(sex), atMost, cloth);
 
     private static string BreastsName(MaleFemaleGender sex) => sex == MaleFemaleGender.Female ? "breasts" : "chest front";
 
@@ -49,7 +49,7 @@ public static class Garments
 
     /// <summary>How much of the torso is covered: chest, breasts, belly, pelvis and buttocks, each counted alike.</summary>
     public static CoverageMeanShare Torso(ClothFilter? cloth = null) =>
-        new("torso", [.. new[] { ChestSkin, BreastSkin, BellySkin, PelvisSkin, ButtSkin }.Select(c => new CoverageShare("", c, cloth))]);
+        new("torso", [.. new[] { Chest, Breasts, Belly, Pelvis, Buttocks }.Select(c => new CoverageShare("", c, cloth))]);
 
     /// <summary>The crotch, rear and hips, and a trouser leg's inner wall close by; the length is the caller's. Low-slung or string-sided pants leave much of the hips bare.</summary>
     public static CoverageTerm[] Pants(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
@@ -64,8 +64,8 @@ public static class Garments
     /// </summary>
     public static CoverageTerm[] HotPants(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
     [
-        Covered("crotch", Genitals(sex), 0.8, cloth), Covered("seat", PelvisBackSkin, 0.6, cloth), Within(leg.Hem(cloth), 0, 0.15),
-        Within(new CoverageShare("buttocks", ButtSkin, cloth), 0.2, 0.8), Under("buttocks' bottom", ButtLow, 0.5, cloth), Covered($"{leg.Name} hip", leg.Hip, 0.2, cloth),
+        Covered("crotch", Genitals(sex), 0.8, cloth), Covered("seat", Seat, 0.6, cloth), Within(leg.Hem(cloth), 0, 0.15),
+        Within(new CoverageShare("buttocks", Buttocks, cloth), 0.2, 0.8), Under("buttocks' bottom", ButtLow, 0.5, cloth), Covered($"{leg.Name} hip", leg.Hip, 0.2, cloth),
     ];
 
     /// <summary>At the hips and hanging clear of the inner thigh; the length is the caller's. A low-slung skirt leaves much of the hips bare.</summary>
@@ -80,9 +80,9 @@ public static class Garments
 
     /// <summary>A bra: this much of the breasts' skin, and less of the chest and belly than a <see cref="Top"/>.</summary>
     public static CoverageTerm[] Bra(double atLeast, double atMost, ClothFilter? cloth = null) =>
-        [Within(new CoverageShare("breasts", BreastSkin, cloth), atLeast, atMost), Under(BeyondBreasts(cloth), TopBeyondBreasts)];
+        [Within(new CoverageShare("breasts", Breasts, cloth), atLeast, atMost), Under(BeyondBreasts(cloth), TopBeyondBreasts)];
 
-    private static CoverageMostShare BeyondBreasts(ClothFilter? cloth) => new("chest or belly", [new CoverageShare("chest", ChestSkin, cloth), new CoverageShare("belly", BellySkin, cloth)]);
+    private static CoverageMostShare BeyondBreasts(ClothFilter? cloth) => new("chest or belly", [new CoverageShare("chest", Chest, cloth), new CoverageShare("belly", Belly, cloth)]);
 
     /// <summary>A panty: the crotch, not the thighs or belly, and little of the body; how much behind is the caller's.</summary>
     public static CoverageTerm[] Panty(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
@@ -95,14 +95,14 @@ public static class Garments
     private const double StripCleft = 0.2;
 
     /// <summary>A panty covering the buttocks.</summary>
-    public static CoverageTerm FullBack(ClothFilter? cloth = null) => Covered("buttocks", ButtSkin, FullBackButtocks, cloth);
+    public static CoverageTerm FullBack(ClothFilter? cloth = null) => Covered("buttocks", Buttocks, FullBackButtocks, cloth);
 
     // the share of the pelvis's front a thong covers decently and a string barely
     private const double DecentFront = 0.5;
 
     /// <summary>A strip down the cleft between the buttocks, little of them else.</summary>
     public static CoverageTerm[] ThongBack(ClothFilter? cloth = null) =>
-        [Under("buttocks", ButtSkin, FullBackButtocks, cloth), Covered("cleft", ButtCleft, StripCleft, cloth)];
+        [Under("buttocks", Buttocks, FullBackButtocks, cloth), Covered("cleft", ButtCleft, StripCleft, cloth)];
 
     /// <summary>
     /// A thong: little of the buttocks, and either a strip down the cleft or, where the strip is too thin to see, the front
@@ -111,12 +111,12 @@ public static class Garments
     public static IReadOnlyList<CoverageTerm[]> Thong(ClothFilter? cloth = null) =>
     [
         ThongBack(cloth),
-        [Under("buttocks", ButtSkin, FullBackButtocks, cloth), Under("cleft", ButtCleft, StripCleft, cloth), Covered("front", PelvisFrontSkin, DecentFront, cloth)],
+        [Under("buttocks", Buttocks, FullBackButtocks, cloth), Under("cleft", ButtCleft, StripCleft, cloth), Covered("front", PelvisFront, DecentFront, cloth)],
     ];
 
     /// <summary>A string, or nothing, behind, and barely the crotch in front: the cleft and the pelvis's front mostly bare.</summary>
     public static CoverageTerm[] StringBack(ClothFilter? cloth = null) =>
-        [Open("buttocks", ButtSkin, 0.12, cloth), Under("cleft", ButtCleft, StripCleft, cloth), Under("front", PelvisFrontSkin, DecentFront, cloth)];
+        [Open("buttocks", Buttocks, 0.12, cloth), Under("cleft", ButtCleft, StripCleft, cloth), Under("front", PelvisFront, DecentFront, cloth)];
 
     // the share of the waist a string's side strings cover, and a C-string's absent ones do not
     private const double SideStrings = 0.02;

@@ -13,16 +13,16 @@ public static class BodyChecks
     public static CoverageCheck Body { get; } = Skin(new SkinArea(null));
 
     /// <summary>Straight out from the breasts' skin.</summary>
-    public static CoverageCheck BreastSkin { get; } = Skin(new SkinArea(BodyPart.Breast));
+    public static CoverageCheck Breasts { get; } = Skin(new SkinArea(BodyPart.Breast));
 
     /// <summary>Straight out from the underside of the breasts.</summary>
-    public static CoverageCheck BreastUnderSkin { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Down));
+    public static CoverageCheck BreastUndersides { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Down));
 
     /// <summary>Straight out from the chest's skin, front, sides and back, but not the breasts'.</summary>
-    public static CoverageCheck ChestSkin { get; } = Skin(new SkinArea(BodyPart.Chest));
+    public static CoverageCheck Chest { get; } = Skin(new SkinArea(BodyPart.Chest));
 
     /// <summary>Straight out from the belly's skin, front, sides and back.</summary>
-    public static CoverageCheck BellySkin { get; } = Skin(new SkinArea(BodyPart.Belly));
+    public static CoverageCheck Belly { get; } = Skin(new SkinArea(BodyPart.Belly));
 
     /// <summary>Straight out from the buttocks' skin along the cleft between them, where a thong's strip lies.</summary>
     public static CoverageCheck ButtCleft { get; } = Skin(new SkinArea(BodyPart.Butt, SkinFacing.Back | SkinFacing.In, BodySide.Middle));
@@ -31,7 +31,7 @@ public static class BodyChecks
     public static CoverageCheck WaistRing { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front | SkinFacing.Back | SkinFacing.Out, To: 0.3f));
 
     /// <summary>Straight out from the pelvis's back: the seat of a pair of pants.</summary>
-    public static CoverageCheck PelvisBackSkin { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Back));
+    public static CoverageCheck Seat { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Back));
 
     /// <summary>Straight out from the buttocks' lower half: bare under thong-cut pants, and what a curtain behind hangs over.</summary>
     public static CoverageCheck ButtLowerHalf { get; } = Skin(new SkinArea(BodyPart.Butt, From: 0.5f));
@@ -40,10 +40,10 @@ public static class BodyChecks
     public static CoverageCheck ButtLow { get; } = Skin(new SkinArea(BodyPart.Butt, From: 0.66f));
 
     /// <summary>Straight out from the pelvis's front: a panty's front.</summary>
-    public static CoverageCheck PelvisFrontSkin { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front));
+    public static CoverageCheck PelvisFront { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front));
 
     /// <summary>Straight out from the shoulders' skin: a sleeveless top leaves it bare.</summary>
-    public static CoverageCheck ShoulderSkin { get; } = Skin(new SkinArea(BodyPart.Shoulder));
+    public static CoverageCheck Shoulders { get; } = Skin(new SkinArea(BodyPart.Shoulder));
 
     /// <summary>
     /// The inside of the thighs at their top, toward each other: pantyhose cover it with their gusset, stockings stop below
@@ -55,13 +55,13 @@ public static class BodyChecks
     public static CoverageCheck BreastSides { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Out));
 
     /// <summary>Straight out from the pelvis's skin, all round.</summary>
-    public static CoverageCheck PelvisSkin { get; } = Skin(new SkinArea(BodyPart.Pelvis));
+    public static CoverageCheck Pelvis { get; } = Skin(new SkinArea(BodyPart.Pelvis));
 
     /// <summary>The lower half of the cleft between the buttocks: tight pants follow it, loose ones bridge it.</summary>
     public static CoverageCheck ButtCleftLow { get; } = Skin(new SkinArea(BodyPart.Butt, SkinFacing.Back | SkinFacing.In, BodySide.Middle, 0.5f, 1f));
 
     /// <summary>Straight out from the buttocks' skin.</summary>
-    public static CoverageCheck ButtSkin { get; } = Skin(new SkinArea(BodyPart.Butt));
+    public static CoverageCheck Buttocks { get; } = Skin(new SkinArea(BodyPart.Butt));
 
     /// <summary>Straight out from the chest's front: a man's chest, or the chest round a woman's breasts.</summary>
     public static CoverageCheck ChestFront { get; } = Skin(new SkinArea(BodyPart.Chest, SkinFacing.Front));
@@ -124,7 +124,7 @@ public static class BodyChecks
     public static IReadOnlyList<CoverageCheck> RightUnderFoot { get; } = [.. AlongFoot.Select(a => UnderFoot(BodyRegion.RightSole, a))];
 
     /// <summary>The breasts of a woman, the chest's front of a man.</summary>
-    public static CoverageCheck Breasts(MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? ChestFront : BreastSkin;
+    public static CoverageCheck BreastsOrChest(MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? ChestFront : Breasts;
 
     /// <summary>The genitals of a wearer of that sex.</summary>
     public static CoverageCheck Genitals(MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? Groin : Vulva;

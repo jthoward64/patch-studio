@@ -17,7 +17,7 @@ public sealed class GarmentsTests
     [MemberData(nameof(ChestAndBelly))]
     public void CoveredBreastsAreATopOrABraNeverBoth(double chest, double belly)
     {
-        var readings = Readings(new() { [BodyChecks.BreastSkin] = 1, [BodyChecks.ChestSkin] = chest, [BodyChecks.BellySkin] = belly });
+        var readings = Readings(new() { [BodyChecks.Breasts] = 1, [BodyChecks.Chest] = chest, [BodyChecks.Belly] = belly });
 
         var top = Garments.Top(MaleFemaleGender.Female).All(t => t.Holds(t.Measure.Value(readings)));
         var bra = Garments.Bra(0, 1).All(t => t.Holds(t.Measure.Value(readings)));

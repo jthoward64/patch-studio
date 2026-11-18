@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Microsoft.Extensions.Logging;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
@@ -8,6 +9,7 @@ using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Projects;
@@ -52,7 +54,10 @@ public sealed class ProjectSession
     {
         // Mutagen's first mod of a game takes a second to set up, which needs nothing from the data
         _ = Task.Run(() => RecordKinds.For(source.Release));
-        return new ProjectSession(GameData.Load(source, progress), project, patchers, progress, options, working);
+        var stages = new OpenStageLog(progress, Log.For("Opening"));
+        var session = new ProjectSession(GameData.Load(source, stages), project, patchers, stages, options, working);
+        stages.Done();
+        return session;
     }
 
     /// <param name="data">The modlist's data.</param>
@@ -87,6 +92,7 @@ public sealed class ProjectSession
         _patchers = [.. patchers];
         progress?.Report(OpenStage.OpeningPatchers);
         Patchers = PatcherSessions.Open(_patchers, Modlist, options.QuietPatchers);
+        LogPatchers();
         _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf, RecordsOf, () => _editsOn, working);
         var addons = Records.Kind("ArmorAddon");
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open);
@@ -389,12 +395,35 @@ public sealed class ProjectSession
     // creates the records the actions create, resolves every record the actions and their Edits name, then replays
     private ReplayResult Refresh()
     {
+        var started = Since.Now();
         Create();
         Resolve(_history.Actions.SelectMany(ActionTargets.Of));
         var replay = ProjectReplay.Replay(
             _history.Actions, Patchers, k => _contexts.GetValueOrDefault(k), Modlist, RecordsOf);
         Resolve(replay.Edits.Select(e => e.Edit.Target));
-        return _createProblems.Count == 0 ? replay : replay with { Problems = [.. replay.Problems, .. _createProblems] };
+        var result = _createProblems.Count == 0 ? replay : replay with { Problems = [.. replay.Problems, .. _createProblems] };
+        Log.For("Replay").Replayed(_history.Actions.Count, result.Edits.Count, result.Problems.Count, started);
+        return result;
+    }
+
+    // each layer's rules are listed only when someone reads the debug log
+    private void LogPatchers()
+    {
+        Log.For("Patchers").PatchersOpened(Patchers.Sessions.Count, Patchers.Failures.Count);
+        var log = Log.For("RuntimeLayers");
+        if (!log.IsEnabled(LogLevel.Debug))
+        {
+            return;
+        }
+        foreach (var layer in Patchers.RuntimeLayers)
+        {
+            var problems = Untrusted.Try(() => layer.Problems) ?? [];
+            log.LayerRead(layer.Info.Name, (Untrusted.Try(() => layer.Rules) ?? []).Count, problems.Count);
+            foreach (var problem in problems)
+            {
+                log.LayerProblem(layer.Info.Name, problem);
+            }
+        }
     }
 
     private void Create()

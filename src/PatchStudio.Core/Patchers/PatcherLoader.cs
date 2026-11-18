@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Core.Logging;
 
 namespace PatchStudio.Core.Patchers;
 
@@ -25,6 +26,7 @@ public static class PatcherLoader
             }
             else
             {
+                Log.For("Patchers").PatcherLoadFailed(dir, error!);
                 failed.Add(new PatcherLoadFailure(dir, error!));
             }
         }

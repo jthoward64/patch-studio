@@ -4,6 +4,7 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
@@ -33,13 +34,19 @@ public static class Exporter
             ? $"{e.Edit}: on or naming a record the project creates, which only a plugin export writes"
             : $"{e.Edit}: no format can express this, or not the one chosen for its kind").ToList();
         var complete = true;
+        var log = Log.For("Export");
+        var started = Since.Now();
+        var edits = plan.Assignments.Sum(a => a.Edits.Count);
+        log.Exporting(edits, plan.Assignments.Count, name, outputDirectory);
         foreach (var assignment in plan.Assignments)
         {
             foreach (var batch in Batches(assignment, name, groupOf))
             {
                 var request = new WriteRequest(batch.Edits, records, modlist, outputDirectory, batch.Name, batch.Group, batch.Plugin);
+                var writing = Since.Now();
                 if (Untrusted.Try(() => assignment.Writer.Write(request), out var error) is { } result)
                 {
+                    log.Wrote(assignment.Writer.Info.DisplayName, result.Files.Count, result.Problems.Count, writing);
                     files.AddRange(result.Files);
                     problems.AddRange(result.Problems.Select(p => $"{assignment.Writer.Info.DisplayName}: {p}"));
                     complete &= result.Files.Count > 0;
@@ -51,7 +58,9 @@ public static class Exporter
                 }
             }
         }
-        return new ExportResult([.. files.Distinct(StringComparer.OrdinalIgnoreCase)], [.. problems.Distinct(StringComparer.Ordinal)], complete);
+        var exported = new ExportResult([.. files.Distinct(StringComparer.OrdinalIgnoreCase)], [.. problems.Distinct(StringComparer.Ordinal)], complete);
+        log.Exported(exported.Files.Count, exported.Problems.Count, started);
+        return exported;
     }
 
     private sealed record Batch(string Name, string? Group, ModKey? Plugin, IReadOnlyList<Edit> Edits);

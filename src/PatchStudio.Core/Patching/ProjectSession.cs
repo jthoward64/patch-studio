@@ -30,6 +30,7 @@ public sealed class ProjectSession
     private readonly ActionHistory _history;
     private readonly Dictionary<EditType, string> _formats;
     private readonly Dictionary<FormKey, IRecordContext?> _contexts = [];
+    private readonly IReadOnlyList<IPatcher> _patchers;
     private readonly RuntimeChain _runtime;
     private ILookup<FormKey, Edit> _editsOn = null!;
 
@@ -50,7 +51,8 @@ public sealed class ProjectSession
         });
         var races = Kind("Race");
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
-        Patchers = PatcherSessions.Open(patchers, Modlist);
+        _patchers = [.. patchers];
+        Patchers = PatcherSessions.Open(_patchers, Modlist);
         _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist);
         var addons = Kind("ArmorAddon");
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]));
@@ -245,8 +247,11 @@ public sealed class ProjectSession
     public ExportPlan Plan(ExportFormat format) =>
         ExportPlan.Make(Replay.Edits, WritersFor(format), KnownRecords(), format == ExportFormat.PatcherConfig ? Formats : null);
 
-    /// <summary>Planned plugin Edits that runtime frameworks undo in game.</summary>
-    public IReadOnlyList<string> RuntimeConflicts(ExportPlan plan) => Core.Export.RuntimeConflicts.Find(plan, RuntimeEffects, KnownRecords());
+    /// <summary>What an export would change that runtime frameworks change back in game.</summary>
+    /// <param name="format">What to write.</param>
+    /// <param name="name">Base name for the plugin, as the export will use it.</param>
+    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name) =>
+        Core.Export.RuntimeConflicts.Find(Plan(format), folder => Export(format, folder, name), KnownRecords(), Modlist, _patchers);
 
     /// <param name="format">What to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>

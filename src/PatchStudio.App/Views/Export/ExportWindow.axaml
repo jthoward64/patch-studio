@@ -66,6 +66,11 @@ SPDX-License-Identifier: GPL-3.0-only
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </Border>
+      <DockPanel IsVisible="{Binding ConflictSummary, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportConflictsShow}" Command="{Binding ShowConflictList}"
+                IsVisible="{Binding HasConflicts}" Margin="8,0,0,0" />
+        <TextBlock Text="{Binding ConflictSummary}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource SemiColorWarning}" />
+      </DockPanel>
       <Button Content="{x:Static res:Strings.ExportPreview}" Command="{Binding Preview}" HorizontalAlignment="Left" />
       <Grid ColumnDefinitions="260,8,*" Height="280" IsVisible="{Binding HasOutput}">
         <ListBox ItemsSource="{Binding Output}" SelectedItem="{Binding SelectedOutput}" AutomationProperties.Name="{x:Static res:Strings.ExportPreviewFiles}">

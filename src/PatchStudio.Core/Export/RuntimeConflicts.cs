@@ -4,44 +4,141 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
 
+/// <summary>Something an export changes that is not so in game.</summary>
+/// <param name="Record">The record.</param>
+/// <param name="RecordName">Its name, or editor ID when it has none.</param>
+/// <param name="Change">What the export changes, such as <c>keyword ArmorHeavy</c>.</param>
+/// <param name="UndoneBy">The runtime framework that last changes it; null when nothing applies it.</param>
+public sealed record RuntimeConflict(FormKey Record, string RecordName, string Change, string? UndoneBy);
+
 public static class RuntimeConflicts
 {
-    /// <summary>Edits a plugin carries that runtime frameworks undo in game, since they apply after every plugin.</summary>
+    private static readonly HashSet<string> PluginWriters = [EspWriter.Id, SpriggitWriter.Id];
+
+    /// <summary>What an export changes that does not last in game, with the export installed after every other mod.</summary>
+    /// <remarks>The game has the plugin's Edits before any runtime framework patches; the frameworks then patch in game order, reading
+    /// the rule files installed, the export's among them.</remarks>
     /// <param name="plan">Which writer writes which Edits.</param>
-    /// <param name="baseline">What runtime frameworks do to a record.</param>
+    /// <param name="export">Writes the export into a folder as the user's export will.</param>
     /// <param name="records">The records the Edits target.</param>
-    public static IReadOnlyList<string> Find(ExportPlan plan, Func<IRecordContext, IReadOnlyList<Edit>> baseline, IReadOnlyDictionary<FormKey, IRecordContext> records)
+    /// <param name="modlist">The modlist exported from.</param>
+    /// <param name="patchers">The installed patchers, opened again with the export installed.</param>
+    public static IReadOnlyList<RuntimeConflict> Find(
+        ExportPlan plan, Func<string, ExportResult> export, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, IEnumerable<IPatcher> patchers)
     {
-        var conflicts = new List<string>();
-        foreach (var edit in plan.Assignments.Where(a => a.Writer.Info.Id == EspWriter.Id).SelectMany(a => a.Edits).Select(e => e.Edit))
+        var planned = plan.Assignments.SelectMany(a => a.Edits.Select(e => (Plugin: PluginWriters.Contains(a.Writer.Info.Id), e.Edit))).ToList();
+        if (planned.Count == 0)
         {
-            if (!records.TryGetValue(edit.Target, out var record))
-            {
-                continue;
-            }
-            var runtime = baseline(record);
-            var undone = edit switch
-            {
-                RemoveKeyword remove => runtime.OfType<AddKeyword>().Any(a => a.Keyword == remove.Keyword) ? "a runtime framework adds the keyword back" : null,
-                SetName or AddNameTag => runtime.Any(e => e is SetName) ? "a runtime framework renames the record" : null,
-                SetField set => runtime.OfType<SetField>().Any(f => f.Field == set.Field) ? $"a runtime framework sets {set.Field}" : null,
-                _ => null,
-            };
-            if (undone is not null)
-            {
-                conflicts.Add($"{record.Name ?? record.EditorId ?? record.FormKey.ToString()}: {undone}, so the plugin's {Describe(edit)} does not last");
-            }
+            return [];
         }
-        return [.. conflicts.Distinct(StringComparer.Ordinal)];
+        var folder = Directory.CreateTempSubdirectory("patchstudio-conflicts-").FullName;
+        try
+        {
+            var installed = new ExportOverlay(modlist, folder, export(folder).Files);
+            var chain = new RuntimeChain([.. PatcherSessions.Open(patchers, installed).RuntimeLayers], installed);
+            var conflicts = new List<RuntimeConflict>();
+            foreach (var edits in planned.GroupBy(p => p.Edit.Target))
+            {
+                if (!records.TryGetValue(edits.Key, out var record))
+                {
+                    continue;
+                }
+                var plugin = edits.Where(e => e.Plugin).Select(e => e.Edit).ToList();
+                var outputs = chain.Outputs(record, plugin, chain.Layers.Count);
+                var game = EffectiveRecord.Of(record, [.. plugin, .. outputs.SelectMany(o => o)]);
+                var intended = EffectiveRecord.Of(record, edits.Select(e => e.Edit));
+                foreach (var change in edits.Select(e => Change.Of(e.Edit)).OfType<Change>().Distinct())
+                {
+                    if (!Equals(change.In(intended), change.In(game)))
+                    {
+                        var (touched, layer) = outputs.Select((o, i) => (o, i)).LastOrDefault(o => o.o.Any(change.Touches));
+                        conflicts.Add(new RuntimeConflict(
+                            record.FormKey, record.Name ?? record.EditorId ?? record.FormKey.ToString(), change.Describe(modlist),
+                            touched is null ? null : chain.Layers[layer].Info.Name));
+                    }
+                }
+            }
+            return conflicts;
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
-    private static string Describe(Edit edit) => edit switch
+    // one thing an Edit changes, compared between what the project means and what the game has
+    private abstract record Change
     {
-        RemoveKeyword => "keyword removal",
-        SetField set => $"{set.Field}",
-        _ => "name",
-    };
+        public static Change? Of(Edit edit) => edit switch
+        {
+            AddKeyword add => new KeywordChange(add.Keyword),
+            RemoveKeyword remove => new KeywordChange(remove.Keyword),
+            SetName or AddNameTag => new NameChange(),
+            SetField set => new FieldChange(set.Field),
+            AddBipedSlot add => new SlotChange(add.Slot),
+            RemoveBipedSlot remove => new SlotChange(remove.Slot),
+            _ => null,
+        };
+
+        public abstract object? In(EffectiveRecord record);
+
+        public abstract bool Touches(Edit edit);
+
+        public abstract string Describe(IModlistContext modlist);
+    }
+
+    private sealed record KeywordChange(KeywordRef Keyword) : Change
+    {
+        public override object? In(EffectiveRecord record) => record.Keywords.Contains(Keyword);
+
+        public override bool Touches(Edit edit) => edit switch
+        {
+            AddKeyword add => add.Keyword == Keyword,
+            RemoveKeyword remove => remove.Keyword == Keyword,
+            _ => false,
+        };
+
+        public override string Describe(IModlistContext modlist) => "keyword " + Keyword switch
+        {
+            KeywordForm form => modlist.KeywordEditorId(form.FormKey) ?? form.FormKey.ToString(),
+            RuntimeKeyword runtime => runtime.EditorId,
+            _ => Keyword.ToString(),
+        };
+    }
+
+    private sealed record NameChange : Change
+    {
+        public override object? In(EffectiveRecord record) => record.Name;
+
+        public override bool Touches(Edit edit) => edit is SetName or AddNameTag;
+
+        public override string Describe(IModlistContext modlist) => "name";
+    }
+
+    private sealed record FieldChange(RecordField Field) : Change
+    {
+        public override object? In(EffectiveRecord record) => record.Fields.TryGetValue(Field, out var value) ? value : null;
+
+        public override bool Touches(Edit edit) => edit is SetField set && set.Field == Field;
+
+        public override string Describe(IModlistContext modlist) => Field.ToString();
+    }
+
+    private sealed record SlotChange(int Slot) : Change
+    {
+        public override object? In(EffectiveRecord record) => record.BipedSlots?.Contains(Slot);
+
+        public override bool Touches(Edit edit) => edit switch
+        {
+            AddBipedSlot add => add.Slot == Slot,
+            RemoveBipedSlot remove => remove.Slot == Slot,
+            _ => false,
+        };
+
+        public override string Describe(IModlistContext modlist) => $"slot {Slot}";
+    }
 }

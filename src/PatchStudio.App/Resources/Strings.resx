@@ -315,6 +315,24 @@
   <data name="ExportNotExportedCount" xml:space="preserve">
     <value>{0} Edits not exported; choose a format for their kind to include them</value>
   </data>
+  <data name="ExportConflictCount" xml:space="preserve">
+    <value>{0} exported changes do not last in game</value>
+  </data>
+  <data name="ExportConflictsShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="ExportConflictsTitle" xml:space="preserve">
+    <value>Exported changes that do not last in game</value>
+  </data>
+  <data name="ExportConflictUndone" xml:space="preserve">
+    <value>{0}: {1}, changed back by {2}</value>
+  </data>
+  <data name="ExportConflictUnapplied" xml:space="preserve">
+    <value>{0}: {1}, which nothing applies in game</value>
+  </data>
+  <data name="ExportConflictsFailed" xml:space="preserve">
+    <value>Could not check what lasts in game: {0}</value>
+  </data>
   <data name="ExportChoices" xml:space="preserve">
     <value>Format for each kind of change</value>
   </data>

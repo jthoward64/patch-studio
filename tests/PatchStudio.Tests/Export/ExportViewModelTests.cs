@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
@@ -96,6 +97,30 @@ public sealed class ExportViewModelTests
         var reopened = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ToPatcherConfig = true };
         await Ui.Until(() => reopened.HasChoices, "the format choices again").ConfigureAwait(true);
         reopened.Choices.ShouldHaveSingleItem().Selected.Writer.ShouldBe("skypatcher");
+    });
+
+    [Fact]
+    public Task WhatAFrameworkChangesBackInGameIsSummedUpAndListedOnRequest() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher/armor/a.ini", $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToRemove=ArmorHeavy\n");
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
+        IReadOnlyList<string>? listed = null;
+        using var handler = export.ShowConflicts.RegisterHandler(c =>
+        {
+            listed = c.Input;
+            c.SetOutput(Unit.Default);
+        });
+
+        await Ui.Until(() => export.HasConflicts, "the conflicts", () => export.ConflictSummary ?? "none").ConfigureAwait(true);
+        await export.ShowConflictList.Execute().ToTask().ConfigureAwait(true);
+
+        export.ConflictSummary.ShouldBe(Formats.Format(Formats.ExportConflictCount, 1));
+        listed.ShouldBe([Formats.Format(Formats.ExportConflictUndone, "Plate Cuirass", "keyword ArmorHeavy", "SkyPatcher")]);
     });
 
     private static Armor Plate(SkyrimMo2 game)

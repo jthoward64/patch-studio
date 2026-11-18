@@ -105,7 +105,7 @@ public sealed class ProjectSessionTests
 
         session.UseBaseline = false;
 
-        session.RuntimeConflicts(session.Plan(ExportFormat.Plugin)).ShouldHaveSingleItem();
+        session.RuntimeConflicts(ExportFormat.Plugin, "Out").ShouldBe([new RuntimeConflict(hood.FormKey, "Hood", "keyword Hooded", "Fake.dll")]);
     }
 
     [Fact]

@@ -21,7 +21,12 @@ public sealed class RuntimeChain(IReadOnlyList<IRuntimeLayer> layers, IModlistCo
     /// <param name="record">The record as the load order leaves it.</param>
     /// <param name="project">The project's Edits to it, which the game has from the project's plugin before any layer runs.</param>
     /// <param name="count">How many layers to run, from the first.</param>
-    public IReadOnlyList<Edit> Effects(IRecordContext record, IReadOnlyList<Edit> project, int count)
+    public IReadOnlyList<Edit> Effects(IRecordContext record, IReadOnlyList<Edit> project, int count) =>
+        [.. Outputs(record, project, count).SelectMany(o => o)];
+
+    /// <summary>What each of the first <paramref name="count"/> layers does to the record, by layer.</summary>
+    /// <inheritdoc cref="Effects" path="/param"/>
+    public IReadOnlyList<IReadOnlyList<Edit>> Outputs(IRecordContext record, IReadOnlyList<Edit> project, int count)
     {
         var run = _runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project) ? cached : new Run(project);
         lock (run)
@@ -33,7 +38,7 @@ public sealed class RuntimeChain(IReadOnlyList<IRuntimeLayer> layers, IModlistCo
                 run.Outputs.Add(Untrusted.Try(() => layer.Expand(handed).Where(e => layer.Info.Edits.Contains(e.GetType())).ToList()) ?? []);
             }
             _runs[record.FormKey] = run;
-            return [.. run.Outputs.Take(count).SelectMany(o => o)];
+            return [.. run.Outputs.Take(count)];
         }
     }
 

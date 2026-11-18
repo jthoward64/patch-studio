@@ -38,6 +38,14 @@ internal sealed class ExportViewModel : ReactiveObject
                 Plan = p;
                 Choices = [.. p.Choices.Select(c => new FormatChoiceViewModel(c, (type, writer) => Choose.Execute((type, writer)).Subscribe()))];
             });
+        // the name decides which files the export writes, and so where its rules fall among the installed ones
+        var checks = format.CombineLatest(Choose.StartWith(Unit.Default), this.WhenAnyValue(e => e.Name).Throttle(TimeSpan.FromMilliseconds(250)), (f, _, n) => (Format: f, Name: n))
+            .Select(c => Observable.FromAsync(() => Task.Run(() => Check(session, c.Format, c.Name)))
+                .Catch((Exception e) => Observable.Return(new ConflictCheck([], Formats.Format(Formats.ExportConflictsFailed, e.Message)))));
+        Observable.Switch(checks)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(c => Conflicts = c);
+        ShowConflictList = ReactiveCommand.CreateFromTask(() => ShowConflicts.Handle(Conflicts.Lines));
         this.WhenAnyValue(e => e.Folder, e => e.Zip, ModFolderWarning).Subscribe(w => Warning = w);
         var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, (f, n, p, w) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
@@ -155,6 +163,27 @@ internal sealed class ExportViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
+    /// <summary>What the export changes that runtime frameworks change back in game.</summary>
+    public ConflictCheck Conflicts
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(ConflictSummary));
+            this.RaisePropertyChanged(nameof(HasConflicts));
+        }
+    } = new([], null);
+
+    public string? ConflictSummary => Conflicts.Failure ?? (HasConflicts ? Formats.Format(Formats.ExportConflictCount, Conflicts.Lines.Count) : null);
+
+    public bool HasConflicts => Conflicts.Lines.Count > 0;
+
+    public ReactiveCommand<Unit, Unit> ShowConflictList { get; }
+
+    /// <summary>Asks the view to list the conflicts.</summary>
+    public Interaction<IReadOnlyList<string>, Unit> ShowConflicts { get; } = new();
+
     /// <summary>Asks the view for a folder, starting at the one given.</summary>
     public Interaction<string, string?> PickFolder { get; } = new();
 
@@ -222,7 +251,6 @@ internal sealed class ExportViewModel : ReactiveObject
             .. plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, a.Writer.Info.DisplayName, a.Edits.Count)),
             .. plan.NotExported.Count > 0 ? [Formats.Format(Formats.ExportNotExportedCount, plan.NotExported.Count)] : Array.Empty<string>(),
             .. plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, plan.Unexpressed.Count)] : Array.Empty<string>(),
-            .. session.RuntimeConflicts(plan),
         ];
         return new PlanSummary(lines, plan.Assignments.Count > 0, plan.Choices);
     }
@@ -236,6 +264,13 @@ internal sealed class ExportViewModel : ReactiveObject
         Problems = result.Problems;
     }
 
+    private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name) =>
+        name.Trim().Length == 0
+            ? new ConflictCheck([], null)
+            : new ConflictCheck([.. session.RuntimeConflicts(format, name).Select(c => c.UndoneBy is { } framework
+                ? Formats.Format(Formats.ExportConflictUndone, c.RecordName, c.Change, framework)
+                : Formats.Format(Formats.ExportConflictUnapplied, c.RecordName, c.Change))], null);
+
     private async Task ExportAsync()
     {
         var (format, folder, name, zip) = (Format, Folder, Name, Zip);
@@ -245,7 +280,11 @@ internal sealed class ExportViewModel : ReactiveObject
     }
 }
 
-/// <param name="Lines">One per writer, then the Edits not exported or left out, and what runtime frameworks undo.</param>
+/// <param name="Lines">One per writer, then the Edits not exported or left out.</param>
 /// <param name="CanWrite">Some writer has Edits.</param>
 /// <param name="Choices">The kinds of Edit some format can write.</param>
 internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, IReadOnlyList<FormatChoice> Choices);
+
+/// <param name="Lines">One per change that does not last in game.</param>
+/// <param name="Failure">Why the check could not run; null when it ran.</param>
+internal sealed record ConflictCheck(IReadOnlyList<string> Lines, string? Failure);

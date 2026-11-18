@@ -1440,4 +1440,10 @@
   <data name="ModelOpenTexture" xml:space="preserve">
     <value>Show this texture at full size in the Texture panel</value>
   </data>
+  <data name="PanelExpand" xml:space="preserve">
+    <value>Show this panel over the whole layout</value>
+  </data>
+  <data name="PanelRestore" xml:space="preserve">
+    <value>Put this panel back in the layout (Esc)</value>
+  </data>
 </root>

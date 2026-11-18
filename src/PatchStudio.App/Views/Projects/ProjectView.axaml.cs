@@ -7,7 +7,11 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Dock.Model.Controls;
+using Dock.Model.Core;
+using PatchStudio.Views.Projects.Panels;
 using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects;
@@ -20,6 +24,8 @@ internal sealed partial class ProjectView : UserControl
     // the layouts of the project last laid out, which its layout is saved to
     private LayoutLibrary? _layouts;
     private Window? _window;
+
+    static ProjectView() => PanelExpand.Install();
 
     public ProjectView()
     {
@@ -44,9 +50,39 @@ internal sealed partial class ProjectView : UserControl
 
     private void SaveOnClosing(object? sender, WindowClosingEventArgs e) => Save();
 
+    /// <summary>Shows a panel over the whole layout, leaving the layout as it is.</summary>
+    public void Expand(IDockable panel)
+    {
+        ExpandedTitle.Text = panel.Title;
+        ExpandedPanel.Content = new PanelViews().Build(panel);
+        Panels.IsVisible = false;
+        Expanded.IsVisible = true;
+    }
+
+    /// <summary>Puts the expanded panel back in the layout.</summary>
+    public void Restore()
+    {
+        Expanded.IsVisible = false;
+        ExpandedPanel.Content = null;
+        Panels.IsVisible = true;
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && Expanded.IsVisible)
+        {
+            Restore();
+            e.Handled = true;
+        }
+        base.OnKeyDown(e);
+    }
+
+    private void RestoreClicked(object? sender, RoutedEventArgs e) => Restore();
+
     // the layout in use, or with a choice, that layout
     private void Lay(ProjectViewModel? project, LayoutChoice? choice)
     {
+        Restore();
         _requests?.Dispose();
         if (project is null)
         {

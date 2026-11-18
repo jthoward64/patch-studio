@@ -1,0 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<!-- a panel's expand and restore glyphs, drawn on a 24 by 24 grid -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StreamGeometry x:Key="PanelExpandIcon">M3 3H10V5.5H5.5V10H3ZM14 3H21V10H18.5V5.5H14ZM3 14H5.5V18.5H10V21H3ZM18.5 14H21V21H14V18.5H18.5Z</StreamGeometry>
+  <StreamGeometry x:Key="PanelRestoreIcon">M7.5 3H10V10H3V7.5H7.5ZM14 3H16.5V7.5H21V10H14ZM3 14H10V21H7.5V16.5H3ZM14 14H21V16.5H16.5V21H14Z</StreamGeometry>
+</ResourceDictionary>

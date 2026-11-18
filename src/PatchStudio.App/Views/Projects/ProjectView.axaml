@@ -28,6 +28,19 @@ SPDX-License-Identifier: GPL-3.0-only
             <panels:PanelViews />
           </dock:DockControl.DataTemplates>
         </dock:DockControl>
+        <!-- one panel over the whole layout, until restored -->
+        <DockPanel x:Name="Expanded" IsVisible="False" Background="{DynamicResource SurfaceRaised}">
+          <DockPanel DockPanel.Dock="Top" Margin="8,2,2,2">
+            <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Click="RestoreClicked"
+                    ToolTip.Tip="{x:Static res:Strings.PanelRestore}" AutomationProperties.Name="{x:Static res:Strings.PanelRestore}">
+              <Viewbox Width="14" Height="14">
+                <Path Classes="glyph" Data="{StaticResource PanelRestoreIcon}" />
+              </Viewbox>
+            </Button>
+            <TextBlock x:Name="ExpandedTitle" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </DockPanel>
+          <ContentControl x:Name="ExpandedPanel" />
+        </DockPanel>
         <!-- work that holds up the record list: the panels are shaded and take no input until it is done -->
         <Grid IsVisible="{Binding Busy.Shown, Converter={x:Static ObjectConverters.IsNotNull}}">
           <Border Background="{DynamicResource SurfaceGround}" Opacity="0.7" />

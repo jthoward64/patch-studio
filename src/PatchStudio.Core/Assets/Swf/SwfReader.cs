@@ -32,7 +32,7 @@ internal static class SwfReader
         var characters = new Dictionary<ushort, SwfCharacter>();
         var classes = new Dictionary<string, ushort>(StringComparer.Ordinal);
         var timeline = Timeline(bits, characters, [], classes);
-        return new SwfMovie(characters, timeline, classes);
+        return new SwfMovie(characters, timeline, classes, length + 8L);
     }
 
     private static SwfTimeline Timeline(

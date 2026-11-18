@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
@@ -14,6 +13,7 @@ using PatchStudio.Contract.Edits;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core;
 using PatchStudio.Core.Assets;
+using PatchStudio.Core.Caching;
 using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Core.Export;
@@ -48,9 +48,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private readonly TraitsTab? _traits;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
-    private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _thumbnails = [];
-    private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _textures = [];
-    private readonly ConcurrentDictionary<string, Task<SwfMovie?>> _movies = new(StringComparer.OrdinalIgnoreCase);
+    // each generation half the budget, so at most thumbnails and textures 64 MB each and movies 32 MB are kept
+    private readonly TaskGenerations<(string Path, int Size), DdsImage?> _thumbnails = new(32L << 20, ImageBytes);
+    private readonly TaskGenerations<(string Path, int Size), DdsImage?> _textures = new(32L << 20, ImageBytes);
+    private readonly TaskGenerations<string, SwfMovie?> _movies = new(16L << 20, m => m?.Bytes ?? 0, StringComparer.OrdinalIgnoreCase);
 
     /// <param name="path">The project file, if saved.</param>
     /// <param name="project">The project as loaded.</param>
@@ -687,35 +688,23 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         }
     }
 
-    // thumbnails repeat across shapes and records, so each is decoded once while few are kept
-    private Task<DdsImage?> TextureAsync(string path, int maxSize)
-    {
-        // thumbnails are small and many; textures for the 3D view are 64 times larger, so few are kept
-        var (cache, limit) = maxSize <= 256 ? (_thumbnails, 512) : (_textures, 48);
-        if (cache.Count > limit)
-        {
-            cache.Clear();
-        }
-        return cache.GetOrAdd((path.ToUpperInvariant(), maxSize), async key =>
+    // thumbnails are small and repeat across shapes and records, and the 3D view's textures are far larger, so each kind has its own budget
+    private Task<DdsImage?> TextureAsync(string path, int maxSize) =>
+        (maxSize <= 256 ? _thumbnails : _textures).Get((path.ToUpperInvariant(), maxSize), async _ =>
         {
             var session = await _session!.ConfigureAwait(false);
             return await Task.Run(() => ModelAssets.Texture(session, path, maxSize)).ConfigureAwait(false);
         });
-    }
 
-    // icon files are few and shared by many records, so each is read once while few are kept
-    private Task<SwfMovie?> MovieAsync(string path)
-    {
-        if (_movies.Count > 32)
-        {
-            _movies.Clear();
-        }
-        return _movies.GetOrAdd(path, async key =>
+    // icon files are few and shared by many records
+    private Task<SwfMovie?> MovieAsync(string path) =>
+        _movies.Get(path, async key =>
         {
             var session = await _session!.ConfigureAwait(false);
             return await Task.Run(() => IconAssets.Movie(session, key)).ConfigureAwait(false);
         });
-    }
+
+    private static long ImageBytes(DdsImage? image) => image?.Bgra.Length ?? 0;
 
     private async Task<string?> SvgAsync(string path)
     {

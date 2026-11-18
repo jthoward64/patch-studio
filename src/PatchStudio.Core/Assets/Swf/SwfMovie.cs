@@ -12,8 +12,11 @@ public sealed class SwfMovie
     private readonly SwfTimeline _timeline;
     private readonly IReadOnlyDictionary<string, ushort> _classes;
 
-    internal SwfMovie(IReadOnlyDictionary<ushort, SwfCharacter> characters, SwfTimeline timeline, IReadOnlyDictionary<string, ushort> classes) =>
-        (_characters, _timeline, _classes) = (characters, timeline, classes);
+    internal SwfMovie(IReadOnlyDictionary<ushort, SwfCharacter> characters, SwfTimeline timeline, IReadOnlyDictionary<string, ushort> classes, long bytes) =>
+        (_characters, _timeline, _classes, Bytes) = (characters, timeline, classes, bytes);
+
+    /// <summary>The SWF's length uncompressed, as its header gives it: about what it holds in memory.</summary>
+    public long Bytes { get; }
 
     /// <summary>The main timeline's frame labels.</summary>
     public IEnumerable<string> Labels => _timeline.Labels.Keys;

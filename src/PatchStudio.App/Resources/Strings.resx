@@ -865,7 +865,7 @@
     <value>Outfit</value>
   </data>
   <data name="RecordsAllPlugins" xml:space="preserve">
-    <value>All plugins</value>
+    <value>Any base plugin</value>
   </data>
   <data name="RecordsPluginChoice" xml:space="preserve">
     <value>{0} ({1})</value>
@@ -874,7 +874,7 @@
     <value>Changed only</value>
   </data>
   <data name="RecordsPlugin" xml:space="preserve">
-    <value>Plugin</value>
+    <value>Base plugin</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
     <value>Same meshes</value>
@@ -1451,5 +1451,20 @@
   </data>
   <data name="PanelRestore" xml:space="preserve">
     <value>Put this panel back in the layout (Esc)</value>
+  </data>
+  <data name="RecordsSameMeshesAs" xml:space="preserve">
+    <value>Same meshes as {0}</value>
+  </data>
+  <data name="RecordsSameMeshesAsMany" xml:space="preserve">
+    <value>Same meshes as {0} and {1} more</value>
+  </data>
+  <data name="RecordsSameMeshesClear" xml:space="preserve">
+    <value>Stop narrowing to these meshes</value>
+  </data>
+  <data name="RecordsFilters" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="RecordsFiltersActive" xml:space="preserve">
+    <value>Filters ({0})</value>
   </data>
 </root>

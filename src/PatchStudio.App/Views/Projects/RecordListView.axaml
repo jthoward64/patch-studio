@@ -47,9 +47,20 @@ SPDX-License-Identifier: GPL-3.0-only
           </c:SearchComboBox.ItemTemplate>
         </c:SearchComboBox>
         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" />
+        <Button Name="FiltersButton" DockPanel.Dock="Right" IsVisible="False" AutomationProperties.Name="{x:Static res:Strings.RecordsFilters}" />
+        <!-- a one-off filter, so it shows what it was taken from and stays in view when the other filters collapse -->
+        <Border Name="SameMeshesChip" DockPanel.Dock="Right" Classes="card" Padding="8,0,2,0" MaxWidth="260"
+                IsVisible="{Binding SameMeshesAs, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Content="×" Click="ClearSameMeshes"
+                    ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesClear}" AutomationProperties.Name="{x:Static res:Strings.RecordsSameMeshesClear}" />
+            <TextBlock Text="{Binding SameMeshesAs}" ToolTip.Tip="{Binding SameMeshesAs}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}" />
       </DockPanel>
-      <WrapPanel ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
+      <ContentControl Name="InlineFilters">
+      <WrapPanel Name="FilterPanel" ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
         <c:SearchComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" Width="140"
                           TextSearch.TextBinding="{Binding Label, DataType=vm:PluginChoice}"
                           AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
@@ -91,8 +102,8 @@ SPDX-License-Identifier: GPL-3.0-only
             <MenuFlyout />
           </DropDownButton.Flyout>
         </DropDownButton>
-        <ToggleButton Content="{x:Static res:Strings.RecordsSameMeshes}" IsChecked="{Binding SameMeshesOnly}"
-                      ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
+        <Button Content="{x:Static res:Strings.RecordsSameMeshes}" Click="NarrowToSameMeshes" IsVisible="{Binding !SameMeshesOnly}"
+                IsEnabled="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
         <ToggleButton Content="{x:Static res:Strings.RecordsStackSameMeshes}" IsChecked="{Binding StackSameMeshes}"
                       ToolTip.Tip="{x:Static res:Strings.RecordsStackSameMeshesTip}" />
         <ToggleButton Content="{x:Static res:Strings.RecordsMatchTextures}" IsChecked="{Binding MatchTextures}"
@@ -101,6 +112,7 @@ SPDX-License-Identifier: GPL-3.0-only
                       ToolTip.Tip="{x:Static res:Strings.RecordsLackingRaceTip}" />
         <CheckBox Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" VerticalAlignment="Center" />
       </WrapPanel>
+      </ContentControl>
       <TextBlock Text="{x:Static res:Strings.RecordsPickType}" Opacity="0.6"
                  IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.IsNull}}" />
       <StackPanel Spacing="4" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">

@@ -27,6 +27,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly Subject<Unit> _reloads = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, bool> _edited = _ => false;
+    private IReadOnlyList<RecordSummary> _sameMeshesOf = [];
     private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly Func<Task<IReadOnlyList<OutfitGroup>>> _readOutfits;
@@ -70,7 +71,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _outfits = new Lazy<Task<IReadOnlyList<OutfitGroup>>>(outfits);
         // a failed lookup filters nothing and says why
         var meshes = this.WhenAnyValue(l => l.SameMeshesOnly, l => l.MatchTextures, (on, textures) => (On: on, Textures: textures))
-            .Latest(async (m, _) => m.On && Kind is { } kind && SelectedRows.Count > 0 ? await sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)], m.Textures).ConfigureAwait(false) : null)
+            .Latest(async (m, _) => m.On && Kind is { } kind && _sameMeshesOf.Count > 0 ? await sameMeshes(kind, _sameMeshesOf, m.Textures).ConfigureAwait(false) : null)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(a => Error = a.Error?.Message ?? Error)
             .Select(a => a.Result);
@@ -82,6 +83,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(uses.Subscribe(_ => SlotSummary = SlotChoices.All(c => c.Use == SlotUse.Any)
             ? Strings.RecordsAnySlot
             : string.Join(" ", SlotChoices.Where(c => c.Use != SlotUse.Any).Select(c => c.Mark + c.Slot))));
+        _subscriptions.Add(this.WhenAnyValue(l => l.Kind, l => l.Plugin, l => l.Outfit, l => l.Race, l => l.FlagSummary, l => l.SlotSummary, l => l.ChangedOnly)
+            .Subscribe(_ => ActiveFilters = CountFilters()));
         var slotFilter = uses.CombineLatest(this.WhenAnyValue(l => l.Kind),
             (_, kind) => (Include: Used(SlotUse.Include, kind), Exclude: Used(SlotUse.Exclude, kind)));
         var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
@@ -218,7 +221,34 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public bool SameMeshesOnly
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            if (value != field)
+            {
+                _sameMeshesOf = value ? [.. SelectedRows.Select(r => r.Record)] : [];
+                SameMeshesAs = !value ? null : SelectedRows switch
+                {
+                    [] => null,
+                    [var one] => Formats.Format(Formats.RecordsSameMeshesAs, one.Name.Length > 0 ? one.Name : one.EditorId),
+                    [var first, ..] => Formats.Format(Formats.RecordsSameMeshesAsMany, first.Name.Length > 0 ? first.Name : first.EditorId, SelectedRows.Count - 1),
+                };
+            }
+            this.RaiseAndSetIfChanged(ref field, value);
+        }
+    }
+
+    /// <summary>What <see cref="SameMeshesOnly"/> narrows to, such as "Same meshes as Steel Cuirass"; null while off.</summary>
+    public string? SameMeshesAs
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>How many of the list's filters narrow it, besides the search and <see cref="SameMeshesOnly"/>.</summary>
+    public int ActiveFilters
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
     /// <summary>Records built from the same meshes show as one row, led by the one whose plugin loads first.</summary>
@@ -379,6 +409,16 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _stackRequests.Dispose();
         _reloads.Dispose();
     }
+
+    private int CountFilters() => new[]
+    {
+        Plugin?.Plugin is not null,
+        ShowsOutfits && Outfit?.Outfit is not null,
+        ShowsRaces && Race?.Race is not null,
+        FlagChoices.Any(c => c.IsChecked),
+        ShowsSlots && SlotChoices.Any(c => c.Use != SlotUse.Any),
+        ChangedOnly,
+    }.Count(on => on);
 
     // a type without slots is never narrowed by them
     private HashSet<int> Used(SlotUse use, RecordKind? kind) => kind?.Slotted ?? false ? [.. SlotChoices.Where(c => c.Use == use).Select(c => c.Slot)] : [];

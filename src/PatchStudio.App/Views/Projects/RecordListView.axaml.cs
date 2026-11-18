@@ -18,11 +18,15 @@ namespace PatchStudio.Views.Projects;
 
 internal sealed partial class RecordListView : UserControl
 {
+    private const double FilterFlyoutWidth = 360;
+
     // the order columns give way in as the list narrows, last to go first
     private static readonly string[] Priority = ["Name", "Flag", "Slots", "Type", "EditorId", "Plugin", "FormId", "Origin"];
 
     private readonly RecordsPanel _panel;
     private readonly AvaloniaList<MenuItem> _columnItems = [];
+    private readonly Flyout _filtersFlyout = new() { Placement = PlacementMode.BottomEdgeAlignedRight };
+    private double _filterLine;
     private bool _replacingSelection;
     private RecordRowViewModel? _menuRow;
     private RecordListViewModel? _list;
@@ -42,6 +46,15 @@ internal sealed partial class RecordListView : UserControl
             column.CustomSortComparer = new EmptyLastComparer(Records, row => SortValue((RecordRowViewModel)row, Id(column)));
         }
         ShowColumns();
+        FiltersButton.Flyout = _filtersFlyout;
+        FilterPanel.SizeChanged += (_, _) => FitFilters();
+        SizeChanged += (_, e) =>
+        {
+            if (e.WidthChanged)
+            {
+                FitFilters();
+            }
+        };
         Records.SizeChanged += (_, e) =>
         {
             if (e.WidthChanged)
@@ -73,6 +86,7 @@ internal sealed partial class RecordListView : UserControl
         _list?.PropertyChanged += ListChanged;
         ShowColumns();
         FillSlotMenu();
+        LabelFilters();
     }
 
     private void FillSlotMenu()
@@ -120,7 +134,60 @@ internal sealed partial class RecordListView : UserControl
         {
             ShowColumns();
         }
+        // another type shows other filters, so their line is measured again inline
+        if (e.PropertyName is nameof(RecordListViewModel.Kind) && FiltersButton.IsVisible)
+        {
+            Collapse(false);
+        }
+        if (e.PropertyName is nameof(RecordListViewModel.ActiveFilters))
+        {
+            LabelFilters();
+        }
     }
+
+    // one set of filter controls: in the toolbar while they fit on one line, else in the Filters button's flyout
+    private void FitFilters()
+    {
+        if (!FiltersButton.IsVisible)
+        {
+            var shown = FilterPanel.Children.Where(c => c.IsVisible).ToList();
+            if (shown.Count == 0 || FilterPanel.Bounds.Height <= shown.Max(c => c.Bounds.Height) + 1)
+            {
+                return;
+            }
+            _filterLine = shown.Sum(c => c.Bounds.Width) + (FilterPanel.ItemSpacing * (shown.Count - 1));
+            Collapse(true);
+        }
+        else if (Bounds.Width >= _filterLine)
+        {
+            Collapse(false);
+        }
+    }
+
+    private void Collapse(bool collapse)
+    {
+        if (collapse)
+        {
+            InlineFilters.Content = null;
+            FilterPanel.MaxWidth = FilterFlyoutWidth;
+            _filtersFlyout.Content = FilterPanel;
+        }
+        else
+        {
+            _filtersFlyout.Hide();
+            _filtersFlyout.Content = null;
+            FilterPanel.MaxWidth = double.PositiveInfinity;
+            InlineFilters.Content = FilterPanel;
+        }
+        FiltersButton.IsVisible = collapse;
+    }
+
+    private void LabelFilters() =>
+        FiltersButton.Content = _list is { ActiveFilters: > 0 and var count } ? Formats.Format(Formats.RecordsFiltersActive, count) : Strings.RecordsFilters;
+
+    private void NarrowToSameMeshes(object? sender, RoutedEventArgs e) => _list?.SameMeshesOnly = true;
+
+    private void ClearSameMeshes(object? sender, RoutedEventArgs e) => _list?.SameMeshesOnly = false;
 
     private void PanelChanged(object? sender, PropertyChangedEventArgs e)
     {

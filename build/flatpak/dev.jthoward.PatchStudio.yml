@@ -10,6 +10,14 @@ finish-args:
   - --socket=fallback-x11
   - --share=ipc
   - --device=dri
+  - --filesystem=host
+  # ~/.var/app stays hidden under host; launchers and mod managers whose games, prefixes or configs live there
+  - --filesystem=~/.var/app/com.valvesoftware.Steam
+  - --filesystem=~/.var/app/io.github.Amethyst.ModManager
+  - --filesystem=~/.var/app/com.heroicgameslauncher.hgl
+  - --filesystem=~/.var/app/net.lutris.Lutris
+  - --filesystem=~/.var/app/com.usebottles.bottles
+  - --filesystem=~/.var/app/org.winehq.Wine
 modules:
   - name: patchstudio
     buildsystem: simple

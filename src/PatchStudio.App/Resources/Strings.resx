@@ -618,6 +618,12 @@
   <data name="SuggestionAcceptAll" xml:space="preserve">
     <value>Accept all</value>
   </data>
+  <data name="SuggestionFollowsOn" xml:space="preserve">
+    <value>Follows from the suggestions above</value>
+  </data>
+  <data name="SuggestionClash" xml:space="preserve">
+    <value>Clashes with {0}; accept the one you want</value>
+  </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>Women's model</value>
   </data>
@@ -1324,7 +1330,7 @@
     <value>Remove every edit made by hand on the selected records, leaving what their Traits and patchers give them</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
-    <value>Accept every suggestion in this group for the selected records</value>
+    <value>Accept every suggestion for the selected records, and what follows from them, but those that clash</value>
   </data>
   <data name="EditPropertyAddTip" xml:space="preserve">
     <value>Add this property to the selected object mods</value>

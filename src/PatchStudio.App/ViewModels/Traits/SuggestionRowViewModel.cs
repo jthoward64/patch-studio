@@ -11,8 +11,9 @@ namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>A Trait a Recipe suggests for some of the selected records, with why.</summary>
 /// <param name="state">The suggestion.</param>
+/// <param name="clash">The display name of the suggested Trait it clashes with; null when none.</param>
 /// <param name="act">Records project actions as one undo step.</param>
-internal sealed class SuggestionRowViewModel(SuggestionState state, Action<IReadOnlyList<ProjectAction>> act)
+internal sealed class SuggestionRowViewModel(SuggestionState state, string? clash, Action<IReadOnlyList<ProjectAction>> act)
 {
     public string DisplayName => state.Trait.Trait.Info.DisplayName;
 
@@ -25,6 +26,14 @@ internal sealed class SuggestionRowViewModel(SuggestionState state, Action<IRead
         Mutagen.Bethesda.Plugins.Records.MaleFemaleGender.Male => Strings.SuggestionMale,
         _ => null,
     };
+
+    /// <summary>Says it is suggested only once the suggestions it follows from are accepted; null for a guess from the record as it stands.</summary>
+    public string? FollowsOn => state.Guess ? null : Strings.SuggestionFollowsOn;
+
+    /// <summary>Whether another suggestion is of its exclusive group, so accepting all leaves both for the user to choose.</summary>
+    public bool Clashes => clash is not null;
+
+    public string? ClashWarning => clash is null ? null : Formats.Format(Formats.SuggestionClash, clash);
 
     public string Records { get; } = Formats.Format(Formats.SuggestionRecords, state.Records.Count);
 

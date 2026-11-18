@@ -208,17 +208,15 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.TraitsFilter}" AutomationProperties.Name="{x:Static res:Strings.TraitsFilter}" />
       </DockPanel>
       <ProgressBar IsIndeterminate="True" Margin="0,4,0,0" IsVisible="{Binding Working}" />
+      <Button Content="{x:Static res:Strings.SuggestionAcceptAll}" Command="{Binding AcceptAll}" ToolTip.Tip="{x:Static res:Strings.SuggestionAcceptAllTip}"
+              HorizontalAlignment="Right" Margin="0,4,0,0" IsVisible="{Binding !!Suggestions.Count}" />
       <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled" Margin="0,4,0,0" IsVisible="{Binding !!Suggestions.Count}">
         <ItemsControl ItemsSource="{Binding Suggestions}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:SuggestionGroupViewModel">
               <Border Classes="card" Padding="8,6" Margin="0,0,0,6">
                 <StackPanel Spacing="4">
-                  <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionAcceptAll}" Command="{Binding AcceptAll}"
-                            ToolTip.Tip="{x:Static res:Strings.SuggestionAcceptAllTip}" />
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                  </DockPanel>
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                   <ItemsControl ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:SuggestionRowViewModel">
@@ -232,6 +230,9 @@ SPDX-License-Identifier: GPL-3.0-only
                             <TextBlock Text="{Binding DisplayName}" />
                             <TextBlock Text="{Binding Sex}" Opacity="0.6" FontSize="11" IsVisible="{Binding Sex, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Text="{Binding Reason}" Opacity="0.6" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reason}" />
+                            <TextBlock Text="{Binding FollowsOn}" Opacity="0.6" FontSize="11" IsVisible="{Binding FollowsOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Classes="warning" Text="{Binding ClashWarning, StringFormat='⚠ {0}'}"
+                                       IsVisible="{Binding ClashWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
                           </StackPanel>
                         </DockPanel>
                       </DataTemplate>

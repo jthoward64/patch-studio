@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.ObjectModel;
+using System.Reactive;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
@@ -39,6 +40,9 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     {
         (_act, _files, Record) = (act, files, record);
         _shownLayouts = new(Layouts);
+        AcceptAll = ReactiveCommand.Create(
+            () => act([.. Suggestions.SelectMany(g => g.Rows).Where(r => !r.Clashes).Select(r => r.Accepting)]),
+            this.WhenAnyValue(t => t.Suggestions, groups => groups.SelectMany(g => g.Rows).Any(r => !r.Clashes)));
         _search = this.WhenAnyValue(t => t.Search).Throttle(TimeSpan.FromMilliseconds(200))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ => Rebuild());
@@ -84,6 +88,9 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
+
+    /// <summary>Accepts every suggestion but those that clash, as one undo step.</summary>
+    public ReactiveCommand<Unit, Unit> AcceptAll { get; }
 
     public bool Empty
     {
@@ -144,7 +151,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         Suggestions =
         [
             .. suggestions.GroupBy(s => s.Recipe.QualifiedName).Select(g => new SuggestionGroupViewModel(
-                g.First().Recipe.Recipe.Info.DisplayName, [.. g.Select(s => new SuggestionRowViewModel(s, _act))], _act)),
+                g.First().Recipe.Recipe.Info.DisplayName,
+                [.. g.Select(s => new SuggestionRowViewModel(s, s.Clash is { } other ? suggestions.First(c => c.Trait.QualifiedName == other).Trait.Trait.Info.DisplayName : null, _act))])),
         ];
     }
 

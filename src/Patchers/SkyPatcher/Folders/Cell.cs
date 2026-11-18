@@ -33,37 +33,6 @@ internal sealed class Cell : SkyPatcherFolder
             new AnyOf([.. named ? [line.Named("filterByCells")] : Array.Empty<RuleFilter>(), .. groups, .. named || groups.Count > 0 ? [] : new[] { SkyPatcherLineReader.Everything }]),
             new Negated(line.Named("filterByCellsExcluded")));
         var actions = line.Text.Keys().Where(k => !Filters.Contains(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        return One(filter, [.. Location(line), .. line.ListActions(actions), .. line.Name()]);
+        return One(filter, [.. SkyPatcherLinks.Read(line, "location", RecordLink.Location, "Location"), .. line.ListActions(actions), .. line.Name()]);
     }
-
-    // cell.cpp:521-545: null empties it, a Location sets it, any other form or none at all does nothing
-    private static IEnumerable<Change> Location(SkyPatcherLineReader line)
-    {
-        if (line.Text.Value("location") is not { } value)
-        {
-            return [];
-        }
-        if (IsNull(value))
-        {
-            return [new SetLink(RecordLink.Location, null)];
-        }
-        if (!value.Contains('|', StringComparison.Ordinal))
-        {
-            // an editor ID resolves through the game's editor ID map, which the load order does not show
-            return [new FrameworkAction(SkyPatcherLineReader.Framework, "location", value)];
-        }
-        if (SkyPatcherForms.Resolve(value, line.Modlist) is not { } form)
-        {
-            return [];
-        }
-        return line.Modlist.IsRecordType(form, "Location") switch
-        {
-            true => [new SetLink(RecordLink.Location, form)],
-            false => [],
-            null => [new FrameworkAction(SkyPatcherLineReader.Framework, "location", value)],
-        };
-    }
-
-    // utility.cpp:288-291, on a value already trimmed
-    private static bool IsNull(string value) => value.Equals("null", StringComparison.OrdinalIgnoreCase);
 }

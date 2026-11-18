@@ -139,6 +139,7 @@ public sealed class ProjectFileTests
                 new MultiplyField(RecordField.ArmorRating, 1.25),
                 new SetLink(RecordLink.Location, Boots),
                 new SetLink(RecordLink.Location, null),
+                new SetLink(RecordLink.ParentLocation, Boots),
                 new AddBipedSlot(52),
                 new RemoveBipedSlot(61),
                 new DistributeItem(Boots, 1, 2),

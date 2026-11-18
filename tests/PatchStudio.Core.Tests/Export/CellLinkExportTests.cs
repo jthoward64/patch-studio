@@ -84,6 +84,28 @@ public sealed class CellLinkExportTests
     }
 
     [Fact]
+    public void WritesALocationsParentLocation()
+    {
+        using var tree = new TempTree();
+        var (data, ids) = Modlist(tree);
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        Edit[] edits = [new Edit(ids.Home, new SetLink(RecordLink.ParentLocation, ids.Town))];
+        var records = resolver.Resolve(edits.Select(e => e.Target), [])
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
+        var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: new PluginReader(data).Open);
+
+        records[ids.Home].Link(RecordLink.ParentLocation).ShouldBeNull();
+        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        plan.Unexpressed.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), "Places", groupOf: null).Problems.ShouldBeEmpty();
+
+        using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Places.esp"), SkyrimRelease.SkyrimSE);
+        var home = patch.Locations.ShouldHaveSingleItem();
+        (home.FormKey, home.ParentLocation.FormKey).ShouldBe((ids.Home, ids.Town));
+    }
+
+    [Fact]
     public void EmptiesACellsLocationWhenTheLinkIsSetToNothing()
     {
         using var tree = new TempTree();

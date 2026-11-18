@@ -10,6 +10,9 @@ public enum RecordLink
 {
     /// <summary>A cell's location.</summary>
     Location,
+
+    /// <summary>A location's parent location.</summary>
+    ParentLocation,
 }
 
 /// <summary>Sets a field holding one form.</summary>

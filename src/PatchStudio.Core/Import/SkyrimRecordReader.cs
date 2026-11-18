@@ -40,6 +40,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
     public FormKey? Link(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
         (ICellGetter cell, RecordLink.Location) => cell.Location.FormKeyNullable,
+        (ILocationGetter location, RecordLink.ParentLocation) => location.ParentLocation.FormKeyNullable,
         _ => null,
     };
 

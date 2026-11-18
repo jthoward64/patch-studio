@@ -25,6 +25,8 @@ internal sealed class Location : ScanFolder
         .. line.RemoveKeywords(),
         .. line.AddKeywords(),
         .. line.Name(),
-        .. line.ValueActions("musicType", "parentLocation", "unreportedCrimeFaction"),
+        .. line.ValueActions("musicType"),
+        .. SkyPatcherLinks.Read(line, "parentLocation", RecordLink.ParentLocation, "Location"),
+        .. line.ValueActions("unreportedCrimeFaction"),
     ];
 }

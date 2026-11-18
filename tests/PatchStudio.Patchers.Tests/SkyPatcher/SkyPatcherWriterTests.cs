@@ -86,6 +86,39 @@ public sealed class SkyPatcherWriterTests
     }
 
     [Fact]
+    public void WritesALocationsParentAsSkyPatcherReadsItBack()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var hold = master.Locations.AddNew("Hold");
+        var town = master.Locations.AddNew("Town");
+        var camp = master.Locations.AddNew("Camp");
+        camp.ParentLocation.SetTo(hold);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableLocationPatching=1\n";
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var records = new IRecordContext[] { modlist.Context(town), modlist.Context(camp) }.ToDictionary(r => r.FormKey);
+        Edit[] edits = [new Edit(town.FormKey, new SetLink(RecordLink.ParentLocation, hold.FormKey)), new Edit(camp.FormKey, new SetLink(RecordLink.ParentLocation, null))];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new Edit(town.FormKey, new SetLink(RecordLink.Location, hold.FormKey)), records[town.FormKey]).ShouldBeFalse();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Places", "Places", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = "SKSE/Plugins/SkyPatcher/location/Places/Skyrim.esm.ini";
+        output.Lines(File).Skip(1).ShouldBe(
+        [
+            $"filterByLocations=Skyrim.esm|{town.FormKey.ID:X}:parentLocation=Skyrim.esm|{hold.FormKey.ID:X}",
+            $"filterByLocations=Skyrim.esm|{camp.FormKey.ID:X}:parentLocation=null",
+        ]);
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        foreach (var edit in edits)
+        {
+            layer.ExpandDeclared(records[edit.Target]).Select(e => e.Change).ShouldBe([edit.Change]);
+        }
+    }
+
+    [Fact]
     public void WritesAnInteriorCellsLocationAsSkyPatcherReadsItBackAndRefusesExteriorCells()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);

@@ -96,6 +96,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     public bool CanSetLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
         (ICellGetter, RecordLink.Location) => true,
+        (ILocationGetter, RecordLink.ParentLocation) => true,
         _ => false,
     };
 
@@ -105,6 +106,9 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         {
             case (ICell cell, RecordLink.Location):
                 cell.Location.SetTo(value);
+                break;
+            case (ILocation location, RecordLink.ParentLocation):
+                location.ParentLocation.SetTo(value);
                 break;
             default:
                 throw new ArgumentException($"{record.GetType().Name} has no {link}", nameof(link));

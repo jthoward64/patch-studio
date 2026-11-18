@@ -65,4 +65,35 @@ public sealed class Fallout4EspWriterTests
         patch.LeveledItems.ShouldHaveSingleItem().Entries!.ShouldHaveSingleItem().Data!.Level.ShouldBe((short)3);
         patch.Npcs.ShouldHaveSingleItem().Items!.ShouldHaveSingleItem().Item.Item.FormKey.ShouldBe(weapon.FormKey);
     }
+
+    [Fact]
+    public void ReadsAndWritesALocationsParentLocation()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var commonwealth = master.Locations.AddNew("Commonwealth");
+        var sanctuary = master.Locations.AddNew("Sanctuary");
+        var vault = master.Locations.AddNew("Vault111");
+        sanctuary.ParentLocation.SetTo(commonwealth);
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Base.esm"));
+        tree.File("plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        Edit[] edits = [new Edit(vault.FormKey, new SetLink(RecordLink.ParentLocation, sanctuary.FormKey)), new Edit(sanctuary.FormKey, new SetLink(RecordLink.ParentLocation, null))];
+        var records = resolver.Resolve(edits.Select(e => e.Target), [])
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
+        var writer = new EspWriter(GameRelease.Fallout4, data.LoadOrder, GameLanguage.Of(data.Source));
+
+        records[sanctuary.FormKey].Link(RecordLink.ParentLocation).ShouldBe(commonwealth.FormKey);
+        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        plan.Unexpressed.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), "Studio", groupOf: null).Problems.ShouldBeEmpty();
+
+        using var patch = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Studio.esp"), Fallout4Release.Fallout4);
+        var written = patch.Locations.ToDictionary(l => l.FormKey);
+        written[vault.FormKey].ParentLocation.FormKey.ShouldBe(sanctuary.FormKey);
+        written[sanctuary.FormKey].ParentLocation.IsNull.ShouldBeTrue();
+    }
 }

@@ -152,4 +152,27 @@ public sealed class SkyPatcherActorRulesTests
         cells[2..].Select(c => Of(c).Count).ShouldBe([0, 0, 0, 0]);
         layer.Problems.ShouldBe([$"actions this reproduction does not apply (location): 1 lines, such as {Root}/cell/a.ini:5"]);
     }
+
+    [Fact]
+    public void LocationsTakeAParentLocationAsSkyPatcherResolvesIt()
+    {
+        var hold = _master.Locations.AddNew("Hold");
+        var rock = _master.Statics.AddNew("Rock");
+        var locations = Enumerable.Range(0, 4).Select(i => _master.Locations.AddNew($"Place{i}")).ToArray();
+        locations[1].ParentLocation.SetTo(hold);
+        _modlist.Files[$"{Root}/location/a.ini"] = string.Join('\n',
+            $"filterByLocations={Pipe(locations[0])}:parentLocation={Pipe(hold)}",
+            $"filterByLocations={Pipe(locations[1])}:parentLocation=null",
+            $"filterByLocations={Pipe(locations[2])}:parentLocation={Pipe(rock)}",
+            $"filterByLocations={Pipe(locations[3])}:parentLocation=Hold");
+
+        var layer = Layer();
+
+        IReadOnlyList<Change> Of(Location location) => [.. layer.ExpandDeclared(_modlist.Context(location)).Select(e => e.Change)];
+        Of(locations[0]).ShouldBe([new SetLink(RecordLink.ParentLocation, hold.FormKey)]);
+        Of(locations[1]).ShouldBe([new SetLink(RecordLink.ParentLocation, null)]);
+        Of(locations[2]).ShouldBeEmpty();
+        Of(locations[3]).ShouldBeEmpty();
+        layer.Problems.ShouldBe([$"actions this reproduction does not apply (parentLocation): 1 lines, such as {Root}/location/a.ini:4"]);
+    }
 }

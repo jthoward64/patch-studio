@@ -11,8 +11,8 @@ namespace PatchStudio.Core.Coverage;
 /// <param name="session">The project, for the data folder.</param>
 public sealed class TextureAlphas(ProjectSession session)
 {
-    // the largest mip level read, where a texture has one this small: finer alpha changes which rays a cut-out stops too little to matter
-    private const int MaxSize = 1024;
+    // the largest mip level read, where a texture has one this small
+    private const int MaxSize = 2048;
 
     private readonly ConcurrentDictionary<string, Lazy<AlphaMap?>> _alphas = new(StringComparer.OrdinalIgnoreCase);
 

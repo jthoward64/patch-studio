@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Globalization;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using ReactiveUI.Reactive;
@@ -54,6 +55,9 @@ internal sealed class RecordRowViewModel(RecordSummary record, IReadOnlyDictiona
             this.RaisePropertyChanged(nameof(SlotNames));
         }
     }
+
+    /// <summary>The races it is built for; null until read, or for a record not built for races.</summary>
+    public IReadOnlySet<FormKey>? Races { get; set; }
 
     /// <summary>Its slot numbers in order; every slot has two digits, so these sort as text.</summary>
     public string? Slots => BipedSlots is { Count: > 0 } slots ? string.Join(", ", slots.Order()) : null;

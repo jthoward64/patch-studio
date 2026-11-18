@@ -31,6 +31,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly IReadOnlyDictionary<int, string> _slotNames;
     private Lazy<Task<IReadOnlyList<OutfitGroup>>> _outfits;
     private IDisposable? _outfitChoices;
+    private IDisposable? _raceChoices;
+    private readonly Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> _races;
 
     /// <param name="kinds">The types to choose from.</param>
     /// <param name="initial">The type shown first.</param>
@@ -40,14 +42,17 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="slots">Records' biped slots as runtime frameworks and the project leave them.</param>
     /// <param name="slotNames">What the game's biped slots are for.</param>
     /// <param name="slotGroups">The game's slots grouped by the part of the body they cover.</param>
+    /// <param name="races">The races records are built for.</param>
     /// <param name="act">Records actions as one undo step.</param>
     public RecordListViewModel(
         IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlySet<FormKey>>> sameMeshes,
         Func<Task<IReadOnlyList<OutfitGroup>>> outfits,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots,
-        IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups, Action<IReadOnlyList<ProjectAction>> act)
+        IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups,
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> races, Action<IReadOnlyList<ProjectAction>> act)
     {
+        _races = races;
         _slotNames = slotNames;
         Kinds = kinds;
         _act = act;
@@ -73,8 +78,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         var slotFilter = uses.CombineLatest(this.WhenAnyValue(l => l.Kind),
             (_, kind) => (Include: Used(SlotUse.Include, kind), Exclude: Used(SlotUse.Exclude, kind)));
         var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
-            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), Observable.Switch(meshes), flags, slotFilter, _marks,
-                (search, changedOnly, plugin, outfit, meshes, flags, slots, _) => Matching(search, changedOnly, plugin, outfit, meshes, flags, slots.Include, slots.Exclude));
+            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), Observable.Switch(meshes), flags, slotFilter,
+                this.WhenAnyValue(l => l.Race), this.WhenAnyValue(l => l.LackingRace), _marks,
+                (search, changedOnly, plugin, outfit, meshes, flags, slots, race, lacking, _) => Matching(search, changedOnly, plugin, outfit, meshes, flags, slots.Include, slots.Exclude, race?.Race, lacking));
         _subscriptions.Add(_rows.Connect()
             .Filter(filters)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -106,7 +112,32 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             this.RaisePropertyChanged(nameof(ShowsOutfits));
             this.RaisePropertyChanged(nameof(ShowsSlots));
             this.RaisePropertyChanged(nameof(ShowsTypes));
+            this.RaisePropertyChanged(nameof(ShowsRaces));
         }
+    }
+
+    /// <summary>Whether the type's records are built for races.</summary>
+    public bool ShowsRaces => Kind?.Raced ?? false;
+
+    /// <summary>Every race some listed record is built for, after a choice of every record.</summary>
+    public IReadOnlyList<RaceChoice> Races
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>The race narrowed to; every record when null or its choice has none.</summary>
+    public RaceChoice? Race
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Show the records not built for <see cref="Race"/> instead.</summary>
+    public bool LackingRace
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
     /// <summary>Whether the type's records have a type of their own, such as heavy armor or a bow.</summary>
@@ -288,6 +319,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     {
         _subscriptions.Dispose();
         _outfitChoices?.Dispose();
+        _raceChoices?.Dispose();
         _rows.Dispose();
         _marks.Dispose();
         _slotRequests.Dispose();
@@ -298,13 +330,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     private static Func<RecordRowViewModel, bool> Matching(
         string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes, IReadOnlySet<FlagKind> flags,
-        HashSet<int> include, HashSet<int> exclude) => row =>
+        HashSet<int> include, HashSet<int> exclude, FormKey? race, bool lacking) => row =>
         (search.Length == 0 || row.Matches(search))
         && (meshes is null || meshes.Contains(row.Record.FormKey))
         && (!changedOnly || row.Changes is not null)
         && (flags.Count == 0 || flags.Contains(row.Flag))
         && (include.Count == 0 || (row.BipedSlots?.Overlaps(include) ?? false))
         && (exclude.Count == 0 || !(row.BipedSlots?.Overlaps(exclude) ?? false))
+        && (race is not { } wanted || (row.Races?.Contains(wanted) ?? false) != lacking)
         && (plugin?.Plugin is not { } only || row.Record.Origin == only)
         && (outfit?.Outfit is not { } group || group.Items.Contains(row.Record.FormKey));
 
@@ -338,6 +371,38 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _marks.OnNext(_marks.Value + 1);
     }
 
+    private void ShowRaces(RecordCatalog? catalog)
+    {
+        var anyRace = new RaceChoice(null, Strings.RecordsAnyRace);
+        Races = [anyRace];
+        Race = anyRace;
+        _raceChoices?.Dispose();
+        if (catalog is not { Kind.Raced: true })
+        {
+            return;
+        }
+        _raceChoices = Observable.FromAsync(() => _races(catalog.Kind, catalog.Records))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(
+                support =>
+                {
+                    foreach (var row in _rows.Items)
+                    {
+                        row.Races = support.ByRecord.GetValueOrDefault(row.Record.FormKey);
+                    }
+                    Races =
+                    [
+                        anyRace,
+                        .. support.ByRecord.Values.SelectMany(r => r).GroupBy(r => r)
+                            .Select(g => (Name: support.Names[g.Key], g.Key, Count: g.Count()))
+                            .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+                            .Select(r => new RaceChoice(r.Key, Formats.Format(Formats.RecordsPluginChoice, r.Name, r.Count))),
+                    ];
+                    _marks.OnNext(_marks.Value + 1);
+                },
+                e => Races = [anyRace, new RaceChoice(null, Formats.Format(Formats.RecordsRacesFailed, e.Message))]);
+    }
+
     private void Show((RecordCatalog? Catalog, string? Error) result)
     {
         Status = null;
@@ -355,6 +420,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         var anyOutfit = new OutfitChoice(null, Strings.RecordsAllOutfits);
         Outfits = [anyOutfit];
         Outfit = anyOutfit;
+        ShowRaces(result.Catalog);
         var listed = (result.Catalog?.Records ?? []).Select(r => r.FormKey).ToHashSet();
         _outfitChoices?.Dispose();
         _outfitChoices = Observable.FromAsync(() => _outfits.Value)

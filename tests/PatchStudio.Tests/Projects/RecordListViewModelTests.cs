@@ -131,18 +131,55 @@ public sealed class RecordListViewModelTests
         await Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(["Iron Helmet", "Plate Cuirass"]), "the limbs excluded", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
     });
 
+    [Fact]
+    public Task TheRaceFilterShowsArmorsBuiltForTheRaceOrLackingIt() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _);
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3 && records.Races.Count == 3, "the armors and their races").ConfigureAwait(true);
+        Task Shows(string what, params string[] names) =>
+            Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(names.Order()), what, () => string.Join(", ", ProjectSetup.Listed(project)));
+
+        records.ShowsRaces.ShouldBeTrue();
+        records.Races.Select(r => r.Label).ShouldBe([Resources.Strings.RecordsAnyRace, "Khajiit (KhajiitRace) (1)", "Nord (NordRace) (2)"]);
+        records.Race = records.Races.Single(r => r.Label.StartsWith("Khajiit", StringComparison.Ordinal));
+        await Shows("armors for Khajiit", "Plate Cuirass").ConfigureAwait(true);
+        records.LackingRace = true;
+        await Shows("armors lacking Khajiit", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
+        records.Race = records.Races[0];
+        await Shows("every armor with any race", "Plate Cuirass", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
+
+        records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
+        await Ui.Until(() => records.Rows.Count == 1, "the sword").ConfigureAwait(true);
+        records.ShowsRaces.ShouldBeFalse();
+        records.Races.ShouldHaveSingleItem();
+    });
+
     // two armors in one plugin and one in another, and a sword; the cuirass takes slot 32, the boots 37
     private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate)
     {
         var game = new SkyrimMo2("ArmorHeavy");
+        var nord = game.Master.Races.AddNew("NordRace");
+        nord.Name = "Nord";
+        var khajiit = game.Master.Races.AddNew("KhajiitRace");
+        khajiit.Name = "Khajiit";
         var armory = game.Mod("Armory");
         var cuirass = armory.Armors.AddNew("PlateCuirass");
+        var plateAddon = armory.ArmorAddons.AddNew("PlateAA");
+        plateAddon.Race.SetTo(nord);
+        plateAddon.AdditionalRaces.Add(khajiit);
+        cuirass.Armature.Add(plateAddon);
         cuirass.Name = "Plate Cuirass";
         cuirass.BodyTemplate = new Mutagen.Bethesda.Skyrim.BodyTemplate { FirstPersonFlags = (Mutagen.Bethesda.Skyrim.BipedObjectFlag)Contract.BipedSlotFlags.Of([32]) };
         armory.Armors.AddNew("IronHelmet").Name = "Iron Helmet";
         armory.Weapons.AddNew("IronSword").Name = "Iron Sword";
-        var boots = game.Mod("Wardrobe").Armors.AddNew("FurBoots");
+        var wardrobe = game.Mod("Wardrobe");
+        var boots = wardrobe.Armors.AddNew("FurBoots");
         boots.Name = "Fur Boots";
+        var bootsAddon = wardrobe.ArmorAddons.AddNew("FurBootsAA");
+        bootsAddon.Race.SetTo(nord);
+        boots.Armature.Add(bootsAddon);
         boots.BodyTemplate = new Mutagen.Bethesda.Skyrim.BodyTemplate { FirstPersonFlags = (Mutagen.Bethesda.Skyrim.BipedObjectFlag)Contract.BipedSlotFlags.Of([37]) };
         plate = cuirass.FormKey;
         return game;

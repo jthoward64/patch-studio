@@ -49,6 +49,8 @@ SPDX-License-Identifier: GPL-3.0-only
       </DockPanel>
       <DockPanel>
         <CheckBox DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" Margin="8,0,0,0" />
+        <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsLackingRace}" IsChecked="{Binding LackingRace}" Margin="8,0,0,0" IsVisible="{Binding ShowsRaces}"
+                      ToolTip.Tip="{x:Static res:Strings.RecordsLackingRaceTip}" />
         <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsSameMeshes}" IsChecked="{Binding SameMeshesOnly}" Margin="8,0,0,0"
                       ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
         <DropDownButton Name="SlotButton" DockPanel.Dock="Right" Content="{Binding SlotSummary}" Margin="8,0,0,0" IsVisible="{Binding ShowsSlots}"
@@ -71,7 +73,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </MenuFlyout>
           </DropDownButton.Flyout>
         </DropDownButton>
-        <Grid ColumnDefinitions="*,8,*">
+        <Grid ColumnDefinitions="*,8,*,8,*">
           <c:SearchComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" HorizontalAlignment="Stretch"
                             TextSearch.TextBinding="{Binding Label, DataType=vm:PluginChoice}"
                             AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
@@ -84,6 +86,13 @@ SPDX-License-Identifier: GPL-3.0-only
                             AutomationProperties.Name="{x:Static res:Strings.RecordsOutfit}">
             <c:SearchComboBox.ItemTemplate>
               <DataTemplate x:DataType="vm:OutfitChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+            </c:SearchComboBox.ItemTemplate>
+          </c:SearchComboBox>
+          <c:SearchComboBox Grid.Column="4" ItemsSource="{Binding Races}" SelectedItem="{Binding Race}" HorizontalAlignment="Stretch" IsVisible="{Binding ShowsRaces}"
+                            TextSearch.TextBinding="{Binding Label, DataType=vm:RaceChoice}"
+                            AutomationProperties.Name="{x:Static res:Strings.RecordsRace}">
+            <c:SearchComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:RaceChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
             </c:SearchComboBox.ItemTemplate>
           </c:SearchComboBox>
         </Grid>

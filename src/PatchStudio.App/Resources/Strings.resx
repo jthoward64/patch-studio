@@ -600,6 +600,21 @@
   <data name="PatcherDetails" xml:space="preserve">
     <value>{0} {1}, {2}</value>
   </data>
+  <data name="RecordsAnyRace" xml:space="preserve">
+    <value>Any race</value>
+  </data>
+  <data name="RecordsRacesFailed" xml:space="preserve">
+    <value>Races could not be read: {0}</value>
+  </data>
+  <data name="RecordsRace" xml:space="preserve">
+    <value>Race</value>
+  </data>
+  <data name="RecordsLackingRace" xml:space="preserve">
+    <value>Lacking</value>
+  </data>
+  <data name="RecordsLackingRaceTip" xml:space="preserve">
+    <value>Show the records not built for the race instead</value>
+  </data>
   <data name="RecordsAllOutfits" xml:space="preserve">
     <value>Any outfit</value>
   </data>

@@ -53,7 +53,7 @@ public static class SuggestionStates
             foreach (var suggestion in suggested)
             {
                 if (sessions.FindTrait(suggestion.Trait) is { } trait && !applied.ContainsKey(suggestion.Trait)
-                    && Untrusted.Try(() => trait.Trait.IsPresent(record) ? trait : null) is null
+                    && !Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, record)
                     && !(trait.Trait.Info.ExclusiveGroup is { } group && applied.Keys.Any(a => sessions.FindTrait(a)?.Trait.Info.ExclusiveGroup == group)))
                 {
                     found.Add((i, suggestion, trait));

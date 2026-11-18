@@ -26,4 +26,18 @@ internal static class Untrusted
 
     public static T? Try<T>(Func<T> read)
         where T : class? => Try(read, out _);
+
+    /// <returns>The test's answer; false when it throws.</returns>
+    [SuppressMessage("Design", "CA1031", Justification = "Third-party code can throw anything; a test that fails does not hold")]
+    public static bool Holds<TA, TB>(Func<TA, TB, bool> test, TA a, TB b)
+    {
+        try
+        {
+            return test(a, b);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
 }

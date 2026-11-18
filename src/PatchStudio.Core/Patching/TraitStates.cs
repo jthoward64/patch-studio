@@ -76,15 +76,15 @@ public static class TraitStates
 
         TraitState? State(SessionTrait trait)
         {
-            var applicable = effective.Where(r => Untrusted.Try(() => trait.Trait.AppliesTo(r) ? r : null) is not null).ToList();
+            var applicable = effective.Where(r => Untrusted.Holds(static (t, r) => t.AppliesTo(r), trait.Trait, r)).ToList();
             if (applicable.Count == 0)
             {
                 return null;
             }
             bool Applied(IRecordContext r) => replay.Traits.TryGetValue(r.FormKey, out var on) && on.ContainsKey(trait.QualifiedName);
-            var present = applicable.Where(r => Applied(r) || Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
+            var present = applicable.Where(r => Applied(r) || Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, r)).Select(r => r.FormKey).ToHashSet();
             var applied = applicable.Where(Applied).Select(r => r.FormKey).ToHashSet();
-            var given = applicable.Select(r => original[r.FormKey]).Where(r => Untrusted.Try(() => trait.Trait.IsPresent(r) ? r : null) is not null).Select(r => r.FormKey).ToHashSet();
+            var given = applicable.Select(r => original[r.FormKey]).Where(r => Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, r)).Select(r => r.FormKey).ToHashSet();
             var usedOn = Untrusted.Try(() => trait.Trait.UsedOn);
             // a runtime rule gives it where its own Edits are among the frameworks'
             var givenBy = present.Where(r => !applied.Contains(r) && !given.Contains(r)).Select(r => original[r])

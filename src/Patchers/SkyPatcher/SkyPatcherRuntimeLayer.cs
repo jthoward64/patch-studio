@@ -7,10 +7,10 @@ using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher;
 
-/// <summary>What SkyPatcher's installed item lines do to a record: keywords, name and fields.</summary>
+/// <summary>What SkyPatcher's installed item lines do to a record: keywords, name, fields and biped slots.</summary>
 internal sealed class SkyPatcherRuntimeLayer(SkyPatcherConfig config, RuleFormat format) : IRuntimeLayer
 {
-    public RuntimeLayerInfo Info { get; } = new("SkyPatcher", new HashSet<Type> { typeof(AddKeyword), typeof(RemoveKeyword), typeof(SetName), typeof(SetField) }, "Changes SkyPatcher makes from the item INI files installed");
+    public RuntimeLayerInfo Info { get; } = new("SkyPatcher", new HashSet<Type> { typeof(AddKeyword), typeof(RemoveKeyword), typeof(SetName), typeof(SetField), typeof(AddBipedSlot), typeof(RemoveBipedSlot) }, "Changes SkyPatcher makes from the item INI files installed");
 
     public IReadOnlyList<string> Problems => config.Problems;
 
@@ -24,6 +24,7 @@ internal sealed class SkyPatcherRuntimeLayer(SkyPatcherConfig config, RuleFormat
         var keywords = record.Keywords.ToHashSet();
         string? name = null;
         var fields = new Dictionary<RecordField, double>();
+        var slots = record.BipedSlots?.ToHashSet();
         foreach (var line in config.Lines(type.Folder).Where(l => l.Matches(record, keywords.Contains)))
         {
             keywords.UnionWith(line.Add);
@@ -33,6 +34,8 @@ internal sealed class SkyPatcherRuntimeLayer(SkyPatcherConfig config, RuleFormat
             {
                 fields[field] = value;
             }
+            slots?.UnionWith(line.SlotsAdd);
+            slots?.ExceptWith(line.SlotsRemove);
         }
         return
         [
@@ -40,6 +43,8 @@ internal sealed class SkyPatcherRuntimeLayer(SkyPatcherConfig config, RuleFormat
             .. record.Keywords.Where(k => !keywords.Contains(k)).Select(k => new RemoveKeyword(record.FormKey, new KeywordForm(k))),
             .. name is not null && name != record.Name ? [new SetName(record.FormKey, name)] : Array.Empty<Edit>(),
             .. fields.Select(f => new SetField(record.FormKey, f.Key, f.Value)),
+            .. slots?.Except(record.BipedSlots!).Order().Select(s => new AddBipedSlot(record.FormKey, s)) ?? [],
+            .. record.BipedSlots?.Except(slots!).Order().Select(s => new RemoveBipedSlot(record.FormKey, s)) ?? [],
         ];
     }
 }

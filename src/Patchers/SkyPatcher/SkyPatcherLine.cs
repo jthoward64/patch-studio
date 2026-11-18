@@ -53,6 +53,11 @@ internal sealed class SkyPatcherLine
 
     public required IReadOnlyDictionary<RecordField, double> Fields { get; init; }
 
+    /// <summary>Biped slots added to the armor and its addons, before <see cref="SlotsRemove"/>.</summary>
+    public required IReadOnlyList<int> SlotsAdd { get; init; }
+
+    public required IReadOnlyList<int> SlotsRemove { get; init; }
+
     public string? Name { get; init; }
 
     /// <summary>Keys ignored here: actions not reproduced, or filters this folder never reads.</summary>
@@ -67,6 +72,10 @@ internal sealed class SkyPatcherLine
         if (type.RemovesKeywords)
         {
             known.Add("keywordsToRemove");
+        }
+        if (type.BipedSlots)
+        {
+            known.UnionWith(["bipedSlotsToAdd", "bipedSlotsToRemove"]);
         }
         known.UnionWith(type.Fields?.Values ?? []);
         var ignored = new List<string>();
@@ -117,6 +126,8 @@ internal sealed class SkyPatcherLine
             Add = Keywords(clauses.List("keywordsToAdd"), modlist),
             Remove = type.RemovesKeywords ? Keywords(clauses.List("keywordsToRemove"), modlist) : [],
             Fields = fields,
+            SlotsAdd = type.BipedSlots ? Slots(clauses.List("bipedSlotsToAdd")) : [],
+            SlotsRemove = type.BipedSlots ? Slots(clauses.List("bipedSlotsToRemove")) : [],
             Name = clauses.Tilde("fullName"),
             Ignored = ignored,
         };
@@ -182,6 +193,8 @@ internal sealed class SkyPatcherLine
         && ModKey.TryFromNameAndExtension(plugin.Trim()) is { } key
             ? new FormKey(key, local & 0xFFFFFF)
             : null;
+
+    private static IReadOnlyList<int> Slots(IReadOnlyList<string> entries) => [.. entries.Select(RuleSlots.Read).OfType<int>()];
 
     private static bool Loaded(string plugin, IModlistContext modlist) => ModKey.TryFromNameAndExtension(plugin) is { } key && modlist.IsActive(key);
 

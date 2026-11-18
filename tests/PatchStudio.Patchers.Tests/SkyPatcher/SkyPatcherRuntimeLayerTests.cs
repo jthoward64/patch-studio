@@ -57,4 +57,31 @@ public sealed class SkyPatcherRuntimeLayerTests
         ], ignoreOrder: true);
         layer.Problems.Count.ShouldBe(2);
     }
+
+    [Fact]
+    public void ChangesBipedSlotsByTheirBitAddingBeforeRemovingLineByLine()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        cuirass.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body };
+        var ring = master.Armors.AddNew("Ring");
+        ring.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Ring };
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableArmorPatching=1\n";
+        modlist.Files["SKSE/Plugins/SkyPatcher/armor/a.ini"] = $"""
+            filterByArmors=Skyrim.esm|{cuirass.FormKey.ID:X}:bipedSlotsToAdd=22, 7x,abc,40,-1
+            filterByArmors=Skyrim.esm|{cuirass.FormKey.ID:X}:bipedSlotsToAdd=1:bipedSlotsToRemove=1,2
+            """;
+
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(cuirass)).ShouldBe(
+        [
+            new AddBipedSlot(cuirass.FormKey, 37),
+            new AddBipedSlot(cuirass.FormKey, 52),
+            new RemoveBipedSlot(cuirass.FormKey, 32),
+        ], ignoreOrder: true);
+        layer.ExpandDeclared(modlist.Context(ring)).ShouldBeEmpty();
+        layer.Problems.ShouldBeEmpty();
+    }
 }

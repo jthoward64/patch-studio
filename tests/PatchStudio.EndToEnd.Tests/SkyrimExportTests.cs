@@ -115,6 +115,29 @@ public sealed class SkyrimExportTests
         entry["remove"]!.AsArray().Select(n => n!.GetValue<string>()).ShouldBe([Key(game.Keyword("ArmorLight"))]);
     }
 
+    [Fact]
+    public void SlotsExportedToSkyPatcherReadBackAsTheSameSlotsOnceInstalled()
+    {
+        using var game = new SkyrimMo2(Keywords);
+        var plate = PlateCuirass(game);
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        session.Do([new AddManualEdit(new AddBipedSlot(plate.FormKey, 52)), new AddManualEdit(new RemoveBipedSlot(plate.FormKey, 32))]);
+        session.ChooseFormat(new EditType(nameof(AddBipedSlot), "Armor"), "skypatcher");
+        session.ChooseFormat(new EditType(nameof(RemoveBipedSlot), "Armor"), "skypatcher");
+        const string Path = "SKSE/Plugins/SkyPatcher/armor/Manual/Armory.esp.ini";
+
+        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
+        result.Problems.ShouldBeEmpty();
+        game.Tree.Lines($"out/{Path}").ShouldContain($"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:bipedSlotsToAdd=22:bipedSlotsToRemove=2");
+        game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
+        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+        var armor = installed.Records.Kinds.Single(k => k.Name == "Armor");
+
+        installed.EffectiveSlots(armor, installed.Records.Catalog(armor).Records)[plate.FormKey]!.ShouldBe([52]);
+    }
+
     private static void ChooseKidAndSkyPatcher(ProjectSession session)
     {
         session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "kid");

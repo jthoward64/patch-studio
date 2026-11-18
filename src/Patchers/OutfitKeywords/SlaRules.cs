@@ -14,6 +14,9 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <remarks>These name a garment's shape, so see-through cloth counts except where the keyword is about what shows.</remarks>
 internal static class SlaRules
 {
+    // the share of the waist a string's side strings cover, and a C-string's absent ones do not
+    private const double SideStrings = 0.02;
+
     private static readonly ClothFilter Any = new(ClothOpacity.Any);
 
     // back from the calf: a long cape hangs well behind it
@@ -34,12 +37,12 @@ internal static class SlaRules
         .. Both("SLA_ShowgirlSkirt", sex => [Covered("pelvis back", Rear, 0.8, Any), Open("genitals", Genitals(sex), 0.25, Any)]),
         .. Both("SLA_PelvicCurtain", sex => [Covered("genitals", Genitals(sex), 0.6, Any), OffSkin("genitals", Genitals(sex), 1.5, double.PositiveInfinity), Open("between thighs", BetweenThighs, 0.3, Any)]),
         .. EitherLeg("SLA_PantiesNormal", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any)]),
-        .. EitherLeg("SLA_ThongT", (sex, leg) => [.. Panty(sex, leg, Any), .. ThongBack(Any)]),
+        .. Thong(Any).SelectMany(back => EitherLeg("SLA_ThongT", (sex, leg) => [.. Panty(sex, leg, Any), .. back])),
         // full behind, cut high at the sides
         .. EitherLeg("SLA_ThongLowleg", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any), Open("left hip", LeftHip, 0.2, Any), Open("right hip", RightHip, 0.2, Any)]),
         // a string behind and at the hips, or none at all
-        .. EitherLeg("SLA_ThongGstring", (sex, leg) => [.. Panty(sex, leg, Any), .. StringBack(Any), Covered("left hip", LeftHip, 0.1, Any)]),
-        .. EitherLeg("SLA_ThongCString", (sex, leg) => [.. Panty(sex, leg, Any), .. StringBack(Any), Open("left hip", LeftHip, 0.1, Any), Open("right hip", RightHip, 0.1, Any)]),
+        .. EitherLeg("SLA_ThongGstring", (sex, leg) => [.. Panty(sex, leg, Any), .. StringBack(Any), Covered("waist", WaistRing, SideStrings, Any)]),
+        .. EitherLeg("SLA_ThongCString", (sex, leg) => [.. Panty(sex, leg, Any), .. StringBack(Any), Open("waist", WaistRing, Math.BitDecrement(SideStrings), Any)]),
         .. Both("SLA_PastiesCrotch", sex => [Covered("genitals", Genitals(sex), 0.6, Any), Open("between thighs", BetweenThighs, 0.1, Any), Open("rear", RearDense, 0.05, Any), Open("body", Body, 0.03, Any)]),
         // opaque and close round the lower leg, or see-through as stockings are
         // nothing under the foot, as a boot has

@@ -89,7 +89,7 @@ internal static class CoverageRules
         Female("sakr_kwd_braTagSheer", [.. Bra(0.05, 1, Worn), SeeThrough("breasts", BreastSkin, Sheer, 1)]),
         // the crotch covered and not the thighs or belly; then how much of the buttocks, or of a strip across them
         .. EitherLeg("sakr_kwd_pantyNormal", (sex, leg) => [.. Panty(sex, leg, Worn), FullBack(Worn)]),
-        .. EitherLeg("sakr_kwd_pantyThong", (sex, leg) => [.. Panty(sex, leg, Worn), .. ThongBack(Worn)]),
+        .. Thong(Worn).SelectMany(back => EitherLeg("sakr_kwd_pantyThong", (sex, leg) => [.. Panty(sex, leg, Worn), .. back])),
         .. EitherLeg("sakr_kwd_pantyGString", (sex, leg) => [.. Panty(sex, leg, Worn), .. StringBack(Worn)]),
         .. EitherLeg("sakr_kwd_pantyTagSheer", (sex, leg) => [.. Panty(sex, leg, Worn), SeeThrough("crotch", Genitals(sex), Sheer, 1)]),
         // knee-high, boots included as SAKR's own example has it, with nothing between the thighs as pantyhose, which are pants, have

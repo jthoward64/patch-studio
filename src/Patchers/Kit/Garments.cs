@@ -63,14 +63,35 @@ public static class Garments
     public static CoverageTerm[] Panty(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
         [Covered("crotch", Genitals(sex), 0.8, cloth), Open($"{leg.Name} high thigh", leg.AroundThigh(0.1f), 0.3, cloth), Open("belly", BellyFront, 0.2, cloth), Open("body", Body, UnderwearBody, cloth)];
 
+    // the share of the buttocks a panty's back covers that a thong's does not
+    private const double FullBackButtocks = 0.35;
+
+    // the share of the cleft a thong's strip covers that a string's does not
+    private const double StripCleft = 0.2;
+
     /// <summary>A panty covering the buttocks.</summary>
-    public static CoverageTerm FullBack(ClothFilter? cloth = null) => Covered("buttocks", ButtSkin, 0.4, cloth);
+    public static CoverageTerm FullBack(ClothFilter? cloth = null) => Covered("buttocks", ButtSkin, FullBackButtocks, cloth);
 
-    /// <summary>A strip across the buttocks.</summary>
-    public static CoverageTerm[] ThongBack(ClothFilter? cloth = null) => [Open("buttocks", ButtSkin, 0.35, cloth), Within(new CoverageShare("rear", RearDense, cloth), 0.12, 0.5)];
+    // the share of the pelvis's front a thong covers decently and a string barely
+    private const double DecentFront = 0.5;
 
-    /// <summary>A string, or nothing, across the buttocks.</summary>
-    public static CoverageTerm[] StringBack(ClothFilter? cloth = null) => [Open("buttocks", ButtSkin, 0.35, cloth), Open("rear", RearDense, 0.12, cloth)];
+    /// <summary>A strip down the cleft between the buttocks, little of them else.</summary>
+    public static CoverageTerm[] ThongBack(ClothFilter? cloth = null) =>
+        [Open("buttocks", ButtSkin, Math.BitDecrement(FullBackButtocks), cloth), Covered("cleft", ButtCleft, StripCleft, cloth)];
+
+    /// <summary>
+    /// A thong: little of the buttocks, and either a strip down the cleft or, where the strip is too thin to see, the front
+    /// decently covered, as a string's is not. Each is suggested on its own.
+    /// </summary>
+    public static IReadOnlyList<CoverageTerm[]> Thong(ClothFilter? cloth = null) =>
+    [
+        ThongBack(cloth),
+        [Open("buttocks", ButtSkin, Math.BitDecrement(FullBackButtocks), cloth), Open("cleft", ButtCleft, Math.BitDecrement(StripCleft), cloth), Covered("front", PelvisFrontSkin, DecentFront, cloth)],
+    ];
+
+    /// <summary>A string, or nothing, behind, and barely the crotch in front: the cleft and the pelvis's front mostly bare.</summary>
+    public static CoverageTerm[] StringBack(ClothFilter? cloth = null) =>
+        [Open("buttocks", ButtSkin, 0.12, cloth), Open("cleft", ButtCleft, Math.BitDecrement(StripCleft), cloth), Open("front", PelvisFrontSkin, Math.BitDecrement(DecentFront), cloth)];
 
     /// <summary>Cloth hugging the low thigh and calf, with nothing between the thighs as pants and pantyhose have.</summary>
     public static CoverageTerm[] Stockings(Leg leg) =>

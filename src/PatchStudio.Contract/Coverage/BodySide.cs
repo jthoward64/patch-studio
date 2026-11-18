@@ -14,4 +14,7 @@ public enum BodySide
 
     /// <summary>The body's right.</summary>
     Right,
+
+    /// <summary>Near the body's middle: within a quarter of the part's half-width of it.</summary>
+    Middle,
 }

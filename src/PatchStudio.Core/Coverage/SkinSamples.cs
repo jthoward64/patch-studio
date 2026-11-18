@@ -84,8 +84,15 @@ public sealed class SkinSamples
         {
             (part, facing) = part == BodyPart.Butt ? (BodyPart.Pelvis, facing & SkinFacing.Back) : (BodyPart.Pelvis, facing & (SkinFacing.Down | SkinFacing.In));
         }
-        return _samples.Where(s => (part is null || s.Part == part) && (facing & s.Facing) != 0
-            && (area.Side == BodySide.Both || s.Side == area.Side) && s.Height >= area.From && s.Height <= area.To);
+        var inPart = _samples.Where(s => (part is null || s.Part == part) && (facing & s.Facing) != 0 && s.Height >= area.From && s.Height <= area.To);
+        if (area.Side != BodySide.Middle)
+        {
+            return inPart.Where(s => area.Side == BodySide.Both || s.Side == area.Side);
+        }
+        // the part's half-width, all of its skin counted, as most of a part's points lie well clear of its middle
+        var widths = _samples.Where(s => part is null || s.Part == part).Select(s => MathF.Abs(s.Point.X)).Order().ToList();
+        var middle = widths.Count == 0 ? 0 : widths[widths.Count * 95 / 100] / 4;
+        return inPart.Where(s => MathF.Abs(s.Point.X) <= middle);
     }
 
     private static IEnumerable<(Vector3 Centre, Vector3 Normal, float Area, BodyPart? Part)> Triangles(MeshPart shape)

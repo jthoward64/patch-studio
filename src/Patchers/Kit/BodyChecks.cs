@@ -24,6 +24,15 @@ public static class BodyChecks
     /// <summary>Straight out from the belly's skin, front, sides and back.</summary>
     public static CoverageCheck BellySkin { get; } = Skin(new SkinArea(BodyPart.Belly));
 
+    /// <summary>Straight out from the buttocks' skin along the cleft between them, where a thong's strip lies.</summary>
+    public static CoverageCheck ButtCleft { get; } = Skin(new SkinArea(BodyPart.Butt, SkinFacing.Back | SkinFacing.In, BodySide.Middle));
+
+    /// <summary>Round the top of the pelvis, front, sides and back: where a string's side strings run.</summary>
+    public static CoverageCheck WaistRing { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front | SkinFacing.Back | SkinFacing.Out, To: 0.3f));
+
+    /// <summary>Straight out from the pelvis's front: a panty's front.</summary>
+    public static CoverageCheck PelvisFrontSkin { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front));
+
     /// <summary>Straight out from the buttocks' skin.</summary>
     public static CoverageCheck ButtSkin { get; } = Skin(new SkinArea(BodyPart.Butt));
 

@@ -60,6 +60,9 @@ public sealed class FlmCollectionTests
         Added(lists[4]).ShouldBeEmpty();
         Added(lists[5]).ShouldBe([onlyB.FormKey]);
         layer.Expand(modlist.Context(lists[5])).Single().Source.ShouldBe(new RuleSource("A_FLM.ini", 12));
+        records.Reported.ShouldNotBeEmpty();
+        records.Reported[0].ShouldNotBeNull().What.ShouldBe("Working out FormList Manipulator collections");
+        records.Reported[^1].ShouldBeNull();
 
         records.Edits[bare.FormKey] = [new Edit(bare.FormKey, new AddKeyword(new RuntimeKeyword("KidMade")))];
         Added(lists[5]).ShouldBe([onlyB.FormKey]);
@@ -98,7 +101,17 @@ public sealed class FlmCollectionTests
 
         public long Version { get; set; }
 
-        public IEnumerable<IRecordContext> All(string recordType) =>
-            records.Where(r => r.GetType().Name == recordType).Select(r => EffectiveContext.Of(modlist.Context(r), Edits.GetValueOrDefault(r.FormKey, []), modlist));
+        public List<RuntimeWork?> Reported { get; } = [];
+
+        public IProgress<RuntimeWork?> Progress => new Told(Reported);
+
+        public IReadOnlyList<IRecordContext> All(string recordType) =>
+            [.. records.Where(r => r.GetType().Name == recordType).Select(r => EffectiveContext.Of(modlist.Context(r), Edits.GetValueOrDefault(r.FormKey, []), modlist))];
+
+        // reports at once, on the reporting thread
+        private sealed class Told(List<RuntimeWork?> reported) : IProgress<RuntimeWork?>
+        {
+            public void Report(RuntimeWork? value) => reported.Add(value);
+        }
     }
 }

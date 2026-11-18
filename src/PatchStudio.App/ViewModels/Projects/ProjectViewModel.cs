@@ -39,6 +39,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private Project _saved;
     private bool _disposed;
     private readonly Subject<Unit> _changed = new();
+    private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
+    private readonly BehaviorSubject<bool> _changing = new(false);
     private readonly TraitsTab? _traits;
     private readonly ObservableCollection<TraitsTab> _kept = [];
     private readonly ConcurrentDictionary<(string Path, int Size), Task<DdsImage?>> _thumbnails = [];
@@ -84,10 +86,22 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                     Opening = stage;
                 }
             });
-            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options));
+            var working = new Progress<RuntimeWork?>(w =>
+            {
+                if (!_disposed)
+                {
+                    _runtimeWork.OnNext(w is null ? null : new BusyWork(w.What, w.Done));
+                }
+            });
+            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options, working));
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(ReadAsync, SameMeshesAsync, OutfitsAsync, SlotsAsync, BipedSlotNames.For(game), BipedSlotGroups.For(game), RacesAsync, StacksAsync, step => Act.Execute(step).Subscribe());
             Inspector = new InspectorViewModel(InspectAsync);
+            // runtime frameworks' work first, then a change being applied, then the record list reading its records
+            Busy = new BusyOverlay(Observable.CombineLatest(
+                _runtimeWork, _changing, Records.WhenAnyValue(r => r.Status),
+                (runtime, changing, reading) => runtime ?? (changing ? new BusyWork(Strings.UpdatingProject, null) : reading is null ? null : new BusyWork(reading, null))));
+            _subscriptions.Add(Busy);
             var icons = new IconFiles(MovieAsync, SvgAsync);
             Previews = new PreviewsViewModel(PreviewAsync, icons);
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
@@ -274,6 +288,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <summary>The selected record's fields; null when the modlist cannot be read.</summary>
     public InspectorViewModel? Inspector { get; }
 
+    /// <summary>Work the window is shaded for; null without a modlist.</summary>
+    public BusyOverlay? Busy { get; }
+
     /// <summary>How mods show the selected record; null when the modlist cannot be read.</summary>
     public PreviewsViewModel? Previews { get; }
 
@@ -306,6 +323,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         _disposed = true;
         _subscriptions.Dispose();
         _changed.Dispose();
+        _runtimeWork.Dispose();
+        _changing.Dispose();
         _traits?.Dispose();
         foreach (var tab in _kept)
         {
@@ -347,7 +366,19 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         }
         var session = Session!;
         var created = Created(session);
-        var replay = await Task.Run(() => change(session)).ConfigureAwait(true);
+        ReplayResult replay;
+        _changing.OnNext(true);
+        try
+        {
+            replay = await Task.Run(() => change(session)).ConfigureAwait(true);
+        }
+        finally
+        {
+            if (!_disposed)
+            {
+                _changing.OnNext(false);
+            }
+        }
         if (_disposed)
         {
             return;

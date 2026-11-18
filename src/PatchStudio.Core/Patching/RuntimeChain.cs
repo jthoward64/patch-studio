@@ -23,19 +23,21 @@ public sealed class RuntimeChain
     /// <param name="modlist">Resolves keywords named by editor ID.</param>
     /// <param name="modOf">The mod that installs a data file, null for none.</param>
     /// <param name="recordsOf">Every record of a type as the load order leaves it, for layers that read across records.</param>
+    /// <param name="working">Told the work a layer reading across records does; null to tell nothing.</param>
     /// <param name="edits">Every record's Edits the game has from plugins before any layer runs, such as the project's; a new lookup when
     /// any of them changes, which is how a layer reading across records is run again.</param>
     public RuntimeChain(
         IReadOnlyList<IRuntimeLayer> layers, IModlistContext modlist, Func<string, string?> modOf, Func<string, IReadOnlyList<IRecordContext>> recordsOf,
-        Func<ILookup<FormKey, Edit>> edits)
+        Func<ILookup<FormKey, Edit>> edits, IProgress<RuntimeWork?>? working = null)
     {
         (Layers, _modlist, _modOf, _edits) = (layers, modlist, modOf, edits);
+        var progress = working ?? new Progress<RuntimeWork?>();
         _firstReader = layers.Select((l, i) => l.Info.Reads is { Count: > 0 } ? i : (int?)null).FirstOrDefault(i => i is not null) ?? layers.Count;
         for (var i = 0; i < layers.Count; i++)
         {
             if (layers[i].Info.Reads is { Count: > 0 } reads)
             {
-                layers[i].Connect(new Earlier(this, i, reads, recordsOf));
+                layers[i].Connect(new Earlier(this, i, reads, recordsOf, progress));
             }
         }
     }
@@ -138,13 +140,28 @@ public sealed class RuntimeChain
     }
 
     // the records a layer reads, run through the layers before it only
-    private sealed class Earlier(RuntimeChain chain, int layer, IReadOnlySet<string> reads, Func<string, IReadOnlyList<IRecordContext>> recordsOf) : IRuntimeRecords
+    private sealed class Earlier(
+        RuntimeChain chain, int layer, IReadOnlySet<string> reads, Func<string, IReadOnlyList<IRecordContext>> recordsOf, IProgress<RuntimeWork?> progress) : IRuntimeRecords
     {
+        public IProgress<RuntimeWork?> Progress => progress;
+
         public long Version => chain.Version;
 
-        public IEnumerable<IRecordContext> All(string recordType) =>
+        public IReadOnlyList<IRecordContext> All(string recordType) =>
             reads.Contains(recordType)
-                ? recordsOf(recordType).Select(r => chain.Handed(r, layer))
+                ? new Handing(chain, layer, recordsOf(recordType))
                 : throw new ArgumentException($"The layer does not name {recordType} among the types it reads", nameof(recordType));
+    }
+
+    // runs each record through the layers before as it is read
+    private sealed class Handing(RuntimeChain chain, int layer, IReadOnlyList<IRecordContext> records) : IReadOnlyList<IRecordContext>
+    {
+        public int Count => records.Count;
+
+        public IRecordContext this[int index] => chain.Handed(records[index], layer);
+
+        public IEnumerator<IRecordContext> GetEnumerator() => records.Select(r => (IRecordContext)chain.Handed(r, layer)).GetEnumerator();
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }

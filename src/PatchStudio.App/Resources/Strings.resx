@@ -162,6 +162,9 @@
   <data name="Reading" xml:space="preserve">
     <value>Reading {0}…</value>
   </data>
+  <data name="UpdatingProject" xml:space="preserve">
+    <value>Updating the project…</value>
+  </data>
   <data name="UnreadablePlugins" xml:space="preserve">
     <value>{0} plugins could not be read, so their records are missing.</value>
   </data>

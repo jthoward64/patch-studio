@@ -45,11 +45,14 @@ public sealed class ProjectSession
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="progress">Told each step as it starts.</param>
     /// <param name="options">Whether there is coverage and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
-    public static ProjectSession Open(DataSource source, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null)
+    /// <param name="working">Told the work runtime layers do over many records, then null once done.</param>
+    public static ProjectSession Open(
+        DataSource source, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null,
+        IProgress<RuntimeWork?>? working = null)
     {
         // Mutagen's first mod of a game takes a second to set up, which needs nothing from the data
         _ = Task.Run(() => RecordKinds.For(source.Release));
-        return new ProjectSession(GameData.Load(source, progress), project, patchers, progress, options);
+        return new ProjectSession(GameData.Load(source, progress), project, patchers, progress, options, working);
     }
 
     /// <param name="data">The modlist's data.</param>
@@ -57,7 +60,10 @@ public sealed class ProjectSession
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="progress">Told each step as it starts.</param>
     /// <param name="options">Whether there is coverage and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
-    public ProjectSession(GameData data, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null)
+    /// <param name="working">Told the work runtime layers do over many records, then null once done.</param>
+    public ProjectSession(
+        GameData data, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null,
+        IProgress<RuntimeWork?>? working = null)
     {
         options ??= SessionOptions.Default;
         progress?.Report(OpenStage.ReadingRecordTypes);
@@ -81,7 +87,7 @@ public sealed class ProjectSession
         _patchers = [.. patchers];
         progress?.Report(OpenStage.OpeningPatchers);
         Patchers = PatcherSessions.Open(_patchers, Modlist, options.QuietPatchers);
-        _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf, RecordsOf, () => _editsOn);
+        _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf, RecordsOf, () => _editsOn, working);
         var addons = Kind("ArmorAddon");
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open);
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];

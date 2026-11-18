@@ -12,14 +12,23 @@ namespace PatchStudio.Contract;
 /// <param name="Reads">Record types, as <see cref="IRecordContext.RecordType"/> names them, whose every record it reads to expand any one record.</param>
 public sealed record RuntimeLayerInfo(string Name, IReadOnlySet<Type> Changes, RuntimeStage Stage, string? Description = null, IReadOnlySet<string>? Reads = null);
 
+/// <summary>Work a runtime layer is doing that the user may wait on.</summary>
+/// <param name="What">What it works out, such as <c>FormList Manipulator collections</c>.</param>
+/// <param name="Done">How much is done, from 0 to 1.</param>
+public sealed record RuntimeWork(string What, double Done);
+
 /// <summary>Every record of a type as the project's Edits and the layers before one leave it.</summary>
 public interface IRuntimeRecords
 {
+    /// <summary>Where the layer tells work it is doing over the records, then null once done.</summary>
+    IProgress<RuntimeWork?> Progress { get; }
+
     /// <summary>Changes whenever any record's Edits before the layers change, so what was read from <see cref="All"/> may differ.</summary>
     long Version { get; }
 
     /// <param name="recordType">A type the layer names in <see cref="RuntimeLayerInfo.Reads"/>.</param>
-    IEnumerable<IRecordContext> All(string recordType);
+    /// <returns>The records, each handed as it is read from the list.</returns>
+    IReadOnlyList<IRecordContext> All(string recordType);
 }
 
 /// <summary>What a runtime framework does to records from the rule files installed, as Edits.</summary>

@@ -11,6 +11,9 @@ namespace PatchStudio.Patchers.Flm;
 /// <param name="collections">The collections.</param>
 internal sealed class FlmMembership(FlmCollections collections)
 {
+    private const string Work = "Working out FormList Manipulator collections";
+    private const int ReportEvery = 2000;
+
     private Dictionary<IRecordContext, int[]> _matched = [with(ReferenceEqualityComparer.Instance)];
 
     /// <summary>Each stored collection's members among every record of the scanned types, in FLM's order.</summary>
@@ -20,17 +23,31 @@ internal sealed class FlmMembership(FlmCollections collections)
         var names = collections.Names;
         var members = names.Select(_ => new List<FormKey>()).ToArray();
         Dictionary<IRecordContext, int[]> matched = [with(_matched.Count, ReferenceEqualityComparer.Instance)];
-        foreach (var record in collections.Scanned.SelectMany(records.All))
+        var lists = collections.Scanned.Select(records.All).ToList();
+        var total = Math.Max(1, lists.Sum(l => l.Count));
+        var read = 0;
+        try
         {
-            if (!matched.TryGetValue(record, out var hits) && !_matched.TryGetValue(record, out hits))
+            foreach (var record in lists.SelectMany(l => l))
             {
-                hits = collections.Match(record);
+                if (read++ % ReportEvery == 0)
+                {
+                    records.Progress.Report(new RuntimeWork(Work, (double)read / total));
+                }
+                if (!matched.TryGetValue(record, out var hits) && !_matched.TryGetValue(record, out hits))
+                {
+                    hits = collections.Match(record);
+                }
+                matched[record] = hits;
+                foreach (var hit in hits)
+                {
+                    members[hit].Add(record.FormKey);
+                }
             }
-            matched[record] = hits;
-            foreach (var hit in hits)
-            {
-                members[hit].Add(record.FormKey);
-            }
+        }
+        finally
+        {
+            records.Progress.Report(null);
         }
         _matched = matched;
         return names.Select((n, i) => (n, i)).ToDictionary(p => p.n, IReadOnlyList<FormKey> (p) => members[p.i], StringComparer.Ordinal);

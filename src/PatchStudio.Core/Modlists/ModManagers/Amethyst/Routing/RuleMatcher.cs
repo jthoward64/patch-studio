@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Text.RegularExpressions;
-
 namespace PatchStudio.Core.Modlists.ModManagers.Amethyst.Routing;
 
 /// <summary>Matches files against one rule (<c>custom_rules.py</c> <c>_match_single_rule</c>).</summary>
@@ -10,7 +8,7 @@ internal sealed class RuleMatcher(RoutingRule rule)
 {
     private readonly string[] _excluded = [.. rule.ExcludeExtensions];
     private readonly string[] _extensions = [.. rule.Extensions.Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(e => e.Length)];
-    private readonly Regex[] _filenames = [.. rule.Filenames.Select(FnMatch.Compile)];
+    private readonly FnMatch[] _filenames = [.. rule.Filenames.Select(FnMatch.Compile)];
     // a folder naming a path is found by its text followed by a slash; a single folder by a segment
     private readonly (string Folder, string? WithSlash)[] _folders = [.. rule.Folders.Select(f => (f, f.Contains('/', StringComparison.Ordinal) ? f + "/" : null))];
 

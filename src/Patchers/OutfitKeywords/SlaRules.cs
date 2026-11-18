@@ -34,7 +34,7 @@ internal static class SlaRules
         .. Both("SLA_ArmorPartBottom", sex => [Covered("crotch", Genitals(sex), 0.8, Any), Covered("rear", Rear, 0.8, Any)]),
         .. Both("SLA_HasSleeves", _ => [Covered("left upper arm", LeftUpperArm, 0.45, Any), Covered("right upper arm", RightUpperArm, 0.45, Any)]),
         .. Both("SLA_Brabikini", _ => Bra(0.3, 1, Any)),
-        .. Both("SLA_PastiesNipple", _ => [Within(new CoverageShare("breasts", BreastSkin, Any), 0.02, 0.15), Open("body", Body, 0.05, Any)]),
+        .. Both("SLA_PastiesNipple", _ => [Within(new CoverageShare("breasts", BreastSkin, Any), 0.02, 0.22), Open("body", Body, 0.05, Any)]),
         .. EitherLeg("SLA_PantsNormal", (sex, leg) => [.. Pants(sex, leg, Any), Within(leg.Hem(Any), 0.85, 1)]),
         .. EitherLeg("SLA_MicroHotpants", (sex, leg) => [.. Pants(sex, leg, Any), Within(leg.Hem(Any), 0, 0.1)]),
         .. EitherLeg("SLA_FullSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0.75, 1)]),

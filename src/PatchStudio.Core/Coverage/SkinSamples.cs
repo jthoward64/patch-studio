@@ -27,7 +27,7 @@ public sealed class SkinSamples
 
     /// <param name="skin">The naked body's skin shapes, placed.</param>
     /// <param name="count">About how many points to spread over them.</param>
-    public static SkinSamples Of(IReadOnlyList<MeshPart> skin, int count = 6000)
+    public static SkinSamples Of(IReadOnlyList<MeshPart> skin, int count = 30000)
     {
         var triangles = skin.Where(p => p.Indices.Length >= 3).SelectMany(Triangles).ToList();
         var total = triangles.Sum(t => t.Area);

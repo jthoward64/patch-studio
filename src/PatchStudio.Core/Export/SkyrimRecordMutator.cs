@@ -20,6 +20,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
         (IIngestibleGetter or IIngredientGetter or IBookGetter or IMiscItemGetter or ISoulGemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
         (ICellGetter, RecordField.WaterHeight) => true,
+        (IGlobalGetter, RecordField.GlobalValue) => true,
         (IPlacedObjectGetter or IPlacedNpcGetter, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => true,
         _ => false,
     };
@@ -118,6 +119,18 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
                 break;
             case (ICell cell, RecordField.WaterHeight):
                 cell.WaterHeight = (float)value;
+                break;
+            case (IGlobalFloat global, RecordField.GlobalValue):
+                global.Data = (float)value;
+                break;
+            case (IGlobalInt global, RecordField.GlobalValue):
+                global.Data = (int)Math.Round(value);
+                break;
+            case (IGlobalShort global, RecordField.GlobalValue):
+                global.Data = (short)Math.Round(value);
+                break;
+            case (IGlobalUnknown global, RecordField.GlobalValue):
+                global.Data = (float)value;
                 break;
             default:
                 throw new NotSupportedException($"{field} on {record.GetType().Name}");

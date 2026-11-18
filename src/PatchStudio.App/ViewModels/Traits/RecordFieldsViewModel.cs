@@ -46,6 +46,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
             Number(RecordField.CritDamageMult, Strings.EditCritDamageMult),
             Number(RecordField.BashDamage, Strings.EditBashDamage),
             Number(RecordField.WaterHeight, Strings.EditWaterHeight),
+            Number(RecordField.GlobalValue, Strings.EditGlobalValue),
         ];
         Links =
         [

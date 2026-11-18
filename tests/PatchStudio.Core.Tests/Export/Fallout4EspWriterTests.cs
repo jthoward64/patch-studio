@@ -142,4 +142,44 @@ public sealed class Fallout4EspWriterTests
         (cell.LightingTemplate.FormKey, cell.EncounterZone.FormKey, cell.Music.IsNull, cell.WaterHeight).ShouldBe((template.FormKey, zone.FormKey, true, 3f));
         cell.Flags.ShouldBe(Cell.Flag.IsInteriorCell | Cell.Flag.SunlightShadows);
     }
+
+    [Fact]
+    public void SetsGlobalsOfEachKindAndReadsThemBack()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var framework = new GlobalShort(master) { EditorID = "ECO_AmmoFramework_455Caliber", Data = 0 };
+        var rate = new GlobalFloat(master) { EditorID = "Rate", Data = 1.5f };
+        var count = new GlobalInt(master) { EditorID = "Count", Data = 2 };
+        foreach (var global in new Global[] { framework, rate, count })
+        {
+            master.Globals.Add(global);
+        }
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Base.esm"));
+        tree.File("plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kinds.Single(k => k.Name == "Keyword")));
+        Edit[] edits =
+        [
+            new Edit(framework.FormKey, new SetField(RecordField.GlobalValue, 1)),
+            new Edit(rate.FormKey, new SetField(RecordField.GlobalValue, 0.25)),
+            new Edit(count.FormKey, new SetField(RecordField.GlobalValue, 7)),
+        ];
+        var records = resolver.Resolve([framework.FormKey, rate.FormKey, count.FormKey], [])
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
+        var writer = new EspWriter(GameRelease.Fallout4, data.LoadOrder, GameLanguage.Of(data.Source), open: new Core.Modlists.Reading.PluginReader(data).Open);
+
+        records.Values.Select(r => r.Field(RecordField.GlobalValue)).ShouldBe([0, 1.5, 2], ignoreOrder: true);
+        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        plan.Unexpressed.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), "Globals", groupOf: null).Problems.ShouldBeEmpty();
+
+        using var patch = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Globals.esp"), Fallout4Release.Fallout4);
+        var written = patch.Globals.ToDictionary(g => g.FormKey);
+        ((IGlobalShortGetter)written[framework.FormKey]).Data.ShouldBe((short)1);
+        ((IGlobalFloatGetter)written[rate.FormKey]).Data.ShouldBe(0.25f);
+        ((IGlobalIntGetter)written[count.FormKey]).Data.ShouldBe(7);
+    }
 }

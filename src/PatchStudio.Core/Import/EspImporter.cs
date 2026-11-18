@@ -30,7 +30,7 @@ public static class EspImporter
         var overrides = new List<(RecordKind Kind, IMajorRecordGetter After, ModKey Before)>();
         foreach (var kind in records.Kinds)
         {
-            var mine = mod.EnumerateMajorRecords(kind.Getter).Select(r => r.DeepCopy()).ToList();
+            var mine = kind.In(mod).Select(r => r.DeepCopy()).ToList();
             if (mine.Count == 0)
             {
                 continue;
@@ -57,7 +57,7 @@ public static class EspImporter
             foreach (var kindGroup in group.GroupBy(o => o.Kind))
             {
                 var wanted = kindGroup.ToDictionary(o => o.After.FormKey, o => o.After);
-                foreach (var before in earlier.EnumerateMajorRecords(kindGroup.Key.Getter).Where(r => wanted.ContainsKey(r.FormKey)))
+                foreach (var before in kindGroup.Key.In(earlier).Where(r => wanted.ContainsKey(r.FormKey)))
                 {
                     var edits = RecordDiff.Of(before, wanted[before.FormKey], fields, out var notCovered);
                     actions.AddRange(edits.Select(e => new AddRule(e)));

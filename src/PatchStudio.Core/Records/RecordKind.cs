@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins.Aspects;
+using Mutagen.Bethesda.Plugins.Records;
 
 namespace PatchStudio.Core.Records;
 
@@ -9,8 +10,14 @@ namespace PatchStudio.Core.Records;
 /// <param name="Getter">Mutagen's getter interface for it.</param>
 /// <param name="Name">Its name, such as <c>Armor</c>.</param>
 /// <param name="Signature">Its four-letter record signature, such as <c>ARMO</c>, when it has its own group.</param>
-public sealed record RecordKind(Type Getter, string Name, string? Signature)
+/// <param name="Group">The getter of the abstract type whose group it shares with other types, such as globals or object mods; null when its group is its own.</param>
+public sealed record RecordKind(Type Getter, string Name, string? Signature, Type? Group = null)
 {
+    /// <summary>The plugin's records of this type.</summary>
+    /// <remarks>Mutagen casts every record of a shared group to the type asked for, so a shared group is read by its own type and filtered.</remarks>
+    public IEnumerable<IMajorRecordGetter> In(IModGetter mod) =>
+        Group is { } group ? mod.EnumerateMajorRecords(group).Where(Getter.IsInstanceOfType) : mod.EnumerateMajorRecords(Getter);
+
     /// <summary>Its records can carry a name.</summary>
     public bool Named => Getter.IsAssignableTo(typeof(INamedGetter));
 

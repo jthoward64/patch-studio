@@ -53,7 +53,7 @@ public sealed class RecordStore
                     return;
                 }
                 using var mod = _reader.Open(group.Key);
-                foreach (var record in mod.EnumerateMajorRecords(kind.Getter).Where(r => keys.Contains(r.FormKey)))
+                foreach (var record in kind.In(mod).Where(r => keys.Contains(r.FormKey)))
                 {
                     try
                     {

@@ -65,6 +65,6 @@ public sealed class RecordCatalog
     private static List<RecordSummary> ReadPlugin(PluginReader reader, IRecordReader records, ModKey plugin, RecordKind kind)
     {
         using var mod = reader.Open(plugin);
-        return [.. mod.EnumerateMajorRecords(kind.Getter).Select(r => new RecordSummary(r.FormKey, r.EditorID, (r as INamedGetter)?.Name, [plugin], records.Type(r)))];
+        return [.. kind.In(mod).Select(r => new RecordSummary(r.FormKey, r.EditorID, (r as INamedGetter)?.Name, [plugin], records.Type(r)))];
     }
 }

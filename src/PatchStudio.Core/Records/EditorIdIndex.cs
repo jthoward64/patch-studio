@@ -50,6 +50,6 @@ public sealed class EditorIdIndex(GameData data, IReadOnlyList<RecordKind> kinds
     private static List<(FormKey, string?)> ReadPlugin(PluginReader reader, ModKey plugin, IReadOnlyList<RecordKind> kinds)
     {
         using var mod = reader.Open(plugin);
-        return [.. kinds.SelectMany(k => mod.EnumerateMajorRecords(k.Getter)).Select(r => (r.FormKey, r.EditorID))];
+        return [.. kinds.SelectMany(k => k.In(mod)).Select(r => (r.FormKey, r.EditorID))];
     }
 }

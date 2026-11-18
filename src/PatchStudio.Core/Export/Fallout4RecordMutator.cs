@@ -21,6 +21,8 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
         (IIngestibleGetter or IBookGetter or IMiscItemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
         (ICellGetter, RecordField.WaterHeight) => true,
+        // Mutagen cannot read back a boolean global it writes
+        (IGlobalFloatGetter or IGlobalIntGetter or IGlobalShortGetter, RecordField.GlobalValue) => true,
         (IPlacedObjectGetter or IPlacedNpcGetter, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => true,
         _ => false,
     };
@@ -110,6 +112,16 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
             case (ICell cell, RecordField.WaterHeight):
                 cell.WaterHeight = (float)value;
                 break;
+            case (IGlobalFloat global, RecordField.GlobalValue):
+                global.Data = (float)value;
+                break;
+            case (IGlobalInt global, RecordField.GlobalValue):
+                global.Data = (int)Math.Round(value);
+                break;
+            case (IGlobalShort global, RecordField.GlobalValue):
+                global.Data = (short)Math.Round(value);
+                break;
+
             default:
                 throw new NotSupportedException($"{field} on {record.GetType().Name}");
         }

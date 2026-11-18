@@ -21,13 +21,26 @@ public static class RecordKinds
     {
         var placed = Placed(release.ToCategory());
         var empty = ModFactory.Activator(ModKey.FromFileName("Empty.esp"), release);
+        var registered = MajorRecordTypeEnumerator.GetMajorRecordTypesFor(release.ToCategory()).ToList();
+        var getters = registered.ToDictionary(t => t.ClassType, t => t.GetterType);
         return
         [
-            .. MajorRecordTypeEnumerator.GetMajorRecordTypesFor(release.ToCategory())
+            .. registered
                 .Where(t => !t.ClassType.IsAbstract && !placed.Any(p => t.GetterType.IsAssignableTo(p)) && Listable(empty, t.GetterType))
-                .Select(t => new RecordKind(t.GetterType, t.ClassType.Name, Signature(t.ClassType)))
+                .Select(t => new RecordKind(t.GetterType, t.ClassType.Name, Signature(t.ClassType), Group(getters, t.ClassType)))
                 .OrderBy(k => k.Name, StringComparer.Ordinal),
         ];
+    }
+
+    // the topmost abstract type below the game's own major record, as globals' and object mods' groups hold several types
+    private static Type? Group(Dictionary<Type, Type> getters, Type recordClass)
+    {
+        var top = recordClass;
+        while (top.BaseType is { IsAbstract: true } parent && parent.BaseType != typeof(MajorRecord))
+        {
+            top = parent;
+        }
+        return top == recordClass ? null : getters[top];
     }
 
     // placed objects and actors in cells: far more numerous than anything else

@@ -50,7 +50,7 @@ public sealed class KeywordUsage(RecordResolver records)
         {
             var keys = group.Select(r => r.FormKey).ToHashSet();
             using var mod = _reader.Open(group.Key);
-            foreach (var record in mod.EnumerateMajorRecords(kind.Getter).Where(r => keys.Contains(r.FormKey)))
+            foreach (var record in kind.In(mod).Where(r => keys.Contains(r.FormKey)))
             {
                 read(record);
             }

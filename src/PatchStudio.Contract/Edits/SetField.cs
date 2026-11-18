@@ -51,6 +51,9 @@ public enum RecordField
     /// <summary>An interior cell's water height, or an exterior one's own in place of its worldspace's.</summary>
     WaterHeight,
 
+    /// <summary>A global variable's value; a whole number for a short or long one.</summary>
+    GlobalValue,
+
     /// <summary>An NPC's level; none for one whose level follows the player's.</summary>
     Level,
 

@@ -1119,4 +1119,7 @@
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>Edit</value>
   </data>
+  <data name="EditGlobalValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
 </root>

@@ -23,8 +23,8 @@ internal static class RecordReaders
 
     public static IRecordReader For(GameRelease release) => release.ToCategory() switch
     {
-        GameCategory.Skyrim => new SkyrimRecordReader(),
-        GameCategory.Fallout4 => new Fallout4RecordReader(),
+        GameCategory.Skyrim => Skyrim,
+        GameCategory.Fallout4 => Fallout4,
         var other => throw new NotSupportedException($"Unsupported game: {other}"),
     };
 }

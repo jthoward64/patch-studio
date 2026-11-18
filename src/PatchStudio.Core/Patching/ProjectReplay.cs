@@ -165,7 +165,7 @@ public static class ProjectReplay
         }
         var origin = new ManualOrigin(rule);
         var matches = rule.Filter.Compile(modlist!);
-        return [.. candidates.Where(c => matches(c as EffectiveContext ?? new EffectiveContext(c, modlist!)) == true)
+        return [.. candidates.Where(c => matches(EffectiveContext.From(c, modlist!)) == true)
             .SelectMany(c => rule.Changes.Select(change => new AppliedEdit(new Edit(c.FormKey, change), origin)))];
     }
 

@@ -29,37 +29,37 @@ public interface IRecordContext
     IReadOnlySet<FormKey> Keywords { get; }
 
     /// <summary>The biped slots it takes, by number from 30; null for a record without them.</summary>
-    IReadOnlySet<int>? BipedSlots => null;
+    IReadOnlySet<int>? BipedSlots { get; }
 
     /// <summary>A numeric field's value; null for a record without it.</summary>
-    double? Field(RecordField field) => null;
+    double? Field(RecordField field);
 
     /// <summary>The form a field holds; null for a record without the field or with it empty.</summary>
-    FormKey? Link(RecordLink link) => null;
+    FormKey? Link(RecordLink link);
 
     /// <summary>Whether a flag is on; null for a record without it.</summary>
-    bool? Flag(RecordFlagKind flag) => null;
+    bool? Flag(RecordFlagKind flag);
 
     /// <summary>The attach parent slots a Fallout 4 weapon, armor or object mod offers; null for a record without them.</summary>
-    IReadOnlySet<FormKey>? AttachParentSlots => null;
+    IReadOnlySet<FormKey>? AttachParentSlots { get; }
 
     /// <summary>A Fallout 4 object mod's properties, in order, except those adding keywords, which are its <see cref="Keywords"/>; null for other records.</summary>
-    IReadOnlyList<ObjectModProperty>? ObjectModProperties => null;
+    IReadOnlyList<ObjectModProperty>? ObjectModProperties { get; }
 
     /// <summary>The record's conditions, such as a Fallout 4 recipe's; null where the host does not read them.</summary>
-    IReadOnlyList<RecordCondition>? Conditions => null;
+    IReadOnlyList<RecordCondition>? Conditions { get; }
 
     /// <summary>The forms a list of the record holds; null for a record without the list.</summary>
-    IReadOnlySet<FormKey>? Entries(RecordList list) => null;
+    IReadOnlySet<FormKey>? Entries(RecordList list);
 
     /// <summary>
     /// The keywords of the costliest effect the record carries: its own for a magic item, its enchantment's for an armor or weapon, its
     /// taught spell's for a book; empty when it carries none; null where the host cannot tell.
     /// </summary>
-    IReadOnlySet<FormKey>? EffectKeywords => null;
+    IReadOnlySet<FormKey>? EffectKeywords { get; }
 
     /// <summary>A fact about the record only its game's record shape holds; null for a record without it.</summary>
-    string? Trait(RecordTrait trait) => null;
+    string? Trait(RecordTrait trait);
 
     /// <summary>The winning record itself, for fields this view does not lift out.</summary>
     IMajorRecordGetter Record { get; }

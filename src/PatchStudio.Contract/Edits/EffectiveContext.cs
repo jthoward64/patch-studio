@@ -16,6 +16,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     // a lazily read text the record lacks
     private static readonly string Absent = new('\0', 1);
 
+    /// <summary>The record as given when it already is an effective one, else a new one over it.</summary>
+    public static EffectiveContext From(IRecordContext record, IModlistContext modlist) => record as EffectiveContext ?? new(record, modlist);
+
     private readonly RecordEdits _edits = new(record);
     private readonly HashSet<FormKey> _keywords = Presized(record.Keywords);
 

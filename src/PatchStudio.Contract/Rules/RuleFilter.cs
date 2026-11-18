@@ -18,7 +18,7 @@ public closed record RuleFilter
     /// <param name="modlist">Resolves keywords' editor IDs.</param>
     /// <remarks>Compiles the filter each time; a layer matching many records compiles it once through <see cref="Compile"/>.</remarks>
     public bool? Matches(IRecordContext record, IModlistContext modlist) =>
-        Compile(modlist)(record as EffectiveContext ?? new EffectiveContext(record, modlist));
+        Compile(modlist)(EffectiveContext.From(record, modlist));
 
     /// <summary>The filter as a function of the record, its names resolved in the modlist once.</summary>
     public abstract RecordMatch Compile(IModlistContext modlist);

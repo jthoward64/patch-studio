@@ -58,6 +58,34 @@ public sealed class SkyPatcherWriterTests
     }
 
     [Fact]
+    public void WritesALocationsKeywordsAndNameAsSkyPatcherReadsThemBack()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var house = master.Keywords.AddNew("LocTypeHouse");
+        var playerHouse = master.Keywords.AddNew("LocTypePlayerHouse");
+        var home = master.Locations.AddNew("RiverwoodHome");
+        home.Name = "Riverwood Home";
+        home.Keywords = [house.ToLink()];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableLocationPatching=1\n";
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var records = new Dictionary<FormKey, IRecordContext> { [home.FormKey] = modlist.Context(home) };
+        Change[] changes = [new AddKeyword(new KeywordForm(playerHouse.FormKey)), new RemoveKeyword(new KeywordForm(house.FormKey)), new SetName("Lakeview Cottage")];
+        Edit[] edits = [.. changes.Select(c => new Edit(home.FormKey, c))];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Homes", "Homes", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = "SKSE/Plugins/SkyPatcher/location/Homes/Skyrim.esm.ini";
+        output.Lines(File).Skip(1).ShouldBe(
+            [$"filterByLocations=Skyrim.esm|{home.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{playerHouse.FormKey.ID:X}:keywordsToRemove=Skyrim.esm|{house.FormKey.ID:X}:fullName=~Lakeview Cottage~"]);
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.ExpandDeclared(modlist.Context(home)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
+    }
+
+    [Fact]
     public void WritesTheSlotsAnArmorGainsAndLoses()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);

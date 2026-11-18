@@ -49,6 +49,34 @@ public sealed class SakrCoverageTests
         bikini.ShouldNotContain(t => t.StartsWith("sakr:sakr_kwd_top", StringComparison.Ordinal));
     }
 
+    public static TheoryData<string> NotWornByPeople { get; } = ["unplayable race", "power armor", "eyes slot"];
+
+    [Theory]
+    [MemberData(nameof(NotWornByPeople))]
+    public void ArmorsNotWornByPeopleAreNotMeasured(string why)
+    {
+        using var tree = new TempTree();
+        var options = why switch
+        {
+            "unplayable race" => new Fallout4WearerOptions(Playable: false),
+            "power armor" => new Fallout4WearerOptions(Alter: (armor, keyword) => armor.Keywords = [new FormLink<IKeywordGetter>(keyword("ArmorTypePower"))]),
+            _ => new Fallout4WearerOptions(Alter: (armor, _) => armor.BipedBodyTemplate!.FirstPersonFlags = BipedObjectFlag.Eyes),
+        };
+        var (session, armors) = Fallout4Wearers.Open(tree, "cbbe", "zex", options, [.. Keywords, "ArmorTypePower"]);
+
+        Suggested(session, armors[2]).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ARingSlotIsStillMeasured()
+    {
+        using var tree = new TempTree();
+        var options = new Fallout4WearerOptions(Alter: (armor, _) => armor.BipedBodyTemplate!.FirstPersonFlags = BipedObjectFlag.Ring);
+        var (session, armors) = Fallout4Wearers.Open(tree, "cbbe", "zex", options, Keywords);
+
+        Suggested(session, armors[2]).ShouldContain("sakr:sakr_kwd_pantsLong");
+    }
+
     [Fact]
     public void AcceptingTheCoverageRecipeTagsTheLeggingsInTheExportedPlugin()
     {

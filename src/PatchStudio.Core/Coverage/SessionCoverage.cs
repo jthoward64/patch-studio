@@ -25,7 +25,7 @@ public sealed class SessionCoverage(ProjectSession session) : ICoverage
     public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks)
     {
         List<ModelFile> files = [.. ModelAssets.Files(session, record).Where(f => f.Sex == sex)];
-        if (files.Count == 0)
+        if (files.Count == 0 || !ModelAssets.WornByPeople(session, record))
         {
             return null;
         }

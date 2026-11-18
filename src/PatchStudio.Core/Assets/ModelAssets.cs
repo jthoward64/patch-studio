@@ -25,6 +25,35 @@ public static class ModelAssets
     public static IReadOnlyList<ModelFile> Files(ProjectSession session, Contract.IRecordContext record) =>
         ModelFiles.Of(record.Record, key => Find(session, key));
 
+    // slots only jewellery fills, so an armor in nothing else covers nothing worth measuring; rings are left in, as some
+    // authors put anything there
+    private const Skyrim.BipedObjectFlag SkyrimJewellery = Skyrim.BipedObjectFlag.Amulet | Skyrim.BipedObjectFlag.Ears | Skyrim.BipedObjectFlag.Circlet;
+    private const Fallout4.BipedObjectFlag Fallout4Jewellery = Fallout4.BipedObjectFlag.Eyes;
+
+    /// <summary>
+    /// Whether an armor is worn by people, so what it covers of a body means something: one of its addons is for a playable
+    /// race, it is not power armor, and it fills more than jewellery's slots.
+    /// </summary>
+    /// <param name="session">The project.</param>
+    /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
+    public static bool WornByPeople(ProjectSession session, Contract.IRecordContext record)
+    {
+        bool Playable(FormKey race) => Find(session, race) switch
+        {
+            Skyrim.IRaceGetter r => r.Flags.HasFlag(Skyrim.Race.Flag.Playable),
+            Fallout4.IRaceGetter r => r.Flags.HasFlag(Fallout4.Race.Flag.Playable),
+            _ => false,
+        };
+        return record.Record switch
+        {
+            Skyrim.IArmorGetter armor => (armor.BodyTemplate?.FirstPersonFlags ?? 0) is var slots && (slots & ~SkyrimJewellery) != 0
+                && armor.Armature.Select(a => Find(session, a.FormKey)).OfType<Skyrim.IArmorAddonGetter>().Any(a => a.AdditionalRaces.Select(r => r.FormKey).Prepend(a.Race.FormKey).Any(Playable)),
+            Fallout4.IArmorGetter armor => (armor.BipedBodyTemplate?.FirstPersonFlags ?? 0) is var slots && (slots & ~Fallout4Jewellery) != 0 && !record.HasKeyword("ArmorTypePower")
+                && armor.Armatures.Select(a => Find(session, a.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>().Any(a => a.AdditionalRaces.Select(r => r.FormKey).Prepend(a.Race.FormKey).Any(Playable)),
+            _ => false,
+        };
+    }
+
     /// <summary>The naked body an armor is worn over: its race's skin, as the game gives that race its addons, less the parts in the armor's slots.</summary>
     /// <param name="session">The project.</param>
     /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>

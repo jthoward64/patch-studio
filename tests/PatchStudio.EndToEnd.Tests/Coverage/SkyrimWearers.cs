@@ -18,6 +18,7 @@ internal static class SkyrimWearers
         game.Files("Bodies", $"meshes/actors/character/character assets/femalebody_1.nif", TestAssets.Read($"skyrimse/bodies/{body}/femalebody_1.nif"));
         game.Files("Skeleton", $"meshes/actors/character/character assets/skeleton_female.nif", TestAssets.Read($"skyrimse/skeletons/{skeleton}/skeleton_female.nif"));
         var race = game.Master.Races.AddNew("TestRace");
+        race.Flags = Mutagen.Bethesda.Skyrim.Race.Flag.Playable;
         race.SkeletalModel = new GenderedItem<SimpleModel?>(null, new SimpleModel { File = Assets + "skeleton_female.nif" });
         var naked = game.Master.ArmorAddons.AddNew("NakedTorso");
         naked.Race.SetTo(race);

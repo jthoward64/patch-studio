@@ -1437,4 +1437,7 @@
   <data name="RecordsColumnNoRoom" xml:space="preserve">
     <value>Hidden until the list is wide enough for it</value>
   </data>
+  <data name="ModelOpenTexture" xml:space="preserve">
+    <value>Show this texture at full size in the Texture panel</value>
+  </data>
 </root>

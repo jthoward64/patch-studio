@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Models"
              xmlns:local="using:PatchStudio.Views.Models"
+             xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Models.ModelView"
              x:DataType="vm:ModelViewModel">
   <ScrollViewer>
@@ -33,9 +34,13 @@ SPDX-License-Identifier: GPL-3.0-only
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:TextureViewModel">
                             <StackPanel Width="140" Margin="0,0,8,8" Spacing="2">
-                              <Border Width="128" Height="128" Background="#22808080" HorizontalAlignment="Left">
-                                <Image Source="{Binding Image, Converter={x:Static local:DdsBitmapConverter.Instance}}" Stretch="Uniform" />
-                              </Border>
+                              <Button Theme="{DynamicResource BorderlessButton}" Padding="0" HorizontalAlignment="Left"
+                                      Command="{Binding $parent[local:ModelView].((vm:ModelViewModel)DataContext).OpenTexture}" CommandParameter="{Binding Path}"
+                                      ToolTip.Tip="{x:Static res:Strings.ModelOpenTexture}" AutomationProperties.Name="{x:Static res:Strings.ModelOpenTexture}">
+                                <Border Width="128" Height="128" Background="#22808080">
+                                  <Image Source="{Binding Image, Converter={x:Static local:DdsBitmapConverter.Instance}}" Stretch="Uniform" />
+                                </Border>
+                              </Button>
                               <TextBlock Text="{Binding Path}" FontSize="10" Opacity="0.6" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
                               <TextBlock Text="{Binding Error}" FontSize="10" TextWrapping="Wrap"
                                          IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />

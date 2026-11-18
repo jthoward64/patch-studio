@@ -18,6 +18,7 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
     private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
     private readonly Subject<string?> _loads = new();
     private string? _listError;
+    private string? _wanted;
 
     /// <param name="models">The meshes of a record and their shapes.</param>
     /// <param name="texture">A texture at full size; null when the data folder lacks it.</param>
@@ -27,7 +28,7 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
         {
             _listError = a.Error?.Message;
             Paths = a.Result is { } found ? TexturesOf(found) : [];
-            Selected = Paths.Count > 0 ? Paths[0] : null;
+            Selected = Find(_wanted) ?? (Paths.Count > 0 ? Paths[0] : null);
             if (Paths.Count == 0)
             {
                 _loads.OnNext(null);
@@ -79,7 +80,21 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
         set => _requests.IsShown = value;
     }
 
-    public void Show(RecordKind kind, RecordSummary record) => _requests.Request((kind, record));
+    public void Show(RecordKind kind, RecordSummary record)
+    {
+        _wanted = null;
+        _requests.Request((kind, record));
+    }
+
+    /// <summary>Shows one of the focused record's textures, now or once its textures are read.</summary>
+    public void Open(string path)
+    {
+        _wanted = path;
+        if (Find(path) is { } found)
+        {
+            Selected = found;
+        }
+    }
 
     public void Dispose()
     {
@@ -87,6 +102,8 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
         _requests.Dispose();
         _loads.Dispose();
     }
+
+    private string? Find(string? path) => path is null ? null : Paths.FirstOrDefault(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
 
     private static IReadOnlyList<string> TexturesOf(IReadOnlyList<ModelInfo> models) =>
         [.. models.SelectMany(m => m.Shapes).SelectMany(s => s.Textures).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)];

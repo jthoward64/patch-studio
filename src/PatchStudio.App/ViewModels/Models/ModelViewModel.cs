@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using PatchStudio.Core.Assets;
@@ -20,8 +21,10 @@ internal sealed class ModelViewModel : ReactiveObject, IDisposable
 
     /// <param name="read">The meshes of a record and their shapes.</param>
     /// <param name="texture">A texture at thumbnail size; null when the data folder lacks it.</param>
-    public ModelViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelInfo>>> read, Func<string, int, Task<DdsImage?>> texture)
+    /// <param name="open">Shows a texture at full size.</param>
+    public ModelViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelInfo>>> read, Func<string, int, Task<DdsImage?>> texture, Action<string> open)
     {
+        OpenTexture = ReactiveCommand.Create(open);
         _subscriptions.Add(_requests.Requests.Latest((r, _) => read(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
             var models = a.Result ?? [];
@@ -29,6 +32,9 @@ internal sealed class ModelViewModel : ReactiveObject, IDisposable
             Message = a.Error?.Message ?? (models.Count == 0 ? Strings.ModelNone : null);
         }));
     }
+
+    /// <summary>Shows a thumbnail's texture at full size.</summary>
+    public ReactiveCommand<string, Unit> OpenTexture { get; }
 
     public IReadOnlyList<MeshViewModel> Meshes
     {

@@ -112,7 +112,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _subscriptions.Add(Busy);
             var icons = new IconFiles(MovieAsync, SvgAsync);
             Previews = new PreviewsViewModel(PreviewAsync, icons);
-            Model = new ModelViewModel(ModelsAsync, TextureAsync);
+            Model = new ModelViewModel(ModelsAsync, TextureAsync, path =>
+            {
+                Texture!.Open(path);
+                ShowPanel.Execute("Texture").Subscribe();
+            });
             Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, options.Coverage ? RaysAsync : null, previewSex);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
             _traits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)

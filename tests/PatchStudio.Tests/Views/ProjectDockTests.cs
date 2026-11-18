@@ -1,0 +1,62 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Dock.Avalonia.Controls;
+using Dock.Model.Controls;
+using Dock.Model.Core;
+using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.Views.Projects;
+using Shouldly;
+
+namespace PatchStudio.Tests.Views;
+
+/// <summary>A project's panels in a dock control, laid out as the project view lays them.</summary>
+public sealed class ProjectDockTests
+{
+    public static TheoryData<string> Layouts => [.. LayoutLibrary.Presets, "saved"];
+
+    [Theory]
+    [MemberData(nameof(Layouts))]
+    public Task NoPanelCanBePulledOutToAWindow(string layout) => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var root = Lay(factory, layout, game.Tree.Path("saved.xml"));
+        var dock = new DockControl { Factory = factory, Layout = root };
+        var panels = ProjectDockFactory.Dockables(root).Where(d => ProjectDockFactory.PanelIds.Contains(d.Id)).ToList();
+
+        panels.Select(p => p.Id).Order().ShouldBe(ProjectDockFactory.PanelIds.Order());
+        foreach (var panel in panels)
+        {
+            var dragged = panel switch
+            {
+                ITool tool => dock.DockManager.ValidateTool(tool, panel.Owner!, DragAction.Move, DockOperation.Window, bExecute: false),
+                IDocument document => dock.DockManager.ValidateDocument(document, panel.Owner!, DragAction.Move, DockOperation.Window, bExecute: false),
+                _ => throw new ShouldAssertException($"{panel.Id} is neither a tool nor a document"),
+            };
+            dragged.ShouldBeFalse($"{panel.Id} can be dragged out to a window");
+            factory.FloatDockable(panel);
+        }
+        (root.Windows ?? []).ShouldBeEmpty();
+        return Task.CompletedTask;
+    });
+
+    // a preset, or the standard one saved and loaded back
+    private static IRootDock Lay(ProjectDockFactory factory, string layout, string path)
+    {
+        if (layout != "saved")
+        {
+            return Initialized(factory, factory.Preset(layout));
+        }
+        LayoutStore.Save(factory.Preset(LayoutLibrary.StandardPreset), path).ShouldBeTrue();
+        return Initialized(factory, LayoutStore.Load(factory, path).ShouldNotBeNull());
+    }
+
+    private static IRootDock Initialized(ProjectDockFactory factory, IRootDock root)
+    {
+        factory.InitLayout(root);
+        return root;
+    }
+}

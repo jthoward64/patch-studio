@@ -30,12 +30,13 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         _ => null,
     };
 
-    /// <summary>A root holding the layout's main dock.</summary>
+    /// <summary>A root holding the layout's main dock, whose panels stay in the window.</summary>
     public IRootDock Root(IDockable main)
     {
         var root = (RootDock)CreateRootDock();
         root.Id = "Root";
         root.IsCollapsable = false;
+        root.RootDockCapabilityPolicy = new DockCapabilityPolicy { CanFloat = false };
         root.VisibleDockables = CreateList(main);
         root.DefaultDockable = main;
         root.ActiveDockable = main;

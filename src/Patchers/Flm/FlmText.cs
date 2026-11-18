@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.RegularExpressions;
+using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.Flm;
 
@@ -20,16 +21,7 @@ internal static partial class FlmText
     }
 
     /// <summary>A filter as <c>SanitizeFilter</c> leaves it: no space around <c>,</c>, lower case.</summary>
-    public static string SanitizeFilter(string filter) => Lower(Comma().Replace(filter, ","));
-
-    /// <summary>ASCII <c>tolower</c>.</summary>
-    public static string Lower(string text) => string.Create(text.Length, text, static (span, source) =>
-    {
-        for (var i = 0; i < source.Length; i++)
-        {
-            span[i] = char.IsAsciiLetterUpper(source[i]) ? (char)(source[i] | 0x20) : source[i];
-        }
-    });
+    public static string SanitizeFilter(string filter) => AsciiText.Lower(Comma().Replace(filter, ","));
 
     /// <summary>As <c>std::views::split</c>: empty text gives no pieces; empty pieces, a trailing one included, are kept.</summary>
     public static string[] Split(string text, char delimiter) => text.Length == 0 ? [] : text.Split(delimiter);

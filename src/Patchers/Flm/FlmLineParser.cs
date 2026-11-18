@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
+using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.Flm;
 
@@ -35,7 +36,7 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
                 new FlmEntry.Add(source, single.Apply, new FlmDestination.Vanilla(single.EditorId), [.. FlmText.Split(sections[0], ',').Select(Item)]),
             "modevent" when sections.Length == 3 && sections[0].Length > 0 && FlmText.IsAlpha(sections[0]) =>
                 new FlmEntry.ModEvent(source, sections[0], Destination(sections[1]), [.. FlmText.Split(sections[2], ',').Select(Item)]),
-            _ when FlmPair.Applied.FirstOrDefault(p => FlmText.Lower(p.Key) == key) is { } pair && sections.Length is 2 or 3 && Met(sections, 2) =>
+            _ when FlmPair.Applied.FirstOrDefault(p => AsciiText.Lower(p.Key) == key) is { } pair && sections.Length is 2 or 3 && Met(sections, 2) =>
                 new FlmEntry.Pair(source, pair, FlmReference.Parse(sections[0]), FlmReference.Parse(sections[1])),
             _ => null,
         };
@@ -71,7 +72,7 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
     public FlmEntry.Collection? ParseCollection(string value, RuleSource source)
     {
         var sections = FlmText.Split(value, '|');
-        if (sections.Length is not (3 or 4) || FlmFormTypes.RecordType(FlmText.Lower(sections[1])) is null)
+        if (sections.Length is not (3 or 4) || FlmFormTypes.RecordType(AsciiText.Lower(sections[1])) is null)
         {
             return null;
         }
@@ -85,7 +86,7 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
         {
             return null;
         }
-        return new FlmEntry.Collection(source, sections[0], FlmText.Lower(sections[1]), keywords, Filter(sections, 3));
+        return new FlmEntry.Collection(source, sections[0], AsciiText.Lower(sections[1]), keywords, Filter(sections, 3));
     }
 
     // an entry's optional filter slot: unmet skips it, invalid makes it invalid; either way FLM adds nothing
@@ -100,7 +101,7 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
         var filter = sections[slot];
         if (filter is ['#', .. var name])
         {
-            return !filters.TryGetValue(FlmText.Lower(name), out var met) ? FlmFilterResult.Invalid
+            return !filters.TryGetValue(AsciiText.Lower(name), out var met) ? FlmFilterResult.Invalid
                 : met ? FlmFilterResult.Met
                 : FlmFilterResult.Unmet;
         }

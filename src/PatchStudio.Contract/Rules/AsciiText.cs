@@ -6,7 +6,7 @@ using System.Text;
 namespace PatchStudio.Contract.Rules;
 
 /// <summary>Text comparison as C compares bytes: case folded for A to Z only.</summary>
-internal static class AsciiText
+public static class AsciiText
 {
     /// <summary>A to Z lowered, as C's <c>tolower</c> lowers bytes; other characters kept.</summary>
     public static string Lower(string text) => string.Create(text.Length, text, (span, source) =>
@@ -17,13 +17,13 @@ internal static class AsciiText
         }
     });
 
-    public static bool Equal(string text, string other, TextCase textCase) =>
+    internal static bool Equal(string text, string other, TextCase textCase) =>
         textCase == TextCase.Exact ? string.Equals(text, other, StringComparison.Ordinal)
         : Ascii.IsValid(text) && Ascii.IsValid(other) ? string.Equals(text, other, StringComparison.OrdinalIgnoreCase)
         : text.Length == other.Length && Compare(text, 0, other, textCase);
 
     // for ASCII text the runtime's case-insensitive search folds exactly A to Z
-    public static bool Contains(string text, string part, TextCase textCase)
+    internal static bool Contains(string text, string part, TextCase textCase)
     {
         if (textCase == TextCase.Exact)
         {

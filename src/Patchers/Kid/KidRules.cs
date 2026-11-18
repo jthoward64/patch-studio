@@ -46,7 +46,7 @@ internal sealed class KidRules
             if (fields.Length >= 2 && KidTypes.RecordType(fields[1]) is not null && fields[0].Length > 0
                 && KidReference.Parse(fields[0], modlist) is KidReference.Name name && modlist.FindKeyword(name.Text) is null)
             {
-                created.TryAdd(KidText.Lower(name.Text), name.Text);
+                created.TryAdd(AsciiText.Lower(name.Text), name.Text);
             }
         }
         rules.Created = created;
@@ -136,7 +136,7 @@ internal sealed class KidRules
         {
             KidReference.Form { Key: { } form } when modlist.KeywordEditorId(form) is { Length: > 0 } => new KidKeyword(form, null),
             KidReference.Name { Text.Length: > 0 } name when modlist.FindKeyword(name.Text) is { } form => new KidKeyword(form, null),
-            KidReference.Name { Text.Length: > 0 } name when created.TryGetValue(KidText.Lower(name.Text), out var spelling) => new KidKeyword(null, spelling),
+            KidReference.Name { Text.Length: > 0 } name when created.TryGetValue(AsciiText.Lower(name.Text), out var spelling) => new KidKeyword(null, spelling),
             _ => null,
         };
 

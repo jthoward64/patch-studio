@@ -20,7 +20,7 @@ internal sealed class KidIndex
         Nodes = nodes;
         Matches = [.. nodes.Select(n => n.Lines.Select(l => l.Rule.Filter.CanMatch ? l.Rule.Filter.Compile(modlist) : Never).ToArray())];
         Keys = [.. nodes.Select(n => Key(n.Keyword))];
-        Texts = [.. nodes.Select(n => (n.Keyword.EditorId ?? modlist.KeywordEditorId(n.Keyword.Form!.Value)) is { } id ? KidText.Lower(id) : null)];
+        Texts = [.. nodes.Select(n => (n.Keyword.EditorId ?? modlist.KeywordEditorId(n.Keyword.Form!.Value)) is { } id ? AsciiText.Lower(id) : null)];
         // a keyword is indexed only when every one of its lines that can match requires one of a known set of keys or texts; one with none is never tried
         var live = nodes.Select((n, i) => (Node: n, Position: i, Lines: n.Lines.Where(l => l.Rule.Filter.CanMatch).ToList())).Where(n => n.Lines.Count > 0).ToList();
         var indexed = live.Where(n => n.Lines.All(l => l.Required is { Count: > 0 } || l.Needles is { Count: > 0 })).ToList();
@@ -62,7 +62,7 @@ internal sealed class KidIndex
                 Add(positions, KidKey.Of(keyword));
             }
         }
-        Add(positions, KidKey.Of(KidKeyKind.Plugin, KidText.Lower(record.FormKey.ModKey.FileName.String)));
+        Add(positions, KidKey.Of(KidKeyKind.Plugin, AsciiText.Lower(record.FormKey.ModKey.FileName.String)));
         if (editorIds && record.LoweredEditorId is { } editorId)
         {
             Add(positions, KidKey.Of(KidKeyKind.Text, editorId));
@@ -100,5 +100,5 @@ internal sealed class KidIndex
     public IEnumerable<int> Holding(KidKey key) => _byKey.GetValueOrDefault(key) ?? [];
 
     /// <summary>The index key of a keyword a record holds.</summary>
-    public static KidKey Key(KidKeyword keyword) => keyword.Form is { } form ? KidKey.Of(form) : KidKey.Of(KidKeyKind.Runtime, KidText.Lower(keyword.EditorId!));
+    public static KidKey Key(KidKeyword keyword) => keyword.Form is { } form ? KidKey.Of(form) : KidKey.Of(KidKeyKind.Runtime, AsciiText.Lower(keyword.EditorId!));
 }

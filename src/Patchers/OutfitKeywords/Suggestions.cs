@@ -4,6 +4,7 @@
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
@@ -30,7 +31,7 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
 
         if (record.Name is { Length: > 0 } name)
         {
-            var lowered = NameWords.LowerAscii(name);
+            var lowered = AsciiText.Lower(name);
             foreach (var words in _names)
             {
                 if (words.Find(lowered) is { } word)

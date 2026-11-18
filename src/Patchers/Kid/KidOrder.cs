@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.Kid;
 
@@ -65,7 +66,7 @@ internal static class KidOrder
     /// <summary>Every keyword's lowercase editor ID, loaded and created, in ordinal order.</summary>
     public static IReadOnlyList<(string EditorId, KidKeyword Keyword)> EditorIds(IModlistContext modlist, IReadOnlyDictionary<string, string> created) =>
     [
-        .. modlist.Keywords.Select(k => (EditorId: KidText.Lower(modlist.KeywordEditorId(k) ?? ""), Keyword: new KidKeyword(k, null)))
+        .. modlist.Keywords.Select(k => (EditorId: AsciiText.Lower(modlist.KeywordEditorId(k) ?? ""), Keyword: new KidKeyword(k, null)))
             .Concat(created.Select(c => (EditorId: c.Key, Keyword: new KidKeyword(null, c.Value))))
             .Where(e => e.EditorId.Length > 0)
             .OrderBy(e => e.EditorId, StringComparer.Ordinal),

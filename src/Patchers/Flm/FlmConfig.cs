@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
+using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.Flm;
 
@@ -24,7 +25,7 @@ internal sealed class FlmConfig
     public static FlmConfig Read(IModlistContext modlist)
     {
         var files = FlmFiles.List(modlist)
-            .Select(p => SimpleIni.Read(modlist, p).Select(e => (e.Source, Key: FlmText.Lower(e.Key), Value: FlmText.Sanitize(e.Value))).ToList())
+            .Select(p => SimpleIni.Read(modlist, p).Select(e => (e.Source, Key: AsciiText.Lower(e.Key), Value: FlmText.Sanitize(e.Value))).ToList())
             .ToList();
         var filters = new Dictionary<string, bool>(StringComparer.Ordinal);
         List<FlmEntry.Collection> collections = [];

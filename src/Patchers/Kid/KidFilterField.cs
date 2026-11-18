@@ -103,7 +103,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                     partial.Add(read.Value.Filter);
                     // a model path or an empty string cannot narrow which records to try
                     indexable &= read.Value.Filter is not FrameworkFilter && rest.Length > 0;
-                    needles.Add(KidText.Lower(rest));
+                    needles.Add(AsciiText.Lower(rest));
                 }
             }
             else
@@ -164,7 +164,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
         }
         if (partial)
         {
-            var needle = KidText.Lower(text);
+            var needle = AsciiText.Lower(text);
             _partials.Add(needle);
             return (new AnyOf(
             [
@@ -183,14 +183,14 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                 return (new FrameworkFilter(KidRules.Framework, "runtimeFormId", runtime.Text), null);
             case KidReference.Name { IsPlugin: true } plugin:
                 return modlist.ActivePlugin(plugin.Text) is not null
-                    ? (new DefinedIn(plugin.Text, TextCase.AsciiInsensitive), KidKey.Of(KidKeyKind.Plugin, KidText.Lower(plugin.Text)))
+                    ? (new DefinedIn(plugin.Text, TextCase.AsciiInsensitive), KidKey.Of(KidKeyKind.Plugin, AsciiText.Lower(plugin.Text)))
                     : null;
             case KidReference.Name name when modlist.FindKeyword(name.Text) is { } keyword:
                 return Keyword(new KidKeyword(keyword, null), KidKey.Of(keyword));
-            case KidReference.Name name when created.TryGetValue(KidText.Lower(name.Text), out var spelling):
-                return Keyword(new KidKeyword(null, spelling), KidKey.Of(KidKeyKind.Runtime, KidText.Lower(spelling)));
+            case KidReference.Name name when created.TryGetValue(AsciiText.Lower(name.Text), out var spelling):
+                return Keyword(new KidKeyword(null, spelling), KidKey.Of(KidKeyKind.Runtime, AsciiText.Lower(spelling)));
             case KidReference.Name name:
-                var lower = KidText.Lower(name.Text);
+                var lower = AsciiText.Lower(name.Text);
                 return (new AnyOf(
                 [
                     .. editorIds ? [new TextMatches(TextSource.EditorId, TextMatch.Equals, lower, TextCase.AsciiInsensitive)] : Array.Empty<RuleFilter>(),

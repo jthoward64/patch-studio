@@ -12,11 +12,12 @@ using ReactiveUI.Avalonia.Reactive;
 
 namespace PatchStudio.Responsiveness.Tests;
 
-/// <summary>The app as <c>Program</c> builds it, on the headless platform; layout runs, nothing is drawn.</summary>
+/// <summary>The app as <c>Program</c> builds it, on the headless platform, drawn and with text shaped by Skia as on screen.</summary>
 internal static class TestApp
 {
     public static AppBuilder BuildAvaloniaApp() => AppBuilder
         .Configure<App>()
-        .UseHeadless(new AvaloniaHeadlessPlatformOptions())
+        .UseSkia()
+        .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
         .UseReactiveUI(_ => { });
 }

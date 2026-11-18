@@ -49,6 +49,12 @@ SPDX-License-Identifier: GPL-3.0-only
         <CheckBox DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" Margin="8,0,0,0" />
         <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.RecordsSameMeshes}" IsChecked="{Binding SameMeshesOnly}" Margin="8,0,0,0"
                       ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
+        <DropDownButton Name="SlotButton" DockPanel.Dock="Right" Content="{Binding SlotSummary}" Margin="8,0,0,0" IsVisible="{Binding ShowsSlots}"
+                        AutomationProperties.Name="{x:Static res:Strings.RecordsSlots}">
+          <DropDownButton.Flyout>
+            <MenuFlyout />
+          </DropDownButton.Flyout>
+        </DropDownButton>
         <DropDownButton DockPanel.Dock="Right" Content="{Binding FlagSummary}" Margin="8,0,0,0" AutomationProperties.Name="{x:Static res:Strings.RecordsFlags}">
           <DropDownButton.Flyout>
             <MenuFlyout ItemsSource="{Binding FlagChoices}">

@@ -78,7 +78,38 @@ public sealed class RecordListViewModelTests
         records.ShowsSlots.ShouldBeFalse();
     });
 
-    // two armors in one plugin and one in another; the cuirass takes slot 32
+    [Fact]
+    public Task SlotsIncludedShowRecordsWithAnyOfThemAndSlotsExcludedHideThem() => Headless.Run(async () =>
+    {
+        using var game = Armory(out var plate);
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3 && records.Rows.Count(r => r.BipedSlots is not null) == 3, "the armors and their slots").ConfigureAwait(true);
+        SlotChoice Slot(int slot) => records.SlotChoices.Single(c => c.Slot == slot);
+        Task Shows(string what, params string[] names) =>
+            Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(names.Order()), what, () => string.Join(", ", ProjectSetup.Listed(project)));
+
+        Slot(32).Cycle();
+        await Shows("slot 32 included", "Plate Cuirass").ConfigureAwait(true);
+        Slot(37).Cycle();
+        await Shows("slot 32 or 37", "Plate Cuirass", "Fur Boots").ConfigureAwait(true);
+        records.SlotSummary.ShouldBe("+32 +37");
+        records.ClearSlots();
+        Slot(37).Use = SlotUse.Exclude;
+        await Shows("slot 37 excluded", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
+        records.SlotSummary.ShouldBe("-37");
+
+        await project.Act.Execute([new AddManualEdit(new Contract.Edits.AddBipedSlot(plate, 37))]).ToTask().ConfigureAwait(true);
+        await Shows("the cuirass, now in slot 37, excluded", "Iron Helmet").ConfigureAwait(true);
+        records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
+        await Shows("weapons, which slots never narrow", "Iron Sword").ConfigureAwait(true);
+        records.Kind = records.Kinds.Single(k => k.Name == "Armor");
+        records.ClearSlots();
+        await Shows("every armor once cleared", "Plate Cuirass", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
+        records.SlotSummary.ShouldBe(Resources.Strings.RecordsAnySlot);
+    });
+
+    // two armors in one plugin and one in another, and a sword; the cuirass takes slot 32, the boots 37
     private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate)
     {
         var game = new SkyrimMo2("ArmorHeavy");
@@ -87,7 +118,10 @@ public sealed class RecordListViewModelTests
         cuirass.Name = "Plate Cuirass";
         cuirass.BodyTemplate = new Mutagen.Bethesda.Skyrim.BodyTemplate { FirstPersonFlags = (Mutagen.Bethesda.Skyrim.BipedObjectFlag)Contract.BipedSlotFlags.Of([32]) };
         armory.Armors.AddNew("IronHelmet").Name = "Iron Helmet";
-        game.Mod("Wardrobe").Armors.AddNew("FurBoots").Name = "Fur Boots";
+        armory.Weapons.AddNew("IronSword").Name = "Iron Sword";
+        var boots = game.Mod("Wardrobe").Armors.AddNew("FurBoots");
+        boots.Name = "Fur Boots";
+        boots.BodyTemplate = new Mutagen.Bethesda.Skyrim.BodyTemplate { FirstPersonFlags = (Mutagen.Bethesda.Skyrim.BipedObjectFlag)Contract.BipedSlotFlags.Of([37]) };
         plate = cuirass.FormKey;
         return game;
     }

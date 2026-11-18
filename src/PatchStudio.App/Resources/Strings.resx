@@ -612,6 +612,12 @@
   <data name="RecordsAnyFlag" xml:space="preserve">
     <value>Any flag</value>
   </data>
+  <data name="RecordsSlots" xml:space="preserve">
+    <value>Slots</value>
+  </data>
+  <data name="RecordsAnySlot" xml:space="preserve">
+    <value>Any slot</value>
+  </data>
   <data name="FlagNone" xml:space="preserve">
     <value>No flag</value>
   </data>

@@ -60,8 +60,18 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .Select(on => on && Kind is { } kind && SelectedRows.Count > 0
                 ? Observable.FromAsync(() => sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)])).Select(s => (IReadOnlySet<FormKey>?)s)
                 : Observable.Return<IReadOnlySet<FormKey>?>(null));
+        SlotChoices = [.. slotNames.OrderBy(n => n.Key).Select(n => new SlotChoice(n.Key, n.Value))];
+        var uses = SlotChoices.Count == 0
+            ? Observable.Return<IList<SlotUse>>([])
+            : SlotChoices.Select(c => c.WhenAnyValue(x => x.Use)).CombineLatest();
+        _subscriptions.Add(uses.Subscribe(_ => SlotSummary = SlotChoices.All(c => c.Use == SlotUse.Any)
+            ? Strings.RecordsAnySlot
+            : string.Join(" ", SlotChoices.Where(c => c.Use != SlotUse.Any).Select(c => c.Mark + c.Slot))));
+        var slotFilter = uses.CombineLatest(this.WhenAnyValue(l => l.Kind),
+            (_, kind) => (Include: Used(SlotUse.Include, kind), Exclude: Used(SlotUse.Exclude, kind)));
         var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
-            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), Observable.Switch(meshes), flags, _marks, (search, changedOnly, plugin, outfit, meshes, flags, _) => Matching(search, changedOnly, plugin, outfit, meshes, flags));
+            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), Observable.Switch(meshes), flags, slotFilter, _marks,
+                (search, changedOnly, plugin, outfit, meshes, flags, slots, _) => Matching(search, changedOnly, plugin, outfit, meshes, flags, slots.Include, slots.Exclude));
         _subscriptions.Add(_rows.Connect()
             .Filter(filters)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -175,6 +185,25 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>The biped slots the list is narrowed by: a record shows with any slot included and none excluded.</summary>
+    public IReadOnlyList<SlotChoice> SlotChoices { get; }
+
+    /// <summary>The slots included and excluded, or that any will do.</summary>
+    public string SlotSummary
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = Strings.RecordsAnySlot;
+
+    /// <summary>Stops narrowing the list by slots.</summary>
+    public void ClearSlots()
+    {
+        foreach (var choice in SlotChoices)
+        {
+            choice.Use = SlotUse.Any;
+        }
+    }
+
     /// <summary>The flags the list is narrowed to; every record when none is checked.</summary>
     public IReadOnlyList<FlagChoice> FlagChoices { get; }
 
@@ -251,12 +280,18 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _slotRequests.Dispose();
     }
 
+    // a type without slots is never narrowed by them
+    private HashSet<int> Used(SlotUse use, RecordKind? kind) => kind?.Slotted ?? false ? [.. SlotChoices.Where(c => c.Use == use).Select(c => c.Slot)] : [];
+
     private static Func<RecordRowViewModel, bool> Matching(
-        string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes, IReadOnlySet<FlagKind> flags) => row =>
+        string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes, IReadOnlySet<FlagKind> flags,
+        HashSet<int> include, HashSet<int> exclude) => row =>
         (search.Length == 0 || row.Matches(search))
         && (meshes is null || meshes.Contains(row.Record.FormKey))
         && (!changedOnly || row.Changes is not null)
         && (flags.Count == 0 || flags.Contains(row.Flag))
+        && (include.Count == 0 || (row.BipedSlots?.Overlaps(include) ?? false))
+        && (exclude.Count == 0 || !(row.BipedSlots?.Overlaps(exclude) ?? false))
         && (plugin?.Plugin is not { } only || row.Record.Origin == only)
         && (outfit?.Outfit is not { } group || group.Items.Contains(row.Record.FormKey));
 
@@ -287,6 +322,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                 row.BipedSlots = slots;
             }
         }
+        _marks.OnNext(_marks.Value + 1);
     }
 
     private void Show((RecordCatalog? Catalog, string? Error) result)

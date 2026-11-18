@@ -3,9 +3,11 @@
 
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Projects.Panels;
 using Path = Avalonia.Controls.Shapes.Path;
@@ -46,6 +48,32 @@ internal sealed partial class RecordListView : UserControl
         _list = DataContext as RecordListViewModel;
         _list?.PropertyChanged += ListChanged;
         ShowColumns();
+        FillSlotMenu();
+    }
+
+    private void FillSlotMenu()
+    {
+        var menu = (MenuFlyout)SlotButton.Flyout!;
+        menu.Items.Clear();
+        if (_list is not { } list)
+        {
+            return;
+        }
+        var any = new MenuItem { Header = Strings.RecordsAnySlot };
+        any.Click += (_, _) => list.ClearSlots();
+        menu.Items.Add(any);
+        menu.Items.Add(new Separator());
+        foreach (var choice in list.SlotChoices)
+        {
+            var item = new MenuItem
+            {
+                Header = choice.Label,
+                StaysOpenOnClick = true,
+                Icon = new TextBlock { DataContext = choice, [!TextBlock.TextProperty] = new Binding(nameof(SlotChoice.Mark)) },
+            };
+            item.Click += (_, _) => choice.Cycle();
+            menu.Items.Add(item);
+        }
     }
 
     private void ListChanged(object? sender, PropertyChangedEventArgs e)

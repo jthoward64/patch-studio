@@ -29,11 +29,14 @@ internal static class SymbolicLinks
         && (path.Length == root.Length || Path.EndsInDirectorySeparator(root) || path[root.Length] == Path.DirectorySeparatorChar);
 
     /// <summary>Whether <paramref name="path"/> is one of <paramref name="roots"/> or inside one.</summary>
+    /// <param name="path">A full path.</param>
+    /// <param name="roots">Full paths, compared with <see cref="PathComparer"/>.</param>
     public static bool IsUnderAny(string path, HashSet<string> roots)
     {
-        for (var directory = path; directory is not null; directory = Path.GetDirectoryName(directory))
+        var lookup = roots.GetAlternateLookup<ReadOnlySpan<char>>();
+        for (var directory = path.AsSpan(); !directory.IsEmpty; directory = Path.GetDirectoryName(directory))
         {
-            if (roots.Contains(directory))
+            if (lookup.Contains(directory))
             {
                 return true;
             }

@@ -93,6 +93,8 @@ SPDX-License-Identifier: GPL-3.0-only
                       ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
         <ToggleButton Content="{x:Static res:Strings.RecordsStackSameMeshes}" IsChecked="{Binding StackSameMeshes}"
                       ToolTip.Tip="{x:Static res:Strings.RecordsStackSameMeshesTip}" />
+        <ToggleButton Content="{x:Static res:Strings.RecordsMatchTextures}" IsChecked="{Binding MatchTextures}"
+                      ToolTip.Tip="{x:Static res:Strings.RecordsMatchTexturesTip}" />
         <ToggleButton Content="{x:Static res:Strings.RecordsLackingRace}" IsChecked="{Binding LackingRace}" IsVisible="{Binding ShowsRaces}"
                       ToolTip.Tip="{x:Static res:Strings.RecordsLackingRaceTip}" />
         <CheckBox Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" VerticalAlignment="Center" />

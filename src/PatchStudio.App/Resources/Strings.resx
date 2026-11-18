@@ -618,6 +618,12 @@
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
     <value>Show records built from the same meshes as one row, led by the one whose plugin loads first; selecting it selects them all</value>
   </data>
+  <data name="RecordsMatchTextures" xml:space="preserve">
+    <value>Match textures</value>
+  </data>
+  <data name="RecordsMatchTexturesTip" xml:space="preserve">
+    <value>Count records as built from the same meshes only when their texture overrides match too</value>
+  </data>
   <data name="RecordsStackCount" xml:space="preserve">
     <value>(+{0})</value>
   </data>

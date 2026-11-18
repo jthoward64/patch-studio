@@ -28,6 +28,8 @@ internal interface IRecordReader
     /// <summary>The races an armor addon is built for, its additional races included; empty for other records.</summary>
     IReadOnlySet<FormKey> Races(IMajorRecordGetter record);
 
-    /// <summary>What the record is built from: an armor's addons, another item's model; null when it has none.</summary>
-    string? Meshes(IMajorRecordGetter record);
+    /// <summary>The model files the record is drawn from, as a <see cref="Records.MeshKey"/>; null for an armor, drawn through its addons, and for a record without models.</summary>
+    /// <param name="record">The record.</param>
+    /// <param name="textures">Whether what overrides the models' textures counts too.</param>
+    string? Meshes(IMajorRecordGetter record, bool textures);
 }

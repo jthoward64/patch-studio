@@ -513,10 +513,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         }).ConfigureAwait(false);
     }
 
-    private async Task<IReadOnlySet<FormKey>> SameMeshesAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
+    private async Task<IReadOnlySet<FormKey>> SameMeshesAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, bool textures)
     {
         var session = await _session!.ConfigureAwait(false);
-        return await Task.Run(() => SameMeshes.As(session.Records, kind, records)).ConfigureAwait(false);
+        return await Task.Run(() => SameMeshes.As(session.Records, kind, records, textures)).ConfigureAwait(false);
     }
 
     private async Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>> SlotsAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
@@ -525,10 +525,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return await Task.Run(() => session.EffectiveSlots(kind, records)).ConfigureAwait(false);
     }
 
-    private async Task<IReadOnlyList<IReadOnlyList<FormKey>>> StacksAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
+    private async Task<IReadOnlyList<IReadOnlyList<FormKey>>> StacksAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, bool textures)
     {
         var session = await _session!.ConfigureAwait(false);
-        return await Task.Run(() => SameMeshes.Stacks(session.Records, kind, records)).ConfigureAwait(false);
+        return await Task.Run(() => SameMeshes.Stacks(session.Records, kind, records, textures)).ConfigureAwait(false);
     }
 
     private async Task<RaceSupport> RacesAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)

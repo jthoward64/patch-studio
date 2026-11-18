@@ -53,10 +53,26 @@ internal sealed class Fallout4RecordReader : IRecordReader
     public IReadOnlySet<FormKey> Races(IMajorRecordGetter record) =>
         record is IArmorAddonGetter addon ? addon.AdditionalRaces.Select(r => r.FormKey).Append(addon.Race.FormKey).Where(r => !r.IsNull).ToHashSet() : [];
 
-    public string? Meshes(IMajorRecordGetter record) => record switch
+    public string? Meshes(IMajorRecordGetter record, bool textures) => record switch
     {
-        IArmorGetter a => a.Armatures.Count == 0 ? null : string.Join(',', a.Armatures.Select(m => m.ArmorAddon.FormKey.ToString()).Order(StringComparer.Ordinal)),
-        IModeledGetter { Model.File: { } file } => file,
+        IArmorAddonGetter a => MeshKey.Of(
+            [.. Models(a.WorldModel), .. Models(a.FirstPersonModel)],
+            textures ? [.. Overrides(a.WorldModel), .. Overrides(a.FirstPersonModel), .. Forms(a.TextureSwapList), .. Forms(a.SkinTexture)] : []),
+        IArmorGetter => null,
+        IModeledGetter { Model: { } model } => MeshKey.Of([model.File], textures ? Overrides(model) : []),
         _ => null,
     };
+
+    private static IEnumerable<string?> Models(IGenderedItemGetter<IModelGetter?>? models) => [models?.Male?.File, models?.Female?.File];
+
+    private static IEnumerable<string> Overrides(IGenderedItemGetter<IModelGetter?>? models) => [.. Overrides(models?.Male), .. Overrides(models?.Female)];
+
+    private static IEnumerable<string> Overrides(IModelGetter? model) => model is null ? [] :
+    [
+        .. model.MaterialSwap.IsNull ? Array.Empty<string>() : [$"{model.File}>{model.MaterialSwap.FormKey}"],
+        .. model.ColorRemappingIndex is { } color ? [$"{model.File}>color:{color.ToString(System.Globalization.CultureInfo.InvariantCulture)}"] : Array.Empty<string>(),
+    ];
+
+    private static IEnumerable<string> Forms<T>(IGenderedItemGetter<IFormLinkNullableGetter<T>>? forms) where T : class, Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter =>
+        forms is null ? [] : new[] { forms.Male, forms.Female }.Where(f => !f.IsNull).Select(f => f.FormKey.ToString());
 }

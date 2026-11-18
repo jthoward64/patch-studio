@@ -40,22 +40,22 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="kinds">The types to choose from.</param>
     /// <param name="initial">The type shown first.</param>
     /// <param name="read">Reads, or returns the cached, records of a type.</param>
-    /// <param name="sameMeshes">The records of a type built from the same meshes as some of them.</param>
+    /// <param name="sameMeshes">The records of a type built from the same meshes as some of them, texture overrides too when asked.</param>
     /// <param name="outfits">The outfits and what they list, read once.</param>
     /// <param name="slots">Records' biped slots as runtime frameworks and the project leave them.</param>
     /// <param name="slotNames">What the game's biped slots are for.</param>
     /// <param name="slotGroups">The game's slots grouped by the part of the body they cover.</param>
     /// <param name="races">The races records are built for.</param>
-    /// <param name="stacks">The records built from the same meshes as another, a group each, led by the one to show.</param>
+    /// <param name="stacks">The records built from the same meshes as another, texture overrides too when asked, a group each, led by the one to show.</param>
     /// <param name="act">Records actions as one undo step.</param>
     public RecordListViewModel(
         IReadOnlyList<RecordKind> kinds, RecordKind? initial, Func<RecordKind, Task<RecordCatalog>> read,
-        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlySet<FormKey>>> sameMeshes,
+        Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlySet<FormKey>>> sameMeshes,
         Func<Task<IReadOnlyList<OutfitGroup>>> outfits,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots,
         IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> races,
-        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks, Action<IReadOnlyList<ProjectAction>> act)
+        Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks, Action<IReadOnlyList<ProjectAction>> act)
     {
         _races = races;
         _slotNames = slotNames;
@@ -68,9 +68,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .Select(_ => (IReadOnlySet<FlagKind>)FlagChoices.Where(c => c.IsChecked).Select(c => c.Flag).ToHashSet());
         _subscriptions.Add(flags.Subscribe(f => FlagSummary = f.Count == 0 ? Strings.RecordsAnyFlag : string.Join(", ", FlagChoices.Where(c => c.IsChecked).Select(c => c.Label))));
         _outfits = new Lazy<Task<IReadOnlyList<OutfitGroup>>>(outfits);
-        var meshes = this.WhenAnyValue(l => l.SameMeshesOnly)
-            .Select(on => on && Kind is { } kind && SelectedRows.Count > 0
-                ? Observable.FromAsync(() => sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)])).Select(s => (IReadOnlySet<FormKey>?)s)
+        var meshes = this.WhenAnyValue(l => l.SameMeshesOnly, l => l.MatchTextures, (on, textures) => (On: on, Textures: textures))
+            .Select(m => m.On && Kind is { } kind && SelectedRows.Count > 0
+                ? Observable.FromAsync(() => sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)], m.Textures)).Select(s => (IReadOnlySet<FormKey>?)s)
                 : Observable.Return<IReadOnlySet<FormKey>?>(null));
         SlotChoices = [.. slotNames.OrderBy(n => n.Key).Select(n => new SlotChoice(n.Key, n.Value))];
         SlotGroups = [.. slotGroups.Select(g => new SlotGroupChoice(g.Name, [.. SlotChoices.Where(c => g.Slots.Contains(c.Slot))]))];
@@ -100,7 +100,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(Observable.Switch(loads)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(Show));
-        _subscriptions.Add(this.WhenAnyValue(l => l.StackSameMeshes).Skip(1).Subscribe(_ => _stackRequests.OnNext(Unit.Default)));
+        _subscriptions.Add(this.WhenAnyValue(l => l.StackSameMeshes, l => l.MatchTextures).Skip(1).Subscribe(_ => _stackRequests.OnNext(Unit.Default)));
         _subscriptions.Add(Observable.Switch(_stackRequests.Select(_ => StacksOf(stacks)))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(Stack));
@@ -207,6 +207,13 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    /// <summary>Records count as built from the same meshes only when their texture overrides match too.</summary>
+    public bool MatchTextures
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = true;
 
     /// <summary>Only records the project changes.</summary>
     public bool ChangedOnly
@@ -373,14 +380,15 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     // stacking off folds nothing
     private IObservable<IReadOnlyList<IReadOnlyList<FormKey>>> StacksOf(
-        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks)
+        Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks)
     {
         if (!StackSameMeshes || Kind is not { } kind || _rows.Count == 0)
         {
             return Observable.Return<IReadOnlyList<IReadOnlyList<FormKey>>>([]);
         }
         List<RecordSummary> records = [.. _rows.Items.Select(r => r.Record)];
-        return Observable.FromAsync(() => stacks(kind, records))
+        var textures = MatchTextures;
+        return Observable.FromAsync(() => stacks(kind, records, textures))
             .Catch((Exception e) =>
             {
                 Error = e.Message;

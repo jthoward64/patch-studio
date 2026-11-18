@@ -241,6 +241,7 @@ public sealed class RecordListViewModelTests
         var game = new SkyrimMo2("ArmorHeavy");
         var armory = game.Mod("Armory");
         var addon = armory.ArmorAddons.AddNew("PlateAA");
+        addon.WorldModel = new Mutagen.Bethesda.Plugins.Records.GenderedItem<Mutagen.Bethesda.Skyrim.Model?>(new Mutagen.Bethesda.Skyrim.Model { File = "armor/plate.nif" }, null);
         var cuirass = armory.Armors.AddNew("PlateCuirass");
         cuirass.Name = "Plate Cuirass";
         cuirass.Armature.Add(addon);

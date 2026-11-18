@@ -39,6 +39,7 @@ public sealed class WeaponStatsExportTests
                 new Edit(w, new SetField(RecordField.RangeMin, 100)),
                 new Edit(w, new SetField(RecordField.RangeMax, 500)),
                 new Edit(w, new SetField(RecordField.CritDamage, 20)),
+                new Edit(w, new SetField(RecordField.CritChanceMult, 2)),
             }),
         ];
 
@@ -53,6 +54,7 @@ public sealed class WeaponStatsExportTests
         {
             (written.Data!.Speed, written.Data.Reach, written.Data.Stagger, written.Data.RangeMin, written.Data.RangeMax, written.Critical!.Damage)
                 .ShouldBe((1.25f, 0.75f, 1.5f, 100f, 500f, (ushort)20));
+            written.Critical.PercentMult.ShouldBe(2f);
         }
     }
 
@@ -76,6 +78,8 @@ public sealed class WeaponStatsExportTests
             new Edit(pistol.FormKey, new SetField(RecordField.RangeMax, 1024)),
             new Edit(pistol.FormKey, new SetField(RecordField.ActionPointCost, 25)),
             new Edit(pistol.FormKey, new SetLink(RecordLink.Ammo, shells.FormKey)),
+            new Edit(pistol.FormKey, new SetField(RecordField.CritDamageMult, 3)),
+            new Edit(pistol.FormKey, new SetField(RecordField.BashDamage, 12)),
         ];
 
         var (records, path) = Export(tree, GameRelease.Fallout4, edits);
@@ -86,6 +90,7 @@ public sealed class WeaponStatsExportTests
         var written = patch.Weapons.ShouldHaveSingleItem();
         (written.Speed, written.Reach, written.MinRange, written.MaxRange, written.ActionPointCost, written.Ammo.FormKey)
             .ShouldBe((1.5f, 0.5f, 64f, 1024f, 25f, shells.FormKey));
+        (written.CritDamageMult, written.SecondaryDamage).ShouldBe((3f, 12f));
     }
 
     private static (Dictionary<FormKey, IRecordContext> Records, string Path) Export(TempTree tree, GameRelease release, Edit[] edits)

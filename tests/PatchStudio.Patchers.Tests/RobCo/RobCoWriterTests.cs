@@ -83,6 +83,7 @@ public sealed class RobCoWriterTests
             new Edit(shotgun.FormKey, new SetField(RecordField.RangeMin, 64)),
             new Edit(shotgun.FormKey, new SetField(RecordField.RangeMax, 512)),
             new Edit(shotgun.FormKey, new SetField(RecordField.ActionPointCost, 25.5)),
+            new Edit(shotgun.FormKey, new SetField(RecordField.BashDamage, 12)),
             new Edit(shotgun.FormKey, new SetLink(RecordLink.Ammo, shells.FormKey)),
         ];
         using var output = new TempTree();

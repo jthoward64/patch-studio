@@ -44,9 +44,9 @@ internal sealed class Weapon : RobCoFolder
             .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
             .. line.Set("value", RecordField.Value, CNumbers.Stod, (0, uint.MaxValue)),
             .. line.Set("attackActionPointCost", RecordField.ActionPointCost, CNumbers.Stof),
-            .. line.UnmodelledActions(
-                "weaponHitType", "soundLevel", "bashDamage", "coneIronSightsMultiplier", "recoilDiminishSpringForce",
-                "recoilPerShotMin", "recoilPerShotMax", "outOfRangeDamageMult"),
+            .. line.UnmodelledActions("weaponHitType", "soundLevel"),
+            .. line.Set("bashDamage", RecordField.BashDamage, CNumbers.Stof),
+            .. line.UnmodelledActions("coneIronSightsMultiplier", "recoilDiminishSpringForce", "recoilPerShotMin", "recoilPerShotMax", "outOfRangeDamageMult"),
             .. line.AttachParentSlots(),
             .. line.AddKeywords("keywordsToAdd"),
             .. line.RemoveKeywords("keywordsToRemove"),

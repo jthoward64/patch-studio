@@ -39,6 +39,15 @@ public enum RecordField
     /// <summary>A Fallout 4 weapon's action point cost.</summary>
     ActionPointCost,
 
+    /// <summary>A Skyrim weapon's critical hit chance multiplier.</summary>
+    CritChanceMult,
+
+    /// <summary>A Fallout 4 weapon's critical hit damage multiplier.</summary>
+    CritDamageMult,
+
+    /// <summary>A Fallout 4 weapon's bash damage.</summary>
+    BashDamage,
+
     /// <summary>An interior cell's water height, or an exterior one's own in place of its worldspace's.</summary>
     WaterHeight,
 

@@ -25,6 +25,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (IWeaponGetter w, RecordField.RangeMin) => w.Data?.RangeMin,
         (IWeaponGetter w, RecordField.RangeMax) => w.Data?.RangeMax,
         (IWeaponGetter w, RecordField.CritDamage) => w.Critical?.Damage,
+        (IWeaponGetter w, RecordField.CritChanceMult) => w.Critical?.PercentMult,
         (IAmmunitionGetter a, RecordField.Weight) => a.Weight,
         (IAmmunitionGetter a, RecordField.Value) => a.Value,
         (IAmmunitionGetter a, RecordField.Damage) => a.Damage,

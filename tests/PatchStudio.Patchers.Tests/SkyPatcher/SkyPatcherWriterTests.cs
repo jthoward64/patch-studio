@@ -205,6 +205,7 @@ public sealed class SkyPatcherWriterTests
             new Edit(sword.FormKey, new SetField(RecordField.RangeMin, 100)),
             new Edit(sword.FormKey, new SetField(RecordField.RangeMax, 500)),
             new Edit(sword.FormKey, new SetField(RecordField.Stagger, 0.5)),
+            new Edit(sword.FormKey, new SetField(RecordField.CritChanceMult, 1.5)),
         ];
         using var output = new TempTree();
 

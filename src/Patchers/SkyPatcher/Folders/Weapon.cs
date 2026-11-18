@@ -40,7 +40,7 @@ internal sealed class Weapon : ScanFolder
         .. line.Set("critDamage", RecordField.CritDamage, CNumbers.Stod, Damage),
         .. line.Add("critDamageToAdd", RecordField.CritDamage, CNumbers.Stod),
         .. line.Multiply("critDamageMult", RecordField.CritDamage, CNumbers.Stod),
-        .. line.ValueActions("critPercentMult"),
+        .. line.Set("critPercentMult", RecordField.CritChanceMult, CNumbers.Stof),
         .. line.Set("speed", RecordField.Speed, CNumbers.Stof),
         .. line.Multiply("speedMult", RecordField.Speed, CNumbers.Stof),
         .. line.Set("reach", RecordField.Reach, CNumbers.Stof),

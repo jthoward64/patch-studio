@@ -39,6 +39,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
             Number(RecordField.RangeMin, Strings.EditRangeMin),
             Number(RecordField.RangeMax, Strings.EditRangeMax),
             Number(RecordField.ActionPointCost, Strings.EditActionPointCost),
+            Number(RecordField.CritChanceMult, Strings.EditCritChanceMult),
+            Number(RecordField.CritDamageMult, Strings.EditCritDamageMult),
+            Number(RecordField.BashDamage, Strings.EditBashDamage),
             Number(RecordField.WaterHeight, Strings.EditWaterHeight),
         ];
         Links =

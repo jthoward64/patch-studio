@@ -16,7 +16,7 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     {
         (IArmorGetter, RecordField.Weight or RecordField.Value or RecordField.ArmorRating) => true,
         (IWeaponGetter, RecordField.Weight or RecordField.Value or RecordField.Damage or RecordField.Speed or RecordField.Reach or RecordField.RangeMin
-            or RecordField.RangeMax or RecordField.ActionPointCost) => true,
+            or RecordField.RangeMax or RecordField.ActionPointCost or RecordField.CritDamageMult or RecordField.BashDamage) => true,
         (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
         (IIngestibleGetter or IBookGetter or IMiscItemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
         (ICellGetter, RecordField.WaterHeight) => true,
@@ -59,6 +59,12 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
                 break;
             case (IWeapon weapon, RecordField.ActionPointCost):
                 weapon.ActionPointCost = (float)value;
+                break;
+            case (IWeapon weapon, RecordField.CritDamageMult):
+                weapon.CritDamageMult = (float)value;
+                break;
+            case (IWeapon weapon, RecordField.BashDamage):
+                weapon.SecondaryDamage = (float)value;
                 break;
             case (IAmmunition ammo, RecordField.Weight):
                 ammo.Weight = (float)value;

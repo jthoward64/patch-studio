@@ -24,6 +24,8 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (IWeaponGetter w, RecordField.RangeMin) => w.MinRange,
         (IWeaponGetter w, RecordField.RangeMax) => w.MaxRange,
         (IWeaponGetter w, RecordField.ActionPointCost) => w.ActionPointCost,
+        (IWeaponGetter w, RecordField.CritDamageMult) => w.CritDamageMult,
+        (IWeaponGetter w, RecordField.BashDamage) => w.SecondaryDamage,
         (IAmmunitionGetter a, RecordField.Weight) => a.Weight,
         (IAmmunitionGetter a, RecordField.Value) => a.Value,
         (IAmmunitionGetter a, RecordField.Damage) => a.Damage,

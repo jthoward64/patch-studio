@@ -16,7 +16,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     {
         (IArmorGetter, RecordField.Weight or RecordField.Value or RecordField.ArmorRating) => true,
         (IWeaponGetter, RecordField.Weight or RecordField.Value or RecordField.Damage or RecordField.Speed or RecordField.Reach or RecordField.Stagger
-            or RecordField.RangeMin or RecordField.RangeMax or RecordField.CritDamage) => true,
+            or RecordField.RangeMin or RecordField.RangeMax or RecordField.CritDamage or RecordField.CritChanceMult) => true,
         (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
         (IIngestibleGetter or IIngredientGetter or IBookGetter or IMiscItemGetter or ISoulGemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
         (ICellGetter, RecordField.WaterHeight) => true,
@@ -48,6 +48,10 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
             case (IWeapon weapon, RecordField.CritDamage):
                 weapon.Critical ??= new CriticalData();
                 weapon.Critical.Damage = (ushort)value;
+                break;
+            case (IWeapon weapon, RecordField.CritChanceMult):
+                weapon.Critical ??= new CriticalData();
+                weapon.Critical.PercentMult = (float)value;
                 break;
             case (IWeapon weapon, RecordField.Speed or RecordField.Reach or RecordField.Stagger or RecordField.RangeMin or RecordField.RangeMax):
                 weapon.Data ??= new WeaponData();

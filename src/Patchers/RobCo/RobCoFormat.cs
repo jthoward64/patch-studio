@@ -23,7 +23,7 @@ internal static class RobCoFormat
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.InstanceNamingRule] = new("instanceNamingRule") }),
         ["Weapon"] = new("weapon", "filterByWeapons", "iEnableWeaponPatching", true, true, true,
             Fields(("weight", RecordField.Weight), ("value", RecordField.Value), ("attackDamage", RecordField.Damage), ("minRange", RecordField.RangeMin), ("maxRange", RecordField.RangeMax),
-                ("attackActionPointCost", RecordField.ActionPointCost)),
+                ("attackActionPointCost", RecordField.ActionPointCost), ("bashDamage", RecordField.BashDamage)),
             Excluded: "filterByWeaponsExcluded",
             AttachParentSlots: true,
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.Ammo] = new("setNewAmmo", Empties: false), [RecordLink.InstanceNamingRule] = new("instanceNamingRule") }),

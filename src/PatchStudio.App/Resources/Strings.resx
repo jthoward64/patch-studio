@@ -546,6 +546,15 @@
   <data name="FlagInitiallyDisabled" xml:space="preserve">
     <value>Starts disabled</value>
   </data>
+  <data name="EditCritChanceMult" xml:space="preserve">
+    <value>Critical chance multiplier</value>
+  </data>
+  <data name="EditCritDamageMult" xml:space="preserve">
+    <value>Critical damage multiplier</value>
+  </data>
+  <data name="EditBashDamage" xml:space="preserve">
+    <value>Bash damage</value>
+  </data>
   <data name="EditLinkNone" xml:space="preserve">
     <value>None</value>
   </data>

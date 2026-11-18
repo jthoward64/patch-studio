@@ -186,7 +186,7 @@ public sealed class SkyPatcherRulesTests
             new SetField(RecordField.RangeMax, 500),
             new SetField(RecordField.Stagger, 0.5),
         ], ignoreOrder: true);
-        Changes(axe).ShouldBe([new SetField(RecordField.CritDamage, 6)]);
+        Changes(axe).ShouldBe([new SetField(RecordField.CritDamage, 6), new SetField(RecordField.CritChanceMult, 2)], ignoreOrder: true);
     }
 
     [Fact]

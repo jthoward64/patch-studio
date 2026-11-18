@@ -96,6 +96,17 @@ public sealed class KidRulesTests
     }
 
     [Fact]
+    public void AFormIdPastThirtyTwoBitsSkipsTheLineAsStoulThrowsOutOfRange()
+    {
+        _modlist.Files["A_KID.ini"] = $"""
+            Keyword = PS_Huge|Armor|0x1{_helmet.FormKey.ID:X8}~Skyrim.esm
+            Keyword = PS_Plain|Armor|0x{_helmet.FormKey.ID:X8}~Skyrim.esm
+            """;
+
+        Added().ShouldBe(["PS_Plain"]);
+    }
+
+    [Fact]
     public void AnAndGroupIsFoundThroughAMemberItDoesNotNegateEvenOneAnEarlierLineAdds()
     {
         _modlist.Files["A_KID.ini"] = """

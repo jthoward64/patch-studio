@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
@@ -34,23 +33,6 @@ internal abstract record KidReference
         return text.Length > 2 && text[0] == '0' && text[1] is 'x' or 'X' && text[2..].All(char.IsAsciiHexDigit) ? new RuntimeId(text) : new Name(text);
     }
 
-    // std::stoul(text, nullptr, 16): leading space and 0x allowed, stops at the first non-hex character
-    private static uint? Hex(string text)
-    {
-        var i = 0;
-        while (i < text.Length && CText.IsSpace(text[i]))
-        {
-            i++;
-        }
-        if (i + 2 < text.Length && text[i] == '0' && text[i + 1] is 'x' or 'X' && char.IsAsciiHexDigit(text[i + 2]))
-        {
-            i += 2;
-        }
-        var end = i;
-        while (end < text.Length && char.IsAsciiHexDigit(text[end]))
-        {
-            end++;
-        }
-        return end > i && ulong.TryParse(text[i..end], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value) ? (uint)(value & uint.MaxValue) : null;
-    }
+    // CLibUtil string::to_num<RE::FormID>(text, true) is std::stoul(text, nullptr, 16); a throw skips the line
+    private static uint? Hex(string text) => CNumbers.Stoul(text, 16) is { Value: { } value } ? (uint)value : null;
 }

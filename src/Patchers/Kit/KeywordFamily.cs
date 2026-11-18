@@ -17,6 +17,8 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Group">The Traits' <see cref="Contract.TraitInfo.Group"/>.</param>
 /// <param name="OfficialTag">Also matches the prefix after an official content tag, a Creation Club one such as <c>ccBGSSSE025_</c> or a DLC one such as <c>DLC04_</c>.</param>
 /// <param name="KeywordType">Contains the keywords of this Fallout 4 keyword type, whatever their editor IDs; the prefix only shortens display names.</param>
+/// <param name="SplitAfter">Splits the family's category by the first word after this, such as <c>Body</c> in <c>OCF_BodyCuirass</c> after <c>OCF_</c>.</param>
+/// <param name="Words">Names for those words where they are abbreviated, such as <c>Material</c> for <c>Mat</c>.</param>
 public sealed partial record KeywordFamily(
     string Category,
     string Prefix,
@@ -27,8 +29,16 @@ public sealed partial record KeywordFamily(
     IReadOnlyDictionary<string, KeywordNote>? Notes = null,
     string? Group = null,
     bool OfficialTag = false,
-    string? KeywordType = null)
+    string? KeywordType = null,
+    string? SplitAfter = null,
+    IReadOnlyDictionary<string, string>? Words = null)
 {
+    /// <summary>The word after <see cref="SplitAfter"/> that names a keyword's part of the family, as <see cref="Words"/> names it; null when there is none.</summary>
+    public string? WordOf(string editorId) =>
+        SplitAfter is { } split && Stem(editorId) is var stem && stem.StartsWith(split, StringComparison.Ordinal) && FirstWord().Match(stem[split.Length..]) is { Success: true } word
+            ? Words?.GetValueOrDefault(word.Value) ?? word.Value
+            : null;
+
     /// <param name="editorId">The keyword's editor ID.</param>
     /// <param name="plugin">The plugin defining it.</param>
     /// <param name="keywordType">Its Fallout 4 keyword type; null for none.</param>
@@ -42,4 +52,8 @@ public sealed partial record KeywordFamily(
 
     [GeneratedRegex("^(cc[A-Za-z0-9]*|DLC[0-9]*)_")]
     private static partial Regex OfficialContentTag();
+
+    // a capitalised word, or a lower-case one leading the rest
+    [GeneratedRegex("^([A-Z][a-z]+|[a-z]+)")]
+    private static partial Regex FirstWord();
 }

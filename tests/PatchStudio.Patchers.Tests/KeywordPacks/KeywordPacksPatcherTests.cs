@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Layout;
 using Shouldly;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Skyrim = Mutagen.Bethesda.Skyrim;
@@ -22,7 +23,7 @@ public sealed class KeywordPacksPatcherTests
         var traits = BuiltPatchers.Open("packs", new TestModlist(GameRelease.SkyrimSE, update, other)).Traits;
 
         traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category, t.Info.Group))
-            .ShouldBe([("WAF_ClothingCloak", "Clothing Cloak", "Weapons Armor Clothing & Clutter Fixes (WACCF)", "WACCF")]);
+            .ShouldBe([("WAF_ClothingCloak", "Clothing Cloak", "WACCF: Other", "WACCF")]);
     }
 
     [Fact]
@@ -35,9 +36,29 @@ public sealed class KeywordPacksPatcherTests
 
         var trait = BuiltPatchers.Open("packs", modlist).Traits.ShouldHaveSingleItem();
 
-        (trait.Info.DisplayName, trait.Info.Category).ShouldBe(("Enchanted", "Object Categorization Framework (OCF)"));
+        (trait.Info.DisplayName, trait.Info.Category).ShouldBe(("Enchanted", "OCF: Other"));
         trait.Info.Description.ShouldBe("Armor or a weapon that carries an enchantment; OCF gives it to every enchanted one (OCF_HasEnchantmentT)");
         trait.AppliesTo(modlist.Context(potion)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SplitsOcfByTheWordAfterItsPrefixListingWordsFewKeywordsShareAndOddNamesUnderOther()
+    {
+        var ocf = new Skyrim.SkyrimMod(ModKey.FromFileName("OCF.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        string[] body = ["OCF_BodyCuirass", "OCF_BodyGown", "OCF_BodyRobe"];
+        string[] material = ["OCF_MatDaedric", "OCF_MatEbony", "OCF_MatIron"];
+        string[] other = ["OCF_123x", "OCF_HeadHat", "OCF_HeadHood"];
+        foreach (var id in body.Concat(material).Concat(other))
+        {
+            ocf.Keywords.AddNew(id);
+        }
+
+        var session = BuiltPatchers.Open("packs", new TestModlist(GameRelease.SkyrimSE, ocf));
+
+        session.Traits.Select(t => (t.Info.Name, t.Info.Category)).OrderBy(t => t.Name, StringComparer.Ordinal).ShouldBe(
+            [.. body.Select(id => (id, (string?)"OCF: Body")).Concat(material.Select(id => (id, (string?)"OCF: Material"))).Concat(other.Select(id => (id, (string?)"OCF: Other")))
+                .OrderBy(t => t.id, StringComparer.Ordinal)]);
+        session.Layout.ShouldBeOfType<TraitSection>().Children.Select(c => c.Name).ShouldBe(["OCF: Body", "OCF: Material", "OCF: Other"]);
     }
 
     [Fact]

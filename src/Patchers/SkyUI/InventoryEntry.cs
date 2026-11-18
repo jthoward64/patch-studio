@@ -17,6 +17,9 @@ internal sealed class InventoryEntry
     public const double ArmorForm = 26;
     public const double WeaponForm = 41;
 
+    /// <summary>The record types an entry is read from.</summary>
+    public static readonly IReadOnlySet<string> RecordTypes = new HashSet<string> { "Armor", "Weapon" };
+
     private InventoryEntry(FormKey formKey, IReadOnlySet<string> keywords)
     {
         FormKey = formKey;

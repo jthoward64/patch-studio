@@ -14,6 +14,7 @@ internal sealed class CraftingPreview(IModlistContext modlist, CategoryManager m
 
     public PreviewInfo Info { get; } = new(
         "CraftingCategories",
+        ItemTypes.Inventory,
         string.Join(' ', ["Where SkyUI's crafting menu lists the item when a recipe creates it.", .. problems]));
 
     public IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective)

@@ -16,6 +16,7 @@ internal sealed class InjectorPreview(IModlistContext modlist, RuleFiles files) 
 
     public PreviewInfo Info { get; } = new(
         "InventoryInjector",
+        InventoryEntry.RecordTypes,
         string.Join(' ', ["The columns and icon InventoryInjector's rules change on top of SkyUI.", .. files.Problems]));
 
     public IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective)

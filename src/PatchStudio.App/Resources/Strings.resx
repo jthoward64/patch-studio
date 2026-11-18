@@ -1368,4 +1368,7 @@
   <data name="RulesViewTip" xml:space="preserve">
     <value>Show the rules that touch the selected records</value>
   </data>
+  <data name="PreviewsNoneForKind" xml:space="preserve">
+    <value>No installed patcher previews this kind of record.</value>
+  </data>
 </root>

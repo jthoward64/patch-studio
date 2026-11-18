@@ -4,7 +4,12 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Core.Projects;
+using PatchStudio.Core.Records;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Previews;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
 using Shouldly;
@@ -13,6 +18,8 @@ namespace PatchStudio.Tests.Previews;
 
 public sealed class PreviewsViewModelTests
 {
+    private static readonly RecordKind Armor = new(typeof(IArmorGetter), "Armor", "ARMO");
+
     [Fact]
     public Task SkyUIsPreviewFollowsTheProjectsChangesBeforeAnyExport() => Headless.Run(async () =>
     {
@@ -32,6 +39,35 @@ public sealed class PreviewsViewModelTests
         await Shows(project, "Iron").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Shows(project, "Other").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task SaysNoPatcherPreviewsTheKindWhenNoneInstalledShowsIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        project.Previews!.IsShown = true;
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+
+        await Ui.Until(() => project.Previews.Message == Strings.PreviewsNoneForKind, "no patcher to preview armor", () => $"{project.Previews.Message}").ConfigureAwait(true);
+        project.Previews.Previews.ShouldBeEmpty();
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task SaysWhetherNothingShownIsTheRecordOrItsKind(bool covered) => Headless.Run(async () =>
+    {
+        using var previews = new PreviewsViewModel(
+            (_, _) => Task.FromResult(new RecordPreviews(covered, [])),
+            new IconFiles(_ => Task.FromResult<SwfMovie?>(null), _ => Task.FromResult<string?>(null)));
+        previews.IsShown = true;
+
+        previews.Show(Armor, new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 1), "Cuirass", null, []));
+        var expected = covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind;
+        await Ui.Until(() => previews.Message == expected, expected, () => $"{previews.Message}").ConfigureAwait(true);
     });
 
     // SkyUI's preview showing that material

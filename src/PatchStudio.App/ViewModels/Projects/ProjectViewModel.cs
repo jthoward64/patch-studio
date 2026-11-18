@@ -683,13 +683,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         return await Task.Run(() => Outfits.Of(session)).ConfigureAwait(false);
     }
 
-    private async Task<IReadOnlyList<ShownPreview>> PreviewAsync(RecordKind kind, RecordSummary record)
+    private async Task<RecordPreviews> PreviewAsync(RecordKind kind, RecordSummary record)
     {
         var session = await _session!.ConfigureAwait(false);
         return await Task.Run(() =>
         {
             session.Contexts(kind, [record]);
-            return session.Previews(record.FormKey);
+            return new RecordPreviews(session.Patchers.Previews.Any(p => p.Info.RecordTypes.Contains(kind.Name)), session.Previews(record.FormKey));
         }).ConfigureAwait(false);
     }
 

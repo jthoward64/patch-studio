@@ -18,13 +18,13 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
 
     /// <param name="read">The previews of a record.</param>
     /// <param name="files">Reads icons.</param>
-    public PreviewsViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ShownPreview>>> read, IconFiles files)
+    public PreviewsViewModel(Func<RecordKind, RecordSummary, Task<RecordPreviews>> read, IconFiles files)
     {
         var loads = _requests.Requests.Select(r => Observable.FromAsync(() => read(r.Kind, r.Record))
-            .Select(p => (Previews: p, Error: (string?)null))
+            .Select(p => (Previews: p.Shown, Error: p.Shown.Count > 0 ? null : p.Covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind))
             .Catch((Exception e) => Observable.Return<(IReadOnlyList<ShownPreview> Previews, string? Error)>(([], e.Message))));
         _subscriptions.Add(Observable.Switch(loads).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(r =>
-            (Previews, Message) = ([.. r.Previews.Select(p => new PreviewViewModel(p, files))], r.Error ?? (r.Previews.Count == 0 ? Strings.PreviewsNone : null))));
+            (Previews, Message) = ([.. r.Previews.Select(p => new PreviewViewModel(p, files))], r.Error)));
     }
 
     public IReadOnlyList<PreviewViewModel> Previews

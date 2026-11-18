@@ -10,7 +10,7 @@ namespace PatchStudio.Patchers.Wheeler;
 /// <summary>The icon Wheeler draws for an item, as <c>Texture::GetIconImage</c> picks it: its form's icon, then the first keyword icon it has.</summary>
 internal sealed class WheelerPreview(IModlistContext modlist, CustomIcons icons) : IRecordPreview
 {
-    public PreviewInfo Info { get; } = new("Wheeler", $"The icon Wheeler's wheel shows for the item, from loose files in {CustomIcons.Folder}.");
+    public PreviewInfo Info { get; } = new("Wheeler", ItemTypes.Inventory, $"The icon Wheeler's wheel shows for the item, from loose files in {CustomIcons.Folder}.");
 
     public IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective)
     {

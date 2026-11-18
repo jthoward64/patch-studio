@@ -461,7 +461,7 @@ public sealed class ProjectSessionTests
 
     private sealed class FakePreview(string name, Func<IRecordContext, EffectiveRecord, IReadOnlyList<PreviewRow>> show) : IRecordPreview
     {
-        public PreviewInfo Info { get; } = new(name);
+        public PreviewInfo Info { get; } = new(name, new HashSet<string> { "Armor" });
 
         public IReadOnlyList<PreviewRow> Show(IRecordContext record, EffectiveRecord effective) => show(record, effective);
     }

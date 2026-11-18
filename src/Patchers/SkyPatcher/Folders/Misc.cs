@@ -8,7 +8,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>misc.cpp: the legacy filters with alternate textures.</summary>
-internal sealed class Misc : ItemFolder
+internal sealed class Misc : ScanFolder
 {
     public override string Name => "misc";
 

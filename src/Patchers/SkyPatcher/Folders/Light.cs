@@ -6,7 +6,7 @@ using PatchStudio.Contract.Edits;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>light.cpp: named lights and editor IDs; on unless switched off.</summary>
-internal sealed class Light : ItemFolder
+internal sealed class Light : ScanFolder
 {
     public override string Name => "light";
 

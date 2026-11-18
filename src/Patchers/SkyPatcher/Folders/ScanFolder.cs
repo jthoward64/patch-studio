@@ -7,10 +7,10 @@ using PatchStudio.Contract.Rules;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>
-/// An item folder (section 7): named records patched outright; unless only names are given, every live record scanned, gated by
+/// A folder scanning its records (skypatcher.md section 7): named records patched outright; unless only names are given, every live record scanned, gated by
 /// <c>filterByModNames</c>, matching any positive group or every record when no positive key is given, then exclusions and restrictions.
 /// </summary>
-internal abstract class ItemFolder : SkyPatcherFolder
+internal abstract class ScanFolder : SkyPatcherFolder
 {
     /// <summary>The key naming records.</summary>
     protected abstract string NamedKey { get; }
@@ -26,6 +26,12 @@ internal abstract class ItemFolder : SkyPatcherFolder
 
     /// <summary>Whether it reads <c>filterByNameContains</c>, <c>Or</c> and <c>Excluded</c>.</summary>
     protected virtual bool Names => false;
+
+    /// <summary>Whether the game keeps its records' editor IDs without po3 Tweaks, as for races and cells.</summary>
+    protected virtual bool KeepsEditorIds => false;
+
+    /// <summary>What a line without positive filters matches.</summary>
+    protected virtual RuleFilter CatchAll => SkyPatcherLineReader.Everything;
 
     /// <summary>Whether it reads <c>hasPlugins</c> and <c>hasPluginsOr</c>.</summary>
     protected virtual bool HasPlugins => false;
@@ -55,7 +61,7 @@ internal abstract class ItemFolder : SkyPatcherFolder
         }
         if (EditorIds)
         {
-            groups.Add(Given(line.Group("filterByEditorIdContains", "filterByEditorIdContainsOr", line.EditorIdContains)));
+            groups.Add(Given(line.Group("filterByEditorIdContains", "filterByEditorIdContainsOr", EditorIdContains(line))));
         }
         if (Names)
         {
@@ -74,7 +80,7 @@ internal abstract class ItemFolder : SkyPatcherFolder
             }
             if (EditorIds)
             {
-                excluded.Add(line.AnyOf("filterByEditorIdContainsExcluded", line.EditorIdContains));
+                excluded.Add(line.AnyOf("filterByEditorIdContainsExcluded", EditorIdContains(line)));
             }
             if (Names)
             {
@@ -88,7 +94,7 @@ internal abstract class ItemFolder : SkyPatcherFolder
             [
                 line.ModNames(),
                 new Negated(new IsDeleted()),
-                new AnyOf([.. groups.Where(g => g.Given).Select(g => g.Group ?? SkyPatcherLineReader.Nothing), .. given ? [] : new[] { SkyPatcherLineReader.Everything }]),
+                new AnyOf([.. groups.Where(g => g.Given).Select(g => g.Group ?? SkyPatcherLineReader.Nothing), .. given ? [] : new[] { CatchAll }]),
                 new Negated(new AnyOf([.. excluded.OfType<RuleFilter>()])),
                 .. Restrictions(line),
             ]);
@@ -98,4 +104,6 @@ internal abstract class ItemFolder : SkyPatcherFolder
     }
 
     protected static (bool Given, RuleFilter? Group) Given(RuleFilter? group) => (group is not null, group);
+
+    protected Func<string, RuleFilter?> EditorIdContains(SkyPatcherLineReader line) => KeepsEditorIds ? SkyPatcherLineReader.KeptEditorIdContains : line.EditorIdContains;
 }

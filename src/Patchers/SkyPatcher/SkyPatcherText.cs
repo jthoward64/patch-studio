@@ -87,6 +87,35 @@ internal sealed class SkyPatcherText
         return null;
     }
 
+    /// <summary>Every key the line sets: the name before each <c>=</c>, letters and digits only.</summary>
+    public IEnumerable<string> Keys()
+    {
+        foreach (var (start, end) in _tokens)
+        {
+            for (var i = start; i < end; i++)
+            {
+                if (Line[i] != '=')
+                {
+                    continue;
+                }
+                var right = i;
+                while (right > start && CText.IsSpace(Line[right - 1]))
+                {
+                    right--;
+                }
+                var left = right;
+                while (left > start && char.IsAsciiLetterOrDigit(Line[left - 1]))
+                {
+                    left--;
+                }
+                if (right > left)
+                {
+                    yield return Line[left..right];
+                }
+            }
+        }
+    }
+
     /// <summary>A list of <c>~</c>-separated entries, each part trimmed of spaces only; empty parts and <c>none</c> kept.</summary>
     public IReadOnlyList<string[]> Entries(string key) =>
         Find(key, exactCase: false) is { } value ? [.. value.Split(',').Select(e => e.Split('~').Select(p => p.Trim(' ')).ToArray())] : [];

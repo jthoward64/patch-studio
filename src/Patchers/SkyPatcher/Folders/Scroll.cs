@@ -8,7 +8,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>scroll.cpp: keywords and editor IDs, alternate textures, skill, type and effects, then school and casting type.</summary>
-internal sealed class Scroll : ItemFolder
+internal sealed class Scroll : ScanFolder
 {
     public override string Name => "scroll";
 

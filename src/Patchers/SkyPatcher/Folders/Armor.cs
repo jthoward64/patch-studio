@@ -8,7 +8,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>armor.cpp: the MatchProgram filters with types, slots and addons, then <c>restrictTo*</c>.</summary>
-internal sealed class Armor : ItemFolder
+internal sealed class Armor : ScanFolder
 {
     public override string Name => "armor";
 

@@ -68,6 +68,9 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
     public RuleFilter EditorIdContains(string part) =>
         editorIds ? new TextMatches(TextSource.EditorId, TextMatch.Contains, part, TextCase.AsciiInsensitive) : part.Length == 0 ? Everything : Nothing;
 
+    /// <summary>The editor ID of a record the game keeps it for holds the text, lowercased on both sides.</summary>
+    public static RuleFilter KeptEditorIdContains(string part) => new TextMatches(TextSource.EditorId, TextMatch.Contains, part, TextCase.AsciiInsensitive);
+
     /// <summary>The record's name holds the text, lowercased on both sides.</summary>
     public static RuleFilter NameContains(string part) => new TextMatches(TextSource.Name, TextMatch.Contains, part, TextCase.AsciiInsensitive);
 

@@ -8,7 +8,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>book.cpp: the legacy filters with casting perk, spell keywords, flags and alternate textures.</summary>
-internal sealed class Book : ItemFolder
+internal sealed class Book : ScanFolder
 {
     public override string Name => "book";
 

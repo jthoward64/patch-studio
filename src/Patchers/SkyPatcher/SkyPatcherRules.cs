@@ -14,11 +14,12 @@ internal sealed class SkyPatcherRules
 {
     public const string Root = "SKSE/Plugins/SkyPatcher";
 
-    /// <summary>The folders read, in the order main.cpp:1485-1735 runs them.</summary>
+    /// <summary>The folders in the order SkyPatcher applies them: <c>raceHook</c> as races load, then main.cpp:1485-1735.</summary>
     public static IReadOnlyList<SkyPatcherFolder> Folders { get; } =
     [
-        new Ammo(), new Weapon(), new Armor(), new Ingestible(), new Ingredient(), new Light(), new Outfit(), new Scroll(), new Misc(), new SoulGem(),
-        new ConstructibleObject(), new Book(), new LeveledList(), new Container(), new FormList(),
+        new RaceHook(), new MagicEffect(), new Ammo(), new Weapon(), new Armor(), new Race(), new Npc(), new Ingestible(), new Ingredient(), new Spell(),
+        new Enchantment(), new Projectile(), new Light(), new Outfit(), new Scroll(), new Misc(), new SoulGem(), Listed.Faction, new ConstructibleObject(),
+        new Book(), Listed.MovementType, new LeveledList(), new Container(), new FormList(), new Reference(), new Cell(), new Location(), new EncounterZone(),
     ];
 
     private readonly ProblemLog _problems = new();

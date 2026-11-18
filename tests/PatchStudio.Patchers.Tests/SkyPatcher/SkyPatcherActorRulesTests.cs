@@ -1,0 +1,130 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.SkyPatcher;
+
+/// <summary>SkyPatcher's actor, magic and world folders as docs/rule-syntax/skypatcher-actors.md maps them.</summary>
+public sealed class SkyPatcherActorRulesTests
+{
+    private const string Root = "SKSE/Plugins/SkyPatcher";
+
+    private readonly SkyrimMod _master = new(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+    private readonly Keyword _a;
+    private readonly Keyword _b;
+    private readonly TestModlist _modlist;
+
+    public SkyPatcherActorRulesTests()
+    {
+        _a = _master.Keywords.AddNew("KwA");
+        _b = _master.Keywords.AddNew("KwB");
+        _modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        _modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = """
+            [Patcher]
+            iEnableNPCPatching=1
+            iEnableRacePatching=1
+            iEnableSpellPatching=1
+            iEnableMagicEffectPatching=1
+            iEnableLocationPatching=1
+            iEnableCellPatching=1
+            """;
+    }
+
+    private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";
+
+    private IRuntimeLayer Layer() => BuiltPatchers.Open("skypatcher", _modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+    private IReadOnlyList<Change> Changes(IMajorRecordGetter record) => [.. Layer().ExpandDeclared(_modlist.Context(record)).Select(e => e.Change)];
+
+    private static AddKeyword Adds(Keyword keyword) => new(new KeywordForm(keyword.FormKey));
+
+    [Fact]
+    public void NamedNpcsTakeKeywordsNamesAndInventory()
+    {
+        var guard = _master.Npcs.AddNew("Guard");
+        var sword = _master.Weapons.AddNew("Sword");
+        _modlist.Files[$"{Root}/npc/a.ini"] = $"filterByNpcs={Pipe(guard)}:keywordsToAdd={Pipe(_a)}:objectsToAdd={Pipe(sword)}=2:fullName=~Captain~";
+
+        Changes(guard).ShouldBe([Adds(_a), new DistributeItem(sword.FormKey, Count: 2), new SetName("Captain")], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ALineWithoutPositiveFiltersSkipsThePlayer()
+    {
+        var guard = _master.Npcs.AddNew("Guard");
+        var hero = new Npc(FormKey.Factory("000007:Skyrim.esm"), SkyrimRelease.SkyrimSE) { EditorID = "Player" };
+        _master.Npcs.Add(hero);
+        _modlist.Files[$"{Root}/npc/a.ini"] = $"keywordsToAdd={Pipe(_a)}";
+
+        Changes(guard).ShouldBe([Adds(_a)]);
+        Changes(hero).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AnNpcKeywordFilterIsUndecidedWhenOnlyTheRaceCouldCarryIt()
+    {
+        var guard = _master.Npcs.AddNew("Guard");
+        var tagged = _master.Npcs.AddNew("Tagged");
+        tagged.Keywords = [_a.ToLink()];
+        _modlist.Files[$"{Root}/npc/a.ini"] = $"filterByKeywords={Pipe(_a)}:keywordsToAdd={Pipe(_b)}";
+
+        var layer = Layer();
+
+        layer.ExpandDeclared(_modlist.Context(tagged)).Select(e => e.Change).ShouldBe([Adds(_b)]);
+        layer.ExpandDeclared(_modlist.Context(guard)).ShouldBeEmpty();
+        layer.Problems.ShouldContain(p => p.Contains("raceKeyword", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void RacesKeepTheirEditorIdsWithoutPo3Tweaks()
+    {
+        var nord = _master.Races.AddNew("NordRace");
+        var elf = _master.Races.AddNew("HighElfRace");
+        _modlist.Files[$"{Root}/race/a.ini"] = $"filterByEditorIdContains=nord:keywordsToAdd={Pipe(_a)}";
+
+        Changes(nord).ShouldBe([Adds(_a)]);
+        Changes(elf).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void LocationsRemoveKeywordsBeforeAddingThem()
+    {
+        var town = _master.Locations.AddNew("Town");
+        town.Keywords = [_a.ToLink()];
+        _modlist.Files[$"{Root}/location/a.ini"] = $"filterByLocations={Pipe(town)}:keywordsToAdd={Pipe(_a)}:keywordsToRemove={Pipe(_a)}";
+
+        Changes(town).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void SpellsAndMagicEffectsTakeKeywords()
+    {
+        var spell = _master.Spells.AddNew("Flames");
+        var effect = _master.MagicEffects.AddNew("FireDamage");
+        _modlist.Files[$"{Root}/spell/a.ini"] = $"filterBySpells={Pipe(spell)}:keywordsToAdd={Pipe(_a)}";
+        _modlist.Files[$"{Root}/magicEffect/a.ini"] = $"filterByMgefs={Pipe(effect)}:keywordsToAdd={Pipe(_b)}:fullName=~Burn~";
+
+        Changes(spell).ShouldBe([Adds(_a)]);
+        Changes(effect).ShouldBe([Adds(_b), new SetName("Burn")], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void CellsKeepEveryOtherKeyAsAnAction()
+    {
+        var cell = new Cell(_master) { EditorID = "Inn" };
+        _master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [cell] }] });
+        _modlist.Files[$"{Root}/cell/a.ini"] = $"filterByCells={Pipe(cell)}:fogNear=12:fullName=~Tavern~";
+
+        var layer = Layer();
+
+        layer.ExpandDeclared(_modlist.Context(cell)).Select(e => e.Change).ShouldBe([new SetName("Tavern")]);
+        layer.Problems.ShouldContain(p => p.Contains("fogNear", StringComparison.Ordinal));
+    }
+}

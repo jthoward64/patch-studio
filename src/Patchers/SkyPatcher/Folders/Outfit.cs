@@ -7,7 +7,7 @@ using PatchStudio.Contract.Rules;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>outfit.cpp: named outfits and the forms they hold; excluded by <c>filterByFormsExclude</c>.</summary>
-internal sealed class Outfit : ItemFolder
+internal sealed class Outfit : ScanFolder
 {
     public override string Name => "outfit";
 

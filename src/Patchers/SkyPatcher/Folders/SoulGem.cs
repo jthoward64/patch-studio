@@ -8,7 +8,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>soulgem.cpp: named gems and alternate textures only; its table has no keyword or editor-ID filter keys.</summary>
-internal sealed class SoulGem : ItemFolder
+internal sealed class SoulGem : ScanFolder
 {
     public override string Name => "soulGem";
 

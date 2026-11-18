@@ -6,7 +6,7 @@ using PatchStudio.Contract.Edits;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>container.cpp: named containers and editor IDs; no keyword or form exclusion keys.</summary>
-internal sealed class Container : ItemFolder
+internal sealed class Container : ScanFolder
 {
     public override string Name => "container";
 

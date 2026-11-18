@@ -7,7 +7,7 @@ using PatchStudio.Contract.Rules;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>cobj.cpp: keyword filters test the created item, and keyword actions change it, so neither is the recipe's own.</summary>
-internal sealed class ConstructibleObject : ItemFolder
+internal sealed class ConstructibleObject : ScanFolder
 {
     public override string Name => "constructibleObject";
 

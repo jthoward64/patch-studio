@@ -8,7 +8,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>ingredient.cpp: the legacy filters with effects, type and alternate textures; no editor-ID keys.</summary>
-internal sealed class Ingredient : ItemFolder
+internal sealed class Ingredient : ScanFolder
 {
     public override string Name => "ingredient";
 

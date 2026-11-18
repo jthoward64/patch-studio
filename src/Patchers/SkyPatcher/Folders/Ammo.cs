@@ -8,7 +8,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>ammo.cpp: the legacy filters with alternate textures and weight, then <c>restrictToBolts</c>.</summary>
-internal sealed class Ammo : ItemFolder
+internal sealed class Ammo : ScanFolder
 {
     public override string Name => "ammo";
 

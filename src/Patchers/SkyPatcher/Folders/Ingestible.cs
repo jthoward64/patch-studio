@@ -8,7 +8,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>alch.cpp: the legacy filters with effects, type and alternate textures.</summary>
-internal sealed class Ingestible : ItemFolder
+internal sealed class Ingestible : ScanFolder
 {
     public override string Name => "ingestible";
 

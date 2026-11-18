@@ -8,7 +8,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
 /// <summary>weapon.cpp: the MatchProgram filters with animation, first-person model and skill, then <c>restrictTo*</c>.</summary>
-internal sealed class Weapon : ItemFolder
+internal sealed class Weapon : ScanFolder
 {
     public override string Name => "weapon";
 

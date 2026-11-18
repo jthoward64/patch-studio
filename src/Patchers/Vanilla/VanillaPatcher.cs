@@ -25,7 +25,7 @@ public sealed class VanillaPatcher : IPatcher
         {
             return null;
         }
-        var masters = BaseMasters(modlist.Release);
+        var masters = BaseMasters(modlist);
         var traits = KeywordTraits.Build(modlist, families, masters.Contains);
         return new PatcherSession(
             traits,
@@ -37,9 +37,9 @@ public sealed class VanillaPatcher : IPatcher
 
     private static readonly HashSet<string> Advanced = ["Instance naming"];
 
-    private static HashSet<ModKey> BaseMasters(GameRelease release) =>
+    private static HashSet<ModKey> BaseMasters(IModlistContext modlist) =>
     [
-        .. Implicits.Get(release).Listings,
+        .. modlist.GamePlugins ?? (IEnumerable<ModKey>)Implicits.Get(modlist.Release).Listings,
         ModKey.FromFileName("ccQDRSSE001-SurvivalMode.esl"),
     ];
 }

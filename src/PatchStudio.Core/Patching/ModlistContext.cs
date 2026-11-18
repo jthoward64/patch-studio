@@ -58,6 +58,8 @@ public sealed class ModlistContext : IModlistContext
 
     public bool? IsRecordType(FormKey form, string recordType) => _isRecordType?.Invoke(form, recordType);
 
+    public IReadOnlySet<ModKey> GamePlugins => Data.LoadOrder.Official;
+
     public GameData Data { get; }
 
     public IReadOnlyList<ModKey> LoadOrder { get; }

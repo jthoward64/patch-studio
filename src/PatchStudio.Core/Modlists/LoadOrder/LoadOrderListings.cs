@@ -11,8 +11,11 @@ namespace PatchStudio.Core.Modlists.LoadOrder;
 /// <summary>The listed load order, as Mutagen orders it, with presence checked against the data view rather than a real folder.</summary>
 internal static class LoadOrderListings
 {
-    /// <returns>Implicit masters, then Creation Club plugins from the game's <c>.ccc</c>, then <c>plugins.txt</c>.</returns>
-    public static ILoadOrderListingGetter[] Read(DataSource source, Func<ModKey, bool> present)
+    /// <returns>
+    /// Implicit masters, then Creation Club plugins from the game's <c>.ccc</c>, then <c>plugins.txt</c>; and the official ones, the implicit
+    /// masters and the Creation Club plugins.
+    /// </returns>
+    public static (ILoadOrderListingGetter[] Listings, IReadOnlySet<ModKey> Official) Read(DataSource source, Func<ModKey, bool> present)
     {
         LoadOrderListing[] implicits =
             [.. Implicits.Get(source.Release).Listings.Where(present).Select(k => new LoadOrderListing(k, enabled: true))];
@@ -20,7 +23,8 @@ internal static class LoadOrderListings
         var listed = File.Exists(source.PluginsFile)
             ? PluginListings.RawLoadOrderListingsFromPath(source.PluginsFile, source.Release).Where(l => !implicitKeys.Contains(l.ModKey)).ToArray()
             : [];
-        return [.. new OrderListings().Order(implicits, listed, CreationClub(source, present), l => l.ModKey)];
+        var creationClub = CreationClub(source, present);
+        return ([.. new OrderListings().Order(implicits, listed, creationClub, l => l.ModKey)], implicitKeys.Concat(creationClub.Select(l => l.ModKey)).ToHashSet());
     }
 
     private static ILoadOrderListingGetter[] CreationClub(DataSource source, Func<ModKey, bool> present)

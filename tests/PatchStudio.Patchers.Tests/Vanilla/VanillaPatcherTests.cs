@@ -62,6 +62,26 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
+    public void OffersTheKeywordsOfTheGamesOwnCreationClubPluginsButNotOfMods()
+    {
+        var skyrim = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        skyrim.Keywords.AddNew("WeapMaterialIron");
+        var saints = new Skyrim.SkyrimMod(ModKey.FromFileName("ccBGSSSE025-AdvDSGS.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        saints.Keywords.AddNew("ccBGSSSE025_WeapMaterialAmber");
+        var mod = new Skyrim.SkyrimMod(ModKey.FromFileName("ccLookalike.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        mod.Keywords.AddNew("WeapMaterialMod");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, skyrim, saints, mod) { GamePlugins = new HashSet<ModKey> { skyrim.ModKey, saints.ModKey } };
+
+        var names = BuiltPatchers.Open("vanilla", modlist).Traits.Select(t => t.Info.Name).ToList();
+        var withoutHost = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.SkyrimSE, skyrim, saints, mod)).Traits.Select(t => t.Info.Name).ToList();
+
+        var amber = BuiltPatchers.Open("vanilla", modlist).Traits.Single(t => t.Info.Name == "ccBGSSSE025_WeapMaterialAmber").Info;
+        (amber.DisplayName, amber.Category, amber.ExclusiveGroup).ShouldBe(("Amber", "Weapon material", "WeaponMaterial"));
+        names.ShouldBe(["WeapMaterialIron", "ccBGSSSE025_WeapMaterialAmber"], ignoreOrder: true);
+        withoutHost.ShouldBe(["WeapMaterialIron"]);
+    }
+
+    [Fact]
     public void KnowsWhichRecordTypesUseAKeywordGoingByItsOwnPluginWhenItUsesItAndEveryPluginWhenNot()
     {
         var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);

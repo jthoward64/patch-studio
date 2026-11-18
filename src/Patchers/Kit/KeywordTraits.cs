@@ -32,7 +32,7 @@ public static class KeywordTraits
             .. members.OrderBy(m => m.Order).ThenBy(m => m.EditorId, StringComparer.Ordinal).Select(m => new KeywordTrait(
                 m.Family.Notes?.GetValueOrDefault(m.EditorId) is { } note
                     ? new TraitInfo(m.EditorId, note.Name, $"{note.Description} ({m.EditorId})", m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group)
-                    : new TraitInfo(m.EditorId, DisplayNames.FromEditorId(m.EditorId, m.Family.Prefix), m.EditorId, m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group),
+                    : new TraitInfo(m.EditorId, DisplayNames.FromEditorId(m.Family.Stem(m.EditorId), m.Family.Prefix), m.EditorId, m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group),
                 m.Keyword,
                 m.Family.RecordTypes,
                 m.Family.ExclusiveGroup is { } group ? [.. groups[group].Where(k => k != m.Keyword)] : [],

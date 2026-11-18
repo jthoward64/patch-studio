@@ -8,12 +8,15 @@ namespace PatchStudio.Core.Modlists.LoadOrder;
 /// <summary>The plugins a modlist loads, in order.</summary>
 public sealed class PluginLoadOrder
 {
-    private PluginLoadOrder(IReadOnlyList<Plugin> plugins) => Plugins = plugins;
+    private PluginLoadOrder(IReadOnlyList<Plugin> plugins, IReadOnlySet<ModKey> official) => (Plugins, Official) = (plugins, official);
 
     /// <summary>Every listed plugin in load order, enabled or not.</summary>
     public IReadOnlyList<Plugin> Plugins { get; }
 
     public IEnumerable<Plugin> Active => Plugins.Where(p => p.Active);
+
+    /// <summary>The game's own plugins that are present: its implicit masters and the Creation Club plugins its <c>.ccc</c> lists.</summary>
+    public IReadOnlySet<ModKey> Official { get; }
 
     /// <summary>Enabled plugins that cannot load.</summary>
     public IEnumerable<Plugin> Dropped => Plugins.Where(p => p.Enabled && p.Problem is not null);
@@ -21,7 +24,7 @@ public sealed class PluginLoadOrder
     /// <summary>Implicit masters, then Creation Club plugins, then <c>plugins.txt</c>; each plugin needs its masters active above it.</summary>
     public static PluginLoadOrder Build(DataSource source, DataFileIndex index)
     {
-        var listings = LoadOrderListings.Read(source, key => index.TryGet(key.FileName, out _));
+        var (listings, official) = LoadOrderListings.Read(source, key => index.TryGet(key.FileName, out _));
         var files = new DataFile?[listings.Length];
         var masters = new IReadOnlyList<ModKey>?[listings.Length];
         Parallel.For(0, listings.Length, i =>
@@ -45,7 +48,7 @@ public sealed class PluginLoadOrder
             }
             plugins.Add(plugin);
         }
-        return new PluginLoadOrder(plugins);
+        return new PluginLoadOrder(plugins, official);
     }
 
     private static (PluginProblem? Problem, ModKey? Master) Problem(DataFile? file, IReadOnlyList<ModKey>? masters, HashSet<ModKey> active) =>

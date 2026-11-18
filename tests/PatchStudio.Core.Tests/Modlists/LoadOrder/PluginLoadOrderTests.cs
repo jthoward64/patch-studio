@@ -47,6 +47,7 @@ public sealed class PluginLoadOrderTests
         order.Plugins.Single(p => p.ModKey.FileName == "D.esp").Master.ShouldBe(ModKey.FromFileName("C.esp"));
         order.Plugins.Single(p => p.ModKey.FileName == "E.esp").Masters.ShouldBe([ModKey.FromFileName("A.esp"), ModKey.FromFileName("Update.esm")], ignoreOrder: true);
         order.Dropped.Select(p => p.ModKey.FileName.String).ShouldBe(["C.esp", "D.esp", "F.esp", "Junk.esp"]);
+        order.Official.Select(k => k.FileName.String).ShouldBe(["Skyrim.esm", "Update.esm", "ccBGSSSE001-Fish.esm"], ignoreOrder: true);
     }
 
     [Fact]

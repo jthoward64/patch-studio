@@ -35,6 +35,8 @@ internal sealed class ExportOverlay(IModlistContext modlist, string folder, IEnu
 
     public bool? IsRecordType(FormKey form, string recordType) => modlist.IsRecordType(form, recordType);
 
+    public IReadOnlySet<ModKey>? GamePlugins => modlist.GamePlugins;
+
     public bool FileExists(string path) => _files.ContainsKey(DataPath.Normalize(path)) || modlist.FileExists(path);
 
     public bool IsLoose(string path) => _files.ContainsKey(DataPath.Normalize(path)) || modlist.IsLoose(path);

@@ -27,6 +27,7 @@ internal sealed class TraitsTab : IDisposable
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
     private readonly CompositeDisposable _subscriptions = [];
     private readonly BehaviorSubject<TraitsTarget> _shownTargets = new(new TraitsTarget(null, []));
+    private readonly RecordFieldsViewModel _record;
     private TraitsTarget _shown = new(null, []);
     // how many targets have been asked for, and which of them the Traits and the suggestions shown are for
     private int _asked;
@@ -43,7 +44,8 @@ internal sealed class TraitsTab : IDisposable
         IconFiles icons, Action<string[]> problems)
     {
         (Title, _session, _act) = (title, session, act);
-        Traits = new TraitsViewModel(step => act.Execute(step).Subscribe(), icons, new RecordFieldsViewModel(ManualAsync, ClearEditsAsync));
+        _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync);
+        Traits = new TraitsViewModel(step => act.Execute(step).Subscribe(), icons, _record);
         var shared = targets.Select((target, index) => (Target: target, Number: index + 1)).Publish();
         _subscriptions.Add(shared.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(t =>
         {
@@ -84,6 +86,7 @@ internal sealed class TraitsTab : IDisposable
         _subscriptions.Dispose();
         _shownTargets.Dispose();
         Traits.Dispose();
+        _record.Dispose();
     }
 
     private void ShowWorking() => Traits.Working = _traitsFor != _asked || _suggestionsFor != _asked;
@@ -103,8 +106,27 @@ internal sealed class TraitsTab : IDisposable
             return new TraitSelection(
                 TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records, manual,
                 manual.Links.Keys.ToDictionary(l => l, l => LinkTargets(session, l, records)),
-                manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kinds.Single(k => k.Name == "Keyword")).Records.Where(k => k.Type == "AttachPoint")]);
+                manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kinds.Single(k => k.Name == "Keyword")).Records.Where(k => k.Type == "AttachPoint")],
+                PropertyForms(session, manual),
+                manual.ObjectModRecords == 0 ? [] : session.Records.Kinds);
         }, cancel).ConfigureAwait(false);
+    }
+
+    private static Dictionary<FormKey, string> PropertyForms(ProjectSession session, ManualState manual) =>
+        session.Records.ResolveAmong(manual.ObjectModProperties.Keys.Select(p => p.Form).OfType<FormKey>().Distinct(), session.Records.Kinds)
+            .ToDictionary(r => r.Key, r => session.Catalog(r.Value.Kind).Find(r.Key) is { } summary ? LinkChoice.Of(summary) : r.Key.ToString());
+
+    // the tab lists one record type, so its mods are all of that type
+    private async Task<ObjectModPropertyUse> PropertyUseAsync(string name)
+    {
+        var session = await _session.ConfigureAwait(false);
+        return _shown.Kind is { } kind ? await Task.Run(() => session.Records.ObjectModPropertyUse(kind.Name, name)).ConfigureAwait(false) : ObjectModPropertyUse.None;
+    }
+
+    private async Task<IReadOnlyList<RecordSummary>> RecordsAsync(RecordKind kind)
+    {
+        var session = await _session.ConfigureAwait(false);
+        return await Task.Run(() => session.Catalog(kind).Records).ConfigureAwait(false);
     }
 
     // a link holding one type offers that type's records; a base object offers the types the records' current bases are

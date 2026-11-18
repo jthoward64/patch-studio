@@ -350,6 +350,91 @@ SPDX-License-Identifier: GPL-3.0-only
                 </ItemsControl>
               </StackPanel>
             </DockPanel>
+            <DockPanel IsVisible="{Binding Record.Properties.Applies}">
+              <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditProperties}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
+              <StackPanel Spacing="4">
+                <ItemsControl ItemsSource="{Binding Record.Properties.Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ObjectModPropertyRowViewModel">
+                      <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                          <Button Content="{x:Static res:Strings.EditPropertyEdit}" Command="{Binding $parent[ItemsControl].((vm:ObjectModPropertiesViewModel)DataContext).Edit}"
+                                  CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Edit property {0}'}" />
+                          <Button Content="×" Command="{Binding $parent[ItemsControl].((vm:ObjectModPropertiesViewModel)DataContext).Change}" CommandParameter="{Binding Remove}"
+                                  IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Name, StringFormat='Remove property {0}'}" />
+                          <Button Content="+" Command="{Binding $parent[ItemsControl].((vm:ObjectModPropertiesViewModel)DataContext).Change}" CommandParameter="{Binding Fill}"
+                                  IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Name, StringFormat='Give property {0} to every selected mod'}" />
+                        </StackPanel>
+                        <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                          <Run Text="{Binding Name}" FontWeight="SemiBold" />
+                          <Run Text="{Binding Function}" />
+                          <Run Text="{Binding Value}" />
+                        </TextBlock>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Padding="0,4,0,0">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Record.Properties.EditingLabel}" FontStyle="Italic"
+                               IsVisible="{Binding Record.Properties.EditingLabel, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <c:SearchComboBox ItemsSource="{Binding Record.Properties.Names}" SelectedItem="{Binding Record.Properties.Name}" HorizontalAlignment="Stretch"
+                                      MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.EditPropertyName}" AutomationProperties.Name="{x:Static res:Strings.EditPropertyName}" />
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <ComboBox ItemsSource="{Binding Record.Properties.Types}" SelectedItem="{Binding Record.Properties.Type}" PlaceholderText="{x:Static res:Strings.EditPropertyType}"
+                                AutomationProperties.Name="{x:Static res:Strings.EditPropertyType}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ObjectModValueTypeChoice">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <ComboBox ItemsSource="{Binding Record.Properties.Functions}" SelectedItem="{Binding Record.Properties.Function}"
+                                PlaceholderText="{x:Static res:Strings.EditPropertyFunction}" AutomationProperties.Name="{x:Static res:Strings.EditPropertyFunction}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ObjectModFunctionChoice">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <TextBox Text="{Binding Record.Properties.ValueText}" PlaceholderText="{x:Static res:Strings.EditPropertyValue}" MinWidth="80"
+                               IsVisible="{Binding Record.Properties.TakesNumber}" AutomationProperties.Name="{x:Static res:Strings.EditPropertyValue}" />
+                      <TextBox Text="{Binding Record.Properties.Value2Text}" PlaceholderText="{x:Static res:Strings.EditPropertyValue2}" MinWidth="80"
+                               IsVisible="{Binding Record.Properties.TakesSecondNumber}" AutomationProperties.Name="{x:Static res:Strings.EditPropertyValue2}" />
+                      <CheckBox Content="{x:Static res:Strings.EditPropertyOn}" IsChecked="{Binding Record.Properties.IsOn}" IsVisible="{Binding Record.Properties.TakesOn}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding Record.Properties.TakesForm}">
+                      <ComboBox ItemsSource="{Binding Record.Properties.FormKinds}" SelectedItem="{Binding Record.Properties.FormKind}" HorizontalAlignment="Stretch"
+                                MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.EditPropertyFormKind}" AutomationProperties.Name="{x:Static res:Strings.EditPropertyFormKind}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:FormKindChoice">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <c:SearchComboBox ItemsSource="{Binding Record.Properties.FormChoices}" SelectedItem="{Binding Record.Properties.Form}" HorizontalAlignment="Stretch"
+                                        MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.EditPropertyForm}"
+                                        TextSearch.TextBinding="{Binding Label, DataType=vm:LinkChoice}" AutomationProperties.Name="{x:Static res:Strings.EditPropertyForm}">
+                        <c:SearchComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:LinkChoice">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </c:SearchComboBox.ItemTemplate>
+                      </c:SearchComboBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <Button Content="{x:Static res:Strings.EditPropertyAddButton}" Command="{Binding Record.Properties.Add}" />
+                      <Button Content="{x:Static res:Strings.EditPropertyReplaceButton}" Command="{Binding Record.Properties.Replace}"
+                              IsVisible="{Binding Record.Properties.Editing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <Button Content="{x:Static res:Strings.EditPropertyCancel}" Command="{Binding Record.Properties.StopEditing}"
+                              IsVisible="{Binding Record.Properties.Editing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </DockPanel>
             <ItemsControl ItemsSource="{Binding Record.Numbers}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>

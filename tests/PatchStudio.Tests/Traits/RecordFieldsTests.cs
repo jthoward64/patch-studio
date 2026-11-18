@@ -14,6 +14,7 @@ using Mutagen.Bethesda.Skyrim;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Traits;
 using Shouldly;
+using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
 namespace PatchStudio.Tests.Traits;
 
@@ -219,6 +220,69 @@ public sealed class RecordFieldsTests
             new Edit(lined.FormKey, new AddAttachParentSlot(entry.FormKey)),
             new Edit(plain.FormKey, new AddAttachParentSlot(entry.FormKey)),
             new Edit(plain.FormKey, new AddAttachParentSlot(lining.FormKey)),
+        ], ignoreOrder: true);
+    });
+
+    [Fact]
+    public Task FillsAnEmptyAmmoPropertyWithAFormOfTheTypeTheLoadOrderGivesItAndRemovesAnotherFromItsMod() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        tree.Dir("game/Data");
+        Mutagen.Bethesda.Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(
+            new Mutagen.Bethesda.Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4), tree.Path("game/Data/Fallout4.esm"));
+        var gear = new Mutagen.Bethesda.Fallout4.Fallout4Mod(ModKey.FromFileName("Gear.esp"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        var shells = gear.Ammunitions.AddNew("AmmoShells");
+        static Mutagen.Bethesda.Fallout4.ObjectModFormLinkIntProperty<Mutagen.Bethesda.Fallout4.Weapon.Property> Ammo(FormKey form) => new()
+        {
+            Property = Mutagen.Bethesda.Fallout4.Weapon.Property.Ammo,
+            Record = new FormLink<Mutagen.Bethesda.Fallout4.IFallout4MajorRecordGetter>(form),
+            FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Set,
+        };
+        var heavy = new Mutagen.Bethesda.Fallout4.WeaponModification(gear) { EditorID = "mod_Heavy" };
+        heavy.Properties.Add(new Mutagen.Bethesda.Fallout4.ObjectModFloatProperty<Mutagen.Bethesda.Fallout4.Weapon.Property>
+        {
+            Property = Mutagen.Bethesda.Fallout4.Weapon.Property.Weight,
+            Value = 2,
+        });
+        var conversion = new Mutagen.Bethesda.Fallout4.WeaponModification(gear) { EditorID = "mod_ECO_W_AC_Shells" };
+        conversion.Properties.Add(Ammo(FormKey.Null));
+        var loaded = new Mutagen.Bethesda.Fallout4.WeaponModification(gear) { EditorID = "mod_Loaded" };
+        loaded.Properties.Add(Ammo(shells.FormKey));
+        foreach (var mod in new[] { heavy, conversion, loaded })
+        {
+            gear.ObjectModifications.Add(mod);
+        }
+        Mutagen.Bethesda.Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(gear, tree.Path("game/Data/Gear.esp"));
+        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
+        using var project = ProjectSetup.Open(modlist);
+        await Ui.Until(() => project.Session is not null && project.Records!.Kinds.Count > 0, "the project to open").ConfigureAwait(true);
+        project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "WeaponModification");
+        await Ui.Until(() => project.Records.Rows.Count == 3, "the weapon mods to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, [.. project.Records.Rows]);
+        var properties = project.Traits!.Record.Properties;
+        await Ui.Until(() => properties.Applies && properties.Rows.Count == 3, "the mods' properties").ConfigureAwait(true);
+        var empty = new ObjectModProperty("Ammo", ObjectModValueType.FormInt, ObjectModFunction.Set);
+        var weight = new ObjectModProperty("Weight", ObjectModValueType.Number, ObjectModFunction.Set, 2);
+
+        properties.Rows.Select(r => (r.Property, r.IsPartial)).ShouldBe(
+            [(empty, true), (empty with { Form = shells.FormKey }, true), (weight, true)], ignoreOrder: true);
+        properties.Names.ShouldContain("Ammo");
+        properties.Name = "Ammo";
+        await Ui.Until(() => properties is { Type.Type: ObjectModValueType.FormInt, FormKind.Kind.Name: "Ammunition" } && properties.FormChoices.Count == 2, "the ammo forms").ConfigureAwait(true);
+        properties.TakesNumber.ShouldBeFalse();
+        await properties.Edit.Execute(properties.Rows.Single(r => r.Property == empty)).ToTask().ConfigureAwait(true);
+        properties.Form = properties.FormChoices.Single(c => c.Form == shells.FormKey);
+        await properties.Replace.Execute().ToTask().ConfigureAwait(true);
+        await properties.Change.Execute(properties.Rows.Single(r => r.Property == weight).Remove).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => properties.Rows.Count == 1, "only the filled ammo left").ConfigureAwait(true);
+
+        (properties.Rows.Single().Property, properties.Rows.Single().IsPartial).ShouldBe((empty with { Form = shells.FormKey }, true));
+        properties.Editing.ShouldBeNull();
+        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe(
+        [
+            new Edit(conversion.FormKey, new RemoveObjectModProperty(empty)),
+            new Edit(conversion.FormKey, new AddObjectModProperty(empty with { Form = shells.FormKey })),
+            new Edit(heavy.FormKey, new RemoveObjectModProperty(weight)),
         ], ignoreOrder: true);
     });
 

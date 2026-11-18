@@ -63,6 +63,8 @@ public static class ManualEdits
         }
         var attachSlotted = records.Where(r => r.AttachParentSlots is not null)
             .Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).AttachParentSlots!).ToList();
+        var modded = records.Where(r => r.ObjectModProperties is not null).ToList();
+        var properties = modded.Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).ObjectModProperties!).ToList();
         var slotted = records.Where(r => r.BipedSlots is not null).Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).BipedSlots!).ToList();
         return new ManualState(
             records.Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
@@ -74,7 +76,10 @@ public static class ManualEdits
             [.. BipedSlotNames.For(release).Select(n => new SlotHolding(n.Key, n.Value, slotted.Count(s => s.Contains(n.Key))))],
             slotted.Count,
             attachSlotted.SelectMany(s => s).GroupBy(s => s).ToDictionary(g => g.Key, g => g.Count()),
-            attachSlotted.Count);
+            attachSlotted.Count,
+            properties.SelectMany(p => p.Distinct()).GroupBy(p => p).ToDictionary(g => g.Key, g => g.Count()),
+            properties.Count,
+            [.. modded.SelectMany(r => ObjectModPropertyIds.Names(r.RecordType)).Distinct().Order(StringComparer.OrdinalIgnoreCase)]);
     }
 
     /// <summary>Gives the records a name in place of their manual one; null takes the manual one back.</summary>
@@ -94,6 +99,44 @@ public static class ManualEdits
     /// <summary>Sets a link on the records in place of their manual one; a null form empties it.</summary>
     public static ManualEditStep SetLink(IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordLink link, FormKey? value, IReadOnlyList<IWriter> writers) =>
         Replace(records, replay, e => e.Change is SetLink set && set.Link == link, r => new Edit(r.FormKey, new SetLink(link, value)), writers);
+
+    /// <summary>
+    /// Takes a Fallout 4 object mod property off the records carrying it and gives them another in its place, both or neither for each record.
+    /// With no old property, adds to every mod whose type takes the name; with no new one, only takes off.
+    /// </summary>
+    public static ManualEditStep ChangeObjectModProperty(
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, ObjectModProperty? old, ObjectModProperty? added, IReadOnlyList<IWriter> writers)
+    {
+        var edits = replay.Edits.ToLookup(e => e.Edit.Target);
+        static bool Touches(Edit e, ObjectModProperty? property) =>
+            property is not null && ((e.Change is AddObjectModProperty a && a.Property == property) || (e.Change is RemoveObjectModProperty r && r.Property == property));
+        var actions = new List<ProjectAction>();
+        var skipped = 0;
+        foreach (var record in records.Where(r => r.ObjectModProperties is not null && (added is null || ObjectModPropertyIds.Id(r.RecordType, added.Name) is not null)))
+        {
+            var all = edits[record.FormKey].ToList();
+            if (old is not null && !EffectiveRecord.Of(record, all.Select(e => e.Edit)).ObjectModProperties!.Contains(old))
+            {
+                continue;
+            }
+            var manual = all.Where(e => e.Origin is ManualOrigin && (Touches(e.Edit, old) || Touches(e.Edit, added))).ToList();
+            // an Edit only where the record would otherwise not be as asked
+            var without = EffectiveRecord.Of(record, all.Except(manual).Select(e => e.Edit)).ObjectModProperties!;
+            List<Edit> made =
+            [
+                .. old is not null && old != added && without.Contains(old) ? [new Edit(record.FormKey, new RemoveObjectModProperty(old))] : Array.Empty<Edit>(),
+                .. added is not null && !without.Contains(added) ? [new Edit(record.FormKey, new AddObjectModProperty(added))] : Array.Empty<Edit>(),
+            ];
+            if (made.Any(edit => !writers.Any(w => Untrusted.Try(() => w.CanExpress(edit, record) ? w : null) is not null)))
+            {
+                skipped++;
+                continue;
+            }
+            actions.AddRange(TakeBack(manual));
+            actions.AddRange(made.Select(e => new AddRule(e)));
+        }
+        return new ManualEditStep(actions, skipped);
+    }
 
     /// <summary>Takes back the records' manual Edits of a link.</summary>
     public static ManualEditStep TakeBackLink(IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordLink link, IReadOnlyList<IWriter> writers) =>

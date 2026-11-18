@@ -17,6 +17,9 @@ namespace PatchStudio.Core.Patching;
 /// <param name="SlotRecords">How many of the records take biped slots.</param>
 /// <param name="AttachParentSlots">Each attach parent slot some of the records offer, with how many offer it.</param>
 /// <param name="AttachSlotRecords">How many of the records offer attach parent slots.</param>
+/// <param name="ObjectModProperties">Each Fallout 4 object mod property some of the records carry, with how many carry it.</param>
+/// <param name="ObjectModRecords">How many of the records are object mods.</param>
+/// <param name="ObjectModPropertyNames">The property names any of those mods takes.</param>
 public sealed record ManualState(
     IReadOnlySet<string?> Names,
     IReadOnlySet<string?> Prefixes,
@@ -27,11 +30,14 @@ public sealed record ManualState(
     IReadOnlyList<SlotHolding> Slots,
     int SlotRecords,
     IReadOnlyDictionary<FormKey, int> AttachParentSlots,
-    int AttachSlotRecords)
+    int AttachSlotRecords,
+    IReadOnlyDictionary<ObjectModProperty, int> ObjectModProperties,
+    int ObjectModRecords,
+    IReadOnlyList<string> ObjectModPropertyNames)
 {
     public static ManualState None { get; } =
         new(new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>(), new Dictionary<RecordLink, IReadOnlySet<FormKey?>>(),
-            new Dictionary<RecordFlagKind, IReadOnlySet<bool>>(), [], 0, new Dictionary<FormKey, int>(), 0);
+            new Dictionary<RecordFlagKind, IReadOnlySet<bool>>(), [], 0, new Dictionary<FormKey, int>(), 0, new Dictionary<ObjectModProperty, int>(), 0, []);
 }
 
 /// <param name="Slot">The slot's number, 30 to 61.</param>

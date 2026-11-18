@@ -13,14 +13,17 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>The name, name tags and fields the user sets by hand on the selected records.</summary>
-internal sealed class RecordFieldsViewModel : ReactiveObject
+internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
 {
     private readonly Func<ManualChange, Task<int>> _change;
     private readonly List<(RecordField Kind, RecordFieldViewModel Field)> _numbers = [];
 
     /// <param name="change">Makes a change to the selection as one undo step; returns how many Edits no writer could express.</param>
     /// <param name="clear">Takes back the selection's manual Edits.</param>
-    public RecordFieldsViewModel(Func<ManualChange, Task<int>> change, Func<Task> clear)
+    /// <param name="propertyUse">How the load order's object mods of the selection's type use a property name.</param>
+    /// <param name="records">The records of a type.</param>
+    public RecordFieldsViewModel(
+        Func<ManualChange, Task<int>> change, Func<Task> clear, Func<string, Task<ObjectModPropertyUse>> propertyUse, Func<RecordKind, Task<IReadOnlyList<RecordSummary>>> records)
     {
         _change = change;
         Name = new(Strings.EditName, text => ChangeAsync((r, p, w) => ManualEdits.SetName(r, p, text, w)));
@@ -77,8 +80,10 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
         ];
         Slots = new RecordSlotsViewModel(SetSlotAsync);
         AttachSlots = new RecordAttachSlotsViewModel(SetAttachSlotAsync);
+        Properties = new ObjectModPropertiesViewModel(ChangePropertyAsync, propertyUse, records);
         Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasSelection));
-        Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, AttachSlots.Change.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
+        Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, AttachSlots.Change.ThrownExceptions, Properties.Errors,
+            Properties.Change.ThrownExceptions, Properties.Add.ThrownExceptions, Properties.Replace.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
             .Subscribe(e => Message = e.Message);
     }
 
@@ -111,6 +116,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
 
     /// <summary>The attach parent slots of Fallout 4 weapons, armor and object mods.</summary>
     public RecordAttachSlotsViewModel AttachSlots { get; }
+
+    /// <summary>The properties of Fallout 4 object mods.</summary>
+    public ObjectModPropertiesViewModel Properties { get; }
 
     /// <summary>Weight, value, armor rating, a weapon's damage and other stats, and a cell's water height.</summary>
     public IReadOnlyList<RecordFieldViewModel> Numbers { get; }
@@ -152,6 +160,8 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
         }
     }
 
+    public void Dispose() => Properties.Dispose();
+
     private RecordFieldViewModel Number(RecordField kind, string label)
     {
         var field = new RecordFieldViewModel(label, text =>
@@ -185,6 +195,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
     }
 
     private Task<bool> SetAttachSlotAsync(AttachSlotChange change) => ChangeAsync((r, p, w) => ManualEdits.SetAttachParentSlot(r, p, change.Slot, change.Held, w));
+
+    private Task<bool> ChangePropertyAsync(ObjectModPropertyChange change) =>
+        ChangeAsync((r, p, w) => ManualEdits.ChangeObjectModProperty(r, p, change.Old, change.New, w));
 
     private Task<bool> SetSlotAsync(SlotChange change) => ChangeAsync((r, p, w) => ManualEdits.SetSlot(r, p, change.Slot, change.Held, w));
 

@@ -25,6 +25,9 @@ internal static class Formats
     public static readonly CompositeFormat SuggestionRecords = CompositeFormat.Parse(Strings.SuggestionRecords);
     public static readonly CompositeFormat EditSkipped = CompositeFormat.Parse(Strings.EditSkipped);
     public static readonly CompositeFormat EditInvalidNumber = CompositeFormat.Parse(Strings.EditInvalidNumber);
+    public static readonly CompositeFormat EditPropertyEditing = CompositeFormat.Parse(Strings.EditPropertyEditing);
+    public static readonly CompositeFormat EditPropertyFormValue = CompositeFormat.Parse(Strings.EditPropertyFormValue);
+    public static readonly CompositeFormat EditPropertyMultAndAddValue = CompositeFormat.Parse(Strings.EditPropertyMultAndAddValue);
     public static readonly CompositeFormat NewLocationCells = CompositeFormat.Parse(Strings.NewLocationCells);
     public static readonly CompositeFormat BaselineProblems = CompositeFormat.Parse(Strings.BaselineProblems);
     public static readonly CompositeFormat UnsavedMessage = CompositeFormat.Parse(Strings.UnsavedMessage);

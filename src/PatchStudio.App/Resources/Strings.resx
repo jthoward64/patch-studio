@@ -1020,4 +1020,100 @@
   <data name="ReferencesColumnDisabled" xml:space="preserve">
     <value>Disabled</value>
   </data>
+  <data name="EditProperties" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="EditPropertyName" xml:space="preserve">
+    <value>Property</value>
+  </data>
+  <data name="EditPropertyType" xml:space="preserve">
+    <value>Kind of value</value>
+  </data>
+  <data name="EditPropertyFunction" xml:space="preserve">
+    <value>Function</value>
+  </data>
+  <data name="EditPropertyValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="EditPropertyValue2" xml:space="preserve">
+    <value>Then add</value>
+  </data>
+  <data name="EditPropertyFormKind" xml:space="preserve">
+    <value>Form type</value>
+  </data>
+  <data name="EditPropertyForm" xml:space="preserve">
+    <value>Form</value>
+  </data>
+  <data name="EditPropertyOn" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="EditPropertyAddButton" xml:space="preserve">
+    <value>Add property</value>
+  </data>
+  <data name="EditPropertyReplaceButton" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="EditPropertyCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="EditPropertyEditing" xml:space="preserve">
+    <value>Replacing {0}</value>
+  </data>
+  <data name="EditPropertyTrue" xml:space="preserve">
+    <value>true</value>
+  </data>
+  <data name="EditPropertyFalse" xml:space="preserve">
+    <value>false</value>
+  </data>
+  <data name="EditPropertyFormValue" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="EditPropertyMultAndAdd" xml:space="preserve">
+    <value>Multiply and add</value>
+  </data>
+  <data name="EditPropertyMultAndAddValue" xml:space="preserve">
+    <value>×{0} +{1}</value>
+  </data>
+  <data name="EditPropertySet" xml:space="preserve">
+    <value>Set</value>
+  </data>
+  <data name="EditPropertyAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="EditPropertyRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="EditPropertyAnd" xml:space="preserve">
+    <value>And</value>
+  </data>
+  <data name="EditPropertyOr" xml:space="preserve">
+    <value>Or</value>
+  </data>
+  <data name="EditPropertyTypeNumber" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="EditPropertyTypeWholeNumber" xml:space="preserve">
+    <value>Whole number</value>
+  </data>
+  <data name="EditPropertyTypeBool" xml:space="preserve">
+    <value>True or false</value>
+  </data>
+  <data name="EditPropertyTypeEnum" xml:space="preserve">
+    <value>Choice by number</value>
+  </data>
+  <data name="EditPropertyTypeForm" xml:space="preserve">
+    <value>Form</value>
+  </data>
+  <data name="EditPropertyTypeFormNumber" xml:space="preserve">
+    <value>Form with number</value>
+  </data>
+  <data name="ExportKindAddObjectModProperty" xml:space="preserve">
+    <value>Object mod properties added</value>
+  </data>
+  <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
+    <value>Object mod properties removed</value>
+  </data>
+  <data name="EditPropertyEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
 </root>

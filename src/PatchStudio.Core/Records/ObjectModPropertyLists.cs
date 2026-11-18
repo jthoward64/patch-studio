@@ -23,27 +23,18 @@ internal static class ObjectModPropertyLists
     };
 
     /// <returns>The property names a mod of the record's type takes; empty for other records.</returns>
-    public static IReadOnlyList<string> Names(IMajorRecordGetter record) => record switch
+    public static IReadOnlyList<string> Names(IMajorRecordGetter record) => ObjectModPropertyIds.Names(record switch
     {
-        IWeaponModificationGetter => Enum.GetNames<Weapon.Property>(),
-        IArmorModificationGetter => Enum.GetNames<Armor.Property>(),
-        INpcModificationGetter => Enum.GetNames<Npc.Property>(),
-        _ => [],
-    };
+        IWeaponModificationGetter => "WeaponModification",
+        IArmorModificationGetter => "ArmorModification",
+        INpcModificationGetter => "NpcModification",
+        _ => "",
+    });
 
     /// <summary>Whether the record is a mod that can carry the property: a name its target takes, a function its kind of value allows, and a form only for a form value (which may be empty, as a placeholder).</summary>
     public static bool CanCarry(IMajorRecordGetter record, ObjectModProperty property) =>
-        Names(record).Contains(property.Name) && Functions(property.Type).Contains(property.Function) && !IsKeyword(property)
+        Names(record).Contains(property.Name) && ObjectModPropertyIds.Functions(property.Type).Contains(property.Function) && !IsKeyword(property)
         && (property.Type is ObjectModValueType.FormInt or ObjectModValueType.FormFloat || property.Form is null);
-
-    /// <summary>The functions a kind of value takes.</summary>
-    public static IReadOnlyList<ObjectModFunction> Functions(ObjectModValueType type) => type switch
-    {
-        ObjectModValueType.Bool => [ObjectModFunction.Set, ObjectModFunction.And, ObjectModFunction.Or],
-        ObjectModValueType.Enum => [ObjectModFunction.Set],
-        ObjectModValueType.FormInt => [ObjectModFunction.Set, ObjectModFunction.Add, ObjectModFunction.Remove],
-        _ => [ObjectModFunction.Set, ObjectModFunction.Add, ObjectModFunction.MultAndAdd],
-    };
 
     /// <summary>Takes properties off the mod, one equal to each, then adds others after its own.</summary>
     public static void Change(IMajorRecord record, IReadOnlyList<ObjectModProperty> removed, IReadOnlyList<ObjectModProperty> added)

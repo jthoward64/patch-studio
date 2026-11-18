@@ -16,13 +16,18 @@ namespace PatchStudio.ViewModels.Traits;
 /// <param name="Manual">What they hold in the fields the user sets by hand.</param>
 /// <param name="LinkTargets">The records each link they have can hold.</param>
 /// <param name="AttachPoints">The load order's attach point keywords, when some of them offer attach parent slots.</param>
+/// <param name="PropertyForms">The labels of the forms their object mod properties name.</param>
+/// <param name="FormKinds">The record types an object mod property's form can be, when some of them are object mods.</param>
 internal sealed record TraitSelection(
     IReadOnlyList<TraitState> Traits,
     IReadOnlyList<(PatcherManifest Patcher, TraitNode Layout)> Layouts,
     IReadOnlyList<IRecordContext> Records,
     ManualState Manual,
     IReadOnlyDictionary<RecordLink, IReadOnlyList<RecordSummary>> LinkTargets,
-    IReadOnlyList<RecordSummary> AttachPoints)
+    IReadOnlyList<RecordSummary> AttachPoints,
+    IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, string> PropertyForms,
+    IReadOnlyList<RecordKind> FormKinds)
 {
-    public static TraitSelection None { get; } = new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<RecordSummary>>(), []);
+    public static TraitSelection None { get; } =
+        new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<RecordSummary>>(), [], new Dictionary<Mutagen.Bethesda.Plugins.FormKey, string>(), []);
 }

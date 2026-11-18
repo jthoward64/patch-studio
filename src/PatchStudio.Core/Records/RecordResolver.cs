@@ -17,6 +17,7 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     private readonly ConcurrentDictionary<RecordKind, Lazy<RecordCatalog>> _catalogs = [];
     private readonly RecordStore _store = new(data);
     private readonly ConcurrentDictionary<(string, RecordLink), Lazy<IReadOnlySet<FormKey>>> _linkValues = [];
+    private readonly ConcurrentDictionary<(string, string), Lazy<ObjectModPropertyUse>> _propertyUses = [];
     private readonly Lazy<Task<ReferenceIndex>> _references = new(() => Task.Run(() => ReferenceIndex.Build(data)));
 
     // a record exists only while the plugin that creates it is active
@@ -48,6 +49,27 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
             ? _linkValues.GetOrAdd((recordType, link), _ => new Lazy<IReadOnlySet<FormKey>>(() =>
                 Records(kind, Catalog(kind).Records).Values.Select(r => RecordReaders.Of(r).Link(r, link)).OfType<FormKey>().ToHashSet())).Value
             : null;
+
+    /// <summary>How the winning Fallout 4 object mods of a type use a property name, read once.</summary>
+    /// <param name="recordType">The mods' type, such as <c>WeaponModification</c>.</param>
+    /// <param name="name">The property's name.</param>
+    public ObjectModPropertyUse ObjectModPropertyUse(string recordType, string name) =>
+        kinds.FirstOrDefault(k => k.Name == recordType) is { } kind
+            ? _propertyUses.GetOrAdd((recordType, name), _ => new Lazy<ObjectModPropertyUse>(() =>
+            {
+                // the mod types share one group, so a kind lists them all
+                var used = Records(kind, Catalog(kind).Records).Values.Where(kind.Getter.IsInstanceOfType)
+                    .SelectMany(r => ObjectModPropertyLists.Of(r) ?? []).Where(p => p.Name == name).ToList();
+                var forms = used.Select(p => p.Form).OfType<FormKey>().Where(f => _active.Value.Contains(f.ModKey)).ToList();
+                return new ObjectModPropertyUse(
+                    [.. used.GroupBy(p => p.Type).OrderByDescending(g => g.Count()).Select(g => g.Key)],
+                    [.. forms.GroupBy(f => KindOf(f)).Where(g => g.Key is not null).OrderByDescending(g => g.Count()).Select(g => g.Key!)]);
+            })).Value
+            : PatchStudio.Core.Records.ObjectModPropertyUse.None;
+
+    // catalogued types first, so a form of a type already read never reads another
+    private RecordKind? KindOf(FormKey form) =>
+        kinds.OrderBy(k => !_catalogs.ContainsKey(k)).FirstOrDefault(k => Catalog(k).Find(form) is not null);
 
     /// <summary>The winning records of a type.</summary>
     public IReadOnlyDictionary<FormKey, IMajorRecordGetter> Records(RecordKind kind, IEnumerable<RecordSummary> records) =>

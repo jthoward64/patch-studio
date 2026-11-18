@@ -9,6 +9,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Contract.Rules;
 using Shouldly;
+using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
 namespace PatchStudio.Core.Tests.Patching;
 
@@ -188,6 +189,47 @@ public sealed class ManualEditsTests
         (state.AttachSlotRecords, state.AttachParentSlots[lining.FormKey], state.AttachParentSlots[entry.FormKey]).ShouldBe((2, 1, 1));
         both.Actions.ShouldBe([new AddRule(new Edit(plain.FormKey, new AddAttachParentSlot(lining.FormKey)))]);
         off.Actions.ShouldBe([new RemoveRule(added)]);
+    }
+
+    [Fact]
+    public void CountsTheObjectModPropertiesAndReplacesOneOnlyOnTheModsCarryingItTakingBackAManualAdd()
+    {
+        var mod = new Mutagen.Bethesda.Fallout4.Fallout4Mod(Mutagen.Bethesda.Plugins.ModKey.FromFileName("Gear.esp"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        var shells = mod.Ammunitions.AddNew("Shells");
+        var heavy = new Mutagen.Bethesda.Fallout4.WeaponModification(mod) { EditorID = "Heavy" };
+        heavy.Properties.Add(new Mutagen.Bethesda.Fallout4.ObjectModFloatProperty<Mutagen.Bethesda.Fallout4.Weapon.Property>
+        {
+            Property = Mutagen.Bethesda.Fallout4.Weapon.Property.Weight,
+            Value = 2,
+        });
+        var light = new Mutagen.Bethesda.Fallout4.WeaponModification(mod) { EditorID = "Light" };
+        var vest = new Mutagen.Bethesda.Fallout4.ArmorModification(mod) { EditorID = "Vest" };
+        mod.ObjectModifications.Add(heavy);
+        mod.ObjectModifications.Add(light);
+        mod.ObjectModifications.Add(vest);
+        var records = new Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter[] { heavy, light, vest }
+            .Select(m => new PatchStudio.Core.Records.RecordContext(m, m.GetType().Name, mod.ModKey, _ => null)).ToArray();
+        var weight = new ObjectModProperty("Weight", ObjectModValueType.Number, ObjectModFunction.Set, 2);
+        var ammo = new ObjectModProperty("Ammo", ObjectModValueType.FormInt, ObjectModFunction.Set, Form: shells.FormKey);
+        var added = new Edit(light.FormKey, new AddObjectModProperty(weight));
+        var replay = ProjectReplay.Replay([new AddRule(added)], PatcherSessions.Open([], null!), k => records.Single(r => r.FormKey == k));
+        var writer = new EspWriter(GameRelease.Fallout4, null!, Mutagen.Bethesda.Strings.Language.English);
+
+        var state = ManualEdits.State(records, replay, GameRelease.Fallout4);
+        var lighter = ManualEdits.ChangeObjectModProperty(records, replay, weight, weight with { Value = 1 }, [writer]);
+        var loaded = ManualEdits.ChangeObjectModProperty(records, replay, null, ammo, [writer]);
+
+        (state.ObjectModRecords, state.ObjectModProperties[weight]).ShouldBe((3, 2));
+        state.ObjectModPropertyNames.ShouldContain("Ammo");
+        state.ObjectModPropertyNames.ShouldContain("Rating");
+        lighter.Actions.ShouldBe(
+        [
+            new AddRule(new Edit(heavy.FormKey, new RemoveObjectModProperty(weight))),
+            new AddRule(new Edit(heavy.FormKey, new AddObjectModProperty(weight with { Value = 1 }))),
+            new RemoveRule(added),
+            new AddRule(new Edit(light.FormKey, new AddObjectModProperty(weight with { Value = 1 }))),
+        ]);
+        (loaded.Actions.Count, loaded.Skipped).ShouldBe((2, 0));
     }
 
     // made after its slots are set, as a record context reads them once

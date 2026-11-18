@@ -15,13 +15,13 @@ public sealed class VanillaPatcher : IPatcher
 
     public IPatcherSession? Open(IModlistContext modlist)
     {
-        var families = modlist.Release.ToCategory() switch
+        var (families, advanced) = modlist.Release.ToCategory() switch
         {
-            GameCategory.Skyrim => SkyrimFamilies.All,
-            GameCategory.Fallout4 => Fallout4Families.All,
-            _ => null,
+            GameCategory.Skyrim => (SkyrimFamilies.All, SkyrimFamilies.Advanced),
+            GameCategory.Fallout4 => (Fallout4Families.All, Fallout4Families.Advanced),
+            _ => (null, null),
         };
-        if (families is null)
+        if (families is null || advanced is null)
         {
             return null;
         }
@@ -30,12 +30,10 @@ public sealed class VanillaPatcher : IPatcher
         return new PatcherSession(
             traits,
             [modlist.Release.ToCategory() == GameCategory.Skyrim ? new SkyrimSuggestions(traits) : new Fallout4Suggestions(traits)],
-            layout: KeywordLayout.Build(traits, WarnOn, Advanced));
+            layout: KeywordLayout.Build(traits, WarnOn, advanced));
     }
 
     private static readonly HashSet<string> WarnOn = ["Object type", "Armor type", "Weapon type", "Weight class"];
-
-    private static readonly HashSet<string> Advanced = ["Instance naming"];
 
     private static HashSet<ModKey> BaseMasters(IModlistContext modlist) =>
     [

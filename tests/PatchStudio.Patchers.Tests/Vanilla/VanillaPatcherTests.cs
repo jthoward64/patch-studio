@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Layout;
 using Shouldly;
@@ -230,6 +231,150 @@ public sealed class VanillaPatcherTests
             ("ccBGSFO4046_dn_TesCan", "Tes Can", "Instance naming"),
             ("dn_HasBarrel_Long", "Has Barrel Long", "Instance naming"),
         ]);
+    }
+
+    [Fact]
+    public void OffersSkyrimsGiftJobImmunityHearthfireAndFistsKeywordsOnTheRecordsTheyAreFor()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "PerkFistsEbony", "PerkFistsSteelPlate", "GiftThiefSpecial", "BYOHHouseCraftingCategoryShelf", "JobInnkeeper",
+            "ImmuneParalysis", "MagicNoReanimate", "NoSoulTrap", "NoDetectLife", "WeapMaterialSteel", "CWOwner", "WIGamesHorseKeyword" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        var arrow = master.Ammunitions.AddNew("Arrow");
+        var gauntlets = master.Armors.AddNew("Gauntlets");
+        var potion = master.Ingestibles.AddNew("Potion");
+        var plank = master.MiscItems.AddNew("Plank");
+        var innkeeper = master.Npcs.AddNew("Innkeeper");
+        var draugr = master.Races.AddNew("Draugr");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+
+        var traits = BuiltPatchers.Open("vanilla", modlist).Traits;
+
+        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category, t.Info.ExclusiveGroup)).ShouldBe(
+        [
+            ("WeapMaterialSteel", "Steel", "Weapon material", "WeaponMaterial"),
+            ("PerkFistsEbony", "Ebony", "Fists perk", "FistsPerk"),
+            ("PerkFistsSteelPlate", "Steel Plate", "Fists perk", "FistsPerk"),
+            ("GiftThiefSpecial", "Thief Special", "Follower gift", null),
+            ("BYOHHouseCraftingCategoryShelf", "Shelf", "Hearthfire category", null),
+            ("JobInnkeeper", "Innkeeper", "Job", null),
+            ("ImmuneParalysis", "Paralysis", "Immunity", null),
+            ("MagicNoReanimate", "Reanimate", "Immunity", null),
+            ("NoDetectLife", "No Detect Life", "Immunity", null),
+            ("NoSoulTrap", "No Soul Trap", "Immunity", null),
+        ]);
+        var contexts = new IRecordContext[] { modlist.Context(arrow), modlist.Context(gauntlets), modlist.Context(potion), modlist.Context(plank), modlist.Context(innkeeper), modlist.Context(draugr) };
+        traits.ToDictionary(t => t.Info.Name, t => string.Join(",", contexts.Where(t.AppliesTo).Select(c => c.RecordType))).ShouldBe(new Dictionary<string, string>
+        {
+            ["WeapMaterialSteel"] = "Ammunition",
+            ["PerkFistsEbony"] = "Armor",
+            ["PerkFistsSteelPlate"] = "Armor",
+            ["GiftThiefSpecial"] = "Ingestible,MiscItem",
+            ["BYOHHouseCraftingCategoryShelf"] = "MiscItem",
+            ["JobInnkeeper"] = "Npc",
+            ["ImmuneParalysis"] = "Npc,Race",
+            ["MagicNoReanimate"] = "Npc,Race",
+            ["NoDetectLife"] = "Npc,Race",
+            ["NoSoulTrap"] = "Npc,Race",
+        }, ignoreOrder: true);
+    }
+
+    [Fact]
+    public void FoldsSkyrimFurnitureAndWorkbenchKeywordsIntoAdvanced()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "JobFarmer", "FurnitureBedRoll", "CraftingSmithingForge", "isBlacksmithAnvil" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        var anvil = master.Furniture.AddNew("Anvil");
+        var dragonborn = new Skyrim.SkyrimMod(ModKey.FromFileName("Dragonborn.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        dragonborn.Keywords.AddNew("DLC2CraftingSmithingSkaalForge");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master, dragonborn);
+
+        var session = BuiltPatchers.Open("vanilla", modlist);
+
+        var behaviour = session.Traits.Where(t => t.Info.Category is "Furniture" or "Workbench").ToList();
+        behaviour.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category)).ShouldBe(
+        [
+            ("FurnitureBedRoll", "Bed Roll", "Furniture"),
+            ("CraftingSmithingForge", "Smithing Forge", "Workbench"),
+            ("DLC2CraftingSmithingSkaalForge", "Smithing Skaal Forge", "Workbench"),
+            ("isBlacksmithAnvil", "Anvil", "Workbench"),
+        ]);
+        behaviour.ShouldAllBe(t => t.AppliesTo(modlist.Context(anvil)));
+        var root = session.Layout.ShouldBeOfType<TraitSection>();
+        root.Children[0].ShouldBeOfType<TraitCheckboxes>().Name.ShouldBe("Job");
+        var advanced = root.Children[^1].ShouldBeOfType<TraitSection>();
+        (advanced.Name, advanced.Collapsed).ShouldBe(("Advanced", true));
+        advanced.Children.Select(c => c.ShouldBeOfType<TraitCheckboxes>().Name).ShouldBe(["Furniture", "Workbench"]);
+    }
+
+    [Fact]
+    public void OffersFallout4WeaponArmorAndChemKeywordsWithAnimationsAndSoundsAsAdvanced()
+    {
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
+        foreach (var id in new[] { "QuickkeyGun", "QuickkeyMelee", "VATSWeaponLaserBeam", "modskill_EnergyGuns", "usePowerArmorFrameRaider", "ccQDRFO4001_usePowerArmorFrameAI",
+            "isPowerArmorFrame", "AddictionKeywordJet", "CA_ObjType_ChemBad", "UnscrappableObject", "playerCannotEquip", "NoRicochet", "AnimHelmetCoversMouth",
+            "AnimsGripPistol", "AnimFurnChairSitAnims" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        master.Keywords.AddNew("s_IronSightsRifle").Type = Fallout4.Keyword.TypeEnum.Sound;
+        master.Keywords.AddNew("ccFRSFO4003_s_40_RifleFuturistic").Type = Fallout4.Keyword.TypeEnum.Sound;
+        master.Keywords.AddNew("s_Untyped");
+        var pistol = master.Weapons.AddNew("Pistol");
+        var helmet = master.Armors.AddNew("Helmet");
+        var jet = master.Ingestibles.AddNew("Jet");
+        var junk = master.MiscItems.AddNew("Junk");
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+
+        var session = BuiltPatchers.Open("vanilla", modlist);
+
+        session.Traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category, t.Info.ExclusiveGroup)).ShouldBe(
+        [
+            ("QuickkeyGun", "Gun", "Quickkey", "Quickkey"),
+            ("QuickkeyMelee", "Melee", "Quickkey", "Quickkey"),
+            ("VATSWeaponLaserBeam", "Laser Beam", "VATS", null),
+            ("modskill_EnergyGuns", "Energy Guns", "Mod skill", null),
+            ("ccQDRFO4001_usePowerArmorFrameAI", "AI", "Power armor", null),
+            ("usePowerArmorFrameRaider", "Raider", "Power armor", null),
+            ("isPowerArmorFrame", "Is Power Armor Frame", "Power armor", null),
+            ("AddictionKeywordJet", "Jet", "Addiction", null),
+            ("CA_ObjType_ChemBad", "Chem Bad", "Companion reaction", null),
+            ("UnscrappableObject", "Unscrappable Object", "Other", null),
+            ("NoRicochet", "No Ricochet", "Other", null),
+            ("playerCannotEquip", "Player Cannot Equip", "Other", null),
+            ("AnimHelmetCoversMouth", "Anim Helmet Covers Mouth", "Other", null),
+            ("AnimsGripPistol", "Grip Pistol", "Animations", null),
+            ("ccFRSFO4003_s_40_RifleFuturistic", "40 Rifle Futuristic", "Sound", null),
+            ("s_IronSightsRifle", "Iron Sights Rifle", "Sound", null),
+        ]);
+        var contexts = new IRecordContext[] { modlist.Context(pistol), modlist.Context(helmet), modlist.Context(jet), modlist.Context(junk) };
+        session.Traits.ToDictionary(t => t.Info.Name, t => string.Join(",", contexts.Where(t.AppliesTo).Select(c => c.RecordType))).ShouldBe(new Dictionary<string, string>
+        {
+            ["QuickkeyGun"] = "Weapon",
+            ["QuickkeyMelee"] = "Weapon",
+            ["VATSWeaponLaserBeam"] = "Weapon",
+            ["modskill_EnergyGuns"] = "Weapon",
+            ["ccQDRFO4001_usePowerArmorFrameAI"] = "Armor",
+            ["usePowerArmorFrameRaider"] = "Armor",
+            ["isPowerArmorFrame"] = "Armor",
+            ["AddictionKeywordJet"] = "Ingestible",
+            ["CA_ObjType_ChemBad"] = "Weapon,Armor,Ingestible,MiscItem",
+            ["UnscrappableObject"] = "Weapon,Armor,Ingestible,MiscItem",
+            ["NoRicochet"] = "Weapon,Armor",
+            ["playerCannotEquip"] = "Weapon,Armor",
+            ["AnimHelmetCoversMouth"] = "Armor",
+            ["AnimsGripPistol"] = "Weapon",
+            ["ccFRSFO4003_s_40_RifleFuturistic"] = "Weapon",
+            ["s_IronSightsRifle"] = "Weapon",
+        }, ignoreOrder: true);
+        var advanced = session.Layout.ShouldBeOfType<TraitSection>().Children[^1].ShouldBeOfType<TraitSection>();
+        (advanced.Name, advanced.Collapsed).ShouldBe(("Advanced", true));
+        advanced.Children.Select(c => c.ShouldBeOfType<TraitCheckboxes>().Name).ShouldBe(["Animations", "Sound"]);
     }
 
     [Fact]

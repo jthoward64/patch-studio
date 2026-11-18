@@ -34,7 +34,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         Func<RecordKind, RecordSummary, MaleFemaleGender, Task<IReadOnlyList<RenderPart>>>? rays,
         Func<MaleFemaleGender> previewSex)
     {
-        CanShowRays = rays is not null;
+        HasRays = rays is not null;
         var lists = _requests.Requests.Do(r => _shown = r).Select(r => Observable.FromAsync(async () => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)))
             .Select(f => (f.Files, f.Body, Error: (string?)null))
             .Catch((Exception e) => Observable.Return<(IReadOnlyList<ModelFile> Files, IReadOnlyList<ModelFile> Body, string? Error)>(([], [], e.Message))));
@@ -92,8 +92,16 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
     public ModelFile? Selected
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsWorn));
+            this.RaisePropertyChanged(nameof(CanShowRays));
+        }
     }
+
+    /// <summary>Whether the mesh drawn is worn, an armor addon's model for one sex, so a body and coverage go with it.</summary>
+    public bool IsWorn => Selected?.Sex is not null;
 
     /// <summary>Whether the body the chosen mesh is worn over is drawn with it.</summary>
     public bool ShowBody
@@ -102,8 +110,8 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
 
-    /// <summary>Whether there are coverage rays to draw.</summary>
-    public bool CanShowRays { get; }
+    /// <summary>Whether there are coverage rays to draw for the mesh drawn.</summary>
+    public bool CanShowRays => HasRays && IsWorn;
 
     /// <summary>Whether the rays patchers cast to measure coverage are drawn with the mesh.</summary>
     public bool ShowRays
@@ -131,6 +139,8 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         get => _requests.IsShown;
         set => _requests.IsShown = value;
     }
+
+    private bool HasRays { get; }
 
     public void Show(RecordKind kind, RecordSummary record) => _requests.Request((kind, record));
 

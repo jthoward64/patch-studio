@@ -63,5 +63,30 @@ public sealed class Mesh3DViewModelTests
         mesh.Parts.ShouldBe([part]);
     });
 
+    [Fact]
+    public Task OffersTheBodyAndRaysOnlyWhileAWornMeshIsDrawn() => Headless.Run(async () =>
+    {
+        var files = new Dictionary<string, IReadOnlyList<ModelFile>> { ["Both"] = [Male, Female, Ground], ["Ground"] = [Ground] };
+        using var mesh = new Mesh3DViewModel(
+            (_, record) => Task.FromResult(files[record.EditorId!]),
+            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
+            (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            () => MaleFemaleGender.Female);
+        mesh.IsShown = true;
+
+        mesh.Show(Armor, Record("Both", 1));
+        await Ui.Until(() => mesh.Selected == Female, "the female mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+        mesh.IsWorn.ShouldBeTrue();
+        mesh.CanShowRays.ShouldBeTrue();
+        mesh.Selected = Ground;
+        mesh.IsWorn.ShouldBeFalse();
+        mesh.CanShowRays.ShouldBeFalse();
+        mesh.Show(Armor, Record("Ground", 2));
+        await Ui.Until(() => mesh.Files.Count == 1, "the ground mesh alone", () => $"{mesh.Files.Count}").ConfigureAwait(true);
+        mesh.IsWorn.ShouldBeFalse();
+        mesh.CanShowRays.ShouldBeFalse();
+    });
+
     private static RecordSummary Record(string editorId, uint id) => new(new FormKey(ModKey.FromFileName("Armory.esp"), id), editorId, null, []);
 }

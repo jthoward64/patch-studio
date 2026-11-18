@@ -15,7 +15,7 @@ namespace PatchStudio.Tests.Views;
 public sealed class RecordListFilterTests
 {
     [Fact]
-    public Task TheFiltersCollapseIntoAPopupWhenTheyNoLongerFitOnALineAndCountThoseInUse() => Headless.Run(async () =>
+    public Task TheFiltersCollapseIntoAPopupWhenEitherOfTheirLinesWrapsAndCountThoseInUse() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
@@ -23,9 +23,9 @@ public sealed class RecordListFilterTests
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         var records = project.Records!;
         var view = new RecordListView { DataContext = records };
-        var window = new Window { Width = 2400, Height = 600, Content = view };
+        var window = new Window { Width = 1400, Height = 600, Content = view };
         var filters = view.FindControl<Button>("FiltersButton")!;
-        var panel = view.FindControl<WrapPanel>("FilterPanel")!;
+        var panel = view.FindControl<StackPanel>("FilterPanel")!;
         var inline = view.FindControl<ContentControl>("InlineFilters")!;
         window.Show();
 
@@ -39,7 +39,7 @@ public sealed class RecordListFilterTests
         filters.Content.ShouldBe(Strings.RecordsFilters);
         records.Plugin = records.Plugins.Single(p => p.Plugin is not null);
         await Ui.Until(() => Equals(filters.Content, Formats.Format(Formats.RecordsFiltersActive, 1)), "one filter counted", () => $"{filters.Content}").ConfigureAwait(true);
-        window.Width = 2400;
+        window.Width = 1400;
         await Ui.Until(() => !filters.IsVisible, "the filters back inline").ConfigureAwait(true);
         inline.Content.ShouldBe(panel);
         window.Close();
@@ -55,7 +55,7 @@ public sealed class RecordListFilterTests
         var records = project.Records!;
         ProjectSetup.Select(project, records.Rows.Single());
         var view = new RecordListView { DataContext = records };
-        var window = new Window { Width = 2400, Height = 600, Content = view };
+        var window = new Window { Width = 1400, Height = 600, Content = view };
         var chip = view.FindControl<Border>("SameMeshesChip")!;
         window.Show();
         var narrow = view.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Strings.RecordsSameMeshes));

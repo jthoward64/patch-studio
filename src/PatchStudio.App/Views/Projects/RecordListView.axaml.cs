@@ -47,7 +47,8 @@ internal sealed partial class RecordListView : UserControl
         }
         ShowColumns();
         FiltersButton.Flyout = _filtersFlyout;
-        FilterPanel.SizeChanged += (_, _) => FitFilters();
+        FilterDropdowns.SizeChanged += (_, _) => FitFilters();
+        FilterButtons.SizeChanged += (_, _) => FitFilters();
         SizeChanged += (_, e) =>
         {
             if (e.WidthChanged)
@@ -145,23 +146,32 @@ internal sealed partial class RecordListView : UserControl
         }
     }
 
-    // one set of filter controls: in the toolbar while they fit on one line, else in the Filters button's flyout
+    // one set of filter controls: in the toolbar while each of its two lines fits, else in the Filters button's flyout
     private void FitFilters()
     {
         if (!FiltersButton.IsVisible)
         {
-            var shown = FilterPanel.Children.Where(c => c.IsVisible).ToList();
-            if (shown.Count == 0 || FilterPanel.Bounds.Height <= shown.Max(c => c.Bounds.Height) + 1)
+            WrapPanel[] lines = [FilterDropdowns, FilterButtons];
+            if (!lines.Any(Wraps))
             {
                 return;
             }
-            _filterLine = shown.Sum(c => c.Bounds.Width) + (FilterPanel.ItemSpacing * (shown.Count - 1));
+            _filterLine = lines.Max(LineWidth);
             Collapse(true);
         }
         else if (Bounds.Width >= _filterLine)
         {
             Collapse(false);
         }
+    }
+
+    private static bool Wraps(WrapPanel line) =>
+        line.Children.Where(c => c.IsVisible).ToList() is { Count: > 0 } shown && line.Bounds.Height > shown.Max(c => c.Bounds.Height) + 1;
+
+    private static double LineWidth(WrapPanel line)
+    {
+        var shown = line.Children.Where(c => c.IsVisible).ToList();
+        return shown.Sum(c => c.Bounds.Width) + (line.ItemSpacing * Math.Max(shown.Count - 1, 0));
     }
 
     private void Collapse(bool collapse)

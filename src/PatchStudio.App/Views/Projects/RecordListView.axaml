@@ -60,7 +60,9 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}" />
       </DockPanel>
       <ContentControl Name="InlineFilters">
-      <WrapPanel Name="FilterPanel" ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
+      <!-- choices, then switches; each a line of its own -->
+      <StackPanel Name="FilterPanel" Spacing="{StaticResource ToolbarSpacing}">
+      <WrapPanel Name="FilterDropdowns" ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
         <c:SearchComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" Width="140"
                           TextSearch.TextBinding="{Binding Label, DataType=vm:PluginChoice}"
                           AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
@@ -102,6 +104,8 @@ SPDX-License-Identifier: GPL-3.0-only
             <MenuFlyout />
           </DropDownButton.Flyout>
         </DropDownButton>
+      </WrapPanel>
+      <WrapPanel Name="FilterButtons" ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
         <Button Content="{x:Static res:Strings.RecordsSameMeshes}" Click="NarrowToSameMeshes" IsVisible="{Binding !SameMeshesOnly}"
                 IsEnabled="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
         <ToggleButton Content="{x:Static res:Strings.RecordsStackSameMeshes}" IsChecked="{Binding StackSameMeshes}"
@@ -112,6 +116,7 @@ SPDX-License-Identifier: GPL-3.0-only
                       ToolTip.Tip="{x:Static res:Strings.RecordsLackingRaceTip}" />
         <CheckBox Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" VerticalAlignment="Center" />
       </WrapPanel>
+      </StackPanel>
       </ContentControl>
       <TextBlock Text="{x:Static res:Strings.RecordsPickType}" Opacity="0.6"
                  IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.IsNull}}" />

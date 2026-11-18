@@ -11,14 +11,10 @@ namespace PatchStudio.Core.Assets;
 public static class NifShapes
 {
     /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
-    public static IReadOnlyList<NifShape> Read(Stream nif)
-    {
-        var file = NifFiles.Load(nif);
-        return
-        [
-            .. file.GetShapes().Select(shape => Describe(file, shape)),
-        ];
-    }
+    public static IReadOnlyList<NifShape> Read(Stream nif) => Read(NifFiles.Load(nif));
+
+    /// <param name="file">The mesh, parsed.</param>
+    public static IReadOnlyList<NifShape> Read(NifFile file) => [.. file.GetShapes().Select(shape => Describe(file, shape))];
 
     /// <summary>A shape's name, texture set and material file.</summary>
     public static NifShape Describe(NifFile file, INiShape shape)

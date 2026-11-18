@@ -55,14 +55,9 @@ public sealed class HeelHeights(ProjectSession session)
 
     private float? FromNif(string mesh)
     {
-        using var stream = session.Modlist.ReadFile(mesh);
-        if (stream is null)
-        {
-            return null;
-        }
         try
         {
-            return Lift(NifFiles.Load(stream));
+            return NifCache.Use(session.Modlist, mesh, Lift);
         }
         catch (InvalidDataException)
         {

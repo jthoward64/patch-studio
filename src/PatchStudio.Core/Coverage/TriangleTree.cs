@@ -60,13 +60,62 @@ public sealed class TriangleTree
         {
             keys[i] = centres[_triangles[i]][axis];
         }
-        Array.Sort(keys, _triangles, start, count);
         var half = count / 2;
+        Select(keys, start, start + count - 1, start + half);
         Build(start, half, mins, maxes, centres, keys);
         var right = Build(start + half, count - half, mins, maxes, centres, keys);
         _nodes[index] = new Node(min, max, 0, 0, right);
         return index;
     }
+
+    // the triangle whose key ranks nth moved there, those with keys no larger before it and no smaller after: the split a full
+    // sort would give, in linear time; a range that keeps splitting badly is sorted instead
+    private void Select(float[] keys, int left, int right, int nth)
+    {
+        for (var tries = (2 * BitOperations.Log2((uint)(right - left + 1))) + 4; right > left; tries--)
+        {
+            if (tries == 0)
+            {
+                Array.Sort(keys, _triangles, left, right - left + 1);
+                return;
+            }
+            var mid = left + ((right - left) / 2);
+            var pivot = Median(keys[left], keys[mid], keys[right]);
+            var (i, j) = (left, right);
+            while (i <= j)
+            {
+                while (keys[i] < pivot)
+                {
+                    i++;
+                }
+                while (keys[j] > pivot)
+                {
+                    j--;
+                }
+                if (i <= j)
+                {
+                    (keys[i], keys[j]) = (keys[j], keys[i]);
+                    (_triangles[i], _triangles[j]) = (_triangles[j], _triangles[i]);
+                    i++;
+                    j--;
+                }
+            }
+            if (nth <= j)
+            {
+                right = j;
+            }
+            else if (nth >= i)
+            {
+                left = i;
+            }
+            else
+            {
+                return;
+            }
+        }
+    }
+
+    private static float Median(float a, float b, float c) => Math.Max(Math.Min(a, b), Math.Min(Math.Max(a, b), c));
 
     private static Vector3 Vertex(ReadOnlySpan<float> positions, uint index) => new(positions[(int)index * 3], positions[((int)index * 3) + 1], positions[((int)index * 3) + 2]);
 

@@ -42,6 +42,13 @@ public sealed class CoverageCasterTests
     }
 
     [Fact]
+    public void OfSurfacesAtTheSameDistanceTheFirstShapesIsMet()
+    {
+        new CoverageCaster([Wall("Lining", 8), Wall("Lace", 8)], _ => null).Cast(Forward).Shape.ShouldBe("Lining");
+        new CoverageCaster([Wall("Lace", 8), Wall("Lining", 8)], _ => null).Cast(Forward).Shape.ShouldBe("Lace");
+    }
+
+    [Fact]
     public void WhereTheRayCrossesTheSkinIsGivenBesideTheCloth()
     {
         var hit = new CoverageCaster([Wall("Shirt", 8), Wall("Body", 7.5f, skin: true)], _ => null).Cast(Forward);

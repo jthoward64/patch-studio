@@ -117,7 +117,8 @@ internal static class TraceKernel
                     for (var i = node.Start; i < node.Start + node.Count; i++)
                     {
                         var t = scene.Order[i];
-                        if (Intersect(scene, ray, t, out var distance, out var u, out var v) && distance >= ray.Min && distance <= limit && !PassedThrough(scene, ray, t, distance))
+                        // of surfaces at the same distance, the first triangle
+                        if (Intersect(scene, ray, t, out var distance, out var u, out var v) && distance >= ray.Min && Nearer(distance, t, limit, hit.Triangle) && !PassedThrough(scene, ray, t, distance))
                         {
                             limit = distance;
                             hit.Shape = s;
@@ -220,6 +221,9 @@ internal static class TraceKernel
         }
         return exit;
     }
+
+    private static bool Nearer(float distance, int triangle, float limit, int best) =>
+        distance < limit || (distance == limit && (best < 0 || triangle < best));
 
     private static bool PassedThrough(TraceScene scene, TraceRay ray, int triangle, float distance)
     {

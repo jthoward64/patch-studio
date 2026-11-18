@@ -13,9 +13,12 @@ public static class NifGeometry
     /// <param name="nif">The mesh.</param>
     /// <param name="skeleton">The skeleton a skinned shape is placed on, given the bones it is weighted to.</param>
     /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
-    public static IReadOnlyList<MeshPart> Read(Stream nif, Func<IReadOnlyList<string>, Skeleton?>? skeleton = null)
+    public static IReadOnlyList<MeshPart> Read(Stream nif, Func<IReadOnlyList<string>, Skeleton?>? skeleton = null) => Read(NifFiles.Load(nif), skeleton);
+
+    /// <param name="file">The mesh, parsed.</param>
+    /// <param name="skeleton">The skeleton a skinned shape is placed on, given the bones it is weighted to.</param>
+    public static IReadOnlyList<MeshPart> Read(NifFile file, Func<IReadOnlyList<string>, Skeleton?>? skeleton = null)
     {
-        var file = NifFiles.Load(nif);
         var parts = new List<MeshPart>();
         foreach (var shape in file.GetShapes())
         {

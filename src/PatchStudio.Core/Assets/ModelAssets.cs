@@ -124,8 +124,8 @@ public static class ModelAssets
         [
             .. new[] { file.Path }.Concat(file.Attachments).SelectMany(mesh =>
             {
-                using var stream = session.Modlist.ReadFile(mesh);
-                return stream is null ? [] : NifGeometry.Read(stream, Skeleton).Select(part => part with { Shape = WithMaterial(session, part.Shape) });
+                var parts = NifCache.Use(session.Modlist, mesh, file => NifGeometry.Read(file, Skeleton)) ?? [];
+                return parts.Select(part => part with { Shape = WithMaterial(session, part.Shape) });
             }),
         ];
     }
@@ -178,12 +178,11 @@ public static class ModelAssets
         var shapes = new List<NifShape>();
         foreach (var mesh in new[] { file.Path }.Concat(file.Attachments))
         {
-            using var stream = session.Modlist.ReadFile(mesh);
-            if (stream is null)
+            if (!session.Modlist.FileExists(mesh))
             {
                 return new ModelInfo(file, shapes, $"Not in the data folder: {mesh}");
             }
-            if (Untrusted.Try(() => NifShapes.Read(stream), out var error) is not { } read)
+            if (Untrusted.Try(() => NifCache.Use(session.Modlist, mesh, NifShapes.Read), out var error) is not { } read)
             {
                 return new ModelInfo(file, shapes, error?.Message);
             }

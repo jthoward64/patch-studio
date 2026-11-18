@@ -44,6 +44,28 @@ public sealed class TriangleTreeTests
         }
     }
 
+    [Fact]
+    public void ARayMeetsTheSameNearestTriangleOnAGridOfEqualCentres()
+    {
+        // rows of identical triangles stacked in place, so most splits fall among equal keys
+        var positions = Enumerable.Range(0, 40 * 40 * 3).SelectMany(i =>
+        {
+            var (cell, corner) = (i / 3 / 3, i % 3);
+            var (x, z) = (cell % 40, cell / 40 % 13);
+            return new[] { x + (corner == 1 ? 1f : 0), 0f, z + (corner == 2 ? 1f : 0) };
+        }).ToArray();
+        var indices = Enumerable.Range(0, 40 * 40 * 3).Select(i => (uint)i).ToArray();
+        var caster = new CoverageCaster([new MeshPart("Grid", positions, Array.Empty<float>(), Array.Empty<float>(), indices, new NifShape("Grid", [], null, null, false))], _ => null);
+
+        for (var x = 0.25f; x < 40; x += 1.5f)
+        {
+            var origin = new Vector3(x, -5, 0.25f);
+            var everyOne = Enumerable.Range(0, 1600).Select(t => Distance(positions, t, origin, Vector3.UnitY)).Where(d => d is not null).Min();
+
+            caster.Cast(new CoverageRay(origin, Vector3.UnitY, 0, 100)).Distance.ShouldBe(everyOne);
+        }
+    }
+
     // Möller-Trumbore, both faces
     private static float? Distance(float[] positions, int triangle, Vector3 origin, Vector3 direction)
     {

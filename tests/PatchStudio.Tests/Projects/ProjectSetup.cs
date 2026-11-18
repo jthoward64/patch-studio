@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Modlists.Storage;
@@ -11,10 +12,11 @@ namespace PatchStudio.Tests.Projects;
 
 internal static class ProjectSetup
 {
-    /// <summary>A new project over the modlist, as the app opens one, with every built patcher and layouts in a folder of its own.</summary>
+    /// <summary>A new project over the modlist, as the app opens one, with every built patcher, layouts in a folder of its own, and male meshes previewed first.</summary>
     public static ProjectViewModel Open(Modlist modlist, string? layouts = null) =>
         new(null, new Project(modlist.Id, []), readOnly: false, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), BuiltPatchers.All,
-            new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))));
+            new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
+            () => MaleFemaleGender.Male);
 
     /// <summary>Selects rows as the record grid does on a click, the first focused.</summary>
     public static void Select(ProjectViewModel project, params RecordRowViewModel[] rows)

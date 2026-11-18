@@ -47,7 +47,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <param name="library">The modlists.</param>
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="layouts">The panel layouts the view lays the project out with.</param>
-    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, LayoutLibrary layouts)
+    /// <param name="previewSex">Whose mesh the 3D preview draws first, read as each record is shown.</param>
+    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, LayoutLibrary layouts, Func<MaleFemaleGender> previewSex)
     {
         Layouts = layouts;
         Path = path;
@@ -75,7 +76,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             var icons = new IconFiles(MovieAsync, SvgAsync);
             Previews = new PreviewsViewModel(PreviewAsync, icons);
             Model = new ModelViewModel(ModelsAsync, TextureAsync);
-            Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, RaysAsync);
+            Mesh3D = new Mesh3DViewModel(MeshFilesAsync, DrawAsync, BodyFilesAsync, RaysAsync, previewSex);
             Texture = new TextureViewerViewModel(ModelsAsync, FullTextureAsync);
             Traits = new TraitsViewModel(step => Act.Execute(step).Subscribe(), icons, new RecordFieldsViewModel(ManualAsync, ClearEditsAsync));
             _subscriptions.Add(_changed.Subscribe(_ => Records.RefreshSlots()));

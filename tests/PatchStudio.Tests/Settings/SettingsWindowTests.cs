@@ -3,6 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Settings;
 using PatchStudio.Resources;
@@ -53,6 +54,8 @@ public sealed class SettingsWindowTests
         Texts(window).ShouldContain(Strings.PatchersTitle);
         window.GetVisualDescendants().OfType<CheckBox>().Single(c => Equals(c.Content, Strings.SettingsReopenLastProject)).IsChecked = false;
         GuiSettings.Load(path).ReopenLastProject.ShouldBeFalse();
+        window.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "PreviewSex").SelectedIndex = 1;
+        GuiSettings.Load(path).PreviewSex.ShouldBe(MaleFemaleGender.Female);
         window.FindControl<ListBox>("Pages")!.SelectedIndex = 1;
         await Ui.Until(() => BuiltPatchers.All.All(p => Texts(window).Contains(p.Manifest.Name)), "the patchers page on screen").ConfigureAwait(true);
         window.Close();

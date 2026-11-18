@@ -4,12 +4,15 @@
 using System.Reactive;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
 using PatchStudio.Settings;
+using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.Settings;
@@ -181,6 +184,34 @@ public sealed class MainWindowViewModelTests
 
         main.Project.ShouldBeNull();
         main.Status!.ShouldContain(gui.LastProject);
+    });
+
+    [Fact]
+    public Task TheFemaleMeshIsPreviewedFirstWhenTheUserChoseIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var mod = game.Mod("Armory");
+        var addon = mod.ArmorAddons.AddNew("PlateAA");
+        addon.WorldModel = new GenderedItem<Model?>(new Model { File = "armory/plate_m.nif" }, new Model { File = "armory/plate_f.nif" });
+        var plate = mod.Armors.AddNew("PlateCuirass");
+        plate.Armature.Add(addon.ToLink());
+        var data = Data(game, game.Write());
+        var gui = GuiSettings.Load(data.Gui);
+        gui.PreviewSex = MaleFemaleGender.Female;
+        gui.Save();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        var project = main.Project!;
+        await Ui.Until(() => project.Records?.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        project.Mesh3D!.IsShown = true;
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        await Ui.Until(() => project.Mesh3D.Selected is not null, "a mesh to be chosen").ConfigureAwait(true);
+
+        project.Mesh3D.Files.Select(f => f.Sex).ShouldBe([MaleFemaleGender.Male, MaleFemaleGender.Female]);
+        project.Mesh3D.Selected!.Path.ShouldBe("Meshes/armory/plate_f.nif");
+        project.Dispose();
     });
 
     // the user's files in the test's own folder, with the modlist stored and nothing discovered

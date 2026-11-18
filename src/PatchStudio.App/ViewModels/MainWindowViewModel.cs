@@ -3,7 +3,6 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
-using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Patchers;
@@ -192,7 +191,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         if (await ChooseModlist.Handle(new ModlistPickerViewModel(library, _data.Modlists)).ConfigureAwait(true) is { } modlist)
         {
-            Project = new ProjectViewModel(null, new Project(modlist.Id, []), readOnly: false, library, EnabledPatchers(), _data.Layouts);
+            Project = ProjectFor(null, new Project(modlist.Id, []), readOnly: false, library);
         }
     }
 
@@ -219,7 +218,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private async Task OpenAsync(string path)
     {
         var (loaded, library) = await Task.Run(() => (ProjectFile.Load(path), _data.Library())).ConfigureAwait(true);
-        Project = new ProjectViewModel(path, loaded.Project, loaded.ReadOnly, library, EnabledPatchers(), _data.Layouts);
+        Project = ProjectFor(path, loaded.Project, loaded.ReadOnly, library);
     }
 
     private async Task ExportAsync()
@@ -233,7 +232,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
         await ShowExport.Handle(export).ConfigureAwait(true);
     }
 
-    private IReadOnlyList<IPatcher> EnabledPatchers() => [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)];
+    private ProjectViewModel ProjectFor(string? path, Project project, bool readOnly, ModlistLibrary library) =>
+        new(path, project, readOnly, library, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _data.Layouts, () => _gui.PreviewSex);
 
     private async Task ImportAsync()
     {

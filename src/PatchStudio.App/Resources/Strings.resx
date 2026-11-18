@@ -573,6 +573,15 @@
   <data name="SettingsReopenLastProject" xml:space="preserve">
     <value>Reopen the last project at startup</value>
   </data>
+  <data name="SettingsPreviewSex" xml:space="preserve">
+    <value>3D preview shows armor on a</value>
+  </data>
+  <data name="SexMale" xml:space="preserve">
+    <value>Male</value>
+  </data>
+  <data name="SexFemale" xml:space="preserve">
+    <value>Female</value>
+  </data>
   <data name="PatchersTitle" xml:space="preserve">
     <value>Patchers</value>
   </data>

@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Assets;
+using PatchStudio.Core.Records;
+using PatchStudio.ViewModels.Models;
+
+namespace PatchStudio.Tests.Models;
+
+public sealed class Mesh3DViewModelTests
+{
+    private static readonly RecordKind Armor = new(typeof(IArmorGetter), "Armor", "ARMO");
+    private static readonly ModelFile Male = new("Male", "male.nif", Sex: MaleFemaleGender.Male);
+    private static readonly ModelFile Female = new("Female", "female.nif", Sex: MaleFemaleGender.Female);
+    private static readonly ModelFile Ground = new("Ground", "ground.nif");
+
+    [Fact]
+    public Task DrawsTheMeshOfTheSexChosenAsEachRecordIsShownOrTheFirstWhenNoneIsOfIt() => Headless.Run(async () =>
+    {
+        var sex = MaleFemaleGender.Female;
+        var files = new Dictionary<string, IReadOnlyList<ModelFile>> { ["Both"] = [Male, Female], ["Ground"] = [Ground] };
+        using var mesh = new Mesh3DViewModel(
+            (_, record) => Task.FromResult(files[record.EditorId!]),
+            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
+            (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            () => sex);
+        mesh.IsShown = true;
+
+        mesh.Show(Armor, Record("Both", 1));
+        await Ui.Until(() => mesh.Selected == Female, "the female mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+        sex = MaleFemaleGender.Male;
+        mesh.Show(Armor, Record("Both", 2));
+        await Ui.Until(() => mesh.Selected == Male, "the male mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+        mesh.Show(Armor, Record("Ground", 3));
+        await Ui.Until(() => mesh.Selected == Ground, "the only mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+    });
+
+    private static RecordSummary Record(string editorId, uint id) => new(new FormKey(ModKey.FromFileName("Armory.esp"), id), editorId, null, []);
+}

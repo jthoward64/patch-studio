@@ -26,11 +26,13 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
     /// <param name="draw">A mesh's shapes with their textures.</param>
     /// <param name="body">The body a record is worn over.</param>
     /// <param name="rays">The coverage rays patchers cast for a record on a wearer of that sex.</param>
+    /// <param name="previewSex">Whose mesh to draw first when a record has one for each.</param>
     public Mesh3DViewModel(
         Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> files,
         Func<ModelFile, Task<IReadOnlyList<RenderPart>>> draw,
         Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> body,
-        Func<RecordKind, RecordSummary, MaleFemaleGender, Task<IReadOnlyList<RenderPart>>> rays)
+        Func<RecordKind, RecordSummary, MaleFemaleGender, Task<IReadOnlyList<RenderPart>>> rays,
+        Func<MaleFemaleGender> previewSex)
     {
         var lists = _requests.Requests.Do(r => _shown = r).Select(r => Observable.FromAsync(async () => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)))
             .Select(f => (f.Files, f.Body, Error: (string?)null))
@@ -40,7 +42,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
             _listError = f.Error;
             _body = f.Body;
             Files = f.Files;
-            Selected = f.Files.Count > 0 ? f.Files[0] : null;
+            Selected = f.Files.FirstOrDefault(m => m.Sex == previewSex()) ?? (f.Files.Count > 0 ? f.Files[0] : null);
             if (f.Files.Count == 0)
             {
                 _draws.OnNext(null);

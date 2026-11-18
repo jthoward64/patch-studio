@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Xml.Linq;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Documents;
 using PatchStudio.Core.Settings;
 
@@ -25,6 +26,7 @@ internal sealed class GuiSettings
         var projects = file.Root?.Element(Namespace + "projects");
         ReopenLastProject = (bool?)projects?.Attribute("reopenLast") ?? true;
         LastProject = (string?)projects?.Attribute("last");
+        PreviewSex = (string?)file.Root?.Element(Namespace + "preview")?.Attribute("sex") == "female" ? MaleFemaleGender.Female : MaleFemaleGender.Male;
     }
 
     public static string DefaultPath { get; } =
@@ -36,6 +38,9 @@ internal sealed class GuiSettings
     /// <summary>The project file last opened or saved.</summary>
     public string? LastProject { get; set; }
 
+    /// <summary>Whose model the 3D preview shows first when a record has one for each.</summary>
+    public MaleFemaleGender PreviewSex { get; set; }
+
     public static GuiSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>
@@ -44,5 +49,6 @@ internal sealed class GuiSettings
             new XElement(
                 Namespace + "projects",
                 new XAttribute("reopenLast", ReopenLastProject),
-                LastProject is null ? null : new XAttribute("last", LastProject))));
+                LastProject is null ? null : new XAttribute("last", LastProject)),
+            new XElement(Namespace + "preview", new XAttribute("sex", PreviewSex == MaleFemaleGender.Female ? "female" : "male"))));
 }

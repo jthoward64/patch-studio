@@ -13,6 +13,18 @@ SPDX-License-Identifier: GPL-3.0-only
             <xs:attribute name="last" type="xs:string"/>
           </xs:complexType>
         </xs:element>
+        <xs:element name="preview" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="sex" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="male"/>
+                  <xs:enumeration value="female"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
       </xs:sequence>
       <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
     </xs:complexType>

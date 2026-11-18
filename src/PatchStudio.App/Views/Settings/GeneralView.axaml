@@ -10,5 +10,14 @@ SPDX-License-Identifier: GPL-3.0-only
              x:DataType="vm:GeneralViewModel">
   <StackPanel Spacing="8">
     <CheckBox IsChecked="{Binding ReopenLastProject}" Content="{x:Static res:Strings.SettingsReopenLastProject}" />
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <TextBlock Text="{x:Static res:Strings.SettingsPreviewSex}" VerticalAlignment="Center" />
+      <ComboBox x:Name="PreviewSex" ItemsSource="{Binding PreviewSexes}" SelectedItem="{Binding PreviewSex}" MinWidth="120"
+                AutomationProperties.Name="{x:Static res:Strings.SettingsPreviewSex}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:SexChoice"><TextBlock Text="{Binding Name}" /></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </StackPanel>
   </StackPanel>
 </UserControl>

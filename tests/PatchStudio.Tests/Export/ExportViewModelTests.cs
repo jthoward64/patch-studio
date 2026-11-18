@@ -50,9 +50,9 @@ public sealed class ExportViewModelTests
         working.ShouldContain(true);
         working.Clear();
         await export.Export.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => !export.Working, "the export to finish").ConfigureAwait(true);
+        // the command reports it is running on the UI thread's queue, which can lag the export itself
+        await Ui.Until(() => working.Contains(true) && !export.Working, "the export to show it was working, then finish").ConfigureAwait(true);
 
-        working.ShouldContain(true);
         export.Result.ShouldNotBeNull();
     });
 

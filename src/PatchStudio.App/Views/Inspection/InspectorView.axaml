@@ -9,13 +9,13 @@ SPDX-License-Identifier: GPL-3.0-only
              x:Class="PatchStudio.Views.Inspection.InspectorView"
              x:DataType="vm:InspectorViewModel">
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="8">
+    <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
       <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                  IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{x:Static res:Strings.InspectorEmpty}" Opacity="0.6"
                  IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNull}}" />
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0">
+      <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
           <CheckBox Content="{x:Static res:Strings.InspectorChangedOnly}" IsChecked="{Binding ChangedOnly}" />
           <CheckBox Content="{x:Static res:Strings.InspectorHideHousekeeping}" IsChecked="{Binding HideHousekeeping}" />
         </StackPanel>
@@ -27,7 +27,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </StackPanel>
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
-    <DataGrid Name="Fields" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,6,0,0"
+    <DataGrid Name="Fields" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"
               GridLinesVisibility="None" HeadersVisibility="Column" CanUserResizeColumns="True" CanUserSortColumns="False">
       <DataGrid.Columns>
         <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnField}" Width="240" x:DataType="vm:InspectorRowViewModel">

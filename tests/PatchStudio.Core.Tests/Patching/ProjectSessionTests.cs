@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Modlists;
@@ -270,6 +271,21 @@ public sealed class ProjectSessionTests
         session.Undo().Edits.ShouldBeEmpty();
         session.Catalog(location).Records.ShouldBeEmpty();
         session.Do([new CreateRecord("Cell", key, "PS_Cell")]).Problems.ShouldHaveSingleItem().ShouldContain("cannot be created", Case.Sensitive);
+    }
+
+    [Fact]
+    public void ARuleOverARecordTypeChangesTheRecordsOfThatTypeTheProjectCreated()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cave = master.Locations.AddNew("Cave");
+        var session = Open(tree, master, new FakePatcher("t", []));
+        var den = ProjectRecords.Next([]);
+
+        var replay = session.Do([new CreateRecord("Location", den, "PS_Den"), new AddRule(new Rule(new RecordTypeIs("Location"), [new SetName("Somewhere")]))]);
+
+        replay.Problems.ShouldBeEmpty();
+        replay.Edits.Select(e => e.Edit.Target).ShouldBe([cave.FormKey, den], ignoreOrder: true);
     }
 
     [Fact]

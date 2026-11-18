@@ -387,8 +387,7 @@ public sealed class ProjectSession
         Create();
         Resolve(_history.Actions.SelectMany(ActionTargets.Of));
         var replay = ProjectReplay.Replay(
-            _history.Actions, Patchers, k => _contexts.GetValueOrDefault(k), Modlist,
-            type => Records.Kinds.FirstOrDefault(k => k.Name == type) is { } kind ? Contexts(kind, Records.Catalog(kind).Records) : []);
+            _history.Actions, Patchers, k => _contexts.GetValueOrDefault(k), Modlist, RecordsOf);
         Resolve(replay.Edits.Select(e => e.Edit.Target));
         return _createProblems.Count == 0 ? replay : replay with { Problems = [.. replay.Problems, .. _createProblems] };
     }

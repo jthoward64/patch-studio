@@ -21,7 +21,7 @@ public sealed class KidTraitsTests
     [InlineData("T", false)]
     [InlineData("-T", true)]
     [InlineData("AR(30/50)", true)]
-    [InlineData("AR(10)", true)]
+    [InlineData("AR(10)", false)]
     [InlineData("AR(50)", false)]
     [InlineData("W(10/20)", true)]
     [InlineData("W(16)", false)]
@@ -46,7 +46,7 @@ public sealed class KidTraitsTests
         Matches("Weapon", traits, Weapon()).ShouldBe(matches);
 
     [Fact]
-    public void ARuleWithATraitThisCannotEvaluateIsReportedNotApplied()
+    public void UnknownTraitTokensAreIgnored()
     {
         var mod = Mod();
         var armor = Armor(mod);
@@ -55,8 +55,8 @@ public sealed class KidTraitsTests
 
         var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
-        layer.Expand(modlist.Context(armor)).ShouldBeEmpty();
-        layer.Problems.ShouldHaveSingleItem().ShouldStartWith("traits this reproduction does not evaluate");
+        layer.Expand(modlist.Context(armor)).ShouldHaveSingleItem();
+        layer.Problems.ShouldBeEmpty();
     }
 
     private static bool Matches(string type, string traits, (SkyrimMod Mod, SkyrimMajorRecord Record) target)

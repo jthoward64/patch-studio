@@ -1,89 +1,82 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Kid;
 
-/// <summary>The keywords KID adds to a record from the installed rules.</summary>
+/// <summary>The keywords KID adds to a record: one pass over its type's keywords in dependency order, the first matching line of each adding it.</summary>
 public sealed class KidRuntimeLayer : IRuntimeLayer
 {
-    // KID orders rules so a keyword used as a filter is distributed first; repeating until nothing changes reaches the same end
-    private const int MaxPasses = 16;
-
-    private static readonly KidRuleIndex Empty = new([]);
-
     private readonly IModlistContext _modlist;
-    private readonly KidConfig _config;
-    private readonly Dictionary<string, KidRuleIndex> _general;
-    private readonly ILookup<FormKey, IndexedRule> _byRecord;
+    private readonly KidRules _rules;
+    private readonly Dictionary<string, KidIndex> _byType;
+    private readonly ILookup<KidKeyword, KidKeyword> _excluding;
+    private readonly bool _tweaks;
 
-    internal KidRuntimeLayer(IModlistContext modlist, KidConfig config)
+    internal KidRuntimeLayer(IModlistContext modlist, KidRules rules)
     {
         _modlist = modlist;
-        _config = config;
-        var groups = config.ExclusiveGroups.SelectMany(g => g.Select(k => (Keyword: k, Group: g))).ToLookup(p => p.Keyword, p => p.Group);
-        KidKeyword[] Excluding(KidKeyword keyword) => [.. groups[keyword].SelectMany(g => g).Where(k => k != keyword).Distinct()];
-        bool IsKeyword(FormKey form) => modlist.KeywordEditorId(form) is not null;
-        var rules = config.Rules.Select((r, i) => (Indexed: new IndexedRule(i, r, r.Filters.WatchesKeywords(IsKeyword), Excluding(r.Keyword)), Records: r.Filters.OnlyRecords(IsKeyword))).ToList();
-        // a rule naming only records by form can match only those, so it is looked up by record
-        _general = rules.Where(r => r.Records is null).GroupBy(r => r.Indexed.Rule.RecordType, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => new KidRuleIndex([.. g.Select(r => r.Indexed)]), StringComparer.Ordinal);
-        _byRecord = rules.Where(r => r.Records is not null).SelectMany(r => r.Records!.Select(k => (Key: k, r.Indexed))).ToLookup(p => p.Key, p => p.Indexed);
+        _rules = rules;
+        _tweaks = modlist.FileExists("SKSE/Plugins/po3_Tweaks.dll");
+        var editorIds = rules.Lines.Any(l => l.Partials.Count > 0) ? KidOrder.EditorIds(modlist, rules.Created) : [];
+        _byType = rules.Lines.GroupBy(l => l.RecordType, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => new KidIndex(KidOrder.Of([.. g], editorIds)), StringComparer.Ordinal);
+        _excluding = rules.ExclusiveGroups.SelectMany(g => g.SelectMany(k => g.Where(o => o != k).Select(o => (Keyword: k, Other: o))))
+            .Distinct().ToLookup(p => p.Keyword, p => p.Other);
     }
 
     public RuntimeLayerInfo Info { get; } = new("Keyword Item Distributor (KID)", new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "po3_KeywordItemDistributor.dll"), "Keywords Keyword Item Distributor adds from the _KID.ini files installed");
 
-    public IReadOnlyList<string> Problems => _config.Problems;
+    public IReadOnlyList<string> Problems => _rules.Problems;
 
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
     {
-        var general = _general.GetValueOrDefault(record.RecordType) ?? Empty;
-        var named = _byRecord[record.FormKey].Where(r => r.Rule.RecordType == record.RecordType).ToList();
-        if (general == Empty && named.Count == 0)
+        if (!_byType.TryGetValue(record.RecordType, out var index))
         {
             return [];
         }
-        var state = new KidRecord(record, _modlist);
-        var added = new List<KidRule>();
-        for (var pass = 0; pass < MaxPasses; pass++)
+        var run = new RuleRun(record, _modlist);
+        var candidates = index.For(Keys(record));
+        while (candidates.Min is var position && candidates.Count > 0)
         {
-            var changed = false;
-            var candidates = general.For(state, named);
-            while (candidates.Next(out var candidate))
+            candidates.Remove(position);
+            var node = index.Nodes[position];
+            if (Holds(run.Current, node.Keyword) || _excluding[node.Keyword].Any(k => Holds(run.Current, k)))
             {
-                var (_, rule, watchesKeywords, excluding) = candidate;
-                // after the first pass only rules that look at keywords can newly match
-                if ((pass > 0 && !watchesKeywords) || state.Holds(rule.Keyword) || Excluded(state, excluding)
-                    || (rule.Traits is { } traits && !traits(record)) || !rule.Filters.Matches(state))
-                {
-                    continue;
-                }
-                state.Add(rule.Keyword);
-                added.Add(rule);
-                candidates.Include(general.Holding(rule.Keyword));
-                changed = true;
+                continue;
             }
-            if (!changed)
+            // a later keyword's filters see this one; an earlier keyword's never do
+            if (node.Lines.FirstOrDefault(l => l.Rule.Filter.Matches(run.Current, _modlist) == true) is { } line)
             {
-                break;
+                run.Apply(line.Rule.Changes, line.Rule.Source!);
+                candidates.UnionWith(index.Holding(KidIndex.Key(node.Keyword)).Where(p => p > position));
             }
         }
-        return [.. added.Select(r => new RuntimeEdit(
-            new Edit(record.FormKey, new AddKeyword(r.Keyword.Form is { } form ? new KeywordForm(form) : new RuntimeKeyword(r.Keyword.EditorId!))), r.Source))];
+        return [.. run.Edits()];
     }
 
-    private static bool Excluded(KidRecord state, KidKeyword[] excluding)
+    private static bool Holds(IRecordContext record, KidKeyword keyword) =>
+        keyword.Form is { } form ? record.Keywords.Contains(form) : record.HasKeyword(keyword.EditorId!);
+
+    // what the index finds a record's lines by: the form, its keywords, its lowercase editor ID and name, its plugin
+    private IEnumerable<string> Keys(IRecordContext record)
     {
-        foreach (var other in excluding)
+        yield return $"f:{record.FormKey}";
+        foreach (var keyword in record.Keywords)
         {
-            if (state.Holds(other))
-            {
-                return true;
-            }
+            yield return $"f:{keyword}";
         }
-        return false;
+        if (record.EditorId is { } editorId && (_tweaks || record.RecordType == "Race"))
+        {
+            yield return "t:" + KidText.Lower(editorId);
+        }
+        if (record.Name is { } name)
+        {
+            yield return "t:" + KidText.Lower(name);
+        }
+        yield return "p:" + KidText.Lower(record.FormKey.ModKey.FileName.String);
     }
 }

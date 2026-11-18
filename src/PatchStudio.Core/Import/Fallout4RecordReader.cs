@@ -33,6 +33,9 @@ internal sealed class Fallout4RecordReader : IRecordReader
         _ => null,
     };
 
+    // the traits are Skyrim's
+    public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => null;
+
     public IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record) => record switch
     {
         ILeveledItemGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledItemEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, d.Count))],

@@ -34,6 +34,9 @@ public interface IRecordContext
     /// <summary>A numeric field's value; null for a record without it.</summary>
     double? Field(RecordField field) => null;
 
+    /// <summary>A fact about the record only its game's record shape holds; null for a record without it.</summary>
+    string? Trait(RecordTrait trait) => null;
+
     /// <summary>The winning record itself, for fields this view does not lift out.</summary>
     IMajorRecordGetter Record { get; }
 

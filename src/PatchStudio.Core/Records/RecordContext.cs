@@ -34,6 +34,8 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public double? Field(RecordField field) => RecordReaders.Of(record).Get(record, field);
 
+    public string? Trait(RecordTrait trait) => RecordReaders.Of(record).Trait(record, trait);
+
     public IMajorRecordGetter Record => record;
 
     public bool HasKeyword(string editorId) => findKeyword(editorId) is { } keyword && Keywords.Contains(keyword);

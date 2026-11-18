@@ -14,6 +14,6 @@ public sealed class KidPatcher : IPatcher
 
     public IPatcherSession? Open(IModlistContext modlist) =>
         modlist.Release.ToCategory() == GameCategory.Skyrim
-            ? new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: [new KidRuntimeLayer(modlist, KidConfig.Read(modlist))])
+            ? new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: [new KidRuntimeLayer(modlist, KidRules.Read(modlist))])
             : null;
 }

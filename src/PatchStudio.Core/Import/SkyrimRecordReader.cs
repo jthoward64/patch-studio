@@ -37,6 +37,20 @@ internal sealed class SkyrimRecordReader : IRecordReader
         _ => null,
     };
 
+    public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => (record, trait) switch
+    {
+        (IArmorGetter { BodyTemplate: { } body }, Contract.RecordTrait.ArmorType) => body.ArmorType.ToString(),
+        (IArmorGetter armor, Contract.RecordTrait.Enchanted) => Flag(!armor.ObjectEffect.IsNull),
+        (IWeaponGetter weapon, Contract.RecordTrait.Enchanted) => Flag(!weapon.ObjectEffect.IsNull),
+        (IArmorGetter armor, Contract.RecordTrait.Templated) => Flag(!armor.TemplateArmor.IsNull),
+        (IWeaponGetter weapon, Contract.RecordTrait.Templated) => Flag(!weapon.Template.IsNull),
+        (IWeaponGetter { Data: { } data }, Contract.RecordTrait.WeaponAnimation) => data.AnimationType.ToString(),
+        (IAmmunitionGetter ammo, Contract.RecordTrait.Bolt) => Flag(!ammo.Flags.HasFlag(Ammunition.Flag.NonBolt)),
+        _ => null,
+    };
+
+    private static string Flag(bool value) => value ? "true" : "false";
+
     public IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record) => record switch
     {
         ILeveledItemGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledItemEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, d.Count))],

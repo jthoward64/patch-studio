@@ -13,6 +13,9 @@ internal interface IRecordReader
     /// <summary>The field's value; null where the record type has no such field.</summary>
     double? Get(IMajorRecordGetter record, RecordField field);
 
+    /// <summary>A trait as <see cref="Contract.IRecordContext.Trait"/> gives it; null where the record has no such trait.</summary>
+    string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait);
+
     /// <summary>A leveled list's, container's, outfit's or NPC's entries; empty for other records.</summary>
     IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record);
 

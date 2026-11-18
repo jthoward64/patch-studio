@@ -1,0 +1,195 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract;
+using PatchStudio.Contract.Rules;
+
+namespace PatchStudio.Patchers.Kid;
+
+/// <summary>A filter field as KID's <c>DistributableFilterSet</c> reads and checks it (BaseFilters.cpp:9-219).</summary>
+/// <param name="modlist">Resolves forms and keywords.</param>
+/// <param name="created">Keywords KID creates, by lowercase editor ID, with the spelling it creates them with.</param>
+/// <param name="recordType">The record type the line distributes to.</param>
+/// <param name="editorIds">Whether such a record's editor ID exists in game.</param>
+internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionary<string, string> created, string recordType, bool editorIds)
+{
+    private static readonly HashSet<string> Enchantable = ["Armor", "Weapon"];
+    private static readonly HashSet<string> Magical = ["Ingestible", "Scroll", "Spell", "ObjectEffect", "Ingredient", "Book"];
+
+    private readonly HashSet<KidKeyword> _references = [];
+    private readonly List<string> _partials = [];
+
+    public IReadOnlySet<KidKeyword> References => _references;
+
+    public IReadOnlyList<string> Partials => _partials;
+
+    /// <summary>The field's filter; null for none.</summary>
+    public RuleFilter? Filter { get; private set; }
+
+    /// <summary>Index keys one of which a record must have; null when there are none to index by.</summary>
+    public IReadOnlyList<string>? Required { get; private set; }
+
+    /// <summary>Reads the field.</summary>
+    /// <returns>Why KID skips the line; null when it does not.</returns>
+    public string? Read(string field)
+    {
+        if (field.Length == 0 || field.Equals("NONE", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+        List<RuleFilter> groups = [];
+        var hadGroups = false;
+        List<RuleFilter> excluded = [];
+        List<RuleFilter> exact = [];
+        List<RuleFilter> partial = [];
+        List<string>? keys = [];
+        var hadExact = false;
+        var hadExcluded = false;
+        foreach (var piece in field.Split(',').Select(p => p.Trim()).Where(p => p.Length > 0 && !p.Equals("NONE", StringComparison.OrdinalIgnoreCase)))
+        {
+            if (piece.Contains('+', StringComparison.Ordinal))
+            {
+                hadGroups = true;
+                List<RuleFilter> members = [];
+                var valid = true;
+                foreach (var member in piece.Split('+').Select(m => m.Trim()).Where(m => m.Length > 0))
+                {
+                    var (negated, isPartial, text) = Prefixes(member);
+                    if (Entry(text, isPartial) is not { } entry)
+                    {
+                        valid = false;
+                        continue;
+                    }
+                    members.Add(negated ? new Negated(entry.Filter) : entry.Filter);
+                }
+                // an AND group with an entry KID drops is dropped whole
+                if (valid && members.Count > 0)
+                {
+                    groups.Add(new AllOf(members));
+                }
+                continue;
+            }
+            var (exclusion, partialEntry, rest) = Prefixes(piece);
+            var read = Entry(rest, partialEntry);
+            if (exclusion)
+            {
+                hadExcluded = true;
+                if (read is not null)
+                {
+                    excluded.Add(read.Value.Filter);
+                }
+            }
+            else if (partialEntry)
+            {
+                if (read is not null)
+                {
+                    partial.Add(read.Value.Filter);
+                }
+            }
+            else
+            {
+                hadExact = true;
+                if (read is { } found)
+                {
+                    exact.Add(found.Filter);
+                    if (found.Key is { } key)
+                    {
+                        keys?.Add(key);
+                    }
+                    else
+                    {
+                        keys = null;
+                    }
+                }
+            }
+        }
+        if ((hadExact && exact.Count == 0) || (hadExcluded && excluded.Count == 0) || (hadGroups && groups.Count == 0))
+        {
+            return "invalid or missing filters, so KID skips the line";
+        }
+        if (groups.Count == 0 && excluded.Count == 0 && exact.Count == 0 && partial.Count == 0)
+        {
+            return hadGroups || hadExact || hadExcluded ? "invalid or missing filters, so KID skips the line" : null;
+        }
+        var or = excluded.Count + exact.Count + partial.Count == 0
+            ? null
+            : new AllOf(
+            [
+                new Negated(new AnyOf(excluded)),
+                .. exact.Count > 0 ? [new AnyOf(exact)] : Array.Empty<RuleFilter>(),
+                .. partial.Count > 0 ? [new AnyOf(partial)] : Array.Empty<RuleFilter>(),
+            ]);
+        Filter = new AllOf([.. groups.Count > 0 ? [new AnyOf(groups)] : Array.Empty<RuleFilter>(), .. or is null ? [] : new[] { or }]);
+        Required = exact.Count > 0 ? keys : null;
+        return null;
+    }
+
+    // a leading '-' then a leading '*' (BaseFilters.cpp:9-23)
+    private static (bool Negated, bool Partial, string Text) Prefixes(string entry)
+    {
+        var negated = entry is ['-', ..];
+        var rest = negated ? entry[1..] : entry;
+        var partial = rest is ['*', ..];
+        return (negated, partial, partial ? rest[1..] : rest);
+    }
+
+    // null for an entry KID drops; throws for one KID cannot parse
+    private (RuleFilter Filter, string? Key)? Entry(string text, bool partial)
+    {
+        if (text.Contains(".nif", StringComparison.OrdinalIgnoreCase))
+        {
+            return (new FrameworkFilter(KidRules.Framework, "model", text), null);
+        }
+        if (partial)
+        {
+            var needle = KidText.Lower(text);
+            _partials.Add(needle);
+            return (new AnyOf(
+            [
+                .. editorIds ? [new TextMatches(TextSource.EditorId, TextMatch.Contains, needle, TextCase.AsciiInsensitive)] : Array.Empty<RuleFilter>(),
+                new TextMatches(TextSource.Name, TextMatch.Contains, needle, TextCase.AsciiInsensitive),
+                new TextMatches(TextSource.KeywordEditorIds, TextMatch.Contains, needle, TextCase.AsciiInsensitive),
+            ]), null);
+        }
+        switch (KidReference.Parse(text, modlist) ?? throw new FormatException($"no form ID in {text}"))
+        {
+            case KidReference.Form { Key: null }:
+                return null;
+            case KidReference.Form { Key: { } form }:
+                return modlist.KeywordEditorId(form) is not null ? Keyword(new KidKeyword(form, null), $"f:{form}") : (new FormIs(form), $"f:{form}");
+            case KidReference.RuntimeId runtime:
+                return (new FrameworkFilter(KidRules.Framework, "runtimeFormId", runtime.Text), null);
+            case KidReference.Name { IsPlugin: true } plugin:
+                return modlist.LoadOrder.Any(p => p.FileName.String.Equals(plugin.Text, StringComparison.OrdinalIgnoreCase))
+                    ? (new DefinedIn(plugin.Text, TextCase.AsciiInsensitive), "p:" + KidText.Lower(plugin.Text))
+                    : null;
+            case KidReference.Name name when modlist.FindKeyword(name.Text) is { } keyword:
+                return Keyword(new KidKeyword(keyword, null), $"f:{keyword}");
+            case KidReference.Name name when created.TryGetValue(KidText.Lower(name.Text), out var spelling):
+                return Keyword(new KidKeyword(null, spelling), "r:" + KidText.Lower(spelling));
+            case KidReference.Name name:
+                var lower = KidText.Lower(name.Text);
+                return (new AnyOf(
+                [
+                    .. editorIds ? [new TextMatches(TextSource.EditorId, TextMatch.Equals, lower, TextCase.AsciiInsensitive)] : Array.Empty<RuleFilter>(),
+                    new TextMatches(TextSource.Name, TextMatch.Equals, lower, TextCase.AsciiInsensitive),
+                ]), "t:" + lower);
+            default:
+                return null;
+        }
+    }
+
+    // the record holds the keyword, else the effect it carries does (ItemData.cpp:62-79)
+    private (RuleFilter Filter, string? Key) Keyword(KidKeyword keyword, string key)
+    {
+        _references.Add(keyword);
+        RuleFilter holds = new HasKeyword(keyword.Ref);
+        var effect = new FrameworkFilter(KidRules.Framework, "effectKeyword", keyword.Form?.ToString() ?? keyword.EditorId!);
+        return (recordType switch
+        {
+            _ when Enchantable.Contains(recordType) => new AnyOf([holds, new AllOf([new TraitIs(RecordTrait.Enchanted, "true"), effect])]),
+            _ when Magical.Contains(recordType) => new AnyOf([holds, effect]),
+            _ => holds,
+        }, key);
+    }
+}

@@ -44,6 +44,9 @@ public sealed class EffectiveContext(IRecordContext record, EffectiveRecord effe
     public double? Field(RecordField field) => effective.Fields.TryGetValue(field, out var value) ? value : record.Field(field);
 
     /// <inheritdoc/>
+    public string? Trait(RecordTrait trait) => record.Trait(trait);
+
+    /// <inheritdoc/>
     public IMajorRecordGetter Record => record.Record;
 
     /// <inheritdoc/>

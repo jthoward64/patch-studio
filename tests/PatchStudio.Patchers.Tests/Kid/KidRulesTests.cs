@@ -1,0 +1,143 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.Kid;
+
+/// <summary>KID's reading, matching and ordering as docs/rule-syntax/kid.md maps them from its source.</summary>
+public sealed class KidRulesTests
+{
+    private readonly SkyrimMod _master = new(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+    private readonly Keyword _heavy;
+    private readonly Armor _helmet;
+    private readonly TestModlist _modlist;
+
+    public KidRulesTests()
+    {
+        _heavy = _master.Keywords.AddNew("ArmorHeavy");
+        _helmet = _master.Armors.AddNew("IronHelmet");
+        _helmet.Name = "Iron Helmet";
+        _helmet.Keywords = [_heavy.ToLink()];
+        _helmet.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.HeavyArmor, FirstPersonFlags = BipedObjectFlag.Hair };
+        _modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+    }
+
+    private IRuntimeLayer Layer() => BuiltPatchers.Open("kid", _modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+    private IReadOnlyList<string> Added() =>
+        [.. Layer().ExpandDeclared(_modlist.Context(_helmet)).Select(e => ((AddKeyword)e.Change).Keyword switch
+        {
+            KeywordForm form => _modlist.KeywordEditorId(form.FormKey)!,
+            RuntimeKeyword runtime => runtime.EditorId,
+            _ => "",
+        })];
+
+    [Fact]
+    public void FilesNeedKidInTheirNameInCapitalsAndMustBeLoose()
+    {
+        _modlist.Files["a_kid.ini"] = "Keyword = PS_Lower|Armor";
+        _modlist.Files["b_KID_v2.ini"] = "Keyword = PS_Versioned|Armor";
+        _modlist.Files["c_KID.ini"] = "Keyword = PS_Archived|Armor";
+        _modlist.Archived.Add("c_KID.ini");
+
+        Added().ShouldBe(["PS_Versioned"]);
+    }
+
+    [Fact]
+    public void OnlyKeysOutsideNamedSectionsCountAndTheGroupKeyIsExact()
+    {
+        _modlist.Files["A_KID.ini"] = """
+            Keyword = PS_Top|Armor
+            [Extra]
+            Keyword = PS_Section|Armor
+            []
+            exclusivegroup = PS_NotAGroup|Armor
+            """;
+
+        Added().ShouldBe(["PS_Top", "PS_NotAGroup"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void FieldsAndTraitTokensAreNotTrimmed()
+    {
+        _modlist.Files["A_KID.ini"] = """
+            Keyword = PS_Spaced|Armor |NONE
+            Keyword = PS_LooseTrait|Armor|NONE| LIGHT
+            Keyword = PS_NoneInList|Armor|NONE,*helmet
+            """;
+
+        Added().ShouldBe(["PS_LooseTrait", "PS_NoneInList"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void AnExclusionNamingNothingLoadedSkipsTheLineAndDropsAnAndGroup()
+    {
+        _modlist.Files["A_KID.ini"] = """
+            Keyword = PS_OnlyMissing|Armor|-0x800~Missing.esp
+            Keyword = PS_Group|Armor|ArmorHeavy+-0x800~Missing.esp,ArmorHeavy+*iron
+            Keyword = PS_OnlyGroup|Armor|ArmorHeavy+-0x800~Missing.esp
+            """;
+
+        var layer = Layer();
+
+        layer.ExpandDeclared(_modlist.Context(_helmet)).Select(e => ((RuntimeKeyword)((AddKeyword)e.Change).Keyword).EditorId).ShouldBe(["PS_Group"]);
+        layer.Problems.ShouldContain(p => p.Contains("A_KID.ini:1", StringComparison.Ordinal) && p.Contains("A_KID.ini:3", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void PartialStringsFindKeywordEditorIdsInAnyCase()
+    {
+        _modlist.Files["A_KID.ini"] = "Keyword = PS_Heavy|Armor|*ARMORheavy";
+
+        Added().ShouldBe(["PS_Heavy"]);
+    }
+
+    [Fact]
+    public void TheLastTraitOfAKindWinsAndOneNumberIsExact()
+    {
+        _helmet.ArmorRating = 20;
+        _modlist.Files["A_KID.ini"] = """
+            Keyword = PS_LastType|Armor|NONE|LIGHT,HEAVY
+            Keyword = PS_LastSlot|Armor|NONE|30,31
+            Keyword = PS_FirstSlot|Armor|NONE|31,30
+            Keyword = PS_Exact|Armor|NONE|AR(20)
+            Keyword = PS_NotExact|Armor|NONE|AR(10)
+            """;
+
+        Added().ShouldBe(["PS_LastType", "PS_LastSlot", "PS_Exact"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ExclusiveGroupsMergeByNameAndDropRemovedKeywords()
+    {
+        _modlist.Files["A_KID.ini"] = """
+            ExclusiveGroup = Tiers|PS_A,PS_B
+            ExclusiveGroup = Tiers|PS_C,-PS_B
+            Keyword = PS_A|Armor
+            Keyword = PS_B|Armor
+            Keyword = PS_C|Armor
+            """;
+
+        Added().ShouldBe(["PS_A", "PS_B"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void KeywordsWithFewerDependenciesGoFirstSoOneWinsTheGroupOverAnEarlierLine()
+    {
+        // KID's order is C, A, then B, which depends on C; line order would let B take the group first
+        _modlist.Files["A_KID.ini"] = """
+            ExclusiveGroup = Pick|PS_A,PS_B
+            Keyword = PS_C|Armor
+            Keyword = PS_B|Armor|PS_C
+            Keyword = PS_A|Armor
+            """;
+
+        Added().ShouldBe(["PS_C", "PS_A"], ignoreOrder: true);
+    }
+}

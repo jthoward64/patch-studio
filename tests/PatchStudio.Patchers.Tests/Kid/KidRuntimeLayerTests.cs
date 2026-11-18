@@ -45,7 +45,9 @@ public sealed class KidRuntimeLayerTests
         layer.Expand(modlist.Context(bikini)).ShouldHaveSingleItem().Source.ShouldBe(new RuleSource("A_KID.ini", 6));
         Added(layer, modlist.Context(leather)).ShouldBeEmpty();
         layer.Problems.Count.ShouldBe(2);
-        layer.Problems.ShouldContain(p => p.StartsWith("chance below 100", StringComparison.Ordinal) && p.Contains(": 1 lines", StringComparison.Ordinal));
+        layer.Problems.ShouldContain(p => p.StartsWith("a chance roll", StringComparison.Ordinal) && p.Contains("A_KID.ini:8", StringComparison.Ordinal));
+        // an enchanted armor's effect could carry the filter keyword, which is not read
+        layer.Problems.ShouldContain(p => p.Contains("effectKeyword", StringComparison.Ordinal));
         marker.FormKey.ShouldNotBe(heavy.FormKey);
 
         IEnumerable<string> Added(IRuntimeLayer l, IRecordContext r) => l.ExpandDeclared(r).Select(e => e.Change).Cast<AddKeyword>().Select(a => a.Keyword switch
@@ -57,7 +59,7 @@ public sealed class KidRuntimeLayerTests
     }
 
     [Fact]
-    public void ALineNamingAnUnreadablePluginIsReportedAndTheRestStillApply()
+    public void ALineWhoseOnlyEntryNamesAPluginNotLoadedIsSkippedAndTheRestStillApply()
     {
         var helmet = Armor("Helmet", "Helmet", ArmorType.LightArmor);
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
@@ -69,7 +71,7 @@ public sealed class KidRuntimeLayerTests
         var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         layer.ExpandDeclared(modlist.Context(helmet)).ShouldBe([new Edit(helmet.FormKey, new AddKeyword(new RuntimeKeyword("PS_FromPlugin")))]);
-        layer.Problems.ShouldHaveSingleItem().ShouldContain("unreadable plugin names");
+        layer.Problems.ShouldHaveSingleItem().ShouldStartWith("invalid or missing filters");
     }
 
     [Fact]
@@ -85,7 +87,7 @@ public sealed class KidRuntimeLayerTests
         var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         layer.ExpandDeclared(modlist.Context(helmet)).ShouldBe([new Edit(helmet.FormKey, new AddKeyword(new RuntimeKeyword("Bee")))]);
-        layer.Problems.ShouldHaveSingleItem().ShouldContain("bare form ID");
+        layer.Problems.ShouldHaveSingleItem().ShouldContain("runtime form ID");
     }
 
     [Fact]
@@ -94,6 +96,7 @@ public sealed class KidRuntimeLayerTests
         var helmet = Armor("IronHelmet", "Iron Helmet", ArmorType.HeavyArmor);
         var boots = Armor("IronBoots", "Iron Boots", ArmorType.HeavyArmor);
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary["SKSE/Plugins/po3_Tweaks.dll"] = [];
         modlist.Files["A_KID.ini"] = """
             Keyword = PS_ById|Armor|IRONHELMET
             Keyword = PS_ByName|Armor|iron boots

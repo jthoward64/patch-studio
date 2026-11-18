@@ -16,6 +16,15 @@ public sealed record InRange(RecordField Field, double? Min, double? Max) : Rule
         record.Field(Field) is { } value && (Min is null || value >= Min) && (Max is null || value <= Max);
 }
 
+/// <summary>A trait of the record has a value; a record without the trait never does.</summary>
+/// <param name="Trait">The trait.</param>
+/// <param name="Value">Its value, as <see cref="IRecordContext.Trait"/> gives it.</param>
+public sealed record TraitIs(RecordTrait Trait, string Value) : RuleFilter
+{
+    /// <inheritdoc/>
+    public override bool? Matches(IRecordContext record, IModlistContext modlist) => record.Trait(Trait) == Value;
+}
+
 /// <summary>The record takes a biped slot; a record without slots never does.</summary>
 /// <param name="Slot">The slot's number, 30 to 61.</param>
 public sealed record HasBipedSlot(int Slot) : RuleFilter

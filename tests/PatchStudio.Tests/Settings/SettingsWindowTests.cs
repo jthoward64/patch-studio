@@ -77,6 +77,27 @@ public sealed class SettingsWindowTests
         errors.Logged.ShouldBeEmpty();
     });
 
+    [Fact]
+    public Task ALongModlistNameEndsInAnEllipsisInsteadOfScrollingTheList() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        var name = "A modlist named at such length that no list of modlists has room for all of it";
+        var discovered = Modlist.Discovered(name, new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt")));
+        using var modlists = new ModlistsViewModel(tree.Path("modlists.xml"), new StoredModlists([], [], ReadOnly: false), [discovered]);
+        using var settings = new SettingsViewModel([modlists]);
+        var window = new SettingsWindow { ViewModel = settings };
+
+        window.Show();
+        await Ui.Until(() => Controls<TextBlock>(window).Any(t => t.Text == name && t.Bounds.Width > 0), "the modlist listed").ConfigureAwait(true);
+        var list = Controls<TreeView>(window).Single();
+        var scroller = list.GetVisualDescendants().OfType<ScrollViewer>().First();
+        var label = list.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == name);
+
+        scroller.Extent.Width.ShouldBeLessThanOrEqualTo(scroller.Viewport.Width);
+        label.TextLayout.TextLines.ShouldHaveSingleItem().HasCollapsed.ShouldBeTrue();
+        window.Close();
+    });
+
     private static List<string?> Texts(Window window) => [.. Controls<TextBlock>(window).Select(t => t.Text)];
 
     private static IEnumerable<T> Controls<T>(Window window) => window.GetVisualDescendants().OfType<T>();

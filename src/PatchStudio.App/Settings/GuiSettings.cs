@@ -18,15 +18,24 @@ internal sealed class GuiSettings
         XmlSchemas.FromResource(typeof(GuiSettings).Assembly, "PatchStudio.Settings.gui.xsd"),
         []);
 
+    public const bool DefaultReopenLastProject = true;
+
+    public const MaleFemaleGender DefaultPreviewSex = MaleFemaleGender.Male;
+
     private readonly SettingsFile _file;
 
     private GuiSettings(SettingsFile file)
     {
         _file = file;
         var projects = file.Root?.Element(Namespace + "projects");
-        ReopenLastProject = (bool?)projects?.Attribute("reopenLast") ?? true;
+        ReopenLastProject = (bool?)projects?.Attribute("reopenLast") ?? DefaultReopenLastProject;
         LastProject = (string?)projects?.Attribute("last");
-        PreviewSex = (string?)file.Root?.Element(Namespace + "preview")?.Attribute("sex") == "female" ? MaleFemaleGender.Female : MaleFemaleGender.Male;
+        PreviewSex = (string?)file.Root?.Element(Namespace + "preview")?.Attribute("sex") switch
+        {
+            "female" => MaleFemaleGender.Female,
+            "male" => MaleFemaleGender.Male,
+            _ => DefaultPreviewSex,
+        };
         MainWindow = file.Root?.Element(Namespace + "window") is { } window
             ? new WindowSize((double)window.Attribute("width")!, (double)window.Attribute("height")!, (bool)window.Attribute("maximized")!)
             : null;

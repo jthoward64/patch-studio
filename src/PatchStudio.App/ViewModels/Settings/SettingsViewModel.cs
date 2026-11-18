@@ -20,6 +20,10 @@ internal sealed class SettingsViewModel : ReactiveObject, IDisposable
         _dirty = dirty.Subscribe(d => IsDirty = d);
         Apply = ReactiveCommand.Create(ApplyAll, dirty);
         Ok = ReactiveCommand.Create(ApplyAll);
+        RestoreDefaults = ReactiveCommand.Create(
+            () => (Selected as IDefaultsPage)?.RestoreDefaults(),
+            Observable.Switch(this.WhenAnyValue(m => m.Selected)
+                .Select(page => page is IDefaultsPage defaults ? defaults.WhenAnyValue(d => d.IsDefault).Select(d => !d) : Observable.Return(false))));
     }
 
     public IReadOnlyList<ISettingsPage> Pages { get; }
@@ -27,8 +31,15 @@ internal sealed class SettingsViewModel : ReactiveObject, IDisposable
     public ISettingsPage? Selected
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasDefaults));
+        }
     }
+
+    /// <summary>Whether the page shown has defaults to go back to.</summary>
+    public bool HasDefaults => Selected is IDefaultsPage;
 
     /// <summary>Whether any page holds changes not yet applied.</summary>
     public bool IsDirty
@@ -49,6 +60,9 @@ internal sealed class SettingsViewModel : ReactiveObject, IDisposable
 
     /// <summary>Applies the changes; true when the dialog can close.</summary>
     public ReactiveCommand<Unit, bool> Ok { get; }
+
+    /// <summary>Puts the defaults in the page shown, to keep once applied.</summary>
+    public ReactiveCommand<Unit, Unit> RestoreDefaults { get; }
 
     public ReactiveCommand<Unit, Unit> Cancel { get; } = ReactiveCommand.Create(() => { });
 

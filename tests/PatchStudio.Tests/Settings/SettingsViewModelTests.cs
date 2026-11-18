@@ -2,8 +2,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Modlists.Storage;
+using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Settings;
 using PatchStudio.Resources;
 using PatchStudio.Settings;
+using PatchStudio.ViewModels.Modlists;
+using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.Settings;
 using ReactiveUI.Reactive;
 using Shouldly;
@@ -55,6 +61,47 @@ public sealed class SettingsViewModelTests
         settings.Error.ShouldBe(FailingPage.Why);
         general.IsDirty.ShouldBeFalse();
         settings.IsDirty.ShouldBeTrue();
+    });
+
+    [Fact]
+    public Task DefaultsGoBackOnThePageShownAndAreKeptOnlyOnceApplied() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        var (guiPath, corePath) = (tree.Path("gui.xml"), tree.Path("settings.xml"));
+        var gui = GuiSettings.Load(guiPath);
+        (gui.ReopenLastProject, gui.PreviewSex) = (false, MaleFemaleGender.Female);
+        gui.Save();
+        var core = CoreSettings.Load(corePath);
+        core.DisabledPatchers.Add("kid");
+        core.Save();
+        var general = new GeneralViewModel(GuiSettings.Load(guiPath));
+        using var modlists = new ModlistsViewModel(tree.Path("modlists.xml"), new StoredModlists([], [], ReadOnly: false), []);
+        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(corePath));
+        using var settings = new SettingsViewModel([general, modlists, patchers]);
+        bool? canRestore = null;
+        using var watch = settings.RestoreDefaults.CanExecute.Subscribe(c => canRestore = c);
+
+        settings.HasDefaults.ShouldBeTrue();
+        canRestore.ShouldBe(true);
+        await settings.RestoreDefaults.Execute().ToTask().ConfigureAwait(true);
+        (general.ReopenLastProject, general.PreviewSex.Sex).ShouldBe((true, MaleFemaleGender.Male));
+        canRestore.ShouldBe(false);
+        settings.IsDirty.ShouldBeTrue();
+        GuiSettings.Load(guiPath).ReopenLastProject.ShouldBeFalse();
+
+        settings.Selected = modlists;
+        settings.HasDefaults.ShouldBeFalse();
+        canRestore.ShouldBe(false);
+        settings.Selected = patchers;
+        canRestore.ShouldBe(true);
+        await settings.RestoreDefaults.Execute().ToTask().ConfigureAwait(true);
+        patchers.Patchers.ShouldAllBe(p => p.Enabled);
+        canRestore.ShouldBe(false);
+
+        (await settings.Apply.Execute().ToTask().ConfigureAwait(true)).ShouldBeTrue();
+        var applied = GuiSettings.Load(guiPath);
+        (applied.ReopenLastProject, applied.PreviewSex).ShouldBe((true, MaleFemaleGender.Male));
+        CoreSettings.Load(corePath).DisabledPatchers.ShouldBeEmpty();
     });
 
     private sealed class FailingPage : ReactiveObject, ISettingsPage

@@ -9,7 +9,7 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Settings;
 
 /// <summary>The settings page for how the app starts and behaves.</summary>
-internal sealed class GeneralViewModel : ReactiveObject, ISettingsPage
+internal sealed class GeneralViewModel : ReactiveObject, IDefaultsPage
 {
     private readonly GuiSettings _settings;
 
@@ -30,7 +30,7 @@ internal sealed class GeneralViewModel : ReactiveObject, ISettingsPage
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(IsDirty));
+            WorkingCopyChanged();
         }
     }
 
@@ -40,9 +40,11 @@ internal sealed class GeneralViewModel : ReactiveObject, ISettingsPage
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(IsDirty));
+            WorkingCopyChanged();
         }
     }
+
+    public bool IsDefault => ReopenLastProject == GuiSettings.DefaultReopenLastProject && PreviewSex.Sex == GuiSettings.DefaultPreviewSex;
 
     public bool IsDirty => ReopenLastProject != _settings.ReopenLastProject || PreviewSex.Sex != _settings.PreviewSex;
 
@@ -53,5 +55,17 @@ internal sealed class GeneralViewModel : ReactiveObject, ISettingsPage
         _settings.Save();
         this.RaisePropertyChanged(nameof(IsDirty));
         return null;
+    }
+
+    public void RestoreDefaults()
+    {
+        ReopenLastProject = GuiSettings.DefaultReopenLastProject;
+        PreviewSex = PreviewSexes.Single(c => c.Sex == GuiSettings.DefaultPreviewSex);
+    }
+
+    private void WorkingCopyChanged()
+    {
+        this.RaisePropertyChanged(nameof(IsDirty));
+        this.RaisePropertyChanged(nameof(IsDefault));
     }
 }

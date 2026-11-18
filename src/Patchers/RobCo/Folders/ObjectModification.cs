@@ -51,14 +51,24 @@ internal sealed class ObjectModification : RobCoFolder
             new AnyOf([.. text.List("filterByNameContainsExclude").Select(Contains)]),
             line.UnmodelledFilter("filterByPropertiesExclude"),
         };
-        return One(line.Scan(types, [found], false, excluded),
+        var scan = line.Scan(types, [found], false, excluded);
+        var (keywords, others) = RobCoObjectModKeywords.Read(line);
+        return
         [
-            .. line.UnmodelledActions("changeOModPropertiesFloat", "changeOModPropertiesVP", "changeOModPropertiesForm", "removeOModPropertiesForm", "removeOModPropertiesVP", "removeOModProperties", "oModPropertiesToAdd"),
-            .. line.Name(caseSensitive: true),
-            .. line.UnmodelledActions("changeOModFunctionType", "attachParentSlotKeywordsToAdd", "attachParentSlotKeywordsToRemove"),
-            .. RobCoLinks.Read(line, "setAttachPoint", RecordLink.AttachPoint, keywordType: "AttachPoint"),
-        ]);
+            .. One(scan,
+            [
+                .. line.UnmodelledActions("changeOModPropertiesFloat", "changeOModPropertiesVP", "changeOModPropertiesForm", "removeOModPropertiesVP", "removeOModProperties"),
+                .. others,
+                .. line.Name(caseSensitive: true),
+                .. line.UnmodelledActions("changeOModFunctionType", "attachParentSlotKeywordsToAdd", "attachParentSlotKeywordsToRemove"),
+                .. RobCoLinks.Read(line, "setAttachPoint", RecordLink.AttachPoint, keywordType: "AttachPoint"),
+            ]),
+            // property names resolve by the mod's target, and an NPC's have no keywords (utility.cpp:136-138)
+            .. keywords.Count == 0 ? [] : One(RobCoLineReader.All(scan, RobCoLineReader.Types(KeywordTargets)), keywords),
+        ];
     }
+
+    private static readonly string[] KeywordTargets = ["WeaponModification", "ArmorModification"];
 
     private IReadOnlyList<string>? Types(RobCoText text) =>
         text.Squeezed("filterByFormType") is not { } formType ? RecordTypes

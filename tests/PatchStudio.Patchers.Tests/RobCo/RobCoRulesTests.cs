@@ -192,6 +192,32 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void ObjectModKeywordPropertiesAreReadAsKeywordsOnWeaponAndArmorModsOnly()
+    {
+        var weaponMod = new WeaponModification(_master) { EditorID = "WeaponMod" };
+        weaponMod.Properties.Add(new ObjectModFormLinkIntProperty<Weapon.Property>
+        {
+            Property = Weapon.Property.Keywords,
+            Record = new Mutagen.Bethesda.Plugins.FormLink<IFallout4MajorRecordGetter>(_b.FormKey),
+            FunctionType = ObjectModProperty.FormLinkFunctionType.Add,
+        });
+        var npcMod = new NpcModification(_master) { EditorID = "NpcMod" };
+        var rock = _master.Statics.AddNew("Rock");
+        _master.ObjectModifications.Add(weaponMod);
+        _master.ObjectModifications.Add(npcMod);
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] += "\niEnableObjectModificationPatching=1\n";
+        _modlist.Files[$"{Root}/objectModification/a.ini"] =
+            $"filterByOMod={Pipe(weaponMod)},{Pipe(npcMod)}:oModPropertiesToAdd=Keywords ~ FORM ~ Add ~ {Pipe(_a)}, keywords~form,int~add~{Pipe(rock)}~0, keywords~formint~add~{Pipe(_b)}:removeOModPropertiesForm={Pipe(_b)},{Pipe(rock)}";
+
+        // b goes, and formint without its fifth part does not add it back
+        Changes(weaponMod).ShouldBe([Adds(_a), new RemoveKeyword(new KeywordForm(_b.FormKey))], ignoreOrder: true);
+        Changes(npcMod).ShouldBeEmpty();
+        var problems = Layer().Problems;
+        problems.ShouldContain(p => p.Contains("oModPropertiesToAdd", StringComparison.Ordinal));
+        problems.ShouldContain(p => p.Contains("removeOModPropertiesForm", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ALightPluginsFormTakesTheLowTwelveBits()
     {
         var light = new Fallout4Mod(ModKey.FromFileName("Small.esl"), Fallout4Release.Fallout4);

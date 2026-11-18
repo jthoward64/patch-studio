@@ -55,6 +55,44 @@ public sealed class AttachExportTests
     }
 
     [Fact]
+    public void ReadsAnObjectModsKeywordsFromItsAddPropertiesAndWritesThemThere()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
+        var scope = master.Keywords.AddNew("dn_HasScope");
+        var featured = master.Keywords.AddNew("FeaturedItem");
+        var automatic = master.Keywords.AddNew("WeaponTypeAutomatic");
+        var mod = new Fallout4.WeaponModification(master) { EditorID = "mod_Scope" };
+        mod.Properties.Add(Keyword(scope.FormKey, Fallout4.ObjectModProperty.FormLinkFunctionType.Add));
+        mod.Properties.Add(Keyword(automatic.FormKey, Fallout4.ObjectModProperty.FormLinkFunctionType.Remove));
+        mod.Properties.Add(new Fallout4.ObjectModFloatProperty<Fallout4.Weapon.Property> { Property = Fallout4.Weapon.Property.Weight, Value = 1 });
+        master.ObjectModifications.Add(mod);
+        tree.Dir("game/Data");
+        Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+        Edit[] edits =
+        [
+            new Edit(mod.FormKey, new RemoveKeyword(new KeywordForm(scope.FormKey))),
+            new Edit(mod.FormKey, new AddKeyword(new KeywordForm(featured.FormKey))),
+        ];
+
+        var (records, path) = Export(tree, GameRelease.Fallout4, edits);
+
+        records[mod.FormKey].Keywords.ShouldBe([scope.FormKey]);
+        using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(path, Fallout4.Fallout4Release.Fallout4);
+        var written = patch.ObjectModifications.ShouldHaveSingleItem().ShouldBeAssignableTo<Fallout4.IWeaponModificationGetter>()!;
+        written.Properties.OfType<Fallout4.IObjectModFormLinkIntPropertyGetter<Fallout4.Weapon.Property>>().Select(p => (p.Record.FormKey, p.FunctionType))
+            .ShouldBe([(automatic.FormKey, Fallout4.ObjectModProperty.FormLinkFunctionType.Remove), (featured.FormKey, Fallout4.ObjectModProperty.FormLinkFunctionType.Add)]);
+        written.Properties.Count.ShouldBe(3);
+    }
+
+    private static Fallout4.ObjectModFormLinkIntProperty<Fallout4.Weapon.Property> Keyword(FormKey keyword, Fallout4.ObjectModProperty.FormLinkFunctionType function) => new()
+    {
+        Property = Fallout4.Weapon.Property.Keywords,
+        Record = new FormLink<Fallout4.IFallout4MajorRecordGetter>(keyword),
+        FunctionType = function,
+    };
+
+    [Fact]
     public void ReadsAndWritesASkyrimRecipesWorkbench()
     {
         using var tree = new TempTree();

@@ -378,6 +378,25 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
+    public void OffersInstanceNamingAndFeaturedItemOnArmorAndWeaponModsButNotNpcMods()
+    {
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4);
+        master.Keywords.AddNew("dn_HasScope");
+        master.Keywords.AddNew("FeaturedItem");
+        var weaponMod = new Fallout4.WeaponModification(master) { EditorID = "mod_Scope" };
+        var npcMod = new Fallout4.NpcModification(master) { EditorID = "mod_Bot" };
+        master.ObjectModifications.Add(weaponMod);
+        master.ObjectModifications.Add(npcMod);
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+
+        var traits = BuiltPatchers.Open("vanilla", modlist).Traits.Where(t => t.Info.Name is "dn_HasScope" or "FeaturedItem").ToList();
+
+        traits.Count.ShouldBe(2);
+        traits.ShouldAllBe(t => t.AppliesTo(modlist.Context(weaponMod)));
+        traits.ShouldAllBe(t => !t.AppliesTo(modlist.Context(npcMod)));
+    }
+
+    [Fact]
     public void SuggestsFromTheItemsDataAndNameButNotAgainstItsKeywords()
     {
         var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);

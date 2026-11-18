@@ -20,6 +20,12 @@ public static class ItemTypes
         "Armor", "Weapon", "Ammunition", "Book", "Ingestible", "Ingredient", "MiscItem", "SoulGem", "Key", "Scroll", "Light",
     };
 
+    /// <summary>Fallout 4 armor and weapons, and the object mods that change them.</summary>
+    public static readonly IReadOnlySet<string> ArmorWeaponAndMods = new HashSet<string> { "Armor", "Weapon", "ArmorModification", "WeaponModification" };
+
+    /// <summary>Records that sit in an inventory, and Fallout 4's armor and weapon object mods.</summary>
+    public static readonly IReadOnlySet<string> InventoryAndMods = new HashSet<string>(Inventory) { "ArmorModification", "WeaponModification" };
+
     public static readonly IReadOnlySet<string> Location = new HashSet<string> { "Location" };
 
     public static readonly IReadOnlySet<string> MagicEffect = new HashSet<string> { "MagicEffect" };

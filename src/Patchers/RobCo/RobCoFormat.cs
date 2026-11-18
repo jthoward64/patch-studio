@@ -12,6 +12,7 @@ internal static class RobCoFormat
     public const string Root = "F4SE/Plugins/RobCo_Patcher";
     public const string Settings = "F4SE/Plugins/RobCo_Patcher.ini";
 
+    // an NPC's object mods have no keywords property (utility.cpp:136-138)
     private static readonly RuleType ObjectModification = new("objectModification", "filterByOMod", "iEnableObjectModificationPatching",
         Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.AttachPoint] = new("setAttachPoint") });
 
@@ -27,8 +28,8 @@ internal static class RobCoFormat
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.Ammo] = new("setNewAmmo", Empties: false), [RecordLink.InstanceNamingRule] = new("instanceNamingRule") }),
         ["ConstructibleObject"] = new("constructibleObject", "filterByCobjs", "iEnableConstructibleObjectPatching",
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.WorkbenchKeyword] = new("workbenchKeyword") }),
-        ["WeaponModification"] = ObjectModification,
-        ["ArmorModification"] = ObjectModification,
+        ["WeaponModification"] = ObjectModification with { AddsKeywords = true, RemovesKeywords = true, KeywordKeys = RobCoObjectModKeywords.Keys },
+        ["ArmorModification"] = ObjectModification with { AddsKeywords = true, RemovesKeywords = true, KeywordKeys = RobCoObjectModKeywords.Keys },
         ["NpcModification"] = ObjectModification,
         ["ObjectModification"] = ObjectModification,
         ["Ammunition"] = new("ammo", "filterByAmmos", "iEnableAmmoPatching", true, false, true,

@@ -74,8 +74,9 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         var effective = EffectiveRecord.Of(target, edits);
         var keywords = effective.Keywords.Select(k => FormRefs.Resolve(modlist, k)).OfType<FormKey>().ToHashSet();
         var parts = new List<string> { $"{type.Filter}={FormRefs.Pipe(target.FormKey)}" };
-        AddList(parts, "keywordsToAdd", keywords.Where(k => !target.Keywords.Contains(k)).Select(FormRefs.Pipe));
-        AddList(parts, "keywordsToRemove", target.Keywords.Where(k => !keywords.Contains(k)).Select(FormRefs.Pipe));
+        var keywordKeys = type.KeywordKeys ?? KeywordKeys.Default;
+        AddList(parts, keywordKeys.Add, keywords.Where(k => !target.Keywords.Contains(k)).Select(k => string.Format(CultureInfo.InvariantCulture, keywordKeys.AddEntry, FormRefs.Pipe(k))));
+        AddList(parts, keywordKeys.Remove, target.Keywords.Where(k => !keywords.Contains(k)).Select(FormRefs.Pipe));
         var slots = target.BipedSlots ?? new HashSet<int>();
         var wanted = effective.BipedSlots ?? slots;
         AddList(parts, "bipedSlotsToAdd", wanted.Except(slots).Order().Select(RuleSlots.Write));

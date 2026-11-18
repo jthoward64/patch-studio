@@ -4,7 +4,6 @@
 using System.Collections.Concurrent;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Modlists.Reading;
 
@@ -27,20 +26,20 @@ public sealed class KeywordUsage(RecordResolver records)
     private Dictionary<FormKey, IReadOnlySet<ModKey>> Read(string recordType)
     {
         var used = new ConcurrentDictionary<FormKey, ConcurrentDictionary<ModKey, byte>>();
-        void Use(IMajorRecordGetter record, IEnumerable<IFormLinkGetter>? keywords)
+        void Use(IMajorRecordGetter record, IEnumerable<FormKey>? keywords)
         {
             foreach (var keyword in keywords ?? [])
             {
-                used.GetOrAdd(keyword.FormKey, _ => [])[record.FormKey.ModKey] = 0;
+                used.GetOrAdd(keyword, _ => [])[record.FormKey.ModKey] = 0;
             }
         }
         if (Kind(recordType) is { } kind)
         {
-            Each(kind, r => Use(r, (r as IKeywordedGetter)?.Keywords));
+            Each(kind, r => Use(r, RecordKeywords.Of(r)));
         }
         if (ObjectMods(recordType) is var (mods, modType))
         {
-            Each(mods, r => Use(r, modType.IsInstanceOfType(r) ? ((IAObjectModificationGetter)r).TargetOmodKeywords : null));
+            Each(mods, r => Use(r, modType.IsInstanceOfType(r) ? ((IAObjectModificationGetter)r).TargetOmodKeywords?.Select(k => k.FormKey) : null));
         }
         return used.ToDictionary(p => p.Key, IReadOnlySet<ModKey> (p) => p.Value.Keys.ToHashSet());
     }

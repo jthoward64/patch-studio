@@ -5,16 +5,21 @@ using System.Collections;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Export;
 
 /// <summary>Adds and removes keywords on any keyworded record of either game.</summary>
 internal static class KeywordLists
 {
-    public static bool IsKeyworded(IMajorRecord record) => KeywordType(record) is not null;
+    public static bool IsKeyworded(IMajorRecord record) => KeywordType(record) is not null || ObjectModKeywords.Of(record) is not null;
 
     public static void Add(IMajorRecord record, FormKey keyword)
     {
+        if (ObjectModKeywords.Add(record, keyword))
+        {
+            return;
+        }
         var type = KeywordType(record)!;
         var list = List(record, type);
         if (!Contains(list, keyword))
@@ -26,6 +31,11 @@ internal static class KeywordLists
     /// <summary>Puts one keyword where another was, keeping the list's order.</summary>
     public static void Replace(IMajorRecord record, FormKey old, FormKey keyword)
     {
+        if (ObjectModKeywords.Remove(record, old))
+        {
+            ObjectModKeywords.Add(record, keyword);
+            return;
+        }
         var type = KeywordType(record)!;
         var list = List(record, type);
         var index = list.Cast<IFormLinkGetter>().ToList().FindIndex(l => l.FormKey == old);
@@ -40,6 +50,10 @@ internal static class KeywordLists
 
     public static void Remove(IMajorRecord record, FormKey keyword)
     {
+        if (ObjectModKeywords.Remove(record, keyword))
+        {
+            return;
+        }
         var list = List(record, KeywordType(record)!);
         foreach (var link in list.Cast<IFormLinkGetter>().Where(l => l.FormKey == keyword).ToList())
         {

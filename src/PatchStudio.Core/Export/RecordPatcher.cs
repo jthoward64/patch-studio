@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Export;
 
@@ -14,7 +15,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
     /// <summary>Whether a plugin overriding the record can carry the Edit.</summary>
     public static bool CanCarry(IRecordMutator mutator, Edit edit, IRecordContext target) => edit.Change switch
     {
-        AddKeyword or RemoveKeyword => target.Record is IKeywordedGetter,
+        AddKeyword or RemoveKeyword => RecordKeywords.Of(target.Record) is not null,
         SetName or AddNameTag => target.Record is INamedGetter,
         SetField set => mutator.CanSet(target.Record, set.Field),
         AddToField add => mutator.CanSet(target.Record, add.Field),
@@ -52,7 +53,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
     public void Apply(IMajorRecord record, IRecordContext target, IReadOnlyList<Edit> edits)
     {
         var effective = EffectiveRecord.Of(target, edits);
-        if (record is IKeywordedGetter)
+        if (KeywordLists.IsKeyworded(record))
         {
             var wanted = effective.Keywords.Select(keywords.Resolve).ToHashSet();
             var removed = target.Keywords.Where(k => !wanted.Contains(k)).ToList();

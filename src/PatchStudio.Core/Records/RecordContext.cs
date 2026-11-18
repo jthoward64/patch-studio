@@ -30,8 +30,7 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public string? Name => (record as INamedGetter)?.Name;
 
-    public IReadOnlySet<FormKey> Keywords { get; } =
-        (record as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [];
+    public IReadOnlySet<FormKey> Keywords { get; } = RecordKeywords.Of(record) ?? new HashSet<FormKey>();
 
     public IReadOnlySet<int>? BipedSlots { get; } = BipedSlotMask.Of(record);
 

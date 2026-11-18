@@ -28,8 +28,8 @@ internal static class RecordDiff
     {
         var target = after.FormKey;
         var edits = new List<Edit>();
-        var was = (before as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [];
-        var now = (after as IKeywordedGetter)?.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [];
+        var was = RecordKeywords.Of(before) ?? new HashSet<FormKey>();
+        var now = RecordKeywords.Of(after) ?? new HashSet<FormKey>();
         edits.AddRange(now.Except(was).Select(k => new Edit(target, new AddKeyword(new KeywordForm(k)))));
         edits.AddRange(was.Except(now).Select(k => new Edit(target, new RemoveKeyword(new KeywordForm(k)))));
         if (after is INamedGetter { Name: { } name } && name != (before as INamedGetter)?.Name)

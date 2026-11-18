@@ -657,6 +657,18 @@
   <data name="PatcherDetails" xml:space="preserve">
     <value>{0} {1}, {2}</value>
   </data>
+  <data name="PatcherSuggestions" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="PatcherSuggestionsName" xml:space="preserve">
+    <value>{0} suggestions</value>
+  </data>
+  <data name="PatchersCoverage" xml:space="preserve">
+    <value>Coverage checks</value>
+  </data>
+  <data name="PatchersCoverageHint" xml:space="preserve">
+    <value>Measures what armor covers from its meshes. Needs 5-10 GB of RAM and some video memory on large modlists.</value>
+  </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
     <value>Stack by mesh</value>
   </data>

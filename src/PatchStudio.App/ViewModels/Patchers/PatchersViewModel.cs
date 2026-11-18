@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Settings;
@@ -10,7 +11,7 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Patchers;
 
-/// <summary>The installed patchers, each on or off, and those that failed to load.</summary>
+/// <summary>The installed patchers, each on or off and suggesting or not, whether coverage is checked, and the patchers that failed to load.</summary>
 internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
 {
     private readonly CoreSettings _settings;
@@ -19,13 +20,17 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
     {
         _settings = settings;
         Patchers = [.. loaded.Loaded.OrderBy(p => p.Patcher.Manifest.Name, StringComparer.CurrentCulture)
-            .Select(p => new PatcherRowViewModel(p, !settings.DisabledPatchers.Contains(p.Patcher.Manifest.Id)))];
+            .Select(p => new PatcherRowViewModel(p, !settings.DisabledPatchers.Contains(p.Patcher.Manifest.Id), !settings.QuietPatchers.Contains(p.Patcher.Manifest.Id)))];
         Failures = [.. loaded.Failed.Select(f => $"{Path.GetFileName(f.Directory)}: {f.Error.Message}")];
-        Patchers.Select(r => r.WhenAnyValue(x => x.Enabled)).Merge().Subscribe(_ =>
-        {
-            this.RaisePropertyChanged(nameof(IsDirty));
-            this.RaisePropertyChanged(nameof(IsDefault));
-        });
+        Coverage = settings.Coverage;
+        Patchers.Select(r => r.WhenAnyValue(x => x.Enabled, x => x.Suggests).Select(_ => Unit.Default))
+            .Append(this.WhenAnyValue(x => x.Coverage).Select(_ => Unit.Default))
+            .Merge()
+            .Subscribe(_ =>
+            {
+                this.RaisePropertyChanged(nameof(IsDirty));
+                this.RaisePropertyChanged(nameof(IsDefault));
+            });
     }
 
     public string Title => Strings.PatchersTitle;
@@ -36,17 +41,28 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
 
     public bool HasFailures => Failures.Count > 0;
 
-    /// <summary>Whether every patcher is on, as they are until turned off.</summary>
-    public bool IsDefault => Patchers.All(r => r.Enabled);
+    /// <summary>Whether patchers may measure what armor covers from its meshes.</summary>
+    public bool Coverage
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
-    public bool IsDirty => Patchers.Any(r => r.Enabled == _settings.DisabledPatchers.Contains(r.Id));
+    /// <summary>Whether every patcher is on and suggesting without coverage, as they are until changed.</summary>
+    public bool IsDefault => Patchers.All(r => r.Enabled && r.Suggests) && !Coverage;
+
+    public bool IsDirty =>
+        Coverage != _settings.Coverage
+        || Patchers.Any(r => r.Enabled == _settings.DisabledPatchers.Contains(r.Id) || r.Suggests == _settings.QuietPatchers.Contains(r.Id));
 
     public string? Apply()
     {
         foreach (var row in Patchers)
         {
             _ = row.Enabled ? _settings.DisabledPatchers.Remove(row.Id) : _settings.DisabledPatchers.Add(row.Id);
+            _ = row.Suggests ? _settings.QuietPatchers.Remove(row.Id) : _settings.QuietPatchers.Add(row.Id);
         }
+        _settings.Coverage = Coverage;
         _settings.Save();
         this.RaisePropertyChanged(nameof(IsDirty));
         return null;
@@ -57,6 +73,8 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
         foreach (var row in Patchers)
         {
             row.Enabled = true;
+            row.Suggests = true;
         }
+        Coverage = false;
     }
 }

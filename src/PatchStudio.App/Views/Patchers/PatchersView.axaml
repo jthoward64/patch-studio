@@ -17,18 +17,26 @@ SPDX-License-Identifier: GPL-3.0-only
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <CheckBox IsChecked="{Binding Coverage}" Content="{x:Static res:Strings.PatchersCoverage}" />
+      <TextBlock Text="{x:Static res:Strings.PatchersCoverageHint}" Opacity="0.6" FontSize="11" TextWrapping="Wrap" />
+    </StackPanel>
     <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.PatchersHint}" Opacity="0.65" TextWrapping="Wrap" Margin="0,0,0,6" />
     <Border Classes="card" Padding="8">
       <ScrollViewer>
         <ItemsControl ItemsSource="{Binding Patchers}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:PatcherRowViewModel">
-              <CheckBox IsChecked="{Binding Enabled}" Margin="0,4" AutomationProperties.Name="{Binding Name}">
-                <StackPanel>
-                  <TextBlock Text="{Binding Name}" />
-                  <TextBlock Text="{Binding Details}" Opacity="0.6" FontSize="11" />
-                </StackPanel>
-              </CheckBox>
+              <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                <CheckBox IsChecked="{Binding Enabled}" AutomationProperties.Name="{Binding Name}">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Text="{Binding Details}" Opacity="0.6" FontSize="11" />
+                  </StackPanel>
+                </CheckBox>
+                <CheckBox Grid.Column="1" IsChecked="{Binding Suggests}" IsEnabled="{Binding Enabled}"
+                          Content="{x:Static res:Strings.PatcherSuggestions}" AutomationProperties.Name="{Binding SuggestsName}" />
+              </Grid>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

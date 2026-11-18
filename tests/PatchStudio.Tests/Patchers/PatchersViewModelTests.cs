@@ -28,6 +28,28 @@ public sealed class PatchersViewModelTests
     }
 
     [Fact]
+    public void ShowsQuietPatchersAndCoverageAndRestoresSuggestingWithoutCoverage()
+    {
+        using var tree = new TempTree();
+        var settings = CoreSettings.Load(tree.File("settings.xml",
+            """<settings xmlns="urn:patchstudio:settings" version="1"><patchers><quiet id="kid" /></patchers><coverage enabled="true" /></settings>"""));
+
+        var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), settings);
+
+        patchers.Coverage.ShouldBeTrue();
+        patchers.Patchers.Where(p => !p.Suggests).Select(p => p.Id).ShouldBe(["kid"]);
+        patchers.IsDefault.ShouldBeFalse();
+        patchers.IsDirty.ShouldBeFalse();
+
+        patchers.RestoreDefaults();
+
+        patchers.Coverage.ShouldBeFalse();
+        patchers.Patchers.ShouldAllBe(p => p.Enabled && p.Suggests);
+        patchers.IsDefault.ShouldBeTrue();
+        patchers.IsDirty.ShouldBeTrue();
+    }
+
+    [Fact]
     public void APatcherFolderThatFailsToLoadIsListedAsAFailure()
     {
         using var tree = new TempTree();

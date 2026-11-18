@@ -7,10 +7,11 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Patchers;
 
-/// <summary>An installed patcher the user can turn off.</summary>
+/// <summary>An installed patcher the user can turn off, or keep on without its suggestions.</summary>
 /// <param name="patcher">The patcher.</param>
 /// <param name="enabled">Whether it is on as the page opens.</param>
-internal sealed class PatcherRowViewModel(LoadedPatcher patcher, bool enabled) : ReactiveObject
+/// <param name="suggests">Whether its Recipes suggest as the page opens.</param>
+internal sealed class PatcherRowViewModel(LoadedPatcher patcher, bool enabled, bool suggests) : ReactiveObject
 {
     public string Id => patcher.Patcher.Manifest.Id;
 
@@ -19,9 +20,17 @@ internal sealed class PatcherRowViewModel(LoadedPatcher patcher, bool enabled) :
     public string Details { get; } = Formats.Format(
         Formats.PatcherDetails, patcher.Patcher.Manifest.Id, patcher.Patcher.Manifest.Version.ToString(), Path.GetFileName(patcher.Directory));
 
+    public string SuggestsName { get; } = Formats.Format(Formats.PatcherSuggestionsName, patcher.Patcher.Manifest.Name);
+
     public bool Enabled
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = enabled;
+
+    public bool Suggests
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = suggests;
 }

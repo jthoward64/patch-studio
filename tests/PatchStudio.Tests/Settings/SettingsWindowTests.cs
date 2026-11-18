@@ -33,6 +33,7 @@ public sealed class SettingsWindowTests
         using var settings = new SettingsViewModel([new GeneralViewModel(GuiSettings.Load(gui)), patchers]);
         var window = new SettingsWindow { ViewModel = settings };
         var kid = BuiltPatchers.Get("kid").Manifest;
+        var okt = BuiltPatchers.Get("outfit").Manifest;
         bool? canApply = null;
         using var watch = settings.Apply.CanExecute.Subscribe(c => canApply = c);
 
@@ -44,6 +45,11 @@ public sealed class SettingsWindowTests
         window.FindControl<ListBox>("Pages")!.SelectedIndex = 1;
         await Ui.Until(() => BuiltPatchers.All.All(p => Texts(window).Contains(p.Manifest.Name)), "the patchers page on screen").ConfigureAwait(true);
         Controls<CheckBox>(window).Single(c => AutomationName(c) == kid.Name).IsChecked = false;
+        Controls<CheckBox>(window).Single(c => AutomationName(c) == Formats.Format(Formats.PatcherSuggestionsName, okt.Name)).IsChecked = false;
+        Controls<CheckBox>(window).Single(c => Equals(c.Content, Strings.PatchersCoverage)).IsChecked = true;
+        await Ui.Until(() => !Controls<CheckBox>(window).Single(c => AutomationName(c) == Formats.Format(Formats.PatcherSuggestionsName, kid.Name)).IsEnabled,
+            "kid's suggestions greyed out with kid off").ConfigureAwait(true);
+        Texts(window).ShouldContain(Strings.PatchersCoverageHint);
 
         File.Exists(gui).ShouldBeFalse();
         File.Exists(core).ShouldBeFalse();
@@ -52,6 +58,8 @@ public sealed class SettingsWindowTests
         GuiSettings.Load(gui).ReopenLastProject.ShouldBeFalse();
         GuiSettings.Load(gui).PreviewSex.ShouldBe(MaleFemaleGender.Female);
         CoreSettings.Load(core).DisabledPatchers.ShouldBe([kid.Id]);
+        CoreSettings.Load(core).QuietPatchers.ShouldBe([okt.Id]);
+        CoreSettings.Load(core).Coverage.ShouldBeTrue();
         canApply.ShouldBe(false);
         settings.IsDirty.ShouldBeFalse();
         await settings.Ok.Execute().ToTask().ConfigureAwait(true);

@@ -47,6 +47,10 @@ public static class Garments
     public static CoverageTerm[] Top(MaleFemaleGender sex, ClothFilter? cloth = null) =>
         sex == MaleFemaleGender.Female ? [.. Front(sex, cloth), Within(BeyondBreasts(cloth), TopBeyondBreasts, 1)] : Front(sex, cloth);
 
+    /// <summary>How much of the torso is covered: chest, breasts, belly, pelvis and buttocks, each counted alike.</summary>
+    public static CoverageMeanShare Torso(ClothFilter? cloth = null) =>
+        new("torso", [.. new[] { ChestSkin, BreastSkin, BellySkin, PelvisSkin, ButtSkin }.Select(c => new CoverageShare("", c, cloth))]);
+
     /// <summary>The crotch, rear and hips, and a trouser leg's inner wall close by; the length is the caller's. Low-slung or string-sided pants leave much of the hips bare.</summary>
     public static CoverageTerm[] Pants(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
     [

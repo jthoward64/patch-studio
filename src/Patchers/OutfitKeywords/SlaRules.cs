@@ -17,6 +17,9 @@ internal static class SlaRules
     // the share of the waist a string's side strings cover, and a C-string's absent ones do not
     private const double SideStrings = 0.02;
 
+    // SexLab Aroused rates the body armor, in the body's slot; a modular set's other pieces, in other slots, are not rated
+    private static readonly RecordTest BodySlot = new("a body piece in the body slot", r => BodyPieces.Holds(r) && r.Record is Mutagen.Bethesda.Skyrim.IArmorGetter { BodyTemplate: { } t } && t.FirstPersonFlags.HasFlag(Mutagen.Bethesda.Skyrim.BipedObjectFlag.Body));
+
     // how far a heel lifts the foot to count as one, in game units
     private const double Heeled = 2;
 
@@ -61,9 +64,12 @@ internal static class SlaRules
         .. Both("SLA_ArmorCapeFull", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 1, double.PositiveInfinity), Covered("behind the calf", BehindCalf, 0.6, Any)]),
         .. Both("SLA_ArmorCapeMini", _ => [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 1, double.PositiveInfinity), Open("behind the calf", BehindCalf, 0.2, Any)]),
         // body outfits, one to a piece: how much of the body, how tight, how see-through
-        .. Both("SLA_ArmorPretty", _ => [Covered("body", Body, 0.8)], BodyPieces),
-        .. Both("EroticArmor", _ => [Within(new CoverageShare("body", Body), 0.1, 0.5)], BodyPieces),
-        .. Both("SLA_ArmorHalfNaked", _ => [Within(new CoverageShare("body", Body), 0.2, 0.5)], BodyPieces),
+        // as SexLab Aroused names them: Sexy, form-fitting but not revealing; Naked, showing too much to be clothed; Slooty,
+        // revealing without a bikini's cut
+        .. Both("SLA_ArmorPretty", _ => [Within(Torso(), 0.65, 1)], BodySlot),
+        .. Both("EroticArmor", sex => [BreastsBare(sex, 0.2)], BodySlot),
+        .. Both("EroticArmor", sex => [Open("genitals", Genitals(sex), 0.2)], BodySlot),
+        .. Both("SLA_ArmorHalfNaked", _ => [Within(Torso(), 0.15, 0.45), Covered("belly", BellySkin, 0.15)], BodySlot),
         .. Both("SLA_ArmorHalfNakedBikini", sex => [.. Front(sex, Any), Covered("genitals", Genitals(sex), 0.6, Any), Open("belly", BellyFront, 0.25, Any), Open("body", Body, 0.25, Any)], BodyPieces),
         // one piece over the torso and crotch, the legs bare
         .. Both("SLA_ArmorLewdLeotard", sex => [.. Front(sex, Any), Covered("belly", BellyFront, 0.6, Any), Covered("genitals", Genitals(sex), 0.6, Any), Within(Leg.Left.Hem(Any), 0, 0.1), Open("body", Body, 0.6, Any)], BodyPieces),

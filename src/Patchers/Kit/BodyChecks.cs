@@ -51,6 +51,9 @@ public static class BodyChecks
     /// <summary>Straight out from the breasts' outer sides, toward the arms.</summary>
     public static CoverageCheck BreastSides { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Out));
 
+    /// <summary>Straight out from the pelvis's skin, all round.</summary>
+    public static CoverageCheck PelvisSkin { get; } = Skin(new SkinArea(BodyPart.Pelvis));
+
     /// <summary>Straight out from the buttocks' skin.</summary>
     public static CoverageCheck ButtSkin { get; } = Skin(new SkinArea(BodyPart.Butt));
 

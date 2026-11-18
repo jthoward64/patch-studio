@@ -60,8 +60,8 @@ public static class BodyChecks
     /// <summary>Straight out from the buttocks' skin.</summary>
     public static CoverageCheck ButtSkin { get; } = Skin(new SkinArea(BodyPart.Butt));
 
-    /// <summary>Forward from the breastbone; on women a ray this way leaves through a cleavage opening.</summary>
-    public static CoverageCheck ChestFront { get; } = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(0), new Cone(25, 9));
+    /// <summary>Straight out from the chest's front: a man's chest, or the chest round a woman's breasts.</summary>
+    public static CoverageCheck ChestFront { get; } = Skin(new SkinArea(BodyPart.Chest, SkinFacing.Front));
 
     /// <summary>Straight out from the upper back's skin.</summary>
     public static CoverageCheck ChestBack { get; } = Skin(new SkinArea(BodyPart.Chest, SkinFacing.Back, From: 0.3f, To: 0.7f));
@@ -70,21 +70,22 @@ public static class BodyChecks
 
     public static CoverageCheck ChestRightSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(-75), new Cone(12, 5));
 
-    /// <summary>Out along each breast's bones from partway along them; none where the skeleton has no breast bones.</summary>
-    public static CoverageCheck LeftNipple { get; } = new(new BodyPoint(BodyRegion.LeftBreast, 0.6f), new Aim(), new Cone(8, 5));
+    /// <summary>Straight out from each breast's front, the middle of its height, where the nipple is.</summary>
+    public static CoverageCheck LeftNipple { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Front, BodySide.Left, 0.3f, 0.7f));
 
-    public static CoverageCheck RightNipple { get; } = new(new BodyPoint(BodyRegion.RightBreast, 0.6f), new Aim(), new Cone(8, 5));
+    public static CoverageCheck RightNipple { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Front, BodySide.Right, 0.3f, 0.7f));
 
     /// <summary>Straight out from the belly's front.</summary>
     public static CoverageCheck BellyFront { get; } = Skin(new SkinArea(BodyPart.Belly, SkinFacing.Front, To: 0.4f));
 
-    public static CoverageCheck Navel { get; } = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 7));
+    /// <summary>Straight out from the belly's front along the middle, its lower half, where the navel is.</summary>
+    public static CoverageCheck Navel { get; } = Skin(new SkinArea(BodyPart.Belly, SkinFacing.Front, BodySide.Middle, 0.5f, 0.9f));
 
     /// <summary>Cloth under the foot: what a ray from below meets before the foot's skin.</summary>
     public static ClothFilter UnderFootCloth { get; } = new(ClothOpacity.Any) { BeforeSkin = true };
 
-    /// <summary>Round the waist from side to side across the front.</summary>
-    public static CoverageCheck Waist { get; } = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 13));
+    /// <summary>Round the waist, the lower belly's front and sides.</summary>
+    public static CoverageCheck Waist { get; } = Skin(new SkinArea(BodyPart.Belly, SkinFacing.Front | SkinFacing.Out, From: 0.6f));
 
     /// <summary>Straight out from the upper arm's skin.</summary>
     public static CoverageCheck LeftUpperArm { get; } = Skin(new SkinArea(BodyPart.UpperArm, Side: BodySide.Left));

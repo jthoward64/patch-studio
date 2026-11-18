@@ -13,6 +13,9 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
 {
     private const int FollowUpPasses = 8;
 
+    private readonly NameWords[] _names = [.. catalog.NameRules.Select(r => new NameWords(r))];
+    private readonly ResolvedTypeRule[] _typeRules = [.. catalog.TypeRules.Select(r => new ResolvedTypeRule(r, Forms(r.HasAny, modlist), Forms(r.AlsoAny, modlist), Forms(r.HasAll, modlist), Forms(r.HasNone, modlist)))];
+
     /// <param name="record">The armor.</param>
     /// <param name="declined">Qualified Trait names the user dismissed: not offered, and assumed absent for follow-ups.</param>
     public IReadOnlyList<(OutfitKeyword Keyword, string Reason)> For(IRecordContext record, IReadOnlySet<string> declined)
@@ -29,11 +32,12 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
 
         if (record.Name is { Length: > 0 } name)
         {
-            foreach (var rule in catalog.NameRules)
+            var lowered = NameWords.LowerAscii(name);
+            foreach (var words in _names)
             {
-                if (NameWords.Find(name, rule) is { } word)
+                if (words.Find(lowered) is { } word)
                 {
-                    rule.Add.ToList().ForEach(k => Add(k, $"Name contains \"{word}\""));
+                    words.Rule.Add.ToList().ForEach(k => Add(k, $"Name contains \"{word}\""));
                 }
             }
         }
@@ -102,21 +106,18 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
 
     private IEnumerable<(string Keyword, string Reason)> TypeRules(IReadOnlySet<FormKey> has, float rating)
     {
-        foreach (var rule in catalog.TypeRules)
+        foreach (var (rule, any, also, all, none) in _typeRules)
         {
-            var any = Forms(rule.HasAny);
-            var also = Forms(rule.AlsoAny);
             // a list asked for with no loaded keyword can never match
             if ((rule.HasAny is { Count: > 0 } && any.Count == 0) || (rule.AlsoAny is { Count: > 0 } && also.Count == 0))
             {
                 continue;
             }
-            var all = Forms(rule.HasAll);
             if ((any.Count == 0 && all.Count == 0)
                 || (any.Count > 0 && !any.Any(has.Contains))
                 || (also.Count > 0 && !also.Any(has.Contains))
                 || !all.All(has.Contains)
-                || Forms(rule.HasNone).Any(has.Contains)
+                || none.Any(has.Contains)
                 || rating < (rule.MinRating ?? 0))
             {
                 continue;
@@ -129,6 +130,9 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
     }
 
     // only keywords the load order has, as Outfit Keyword Tagger resolves them
-    private List<FormKey> Forms(IReadOnlyList<string>? references) =>
+    private static List<FormKey> Forms(IReadOnlyList<string>? references, IModlistContext modlist) =>
         [.. (references ?? []).Select(OutfitKeyword.Parse).OfType<FormKey>().Where(k => modlist.KeywordEditorId(k) is not null)];
+
+    // a type rule with its keyword lists as the load order's forms
+    private readonly record struct ResolvedTypeRule(TypeRule Rule, List<FormKey> Any, List<FormKey> Also, List<FormKey> All, List<FormKey> None);
 }

@@ -42,6 +42,8 @@ internal sealed class ExportOverlay(IModlistContext modlist, string folder, IEnu
 
     public IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => modlist.LinkValues(recordType, link);
 
+    public IReadOnlyList<FormKey>? FormsOf(string recordType) => modlist.FormsOf(recordType);
+
     public int? ObjectModPropertyId(string recordType, string name) => modlist.ObjectModPropertyId(recordType, name);
 
     public string? ObjectModPropertyName(string recordType, int id) => modlist.ObjectModPropertyName(recordType, id);

@@ -71,6 +71,10 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     private RecordKind? KindOf(FormKey form) =>
         kinds.OrderBy(k => !_catalogs.ContainsKey(k)).FirstOrDefault(k => Catalog(k).Find(form) is not null);
 
+    /// <summary>The winning records of a type; null for a type the game does not list.</summary>
+    public IReadOnlyList<FormKey>? FormsOf(string recordType) =>
+        kinds.FirstOrDefault(k => k.Name == recordType) is { } kind ? [.. Catalog(kind).Records.Select(r => r.FormKey)] : null;
+
     /// <summary>The winning records of a type.</summary>
     public IReadOnlyDictionary<FormKey, IMajorRecordGetter> Records(RecordKind kind, IEnumerable<RecordSummary> records) =>
         _store.Get(kind, records);

@@ -78,6 +78,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (ICellGetter cell, RecordLink.SkyRegion) => cell.SkyAndWeatherFromRegion.FormKeyNullable,
         (ILocationGetter location, RecordLink.ParentLocation) => location.ParentLocation.FormKeyNullable,
         (IConstructibleObjectGetter recipe, RecordLink.WorkbenchKeyword) => recipe.WorkbenchKeyword.FormKeyNullable,
+        (IConstructibleObjectGetter recipe, RecordLink.CreatedObject) => recipe.CreatedObject.FormKeyNullable,
         (INpcGetter npc, RecordLink.Race) => npc.Race.FormKeyNullable,
         (INpcGetter npc, RecordLink.Class) => npc.Class.FormKeyNullable,
         (INpcGetter npc, RecordLink.CombatStyle) => npc.CombatStyle.FormKeyNullable,
@@ -126,8 +127,12 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties(IMajorRecordGetter record) => null;
 
+    // Skyrim's condition data has a class per function
+    public IReadOnlyList<Contract.RecordCondition>? Conditions(IMajorRecordGetter record) => null;
+
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
+        (IConstructibleObjectGetter, RecordLink.CreatedObject) => true,
         (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject)
             or (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword)
             or (INpcGetter, RecordLink.Race or RecordLink.Class or RecordLink.CombatStyle or RecordLink.DefaultOutfit or RecordLink.SleepOutfit or RecordLink.VoiceType

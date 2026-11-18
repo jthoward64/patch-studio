@@ -29,6 +29,9 @@ internal interface IRecordReader
     /// <summary>A Fallout 4 object mod's properties except those adding keywords; null for other records.</summary>
     IReadOnlyList<ObjectModProperty>? ObjectModProperties(IMajorRecordGetter record);
 
+    /// <summary>The record's conditions as <see cref="Contract.IRecordContext.Conditions"/> gives them; null where they are not read.</summary>
+    IReadOnlyList<Contract.RecordCondition>? Conditions(IMajorRecordGetter record);
+
     /// <summary>The placed objects and NPCs in a plugin's cells, interior and exterior.</summary>
     IEnumerable<PlacedReference> PlacedReferences(IModGetter mod);
 

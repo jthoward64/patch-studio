@@ -44,6 +44,12 @@ public enum RecordLink
     /// <summary>The workbench keyword a recipe is crafted at.</summary>
     WorkbenchKeyword,
 
+    /// <summary>The record a recipe creates.</summary>
+    CreatedObject,
+
+    /// <summary>The leveled list a Fallout 4 weapon gives an NPC carrying it ammunition from.</summary>
+    NpcAmmoList,
+
     /// <summary>The base object a placed reference places.</summary>
     BaseObject,
 

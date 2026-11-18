@@ -181,7 +181,8 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         (IWeaponGetter, RecordLink.Ammo or RecordLink.InstanceNamingRule) => true,
         (IArmorGetter, RecordLink.InstanceNamingRule) => true,
         (IAObjectModificationGetter, RecordLink.AttachPoint) => true,
-        (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
+        (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword or RecordLink.CreatedObject) => true,
+        (IWeaponGetter, RecordLink.NpcAmmoList) => true,
         _ => false,
     };
 
@@ -233,6 +234,12 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
                 break;
             case (IConstructibleObject recipe, RecordLink.WorkbenchKeyword):
                 recipe.WorkbenchKeyword.SetTo(value);
+                break;
+            case (IConstructibleObject recipe, RecordLink.CreatedObject):
+                recipe.CreatedObject.SetTo(value);
+                break;
+            case (IWeapon weapon, RecordLink.NpcAmmoList):
+                weapon.NpcAddAmmoList.SetTo(value);
                 break;
             default:
                 throw new ArgumentException($"{record.GetType().Name} has no {link}", nameof(link));

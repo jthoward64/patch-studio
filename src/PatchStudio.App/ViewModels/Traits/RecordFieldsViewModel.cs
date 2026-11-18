@@ -62,6 +62,8 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
             Link(RecordLink.AttachPoint, Strings.EditAttachPoint),
             Link(RecordLink.InstanceNamingRule, Strings.EditInstanceNamingRule),
             Link(RecordLink.WorkbenchKeyword, Strings.EditWorkbenchKeyword),
+            Link(RecordLink.CreatedObject, Strings.EditCreatedObject),
+            Link(RecordLink.NpcAmmoList, Strings.EditNpcAmmoList),
             Link(RecordLink.BaseObject, Strings.EditBaseObject),
         ];
         Flags =

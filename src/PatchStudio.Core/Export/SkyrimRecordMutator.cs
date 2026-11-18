@@ -208,7 +208,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject) => true,
         (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) => true,
         (ILocationGetter, RecordLink.ParentLocation) => true,
-        (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
+        (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword or RecordLink.CreatedObject) => true,
         (INpcGetter, RecordLink.Race or RecordLink.Class or RecordLink.CombatStyle or RecordLink.DefaultOutfit or RecordLink.SleepOutfit or RecordLink.VoiceType
             or RecordLink.Skin or RecordLink.Template) => true,
         _ => false,
@@ -250,6 +250,9 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
                 break;
             case (IConstructibleObject recipe, RecordLink.WorkbenchKeyword):
                 recipe.WorkbenchKeyword.SetTo(value);
+                break;
+            case (IConstructibleObject recipe, RecordLink.CreatedObject):
+                recipe.CreatedObject.SetTo(value);
                 break;
             case (INpc npc, RecordLink.Race):
                 npc.Race.SetTo(value ?? FormKey.Null);

@@ -28,6 +28,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<string, FormKey?>? _findForm;
     private readonly Func<FormKey, string, IRecordContext?>? _record;
     private readonly Func<string, RecordLink, IReadOnlySet<FormKey>?>? _linkValues;
+    private readonly Func<string, IReadOnlyList<FormKey>?>? _formsOf;
     private readonly Func<FormKey, ReferencePlacement?>? _placement;
 
     /// <param name="data">The modlist's data.</param>
@@ -40,12 +41,14 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="record">A record of a type as the load order leaves it; null to find none.</param>
     /// <param name="linkValues">The forms a link holds across the load order's records of a type.</param>
     /// <param name="placement">Where a placed reference is; null to find none.</param>
+    /// <param name="formsOf">The load order's winning records of a type.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
         EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, FormKey?>? findForm = null,
         Func<FormKey, string, IRecordContext?>? record = null, Func<string, RecordLink, IReadOnlySet<FormKey>?>? linkValues = null,
-        Func<FormKey, ReferencePlacement?>? placement = null)
+        Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null)
     {
+        _formsOf = formsOf;
         _findForm = findForm;
         _record = record;
         _effects = effects;
@@ -84,6 +87,8 @@ public sealed class ModlistContext : IModlistContext
     public FormKey? FindForm(string editorId) => _findForm?.Invoke(editorId);
 
     public IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => _linkValues?.Invoke(recordType, link);
+
+    public IReadOnlyList<FormKey>? FormsOf(string recordType) => _formsOf?.Invoke(recordType);
 
     public int? ObjectModPropertyId(string recordType, string name) => ObjectModPropertyIds.Id(recordType, name);
 

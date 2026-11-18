@@ -117,6 +117,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties => _edits.ObjectModProperties;
 
     /// <inheritdoc/>
+    public IReadOnlyList<RecordCondition>? Conditions => record.Conditions;
+
+    /// <inheritdoc/>
     public double? Field(RecordField field) => _edits.Field(field);
 
     /// <inheritdoc/>

@@ -78,6 +78,8 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (IWeaponGetter weapon, RecordLink.InstanceNamingRule) => weapon.InstanceNaming.FormKeyNullable,
         (IArmorGetter armor, RecordLink.InstanceNamingRule) => armor.InstanceNaming.FormKeyNullable,
         (IConstructibleObjectGetter recipe, RecordLink.WorkbenchKeyword) => recipe.WorkbenchKeyword.FormKeyNullable,
+        (IConstructibleObjectGetter recipe, RecordLink.CreatedObject) => recipe.CreatedObject.FormKeyNullable,
+        (IWeaponGetter weapon, RecordLink.NpcAmmoList) => weapon.NpcAddAmmoList.FormKeyNullable,
         (IWorldspaceGetter worldspace, RecordLink.ParentWorldspace) => worldspace.Parent?.Worldspace.FormKeyNullable,
         _ => null,
     };
@@ -118,6 +120,18 @@ internal sealed class Fallout4RecordReader : IRecordReader
 
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties(IMajorRecordGetter record) => ObjectModPropertyLists.Of(record);
 
+    public IReadOnlyList<Contract.RecordCondition>? Conditions(IMajorRecordGetter record) => record switch
+    {
+        IConstructibleObjectGetter recipe => [.. recipe.Conditions.Select(Condition)],
+        _ => null,
+    };
+
+    private static Contract.RecordCondition Condition(IConditionGetter condition) => new(
+        condition.Data is IFunctionConditionDataGetter function ? function.Function.ToString() : condition.Data.GetType().Name,
+        condition.Data is IFunctionConditionDataGetter { ParameterOneRecord.IsNull: false } named ? named.ParameterOneRecord.FormKey : null,
+        condition.CompareOperator.ToString(),
+        condition is IConditionFloatGetter compared ? compared.ComparisonValue : null);
+
     public IReadOnlySet<FormKey>? AttachParentSlots(IMajorRecordGetter record) => record switch
     {
         IWeaponGetter weapon => Slots(weapon.AttachParentSlots),
@@ -133,6 +147,7 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject) or (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IWeaponGetter, RecordLink.Ammo or RecordLink.InstanceNamingRule)
             or (IArmorGetter, RecordLink.InstanceNamingRule) or (IAObjectModificationGetter, RecordLink.AttachPoint) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
         (IWorldspaceGetter, RecordLink.ParentWorldspace) => true,
+        (IConstructibleObjectGetter, RecordLink.CreatedObject) or (IWeaponGetter, RecordLink.NpcAmmoList) => true,
         _ => false,
     };
 

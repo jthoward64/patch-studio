@@ -98,6 +98,9 @@ public interface IModlistContext
     /// <returns>Null for a name the mod type does not take, and where the host cannot tell.</returns>
     int? ObjectModPropertyId(string recordType, string name) => null;
 
+    /// <summary>The load order's winning records of a type, before any Edit or runtime layer; null for a type the game does not list, and where the host cannot tell.</summary>
+    IReadOnlyList<FormKey>? FormsOf(string recordType) => null;
+
     /// <summary>The name of a Fallout 4 object mod property by the game's id.</summary>
     /// <returns>Null for an id the mod type does not have, and where the host cannot tell.</returns>
     string? ObjectModPropertyName(string recordType, int id) => null;

@@ -46,6 +46,9 @@ public interface IRecordContext
     /// <summary>A Fallout 4 object mod's properties, in order, except those adding keywords, which are its <see cref="Keywords"/>; null for other records.</summary>
     IReadOnlyList<ObjectModProperty>? ObjectModProperties => null;
 
+    /// <summary>The record's conditions, such as a Fallout 4 recipe's; null where the host does not read them.</summary>
+    IReadOnlyList<RecordCondition>? Conditions => null;
+
     /// <summary>The forms a list of the record holds; null for a record without the list.</summary>
     IReadOnlySet<FormKey>? Entries(RecordList list) => null;
 

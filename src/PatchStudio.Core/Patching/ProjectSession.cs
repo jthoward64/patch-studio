@@ -75,7 +75,7 @@ public sealed class ProjectSession
         var editorIds = new EditorIdIndex(data, Records.Kinds);
         Modlist = new ModlistContext(
             data, Records.Catalog(Kind("Keyword")), options.Coverage ? () => new SessionCoverage(this) : null, usage.On, effects, Records.IsRecordType, editorIds.Find,
-            LoadOrderRecord, Records.LinkValues, Placement);
+            LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf);
         // read ahead, off the session's thread
         _ = Task.Run(() =>
         {

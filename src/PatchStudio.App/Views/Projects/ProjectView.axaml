@@ -10,7 +10,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Projects.ProjectView"
              x:DataType="vm:ProjectViewModel">
-  <Border Classes="card" Padding="{StaticResource PanelPadding}">
+  <Border Padding="{StaticResource PanelPadding}">
     <DockPanel>
       <StackPanel DockPanel.Dock="Top">
         <Border Classes="card" Padding="8,4" Margin="{StaticResource SectionMargin}" IsVisible="{Binding ReadOnly}">

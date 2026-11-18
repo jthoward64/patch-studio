@@ -5,13 +5,42 @@ SPDX-License-Identifier: GPL-3.0-only
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Styles.Resources>
-    <!-- table cells stay on one line, ending in an ellipsis -->
-    <ControlTheme x:Key="DataGridCellTextBlockTheme" TargetType="TextBlock">
-      <Setter Property="Margin" Value="{DynamicResource DataGridCellTextBlockDefaultMargin}" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="TextWrapping" Value="NoWrap" />
-      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-    </ControlTheme>
+    <ResourceDictionary>
+      <!-- surface levels: the ground behind panels, panels raised on it, and Dock's headers a step off the panel -->
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+          <SolidColorBrush x:Key="SurfaceGround">#ECEEF1</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceRaised">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceHeader">#F5F6F8</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceBorder">#DADDE2</SolidColorBrush>
+          <StaticResource x:Key="WindowDefaultBackground" ResourceKey="SurfaceGround" />
+          <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="SurfaceGround" />
+          <StaticResource x:Key="DockSurfacePanelBrush" ResourceKey="SurfaceRaised" />
+          <StaticResource x:Key="DockSurfaceHeaderBrush" ResourceKey="SurfaceHeader" />
+          <StaticResource x:Key="DockBorderSubtleBrush" ResourceKey="SurfaceBorder" />
+          <StaticResource x:Key="DockSeparatorBrush" ResourceKey="SurfaceBorder" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="SurfaceGround">#141417</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceRaised">#222328</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceHeader">#2A2B31</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceBorder">#34353B</SolidColorBrush>
+          <StaticResource x:Key="WindowDefaultBackground" ResourceKey="SurfaceGround" />
+          <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="SurfaceGround" />
+          <StaticResource x:Key="DockSurfacePanelBrush" ResourceKey="SurfaceRaised" />
+          <StaticResource x:Key="DockSurfaceHeaderBrush" ResourceKey="SurfaceHeader" />
+          <StaticResource x:Key="DockBorderSubtleBrush" ResourceKey="SurfaceBorder" />
+          <StaticResource x:Key="DockSeparatorBrush" ResourceKey="SurfaceBorder" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <!-- table cells stay on one line, ending in an ellipsis -->
+      <ControlTheme x:Key="DataGridCellTextBlockTheme" TargetType="TextBlock">
+        <Setter Property="Margin" Value="{DynamicResource DataGridCellTextBlockDefaultMargin}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      </ControlTheme>
+    </ResourceDictionary>
   </Styles.Resources>
 
   <!-- a raised panel -->

@@ -4,6 +4,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
@@ -18,11 +19,11 @@ namespace PatchStudio.Screenshot.Tests;
 /// <remarks>Runs when <c>PATCHSTUDIO_SCREENSHOTS</c> names a folder to write them to.</remarks>
 public sealed class ProjectScreenshots
 {
-    public static TheoryData<string> Presets => [.. LayoutLibrary.Presets];
+    public static TheoryData<string, string> Layouts => [.. LayoutLibrary.Presets.SelectMany(p => new[] { (p, "light"), (p, "dark") })];
 
     [Theory]
-    [MemberData(nameof(Presets))]
-    public Task AProjectWithAnArmorSelected(string preset) => Headless.Run(async () =>
+    [MemberData(nameof(Layouts))]
+    public Task AProjectWithAnArmorSelected(string preset, string theme) => Headless.Run(async () =>
     {
         var folder = Environment.GetEnvironmentVariable("PATCHSTUDIO_SCREENSHOTS");
         Assert.SkipWhen(string.IsNullOrEmpty(folder), "PATCHSTUDIO_SCREENSHOTS names no folder to write to");
@@ -31,12 +32,18 @@ public sealed class ProjectScreenshots
         project.Layouts.Default = new LayoutChoice(true, preset);
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 4, "the armors to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, project.Records!.Rows.Single(r => r.Name == "Steel Plate Armor"));
-        var window = new Window { Width = 1600, Height = 1000, Content = new ProjectView { DataContext = project } };
+        var window = new Window
+        {
+            Width = 1600,
+            Height = 1000,
+            RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light,
+            Content = new ProjectView { DataContext = project },
+        };
         window.Show();
         await Ui.Until(() => project.Traits!.Summary is not null, "the Traits for the armor").ConfigureAwait(true);
 
         Directory.CreateDirectory(folder!);
-        window.CaptureRenderedFrame()!.Save(Path.Combine(folder!, $"project-{preset}.png"), PngBitmapEncoderOptions.Default);
+        window.CaptureRenderedFrame()!.Save(Path.Combine(folder!, $"project-{preset}-{theme}.png"), PngBitmapEncoderOptions.Default);
         window.Close();
     });
 

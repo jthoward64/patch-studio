@@ -27,6 +27,7 @@ public static class RecordLinks
         RecordLink.VoiceType => "VoiceType",
         RecordLink.Skin => "Armor",
         RecordLink.Template => null,
+        RecordLink.ParentWorldspace => "Worldspace",
         _ => throw new ArgumentOutOfRangeException(nameof(link), link, null),
     };
 }

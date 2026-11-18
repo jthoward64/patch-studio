@@ -17,9 +17,12 @@ public sealed class ReferenceIndex
     private readonly Entry[] _entries;
     private readonly Dictionary<Key, int[]> _byBase;
     private readonly Dictionary<int, short[]> _overridden;
+    private readonly Dictionary<Key, Key> _worldspaces;
 
-    private ReferenceIndex(ModKey[] mods, ModKey[] plugins, Entry[] entries, Dictionary<Key, int[]> byBase, Dictionary<int, short[]> overridden, IReadOnlyList<UnreadablePlugin> unreadable) =>
-        (_mods, _plugins, _entries, _byBase, _overridden, Unreadable) = (mods, plugins, entries, byBase, overridden, unreadable);
+    private ReferenceIndex(
+        ModKey[] mods, ModKey[] plugins, Entry[] entries, Dictionary<Key, int[]> byBase, Dictionary<int, short[]> overridden, Dictionary<Key, Key> worldspaces,
+        IReadOnlyList<UnreadablePlugin> unreadable) =>
+        (_mods, _plugins, _entries, _byBase, _overridden, _worldspaces, Unreadable) = (mods, plugins, entries, byBase, overridden, worldspaces, unreadable);
 
     /// <summary>Active plugins whose references could not be read; their references are missing.</summary>
     public IReadOnlyList<UnreadablePlugin> Unreadable { get; }
@@ -40,14 +43,23 @@ public sealed class ReferenceIndex
         return at >= 0 ? Reference(at) : null;
     }
 
+    /// <summary>The worldspace an exterior cell is in; null for an interior cell.</summary>
+    public FormKey? WorldspaceOf(FormKey cell) =>
+        Key.Of(cell, _mods) is { } key && _worldspaces.TryGetValue(key, out var worldspace) ? worldspace.FormKey(_mods) : null;
+
     public static ReferenceIndex Build(GameData data)
     {
         var reader = new PluginReader(data);
         var records = RecordReaders.For(data.Source.Release);
         var plugins = data.LoadOrder.Active.Select(p => p.ModKey).ToArray();
         var perPlugin = new IReadOnlyList<PlacedReference>?[plugins.Length];
+        var cells = new IReadOnlyList<(FormKey Cell, FormKey Worldspace)>?[plugins.Length];
         var errors = new Exception?[plugins.Length];
-        Parallel.For(0, plugins.Length, i => perPlugin[i] = Untrusted.Try(() => Read(reader, records, plugins[i]), out errors[i]));
+        Parallel.For(0, plugins.Length, i =>
+        {
+            var read = Untrusted.Try(() => Read(reader, records, plugins[i]), out errors[i]);
+            (perPlugin[i], cells[i]) = (read?.References, read?.Cells);
+        });
 
         var table = new Dictionary<ModKey, int>();
         int Mod(ModKey mod) => table.TryGetValue(mod, out var index) ? index : table[mod] = table.Count;
@@ -85,21 +97,29 @@ public sealed class ReferenceIndex
             start = end;
         }
         var entries = winners.ToArray();
+        var worldspaces = new Dictionary<Key, Key>();
+        foreach (var (cell, worldspace) in cells.SelectMany(c => c ?? []))
+        {
+            worldspaces[new Key(Mod(cell.ModKey), cell.ID)] = new Key(Mod(worldspace.ModKey), worldspace.ID);
+        }
         var byBase = entries.Index().GroupBy(e => e.Item.Base, e => e.Index).ToDictionary(g => g.Key, g => g.ToArray());
         var mods = new ModKey[table.Count];
         foreach (var (mod, index) in table)
         {
             mods[index] = mod;
         }
-        return new ReferenceIndex(mods, plugins, entries, byBase, overridden,
+        return new ReferenceIndex(mods, plugins, entries, byBase, overridden, worldspaces,
             [.. plugins.Zip(errors).Where(p => p.Second is not null).Select(p => new UnreadablePlugin(p.First, p.Second!))]);
     }
 
-    private static List<PlacedReference> Read(PluginReader reader, IRecordReader records, ModKey plugin)
+    private static Placements Read(PluginReader reader, IRecordReader records, ModKey plugin)
     {
         using var mod = reader.Open(plugin);
-        return [.. records.PlacedReferences(mod)];
+        return new Placements([.. records.PlacedReferences(mod)], [.. records.ExteriorCells(mod)]);
     }
+
+    // a plugin's references and the worldspaces of its exterior cells
+    private sealed record Placements(List<PlacedReference> References, List<(FormKey Cell, FormKey Worldspace)> Cells);
 
     private IndexedReference Reference(int index)
     {

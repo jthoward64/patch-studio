@@ -82,6 +82,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (INpcGetter npc, RecordLink.VoiceType) => npc.Voice.FormKeyNullable,
         (INpcGetter npc, RecordLink.Skin) => npc.WornArmor.FormKeyNullable,
         (INpcGetter npc, RecordLink.Template) => npc.Template.FormKeyNullable,
+        (IWorldspaceGetter worldspace, RecordLink.ParentWorldspace) => worldspace.Parent?.Worldspace.FormKeyNullable,
         _ => null,
     };
 
@@ -92,6 +93,9 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (ICellGetter cell, _) when Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit) => cell.Flags.HasFlag(bit),
         _ => null,
     };
+
+    public IEnumerable<(FormKey Cell, FormKey Worldspace)> ExteriorCells(IModGetter mod) =>
+        mod.EnumerateMajorRecords<IWorldspaceGetter>().SelectMany(w => w.EnumerateMajorRecords<ICellGetter>().Select(c => (c.FormKey, w.FormKey)));
 
     public IEnumerable<PlacedReference> PlacedReferences(IModGetter mod)
     {
@@ -124,6 +128,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
             or (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword)
             or (INpcGetter, RecordLink.Race or RecordLink.Class or RecordLink.CombatStyle or RecordLink.DefaultOutfit or RecordLink.SleepOutfit or RecordLink.VoiceType
                 or RecordLink.Skin or RecordLink.Template) => true,
+        (IWorldspaceGetter, RecordLink.ParentWorldspace) => true,
         _ => false,
     };
 
@@ -151,6 +156,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (INpcGetter npc, Contract.RecordList.Spells) => Set((npc.ActorEffect ?? []).Select(s => s.FormKey)),
         (INpcGetter npc, Contract.RecordList.Perks) => Set((npc.Perks ?? []).Select(p => p.Perk.FormKey)),
         (INpcGetter npc, Contract.RecordList.Packages) => Set(npc.Packages.Select(p => p.FormKey)),
+        (ICellGetter cell, Contract.RecordList.Regions) => Set((cell.Regions ?? []).Select(r => r.FormKey)),
         _ => null,
     };
 

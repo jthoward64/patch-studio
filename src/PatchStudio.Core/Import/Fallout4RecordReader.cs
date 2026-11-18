@@ -75,6 +75,7 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (IWeaponGetter weapon, RecordLink.InstanceNamingRule) => weapon.InstanceNaming.FormKeyNullable,
         (IArmorGetter armor, RecordLink.InstanceNamingRule) => armor.InstanceNaming.FormKeyNullable,
         (IConstructibleObjectGetter recipe, RecordLink.WorkbenchKeyword) => recipe.WorkbenchKeyword.FormKeyNullable,
+        (IWorldspaceGetter worldspace, RecordLink.ParentWorldspace) => worldspace.Parent?.Worldspace.FormKeyNullable,
         _ => null,
     };
 
@@ -85,6 +86,9 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (ICellGetter cell, _) when Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit) => cell.Flags.HasFlag(bit),
         _ => null,
     };
+
+    public IEnumerable<(FormKey Cell, FormKey Worldspace)> ExteriorCells(IModGetter mod) =>
+        mod.EnumerateMajorRecords<IWorldspaceGetter>().SelectMany(w => w.EnumerateMajorRecords<ICellGetter>().Select(c => (c.FormKey, w.FormKey)));
 
     public IEnumerable<PlacedReference> PlacedReferences(IModGetter mod)
     {
@@ -125,6 +129,7 @@ internal sealed class Fallout4RecordReader : IRecordReader
     {
         (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject) or (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IWeaponGetter, RecordLink.Ammo or RecordLink.InstanceNamingRule)
             or (IArmorGetter, RecordLink.InstanceNamingRule) or (IAObjectModificationGetter, RecordLink.AttachPoint) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
+        (IWorldspaceGetter, RecordLink.ParentWorldspace) => true,
         _ => false,
     };
 

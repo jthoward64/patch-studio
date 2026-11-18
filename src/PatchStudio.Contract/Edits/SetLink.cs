@@ -70,6 +70,9 @@ public enum RecordLink
 
     /// <summary>The NPC or leveled NPC an NPC takes what its template flags name from.</summary>
     Template,
+
+    /// <summary>The worldspace a worldspace takes its land and the like from.</summary>
+    ParentWorldspace,
 }
 
 /// <summary>Sets a field holding one form.</summary>

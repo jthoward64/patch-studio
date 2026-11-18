@@ -32,6 +32,9 @@ internal interface IRecordReader
     /// <summary>The placed objects and NPCs in a plugin's cells, interior and exterior.</summary>
     IEnumerable<PlacedReference> PlacedReferences(IModGetter mod);
 
+    /// <summary>A plugin's exterior cells, each with the worldspace it is in.</summary>
+    IEnumerable<(FormKey Cell, FormKey Worldspace)> ExteriorCells(IModGetter mod);
+
     /// <summary>A list's forms as <see cref="Contract.IRecordContext.Entries"/> gives them; null where the record has no such list.</summary>
     IReadOnlySet<FormKey>? Entries(IMajorRecordGetter record, Contract.RecordList list);
 

@@ -152,7 +152,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     public void ChangeObjectModProperties(IMajorRecord record, IReadOnlyList<ObjectModProperty> removed, IReadOnlyList<ObjectModProperty> added) =>
         throw new ArgumentException($"{record.GetType().Name} has no object mod properties", nameof(record));
 
-    public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) => record is INpcGetter;
+    public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) => record is INpcGetter && list != Contract.RecordList.Regions;
 
     public void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed)
     {
@@ -181,6 +181,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
                 npc.Packages.RemoveAll(p => removed.Contains(p.FormKey));
                 npc.Packages.AddRange(added.Select(a => new FormLink<IPackageGetter>(a.Form)));
                 break;
+            case Contract.RecordList.Regions:
             default:
                 throw new ArgumentOutOfRangeException(nameof(list), list, null);
         }

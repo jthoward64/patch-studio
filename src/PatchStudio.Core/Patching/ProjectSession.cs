@@ -75,7 +75,7 @@ public sealed class ProjectSession
         var editorIds = new EditorIdIndex(data, Records.Kinds);
         Modlist = new ModlistContext(
             data, Records.Catalog(Kind("Keyword")), options.Coverage ? () => new SessionCoverage(this) : null, usage.On, effects, Records.IsRecordType, editorIds.Find,
-            LoadOrderRecord, Records.LinkValues);
+            LoadOrderRecord, Records.LinkValues, Placement);
         // read ahead, off the session's thread
         _ = Task.Run(() =>
         {
@@ -337,6 +337,9 @@ public sealed class ProjectSession
     }
 
     private RecordKind Kind(string name) => Records.Kinds.Single(k => k.Name == name);
+
+    private ReferencePlacement? Placement(FormKey reference) =>
+        Records.ReferencesAsync().Result is var index && index.Find(reference) is { } found ? new ReferencePlacement(found.Cell, index.WorldspaceOf(found.Cell)) : null;
 
     private RecordContext? LoadOrderRecord(FormKey form, string recordType) =>
         Records.Kinds.FirstOrDefault(k => k.Name == recordType) is { } kind && Records.ResolveAmong([form], [kind]).GetValueOrDefault(form) is { } found

@@ -28,6 +28,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<string, FormKey?>? _findForm;
     private readonly Func<FormKey, string, IRecordContext?>? _record;
     private readonly Func<string, RecordLink, IReadOnlySet<FormKey>?>? _linkValues;
+    private readonly Func<FormKey, ReferencePlacement?>? _placement;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="keywords">Every keyword record in the load order.</param>
@@ -38,16 +39,19 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="findForm">The form with an editor ID; null to find none.</param>
     /// <param name="record">A record of a type as the load order leaves it; null to find none.</param>
     /// <param name="linkValues">The forms a link holds across the load order's records of a type.</param>
+    /// <param name="placement">Where a placed reference is; null to find none.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
         EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, FormKey?>? findForm = null,
-        Func<FormKey, string, IRecordContext?>? record = null, Func<string, RecordLink, IReadOnlySet<FormKey>?>? linkValues = null)
+        Func<FormKey, string, IRecordContext?>? record = null, Func<string, RecordLink, IReadOnlySet<FormKey>?>? linkValues = null,
+        Func<FormKey, ReferencePlacement?>? placement = null)
     {
         _findForm = findForm;
         _record = record;
         _effects = effects;
         _isRecordType = isRecordType;
         _linkValues = linkValues;
+        _placement = placement;
         Data = data;
         _keywordsUsedOn = keywordsUsedOn;
         _coverage = new Lazy<ICoverage?>(coverage ?? (() => null));
@@ -86,6 +90,8 @@ public sealed class ModlistContext : IModlistContext
     public string? ObjectModPropertyName(string recordType, int id) => ObjectModPropertyIds.Name(recordType, id);
 
     public IRecordContext? Record(FormKey form, string recordType) => _record?.Invoke(form, recordType);
+
+    public ReferencePlacement? Placement(FormKey reference) => _placement?.Invoke(reference);
 
     public IReadOnlySet<ModKey> GamePlugins => Data.LoadOrder.Official;
 

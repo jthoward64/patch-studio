@@ -17,4 +17,7 @@ public enum RecordList
 
     /// <summary>An NPC's AI packages.</summary>
     Packages,
+
+    /// <summary>The regions a cell is in.</summary>
+    Regions,
 }

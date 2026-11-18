@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using Noggog;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
@@ -63,6 +64,18 @@ public sealed class ReferenceIndexTests
     }
 
     [Fact]
+    public void TellsTheCellAReferenceIsPlacedInAndAnExteriorCellsWorldspace()
+    {
+        using var tree = new TempTree();
+        var ids = Modlist(tree, out var data);
+        var modlist = new ProjectSession(data, new Project(Guid.Empty, []), []).Modlist;
+
+        modlist.Placement(ids.InsideChair).ShouldBe(new ReferencePlacement(ids.Inn, null));
+        modlist.Placement(ids.OutsideBench).ShouldBe(new ReferencePlacement(ids.Field, ids.World));
+        modlist.Placement(ids.Chair).ShouldBeNull();
+    }
+
+    [Fact]
     public void AProjectMovesTurnsAndScalesAReferenceAndExportsIt()
     {
         using var tree = new TempTree();
@@ -85,7 +98,7 @@ public sealed class ReferenceIndexTests
         (chair.Placement!.Position.X, chair.Placement.Position.Y, chair.Placement.Rotation.Z, chair.Scale).ShouldBe((100f, 0f, 1.5f, 2f));
     }
 
-    private sealed record Ids(FormKey Chair, FormKey Bench, FormKey Guard, FormKey Inn, FormKey Field, FormKey InsideChair, FormKey MovedChair, FormKey OutsideBench, FormKey Sentry);
+    private sealed record Ids(FormKey Chair, FormKey Bench, FormKey Guard, FormKey Inn, FormKey Field, FormKey InsideChair, FormKey MovedChair, FormKey OutsideBench, FormKey Sentry, FormKey World);
 
     // Base.esm: an inn with two chairs and a guard, a field with a bench; Patch.esp turns one of the chairs into a bench
     private static Ids Modlist(TempTree tree, out GameData data)
@@ -125,7 +138,7 @@ public sealed class ReferenceIndexTests
         Write(tree, patch, $"{mods}/Patch/Patch.esp");
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Patch.esp\n");
         data = GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n"));
-        return new Ids(chair.FormKey, bench.FormKey, guard.FormKey, inn.FormKey, field.FormKey, insideChair.FormKey, movedChair.FormKey, outsideBench.FormKey, sentry.FormKey);
+        return new Ids(chair.FormKey, bench.FormKey, guard.FormKey, inn.FormKey, field.FormKey, insideChair.FormKey, movedChair.FormKey, outsideBench.FormKey, sentry.FormKey, world.FormKey);
     }
 
     private static void Write(TempTree tree, SkyrimMod mod, string path)

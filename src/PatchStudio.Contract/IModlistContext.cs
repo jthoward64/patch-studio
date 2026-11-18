@@ -101,4 +101,9 @@ public interface IModlistContext
     /// <summary>The name of a Fallout 4 object mod property by the game's id.</summary>
     /// <returns>Null for an id the mod type does not have, and where the host cannot tell.</returns>
     string? ObjectModPropertyName(string recordType, int id) => null;
+
+    /// <summary>The cell a placed reference is placed in, and that cell's worldspace.</summary>
+    /// <remarks>The host reads every plugin's references on the first call.</remarks>
+    /// <returns>Null for a form that is no placed reference, and where the host cannot tell.</returns>
+    ReferencePlacement? Placement(FormKey reference) => null;
 }

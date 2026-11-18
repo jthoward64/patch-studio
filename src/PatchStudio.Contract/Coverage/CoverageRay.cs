@@ -9,4 +9,4 @@ namespace PatchStudio.Contract.Coverage;
 /// <param name="Direction">Which way it goes; unit length.</param>
 /// <param name="MinDistance">Hits nearer than this are ignored.</param>
 /// <param name="MaxDistance">Hits further than this are ignored.</param>
-public sealed record CoverageRay(Vector3 Origin, Vector3 Direction, float MinDistance, float MaxDistance);
+public readonly record struct CoverageRay(Vector3 Origin, Vector3 Direction, float MinDistance, float MaxDistance);

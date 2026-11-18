@@ -8,7 +8,7 @@ namespace PatchStudio.Contract.Coverage;
 /// <param name="Tested">Cut out where the texture's alpha is at or below <paramref name="Threshold"/>, as lace and mesh are.</param>
 /// <param name="Threshold">0 to 255.</param>
 /// <param name="TextureAlpha">The diffuse texture's alpha where the ray hit, 0 to 255; null when the texture is not known.</param>
-public sealed record HitAlpha(bool Blended, bool Tested, byte Threshold, byte? TextureAlpha)
+public readonly record struct HitAlpha(bool Blended, bool Tested, byte Threshold, byte? TextureAlpha)
 {
     /// <summary>How much shows through the surface at the hit, from 0 to 1: all where it is cut out, the texture's lack of alpha where it is blended, and half where a blend's texture is unknown.</summary>
     public double Transparency =>

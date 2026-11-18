@@ -59,7 +59,7 @@ public sealed class CoverageCasterTests
 
     [Fact]
     public void AnOpaqueSurfaceSaysSo() =>
-        new CoverageCaster([Wall("Cloth", 10)], _ => null).Cast(Forward).Alpha!.Opaque.ShouldBeTrue();
+        new CoverageCaster([Wall("Cloth", 10)], _ => null).Cast(Forward).Alpha!.Value.Opaque.ShouldBeTrue();
 
     [Fact]
     public void ACutOutSurfaceReportsTheTexturesAlphaWhereItWasHit()
@@ -70,7 +70,7 @@ public sealed class CoverageCasterTests
         var hit = new CoverageCaster([lace], _ => transparent).Cast(Forward);
 
         hit.Alpha.ShouldBe(new HitAlpha(false, true, 128, 0));
-        hit.Alpha!.Opaque.ShouldBeFalse();
+        hit.Alpha!.Value.Opaque.ShouldBeFalse();
     }
 
     [Fact]

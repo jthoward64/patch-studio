@@ -42,7 +42,7 @@ public static class CoverageAssets
         {
             if (sets[i] is { } set)
             {
-                results.Add(new CoverageResult(checks[i], [.. Enumerable.Range(next, set.Rays.Count).Select(h => hits[h])]));
+                results.Add(new CoverageResult(checks[i], new ArraySegment<RayHit>(hits, next, set.Rays.Count)));
                 next += set.Rays.Count;
             }
             else

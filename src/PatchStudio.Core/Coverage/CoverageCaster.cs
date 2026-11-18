@@ -36,7 +36,7 @@ public sealed class CoverageCaster
 
     /// <summary>Casts sets of rays together, their hits in the same order.</summary>
     /// <param name="sets">The rays.</param>
-    internal IReadOnlyList<RayHit> Cast(IReadOnlyList<CastRays> sets)
+    internal RayHit[] Cast(IReadOnlyList<CastRays> sets)
     {
         List<OtherSide> sides = [.. sets.Select(s => s.Side).OfType<OtherSide>().Distinct()];
         if (sides.Count > 8)

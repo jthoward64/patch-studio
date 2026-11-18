@@ -55,14 +55,18 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
             .SelectMany(_ => source.Sources.Throttle(Settle))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(_ => IsLoading = true);
-        _subscriptions.Add(Observable.Switch(sources.Select(Load))
+        _subscriptions.Add(sources.Latest((source, _) => source is null ? Task.FromResult<ModlistContents?>(null) : Task.Run(() => (ModlistContents?)ModlistContents.Load(source)))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(Loaded));
-        var dropped = _contents.CombineLatest(_exclusions.Throttle(Settle), (contents, exclusions) =>
-            contents is null ? Observable.Return<IReadOnlyList<Plugin>>([]) : Observable.Start(() => contents.DroppedBy(exclusions)));
-        _subscriptions.Add(Observable.Switch(dropped)
+            .Subscribe(a => Loaded(a.Result, a.Error is { } error ? Formats.Format(Formats.ModsLoadFailed, error.Message) : null)));
+        var dropped = _contents.CombineLatest(_exclusions.Throttle(Settle), (contents, exclusions) => (Contents: contents, Exclusions: exclusions))
+            .Latest((d, _) => d.Contents is null ? Task.FromResult<IReadOnlyList<Plugin>>([]) : Task.Run(() => d.Contents.DroppedBy(d.Exclusions)));
+        _subscriptions.Add(dropped
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(plugins => DroppedPlugins = [.. plugins.Select(Describe)]));
+            .Subscribe(a =>
+            {
+                DroppedPlugins = [.. (a.Result ?? []).Select(Describe)];
+                LoadError = a.Error?.Message ?? LoadError;
+            }));
     }
 
     public Guid Id { get; }
@@ -173,12 +177,6 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
     private static Func<ModRowViewModel, bool> Matching(string filter) =>
         row => row.Name.Contains(filter, StringComparison.OrdinalIgnoreCase);
 
-    private static IObservable<(ModlistContents? Contents, string? Error)> Load(ModlistSource? source) =>
-        source is null
-            ? Observable.Return<(ModlistContents?, string?)>((null, null))
-            : Observable.Start(() => ((ModlistContents?)ModlistContents.Load(source), (string?)null))
-                .Catch((Exception e) => Observable.Return<(ModlistContents?, string?)>((null, Formats.Format(Formats.ModsLoadFailed, e.Message))));
-
     private static string Describe(Plugin plugin) => plugin.Problem switch
     {
         PluginProblem.Unreadable => Formats.Format(Formats.PluginUnreadable, plugin.ModKey.FileName),
@@ -186,19 +184,19 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
         _ => Formats.Format(Formats.PluginMissing, plugin.ModKey.FileName),
     };
 
-    private void Loaded((ModlistContents? Contents, string? Error) result)
+    private void Loaded(ModlistContents? contents, string? error)
     {
         IsLoading = false;
-        LoadError = result.Error;
-        PluginsFileMissing = result.Contents?.Source.PluginsFileMissing ?? false;
-        var mods = result.Contents?.Source.Mods.Select(m => new ModRowViewModel(m.Name, m.Mod, _excluded.Contains(m.Name), missing: false)) ?? [];
-        var missing = result.Contents?.Source.UnknownMods(_excluded).Select(m => new ModRowViewModel(m, null, excluded: true, missing: true)) ?? [];
+        LoadError = error;
+        PluginsFileMissing = contents?.Source.PluginsFileMissing ?? false;
+        var mods = contents?.Source.Mods.Select(m => new ModRowViewModel(m.Name, m.Mod, _excluded.Contains(m.Name), missing: false)) ?? [];
+        var missing = contents?.Source.UnknownMods(_excluded).Select(m => new ModRowViewModel(m, null, excluded: true, missing: true)) ?? [];
         _mods.Edit(rows =>
         {
             rows.Clear();
             rows.AddRange(mods.Concat(missing));
         });
-        _contents.OnNext(result.Contents);
+        _contents.OnNext(contents);
         Summarize();
     }
 

@@ -67,10 +67,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .Select(_ => (IReadOnlySet<FlagKind>)FlagChoices.Where(c => c.IsChecked).Select(c => c.Flag).ToHashSet());
         _subscriptions.Add(flags.Subscribe(f => FlagSummary = f.Count == 0 ? Strings.RecordsAnyFlag : string.Join(", ", FlagChoices.Where(c => c.IsChecked).Select(c => c.Label))));
         _outfits = new Lazy<Task<IReadOnlyList<OutfitGroup>>>(outfits);
+        // a failed lookup filters nothing and says why
         var meshes = this.WhenAnyValue(l => l.SameMeshesOnly, l => l.MatchTextures, (on, textures) => (On: on, Textures: textures))
-            .Select(m => m.On && Kind is { } kind && SelectedRows.Count > 0
-                ? Observable.FromAsync(() => sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)], m.Textures)).Select(s => (IReadOnlySet<FormKey>?)s)
-                : Observable.Return<IReadOnlySet<FormKey>?>(null));
+            .Latest(async (m, _) => m.On && Kind is { } kind && SelectedRows.Count > 0 ? await sameMeshes(kind, [.. SelectedRows.Select(r => r.Record)], m.Textures).ConfigureAwait(false) : null)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Do(a => Error = a.Error?.Message ?? Error)
+            .Select(a => a.Result);
         SlotChoices = [.. slotNames.OrderBy(n => n.Key).Select(n => new SlotChoice(n.Key, n.Value))];
         SlotGroups = [.. slotGroups.Select(g => new SlotGroupChoice(g.Name, [.. SlotChoices.Where(c => g.Slots.Contains(c.Slot))]))];
         var uses = SlotChoices.Count == 0
@@ -82,7 +84,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         var slotFilter = uses.CombineLatest(this.WhenAnyValue(l => l.Kind),
             (_, kind) => (Include: Used(SlotUse.Include, kind), Exclude: Used(SlotUse.Exclude, kind)));
         var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
-            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), Observable.Switch(meshes), flags, slotFilter,
+            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), meshes, flags, slotFilter,
                 this.WhenAnyValue(l => l.Race), this.WhenAnyValue(l => l.LackingRace), _marks,
                 (search, changedOnly, plugin, outfit, meshes, flags, slots, race, lacking, _) => Matching(search, changedOnly, plugin, outfit, meshes, flags, slots.Include, slots.Exclude, race?.Race, lacking));
         _subscriptions.Add(_rows.Connect()
@@ -94,19 +96,21 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .Merge(_reloads.Select(_ => Kind))
             .Where(k => k is not null)
             .Do(k => (Status, Error, Unreadable) = (Formats.Format(Formats.Reading, k!.Name), null, null))
-            .Select(k => Observable.FromAsync(() => read(k!))
-                .Select(c => (Catalog: (RecordCatalog?)c, Error: (string?)null))
-                .Catch((Exception e) => Observable.Return<(RecordCatalog?, string?)>((null, e.Message))));
-        _subscriptions.Add(Observable.Switch(loads)
+            .Latest((k, _) => read(k!));
+        _subscriptions.Add(loads
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(Show));
+            .Subscribe(a => Show(a.Result, a.Error?.Message)));
         _subscriptions.Add(this.WhenAnyValue(l => l.StackSameMeshes, l => l.MatchTextures).Skip(1).Subscribe(_ => _stackRequests.OnNext(Unit.Default)));
-        _subscriptions.Add(Observable.Switch(_stackRequests.Select(_ => StacksOf(stacks)))
+        _subscriptions.Add(_stackRequests.Latest((_, _) => StacksOf(stacks))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(Stack));
-        _subscriptions.Add(Observable.Switch(_slotRequests.Select(_ => SlotsOf(slots)))
+            .Subscribe(a =>
+            {
+                Error = a.Error?.Message ?? Error;
+                Stack(a.Result ?? []);
+            }));
+        _subscriptions.Add(_slotRequests.Latest((_, _) => SlotsOf(slots))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(ShowSlots));
+            .Subscribe(a => ShowSlots(a.Result, a.Error?.Message)));
     }
 
     /// <summary>The types to choose from; none until <see cref="Offer"/>.</summary>
@@ -398,22 +402,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         && (outfit?.Outfit is not { } group || group.Items.Contains(row.Record.FormKey));
 
     // stacking off folds nothing
-    private IObservable<IReadOnlyList<IReadOnlyList<FormKey>>> StacksOf(
-        Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks)
-    {
-        if (!StackSameMeshes || Kind is not { } kind || _rows.Count == 0)
-        {
-            return Observable.Return<IReadOnlyList<IReadOnlyList<FormKey>>>([]);
-        }
-        List<RecordSummary> records = [.. _rows.Items.Select(r => r.Record)];
-        var textures = MatchTextures;
-        return Observable.FromAsync(() => stacks(kind, records, textures))
-            .Catch((Exception e) =>
-            {
-                Error = e.Message;
-                return Observable.Return<IReadOnlyList<IReadOnlyList<FormKey>>>([]);
-            });
-    }
+    private Task<IReadOnlyList<IReadOnlyList<FormKey>>> StacksOf(
+        Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks) =>
+        !StackSameMeshes || Kind is not { } kind || _rows.Count == 0
+            ? Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([])
+            : stacks(kind, [.. _rows.Items.Select(r => r.Record)], MatchTextures);
 
     private static IReadOnlyList<RecordRowViewModel> WithStacks(IReadOnlyList<RecordRowViewModel> rows) =>
         rows.Any(r => r.Stacked.Count > 0) ? [.. rows.Concat(rows.SelectMany(r => r.Stacked)).Distinct()] : rows;
@@ -441,29 +434,25 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _marks.OnNext(_marks.Value + 1);
     }
 
-    private IObservable<(IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>? Slots, string? Error)> SlotsOf(
-        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots)
-    {
-        if (Kind is not { Slotted: true } kind || _rows.Count == 0)
-        {
-            return Observable.Empty<(IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>?, string?)>();
-        }
-        List<RecordSummary> records = [.. _rows.Items.Select(r => r.Record)];
-        return Observable.FromAsync(() => slots(kind, records))
-            .Select(found => ((IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>?)found, (string?)null))
-            .Catch((Exception e) => Observable.Return<(IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>?, string?)>((null, e.Message)));
-    }
+    // null for records without slots
+    private async Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>?> SlotsOf(
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>>> slots) =>
+        Kind is not { Slotted: true } kind || _rows.Count == 0 ? null : await slots(kind, [.. _rows.Items.Select(r => r.Record)]).ConfigureAwait(false);
 
-    private void ShowSlots((IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>? Slots, string? Error) result)
+    private void ShowSlots(IReadOnlyDictionary<FormKey, IReadOnlySet<int>?>? found, string? error)
     {
-        if (result.Error is not null)
+        if (error is not null)
         {
-            Error = result.Error;
+            Error = error;
+            return;
+        }
+        if (found is null)
+        {
             return;
         }
         foreach (var row in _rows.Items)
         {
-            if (result.Slots!.TryGetValue(row.Record.FormKey, out var slots))
+            if (found.TryGetValue(row.Record.FormKey, out var slots))
             {
                 row.BipedSlots = slots;
             }
@@ -502,25 +491,25 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                 e => Races = [anyRace, new RaceChoice(null, Formats.Format(Formats.RecordsRacesFailed, e.Message))]);
     }
 
-    private void Show((RecordCatalog? Catalog, string? Error) result)
+    private void Show(RecordCatalog? catalog, string? error)
     {
         Status = null;
-        Error = result.Error;
+        Error = error;
         SelectedRows = [];
-        Unreadable = result.Catalog is { Unreadable.Count: > 0 } catalog ? Formats.Format(Formats.UnreadablePlugins, catalog.Unreadable.Count) : null;
+        Unreadable = catalog is { Unreadable.Count: > 0 } ? Formats.Format(Formats.UnreadablePlugins, catalog.Unreadable.Count) : null;
         var all = new PluginChoice(null, Strings.RecordsAllPlugins);
         Plugins =
         [
             all,
-            .. (result.Catalog?.Records ?? []).GroupBy(r => r.Origin).OrderBy(g => g.Key.FileName.String, StringComparer.OrdinalIgnoreCase)
+            .. (catalog?.Records ?? []).GroupBy(r => r.Origin).OrderBy(g => g.Key.FileName.String, StringComparer.OrdinalIgnoreCase)
                 .Select(g => new PluginChoice(g.Key, Formats.Format(Formats.RecordsPluginChoice, g.Key.FileName.String, g.Count()))),
         ];
         Plugin = all;
         var anyOutfit = new OutfitChoice(null, Strings.RecordsAllOutfits);
         Outfits = [anyOutfit];
         Outfit = anyOutfit;
-        ShowRaces(result.Catalog);
-        var listed = (result.Catalog?.Records ?? []).Select(r => r.FormKey).ToHashSet();
+        ShowRaces(catalog);
+        var listed = (catalog?.Records ?? []).Select(r => r.FormKey).ToHashSet();
         _outfitChoices?.Dispose();
         _outfitChoices = Observable.FromAsync(() => _outfits.Value)
             .Select(groups => groups.Select(g => (Group: g, Count: g.Items.Count(listed.Contains))).Where(g => g.Count > 0).ToList())
@@ -537,7 +526,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _rows.Edit(rows =>
         {
             rows.Clear();
-            rows.AddRange(result.Catalog?.Records.Select(r => new RecordRowViewModel(r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
+            rows.AddRange(catalog?.Records.Select(r => new RecordRowViewModel(r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
         RefreshSlots();
         _stackRequests.OnNext(Unit.Default);

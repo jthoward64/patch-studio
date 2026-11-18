@@ -3,7 +3,9 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
 
@@ -28,15 +30,20 @@ public sealed class RuntimeOrderTests
         var heavy = new AddKeyword(plate.FormKey, new KeywordForm(game.Keyword("ArmorHeavy")));
         var rated = new AddKeyword(plate.FormKey, new RuntimeKeyword("PS_Rated"));
 
-        session.Baseline(context).ShouldBe([heavy, new AddBipedSlot(plate.FormKey, 52)]);
+        session.Baseline(context).Select(e => e.Edit).ShouldBe([heavy, new AddBipedSlot(plate.FormKey, 52)]);
+        session.Baseline(context).Select(e => e.Origin).ShouldBe(
+        [
+            new RuntimeOrigin("Keyword Item Distributor (KID)", new RuleSource("Armory_KID.ini", 1), "Kid"),
+            new RuntimeOrigin("SkyPatcher", new RuleSource("SKSE/Plugins/SkyPatcher/armor/a.ini", 1), "SkyPatcher"),
+        ]);
         Slots().ShouldBe([32, 52]);
 
         session.Do([new AddManualEdit(new RemoveBipedSlot(plate.FormKey, 32)), new AddManualEdit(new SetField(plate.FormKey, RecordField.ArmorRating, 60))]);
-        session.Baseline(context).ShouldBe([rated]);
+        session.Baseline(context).Select(e => e.Edit).ShouldBe([rated]);
         Slots().ShouldBeEmpty();
 
         session.Undo();
-        session.Baseline(context).ShouldBe([heavy, new AddBipedSlot(plate.FormKey, 52)]);
+        session.Baseline(context).Select(e => e.Edit).ShouldBe([heavy, new AddBipedSlot(plate.FormKey, 52)]);
         Slots().ShouldBe([32, 52]);
     }
 }

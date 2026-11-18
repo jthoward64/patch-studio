@@ -105,7 +105,7 @@ public sealed class ProjectSessionTests
 
         session.UseBaseline = false;
 
-        session.RuntimeConflicts(ExportFormat.Plugin, "Out").ShouldBe([new RuntimeConflict(hood.FormKey, "Hood", "keyword Hooded", "Fake.dll")]);
+        session.RuntimeConflicts(ExportFormat.Plugin, "Out").ShouldBe([new RuntimeConflict(hood.FormKey, "Hood", "keyword Hooded", new RuntimeOrigin("Fake.dll", new RuleSource("Fake.dll", 1), null))]);
     }
 
     [Fact]
@@ -200,13 +200,13 @@ public sealed class ProjectSessionTests
         Slots().ShouldBe([32]);
         session.Do([new AddManualEdit(new RemoveBipedSlot(cuirass.FormKey, 32))]);
         Slots().ShouldBe([52]);
-        session.Baseline(context).ShouldBe([new AddKeyword(cuirass.FormKey, bare), new AddBipedSlot(cuirass.FormKey, 52)]);
+        session.Baseline(context).Select(e => e.Edit).ShouldBe([new AddKeyword(cuirass.FormKey, bare), new AddBipedSlot(cuirass.FormKey, 52)]);
         var runs = skyPatcherRuns;
         Slots().ShouldBe([52]);
         skyPatcherRuns.ShouldBe(runs);
         session.Undo();
         Slots().ShouldBe([32]);
-        session.Baseline(context).ShouldBeEmpty();
+        session.Baseline(context).Select(e => e.Edit).ShouldBeEmpty();
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public sealed class ProjectSessionTests
         keywordRuns.ShouldBe(0);
 
         var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single();
-        session.Baseline(context).ShouldBe([new AddKeyword(hood.FormKey, hooded)]);
+        session.Baseline(context).Select(e => e.Edit).ShouldBe([new AddKeyword(hood.FormKey, hooded)]);
     }
 
     // writes the master, opens it as the only plugin and reads its armors

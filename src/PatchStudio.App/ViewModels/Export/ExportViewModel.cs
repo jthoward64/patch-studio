@@ -267,8 +267,8 @@ internal sealed class ExportViewModel : ReactiveObject
     private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name) =>
         name.Trim().Length == 0
             ? new ConflictCheck([], null)
-            : new ConflictCheck([.. session.RuntimeConflicts(format, name).Select(c => c.UndoneBy is { } framework
-                ? Formats.Format(Formats.ExportConflictUndone, c.RecordName, c.Change, framework)
+            : new ConflictCheck([.. session.RuntimeConflicts(format, name).Select(c => c.UndoneBy is { } rule
+                ? Formats.Format(Formats.ExportConflictUndone, c.RecordName, c.Change, rule.Framework)
                 : Formats.Format(Formats.ExportConflictUnapplied, c.RecordName, c.Change))], null);
 
     private async Task ExportAsync()

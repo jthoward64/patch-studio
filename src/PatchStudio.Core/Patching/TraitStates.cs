@@ -64,7 +64,7 @@ public static class TraitStates
     /// <param name="modlist">Resolves keywords named by editor ID.</param>
     /// <param name="baseline">What runtime frameworks do to a record, before the project's Edits.</param>
     public static IReadOnlyList<TraitState> For(
-        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<Edit>> baseline)
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline)
     {
         var effective = Effective(replay, records, modlist, baseline);
         var original = records.ToDictionary(r => r.FormKey);
@@ -87,10 +87,10 @@ public static class TraitStates
 
     /// <summary>The records as runtime frameworks and then the project's Edits leave them.</summary>
     public static IReadOnlyList<IRecordContext> Effective(
-        ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<Edit>> baseline)
+        ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline)
     {
         var edits = replay.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
         // runtime layers evaluate each record on its own, so large selections spread across cores
-        return [.. records.AsParallel().AsOrdered().Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, baseline(r).Concat(edits[r.FormKey])), modlist))];
+        return [.. records.AsParallel().AsOrdered().Select(r => (IRecordContext)new EffectiveContext(r, EffectiveRecord.Of(r, baseline(r).Select(e => e.Edit).Concat(edits[r.FormKey])), modlist))];
     }
 }

@@ -53,7 +53,7 @@ public sealed class ProjectSession
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         _patchers = [.. patchers];
         Patchers = PatcherSessions.Open(_patchers, Modlist);
-        _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist);
+        _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf);
         var addons = Kind("ArmorAddon");
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]));
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
@@ -82,7 +82,7 @@ public sealed class ProjectSession
         [.. _runtime.Layers.Select(l => (l.Info.Name, l.Problems)).Where(p => p.Problems.Count > 0)];
 
     /// <summary>What runtime frameworks do to the record; nothing when <see cref="UseBaseline"/> is off.</summary>
-    public IReadOnlyList<Edit> Baseline(IRecordContext record) => UseBaseline ? RuntimeEffects(record) : [];
+    public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => UseBaseline ? RuntimeEffects(record) : [];
 
     // slots need the layers up to the last that can change them, since a slot change can depend on what earlier layers did
     private int SlotLayers =>
@@ -170,7 +170,7 @@ public sealed class ProjectSession
         {
             return [];
         }
-        var baseline = Baseline(context);
+        var baseline = Baseline(context).Select(e => e.Edit).ToList();
         var edits = Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit).ToList();
         var layers = new List<(string, IMajorRecordGetter)>();
         if (baseline.Count > 0)
@@ -193,7 +193,7 @@ public sealed class ProjectSession
             return [];
         }
         // what the game shows, whether or not the panels show the baseline
-        var effective = EffectiveRecord.Of(context, [.. RuntimeEffects(context), .. Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit)]);
+        var effective = EffectiveRecord.Of(context, [.. RuntimeEffects(context).Select(e => e.Edit), .. Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit)]);
         var shown = new List<ShownPreview>();
         foreach (var preview in Patchers.Previews)
         {
@@ -251,7 +251,7 @@ public sealed class ProjectSession
     /// <param name="format">What to write.</param>
     /// <param name="name">Base name for the plugin, as the export will use it.</param>
     public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name) =>
-        Core.Export.RuntimeConflicts.Find(Plan(format), folder => Export(format, folder, name), KnownRecords(), Modlist, _patchers);
+        Core.Export.RuntimeConflicts.Find(Plan(format), folder => Export(format, folder, name), KnownRecords(), Modlist, Modlist.ModOf, _patchers);
 
     /// <param name="format">What to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
@@ -259,9 +259,9 @@ public sealed class ProjectSession
     public ExportResult Export(ExportFormat format, string outputDirectory, string name) =>
         Exporter.Export(Plan(format), KnownRecords(), Modlist, outputDirectory, name, format == ExportFormat.PatcherConfig ? Patchers.GroupOf : null);
 
-    private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record) => RuntimeEffects(record, _runtime.Layers.Count);
+    private IReadOnlyList<AppliedEdit> RuntimeEffects(IRecordContext record) => RuntimeEffects(record, _runtime.Layers.Count);
 
-    private IReadOnlyList<Edit> RuntimeEffects(IRecordContext record, int layers) => _runtime.Effects(record, [.. _editsOn[record.FormKey]], layers);
+    private IReadOnlyList<AppliedEdit> RuntimeEffects(IRecordContext record, int layers) => _runtime.Effects(record, [.. _editsOn[record.FormKey]], layers);
 
     private IRecordContext? Known(FormKey record)
     {

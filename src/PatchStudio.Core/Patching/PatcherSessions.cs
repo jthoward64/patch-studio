@@ -86,6 +86,7 @@ public sealed class PatcherSessions
     {
         TraitOrigin trait => FindTrait(trait.Trait)?.Group ?? QualifiedNames.PatcherOf(trait.Trait),
         ManualOrigin => ManualGroup,
+        RuntimeOrigin runtime => runtime.Framework,
     };
 
     /// <summary>The Edits the Traits applied to a record make, each patcher's expanded together, with the Trait each is attributed to.</summary>

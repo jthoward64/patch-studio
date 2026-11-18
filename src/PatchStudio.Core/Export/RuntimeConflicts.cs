@@ -12,8 +12,8 @@ namespace PatchStudio.Core.Export;
 /// <param name="Record">The record.</param>
 /// <param name="RecordName">Its name, or editor ID when it has none.</param>
 /// <param name="Change">What the export changes, such as <c>keyword ArmorHeavy</c>.</param>
-/// <param name="UndoneBy">The runtime framework that last changes it; null when nothing applies it.</param>
-public sealed record RuntimeConflict(FormKey Record, string RecordName, string Change, string? UndoneBy);
+/// <param name="UndoneBy">The rule that last changes it; null when nothing applies it.</param>
+public sealed record RuntimeConflict(FormKey Record, string RecordName, string Change, RuntimeOrigin? UndoneBy);
 
 public static class RuntimeConflicts
 {
@@ -26,9 +26,10 @@ public static class RuntimeConflicts
     /// <param name="export">Writes the export into a folder as the user's export will.</param>
     /// <param name="records">The records the Edits target.</param>
     /// <param name="modlist">The modlist exported from.</param>
+    /// <param name="modOf">The mod that installs a data file, null for none.</param>
     /// <param name="patchers">The installed patchers, opened again with the export installed.</param>
     public static IReadOnlyList<RuntimeConflict> Find(
-        ExportPlan plan, Func<string, ExportResult> export, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, IEnumerable<IPatcher> patchers)
+        ExportPlan plan, Func<string, ExportResult> export, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, Func<string, string?> modOf, IEnumerable<IPatcher> patchers)
     {
         var planned = plan.Assignments.SelectMany(a => a.Edits.Select(e => (Plugin: PluginWriters.Contains(a.Writer.Info.Id), e.Edit))).ToList();
         if (planned.Count == 0)
@@ -39,7 +40,7 @@ public static class RuntimeConflicts
         try
         {
             var installed = new ExportOverlay(modlist, folder, export(folder).Files);
-            var chain = new RuntimeChain([.. PatcherSessions.Open(patchers, installed).RuntimeLayers], installed);
+            var chain = new RuntimeChain([.. PatcherSessions.Open(patchers, installed).RuntimeLayers], installed, modOf);
             var conflicts = new List<RuntimeConflict>();
             foreach (var edits in planned.GroupBy(p => p.Edit.Target))
             {
@@ -48,17 +49,16 @@ public static class RuntimeConflicts
                     continue;
                 }
                 var plugin = edits.Where(e => e.Plugin).Select(e => e.Edit).ToList();
-                var outputs = chain.Outputs(record, plugin, chain.Layers.Count);
-                var game = EffectiveRecord.Of(record, [.. plugin, .. outputs.SelectMany(o => o)]);
+                var runtime = chain.Effects(record, plugin, chain.Layers.Count);
+                var game = EffectiveRecord.Of(record, [.. plugin, .. runtime.Select(e => e.Edit)]);
                 var intended = EffectiveRecord.Of(record, edits.Select(e => e.Edit));
                 foreach (var change in edits.Select(e => Change.Of(e.Edit)).OfType<Change>().Distinct())
                 {
                     if (!Equals(change.In(intended), change.In(game)))
                     {
-                        var (touched, layer) = outputs.Select((o, i) => (o, i)).LastOrDefault(o => o.o.Any(change.Touches));
                         conflicts.Add(new RuntimeConflict(
                             record.FormKey, record.Name ?? record.EditorId ?? record.FormKey.ToString(), change.Describe(modlist),
-                            touched is null ? null : chain.Layers[layer].Info.Name));
+                            runtime.LastOrDefault(e => change.Touches(e.Edit))?.Origin as RuntimeOrigin));
                     }
                 }
             }

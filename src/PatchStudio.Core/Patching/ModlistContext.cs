@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Coverage;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Archives;
 using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Records;
 
@@ -62,6 +63,23 @@ public sealed class ModlistContext : IModlistContext
     public IEnumerable<FormKey> Keywords => _keywordIds.Keys;
 
     public bool FileExists(string path) => Data.TryGet(path, out _);
+
+    /// <summary>The mod that installs the winning file, or the archive holding it; null when no mod does.</summary>
+    public string? ModOf(string path)
+    {
+        if (!Data.TryGet(path, out var file))
+        {
+            return null;
+        }
+        return Installed(file.Source).Layer.Mod?.Name;
+    }
+
+    // the file a mod installs: the loose file itself, or the archive holding it
+    private static DataFile Installed(FileSource source) => source switch
+    {
+        DataFile loose => loose,
+        ArchivedFile archived => archived.Archive,
+    };
 
     public Stream? OpenFile(string path) => Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;
 

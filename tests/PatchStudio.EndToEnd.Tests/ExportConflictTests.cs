@@ -3,8 +3,10 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
 
@@ -35,6 +37,7 @@ public sealed class ExportConflictTests
 
         var conflicts = session.RuntimeConflicts(format, "Out");
 
-        conflicts.ShouldBe(undone ? [new RuntimeConflict(plate.FormKey, "Plate Cuirass", "keyword ArmorHeavy", "SkyPatcher")] : []);
+        conflicts.ShouldBe(undone ? [new RuntimeConflict(plate.FormKey, "Plate Cuirass", "keyword ArmorHeavy",
+            new RuntimeOrigin("SkyPatcher", new RuleSource("SKSE/Plugins/SkyPatcher/armor/a.ini", 1), "SkyPatcher"))] : []);
     }
 }

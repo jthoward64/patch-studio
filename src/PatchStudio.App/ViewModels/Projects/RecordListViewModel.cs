@@ -476,7 +476,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                         anyRace,
                         .. support.ByRecord.Values.SelectMany(r => r).GroupBy(r => r)
                             .Select(g => (Name: support.Names[g.Key], g.Key, Count: g.Count()))
-                            .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+                            .OrderByDescending(r => r.Count)
+                            .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
                             .Select(r => new RaceChoice(r.Key, Formats.Format(Formats.RecordsPluginChoice, r.Name, r.Count))),
                     ];
                     _marks.OnNext(_marks.Value + 1);

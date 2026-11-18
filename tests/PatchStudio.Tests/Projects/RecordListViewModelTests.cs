@@ -143,7 +143,7 @@ public sealed class RecordListViewModelTests
             Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(names.Order()), what, () => string.Join(", ", ProjectSetup.Listed(project)));
 
         records.ShowsRaces.ShouldBeTrue();
-        records.Races.Select(r => r.Label).ShouldBe([Resources.Strings.RecordsAnyRace, "Khajiit (KhajiitRace) (1)", "Nord (NordRace) (2)"]);
+        records.Races.Select(r => r.Label).ShouldBe([Resources.Strings.RecordsAnyRace, "Nord (NordRace) (2)", "Khajiit (KhajiitRace) (1)"]);
         records.Race = records.Races.Single(r => r.Label.StartsWith("Khajiit", StringComparison.Ordinal));
         await Shows("armors for Khajiit", "Plate Cuirass").ConfigureAwait(true);
         records.LackingRace = true;

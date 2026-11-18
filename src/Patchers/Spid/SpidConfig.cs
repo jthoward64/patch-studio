@@ -104,9 +104,5 @@ internal sealed class SpidConfig
         {
             yield return "a leveled or dead trait, which is the actor's, so not simulated";
         }
-        if (entry.Type is not (SpidType.Keyword or SpidType.Item or SpidType.Form))
-        {
-            yield return $"{entry.Type} distributions, carried as written and not simulated yet";
-        }
     }
 }

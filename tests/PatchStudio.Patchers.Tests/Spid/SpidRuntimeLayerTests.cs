@@ -61,10 +61,55 @@ public sealed class SpidRuntimeLayerTests
         [
             "a chance roll, made per actor in game, so not simulated",
             "a count range, rolled per actor in game, so not simulated",
-            "Perk distributions, carried as written and not simulated yet",
             "a linked or death distribution, carried as written and not simulated",
         ], ignoreOrder: true);
         h.EditorID.ShouldBe("SPID_H");
+    }
+
+    [Fact]
+    public void JoinsFactionsAndGivesPerksSpellsPackagesSkinsAndOutfitsTypeByTypeTheFirstPassingLineForEachForm()
+    {
+        var race = _master.Races.AddNew("NordRace");
+        var town = _master.Factions.AddNew("TownFaction");
+        var guild = _master.Factions.AddNew("GuildFaction");
+        var known = _master.Perks.AddNew("KnownPerk");
+        var flames = _master.Spells.AddNew("Flames");
+        var patrol = _master.Packages.AddNew("Patrol");
+        var skin = _master.Armors.AddNew("SkinScaled");
+        var plain = _master.Outfits.AddNew("PlainOutfit");
+        var fancy = _master.Outfits.AddNew("FancyOutfit");
+        var guard = Npc("Guard", "Guard", race, 10, female: false);
+        guard.Factions.Add(new RankPlacement { Faction = town.ToLink() });
+        guard.Perks = [new PerkPlacement { Perk = known.ToLink(), Rank = 1 }];
+        guard.DefaultOutfit.SetTo(plain);
+        var hermit = Npc("Hermit", "Hermit", race, 10, female: false);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_DISTR.ini"] = """
+            Faction = GuildFaction|NONE|TownFaction
+            Perk = KnownPerk|NONE
+            Spell = Flames|NONE|GuildFaction
+            Spell = Flames|NONE
+            Package = Patrol|NONE|TownFaction
+            Skin = SkinScaled|NONE
+            Outfit = FancyOutfit|NONE
+            """;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new Races(modlist, race));
+
+        layer.Expand(modlist.Context(guard)).Select(e => (e.Edit.Change, e.Source.Line)).ShouldBe(
+        [
+            (new AddEntry(RecordList.Factions, guild.FormKey, 1), 1),
+            (new AddEntry(RecordList.Spells, flames.FormKey), 3),
+            (new AddEntry(RecordList.Packages, patrol.FormKey), 5),
+            (new SetLink(RecordLink.DefaultOutfit, fancy.FormKey), 7),
+            (new SetLink(RecordLink.Skin, skin.FormKey), 6),
+        ], ignoreOrder: true);
+        layer.ExpandDeclared(modlist.Context(hermit)).Select(e => e.Change).ShouldBe(
+        [
+            new AddEntry(RecordList.Perks, known.FormKey, 1),
+            new AddEntry(RecordList.Spells, flames.FormKey),
+            new SetLink(RecordLink.Skin, skin.FormKey),
+        ], ignoreOrder: true);
     }
 
     private Npc Npc(string editorId, string name, Race race, short level, bool female)

@@ -60,6 +60,17 @@ internal sealed class SpidNpc
         return undecided ? null : true;
     }
 
+    /// <summary>Whether the NPC already has what a change gives it.</summary>
+    public bool Holds(Change change) => change switch
+    {
+        AddEntry add => Entries(add.List)?.Contains(add.Form) == true,
+        SetLink set => _npc.Link(set.Link) == set.Value,
+        _ => false,
+    };
+
+    /// <summary>Tells the NPC's lists changed, so they are read again.</summary>
+    public void Changed() => _entries.Clear();
+
     /// <summary>Whether the NPC has a form, its type worked out once.</summary>
     public bool? Has(FormKey form) => Has(_matcher.Classify(form));
 

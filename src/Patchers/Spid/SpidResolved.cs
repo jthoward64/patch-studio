@@ -48,10 +48,25 @@ internal sealed record SpidResolved(
         {
             return null;
         }
+        bool Is(string recordType) => modlist.IsRecordType(form, recordType) == true;
         Change carried = new FrameworkAction(Framework, entry.Key, entry.Value);
-        return known == SpidType.Item && entry.Count.Min == entry.Count.Max && entry.Count.Min is > 0 and <= short.MaxValue
-            ? (known, new DistributeItem(form, Count: (short)entry.Count.Min))
-            : (known, carried);
+        // a form of a type the key cannot take drops the entry; factions and perks join at rank 1 (Distribute.cpp:21-34)
+        var change = known switch
+        {
+            SpidType.Item => (Change?)(entry.Count.Min == entry.Count.Max && entry.Count.Min is > 0 and <= short.MaxValue ? new DistributeItem(form, Count: (short)entry.Count.Min) : carried),
+            SpidType.Faction => Is("Faction") ? new AddEntry(RecordList.Factions, form, 1) : null,
+            SpidType.Perk => Is("Perk") ? new AddEntry(RecordList.Perks, form, 1) : null,
+            SpidType.Spell => Is("Spell") || Is("LeveledSpell") ? new AddEntry(RecordList.Spells, form) : null,
+            SpidType.LevSpell => Is("LeveledSpell") ? new AddEntry(RecordList.Spells, form) : null,
+            SpidType.Shout => Is("Shout") ? new AddEntry(RecordList.Spells, form) : null,
+            // a package goes in at its index, which is not kept; a form list sets an override package list, carried as written
+            SpidType.Package => Is("Package") ? new AddEntry(RecordList.Packages, form) : carried,
+            SpidType.Outfit => Is("Outfit") ? new SetLink(RecordLink.DefaultOutfit, form) : null,
+            SpidType.SleepOutfit => Is("Outfit") ? new SetLink(RecordLink.SleepOutfit, form) : null,
+            SpidType.Skin => Is("Armor") ? new SetLink(RecordLink.Skin, form) : null,
+            _ => carried,
+        };
+        return change is null ? null : (known, change);
     }
 
     // a Form line naming no form found by editor ID creates a keyword (FormData.h:258-259, LookupForms.cpp:34-75)

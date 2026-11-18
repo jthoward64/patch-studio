@@ -33,7 +33,7 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
     }
 
     public RuntimeLayerInfo Info { get; } = new(
-        "Spell Perk Item Distributor (SPID)", new HashSet<Type> { typeof(AddKeyword), typeof(DistributeItem) },
+        "Spell Perk Item Distributor (SPID)", new HashSet<Type> { typeof(AddKeyword), typeof(DistributeItem), typeof(AddEntry), typeof(SetLink) },
         new RuntimeStage(ExtenderMessage.SkseActorLoad, "po3_SpellPerkItemDistributor.dll"),
         "Keywords and items Spell Perk Item Distributor gives NPCs from the _DISTR.ini files installed", new HashSet<string>(StringComparer.Ordinal) { "Race" });
 
@@ -66,12 +66,54 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
                 npc.Gained(node.EditorId);
             }
         }
-        foreach (var line in plan.Items.Where(l => npc.Matches(l) == true))
+        // each type's lines see the NPC as the types before leave it, and its results apply after them all
+        foreach (var lines in plan.Resolved.Where(r => r.Change is not (AddKeyword or FrameworkAction)).GroupBy(r => r.Type).OrderBy(g => g.Key))
         {
-            run.Apply([line.Change], line.Entry.Source);
+            foreach (var line in Passing(lines.Key, [.. lines], npc, plan))
+            {
+                run.Apply([line.Change], line.Entry.Source);
+            }
+            npc.Changed();
         }
         return [.. run.Edits()];
     }
+
+    // items and packages: every passing line; skin and outfits: the first passing line that changes it, an outfit only on an NPC with
+    // one; the rest: the first passing line for each form the NPC lacks (Distribute.h:50-161)
+    private static List<SpidResolved> Passing(SpidType type, List<SpidResolved> lines, SpidNpc npc, SpidPlan plan)
+    {
+        List<SpidResolved> passing = [];
+        var decided = new HashSet<Change>();
+        foreach (var line in lines)
+        {
+            if (type is SpidType.Skin or SpidType.SleepOutfit or SpidType.Outfit)
+            {
+                if (type == SpidType.Outfit && npc.Holds(new SetLink(RecordLink.DefaultOutfit, null)))
+                {
+                    return [];
+                }
+                if (!npc.Holds(line.Change) && npc.Matches(line) == true)
+                {
+                    return [line];
+                }
+                continue;
+            }
+            if (type is not (SpidType.Item or SpidType.Package) && (decided.Contains(line.Change) || npc.Holds(line.Change) || Excluded(plan, npc, line.Change)))
+            {
+                continue;
+            }
+            if (npc.Matches(line) == true)
+            {
+                passing.Add(line);
+                decided.Add(line.Change);
+            }
+        }
+        return passing;
+    }
+
+    // a form is skipped when the NPC has another form of a group holding it
+    private static bool Excluded(SpidPlan plan, SpidNpc npc, Change change) =>
+        change is AddEntry add && plan.Partners.TryGetValue(add.Form, out var partners) && partners.Any(m => npc.Has(m) == true);
 
     // a keyword is skipped when the NPC has another form of a group holding it
     private bool Excluded(SpidPlan plan, SpidNpc npc, KeywordRef keyword) =>

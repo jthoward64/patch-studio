@@ -27,7 +27,7 @@ internal static class OrfRules
         .. Both("ORF_Tight", _ => [Covered("body", Body, 0.4, Any), OffSkin("body", Body, 0, 0.5)]),
         .. Both("ORF_Transparent", _ => [Covered("body", Body, 0.2, Any), SeeThrough("body", Body, 0.3, 1)]),
         Female("ORF_Cleavage", [.. Front(MaleFemaleGender.Female, Any), Within(Cleavage, 0.25, 1)]),
-        .. EitherLeg("ORF_ShortSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0, 0.4)]),
+        .. EitherLeg("ORF_ShortSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0, 0.35)]),
         .. Both("ORF_Revealing", _ => [Within(new CoverageShare("body", Body), 0.15, 0.5)], BodyPieces),
         .. Both("ORF_NearlyNaked", _ => [Within(new CoverageShare("body", Body), 0.01, 0.15)], BodyPieces),
     ];

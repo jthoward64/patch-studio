@@ -17,10 +17,10 @@ public sealed record Leg(string Name, BodySide Side)
     /// <summary>Each leg, with the other beside it.</summary>
     public static IReadOnlyList<(Leg Measured, Leg Other)> Both { get; } = [(Left, Right), (Right, Left)];
 
-    private static readonly float[] Steps = [0.1f, 0.3f, 0.5f, 0.7f, 0.9f];
+    private static readonly float[] Steps = [0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f];
 
     // half the height of a band of skin round the leg
-    private const float Band = 0.1f;
+    private const float Band = 0.05f;
 
     // round the leg but for the side facing the other leg, whose rays cross into the other leg's cloth; the inner thigh
     // check covers that side
@@ -38,7 +38,7 @@ public sealed record Leg(string Name, BodySide Side)
     /// <summary>The hip on this leg's side.</summary>
     public CoverageCheck Hip => Side == BodySide.Left ? BodyChecks.LeftHip : BodyChecks.RightHip;
 
-    /// <summary>Five steps down each of thigh and calf: 0 is the hip, 0.5 the knee, 1 the ankle.</summary>
+    /// <summary>Nine steps down each of thigh and calf: 0 is the hip, 0.5 the knee, 1 the ankle.</summary>
     /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
     public CoverageHem Hem(ClothFilter? cloth = null) => new(
         $"{Name} leg",

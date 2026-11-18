@@ -387,6 +387,12 @@
   <data name="ExportKindSetField" xml:space="preserve">
     <value>Values</value>
   </data>
+  <data name="ExportKindAddAttachParentSlot" xml:space="preserve">
+    <value>Attach parent slots added</value>
+  </data>
+  <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
+    <value>Attach parent slots removed</value>
+  </data>
   <data name="ExportKindSetRecordFlag" xml:space="preserve">
     <value>Flags</value>
   </data>
@@ -524,6 +530,9 @@
   </data>
   <data name="EditWorkbenchKeyword" xml:space="preserve">
     <value>Crafted at</value>
+  </data>
+  <data name="EditAttachSlots" xml:space="preserve">
+    <value>Attach slots</value>
   </data>
   <data name="EditLinkNone" xml:space="preserve">
     <value>None</value>

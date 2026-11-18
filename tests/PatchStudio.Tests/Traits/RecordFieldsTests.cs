@@ -3,6 +3,9 @@
 
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -178,6 +181,45 @@ public sealed class RecordFieldsTests
         publicArea.IsChecked = true;
         await Ui.Until(() => project.Session!.Replay.Edits.Select(e => e.Edit).SequenceEqual([new Edit(cellar.FormKey, new SetRecordFlag(RecordFlagKind.PublicArea, true))]), "the cellar made public").ConfigureAwait(true);
         await Ui.Until(() => publicArea.IsChecked == true, "public area on for both").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task ShowsArmorsAttachParentSlotsAsChipsAndOffersOnlyAttachPointKeywordsToAdd() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        tree.Dir("game/Data");
+        Mutagen.Bethesda.Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(
+            new Mutagen.Bethesda.Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4), tree.Path("game/Data/Fallout4.esm"));
+        var gear = new Mutagen.Bethesda.Fallout4.Fallout4Mod(ModKey.FromFileName("Gear.esp"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        var lining = gear.Keywords.AddNew("ap_armor_Lining");
+        lining.Type = Mutagen.Bethesda.Fallout4.Keyword.TypeEnum.AttachPoint;
+        var entry = gear.Keywords.AddNew("ap_any_ECO_EE");
+        entry.Type = Mutagen.Bethesda.Fallout4.Keyword.TypeEnum.AttachPoint;
+        gear.Keywords.AddNew("ECO_HasEntryPoint");
+        var lined = gear.Armors.AddNew("LinedVest");
+        lined.AttachParentSlots = [lining.ToLink()];
+        var plain = gear.Armors.AddNew("PlainVest");
+        Mutagen.Bethesda.Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(gear, tree.Path("game/Data/Gear.esp"));
+        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
+        using var project = ProjectSetup.Open(modlist);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, [.. project.Records!.Rows]);
+        var slots = project.Traits!.Record.AttachSlots;
+        await Ui.Until(() => slots.Applies && slots.Chips.Count == 1, "the lining slot").ConfigureAwait(true);
+
+        slots.Chips.Single().ShouldBe(new RecordAttachSlotViewModel(lining.FormKey, "ap_armor_Lining", IsPartial: true));
+        slots.Choices.Select(c => c.Label).ShouldBe(["ap_any_ECO_EE"]);
+        slots.Adding = slots.Choices.Single();
+        await Ui.Until(() => slots.Chips.Any(c => c is { Label: "ap_any_ECO_EE", IsPartial: false }), "the entry point slot on both").ConfigureAwait(true);
+        await slots.Change.Execute(slots.Chips.Single(c => c.Slot == lining.FormKey).Fill).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => slots.Chips.All(c => !c.IsPartial), "the lining slot on both").ConfigureAwait(true);
+
+        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe(
+        [
+            new Edit(lined.FormKey, new AddAttachParentSlot(entry.FormKey)),
+            new Edit(plain.FormKey, new AddAttachParentSlot(entry.FormKey)),
+            new Edit(plain.FormKey, new AddAttachParentSlot(lining.FormKey)),
+        ], ignoreOrder: true);
     });
 
     private static List<Edit> LinkEdits(ProjectViewModel project) => [.. project.Session!.Replay.Edits.Select(e => e.Edit).Where(e => e.Change is SetLink)];

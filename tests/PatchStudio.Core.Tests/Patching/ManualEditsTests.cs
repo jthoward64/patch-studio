@@ -167,6 +167,29 @@ public sealed class ManualEditsTests
         ManualEdits.SetRecordFlag([armor], replay, RecordFlagKind.PublicArea, true, [Writer]).Actions.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void CountsTheAttachParentSlotsTheRecordsOfferAndAddsOneOnlyWhereItIsMissing()
+    {
+        var mod = new Mutagen.Bethesda.Fallout4.Fallout4Mod(Mutagen.Bethesda.Plugins.ModKey.FromFileName("Gear.esp"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        var lining = mod.Keywords.AddNew("ap_armor_Lining");
+        var entry = mod.Keywords.AddNew("ap_any_ECO_EE");
+        var lined = mod.Armors.AddNew("Lined");
+        lined.AttachParentSlots = [lining.ToLink()];
+        var plain = mod.Armors.AddNew("Plain");
+        var records = new[] { lined, plain }.Select(a => new PatchStudio.Core.Records.RecordContext(a, "Armor", mod.ModKey, _ => null)).ToArray();
+        var added = new Edit(plain.FormKey, new AddAttachParentSlot(entry.FormKey));
+        var replay = ProjectReplay.Replay([new AddRule(added)], PatcherSessions.Open([], null!), k => k == lined.FormKey ? records[0] : records[1]);
+        var writer = new EspWriter(GameRelease.Fallout4, null!, Mutagen.Bethesda.Strings.Language.English);
+
+        var state = ManualEdits.State(records, replay, GameRelease.Fallout4);
+        var both = ManualEdits.SetAttachParentSlot(records, replay, lining.FormKey, true, [writer]);
+        var off = ManualEdits.SetAttachParentSlot(records, replay, entry.FormKey, false, [writer]);
+
+        (state.AttachSlotRecords, state.AttachParentSlots[lining.FormKey], state.AttachParentSlots[entry.FormKey]).ShouldBe((2, 1, 1));
+        both.Actions.ShouldBe([new AddRule(new Edit(plain.FormKey, new AddAttachParentSlot(lining.FormKey)))]);
+        off.Actions.ShouldBe([new RemoveRule(added)]);
+    }
+
     // made after its slots are set, as a record context reads them once
     private static PatchStudio.Core.Records.RecordContext Slotted(string editorId, params int[] slots)
     {

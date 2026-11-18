@@ -16,6 +16,7 @@ internal enum RecordPart
     Link,
     Flag,
     BipedSlots,
+    AttachParentSlots,
 }
 
 /// <summary>A record's keywords, name, fields and slots as changes leave them, changed in place one change at a time.</summary>
@@ -36,6 +37,8 @@ internal sealed class RecordEdits(IRecordContext record)
     public Dictionary<RecordFlagKind, bool> Flags { get; } = [];
 
     public HashSet<int>? BipedSlots { get; } = record.BipedSlots?.ToHashSet();
+
+    public HashSet<FormKey>? AttachParentSlots { get; } = record.AttachParentSlots?.ToHashSet();
 
     private string? BaseName { get; set; } = record.Name;
 
@@ -96,6 +99,10 @@ internal sealed class RecordEdits(IRecordContext record)
                 return BipedSlots?.Add(add.Slot) == true ? RecordPart.BipedSlots : RecordPart.None;
             case RemoveBipedSlot remove:
                 return BipedSlots?.Remove(remove.Slot) == true ? RecordPart.BipedSlots : RecordPart.None;
+            case AddAttachParentSlot add:
+                return AttachParentSlots?.Add(add.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None;
+            case RemoveAttachParentSlot remove:
+                return AttachParentSlots?.Remove(remove.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None;
             case DistributeItem or AddToFormList or FrameworkAction:
                 return RecordPart.None;
             default:
@@ -104,5 +111,5 @@ internal sealed class RecordEdits(IRecordContext record)
     }
 
     public EffectiveRecord ToRecord() =>
-        new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet()) { Links = new Dictionary<RecordLink, FormKey?>(Links), Flags = new Dictionary<RecordFlagKind, bool>(Flags) };
+        new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet()) { Links = new Dictionary<RecordLink, FormKey?>(Links), Flags = new Dictionary<RecordFlagKind, bool>(Flags), AttachParentSlots = AttachParentSlots?.ToHashSet() };
 }

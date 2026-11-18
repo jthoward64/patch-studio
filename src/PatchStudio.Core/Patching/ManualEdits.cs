@@ -61,6 +61,8 @@ public static class ManualEdits
                 flags[flag] = states;
             }
         }
+        var attachSlotted = records.Where(r => r.AttachParentSlots is not null)
+            .Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).AttachParentSlots!).ToList();
         var slotted = records.Where(r => r.BipedSlots is not null).Select(r => EffectiveRecord.Of(r, edits[r.FormKey].Select(e => e.Edit)).BipedSlots!).ToList();
         return new ManualState(
             records.Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
@@ -70,7 +72,9 @@ public static class ManualEdits
             links,
             flags,
             [.. BipedSlotNames.For(release).Select(n => new SlotHolding(n.Key, n.Value, slotted.Count(s => s.Contains(n.Key))))],
-            slotted.Count);
+            slotted.Count,
+            attachSlotted.SelectMany(s => s).GroupBy(s => s).ToDictionary(g => g.Key, g => g.Count()),
+            attachSlotted.Count);
     }
 
     /// <summary>Gives the records a name in place of their manual one; null takes the manual one back.</summary>
@@ -120,6 +124,19 @@ public static class ManualEdits
                 ? null
                 : new Edit(record.FormKey, held ? new AddBipedSlot(slot) : new RemoveBipedSlot(slot));
         return Replace([.. records.Where(r => r.BipedSlots is not null)], replay, Same, Make, writers);
+    }
+
+    /// <summary>Gives the records an attach parent slot or takes it off, in place of their manual change to it; records without slots are left out.</summary>
+    public static ManualEditStep SetAttachParentSlot(IReadOnlyList<IRecordContext> records, ReplayResult replay, FormKey slot, bool held, IReadOnlyList<IWriter> writers)
+    {
+        var edits = replay.Edits.ToLookup(e => e.Edit.Target);
+        bool Same(Edit e) => (e.Change is AddAttachParentSlot a && a.Slot == slot) || (e.Change is RemoveAttachParentSlot r && r.Slot == slot);
+        // an Edit only where the record would otherwise not be as asked
+        Edit? Make(IRecordContext record) =>
+            EffectiveRecord.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ManualOrigin && Same(e.Edit))).Select(e => e.Edit)).AttachParentSlots!.Contains(slot) == held
+                ? null
+                : new Edit(record.FormKey, held ? new AddAttachParentSlot(slot) : new RemoveAttachParentSlot(slot));
+        return Replace([.. records.Where(r => r.AttachParentSlots is not null)], replay, Same, Make, writers);
     }
 
     /// <summary>Takes back every manual Edit on the records.</summary>

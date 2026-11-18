@@ -230,6 +230,16 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="form" type="p:Form"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="addAttachParentSlot">
+        <xs:complexType>
+          <xs:attribute name="slot" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeAttachParentSlot">
+        <xs:complexType>
+          <xs:attribute name="slot" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="setFlag">
         <xs:complexType>
           <xs:attribute name="flag" type="xs:NCName" use="required"/>

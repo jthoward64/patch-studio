@@ -318,6 +318,38 @@ SPDX-License-Identifier: GPL-3.0-only
                 </DockPanel>
               </StackPanel>
             </DockPanel>
+            <DockPanel IsVisible="{Binding Record.AttachSlots.Applies}">
+              <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditAttachSlots}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
+              <StackPanel Spacing="4">
+                <c:SearchComboBox ItemsSource="{Binding Record.AttachSlots.Choices}" SelectedItem="{Binding Record.AttachSlots.Adding}" HorizontalAlignment="Stretch"
+                                  MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
+                                  TextSearch.TextBinding="{Binding Label, DataType=vm:AttachSlotChoice}" AutomationProperties.Name="{x:Static res:Strings.EditAttachSlots}">
+                  <c:SearchComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AttachSlotChoice">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </c:SearchComboBox.ItemTemplate>
+                </c:SearchComboBox>
+                <ItemsControl ItemsSource="{Binding Record.AttachSlots.Chips}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RecordAttachSlotViewModel">
+                      <Border Classes="chip">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                          <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                          <Button Content="×" Command="{Binding $parent[ItemsControl].((vm:RecordAttachSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Remove}"
+                                  IsVisible="{Binding !IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Remove attach slot {0}'}" />
+                          <Button Content="+" Command="{Binding $parent[ItemsControl].((vm:RecordAttachSlotsViewModel)DataContext).Change}" CommandParameter="{Binding Fill}"
+                                  IsVisible="{Binding IsPartial}" AutomationProperties.Name="{Binding Label, StringFormat='Give attach slot {0} to every selected record'}" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DockPanel>
             <ItemsControl ItemsSource="{Binding Record.Numbers}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>

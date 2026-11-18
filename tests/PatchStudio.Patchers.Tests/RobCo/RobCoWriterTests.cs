@@ -182,6 +182,41 @@ public sealed class RobCoWriterTests
     }
 
     [Fact]
+    public void WritesEcosEntryPointKeywordAndAttachParentSlotAsRobCoReadsThemBack()
+    {
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var hasEntry = master.Keywords.AddNew("ECO_HasEntryPoint");
+        var entry = master.Keywords.AddNew("ap_any_ECO_EE");
+        var legendary = master.Keywords.AddNew("ap_Legendary");
+        var vest = master.Armors.AddNew("Vest");
+        vest.AttachParentSlots = [legendary.ToLink()];
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+        modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableArmorPatching=1\n";
+        var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
+        var records = new[] { modlist.Context(vest) }.ToDictionary(r => r.FormKey);
+        Edit[] edits =
+        [
+            new Edit(vest.FormKey, new AddKeyword(new KeywordForm(hasEntry.FormKey))),
+            new Edit(vest.FormKey, new AddAttachParentSlot(entry.FormKey)),
+            new Edit(vest.FormKey, new RemoveAttachParentSlot(legendary.FormKey)),
+        ];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO", "ECO", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = "F4SE/Plugins/RobCo_Patcher/armor/ECO/Fallout4.esm.ini";
+        output.Lines(File).Skip(1).ShouldBe(
+        [
+            $"filterByArmors=Fallout4.esm|{vest.FormKey.ID:X}:keywordsToAdd=Fallout4.esm|{hasEntry.FormKey.ID:X}"
+                + $":attachParentSlotKeywordsToAdd=Fallout4.esm|{entry.FormKey.ID:X}:attachParentSlotKeywordsToRemove=Fallout4.esm|{legendary.FormKey.ID:X}",
+        ]);
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(records[vest.FormKey]).Select(e => e.Change)
+            .ShouldBe(edits.Select(e => e.Change), ignoreOrder: true);
+    }
+
+    [Fact]
     public void WritesTheSlotsAnArmorGainsAndLoses()
     {
         var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);

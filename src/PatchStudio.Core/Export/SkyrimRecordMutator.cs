@@ -123,6 +123,11 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         cell.Flags = on ? cell.Flags | bit : cell.Flags & ~bit;
     }
 
+    public bool HasAttachParentSlots(IMajorRecordGetter record) => false;
+
+    public void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed) =>
+        throw new ArgumentException($"{record.GetType().Name} has no attach parent slots", nameof(record));
+
     public bool CanSetLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
         (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) => true,

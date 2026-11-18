@@ -13,18 +13,19 @@ internal static class RobCoFormat
     public const string Settings = "F4SE/Plugins/RobCo_Patcher.ini";
 
     // an NPC's object mods have no keywords property (utility.cpp:136-138)
-    private static readonly RuleType ObjectModification = new("objectModification", "filterByOMod", "iEnableObjectModificationPatching",
+    private static readonly RuleType ObjectModification = new("objectModification", "filterByOMod", "iEnableObjectModificationPatching", AttachParentSlots: true,
         Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.AttachPoint] = new("setAttachPoint") });
 
     private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
     {
         ["Armor"] = new("armor", "filterByArmors", "iEnableArmorPatching", true, true, true,
-            Fields(("weight", RecordField.Weight), ("damageResist", RecordField.ArmorRating)), Excluded: "filterByArmorsExcluded", BipedSlots: true,
+            Fields(("weight", RecordField.Weight), ("damageResist", RecordField.ArmorRating)), Excluded: "filterByArmorsExcluded", BipedSlots: true, AttachParentSlots: true,
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.InstanceNamingRule] = new("instanceNamingRule") }),
         ["Weapon"] = new("weapon", "filterByWeapons", "iEnableWeaponPatching", true, true, true,
             Fields(("weight", RecordField.Weight), ("value", RecordField.Value), ("attackDamage", RecordField.Damage), ("minRange", RecordField.RangeMin), ("maxRange", RecordField.RangeMax),
                 ("attackActionPointCost", RecordField.ActionPointCost)),
             Excluded: "filterByWeaponsExcluded",
+            AttachParentSlots: true,
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.Ammo] = new("setNewAmmo", Empties: false), [RecordLink.InstanceNamingRule] = new("instanceNamingRule") }),
         ["ConstructibleObject"] = new("constructibleObject", "filterByCobjs", "iEnableConstructibleObjectPatching",
             Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.WorkbenchKeyword] = new("workbenchKeyword") }),

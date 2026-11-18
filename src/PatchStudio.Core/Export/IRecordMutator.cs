@@ -22,6 +22,11 @@ internal interface IRecordMutator
 
     void SetFlag(IMajorRecord record, RecordFlagKind flag, bool on);
 
+    bool HasAttachParentSlots(IMajorRecordGetter record);
+
+    /// <summary>Adds slots after the record's own, in order, and takes others off.</summary>
+    void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed);
+
     /// <summary>Overrides a record that sits inside another, such as a cell, carrying the record and its parents' headers but none of its children.</summary>
     /// <param name="patch">The plugin the override goes in.</param>
     /// <param name="winner">The plugin whose version is overridden.</param>

@@ -143,6 +143,8 @@ public sealed class ProjectFileTests
                 new SetLink(RecordLink.Ammo, Boots),
                 new SetLink(RecordLink.SkyRegion, null),
                 new SetLink(RecordLink.AttachPoint, Heavy),
+                new AddAttachParentSlot(Heavy),
+                new RemoveAttachParentSlot(Boots),
                 new SetRecordFlag(RecordFlagKind.PublicArea, true),
                 new SetRecordFlag(RecordFlagKind.ShowSky, false),
                 new SetField(RecordField.WaterHeight, -10.5),

@@ -86,6 +86,8 @@ public static class RuntimeConflicts
             MultiplyField multiply => new FieldAspect(multiply.Field),
             SetLink set => new LinkAspect(set.Link),
             SetRecordFlag set => new FlagAspect(set.Flag),
+            AddAttachParentSlot add => new AttachParentSlotAspect(add.Slot),
+            RemoveAttachParentSlot remove => new AttachParentSlotAspect(remove.Slot),
             AddBipedSlot add => new SlotAspect(add.Slot),
             RemoveBipedSlot remove => new SlotAspect(remove.Slot),
             _ => null,
@@ -157,6 +159,15 @@ public static class RuntimeConflicts
         public override bool Touches(Edit edit) => edit.Change is SetRecordFlag set && set.Flag == Flag;
 
         public override string Describe(IModlistContext modlist) => Flag.ToString();
+    }
+
+    private sealed record AttachParentSlotAspect(FormKey Slot) : Aspect
+    {
+        public override object? In(EffectiveRecord record) => record.AttachParentSlots?.Contains(Slot);
+
+        public override bool Touches(Edit edit) => (edit.Change is AddAttachParentSlot add && add.Slot == Slot) || (edit.Change is RemoveAttachParentSlot remove && remove.Slot == Slot);
+
+        public override string Describe(IModlistContext modlist) => $"attach parent slot {modlist.KeywordEditorId(Slot) ?? Slot.ToString()}";
     }
 
     private sealed record SlotAspect(int Slot) : Aspect

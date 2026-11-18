@@ -68,6 +68,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
             case RecordPart.Link:
             case RecordPart.Flag:
             case RecordPart.BipedSlots:
+            case RecordPart.AttachParentSlots:
                 break;
             default:
                 throw new System.Diagnostics.UnreachableException();
@@ -106,6 +107,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <inheritdoc/>
     public IReadOnlySet<int>? BipedSlots => _edits.BipedSlots;
+
+    /// <inheritdoc/>
+    public IReadOnlySet<FormKey>? AttachParentSlots => _edits.AttachParentSlots;
 
     /// <inheritdoc/>
     public double? Field(RecordField field) => _edits.Field(field);

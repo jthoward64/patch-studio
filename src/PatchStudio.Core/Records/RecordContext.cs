@@ -40,6 +40,8 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public bool? Flag(RecordFlagKind flag) => RecordReaders.Of(record).Flag(record, flag);
 
+    public IReadOnlySet<FormKey>? AttachParentSlots { get; } = RecordReaders.Of(record).AttachParentSlots(record);
+
     public string? Trait(RecordTrait trait) => RecordReaders.Of(record).Trait(record, trait);
 
     public IReadOnlySet<FormKey>? EffectKeywords => _effectKeywords.Value;

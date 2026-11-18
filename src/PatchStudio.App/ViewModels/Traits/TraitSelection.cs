@@ -15,12 +15,14 @@ namespace PatchStudio.ViewModels.Traits;
 /// <param name="Records">The records, as the load order leaves them.</param>
 /// <param name="Manual">What they hold in the fields the user sets by hand.</param>
 /// <param name="LinkTargets">The records each link they have can hold.</param>
+/// <param name="AttachPoints">The load order's attach point keywords, when some of them offer attach parent slots.</param>
 internal sealed record TraitSelection(
     IReadOnlyList<TraitState> Traits,
     IReadOnlyList<(PatcherManifest Patcher, TraitNode Layout)> Layouts,
     IReadOnlyList<IRecordContext> Records,
     ManualState Manual,
-    IReadOnlyDictionary<RecordLink, IReadOnlyList<RecordSummary>> LinkTargets)
+    IReadOnlyDictionary<RecordLink, IReadOnlyList<RecordSummary>> LinkTargets,
+    IReadOnlyList<RecordSummary> AttachPoints)
 {
-    public static TraitSelection None { get; } = new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<RecordSummary>>());
+    public static TraitSelection None { get; } = new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<RecordSummary>>(), []);
 }

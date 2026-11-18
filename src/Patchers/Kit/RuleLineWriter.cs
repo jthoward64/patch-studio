@@ -25,6 +25,8 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         AddBipedSlot or RemoveBipedSlot => type.BipedSlots,
         SetLink link => type.Links?.GetValueOrDefault(link.Link) is { } key && (link.Value is { } form ? modlist.IsActive(form.ModKey) : key.Empties),
         SetRecordFlag flag => type.Flags?.Names.ContainsKey(flag.Flag) ?? false,
+        AddAttachParentSlot add => type.AttachParentSlots && modlist.IsActive(add.Slot.ModKey),
+        RemoveAttachParentSlot => type.AttachParentSlots,
         _ => false,
     };
 
@@ -88,6 +90,11 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         foreach (var (link, value) in effective.Links)
         {
             parts.Add($"{type.Links![link].Key}={(value is { } form ? FormRefs.Pipe(form) : "null")}");
+        }
+        if (target.AttachParentSlots is { } attachSlots && effective.AttachParentSlots is { } wantedAttachSlots)
+        {
+            AddList(parts, "attachParentSlotKeywordsToAdd", wantedAttachSlots.Except(attachSlots).Select(FormRefs.Pipe));
+            AddList(parts, "attachParentSlotKeywordsToRemove", attachSlots.Except(wantedAttachSlots).Select(FormRefs.Pipe));
         }
         if (type.Flags is { } flags)
         {

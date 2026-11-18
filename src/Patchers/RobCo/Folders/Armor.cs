@@ -46,7 +46,7 @@ internal sealed class Armor : RobCoFolder
             .. line.Multiply("weightMult", RecordField.Weight, CNumbers.Stof),
             .. line.AddKeywords("keywordsToAdd"),
             .. line.RemoveKeywords("keywordsToRemove"),
-            .. line.UnmodelledActions("attachParentSlotKeywordsToAdd", "attachParentSlotKeywordsToRemove"),
+            .. line.AttachParentSlots(),
             .. line.Slots("bipedSlotsToAdd").Select(s => (Change)new AddBipedSlot(s)),
             .. line.Slots("bipedSlotsToRemove").Select(s => (Change)new RemoveBipedSlot(s)),
             .. line.UnmodelledActions("changeDamageTypes", "changeDamageTypesByMult"),

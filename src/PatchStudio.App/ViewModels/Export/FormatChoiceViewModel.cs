@@ -39,6 +39,8 @@ internal sealed class FormatChoiceViewModel(FormatChoice choice, Action<EditType
         nameof(SetField) => Strings.ExportKindSetField,
         nameof(SetLink) => Strings.ExportKindSetLink,
         nameof(SetRecordFlag) => Strings.ExportKindSetRecordFlag,
+        nameof(AddAttachParentSlot) => Strings.ExportKindAddAttachParentSlot,
+        nameof(RemoveAttachParentSlot) => Strings.ExportKindRemoveAttachParentSlot,
         nameof(DistributeItem) => Strings.ExportKindDistributeItem,
         nameof(AddToFormList) => Strings.ExportKindAddToFormList,
         nameof(AddBipedSlot) => Strings.ExportKindAddBipedSlot,

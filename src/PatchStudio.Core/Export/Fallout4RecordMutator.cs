@@ -111,6 +111,21 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         cell.Flags = on ? cell.Flags | bit : cell.Flags & ~bit;
     }
 
+    public bool HasAttachParentSlots(IMajorRecordGetter record) => record is IWeaponGetter or IArmorGetter or IAObjectModificationGetter;
+
+    public void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed)
+    {
+        var slots = record switch
+        {
+            IWeapon weapon => weapon.AttachParentSlots ??= [],
+            IArmor armor => armor.AttachParentSlots ??= [],
+            IAObjectModification mod => mod.AttachParentSlots,
+            _ => throw new ArgumentException($"{record.GetType().Name} has no attach parent slots", nameof(record)),
+        };
+        slots.RemoveAll(s => removed.Contains(s.FormKey));
+        slots.AddRange(added.Where(a => !slots.Any(s => s.FormKey == a)).Select(a => new FormLink<IKeywordGetter>(a)));
+    }
+
     public bool CanSetLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
         (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) => true,

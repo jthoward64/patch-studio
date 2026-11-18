@@ -15,6 +15,8 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Flags">Each flag's states among the records that have it; a flag none of them has is left out.</param>
 /// <param name="Slots">Every biped slot, with how many of the records that take biped slots hold it.</param>
 /// <param name="SlotRecords">How many of the records take biped slots.</param>
+/// <param name="AttachParentSlots">Each attach parent slot some of the records offer, with how many offer it.</param>
+/// <param name="AttachSlotRecords">How many of the records offer attach parent slots.</param>
 public sealed record ManualState(
     IReadOnlySet<string?> Names,
     IReadOnlySet<string?> Prefixes,
@@ -23,11 +25,13 @@ public sealed record ManualState(
     IReadOnlyDictionary<RecordLink, IReadOnlySet<FormKey?>> Links,
     IReadOnlyDictionary<RecordFlagKind, IReadOnlySet<bool>> Flags,
     IReadOnlyList<SlotHolding> Slots,
-    int SlotRecords)
+    int SlotRecords,
+    IReadOnlyDictionary<FormKey, int> AttachParentSlots,
+    int AttachSlotRecords)
 {
     public static ManualState None { get; } =
         new(new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>(), new Dictionary<RecordLink, IReadOnlySet<FormKey?>>(),
-            new Dictionary<RecordFlagKind, IReadOnlySet<bool>>(), [], 0);
+            new Dictionary<RecordFlagKind, IReadOnlySet<bool>>(), [], 0, new Dictionary<FormKey, int>(), 0);
 }
 
 /// <param name="Slot">The slot's number, 30 to 61.</param>

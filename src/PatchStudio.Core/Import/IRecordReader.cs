@@ -22,6 +22,9 @@ internal interface IRecordReader
     /// <summary>Whether a flag is on; null where the record type has no such flag.</summary>
     bool? Flag(IMajorRecordGetter record, RecordFlagKind flag);
 
+    /// <summary>A Fallout 4 weapon's, armor's or object mod's attach parent slots; null for other records.</summary>
+    IReadOnlySet<FormKey>? AttachParentSlots(IMajorRecordGetter record);
+
     /// <summary>A trait as <see cref="Contract.IRecordContext.Trait"/> gives it; null where the record has no such trait.</summary>
     string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait);
 

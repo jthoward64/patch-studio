@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
@@ -16,6 +17,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     private readonly Dictionary<RecordField, RuleSource> _fields = [];
     private readonly Dictionary<RecordLink, RuleSource> _links = [];
     private readonly Dictionary<RecordFlagKind, RuleSource> _flags = [];
+    private readonly Dictionary<FormKey, RuleSource> _attachSlots = [];
     private readonly Dictionary<int, RuleSource> _slots = [];
     private readonly List<RuntimeEdit> _listed = [];
     private RuleSource? _name;
@@ -67,6 +69,12 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                 case SetRecordFlag set:
                     _flags[set.Flag] = source;
                     break;
+                case AddAttachParentSlot add:
+                    _attachSlots[add.Slot] = source;
+                    break;
+                case RemoveAttachParentSlot remove:
+                    _attachSlots[remove.Slot] = source;
+                    break;
                 case AddBipedSlot add:
                     _slots[add.Slot] = source;
                     break;
@@ -112,6 +120,17 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         foreach (var (flag, on) in Current.ChangedFlags.Where(f => f.Value != record.Flag(f.Key)))
         {
             yield return Make(new SetRecordFlag(flag, on), _flags[flag]);
+        }
+        if (Current.AttachParentSlots is { } attachSlots && record.AttachParentSlots is { } attachSlotsBefore)
+        {
+            foreach (var slot in attachSlots.Except(attachSlotsBefore))
+            {
+                yield return Make(new AddAttachParentSlot(slot), _attachSlots[slot]);
+            }
+            foreach (var slot in attachSlotsBefore.Except(attachSlots))
+            {
+                yield return Make(new RemoveAttachParentSlot(slot), _attachSlots[slot]);
+            }
         }
         if (Current.BipedSlots is { } slots && record.BipedSlots is { } slotsBefore)
         {

@@ -62,6 +62,8 @@ internal sealed class SkyrimRecordReader : IRecordReader
     public bool? Flag(IMajorRecordGetter record, RecordFlagKind flag) =>
         record is ICellGetter cell && Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit) ? cell.Flags.HasFlag(bit) : null;
 
+    public IReadOnlySet<FormKey>? AttachParentSlots(IMajorRecordGetter record) => null;
+
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
     {
         (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,

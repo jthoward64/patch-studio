@@ -218,6 +218,25 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void AttachParentSlotsAreAddedThenRemovedOnWeaponsArmorAndObjectMods()
+    {
+        var rock = _master.Statics.AddNew("Rock");
+        var gun = _master.Weapons.AddNew("Gun");
+        gun.AttachParentSlots = [_a.ToLink()];
+        var vest = _master.Armors.AddNew("SlotVest");
+        var mod = new WeaponModification(_master) { EditorID = "SlotMod" };
+        _master.ObjectModifications.Add(mod);
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] += "\niEnableObjectModificationPatching=1\n";
+        _modlist.Files[$"{Root}/weapon/slots.ini"] = $"filterByWeapons={Pipe(gun)}:attachParentSlotKeywordsToRemove={Pipe(_a)},{Pipe(_b)}:attachParentSlotKeywordsToAdd={Pipe(_b)},{Pipe(rock)}";
+        _modlist.Files[$"{Root}/armor/slots.ini"] = $"filterByArmors={Pipe(vest)}:keywordsToAdd={Pipe(_a)}:attachParentSlotKeywordsToAdd={Pipe(_b)}";
+        _modlist.Files[$"{Root}/objectModification/slots.ini"] = $"filterByOMod={Pipe(mod)}:attachParentSlotKeywordsToAdd={Pipe(_a)}";
+
+        Changes(gun).ShouldBe([new RemoveAttachParentSlot(_a.FormKey)]);
+        Changes(vest).ShouldBe([Adds(_a), new AddAttachParentSlot(_b.FormKey)], ignoreOrder: true);
+        Changes(mod).ShouldBe([new AddAttachParentSlot(_a.FormKey)]);
+    }
+
+    [Fact]
     public void ALightPluginsFormTakesTheLowTwelveBits()
     {
         var light = new Fallout4Mod(ModKey.FromFileName("Small.esl"), Fallout4Release.Fallout4);

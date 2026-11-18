@@ -93,6 +93,39 @@ public sealed class AttachExportTests
     };
 
     [Fact]
+    public void AddsAttachParentSlotsAfterAWeaponsArmorsAndModsOwnAndTakesOthersOff()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
+        var muzzle = master.Keywords.AddNew("ap_gun_Muzzle");
+        var scope = master.Keywords.AddNew("ap_gun_Scope");
+        var entry = master.Keywords.AddNew("ap_any_ECO_EE");
+        var pistol = master.Weapons.AddNew("Pistol");
+        pistol.AttachParentSlots = [muzzle.ToLink(), scope.ToLink()];
+        var vest = master.Armors.AddNew("Vest");
+        var receiver = new Fallout4.WeaponModification(master) { EditorID = "mod_Receiver" };
+        master.ObjectModifications.Add(receiver);
+        tree.Dir("game/Data");
+        Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+        Edit[] edits =
+        [
+            new Edit(pistol.FormKey, new AddAttachParentSlot(entry.FormKey)),
+            new Edit(pistol.FormKey, new RemoveAttachParentSlot(muzzle.FormKey)),
+            new Edit(vest.FormKey, new AddAttachParentSlot(entry.FormKey)),
+            new Edit(receiver.FormKey, new AddAttachParentSlot(muzzle.FormKey)),
+        ];
+
+        var (records, path) = Export(tree, GameRelease.Fallout4, edits);
+
+        records[pistol.FormKey].AttachParentSlots.ShouldBe([muzzle.FormKey, scope.FormKey], ignoreOrder: true);
+        records[vest.FormKey].AttachParentSlots.ShouldNotBeNull().ShouldBeEmpty();
+        using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(path, Fallout4.Fallout4Release.Fallout4);
+        patch.Weapons.ShouldHaveSingleItem().AttachParentSlots!.Select(s => s.FormKey).ShouldBe([scope.FormKey, entry.FormKey]);
+        patch.Armors.ShouldHaveSingleItem().AttachParentSlots!.Select(s => s.FormKey).ShouldBe([entry.FormKey]);
+        patch.ObjectModifications.ShouldHaveSingleItem().AttachParentSlots.Select(s => s.FormKey).ShouldBe([muzzle.FormKey]);
+    }
+
+    [Fact]
     public void ReadsAndWritesASkyrimRecipesWorkbench()
     {
         using var tree = new TempTree();

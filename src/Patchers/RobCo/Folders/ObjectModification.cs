@@ -60,7 +60,8 @@ internal sealed class ObjectModification : RobCoFolder
                 .. line.UnmodelledActions("changeOModPropertiesFloat", "changeOModPropertiesVP", "changeOModPropertiesForm", "removeOModPropertiesVP", "removeOModProperties"),
                 .. others,
                 .. line.Name(caseSensitive: true),
-                .. line.UnmodelledActions("changeOModFunctionType", "attachParentSlotKeywordsToAdd", "attachParentSlotKeywordsToRemove"),
+                .. line.UnmodelledActions("changeOModFunctionType"),
+                .. line.AttachParentSlots(),
                 .. RobCoLinks.Read(line, "setAttachPoint", RecordLink.AttachPoint, keywordType: "AttachPoint"),
             ]),
             // property names resolve by the mod's target, and an NPC's have no keywords (utility.cpp:136-138)

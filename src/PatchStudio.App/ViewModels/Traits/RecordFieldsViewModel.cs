@@ -71,8 +71,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
             Flag(RecordFlagKind.PlayerFollowersCannotTravelHere, Strings.FlagPlayerFollowersCannotTravelHere),
         ];
         Slots = new RecordSlotsViewModel(SetSlotAsync);
+        AttachSlots = new RecordAttachSlotsViewModel(SetAttachSlotAsync);
         Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasSelection));
-        Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
+        Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, AttachSlots.Change.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
             .Subscribe(e => Message = e.Message);
     }
 
@@ -103,6 +104,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
 
     public RecordSlotsViewModel Slots { get; }
 
+    /// <summary>The attach parent slots of Fallout 4 weapons, armor and object mods.</summary>
+    public RecordAttachSlotsViewModel AttachSlots { get; }
+
     /// <summary>Weight, value, armor rating, a weapon's damage and other stats, and a cell's water height.</summary>
     public IReadOnlyList<RecordFieldViewModel> Numbers { get; }
 
@@ -118,7 +122,8 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
     /// <param name="state">What the selected records hold.</param>
     /// <param name="selected">Whether any are selected.</param>
     /// <param name="targets">The records each link the records have can hold.</param>
-    public void Show(ManualState state, bool selected, IReadOnlyDictionary<RecordLink, IReadOnlyList<RecordSummary>> targets)
+    /// <param name="attachPoints">The load order's attach point keywords.</param>
+    public void Show(ManualState state, bool selected, IReadOnlyDictionary<RecordLink, IReadOnlyList<RecordSummary>> targets, IReadOnlyList<RecordSummary> attachPoints)
     {
         HasSelection = selected;
         Name.Show(selected, Only(state.Names), state.Names.Count > 1);
@@ -134,6 +139,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
         }
         HasFlags = Flags.Any(f => f.Applies);
         Slots.Show(state);
+        AttachSlots.Show(state, attachPoints);
         foreach (var (kind, field) in _numbers)
         {
             var values = state.Fields.GetValueOrDefault(kind);
@@ -172,6 +178,8 @@ internal sealed class RecordFieldsViewModel : ReactiveObject
         Message = skipped > 0 ? Formats.Format(Formats.EditSkipped, skipped) : null;
         return true;
     }
+
+    private Task<bool> SetAttachSlotAsync(AttachSlotChange change) => ChangeAsync((r, p, w) => ManualEdits.SetAttachParentSlot(r, p, change.Slot, change.Held, w));
 
     private Task<bool> SetSlotAsync(SlotChange change) => ChangeAsync((r, p, w) => ManualEdits.SetSlot(r, p, change.Slot, change.Held, w));
 

@@ -22,6 +22,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         MultiplyField multiply => mutator.CanSet(target.Record, multiply.Field),
         SetLink set => mutator.CanSetLink(target.Record, set.Link),
         SetRecordFlag set => mutator.CanSetFlag(target.Record, set.Flag),
+        AddAttachParentSlot or RemoveAttachParentSlot => mutator.HasAttachParentSlots(target.Record),
         DistributeItem => mutator.CanDistributeTo(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
@@ -94,6 +95,11 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         foreach (var (flag, on) in effective.Flags)
         {
             mutator.SetFlag(record, flag, on);
+        }
+        if (effective.AttachParentSlots is { } wantedSlots && target.AttachParentSlots is { } slotsBefore && !wantedSlots.SetEquals(slotsBefore))
+        {
+            var addedSlots = edits.Select(e => e.Change).OfType<AddAttachParentSlot>().Select(a => a.Slot).Where(s => wantedSlots.Contains(s) && !slotsBefore.Contains(s)).Distinct().ToList();
+            mutator.ChangeAttachParentSlots(record, addedSlots, [.. slotsBefore.Where(s => !wantedSlots.Contains(s))]);
         }
         foreach (var edit in edits)
         {

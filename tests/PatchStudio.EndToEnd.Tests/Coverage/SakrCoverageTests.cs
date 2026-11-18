@@ -49,6 +49,19 @@ public sealed class SakrCoverageTests
         bikini.ShouldNotContain(t => t.StartsWith("sakr:sakr_kwd_top", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [MemberData(nameof(Wearers))]
+    public void AFittedCropTopIsTight(string body, string skeleton)
+    {
+        using var tree = new TempTree();
+        var (session, armors) = Fallout4Wearers.Open(tree, body, skeleton, Keywords);
+
+        var cropTop = Suggested(session, armors[1]);
+
+        cropTop.ShouldContain("sakr:sakr_kwd_topTagCropTop");
+        cropTop.ShouldContain("sakr:sakr_kwd_topTagTight");
+    }
+
     public static TheoryData<string> NotWornByPeople { get; } = ["unplayable race", "power armor", "eyes slot"];
 
     [Theory]

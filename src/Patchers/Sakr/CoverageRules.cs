@@ -21,9 +21,9 @@ internal static class CoverageRules
     // declared before the rules, which read it as they are built
     private static readonly HashSet<string> Catalogued = [.. SakrCatalog.All.Select(k => k.EditorId)];
 
-    // cloth this close to the skin all round is worn tight; over the breasts even a tight top stands a little off
+    // cloth this close to the skin all round is worn tight; a tight top stands a little further off over the chest as a whole
     private const double Tight = 0.6;
-    private const double TightOverBreasts = 1;
+    private const double TightOverChest = 0.8;
 
     // see-through enough to read as sheer
     private const double Sheer = 0.3;
@@ -48,7 +48,7 @@ internal static class CoverageRules
         Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female), Open("left side", ChestLeftSide, 0.3), Open("right side", ChestRightSide, 0.3)]),
         Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female, Worn), Open("under the breasts", BreastUndersides, 0.3, Worn)]),
         Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female), Under("breasts' sides", BreastSides, 0.7)]),
-        .. Both("sakr_kwd_topTagTight", sex => [.. Top(sex), Covered("chest back", ChestBack, 0.6), .. sex == MaleFemaleGender.Female ? [OffSkin("breasts", Breasts, 0, TightOverBreasts)] : new[] { OffSkin("chest front", ChestFront, 0, Tight), OffSkin("chest back", ChestBack, 0, Tight) }]),
+        .. Both("sakr_kwd_topTagTight", sex => [.. Top(sex), .. sex == MaleFemaleGender.Female ? [OffSkin("chest", Chest, 0, TightOverChest)] : new[] { Covered("chest back", ChestBack, 0.6), OffSkin("chest front", ChestFront, 0, Tight), OffSkin("chest back", ChestBack, 0, Tight) }]),
         .. Both("sakr_kwd_topTagSheer", sex => [.. Top(sex, Worn), SeeThrough("chest", sex == MaleFemaleGender.Female ? Breasts : ChestFront, Sheer, 1)]),
         // how far down the breastbone the neckline stays open: none, between the breasts, or past the nipples
         // between the steps of a sixth it is measured in

@@ -15,7 +15,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -50,6 +50,14 @@ public sealed class SakrCoverageRulesTests
     [Fact]
     public void ClothOpenBetweenTheThighsTopsIsNoShorts() =>
         Suggested(new() { [Vulva] = 1, [Rear] = 1, [BetweenThighs] = 1, [LeftHip] = 1, [RightHip] = 1, [Buttocks] = 1 }).ShouldNotContain("sakr:sakr_kwd_pantsShorts");
+
+    [Fact]
+    public void ATopHuggingTheChestIsTightThoughItBaresTheBackAndStandsOffTheBreasts() =>
+        Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Breasts] = 1.5f, [Chest] = 0.5f } }).ShouldContain("sakr:sakr_kwd_topTagTight");
+
+    [Fact]
+    public void ATopStandingOffTheChestIsNotTightThoughItHugsTheBreasts() =>
+        Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, [ChestBack] = 1, Gaps = { [Breasts] = 0.5f, [Chest] = 1.2f } }).ShouldNotContain("sakr:sakr_kwd_topTagTight");
 
     private List<string> Suggested(FakeCoverage coverage)
     {

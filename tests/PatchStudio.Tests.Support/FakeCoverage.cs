@@ -14,12 +14,16 @@ public sealed class FakeCoverage : Dictionary<CoverageCheck, double>, ICoverage
     // enough that shares step by 5%
     private const int Rays = 20;
 
+    /// <summary>How far each check's cloth stands off the skin its rays cross; a check not in it crosses no skin.</summary>
+    public Dictionary<CoverageCheck, float> Gaps { get; init; } = [];
+
     public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks) =>
-        Count == 0 ? null : [.. checks.Select(c => Result(c, this.GetValueOrDefault(c)))];
+        Count == 0 ? null : [.. checks.Select(c => Result(c, this.GetValueOrDefault(c), Gaps.TryGetValue(c, out var gap) ? gap : null))];
 
-    /// <summary>A check's result with that share of its rays meeting opaque cloth half a unit out.</summary>
-    public static CoverageResult Result(CoverageCheck check, double share) => new(check, [.. Enumerable.Range(0, Rays).Select(i => Hit(i < Math.Round(share * Rays)))]);
+    /// <summary>A check's result with that share of its rays meeting opaque cloth half a unit out, or that gap beyond the skin.</summary>
+    public static CoverageResult Result(CoverageCheck check, double share, float? gap = null) =>
+        new(check, [.. Enumerable.Range(0, Rays).Select(i => Hit(i < Math.Round(share * Rays), gap))]);
 
-    private static RayHit Hit(bool blocked) =>
-        new(new CoverageRay(Vector3.Zero, Vector3.UnitY, 0, 1), blocked ? 0.5f : null, blocked ? "Cloth" : null, blocked ? new HitAlpha(false, false, 0, null) : null);
+    private static RayHit Hit(bool blocked, float? gap) =>
+        new(new CoverageRay(Vector3.Zero, Vector3.UnitY, 0, 1), blocked ? gap ?? 0.5f : null, blocked ? "Cloth" : null, blocked ? new HitAlpha(false, false, 0, null) : null, gap is null ? null : 0);
 }

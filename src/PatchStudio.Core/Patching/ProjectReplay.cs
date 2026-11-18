@@ -22,9 +22,7 @@ public static class ProjectReplay
         IEnumerable<ProjectAction> actions, PatcherSessions sessions, Func<FormKey, IRecordContext?> records, IModlistContext? modlist = null,
         Func<string, IEnumerable<IRecordContext>>? ofType = null)
     {
-        var traits = new Dictionary<FormKey, Dictionary<string, string?>>();
-        var rules = new List<Rule>();
-        var dismissed = new Dictionary<FormKey, HashSet<string>>();
+        var steps = new List<(Rule Rule, SessionRecipe? Recipe)>();
         var problems = new List<string>();
         var flags = new Dictionary<FormKey, FlagKind>();
         foreach (var action in actions)
@@ -32,53 +30,35 @@ public static class ProjectReplay
             switch (action)
             {
                 case ApplyTrait apply:
-                    foreach (var record in apply.Records)
-                    {
-                        Apply(traits, sessions, record, apply.Trait, apply.Recipe);
-                    }
+                    steps.Add((new Rule(Forms(apply.Records), [new HasTrait(apply.Trait, apply.Recipe)]), null));
                     break;
                 case RemoveTrait remove:
-                    foreach (var record in remove.Records)
-                    {
-                        traits.GetValueOrDefault(record)?.Remove(remove.Trait);
-                    }
+                    steps.Add((new Rule(Forms(remove.Records), [new NotTrait(remove.Trait)]), null));
                     break;
                 case ApplyRecipe recipe:
-                    if (sessions.FindRecipe(recipe.Recipe) is not { } found)
+                    if (sessions.FindRecipe(recipe.Recipe) is { } found)
+                    {
+                        steps.Add((new Rule(Forms(recipe.Records), []), found));
+                    }
+                    else
                     {
                         problems.Add($"Recipe {recipe.Recipe} is not installed");
-                        break;
-                    }
-                    foreach (var record in recipe.Records)
-                    {
-                        if (records(record) is { } context)
-                        {
-                            // a Recipe may suggest Traits of patchers that are not installed
-                            var skip = dismissed.GetValueOrDefault(record) ?? [];
-                            foreach (var trait in found.Recipe.Suggest(context, skip).Select(s => s.Trait).Where(t => sessions.FindTrait(t) is not null))
-                            {
-                                Apply(traits, sessions, record, trait, recipe.Recipe);
-                            }
-                        }
                     }
                     break;
                 case AddRule add:
-                    rules.Add(add.Rule);
+                    steps.Add((add.Rule, null));
                     break;
                 case RemoveRule remove:
-                    rules.Remove(remove.Rule);
+                    var at = steps.FindIndex(s => s.Recipe is null && s.Rule.Equals(remove.Rule));
+                    if (at >= 0)
+                    {
+                        steps.RemoveAt(at);
+                    }
                     break;
                 case CreateRecord:
                     break;
                 case DismissSuggestion dismiss:
-                    foreach (var record in dismiss.Records)
-                    {
-                        if (!dismissed.TryGetValue(record, out var set))
-                        {
-                            dismissed[record] = set = [with(StringComparer.Ordinal)];
-                        }
-                        set.Add(dismiss.Trait);
-                    }
+                    steps.Add((new Rule(Forms(dismiss.Records), [new SuppressSuggestion(dismiss.Trait)]), null));
                     break;
                 case SetFlag flag:
                     foreach (var record in flag.Records)
@@ -98,46 +78,48 @@ public static class ProjectReplay
             }
         }
 
+        var compiled = steps.Select(s => new ReplayStep(s.Rule, NamesFormsOnly(s.Rule.Filter) ? null : s.Rule.Filter.Compile(modlist!), s.Recipe)).ToList();
+        var candidates = new Dictionary<FormKey, (IRecordContext Record, List<int> Steps)>();
+        for (var position = 0; position < compiled.Count; position++)
+        {
+            foreach (var record in Candidates(compiled[position].Rule, records, ofType, problems))
+            {
+                if (!candidates.TryGetValue(record.FormKey, out var entry))
+                {
+                    candidates[record.FormKey] = entry = (record, []);
+                }
+                entry.Steps.Add(position);
+            }
+        }
+
         var edits = new List<AppliedEdit>();
-        foreach (var (record, applied) in traits)
+        var traits = new Dictionary<FormKey, IReadOnlyDictionary<string, string?>>();
+        var dismissed = new Dictionary<FormKey, IReadOnlySet<string>>();
+        foreach (var (key, (record, indices)) in candidates)
         {
-            var context = records(record);
-            if (context is null && applied.Count > 0)
+            var result = new RecordReplay(record, sessions, modlist!, problems).Run(compiled, indices);
+            edits.AddRange(result.Edits);
+            if (result.Traits.Count > 0)
             {
-                problems.Add($"Record {record} is no longer in the modlist");
-                continue;
+                traits[key] = result.Traits;
             }
-            var installed = new List<SessionTrait>();
-            foreach (var name in applied.Keys)
+            if (result.Suppressed.Count > 0)
             {
-                if (sessions.FindTrait(name) is { } trait)
-                {
-                    installed.Add(trait);
-                }
-                else
-                {
-                    problems.Add($"Trait {name} is not installed");
-                }
+                dismissed[key] = result.Suppressed;
             }
-            edits.AddRange(sessions.Expand(context!, installed).Select(e => new AppliedEdit(e.Edit, new TraitOrigin(e.Trait.QualifiedName, applied[e.Trait.QualifiedName]))));
         }
-        foreach (var rule in rules)
-        {
-            edits.AddRange(Expand(rule, records, modlist, ofType, problems));
-        }
-        return new ReplayResult(
-            edits,
-            traits.Where(t => t.Value.Count > 0).ToDictionary(t => t.Key, t => (IReadOnlyDictionary<string, string?>)t.Value),
-            [.. problems.Distinct(StringComparer.Ordinal)],
-            dismissed.ToDictionary(d => d.Key, d => (IReadOnlySet<string>)d.Value),
-            flags);
+        return new ReplayResult(edits, traits, [.. problems.Distinct(StringComparer.Ordinal)], dismissed, flags);
     }
 
-    // a rule applies to the records its filter is limited to, by form, else by record type, where the filter matches each
-    private static IEnumerable<AppliedEdit> Expand(
-        Rule rule, Func<FormKey, IRecordContext?> records, IModlistContext? modlist, Func<string, IEnumerable<IRecordContext>>? ofType, List<string> problems)
+    private static RuleFilter Forms(IReadOnlyList<FormKey> records) =>
+        records.Count == 1 ? new FormIs(records[0]) : new AnyOf([.. records.Select(r => (RuleFilter)new FormIs(r))]);
+
+    private static bool NamesFormsOnly(RuleFilter filter) => filter is FormIs || (filter is AnyOf any && any.Filters.All(f => f is FormIs));
+
+    // the records a rule is limited to, by form, else by record type
+    private static IEnumerable<IRecordContext> Candidates(
+        Rule rule, Func<FormKey, IRecordContext?> records, Func<string, IEnumerable<IRecordContext>>? ofType, List<string> problems)
     {
-        IEnumerable<IRecordContext> candidates;
         if (RuleScope.Forms(rule.Filter) is { } forms)
         {
             var found = new List<IRecordContext>();
@@ -152,37 +134,13 @@ public static class ProjectReplay
                     problems.Add($"Record {form} is no longer in the modlist");
                 }
             }
-            candidates = found;
+            return found;
         }
-        else if (RuleScope.RecordTypes(rule.Filter) is { } types && ofType is not null)
+        if (RuleScope.RecordTypes(rule.Filter) is { } types && ofType is not null)
         {
-            candidates = types.SelectMany(ofType);
+            return types.SelectMany(ofType);
         }
-        else
-        {
-            problems.Add("A rule names no records or record types to apply to, so it is left out");
-            return [];
-        }
-        var origin = new ManualOrigin(rule);
-        var matches = rule.Filter.Compile(modlist!);
-        return [.. candidates.Where(c => matches(EffectiveContext.From(c, modlist!)) == true)
-            .SelectMany(c => rule.Changes.Select(change => new AppliedEdit(new Edit(c.FormKey, change), origin)))];
-    }
-
-    // applying a Trait takes off the others in its exclusive group
-    private static void Apply(Dictionary<FormKey, Dictionary<string, string?>> traits, PatcherSessions sessions, FormKey record, string trait, string? recipe)
-    {
-        if (!traits.TryGetValue(record, out var applied))
-        {
-            traits[record] = applied = [with(StringComparer.Ordinal)];
-        }
-        if (sessions.FindTrait(trait)?.Trait.Info.ExclusiveGroup is { } group)
-        {
-            foreach (var other in applied.Keys.Where(t => t != trait && sessions.FindTrait(t)?.Trait.Info.ExclusiveGroup == group).ToList())
-            {
-                applied.Remove(other);
-            }
-        }
-        applied[trait] = recipe;
+        problems.Add("A rule names no records or record types to apply to, so it is left out");
+        return [];
     }
 }

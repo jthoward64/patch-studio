@@ -184,6 +184,70 @@ public sealed class ProjectReplayTests
         result.Problems.ShouldHaveSingleItem().ShouldContain("names no records", Case.Sensitive);
     }
 
+    [Fact]
+    public void AFilteredRuleAppliesATraitToEveryRecordItMatchesThoughItNamesNone()
+    {
+        var shirt = FakeRecords.Armor("Shirt", "Cloth Shirt");
+        var boots = FakeRecords.Armor("Boots", "Iron Boots");
+        var iron = new Rule(
+            new AllOf([new RecordTypeIs("Armor"), new TextMatches(TextSource.Name, TextMatch.Contains, "Iron", TextCase.Exact)]), [new HasTrait("vanilla:tag")]);
+
+        var result = ProjectReplay.Replay([new AddRule(iron)], Sessions, _ => null, null, _ => [shirt, _cuirass, boots]);
+
+        result.Edits.ShouldBe(
+        [
+            new AppliedEdit(new Edit(_cuirass.FormKey, new AddNameTag(NameTagPosition.Prefix, "[A]")), new TraitOrigin("vanilla:tag")),
+            new AppliedEdit(new Edit(boots.FormKey, new AddNameTag(NameTagPosition.Prefix, "[A]")), new TraitOrigin("vanilla:tag")),
+        ]);
+        result.Traits.Keys.ShouldBe([_cuirass.FormKey, boots.FormKey], ignoreOrder: true);
+        result.Traits[boots.FormKey]["vanilla:tag"].ShouldBeNull();
+    }
+
+    [Fact]
+    public void TakingATraitOffOneRecordOverridesTheRuleThatAppliedItToMany()
+    {
+        var every = new Rule(new RecordTypeIs("Armor"), [new HasTrait("vanilla:heavy")]);
+
+        var result = ProjectReplay.Replay(
+            [new AddRule(every), new RemoveTrait("vanilla:heavy", [_robe.FormKey])], Sessions, k => k == _robe.FormKey ? _robe : null, null, _ => [_cuirass, _robe]);
+
+        result.Edits.Select(e => e.Edit.Target).ShouldBe([_cuirass.FormKey]);
+        result.Traits.Keys.ShouldBe([_cuirass.FormKey]);
+    }
+
+    [Fact]
+    public void AFilterSeesTheRecordAsTheStepsBeforeItLeaveIt()
+    {
+        var shirt = FakeRecords.Armor("Shirt", "Cloth Shirt");
+        var heavyNamed = new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(Heavy))]), [new SetName("Plate")]);
+        var lightNamed = new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(Light))]), [new SetName("Leather")]);
+
+        var result = ProjectReplay.Replay(
+            [
+                new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]),
+                new AddRule(new Edit(_robe.FormKey, new AddKeyword(new KeywordForm(Light)))),
+                new AddRule(heavyNamed),
+                new AddRule(lightNamed),
+            ],
+            Sessions,
+            k => k == _cuirass.FormKey ? _cuirass : k == _robe.FormKey ? _robe : null,
+            null,
+            _ => [_cuirass, _robe, shirt]);
+
+        result.Edits.Where(e => e.Edit.Change is SetName).Select(e => e.Edit).ShouldBe(
+            [new Edit(_cuirass.FormKey, new SetName("Plate")), new Edit(_robe.FormKey, new SetName("Leather"))], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ATraitAndAHandEditOnTheSamePartApplyInTheOrderTheyWereMade()
+    {
+        var added = new Edit(_cuirass.FormKey, new AddKeyword(new KeywordForm(Heavy)));
+        var removed = new Edit(_cuirass.FormKey, new RemoveKeyword(new KeywordForm(Heavy)));
+
+        Replay(new ApplyTrait("vanilla:heavy", [_cuirass.FormKey]), new AddRule(removed)).Edits.Select(e => e.Edit).ShouldBe([added, removed]);
+        Replay(new AddRule(removed), new ApplyTrait("vanilla:heavy", [_cuirass.FormKey])).Edits.Select(e => e.Edit).ShouldBe([removed, added]);
+    }
+
     private ReplayResult Replay(params ProjectAction[] actions) =>
         ProjectReplay.Replay(actions, Sessions, k => k == _cuirass.FormKey ? _cuirass : k == _robe.FormKey ? _robe : null);
 }

@@ -37,6 +37,7 @@ SPDX-License-Identifier: GPL-3.0-only
                   <StackPanel>
                     <TextBlock Text="{Binding Name}" />
                     <TextBlock Text="{Binding Details}" Opacity="0.6" FontSize="11" />
+                    <TextBlock Text="{Binding Inactive}" Opacity="0.6" FontSize="11" FontStyle="Italic" IsVisible="{Binding Inactive, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>
                 </CheckBox>
                 <CheckBox Grid.Column="1" IsChecked="{Binding Suggests}" IsEnabled="{Binding Enabled}"

@@ -16,11 +16,15 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
 {
     private readonly CoreSettings _settings;
 
-    public PatchersViewModel(PatcherLoadResult loaded, CoreSettings settings)
+    /// <param name="loaded">The installed patchers.</param>
+    /// <param name="settings">Which are on and suggesting.</param>
+    /// <param name="closed">Why patchers do not apply to the open project's modlist, by ID; null when no project is open.</param>
+    public PatchersViewModel(PatcherLoadResult loaded, CoreSettings settings, IReadOnlyDictionary<string, string>? closed = null)
     {
         _settings = settings;
         Patchers = [.. loaded.Loaded.OrderBy(p => p.Patcher.Manifest.Name, StringComparer.CurrentCulture)
-            .Select(p => new PatcherRowViewModel(p, !settings.DisabledPatchers.Contains(p.Patcher.Manifest.Id), !settings.QuietPatchers.Contains(p.Patcher.Manifest.Id)))];
+            .Select(p => new PatcherRowViewModel(
+                p, !settings.DisabledPatchers.Contains(p.Patcher.Manifest.Id), !settings.QuietPatchers.Contains(p.Patcher.Manifest.Id), closed?.GetValueOrDefault(p.Patcher.Manifest.Id)))];
         Failures = [.. loaded.Failed.Select(f => $"{Path.GetFileName(f.Directory)}: {f.Error.Message}")];
         (Coverage, OffersMissing) = (settings.Coverage, settings.OffersMissing);
         Patchers.Select(r => r.WhenAnyValue(x => x.Enabled, x => x.Suggests).Select(_ => Unit.Default))

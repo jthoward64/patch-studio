@@ -16,12 +16,40 @@ using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.Settings;
+using PatchStudio.Resources;
 using Shouldly;
 
 namespace PatchStudio.Tests;
 
 public sealed class MainWindowViewModelTests
 {
+    [Fact]
+    public Task ThePatchersPageSaysWhyAPatcherIsNotActiveForTheOpenProjectsModlist() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        PatchersViewModel? shown = null;
+        main.ShowSettings.RegisterHandler(context =>
+        {
+            shown = context.Input.Pages.OfType<PatchersViewModel>().Single();
+            context.SetOutput(Unit.Default);
+        });
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        string? Inactive(string id) => shown!.Patchers.Single(p => p.Id == id).Inactive;
+
+        await main.OpenSettings.Execute().ToTask().ConfigureAwait(true);
+        shown!.Patchers.ShouldAllBe(p => p.Inactive == null);
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        await main.OpenSettings.Execute().ToTask().ConfigureAwait(true);
+
+        Inactive("skyui").ShouldBe(Formats.Format(Formats.PatcherInactive, "Needs SkyUI"));
+        Inactive("robco").ShouldBe(Formats.Format(Formats.PatcherInactive, "Only for Fallout 4"));
+        Inactive("vanilla").ShouldBeNull();
+        main.Project!.Dispose();
+    });
+
     [Fact]
     public Task TurningAPatcherOffSavesItAndNewProjectsOpenWithoutIt() => Headless.Run(async () =>
     {

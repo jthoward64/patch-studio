@@ -11,7 +11,8 @@ namespace PatchStudio.ViewModels.Patchers;
 /// <param name="patcher">The patcher.</param>
 /// <param name="enabled">Whether it is on as the page opens.</param>
 /// <param name="suggests">Whether its Recipes suggest as the page opens.</param>
-internal sealed class PatcherRowViewModel(LoadedPatcher patcher, bool enabled, bool suggests) : ReactiveObject
+/// <param name="closed">Why it does not apply to the open project's modlist; null when it does, or no project is open.</param>
+internal sealed class PatcherRowViewModel(LoadedPatcher patcher, bool enabled, bool suggests, string? closed = null) : ReactiveObject
 {
     public string Id => patcher.Patcher.Manifest.Id;
 
@@ -19,6 +20,9 @@ internal sealed class PatcherRowViewModel(LoadedPatcher patcher, bool enabled, b
 
     public string Details { get; } = Formats.Format(
         Formats.PatcherDetails, patcher.Patcher.Manifest.Id, patcher.Patcher.Manifest.Version.ToString(), Path.GetFileName(patcher.Directory));
+
+    /// <summary>Says why it is not active for the open project's modlist; null when it is, or no project is open.</summary>
+    public string? Inactive { get; } = closed is null ? null : Formats.Format(Formats.PatcherInactive, closed);
 
     public string SuggestsName { get; } = Formats.Format(Formats.PatcherSuggestionsName, patcher.Patcher.Manifest.Name);
 

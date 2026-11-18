@@ -195,7 +195,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         using var modlists = new ModlistsViewModel(_data.Modlists, library.Stored, library.Discovered);
-        using var settings = new SettingsViewModel([new GeneralViewModel(_gui), modlists, new PatchersViewModel(_loaded, _settings)]);
+        using var settings = new SettingsViewModel([new GeneralViewModel(_gui), modlists, new PatchersViewModel(_loaded, _settings, Project?.Session?.Patchers.Closed.ToDictionary(c => c.Patcher.Id, c => c.Reason))]);
         await ShowSettings.Handle(settings).ConfigureAwait(true);
     }
 

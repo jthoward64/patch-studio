@@ -816,6 +816,9 @@
   <data name="PatchersCoverage" xml:space="preserve">
     <value>Coverage checks</value>
   </data>
+  <data name="PatcherInactive" xml:space="preserve">
+    <value>Not active for this modlist: {0}</value>
+  </data>
   <data name="PatchersOffersMissing" xml:space="preserve">
     <value>Traits for mods that aren't installed</value>
   </data>

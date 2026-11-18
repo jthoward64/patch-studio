@@ -65,7 +65,7 @@ public sealed class ViewBindingTests
     });
 
     [Fact]
-    public Task TheSlotsColumnShowsOnlyForTypesWithSlots() => Headless.Run(async () =>
+    public Task TheSlotsAndTypeColumnsShowOnlyForRecordTypesWithThem() => Headless.Run(async () =>
     {
         using var errors = BindingErrors.Capture();
         using var game = Armory(out _, 32, 52);
@@ -73,18 +73,25 @@ public sealed class ViewBindingTests
         var records = project.Records!;
         var view = new RecordListView { DataContext = records };
         var window = new Window { Width = 1400, Height = 900, Content = view };
-        var slots = view.FindControl<DataGrid>("Records")!.Columns.Single(c => (string)c.Tag! == "Slots");
+        var columns = view.FindControl<DataGrid>("Records")!.Columns;
+        var slots = columns.Single(c => (string)c.Tag! == "Slots");
+        var type = columns.Single(c => (string)c.Tag! == "Type");
 
         window.Show();
-        await Ui.Until(() => Shows(window, "32, 52"), "the armor's slots on screen").ConfigureAwait(true);
+        await Ui.Until(() => Shows(window, "32, 52") && Shows(window, "Light armor"), "the armor's slots and type on screen").ConfigureAwait(true);
         slots.IsVisible.ShouldBeTrue();
+        type.IsVisible.ShouldBeTrue();
         var menu = (MenuFlyout)view.FindControl<DropDownButton>("SlotButton")!.Flyout!;
         menu.Items.Count.ShouldBe(records.SlotChoices.Count + records.SlotGroups.Count + 3);
         records.SlotChoices.Count.ShouldBe(32);
         records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
         slots.IsVisible.ShouldBeFalse();
+        type.IsVisible.ShouldBeTrue();
+        records.Kind = records.Kinds.Single(k => k.Name == "Book");
+        type.IsVisible.ShouldBeFalse();
         records.Kind = records.Kinds.Single(k => k.Name == "Armor");
         slots.IsVisible.ShouldBeTrue();
+        type.IsVisible.ShouldBeTrue();
         window.Close();
 
         errors.Logged.ShouldBeEmpty();

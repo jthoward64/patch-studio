@@ -27,6 +27,9 @@ internal sealed class RecordRowViewModel(RecordSummary record, IReadOnlyDictiona
 
     public string Origin { get; } = record.Origin.FileName;
 
+    /// <summary>An armor's or weapon's type, such as heavy armor or a bow.</summary>
+    public string? Type => record.Type;
+
     /// <summary>What the project changes on it, such as the Traits applied.</summary>
     public string? Changes
     {

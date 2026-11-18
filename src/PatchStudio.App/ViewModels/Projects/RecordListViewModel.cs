@@ -104,8 +104,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(ShowsOutfits));
             this.RaisePropertyChanged(nameof(ShowsSlots));
+            this.RaisePropertyChanged(nameof(ShowsTypes));
         }
     }
+
+    /// <summary>Whether the type's records have a type of their own, such as heavy armor or a bow.</summary>
+    public bool ShowsTypes => Kind?.Typed ?? false;
 
     /// <summary>Whether the type's records carry biped slots.</summary>
     public bool ShowsSlots => Kind?.Slotted ?? false;

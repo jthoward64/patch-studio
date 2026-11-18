@@ -92,7 +92,7 @@ internal sealed partial class RecordListView : UserControl
 
     private void ListChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(RecordListViewModel.ShowsSlots))
+        if (e.PropertyName is nameof(RecordListViewModel.ShowsSlots) or nameof(RecordListViewModel.ShowsTypes))
         {
             ShowColumns();
         }
@@ -115,7 +115,12 @@ internal sealed partial class RecordListView : UserControl
     }
 
     // whether the column has anything to show for the type listed
-    private bool Applies(DataGridColumn column) => Id(column) != "Slots" || (_list?.ShowsSlots ?? false);
+    private bool Applies(DataGridColumn column) => Id(column) switch
+    {
+        "Slots" => _list?.ShowsSlots ?? false,
+        "Type" => _list?.ShowsTypes ?? false,
+        _ => true,
+    };
 
     // the last visible column stays, so the headers holding this menu never all go
     private void FillColumnMenu(MenuFlyout menu)

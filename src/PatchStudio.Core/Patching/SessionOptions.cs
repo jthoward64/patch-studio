@@ -6,8 +6,9 @@ namespace PatchStudio.Core.Patching;
 /// <summary>How a project is opened, fixed for as long as it stays open.</summary>
 /// <param name="Coverage">Whether patchers may measure what armor covers from its meshes.</param>
 /// <param name="QuietPatchers">IDs of the patchers whose Recipes suggest nothing; still replayed where the project applied them.</param>
-public sealed record SessionOptions(bool Coverage, IReadOnlySet<string> QuietPatchers)
+/// <param name="OffersMissing">Whether patchers offer Traits for mods the load order lacks, where they can.</param>
+public sealed record SessionOptions(bool Coverage, IReadOnlySet<string> QuietPatchers, bool OffersMissing = false)
 {
-    /// <summary>No coverage and every patcher suggesting, as the settings start out.</summary>
+    /// <summary>No coverage, every patcher suggesting and no missing mods' Traits, as the settings start out.</summary>
     public static SessionOptions Default { get; } = new(false, new HashSet<string>());
 }

@@ -26,7 +26,7 @@ public sealed class CoreSettingsTests
     }
 
     [Fact]
-    public void KeepsQuietPatchersAndCoverageAndDefaultsToSuggestingWithoutCoverage()
+    public void KeepsQuietPatchersCoverageAndMissingModsAndDefaultsToSuggestingWithoutEither()
     {
         using var tree = new TempTree();
         var path = tree.Path("settings.xml");
@@ -34,19 +34,23 @@ public sealed class CoreSettingsTests
         var settings = CoreSettings.Load(path);
         settings.QuietPatchers.ShouldBeEmpty();
         settings.Coverage.ShouldBeFalse();
+        settings.OffersMissing.ShouldBeFalse();
         settings.QuietPatchers.Add("okt");
         settings.DisabledPatchers.Add("kid");
-        settings.Coverage = true;
+        (settings.Coverage, settings.OffersMissing) = (true, true);
         settings.Save();
 
         var loaded = CoreSettings.Load(path);
         loaded.QuietPatchers.ShouldBe(["okt"]);
         loaded.DisabledPatchers.ShouldBe(["kid"]);
         loaded.Coverage.ShouldBeTrue();
+        loaded.OffersMissing.ShouldBeTrue();
+        loaded.SessionOptions().OffersMissing.ShouldBeTrue();
 
-        loaded.Coverage = false;
+        (loaded.Coverage, loaded.OffersMissing) = (false, false);
         loaded.Save();
         CoreSettings.Load(path).Coverage.ShouldBeFalse();
+        CoreSettings.Load(path).OffersMissing.ShouldBeFalse();
     }
 
     [Fact]

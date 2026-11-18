@@ -20,6 +20,8 @@ SPDX-License-Identifier: GPL-3.0-only
     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
       <CheckBox IsChecked="{Binding Coverage}" Content="{x:Static res:Strings.PatchersCoverage}" />
       <TextBlock Text="{x:Static res:Strings.PatchersCoverageHint}" Opacity="0.6" FontSize="11" TextWrapping="Wrap" />
+      <CheckBox IsChecked="{Binding OffersMissing}" Content="{x:Static res:Strings.PatchersOffersMissing}" Margin="0,8,0,0" />
+      <TextBlock Text="{x:Static res:Strings.PatchersOffersMissingHint}" Opacity="0.6" FontSize="11" TextWrapping="Wrap" />
     </StackPanel>
     <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.PatchersHint}" Opacity="0.65" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
     <Border Classes="card" Padding="8">

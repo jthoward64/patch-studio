@@ -28,6 +28,8 @@ internal sealed class ExportOverlay(IModlistContext modlist, string folder, IEnu
 
     public Contract.Coverage.ICoverage? Coverage => modlist.Coverage;
 
+    public bool OffersMissing => modlist.OffersMissing;
+
     public bool IsActive(ModKey plugin) => modlist.IsActive(plugin);
 
     public ModKey? ActivePlugin(string fileName) => modlist.ActivePlugin(fileName);

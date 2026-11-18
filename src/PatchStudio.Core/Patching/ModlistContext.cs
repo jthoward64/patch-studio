@@ -42,12 +42,14 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="linkValues">The forms a link holds across the load order's records of a type.</param>
     /// <param name="placement">Where a placed reference is; null to find none.</param>
     /// <param name="formsOf">The load order's winning records of a type.</param>
+    /// <param name="offersMissing">Whether patchers offer Traits for mods the load order lacks.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
         EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, FormKey?>? findForm = null,
         Func<FormKey, string, IRecordContext?>? record = null, Func<string, RecordLink, IReadOnlySet<FormKey>?>? linkValues = null,
-        Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null)
+        Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null, bool offersMissing = false)
     {
+        OffersMissing = offersMissing;
         _formsOf = formsOf;
         _findForm = findForm;
         _record = record;
@@ -79,6 +81,8 @@ public sealed class ModlistContext : IModlistContext
     public GameRelease Release => Data.Source.Release;
 
     public ICoverage? Coverage => _coverage.Value;
+
+    public bool OffersMissing { get; }
 
     public IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => _keywordsUsedOn?.Invoke(recordType);
 

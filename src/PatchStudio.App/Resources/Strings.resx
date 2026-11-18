@@ -816,6 +816,12 @@
   <data name="PatchersCoverage" xml:space="preserve">
     <value>Coverage checks</value>
   </data>
+  <data name="PatchersOffersMissing" xml:space="preserve">
+    <value>Traits for mods that aren't installed</value>
+  </data>
+  <data name="PatchersOffersMissingHint" xml:space="preserve">
+    <value>Where a patcher knows a mod's keywords without it, offers them anyway, so a patch can serve that mod too. They do nothing in game until the mod is installed.</value>
+  </data>
   <data name="PatchersCoverageHint" xml:space="preserve">
     <value>Measures what armor covers from its meshes. Needs 5-10 GB of RAM and some video memory on large modlists.</value>
   </data>

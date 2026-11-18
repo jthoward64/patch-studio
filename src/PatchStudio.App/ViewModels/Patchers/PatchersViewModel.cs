@@ -22,9 +22,9 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
         Patchers = [.. loaded.Loaded.OrderBy(p => p.Patcher.Manifest.Name, StringComparer.CurrentCulture)
             .Select(p => new PatcherRowViewModel(p, !settings.DisabledPatchers.Contains(p.Patcher.Manifest.Id), !settings.QuietPatchers.Contains(p.Patcher.Manifest.Id)))];
         Failures = [.. loaded.Failed.Select(f => $"{Path.GetFileName(f.Directory)}: {f.Error.Message}")];
-        Coverage = settings.Coverage;
+        (Coverage, OffersMissing) = (settings.Coverage, settings.OffersMissing);
         Patchers.Select(r => r.WhenAnyValue(x => x.Enabled, x => x.Suggests).Select(_ => Unit.Default))
-            .Append(this.WhenAnyValue(x => x.Coverage).Select(_ => Unit.Default))
+            .Append(this.WhenAnyValue(x => x.Coverage, x => x.OffersMissing).Select(_ => Unit.Default))
             .Merge()
             .Subscribe(_ =>
             {
@@ -48,11 +48,19 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether every patcher is on and suggesting without coverage, as they are until changed.</summary>
-    public bool IsDefault => Patchers.All(r => r.Enabled && r.Suggests) && !Coverage;
+    /// <summary>Whether patchers offer Traits for mods the load order lacks, where they can.</summary>
+    public bool OffersMissing
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Whether every patcher is on and suggesting, without coverage or missing mods' Traits, as they are until changed.</summary>
+    public bool IsDefault => Patchers.All(r => r.Enabled && r.Suggests) && !Coverage && !OffersMissing;
 
     public bool IsDirty =>
         Coverage != _settings.Coverage
+        || OffersMissing != _settings.OffersMissing
         || Patchers.Any(r => r.Enabled == _settings.DisabledPatchers.Contains(r.Id) || r.Suggests == _settings.QuietPatchers.Contains(r.Id));
 
     public string? Apply()
@@ -62,7 +70,7 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
             _ = row.Enabled ? _settings.DisabledPatchers.Remove(row.Id) : _settings.DisabledPatchers.Add(row.Id);
             _ = row.Suggests ? _settings.QuietPatchers.Remove(row.Id) : _settings.QuietPatchers.Add(row.Id);
         }
-        _settings.Coverage = Coverage;
+        (_settings.Coverage, _settings.OffersMissing) = (Coverage, OffersMissing);
         _settings.Save();
         this.RaisePropertyChanged(nameof(IsDirty));
         return null;
@@ -75,6 +83,6 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
             row.Enabled = true;
             row.Suggests = true;
         }
-        Coverage = false;
+        (Coverage, OffersMissing) = (false, false);
     }
 }

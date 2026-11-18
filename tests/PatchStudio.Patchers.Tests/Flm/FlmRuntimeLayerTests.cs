@@ -39,11 +39,12 @@ public sealed class FlmRuntimeLayerTests
             FormList = PS_Target|SteelArmor|#NeedsDawnguard
             Alias = Targets|PS_Target,PS_Other
             Filter = needsdawnguard|+DAWNGUARD.esm
+            FormList = 0x{other.FormKey.ID:X}|SteelArmor
             """;
         var layer = BuiltPatchers.Open("flm", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         Added(layer, modlist, target).ShouldBe([iron.FormKey, copiedA.FormKey, copiedB.FormKey, gloves.FormKey, byId.FormKey, vampire.FormKey, steel.FormKey]);
-        Added(layer, modlist, other).ShouldBe([vampire.FormKey]);
+        Added(layer, modlist, other).ShouldBe([vampire.FormKey, steel.FormKey]);
         layer.Expand(modlist.Context(target)).Select(e => e.Source.Line).ShouldBe([1, 1, 1, 1, 1, 3, 5]);
         layer.Problems.ShouldBeEmpty();
     }
@@ -109,7 +110,7 @@ public sealed class FlmRuntimeLayerTests
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
         modlist.Files["A_FLM.ini"] = """
             Collection = OCF_Armor|Armor|SomeKeyword
-            FormList = PS_List|Kept, #OCF_Armor, 0x00012345
+            FormList = PS_List|Kept, #OCF_Armor, 0x05012345
             FormList = PS_List|zz~Skyrim.esm, Kept
             ModEvent = Ready|PS_List|Kept
             FormList = PS_List|Kept|+Missing.esp&+Other.esp
@@ -118,7 +119,7 @@ public sealed class FlmRuntimeLayerTests
 
         layer.Problems.Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
-            "a form by runtime form ID, which depends on load order indexes, carried as written and not simulated",
+            "a form by a runtime form ID past the game's own masters, which depends on the load order, carried as written and not simulated",
             "a collection's forms, not worked out yet, carried as written and not simulated",
             "an ID FLM cannot read, which throws out of FLM, and what the game does then is unknown, so the line is left out",
             "additions made only when another mod sends the mod event, carried as written and not simulated",

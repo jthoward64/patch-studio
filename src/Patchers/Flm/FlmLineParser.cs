@@ -91,17 +91,17 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
             return null;
         }
         var where = entry.Source.ToString();
-        if (lists.OfType<FlmReference.RuntimeId>().Any())
+        if (lists.Any(Unresolvable))
         {
-            problems.Add("a form list or pair member by runtime form ID, which depends on load order indexes, left out", where);
+            problems.Add("a form list or pair member by a runtime form ID past the game's own masters, which depends on the load order, left out", where);
         }
         if (entry is FlmEntry.ModEvent)
         {
             problems.Add("additions made only when another mod sends the mod event, carried as written and not simulated", where);
         }
-        if (items.OfType<FlmItem.Form>().Any(i => i.Reference is FlmReference.RuntimeId))
+        if (items.OfType<FlmItem.Form>().Any(i => Unresolvable(i.Reference)))
         {
-            problems.Add("a form by runtime form ID, which depends on load order indexes, carried as written and not simulated", where);
+            problems.Add("a form by a runtime form ID past the game's own masters, which depends on the load order, carried as written and not simulated", where);
         }
         if (items.OfType<FlmItem.Named>().Any(i => collections.Contains(i.Name)))
         {
@@ -109,6 +109,8 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
         }
         return entry;
     }
+
+    private bool Unresolvable(FlmReference reference) => reference is FlmReference.RuntimeId runtime && FormRefs.Runtime(runtime.Id, modlist) is null;
 
     private static IReadOnlyList<FlmItem> ItemsOf(FlmEntry entry) => entry switch
     {

@@ -99,7 +99,7 @@ internal sealed class FlmRules(FlmConfig config, IModlistContext modlist)
     [
         .. items.SelectMany(item => item switch
         {
-            FlmItem.Form { Reference: FlmReference.RuntimeId runtime } => [new FrameworkAction(Framework, "RuntimeId", runtime.Text)],
+            FlmItem.Form { Reference: FlmReference.RuntimeId runtime } when runtime.Resolve(modlist) is null => [new FrameworkAction(Framework, "RuntimeId", runtime.Text)],
             FlmItem.Form form => form.Reference.Resolve(modlist) is { } found ? [new AddToFormList(found)] : [],
             FlmItem.ListCopy copy => List(copy.List) is { } list ? Contents(list).Select(f => (Change)new AddToFormList(f)) : [],
             FlmItem.Named named => _groups.GetValueOrDefault(named.Name, []).Concat(Collection(named.Name)),

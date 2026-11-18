@@ -44,5 +44,14 @@ public static class FormRefs
             ? new FormKey(key, id)
             : null;
 
+    /// <summary>A runtime form ID's form when its load order index is one of the game's own masters, which load first in a fixed order.</summary>
+    /// <returns>Null for an index past them, which depends on the load order.</returns>
+    public static FormKey? Runtime(uint formId, IModlistContext modlist)
+    {
+        var masters = Implicits.Get(modlist.Release).Listings.ToHashSet();
+        var index = (int)(formId >> 24);
+        return index < modlist.LoadOrder.TakeWhile(masters.Contains).Count() ? new FormKey(modlist.LoadOrder[index], formId & 0xFFFFFFu) : null;
+    }
+
     private static string Hex(FormKey form) => form.ID.ToString("X", CultureInfo.InvariantCulture);
 }

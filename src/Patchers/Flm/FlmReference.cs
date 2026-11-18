@@ -13,8 +13,8 @@ internal abstract record FlmReference
     /// <summary><c>ID~Plugin</c>, the ID local to the plugin.</summary>
     public sealed record Local(string Plugin, uint Id) : FlmReference;
 
-    /// <summary>Text holding <c>0x</c> and no <c>~</c>: a runtime form ID, which depends on load order indexes.</summary>
-    public sealed record RuntimeId(string Text) : FlmReference;
+    /// <summary>Text holding <c>0x</c> and no <c>~</c>: a runtime form ID, its top byte a load order index.</summary>
+    public sealed record RuntimeId(string Text, uint Id) : FlmReference;
 
     /// <summary>Anything else: an editor ID.</summary>
     public sealed record EditorId(string Text) : FlmReference;
@@ -34,17 +34,18 @@ internal abstract record FlmReference
         }
         if (text.Contains("0x", StringComparison.Ordinal))
         {
-            return CNumbers.Stoul(text, 16).Value is null ? new Throws(text) : new RuntimeId(text);
+            return CNumbers.Stoul(text, 16).Value is { } id ? new RuntimeId(text, (uint)id) : new Throws(text);
         }
         return new EditorId(text);
     }
 
-    /// <summary>The form; null for none, and for a runtime ID or an unreadable one.</summary>
+    /// <summary>The form; null for none, for an unreadable ID, and for a runtime ID past the game's own masters.</summary>
     /// <remarks>An editor ID finds any winning record that has it; which ones the game's lookup finds is not known from FLM's source.</remarks>
     public FormKey? Resolve(IModlistContext modlist) => this switch
     {
         Local local => FormRefs.Local(local.Plugin, local.Id, modlist),
         EditorId editorId => modlist.FindForm(editorId.Text),
+        RuntimeId runtime => FormRefs.Runtime(runtime.Id, modlist),
         _ => null,
     };
 }

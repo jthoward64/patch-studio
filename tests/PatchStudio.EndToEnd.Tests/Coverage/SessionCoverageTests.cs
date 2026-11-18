@@ -29,6 +29,8 @@ public sealed class SessionCoverageTests
         var kept = new SessionCoverage(session);
         // every cast outgrows a generation, so each is let go two casts later
         var tight = new SessionCoverage(session, generation: 1);
+        // one body a generation, so bodies are let go and built again too
+        var fewBodies = new SessionCoverage(session, generation: 1, bodies: 1);
         var armors = worn.Select(a => ListedRecord.Of(session, a.FormKey)).ToList();
 
         foreach (var region in new[] { BodyRegion.Chest, BodyRegion.Belly })
@@ -36,6 +38,7 @@ public sealed class SessionCoverageTests
             foreach (var armor in armors)
             {
                 Covered.Share(tight, armor, region).ShouldBe(Covered.Share(kept, armor, region));
+                Covered.Share(fewBodies, armor, region).ShouldBe(Covered.Share(kept, armor, region));
             }
         }
         foreach (var armor in armors)

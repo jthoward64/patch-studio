@@ -136,6 +136,40 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
 
     public bool HasAttachParentSlots(IMajorRecordGetter record) => false;
 
+    public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) => record is INpcGetter;
+
+    public void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed)
+    {
+        if (record is not INpc npc)
+        {
+            throw new ArgumentException($"{record.GetType().Name} has no {list}", nameof(record));
+        }
+        switch (list)
+        {
+            case Contract.RecordList.Factions:
+                npc.Factions.RemoveAll(f => removed.Contains(f.Faction.FormKey));
+                npc.Factions.AddRange(added.Select(a => new RankPlacement { Faction = new FormLink<IFactionGetter>(a.Form), Rank = (sbyte)Math.Clamp((int)a.Rank, 0, sbyte.MaxValue) }));
+                break;
+            case Contract.RecordList.Spells:
+                npc.ActorEffect ??= [];
+                npc.ActorEffect.RemoveAll(s => removed.Contains(s.FormKey));
+                npc.ActorEffect.AddRange(added.Select(a => new FormLink<ISpellRecordGetter>(a.Form)));
+                break;
+            case Contract.RecordList.Perks:
+                npc.Perks ??= [];
+                npc.Perks.RemoveAll(p => removed.Contains(p.Perk.FormKey));
+                // a perk without a rank is taken at rank 1, as the game and SPID give it
+                npc.Perks.AddRange(added.Select(a => new PerkPlacement { Perk = new FormLink<IPerkGetter>(a.Form), Rank = (byte)Math.Clamp((int)a.Rank, 1, byte.MaxValue) }));
+                break;
+            case Contract.RecordList.Packages:
+                npc.Packages.RemoveAll(p => removed.Contains(p.FormKey));
+                npc.Packages.AddRange(added.Select(a => new FormLink<IPackageGetter>(a.Form)));
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(list), list, null);
+        }
+    }
+
     public void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed) =>
         throw new ArgumentException($"{record.GetType().Name} has no attach parent slots", nameof(record));
 

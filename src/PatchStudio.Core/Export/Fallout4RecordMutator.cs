@@ -122,6 +122,11 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         cell.Flags = on ? cell.Flags | bit : cell.Flags & ~bit;
     }
 
+    public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) => false;
+
+    public void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed) =>
+        throw new ArgumentException($"{record.GetType().Name} has no {list}", nameof(record));
+
     public bool HasAttachParentSlots(IMajorRecordGetter record) => record is IWeaponGetter or IArmorGetter or IAObjectModificationGetter;
 
     public void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed)

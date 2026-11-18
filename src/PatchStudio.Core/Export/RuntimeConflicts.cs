@@ -88,6 +88,8 @@ public static class RuntimeConflicts
             SetRecordFlag set => new FlagAspect(set.Flag),
             AddAttachParentSlot add => new AttachParentSlotAspect(add.Slot),
             RemoveAttachParentSlot remove => new AttachParentSlotAspect(remove.Slot),
+            AddEntry add => new EntryAspect(add.List, add.Form),
+            RemoveEntry remove => new EntryAspect(remove.List, remove.Form),
             AddBipedSlot add => new SlotAspect(add.Slot),
             RemoveBipedSlot remove => new SlotAspect(remove.Slot),
             _ => null,
@@ -159,6 +161,15 @@ public static class RuntimeConflicts
         public override bool Touches(Edit edit) => edit.Change is SetRecordFlag set && set.Flag == Flag;
 
         public override string Describe(IModlistContext modlist) => Flag.ToString();
+    }
+
+    private sealed record EntryAspect(RecordList List, FormKey Form) : Aspect
+    {
+        public override object? In(EffectiveRecord record) => record.Entries.TryGetValue(List, out var entries) ? entries.Contains(Form) : null;
+
+        public override bool Touches(Edit edit) => edit.Change is AddEntry add ? add.List == List && add.Form == Form : edit.Change is RemoveEntry remove && remove.List == List && remove.Form == Form;
+
+        public override string Describe(IModlistContext modlist) => $"{List} {Form}";
     }
 
     private sealed record AttachParentSlotAspect(FormKey Slot) : Aspect

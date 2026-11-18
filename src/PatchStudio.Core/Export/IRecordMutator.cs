@@ -24,6 +24,12 @@ internal interface IRecordMutator
 
     bool HasAttachParentSlots(IMajorRecordGetter record);
 
+    /// <summary>Whether the record has the list, such as an NPC's factions.</summary>
+    bool HasEntries(IMajorRecordGetter record, Contract.RecordList list);
+
+    /// <summary>Puts forms in a list of the record, with the ranks given where the list has ranks, and takes others out.</summary>
+    void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed);
+
     /// <summary>Adds slots after the record's own, in order, and takes others off.</summary>
     void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed);
 

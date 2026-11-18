@@ -17,6 +17,7 @@ internal enum RecordPart
     Flag,
     BipedSlots,
     AttachParentSlots,
+    Entries,
 }
 
 /// <summary>A record's keywords, name, fields and slots as changes leave them, changed in place one change at a time.</summary>
@@ -39,6 +40,21 @@ internal sealed class RecordEdits(IRecordContext record)
     public HashSet<int>? BipedSlots { get; } = record.BipedSlots?.ToHashSet();
 
     public HashSet<FormKey>? AttachParentSlots { get; } = record.AttachParentSlots?.ToHashSet();
+
+    /// <summary>The lists changes touched, as they leave them.</summary>
+    public Dictionary<RecordList, HashSet<FormKey>> Entries { get; } = [];
+
+    public IReadOnlySet<FormKey>? EntriesOf(RecordList list) => Entries.TryGetValue(list, out var entries) ? entries : record.Entries(list);
+
+    // the list as changes leave it, copied from the record when first touched; null for a record without it
+    private HashSet<FormKey>? Touched(RecordList list)
+    {
+        if (!Entries.TryGetValue(list, out var entries) && record.Entries(list) is { } before)
+        {
+            Entries[list] = entries = [.. before];
+        }
+        return entries;
+    }
 
     private string? BaseName { get; set; } = record.Name;
 
@@ -103,6 +119,10 @@ internal sealed class RecordEdits(IRecordContext record)
                 return AttachParentSlots?.Add(add.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None;
             case RemoveAttachParentSlot remove:
                 return AttachParentSlots?.Remove(remove.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None;
+            case AddEntry add:
+                return Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None;
+            case RemoveEntry remove:
+                return Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None;
             case DistributeItem or AddToFormList or FrameworkAction:
                 return RecordPart.None;
             default:
@@ -111,5 +131,5 @@ internal sealed class RecordEdits(IRecordContext record)
     }
 
     public EffectiveRecord ToRecord() =>
-        new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet()) { Links = new Dictionary<RecordLink, FormKey?>(Links), Flags = new Dictionary<RecordFlagKind, bool>(Flags), AttachParentSlots = AttachParentSlots?.ToHashSet() };
+        new(Keywords.ToHashSet(), Name, new Dictionary<RecordField, double>(Fields), BipedSlots?.ToHashSet()) { Links = new Dictionary<RecordLink, FormKey?>(Links), Flags = new Dictionary<RecordFlagKind, bool>(Flags), AttachParentSlots = AttachParentSlots?.ToHashSet(), Entries = Entries.ToDictionary(e => e.Key, IReadOnlySet<FormKey> (e) => e.Value.ToHashSet()) };
 }

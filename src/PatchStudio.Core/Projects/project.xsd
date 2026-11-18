@@ -272,6 +272,19 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="pairItem" type="p:Form"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="addEntry">
+        <xs:complexType>
+          <xs:attribute name="list" type="xs:string" use="required"/>
+          <xs:attribute name="form" type="p:Form" use="required"/>
+          <xs:attribute name="rank" type="xs:short" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeEntry">
+        <xs:complexType>
+          <xs:attribute name="list" type="xs:string" use="required"/>
+          <xs:attribute name="form" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="frameworkAction" type="p:FrameworkEntry"/>
     </xs:choice>
   </xs:group>

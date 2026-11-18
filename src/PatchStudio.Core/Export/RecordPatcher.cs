@@ -23,6 +23,8 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         SetLink set => mutator.CanSetLink(target.Record, set.Link),
         SetRecordFlag set => mutator.CanSetFlag(target.Record, set.Flag),
         AddAttachParentSlot or RemoveAttachParentSlot => mutator.HasAttachParentSlots(target.Record),
+        AddEntry add => mutator.HasEntries(target.Record, add.List),
+        RemoveEntry remove => mutator.HasEntries(target.Record, remove.List),
         DistributeItem => mutator.CanDistributeTo(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
@@ -95,6 +97,18 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         foreach (var (flag, on) in effective.Flags)
         {
             mutator.SetFlag(record, flag, on);
+        }
+        foreach (var (list, wanted) in effective.Entries)
+        {
+            var before = target.Entries(list) ?? System.Collections.Frozen.FrozenSet<Mutagen.Bethesda.Plugins.FormKey>.Empty;
+            // an addition keeps the rank its last Edit gave it
+            var ranks = edits.Select(e => e.Change).OfType<AddEntry>().Where(a => a.List == list).GroupBy(a => a.Form).ToDictionary(g => g.Key, g => g.Last().Rank);
+            List<(Mutagen.Bethesda.Plugins.FormKey, short)> added = [.. wanted.Except(before).Select(f => (f, ranks.GetValueOrDefault(f)))];
+            List<Mutagen.Bethesda.Plugins.FormKey> removed = [.. before.Except(wanted)];
+            if (added.Count > 0 || removed.Count > 0)
+            {
+                mutator.ChangeEntries(record, list, added, removed);
+            }
         }
         if (effective.AttachParentSlots is { } wantedSlots && target.AttachParentSlots is { } slotsBefore && !wantedSlots.SetEquals(slotsBefore))
         {

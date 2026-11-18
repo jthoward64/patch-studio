@@ -75,6 +75,38 @@ public sealed class NpcRecordTests
         written.Race.FormKey.ShouldBe(npc.Race);
     }
 
+    [Fact]
+    public void ExportsFactionsSpellsPerksAndPackagesAddedAndRemovedThroughRules()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var npc = Npc(master);
+        var guild = master.Factions.AddNew("ThievesGuild");
+        var frost = master.Spells.AddNew("Frostbite");
+        var light = master.Perks.AddNew("LightFoot");
+        var patrol = master.Packages.AddNew("Patrol");
+        var session = Open(tree, master);
+        Contexts(session);
+
+        session.Do(
+        [
+            new AddRule(new Edit(npc.Npc.FormKey, new AddEntry(RecordList.Factions, guild.FormKey, 2))),
+            new AddRule(new Edit(npc.Npc.FormKey, new RemoveEntry(RecordList.Factions, npc.Faction))),
+            new AddRule(new Edit(npc.Npc.FormKey, new AddEntry(RecordList.Spells, frost.FormKey))),
+            new AddRule(new Edit(npc.Npc.FormKey, new AddEntry(RecordList.Perks, light.FormKey))),
+            new AddRule(new Edit(npc.Npc.FormKey, new AddEntry(RecordList.Packages, patrol.FormKey))),
+        ]).Problems.ShouldBeEmpty();
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+
+        result.Problems.ShouldBeEmpty();
+        using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
+        var written = patch.Npcs.ShouldHaveSingleItem();
+        written.Factions.Select(f => (f.Faction.FormKey, f.Rank)).ShouldBe([(guild.FormKey, (sbyte)2)]);
+        written.ActorEffect!.Select(e => e.FormKey).ShouldBe([npc.Spell, frost.FormKey]);
+        written.Perks!.Select(p => (p.Perk.FormKey, p.Rank)).ShouldBe([(npc.Perk, (byte)1), (light.FormKey, (byte)1)]);
+        written.Packages.Select(p => p.FormKey).ShouldBe([npc.Package, patrol.FormKey]);
+    }
+
     private static (Npc Npc, FormKey Race, FormKey Class, FormKey Outfit, FormKey Skin, FormKey Faction, FormKey Spell, FormKey Perk, FormKey Package) Npc(SkyrimMod master)
     {
         var race = master.Races.AddNew("NordRace");

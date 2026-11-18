@@ -33,6 +33,8 @@ internal static class ChangeXml
         AddAttachParentSlot c => Element("addAttachParentSlot", ("slot", c.Slot.ToString())),
         RemoveAttachParentSlot c => Element("removeAttachParentSlot", ("slot", c.Slot.ToString())),
         SetRecordFlag c => Element("setFlag", ("flag", c.Flag.ToString()), ("on", c.On ? "true" : "false")),
+        AddEntry c => Element("addEntry", ("list", c.List.ToString()), ("form", c.Form.ToString()), ("rank", c.Rank.ToString(CultureInfo.InvariantCulture))),
+        RemoveEntry c => Element("removeEntry", ("list", c.List.ToString()), ("form", c.Form.ToString())),
         FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
     };
 
@@ -65,6 +67,9 @@ internal static class ChangeXml
         "addAttachParentSlot" when Form(e, "slot") is { } slot => new AddAttachParentSlot(slot),
         "removeAttachParentSlot" when Form(e, "slot") is { } slot => new RemoveAttachParentSlot(slot),
         "setFlag" when Enum.TryParse<RecordFlagKind>(Text(e, "flag"), out var flag) && bool.TryParse(Text(e, "on"), out var on) => new SetRecordFlag(flag, on),
+        "addEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form
+            && short.TryParse(Text(e, "rank"), CultureInfo.InvariantCulture, out var rank) => new AddEntry(list, form, rank),
+        "removeEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form => new RemoveEntry(list, form),
         "frameworkAction" when Text(e, "framework") is { } framework && Text(e, "key") is { } key && Text(e, "value") is { } value =>
             new FrameworkAction(framework, key, value),
         _ => null,

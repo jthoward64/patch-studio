@@ -35,6 +35,10 @@ public static class Collisions
             .GroupBy(e => (e.Edit.Target, e.Edit.Change is AddAttachParentSlot add ? add.Slot : ((RemoveAttachParentSlot)e.Edit.Change).Slot))
             .Where(g => g.Any(e => e.Edit.Change is AddAttachParentSlot) && g.Any(e => e.Edit.Change is RemoveAttachParentSlot))
             .Select(g => new Collision([.. g], "attach parent slot added and removed"));
-        return [.. keyword, .. slots, .. names, .. fields, .. links, .. flags, .. attachSlots];
+        var entries = list.Where(e => e.Edit.Change is AddEntry or RemoveEntry)
+            .GroupBy(e => e.Edit.Change is AddEntry add ? (e.Edit.Target, add.List, add.Form) : (e.Edit.Target, ((RemoveEntry)e.Edit.Change).List, ((RemoveEntry)e.Edit.Change).Form))
+            .Where(g => g.Any(e => e.Edit.Change is AddEntry) && g.Any(e => e.Edit.Change is RemoveEntry))
+            .Select(g => new Collision([.. g], "list entry added and removed"));
+        return [.. keyword, .. slots, .. names, .. fields, .. links, .. flags, .. attachSlots, .. entries];
     }
 }

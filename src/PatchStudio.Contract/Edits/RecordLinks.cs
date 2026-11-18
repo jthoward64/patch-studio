@@ -26,8 +26,7 @@ public static class RecordLinks
         RecordLink.DefaultOutfit or RecordLink.SleepOutfit => "Outfit",
         RecordLink.VoiceType => "VoiceType",
         RecordLink.Skin => "Armor",
-        // a leveled NPC can be a template too, which one type cannot say
-        RecordLink.Template => "Npc",
+        RecordLink.Template => null,
         _ => throw new ArgumentOutOfRangeException(nameof(link), link, null),
     };
 }

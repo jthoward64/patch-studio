@@ -18,6 +18,9 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     private readonly Dictionary<RecordLink, RuleSource> _links = [];
     private readonly Dictionary<RecordFlagKind, RuleSource> _flags = [];
     private readonly Dictionary<FormKey, RuleSource> _attachSlots = [];
+
+    // the last change to each list entry, with the rank an addition gave it
+    private readonly Dictionary<(RecordList List, FormKey Form), (short Rank, RuleSource Source)> _entries = [];
     private readonly Dictionary<int, RuleSource> _slots = [];
     private readonly List<RuntimeEdit> _listed = [];
     private RuleSource? _name;
@@ -68,6 +71,12 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                     break;
                 case SetRecordFlag set:
                     _flags[set.Flag] = source;
+                    break;
+                case AddEntry add:
+                    _entries[(add.List, add.Form)] = (add.Rank, source);
+                    break;
+                case RemoveEntry remove:
+                    _entries[(remove.List, remove.Form)] = (0, source);
                     break;
                 case AddAttachParentSlot add:
                     _attachSlots[add.Slot] = source;
@@ -120,6 +129,22 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         foreach (var (flag, on) in Current.ChangedFlags.Where(f => f.Value != record.Flag(f.Key)))
         {
             yield return Make(new SetRecordFlag(flag, on), _flags[flag]);
+        }
+        foreach (var list in _entries.Keys.Select(k => k.List).Distinct())
+        {
+            if (Current.Entries(list) is not { } entries || record.Entries(list) is not { } entriesBefore)
+            {
+                continue;
+            }
+            foreach (var form in entries.Except(entriesBefore))
+            {
+                var (rank, source) = _entries[(list, form)];
+                yield return Make(new AddEntry(list, form, rank), source);
+            }
+            foreach (var form in entriesBefore.Except(entries))
+            {
+                yield return Make(new RemoveEntry(list, form), _entries[(list, form)].Source);
+            }
         }
         if (Current.AttachParentSlots is { } attachSlots && record.AttachParentSlots is { } attachSlotsBefore)
         {

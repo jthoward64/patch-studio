@@ -38,6 +38,8 @@ public static class ProjectRecords
         AddToFormList item => [item.Item],
         SetLink { Value: { } value } => [value],
         AddAttachParentSlot slot => [slot.Slot],
+        AddEntry entry => [entry.Form],
+        RemoveEntry entry => [entry.Form],
         RemoveAttachParentSlot slot => [slot.Slot],
         AddKeyword or RemoveKeyword or SetLink or SetRecordFlag or SetName or AddNameTag or SetField or AddToField or MultiplyField or AddBipedSlot or RemoveBipedSlot
             or FrameworkAction => [],

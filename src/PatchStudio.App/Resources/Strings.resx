@@ -393,6 +393,12 @@
   <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
     <value>Attach parent slots removed</value>
   </data>
+  <data name="ExportKindAddEntry" xml:space="preserve">
+    <value>Factions, spells, perks and packages added</value>
+  </data>
+  <data name="ExportKindRemoveEntry" xml:space="preserve">
+    <value>Factions, spells, perks and packages removed</value>
+  </data>
   <data name="ExportKindSetRecordFlag" xml:space="preserve">
     <value>Flags</value>
   </data>

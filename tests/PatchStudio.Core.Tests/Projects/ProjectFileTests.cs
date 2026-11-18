@@ -154,6 +154,8 @@ public sealed class ProjectFileTests
                 new DistributeItem(Boots, 1, 2),
                 new AddToFormList(Boots),
                 new AddToFormList(Boots, new FormListEntry(List, Heavy)),
+                new AddEntry(RecordList.Factions, Boots, 2),
+                new RemoveEntry(RecordList.Spells, Boots),
                 new FrameworkAction("robco", "fullName", "~Plate~"),
             ]);
         ProjectAction[] actions = [new AddRule(rule), new RemoveRule(rule)];

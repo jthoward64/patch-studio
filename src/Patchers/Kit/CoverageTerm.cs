@@ -9,7 +9,10 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="AtMost">The most value, in the measure's units.</param>
 public sealed record CoverageTerm(CoverageMeasure Measure, double AtLeast = 0, double AtMost = double.PositiveInfinity)
 {
-    /// <summary>Whether a value falls in the range; an unknown one never does.</summary>
+    /// <summary>Whether an unknown value holds; by default it never does.</summary>
+    public bool HoldsUnknown { get; init; }
+
+    /// <summary>Whether a value falls in the range.</summary>
     /// <param name="value">The measure's value.</param>
-    public bool Holds(double? value) => value is { } v && v >= AtLeast && v <= AtMost;
+    public bool Holds(double? value) => value is { } v ? v >= AtLeast && v <= AtMost : HoldsUnknown;
 }

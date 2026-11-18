@@ -25,6 +25,9 @@ internal static class CoverageRules
     private const double Tight = 0.6;
     private const double TightOverChest = 0.8;
 
+    // a heel this high is no longer flat
+    private const double HighHeel = 2;
+
     // see-through enough to read as sheer
     private const double Sheer = 0.3;
 
@@ -97,7 +100,7 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_stockingsLong", (_, leg) => KneeHigh(leg)),
         .. EitherLeg("sakr_kwd_stockingsTagSheer", (_, leg) => [.. KneeHigh(leg), SeeThrough($"{leg.Name} calf", leg.AroundCalf(0.5f), Sheer, 1)]),
         // by the shoe's shape and by what a heels framework records, each given beside the other so a mismatch shows
-        .. Heels("sakr_kwd_shoesHighHeels", (2, 7.9), (2, 7.9)),
+        .. Heels("sakr_kwd_shoesHighHeels", (HighHeel, 7.9), (HighHeel, 7.9)),
         .. Heels("sakr_kwd_shoesKillerHeels", (8, double.PositiveInfinity), (8, double.PositiveInfinity)),
     ];
 
@@ -125,18 +128,18 @@ internal static class CoverageRules
     private static CoverageTerm[] KneeHigh(Leg leg) =>
         [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6, Stocking), Open("inner thighs' top", InnerThighsTop, 0.3, Worn)];
 
-    // how high a heel is by its shape, and how far a framework raises the wearer
+    // how high a heel is by its shape, and how far a framework raises the wearer unless the shoe is measured flat
     private static IEnumerable<CoverageRule> Heels(string keyword, (double From, double To) lift, (double From, double To) raised)
     {
         var shape = HeelsByShape(lift.From, lift.To);
-        var framework = HeelsByFramework(raised.From, raised.To);
+        CoverageTerm[] framework = [HeelsByFramework(raised.From, raised.To), .. HeelsNotFlat(HighHeel)];
         return
             from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
             where Catalogued.Contains(Sexed(keyword, sex))
             from rule in new[]
             {
-                new CoverageRule(Sexed(keyword, sex), sex, shape, Reported: [framework]),
-                new CoverageRule(Sexed(keyword, sex), sex, [framework], Reported: shape),
+                new CoverageRule(Sexed(keyword, sex), sex, shape, Reported: framework[..1]),
+                new CoverageRule(Sexed(keyword, sex), sex, framework),
             }
             select rule;
     }

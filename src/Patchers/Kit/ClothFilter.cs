@@ -15,11 +15,14 @@ namespace PatchStudio.Patchers.Kit;
 /// </remarks>
 public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, double MinGap = double.NegativeInfinity, double MaxGap = double.PositiveInfinity)
 {
-    /// <summary>Whether only cloth met before the ray reaches the skin counts, as a sole is met from below and a trouser leg above the foot is not; where the ray crosses no skin, any.</summary>
+    /// <summary>Whether only cloth met before the ray reaches the skin, or clipping just into it, counts, as a sole is met from below and a trouser leg above the foot is not; where the ray crosses no skin, any.</summary>
     public bool BeforeSkin { get; init; }
 
     /// <summary>Whether only cloth that swings free of the body counts, or with a gap asked for, cloth that swings or stands in it.</summary>
     public bool Swinging { get; init; }
+
+    // soles clip into the foot by fractions of a unit
+    private const float Clipping = 0.5f;
 
     /// <summary>Opaque cloth at any distance.</summary>
     public static ClothFilter Opaque { get; } = new();
@@ -28,7 +31,7 @@ public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, dou
     /// <param name="hit">The ray's hit.</param>
     public bool Counts(RayHit hit)
     {
-        if (Met(hit) is not { } distance || (BeforeSkin && hit.Skin is { } reached && distance > reached))
+        if (Met(hit) is not { } distance || (BeforeSkin && hit.Skin is { } reached && distance > reached + Clipping))
         {
             return false;
         }

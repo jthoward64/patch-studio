@@ -15,7 +15,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_shoesHighHeels" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -58,6 +58,22 @@ public sealed class SakrCoverageRulesTests
     [Fact]
     public void ATopStandingOffTheChestIsNotTightThoughItHugsTheBreasts() =>
         Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, [ChestBack] = 1, Gaps = { [Breasts] = 0.5f, [Chest] = 1.2f } }).ShouldNotContain("sakr:sakr_kwd_topTagTight");
+
+    [Fact]
+    public void AFrameworkHeightGivesNoHeelsToShoesMeasuredFlat()
+    {
+        var flat = new FakeCoverage { [Body] = 0.5, Heel = 5 };
+        foreach (var step in LeftUnderFoot.Concat(RightUnderFoot))
+        {
+            flat[step] = 1;
+        }
+
+        Suggested(flat).ShouldNotContain("sakr:sakr_kwd_shoesHighHeels");
+    }
+
+    [Fact]
+    public void AFrameworkHeightGivesHeelsWhereNothingUnderTheFootIsMeasured() =>
+        Suggested(new() { [Body] = 0.5, Heel = 5 }).ShouldContain("sakr:sakr_kwd_shoesHighHeels");
 
     private List<string> Suggested(FakeCoverage coverage)
     {

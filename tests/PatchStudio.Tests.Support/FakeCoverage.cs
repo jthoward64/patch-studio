@@ -17,6 +17,11 @@ public sealed class FakeCoverage : Dictionary<CoverageCheck, double>, ICoverage
     /// <summary>How far each check's cloth stands off the skin its rays cross; a check not in it crosses no skin.</summary>
     public Dictionary<CoverageCheck, float> Gaps { get; init; } = [];
 
+    /// <summary>How far a heels framework raises the wearer; none by default.</summary>
+    public float? Heel { get; init; }
+
+    public float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => Count == 0 ? null : Heel;
+
     public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks) =>
         Count == 0 ? null : [.. checks.Select(c => Result(c, this.GetValueOrDefault(c), Gaps.TryGetValue(c, out var gap) ? gap : null))];
 

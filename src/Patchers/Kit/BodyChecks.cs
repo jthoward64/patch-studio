@@ -30,7 +30,8 @@ public static class BodyChecks
     /// <summary>Forward from the breastbone; on women a ray this way leaves through a cleavage opening.</summary>
     public static CoverageCheck ChestFront { get; } = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(0), new Cone(25, 9));
 
-    public static CoverageCheck ChestBack { get; } = new(new BodyPoint(BodyRegion.Chest, 0.35f), new Aim(180), new Cone(25, 9));
+    /// <summary>Straight out from the upper back's skin.</summary>
+    public static CoverageCheck ChestBack { get; } = Skin(new SkinArea(BodyPart.Chest, SkinFacing.Back, From: 0.3f, To: 0.7f));
 
     /// <summary>Across the back in an X.</summary>
     public static CoverageCheck BackCross { get; } = new(new BodyPoint(BodyRegion.Chest, 0.4f), new Aim(180), new Fan(35, 7, Fans: 2));
@@ -44,7 +45,8 @@ public static class BodyChecks
 
     public static CoverageCheck RightNipple { get; } = new(new BodyPoint(BodyRegion.RightBreast, 0.6f), new Aim(), new Cone(8, 5));
 
-    public static CoverageCheck BellyFront { get; } = new(new BodyPoint(BodyRegion.Belly), new Aim(0), new Cone(20, 7));
+    /// <summary>Straight out from the belly's front.</summary>
+    public static CoverageCheck BellyFront { get; } = Skin(new SkinArea(BodyPart.Belly, SkinFacing.Front, To: 0.4f));
 
     public static CoverageCheck Navel { get; } = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 7));
 

@@ -22,7 +22,7 @@ internal static class AndRules
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
-        .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [.. Chest(sex, 0.8, c), Covered("chest back", ChestBack, 0.8, c)], ChestSkin, noCover: true),
+        .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [.. Chest(sex, 0.8, c), Covered("chest back", ChestBack, 0.6, c)], ChestSkin, noCover: true),
         .. Layer("AND_Bra", "AND_Bra_Male", (sex, c) => [.. Chest(sex, 0.3, c), Open("chest back", ChestBack, 0.5, c), Open("navel", Navel, 0.25, c), Open("body", Body, UnderwearBody, c)], ChestSkin, noCover: true),
         .. Layer("AND_ArmorBottom", "AND_ArmorBottom_Male", (_, c) => [Covered("pelvis front", PelvisFront, 0.8, c), Covered("pelvis back", Rear, 0.8, c), Covered("pelvis below", PelvisBelow, 0.8, c), Covered("between thighs", BetweenThighs, 0.8, c), Covered("left hip", LeftHip, 0.8, c), Covered("right hip", RightHip, 0.8, c)], _ => PelvisFront, noCover: true),
         // thong-like pants: the front and the tops of the thighs, not the rear
@@ -35,7 +35,7 @@ internal static class AndRules
         .. Layer("AND_CString", "AND_BananaHammock", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), Open("rear", RearDense, 0.12, c), .. sex == MaleFemaleGender.Female ? [Open("left hip", LeftHip, 0.1, c), Open("right hip", RightHip, 0.1, c)] : Array.Empty<CoverageTerm>(), Open("body", Body, UnderwearBody, c)], Genitals),
         // worn but covering nothing: a frame round the breasts, a top that leaves them out, a bottom open at crotch and rear, crotchless panties
         .. ForEach("AND_Bra_NoCover", "AND_Bra_NoCover_Male", sex => [.. ChestOpen(sex, 0.1), Within(new CoverageShare("chest back", ChestBack, Any), 0.05, 0.5), Open("body", Body, UnderwearBody, Any)]),
-        .. ForEach("AND_ArmorTop_NoCover", "AND_ArmorTop_NoCover_Male", sex => [.. ChestOpen(sex, 0.1), Covered("chest back", ChestBack, 0.8, Any)]),
+        .. ForEach("AND_ArmorTop_NoCover", "AND_ArmorTop_NoCover_Male", sex => [.. ChestOpen(sex, 0.1), Covered("chest back", ChestBack, 0.6, Any)]),
         .. ForEach("AND_ArmorBottom_NoCover", "AND_ArmorBottom_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.8, Any), Covered("right hip", RightHip, 0.8, Any), Open("genitals", Genitals(sex), 0.1, Any), Open("rear", Rear, 0.1, Any)]),
         .. ForEach("AND_Underwear_NoCover", "AND_Underwear_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.3, Any), Covered("right hip", RightHip, 0.3, Any), Open("genitals", Genitals(sex), 0.1, Any), FullBack(Any), Open("body", Body, UnderwearBody, Any)]),
         .. ForEach("AND_Thong_NoCover", "AND_Thong_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.3, Any), Covered("right hip", RightHip, 0.3, Any), Open("genitals", Genitals(sex), 0.1, Any), .. ThongBack(Any), Open("body", Body, UnderwearBody, Any)]),

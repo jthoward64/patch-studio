@@ -132,4 +132,7 @@
   <data name="RecipeName" xml:space="preserve">
     <value>来自覆盖范围的 Skimpy Armor Keyword Resource (SAKR) 标签</value>
   </data>
+  <data name="ArmorInArmorSlot" xml:space="preserve">
+    <value>护甲栏位中的 ObjectTypeArmor</value>
+  </data>
 </root>

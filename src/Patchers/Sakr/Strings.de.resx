@@ -132,4 +132,7 @@
   <data name="RecipeName" xml:space="preserve">
     <value>Skimpy-Armor-Keyword-Resource-(SAKR)-Tags aus der Bedeckung</value>
   </data>
+  <data name="ArmorInArmorSlot" xml:space="preserve">
+    <value>ObjectTypeArmor in einem Rüstungs-Slot</value>
+  </data>
 </root>

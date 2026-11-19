@@ -132,4 +132,7 @@
   <data name="RecipeName" xml:space="preserve">
     <value>カバー範囲によるSkimpy Armor Keyword Resource (SAKR) タグ</value>
   </data>
+  <data name="ArmorInArmorSlot" xml:space="preserve">
+    <value>防具スロットのObjectTypeArmor</value>
+  </data>
 </root>

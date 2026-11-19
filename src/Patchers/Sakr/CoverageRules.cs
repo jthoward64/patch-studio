@@ -34,8 +34,14 @@ internal static class CoverageRules
     // the buttocks' skin this covered is all of it, the bottom not showing
     private const double ButtocksCovered = 0.8;
 
-    // the armor layer, by the game's armor keyword
-    private static readonly RecordTest ArmorRecord = RecordTest.AnyKeyword("ObjectTypeArmor");
+    // Fallout 4's armor slots, torso to right leg, over its underarmor's
+    private static readonly int[] ArmorSlots = [41, 42, 43, 44, 45];
+
+    // the armor layer, by the game's armor keyword on a piece worn in an armor slot; underarmor and clothes carry the
+    // keyword too
+    private static readonly RecordTest ArmorRecord = new(
+        Strings.ArmorInArmorSlot,
+        r => r.HasKeyword("ObjectTypeArmor") && r.BipedSlots is { } slots && ArmorSlots.Any(slots.Contains));
 
     // or by its shape: standing well off the chest and modelled solid, as plates and vests are and cloth, a single sheet,
     // is not

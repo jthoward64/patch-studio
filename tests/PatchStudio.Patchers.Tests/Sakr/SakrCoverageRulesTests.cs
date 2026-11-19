@@ -106,9 +106,25 @@ public sealed class SakrCoverageRulesTests
     public void AFrameworkHeightGivesHeelsWhereNothingUnderTheFootIsMeasured() =>
         Suggested(new() { [Body] = 0.5, Heel = 5 }).ShouldContain("sakr:sakr_kwd_shoesHighHeels");
 
-    private List<string> Suggested(FakeCoverage coverage)
+    [Theory]
+    [InlineData(BipedObjectFlag.TorsoArmor, true)]
+    [InlineData(BipedObjectFlag.TorsoUnderArmor, false)]
+    public void TheArmorKeywordMakesAnArmorTopOnlyInAnArmorSlot(BipedObjectFlag slot, bool armor)
+    {
+        var keyword = _sakr.Keywords.AddNew("ObjectTypeArmor");
+        var suggested = Suggested(new() { [Breasts] = 1, [ChestBack] = 1, [BellyFrontWhole] = 1 }, piece =>
+        {
+            piece.Keywords = [keyword.ToLink()];
+            piece.BipedBodyTemplate = new BipedBodyTemplate { FirstPersonFlags = slot };
+        });
+
+        suggested.Contains("sakr:sakr_kwd_armorTopFull").ShouldBe(armor);
+    }
+
+    private List<string> Suggested(FakeCoverage coverage, Action<Armor>? shape = null)
     {
         var pants = _sakr.Armors.AddNew("Pants");
+        shape?.Invoke(pants);
         var modlist = new TestModlist(GameRelease.Fallout4, _sakr) { Coverage = coverage };
         var recipe = BuiltPatchers.Open("sakr", modlist).Recipes.ShouldHaveSingleItem();
         return [.. recipe.TraitsFor(modlist.Context(pants))];

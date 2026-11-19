@@ -135,4 +135,7 @@
   <data name="RecipeName" xml:space="preserve">
     <value>Étiquettes Skimpy Armor Keyword Resource (SAKR) d'après la couverture</value>
   </data>
+  <data name="ArmorInArmorSlot" xml:space="preserve">
+    <value>ObjectTypeArmor dans un emplacement d'armure</value>
+  </data>
 </root>

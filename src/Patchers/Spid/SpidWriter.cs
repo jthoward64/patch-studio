@@ -42,7 +42,7 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
     private (string Head, string Tail)? Given(Change change, IRecordContext? target) => change switch
     {
         AddKeyword add when Writable(add.Keyword) => ($"Keyword = {FormRefs.KeywordText(modlist, add.Keyword, ReadsAsWritten)}", ""),
-        DistributeItem item => ($"Item = {FormRefs.Tilde(item.Item)}", $"|NONE|{item.Count}"),
+        DistributeItem item => ($"Item = {FormRefs.Tilde(item.Item)}", string.Create(CultureInfo.InvariantCulture, $"|NONE|{item.Count}")),
         AddEntry add when Key(add, target) is { } type => ($"{type} = {FormRefs.Tilde(add.Form)}", ""),
         SetLink set when Key(set, target) is { } type => ($"{type} = {FormRefs.Tilde(set.Value!.Value)}", ""),
         _ => null,

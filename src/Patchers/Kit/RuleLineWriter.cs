@@ -169,7 +169,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             var ranked = type.Entries![list].Ranked;
             foreach (var group in wantedEntries.Except(before).GroupBy(f => EntryKey(type, list, f)!.Value.Add, StringComparer.Ordinal))
             {
-                AddList(parts, group.Key, group.Select(f => ranked ? $"{FormRefs.Pipe(f)}={ranks.GetValueOrDefault(f)}" : FormRefs.Pipe(f)));
+                AddList(parts, group.Key, group.Select(f => ranked ? string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(f)}={ranks.GetValueOrDefault(f)}") : FormRefs.Pipe(f)));
             }
             foreach (var group in before.Except(wantedEntries).GroupBy(f => EntryKey(type, list, f)!.Value.Remove!, StringComparer.Ordinal))
             {
@@ -195,8 +195,8 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         }, items.Select(i => type.Distribution switch
         {
             RuleDistribution.LeveledList => format.LeveledListEntry(i),
-            RuleDistribution.Container => $"{FormRefs.Pipe(i.Item)}~{i.Count}",
-            RuleDistribution.Npc => $"{FormRefs.Pipe(i.Item)}={i.Count}",
+            RuleDistribution.Container => string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(i.Item)}~{i.Count}"),
+            RuleDistribution.Npc => string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(i.Item)}={i.Count}"),
             _ => FormRefs.Pipe(i.Item),
         }));
         AddList(parts, "formsToAdd", edits.Select(e => e.Change).OfType<AddToFormList>().Select(a => FormRefs.Pipe(a.Item)));

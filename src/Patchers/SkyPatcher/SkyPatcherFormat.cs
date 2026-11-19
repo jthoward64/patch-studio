@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
@@ -106,7 +107,7 @@ internal static class SkyPatcherFormat
         Settings,
         ";",
         Types,
-        i => $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}",
+        i => string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}"),
         n => !n.Contains('~', StringComparison.Ordinal) && !n.Contains(':', StringComparison.Ordinal)
             && !n.Contains(" ;", StringComparison.Ordinal) && !n.Contains("\t;", StringComparison.Ordinal),
         (type, line, modlist) => SkyPatcherRules.ReadFilter(Types[type].Folder, line, modlist));

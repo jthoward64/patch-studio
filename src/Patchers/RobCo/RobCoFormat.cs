@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 using PatchStudio.Patchers.RobCo.Folders;
@@ -79,7 +80,7 @@ internal static class RobCoFormat
 
     // only a tilde breaks fullName=~...~
     public static readonly RuleFormat Format = new(
-        Root, Settings, "//", Types, i => $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}~0", n => !n.Contains('~', StringComparison.Ordinal),
+        Root, Settings, "//", Types, i => string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}~0"), n => !n.Contains('~', StringComparison.Ordinal),
         (type, line, modlist) => RobCoRules.ReadFilter(Types[type].Folder, line, modlist));
 
     // a record type as the folder RobCo Patcher reads it from names and switches it

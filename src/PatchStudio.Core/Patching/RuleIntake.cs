@@ -17,11 +17,20 @@ namespace PatchStudio.Core.Patching;
 internal sealed class RuleIntake(SessionRecords records, ModlistContext modlist, Func<PatcherSessions> patchers)
 {
     /// <summary>The actions taking the files in, an added keyword that a Trait adds alone on every record its rule matches becoming that Trait.</summary>
-    public IReadOnlyList<ProjectAction> ImportActions(IReadOnlyList<RuleFile> files)
+    /// <param name="files">The files.</param>
+    /// <param name="progress">The share of the rules worked out so far.</param>
+    public IReadOnlyList<ProjectAction> ImportActions(IReadOnlyList<RuleFile> files, IProgress<double>? progress = null)
     {
         var promotion = new TraitPromotion(patchers());
         records.Resolve(files.SelectMany(f => f.Rules).SelectMany(r => RuleScope.Forms(r.Filter) ?? Enumerable.Empty<FormKey>()));
-        return RuleImport.Actions(files, rule => promotion.Promote(rule, Matched(rule)));
+        var total = files.Sum(f => f.Rules.Count);
+        var done = 0;
+        return RuleImport.Actions(files, rule =>
+        {
+            var promoted = promotion.Promote(rule, Matched(rule));
+            progress?.Report((double)++done / total);
+            return promoted;
+        });
     }
 
     /// <summary>How many records the rule matches as the load order leaves them.</summary>

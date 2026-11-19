@@ -160,7 +160,8 @@ public sealed class ProjectSession
 
     /// <summary>The actions taking the files in, an added keyword that a Trait adds alone on every record its rule matches becoming that Trait.</summary>
     /// <param name="files">Files <see cref="RuleFiles"/> listed, in its order.</param>
-    public IReadOnlyList<ProjectAction> ImportActions(IReadOnlyList<Import.RuleFile> files) => _intake.ImportActions(files);
+    /// <param name="progress">The share of the rules worked out so far.</param>
+    public IReadOnlyList<ProjectAction> ImportActions(IReadOnlyList<Import.RuleFile> files, IProgress<double>? progress = null) => _intake.ImportActions(files, progress);
 
     /// <summary>How many records the rule matches as the load order leaves them.</summary>
     public int Matching(Contract.Rules.Rule rule) => _intake.Matching(rule);

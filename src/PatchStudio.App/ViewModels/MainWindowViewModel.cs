@@ -330,11 +330,18 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             return;
         }
-        var files = await Task.Run(() => session.RuleFiles()).ConfigureAwait(true);
-        var taken = files.Where(f => f.Unimportable is null).ToList();
-        await project.Act.Execute(await Task.Run(() => session.ImportActions(taken)).ConfigureAwait(true));
-        var mods = taken.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
-        Status = Formats.Format(Formats.NewProjectTookIn, taken.Sum(f => f.Rules.Count), taken.Count, string.Join(", ", mods), files.Count - taken.Count);
+        await project.WorkAsync(Strings.TakingInRules, async progress =>
+        {
+            var (files, taken, actions) = await Task.Run(() =>
+            {
+                var files = session.RuleFiles();
+                var taken = files.Where(f => f.Unimportable is null).ToList();
+                return (files, taken, session.ImportActions(taken, progress));
+            }).ConfigureAwait(true);
+            await project.Act.Execute(actions);
+            var mods = taken.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
+            Status = Formats.Format(Formats.NewProjectTookIn, taken.Sum(f => f.Rules.Count), taken.Count, string.Join(", ", mods), files.Count - taken.Count);
+        }).ConfigureAwait(true);
     }
 
     private async Task ImportFromAsync(IImporter importer)

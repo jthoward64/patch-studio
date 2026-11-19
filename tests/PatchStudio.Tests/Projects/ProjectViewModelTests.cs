@@ -109,6 +109,37 @@ public sealed class ProjectViewModelTests
         project.IsDirty.ShouldBeTrue();
     });
 
+    [Fact]
+    public Task WorkShadesTheProjectWithItsTextAndShareDoneThroughAChangeItAppliesThenLifts() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        var halfway = new TaskCompletionSource();
+        var applied = new TaskCompletionSource();
+        var shown = new List<BusyWork>();
+        var busy = project.Busy!;
+        using var watching = busy.WhenAnyValue(b => b.Shown).Subscribe(w => { if (w is not null) { shown.Add(w); } });
+
+        var working = project.WorkAsync("Working", async progress =>
+        {
+            progress.Report(0.5);
+            await halfway.Task.ConfigureAwait(true);
+            await project.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+            await applied.Task.ConfigureAwait(true);
+        });
+        await Ui.Until(() => busy.Shown is { Done: 0.5 }, "the share done to be shown").ConfigureAwait(true);
+        halfway.SetResult();
+        await Ui.Until(() => project.Project.Actions.Count == 1, "the change to apply").ConfigureAwait(true);
+        applied.SetResult();
+        await working.ConfigureAwait(true);
+
+        await Ui.Until(() => busy.Shown is null, "the shade to lift").ConfigureAwait(true);
+        shown.ShouldNotBeEmpty();
+        shown.ShouldAllBe(w => w.Text == "Working");
+    });
+
     // as a user checks it, by searching the Traits panel for its name
     private static Task Shows(ProjectViewModel project, string name, bool ticked)
     {

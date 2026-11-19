@@ -85,4 +85,26 @@ public sealed class RuleImportTests
         var context = after.Contexts(after.Records.Kind("Armor"), after.Records.Catalog(after.Records.Kind("Armor")).Records).Single();
         after.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).ShouldBeEmpty();
     }
+
+    [Fact]
+    public void WorkingOutTheActionsReportsTheShareOfRulesDoneAfterEachRule()
+    {
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");
+        var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
+        game.Mod("Armory").Armors.AddNew("Leather").Keywords = [new FormLink<IKeywordGetter>(light)];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\nfilterByKeywords=Skyrim.esm|{vendor.ID:X}:keywordsToAdd=Skyrim.esm|{light.ID:X}\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var told = new List<double>();
+
+        session.ImportActions([.. session.RuleFiles()], new Told(told)).OfType<AddRule>().Count().ShouldBe(2);
+
+        told.ShouldBe([0.5, 1]);
+    }
+
+    private sealed class Told(List<double> told) : IProgress<double>
+    {
+        public void Report(double value) => told.Add(value);
+    }
 }

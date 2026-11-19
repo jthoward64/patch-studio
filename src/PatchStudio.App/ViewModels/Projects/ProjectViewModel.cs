@@ -39,7 +39,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private readonly Subject<Unit> _changed = new();
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly BehaviorSubject<bool> _changing = new(false);
-    private readonly BehaviorSubject<BusyWork?> _suggesting = new(null);
+    private readonly BehaviorSubject<BusyWork?> _working = new(null);
     private readonly TraitsTab? _traits;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
@@ -98,9 +98,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(queries.ReadAsync, queries.SameMeshesAsync, queries.OutfitsAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.RacesAsync, queries.StacksAsync, step => Act.Run(step), queries.ChangedByAsync);
             Inspector = new InspectorViewModel(queries.InspectAsync);
-            // opening first, then runtime frameworks' work, then a change being applied, then the record list reading its records
+            // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then the record list reading its records
             Busy = new BusyOverlay(Observable.CombineLatest(
-                this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _suggesting, _changing, Records.WhenAnyValue(r => r.Status),
+                this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _working, _changing, Records.WhenAnyValue(r => r.Status),
                 (opening, runtime, suggesting, changing, reading) =>
                     opening ?? runtime ?? suggesting ?? (changing ? new BusyWork(Strings.UpdatingProject, null) : reading is null ? null : new BusyWork(reading, null))));
             _subscriptions.Add(Busy);
@@ -348,7 +348,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         _changed.Dispose();
         _runtimeWork.Dispose();
         _changing.Dispose();
-        _suggesting.Dispose();
+        _working.Dispose();
         _traits?.Dispose();
         foreach (var tab in _kept)
         {
@@ -561,6 +561,34 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Records?.Mark(record => manual.Contains(record) || (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0), record => replay.Flags.GetValueOrDefault(record));
     }
 
+    /// <summary>Does work with the project shaded until it ends, saying what it does and how much of it is done.</summary>
+    /// <param name="text">What the work does.</param>
+    /// <param name="work">The work, given where to report the share of it done.</param>
+    public async Task WorkAsync(string text, Func<IProgress<double>, Task> work)
+    {
+        var running = true;
+        var progress = new Progress<double>(done =>
+        {
+            if (running && !_disposed)
+            {
+                _working.OnNext(new BusyWork(text, done));
+            }
+        });
+        _working.OnNext(new BusyWork(text, null));
+        try
+        {
+            await work(progress).ConfigureAwait(true);
+        }
+        finally
+        {
+            running = false;
+            if (!_disposed)
+            {
+                _working.OnNext(null);
+            }
+        }
+    }
+
     private async Task ApplySuggestionsAsync(IReadOnlyList<RecordRowViewModel> rows)
     {
         if (rows is not [{ Kind: var kind }, ..])
@@ -580,7 +608,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
                 {
                     return;
                 }
-                _suggesting.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
+                _working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
                 states.AddRange(await Task.Run(() =>
                 {
                     var replay = session.Replay;
@@ -598,7 +626,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             if (!_disposed)
             {
-                _suggesting.OnNext(null);
+                _working.OnNext(null);
             }
         }
         if (_disposed)

@@ -669,6 +669,9 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>Plugins only: installed patcher configs are left unread, though they still apply in game</value>
   </data>
+  <data name="TakingInRules" xml:space="preserve">
+    <value>Taking in installed rules…</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
     <value>Took in {0} rules from {1} files. They still apply in game until you export with them switched off, or disable these mods: {2}. {3} files could not be taken in, and still apply in game.</value>
   </data>

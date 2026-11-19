@@ -87,7 +87,6 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
 
     public static RuleFilter All(params RuleFilter?[] filters) => new AllOf([.. filters.OfType<RuleFilter>()]);
 
-    /// <summary>Adds the resolved keywords of a list key.</summary>
     /// <summary>attachParentSlotKeywordsToAdd before attachParentSlotKeywordsToRemove, each a keyword (object_weapons.cpp:1068-1096, object_armors.cpp:414-440, object_omod.cpp:1891-1924).</summary>
     public IEnumerable<Change> AttachParentSlots() =>
     [
@@ -95,6 +94,7 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
         .. Keywords("attachParentSlotKeywordsToRemove").Select(k => new RemoveAttachParentSlot(k)),
     ];
 
+    /// <summary>Adds the resolved keywords of a list key.</summary>
     public IEnumerable<Change> AddKeywords(string key) => Keywords(key).Select(k => new AddKeyword(new KeywordForm(k)));
 
     /// <summary>Removes the resolved keywords of a list key.</summary>

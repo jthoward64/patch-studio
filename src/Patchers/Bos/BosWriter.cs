@@ -93,6 +93,4 @@ public sealed class BosWriter : IWriter
         MultiplyField multiply => multiply.Field,
         _ => null,
     };
-
-    // HEX~Plugin, the ID local to the plugin
 }

@@ -64,9 +64,6 @@ public sealed record LineFilter(
         return new LineFilter(every, any, none, slots, plugins, ranges);
     }
 
-    /// <summary>Whether it tests only keywords.</summary>
-    public bool KeywordsOnly => Slots.Count == 0 && Plugins.Count == 0 && Ranges.Count == 0;
-
     // null unless every filter carries a keyword by form
     private static List<FormKey>? Keywords(IReadOnlyList<RuleFilter> filters) =>
         filters.All(f => f is HasKeyword { Keyword: KeywordForm }) ? [.. filters.Cast<HasKeyword>().Select(h => ((KeywordForm)h.Keyword).FormKey)] : null;

@@ -35,9 +35,4 @@ public sealed record ModMetadata(string Name)
         CustomUrl ?? (NexusId is { } id
             ? new Uri($"https://www.nexusmods.com/{nexusGameDomain}/mods/{id.ToString(CultureInfo.InvariantCulture)}")
             : null);
-
-    public Uri? DownloadUrl =>
-        CustomUrl ?? (NexusFileId is { } id
-            ? new Uri($"https://www.nexusmods.com/api/files/{id.ToString(CultureInfo.InvariantCulture)}/download")
-            : null);
 }

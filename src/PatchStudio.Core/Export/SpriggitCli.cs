@@ -10,8 +10,6 @@ namespace PatchStudio.Core.Export;
 /// <param name="executable">The tool's path.</param>
 public sealed class SpriggitCli(string executable)
 {
-    public string Executable => executable;
-
     /// <returns>Null when neither <c>spriggit</c> (the .NET tool) nor <c>Spriggit.CLI</c> is on the PATH.</returns>
     public static SpriggitCli? Find()
     {

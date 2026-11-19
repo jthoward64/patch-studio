@@ -52,9 +52,5 @@ internal static class RobCoFormat
         Root, Settings, "//", Types, i => $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}~0", n => !n.Contains('~', StringComparison.Ordinal),
         (type, line, modlist) => RobCoRules.ReadFilter(Types[type].Folder, line, modlist));
 
-    public static IEnumerable<RuleType> All => Types.Values;
-
-    public static RuleType? Of(string recordType) => Types.GetValueOrDefault(recordType);
-
     private static Dictionary<RecordField, string> Fields(params (string Key, RecordField Field)[] fields) => fields.ToDictionary(f => f.Field, f => f.Key);
 }

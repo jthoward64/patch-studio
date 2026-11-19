@@ -27,9 +27,6 @@ internal sealed class SpidPlan
     /// <summary>The keywords in dependency order.</summary>
     public IReadOnlyList<SpidKeywordNode> Keywords { get; }
 
-    /// <summary>The item lines with one count.</summary>
-    public IEnumerable<SpidResolved> Items => Resolved.Where(r => r.Change is DistributeItem);
-
     /// <summary>Each form of an exclusive group with the other forms of its groups.</summary>
     public IReadOnlyDictionary<FormKey, IReadOnlyList<FormKey>> Partners { get; }
 

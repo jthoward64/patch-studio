@@ -1,0 +1,98 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Microsoft.Extensions.Logging.Abstractions;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using Shouldly;
+
+namespace PatchStudio.Patchers.Tests.Df;
+
+public sealed class DfPatcherTests
+{
+    private const string Dll = "SKSE/Plugins/DescriptionFramework.dll";
+
+    private readonly SkyrimMod _master = new(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+
+    [Fact]
+    public void GivesRecordsTheDescriptionsTheFilesGiveThemOrTheirKeywordsAsDescriptionFrameworkReadsThem()
+    {
+        var sharp = _master.Keywords.AddNew("PS_Sharp");
+        var blunt = _master.Keywords.AddNew("PS_Blunt");
+        var plate = _master.Armors.AddNew("Plate");
+        var coin = _master.MiscItems.AddNew("Coin");
+        var sword = _master.Weapons.AddNew("Sword");
+        sword.Keywords = [sharp.ToLink()];
+        var mace = _master.Weapons.AddNew("Mace");
+        mace.Keywords = [sharp.ToLink(), blunt.ToLink()];
+        var rock = _master.MiscItems.AddNew("Rock");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Dll] = [];
+        string Id(MiscItem item) => $"0x{item.FormKey.ID:X}~Skyrim.esm";
+        modlist.Files["b_DESC.ini"] = $"0x{plate.FormKey.ID:x}~skyrim.esm|Later|5\n{Id(coin)}|Gold|1";
+        modlist.Files["A_DESC.ini"] = $"""
+             ; comment
+            0x{plate.FormKey.ID:X}~Skyrim.esm|First|5
+            {Id(coin)}|Copper|abc
+            {Id(rock)}|
+            Nothing|Here
+            PS_Sharp|Cuts
+            PS_Blunt|Crushes
+            """;
+        modlist.Files["Sub/C_DESC.ini"] = $"{Id(rock)}|Deep";
+        modlist.Files["D_desc.ini"] = $"{Id(rock)}|Lower";
+        modlist.Files["E_DESC.ini"] = $"{Id(rock)}|Packed";
+        modlist.Archived.Add("E_DESC.ini");
+        var layer = BuiltPatchers.Open("df", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        IEnumerable<Change> Described(IRecordContext record) => layer.ExpandDeclared(record).Select(e => e.Change);
+        Described(modlist.Context(plate)).ShouldBe([new SetDescription("First")]);
+        layer.Expand(modlist.Context(plate)).ShouldHaveSingleItem().Source.ShouldBe(new RuleSource("A_DESC.ini", 2));
+        Described(modlist.Context(coin)).ShouldBe([new SetDescription("Gold")]);
+        Described(modlist.Context(sword)).ShouldBe([new SetDescription("Cuts")]);
+        Described(modlist.Context(mace)).ShouldBeEmpty();
+        layer.Matches(modlist.Context(mace)).Count().ShouldBe(2);
+        layer.Matches(modlist.Context(mace)).ShouldAllBe(m => !m.Decided);
+        Described(modlist.Context(rock)).ShouldBeEmpty();
+        layer.Rules.Count.ShouldBe(5);
+        layer.Info.Stage.ShouldBe(new RuntimeStage(ExtenderMessage.SkseItemShown, "DescriptionFramework.dll"));
+    }
+
+    [Fact]
+    public void WritesDescriptionsAboveThePriorityOfTheLineStandingForTheirFormAndTheLayerReadsThemBack()
+    {
+        var plate = _master.Armors.AddNew("Plate");
+        var coin = _master.MiscItems.AddNew("Coin");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Dll] = [];
+        modlist.Files["A_DESC.ini"] = $"0x{plate.FormKey.ID:X}~Skyrim.esm|Installed|7";
+        var writer = BuiltPatchers.Open("df", modlist).Writers.ShouldHaveSingleItem();
+        Edit[] edits = [new Edit(plate.FormKey, new SetDescription("Mine")), new Edit(coin.FormKey, new SetDescription("Shiny"))];
+        var records = new IRecordContext[] { modlist.Context(plate), modlist.Context(coin) }.ToDictionary(r => r.FormKey);
+        using var output = new TempTree();
+
+        writer.CanExpress(new Edit(coin.FormKey, new SetDescription("a|b")), records[coin.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(coin.FormKey, new SetDescription("")), records[coin.FormKey]).ShouldBeFalse();
+        writer.CanExpress(edits[1], records[coin.FormKey]).ShouldBeTrue();
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+
+        result.Files.ShouldBe(["Out_DESC.ini"]);
+        output.Lines("Out_DESC.ini").ShouldBe(
+        [
+            "; Written by PatchStudio",
+            $"0x{plate.FormKey.ID:X}~Skyrim.esm|Mine|8",
+            $"0x{coin.FormKey.ID:X}~Skyrim.esm|Shiny",
+        ]);
+        modlist.Files["Out_DESC.ini"] = File.ReadAllText(Path.Combine(output.Root, "Out_DESC.ini"));
+        var layer = BuiltPatchers.Open("df", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.ExpandDeclared(modlist.Context(plate)).ShouldBe([edits[0]]);
+        layer.ExpandDeclared(modlist.Context(coin)).ShouldBe([edits[1]]);
+    }
+
+    [Fact]
+    public void DoesNotOpenWithoutItsDll() =>
+        BuiltPatchers.Get("df").Open(new TestModlist(GameRelease.SkyrimSE, _master), NullLogger.Instance).Session.ShouldBeNull();
+}

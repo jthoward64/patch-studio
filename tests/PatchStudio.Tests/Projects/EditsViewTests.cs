@@ -105,6 +105,28 @@ public sealed class EditsViewTests
     });
 
     [Fact]
+    public Task ARecordsDescriptionIsShownTypedInTheRecordPanelAndTypedAgainInPlace() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.Description) = ("Plate Cuirass", "Heavy plate");
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the plate to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        var description = project.Traits!.Record.Description;
+        await Ui.Until(() => description.Text == "Heavy plate", "the plate's description").ConfigureAwait(true);
+        description.Text = "Light plate";
+        await description.Commit.Execute().ToTask().ConfigureAwait(true);
+        var edits = project.Document!.Edits;
+        project.Document.ShowsEdits = true;
+        await Ui.Until(() => edits.Rows is [{ Value: "Light plate", IsTyped: true }], "the hand-made description", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+
+        await edits.TypeAsync(edits.Rows[0], "Shiny plate").ConfigureAwait(true);
+        await Ui.Until(() => edits.Rows is [{ Value: "Shiny plate" }], "the description typed in place", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        project.Session!.Replay.Edits.Select(e => e.Edit.Change).ShouldBe([new SetDescription("Shiny plate")]);
+    });
+
+    [Fact]
     public Task EditGivesHandMadeEditsOfOneKindANewValueOnEachOfTheirRecordsAndIsGreyedOutForMixedKinds() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

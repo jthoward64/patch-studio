@@ -11,6 +11,7 @@ internal enum RecordPart
     None,
     Keywords,
     Name,
+    Description,
     Field,
     Link,
     Flag,
@@ -77,6 +78,9 @@ internal sealed class RecordEdits(IRecordContext record)
 
     public string? Name => NameTags.Compose(BaseName, _prefixes, _suffixes);
 
+    /// <summary>The description a change set; null when none did.</summary>
+    public string? Description { get; private set; }
+
     public double? Field(RecordField field) => Fields.TryGetValue(field, out var value) ? value : _cleared.Contains(field) ? null : record.Field(field);
 
     public FormKey? Link(RecordLink link) => Links.TryGetValue(link, out var value) ? value : record.Link(link);
@@ -102,6 +106,7 @@ internal sealed class RecordEdits(IRecordContext record)
         AddKeyword add => Keywords.Add(add.Keyword) ? RecordPart.Keywords : RecordPart.None,
         RemoveKeyword remove => Keywords.Remove(remove.Keyword) ? RecordPart.Keywords : RecordPart.None,
         SetName set => Rename(set.Name),
+        SetDescription set => Describe(set.Text),
         AddNameTag { Position: NameTagPosition.Prefix } tag => Tag(_prefixes, tag.Text),
         AddNameTag tag => Tag(_suffixes, tag.Text),
         SetField { Field: RecordField.Level or RecordField.LevelMult } set when Flag(RecordFlagKind.PcLevelMult) is not null => Level(set.Field, set.Value),
@@ -204,6 +209,12 @@ internal sealed class RecordEdits(IRecordContext record)
             }
         }
         return any;
+    }
+
+    private RecordPart Describe(string text)
+    {
+        Description = text;
+        return RecordPart.Description;
     }
 
     private RecordPart Rename(string? name)

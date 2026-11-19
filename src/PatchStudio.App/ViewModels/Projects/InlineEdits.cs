@@ -11,8 +11,8 @@ namespace PatchStudio.ViewModels.Projects;
 /// <summary>Edits made by hand whose value is one plain thing, changed in place in the Edits view through the record panel's own changes.</summary>
 internal static class InlineEdits
 {
-    /// <summary>Whether the change's value is typed in place: a name, a name tag or a number.</summary>
-    public static bool Typed(Change change) => change is SetName or AddNameTag or SetField;
+    /// <summary>Whether the change's value is typed in place: a name, a name tag, a description or a number.</summary>
+    public static bool Typed(Change change) => change is SetName or AddNameTag or SetDescription or SetField;
 
     /// <summary>Whether the change is flipped in place: a flag.</summary>
     public static bool Flipped(Change change) => change is SetRecordFlag;
@@ -26,8 +26,9 @@ internal static class InlineEdits
         {
             SetName => (r, p, _, w) => ManualEdits.SetName(r, p, given.Length == 0 ? null : given, w),
             AddNameTag tag => (r, p, _, w) => ManualEdits.SetTag(r, p, tag.Position, given.Length == 0 ? null : given, w),
+            SetDescription => (r, p, _, w) => ManualEdits.SetDescription(r, p, given.Length == 0 ? null : given, w),
             SetField set => Number(set.Field, given) is var value ? (r, p, _, w) => ManualEdits.SetField(r, p, set.Field, value, w) : throw new System.Diagnostics.UnreachableException(),
-            _ => throw new ArgumentException("Only names, name tags and numbers are typed in place", nameof(change)),
+            _ => throw new ArgumentException("Only names, name tags, descriptions and numbers are typed in place", nameof(change)),
         };
     }
 

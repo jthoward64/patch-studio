@@ -12,6 +12,8 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Names">Their names, without tags; null for a record without one.</param>
 /// <param name="Prefixes">The tag their manual Edits put before the name; null where they put none.</param>
 /// <param name="Suffixes">The tag their manual Edits put after the name; null where they put none.</param>
+/// <param name="Describable">Whether an installed writer can give any of them a description.</param>
+/// <param name="Descriptions">Their descriptions; null for a record without one.</param>
 /// <param name="Fields">Each field's values among the records that have it; a field none of them has is left out.</param>
 /// <param name="Links">Each link's forms among the records that have it, null for empty; a link none of them has is left out.</param>
 /// <param name="Flags">Each flag's states among the records that have it; a flag none of them has is left out.</param>
@@ -28,6 +30,8 @@ public sealed record ManualState(
     IReadOnlySet<string?> Names,
     IReadOnlySet<string?> Prefixes,
     IReadOnlySet<string?> Suffixes,
+    bool Describable,
+    IReadOnlySet<string?> Descriptions,
     IReadOnlyDictionary<RecordField, IReadOnlySet<double>> Fields,
     IReadOnlyDictionary<RecordLink, IReadOnlySet<FormKey?>> Links,
     IReadOnlyDictionary<RecordFlagKind, IReadOnlySet<bool>> Flags,
@@ -40,7 +44,7 @@ public sealed record ManualState(
     IReadOnlyList<string> ObjectModPropertyNames)
 {
     public static ManualState None { get; } =
-        new(false, false, new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>(), new Dictionary<RecordLink, IReadOnlySet<FormKey?>>(),
+        new(false, false, new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), false, new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>(), new Dictionary<RecordLink, IReadOnlySet<FormKey?>>(),
             new Dictionary<RecordFlagKind, IReadOnlySet<bool>>(), [], 0, new Dictionary<FormKey, int>(), 0, new Dictionary<ObjectModProperty, int>(), 0, []);
 }
 

@@ -19,7 +19,7 @@ public sealed class ConflictTextTests
     {
         ConflictAspect[] every =
         [
-            new KeywordAspect(new KeywordForm(Heavy)), new KeywordAspect(new RuntimeKeyword("Made")), new NameAspect(), new FieldAspect(RecordField.Weight),
+            new KeywordAspect(new KeywordForm(Heavy)), new KeywordAspect(new RuntimeKeyword("Made")), new NameAspect(), new DescriptionAspect(), new FieldAspect(RecordField.Weight),
             new LinkAspect(RecordLink.Location), new FlagAspect(RecordFlagKind.InitiallyDisabled), new EntryAspect(RecordList.Factions, Heavy),
             new AttachParentSlotAspect(Heavy), new ObjectModPropertyAspect("Damage"), new SlotAspect(32),
         ];

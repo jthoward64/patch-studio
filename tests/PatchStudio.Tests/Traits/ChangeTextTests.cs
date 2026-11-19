@@ -45,7 +45,7 @@ public sealed class ChangeTextTests
                 new HasTrait("sakr:Heavy", "sakr:Armor"), new NotTrait("sakr:Heavy"), new SuppressSuggestion("sakr:Heavy"), new SwapObjectModPropertyForm(Sword, Guild),
                 new AddEffect(Sword, 2.5f, 0, 60, First: true), new RemoveEffect(Sword), new ClearEffects(), new SetEffectValues(null, null, 10, null, 1.5f),
                 new AddToEffectValues(Sword, 1, null, null),
-                new RemoveItem(Sword, 5, null, 2, 2), new RemoveItem(Sword, First: true), new ClearItems(),
+                new RemoveItem(Sword, 5, null, 2, 2), new RemoveItem(Sword, First: true), new ClearItems(), new SetDescription("Sharp"),
             ];
             typeof(Change).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Change)) && !t.IsAbstract).ShouldBe(every.Select(c => c.GetType()).Distinct(), ignoreOrder: true);
             var words = every.ToDictionary(c => c, c => ChangeText.Of(c, form => form == Sword ? "Iron Sword" : "Guild"));
@@ -66,6 +66,7 @@ public sealed class ChangeTextTests
             words[new SwapObjectModPropertyForm(Sword, Guild)].ShouldBe("Swap property form Iron Sword → Guild");
             words[new AddEffect(Sword, 2.5f, 0, 60, First: true)].ShouldBe("Add effect Iron Sword first: magnitude 2.5, area 0, duration 60");
             words[new RemoveEffect(Sword)].ShouldBe("Remove effect Iron Sword");
+            words[new SetDescription("Sharp")].ShouldBe("Description: Sharp");
             words[new ClearEffects()].ShouldBe("Remove every effect");
             words[new SetEffectValues(null, null, 10, null, 1.5f)].ShouldBe("First effect: area 10, magnitude × 1.5");
             words[new AddToEffectValues(Sword, 1, null, null)].ShouldBe("Add to effect Iron Sword: magnitude 1");

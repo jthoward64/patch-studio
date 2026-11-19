@@ -83,4 +83,7 @@ public enum RecordTrait
 
     /// <summary>A race's female skeleton model path, as the plugin writes it.</summary>
     FemaleSkeletonModel,
+
+    /// <summary>The description the game shows for the record, such as an armor's, book's or perk's; changed by <see cref="Edits.SetDescription"/>.</summary>
+    Description,
 }

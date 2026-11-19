@@ -2484,4 +2484,10 @@
   <data name="ListArmorAddons" xml:space="preserve">
     <value>護甲附件</value>
   </data>
+  <data name="EditDescription" xml:space="preserve">
+    <value>描述</value>
+  </data>
+  <data name="ConflictDescription" xml:space="preserve">
+    <value>描述</value>
+  </data>
 </root>

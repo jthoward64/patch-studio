@@ -15,6 +15,7 @@ public abstract record ConflictAspect
     {
         { Kind: ChangePartKind.Keyword, Key: KeywordRef keyword } => new KeywordAspect(keyword),
         { Kind: ChangePartKind.Name } => new NameAspect(),
+        { Kind: ChangePartKind.Description } => new DescriptionAspect(),
         { Kind: ChangePartKind.Field, Key: RecordField field } => new FieldAspect(field),
         { Kind: ChangePartKind.Link, Key: RecordLink link } => new LinkAspect(link),
         { Kind: ChangePartKind.Flag, Key: RecordFlagKind flag } => new FlagAspect(flag),
@@ -47,6 +48,13 @@ public sealed record NameAspect : ConflictAspect
     internal override object? In(EffectiveContext record) => record.Name;
 
     internal override bool Touches(Edit edit) => edit.Change is SetName or AddNameTag;
+}
+
+public sealed record DescriptionAspect : ConflictAspect
+{
+    internal override object? In(EffectiveContext record) => record.Trait(RecordTrait.Description);
+
+    internal override bool Touches(Edit edit) => edit.Change is SetDescription;
 }
 
 public sealed record FieldAspect(RecordField Field) : ConflictAspect

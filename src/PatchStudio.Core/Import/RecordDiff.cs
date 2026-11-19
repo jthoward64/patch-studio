@@ -42,6 +42,11 @@ internal static class RecordDiff
             edits.Add(new Edit(target, new SetName(name)));
             named.Name = name;
         }
+        if (mutator.HasDescription(after) && reader.Trait(after, RecordTrait.Description) is { } description && description != reader.Trait(before, RecordTrait.Description))
+        {
+            edits.Add(new Edit(target, new SetDescription(description)));
+            mutator.SetDescription(edited, description);
+        }
         if (BipedSlotMask.Of(before) is { } slotsWere && BipedSlotMask.Of(after) is { } slots && !slots.SetEquals(slotsWere)
             && KnownGames.Of(after).Armor.IsInstanceOfType(after))
         {

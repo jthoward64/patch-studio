@@ -250,6 +250,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <ContentControl Content="{Binding Record.Name}" />
             <ContentControl Content="{Binding Record.Prefix}" />
             <ContentControl Content="{Binding Record.Suffix}" />
+            <ContentControl Content="{Binding Record.Description}" />
             <ItemsControl ItemsSource="{Binding Record.Links}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:RecordLinkViewModel">

@@ -36,6 +36,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         Name = Text(Strings.EditName, text => (r, p, _, w) => ManualEdits.SetName(r, p, text, w));
         Prefix = Text(Strings.EditPrefix, text => (r, p, _, w) => ManualEdits.SetTag(r, p, NameTagPosition.Prefix, text, w));
         Suffix = Text(Strings.EditSuffix, text => (r, p, _, w) => ManualEdits.SetTag(r, p, NameTagPosition.Suffix, text, w));
+        Description = Text(Strings.EditDescription, text => (r, p, _, w) => ManualEdits.SetDescription(r, p, text, w));
         Numbers =
         [
             Number(RecordField.Weight),
@@ -93,7 +94,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         Properties = new ObjectModPropertiesViewModel(ChangePropertyAsync, propertyUse, records);
         Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasManualEdits));
         Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, AttachSlots.Change.ThrownExceptions, Properties.Errors,
-            Properties.Change.ThrownExceptions, Properties.Add.ThrownExceptions, Properties.Replace.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
+            Properties.Change.ThrownExceptions, Properties.Add.ThrownExceptions, Properties.Replace.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix, Description }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
             .Subscribe(e => Message = ProblemText.Of(e));
     }
 
@@ -115,6 +116,8 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     public RecordFieldViewModel Prefix { get; }
 
     public RecordFieldViewModel Suffix { get; }
+
+    public RecordFieldViewModel Description { get; }
 
     /// <summary>A cell's location and other forms, a location's parent and a weapon's ammunition.</summary>
     public IReadOnlyList<RecordLinkViewModel> Links { get; }
@@ -160,6 +163,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         Name.Show(state.Nameable, Only(state.Names), state.Names.Count > 1);
         Prefix.Show(state.Nameable, Only(state.Prefixes), state.Prefixes.Count > 1);
         Suffix.Show(state.Nameable, Only(state.Suffixes), state.Suffixes.Count > 1);
+        Description.Show(state.Describable, Only(state.Descriptions), state.Descriptions.Count > 1);
         foreach (var link in Links)
         {
             link.Show(state.Links.GetValueOrDefault(link.Link), targets.GetValueOrDefault(link.Link) ?? []);
@@ -188,7 +192,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     public void ClearMessage()
     {
         Message = null;
-        foreach (var item in (ISkippable[])[Name, Prefix, Suffix, .. Numbers, .. Links, .. Flags, Slots, AttachSlots, Properties])
+        foreach (var item in (ISkippable[])[Name, Prefix, Suffix, Description, .. Numbers, .. Links, .. Flags, Slots, AttachSlots, Properties])
         {
             item.Skipped = null;
         }

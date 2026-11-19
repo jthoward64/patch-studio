@@ -15,6 +15,7 @@ public static class ChangeParts
         AddKeyword add => new(ChangePartKind.Keyword, add.Keyword),
         RemoveKeyword remove => new(ChangePartKind.Keyword, remove.Keyword),
         SetName or AddNameTag => new(ChangePartKind.Name, null),
+        SetDescription => new(ChangePartKind.Description, null),
         SetField { Field: RecordField.LevelMult } or AddToField { Field: RecordField.LevelMult } or MultiplyField { Field: RecordField.LevelMult }
             or SetRecordFlag { Flag: RecordFlagKind.PcLevelMult } => NpcLevel,
         SetField set => new(ChangePartKind.Field, set.Field),

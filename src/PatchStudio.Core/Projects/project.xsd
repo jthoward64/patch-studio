@@ -262,6 +262,11 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="name" type="xs:string" use="required"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="setDescription">
+        <xs:complexType>
+          <xs:attribute name="text" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="addNameTag">
         <xs:complexType>
           <xs:attribute name="position" use="required">

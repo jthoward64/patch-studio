@@ -12,6 +12,9 @@ public enum ChangePartKind
     /// <summary>Its name, tags included.</summary>
     Name,
 
+    /// <summary>Its description.</summary>
+    Description,
+
     /// <summary>A numeric field.</summary>
     Field,
 

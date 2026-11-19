@@ -123,6 +123,10 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         {
             yield return Make(new SetName(name));
         }
+        if (Current.Trait(RecordTrait.Description) is { } description && description != record.Trait(RecordTrait.Description))
+        {
+            yield return Make(new SetDescription(description));
+        }
         foreach (var (field, value) in Current.ChangedFields)
         {
             yield return Make(new SetField(field, value));

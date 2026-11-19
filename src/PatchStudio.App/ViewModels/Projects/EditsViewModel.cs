@@ -124,7 +124,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     private static Change? Shared(IReadOnlyList<EditRowViewModel> rows)
     {
         var changes = rows.Where(r => r.IsManual).Select(r => r.Made.Edit.Change).ToList();
-        return changes is [var first, ..] && first is SetName or AddNameTag or SetField or SetRecordFlag or SetLink
+        return changes is [var first, ..] && first is SetName or AddNameTag or SetDescription or SetField or SetRecordFlag or SetLink
             && changes.All(c => Equals(ChangeParts.Of(c), ChangeParts.Of(first))) ? first : null;
     }
 

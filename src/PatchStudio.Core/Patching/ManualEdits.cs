@@ -42,6 +42,8 @@ public static class ManualEdits
             records.Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Prefix)).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Suffix)).ToHashSet(),
+            records.Any(r => Expressible(new Edit(r.FormKey, new SetDescription("Description")), r, writers)),
+            effective.Select(r => r.Trait(RecordTrait.Description)).ToHashSet(),
             fields,
             links,
             flags,
@@ -57,6 +59,10 @@ public static class ManualEdits
     /// <summary>Gives the records a name in place of their manual one; null takes the manual one back.</summary>
     public static ManualEditStep SetName(IReadOnlyList<IRecordContext> records, ReplayResult replay, string? name, IReadOnlyList<IWriter> writers) =>
         Replace(records, replay, e => e.Change is SetName, r => name is null ? null : new Edit(r.FormKey, new SetName(name)), writers);
+
+    /// <summary>Gives the records a description in place of their manual one; null takes the manual one back.</summary>
+    public static ManualEditStep SetDescription(IReadOnlyList<IRecordContext> records, ReplayResult replay, string? text, IReadOnlyList<IWriter> writers) =>
+        Replace(records, replay, e => e.Change is SetDescription, r => text is null ? null : new Edit(r.FormKey, new SetDescription(text)), writers);
 
     /// <summary>Gives the records a tag on one side of the name in place of their manual one; null takes the manual one back.</summary>
     public static ManualEditStep SetTag(

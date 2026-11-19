@@ -33,6 +33,10 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
 
     public bool HasEffects(IMajorRecordGetter record) => SkyrimEffectLists.Has(record);
 
+    public bool HasDescription(IMajorRecordGetter record) => SkyrimDescriptions.Has(record);
+
+    public void SetDescription(IMajorRecord record, string text) => SkyrimDescriptions.Set(record, text);
+
     public void SetEffects(IMajorRecord record, IReadOnlyList<Contract.RecordEffect> effects) => SkyrimEffectLists.Set(record, effects);
 
     public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) =>

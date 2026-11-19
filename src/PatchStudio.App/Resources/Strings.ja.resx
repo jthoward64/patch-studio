@@ -2496,4 +2496,10 @@
   <data name="ListArmorAddons" xml:space="preserve">
     <value>防具アドオン</value>
   </data>
+  <data name="EditDescription" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="ConflictDescription" xml:space="preserve">
+    <value>説明</value>
+  </data>
 </root>

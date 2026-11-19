@@ -57,6 +57,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => (record, trait) switch
     {
+        (_, Contract.RecordTrait.Description) => SkyrimDescriptions.Of(record),
         (IArmorGetter { BodyTemplate: { } body }, Contract.RecordTrait.ArmorType) => body.ArmorType.ToString(),
         (IArmorGetter armor, Contract.RecordTrait.Enchanted) => Flag(!armor.ObjectEffect.IsNull),
         (IWeaponGetter weapon, Contract.RecordTrait.Enchanted) => Flag(!weapon.ObjectEffect.IsNull),

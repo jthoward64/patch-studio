@@ -2454,4 +2454,10 @@
   <data name="ListArmorAddons" xml:space="preserve">
     <value>Addons d'armure</value>
   </data>
+  <data name="EditDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="ConflictDescription" xml:space="preserve">
+    <value>description</value>
+  </data>
 </root>

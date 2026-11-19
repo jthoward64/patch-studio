@@ -69,6 +69,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
                 LoweredName = null;
                 break;
             case RecordPart.None:
+            case RecordPart.Description:
             case RecordPart.Field:
             case RecordPart.Link:
             case RecordPart.Flag:
@@ -153,7 +154,11 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     /// <inheritdoc/>
     public string? Trait(RecordTrait trait)
     {
-        // no change touches a trait, so each is read from the record once
+        if (trait == RecordTrait.Description && _edits.Description is { } description)
+        {
+            return description;
+        }
+        // no other change touches a trait, so each is read from the record once
         var traits = _traits ??= new string?[Enum.GetValues<RecordTrait>().Length];
         return Known(traits[(int)trait] ??= record.Trait(trait) ?? Absent);
     }

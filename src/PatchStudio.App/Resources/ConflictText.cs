@@ -17,6 +17,7 @@ internal static class ConflictText
         KeywordAspect { Keyword: KeywordForm form } => Formats.Format(Formats.ConflictKeyword, formName(form.FormKey)),
         KeywordAspect { Keyword: RuntimeKeyword runtime } => Formats.Format(Formats.ConflictKeyword, runtime.EditorId),
         NameAspect => Strings.ConflictName,
+        DescriptionAspect => Strings.ConflictDescription,
         FieldAspect field => RecordLabels.Field(field.Field),
         LinkAspect link => RecordLabels.Link(link.Link),
         FlagAspect flag => RecordLabels.Flag(flag.Flag),

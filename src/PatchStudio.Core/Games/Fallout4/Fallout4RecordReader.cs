@@ -90,6 +90,7 @@ internal sealed class Fallout4RecordReader : IRecordReader
 
     public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => (record, trait) switch
     {
+        (_, Contract.RecordTrait.Description) => Fallout4Descriptions.Of(record),
         (INpcGetter npc, Contract.RecordTrait.Female) => Flag(npc.Flags.HasFlag(Npc.Flag.Female)),
         (INpcGetter npc, Contract.RecordTrait.Unique) => Flag(npc.Flags.HasFlag(Npc.Flag.Unique)),
         (INpcGetter npc, Contract.RecordTrait.Summonable) => Flag(npc.Flags.HasFlag(Npc.Flag.Summonable)),

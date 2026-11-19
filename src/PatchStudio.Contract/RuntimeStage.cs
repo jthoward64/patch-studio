@@ -23,6 +23,9 @@ public enum ExtenderMessage
 
     /// <summary>A Fallout 4 placed reference initialising in game; frameworks patch the reference then.</summary>
     F4seReferenceInit,
+
+    /// <summary>A Skyrim menu showing an item's card, after every framework that patches as data, actors or references load; a framework reading a record then sees it as they all leave it.</summary>
+    SkseItemShown,
 }
 
 /// <summary>When a runtime framework patches records in game, which orders its layer among the others.</summary>

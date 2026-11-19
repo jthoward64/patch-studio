@@ -158,6 +158,7 @@ public sealed class ProjectFileTests
                 new AddKeyword(new KeywordForm(Heavy)),
                 new RemoveKeyword(new RuntimeKeyword("SLA_Bra")),
                 new SetName("Plate"),
+                new SetDescription("Worn by \"the\" <guard>\nof Whiterun"),
                 new AddNameTag(NameTagPosition.Prefix, "[H]"),
                 new SetField(RecordField.Weight, 1.5),
                 new AddToField(RecordField.Value, -3),

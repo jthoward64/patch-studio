@@ -17,6 +17,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
     {
         AddKeyword or RemoveKeyword => RecordKeywords.Of(target.Record) is not null,
         SetName or AddNameTag => target.Record is INamedGetter,
+        SetDescription => mutator.HasDescription(target.Record),
         SetField set => mutator.CanSet(target.Record, set.Field),
         AddToField add => mutator.CanSet(target.Record, add.Field),
         MultiplyField multiply => mutator.CanSet(target.Record, multiply.Field),
@@ -86,6 +87,10 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         if (record is INamed named && effective.Name != target.Name)
         {
             named.Name = effective.Name;
+        }
+        if (effective.Trait(RecordTrait.Description) is { } description && description != target.Trait(RecordTrait.Description))
+        {
+            mutator.SetDescription(record, description);
         }
         if (effective.BipedSlots is { } slots && !slots.SetEquals(target.BipedSlots ?? new HashSet<int>()))
         {

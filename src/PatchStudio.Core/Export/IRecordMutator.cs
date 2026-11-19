@@ -32,6 +32,11 @@ internal interface IRecordMutator
     /// <summary>Whether the record carries effects, as a spell does.</summary>
     bool HasEffects(IMajorRecordGetter record);
 
+    /// <summary>Whether the record keeps a description the game shows.</summary>
+    bool HasDescription(IMajorRecordGetter record);
+
+    void SetDescription(IMajorRecord record, string text);
+
     /// <summary>Gives the record these effects, each of its own kept with its conditions.</summary>
     void SetEffects(IMajorRecord record, IReadOnlyList<Contract.RecordEffect> effects);
 

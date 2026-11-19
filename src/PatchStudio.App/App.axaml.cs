@@ -17,7 +17,7 @@ internal sealed partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        UiTrace.Start();
+        AppLogging.Start();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), UserData.Default);

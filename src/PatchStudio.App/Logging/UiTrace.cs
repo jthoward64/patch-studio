@@ -15,16 +15,8 @@ internal static class UiTrace
 {
     public const string Category = "Ui";
 
-    private static bool _started;
-
-    /// <summary>Starts logging; once per process, as class handlers outlive every window.</summary>
-    public static void Start()
+    public static void Register()
     {
-        if (_started)
-        {
-            return;
-        }
-        _started = true;
         _ = Button.ClickEvent.AddClassHandler<Button>(Clicked, handledEventsToo: true);
         _ = MenuItem.ClickEvent.AddClassHandler<MenuItem>(Clicked, handledEventsToo: true);
         _ = SelectingItemsControl.SelectionChangedEvent.AddClassHandler<Control>(SelectionChanged, handledEventsToo: true);

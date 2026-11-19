@@ -8,19 +8,26 @@ using PatchStudio.Core.Assets;
 using PatchStudio.Core.Documents;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists.ModManagers;
 using PatchStudio.Core.Modlists.VirtualFiles;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Logging;
 
 namespace PatchStudio.Resources;
 
 /// <summary>A problem as the user reads it.</summary>
 internal static class ProblemText
 {
-    /// <summary>What an exception says: the problem it carries, or its own message.</summary>
-    public static string Of(Exception error) => Of(Failures.Of(error));
+    /// <summary>What an exception says: the problem it carries, or its own message; logged with its trace, as every failure shown passes through here.</summary>
+    public static string Of(Exception error)
+    {
+        var text = Of(Failures.Of(error));
+        Log.For(FailureLog.Category).Shown(text, error);
+        return text;
+    }
 
     /// <returns>Null for no problem.</returns>
     public static string? Optional(Problem? problem) => problem is null ? null : Of(problem);

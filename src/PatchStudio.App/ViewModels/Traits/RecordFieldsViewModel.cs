@@ -16,9 +16,6 @@ namespace PatchStudio.ViewModels.Traits;
 /// <summary>The name, name tags and fields the user sets by hand on the selected records.</summary>
 internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
 {
-    // how many skipped records a field names before saying how many more there are
-    private const int SkippedNamed = 10;
-
     private readonly Func<ManualChange, Task<ManualEditStep>> _change;
     private readonly Func<FormKey, string> _name;
     private readonly List<(RecordField Kind, RecordFieldViewModel Field)> _numbers = [];
@@ -238,15 +235,8 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     private async Task<bool> ChangeAsync(ISkippable item, ManualChange change)
     {
         var step = await _change(change).ConfigureAwait(true);
-        Message = step.Skipped.Count > 0 ? Formats.Format(Formats.EditSkipped, step.Skipped.Count) : null;
-        item.Skipped = step.Skipped.Count > 0 ? Formats.Format(Formats.EditSkippedOn, Named(step.Skipped)) : null;
+        (Message, item.Skipped) = SkippedText.Of(step, _name);
         return step.Actions.Count > 0;
-    }
-
-    private string Named(IReadOnlyList<FormKey> records)
-    {
-        var named = string.Join(", ", records.Take(SkippedNamed).Select(_name));
-        return records.Count > SkippedNamed ? Formats.Format(Formats.EditSkippedMore, named, records.Count - SkippedNamed) : named;
     }
 
     private Task<bool> SetAttachSlotAsync(ChipChange<FormKey> change) =>

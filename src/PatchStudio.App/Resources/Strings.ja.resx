@@ -2502,4 +2502,28 @@
   <data name="ConflictDescription" xml:space="preserve">
     <value>説明</value>
   </data>
+  <data name="EntriesTitle" xml:space="preserve">
+    <value>エントリー</value>
+  </data>
+  <data name="EntriesTip" xml:space="preserve">
+    <value>plugin、ランタイムフレームワーク、プロジェクトが適用された後に NPC が持つもの、およびそれぞれを加えたもの。ここでの変更はプロジェクト自身のものです</value>
+  </data>
+  <data name="EntriesInventory" xml:space="preserve">
+    <value>所持品</value>
+  </data>
+  <data name="EntryRank" xml:space="preserve">
+    <value>ランク {0}</value>
+  </data>
+  <data name="EntryCount" xml:space="preserve">
+    <value>×{0}</value>
+  </data>
+  <data name="EntryRemovedBy" xml:space="preserve">
+    <value>{0} により削除</value>
+  </data>
+  <data name="EntryRemoveNamed" xml:space="preserve">
+    <value>{0} を外す</value>
+  </data>
+  <data name="EntryGiveNamed" xml:space="preserve">
+    <value>{0} を与える</value>
+  </data>
 </root>

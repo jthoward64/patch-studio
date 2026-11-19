@@ -2460,4 +2460,28 @@
   <data name="ConflictDescription" xml:space="preserve">
     <value>description</value>
   </data>
+  <data name="EntriesTitle" xml:space="preserve">
+    <value>Entrées</value>
+  </data>
+  <data name="EntriesTip" xml:space="preserve">
+    <value>Ce que détiennent les PNJ une fois leurs plugins, les frameworks d'exécution et le projet appliqués, et ce qui a mis chaque élément là. Les changements faits ici appartiennent au projet</value>
+  </data>
+  <data name="EntriesInventory" xml:space="preserve">
+    <value>Inventaire</value>
+  </data>
+  <data name="EntryRank" xml:space="preserve">
+    <value>rang {0}</value>
+  </data>
+  <data name="EntryCount" xml:space="preserve">
+    <value>×{0}</value>
+  </data>
+  <data name="EntryRemovedBy" xml:space="preserve">
+    <value>retiré par {0}</value>
+  </data>
+  <data name="EntryRemoveNamed" xml:space="preserve">
+    <value>Retirer {0}</value>
+  </data>
+  <data name="EntryGiveNamed" xml:space="preserve">
+    <value>Donner {0}</value>
+  </data>
 </root>

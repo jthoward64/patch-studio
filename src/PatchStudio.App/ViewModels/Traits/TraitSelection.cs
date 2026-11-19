@@ -6,6 +6,7 @@ using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Layout;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
+using PatchStudio.ViewModels.Traits.Entries;
 
 namespace PatchStudio.ViewModels.Traits;
 
@@ -18,6 +19,7 @@ namespace PatchStudio.ViewModels.Traits;
 /// <param name="AttachPoints">The load order's attach point keywords, when some of them offer attach parent slots.</param>
 /// <param name="PropertyForms">The labels of the forms their object mod properties name.</param>
 /// <param name="FormKinds">The record types an object mod property's form can be, when some of them are object mods.</param>
+/// <param name="Entries">What those of them that are NPCs hold.</param>
 internal sealed record TraitSelection(
     IReadOnlyList<TraitState> Traits,
     IReadOnlyList<(PatcherManifest Patcher, TraitNode Layout)> Layouts,
@@ -26,8 +28,9 @@ internal sealed record TraitSelection(
     IReadOnlyDictionary<RecordLink, IReadOnlyList<LinkChoice>> LinkTargets,
     IReadOnlyList<RecordSummary> AttachPoints,
     Func<Mutagen.Bethesda.Plugins.FormKey, string> PropertyForms,
-    IReadOnlyList<RecordKind> FormKinds)
+    IReadOnlyList<RecordKind> FormKinds,
+    EntriesSelection Entries)
 {
     public static TraitSelection None { get; } =
-        new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<LinkChoice>>(), [], form => form.ToString(), []);
+        new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<LinkChoice>>(), [], form => form.ToString(), [], EntriesSelection.None);
 }

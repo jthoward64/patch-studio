@@ -10,6 +10,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Previews;
+using PatchStudio.ViewModels.Traits.Entries;
 using PatchStudio.ViewModels.Traits.Layout;
 using ReactiveUI.Reactive;
 
@@ -39,9 +40,10 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="act">Records project actions as one undo step.</param>
     /// <param name="files">Reads icons.</param>
     /// <param name="record">The fields set by hand, shown above the Traits.</param>
-    public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act, IconFiles files, RecordFieldsViewModel record)
+    /// <param name="entries">An NPC's entries, shown below the Traits.</param>
+    public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act, IconFiles files, RecordFieldsViewModel record, NpcEntriesViewModel entries)
     {
-        (_act, _files, Record) = (act, files, record);
+        (_act, _files, Record, Entries) = (act, files, record, entries);
         _shownLayouts = new(Layouts);
         AcceptAll = ReactiveCommand.Create(
             () => act(SuggestionStates.Accepting(_suggestionStates)),
@@ -52,6 +54,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     }
 
     public RecordFieldsViewModel Record { get; }
+
+    public NpcEntriesViewModel Entries { get; }
 
     public string Search
     {
@@ -115,12 +119,14 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         Summary = selected == 0 ? null : Formats.Format(Formats.TraitsSelection, selected);
         Record.Show(selection.Manual, selected > 0, selection.LinkTargets, selection.AttachPoints);
         Record.Properties.Show(selection.Manual, selection.PropertyForms, selection.FormKinds);
+        Entries.Show(selection.Entries);
         var records = selection.Records.Select(r => r.FormKey).ToList();
         if (!records.SequenceEqual(_records))
         {
             // a branch chosen by hand belongs to the records it was chosen for
             _chosen.Clear();
             Record.ClearMessage();
+            Entries.ClearMessage();
         }
         _records = records;
         if (!_records.SequenceEqual(_suggested))

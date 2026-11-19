@@ -12,6 +12,7 @@ using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Previews;
 using PatchStudio.ViewModels.Traits;
+using PatchStudio.ViewModels.Traits.Entries;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -41,9 +42,8 @@ internal sealed class TraitsTab : IDisposable
         IconFiles icons, Action<string[]> problems)
     {
         (Title, _session, _act) = (title, session, act);
-        _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync,
-            record => _shown.Rows.FirstOrDefault(r => r.Record.FormKey == record)?.Name ?? record.ToString());
-        Traits = new TraitsViewModel(step => act.Run(step), icons, _record);
+        _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
+        Traits = new TraitsViewModel(step => act.Run(step), icons, _record, new NpcEntriesViewModel(ChangeAsync, Named));
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems));
         var shared = targets.Select((target, index) => (Target: target, Number: index + 1)).Publish();
@@ -128,7 +128,8 @@ internal sealed class TraitsTab : IDisposable
                 manual.Links.Keys.ToDictionary(l => l, l => LinkChoices.Of(LinkTargets.Of(session, l, records))),
                 manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kind("Keyword")).Records.Where(k => k.Type == "AttachPoint")],
                 PropertyForms(session, manual),
-                manual.ObjectModRecords == 0 ? [] : session.Records.Kinds);
+                manual.ObjectModRecords == 0 ? [] : session.Records.Kinds,
+                EntriesSelections.Of(session, records));
         }, cancel).ConfigureAwait(false);
     }
 
@@ -165,20 +166,25 @@ internal sealed class TraitsTab : IDisposable
         }, cancel).ConfigureAwait(false);
     }
 
-    private async Task<ManualEditStep> ManualAsync(ManualChange change)
+    private Task<ManualEditStep> ManualAsync(ManualChange change) => ChangeAsync((r, p, _, m, w) => change(r, p, m, w));
+
+    private async Task<ManualEditStep> ChangeAsync(EntriesChange change)
     {
         if (_shown is not { Kind: { } kind } shown)
         {
             return new ManualEditStep([], []);
         }
         var session = await _session.ConfigureAwait(true);
-        var step = await Task.Run(() => change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Replay, session.Modlist, session.Writers)).ConfigureAwait(true);
+        var step = await Task.Run(() => change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Replay, session.Baseline, session.Modlist, session.Writers))
+            .ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {
             await _act.Execute(step.Actions);
         }
         return step;
     }
+
+    private string Named(FormKey record) => _shown.Rows.FirstOrDefault(r => r.Record.FormKey == record)?.Name ?? record.ToString();
 
     private async Task ClearEditsAsync()
     {

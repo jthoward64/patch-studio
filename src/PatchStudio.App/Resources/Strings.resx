@@ -2652,4 +2652,28 @@
   <data name="ConflictDescription" xml:space="preserve">
     <value>description</value>
   </data>
+  <data name="EntriesTitle" xml:space="preserve">
+    <value>Entries</value>
+  </data>
+  <data name="EntriesTip" xml:space="preserve">
+    <value>What the NPCs hold once their plugins, runtime frameworks and the project apply, and what put each there. Changes made here are the project's own</value>
+  </data>
+  <data name="EntriesInventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="EntryRank" xml:space="preserve">
+    <value>rank {0}</value>
+  </data>
+  <data name="EntryCount" xml:space="preserve">
+    <value>×{0}</value>
+  </data>
+  <data name="EntryRemovedBy" xml:space="preserve">
+    <value>removed by {0}</value>
+  </data>
+  <data name="EntryRemoveNamed" xml:space="preserve">
+    <value>Take {0} out</value>
+  </data>
+  <data name="EntryGiveNamed" xml:space="preserve">
+    <value>Give {0}</value>
+  </data>
 </root>

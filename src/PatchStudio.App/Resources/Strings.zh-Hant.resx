@@ -2490,4 +2490,28 @@
   <data name="ConflictDescription" xml:space="preserve">
     <value>描述</value>
   </data>
+  <data name="EntriesTitle" xml:space="preserve">
+    <value>條目</value>
+  </data>
+  <data name="EntriesTip" xml:space="preserve">
+    <value>plugin、執行時框架和專案生效後 NPC 擁有的內容，以及每項的來源。在此所做的變更屬於專案本身</value>
+  </data>
+  <data name="EntriesInventory" xml:space="preserve">
+    <value>物品欄</value>
+  </data>
+  <data name="EntryRank" xml:space="preserve">
+    <value>等級 {0}</value>
+  </data>
+  <data name="EntryCount" xml:space="preserve">
+    <value>×{0}</value>
+  </data>
+  <data name="EntryRemovedBy" xml:space="preserve">
+    <value>已由 {0} 移除</value>
+  </data>
+  <data name="EntryRemoveNamed" xml:space="preserve">
+    <value>移除「{0}」</value>
+  </data>
+  <data name="EntryGiveNamed" xml:space="preserve">
+    <value>給予「{0}」</value>
+  </data>
 </root>

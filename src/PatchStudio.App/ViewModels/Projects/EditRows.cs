@@ -21,13 +21,7 @@ internal static class EditRows
         .. edits.SelectMany(r => r.Edits.Select(edit =>
         {
             var words = ChangeText.Words(edit.Edit.Change, formName);
-            var (from, mod, file) = edit.Origin switch
-            {
-                ProjectOrigin { Trait: { } trait } => (traitName(trait), "", ""),
-                ProjectOrigin => (Strings.RulesProject, "", ""),
-                RuntimeOrigin runtime => (runtime.Framework, runtime.Mod ?? "", runtime.Rule.ToString()),
-                _ => throw new System.Diagnostics.UnreachableException(),
-            };
+            var (from, mod, file) = OriginText.Of(edit.Origin, traitName);
             return new EditRowViewModel(r.Name, words.What, words.Value, from, mod, file, edit, kind, r.Record);
         })),
     ];

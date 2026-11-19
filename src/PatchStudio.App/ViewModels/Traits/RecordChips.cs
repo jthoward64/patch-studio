@@ -84,20 +84,8 @@ internal sealed class RecordChips<TSlot>(string name, string removeNamed, string
     public void Show(bool applies, IEnumerable<(TSlot Slot, string Label, bool Partial)> chips, IEnumerable<(TSlot Slot, string Label)> choices)
     {
         Applies = applies;
-        CollectionSync.To(_chips, Kept(_chips, chips.Select(c => new RecordChip<TSlot>(c.Slot, c.Label, c.Partial, Named(_removeNamed, c.Label), Named(_giveNamed, c.Label), tip?.Invoke(c.Label)))));
-        CollectionSync.To(_choices, Kept(_choices, choices.Select(c => new ChipOption<TSlot>(c.Slot, c.Label, tip?.Invoke(c.Label)))));
-    }
-
-    // the items already shown in place of equal new ones, so they keep their controls
-    private static List<TItem> Kept<TItem>(IEnumerable<TItem> shown, IEnumerable<TItem> wanted)
-        where TItem : class
-    {
-        var old = new Dictionary<TItem, TItem>();
-        foreach (var item in shown)
-        {
-            old.TryAdd(item, item);
-        }
-        return [.. wanted.Select(w => old.GetValueOrDefault(w) ?? w)];
+        CollectionSync.To(_chips, CollectionSync.Kept(_chips, chips.Select(c => new RecordChip<TSlot>(c.Slot, c.Label, c.Partial, Named(_removeNamed, c.Label), Named(_giveNamed, c.Label), tip?.Invoke(c.Label)))));
+        CollectionSync.To(_choices, CollectionSync.Kept(_choices, choices.Select(c => new ChipOption<TSlot>(c.Slot, c.Label, tip?.Invoke(c.Label)))));
     }
 
     private static string Named(CompositeFormat format, string label) => string.Format(CultureInfo.CurrentCulture, format, label);

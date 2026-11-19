@@ -51,4 +51,16 @@ internal static class CollectionSync
         }
         return -1;
     }
+
+    /// <returns>The items wanted, with an equal one already shown in place of each, so it keeps its control.</returns>
+    public static List<T> Kept<T>(IEnumerable<T> shown, IEnumerable<T> wanted)
+        where T : class
+    {
+        var old = new Dictionary<T, T>();
+        foreach (var item in shown)
+        {
+            old.TryAdd(item, item);
+        }
+        return [.. wanted.Select(w => old.GetValueOrDefault(w) ?? w)];
+    }
 }

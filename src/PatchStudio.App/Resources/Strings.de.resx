@@ -2427,4 +2427,28 @@
   <data name="ConflictDescription" xml:space="preserve">
     <value>Beschreibung</value>
   </data>
+  <data name="EntriesTitle" xml:space="preserve">
+    <value>Einträge</value>
+  </data>
+  <data name="EntriesTip" xml:space="preserve">
+    <value>Was die NPCs halten, sobald ihre Plugins, Laufzeit-Frameworks und das Projekt greifen, und was jeden Eintrag dorthin gebracht hat. Änderungen hier gehören dem Projekt</value>
+  </data>
+  <data name="EntriesInventory" xml:space="preserve">
+    <value>Inventar</value>
+  </data>
+  <data name="EntryRank" xml:space="preserve">
+    <value>Rang {0}</value>
+  </data>
+  <data name="EntryCount" xml:space="preserve">
+    <value>×{0}</value>
+  </data>
+  <data name="EntryRemovedBy" xml:space="preserve">
+    <value>entfernt durch {0}</value>
+  </data>
+  <data name="EntryRemoveNamed" xml:space="preserve">
+    <value>{0} herausnehmen</value>
+  </data>
+  <data name="EntryGiveNamed" xml:space="preserve">
+    <value>{0} geben</value>
+  </data>
 </root>

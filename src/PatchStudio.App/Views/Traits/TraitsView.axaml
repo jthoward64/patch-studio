@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Traits"
              xmlns:lvm="using:PatchStudio.ViewModels.Traits.Layout"
+             xmlns:evm="using:PatchStudio.ViewModels.Traits.Entries"
              xmlns:previews="using:PatchStudio.Views.Previews"
              xmlns:c="using:PatchStudio.Views.Controls"
              xmlns:res="using:PatchStudio.Resources"
@@ -49,10 +50,70 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="StackPanel.revealed">
       <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
     </Style>
+    <!-- an entry an Edit took out of every selected NPC -->
+    <Style Selector="c|Chip.removed">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="vm:RecordChips">
       <c:ChipSection />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RecordLinkViewModel">
+      <DockPanel IsVisible="{Binding Applies}">
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+        <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" PlaceholderText="{Binding Placeholder}" HorizontalAlignment="Stretch"
+                          MaxDropDownHeight="400" TextSearch.TextBinding="{Binding Label, DataType=vm:LinkChoice}" AutomationProperties.Name="{Binding Label}">
+          <c:SearchComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:LinkChoice">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate DataType="evm:OutfitViewModel">
+      <StackPanel Spacing="2">
+        <ContentControl Content="{Binding Link}" />
+        <TextBlock Text="{Binding Source}" ToolTip.Tip="{Binding SourceTip}" Opacity="0.6" FontSize="11" Margin="{StaticResource FieldIndent}"
+                   IsVisible="{Binding Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="evm:EntryListViewModel">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
+        <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <DockPanel>
+          <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4"
+                            MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
+                            TextSearch.TextBinding="{Binding Label, DataType=vm:LinkChoice}" AutomationProperties.Name="{Binding Name}">
+            <c:SearchComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:LinkChoice">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </c:SearchComboBox.ItemTemplate>
+          </c:SearchComboBox>
+          <ItemsControl ItemsSource="{Binding Rows}" Margin="0,3,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="evm:EntryRow">
+                <c:Chip IsPartial="{Binding Gives}" Classes.removed="{Binding IsRemoved}" ToolTip.Tip="{Binding SourceTip}"
+                        RemoveCommand="{Binding $parent[ItemsControl].((evm:EntryListViewModel)DataContext).Change}" RemoveParameter="{Binding Remove}" RemoveName="{Binding RemoveName}"
+                        GiveCommand="{Binding $parent[ItemsControl].((evm:EntryListViewModel)DataContext).Change}" GiveParameter="{Binding Fill}" GiveName="{Binding GiveName}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Detail}" Opacity="0.75" VerticalAlignment="Center" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Text="{Binding Source}" Opacity="0.6" FontSize="11" VerticalAlignment="Center" />
+                  </StackPanel>
+                </c:Chip>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </DockPanel>
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitFoldViewModel">
       <Expander HorizontalAlignment="Stretch">
@@ -251,24 +312,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <ContentControl Content="{Binding Record.Prefix}" />
             <ContentControl Content="{Binding Record.Suffix}" />
             <ContentControl Content="{Binding Record.Description}" />
-            <ItemsControl ItemsSource="{Binding Record.Links}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:RecordLinkViewModel">
-                  <DockPanel IsVisible="{Binding Applies}">
-                    <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
-                    <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" PlaceholderText="{Binding Placeholder}" HorizontalAlignment="Stretch"
-                                      MaxDropDownHeight="400" TextSearch.TextBinding="{Binding Label, DataType=vm:LinkChoice}" AutomationProperties.Name="{Binding Label}">
-                      <c:SearchComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:LinkChoice">
-                          <TextBlock Text="{Binding Label}" />
-                        </DataTemplate>
-                      </c:SearchComboBox.ItemTemplate>
-                    </c:SearchComboBox>
-                  </DockPanel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding Record.Links}" />
             <DockPanel IsVisible="{Binding Record.HasFlags}">
               <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.EditFlags}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
               <ItemsControl ItemsSource="{Binding Record.Flags}">
@@ -390,6 +434,20 @@ SPDX-License-Identifier: GPL-3.0-only
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          <StackPanel Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource GroupMargin}" IsVisible="{Binding Entries.Applies}">
+            <TextBlock Text="{x:Static res:Strings.EntriesTitle}" ToolTip.Tip="{x:Static res:Strings.EntriesTip}" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding Entries.Outfits}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding Entries.Lists}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <TextBlock Classes="warning" Text="{Binding Entries.Message}" IsVisible="{Binding Entries.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
         </StackPanel>
         <TextBlock Text="{Binding EmptyText}" Opacity="0.6" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"
                    Margin="0,24,0,0" IsVisible="{Binding Empty}" />

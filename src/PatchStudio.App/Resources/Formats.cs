@@ -199,6 +199,11 @@ internal static class Formats
     public static readonly CompositeFormat ExportConflictsChange = CompositeFormat.Parse(Strings.ExportConflictsChange);
     public static readonly CompositeFormat ExportConflictsFailed = CompositeFormat.Parse(Strings.ExportConflictsFailed);
     public static readonly CompositeFormat PatchersFailed = CompositeFormat.Parse(Strings.PatchersFailed);
+    public static readonly CompositeFormat EntryRank = CompositeFormat.Parse(Strings.EntryRank);
+    public static readonly CompositeFormat EntryCount = CompositeFormat.Parse(Strings.EntryCount);
+    public static readonly CompositeFormat EntryRemovedBy = CompositeFormat.Parse(Strings.EntryRemovedBy);
+    public static readonly CompositeFormat EntryRemoveNamed = CompositeFormat.Parse(Strings.EntryRemoveNamed);
+    public static readonly CompositeFormat EntryGiveNamed = CompositeFormat.Parse(Strings.EntryGiveNamed);
 
     public static string Format(CompositeFormat format, params object?[] args) => string.Format(CultureInfo.CurrentCulture, format, args);
 }

@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Modlists.VirtualFiles;
 using PatchStudio.Core.Patching;
@@ -153,16 +154,29 @@ public static class ModelAssets
     /// <param name="session">The project.</param>
     /// <param name="file">The mesh.</param>
     /// <param name="read">Given each data file the parts are made from, mesh, material and skeleton, read now or kept from before; null when not wanted.</param>
-    /// <exception cref="InvalidDataException">A mesh does not parse.</exception>
-    public static IReadOnlyList<MeshPart> Geometry(ProjectSession session, ModelFile file, ICollection<string>? read = null)
+    /// <param name="skipped">Given each attachment that does not parse, which is then left out; null to throw for those as for the mesh.</param>
+    /// <exception cref="ProblemException">The mesh does not parse, or an attachment does and <paramref name="skipped"/> is null.</exception>
+    public static IReadOnlyList<MeshPart> Geometry(ProjectSession session, ModelFile file, ICollection<string>? read = null, ICollection<Problem>? skipped = null)
     {
         Skeleton? Skeleton(IReadOnlyList<string> bones) => session.Skeletons.For([.. bones], file.Skeleton);
+        IReadOnlyList<MeshPart>? Parse(string mesh)
+        {
+            try
+            {
+                return NifCache.Use(session.Modlist, mesh, file => NifGeometry.Read(file, Skeleton));
+            }
+            catch (ProblemException e) when (skipped is not null && mesh != file.Path && e.Problem is UnreadableFile)
+            {
+                skipped.Add(e.Problem);
+                return null;
+            }
+        }
         return
         [
             .. new[] { file.Path }.Concat(file.Attachments).SelectMany(mesh =>
             {
                 read?.Add(mesh);
-                var parts = NifCache.Use(session.Modlist, mesh, file => NifGeometry.Read(file, Skeleton)) ?? [];
+                var parts = Parse(mesh) ?? [];
                 if (read is not null)
                 {
                     // the parts may be kept from an earlier read, so the skeleton each skinned one was placed on is looked up again

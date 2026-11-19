@@ -289,6 +289,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Shows what the wand left out for clashing; true to flag those records Suspect.</summary>
     public Interaction<IReadOnlyList<string>, bool> AskFlagClashes { get; } = new();
 
+    /// <summary>Shows the meshes the wand could not read, record by record.</summary>
+    public Interaction<IReadOnlyList<string>, Unit> ShowSuggestionProblems { get; } = new();
+
     public ReactiveCommand<Unit, Unit> Redo { get; }
 
     /// <summary>The record list; null when the modlist cannot be read.</summary>
@@ -609,6 +612,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         using var cancel = new CancellationTokenSource();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         List<SuggestionState> states = [];
+        List<(FormKey Record, Problem Problem)> problems = [];
         var done = 0;
         try
         {
@@ -619,12 +623,17 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     return;
                 }
                 _working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
-                states.AddRange(await Task.Run(() =>
+                var (suggested, found) = await Task.Run(() =>
                 {
                     var replay = session.Replay;
                     var records = session.Contexts(kind, batch.Select(r => r.Record));
-                    return SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline, cancel.Token), session.Modlist, cancel.Token);
-                }, cancel.Token).ConfigureAwait(true));
+                    var suggested = SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline, cancel.Token), session.Modlist, cancel.Token);
+                    // asked before the change, as coverage keeps its problems for the project as it stands
+                    List<(FormKey, Problem)> found = [.. records.SelectMany(r => (session.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
+                    return (suggested, found);
+                }, cancel.Token).ConfigureAwait(true);
+                states.AddRange(suggested);
+                problems.AddRange(found);
                 done += batch.Length;
             }
         }
@@ -655,6 +664,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         if (clashing.Length > 0 && await AskFlagClashes.Handle([.. clashing.Select(c => c.Line)]).ConfigureAwait(true))
         {
             await ChangeAsync(s => s.Do([new SetFlag(FlagKind.Suspect, [.. clashing.Select(c => c.Record).Distinct()])])).ConfigureAwait(true);
+        }
+        if (problems.Count > 0)
+        {
+            await ShowSuggestionProblems.Handle([.. problems.Select(p => Formats.Format(Formats.SuggestionProblem, names[p.Record], ProblemText.Of(p.Problem)))]).ConfigureAwait(true);
         }
     }
 

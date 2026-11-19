@@ -40,6 +40,8 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     private readonly ByteGenerations<string, Lazy<NakedBody>> _bodies = new(bodies, StringComparer.Ordinal);
     // the checks asked for each record and wearer since the project's Edits last changed, by the key their cast is cached under
     private readonly ByteGenerations<(FormKey, MaleFemaleGender, long), ConcurrentDictionary<string, IReadOnlyList<CoverageCheck>>> _asked = new(AskedGeneration);
+    // the meshes each cast left out or failed on, by the key it is cached under; only casts with some
+    private readonly ConcurrentDictionary<string, IReadOnlyList<Problem>> _problems = new(StringComparer.Ordinal);
     private readonly HeelHeights _heels = new(session);
     private readonly TextureAlphas _textures = new(session);
     private readonly CoverageValues _values = new(
@@ -65,7 +67,8 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
         }
         var cast = CastFor(key, wearer, checks);
         var made = values(cast.Results);
-        if (keys is not null)
+        // values missing a mesh are not kept, so a later session casts again and reports it again
+        if (keys is not null && cast.Skipped.Count == 0)
         {
             _values.Put(wearer.Meshes, cast.Inputs.Concat(HeelHeights.Inputs(wearer.Files)), keys, made);
         }
@@ -128,7 +131,21 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
         var made = new Lazy<Cast>(() =>
         {
             var read = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            return new Cast(CoverageAssets.Check(session, wearer.Files, Body(wearer.Body, wearer.Naked), _textures, checks, read), read);
+            var skipped = new List<Problem>();
+            try
+            {
+                var cast = new Cast(CoverageAssets.Check(session, wearer.Files, Body(wearer.Body, wearer.Naked), _textures, checks, read, skipped), read, skipped);
+                if (skipped.Count > 0)
+                {
+                    _problems[key] = skipped;
+                }
+                return cast;
+            }
+            catch (ProblemException e) when (e.Problem is UnreadableFile)
+            {
+                _problems[key] = [e.Problem];
+                throw;
+            }
         });
         var kept = _results.GetOrAdd(key, made);
         if (ReferenceEquals(kept, made))
@@ -161,6 +178,14 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     public IReadOnlyList<CoverageResult> Results(IRecordContext record, MaleFemaleGender sex) =>
         _asked.TryGet((record.FormKey, sex, session.EditVersion), out var asked) ? [.. asked.Values.ToList().SelectMany(checks => Check(record, sex, checks) ?? [])] : [];
 
+    public IReadOnlyList<Problem> Problems(IRecordContext record) =>
+    [
+        .. new[] { MaleFemaleGender.Male, MaleFemaleGender.Female }
+            .SelectMany(sex => _asked.TryGet((record.FormKey, sex, session.EditVersion), out var asked) ? asked.Keys.ToList() : [])
+            .SelectMany(key => _problems.GetValueOrDefault(key) ?? [])
+            .Distinct(),
+    ];
+
     // its hits, and an entry for each result, input and the list
     private static long Size(Cast cast) =>
         (cast.Results.Sum(r => (long)(r.Hits?.Count ?? 0)) * Unsafe.SizeOf<RayHit>()) + ((cast.Results.Count + cast.Inputs.Count + 1L) * EntryBytes);
@@ -173,5 +198,6 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
 
     /// <param name="Results">One result for each check.</param>
     /// <param name="Inputs">Every data file the results can depend on.</param>
-    private sealed record Cast(IReadOnlyList<CoverageResult> Results, IReadOnlyCollection<string> Inputs);
+    /// <param name="Skipped">The attachments left out for not parsing.</param>
+    private sealed record Cast(IReadOnlyList<CoverageResult> Results, IReadOnlyCollection<string> Inputs, IReadOnlyList<Problem> Skipped);
 }

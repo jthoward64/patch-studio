@@ -38,4 +38,11 @@ public interface ICoverage
     /// <param name="sex">Whose meshes.</param>
     /// <returns>Null when no framework raises any of them.</returns>
     float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => null;
+
+    /// <summary>
+    /// Meshes the armor's checks and measures since the project last changed could not read: an attachment left out, or a mesh
+    /// without which nothing was measured.
+    /// </summary>
+    /// <param name="record">An armor.</param>
+    IReadOnlyList<Problem> Problems(IRecordContext record) => [];
 }

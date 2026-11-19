@@ -1,8 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Coverage;
+using PatchStudio.Core.Assets;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
@@ -158,9 +164,47 @@ public sealed class ApplySuggestionsTests
         new("p", [new FakeTrait("covered", _ => [], "chest"), new FakeTrait("exposed", _ => [], "chest"), new FakeTrait("tag", _ => [])],
             [new FakeRecipe("suggest", r => r.EditorId == "Top" ? ["p:covered", "p:exposed", "p:tag"] : [])]);
 
-    private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, int armors, FakePatcher? patcher = null)
+    [Fact]
+    public Task ListsTheMeshesCoverageCouldNotReadWhenDone() => Headless.Run(async () =>
     {
-        var project = ProjectSetup.Open(game.Write(), patchers: patcher is null ? null : [patcher]);
+        using var game = new SkyrimMo2();
+        var race = game.Master.Races.AddNew("Wearer");
+        race.Flags = Race.Flag.Playable;
+        game.Files("Meshes", "meshes/test/broken.nif", [0x47, 0x61, 0x6d, 0x65, 0x62, 0x72, 0x79, 0x6f, 0x0a, 0x00]);
+        var armory = game.Mod("Armory");
+        var addon = armory.ArmorAddons.AddNew("BrokenAA");
+        addon.Race.SetTo(race);
+        addon.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body };
+        addon.WorldModel = new GenderedItem<Model?>(null, new Model { File = @"test\broken.nif" });
+        var armor = armory.Armors.AddNew("Broken");
+        armor.Name = "Broken";
+        armor.Race.SetTo(race);
+        armor.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body };
+        armor.Armature.Add(addon);
+        ProjectViewModel? opened = null;
+        CoverageCheck[] chest = [new(new BodyPoint(BodyRegion.Chest), new Aim(0), new Fan(60, 7))];
+        var measuring = new FakePatcher("p", [new FakeTrait("tag", _ => [])], [new FakeRecipe("measure", r =>
+        {
+            opened!.Session!.Modlist.Coverage!.Check(r, MaleFemaleGender.Female, chest);
+            return [];
+        })]);
+        using var project = opened = await Opened(game, 1, measuring, SessionOptions.Default with { Coverage = true }).ConfigureAwait(true);
+        IReadOnlyList<string>? shown = null;
+        using var listed = project.ShowSuggestionProblems.RegisterHandler(context =>
+        {
+            shown = context.Input;
+            context.SetOutput(Unit.Default);
+        });
+
+        await project.ApplySuggestionsFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+
+        shown.ShouldBe([Formats.Format(Formats.SuggestionProblem, "Broken", ProblemText.Of(new UnreadableFile("Meshes/test/broken.nif", FileKind.Nif, FileFault.DoesNotParse)))]);
+        project.Project.Actions.ShouldBeEmpty();
+    });
+
+    private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, int armors, FakePatcher? patcher = null, SessionOptions? options = null)
+    {
+        var project = ProjectSetup.Open(game.Write(), options: options, patchers: patcher is null ? null : [patcher]);
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == armors, "the armors to be listed").ConfigureAwait(true);
         return project;
     }

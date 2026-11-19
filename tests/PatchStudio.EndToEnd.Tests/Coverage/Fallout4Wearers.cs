@@ -47,7 +47,10 @@ internal static class Fallout4Wearers
             ("Meshes/" + (Assets + "skeleton.nif").Replace('\\', '/'), TestAssets.Read($"fallout4/skeletons/{skeleton}/skeleton.nif")),
         ]);
         var outfits = new Fallout4Mod(ModKey.FromFileName("Outfits.esp"), Fallout4Release.Fallout4);
-        List<FormKey> armors = [.. Meshes.Select(mesh => Outfit(outfits, race, mesh, a => options.Alter?.Invoke(a, k => keywordKeys[k])).FormKey)];
+        List<FormKey> armors =
+        [
+            .. Meshes.Select(mesh => Outfit(outfits, race, mesh, options.Attachments?.GetValueOrDefault(mesh), a => options.Alter?.Invoke(a, k => keywordKeys[k])).FormKey),
+        ];
         outfits.WriteToBinary(tree.Path("game/Data/Outfits.esp"));
         TestBa2.Write(tree.Path("game/Data/Outfits - Main.ba2"), [.. Meshes.Select(m => ($"Meshes/test/{m}", TestAssets.Read($"fallout4/outfits/{m}")))]);
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Outfits.esp\n")));
@@ -55,7 +58,7 @@ internal static class Fallout4Wearers
         return (session, armors);
     }
 
-    private static Armor Outfit(Fallout4Mod mod, Race race, string mesh, Action<Armor> alter)
+    private static Armor Outfit(Fallout4Mod mod, Race race, string mesh, string? attachment, Action<Armor> alter)
     {
         var name = mesh.Replace('/', '_').Replace(".nif", "", StringComparison.Ordinal);
         var addon = mod.ArmorAddons.AddNew(name + "AA");
@@ -65,6 +68,12 @@ internal static class Fallout4Wearers
         armor.BipedBodyTemplate = new BipedBodyTemplate { FirstPersonFlags = BipedObjectFlag.Body };
         armor.Race.SetTo(race);
         armor.Armatures.Add(Wearing(addon));
+        if (attachment is not null)
+        {
+            var part = new ArmorModification(mod) { EditorID = name + "Part", Model = new Model { File = attachment.Replace('/', '\\') } };
+            mod.ObjectModifications.Add(part);
+            armor.ObjectTemplates = [new ObjectTemplate<Armor.Property> { Default = true, Includes = [new ObjectTemplateInclude { Mod = part.ToLink<IAObjectModificationGetter>() }] }];
+        }
         alter(armor);
         return armor;
     }
@@ -79,4 +88,5 @@ internal static class Fallout4Wearers
 
 /// <param name="Playable">Whether the wearers' race is playable.</param>
 /// <param name="Alter">Changes each outfit's armor, given a keyword's FormKey by editor ID.</param>
-internal sealed record Fallout4WearerOptions(bool Playable = true, Action<Armor, Func<string, FormKey>>? Alter = null);
+/// <param name="Attachments">An attachment mesh relative to Meshes for outfits by their entry in <see cref="Fallout4Wearers.Meshes"/>, built by the armor's default object template.</param>
+internal sealed record Fallout4WearerOptions(bool Playable = true, Action<Armor, Func<string, FormKey>>? Alter = null, IReadOnlyDictionary<string, string>? Attachments = null);

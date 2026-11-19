@@ -113,6 +113,14 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new NewLocationWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskFlagClashes.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new SuggestionClashesWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.ShowSuggestionProblems.RegisterHandler(async context =>
+            {
+                if (TopLevel.GetTopLevel(this) is Window owner)
+                {
+                    await new SuggestionProblemsWindow(context.Input).ShowDialog(owner).ConfigureAwait(true);
+                }
+                context.SetOutput(Unit.Default);
+            }),
             project.SaveLayout.RegisterHandler(context =>
             {
                 if (project.Layouts.PathOf(context.Input) is { } path && Panels.Layout is IRootDock current)

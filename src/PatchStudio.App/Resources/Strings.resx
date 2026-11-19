@@ -1212,6 +1212,15 @@
   <data name="SuggestionClashesFlag" xml:space="preserve">
     <value>Flag these records as Suspect</value>
   </data>
+  <data name="SuggestionProblemsTitle" xml:space="preserve">
+    <value>Meshes not read</value>
+  </data>
+  <data name="SuggestionProblemsIntro" xml:space="preserve">
+    <value>Coverage could not read these meshes. An unreadable attachment was left out of its record's coverage; a record whose own mesh or body could not be read got no coverage suggestions.</value>
+  </data>
+  <data name="SuggestionProblem" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
   <data name="EditSkippedOn" xml:space="preserve">
     <value>Not changed on {0}: no installed framework can write this change there</value>
   </data>

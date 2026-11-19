@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract;
 using PatchStudio.Contract.Coverage;
 using Mutagen.Bethesda;
 using PatchStudio.Core.Assets;
@@ -17,10 +18,13 @@ public static class CoverageAssets
     /// <param name="textures">Textures' alpha, shared across the armors checked.</param>
     /// <param name="checks">The checks to run.</param>
     /// <param name="read">Given every data file the results can depend on, read now or kept from before; null when not wanted.</param>
-    /// <exception cref="InvalidDataException">A mesh does not parse.</exception>
-    public static IReadOnlyList<CoverageResult> Check(ProjectSession session, IReadOnlyList<ModelFile> files, NakedBody body, TextureAlphas textures, IReadOnlyList<CoverageCheck> checks, ICollection<string>? read = null)
+    /// <param name="skipped">Given each attachment left out for not parsing; null to throw for those.</param>
+    /// <exception cref="ProblemException">A mesh does not parse.</exception>
+    public static IReadOnlyList<CoverageResult> Check(
+        ProjectSession session, IReadOnlyList<ModelFile> files, NakedBody body, TextureAlphas textures, IReadOnlyList<CoverageCheck> checks, ICollection<string>? read = null,
+        ICollection<Problem>? skipped = null)
     {
-        var parts = files.SelectMany(f => ModelAssets.Geometry(session, f, read)).ToList();
+        var parts = files.SelectMany(f => ModelAssets.Geometry(session, f, read, skipped)).ToList();
         // the bones the armor is placed on: a power armor piece stands on the frame's, not the wearer race's
         var skeleton = session.Skeletons.For([.. parts.SelectMany(p => p.Bones).Distinct()], files.Select(f => f.Skeleton).FirstOrDefault(s => s is not null), read);
         static string? DiffusePath(MeshPart part) => part.Shape.Textures is [{ Length: > 0 } path, ..] ? path : null;

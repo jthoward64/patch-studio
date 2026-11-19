@@ -48,6 +48,33 @@ public sealed class EditsViewTests
     });
 
     [Fact]
+    public Task ShowingTheTraitThatMadeAnEditSwitchesToTheTraitsViewAndMarksThatPatchersSectionForAMoment() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        plate.Name = "Plate Cuirass";
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the plate to be listed").ConfigureAwait(true);
+        await project.Act.Execute([new Core.Projects.ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        var (document, traits) = (project.Document!, project.Traits!);
+        await Ui.Until(() => traits.Layouts.Count > 0, "the Traits laid out").ConfigureAwait(true);
+        traits.Search = "nothing like it";
+        var edits = document.Edits;
+        document.ShowsEdits = true;
+        await Ui.Until(() => edits.Rows.Any(r => r.Trait is not null), "the Trait's Edit", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        (await edits.ShowTrait.CanExecute.FirstAsync()).ShouldBeFalse();
+
+        edits.SelectedRows = [edits.Rows.First(r => r.Trait is not null)];
+        await edits.ShowTrait.Execute().ToTask().ConfigureAwait(true);
+
+        document.ShowsTraits.ShouldBeTrue();
+        traits.Search.ShouldBeEmpty();
+        traits.Layouts.Where(l => l.Revealed).ShouldHaveSingleItem().Title.ShouldBe(project.Session!.Patchers.Sessions.Single(s => s.Patcher.Id == "vanilla").Patcher.Name);
+        await Ui.Until(() => traits.Layouts.All(l => !l.Revealed), "the mark to go").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task TypingAHandMadeValueChangesItOnItsRecordAndATypoChangesNothing() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

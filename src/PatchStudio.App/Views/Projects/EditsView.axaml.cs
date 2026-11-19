@@ -45,7 +45,11 @@ internal sealed partial class EditsView : UserControl
         {
             return;
         }
-        if (row.IsFlipped)
+        if (row.Trait is not null)
+        {
+            list.ShowTraitOf(row);
+        }
+        else if (row.IsFlipped)
         {
             _ = list.FlipAsync(row);
         }

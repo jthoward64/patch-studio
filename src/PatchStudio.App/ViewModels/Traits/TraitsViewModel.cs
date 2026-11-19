@@ -21,6 +21,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly IconFiles _files;
     private readonly IDisposable _search;
+    private readonly System.Reactive.Subjects.Subject<TraitLayoutViewModel> _revealing = new();
+    private IDisposable? _unmarking;
     // rows, groups and layouts are reused across selections, so the panel only builds controls for what changes
     private readonly Dictionary<string, TraitRowViewModel> _knownRows = [];
     private readonly Dictionary<string, TraitGroupViewModel> _knownGroups = [];
@@ -157,9 +159,34 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         ];
     }
 
+    /// <summary>Patcher sections to bring into view, as <see cref="Reveal"/> asks.</summary>
+    public IObservable<TraitLayoutViewModel> Revealing => _revealing;
+
+    /// <summary>Brings the section of the patcher offering a Trait into view and marks it for a moment, clearing a search, which hides the sections.</summary>
+    /// <param name="qualifiedName">The Trait.</param>
+    /// <returns>False when the records show no section of that patcher.</returns>
+    public bool Reveal(string qualifiedName)
+    {
+        if (!_layouts.TryGetValue(QualifiedNames.PatcherOf(qualifiedName), out var cache) || !Layouts.Contains(cache.Layout))
+        {
+            return false;
+        }
+        Search = "";
+        _unmarking?.Dispose();
+        foreach (var layout in Layouts)
+        {
+            layout.Revealed = layout == cache.Layout;
+        }
+        _revealing.OnNext(cache.Layout);
+        _unmarking = Observable.Timer(TimeSpan.FromSeconds(1.5), RxSchedulers.MainThreadScheduler).Subscribe(_ => cache.Layout.Revealed = false);
+        return true;
+    }
+
     public void Dispose()
     {
         _search.Dispose();
+        _unmarking?.Dispose();
+        _revealing.Dispose();
         foreach (var cache in _layouts.Values)
         {
             cache.Dispose();

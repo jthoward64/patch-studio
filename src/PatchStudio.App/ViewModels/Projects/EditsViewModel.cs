@@ -20,6 +20,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     private readonly CompositeDisposable _subscriptions = [];
     private readonly Task<ProjectSession> _session;
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
+    private readonly System.Reactive.Subjects.Subject<string> _traitAsked = new();
 
     /// <param name="session">The project, once open.</param>
     /// <param name="targets">The tab's records, each time they or the project change.</param>
@@ -44,6 +45,24 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         Remove = ReactiveCommand.CreateFromObservable(() => act.Execute(ManualEdits.TakeBack(SelectedRows.Where(r => r.IsManual).Select(r => r.Made))), manual);
         Edit = ReactiveCommand.CreateFromTask(() => EditAsync(SelectedRows), this.WhenAnyValue(e => e.SelectedRows).Select(rows => Shared(rows) is not null));
         _subscriptions.Add(Remove.ThrownExceptions.Merge(Edit.ThrownExceptions).Subscribe(e => problems([ProblemText.Of(e)])));
+        ShowTrait = ReactiveCommand.Create(
+            () => ShowTraitOf(SelectedRows.First(r => r.Trait is not null)),
+            this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.Trait is not null)));
+    }
+
+    /// <summary>Asks for the Trait that made the first selected Edit that a Trait made to be shown.</summary>
+    public ReactiveCommand<Unit, Unit> ShowTrait { get; }
+
+    /// <summary>The Traits, by qualified name, asked to be shown.</summary>
+    public IObservable<string> TraitAsked => _traitAsked;
+
+    /// <summary>Asks for the Trait that made the row to be shown; nothing for a row no Trait made.</summary>
+    public void ShowTraitOf(EditRowViewModel row)
+    {
+        if (row.Trait is { } trait)
+        {
+            _traitAsked.OnNext(trait);
+        }
     }
 
     public IReadOnlyList<EditRowViewModel> Rows
@@ -166,6 +185,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
 
     public void Dispose()
     {
+        _traitAsked.Dispose();
         _subscriptions.Dispose();
         Remove.Dispose();
         Edit.Dispose();

@@ -21,6 +21,9 @@ internal sealed record EditRowViewModel(string Record, string Change, string Val
     /// <summary>Whether it was made by hand, so can be changed or taken back here.</summary>
     public bool IsManual => Made.Origin is ProjectOrigin { ByHand: true };
 
+    /// <summary>The qualified name of the Trait that made it; null for one made otherwise.</summary>
+    public string? Trait => Made.Origin is ProjectOrigin { Trait: { } trait } ? trait : null;
+
     /// <summary>Whether its value is typed in place.</summary>
     public bool IsTyped => IsManual && InlineEdits.Typed(Made.Edit.Change);
 

@@ -15,4 +15,11 @@ internal sealed class TraitLayoutViewModel(string title) : ReactiveObject
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    /// <summary>Whether it is marked for a moment, having been brought into view to show one of its Traits.</summary>
+    public bool Revealed
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 }

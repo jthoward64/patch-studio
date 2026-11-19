@@ -45,6 +45,10 @@ SPDX-License-Identifier: GPL-3.0-only
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <!-- a patcher's section brought into view to show one of its Traits -->
+    <Style Selector="StackPanel.revealed">
+      <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+    </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="vm:RecordChips">
@@ -377,7 +381,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <ItemsControl ItemsSource="{Binding Layouts}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="lvm:TraitLayoutViewModel">
-                <StackPanel Margin="{StaticResource GroupMargin}" Spacing="{StaticResource FormRowSpacing}">
+                <StackPanel Margin="{StaticResource GroupMargin}" Spacing="{StaticResource FormRowSpacing}" Classes.revealed="{Binding Revealed}">
                   <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                   <ContentControl Content="{Binding Root}" />
                 </StackPanel>

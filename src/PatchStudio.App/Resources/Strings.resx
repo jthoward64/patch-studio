@@ -1632,6 +1632,9 @@
   <data name="EditsColumnFile" xml:space="preserve">
     <value>File</value>
   </data>
+  <data name="EditsShowTrait" xml:space="preserve">
+    <value>Show Trait</value>
+  </data>
   <data name="EditsRemove" xml:space="preserve">
     <value>Remove</value>
   </data>

@@ -31,6 +31,12 @@ internal sealed class TraitsDocumentViewModel : ReactiveObject
         Traits = traits;
         Edits = edits(this.WhenAnyValue(d => d.View).Select(v => v == TraitsDocumentView.Edits));
         Rules = rules(this.WhenAnyValue(d => d.View).Select(v => v == TraitsDocumentView.Rules));
+        // shown first, so the section is drawn to be scrolled to
+        Edits.TraitAsked.Subscribe(trait =>
+        {
+            View = TraitsDocumentView.Traits;
+            Traits.Reveal(trait);
+        });
     }
 
     public TraitsViewModel Traits { get; }

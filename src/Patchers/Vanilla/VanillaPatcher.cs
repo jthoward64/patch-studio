@@ -22,7 +22,7 @@ public sealed class VanillaPatcher() : GamePatcher("vanilla", Strings.PatcherNam
         IReadOnlyList<ITrait> all = [.. traits, .. CraftedAt(modlist)];
         return PatcherOpening.Opened(new PatcherSession(
             all,
-            [skyrim ? new SkyrimSuggestions(traits) : new Fallout4Suggestions(traits)],
+            [skyrim ? new SkyrimSuggestions(Manifest.Id, traits) : new Fallout4Suggestions(Manifest.Id, traits)],
             layout: KeywordLayout.Build(all, WarnOn, advanced)));
     }
 

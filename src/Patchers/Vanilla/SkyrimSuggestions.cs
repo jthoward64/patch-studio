@@ -10,31 +10,13 @@ namespace PatchStudio.Patchers.Vanilla;
 
 /// <summary>Vanilla keywords a Skyrim armor or weapon's own data and name call for.</summary>
 /// <remarks>A keyword whose exclusive group the record already has one of is not suggested.</remarks>
-internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> traits) : IRecipe
+internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<KeywordTrait> traits)
+    : KeywordSuggestions(patcher, new RecipeInfo("suggest", Strings.RecipeName, Strings.RecipeSkyrimDescription), traits)
 {
-    private readonly Dictionary<string, KeywordTrait> _byName = traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
     private readonly IReadOnlyList<(KeywordTrait Trait, Regex Named)> _armorMaterials = Materials(traits, "ArmorMaterial");
     private readonly IReadOnlyList<(KeywordTrait Trait, Regex Named)> _weaponMaterials = Materials(traits, "WeapMaterial");
 
-    public RecipeInfo Info { get; } = new("suggest", Strings.RecipeName, Strings.RecipeSkyrimDescription);
-
-    public IEnumerable<string> TraitsFor(IRecordContext record) => Suggest(record, new HashSet<string>()).Select(s => s.Trait);
-
-    public IEnumerable<Suggestion> Suggest(IRecordContext record, IReadOnlySet<string> dismissed) =>
-        Candidates(record)
-            .Where(c => _byName.TryGetValue(c.EditorId, out var trait) && !GroupPresent(trait, record) && !dismissed.Contains(Qualified(c.EditorId)))
-            .DistinctBy(c => c.EditorId)
-            .Select(c => new Suggestion(Qualified(c.EditorId), c.Reason));
-
-    private static string Qualified(string editorId) => $"vanilla:{editorId}";
-
-    // the record already has this keyword or another of its exclusive group
-    private bool GroupPresent(KeywordTrait trait, IRecordContext record) =>
-        trait.Info.ExclusiveGroup is { } group
-            ? traits.Where(t => t.Info.ExclusiveGroup == group).Any(t => t.IsPresent(record))
-            : trait.IsPresent(record);
-
-    private IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record) => record.Record switch
+    protected override IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record) => record.Record switch
     {
         IArmorGetter armor => Armor(armor, record.Name, (BipedObjectFlag)BipedSlotFlags.Of(record.BipedSlots ?? new HashSet<int>())),
         IWeaponGetter weapon => Weapon(weapon, record.Name),

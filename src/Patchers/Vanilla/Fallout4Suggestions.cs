@@ -8,25 +8,10 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Vanilla;
 
 /// <summary>The object type keywords Fallout4.esm gives consistently: to playable weapons and to ammunition.</summary>
-internal sealed class Fallout4Suggestions(IReadOnlyList<KeywordTrait> traits) : IRecipe
+internal sealed class Fallout4Suggestions(string patcher, IReadOnlyList<KeywordTrait> traits)
+    : KeywordSuggestions(patcher, new RecipeInfo("suggest", Strings.RecipeName, Strings.RecipeFallout4Description), traits)
 {
-    private readonly Dictionary<string, KeywordTrait> _byName = traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
-
-    public RecipeInfo Info { get; } = new("suggest", Strings.RecipeName, Strings.RecipeFallout4Description);
-
-    public IEnumerable<string> TraitsFor(IRecordContext record) => Suggest(record, new HashSet<string>()).Select(s => s.Trait);
-
-    public IEnumerable<Suggestion> Suggest(IRecordContext record, IReadOnlySet<string> dismissed) =>
-        Candidates(record)
-            .Where(c => _byName.TryGetValue(c.EditorId, out var trait) && !GroupPresent(trait, record) && !dismissed.Contains($"vanilla:{c.EditorId}"))
-            .Select(c => new Suggestion($"vanilla:{c.EditorId}", c.Reason));
-
-    private bool GroupPresent(KeywordTrait trait, IRecordContext record) =>
-        trait.Info.ExclusiveGroup is { } group
-            ? traits.Where(t => t.Info.ExclusiveGroup == group).Any(t => t.IsPresent(record))
-            : trait.IsPresent(record);
-
-    private static IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record)
+    protected override IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record)
     {
         switch (record.Record)
         {

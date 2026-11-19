@@ -855,6 +855,15 @@
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>Standard-3D-Vorschau</value>
   </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="SettingsLanguageTip" xml:space="preserve">
+    <value>Wird beim nächsten Start von PatchStudio wirksam.</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Systemstandard</value>
+  </data>
   <data name="SettingsCaches" xml:space="preserve">
     <value>Zwischengespeicherte Daten</value>
   </data>

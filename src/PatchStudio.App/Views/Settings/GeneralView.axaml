@@ -19,6 +19,16 @@ SPDX-License-Identifier: GPL-3.0-only
         </ComboBox.ItemTemplate>
       </ComboBox>
     </StackPanel>
+    <StackPanel Orientation="Horizontal">
+      <TextBlock Text="{x:Static res:Strings.SettingsLanguage}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" />
+      <ComboBox x:Name="Language" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" MinWidth="160"
+                AutomationProperties.Name="{x:Static res:Strings.SettingsLanguage}"
+                ToolTip.Tip="{x:Static res:Strings.SettingsLanguageTip}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="res:LanguageChoice"><TextBlock Text="{Binding Name}" /></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </StackPanel>
     <StackPanel Orientation="Horizontal" Spacing="8">
       <TextBlock Text="{x:Static res:Strings.SettingsCaches}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
       <TextBlock Text="{Binding Caches.Summary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Caches.Summary}" />

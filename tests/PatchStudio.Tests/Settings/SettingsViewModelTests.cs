@@ -104,6 +104,27 @@ public sealed class SettingsViewModelTests
         CoreSettings.Load(corePath).DisabledPatchers.ShouldBeEmpty();
     });
 
+    [Fact]
+    public Task ALanguageIsKeptOnApplyAndGoesBackToTheSystemsByDefault() => Headless.Run(() =>
+    {
+        using var tree = new TempTree();
+        var guiPath = tree.Path("gui.xml");
+        var general = new GeneralViewModel(GuiSettings.Load(guiPath), new CachesViewModel(tree.Path("cache"), () => { }));
+
+        general.Language.Culture.ShouldBeNull();
+        general.IsDirty.ShouldBeFalse();
+        general.Language = general.Languages.Single(l => l.Culture == "ja");
+        general.IsDirty.ShouldBeTrue();
+        general.IsDefault.ShouldBeFalse();
+        general.Apply().ShouldBeNull();
+        GuiSettings.Load(guiPath).Language.ShouldBe("ja");
+
+        general.RestoreDefaults();
+        general.Language.Culture.ShouldBeNull();
+        general.IsDefault.ShouldBeTrue();
+        return Task.CompletedTask;
+    });
+
     private sealed class FailingPage : ReactiveObject, ISettingsPage
     {
         public const string Why = "incomplete";

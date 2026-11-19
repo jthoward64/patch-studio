@@ -885,6 +885,15 @@
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>3D-предпросмотр по умолчанию</value>
   </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="SettingsLanguageTip" xml:space="preserve">
+    <value>Вступит в силу при следующем запуске PatchStudio.</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
   <data name="SettingsCaches" xml:space="preserve">
     <value>Кэшированные данные</value>
   </data>

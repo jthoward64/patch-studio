@@ -885,6 +885,15 @@
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>默认 3D 预览</value>
   </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="SettingsLanguageTip" xml:space="preserve">
+    <value>下次启动 PatchStudio 时生效。</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>系统默认</value>
+  </data>
   <data name="SettingsCaches" xml:space="preserve">
     <value>缓存数据</value>
   </data>

@@ -4,6 +4,8 @@
 using Avalonia;
 using Microsoft.Extensions.Logging;
 using PatchStudio.Core.Logging;
+using PatchStudio.Resources;
+using PatchStudio.Settings;
 using ReactiveUI.Avalonia.Reactive;
 
 namespace PatchStudio;
@@ -13,6 +15,7 @@ internal static partial class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        Languages.Apply(GuiSettings.Load(UserData.Default.Gui).Language);
         using var logging = LogSetup.Start(Console.Out, DebugBuild);
         var version = typeof(Program).Assembly.GetName().Version;
         var log = Log.For("PatchStudio");

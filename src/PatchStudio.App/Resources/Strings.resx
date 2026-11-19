@@ -930,6 +930,15 @@
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>Default 3D preview</value>
   </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SettingsLanguageTip" xml:space="preserve">
+    <value>Takes effect the next time PatchStudio starts.</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>System default</value>
+  </data>
   <data name="SettingsCaches" xml:space="preserve">
     <value>Cached data</value>
   </data>

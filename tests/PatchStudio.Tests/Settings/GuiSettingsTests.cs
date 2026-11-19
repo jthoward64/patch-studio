@@ -33,6 +33,23 @@ public sealed class GuiSettingsTests
         loaded.MainWindow.ShouldBe(new WindowSize(1024.5, 700, Maximized: true));
     }
 
+    [Fact]
+    public void KeepsTheLanguageAndFollowsTheSystemWhenNoneIsChosen()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("PatchStudio/gui.xml");
+
+        GuiSettings.Load(path).Language.ShouldBeNull();
+        var settings = GuiSettings.Load(path);
+        settings.Language = "zh-Hant";
+        settings.Save();
+        GuiSettings.Load(path).Language.ShouldBe("zh-Hant");
+
+        settings.Language = null;
+        settings.Save();
+        GuiSettings.Load(path).Language.ShouldBeNull();
+    }
+
     [Theory]
     [InlineData("<not xml")]
     [InlineData("""<gui xmlns="urn:patchstudio:gui" version="1"><projects reopenLast="maybe" /></gui>""")]

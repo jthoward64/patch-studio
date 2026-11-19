@@ -30,6 +30,7 @@ internal sealed class GuiSettings
         var projects = file.Root?.Element(Namespace + "projects");
         ReopenLastProject = (bool?)projects?.Attribute("reopenLast") ?? DefaultReopenLastProject;
         LastProject = (string?)projects?.Attribute("last");
+        Language = (string?)file.Root?.Attribute("language");
         PreviewSex = (string?)file.Root?.Element(Namespace + "preview")?.Attribute("sex") switch
         {
             "female" => MaleFemaleGender.Female,
@@ -50,6 +51,9 @@ internal sealed class GuiSettings
     /// <summary>The project file last opened or saved.</summary>
     public string? LastProject { get; set; }
 
+    /// <summary>The culture the app words its text in, or <see langword="null"/> to follow the system's.</summary>
+    public string? Language { get; set; }
+
     /// <summary>Whose model the 3D preview shows first when a record has one for each.</summary>
     public MaleFemaleGender PreviewSex { get; set; }
 
@@ -61,6 +65,7 @@ internal sealed class GuiSettings
     public void Save() =>
         _file.Save(new XElement(
             Namespace + "gui",
+            Language is null ? null : new XAttribute("language", Language),
             new XElement(
                 Namespace + "projects",
                 new XAttribute("reopenLast", ReopenLastProject),

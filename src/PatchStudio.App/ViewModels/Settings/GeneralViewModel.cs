@@ -21,6 +21,7 @@ internal sealed class GeneralViewModel : ReactiveObject, IDefaultsPage
         Caches = caches;
         ReopenLastProject = settings.ReopenLastProject;
         PreviewSex = PreviewSexes.Single(c => c.Sex == settings.PreviewSex);
+        Language = Languages.Single(l => l.Culture == settings.Language);
     }
 
     public string Title => Strings.SettingsGeneral;
@@ -28,6 +29,8 @@ internal sealed class GeneralViewModel : ReactiveObject, IDefaultsPage
     public CachesViewModel Caches { get; }
 
     public IReadOnlyList<SexChoice> PreviewSexes { get; } = [new(MaleFemaleGender.Male, Strings.SexMale), new(MaleFemaleGender.Female, Strings.SexFemale)];
+
+    public IReadOnlyList<LanguageChoice> Languages { get; } = Resources.Languages.All;
 
     public bool ReopenLastProject
     {
@@ -49,14 +52,26 @@ internal sealed class GeneralViewModel : ReactiveObject, IDefaultsPage
         }
     }
 
-    public bool IsDefault => ReopenLastProject == GuiSettings.DefaultReopenLastProject && PreviewSex.Sex == GuiSettings.DefaultPreviewSex;
+    /// <remarks>Takes effect when the app next starts.</remarks>
+    public LanguageChoice Language
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            WorkingCopyChanged();
+        }
+    }
 
-    public bool IsDirty => ReopenLastProject != _settings.ReopenLastProject || PreviewSex.Sex != _settings.PreviewSex;
+    public bool IsDefault => ReopenLastProject == GuiSettings.DefaultReopenLastProject && PreviewSex.Sex == GuiSettings.DefaultPreviewSex && Language.Culture is null;
+
+    public bool IsDirty => ReopenLastProject != _settings.ReopenLastProject || PreviewSex.Sex != _settings.PreviewSex || Language.Culture != _settings.Language;
 
     public string? Apply()
     {
         _settings.ReopenLastProject = ReopenLastProject;
         _settings.PreviewSex = PreviewSex.Sex;
+        _settings.Language = Language.Culture;
         _settings.Save();
         this.RaisePropertyChanged(nameof(IsDirty));
         return null;
@@ -66,6 +81,7 @@ internal sealed class GeneralViewModel : ReactiveObject, IDefaultsPage
     {
         ReopenLastProject = GuiSettings.DefaultReopenLastProject;
         PreviewSex = PreviewSexes.Single(c => c.Sex == GuiSettings.DefaultPreviewSex);
+        Language = Languages[0];
     }
 
     private void WorkingCopyChanged()

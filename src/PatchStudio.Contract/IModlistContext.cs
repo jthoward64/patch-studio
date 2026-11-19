@@ -78,12 +78,13 @@ public interface IModlistContext
     bool? IsRecordType(FormKey form, string recordType) => null;
 
     /// <summary>
-    /// The form whose winning record has this editor ID, in any case; of several, the one whose winning plugin loads last. Cells, quests,
+    /// Every form a record of which carries this editor ID, in any case, in the order the game meets them: by the load order position
+    /// of the first record of each form carrying it, overrides included, whatever the winning record's editor ID. Cells, quests,
     /// worldspaces, dialogue, landscape, navigation meshes, scenes and placed references are not found.
     /// </summary>
-    /// <remarks>The host reads every plugin's editor IDs on the first call.</remarks>
-    /// <returns>Null when no such record is found, and where the host cannot tell.</returns>
-    FormKey? FindForm(string editorId) => null;
+    /// <remarks>The host reads every plugin's editor IDs on the first call. Which of them a framework finds is the game's matter.</remarks>
+    /// <returns>Empty when no record carries it, and where the host cannot tell.</returns>
+    IReadOnlyList<FormKey> FormsNamed(string editorId) => [];
 
     /// <summary>A record of a type as the load order leaves it, before any Edit or runtime layer.</summary>
     /// <param name="form">The record.</param>

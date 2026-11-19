@@ -37,7 +37,7 @@ public sealed class ForwardedModlistTests
 
         foreach (var context in wrapped)
         {
-            context.FindForm("IronSword").ShouldBe(sword.FormKey);
+            context.FormsNamed("IronSword").ShouldBe([sword.FormKey]);
             context.Record(sword.FormKey, "Weapon")!.FormKey.ShouldBe(sword.FormKey);
             context.IsRecordType(sword.FormKey, "Weapon").ShouldBe(true);
             context.FileExists("meshes/b.nif").ShouldBeTrue();

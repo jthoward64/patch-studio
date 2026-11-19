@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Flm;
@@ -30,6 +31,7 @@ public sealed class FlmCollectionTests
         spell.Keywords = [a.ToLink()];
         var lists = Enumerable.Range(1, 6).Select(i => _master.FormLists.AddNew($"L{i}")).ToArray();
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files["A_FLM.ini"] = """
             Collection = OnlyA|Armor|KwA,-KwB
             Collection = NotB|armor|-KwB

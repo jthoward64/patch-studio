@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Skyrim;
 using Noggog;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Bos;
@@ -35,6 +36,7 @@ public sealed class BosRuntimeLayerTests
             Items = [new WorldspaceSubBlock { GroupType = GroupTypeEnum.ExteriorCellSubBlock, Items = [field] }],
         });
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files["A_SWAP.ini"] = $"""
             [Forms]
             Chair|Bench
@@ -91,6 +93,7 @@ public sealed class BosRuntimeLayerTests
         var placed = Place(inn, chair);
         var benched = Place(inn, bench);
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files["A_SWAP.ini"] = """
             [Forms]
             Bench|Stool

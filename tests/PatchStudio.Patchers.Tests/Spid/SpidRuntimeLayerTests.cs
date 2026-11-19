@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Spid;
@@ -31,6 +32,7 @@ public sealed class SpidRuntimeLayerTests
         guard.Keywords = [existing.ToLink()];
         var bandit = Npc("BanditMelee", "Bandit", race, 15, female: false);
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files["A_DISTR.ini"] = """
             Keyword = SPID_J|SPID_K
             Keyword = SPID_B|SPID_A
@@ -84,6 +86,7 @@ public sealed class SpidRuntimeLayerTests
         guard.DefaultOutfit.SetTo(plain);
         var hermit = Npc("Hermit", "Hermit", race, 10, female: false);
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files["A_DISTR.ini"] = """
             Faction = GuildFaction|NONE|TownFaction
             Perk = KnownPerk|NONE
@@ -109,6 +112,32 @@ public sealed class SpidRuntimeLayerTests
             new AddEntry(RecordList.Perks, known.FormKey, 1),
             new AddEntry(RecordList.Spells, flames.FormKey),
             new SetLink(RecordLink.Skin, skin.FormKey),
+        ], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void FindsFormsByEditorIdAsTheGamesMapDoesANameAnOverrideDroppedAndOfTwoSharingOneTheEarlier()
+    {
+        var race = _master.Races.AddNew("NordRace");
+        var spell = _master.Spells.AddNew("ConjureDremoraLord");
+        var boots = _master.Armors.AddNew("ArmorStormcloakBoots");
+        var guard = Npc("Guard", "Guard", race, 10, female: false);
+        var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
+        patch.Spells.GetOrAddAsOverride(spell).EditorID = "ODN_ConjureDremoraLord";
+        patch.Armors.AddNew("ArmorStormcloakBoots");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master, patch);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_DISTR.ini"] = """
+            Spell = ConjureDremoraLord|NONE
+            Item = ArmorStormcloakBoots|NONE
+            """;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new Races(modlist, race));
+
+        layer.ExpandDeclared(modlist.Context(guard)).Select(e => e.Change).ShouldBe(
+        [
+            new AddEntry(RecordList.Spells, spell.FormKey),
+            new DistributeItem(boots.FormKey),
         ], ignoreOrder: true);
     }
 

@@ -62,6 +62,7 @@ public sealed class BosEndToEndTests
         tree.Dir($"{mods}/Base");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{mods}/Rules/A_SWAP.ini", swap);
+        tree.File($"{mods}/Rules/SKSE/Plugins/po3_Tweaks.dll", "");
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Rules\n+Base\n")), new Project(Guid.Empty, []), BuiltPatchers.All);
         return (session, chair, bench);

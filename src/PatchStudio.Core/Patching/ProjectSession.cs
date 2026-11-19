@@ -68,7 +68,7 @@ public sealed class ProjectSession
         var editorIds = new EditorIdIndex(data, Records.Kinds);
         _coverage = options.Coverage ? new(() => new SessionCoverage(this, values: caches is null ? null : Path.Combine(caches, "coverage.bin"))) : null;
         Modlist = new ModlistContext(
-            data, Records.Catalog(Records.Kind("Keyword")), _coverage is { } coverage ? () => coverage.Value : null, usage.On, effects, Records.IsRecordType, editorIds.Find,
+            data, Records.Catalog(Records.Kind("Keyword")), _coverage is { } coverage ? () => coverage.Value : null, usage.On, effects, Records.IsRecordType, editorIds.Named,
             LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf, options.OffersMissing);
         // read ahead, off the session's thread
         _ = Task.Run(() =>

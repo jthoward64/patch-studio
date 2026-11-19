@@ -44,7 +44,7 @@ internal abstract record FlmReference
     public FormKey? Resolve(IModlistContext modlist) => this switch
     {
         Local local => FormRefs.Local(local.Plugin, local.Id, modlist),
-        EditorId editorId => modlist.FindForm(editorId.Text),
+        EditorId editorId => GameEditorIds.For(modlist).Find(editorId.Text),
         RuntimeId runtime => FormRefs.Runtime(runtime.Id, modlist),
         _ => null,
     };

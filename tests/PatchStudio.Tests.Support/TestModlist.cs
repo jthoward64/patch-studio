@@ -90,15 +90,15 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
         plugins.SelectMany(p => p.EnumerateMajorRecords()).Where(r => r.GetType().Name == recordType && ReferenceEquals(Winner(r.FormKey), r))
             .Select(r => Context(r).Link(link)).OfType<FormKey>().ToHashSet();
 
-    /// <summary>How many times <see cref="FindForm"/> was called.</summary>
+    /// <summary>How many times <see cref="FormsNamed"/> was called.</summary>
     public int EditorIdLookups { get; private set; }
 
-    // of several records with the editor ID, the one whose winning plugin loads last
-    public FormKey? FindForm(string editorId)
+    // every record carrying the editor ID, overrides included, each form once at its first such record in load order
+    public IReadOnlyList<FormKey> FormsNamed(string editorId)
     {
         EditorIdLookups++;
-        return plugins.Reverse().SelectMany(p => p.EnumerateMajorRecords())
-            .FirstOrDefault(r => string.Equals(r.EditorID, editorId, StringComparison.OrdinalIgnoreCase) && ReferenceEquals(Winner(r.FormKey), r))?.FormKey;
+        return [.. plugins.SelectMany(p => p.EnumerateMajorRecords())
+            .Where(r => string.Equals(r.EditorID, editorId, StringComparison.OrdinalIgnoreCase)).Select(r => r.FormKey).Distinct()];
     }
 
     // the last plugin placing the reference, in a Skyrim or Fallout 4 cell; an exterior cell's worldspace

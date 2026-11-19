@@ -48,7 +48,7 @@ internal abstract record SpidReference
     {
         Local local => FormRefs.Local(local.Plugin, local.Id, modlist),
         RuntimeId runtime => FormRefs.Runtime(runtime.Id, modlist),
-        EditorId named => modlist.FindForm(named.Text) ?? modlist.FindKeyword(named.Text),
+        EditorId named => GameEditorIds.For(modlist).Find(named.Text) ?? modlist.FindKeyword(named.Text),
         _ => null,
     };
 

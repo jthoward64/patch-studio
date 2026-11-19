@@ -24,7 +24,7 @@ internal static class BosReference
         {
             return CNumbers.Stoul(text, 16).Value is { } runtime ? FormRefs.Runtime((uint)runtime, modlist) : null;
         }
-        return text.Length > 0 ? modlist.FindForm(text) : null;
+        return text.Length > 0 ? GameEditorIds.For(modlist).Find(text) : null;
     }
 
     /// <summary>A key or swap field: one form, else, where a list is taken, a comma list of forms

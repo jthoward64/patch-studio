@@ -43,7 +43,7 @@ internal abstract class ForwardedModlist(IModlistContext modlist) : IModlistCont
 
     public bool? IsRecordType(FormKey form, string recordType) => modlist.IsRecordType(form, recordType);
 
-    public FormKey? FindForm(string editorId) => modlist.FindForm(editorId);
+    public IReadOnlyList<FormKey> FormsNamed(string editorId) => modlist.FormsNamed(editorId);
 
     public IRecordContext? Record(FormKey form, string recordType) => modlist.Record(form, recordType);
 

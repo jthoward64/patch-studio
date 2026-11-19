@@ -15,26 +15,27 @@ namespace PatchStudio.Core.Tests.Patching;
 public sealed class ModlistLookupTests
 {
     [Fact]
-    public void FindsFormsByTheWinningRecordsEditorIdTheLastLoadedOfSeveralWinningAndLeavesQuestsOut()
+    public void NamesEveryFormAnyRecordOfWhichCarriesTheEditorIdInTheOrderTheGameMeetsThemAndLeavesQuestsOut()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var cuirass = master.Armors.AddNew("IronCuirass");
         var gloves = master.Armors.AddNew("IronGloves");
-        master.MiscItems.AddNew("Shared");
+        var misc = master.MiscItems.AddNew("Shared");
         master.Quests.AddNew("SomeQuest");
         var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
         patch.Armors.GetOrAddAsOverride(gloves).EditorID = "RenamedGloves";
         var list = patch.FormLists.AddNew("Shared");
+        patch.MiscItems.GetOrAddAsOverride(misc);
 
         var modlist = Open(tree, master, patch).Modlist;
 
-        modlist.FindForm("ironcuirass").ShouldBe(cuirass.FormKey);
-        modlist.FindForm("RenamedGloves").ShouldBe(gloves.FormKey);
-        modlist.FindForm("IronGloves").ShouldBeNull();
-        modlist.FindForm("Shared").ShouldBe(list.FormKey);
-        modlist.FindForm("SomeQuest").ShouldBeNull();
-        modlist.FindForm("Missing").ShouldBeNull();
+        modlist.FormsNamed("ironcuirass").ShouldBe([cuirass.FormKey]);
+        modlist.FormsNamed("RenamedGloves").ShouldBe([gloves.FormKey]);
+        modlist.FormsNamed("IronGloves").ShouldBe([gloves.FormKey]);
+        modlist.FormsNamed("Shared").ShouldBe([misc.FormKey, list.FormKey]);
+        modlist.FormsNamed("SomeQuest").ShouldBeEmpty();
+        modlist.FormsNamed("Missing").ShouldBeEmpty();
     }
 
     [Fact]

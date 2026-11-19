@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Flm;
@@ -31,6 +32,7 @@ public sealed class FlmRuntimeLayerTests
         List("PS_Source", copiedA, copiedB);
         var vampire = _dawnguard.Armors.AddNew("VampireArmor");
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master, _dawnguard);
+        modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files["A_FLM.ini"] = $"""
             FormList = PS_Target | IronHelmet, *PS_Source, #Gloves, 0x01{byId.FormKey.ID:X6}~Skyrim.esm, ExistingArmor, ironhelmet
             Group = Gloves|LeatherGloves
@@ -55,6 +57,7 @@ public sealed class FlmRuntimeLayerTests
         var list = List("PS_List");
         var forms = Enumerable.Range(0, 9).Select(i => _master.MiscItems.AddNew($"Form{i}")).ToArray();
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files["B_FLM.ini"] = "Alias = Later|PS_List\nFormList = #Later|Form1";
         modlist.Files["A_FLM.ini"] = "FormList = #Later|Form8\nFormList = PS_List|Form0";
         modlist.Files["lower_flm.ini"] = "FormList = PS_List|Form2";
@@ -81,6 +84,7 @@ public sealed class FlmRuntimeLayerTests
         var seeds = List("flPlanterPlantableItem", oldSeed);
         var plants = List("flPlanterPlantedFlora");
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files["A_FLM.ini"] = "FormList = flPlanterPlantableItem|SeedLate";
         modlist.Files["B_FLM.ini"] = """
             Plant = SeedA|PlantA
@@ -108,6 +112,7 @@ public sealed class FlmRuntimeLayerTests
         var list = List("PS_List");
         var armor = _master.Armors.AddNew("Kept");
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files["A_FLM.ini"] = """
             Collection = OCF_Armor|Armor|SomeKeyword
             FormList = PS_List|Kept, #OCF_Armor, 0x05012345
@@ -145,6 +150,7 @@ public sealed class FlmRuntimeLayerTests
         var list = List("PS_List");
         var armor = _master.Armors.AddNew("Kept");
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files["A_FLM.ini"] = $"FormList = PS_List|Kept|{filter}";
         var layer = BuiltPatchers.Open("flm", modlist).RuntimeLayers.ShouldHaveSingleItem();
 

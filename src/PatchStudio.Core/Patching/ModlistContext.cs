@@ -25,7 +25,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? _keywordsUsedOn;
     private readonly EffectKeywords? _effects;
     private readonly Func<FormKey, string, bool?>? _isRecordType;
-    private readonly Func<string, FormKey?>? _findForm;
+    private readonly Func<string, IReadOnlyList<FormKey>>? _formsNamed;
     private readonly Func<FormKey, string, IRecordContext?>? _record;
     private readonly Func<string, RecordLink, IReadOnlySet<FormKey>?>? _linkValues;
     private readonly Func<string, IReadOnlyList<FormKey>?>? _formsOf;
@@ -37,7 +37,7 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="keywordsUsedOn">The keywords each record type's winning records use, with their plugins; null for a type that cannot be read.</param>
     /// <param name="effects">Follows records to the effects they carry; null to leave them unknown.</param>
     /// <param name="isRecordType">Whether a form is a record of a type; null to leave it unknown.</param>
-    /// <param name="findForm">The form with an editor ID; null to find none.</param>
+    /// <param name="formsNamed">The forms carrying an editor ID, in the order the game meets them; null to find none.</param>
     /// <param name="record">A record of a type as the load order leaves it; null to find none.</param>
     /// <param name="linkValues">The forms a link holds across the load order's records of a type.</param>
     /// <param name="placement">Where a placed reference is; null to find none.</param>
@@ -45,13 +45,13 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="offersMissing">Whether patchers offer Traits for mods the load order lacks.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
-        EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, FormKey?>? findForm = null,
+        EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, IReadOnlyList<FormKey>>? formsNamed = null,
         Func<FormKey, string, IRecordContext?>? record = null, Func<string, RecordLink, IReadOnlySet<FormKey>?>? linkValues = null,
         Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null, bool offersMissing = false)
     {
         OffersMissing = offersMissing;
         _formsOf = formsOf;
-        _findForm = findForm;
+        _formsNamed = formsNamed;
         _record = record;
         _effects = effects;
         _isRecordType = isRecordType;
@@ -88,7 +88,7 @@ public sealed class ModlistContext : IModlistContext
 
     public bool? IsRecordType(FormKey form, string recordType) => _isRecordType?.Invoke(form, recordType);
 
-    public FormKey? FindForm(string editorId) => _findForm?.Invoke(editorId);
+    public IReadOnlyList<FormKey> FormsNamed(string editorId) => _formsNamed?.Invoke(editorId) ?? [];
 
     public IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => _linkValues?.Invoke(recordType, link);
 

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlreadyHas" xml:space="preserve">
+    <value>Already has {0} - {1}</value>
+  </data>
+  <data name="BodySlot" xml:space="preserve">
+    <value>a body piece in the body slot</value>
+  </data>
+  <data name="CoverageDescription" xml:space="preserve">
+    <value>Keywords that follow from what the armor's meshes cover, measured from the body's bones</value>
+  </data>
+  <data name="CoverageName" xml:space="preserve">
+    <value>Outfit keywords from coverage</value>
+  </data>
+  <data name="GroupAndFemale" xml:space="preserve">
+    <value>Advanced Nudity Detection (AND), female</value>
+  </data>
+  <data name="GroupAndMale" xml:space="preserve">
+    <value>Advanced Nudity Detection (AND), male</value>
+  </data>
+  <data name="GroupBare" xml:space="preserve">
+    <value>Brimming Arousal Reveals Everything (BARE)</value>
+  </data>
+  <data name="GroupCaekd" xml:space="preserve">
+    <value>Clothing &amp; Armor Exposure Keyword Distribution (CAEKD)</value>
+  </data>
+  <data name="GroupOrf" xml:space="preserve">
+    <value>Outfit Recognition Framework (ORF)</value>
+  </data>
+  <data name="GroupSla" xml:space="preserve">
+    <value>SexLab Aroused (SLA)</value>
+  </data>
+  <data name="NameContains" xml:space="preserve">
+    <value>Name contains "{0}"</value>
+  </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>Outfit keywords</value>
+  </data>
+  <data name="SuggestDescription" xml:space="preserve">
+    <value>Suggestions from the name, the keywords already there and the armor type</value>
+  </data>
+  <data name="SuggestName" xml:space="preserve">
+    <value>Suggested outfit keywords</value>
+  </data>
+</root>

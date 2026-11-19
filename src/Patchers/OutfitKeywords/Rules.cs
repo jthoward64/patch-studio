@@ -15,7 +15,7 @@ internal static class Rules
     public static RecordTest BodyPieces { get; } = RecordTest.AnyKeyword("ArmorCuirass", "ClothingBody");
 
     /// <summary>A body piece in the body slot, so not a pauldron or a belt its author gave a body keyword.</summary>
-    public static RecordTest BodySlot { get; } = new("a body piece in the body slot", r => BodyPieces.Holds(r) && r.Record is Mutagen.Bethesda.Skyrim.IArmorGetter { BodyTemplate: { } t } && t.FirstPersonFlags.HasFlag(Mutagen.Bethesda.Skyrim.BipedObjectFlag.Body));
+    public static RecordTest BodySlot { get; } = new(Strings.BodySlot, r => BodyPieces.Holds(r) && r.Record is Mutagen.Bethesda.Skyrim.IArmorGetter { BodyTemplate: { } t } && t.FirstPersonFlags.HasFlag(Mutagen.Bethesda.Skyrim.BipedObjectFlag.Body));
 
     // cloth this far off the skin hangs, as a curtain does
     private const double Hanging = 1.5;

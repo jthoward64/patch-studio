@@ -8,12 +8,12 @@ internal static class GroupNames
 {
     private static readonly Dictionary<string, string> Names = new(StringComparer.Ordinal)
     {
-        ["ANDD Female"] = "Advanced Nudity Detection (AND), female",
-        ["ANDD Male"] = "Advanced Nudity Detection (AND), male",
-        ["ORF"] = "Outfit Recognition Framework (ORF)",
-        ["SLA"] = "SexLab Aroused (SLA)",
-        ["BARE"] = "Brimming Arousal Reveals Everything (BARE)",
-        ["CAEKD"] = "Clothing & Armor Exposure Keyword Distribution (CAEKD)",
+        ["ANDD Female"] = Strings.GroupAndFemale,
+        ["ANDD Male"] = Strings.GroupAndMale,
+        ["ORF"] = Strings.GroupOrf,
+        ["SLA"] = Strings.GroupSla,
+        ["BARE"] = Strings.GroupBare,
+        ["CAEKD"] = Strings.GroupCaekd,
     };
 
     private static readonly Dictionary<string, string> ShortNames = new(StringComparer.Ordinal)
@@ -25,6 +25,6 @@ internal static class GroupNames
     /// <returns>The group's own name when it is not an acronym.</returns>
     public static string Of(string group) => Names.GetValueOrDefault(group, group);
 
-    /// <summary>The group's short name, by the prefix its keywords use.</summary>
+    /// <summary>The group's short name, by the prefix its keywords use; an identifier, as exports name files after it.</summary>
     public static string ShortOf(string group) => ShortNames.GetValueOrDefault(group, group);
 }

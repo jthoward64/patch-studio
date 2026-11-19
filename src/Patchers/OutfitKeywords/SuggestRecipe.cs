@@ -11,8 +11,8 @@ internal sealed class SuggestRecipe(Suggestions suggestions) : IRecipe
 
     public RecipeInfo Info { get; } = new(
         "suggest",
-        "Suggested outfit keywords",
-        "Suggestions from the name, the keywords already there and the armor type");
+        Strings.SuggestName,
+        Strings.SuggestDescription);
 
     public IEnumerable<string> TraitsFor(IRecordContext record) => Suggest(record, NoneDismissed).Select(s => s.Trait);
 

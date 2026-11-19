@@ -48,7 +48,7 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
             {
                 if (words.Find(lowered) is { } word)
                 {
-                    words.Rule.Add.ToList().ForEach(k => Add(k, $"Name contains \"{word}\""));
+                    words.Rule.Add.ToList().ForEach(k => Add(k, Strings.FormatNameContains(word)));
                 }
             }
         }
@@ -56,7 +56,7 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
         {
             foreach (var (linked, reason) in Linked(keyword.EditorId))
             {
-                Add(linked, $"Already has {keyword.EditorId} - {reason}");
+                Add(linked, Strings.FormatAlreadyHas(keyword.EditorId, reason));
             }
         }
         var rating = (record.Record as IArmorGetter)?.ArmorRating ?? 0;

@@ -32,7 +32,7 @@ public sealed class SakrPatcher : IPatcher
         return offered.Count == 0 ? Openings.Needs(Manifest.Name) : PatcherOpening.Opened(new PatcherSession(
         [
             .. offered.Select(k => new KeywordTrait(
-                new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, k.Keyword.EditorId, $"{k.Keyword.Sex}: {k.Keyword.GroupLabel}", k.Keyword.Radio ? Group(k.Keyword) : null,
+                new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, k.Keyword.EditorId, Strings.FormatCategory(k.Keyword.Sex == "Female" ? Strings.Female : Strings.Male, k.Keyword.GroupLabel), k.Keyword.Radio ? Group(k.Keyword) : null,
                     Group: "SAKR", Missing: k.Form is null ? Manifest.Name : null),
                 k.Offered!,
                 ItemTypes.Armor,
@@ -40,7 +40,7 @@ public sealed class SakrPatcher : IPatcher
         ],
         modlist.Coverage is { } coverage
             ? [new CoverageRecipe(
-                new RecipeInfo("coverage", "Skimpy Armor Keyword Resource (SAKR) tags from coverage", "Top and pants tags that follow from what the armor's meshes cover, measured from the body's bones"),
+                new RecipeInfo("coverage", Strings.RecipeName, Strings.RecipeDescription),
                 coverage,
                 CoverageRules.All,
                 id => offered.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null)]

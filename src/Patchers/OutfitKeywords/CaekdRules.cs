@@ -20,9 +20,9 @@ internal static class CaekdRules
     // each area: its keywords, the share covered that covers it, the share that leaves it exposed, and where it is
     private static readonly (string Covered, string Exposed, double AtLeast, double AtMost, Func<MaleFemaleGender, (string Name, CoverageCheck Check)[]> Checks)[] Areas =
     [
-        ("CoveredNipples", "ExposedNipples", 0.6, 0.25, _ => [("left nipple", LeftNipple), ("right nipple", RightNipple)]),
+        ("CoveredNipples", "ExposedNipples", 0.6, 0.25, _ => [(Regions.LeftNipple, LeftNipple), (Regions.RightNipple, RightNipple)]),
         ("CoveredNavel", "ExposedNavel", 0.6, 0.25, _ => [("navel", Navel)]),
-        ("CoveredGenitals", "ExposedGenitals", 0.6, 0.25, sex => [("genitals", Genitals(sex))]),
+        ("CoveredGenitals", "ExposedGenitals", 0.6, 0.25, sex => [(Regions.Genitals, Genitals(sex))]),
         ("CoveredWaist", "ExposedWaist", 0.85, 0.3, _ => [("waist", Waist)]),
     ];
 

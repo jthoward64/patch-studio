@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Category" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Female" xml:space="preserve">
+    <value>Female</value>
+  </data>
+  <data name="GroupBottomArmor" xml:space="preserve">
+    <value>Bottom armor</value>
+  </data>
+  <data name="GroupBra" xml:space="preserve">
+    <value>Bra</value>
+  </data>
+  <data name="GroupPants" xml:space="preserve">
+    <value>Pants</value>
+  </data>
+  <data name="GroupPanty" xml:space="preserve">
+    <value>Panty</value>
+  </data>
+  <data name="GroupShoes" xml:space="preserve">
+    <value>Shoes</value>
+  </data>
+  <data name="GroupSkirt" xml:space="preserve">
+    <value>Skirt</value>
+  </data>
+  <data name="GroupStockings" xml:space="preserve">
+    <value>Stockings</value>
+  </data>
+  <data name="GroupTop" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="GroupTopArmor" xml:space="preserve">
+    <value>Top armor</value>
+  </data>
+  <data name="LabelBikini" xml:space="preserve">
+    <value>Bikini</value>
+  </data>
+  <data name="LabelBreast" xml:space="preserve">
+    <value>Breast</value>
+  </data>
+  <data name="LabelButt" xml:space="preserve">
+    <value>Butt</value>
+  </data>
+  <data name="LabelCleavage" xml:space="preserve">
+    <value>Cleavage</value>
+  </data>
+  <data name="LabelCropTop" xml:space="preserve">
+    <value>Crop Top</value>
+  </data>
+  <data name="LabelFrontTorso" xml:space="preserve">
+    <value>Front Torso</value>
+  </data>
+  <data name="LabelFull" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="LabelGString" xml:space="preserve">
+    <value>G-String</value>
+  </data>
+  <data name="LabelHalterTop" xml:space="preserve">
+    <value>Halter Top</value>
+  </data>
+  <data name="LabelHighHeels" xml:space="preserve">
+    <value>High Heels</value>
+  </data>
+  <data name="LabelHotPants" xml:space="preserve">
+    <value>Hot Pants</value>
+  </data>
+  <data name="LabelKillerHeels" xml:space="preserve">
+    <value>Killer Heels</value>
+  </data>
+  <data name="LabelLewd" xml:space="preserve">
+    <value>Lewd</value>
+  </data>
+  <data name="LabelLong" xml:space="preserve">
+    <value>Long</value>
+  </data>
+  <data name="LabelLowCut" xml:space="preserve">
+    <value>Low Cut</value>
+  </data>
+  <data name="LabelMicro" xml:space="preserve">
+    <value>Micro</value>
+  </data>
+  <data name="LabelMini" xml:space="preserve">
+    <value>Mini</value>
+  </data>
+  <data name="LabelNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="LabelSheer" xml:space="preserve">
+    <value>Sheer</value>
+  </data>
+  <data name="LabelShiny" xml:space="preserve">
+    <value>Shiny</value>
+  </data>
+  <data name="LabelShort" xml:space="preserve">
+    <value>Short</value>
+  </data>
+  <data name="LabelShorts" xml:space="preserve">
+    <value>Shorts</value>
+  </data>
+  <data name="LabelSideBoob" xml:space="preserve">
+    <value>Side Boob</value>
+  </data>
+  <data name="LabelSmallCoverage" xml:space="preserve">
+    <value>Small Coverage</value>
+  </data>
+  <data name="LabelTankTop" xml:space="preserve">
+    <value>Tank Top</value>
+  </data>
+  <data name="LabelThong" xml:space="preserve">
+    <value>Thong</value>
+  </data>
+  <data name="LabelTight" xml:space="preserve">
+    <value>Tight</value>
+  </data>
+  <data name="Male" xml:space="preserve">
+    <value>Male</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Top and pants tags that follow from what the armor's meshes cover, measured from the body's bones</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Skimpy Armor Keyword Resource (SAKR) tags from coverage</value>
+  </data>
+</root>

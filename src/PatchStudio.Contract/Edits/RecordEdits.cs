@@ -99,10 +99,25 @@ internal sealed class RecordEdits(IRecordContext record)
         AddObjectModProperty add when ObjectModProperties is { } properties => Append(properties, add.Property),
         AddObjectModProperty => RecordPart.None,
         RemoveObjectModProperty remove => ObjectModProperties?.Remove(remove.Property) == true ? RecordPart.ObjectModProperties : RecordPart.None,
+        SwapObjectModPropertyForm swap => ObjectModProperties is { } swapped && Swap(swapped, swap) ? RecordPart.ObjectModProperties : RecordPart.None,
         AddEntry add => Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None,
         RemoveEntry remove => Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None,
         DistributeItem or AddToFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => RecordPart.None,
     };
+
+    private static bool Swap(List<ObjectModProperty> properties, SwapObjectModPropertyForm swap)
+    {
+        var any = false;
+        for (var i = 0; i < properties.Count; i++)
+        {
+            if (swap.Swaps(properties[i]))
+            {
+                properties[i] = properties[i] with { Form = swap.To };
+                any = true;
+            }
+        }
+        return any;
+    }
 
     private RecordPart Rename(string? name)
     {

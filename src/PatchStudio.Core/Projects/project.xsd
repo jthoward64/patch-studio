@@ -337,6 +337,12 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="form" type="p:Form"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="swapObjectModPropertyForm">
+        <xs:complexType>
+          <xs:attribute name="from" type="p:Form" use="required"/>
+          <xs:attribute name="to" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="addEntry">
         <xs:complexType>
           <xs:attribute name="list" type="xs:string" use="required"/>

@@ -1362,6 +1362,9 @@
   <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
     <value>削除されたオブジェクトmodプロパティ</value>
   </data>
+  <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
+    <value>置き換えられたオブジェクトmodプロパティのフォーム</value>
+  </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>編集</value>
   </data>
@@ -1451,6 +1454,12 @@
   </data>
   <data name="ChangeRemoveProperty" xml:space="preserve">
     <value>プロパティを削除</value>
+  </data>
+  <data name="ChangeSwapPropertyForm" xml:space="preserve">
+    <value>プロパティのフォームを置き換え</value>
+  </data>
+  <data name="ChangeSwapForm" xml:space="preserve">
+    <value>{0} → {1}</value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
     <value>ボディスロットを追加</value>

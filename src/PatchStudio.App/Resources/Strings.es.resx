@@ -1338,6 +1338,9 @@
   <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
     <value>Propiedades de object mod quitadas</value>
   </data>
+  <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
+    <value>Formularios de propiedades de object mod cambiados</value>
+  </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>Editar</value>
   </data>
@@ -1427,6 +1430,12 @@
   </data>
   <data name="ChangeRemoveProperty" xml:space="preserve">
     <value>Quitar propiedad</value>
+  </data>
+  <data name="ChangeSwapPropertyForm" xml:space="preserve">
+    <value>Cambiar el formulario de la propiedad</value>
+  </data>
+  <data name="ChangeSwapForm" xml:space="preserve">
+    <value>{0} → {1}</value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
     <value>Añadir ranura corporal</value>

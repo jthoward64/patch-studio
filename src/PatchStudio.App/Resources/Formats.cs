@@ -71,6 +71,7 @@ internal static class Formats
     public static readonly CompositeFormat ChangeAddEntry = CompositeFormat.Parse(Strings.ChangeAddEntry);
     public static readonly CompositeFormat ChangeRemoveEntry = CompositeFormat.Parse(Strings.ChangeRemoveEntry);
     public static readonly CompositeFormat ChangeProperty = CompositeFormat.Parse(Strings.ChangeProperty);
+    public static readonly CompositeFormat ChangeSwapForm = CompositeFormat.Parse(Strings.ChangeSwapForm);
     public static readonly CompositeFormat ChangePhrase = CompositeFormat.Parse(Strings.ChangePhrase);
     public static readonly CompositeFormat ChangeEntryRank = CompositeFormat.Parse(Strings.ChangeEntryRank);
     public static readonly CompositeFormat ChangeNotSimulated = CompositeFormat.Parse(Strings.ChangeNotSimulated);

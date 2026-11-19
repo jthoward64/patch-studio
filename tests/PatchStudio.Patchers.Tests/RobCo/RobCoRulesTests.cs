@@ -232,6 +232,35 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void ObjectModFormPropertiesNamingAFormAreSwappedForAnotherButFormAndFloatPairsAreNot()
+    {
+        var old = _master.Ammunitions.AddNew("OldAmmo");
+        var replacement = _master.Ammunitions.AddNew("NewAmmo");
+        var mod = new WeaponModification(_master) { EditorID = "Receiver" };
+        mod.Properties.Add(new ObjectModFormLinkIntProperty<Weapon.Property>
+        {
+            Property = Weapon.Property.Ammo,
+            Record = new Mutagen.Bethesda.Plugins.FormLink<IFallout4MajorRecordGetter>(old.FormKey),
+            FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Set,
+        });
+        mod.Properties.Add(new ObjectModFormLinkFloatProperty<Weapon.Property>
+        {
+            Property = Weapon.Property.DamageTypeValues,
+            Record = new Mutagen.Bethesda.Plugins.FormLink<IFallout4MajorRecordGetter>(old.FormKey),
+            Value = 5,
+            FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FloatFunctionType.Add,
+        });
+        _master.ObjectModifications.Add(mod);
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] += "\niEnableObjectModificationPatching=1\n";
+        _modlist.Files[$"{Root}/objectModification/a.ini"] =
+            $"filterByOMod={Pipe(mod)}:changeOModPropertiesForm={Pipe(old)}={Pipe(replacement)}, Missing.esp|800={Pipe(old)}";
+        var ammo = _modlist.Context(mod).ObjectModProperties!.Single(p => p.Type == ObjectModValueType.FormInt);
+
+        Changes(mod).ShouldBe([new RemoveObjectModProperty(ammo), new AddObjectModProperty(ammo with { Form = replacement.FormKey })], ignoreOrder: true);
+        Layer().Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void AttachParentSlotsAreAddedThenRemovedOnWeaponsArmorAndObjectMods()
     {
         var rock = _master.Statics.AddNew("Rock");

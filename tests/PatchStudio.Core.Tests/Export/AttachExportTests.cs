@@ -163,6 +163,29 @@ public sealed class AttachExportTests
             .ShouldBe([naming.FormKey, shells.FormKey, shellList.FormKey]);
     }
 
+    [Fact]
+    public void SwapsTheFormAnObjectModsFormPropertiesNameLeavingOtherProperties()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
+        var bullets = master.Ammunitions.AddNew("Ammo308");
+        var shells = master.Ammunitions.AddNew("AmmoShells");
+        var mod = new Fallout4.WeaponModification(master) { EditorID = "mod_Receiver" };
+        mod.Properties.Add(Link(Fallout4.Weapon.Property.Ammo, bullets.FormKey));
+        mod.Properties.Add(new Fallout4.ObjectModFloatProperty<Fallout4.Weapon.Property> { Property = Fallout4.Weapon.Property.Weight, Value = 1 });
+        master.ObjectModifications.Add(mod);
+        tree.Dir("game/Data");
+        Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+
+        var (records, path) = Export(tree, GameRelease.Fallout4, [new Edit(mod.FormKey, new SwapObjectModPropertyForm(bullets.FormKey, shells.FormKey))]);
+
+        records[mod.FormKey].ObjectModProperties!.Single(p => p.Name == "Ammo").Form.ShouldBe(bullets.FormKey);
+        using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(path, Fallout4.Fallout4Release.Fallout4);
+        var written = patch.ObjectModifications.ShouldHaveSingleItem().ShouldBeAssignableTo<Fallout4.IWeaponModificationGetter>()!;
+        written.Properties.OfType<Fallout4.IObjectModFormLinkIntPropertyGetter<Fallout4.Weapon.Property>>().Single().Record.FormKey.ShouldBe(shells.FormKey);
+        written.Properties.Select(p => p.Property).ShouldBe([Fallout4.Weapon.Property.Weight, Fallout4.Weapon.Property.Ammo], ignoreOrder: true);
+    }
+
     private static Fallout4.ObjectModFormLinkIntProperty<Fallout4.Weapon.Property> Link(Fallout4.Weapon.Property property, FormKey form) => new()
     {
         Property = property,

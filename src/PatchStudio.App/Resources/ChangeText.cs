@@ -63,6 +63,7 @@ internal static class ChangeText
             RemoveKeyword remove => Act(Strings.ChangeRemoveKeyword, Keyword(remove.Keyword)),
             AddObjectModProperty add => Act(Strings.ChangeAddProperty, Property(add.Property)),
             RemoveObjectModProperty remove => Act(Strings.ChangeRemoveProperty, Property(remove.Property)),
+            SwapObjectModPropertyForm swap => Act(Strings.ChangeSwapPropertyForm, Formats.Format(Formats.ChangeSwapForm, formName(swap.From), formName(swap.To))),
             SetName set => Set(Strings.EditName, set.Name),
             AddNameTag tag => Set(tag.Position == NameTagPosition.Prefix ? Strings.EditPrefix : Strings.EditSuffix, tag.Text),
             AddBipedSlot add => Act(Strings.ChangeAddSlot, add.Slot.ToString(System.Globalization.CultureInfo.CurrentCulture)),

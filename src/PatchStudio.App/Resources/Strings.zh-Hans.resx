@@ -1326,6 +1326,9 @@
   <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
     <value>已移除的对象模组属性</value>
   </data>
+  <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
+    <value>已替换的对象模组属性表单</value>
+  </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>编辑</value>
   </data>
@@ -1415,6 +1418,12 @@
   </data>
   <data name="ChangeRemoveProperty" xml:space="preserve">
     <value>移除属性</value>
+  </data>
+  <data name="ChangeSwapPropertyForm" xml:space="preserve">
+    <value>替换属性的表单</value>
+  </data>
+  <data name="ChangeSwapForm" xml:space="preserve">
+    <value>{0} → {1}</value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
     <value>添加身体部位</value>

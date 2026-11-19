@@ -1398,6 +1398,9 @@
   <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
     <value>Object mod properties removed</value>
   </data>
+  <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
+    <value>Object mod property forms swapped</value>
+  </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>Edit</value>
   </data>
@@ -1487,6 +1490,12 @@
   </data>
   <data name="ChangeRemoveProperty" xml:space="preserve">
     <value>Remove property</value>
+  </data>
+  <data name="ChangeSwapPropertyForm" xml:space="preserve">
+    <value>Swap property form</value>
+  </data>
+  <data name="ChangeSwapForm" xml:space="preserve">
+    <value>{0} → {1}</value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
     <value>Add body slot</value>

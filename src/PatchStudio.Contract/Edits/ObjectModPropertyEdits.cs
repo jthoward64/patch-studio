@@ -63,3 +63,12 @@ public sealed record AddObjectModProperty(ObjectModProperty Property) : Change;
 
 /// <summary>Takes a property off a Fallout 4 object mod: one equal to it.</summary>
 public sealed record RemoveObjectModProperty(ObjectModProperty Property) : Change;
+
+/// <summary>Points every <see cref="ObjectModValueType.FormInt"/> property of a Fallout 4 object mod that names one form at another.</summary>
+/// <param name="From">The form the properties name.</param>
+/// <param name="To">The form they name instead.</param>
+public sealed record SwapObjectModPropertyForm(FormKey From, FormKey To) : Change
+{
+    /// <summary>Whether the swap points the property at <see cref="To"/>.</summary>
+    public bool Swaps(ObjectModProperty property) => property.Type == ObjectModValueType.FormInt && property.Form == From;
+}

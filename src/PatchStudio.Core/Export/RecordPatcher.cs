@@ -25,6 +25,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         AddAttachParentSlot or RemoveAttachParentSlot => mutator.HasAttachParentSlots(target.Record),
         AddObjectModProperty add => mutator.CanCarry(target.Record, add.Property),
         RemoveObjectModProperty remove => mutator.CanCarry(target.Record, remove.Property),
+        SwapObjectModPropertyForm => target.ObjectModProperties is not null,
         AddEntry add => mutator.HasEntries(target.Record, add.List),
         RemoveEntry remove => mutator.HasEntries(target.Record, remove.List),
         DistributeItem => mutator.CanDistributeTo(target.Record),

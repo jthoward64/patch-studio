@@ -35,6 +35,7 @@ internal static class ChangeXml
         SetRecordFlag c => Element("setFlag", ("flag", c.Flag.ToString()), ("on", c.On ? "true" : "false")),
         AddObjectModProperty c => Property("addObjectModProperty", c.Property),
         RemoveObjectModProperty c => Property("removeObjectModProperty", c.Property),
+        SwapObjectModPropertyForm c => Element("swapObjectModPropertyForm", ("from", c.From.ToString()), ("to", c.To.ToString())),
         AddEntry c => Element("addEntry", ("list", c.List.ToString()), ("form", c.Form.ToString()), ("rank", c.Rank.ToString(CultureInfo.InvariantCulture))),
         RemoveEntry c => Element("removeEntry", ("list", c.List.ToString()), ("form", c.Form.ToString())),
         FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
@@ -74,6 +75,7 @@ internal static class ChangeXml
         "setFlag" when Enum.TryParse<RecordFlagKind>(Text(e, "flag"), out var flag) && bool.TryParse(Text(e, "on"), out var on) => new SetRecordFlag(flag, on),
         "addObjectModProperty" when PropertyOf(e) is { } property => new AddObjectModProperty(property),
         "removeObjectModProperty" when PropertyOf(e) is { } property => new RemoveObjectModProperty(property),
+        "swapObjectModPropertyForm" when Form(e, "from") is { } from && Form(e, "to") is { } to => new SwapObjectModPropertyForm(from, to),
         "addEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form
             && short.TryParse(Text(e, "rank"), CultureInfo.InvariantCulture, out var rank) => new AddEntry(list, form, rank),
         "removeEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form => new RemoveEntry(list, form),

@@ -23,6 +23,7 @@ public static class ChangeParts
         RemoveAttachParentSlot remove => new(ChangePartKind.AttachParentSlot, remove.Slot),
         AddObjectModProperty add => new(ChangePartKind.ObjectModProperty, add.Property),
         RemoveObjectModProperty remove => new(ChangePartKind.ObjectModProperty, remove.Property),
+        SwapObjectModPropertyForm swap => new(ChangePartKind.ObjectModProperty, swap.From),
         AddBipedSlot add => new(ChangePartKind.BipedSlot, add.Slot),
         RemoveBipedSlot remove => new(ChangePartKind.BipedSlot, remove.Slot),
         HasTrait has => new(ChangePartKind.Trait, has.Trait),

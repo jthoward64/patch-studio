@@ -70,6 +70,15 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         }
         foreach (var change in changes)
         {
+            if (change is SwapObjectModPropertyForm swap && Current.ObjectModProperties is { } properties)
+            {
+                // the properties it rewrites are decided by this rule, as they were and as it leaves them
+                foreach (var swapped in properties.Where(swap.Swaps))
+                {
+                    _decided[new ChangePart(ChangePartKind.ObjectModProperty, swapped)] = source;
+                    _decided[new ChangePart(ChangePartKind.ObjectModProperty, swapped with { Form = swap.To })] = source;
+                }
+            }
             Current.Apply(change);
             if (ChangeParts.Of(change) is { } part)
             {

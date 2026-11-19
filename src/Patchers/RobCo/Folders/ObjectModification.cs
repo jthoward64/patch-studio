@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Text.RegularExpressions;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
@@ -8,7 +9,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.RobCo.Folders;
 
 /// <summary>object_omod.cpp: the given filters joined by <c>filterConnection</c>, OR by default; none given matches every mod.</summary>
-internal sealed class ObjectModification : RobCoFolder
+internal sealed partial class ObjectModification : RobCoFolder
 {
     private static readonly Dictionary<string, string> FormTypes = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -60,7 +61,9 @@ internal sealed class ObjectModification : RobCoFolder
         [
             .. One(scan,
             [
-                .. line.UnmodelledActions("changeOModPropertiesFloat", "changeOModPropertiesVP", "changeOModPropertiesForm", "removeOModPropertiesVP", "removeOModProperties"),
+                .. line.UnmodelledActions("changeOModPropertiesFloat", "changeOModPropertiesVP"),
+                .. Swaps(line),
+                .. line.UnmodelledActions("removeOModPropertiesVP", "removeOModProperties"),
                 .. others,
                 .. line.Name(caseSensitive: true),
                 .. line.UnmodelledActions("changeOModFunctionType"),
@@ -76,6 +79,18 @@ internal sealed class ObjectModification : RobCoFolder
         text.Squeezed("filterByFormType") is not { } formType ? RecordTypes
         : FormTypes.TryGetValue(formType, out var type) ? [type]
         : null;
+
+    // changeOModPropertiesForm=Plugin|ID=Plugin|ID, the regex's groups resolved untrimmed (object_omod.cpp:273-292, 1420-1460)
+    private static IEnumerable<Change> Swaps(RobCoLineReader line) =>
+        line.Text.Raw("changeOModPropertiesForm") is { } raw
+            ? FormSwaps().Matches(raw)
+                .Select(m => (From: RobCoForms.Resolve(m.Groups[1].Value, line.Modlist), To: RobCoForms.Resolve(m.Groups[2].Value, line.Modlist)))
+                .Where(s => s.From is not null && s.To is not null)
+                .Select(s => (Change)new SwapObjectModPropertyForm(s.From!.Value, s.To!.Value))
+            : [];
+
+    [GeneratedRegex(@"([^,]+[ ]*[|][ ]*[a-zA-Z0-9]{1,8})\s*=\s*([^,]+[ ]*[|][ ]*[a-zA-Z0-9]{1,8})", RegexOptions.IgnoreCase)]
+    private static partial Regex FormSwaps();
 
     private static RuleFilter Contains(string text) => new TextMatches(TextSource.Name, TextMatch.Contains, text, TextCase.AsciiInsensitive);
 }

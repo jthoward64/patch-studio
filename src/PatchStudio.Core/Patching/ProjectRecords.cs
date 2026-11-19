@@ -41,6 +41,7 @@ public static class ProjectRecords
         AddAttachParentSlot slot => [slot.Slot],
         AddObjectModProperty { Property.Form: { } form } => [form],
         RemoveObjectModProperty { Property.Form: { } form } => [form],
+        SwapObjectModPropertyForm swap => [swap.From, swap.To],
         AddEntry entry => [entry.Form],
         RemoveEntry entry => [entry.Form],
         RemoveAttachParentSlot slot => [slot.Slot],

@@ -1326,6 +1326,9 @@
   <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
     <value>Удалённые свойства модификаций объектов</value>
   </data>
+  <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
+    <value>Заменённые формы в свойствах модификаций объектов</value>
+  </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>Изменить</value>
   </data>
@@ -1415,6 +1418,12 @@
   </data>
   <data name="ChangeRemoveProperty" xml:space="preserve">
     <value>Убрать свойство</value>
+  </data>
+  <data name="ChangeSwapPropertyForm" xml:space="preserve">
+    <value>Заменить форму в свойстве</value>
+  </data>
+  <data name="ChangeSwapForm" xml:space="preserve">
+    <value>{0} → {1}</value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
     <value>Добавить слот тела</value>

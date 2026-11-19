@@ -38,6 +38,14 @@ internal static class SkyrimFlags
                 npcs.Add(kind, n => n.Configuration.Flags.HasFlag(bit), (n, on) => n.Configuration.Flags = on ? n.Configuration.Flags | bit : n.Configuration.Flags & ~bit);
             }
         }
+        var effects = table.Of<IMagicEffectGetter, IMagicEffect>();
+        foreach (var kind in Enum.GetValues<RecordFlagKind>())
+        {
+            if (Enum.TryParse<MagicEffect.Flag>(kind.ToString(), out var bit))
+            {
+                effects.Add(kind, e => e.Flags.HasFlag(bit), (e, on) => e.Flags = on ? e.Flags | bit : e.Flags & ~bit);
+            }
+        }
         npcs.Add(RecordFlagKind.PcLevelMult, n => n.Configuration.Level is IPcLevelMultGetter, (n, on) => n.Configuration.Level = (n.Configuration.Level, on) switch
         {
             (NpcLevel level, true) => new PcLevelMult { LevelMult = NpcLevelNumber.AsMult(level.Level) },

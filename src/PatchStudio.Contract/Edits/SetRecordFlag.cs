@@ -67,6 +67,102 @@ public enum RecordFlagKind
 
     /// <summary>An NPC can be killed only by the player.</summary>
     Protected,
+
+    /// <summary>An NPC is a face preset in character creation.</summary>
+    IsCharGenFacePreset,
+
+    /// <summary>An NPC comes back after it dies.</summary>
+    Respawn,
+
+    /// <summary>An NPC is one of a kind.</summary>
+    Unique,
+
+    /// <summary>An NPC does not count toward the stealth meter.</summary>
+    DoesntAffectStealthMeter,
+
+    /// <summary>An NPC takes data from its template.</summary>
+    UseTemplate,
+
+    /// <summary>An NPC can be summoned.</summary>
+    Summonable,
+
+    /// <summary>An NPC leaves no blood.</summary>
+    DoesNotBleed,
+
+    /// <summary>An NPC uses its own bleedout threshold.</summary>
+    BleedoutOverride,
+
+    /// <summary>An NPC uses the other sex's animations.</summary>
+    OppositeGenderAnims,
+
+    /// <summary>An NPC is a simple actor.</summary>
+    SimpleActor,
+
+    /// <summary>An NPC loops its script.</summary>
+    LoopedScript,
+
+    /// <summary>An NPC loops its audio.</summary>
+    LoopedAudio,
+
+    /// <summary>An NPC is a ghost.</summary>
+    IsGhost,
+
+    /// <summary>An NPC cannot be harmed.</summary>
+    Invulnerable,
+
+    /// <summary>A magic effect is hostile.</summary>
+    Hostile,
+
+    /// <summary>A magic effect's change wears off when it ends.</summary>
+    Recover,
+
+    /// <summary>A magic effect harms its target.</summary>
+    Detrimental,
+
+    /// <summary>A magic effect's placed object snaps to the navmesh.</summary>
+    SnapToNavmesh,
+
+    /// <summary>A magic effect sends no hit event.</summary>
+    NoHitEvent,
+
+    /// <summary>A magic effect dispels effects with its keywords.</summary>
+    DispelWithKeywords,
+
+    /// <summary>A magic effect has no duration.</summary>
+    NoDuration,
+
+    /// <summary>A magic effect has no magnitude.</summary>
+    NoMagnitude,
+
+    /// <summary>A magic effect has no area.</summary>
+    NoArea,
+
+    /// <summary>A magic effect's visuals stay while it lasts.</summary>
+    FXPersist,
+
+    /// <summary>A magic effect shows gore.</summary>
+    GoryVisuals,
+
+    /// <summary>A magic effect is hidden in menus.</summary>
+    HideInUI,
+
+    /// <summary>A magic effect cannot be cast again while it lasts.</summary>
+    NoRecast,
+
+    /// <summary>A magic effect's magnitude scales with power.</summary>
+    PowerAffectsMagnitude,
+
+    /// <summary>A magic effect's duration scales with power.</summary>
+    PowerAffectsDuration,
+
+    /// <summary>A magic effect causes no pain reaction.</summary>
+    Painless,
+
+    /// <summary>A magic effect shows no hit effect.</summary>
+    NoHitEffect,
+
+    /// <summary>A magic effect stays after death.</summary>
+    NoDeathDispel,
 }
 
 /// <summary>Turns a flag on or off.</summary>

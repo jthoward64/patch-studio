@@ -11,6 +11,29 @@ internal sealed class MagicEffect : ScanFolder
 {
     private static readonly string[] Restricting = ["restrictToCastingType", "restrictToDeliveryType", "restrictToResistType", "restrictToMagicSkill", "restrictToActorValue"];
 
+    // magiceffect.cpp:660-778
+    private static readonly Dictionary<string, RecordFlagKind?> Flags = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["hostile"] = RecordFlagKind.Hostile,
+        ["recover"] = RecordFlagKind.Recover,
+        ["detrimental"] = RecordFlagKind.Detrimental,
+        ["snaptomesh"] = RecordFlagKind.SnapToNavmesh,
+        ["nohitevent"] = RecordFlagKind.NoHitEvent,
+        ["dispelwithkeywords"] = RecordFlagKind.DispelWithKeywords,
+        ["noduration"] = RecordFlagKind.NoDuration,
+        ["nomagnitude"] = RecordFlagKind.NoMagnitude,
+        ["noarea"] = RecordFlagKind.NoArea,
+        ["fxpersist"] = RecordFlagKind.FXPersist,
+        ["goryvisuals"] = RecordFlagKind.GoryVisuals,
+        ["hideinui"] = RecordFlagKind.HideInUI,
+        ["norecast"] = RecordFlagKind.NoRecast,
+        ["poweraffectsmagnitude"] = RecordFlagKind.PowerAffectsMagnitude,
+        ["poweraffectsduration"] = RecordFlagKind.PowerAffectsDuration,
+        ["painless"] = RecordFlagKind.Painless,
+        ["nohiteffect"] = RecordFlagKind.NoHitEffect,
+        ["nodeathdispel"] = RecordFlagKind.NoDeathDispel,
+    };
+
     public override string Name => "magicEffect";
 
     public override string Switch => "iEnableMagicEffectPatching";
@@ -40,7 +63,9 @@ internal sealed class MagicEffect : ScanFolder
     protected override IEnumerable<Change> Actions(SkyPatcherLineReader line) =>
     [
         .. line.ValueActions("enchantArt", "enchantShader", "hitShader"),
-        .. line.ListActions("setFlags", "removeFlags"),
+        // magiceffect.cpp:660-778
+        .. SkyPatcherFlags.Read(line, "setFlags", on: true, Flags),
+        .. SkyPatcherFlags.Read(line, "removeFlags", on: false, Flags),
         .. line.AddKeywords(),
         .. line.Name(),
         .. line.ValueActions("magicItemDescription"),

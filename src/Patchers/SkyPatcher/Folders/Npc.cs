@@ -24,6 +24,33 @@ internal sealed partial class Npc : ScanFolder
     private static readonly (string Key, RecordFlagKind Flag)[] FlagKeys =
         [("setAutoCalcStats", RecordFlagKind.AutoCalcStats), ("setEssential", RecordFlagKind.Essential), ("setProtected", RecordFlagKind.Protected)];
 
+    // npc.cpp:459-482; the female, calc-for-all-templates, no-rumors and no-activation flags have no flag kind here
+    private static readonly Dictionary<string, RecordFlagKind?> BaseFlags = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["female"] = null,
+        ["essential"] = RecordFlagKind.Essential,
+        ["ischargenfacepreset"] = RecordFlagKind.IsCharGenFacePreset,
+        ["respawn"] = RecordFlagKind.Respawn,
+        ["autocalcstats"] = RecordFlagKind.AutoCalcStats,
+        ["unique"] = RecordFlagKind.Unique,
+        ["doesntaffectstealthmeter"] = RecordFlagKind.DoesntAffectStealthMeter,
+        ["pclevelmult"] = RecordFlagKind.PcLevelMult,
+        ["usestemplate"] = RecordFlagKind.UseTemplate,
+        ["calcfalltemplates"] = null,
+        ["protected"] = RecordFlagKind.Protected,
+        ["norumors"] = null,
+        ["summonable"] = RecordFlagKind.Summonable,
+        ["doesntbleed"] = RecordFlagKind.DoesNotBleed,
+        ["bleedoutoverride"] = RecordFlagKind.BleedoutOverride,
+        ["oppositegenderanims"] = RecordFlagKind.OppositeGenderAnims,
+        ["simpleactor"] = RecordFlagKind.SimpleActor,
+        ["loopedscript"] = RecordFlagKind.LoopedScript,
+        ["noactivation"] = null,
+        ["loopedaudio"] = RecordFlagKind.LoopedAudio,
+        ["isghost"] = RecordFlagKind.IsGhost,
+        ["invulnerable"] = RecordFlagKind.Invulnerable,
+    };
+
     private static readonly string[] Switches = ["filterByPCLevelMult", "filterByAutoCalc", "filterByEssential", "filterByProtected"];
 
     public override string Name => "npc";
@@ -148,7 +175,10 @@ internal sealed partial class Npc : ScanFolder
         .. line.Name(),
         .. line.ListActions("changeSkills"),
         .. line.ValueActions("clearClassFromAttributes"),
-        .. line.ListActions("setTemplateFlags", "removeTemplateFlags", "removeFlags", "setFlags"),
+        .. line.ListActions("setTemplateFlags", "removeTemplateFlags"),
+        // npc.cpp:1553-1578
+        .. SkyPatcherFlags.Read(line, "removeFlags", on: false, BaseFlags),
+        .. SkyPatcherFlags.Read(line, "setFlags", on: true, BaseFlags),
         .. line.ValueActions("copyVisualStyle"),
         .. line.ListActions("attackDataToAdd", "attackDataToRemove", "attackDataToChange"),
     ];

@@ -597,6 +597,102 @@
   <data name="FlagProtected" xml:space="preserve">
     <value>Protected</value>
   </data>
+  <data name="FlagIsCharGenFacePreset" xml:space="preserve">
+    <value>Character creation preset</value>
+  </data>
+  <data name="FlagRespawn" xml:space="preserve">
+    <value>Respawns</value>
+  </data>
+  <data name="FlagUnique" xml:space="preserve">
+    <value>Unique</value>
+  </data>
+  <data name="FlagDoesntAffectStealthMeter" xml:space="preserve">
+    <value>Ignored by the stealth meter</value>
+  </data>
+  <data name="FlagUseTemplate" xml:space="preserve">
+    <value>Uses its template</value>
+  </data>
+  <data name="FlagSummonable" xml:space="preserve">
+    <value>Summonable</value>
+  </data>
+  <data name="FlagDoesNotBleed" xml:space="preserve">
+    <value>Does not bleed</value>
+  </data>
+  <data name="FlagBleedoutOverride" xml:space="preserve">
+    <value>Own bleedout threshold</value>
+  </data>
+  <data name="FlagOppositeGenderAnims" xml:space="preserve">
+    <value>Opposite sex animations</value>
+  </data>
+  <data name="FlagSimpleActor" xml:space="preserve">
+    <value>Simple actor</value>
+  </data>
+  <data name="FlagLoopedScript" xml:space="preserve">
+    <value>Looped script</value>
+  </data>
+  <data name="FlagLoopedAudio" xml:space="preserve">
+    <value>Looped audio</value>
+  </data>
+  <data name="FlagIsGhost" xml:space="preserve">
+    <value>Ghost</value>
+  </data>
+  <data name="FlagInvulnerable" xml:space="preserve">
+    <value>Invulnerable</value>
+  </data>
+  <data name="FlagHostile" xml:space="preserve">
+    <value>Hostile</value>
+  </data>
+  <data name="FlagRecover" xml:space="preserve">
+    <value>Recovers</value>
+  </data>
+  <data name="FlagDetrimental" xml:space="preserve">
+    <value>Detrimental</value>
+  </data>
+  <data name="FlagSnapToNavmesh" xml:space="preserve">
+    <value>Snaps to navmesh</value>
+  </data>
+  <data name="FlagNoHitEvent" xml:space="preserve">
+    <value>No hit event</value>
+  </data>
+  <data name="FlagDispelWithKeywords" xml:space="preserve">
+    <value>Dispels by keyword</value>
+  </data>
+  <data name="FlagNoDuration" xml:space="preserve">
+    <value>No duration</value>
+  </data>
+  <data name="FlagNoMagnitude" xml:space="preserve">
+    <value>No magnitude</value>
+  </data>
+  <data name="FlagNoArea" xml:space="preserve">
+    <value>No area</value>
+  </data>
+  <data name="FlagFXPersist" xml:space="preserve">
+    <value>Persistent visuals</value>
+  </data>
+  <data name="FlagGoryVisuals" xml:space="preserve">
+    <value>Gory visuals</value>
+  </data>
+  <data name="FlagHideInUI" xml:space="preserve">
+    <value>Hidden in menus</value>
+  </data>
+  <data name="FlagNoRecast" xml:space="preserve">
+    <value>No recast</value>
+  </data>
+  <data name="FlagPowerAffectsMagnitude" xml:space="preserve">
+    <value>Power affects magnitude</value>
+  </data>
+  <data name="FlagPowerAffectsDuration" xml:space="preserve">
+    <value>Power affects duration</value>
+  </data>
+  <data name="FlagPainless" xml:space="preserve">
+    <value>Painless</value>
+  </data>
+  <data name="FlagNoHitEffect" xml:space="preserve">
+    <value>No hit effect</value>
+  </data>
+  <data name="FlagNoDeathDispel" xml:space="preserve">
+    <value>Stays after death</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>Critical chance multiplier</value>
   </data>

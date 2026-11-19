@@ -83,11 +83,24 @@ public sealed class RecordAccessTests
         var skyrim = release == GameRelease.SkyrimSE;
         string[] leveled = skyrim ? ["LeveledItem", "LeveledNpc", "LeveledSpell"] : ["LeveledItem", "LeveledNpc"];
         RecordFlagKind[] leveledFlags = [RecordFlagKind.CalculateFromAllLevels, RecordFlagKind.CalculateForEachItem, RecordFlagKind.UseAll, .. skyrim ? [RecordFlagKind.SpecialLoot] : Array.Empty<RecordFlagKind>()];
-        RecordFlagKind[] npcFlags = [RecordFlagKind.AutoCalcStats, RecordFlagKind.PcLevelMult, RecordFlagKind.Essential, RecordFlagKind.Protected];
+        RecordFlagKind[] npcFlags =
+        [
+            RecordFlagKind.AutoCalcStats, RecordFlagKind.PcLevelMult, RecordFlagKind.Essential, RecordFlagKind.Protected, RecordFlagKind.IsCharGenFacePreset,
+            RecordFlagKind.Respawn, RecordFlagKind.Unique, RecordFlagKind.DoesntAffectStealthMeter, RecordFlagKind.Summonable, RecordFlagKind.DoesNotBleed,
+            RecordFlagKind.BleedoutOverride, RecordFlagKind.OppositeGenderAnims, RecordFlagKind.SimpleActor, RecordFlagKind.IsGhost, RecordFlagKind.Invulnerable,
+            .. skyrim ? [RecordFlagKind.UseTemplate, RecordFlagKind.LoopedScript, RecordFlagKind.LoopedAudio] : Array.Empty<RecordFlagKind>(),
+        ];
+        RecordFlagKind[] effectFlags =
+        [
+            RecordFlagKind.Hostile, RecordFlagKind.Recover, RecordFlagKind.Detrimental, RecordFlagKind.SnapToNavmesh, RecordFlagKind.NoHitEvent,
+            RecordFlagKind.DispelWithKeywords, RecordFlagKind.NoDuration, RecordFlagKind.NoMagnitude, RecordFlagKind.NoArea, RecordFlagKind.FXPersist,
+            RecordFlagKind.GoryVisuals, RecordFlagKind.HideInUI, RecordFlagKind.NoRecast, RecordFlagKind.PowerAffectsMagnitude, RecordFlagKind.PowerAffectsDuration,
+            RecordFlagKind.Painless, RecordFlagKind.NoHitEffect, RecordFlagKind.NoDeathDispel,
+        ];
         set.Where(s => s.Type != "Cell").ShouldBe(
             [
                 ("PlacedNpc", RecordFlagKind.InitiallyDisabled), ("PlacedObject", RecordFlagKind.InitiallyDisabled), .. leveled.SelectMany(t => leveledFlags.Select(f => (t, f))),
-                .. npcFlags.Select(f => ("Npc", f)),
+                .. npcFlags.Select(f => ("Npc", f)), .. effectFlags.Select(f => ("MagicEffect", f)),
             ],
             ignoreOrder: true);
         set.Count(s => s.Type == "Cell").ShouldBeGreaterThan(5);

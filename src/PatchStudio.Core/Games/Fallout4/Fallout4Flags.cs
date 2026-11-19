@@ -37,6 +37,14 @@ internal static class Fallout4Flags
                 npcs.Add(kind, n => n.Flags.HasFlag(bit), (n, on) => n.Flags = on ? n.Flags | bit : n.Flags & ~bit);
             }
         }
+        var effects = table.Of<IMagicEffectGetter, IMagicEffect>();
+        foreach (var kind in Enum.GetValues<RecordFlagKind>())
+        {
+            if (Enum.TryParse<MagicEffect.Flag>(kind.ToString(), out var bit))
+            {
+                effects.Add(kind, e => e.Flags.HasFlag(bit), (e, on) => e.Flags = on ? e.Flags | bit : e.Flags & ~bit);
+            }
+        }
         npcs.Add(RecordFlagKind.PcLevelMult, n => n.Level is IPcLevelMultGetter, (n, on) => n.Level = (n.Level, on) switch
         {
             (NpcLevel level, true) => new PcLevelMult { LevelMult = NpcLevelNumber.AsMult(level.Level) },

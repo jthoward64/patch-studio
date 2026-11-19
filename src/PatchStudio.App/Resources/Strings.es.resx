@@ -570,6 +570,102 @@
   <data name="FlagProtected" xml:space="preserve">
     <value>Protegido</value>
   </data>
+  <data name="FlagIsCharGenFacePreset" xml:space="preserve">
+    <value>Plantilla de creación de personaje</value>
+  </data>
+  <data name="FlagRespawn" xml:space="preserve">
+    <value>Reaparece</value>
+  </data>
+  <data name="FlagUnique" xml:space="preserve">
+    <value>Único</value>
+  </data>
+  <data name="FlagDoesntAffectStealthMeter" xml:space="preserve">
+    <value>Ignorado por el indicador de sigilo</value>
+  </data>
+  <data name="FlagUseTemplate" xml:space="preserve">
+    <value>Usa su plantilla</value>
+  </data>
+  <data name="FlagSummonable" xml:space="preserve">
+    <value>Invocable</value>
+  </data>
+  <data name="FlagDoesNotBleed" xml:space="preserve">
+    <value>No sangra</value>
+  </data>
+  <data name="FlagBleedoutOverride" xml:space="preserve">
+    <value>Umbral de desangrado propio</value>
+  </data>
+  <data name="FlagOppositeGenderAnims" xml:space="preserve">
+    <value>Animaciones del otro sexo</value>
+  </data>
+  <data name="FlagSimpleActor" xml:space="preserve">
+    <value>Actor simple</value>
+  </data>
+  <data name="FlagLoopedScript" xml:space="preserve">
+    <value>Script en bucle</value>
+  </data>
+  <data name="FlagLoopedAudio" xml:space="preserve">
+    <value>Audio en bucle</value>
+  </data>
+  <data name="FlagIsGhost" xml:space="preserve">
+    <value>Fantasma</value>
+  </data>
+  <data name="FlagInvulnerable" xml:space="preserve">
+    <value>Invulnerable</value>
+  </data>
+  <data name="FlagHostile" xml:space="preserve">
+    <value>Hostil</value>
+  </data>
+  <data name="FlagRecover" xml:space="preserve">
+    <value>Se recupera</value>
+  </data>
+  <data name="FlagDetrimental" xml:space="preserve">
+    <value>Perjudicial</value>
+  </data>
+  <data name="FlagSnapToNavmesh" xml:space="preserve">
+    <value>Ajustar a la malla de navegación</value>
+  </data>
+  <data name="FlagNoHitEvent" xml:space="preserve">
+    <value>Sin evento de impacto</value>
+  </data>
+  <data name="FlagDispelWithKeywords" xml:space="preserve">
+    <value>Disipa por palabra clave</value>
+  </data>
+  <data name="FlagNoDuration" xml:space="preserve">
+    <value>Sin duración</value>
+  </data>
+  <data name="FlagNoMagnitude" xml:space="preserve">
+    <value>Sin magnitud</value>
+  </data>
+  <data name="FlagNoArea" xml:space="preserve">
+    <value>Sin área</value>
+  </data>
+  <data name="FlagFXPersist" xml:space="preserve">
+    <value>Efectos visuales persistentes</value>
+  </data>
+  <data name="FlagGoryVisuals" xml:space="preserve">
+    <value>Efectos sangrientos</value>
+  </data>
+  <data name="FlagHideInUI" xml:space="preserve">
+    <value>Oculto en los menús</value>
+  </data>
+  <data name="FlagNoRecast" xml:space="preserve">
+    <value>Sin relanzamiento</value>
+  </data>
+  <data name="FlagPowerAffectsMagnitude" xml:space="preserve">
+    <value>El poder afecta a la magnitud</value>
+  </data>
+  <data name="FlagPowerAffectsDuration" xml:space="preserve">
+    <value>El poder afecta a la duración</value>
+  </data>
+  <data name="FlagPainless" xml:space="preserve">
+    <value>Indoloro</value>
+  </data>
+  <data name="FlagNoHitEffect" xml:space="preserve">
+    <value>Sin efecto de impacto</value>
+  </data>
+  <data name="FlagNoDeathDispel" xml:space="preserve">
+    <value>Permanece tras la muerte</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>Multiplicador de probabilidad crítica</value>
   </data>

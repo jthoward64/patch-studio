@@ -567,6 +567,102 @@
   <data name="FlagProtected" xml:space="preserve">
     <value>Защищённый</value>
   </data>
+  <data name="FlagIsCharGenFacePreset" xml:space="preserve">
+    <value>Пресет создания персонажа</value>
+  </data>
+  <data name="FlagRespawn" xml:space="preserve">
+    <value>Возрождается</value>
+  </data>
+  <data name="FlagUnique" xml:space="preserve">
+    <value>Уникальный</value>
+  </data>
+  <data name="FlagDoesntAffectStealthMeter" xml:space="preserve">
+    <value>Не влияет на индикатор скрытности</value>
+  </data>
+  <data name="FlagUseTemplate" xml:space="preserve">
+    <value>Использует шаблон</value>
+  </data>
+  <data name="FlagSummonable" xml:space="preserve">
+    <value>Призываемый</value>
+  </data>
+  <data name="FlagDoesNotBleed" xml:space="preserve">
+    <value>Не кровоточит</value>
+  </data>
+  <data name="FlagBleedoutOverride" xml:space="preserve">
+    <value>Свой порог ранения</value>
+  </data>
+  <data name="FlagOppositeGenderAnims" xml:space="preserve">
+    <value>Анимации другого пола</value>
+  </data>
+  <data name="FlagSimpleActor" xml:space="preserve">
+    <value>Простой актёр</value>
+  </data>
+  <data name="FlagLoopedScript" xml:space="preserve">
+    <value>Зацикленный скрипт</value>
+  </data>
+  <data name="FlagLoopedAudio" xml:space="preserve">
+    <value>Зацикленный звук</value>
+  </data>
+  <data name="FlagIsGhost" xml:space="preserve">
+    <value>Призрак</value>
+  </data>
+  <data name="FlagInvulnerable" xml:space="preserve">
+    <value>Неуязвимый</value>
+  </data>
+  <data name="FlagHostile" xml:space="preserve">
+    <value>Враждебный</value>
+  </data>
+  <data name="FlagRecover" xml:space="preserve">
+    <value>Восстанавливается</value>
+  </data>
+  <data name="FlagDetrimental" xml:space="preserve">
+    <value>Вредный</value>
+  </data>
+  <data name="FlagSnapToNavmesh" xml:space="preserve">
+    <value>Привязка к навмешу</value>
+  </data>
+  <data name="FlagNoHitEvent" xml:space="preserve">
+    <value>Без события попадания</value>
+  </data>
+  <data name="FlagDispelWithKeywords" xml:space="preserve">
+    <value>Снимает по ключевому слову</value>
+  </data>
+  <data name="FlagNoDuration" xml:space="preserve">
+    <value>Без длительности</value>
+  </data>
+  <data name="FlagNoMagnitude" xml:space="preserve">
+    <value>Без силы</value>
+  </data>
+  <data name="FlagNoArea" xml:space="preserve">
+    <value>Без области</value>
+  </data>
+  <data name="FlagFXPersist" xml:space="preserve">
+    <value>Постоянные эффекты</value>
+  </data>
+  <data name="FlagGoryVisuals" xml:space="preserve">
+    <value>Кровавые эффекты</value>
+  </data>
+  <data name="FlagHideInUI" xml:space="preserve">
+    <value>Скрыт в меню</value>
+  </data>
+  <data name="FlagNoRecast" xml:space="preserve">
+    <value>Без повторного применения</value>
+  </data>
+  <data name="FlagPowerAffectsMagnitude" xml:space="preserve">
+    <value>Мощность влияет на силу</value>
+  </data>
+  <data name="FlagPowerAffectsDuration" xml:space="preserve">
+    <value>Мощность влияет на длительность</value>
+  </data>
+  <data name="FlagPainless" xml:space="preserve">
+    <value>Безболезненный</value>
+  </data>
+  <data name="FlagNoHitEffect" xml:space="preserve">
+    <value>Без эффекта попадания</value>
+  </data>
+  <data name="FlagNoDeathDispel" xml:space="preserve">
+    <value>Сохраняется после смерти</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>Множитель шанса критического удара</value>
   </data>

@@ -567,6 +567,102 @@
   <data name="FlagProtected" xml:space="preserve">
     <value>受保护</value>
   </data>
+  <data name="FlagIsCharGenFacePreset" xml:space="preserve">
+    <value>角色创建预设</value>
+  </data>
+  <data name="FlagRespawn" xml:space="preserve">
+    <value>重生</value>
+  </data>
+  <data name="FlagUnique" xml:space="preserve">
+    <value>唯一</value>
+  </data>
+  <data name="FlagDoesntAffectStealthMeter" xml:space="preserve">
+    <value>不影响潜行指示</value>
+  </data>
+  <data name="FlagUseTemplate" xml:space="preserve">
+    <value>使用模板</value>
+  </data>
+  <data name="FlagSummonable" xml:space="preserve">
+    <value>可召唤</value>
+  </data>
+  <data name="FlagDoesNotBleed" xml:space="preserve">
+    <value>不流血</value>
+  </data>
+  <data name="FlagBleedoutOverride" xml:space="preserve">
+    <value>自定倒地阈值</value>
+  </data>
+  <data name="FlagOppositeGenderAnims" xml:space="preserve">
+    <value>异性动画</value>
+  </data>
+  <data name="FlagSimpleActor" xml:space="preserve">
+    <value>简单角色</value>
+  </data>
+  <data name="FlagLoopedScript" xml:space="preserve">
+    <value>循环脚本</value>
+  </data>
+  <data name="FlagLoopedAudio" xml:space="preserve">
+    <value>循环音频</value>
+  </data>
+  <data name="FlagIsGhost" xml:space="preserve">
+    <value>幽灵</value>
+  </data>
+  <data name="FlagInvulnerable" xml:space="preserve">
+    <value>无敌</value>
+  </data>
+  <data name="FlagHostile" xml:space="preserve">
+    <value>敌对</value>
+  </data>
+  <data name="FlagRecover" xml:space="preserve">
+    <value>效果结束后恢复</value>
+  </data>
+  <data name="FlagDetrimental" xml:space="preserve">
+    <value>有害</value>
+  </data>
+  <data name="FlagSnapToNavmesh" xml:space="preserve">
+    <value>吸附导航网格</value>
+  </data>
+  <data name="FlagNoHitEvent" xml:space="preserve">
+    <value>无命中事件</value>
+  </data>
+  <data name="FlagDispelWithKeywords" xml:space="preserve">
+    <value>按关键词驱散</value>
+  </data>
+  <data name="FlagNoDuration" xml:space="preserve">
+    <value>无持续时间</value>
+  </data>
+  <data name="FlagNoMagnitude" xml:space="preserve">
+    <value>无强度</value>
+  </data>
+  <data name="FlagNoArea" xml:space="preserve">
+    <value>无范围</value>
+  </data>
+  <data name="FlagFXPersist" xml:space="preserve">
+    <value>特效持续</value>
+  </data>
+  <data name="FlagGoryVisuals" xml:space="preserve">
+    <value>血腥特效</value>
+  </data>
+  <data name="FlagHideInUI" xml:space="preserve">
+    <value>菜单中隐藏</value>
+  </data>
+  <data name="FlagNoRecast" xml:space="preserve">
+    <value>不可重复施放</value>
+  </data>
+  <data name="FlagPowerAffectsMagnitude" xml:space="preserve">
+    <value>威力影响强度</value>
+  </data>
+  <data name="FlagPowerAffectsDuration" xml:space="preserve">
+    <value>威力影响持续时间</value>
+  </data>
+  <data name="FlagPainless" xml:space="preserve">
+    <value>无痛</value>
+  </data>
+  <data name="FlagNoHitEffect" xml:space="preserve">
+    <value>无命中特效</value>
+  </data>
+  <data name="FlagNoDeathDispel" xml:space="preserve">
+    <value>死亡后保留</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>暴击几率倍数</value>
   </data>

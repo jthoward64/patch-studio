@@ -121,6 +121,8 @@ public sealed class ProjectViewModelTests
         var shown = new List<BusyWork>();
         var busy = project.Busy!;
         using var watching = busy.WhenAnyValue(b => b.Shown).Subscribe(w => { if (w is not null) { shown.Add(w); } });
+        var canUndo = false;
+        using var undoing = project.Undo.CanExecute.Subscribe(c => canUndo = c);
 
         var working = project.WorkAsync("Working", async progress =>
         {
@@ -132,10 +134,11 @@ public sealed class ProjectViewModelTests
         await Ui.Until(() => busy.Shown is { Done: 0.5 }, "the share done to be shown").ConfigureAwait(true);
         halfway.SetResult();
         await Ui.Until(() => project.Project.Actions.Count == 1, "the change to apply").ConfigureAwait(true);
+        canUndo.ShouldBeFalse();
         applied.SetResult();
         await working.ConfigureAwait(true);
 
-        await Ui.Until(() => busy.Shown is null, "the shade to lift").ConfigureAwait(true);
+        await Ui.Until(() => busy.Shown is null && canUndo, "the shade to lift and undo to come back").ConfigureAwait(true);
         shown.ShouldNotBeEmpty();
         shown.ShouldAllBe(w => w.Text == "Working");
     });

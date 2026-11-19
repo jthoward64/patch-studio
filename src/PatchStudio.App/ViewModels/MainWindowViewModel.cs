@@ -43,21 +43,22 @@ internal sealed class MainWindowViewModel : ReactiveObject
             _gui.LastProject = path;
             _gui.Save();
         });
-        OpenSettings = ReactiveCommand.CreateFromTask(ShowSettingsAsync);
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
-        var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false });
+        // work shading the project leaves only starting, opening or closing a project
+        var idle = this.WhenAnyValue(m => m.Project!.Busy!.Shown).Select(b => b is null);
+        var canWork = this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null).CombineLatest(idle, (s, i) => s && i);
+        var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false }).CombineLatest(idle, (s, i) => s && i);
+        OpenSettings = ReactiveCommand.CreateFromTask(ShowSettingsAsync, idle);
         NewProject = ReactiveCommand.CreateFromTask(NewProjectAsync);
         OpenProject = ReactiveCommand.CreateFromTask(OpenProjectAsync);
         ReopenLast = ReactiveCommand.CreateFromTask(ReopenLastAsync);
         SaveProject = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: false), canSave);
         SaveProjectAs = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: true), canSave);
         CloseProject = ReactiveCommand.CreateFromTask(CloseProjectAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null));
-        Export = ReactiveCommand.CreateFromTask(ExportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
-        Import = ReactiveCommand.CreateFromTask(ImportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
-        ImportRuleFolder = ReactiveCommand.CreateFromTask(ImportRuleFolderAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
-        ManageLayouts = ReactiveCommand.CreateFromTask(
-            async () => await ShowLayouts.Handle(new LayoutsViewModel(Project!)).ConfigureAwait(true),
-            this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
+        Export = ReactiveCommand.CreateFromTask(ExportAsync, canWork);
+        Import = ReactiveCommand.CreateFromTask(ImportAsync, canWork);
+        ImportRuleFolder = ReactiveCommand.CreateFromTask(ImportRuleFolderAsync, canWork);
+        ManageLayouts = ReactiveCommand.CreateFromTask(async () => await ShowLayouts.Handle(new LayoutsViewModel(Project!)).ConfigureAwait(true), canWork);
         ReviewProblems = ReactiveCommand.CreateFromTask(async () =>
         {
             if (Project is { Problems.Count: > 0 } project)
@@ -85,9 +86,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
                 ImportSources =
                 [
                     new(Strings.ImportPlugin, Import),
-                    .. rules.Select(p => new ImportSource(Formats.Format(Formats.ImportRules, p.Name), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(p)))),
+                    .. rules.Select(p => new ImportSource(Formats.Format(Formats.ImportRules, p.Name), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(p), canWork))),
                     .. rules.Count == 0 ? Array.Empty<ImportSource>() : [new ImportSource(Strings.ImportRuleFolder, ImportRuleFolder)],
-                    .. importers.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(() => ImportFromAsync(i)))),
+                    .. importers.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(() => ImportFromAsync(i), canWork))),
                 ];
             });
     }
@@ -369,9 +370,13 @@ internal sealed class MainWindowViewModel : ReactiveObject
                 var files = read();
                 return (files, session.Promote([.. files.Where(f => f.Unimportable is null)], progress));
             }).ConfigureAwait(true)).ConfigureAwait(true);
+        if (Project != project)
+        {
+            return;
+        }
         var groups = ImportGroups.In(promoted, session.Patchers);
         var chosen = groups.Count == 0 ? new HashSet<ImportGroup>() : await ChooseRuleGroups.Handle(new RuleGroupsViewModel(groups)).ConfigureAwait(true);
-        if (chosen is null)
+        if (chosen is null || Project != project)
         {
             return;
         }

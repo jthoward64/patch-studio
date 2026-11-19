@@ -66,9 +66,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 
         var canAct = this.WhenAnyValue(p => p.Session).Select(s => s is not null && !readOnly);
         Act = ReactiveCommand.CreateFromTask<IReadOnlyList<ProjectAction>>(step => ChangeAsync(s => s.Do(step)), canAct);
-        Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Undo()), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canAct, (u, a) => u && a));
-        Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Redo()), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canAct, (r, a) => r && a));
-        NewLocation = ReactiveCommand.CreateFromTask(() => CreateLocationAsync([]), canAct);
+        var canStart = canAct.CombineLatest(Idle, (a, i) => a && i);
+        Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Undo()), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
+        Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Redo()), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
+        NewLocation = ReactiveCommand.CreateFromTask(() => CreateLocationAsync([]), canStart);
         NewLocationFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(CreateLocationAsync, canAct);
         ApplySuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ApplySuggestionsAsync, canAct);
         SetPluginsOnly = ReactiveCommand.CreateFromTask<bool>(SetPluginsOnlyAsync, this.WhenAnyValue(p => p.Session).Select(s => s is not null));
@@ -295,7 +296,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     public InspectorViewModel? Inspector { get; }
 
     /// <summary>Work the window is shaded for; null without a modlist.</summary>
-    public BusyOverlay? Busy { get; }
+    public BusyOverlay? Busy
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Whether no work shades the window, so the user can start more.</summary>
+    public IObservable<bool> Idle => this.WhenAnyValue(p => p.Busy!.Shown).Select(s => s is null);
 
     /// <summary>How mods show the selected record; null when the modlist cannot be read.</summary>
     public PreviewsViewModel? Previews { get; }

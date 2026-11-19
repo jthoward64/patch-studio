@@ -4,6 +4,7 @@
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
+using System.Windows.Input;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
@@ -18,6 +19,7 @@ using PatchStudio.Settings;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Patchers;
+using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Settings;
 using PatchStudio.Resources;
 using Shouldly;
@@ -506,6 +508,54 @@ public sealed class MainWindowViewModelTests
         main.Status.ShouldBe(Formats.Format(Formats.FolderTookIn, 1, 1, "Armor Patch", 0));
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
         main.Project.Project.Actions.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task WhileWorkShadesTheProjectOnlyStartingOpeningOrClosingAProjectIsOffered() => Headless.Run(async () =>
+    {
+        using var game = Import.RuleImportViewModelTests.Game();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        var project = main.Project!;
+        await Ui.Until(() => project.Session is not null && main.ImportSources.Count > 1, "the project to open").ConfigureAwait(true);
+        ICommand[] gated = [main.SaveProject, main.SaveProjectAs, main.Export, main.Import, main.ManageLayouts, main.OpenSettings, project.NewLocation, .. main.ImportSources.Select(s => s.Open)];
+        ICommand[] escapes = [main.NewProject, main.OpenProject, main.CloseProject];
+        var release = new TaskCompletionSource();
+
+        var working = project.WorkAsync("Working", _ => release.Task);
+        await Ui.Until(() => project.Busy!.Shown is not null, "the project to be shaded").ConfigureAwait(true);
+
+        gated.ShouldAllBe(c => !c.CanExecute(null));
+        escapes.ShouldAllBe(c => c.CanExecute(null));
+        release.SetResult();
+        await working.ConfigureAwait(true);
+        await Ui.Until(() => gated.All(c => c.CanExecute(null)), "the menu to come back").ConfigureAwait(true);
+        project.Dispose();
+    });
+
+    [Fact]
+    public Task ClosingTheProjectWhileChoosingWhatToTakeInTakesNothingIn() => Headless.Run(async () =>
+    {
+        using var game = TwoGroupGame();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context =>
+        {
+            context.Input.ImportFromGame = true;
+            context.SetOutput(context.Input.Choices.Single().Modlist);
+        });
+        ProjectViewModel? closed = null;
+        main.ChooseRuleGroups.RegisterHandler(async context =>
+        {
+            closed = main.Project;
+            await main.CloseProject.Execute().ToTask().ConfigureAwait(true);
+            context.SetOutput(await context.Input.Choose.Execute().ToTask().ConfigureAwait(true));
+        });
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+
+        main.Project.ShouldBeNull();
+        closed.ShouldNotBeNull().Project.Actions.ShouldBeEmpty();
     });
 
     // a SkyPatcher file adding a keyword a Trait stands for and one none does

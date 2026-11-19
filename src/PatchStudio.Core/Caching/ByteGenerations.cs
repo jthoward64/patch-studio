@@ -35,6 +35,14 @@ public sealed class ByteGenerations<TKey, TValue>(long limit, IEqualityComparer<
     /// <returns>The entry kept for the key: this value, or the one already there.</returns>
     public TValue GetOrAdd(TKey key, TValue value) => TryGet(key, out var kept) ? kept : _newer.GetOrAdd(key, value);
 
+    /// <summary>Lets the key's entry go, if it is still this value.</summary>
+    public void Remove(TKey key, TValue value)
+    {
+        var entry = KeyValuePair.Create(key, value);
+        _newer.TryRemove(entry);
+        _older.TryRemove(entry);
+    }
+
     /// <summary>Counts an entry's bytes against the newer generation, replacing it once full.</summary>
     public void Charge(long bytes)
     {

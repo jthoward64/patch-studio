@@ -12,7 +12,7 @@ public sealed class TaskGenerations<TKey, TValue>(long limit, Func<TValue, long>
 {
     private readonly ByteGenerations<TKey, Lazy<Task<TValue>>> _kept = new(limit, comparer);
 
-    /// <summary>The key's value, read once while it is kept; a read that failed is kept failed.</summary>
+    /// <summary>The key's value, read once while it is kept; a read that failed is let go, so the next asks again.</summary>
     public Task<TValue> Get(TKey key, Func<TKey, Task<TValue>> read)
     {
         if (_kept.TryGet(key, out var found))
@@ -26,15 +26,25 @@ public sealed class TaskGenerations<TKey, TValue>(long limit, Func<TValue, long>
             var task = made.Value;
             if (task.IsCompleted)
             {
-                Charge(task);
+                Settle(key, made);
             }
             else
             {
-                _ = task.ContinueWith(Charge, TaskScheduler.Default);
+                _ = task.ContinueWith(_ => Settle(key, made), TaskScheduler.Default);
             }
         }
         return kept.Value;
     }
 
-    private void Charge(Task<TValue> read) => _kept.Charge(read.IsCompletedSuccessfully ? bytes(read.Result) : 0);
+    private void Settle(TKey key, Lazy<Task<TValue>> read)
+    {
+        if (read.Value.IsCompletedSuccessfully)
+        {
+            _kept.Charge(bytes(read.Value.Result));
+        }
+        else
+        {
+            _kept.Remove(key, read);
+        }
+    }
 }

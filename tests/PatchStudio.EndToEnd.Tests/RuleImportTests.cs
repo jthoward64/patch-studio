@@ -115,6 +115,30 @@ public sealed class RuleImportTests
     }
 
     [Fact]
+    public void AFolderNotInstalledIsReadByEveryFrameworkAsItsModAndTakenInWithoutHidingAnyInstalledFile()
+    {
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor", "TweaksOwnKeyword");
+        var (light, vendor, own) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"), game.Keyword("TweaksOwnKeyword"));
+        var leather = game.Mod("Armory").Armors.AddNew("Leather");
+        leather.Keywords = [new FormLink<IKeywordGetter>(light)];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Tree.File("Armor Patch/SKSE/Plugins/SkyPatcher/armor/Patch/vendor.ini", $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n");
+        game.Tree.File("Armor Patch/Patch_KID.ini", $"Keyword = TweaksOwnKeyword|Armor|0x{light.ID:X}~Skyrim.esm\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+
+        var files = session.RuleFilesIn(game.Tree.Path("Armor Patch"));
+        var actions = RuleImport.Actions(session.Promote(files), running: false);
+        var replay = session.Do(actions);
+
+        files.Select(f => (f.Framework, f.Mod, f.Unimportable)).ShouldBe([("Keyword Item Distributor (KID)", "Armor Patch", null), ("SkyPatcher", "Armor Patch", null)], ignoreOrder: true);
+        actions.ShouldAllBe(a => a is AddRule);
+        actions.Count.ShouldBe(2);
+        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, new AddKeyword(new KeywordForm(vendor))), new Edit(leather.FormKey, new AddKeyword(new KeywordForm(own)))], ignoreOrder: true);
+        session.RuleFiles().ShouldBeEmpty();
+    }
+
+    [Fact]
     public void PromotingReportsTheShareOfRulesDoneAfterEachRule()
     {
         using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");

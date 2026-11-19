@@ -99,6 +99,15 @@ internal sealed class SessionFrameworks
         return Import.RuleImport.Files(layers, _sources.Modlist.ModOf, Ignored);
     }
 
+    /// <summary>The rule files in a folder laid out as a data folder, read by every framework as if installed, in the order the frameworks patch.</summary>
+    /// <param name="folder">The folder on disk; its name stands for the files' mod.</param>
+    public IReadOnlyList<Import.RuleFile> RuleFilesIn(string folder)
+    {
+        var mod = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+        var layers = PatcherSessions.Open(_sources.Patchers, new FolderFiles(_sources.Modlist, folder), _sources.Quiet).WithLayersRead().RuntimeLayers;
+        return Import.RuleImport.Files(layers, _ => mod, new HashSet<string>());
+    }
+
     /// <summary>How many runtime layers to run for what a record list shows: up to the last that can change a name, or slots where the type has them.</summary>
     // slots need the layers up to the last that can change them, since a slot change can depend on what earlier layers did
     public int ListedLayers(bool slotted) =>

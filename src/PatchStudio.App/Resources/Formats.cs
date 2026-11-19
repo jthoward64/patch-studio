@@ -54,6 +54,8 @@ internal static class Formats
     public static readonly CompositeFormat RuleImportNone = CompositeFormat.Parse(Strings.RuleImportNone);
     public static readonly CompositeFormat RuleEditorMatches = CompositeFormat.Parse(Strings.RuleEditorMatches);
     public static readonly CompositeFormat RuleEditorTraitChoice = CompositeFormat.Parse(Strings.RuleEditorTraitChoice);
+    public static readonly CompositeFormat ReadingRuleFolder = CompositeFormat.Parse(Strings.ReadingRuleFolder);
+    public static readonly CompositeFormat FolderTookIn = CompositeFormat.Parse(Strings.FolderTookIn);
     public static readonly CompositeFormat NewProjectTookIn = CompositeFormat.Parse(Strings.NewProjectTookIn);
     public static readonly CompositeFormat PatcherImportDone = CompositeFormat.Parse(Strings.PatcherImportDone);
     public static readonly CompositeFormat RuleImportDone = CompositeFormat.Parse(Strings.RuleImportDone);

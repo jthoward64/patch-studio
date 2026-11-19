@@ -690,6 +690,15 @@
   <data name="ImportGroupOther" xml:space="preserve">
     <value>Other changes</value>
   </data>
+  <data name="ImportRuleFolder" xml:space="preserve">
+    <value>Rules from a folder…</value>
+  </data>
+  <data name="ReadingRuleFolder" xml:space="preserve">
+    <value>Reading the rules in {0}…</value>
+  </data>
+  <data name="FolderTookIn" xml:space="preserve">
+    <value>Took in {0} rules from {1} files in {2}. {3} files were not taken in whole.</value>
+  </data>
   <data name="TakingInRules" xml:space="preserve">
     <value>Taking in installed rules…</value>
   </data>

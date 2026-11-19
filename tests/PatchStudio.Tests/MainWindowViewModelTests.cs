@@ -384,7 +384,7 @@ public sealed class MainWindowViewModelTests
 
         main.ImportSources.Select(s => s.Label).ShouldBe(
             [
-                Strings.ImportPlugin, .. RuleReaders.Select(n => Formats.Format(Formats.ImportRules, n)),
+                Strings.ImportPlugin, .. RuleReaders.Select(n => Formats.Format(Formats.ImportRules, n)), Strings.ImportRuleFolder,
                 "Outfit Keyword Tagger…",
             ],
             ignoreOrder: true);
@@ -482,6 +482,30 @@ public sealed class MainWindowViewModelTests
 
         main.Project!.Project.Actions.ShouldBeEmpty();
         main.Project.IsDirty.ShouldBeFalse();
+    });
+
+    [Fact]
+    public Task RulesFromAPickedFolderAreTakenInAsOneUndoStepAndSaidAsThatFolders() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");
+        var light = game.Keyword("ArmorLight");
+        game.Mod("Armory").Armors.AddNew("Leather").Keywords = [new FormLink<IKeywordGetter>(light)];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Tree.File("Armor Patch/SKSE/Plugins/SkyPatcher/armor/Patch/vendor.ini",
+            $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("VendorItemArmor").ID:X}\n");
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickRuleFolder.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armor Patch")));
+        main.ChooseRuleGroups.RegisterHandler(context => context.SetOutput(context.Input.Choose.Execute().Wait()));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.ImportSources.Any(s => s.Label == Strings.ImportRuleFolder), "the folder import to be offered").ConfigureAwait(true);
+
+        await main.ImportSources.Single(s => s.Label == Strings.ImportRuleFolder).Open.Execute().ToTask().ConfigureAwait(true);
+
+        main.Project!.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<AddRule>().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
+        main.Status.ShouldBe(Formats.Format(Formats.FolderTookIn, 1, 1, "Armor Patch", 0));
+        await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
+        main.Project.Project.Actions.ShouldBeEmpty();
     });
 
     // a SkyPatcher file adding a keyword a Trait stands for and one none does

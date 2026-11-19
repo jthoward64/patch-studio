@@ -38,13 +38,14 @@ public static class RuleImport
         }),
     ];
 
-    /// <summary>The actions taking the files in: their rules in game order with the changes kept, and the files whose every change is kept no longer run in the editor.</summary>
+    /// <summary>The actions taking the files in: their rules in game order with the changes kept, and running files whose every change is kept no longer run in the editor.</summary>
     /// <param name="files">Files to take in, in the order <see cref="Files"/> lists them.</param>
     /// <param name="keep">Whether a change is taken in; every one when null.</param>
-    public static IReadOnlyList<ProjectAction> Actions(IReadOnlyList<RuleFile> files, Func<Change, bool>? keep = null)
+    /// <param name="running">Whether the files are installed, so the frameworks run them.</param>
+    public static IReadOnlyList<ProjectAction> Actions(IReadOnlyList<RuleFile> files, Func<Change, bool>? keep = null, bool running = true)
     {
         var kept = files.Select(f => (File: f, Rules: f.Rules.Select(r => r with { Changes = [.. r.Changes.Where(c => keep?.Invoke(c) ?? true)] }).ToList())).ToList();
-        var whole = kept.Where(k => k.Rules.Zip(k.File.Rules).All(r => r.First.Changes.Count == r.Second.Changes.Count)).Select(k => k.File.Path).ToList();
+        List<string> whole = running ? [.. kept.Where(k => k.Rules.Zip(k.File.Rules).All(r => r.First.Changes.Count == r.Second.Changes.Count)).Select(k => k.File.Path)] : [];
         return
         [
             .. kept.SelectMany(k => k.Rules).Where(r => r.Changes.Count > 0).Select(r => new AddRule(r)),

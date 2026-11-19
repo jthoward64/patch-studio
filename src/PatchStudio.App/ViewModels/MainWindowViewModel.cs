@@ -7,6 +7,7 @@ using PatchStudio.Contract;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
@@ -53,6 +54,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         CloseProject = ReactiveCommand.CreateFromTask(CloseProjectAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null));
         Export = ReactiveCommand.CreateFromTask(ExportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         Import = ReactiveCommand.CreateFromTask(ImportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
+        ImportRuleFolder = ReactiveCommand.CreateFromTask(ImportRuleFolderAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         ManageLayouts = ReactiveCommand.CreateFromTask(
             async () => await ShowLayouts.Handle(new LayoutsViewModel(Project!)).ConfigureAwait(true),
             this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
@@ -65,7 +67,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         });
         Observable.Merge(
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
             .Subscribe(e => Status = ProblemText.Of(e));
         // the frameworks with rule files are listed off the UI thread once a project opens
         this.WhenAnyValue(m => m.Project!.Session)
@@ -84,6 +86,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
                 [
                     new(Strings.ImportPlugin, Import),
                     .. rules.Select(p => new ImportSource(Formats.Format(Formats.ImportRules, p.Name), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(p)))),
+                    .. rules.Count == 0 ? Array.Empty<ImportSource>() : [new ImportSource(Strings.ImportRuleFolder, ImportRuleFolder)],
                     .. importers.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(() => ImportFromAsync(i)))),
                 ];
             });
@@ -213,6 +216,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Import { get; }
 
+    /// <summary>Takes in the rules of a folder laid out as a data folder, such as a patch not installed.</summary>
+    public ReactiveCommand<Unit, Unit> ImportRuleFolder { get; }
+
+    /// <summary>Asks for a folder to take rules in from; null when none is picked.</summary>
+    public Interaction<Unit, string?> PickRuleFolder { get; } = new();
+
     /// <summary>Asks the view to show the settings dialog until it closes.</summary>
     public Interaction<SettingsViewModel, Unit> ShowSettings { get; } = new();
 
@@ -330,15 +339,34 @@ internal sealed class MainWindowViewModel : ReactiveObject
     // the installed rules' changes the user picks, as one undo step once the project opens
     private async Task TakeInRulesAsync(ProjectViewModel project)
     {
-        if (await project.Opened.ConfigureAwait(true) is not { } session)
+        if (await project.Opened.ConfigureAwait(true) is { } session)
+        {
+            await TakeInAsync(project, session, Strings.TakingInRules, () => session.RuleFiles(), running: true, taken => Formats.Format(Formats.NewProjectTookIn,
+                taken.Rules, taken.Files, string.Join(", ", taken.Whole.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)), taken.Left)).ConfigureAwait(true);
+        }
+    }
+
+    private async Task ImportRuleFolderAsync()
+    {
+        var project = Project!;
+        var session = project.Session!;
+        if (await PickRuleFolder.Handle(Unit.Default).ConfigureAwait(true) is not { } folder)
         {
             return;
         }
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+        await TakeInAsync(project, session, Formats.Format(Formats.ReadingRuleFolder, name), () => session.RuleFilesIn(folder), running: false,
+            taken => Formats.Format(Formats.FolderTookIn, taken.Rules, taken.Files, name, taken.Left)).ConfigureAwait(true);
+    }
+
+    // the changes the user picks of the files' rules, as one undo step
+    private async Task TakeInAsync(ProjectViewModel project, ProjectSession session, string reading, Func<IReadOnlyList<RuleFile>> read, bool running, Func<TakenIn, string> said)
+    {
         IReadOnlyList<RuleFile> files = [], promoted = [];
-        await project.WorkAsync(Strings.TakingInRules, async progress =>
+        await project.WorkAsync(reading, async progress =>
             (files, promoted) = await Task.Run(() =>
             {
-                var files = session.RuleFiles();
+                var files = read();
                 return (files, session.Promote([.. files.Where(f => f.Unimportable is null)], progress));
             }).ConfigureAwait(true)).ConfigureAwait(true);
         var groups = ImportGroups.In(promoted, session.Patchers);
@@ -347,12 +375,11 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             return;
         }
-        var actions = RuleImport.Actions(promoted, c => chosen.Contains(ImportGroups.Of(c, session.Patchers)));
-        await project.Act.Execute(actions);
-        var rules = actions.OfType<AddRule>().Select(a => a.Rule.Source?.Path).ToList();
-        var whole = actions.OfType<IgnoreRuleFiles>().SelectMany(i => i.Files).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var mods = promoted.Where(f => whole.Contains(f.Path)).Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
-        Status = Formats.Format(Formats.NewProjectTookIn, rules.Count, rules.Distinct(StringComparer.OrdinalIgnoreCase).Count(), string.Join(", ", mods), files.Count - whole.Count);
+        bool Keep(Contract.Edits.Change change) => chosen.Contains(ImportGroups.Of(change, session.Patchers));
+        await project.Act.Execute(RuleImport.Actions(promoted, Keep, running));
+        var whole = promoted.Where(f => f.Rules.All(r => r.Changes.All(Keep))).ToList();
+        Status = said(new TakenIn(
+            promoted.Sum(f => f.Rules.Count(r => r.Changes.Any(Keep))), promoted.Count(f => f.Rules.Any(r => r.Changes.Any(Keep))), whole, files.Count - whole.Count));
     }
 
     private async Task ImportFromAsync(IImporter importer)
@@ -378,4 +405,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     // a project saved under a name of its own also names its modlist
     private static string Named(string project, string? modlist) =>
         modlist is null || modlist == project ? project : Formats.Format(Formats.ProjectOnModlist, project, modlist);
+
+    // what taking rules in came to: the rules and files any change was taken from, the files taken whole, and the files left with changes not taken
+    private sealed record TakenIn(int Rules, int Files, IReadOnlyList<RuleFile> Whole, int Left);
 }

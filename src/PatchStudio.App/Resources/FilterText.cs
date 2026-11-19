@@ -22,6 +22,7 @@ internal static class FilterText
         InRange { Min: { } min } range => Formats.Format(Formats.FilterAtLeast, RecordLabels.Field(range.Field), RecordLabels.Number(min)),
         InRange { Max: { } max } range => Formats.Format(Formats.FilterAtMost, RecordLabels.Field(range.Field), RecordLabels.Number(max)),
         HasBipedSlot slot => Formats.Format(Formats.FilterHasSlot, slot.Slot),
+        LinksTo links => Formats.Format(Formats.FilterLinksTo, RecordLabels.Link(links.Link), formName(links.Form)),
         InList list => Formats.Format(Formats.FilterInList, RecordLabels.List(list.List), formName(list.Form)),
         TraitIs trait => Formats.Format(Formats.FilterTraitIs, trait.Trait, trait.Value),
         FormIs form => Formats.Format(Formats.FilterFormIs, formName(form.Form)),

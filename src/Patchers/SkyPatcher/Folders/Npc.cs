@@ -19,12 +19,9 @@ internal sealed partial class Npc : ScanFolder
     private static readonly RuleFilter NotPlayer = new Negated(new FormIs(FormKey.Factory("000007:Skyrim.esm")));
 
     private static readonly string[] Restricting =
-    [
-        "filterByClassExclude", "restrictToSkill", "restrictToMaleModelContains", "restrictToTemplateFlags", "restrictToFlags", "restrictToCombatStyle",
-        "restrictToRaces", "restrictToVoiceType",
-    ];
+        ["restrictToSkill", "restrictToMaleModelContains", "restrictToTemplateFlags", "restrictToFlags", "restrictToCombatStyle"];
 
-    private static readonly string[] Switches = ["filterByPCLevelMult", "filterByAutoCalc", "filterByEssential", "filterByProtected", "filterByGender", "restrictToGender"];
+    private static readonly string[] Switches = ["filterByPCLevelMult", "filterByAutoCalc", "filterByEssential", "filterByProtected"];
 
     public override string Name => "npc";
 
@@ -43,11 +40,12 @@ internal sealed partial class Npc : ScanFolder
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
     [
         Guarded(line.Group("filterByKeywords", "filterByKeywordsOr", k => Has(line, k))),
-        Guarded(line.ListFilter("filterByRaces")),
-        Given(line.ListFilter("filterByDefaultOutfits")),
-        Given(line.ListFilter("filterByClass")),
-        Given(line.ListFilter("filterByCombatStyle")),
-        Given(line.ListFilter("filterByTemplate")),
+        // each the form the NPC links to, one of those named (npc.cpp:2165-2192, formfilter.cpp operandHolds)
+        Guarded(line.Linked("filterByRaces", RecordLink.Race, "Race")),
+        Given(line.Linked("filterByDefaultOutfits", RecordLink.DefaultOutfit, "Outfit")),
+        Given(line.Linked("filterByClass", RecordLink.Class, "Class")),
+        Given(line.Linked("filterByCombatStyle", RecordLink.CombatStyle, "CombatStyle")),
+        Given(line.Linked("filterByTemplate", RecordLink.Template, "Npc", "LeveledNpc")),
         Guarded(line.Group("filterByEditorIdContains", "filterByEditorIdContainsOr", line.EditorIdContains)),
         // membership at any rank (npc.cpp:2205-2210; NGCompat.h HasFaction)
         Guarded(line.Group("filterByFactions", "filterByFactionsOr", f => line.InList(f, RecordList.Factions, "Faction"))),
@@ -59,12 +57,17 @@ internal sealed partial class Npc : ScanFolder
         line.Listed("filterByFactionsExcluded") ? RuleFilters.All(NotPlayer, new AnyOf([.. line.InLists("filterByFactionsExcluded", RecordList.Factions, "Faction")])) : null,
         RuleFilters.All(NotPlayer, line.AnyOf("filterByEditorIdContainsExcluded", line.EditorIdContains)),
         line.ListFilter("filterByTemplateFlagExclude"),
+        line.Linked("filterByClassExclude", RecordLink.Class, "Class"),
     ];
 
     protected override IEnumerable<RuleFilter?> Restrictions(SkyPatcherLineReader line) =>
     [
         .. Switches.Select(line.ValueFilter),
+        Gender(line, "filterByGender"),
+        Gender(line, "restrictToGender"),
         .. Restricting.Select(line.ListFilter),
+        line.Linked("restrictToRaces", RecordLink.Race, "Race"),
+        line.Linked("restrictToVoiceType", RecordLink.VoiceType, "VoiceType"),
         line.Listed("restrictToKeywords") ? line.AnyOf("restrictToKeywords", k => Has(line, k)) : null,
     ];
 
@@ -111,6 +114,14 @@ internal sealed partial class Npc : ScanFolder
     ];
 
     private static (bool Given, RuleFilter? Group) Guarded(RuleFilter? group) => (group is not null, group is null ? null : RuleFilters.All(NotPlayer, group));
+
+    // female or male in any case asks for the female flag set or clear; any other value tests nothing (npc.cpp:2046-2065, 2234-2237)
+    private static TraitIs? Gender(SkyPatcherLineReader line, string key) => line.Text.Value(key)?.ToUpperInvariant() switch
+    {
+        "FEMALE" => new TraitIs(RecordTrait.Female, "true"),
+        "MALE" => new TraitIs(RecordTrait.Female, "false"),
+        _ => null,
+    };
 
     // a keyword counts on the NPC or its race as the race patcher left it (npc.cpp:2370-2373, formfilter.cpp holdsKeyword)
     private static AnyOf? Has(SkyPatcherLineReader line, string reference) =>

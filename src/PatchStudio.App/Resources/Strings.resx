@@ -2295,6 +2295,9 @@
   <data name="FilterAtMost" xml:space="preserve">
     <value>{0} at most {1}</value>
   </data>
+  <data name="FilterLinksTo" xml:space="preserve">
+    <value>{0} is {1}</value>
+  </data>
   <data name="FilterInList" xml:space="preserve">
     <value>{0} include {1}</value>
   </data>

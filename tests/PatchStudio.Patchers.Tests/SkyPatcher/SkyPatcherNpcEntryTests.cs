@@ -184,6 +184,44 @@ public sealed class SkyPatcherNpcEntryTests
         layer.Problems.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void FiltersNpcsByTheRaceClassCombatStyleOutfitTemplateVoiceAndGenderTheyHave()
+    {
+        var npc = Npcs();
+        var warrior = _master.Classes.AddNew("Warrior");
+        var mage = _master.Classes.AddNew("Mage");
+        var brawler = _master.CombatStyles.AddNew("Brawler");
+        var voice = _master.VoiceTypes.AddNew("FemaleNord");
+        var template = _master.Npcs.AddNew("GuardTemplate");
+        npc.Guard.Race.SetTo(npc.Race);
+        npc.Guard.Class.SetTo(warrior);
+        npc.Guard.CombatStyle.SetTo(brawler);
+        npc.Guard.DefaultOutfit.SetTo(npc.Outfit);
+        npc.Guard.Template.SetTo(template);
+        npc.Guard.Voice.SetTo(voice);
+        npc.Guard.Configuration.Flags |= NpcConfiguration.Flag.Female;
+        npc.Hermit.Class.SetTo(mage);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files[$"{Root}.ini"] = Settings;
+        modlist.Files[$"{Root}/npc/a.ini"] = $"""
+            filterByRaces={Pipe(npc.Race)}:filterByClass={Pipe(warrior)}:spellsToAdd={Pipe(npc.Flames)}
+            filterByCombatStyle={Pipe(brawler)}:filterByDefaultOutfits={Pipe(npc.Outfit)}:filterByTemplate={Pipe(template)}:perksToAdd={Pipe(npc.Perk)}
+            filterByClass={Pipe(warrior)},{Pipe(mage)}:restrictToVoiceType={Pipe(voice)}:filterByGender= Female :shoutsToAdd={Pipe(npc.Shout)}
+            filterByClass={Pipe(warrior)},{Pipe(mage)}:filterByClassExclude={Pipe(warrior)}:restrictToGender=male:outfitDefault={Pipe(npc.Outfit)}
+            filterByRaces={Pipe(npc.Race)}:restrictToRaces={Pipe(npc.Perk)}:outfitSleep={Pipe(npc.Outfit)}
+            """;
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(npc.Guard)).Select(e => e.Change).ShouldBe(
+        [
+            new AddEntry(RecordList.Spells, npc.Flames.FormKey),
+            new AddEntry(RecordList.Perks, npc.Perk.FormKey, 1),
+            new AddEntry(RecordList.Spells, npc.Shout.FormKey),
+        ], ignoreOrder: true);
+        layer.ExpandDeclared(modlist.Context(npc.Hermit)).Select(e => e.Change).ShouldBe([new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey)]);
+        layer.Problems.ShouldBeEmpty();
+    }
+
     private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";
 
     private (Npc Guard, Npc Hermit, Faction Guild, Faction Watch, Faction Town, Perk Perk, Spell Flames, Spell Old, Shout Shout, Outfit Outfit, Race Race) Npcs()

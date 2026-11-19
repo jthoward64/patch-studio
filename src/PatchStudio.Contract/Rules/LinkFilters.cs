@@ -7,6 +7,17 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Contract.Rules;
 
+/// <summary>The record's link names the form; a record without the link never does.</summary>
+/// <param name="Link">The link, such as the NPC's class.</param>
+/// <param name="Form">The form.</param>
+public sealed record LinksTo(RecordLink Link, FormKey Form) : RuleFilter
+{
+    /// <inheritdoc/>
+    public override RecordMatch Compile(IModlistContext modlist) => record => record.Link(Link) == Form;
+
+    internal override int Cost() => FilterCost.Lookup;
+}
+
 /// <summary>The record a link names matches a filter, as the load order leaves that record; a record without the link, or linking to one of another type,
 /// never does.</summary>
 /// <param name="Link">The link, such as the NPC's race.</param>

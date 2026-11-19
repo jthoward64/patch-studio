@@ -146,6 +146,7 @@ public sealed class ProjectFileTests
                 new InRange(RecordField.Value, 3, null),
                 new HasBipedSlot(32),
                 new InList(RecordList.Factions, Heavy),
+                new LinksTo(RecordLink.Class, Boots),
                 new TraitIs(RecordTrait.ArmorType, "HeavyArmor"),
                 new Chance(12.5),
                 new FrameworkFilter("skypatcher", "filterByModels", "a\\b.nif"),

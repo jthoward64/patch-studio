@@ -54,6 +54,7 @@ internal static class RuleXml
             "inRange", [("field", range.Field.ToString()), .. Number("min", range.Min), .. Number("max", range.Max)]),
         HasBipedSlot slot => Element("bipedSlot", ("slot", slot.Slot.ToString(CultureInfo.InvariantCulture))),
         InList list => Element("inList", ("list", list.List.ToString()), ("form", list.Form.ToString())),
+        LinksTo links => Element("linksTo", ("link", links.Link.ToString()), ("form", links.Form.ToString())),
         TraitIs trait => Element("trait", ("trait", trait.Trait.ToString()), ("value", trait.Value)),
         Chance chance => Element("chance", ("percent", chance.Percent.ToString("R", CultureInfo.InvariantCulture))),
         FrameworkFilter framework => Element("frameworkFilter", ("framework", framework.Framework), ("key", framework.Key), ("value", framework.Value)),
@@ -77,6 +78,7 @@ internal static class RuleXml
         "inRange" when Enum.TryParse<RecordField>(Text(e, "field"), out var field) && Bound(e, "min") is var (minRead, min) && minRead
             && Bound(e, "max") is var (maxRead, max) && maxRead => new InRange(field, min, max),
         "bipedSlot" when int.TryParse(Text(e, "slot"), CultureInfo.InvariantCulture, out var slot) => new HasBipedSlot(slot),
+        "linksTo" when Enum.TryParse<RecordLink>(Text(e, "link"), out var linkTo) && Form(e, "form") is { } linked => new LinksTo(linkTo, linked),
         "inList" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form => new InList(list, form),
         "trait" when Enum.TryParse<RecordTrait>(Text(e, "trait"), out var trait) && Text(e, "value") is { } value => new TraitIs(trait, value),
         "chance" when double.TryParse(Text(e, "percent"), NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) => new Chance(percent),

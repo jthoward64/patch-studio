@@ -186,6 +186,10 @@ public sealed class RuleFilterTests
         new InList(RecordList.Factions, town.FormKey).Matches(_modlist.Context(guard), _modlist).ShouldBe(true);
         new InList(RecordList.Factions, guild.FormKey).Matches(_modlist.Context(guard), _modlist).ShouldBe(false);
         On(new InList(RecordList.Factions, town.FormKey)).ShouldBe(false);
+        guard.Class.SetTo(new FormKey(_base.ModKey, 0xABC));
+        new LinksTo(RecordLink.Class, new FormKey(_base.ModKey, 0xABC)).Matches(_modlist.Context(guard), _modlist).ShouldBe(true);
+        new LinksTo(RecordLink.Class, town.FormKey).Matches(_modlist.Context(guard), _modlist).ShouldBe(false);
+        On(new LinksTo(RecordLink.Class, town.FormKey)).ShouldBe(false);
     }
 
     [Fact]

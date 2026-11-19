@@ -69,6 +69,10 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
     /// <summary>Any entry of a list key holds.</summary>
     public RuleFilter AnyOf(string key, Func<string, RuleFilter?> entry) => new AnyOf([.. text.List(key).Select(entry).OfType<RuleFilter>()]);
 
+    /// <summary>The record's link names one of the forms of the types a list key names; null when the key lists nothing.</summary>
+    public RuleFilter? Linked(string key, RecordLink link, params string[] recordTypes) =>
+        Listed(key) ? new AnyOf([.. recordTypes.SelectMany(t => Forms(key, t).Select(f => (RuleFilter)new LinksTo(link, f)))]) : null;
+
     /// <summary>A list of the record holds the form of a type the entry names; null when it names none.</summary>
     public RuleFilter? InList(string reference, RecordList list, string recordType) =>
         SkyPatcherForms.Resolve(reference, modlist) is { } form && modlist.IsRecordType(form, recordType) == true ? new InList(list, form) : null;

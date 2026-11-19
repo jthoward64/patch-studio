@@ -82,6 +82,8 @@ public static class Regions
 
     public static string OverTheHead => Strings.RegionOverTheHead;
 
+    public static string Pelvis => Strings.RegionPelvis;
+
     public static string PelvisBack => Strings.RegionPelvisBack;
 
     public static string PelvisBelow => Strings.RegionPelvisBelow;

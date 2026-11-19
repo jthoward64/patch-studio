@@ -237,6 +237,9 @@
   <data name="RegionOverTheHead" xml:space="preserve">
     <value>头顶上方</value>
   </data>
+  <data name="RegionPelvis" xml:space="preserve">
+    <value>骨盆</value>
+  </data>
   <data name="RegionPelvisBack" xml:space="preserve">
     <value>骨盆后侧</value>
   </data>

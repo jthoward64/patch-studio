@@ -231,6 +231,9 @@
   <data name="RegionOverTheHead" xml:space="preserve">
     <value>sobre la cabeza</value>
   </data>
+  <data name="RegionPelvis" xml:space="preserve">
+    <value>pelvis</value>
+  </data>
   <data name="RegionPelvisBack" xml:space="preserve">
     <value>parte trasera de la pelvis</value>
   </data>

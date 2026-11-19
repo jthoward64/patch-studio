@@ -231,6 +231,9 @@
   <data name="RegionOverTheHead" xml:space="preserve">
     <value>au-dessus de la tête</value>
   </data>
+  <data name="RegionPelvis" xml:space="preserve">
+    <value>bassin</value>
+  </data>
   <data name="RegionPelvisBack" xml:space="preserve">
     <value>arrière du bassin</value>
   </data>

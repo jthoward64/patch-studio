@@ -682,7 +682,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         foreach (var problem in problems.Select(p => p.Text).Except(Problems.Select(p => p.Text)))
         {
-            log.Problem(problem);
+            log.Problem(problem.Text);
         }
         Problems = problems;
         ProblemSummary = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length);

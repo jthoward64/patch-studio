@@ -8,6 +8,19 @@
             "args": ["build", "${workspaceFolder}/src/PatchStudio.App", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
             "group": "build",
             "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build flatpak",
+            "type": "process",
+            "command": "${workspaceFolder}/build/flatpak/build.sh",
+            "problemMatcher": []
+        },
+        {
+            "label": "install flatpak",
+            "type": "process",
+            "command": "${workspaceFolder}/build/flatpak/build.sh",
+            "args": ["--install"],
+            "problemMatcher": []
         }
     ]
 }

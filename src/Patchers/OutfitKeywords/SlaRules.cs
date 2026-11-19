@@ -14,9 +14,6 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <remarks>These name a garment's shape, so see-through cloth counts except where the keyword is about what shows.</remarks>
 internal static class SlaRules
 {
-    // SexLab Aroused rates the body armor, in the body's slot; a modular set's other pieces, in other slots, are not rated
-    private static readonly RecordTest BodySlot = new("a body piece in the body slot", r => BodyPieces.Holds(r) && r.Record is Mutagen.Bethesda.Skyrim.IArmorGetter { BodyTemplate: { } t } && t.FirstPersonFlags.HasFlag(Mutagen.Bethesda.Skyrim.BipedObjectFlag.Body));
-
     // how far a heel lifts the foot to count as one, in game units
     private const double Heeled = 2;
 

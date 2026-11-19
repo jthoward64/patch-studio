@@ -14,6 +14,9 @@ internal static class Rules
     /// <summary>Keywords a body piece carries: Advanced Nudity Detection takes one as covering everything unless told otherwise, and the body outfit keywords go on them alone.</summary>
     public static RecordTest BodyPieces { get; } = RecordTest.AnyKeyword("ArmorCuirass", "ClothingBody");
 
+    /// <summary>A body piece in the body slot, so not a pauldron or a belt its author gave a body keyword.</summary>
+    public static RecordTest BodySlot { get; } = new("a body piece in the body slot", r => BodyPieces.Holds(r) && r.Record is Mutagen.Bethesda.Skyrim.IArmorGetter { BodyTemplate: { } t } && t.FirstPersonFlags.HasFlag(Mutagen.Bethesda.Skyrim.BipedObjectFlag.Body));
+
     // cloth this far off the skin hangs, as a curtain does
     private const double Hanging = 1.5;
 

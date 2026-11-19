@@ -32,10 +32,10 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
         var built = this.WhenAnyValue(e => e.All, e => e.Any, e => e.None, e => e.NameContains, e => e.Add, e => e.Remove, e => e.Traits)
             .Select(_ => Form().Build(session.Modlist));
         _counting = Observable.Switch(built.Throttle(TimeSpan.FromMilliseconds(250))
-                .Select(b => Observable.FromAsync(() => Task.Run(() => b.Rule is { } rule ? Formats.Format(Formats.RuleEditorMatches, session.Matching(rule)) : b.Problem))))
+                .Select(b => Observable.FromAsync(() => Task.Run(() => b.TryGet(out var rule, out var problem) ? Formats.Format(Formats.RuleEditorMatches, session.Matching(rule)) : ProblemText.Of(problem)))))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(said => Said = said);
-        Save = ReactiveCommand.Create(() => Built = Form().Build(session.Modlist).Rule, built.Select(b => b.Rule is not null));
+        Save = ReactiveCommand.Create<Rule?>(() => Built = Form().Build(session.Modlist).Unwrap(), built.Select(b => b.Problem is null));
     }
 
     public string RecordType { get; }

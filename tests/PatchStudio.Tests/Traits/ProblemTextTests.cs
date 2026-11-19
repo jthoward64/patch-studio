@@ -13,6 +13,7 @@ using PatchStudio.Core.Modlists.ModManagers;
 using PatchStudio.Core.Modlists.VirtualFiles;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using Shouldly;
 
@@ -32,7 +33,7 @@ public sealed class ProblemTextTests
         new PatcherAssemblyMissing("patchers/Kid/Kid.dll"), new NoPatcherExported("Kid"), new SeveralPatchersExported("Kid"), new ContractMismatch("Kid", 5, 6),
         new NotWellFormed("a.xml", "bad"), new WrongRoot("a.xml", "project", "modlists"), new NoVersion("a.xml"), new FailsSchema("a.xml", "bad"), new WrittenByNewer("a.xml"),
         .. Enum.GetValues<DocumentPart>().Select(p => new UnreadablePart("a.xml", p)),
-        new NoGamePath("P"), new IniKeyMissing("ModOrganizer.ini", "gamePath"), new DriveNeedsPrefix('c'), new UnsupportedGame("Morrowind"),
+        new UnknownKeywords(["Nowhere", "Gone"]), new RuleChangesNothing(), new NoGamePath("P"), new IniKeyMissing("ModOrganizer.ini", "gamePath"), new DriveNeedsPrefix('c'), new UnsupportedGame("Morrowind"),
         .. Enum.GetValues<FileKind>().SelectMany(k => Enum.GetValues<FileFault>().Select(f => new UnreadableFile(k == FileKind.Ba2 ? "a.ba2" : null, k, f, 7))),
         new RuleAcrossWriters(3, [Kid, new WriterInfo("esp", "Plugin")]), new RuleAsMatchedNow(3, Kid),
         .. Enum.GetValues<RuleSplitReason>().Select(r => new RuleRecordByRecord(3, Kid, r, 2)),

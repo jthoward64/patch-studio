@@ -12,6 +12,7 @@ using PatchStudio.Core.Modlists.ModManagers;
 using PatchStudio.Core.Modlists.VirtualFiles;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Resources;
 
@@ -45,6 +46,8 @@ internal static class ProblemText
             FailsSchema p => Formats.Format(Formats.ProblemFailsSchema, p.Path, p.Message),
             WrittenByNewer p => Formats.Format(Formats.ProblemWrittenByNewer, p.Path),
             UnreadablePart p => Part(p),
+            UnknownKeywords p => Formats.Format(Formats.ProblemUnknownKeywords, string.Join(", ", p.EditorIds)),
+            RuleChangesNothing => Strings.ProblemRuleChangesNothing,
             NoGamePath p => Formats.Format(Formats.ProblemNoGamePath, p.Profile),
             IniKeyMissing p => Formats.Format(Formats.ProblemIniKeyMissing, p.Ini, p.Key),
             DriveNeedsPrefix p => Formats.Format(Formats.ProblemDriveNeedsPrefix, p.Drive),

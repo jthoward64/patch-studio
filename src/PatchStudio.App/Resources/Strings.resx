@@ -2112,4 +2112,10 @@
   <data name="ModlistMo2" xml:space="preserve">
     <value>{0} / {1}</value>
   </data>
+  <data name="ProblemUnknownKeywords" xml:space="preserve">
+    <value>No plugin loaded defines {0}</value>
+  </data>
+  <data name="ProblemRuleChangesNothing" xml:space="preserve">
+    <value>The rule changes nothing</value>
+  </data>
 </root>

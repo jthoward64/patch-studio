@@ -25,10 +25,9 @@ public sealed class RuleFormTests
         var modlist = new TestModlist(GameRelease.SkyrimSE, _mod);
         var form = new RuleForm("Armor", ["ArmorCuirass"], ["ArmorLight", "ArmorHeavy"], ["Old"], "iron", ["VendorItemArmor", "PS_New"], ["Old"], ["vanilla:ArmorHeavy"]);
 
-        var (rule, problem) = form.Build(modlist);
+        var rule = form.Build(modlist).Unwrap();
 
-        problem.ShouldBeNull();
-        rule.ShouldNotBeNull().Changes.ShouldContain(new AddKeyword(new RuntimeKeyword("PS_New")));
+        rule.Changes.ShouldContain(new AddKeyword(new RuntimeKeyword("PS_New")));
         RuleForm.Of(rule, modlist).ShouldBe(form, new FormComparer());
     }
 
@@ -37,8 +36,8 @@ public sealed class RuleFormTests
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, _mod);
 
-        new RuleForm("Armor", ["Nowhere"], [], [], "", ["PS_New"], [], []).Build(modlist).Problem.ShouldNotBeNull().ShouldContain("Nowhere", Case.Sensitive);
-        new RuleForm("Armor", [], [], [], "", [], [], []).Build(modlist).Problem.ShouldNotBeNull();
+        new RuleForm("Armor", ["Nowhere"], [], [], "", ["PS_New"], [], []).Build(modlist).Problem.ShouldBe(new UnknownKeywords(["Nowhere"]));
+        new RuleForm("Armor", [], [], [], "", [], [], []).Build(modlist).Problem.ShouldBe(new RuleChangesNothing());
     }
 
     [Fact]

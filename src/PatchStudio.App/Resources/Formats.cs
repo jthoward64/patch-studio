@@ -126,6 +126,7 @@ internal static class Formats
     public static readonly CompositeFormat ConflictSlot = CompositeFormat.Parse(Strings.ConflictSlot);
     public static readonly CompositeFormat ModlistVortex = CompositeFormat.Parse(Strings.ModlistVortex);
     public static readonly CompositeFormat ModlistMo2 = CompositeFormat.Parse(Strings.ModlistMo2);
+    public static readonly CompositeFormat ProblemUnknownKeywords = CompositeFormat.Parse(Strings.ProblemUnknownKeywords);
     public static readonly CompositeFormat ProblemRecordNotFound = CompositeFormat.Parse(Strings.ProblemRecordNotFound);
     public static readonly CompositeFormat ProblemCannotOverride = CompositeFormat.Parse(Strings.ProblemCannotOverride);
     public static readonly CompositeFormat ProblemLinkCleared = CompositeFormat.Parse(Strings.ProblemLinkCleared);

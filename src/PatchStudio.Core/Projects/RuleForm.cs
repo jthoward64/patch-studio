@@ -22,16 +22,16 @@ public sealed record RuleForm(
 {
     /// <summary>The rule; or why there is none, such as a keyword no plugin defines in a test.</summary>
     /// <param name="modlist">Finds keywords by editor ID.</param>
-    public (Rule? Rule, string? Problem) Build(IModlistContext modlist)
+    public Result<Rule> Build(IModlistContext modlist)
     {
         var unknown = All.Concat(Any).Concat(None).Concat(Remove).Where(k => modlist.FindKeyword(k) is null).ToList();
         if (unknown.Count > 0)
         {
-            return (null, $"No plugin loaded defines {string.Join(", ", unknown)}");
+            return new UnknownKeywords(unknown);
         }
         if (Add.Count + Remove.Count + Traits.Count == 0)
         {
-            return (null, "The rule changes nothing");
+            return new RuleChangesNothing();
         }
         HasKeyword Has(string k) => new(new KeywordForm(modlist.FindKeyword(k)!.Value));
         // a keyword given that no plugin defines is made by the export
@@ -44,7 +44,7 @@ public sealed record RuleForm(
             .. None.Count > 0 ? [new Negated(new AnyOf([.. None.Select(Has)]))] : Array.Empty<RuleFilter>(),
             .. NameContains.Length > 0 ? [new TextMatches(TextSource.Name, TextMatch.Contains, NameContains, TextCase.AsciiInsensitive)] : Array.Empty<RuleFilter>(),
         ]);
-        return (new Rule(filter, [.. Add.Select(k => (Change)new AddKeyword(Given(k))), .. Remove.Select(k => new RemoveKeyword(Given(k))), .. Traits.Select(t => new HasTrait(t))]), null);
+        return Result.Ok(new Rule(filter, [.. Add.Select(k => (Change)new AddKeyword(Given(k))), .. Remove.Select(k => new RemoveKeyword(Given(k))), .. Traits.Select(t => new HasTrait(t))]));
     }
 
     /// <summary>The form a rule takes in the editor; null for one with more than it can show.</summary>

@@ -327,7 +327,7 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, ISkippable,
     private static double? Parse(string? text, bool whole) =>
         whole
             ? long.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var integer) ? integer : null
-            : double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var number) ? number : null;
+            : NumberText.Read(text);
 
     // the result, or null once its error is told
     private TResult? Reported<TRequest, TResult>(Answer<TRequest, TResult> answer)

@@ -50,7 +50,7 @@ internal sealed class RuleRangeViewModel : ReactiveObject
 
     private static (bool Ok, double? Value)? Number(string text) =>
         text.Trim() is { Length: > 0 } trimmed
-            ? double.TryParse(trimmed, NumberStyles.Float, CultureInfo.CurrentCulture, out var value) ? (true, value) : (false, null)
+            ? NumberText.Read(trimmed) is { } value ? (true, value) : (false, null)
             : null;
 
     private static string Text(double? value) => value?.ToString(CultureInfo.CurrentCulture) ?? "";

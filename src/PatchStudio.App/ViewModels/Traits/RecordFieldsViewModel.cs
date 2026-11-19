@@ -180,7 +180,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         foreach (var (kind, field) in _numbers)
         {
             var values = state.Fields.GetValueOrDefault(kind);
-            field.Show(values is not null, values is { Count: 1 } ? Format(values.Single()) : null, values is { Count: > 1 });
+            field.Show(values is not null, values is { Count: 1 } ? RecordLabels.Number(values.Single()) : null, values is { Count: > 1 });
         }
     }
 
@@ -205,10 +205,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
             {
                 return ChangeAsync(field, (r, p, _, w) => ManualEdits.SetField(r, p, kind, null, w));
             }
-            if (!double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value))
-            {
-                throw new FormatException(Formats.Format(Formats.EditInvalidNumber, RecordLabels.Field(kind)));
-            }
+            var value = NumberText.Read(text, kind);
             return ChangeAsync(field, (r, p, _, w) => ManualEdits.SetField(r, p, kind, value, w));
         });
         _numbers.Add((kind, field));
@@ -259,7 +256,4 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     private static string SlotLabel(SlotHolding slot) => $"{slot.Slot.ToString(CultureInfo.CurrentCulture)} {SlotNames.Of(slot.Game, slot.Slot)}";
 
     private static string? Only(IReadOnlySet<string?> values) => values.Count == 1 ? values.Single() : null;
-
-    // plugins store floats, so seven digits leave out their rounding noise
-    private static string Format(double value) => value.ToString("G7", CultureInfo.CurrentCulture);
 }

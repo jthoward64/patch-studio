@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
@@ -42,10 +41,7 @@ internal static class InlineEdits
         {
             return null;
         }
-        if (!double.TryParse(text.TrimEnd('°'), NumberStyles.Float, CultureInfo.CurrentCulture, out var value))
-        {
-            throw new FormatException(Formats.Format(Formats.EditInvalidNumber, RecordLabels.Field(field)));
-        }
+        var value = NumberText.Read(text.TrimEnd('°'), field);
         return field is RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ ? value * Math.PI / 180 : value;
     }
 }

@@ -143,7 +143,7 @@ public sealed class ModlistContext : IModlistContext
 
     public Stream? OpenFile(string path) => Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;
 
-    public bool IsLoose(string path) => Data.TryGet(path, out var file) && file.Source is DataFile;
+    public bool IsLoose(string path) => Data.LoosePath(path) is not null;
 
     public IEnumerable<string> FilesUnder(string folder) => Data.FilesUnder(folder);
 

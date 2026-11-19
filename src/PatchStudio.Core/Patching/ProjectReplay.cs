@@ -48,7 +48,7 @@ public static class ProjectReplay
         var candidates = new Dictionary<FormKey, (IRecordContext Record, List<int> Steps)>();
         for (var position = 0; position < compiled.Count; position++)
         {
-            foreach (var record in Candidates(compiled[position].Rule, records, ofTypeOnce, problems))
+            foreach (var record in Candidates(compiled[position], records, ofTypeOnce, problems))
             {
                 if (only is not null && !only.Contains(record.FormKey))
                 {
@@ -141,10 +141,12 @@ public static class ProjectReplay
         return steps.All;
     }
 
-    // the records a rule is limited to, by form, else by record type
+    // the records a step is limited to, by form, else by record type; problems name the step's rule unless it applies a Recipe
     private static IEnumerable<IRecordContext> Candidates(
-        Rule rule, Func<FormKey, IRecordContext?> records, Func<string, IEnumerable<IRecordContext>>? ofType, List<Problem> problems)
+        ReplayStep step, Func<FormKey, IRecordContext?> records, Func<string, IEnumerable<IRecordContext>>? ofType, List<Problem> problems)
     {
+        var rule = step.Rule;
+        var own = step.Recipe is null ? rule : null;
         if (RuleForms.Of(rule.Filter) is { } forms)
         {
             var found = new List<IRecordContext>();
@@ -156,7 +158,7 @@ public static class ProjectReplay
                 }
                 else
                 {
-                    problems.Add(new RecordGone(form));
+                    problems.Add(new RecordGone(form) { Rule = own });
                 }
             }
             return found;
@@ -165,7 +167,7 @@ public static class ProjectReplay
         {
             return types.SelectMany(ofType);
         }
-        problems.Add(new RuleWithoutTargets());
+        problems.Add(new RuleWithoutTargets { Rule = own });
         return [];
     }
 }

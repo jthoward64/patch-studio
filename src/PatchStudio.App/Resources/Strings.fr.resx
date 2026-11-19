@@ -570,6 +570,12 @@
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Problèmes</value>
   </data>
+  <data name="ProblemsOpenFile" xml:space="preserve">
+    <value>Ouvrir le fichier</value>
+  </data>
+  <data name="ProblemsRemoveRule" xml:space="preserve">
+    <value>Retirer la règle</value>
+  </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>Sans titre</value>
   </data>

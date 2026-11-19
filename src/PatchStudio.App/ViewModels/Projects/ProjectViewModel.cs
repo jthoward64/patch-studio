@@ -27,7 +27,7 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Projects;
 
 /// <summary>An open project: its file, its modlist, the records it shows and the Traits applied to them.</summary>
-internal sealed class ProjectViewModel : ReactiveObject, IDisposable
+internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposable
 {
     // records worked out between progress updates and chances to cancel
     private const int SuggestionBatch = 64;
@@ -198,7 +198,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     }
 
     /// <summary>Traits, Recipes or records the project names that are gone, rule lines not reproduced, and failures.</summary>
-    public IReadOnlyList<string> Problems
+    public IReadOnlyList<ProblemRowViewModel> Problems
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
@@ -558,13 +558,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         IsDirty = !session.Project.SameAs(_saved);
         CanUndo = session.CanUndo;
         CanRedo = session.CanRedo;
-        string[] problems =
+        var lines = new RuleLines(session.Modlist);
+        ShowProblems(
         [
-            .. session.Patchers.Failures.Select(f => Formats.Format(Formats.PatchersFailed, f.Patcher.Name, ProblemText.Of(f.Error))),
-            .. session.BaselineProblems.SelectMany(p => p.Problems.Select(line => Formats.Format(Formats.BaselineProblems, p.Layer, line))),
-            .. replay.Problems.Select(p => ProblemText.Of(p)),
-        ];
-        ShowProblems(problems);
+            .. session.Patchers.Failures.Select(f => new ProblemRowViewModel(Formats.Format(Formats.PatchersFailed, f.Patcher.Name, ProblemText.Of(f.Error)))),
+            .. session.BaselineProblems.SelectMany(p => p.Problems.Select(line => new ProblemRowViewModel(Formats.Format(Formats.BaselineProblems, p.Layer, line)))),
+            .. replay.Problems.Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
+        ]);
         var manual = replay.Edits.Where(e => e.Origin is ProjectOrigin { ByHand: true }).Select(e => e.Edit.Target).ToHashSet();
         Records?.Mark(record => manual.Contains(record) || (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0), record => replay.Flags.GetValueOrDefault(record));
     }
@@ -656,7 +656,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private void ShowProblems(string[] problems)
+    private void ShowProblems(string[] problems) => ShowProblems([.. problems.Select(text => new ProblemRowViewModel(text))]);
+
+    private void ShowProblems(ProblemRowViewModel[] problems)
     {
         Problems = problems;
         ProblemSummary = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length);

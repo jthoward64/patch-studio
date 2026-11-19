@@ -3,6 +3,8 @@
 
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
@@ -10,6 +12,7 @@ using PatchStudio.Core.Settings;
 using PatchStudio.Settings;
 using PatchStudio.Tests;
 using PatchStudio.Tests.Projects;
+using PatchStudio.Tests.Views;
 using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Import;
 using PatchStudio.ViewModels.Modlists;
@@ -100,7 +103,11 @@ public sealed class DialogScreenshots
     public Task MessageDialogs(string theme) => Headless.Run(async () =>
     {
         Shots.Folder();
-        await Show(new ProblemsWindow(["Armory.esp: Steel Plate Armor has no model for women", "KID: a rule in Armory_KID.ini names no keyword"]), $"problems-{theme}", theme).ConfigureAwait(true);
+        await Show(new ProblemsWindow(new FakeProblems(
+            new ProblemRowViewModel("Armory.esp: Steel Plate Armor has no model for women"),
+            new ProblemRowViewModel(
+                "Record 00521B:Skyrim.esm is no longer in the modlist", new Rule(new FormIs(default), [], new RuleSource("SKSE/Plugins/SkyPatcher/npc/Armory.ini", 33)),
+                "SKSE/Plugins/SkyPatcher/npc/Armory.ini:33", "filterByNpcs=Skyrim.esm|0300521B:outfitDefault=Armory.esp|009CD", "/data/Armory.ini"))), $"problems-{theme}", theme).ConfigureAwait(true);
         await Show(new ConflictsWindow(
         [
             new ConflictGroup("Armory Rebalance: 2 changes", [new ConflictRule("SkyPatcher: armor/rebalance.ini, line 4", ["Steel Plate Armor: weight 38", "Steel Plate Helmet: weight 5"])]),

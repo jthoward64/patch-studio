@@ -63,7 +63,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             if (Project is { Problems.Count: > 0 } project)
             {
-                await ShowProblems.Handle(project.Problems).ConfigureAwait(true);
+                await ShowProblems.Handle(project).ConfigureAwait(true);
             }
         });
         Observable.Merge(
@@ -211,7 +211,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> ManageLayouts { get; }
 
     /// <summary>Asks the view to list the project's problems until the list is closed.</summary>
-    public Interaction<IReadOnlyList<string>, Unit> ShowProblems { get; } = new();
+    public Interaction<IProblemList, Unit> ShowProblems { get; } = new();
 
     public ReactiveCommand<Unit, Unit> ReviewProblems { get; }
 

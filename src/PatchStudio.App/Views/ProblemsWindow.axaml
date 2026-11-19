@@ -5,7 +5,9 @@ SPDX-License-Identifier: GPL-3.0-only
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Projects"
         x:Class="PatchStudio.Views.ProblemsWindow"
+        x:DataType="vm:IProblemList"
         Title="{x:Static res:Strings.ProblemsTitle}"
         Width="640" Height="420"
         WindowStartupLocation="CenterOwner">
@@ -13,9 +15,20 @@ SPDX-License-Identifier: GPL-3.0-only
     <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="{StaticResource DialogFooterMargin}" Content="{x:Static res:Strings.ExportClose}" Click="CloseClicked"
             IsDefault="True" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-      <ItemsControl x:Name="List">
+      <ItemsControl ItemsSource="{Binding Problems}">
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" /></DataTemplate>
+          <DataTemplate x:DataType="vm:ProblemRowViewModel">
+            <StackPanel Margin="0,0,0,8" Spacing="2">
+              <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" IsVisible="{Binding Place, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <SelectableTextBlock Text="{Binding Line}" FontFamily="monospace" TextWrapping="Wrap" IsVisible="{Binding Line, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Rule, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Button Content="{x:Static res:Strings.ProblemsOpenFile}" Click="OpenFileClicked" IsVisible="{Binding File, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <Button Content="{x:Static res:Strings.ProblemsRemoveRule}"
+                        Command="{Binding $parent[Window].((vm:IProblemList)DataContext).Act}" CommandParameter="{Binding Removing}" />
+              </StackPanel>
+            </StackPanel>
+          </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>

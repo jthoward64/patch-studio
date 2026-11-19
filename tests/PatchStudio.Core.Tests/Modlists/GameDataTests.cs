@@ -27,6 +27,9 @@ public sealed class GameDataTests
         strings!.Source.Value.ShouldBeOfType<ArchivedFile>();
         Read(data, strings).ShouldBe("from archive");
         data.TryGet("missing.nif", out _).ShouldBeFalse();
+        data.LoosePath(@"MESHES\a.nif").ShouldBe(tree.Path("game/Data/meshes/a.nif"));
+        data.LoosePath("strings/x.strings").ShouldBeNull();
+        data.LoosePath("missing.nif").ShouldBeNull();
     }
 
     [Fact]

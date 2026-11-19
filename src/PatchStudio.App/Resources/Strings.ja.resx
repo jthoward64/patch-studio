@@ -594,6 +594,12 @@
   <data name="ProblemsTitle" xml:space="preserve">
     <value>問題</value>
   </data>
+  <data name="ProblemsOpenFile" xml:space="preserve">
+    <value>ファイルを開く</value>
+  </data>
+  <data name="ProblemsRemoveRule" xml:space="preserve">
+    <value>ルールを削除</value>
+  </data>
   <data name="ProjectOnModlist" xml:space="preserve">
     <value>{0}（{1}）</value>
   </data>

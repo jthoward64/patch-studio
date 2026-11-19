@@ -73,6 +73,10 @@ public sealed class GameData
         return file is not null;
     }
 
+    /// <param name="path">Relative to the data folder; either separator, any case.</param>
+    /// <returns>Where the loose file is on disk; null when the data folder lacks it, or has it only in an archive.</returns>
+    public string? LoosePath(string path) => Loose.TryGet(path, out var loose) ? loose.FullPath : null;
+
     /// <summary>Every file the game sees, each at its winning source.</summary>
     public IEnumerable<GameFile> Files =>
         Archives.Files.Where(a => !Loose.TryGet(a.Path, out _)).Select(a => new GameFile(a.Path, a))

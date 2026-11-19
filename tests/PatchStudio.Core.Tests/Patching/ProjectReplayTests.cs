@@ -128,12 +128,14 @@ public sealed class ProjectReplayTests
         var result = Replay(
             new ApplyTrait("removed:trait", [_cuirass.FormKey]),
             new ApplyRecipe("removed:recipe", [_cuirass.FormKey]),
-            new ApplyTrait("vanilla:tag", [gone]));
+            new ApplyTrait("vanilla:tag", [gone]),
+            new ApplyRecipe("vanilla:byName", [gone]));
 
         result.Edits.ShouldBeEmpty();
         result.Traits[_cuirass.FormKey].Keys.ShouldBe(["removed:trait"]);
+        // a Recipe applied to records is no rule of the project's to name
         result.Problems.ShouldBe(
-            [new RecipeMissing("removed:recipe"), new TraitMissing("removed:trait"), new RecordGone(gone)],
+            [new RecipeMissing("removed:recipe"), new TraitMissing("removed:trait"), new RecordGone(gone) { Rule = Applying("vanilla:tag", gone) }, new RecordGone(gone)],
             ignoreOrder: true);
     }
 
@@ -178,11 +180,25 @@ public sealed class ProjectReplayTests
     [Fact]
     public void ARuleNamingNoRecordsOrTypesIsLeftOutAndSaysSo()
     {
-        var result = GestureReplay.Replay(
-            [new AddRule(new Rule(new HasKeyword(new KeywordForm(Heavy)), [new SetName("X")]))], Sessions, _ => _cuirass, null, _ => [_cuirass]);
+        var rule = new Rule(new HasKeyword(new KeywordForm(Heavy)), [new SetName("X")]);
+
+        var result = GestureReplay.Replay([new AddRule(rule)], Sessions, _ => _cuirass, null, _ => [_cuirass]);
 
         result.Edits.ShouldBeEmpty();
-        result.Problems.ShouldBe([new RuleWithoutTargets()]);
+        result.Problems.ShouldBe([new RuleWithoutTargets { Rule = rule }]);
+    }
+
+    [Fact]
+    public void ATakenInRuleNamingAFormNoPluginHasSaysWhichLineNamesIt()
+    {
+        var gone = new FormKey(FakeRecords.Mod.ModKey, 0xFFFF);
+        var rule = new Rule(new AnyOf([new FormIs(_cuirass.FormKey), new FormIs(gone)]), [new SetName("X")], new Contract.RuleSource("SKSE/Plugins/SkyPatcher/npc/Armory.ini", 33));
+
+        var result = GestureReplay.Replay([new AddRule(rule)], Sessions, f => f == _cuirass.FormKey ? _cuirass : null);
+
+        result.Edits.ShouldBe([new AppliedEdit(new Edit(_cuirass.FormKey, new SetName("X")), new ProjectOrigin(rule))]);
+        result.Problems.ShouldBe([new RecordGone(gone) { Rule = rule }]);
+        result.Problems[0].Rule!.Source.ShouldBe(new Contract.RuleSource("SKSE/Plugins/SkyPatcher/npc/Armory.ini", 33));
     }
 
     [Fact]

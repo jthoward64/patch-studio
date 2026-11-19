@@ -609,6 +609,12 @@
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Problems</value>
   </data>
+  <data name="ProblemsOpenFile" xml:space="preserve">
+    <value>Open file</value>
+  </data>
+  <data name="ProblemsRemoveRule" xml:space="preserve">
+    <value>Remove rule</value>
+  </data>
   <data name="WindowTitle" xml:space="preserve">
     <value>{0}{1} - PatchStudio</value>
   </data>

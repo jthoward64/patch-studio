@@ -105,7 +105,7 @@ public sealed class ProjectViewModelTests
 
         project.PluginsOnly.ShouldBeFalse();
         await Ui.Until(() => project.Busy!.Shown is null, "the shade to lift").ConfigureAwait(true);
-        project.Problems.ShouldHaveSingleItem().ShouldContain(GatedLayersPatcher.Problem);
+        project.Problems.ShouldHaveSingleItem().Text.ShouldContain(GatedLayersPatcher.Problem);
         project.IsDirty.ShouldBeTrue();
     });
 

@@ -11,6 +11,7 @@
     <Compile Include="..\PatchStudio.Tests\Headless.cs" Link="Shared\Headless.cs" />
     <Compile Include="..\PatchStudio.Tests\Ui.cs" Link="Shared\Ui.cs" />
     <Compile Include="..\PatchStudio.Tests\Projects\ProjectSetup.cs" Link="Shared\ProjectSetup.cs" />
+    <Compile Include="..\PatchStudio.Tests\Views\FakeProblems.cs" Link="Shared\FakeProblems.cs" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
 </Project>

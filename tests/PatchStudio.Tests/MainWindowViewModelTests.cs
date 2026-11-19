@@ -91,7 +91,7 @@ public sealed class MainWindowViewModelTests
         var modlist = game.Write();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        IReadOnlyList<string>? listed = null;
+        IProblemList? listed = null;
         main.ShowProblems.RegisterHandler(context =>
         {
             listed = context.Input;
@@ -104,8 +104,8 @@ public sealed class MainWindowViewModelTests
 
         await main.ReviewProblems.Execute().ToTask().ConfigureAwait(true);
 
-        listed.ShouldNotBeNull().ShouldBe(main.Project.Problems);
-        listed.ShouldContain(p => p.Contains("gone:Trait", StringComparison.Ordinal));
+        listed.ShouldNotBeNull().ShouldBeSameAs(main.Project);
+        listed.Problems.ShouldContain(p => p.Text.Contains("gone:Trait", StringComparison.Ordinal));
         main.Project.Dispose();
     });
 
@@ -184,7 +184,7 @@ public sealed class MainWindowViewModelTests
         canAct.ShouldBe(false);
         await main.Project.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
         main.Project.Project.Actions.ShouldBeEmpty();
-        main.Project.Problems.ShouldContain(Resources.Strings.ProjectReadOnly);
+        main.Project.Problems.Select(p => p.Text).ShouldContain(Resources.Strings.ProjectReadOnly);
         main.Project.Dispose();
     });
 

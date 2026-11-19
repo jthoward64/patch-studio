@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text;
+using PatchStudio.Core.Caching;
 using PatchStudio.Core.Modlists;
 
 namespace PatchStudio.Core.Records;
@@ -21,14 +22,14 @@ public static class ReferenceIndexCache
         {
             return ReferenceIndex.Build(data);
         }
-        if (Untrusted.Try(() => Load(path, stamp)) is { } cached)
+        if (CacheFile.Read(path, stamp, ReferenceIndex.ReadFrom) is { } cached)
         {
             return cached;
         }
         var built = ReferenceIndex.Build(data);
         if (built.Unreadable.Count == 0)
         {
-            Untrusted.Try(() => Save(path, stamp, built));
+            CacheFile.Write(path, stamp, built.WriteTo);
         }
         return built;
     }
@@ -39,40 +40,12 @@ public static class ReferenceIndexCache
         var stamp = new StringBuilder().Append(Format).Append('|').Append(data.Source.Release).Append('\n');
         foreach (var plugin in data.LoadOrder.Active)
         {
-            if (!data.TryGet(plugin.ModKey.FileName, out var file) || file.Source is not DataFile loose)
+            if (!data.TryGet(plugin.ModKey.FileName, out var file) || file.Source is not DataFile loose || FileStamp.Of(loose.FullPath) is not { } at)
             {
                 return null;
             }
-            // a deployed link names the file it points at
-            var info = new FileInfo(loose.FullPath);
-            var target = info.ResolveLinkTarget(returnFinalTarget: true) as FileInfo ?? info;
-            stamp.Append(plugin.ModKey.FileName).Append('|').Append(target.Length).Append('|').Append(target.LastWriteTimeUtc.Ticks).Append('\n');
+            stamp.Append(plugin.ModKey.FileName).Append('|').Append(at.Length).Append('|').Append(at.Ticks).Append('\n');
         }
         return stamp.ToString();
-    }
-
-    // null when absent or written for other plugins
-    private static ReferenceIndex? Load(string path, string stamp)
-    {
-        if (!File.Exists(path))
-        {
-            return null;
-        }
-        using var reader = new BinaryReader(File.OpenRead(path), Encoding.UTF8);
-        return reader.ReadString() == stamp ? ReferenceIndex.ReadFrom(reader) : null;
-    }
-
-    // written beside and moved over, so a file cut short never stands
-    private static string Save(string path, string stamp, ReferenceIndex index)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temporary = path + ".tmp";
-        using (var writer = new BinaryWriter(File.Create(temporary), Encoding.UTF8))
-        {
-            writer.Write(stamp);
-            index.WriteTo(writer);
-        }
-        File.Move(temporary, path, overwrite: true);
-        return path;
     }
 }

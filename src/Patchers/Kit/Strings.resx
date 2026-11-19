@@ -102,4 +102,226 @@
   <data name="CoverageFrameworkHeel" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
+  <data name="RegionAnkle" xml:space="preserve">
+    <value>ankle</value>
+  </data>
+  <data name="RegionBack" xml:space="preserve">
+    <value>back</value>
+  </data>
+  <data name="RegionBehindTheCalf" xml:space="preserve">
+    <value>behind the calf</value>
+  </data>
+  <data name="RegionBelly" xml:space="preserve">
+    <value>belly</value>
+  </data>
+  <data name="RegionBellyFront" xml:space="preserve">
+    <value>belly front</value>
+  </data>
+  <data name="RegionBetweenThighs" xml:space="preserve">
+    <value>between thighs</value>
+  </data>
+  <data name="RegionBody" xml:space="preserve">
+    <value>body</value>
+  </data>
+  <data name="RegionBreasts" xml:space="preserve">
+    <value>breasts</value>
+  </data>
+  <data name="RegionBreastsFronts" xml:space="preserve">
+    <value>breasts' fronts</value>
+  </data>
+  <data name="RegionBreastsOuterSides" xml:space="preserve">
+    <value>breasts' outer sides</value>
+  </data>
+  <data name="RegionBreastsSides" xml:space="preserve">
+    <value>breasts' sides</value>
+  </data>
+  <data name="RegionButtocks" xml:space="preserve">
+    <value>buttocks</value>
+  </data>
+  <data name="RegionButtocksBottom" xml:space="preserve">
+    <value>buttocks' bottom</value>
+  </data>
+  <data name="RegionBySwingingCloth" xml:space="preserve">
+    <value>{0} by swinging cloth</value>
+  </data>
+  <data name="RegionChest" xml:space="preserve">
+    <value>chest</value>
+  </data>
+  <data name="RegionChestBack" xml:space="preserve">
+    <value>chest back</value>
+  </data>
+  <data name="RegionChestBackClose" xml:space="preserve">
+    <value>chest back, close</value>
+  </data>
+  <data name="RegionChestFront" xml:space="preserve">
+    <value>chest front</value>
+  </data>
+  <data name="RegionChestHanging" xml:space="preserve">
+    <value>chest, hanging</value>
+  </data>
+  <data name="RegionChestOrBelly" xml:space="preserve">
+    <value>chest or belly</value>
+  </data>
+  <data name="RegionCleft" xml:space="preserve">
+    <value>cleft</value>
+  </data>
+  <data name="RegionCloth" xml:space="preserve">
+    <value>cloth</value>
+  </data>
+  <data name="RegionCrotch" xml:space="preserve">
+    <value>crotch</value>
+  </data>
+  <data name="RegionDegrees" xml:space="preserve">
+    <value>{0} degrees</value>
+  </data>
+  <data name="RegionDegreesUnder" xml:space="preserve">
+    <value>{0} degrees under</value>
+  </data>
+  <data name="RegionFront" xml:space="preserve">
+    <value>front</value>
+  </data>
+  <data name="RegionFrontHanging" xml:space="preserve">
+    <value>front, hanging</value>
+  </data>
+  <data name="RegionGenitals" xml:space="preserve">
+    <value>genitals</value>
+  </data>
+  <data name="RegionHeelsFrameworkHeight" xml:space="preserve">
+    <value>heels framework height</value>
+  </data>
+  <data name="RegionInnerThighsTop" xml:space="preserve">
+    <value>inner thighs' top</value>
+  </data>
+  <data name="RegionLeftCalf" xml:space="preserve">
+    <value>left calf</value>
+  </data>
+  <data name="RegionLeftCalfStocking" xml:space="preserve">
+    <value>left calf stocking</value>
+  </data>
+  <data name="RegionLeftHeel" xml:space="preserve">
+    <value>left heel</value>
+  </data>
+  <data name="RegionLeftHighThigh" xml:space="preserve">
+    <value>left high thigh</value>
+  </data>
+  <data name="RegionLeftHip" xml:space="preserve">
+    <value>left hip</value>
+  </data>
+  <data name="RegionLeftInnerThigh" xml:space="preserve">
+    <value>left inner thigh</value>
+  </data>
+  <data name="RegionLeftLeg" xml:space="preserve">
+    <value>left leg</value>
+  </data>
+  <data name="RegionLeftLowThigh" xml:space="preserve">
+    <value>left low thigh</value>
+  </data>
+  <data name="RegionLeftLowThighStocking" xml:space="preserve">
+    <value>left low thigh stocking</value>
+  </data>
+  <data name="RegionLeftMidThigh" xml:space="preserve">
+    <value>left mid thigh</value>
+  </data>
+  <data name="RegionLeftNipple" xml:space="preserve">
+    <value>left nipple</value>
+  </data>
+  <data name="RegionLeftOuterThigh" xml:space="preserve">
+    <value>left outer thigh</value>
+  </data>
+  <data name="RegionLeftSide" xml:space="preserve">
+    <value>left side</value>
+  </data>
+  <data name="RegionLeftUpperArm" xml:space="preserve">
+    <value>left upper arm</value>
+  </data>
+  <data name="RegionNavel" xml:space="preserve">
+    <value>navel</value>
+  </data>
+  <data name="RegionOverTheHead" xml:space="preserve">
+    <value>over the head</value>
+  </data>
+  <data name="RegionPelvisBack" xml:space="preserve">
+    <value>pelvis back</value>
+  </data>
+  <data name="RegionPelvisBelow" xml:space="preserve">
+    <value>pelvis below</value>
+  </data>
+  <data name="RegionPelvisFront" xml:space="preserve">
+    <value>pelvis front</value>
+  </data>
+  <data name="RegionRear" xml:space="preserve">
+    <value>rear</value>
+  </data>
+  <data name="RegionRearHanging" xml:space="preserve">
+    <value>rear, hanging</value>
+  </data>
+  <data name="RegionRightCalf" xml:space="preserve">
+    <value>right calf</value>
+  </data>
+  <data name="RegionRightCalfStocking" xml:space="preserve">
+    <value>right calf stocking</value>
+  </data>
+  <data name="RegionRightHeel" xml:space="preserve">
+    <value>right heel</value>
+  </data>
+  <data name="RegionRightHighThigh" xml:space="preserve">
+    <value>right high thigh</value>
+  </data>
+  <data name="RegionRightHip" xml:space="preserve">
+    <value>right hip</value>
+  </data>
+  <data name="RegionRightInnerThigh" xml:space="preserve">
+    <value>right inner thigh</value>
+  </data>
+  <data name="RegionRightLeg" xml:space="preserve">
+    <value>right leg</value>
+  </data>
+  <data name="RegionRightLowThigh" xml:space="preserve">
+    <value>right low thigh</value>
+  </data>
+  <data name="RegionRightLowThighStocking" xml:space="preserve">
+    <value>right low thigh stocking</value>
+  </data>
+  <data name="RegionRightMidThigh" xml:space="preserve">
+    <value>right mid thigh</value>
+  </data>
+  <data name="RegionRightNipple" xml:space="preserve">
+    <value>right nipple</value>
+  </data>
+  <data name="RegionRightOuterThigh" xml:space="preserve">
+    <value>right outer thigh</value>
+  </data>
+  <data name="RegionRightSide" xml:space="preserve">
+    <value>right side</value>
+  </data>
+  <data name="RegionRightUpperArm" xml:space="preserve">
+    <value>right upper arm</value>
+  </data>
+  <data name="RegionSeat" xml:space="preserve">
+    <value>seat</value>
+  </data>
+  <data name="RegionShoulders" xml:space="preserve">
+    <value>shoulders</value>
+  </data>
+  <data name="RegionTorso" xml:space="preserve">
+    <value>torso</value>
+  </data>
+  <data name="RegionUnderTheBreasts" xml:space="preserve">
+    <value>under the breasts</value>
+  </data>
+  <data name="RegionUnderTheBreastsHanging" xml:space="preserve">
+    <value>under the breasts, hanging</value>
+  </data>
+  <data name="RegionUnderTheLeftFoot" xml:space="preserve">
+    <value>under the left foot</value>
+  </data>
+  <data name="RegionUnderTheRightFoot" xml:space="preserve">
+    <value>under the right foot</value>
+  </data>
+  <data name="RegionUpperBackHanging" xml:space="preserve">
+    <value>upper back, hanging</value>
+  </data>
+  <data name="RegionWaist" xml:space="preserve">
+    <value>waist</value>
+  </data>
 </root>

@@ -6,13 +6,12 @@ using PatchStudio.Contract.Coverage;
 namespace PatchStudio.Patchers.Kit;
 
 /// <summary>One leg, as coverage checks name its parts: bands of its skin, measured from the hip down.</summary>
-/// <param name="Name">How a reason names it.</param>
 /// <param name="Side">Which side of the body it is on.</param>
-public sealed record Leg(string Name, BodySide Side)
+public sealed record Leg(BodySide Side)
 {
-    public static Leg Left { get; } = new("left", BodySide.Left);
+    public static Leg Left { get; } = new(BodySide.Left);
 
-    public static Leg Right { get; } = new("right", BodySide.Right);
+    public static Leg Right { get; } = new(BodySide.Right);
 
     /// <summary>Each leg, with the other beside it.</summary>
     public static IReadOnlyList<(Leg Measured, Leg Other)> Both { get; } = [(Left, Right), (Right, Left)];
@@ -41,7 +40,7 @@ public sealed record Leg(string Name, BodySide Side)
     /// <summary>Nine steps down each of thigh and calf: 0 is the hip, 0.5 the knee, 1 the ankle.</summary>
     /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
     public CoverageHem Hem(ClothFilter? cloth = null) => new(
-        $"{Name} leg",
+        Regions.WholeLeg(this),
         // rounded, as the steps are floats and the bounds rules set on the hem fall on them
         [.. Steps.Select(a => (Math.Round(a / 2d, 2), AroundThigh(a))), .. Steps.Select(a => (Math.Round(0.5 + (a / 2d), 2), AroundCalf(a)))],
         Covered: 0.5,

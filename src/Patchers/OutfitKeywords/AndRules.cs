@@ -23,41 +23,41 @@ internal static class AndRules
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
-        .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [BreastsCovered(sex, 0.8, c), Covered("chest back", ChestBack, 0.6, c)], BreastsOrChest, noCover: true),
-        .. Layer("AND_Bra", "AND_Bra_Male", (sex, c) => [BreastsCovered(sex, 0.3, c), Open("chest back", ChestBack, 0.5, c), Open("navel", Navel, 0.25, c), Open("body", Body, UnderwearBody, c)], BreastsOrChest, noCover: true),
-        .. Layer("AND_ArmorBottom", "AND_ArmorBottom_Male", (_, c) => [Covered("pelvis front", PelvisFront, 0.8, c), Covered("pelvis back", Rear, 0.8, c), Covered("pelvis below", PelvisBelow, 0.8, c), Covered("between thighs", BetweenThighs, 0.8, c), Covered("left hip", LeftHip, 0.8, c), Covered("right hip", RightHip, 0.8, c)], _ => PelvisFront, noCover: true),
+        .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [BreastsCovered(sex, 0.8, c), Covered(Regions.ChestBack, ChestBack, 0.6, c)], BreastsOrChest, noCover: true),
+        .. Layer("AND_Bra", "AND_Bra_Male", (sex, c) => [BreastsCovered(sex, 0.3, c), Open(Regions.ChestBack, ChestBack, 0.5, c), Open(Regions.Navel, Navel, 0.25, c), Open(Regions.Body, Body, UnderwearBody, c)], BreastsOrChest, noCover: true),
+        .. Layer("AND_ArmorBottom", "AND_ArmorBottom_Male", (_, c) => [Covered(Regions.PelvisFront, PelvisFront, 0.8, c), Covered(Regions.PelvisBack, Rear, 0.8, c), Covered(Regions.PelvisBelow, PelvisBelow, 0.8, c), Covered(Regions.BetweenThighs, BetweenThighs, 0.8, c), Covered(Regions.LeftHip, LeftHip, 0.8, c), Covered(Regions.RightHip, RightHip, 0.8, c)], _ => PelvisFront, noCover: true),
         // thong-like pants: the front and the tops of the thighs, not the rear
-        .. Layer("AND_Hotpants", "AND_Hotpants_Male", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), Open("buttocks", Buttocks, 0.35, c), Covered("left high thigh", Leg.Left.AroundThigh(0.1f), 0.5, c), Covered("right high thigh", Leg.Right.AroundThigh(0.1f), 0.5, c)], Genitals),
+        .. Layer("AND_Hotpants", "AND_Hotpants_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), Open(Regions.Buttocks, Buttocks, 0.35, c), Covered(Regions.LeftHighThigh, Leg.Left.AroundThigh(0.1f), 0.5, c), Covered(Regions.RightHighThigh, Leg.Right.AroundThigh(0.1f), 0.5, c)], Genitals),
         // cloth behind, none in front
-        .. Layer("AND_ShowgirlSkirt", "AND_HimboSkirt", (sex, c) => [Covered("pelvis back", Rear, 0.8, c), Open("genitals", Genitals(sex), 0.25, c), Open("upper back, hanging", ChestBack, 0.5, HangingCloth)], _ => Rear),
+        .. Layer("AND_ShowgirlSkirt", "AND_HimboSkirt", (sex, c) => [Covered(Regions.PelvisBack, Rear, 0.8, c), Open(Regions.Genitals, Genitals(sex), 0.25, c), Open(Regions.UpperBackHanging, ChestBack, 0.5, HangingCloth)], _ => Rear),
         // the crotch, then how much of the buttocks, a strip across them, or nothing behind or at the hips
-        .. Layer("AND_Underwear", "AND_Underwear_Male", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), FullBack(c), .. HighThighsBare(c), Open("body", Body, UnderwearBody, c)], Genitals, noCover: true),
-        .. Enumerable.Range(0, Thong().Count).SelectMany(form => Layer("AND_Thong", "AND_Thong_Male", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), .. Thong(c)[form], Open("body", Body, UnderwearBody, c)], Genitals, noCover: true)),
-        .. Layer("AND_CString", "AND_BananaHammock", (sex, c) => [Covered("genitals", Genitals(sex), 0.6, c), .. CStringBack(c), .. sex == MaleFemaleGender.Female ? [Open("left hip", LeftHip, 0.1, c), Open("right hip", RightHip, 0.1, c)] : Array.Empty<CoverageTerm>(), Open("body", Body, UnderwearBody, c)], Genitals),
+        .. Layer("AND_Underwear", "AND_Underwear_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), FullBack(c), .. HighThighsBare(c), Open(Regions.Body, Body, UnderwearBody, c)], Genitals, noCover: true),
+        .. Enumerable.Range(0, Thong().Count).SelectMany(form => Layer("AND_Thong", "AND_Thong_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), .. Thong(c)[form], Open(Regions.Body, Body, UnderwearBody, c)], Genitals, noCover: true)),
+        .. Layer("AND_CString", "AND_BananaHammock", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), .. CStringBack(c), .. sex == MaleFemaleGender.Female ? [Open(Regions.LeftHip, LeftHip, 0.1, c), Open(Regions.RightHip, RightHip, 0.1, c)] : Array.Empty<CoverageTerm>(), Open(Regions.Body, Body, UnderwearBody, c)], Genitals),
         // worn but covering nothing: a frame round the breasts, a top that leaves them out, a bottom open at crotch and rear, crotchless panties
-        .. ForEach("AND_Bra_NoCover", "AND_Bra_NoCover_Male", sex => [BreastsBare(sex, 0.1, Any), Within(new CoverageShare("chest back", ChestBack, Any), 0.05, 0.5), Open("body", Body, UnderwearBody, Any)]),
-        .. ForEach("AND_ArmorTop_NoCover", "AND_ArmorTop_NoCover_Male", sex => [BreastsBare(sex, 0.2, Any), Covered("chest back, close", ChestBack, 0.6, CloseCloth)]),
-        .. ForEach("AND_ArmorBottom_NoCover", "AND_ArmorBottom_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.8, Any), Covered("right hip", RightHip, 0.8, Any), Open("genitals", Genitals(sex), 0.1, Any), Open("rear", ButtLowerHalf, 0.1, Any)]),
-        .. ForEach("AND_Underwear_NoCover", "AND_Underwear_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.3, Any), Covered("right hip", RightHip, 0.3, Any), Open("genitals", Genitals(sex), 0.1, Any), FullBack(Any), Open("rear, hanging", ButtLowerHalfOuter, 0.5, Any), .. HighThighsBare(Any), Open("body", Body, UnderwearBody, Any)]),
-        .. ForEach("AND_Thong_NoCover", "AND_Thong_NoCover_Male", sex => [Covered("left hip", LeftHip, 0.3, Any), Covered("right hip", RightHip, 0.3, Any), Open("genitals", Genitals(sex), 0.1, Any), .. ThongBack(Any), Open("body", Body, UnderwearBody, Any)]),
+        .. ForEach("AND_Bra_NoCover", "AND_Bra_NoCover_Male", sex => [BreastsBare(sex, 0.1, Any), Within(new CoverageShare(Regions.ChestBack, ChestBack, Any), 0.05, 0.5), Open(Regions.Body, Body, UnderwearBody, Any)]),
+        .. ForEach("AND_ArmorTop_NoCover", "AND_ArmorTop_NoCover_Male", sex => [BreastsBare(sex, 0.2, Any), Covered(Regions.ChestBackClose, ChestBack, 0.6, CloseCloth)]),
+        .. ForEach("AND_ArmorBottom_NoCover", "AND_ArmorBottom_NoCover_Male", sex => [Covered(Regions.LeftHip, LeftHip, 0.8, Any), Covered(Regions.RightHip, RightHip, 0.8, Any), Open(Regions.Genitals, Genitals(sex), 0.1, Any), Open(Regions.Rear, ButtLowerHalf, 0.1, Any)]),
+        .. ForEach("AND_Underwear_NoCover", "AND_Underwear_NoCover_Male", sex => [Covered(Regions.LeftHip, LeftHip, 0.3, Any), Covered(Regions.RightHip, RightHip, 0.3, Any), Open(Regions.Genitals, Genitals(sex), 0.1, Any), FullBack(Any), Open(Regions.RearHanging, ButtLowerHalfOuter, 0.5, Any), .. HighThighsBare(Any), Open(Regions.Body, Body, UnderwearBody, Any)]),
+        .. ForEach("AND_Thong_NoCover", "AND_Thong_NoCover_Male", sex => [Covered(Regions.LeftHip, LeftHip, 0.3, Any), Covered(Regions.RightHip, RightHip, 0.3, Any), Open(Regions.Genitals, Genitals(sex), 0.1, Any), .. ThongBack(Any), Open(Regions.Body, Body, UnderwearBody, Any)]),
         // curtains: cloth hanging over whatever is worn beneath. Panels open at a side, in front or behind; a skirt closed
         // round the thighs only while skin shows under it
-        .. OpenSided("AND_PelvicCurtain", side => [Covered("front, hanging", PelvisFrontOuter, 0.5, Any), side], PelvisFrontOuter),
-        .. OpenSided("AND_AssCurtain", side => [Covered("rear, hanging", ButtLowerHalfOuter, 0.5, Any), side], ButtLowerHalfOuter),
-        .. Curtain("AND_Miniskirt", _ => [Covered("front, hanging", PelvisFrontOuter, 0.5, Any), Covered("rear, hanging", ButtLowerHalfOuter, 0.5, Any), Covered("left outer thigh", LeftOuterThigh, 0.5, Any), Covered("right outer thigh", RightOuterThigh, 0.5, Any), Open("20 degrees under", FlashRing(PelvisUnder, StraightDown, 20), 0.5)], _ => PelvisFrontOuter),
+        .. OpenSided("AND_PelvicCurtain", side => [Covered(Regions.FrontHanging, PelvisFrontOuter, 0.5, Any), side], PelvisFrontOuter),
+        .. OpenSided("AND_AssCurtain", side => [Covered(Regions.RearHanging, ButtLowerHalfOuter, 0.5, Any), side], ButtLowerHalfOuter),
+        .. Curtain("AND_Miniskirt", _ => [Covered(Regions.FrontHanging, PelvisFrontOuter, 0.5, Any), Covered(Regions.RearHanging, ButtLowerHalfOuter, 0.5, Any), Covered(Regions.LeftOuterThigh, LeftOuterThigh, 0.5, Any), Covered(Regions.RightOuterThigh, RightOuterThigh, 0.5, Any), Open(Regions.DegreesUnder(20), FlashRing(PelvisUnder, StraightDown, 20), 0.5)], _ => PelvisFrontOuter),
         // strips over the breasts hanging free below them; however little they cover, that is only flash risk
         .. Curtain("AND_ChestCurtain", sex => sex == MaleFemaleGender.Female
-            ? [Covered("breasts' fronts", BreastFronts, 0.1, Any), Covered("under the breasts, hanging", BreastUndersides, 0.3, HangingCloth), Open("breasts' outer sides", BreastOuterSides, 0.5, Any)]
-            : [Covered("chest, hanging", ChestFront, 0.6, HangingCloth), Open("left side", ChestLeftSide, 0.3, Any), Open("right side", ChestRightSide, 0.3, Any)], sex => sex == MaleFemaleGender.Female ? BreastFronts : ChestFront),
+            ? [Covered(Regions.BreastsFronts, BreastFronts, 0.1, Any), Covered(Regions.UnderTheBreastsHanging, BreastUndersides, 0.3, HangingCloth), Open(Regions.BreastsOuterSides, BreastOuterSides, 0.5, Any)]
+            : [Covered(Regions.ChestHanging, ChestFront, 0.6, HangingCloth), Open(Regions.LeftSide, ChestLeftSide, 0.3, Any), Open(Regions.RightSide, ChestRightSide, 0.3, Any)], sex => sex == MaleFemaleGender.Female ? BreastFronts : ChestFront),
         // a skirt so short it covers nothing that matters: round the hips, not over the genitals or rear
-        .. ForEach("AND_Microskirt", "AND_Microskirt_Male", sex => [Covered("left hip", LeftHip, 0.8, Any), Covered("right hip", RightHip, 0.8, Any), Covered("pelvis front", PelvisFront, 0.5, Any), Open("genitals", Genitals(sex), 0.25), Open("rear", ButtLowerHalf, 0.25), Open($"{Leg.Left.Name} inner thigh", Leg.Left.InnerThigh, 0.3, Any)]),
+        .. ForEach("AND_Microskirt", "AND_Microskirt_Male", sex => [Covered(Regions.LeftHip, LeftHip, 0.8, Any), Covered(Regions.RightHip, RightHip, 0.8, Any), Covered(Regions.PelvisFront, PelvisFront, 0.5, Any), Open(Regions.Genitals, Genitals(sex), 0.25), Open(Regions.Rear, ButtLowerHalf, 0.25), Open(Regions.InnerThigh(Leg.Left), Leg.Left.InnerThigh, 0.3, Any)]),
         // pasties: a patch over the nipples, or the vulva alone with nothing between the thighs or behind
-        .. ForEach("AND_NipplePasties", "AND_NipplePasties_Male", _ => [Within(new CoverageShare("breasts", Breasts), 0.02, 0.15), Open("body", Body, 0.05)]),
-        Female("AND_VaginaPasties", [Covered("genitals", Vulva, 0.6), Open("between thighs", BetweenThighs, 0.1), Open("cleft", ButtCleft, 0.05), Open("left hip", LeftHip, 0.05), Open("right hip", RightHip, 0.05), Open("body", Body, 0.03)]),
+        .. ForEach("AND_NipplePasties", "AND_NipplePasties_Male", _ => [Within(new CoverageShare(Regions.Breasts, Breasts), 0.02, 0.15), Open(Regions.Body, Body, 0.05)]),
+        Female("AND_VaginaPasties", [Covered(Regions.Genitals, Vulva, 0.6), Open(Regions.BetweenThighs, BetweenThighs, 0.1), Open(Regions.Cleft, ButtCleft, 0.05), Open(Regions.LeftHip, LeftHip, 0.05), Open(Regions.RightHip, RightHip, 0.05), Open(Regions.Body, Body, 0.03)]),
         // how much of the body is covered, and whether what is worn hides anything; the naked ones only on body pieces
-        .. ForEach("AND_CoversAll", "AND_CoversAll_Male", _ => [Covered("body", Body, 0.95)]),
-        .. ForEach("AND_NearlyNaked", "AND_NearlyNaked_Male", sex => [Covered("body", Body, 0.01), Open("body", Body, 0.15), .. Bare(sex)], BodyPieces),
-        .. ForEach("AND_EffectivelyNaked", "AND_EffectivelyNaked_Male", sex => [Open("body", Body, 0.01), .. Bare(sex)], BodyPieces),
+        .. ForEach("AND_CoversAll", "AND_CoversAll_Male", _ => [Covered(Regions.Body, Body, 0.95)]),
+        .. ForEach("AND_NearlyNaked", "AND_NearlyNaked_Male", sex => [Covered(Regions.Body, Body, 0.01), Open(Regions.Body, Body, 0.15), .. Bare(sex)], BodyPieces),
+        .. ForEach("AND_EffectivelyNaked", "AND_EffectivelyNaked_Male", sex => [Open(Regions.Body, Body, 0.01), .. Bare(sex)], BodyPieces),
         // a curtain flashes when skin shows that close to straight under it: the narrower the gap, the higher the risk
         .. Flash("Pelvic", PelvisUnder, StraightDown, ["AND_PelvicCurtain", "AND_PelvicCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
         .. Flash("Ass", PelvisUnder, new Aim(180, -70), ["AND_AssCurtain", "AND_AssCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
@@ -67,8 +67,8 @@ internal static class AndRules
     // nothing hidden: neither genitals nor nipples
     private static CoverageTerm[] Bare(MaleFemaleGender sex) =>
         sex == MaleFemaleGender.Female
-            ? [Open("genitals", Vulva, 0.25), Open("left nipple", LeftNipple, 0.25), Open("right nipple", RightNipple, 0.25)]
-            : [Open("genitals", Groin, 0.25)];
+            ? [Open(Regions.Genitals, Vulva, 0.25), Open(Regions.LeftNipple, LeftNipple, 0.25), Open(Regions.RightNipple, RightNipple, 0.25)]
+            : [Open(Regions.Genitals, Groin, 0.25)];
 
     // the keyword, its see-through grades, and where it has one, its no-cover form for cloth nearly all see-through
     private static IEnumerable<CoverageRule> Layer(string female, string male, Func<MaleFemaleGender, ClothFilter, CoverageTerm[]> terms, Func<MaleFemaleGender, CoverageCheck> key, bool noCover = false) =>
@@ -80,12 +80,12 @@ internal static class AndRules
             Graded(keyword, "T_Low", sex, terms(sex, Any), key(sex), 0.2, 0.4),
             Graded(keyword, "T", sex, terms(sex, Any), key(sex), 0.4, 0.65),
             Graded(keyword, "T_High", sex, terms(sex, Any), key(sex), 0.65, 0.85),
-        }.Concat(noCover ? [new CoverageRule(Suffixed(keyword, "_NoCover"), sex, [.. terms(sex, Any), SeeThrough("cloth", key(sex), 0.85, 1)])] : [])
+        }.Concat(noCover ? [new CoverageRule(Suffixed(keyword, "_NoCover"), sex, [.. terms(sex, Any), SeeThrough(Regions.Cloth, key(sex), 0.85, 1)])] : [])
         select rule;
 
     // a curtain open at either side: one rule a side, the side measured beside the rest
     private static IEnumerable<CoverageRule> OpenSided(string female, Func<CoverageTerm, CoverageTerm[]> terms, CoverageCheck key) =>
-        from side in new[] { Open("left outer thigh", LeftOuterThigh, 0.5, Any), Open("right outer thigh", RightOuterThigh, 0.5, Any) }
+        from side in new[] { Open(Regions.LeftOuterThigh, LeftOuterThigh, 0.5, Any), Open(Regions.RightOuterThigh, RightOuterThigh, 0.5, Any) }
         from rule in Curtain(female, _ => terms(side), _ => key)
         select rule;
 
@@ -95,13 +95,13 @@ internal static class AndRules
         let keyword = sex == MaleFemaleGender.Female ? female : female + "_Male"
         from rule in new[]
         {
-            new CoverageRule(keyword, sex, [.. terms(sex), SeeThrough("cloth", key(sex), 0, 0.2)]),
+            new CoverageRule(keyword, sex, [.. terms(sex), SeeThrough(Regions.Cloth, key(sex), 0, 0.2)]),
             Graded(keyword, "T", sex, terms(sex), key(sex), 0.2, 1),
         }
         select rule;
 
     private static CoverageRule Graded(string keyword, string grade, MaleFemaleGender sex, CoverageTerm[] terms, CoverageCheck key, double atLeast, double atMost) =>
-        new(Suffixed(keyword, grade), sex, [.. terms, SeeThrough("cloth", key, atLeast, atMost)]);
+        new(Suffixed(keyword, grade), sex, [.. terms, SeeThrough(Regions.Cloth, key, atLeast, atMost)]);
 
     // a variant keyword: men's keep _Male at the end
     private static string Suffixed(string keyword, string suffix) =>
@@ -117,11 +117,11 @@ internal static class AndRules
         let requires = RecordTest.AnyKeyword([.. curtains.Select(c => c + male)])
         from rule in new (string Level, CoverageTerm[] Terms)[]
         {
-            ("Ultra", new[] { Open("5 degrees", FlashRing(origin, aim, 5), 0.2) }),
-            ("Extreme", new[] { Within(new CoverageShare("5 degrees", FlashRing(origin, aim, 5)), 0.2, 0.5) }),
-            ("High", new[] { Covered("5 degrees", FlashRing(origin, aim, 5), 0.5), Open("10 degrees", FlashRing(origin, aim, 10), 0.5) }),
-            ("", new[] { Covered("10 degrees", FlashRing(origin, aim, 10), 0.5), Open("20 degrees", FlashRing(origin, aim, 20), 0.5) }),
-            ("Low", new[] { Covered("20 degrees", FlashRing(origin, aim, 20), 0.5) }),
+            ("Ultra", new[] { Open(Regions.Degrees(5), FlashRing(origin, aim, 5), 0.2) }),
+            ("Extreme", new[] { Within(new CoverageShare(Regions.Degrees(5), FlashRing(origin, aim, 5)), 0.2, 0.5) }),
+            ("High", new[] { Covered(Regions.Degrees(5), FlashRing(origin, aim, 5), 0.5), Open(Regions.Degrees(10), FlashRing(origin, aim, 10), 0.5) }),
+            ("", new[] { Covered(Regions.Degrees(10), FlashRing(origin, aim, 10), 0.5), Open(Regions.Degrees(20), FlashRing(origin, aim, 20), 0.5) }),
+            ("Low", new[] { Covered(Regions.Degrees(20), FlashRing(origin, aim, 20), 0.5) }),
         }
         select new CoverageRule($"AND_{part}FlashRisk{rule.Level}{male}", sex, rule.Terms, requires);
 }

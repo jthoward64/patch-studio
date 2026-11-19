@@ -38,13 +38,13 @@ public static class Terms
     /// <summary>How high a shoe's heel is by its shape, both feet, whatever framework raises it.</summary>
     public static CoverageTerm[] HeelsByShape(double atLeast, double atMost) =>
     [
-        new(new HeelHeight("left heel", BodyChecks.LeftUnderFoot), atLeast, atMost),
-        new(new HeelHeight("right heel", BodyChecks.RightUnderFoot), atLeast, atMost),
+        new(new HeelHeight(Regions.LeftHeel, BodyChecks.LeftUnderFoot), atLeast, atMost),
+        new(new HeelHeight(Regions.RightHeel, BodyChecks.RightUnderFoot), atLeast, atMost),
     ];
 
     /// <summary>Shoes not measured flat: each heel at least that high, or not measured at all.</summary>
     public static CoverageTerm[] HeelsNotFlat(double atLeast) => [.. HeelsByShape(atLeast, double.PositiveInfinity).Select(t => t with { HoldsUnknown = true })];
 
     /// <summary>How far a heels framework raises the wearer.</summary>
-    public static CoverageTerm HeelsByFramework(double atLeast, double atMost) => new(new FrameworkHeel("heels framework height"), atLeast, atMost);
+    public static CoverageTerm HeelsByFramework(double atLeast, double atMost) => new(new FrameworkHeel(Regions.HeelsFrameworkHeight), atLeast, atMost);
 }

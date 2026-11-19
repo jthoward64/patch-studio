@@ -33,7 +33,7 @@ internal static class Rules
     [
         Covered(name, check, 0.6, new ClothFilter(ClothOpacity.Any)),
         OffSkin(name, check, Hanging, double.PositiveInfinity),
-        Covered($"{name} by swinging cloth", check, 0.5, Swinging),
+        Covered(Regions.BySwingingCloth(name), check, 0.5, Swinging),
     ];
 
     public static IReadOnlyList<MaleFemaleGender> Sexes { get; } = [MaleFemaleGender.Female, MaleFemaleGender.Male];

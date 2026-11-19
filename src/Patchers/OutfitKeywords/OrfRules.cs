@@ -20,15 +20,15 @@ internal static class OrfRules
         // a top and a skirt in one piece
         .. EitherLeg("ORF_Dress", (sex, leg) => [.. Front(sex, Any), .. Skirt(leg, Any), Within(leg.Hem(Any), 0.4, 1)]),
         // long, loose and sleeved
-        .. EitherLeg("ORF_Robes", (_, leg) => [Within(leg.Hem(Any), 0.85, 1), OffSkin($"{leg.Name} calf", leg.AroundCalf(0.5f), 1.5, double.PositiveInfinity), Covered("left upper arm", LeftUpperArm, 0.6, Any), Covered("right upper arm", RightUpperArm, 0.6, Any)]),
-        .. Both("ORF_Hooded", _ => [Covered("over the head", OverHead, 0.5, Any)], BodyPieces),
+        .. EitherLeg("ORF_Robes", (_, leg) => [Within(leg.Hem(Any), 0.85, 1), OffSkin(Regions.Calf(leg), leg.AroundCalf(0.5f), 1.5, double.PositiveInfinity), Covered(Regions.LeftUpperArm, LeftUpperArm, 0.6, Any), Covered(Regions.RightUpperArm, RightUpperArm, 0.6, Any)]),
+        .. Both("ORF_Hooded", _ => [Covered(Regions.OverTheHead, OverHead, 0.5, Any)], BodyPieces),
         .. Both("ORF_Bra", _ => Bra(0.3, 1)),
         .. EitherLeg("ORF_Underwear", (sex, leg) => Panty(sex, leg)),
-        .. Both("ORF_Tight", _ => [Covered("body", Body, 0.4, Any), OffSkin("body", Body, 0, 0.5)]),
-        .. Both("ORF_Transparent", _ => [Covered("body", Body, 0.2, Any), SeeThrough("body", Body, 0.3, 1)]),
+        .. Both("ORF_Tight", _ => [Covered(Regions.Body, Body, 0.4, Any), OffSkin(Regions.Body, Body, 0, 0.5)]),
+        .. Both("ORF_Transparent", _ => [Covered(Regions.Body, Body, 0.2, Any), SeeThrough(Regions.Body, Body, 0.3, 1)]),
         Female("ORF_Cleavage", [.. Front(MaleFemaleGender.Female, Any), Within(Cleavage, 0.25, 1)]),
         .. EitherLeg("ORF_ShortSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0, 0.35)]),
-        .. Both("ORF_Revealing", _ => [Within(new CoverageShare("body", Body), 0.15, 0.5)], BodyPieces),
-        .. Both("ORF_NearlyNaked", _ => [Within(new CoverageShare("body", Body), 0.01, 0.15)], BodyPieces),
+        .. Both("ORF_Revealing", _ => [Within(new CoverageShare(Regions.Body, Body), 0.15, 0.5)], BodyPieces),
+        .. Both("ORF_NearlyNaked", _ => [Within(new CoverageShare(Regions.Body, Body), 0.01, 0.15)], BodyPieces),
     ];
 }

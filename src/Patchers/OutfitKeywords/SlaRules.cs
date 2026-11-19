@@ -22,56 +22,56 @@ internal static class SlaRules
     // back from the calf: a long cape hangs well behind it
     private static readonly CoverageCheck BehindCalf = new(new BodyPoint(BodyRegion.LeftCalf, 0.3f), new Aim(180), new Cone(10, 20), MaxDistance: 30);
 
-    private static readonly CoverageTerm[] Cape = [Covered("back", ChestBack, 0.6, Any), OffSkin("back", ChestBack, 1, double.PositiveInfinity), Open("belly front", BellyFront, 0.3, Any)];
+    private static readonly CoverageTerm[] Cape = [Covered(Regions.Back, ChestBack, 0.6, Any), OffSkin(Regions.Back, ChestBack, 1, double.PositiveInfinity), Open(Regions.BellyFront, BellyFront, 0.3, Any)];
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         .. Both("SLA_ArmorPartTop", sex => Front(sex, Any)),
-        .. Both("SLA_ArmorPartBottom", sex => [Covered("crotch", Genitals(sex), 0.8, Any), Covered("rear", Rear, 0.8, Any)]),
-        .. Both("SLA_HasSleeves", _ => [Covered("left upper arm", LeftUpperArm, 0.45, Any), Covered("right upper arm", RightUpperArm, 0.45, Any)]),
+        .. Both("SLA_ArmorPartBottom", sex => [Covered(Regions.Crotch, Genitals(sex), 0.8, Any), Covered(Regions.Rear, Rear, 0.8, Any)]),
+        .. Both("SLA_HasSleeves", _ => [Covered(Regions.LeftUpperArm, LeftUpperArm, 0.45, Any), Covered(Regions.RightUpperArm, RightUpperArm, 0.45, Any)]),
         .. Both("SLA_Brabikini", _ => Bra(0.3, 1, Any)),
-        .. Both("SLA_PastiesNipple", _ => [Within(new CoverageShare("breasts", Breasts, Any), 0.02, 0.22), Open("body", Body, 0.05, Any)]),
+        .. Both("SLA_PastiesNipple", _ => [Within(new CoverageShare(Regions.Breasts, Breasts, Any), 0.02, 0.22), Open(Regions.Body, Body, 0.05, Any)]),
         .. EitherLeg("SLA_PantsNormal", (sex, leg) => [.. Pants(sex, leg, Any), Within(leg.Hem(Any), 0.85, 1)]),
         .. EitherLeg("SLA_MicroHotpants", (sex, leg) => [.. Pants(sex, leg, Any), Within(leg.Hem(Any), 0, 0.1)]),
         .. EitherLeg("SLA_FullSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0.75, 1)]),
         .. EitherLeg("SLA_MiniSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0.1, 0.4)]),
         .. EitherLeg("SLA_MicroSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0, 0.05)]),
-        .. Both("SLA_ShowgirlSkirt", sex => [Covered("pelvis back", Seat, 0.8, Any), Open("genitals", Genitals(sex), 0.25, Any), Open("upper back, hanging", ChestBack, 0.5, HangingCloth)]),
-        .. Both("SLA_PelvicCurtain", sex => [.. Hangs("genitals", Genitals(sex)), Open("between thighs", BetweenThighs, 0.3, Any)]),
+        .. Both("SLA_ShowgirlSkirt", sex => [Covered(Regions.PelvisBack, Seat, 0.8, Any), Open(Regions.Genitals, Genitals(sex), 0.25, Any), Open(Regions.UpperBackHanging, ChestBack, 0.5, HangingCloth)]),
+        .. Both("SLA_PelvicCurtain", sex => [.. Hangs(Regions.Genitals, Genitals(sex)), Open(Regions.BetweenThighs, BetweenThighs, 0.3, Any)]),
         .. EitherLeg("SLA_PantiesNormal", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any)]),
         .. Thong(Any).SelectMany(back => EitherLeg("SLA_ThongT", (sex, leg) => [.. Panty(sex, leg, Any), .. back])),
         // full behind, cut high at the sides
-        .. EitherLeg("SLA_ThongLowleg", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any), Open("left hip", LeftHip, 0.2, Any), Open("right hip", RightHip, 0.2, Any)]),
+        .. EitherLeg("SLA_ThongLowleg", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any), Open(Regions.LeftHip, LeftHip, 0.2, Any), Open(Regions.RightHip, RightHip, 0.2, Any)]),
         // a string behind and at the hips, or none at all
         .. EitherLeg("SLA_ThongGstring", (sex, leg) => [.. Panty(sex, leg, Any), .. GStringBack(Any)]),
         .. EitherLeg("SLA_ThongCString", (sex, leg) => [.. Panty(sex, leg, Any), .. CStringBack(Any)]),
-        .. Both("SLA_PastiesCrotch", sex => [Covered("genitals", Genitals(sex), 0.6, Any), Open("between thighs", BetweenThighs, 0.1, Any), Open("cleft", ButtCleft, 0.05, Any), Open("body", Body, 0.03, Any)]),
+        .. Both("SLA_PastiesCrotch", sex => [Covered(Regions.Genitals, Genitals(sex), 0.6, Any), Open(Regions.BetweenThighs, BetweenThighs, 0.1, Any), Open(Regions.Cleft, ButtCleft, 0.05, Any), Open(Regions.Body, Body, 0.03, Any)]),
         // opaque and close round the lower leg, or see-through as stockings are
         // nothing under the foot, as a boot has
-        .. EitherLeg("SLA_HasLeggings", (_, leg) => [Covered($"{leg.Name} calf", leg.AroundCalf(0.5f), 0.6), OffSkin($"{leg.Name} calf", leg.AroundCalf(0.5f), 0, 1), Covered($"{leg.Name} low thigh", leg.AroundThigh(0.9f), 0.6), Open("under the left foot", LeftUnderFoot[2], 0.2, UnderFootCloth), Open("under the right foot", RightUnderFoot[2], 0.2, UnderFootCloth)]),
+        .. EitherLeg("SLA_HasLeggings", (_, leg) => [Covered(Regions.Calf(leg), leg.AroundCalf(0.5f), 0.6), OffSkin(Regions.Calf(leg), leg.AroundCalf(0.5f), 0, 1), Covered(Regions.LowThigh(leg), leg.AroundThigh(0.9f), 0.6), Open(Regions.UnderTheLeftFoot, LeftUnderFoot[2], 0.2, UnderFootCloth), Open(Regions.UnderTheRightFoot, RightUnderFoot[2], 0.2, UnderFootCloth)]),
         .. EitherLeg("SLA_HasStockings", (_, leg) => Stockings(leg)),
         // by the shoe's shape and by what a heels framework records, each given beside the other so a mismatch shows
         // heeled boots, which cover the ankle, and heeled shoes, which do not; any heel, by shape or by a heels framework
-        Female("SLA_BootsHeels", [.. HeelsByShape(Heeled, double.PositiveInfinity), Covered("ankle", Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = [HeelsByFramework(Heeled, double.PositiveInfinity)] },
-        Female("SLA_BootsHeels", [HeelsByFramework(Heeled, double.PositiveInfinity), Covered("ankle", Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = HeelsByShape(Heeled, double.PositiveInfinity) },
-        Female("SLA_KillerHeels", [.. HeelsByShape(Heeled, double.PositiveInfinity), Under("ankle", Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = [HeelsByFramework(Heeled, double.PositiveInfinity)] },
-        Female("SLA_KillerHeels", [HeelsByFramework(Heeled, double.PositiveInfinity), Under("ankle", Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = HeelsByShape(Heeled, double.PositiveInfinity) },
+        Female("SLA_BootsHeels", [.. HeelsByShape(Heeled, double.PositiveInfinity), Covered(Regions.Ankle, Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = [HeelsByFramework(Heeled, double.PositiveInfinity)] },
+        Female("SLA_BootsHeels", [HeelsByFramework(Heeled, double.PositiveInfinity), Covered(Regions.Ankle, Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = HeelsByShape(Heeled, double.PositiveInfinity) },
+        Female("SLA_KillerHeels", [.. HeelsByShape(Heeled, double.PositiveInfinity), Under(Regions.Ankle, Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = [HeelsByFramework(Heeled, double.PositiveInfinity)] },
+        Female("SLA_KillerHeels", [HeelsByFramework(Heeled, double.PositiveInfinity), Under(Regions.Ankle, Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = HeelsByShape(Heeled, double.PositiveInfinity) },
         // capes hang off the back, past the calves or only to the waist
         // a cape hangs down the back and leaves the front open, as a robe does not
-        .. Both("SLA_ArmorCapeFull", _ => [.. Cape, Covered("behind the calf", BehindCalf, 0.6, Any)]),
-        .. Both("SLA_ArmorCapeMini", _ => [.. Cape, Open("behind the calf", BehindCalf, 0.2, Any)]),
+        .. Both("SLA_ArmorCapeFull", _ => [.. Cape, Covered(Regions.BehindTheCalf, BehindCalf, 0.6, Any)]),
+        .. Both("SLA_ArmorCapeMini", _ => [.. Cape, Open(Regions.BehindTheCalf, BehindCalf, 0.2, Any)]),
         // body outfits, one to a piece: how much of the body, how tight, how see-through
         // as SexLab Aroused names them: Sexy, form-fitting but not revealing; Naked, showing too much to be clothed; Slooty,
         // revealing without a bikini's cut
         .. Both("SLA_ArmorPretty", _ => [Within(Torso(), 0.65, 1)], BodySlot),
         .. Both("EroticArmor", sex => [BreastsBare(sex, 0.2)], BodySlot),
-        .. Both("EroticArmor", sex => [Open("genitals", Genitals(sex), 0.2)], BodySlot),
-        .. Both("SLA_ArmorHalfNaked", _ => [Within(Torso(), 0.15, 0.45), Covered("belly", Belly, 0.15)], BodySlot),
-        .. Both("SLA_ArmorHalfNakedBikini", sex => [.. Front(sex, Any), Covered("genitals", Genitals(sex), 0.6, Any), Open("belly", BellyFront, 0.25, Any), Open("body", Body, 0.25, Any)], BodyPieces),
+        .. Both("EroticArmor", sex => [Open(Regions.Genitals, Genitals(sex), 0.2)], BodySlot),
+        .. Both("SLA_ArmorHalfNaked", _ => [Within(Torso(), 0.15, 0.45), Covered(Regions.Belly, Belly, 0.15)], BodySlot),
+        .. Both("SLA_ArmorHalfNakedBikini", sex => [.. Front(sex, Any), Covered(Regions.Genitals, Genitals(sex), 0.6, Any), Open(Regions.Belly, BellyFront, 0.25, Any), Open(Regions.Body, Body, 0.25, Any)], BodyPieces),
         // one piece over the torso and crotch, the legs bare
-        .. Both("SLA_ArmorLewdLeotard", sex => [.. Front(sex, Any), Covered("belly", BellyFront, 0.6, Any), Covered("genitals", Genitals(sex), 0.6, Any), Within(Leg.Left.Hem(Any), 0, 0.1), Open("body", Body, 0.6, Any)], BodyPieces),
-        .. Both("SLA_ArmorSpendex", _ => [Covered("body", Body, 0.6, Any), OffSkin("body", Body, 0, 0.6)], BodyPieces),
-        .. Both("SLA_ArmorTransparent", _ => [Covered("body", Body, 0.3, Any), SeeThrough("body", Body, 0.3, 1)], BodyPieces),
-        .. Both("SLA_ArmorCurtain", sex => [.. Hangs("genitals", Genitals(sex)), Open("between thighs", BetweenThighs, 0.3, Any)], BodyPieces),
+        .. Both("SLA_ArmorLewdLeotard", sex => [.. Front(sex, Any), Covered(Regions.Belly, BellyFront, 0.6, Any), Covered(Regions.Genitals, Genitals(sex), 0.6, Any), Within(Leg.Left.Hem(Any), 0, 0.1), Open(Regions.Body, Body, 0.6, Any)], BodyPieces),
+        .. Both("SLA_ArmorSpendex", _ => [Covered(Regions.Body, Body, 0.6, Any), OffSkin(Regions.Body, Body, 0, 0.6)], BodyPieces),
+        .. Both("SLA_ArmorTransparent", _ => [Covered(Regions.Body, Body, 0.3, Any), SeeThrough(Regions.Body, Body, 0.3, 1)], BodyPieces),
+        .. Both("SLA_ArmorCurtain", sex => [.. Hangs(Regions.Genitals, Genitals(sex)), Open(Regions.BetweenThighs, BetweenThighs, 0.3, Any)], BodyPieces),
     ];
 }

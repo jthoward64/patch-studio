@@ -318,6 +318,14 @@ public sealed class ProjectSession
         return shown;
     }
 
+    /// <summary>An NPC's entries and outfits once runtime frameworks and then the project's Edits apply; null for a record that is not an NPC.</summary>
+    /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
+    public NpcEntries? Entries(IRecordContext record)
+    {
+        var state = _history.State;
+        return NpcEntries.Of(record, [.. RuntimeEffects(state, record), .. state.Replay.EditsOn[record.FormKey]]);
+    }
+
     /// <summary>The writers an export in the format writes with, most preferred first.</summary>
     public IReadOnlyList<IWriter> WritersFor(ExportFormat format) => _export.WritersFor(format);
 

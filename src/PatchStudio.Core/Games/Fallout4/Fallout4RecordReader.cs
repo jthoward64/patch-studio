@@ -98,6 +98,9 @@ internal sealed class Fallout4RecordReader : IRecordReader
         _ => null,
     };
 
+    public IReadOnlyDictionary<FormKey, int>? FactionRanks(IMajorRecordGetter record) =>
+        record is INpcGetter npc ? npc.Factions.GroupBy(f => f.Faction.FormKey).ToDictionary(g => g.Key, g => (int)g.First().Rank) : null;
+
     private static string Flag(bool value) => value ? "true" : "false";
 
     public IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record) => record switch

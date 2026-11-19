@@ -116,6 +116,9 @@ internal sealed class SkyrimRecordReader : IRecordReader
         _ => null,
     };
 
+    public IReadOnlyDictionary<FormKey, int>? FactionRanks(IMajorRecordGetter record) =>
+        record is INpcGetter npc ? npc.Factions.GroupBy(f => f.Faction.FormKey).ToDictionary(g => g.Key, g => (int)g.First().Rank) : null;
+
     private static string Flag(bool value) => value ? "true" : "false";
 
     private static string Number(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);

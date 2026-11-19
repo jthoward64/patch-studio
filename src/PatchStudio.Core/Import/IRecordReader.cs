@@ -47,6 +47,9 @@ internal interface IRecordReader
     /// <summary>A list's forms as <see cref="Contract.IRecordContext.Entries"/> gives them; null where the record has no such list.</summary>
     IReadOnlySet<FormKey>? Entries(IMajorRecordGetter record, Contract.RecordList list);
 
+    /// <summary>The rank of each faction an NPC is in; null for other records.</summary>
+    IReadOnlyDictionary<FormKey, int>? FactionRanks(IMajorRecordGetter record);
+
     /// <summary>A trait as <see cref="Contract.IRecordContext.Trait"/> gives it; null where the record has no such trait.</summary>
     string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait);
 

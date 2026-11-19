@@ -135,6 +135,45 @@ public static class ManualEdits
             records.Where(r => r.AttachParentSlots is not null), replay, modlist, writers, new(ChangePartKind.AttachParentSlot, slot),
             r => r.AttachParentSlots!.Contains(slot) == held, held ? new AddAttachParentSlot(slot) : new RemoveAttachParentSlot(slot));
 
+    /// <summary>
+    /// Puts a faction, perk or spell in the NPCs' list or takes it out, in place of their manual change to it, as runtime frameworks and the
+    /// project's other Edits leave them; other records are left out.
+    /// </summary>
+    /// <param name="records">The records, as the load order leaves them.</param>
+    /// <param name="replay">The project's Edits.</param>
+    /// <param name="baseline">What runtime frameworks do to a record.</param>
+    /// <param name="list">The list.</param>
+    /// <param name="form">The faction, perk or spell.</param>
+    /// <param name="held">Whether the NPCs are to hold it.</param>
+    /// <param name="modlist">Resolves keywords named by editor ID.</param>
+    /// <param name="writers">The installed writers.</param>
+    public static ManualEditStep SetEntry(
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline, RecordList list, FormKey form, bool held,
+        IModlistContext modlist, IReadOnlyList<IWriter> writers) =>
+        Hold(
+            records.Where(NpcEntries.Applies), replay, writers, e => ChangeParts.Decides(e.Change, new(ChangePartKind.Entry, (list, form))),
+            (r, kept) => EffectiveContext.Of(r, baseline(r).Concat(kept).Select(e => e.Edit), modlist).Entries(list)!.Contains(form) == held,
+            held ? new AddEntry(list, form) : new RemoveEntry(list, form));
+
+    /// <summary>
+    /// Gives the NPCs an item or takes every entry of it out of their inventories, in place of their manual changes to it, as runtime frameworks
+    /// and the project's other Edits leave them; other records are left out.
+    /// </summary>
+    /// <param name="records">The records, as the load order leaves them.</param>
+    /// <param name="replay">The project's Edits.</param>
+    /// <param name="baseline">What runtime frameworks do to a record.</param>
+    /// <param name="item">The item.</param>
+    /// <param name="held">Whether the NPCs are to hold it.</param>
+    /// <param name="count">How many an NPC without it is given.</param>
+    /// <param name="writers">The installed writers.</param>
+    public static ManualEditStep SetItem(
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline, FormKey item, bool held, short count,
+        IReadOnlyList<IWriter> writers) =>
+        Hold(
+            records.Where(NpcEntries.Applies), replay, writers, e => e.Change switch { DistributeItem given => given.Item == item, RemoveItem taken => taken.Item == item, _ => false },
+            (r, kept) => NpcEntries.Of(r, [.. baseline(r), .. kept])!.Holds(item) == held,
+            held ? new DistributeItem(item, Count: count) : new RemoveItem(item));
+
     // each member some record has, with the values the records having it hold
     private static Dictionary<TKey, IReadOnlySet<TValue>> Held<TKey, TValue>(IReadOnlyList<EffectiveContext> records, Func<EffectiveContext, TKey, bool> has, Func<EffectiveContext, TKey, TValue> value)
         where TKey : struct, Enum =>
@@ -146,15 +185,19 @@ public static class ManualEdits
     // the change in place of the records' manual Edits of the part, made only where a record would otherwise not be as asked
     private static ManualEditStep Hold(
         IEnumerable<IRecordContext> records, ReplayResult replay, IModlistContext modlist, IReadOnlyList<IWriter> writers,
-        ChangePart part, Func<EffectiveContext, bool> asAsked, Change change)
+        ChangePart part, Func<EffectiveContext, bool> asAsked, Change change) =>
+        Hold(records, replay, writers, e => ChangeParts.Decides(e.Change, part), (r, kept) => asAsked(EffectiveContext.Of(r, kept.Select(e => e.Edit), modlist)), change);
+
+    // the change in place of the records' manual Edits the same as it, made only where a record, with its other Edits, would otherwise not be as asked
+    private static ManualEditStep Hold(
+        IEnumerable<IRecordContext> records, ReplayResult replay, IReadOnlyList<IWriter> writers,
+        Func<Edit, bool> same, Func<IRecordContext, IReadOnlyList<AppliedEdit>, bool> asAsked, Change change)
     {
-        var edits = replay.Edits.ToLookup(e => e.Edit.Target);
-        bool Same(Edit e) => ChangeParts.Decides(e.Change, part);
         Edit? Make(IRecordContext record) =>
-            asAsked(EffectiveContext.Of(record, edits[record.FormKey].Where(e => !(e.Origin is ProjectOrigin { ByHand: true } && Same(e.Edit))).Select(e => e.Edit), modlist))
+            asAsked(record, [.. replay.EditsOn[record.FormKey].Where(e => !(e.Origin is ProjectOrigin { ByHand: true } && same(e.Edit)))])
                 ? null
                 : new Edit(record.FormKey, change);
-        return Replace([.. records], replay, Same, Make, writers);
+        return Replace([.. records], replay, same, Make, writers);
     }
 
     /// <summary>Takes back every manual Edit on the records.</summary>

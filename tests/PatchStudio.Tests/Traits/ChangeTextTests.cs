@@ -45,7 +45,7 @@ public sealed class ChangeTextTests
                 new HasTrait("sakr:Heavy", "sakr:Armor"), new NotTrait("sakr:Heavy"), new SuppressSuggestion("sakr:Heavy"), new SwapObjectModPropertyForm(Sword, Guild),
                 new AddEffect(Sword, 2.5f, 0, 60, First: true), new RemoveEffect(Sword), new ClearEffects(), new SetEffectValues(null, null, 10, null, 1.5f),
                 new AddToEffectValues(Sword, 1, null, null),
-                new RemoveItem(Sword, 5, null, 2, 2), new ClearItems(),
+                new RemoveItem(Sword, 5, null, 2, 2), new RemoveItem(Sword, First: true), new ClearItems(),
             ];
             typeof(Change).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Change)) && !t.IsAbstract).ShouldBe(every.Select(c => c.GetType()).Distinct(), ignoreOrder: true);
             var words = every.ToDictionary(c => c, c => ChangeText.Of(c, form => form == Sword ? "Iron Sword" : "Guild"));
@@ -60,6 +60,7 @@ public sealed class ChangeTextTests
             words[every[15]].ShouldBe("Outfit: Rags|NONE (not simulated)");
             words[every[18]].ShouldBe("Give 2 × Iron Sword");
             words[new RemoveItem(Sword, 5, null, 2, 2)].ShouldBe("Take out Iron Sword (Level at least 5, Count is 2)");
+            words[new RemoveItem(Sword, First: true)].ShouldBe("Take out Iron Sword (first entry)");
             words[new ClearItems()].ShouldBe($"Entries: {Strings.EditLinkNone}");
             ChangeText.Of(new DistributeItem(Sword, 3, 1, Once: true, ChanceNone: 25), _ => "Iron Sword").ShouldBe("Give if missing 1 × Iron Sword from level 3, 25% chance of none");
             words[new SwapObjectModPropertyForm(Sword, Guild)].ShouldBe("Swap property form Iron Sword → Guild");

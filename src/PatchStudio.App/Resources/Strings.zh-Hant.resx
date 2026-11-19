@@ -1806,6 +1806,9 @@
   <data name="ChangeTakeOut" xml:space="preserve">
     <value>移除</value>
   </data>
+  <data name="ChangeFirstEntry" xml:space="preserve">
+    <value>第一項</value>
+  </data>
   <data name="ChangeItemBounds" xml:space="preserve">
     <value>{0}（{1}）</value>
   </data>

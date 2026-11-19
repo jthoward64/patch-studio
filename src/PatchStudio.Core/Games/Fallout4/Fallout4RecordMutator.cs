@@ -105,19 +105,33 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
 
     public bool HasEntryChances(IMajorRecordGetter record) => record is ILeveledItemGetter or ILeveledNpcGetter;
 
-    public bool CanTakeFrom(IMajorRecordGetter record) => record is ILeveledItemGetter or ILeveledNpcGetter;
-
-    public void RemoveItems(IMajorRecord record, Func<FormKey, int, int, bool> takes)
+    public bool Holds(IMajorRecordGetter record, FormKey item) => record switch
     {
-        // the game holds levels and counts unsigned
-        static bool Takes(Func<FormKey, int, int, bool> takes, FormKey item, short level, short count) => takes(item, (ushort)level, (ushort)count);
+        // TESContainer::GetObjectCount sums the counts in 32 bits
+        IContainerGetter container => (container.Items ?? []).Where(e => e.Item.Item.FormKey == item).Aggregate(0, (sum, e) => unchecked(sum + e.Item.Count)) != 0,
+        INpcGetter npc => (npc.Items ?? []).Where(e => e.Item.Item.FormKey == item).Aggregate(0, (sum, e) => unchecked(sum + e.Item.Count)) != 0,
+        _ => KnownGames.Of(record).Reader.Contents(record).Any(e => e.Item == item),
+    };
+
+    public void RemoveItems(IMajorRecord record, Func<FormKey, int?, int?, bool> takes)
+    {
+        // the game holds a leveled list's levels and counts unsigned
         switch (record)
         {
             case ILeveledItem list:
-                list.Entries?.RemoveAll(e => e.Data is { } d && Takes(takes, d.Reference.FormKey, d.Level, d.Count));
+                list.Entries?.RemoveAll(e => e.Data is { } d && takes(d.Reference.FormKey, (ushort)d.Level, (ushort)d.Count));
                 break;
             case ILeveledNpc list:
-                list.Entries?.RemoveAll(e => e.Data is { } d && Takes(takes, d.Reference.FormKey, d.Level, d.Count));
+                list.Entries?.RemoveAll(e => e.Data is { } d && takes(d.Reference.FormKey, (ushort)d.Level, (ushort)d.Count));
+                break;
+            case IContainer container:
+                container.Items?.RemoveAll(e => takes(e.Item.Item.FormKey, null, e.Item.Count));
+                break;
+            case IOutfit outfit:
+                outfit.Items?.RemoveAll(i => takes(i.FormKey, null, null));
+                break;
+            case INpc npc:
+                npc.Items?.RemoveAll(e => takes(e.Item.Item.FormKey, null, e.Item.Count));
                 break;
             default:
                 throw new NotSupportedException($"Taking entries out of {record.GetType().Name}");

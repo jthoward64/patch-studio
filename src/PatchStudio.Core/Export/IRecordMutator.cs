@@ -50,7 +50,7 @@ internal interface IRecordMutator
     /// <returns>Overrides one record, given its key and getter type.</returns>
     Func<FormKey, Type, IMajorRecord> NestedOverrides(IMod patch, IModGetter winner);
 
-    /// <summary>Whether the record is a leveled list, container, outfit or NPC that items can be added to.</summary>
+    /// <summary>Whether the record is a leveled list, container, outfit or NPC that items can be added to and taken out of.</summary>
     bool CanDistributeTo(IMajorRecordGetter record);
 
     /// <summary>Whether the record's entries each have a chance of none, as a Fallout 4 leveled list's do.</summary>
@@ -59,11 +59,11 @@ internal interface IRecordMutator
     /// <summary>Adds an item after the record's own entries.</summary>
     void Distribute(IMajorRecord record, DistributeItem item);
 
-    /// <summary>Whether entries can be taken out of the record: a leveled list.</summary>
-    bool CanTakeFrom(IMajorRecordGetter record);
+    /// <summary>Whether the record holds the item as the game tells: a container's or NPC's counts of it summing to other than 0, any entry of it elsewhere.</summary>
+    bool Holds(IMajorRecordGetter record, FormKey item);
 
-    /// <summary>Takes out every entry the test passes, given its item, level and count as the game holds them.</summary>
-    void RemoveItems(IMajorRecord record, Func<FormKey, int, int, bool> takes);
+    /// <summary>Takes out every entry the test passes, given in order its item, level and count as the game holds them, null for what the entries lack.</summary>
+    void RemoveItems(IMajorRecord record, Func<FormKey, int?, int?, bool> takes);
 
     bool IsFormList(IMajorRecordGetter record);
 

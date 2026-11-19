@@ -117,7 +117,12 @@ internal static class ChangeText
 
     private static string Taken(RemoveItem remove, string item)
     {
-        string[] bounds = [.. Bound(Strings.EditLevel, remove.MinLevel, remove.MaxLevel), .. Bound(Strings.EditCount, remove.MinCount, remove.MaxCount)];
+        string[] bounds =
+        [
+            .. remove.First ? [Strings.ChangeFirstEntry] : Array.Empty<string>(),
+            .. Bound(Strings.EditLevel, remove.MinLevel, remove.MaxLevel),
+            .. Bound(Strings.EditCount, remove.MinCount, remove.MaxCount),
+        ];
         return bounds.Length == 0 ? item : Formats.Format(Formats.ChangeItemBounds, item, string.Join(Strings.ChangeValueSeparator, bounds));
     }
 

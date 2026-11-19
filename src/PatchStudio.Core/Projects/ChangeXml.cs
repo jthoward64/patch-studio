@@ -32,6 +32,7 @@ internal static class ChangeXml
             [
                 ("item", c.Item.ToString()),
                 .. Bound("minLevel", c.MinLevel), .. Bound("maxLevel", c.MaxLevel), .. Bound("minCount", c.MinCount), .. Bound("maxCount", c.MaxCount),
+                .. c.First ? [("first", "true")] : Array.Empty<(string, string)>(),
             ]),
         ClearItems => Element("clearItems"),
         AddToFormList c => Element(
@@ -79,7 +80,7 @@ internal static class ChangeXml
                 item, level, count, Text(e, "once") == "true",
                 byte.TryParse(Text(e, "chanceNone"), CultureInfo.InvariantCulture, out var chanceNone) ? chanceNone : (byte)0),
         "removeItem" when Form(e, "item") is { } item =>
-            new RemoveItem(item, WholeOf(e, "minLevel"), WholeOf(e, "maxLevel"), WholeOf(e, "minCount"), WholeOf(e, "maxCount")),
+            new RemoveItem(item, WholeOf(e, "minLevel"), WholeOf(e, "maxLevel"), WholeOf(e, "minCount"), WholeOf(e, "maxCount"), Text(e, "first") == "true"),
         "clearItems" => new ClearItems(),
         "addToFormList" when Form(e, "item") is { } item =>
             new AddToFormList(item, Form(e, "pairList") is { } list && Form(e, "pairItem") is { } paired ? new FormListEntry(list, paired) : null),

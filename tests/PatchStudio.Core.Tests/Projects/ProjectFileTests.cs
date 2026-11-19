@@ -190,6 +190,7 @@ public sealed class ProjectFileTests
                 new DistributeItem(Boots, 3, 1, Once: true, ChanceNone: 25),
                 new RemoveItem(Boots),
                 new RemoveItem(Boots, 2, 5, 1, null),
+                new RemoveItem(Boots, First: true),
                 new ClearItems(),
                 new AddToFormList(Boots),
                 new AddToFormList(Boots, new FormListEntry(List, Heavy)),

@@ -331,6 +331,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="maxLevel" type="xs:int"/>
           <xs:attribute name="minCount" type="xs:int"/>
           <xs:attribute name="maxCount" type="xs:int"/>
+          <xs:attribute name="first" type="xs:boolean"/>
         </xs:complexType>
       </xs:element>
       <xs:element name="clearItems">

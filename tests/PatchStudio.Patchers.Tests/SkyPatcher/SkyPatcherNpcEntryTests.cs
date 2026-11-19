@@ -115,15 +115,16 @@ public sealed class SkyPatcherNpcEntryTests
         npc.Hermit.ActorEffect = [npc.Old.ToLink<ISpellRecordGetter>()];
         var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
         patch.Npcs.GetOrAddAsOverride(npc.Hermit).EditorID = "HermitRenamed";
-        var bread = _master.Ingestibles.AddNew("Bread");
+        _master.Ingestibles.AddNew("Bread");
         var outfitList = _master.Outfits.AddNew("HermitRags");
+        var rags = _master.Armors.AddNew("Rags");
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master, patch);
         modlist.Binary[Po3Tweaks.Path] = [];
         modlist.Files[$"{Root}.ini"] = Settings + "iEnableOutfitPatching=1\n";
         modlist.Files[$"{Root}/npc/a.ini"] = """
             filterByNpcs=Hermit:spellsToAdd=Flames:spellsToRemove=OldSpell:perksToAdd=Armsman:outfitDefault=GuardOutfit:skin=SkinNaked:objectsToAdd=Bread=2:factionsToAdd=GuildFaction=1
             """;
-        modlist.Files[$"{Root}/outfit/a.ini"] = "filterByOutfits=HermitRags:formsToAdd=Bread";
+        modlist.Files[$"{Root}/outfit/a.ini"] = "filterByOutfits=HermitRags:formsToAdd=Rags";
         var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         layer.ExpandDeclared(modlist.Context(patch.Npcs.Single())).Select(e => e.Change).ShouldBe(
@@ -134,7 +135,7 @@ public sealed class SkyPatcherNpcEntryTests
             new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey),
             new SetLink(RecordLink.Skin, _master.Armors.Single(a => a.EditorID == "SkinNaked").FormKey),
         ], ignoreOrder: true);
-        layer.ExpandDeclared(modlist.Context(outfitList)).Select(e => e.Change).ShouldBe([new DistributeItem(bread.FormKey)]);
+        layer.ExpandDeclared(modlist.Context(outfitList)).Select(e => e.Change).ShouldBe([new DistributeItem(rags.FormKey)]);
         layer.ExpandDeclared(modlist.Context(npc.Guard)).ShouldBeEmpty();
     }
 

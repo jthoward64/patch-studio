@@ -33,9 +33,11 @@ internal sealed class Outfit : ScanFolder
 
     protected override IEnumerable<Change> Actions(SkyPatcherLineReader line) =>
     [
-        .. line.ValueActions("clear"),
-        .. line.ListActions("formsToRemove"),
-        .. line.Forms("formsToAdd").Select(f => (Change)new DistributeItem(f)),
+        // outfit.cpp:282-352
+        .. line.Switch("clear") ? [new ClearItems()] : Array.Empty<Change>(),
+        .. Removals.Every(line, "formsToRemove"),
+        .. line.Forms("formsToAdd").Where(f => line.Modlist.IsRecordType(f, "Armor") == true || line.Modlist.IsRecordType(f, "LeveledItem") == true)
+            .Select(f => (Change)new DistributeItem(f)),
         .. line.ListActions("formsToReplace"),
     ];
 }

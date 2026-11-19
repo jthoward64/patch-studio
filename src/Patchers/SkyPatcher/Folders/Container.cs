@@ -22,9 +22,13 @@ internal sealed class Container : ScanFolder
 
     protected override IEnumerable<Change> Actions(SkyPatcherLineReader line) =>
     [
-        .. line.ValueActions("clear"),
-        .. line.ListActions("removeFromContainers", "removeContainerObjectsByCount", "removeContainerObjectsByKeywords"),
+        // container.cpp:260-446
+        .. line.Switch("clear") ? [new ClearItems()] : Array.Empty<Change>(),
+        .. Removals.Every(line, "removeFromContainers"),
+        .. Removals.ByCount(line, "removeContainerObjectsByCount", Removals.Stoi),
+        .. line.ListActions("removeContainerObjectsByKeywords"),
         .. Distributions.Counted(line, "addToContainers"),
-        .. line.ListActions("addOnceToContainers", "objectMultCount", "replaceInContainers"),
+        .. Distributions.Counted(line, "addOnceToContainers", once: true),
+        .. line.ListActions("objectMultCount", "replaceInContainers"),
     ];
 }

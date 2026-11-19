@@ -106,7 +106,8 @@ internal sealed partial class Npc : RobCoFolder
             .. Whole(line, "calcLevelMax", RecordField.CalcLevelMax, 0),
             .. line.Name(caseSensitive: true),
             .. Objects(line),
-            .. line.UnmodelledActions("ObjectsToRemove"),
+            // TESContainer::RemoveObject takes out the first entry of each (object_npcs.cpp:935-951; CommonLibF4 FormComponents.h)
+            .. line.Forms("ObjectsToRemove").Select(f => new RemoveItem(f, First: true)),
         ]));
     }
 

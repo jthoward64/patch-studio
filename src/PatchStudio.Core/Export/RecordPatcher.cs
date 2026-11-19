@@ -5,7 +5,6 @@ using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Games;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Export;
@@ -30,7 +29,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         AddEntry add => mutator.HasEntries(target.Record, add.List),
         RemoveEntry remove => mutator.HasEntries(target.Record, remove.List),
         DistributeItem item => mutator.CanDistributeTo(target.Record) && (item.ChanceNone == 0 || mutator.HasEntryChances(target.Record)),
-        RemoveItem or ClearItems => mutator.CanTakeFrom(target.Record),
+        RemoveItem or ClearItems => mutator.CanDistributeTo(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
         AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => mutator.HasEffects(target.Record),
@@ -139,10 +138,14 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         {
             switch (edit.Change)
             {
-                case DistributeItem { Once: true } item when KnownGames.Of(record).Reader.Contents(record).Any(e => e.Item == item.Item):
+                case DistributeItem { Once: true } item when mutator.Holds(record, item.Item):
                     break;
                 case DistributeItem item:
                     mutator.Distribute(record, item);
+                    break;
+                case RemoveItem { First: true } remove:
+                    var taken = false;
+                    mutator.RemoveItems(record, (item, level, count) => !taken && (taken = remove.Takes(item, level, count)));
                     break;
                 case RemoveItem remove:
                     mutator.RemoveItems(record, remove.Takes);

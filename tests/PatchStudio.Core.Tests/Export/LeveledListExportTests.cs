@@ -161,23 +161,20 @@ public sealed class LeveledListExportTests
     }
 
     [Fact]
-    public void ASkyrimEntryCannotCarryAChanceOfNoneAndOnlyLeveledListsTakeEntriesOut()
+    public void ASkyrimEntryCannotCarryAChanceOfNone()
     {
         var skyrim = Core.Export.RecordMutators.For(GameRelease.SkyrimSE);
         var master = new Sk.SkyrimMod(ModKey.FromFileName("Base.esm"), Sk.SkyrimRelease.SkyrimSE);
         var list = master.LeveledItems.AddNew("LItem");
-        var chest = master.Containers.AddNew("Chest");
 
         skyrim.HasEntryChances(list).ShouldBeFalse();
-        skyrim.CanTakeFrom(list).ShouldBeTrue();
-        skyrim.CanTakeFrom(chest).ShouldBeFalse();
     }
 
     private static Fo4.LeveledItemEntry Entry(Fo4.IItemGetter item, short level, short count) =>
         new() { Data = new Fo4.LeveledItemEntryData { Reference = item.ToLink(), Level = level, Count = count } };
 
     // the edits exported to a plugin of their own over a game holding only the master, all of them carried
-    private static IModDisposeGetter Export(TempTree tree, IMod master, GameRelease release, IReadOnlyList<Edit> edits)
+    internal static IModDisposeGetter Export(TempTree tree, IMod master, GameRelease release, IReadOnlyList<Edit> edits)
     {
         tree.Dir("game/Data");
         master.WriteToBinary(tree.Path("game/Data/Base.esm"));

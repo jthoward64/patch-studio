@@ -13,20 +13,26 @@ namespace PatchStudio.Contract.Edits;
 /// <param name="ChanceNone">The chance in percent that a Fallout 4 leveled list's entry gives nothing; 0 elsewhere.</param>
 public sealed record DistributeItem(FormKey Item, short Level = 1, short Count = 1, bool Once = false, byte ChanceNone = 0) : Change;
 
-/// <summary>Takes an item's entries out of a leveled list: every one whose level and count lie within the bounds given, both inclusive.</summary>
+/// <summary>
+/// Takes an item's entries out of a leveled list, container, outfit or NPC inventory: every one, or only the first, whose level and count lie within
+/// the bounds given, both inclusive. An entry without a level or count, as in a container or outfit, passes no bound on it.
+/// </summary>
 /// <param name="Item">The item.</param>
 /// <param name="MinLevel">The lowest level taken; null for no bound.</param>
 /// <param name="MaxLevel">The highest level taken; null for no bound.</param>
 /// <param name="MinCount">The lowest count taken; null for no bound.</param>
 /// <param name="MaxCount">The highest count taken; null for no bound.</param>
-public sealed record RemoveItem(FormKey Item, int? MinLevel = null, int? MaxLevel = null, int? MinCount = null, int? MaxCount = null) : Change
+/// <param name="First">Only the first entry passing is taken out.</param>
+public sealed record RemoveItem(FormKey Item, int? MinLevel = null, int? MaxLevel = null, int? MinCount = null, int? MaxCount = null, bool First = false) : Change
 {
-    /// <summary>Whether it takes an entry out.</summary>
-    public bool Takes(FormKey item, int level, int count) =>
-        item == Item && level >= (MinLevel ?? int.MinValue) && level <= (MaxLevel ?? int.MaxValue) && count >= (MinCount ?? int.MinValue) && count <= (MaxCount ?? int.MaxValue);
+    /// <summary>Whether it takes out an entry, given its level and count; null for one the record's entries lack.</summary>
+    public bool Takes(FormKey item, int? level, int? count) => item == Item && Within(level, MinLevel, MaxLevel) && Within(count, MinCount, MaxCount);
+
+    private static bool Within(int? value, int? min, int? max) =>
+        value is { } v ? v >= (min ?? int.MinValue) && v <= (max ?? int.MaxValue) : min is null && max is null;
 }
 
-/// <summary>Takes every entry out of a leveled list.</summary>
+/// <summary>Takes every entry out of a leveled list, container, outfit or NPC inventory.</summary>
 public sealed record ClearItems : Change;
 
 /// <summary>Adds a form to a form list.</summary>

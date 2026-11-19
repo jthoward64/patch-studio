@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
@@ -48,7 +49,7 @@ internal sealed class LeveledList : RobCoFolder
             .. One(containers,
             [
                 .. line.Rows("addToContainers", 2).SelectMany(e => ContainerEntry(line, e)),
-                .. line.UnmodelledActions("removeFromContainers"),
+                .. ContainerRemovals(line),
             ]),
         ];
     }
@@ -114,6 +115,14 @@ internal sealed class LeveledList : RobCoFolder
 
     // tryParseInt: std::stoll over the whole text, in int range (object_leveledLists.cpp:4-17)
     private static int? StrictInt(string text) => CNumbers.Stoi(text) is { Value: { } value, Whole: true } ? (int)value : null;
+
+    // Plugin|ID entries, each one's first entry taken out by TESContainer::RemoveObject (object_leveledLists.cpp:358-381, 1046-1060; CommonLibF4
+    // FormComponents.h)
+    private static IEnumerable<Change> ContainerRemovals(RobCoLineReader line) =>
+        line.Text.Raw("removeFromContainers") is { } value
+            ? Patterns.Of(@"[^,]+[ ]*[|][ ]*[a-zA-Z0-9]{1,8}", RegexOptions.ECMAScript).Matches(value)
+                .Select(m => RobCoForms.Resolve(CText.Trim(m.Value), line.Modlist)).OfType<FormKey>().Select(f => new RemoveItem(f, First: true))
+            : [];
 
     private static IEnumerable<Change> ContainerEntry(RobCoLineReader line, string[] entry) =>
         RobCoForms.Resolve(entry[0], line.Modlist) is { } item && Strict(entry[1]) is { } count ? [new DistributeItem(item, Count: count)] : [];

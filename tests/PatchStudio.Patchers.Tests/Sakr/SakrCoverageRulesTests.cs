@@ -16,7 +16,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -97,6 +97,10 @@ public sealed class SakrCoverageRulesTests
         suggested.ShouldContain("sakr:sakr_kwd_topFull");
         suggested.ShouldNotContain("sakr:sakr_kwd_armorTopFull");
     }
+
+    [Fact]
+    public void ASheerTopStandingSolidOffTheChestIsSheerClothesNotArmor() =>
+        Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest }, Sheer = { [Chest] = 0.4, [Breasts] = 0.4 } }).ShouldContain("sakr:sakr_kwd_topTagSheer");
 
     [Theory]
     [InlineData(0.3, "sakr:sakr_kwd_armorTopBreast")]

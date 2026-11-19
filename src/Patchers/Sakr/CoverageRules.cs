@@ -53,7 +53,7 @@ internal static class CoverageRules
         [[Covered(Regions.LeftUpperArm, LeftUpperArm, 0.3), Covered(Regions.RightUpperArm, RightUpperArm, 0.3)], [Covered(Regions.Pelvis, Pelvis, 0.8, Worn)]];
 
     // short of the armor shape in any one way, or shaped as clothes
-    private static readonly CoverageTerm[][] NotArmor = [.. ArmorShape.Select(t => new[] { Short(t) }), .. Clothes];
+    private static readonly CoverageTerm[][] NotArmor = [.. ArmorShape.Select(t => new[] { Short(t) }), .. Clothes, [SeeThrough(Regions.Chest, Chest, 0.2, 1)]];
 
     // none of the clothes' shapes: each a term short of it
     private static readonly CoverageTerm[][] NotClothes =

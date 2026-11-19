@@ -17,7 +17,7 @@ public sealed class FakeCoverage : Dictionary<CoverageCheck, double>, ICoverage
     /// <summary>How far each check's cloth stands off the skin its rays cross; a check not in it crosses no skin.</summary>
     public Dictionary<CoverageCheck, float> Gaps { get; init; } = [];
 
-    /// <summary>Checks whose cloth is modelled solid, each ray leaving it again; others meet single sheets.</summary>
+    /// <summary>Checks whose cloth is modelled solid, each ray leaving it again; others meet single sheets. A sheer check also solid passes its sheer cloth and meets solid cloth behind it.</summary>
     public HashSet<CoverageCheck> Solid { get; init; } = [];
 
     /// <summary>How see-through each check's cloth is, blended and passed through; others meet opaque cloth.</summary>
@@ -46,8 +46,12 @@ public sealed class FakeCoverage : Dictionary<CoverageCheck, double>, ICoverage
         {
             return new(ray, null, null, null, skin);
         }
-        return sheer > 0
-            ? new(ray, null, null, null, skin, Sheer: new SheerLayer(distance, new HitAlpha(true, false, 0, (byte)Math.Round(255 * (1 - sheer)))))
-            : new(ray, distance, "Cloth", new HitAlpha(false, false, 0, null), skin, solid ? distance + 0.5f : null);
+        var layer = new SheerLayer(distance, new HitAlpha(true, false, 0, (byte)Math.Round(255 * (1 - sheer))));
+        return (sheer > 0, solid) switch
+        {
+            (true, true) => new(ray, distance + 0.5f, "Cloth", new HitAlpha(false, false, 0, null), skin, distance + 1, Sheer: layer),
+            (true, false) => new(ray, null, null, null, skin, Sheer: layer),
+            _ => new(ray, distance, "Cloth", new HitAlpha(false, false, 0, null), skin, solid ? distance + 0.5f : null),
+        };
     }
 }

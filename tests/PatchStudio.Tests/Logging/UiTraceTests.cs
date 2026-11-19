@@ -12,6 +12,7 @@ using Shouldly;
 
 namespace PatchStudio.Tests.Logging;
 
+[Collection(GlobalLog.Name)]
 public sealed class UiTraceTests
 {
     [Fact]

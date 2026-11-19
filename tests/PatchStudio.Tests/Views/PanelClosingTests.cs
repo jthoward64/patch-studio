@@ -15,11 +15,13 @@ using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views;
 using PatchStudio.Views.Projects;
+using PatchStudio.Tests.Logging;
 using Shouldly;
 
 namespace PatchStudio.Tests.Views;
 
 /// <summary>Panels closed from their tabs and brought back from the View menu.</summary>
+[Collection(GlobalLog.Name)]
 public sealed class PanelClosingTests
 {
     public static TheoryData<string> Presets => [.. LayoutLibrary.Presets];

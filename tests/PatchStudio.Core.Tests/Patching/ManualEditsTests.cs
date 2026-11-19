@@ -86,6 +86,20 @@ public sealed class ManualEditsTests
     }
 
     [Fact]
+    public void AWholeNumberFieldShowsTheWholeNumberItIsWrittenAs()
+    {
+        var plate = FakeRecords.Armor("ManualWholePlate", "Plate");
+        ((Armor)plate.Record).Value = 25;
+        ((Armor)plate.Record).Weight = 3;
+        var replay = Replay(plate, new Edit(plate.FormKey, new MultiplyField(RecordField.Value, 0.5)), new Edit(plate.FormKey, new MultiplyField(RecordField.Weight, 0.5)));
+
+        var state = ManualEdits.State([plate], replay, Skyrim, [Writer]);
+
+        state.Fields[RecordField.Value].ShouldBe([13]);
+        state.Fields[RecordField.Weight].ShouldBe([1.5]);
+    }
+
+    [Fact]
     public void KnowsWhatTheSelectionHoldsWithTheProjectsEditsApplied()
     {
         var plate = FakeRecords.Armor("ManualStatePlate", "Plate");

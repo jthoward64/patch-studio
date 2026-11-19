@@ -14,6 +14,8 @@ internal sealed class SkyrimRecordReader : IRecordReader
 {
     public double? Get(IMajorRecordGetter record, RecordField field) => SkyrimFields.Table.Get(record, field);
 
+    public double Stored(IMajorRecordGetter record, RecordField field, double value) => SkyrimFields.Table.Stored(record, field, value);
+
     public FormKey? Link(IMajorRecordGetter record, RecordLink link) => SkyrimLinks.Table.Form(record, link);
 
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => SkyrimLinks.Table.Has(record, link);

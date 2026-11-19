@@ -30,7 +30,7 @@ public static class ManualEdits
         var effective = records.Select(r => EffectiveContext.Of(r, edits[r.FormKey].Select(e => e.Edit), modlist)).ToList();
         string? Tag(FormKey record, NameTagPosition position) =>
             edits[record].Where(e => e.Origin is ProjectOrigin { ByHand: true }).Select(e => e.Edit.Change).OfType<AddNameTag>().LastOrDefault(t => t.Position == position)?.Text;
-        var fields = Held<RecordField, double>(effective, (r, field) => reader.Get(r.Base.Record, field) is not null, (r, field) => r.Field(field)!.Value);
+        var fields = Held<RecordField, double>(effective, (r, field) => reader.Get(r.Base.Record, field) is not null, (r, field) => reader.Stored(r.Base.Record, field, r.Field(field)!.Value));
         var links = Held<RecordLink, FormKey?>(effective, (r, link) => reader.HasLink(r.Base.Record, link), (r, link) => r.Link(link));
         var flags = Held<RecordFlagKind, bool>(effective, (r, flag) => reader.Flag(r.Base.Record, flag) is not null, (r, flag) => r.Flag(flag)!.Value);
         var attachSlotted = effective.Select(r => r.AttachParentSlots).OfType<IReadOnlySet<FormKey>>().ToList();

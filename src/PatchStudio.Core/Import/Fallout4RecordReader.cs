@@ -15,6 +15,8 @@ internal sealed class Fallout4RecordReader : IRecordReader
 {
     public double? Get(IMajorRecordGetter record, RecordField field) => Fallout4Fields.Table.Get(record, field);
 
+    public double Stored(IMajorRecordGetter record, RecordField field, double value) => Fallout4Fields.Table.Stored(record, field, value);
+
     public FormKey? Link(IMajorRecordGetter record, RecordLink link) => Fallout4Links.Table.Form(record, link);
 
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => Fallout4Links.Table.Has(record, link);

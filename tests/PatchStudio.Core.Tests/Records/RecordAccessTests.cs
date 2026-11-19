@@ -125,6 +125,46 @@ public sealed class RecordAccessTests
     }
 
     [Fact]
+    public void AWholeNumberFieldIsRoundedHalvesAwayFromZeroAndHeldToItsTypesRange()
+    {
+        var (reader, mutator) = (RecordReaders.For(GameRelease.SkyrimSE), RecordMutators.For(GameRelease.SkyrimSE));
+        var weapon = new Mutagen.Bethesda.Skyrim.Weapon(new FormKey(Plugin, 0x800), Mutagen.Bethesda.Skyrim.SkyrimRelease.SkyrimSE);
+        var global = new Mutagen.Bethesda.Skyrim.GlobalShort(new FormKey(Plugin, 0x801), Mutagen.Bethesda.Skyrim.SkyrimRelease.SkyrimSE);
+
+        foreach (var (value, stored) in new[] { (12.5, 13.0), (12.4, 12), (-3, 0), (5e9, uint.MaxValue), (double.NaN, 0) })
+        {
+            mutator.Set(weapon, RecordField.Value, value);
+            weapon.BasicStats!.Value.ShouldBe((uint)stored, $"{value}");
+            reader.Stored(weapon, RecordField.Value, value).ShouldBe(stored, $"{value}");
+        }
+        mutator.Set(weapon, RecordField.Damage, 70000);
+        weapon.BasicStats!.Damage.ShouldBe(ushort.MaxValue);
+        mutator.Set(global, RecordField.GlobalValue, -2.5);
+        global.Data.ShouldBe((short)-3);
+        mutator.Set(global, RecordField.GlobalValue, -40000);
+        global.Data.ShouldBe(short.MinValue);
+        mutator.Set(weapon, RecordField.Speed, 1.25);
+        weapon.Data!.Speed.ShouldBe(1.25f);
+        reader.Stored(weapon, RecordField.Speed, 0.1).ShouldBe((float)0.1);
+        reader.Stored(weapon, RecordField.Level, 0.5).ShouldBe(0.5);
+    }
+
+    [Fact]
+    public void AFallout4SignedValueKeepsItsSignAndANegativeUnsignedOneIsZero()
+    {
+        var mutator = RecordMutators.For(GameRelease.Fallout4);
+        var armor = new Mutagen.Bethesda.Fallout4.Armor(new FormKey(Plugin, 0x800), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        var weapon = new Mutagen.Bethesda.Fallout4.Weapon(new FormKey(Plugin, 0x801), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+
+        mutator.Set(armor, RecordField.Value, -3.5);
+        armor.Value.ShouldBe(-4);
+        mutator.Set(armor, RecordField.ArmorRating, 7.5);
+        armor.ArmorRating.ShouldBe((ushort)8);
+        mutator.Set(weapon, RecordField.Value, -1);
+        weapon.Value.ShouldBe(0u);
+    }
+
+    [Fact]
     public void ASkyrimReferenceWithoutAPlacementIsAtTheOriginAndKeepsNoneWhenOnlyItsScaleIsSet()
     {
         var (reader, mutator) = (RecordReaders.For(GameRelease.SkyrimSE), RecordMutators.For(GameRelease.SkyrimSE));

@@ -31,17 +31,20 @@ internal class AccessTable<TKey, TRead, TWrite>
 
     public void Set(IMajorRecord record, TKey key, TWrite value)
     {
-        if (Find(record, key)?.Set is not { } set)
+        if (Find(record, key) is not { Set: { } set } entry)
         {
             throw new NotSupportedException($"{key} on {record.GetType().Name}");
         }
-        set(record, value);
+        set(record, entry.Store(value));
     }
+
+    /// <summary>The value as setting the member stores it; as given where the record's type has no such member.</summary>
+    public TWrite Stored(IMajorRecordGetter record, TKey key, TWrite value) => Find(record, key) is { } entry ? entry.Store(value) : value;
 
     private Entry? Find(IMajorRecordGetter record, TKey key) =>
         _found.GetOrAdd((record.GetType(), key), static (asked, entries) => entries.Find(e => EqualityComparer<TKey>.Default.Equals(e.Key, asked.Key) && e.Getter.IsAssignableFrom(asked.Record)), _entries);
 
-    private sealed record Entry(TKey Key, Type Getter, Func<IMajorRecordGetter, TRead?> Get, Action<IMajorRecord, TWrite>? Set);
+    private sealed record Entry(TKey Key, Type Getter, Func<IMajorRecordGetter, TRead?> Get, Action<IMajorRecord, TWrite>? Set, Func<TWrite, TWrite> Store);
 
     /// <summary>The members of one record type.</summary>
     internal readonly struct Members<TGetter, TSetter>(AccessTable<TKey, TRead, TWrite> table)
@@ -50,10 +53,11 @@ internal class AccessTable<TKey, TRead, TWrite>
     {
         /// <param name="key">The member.</param>
         /// <param name="get">Reads it.</param>
-        /// <param name="set">Writes it; null for one that is only read.</param>
-        public Members<TGetter, TSetter> Add(TKey key, Func<TGetter, TRead?> get, Action<TSetter, TWrite>? set = null)
+        /// <param name="set">Writes it, given what <paramref name="store"/> makes of the value; null for one that is only read.</param>
+        /// <param name="store">What the member makes of a value it is given; null where it holds any as given.</param>
+        public Members<TGetter, TSetter> Add(TKey key, Func<TGetter, TRead?> get, Action<TSetter, TWrite>? set = null, Func<TWrite, TWrite>? store = null)
         {
-            table._entries.Add(new Entry(key, typeof(TGetter), r => get((TGetter)r), set is null ? null : (r, v) => set((TSetter)r, v)));
+            table._entries.Add(new Entry(key, typeof(TGetter), r => get((TGetter)r), set is null ? null : (r, v) => set((TSetter)r, v), store ?? (v => v)));
             return this;
         }
     }

@@ -14,6 +14,9 @@ internal interface IRecordReader
     /// <summary>The field's value; null where the record type has no such field.</summary>
     double? Get(IMajorRecordGetter record, RecordField field);
 
+    /// <summary>The value as setting the field stores it, such as rounded for one holding a whole number; as given where the record type has no such field.</summary>
+    double Stored(IMajorRecordGetter record, RecordField field, double value);
+
     /// <summary>The form a link holds; null where the record type has no such link or it is empty.</summary>
     FormKey? Link(IMajorRecordGetter record, RecordLink link);
 

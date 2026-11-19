@@ -18,7 +18,7 @@ internal static class PlacedFields
     /// <param name="scale">Reads the scale; null for a reference at its base's size.</param>
     /// <param name="setScale">Writes the scale.</param>
     public static void Add<TGetter, TSetter>(
-        FieldTable.Members<TGetter, TSetter> members,
+        FieldMembers<TGetter, TSetter> members,
         Func<TGetter, P3Float?> position,
         Action<TSetter, P3Float> setPosition,
         Func<TGetter, P3Float?> rotation,
@@ -30,16 +30,16 @@ internal static class PlacedFields
     {
         Axes(members, [RecordField.PositionX, RecordField.PositionY, RecordField.PositionZ], position, setPosition);
         Axes(members, [RecordField.RotationX, RecordField.RotationY, RecordField.RotationZ], rotation, setRotation);
-        members.Add(RecordField.Scale, r => scale(r) ?? 1, (r, v) => setScale(r, (float)v));
+        members.Add(RecordField.Scale, r => scale(r) ?? 1, setScale);
     }
 
-    private static void Axes<TGetter, TSetter>(FieldTable.Members<TGetter, TSetter> members, RecordField[] xyz, Func<TGetter, P3Float?> get, Action<TSetter, P3Float> set)
+    private static void Axes<TGetter, TSetter>(FieldMembers<TGetter, TSetter> members, RecordField[] xyz, Func<TGetter, P3Float?> get, Action<TSetter, P3Float> set)
         where TGetter : class, IMajorRecordGetter
         where TSetter : class, TGetter, IMajorRecord
     {
         members
-            .Add(xyz[0], r => get(r)?.X ?? 0, (r, v) => set(r, (get(r) ?? default) with { X = (float)v }))
-            .Add(xyz[1], r => get(r)?.Y ?? 0, (r, v) => set(r, (get(r) ?? default) with { Y = (float)v }))
-            .Add(xyz[2], r => get(r)?.Z ?? 0, (r, v) => set(r, (get(r) ?? default) with { Z = (float)v }));
+            .Add(xyz[0], r => get(r)?.X ?? 0, (r, v) => set(r, (get(r) ?? default) with { X = v }))
+            .Add(xyz[1], r => get(r)?.Y ?? 0, (r, v) => set(r, (get(r) ?? default) with { Y = v }))
+            .Add(xyz[2], r => get(r)?.Z ?? 0, (r, v) => set(r, (get(r) ?? default) with { Z = v }));
     }
 }

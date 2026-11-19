@@ -11,4 +11,5 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Change">What it does to the records, overridden changes marked.</param>
 /// <param name="Records">How many of the tab's records it touches this way.</param>
 /// <param name="Result">Whether it stands, is overridden or cannot be told.</param>
-internal sealed record RuleRowViewModel(string Framework, string Mod, string Change, string Records, string Result, string Line, string File);
+/// <param name="Own">The project's own rule, to edit or take back; null for an installed one.</param>
+internal sealed record RuleRowViewModel(string Framework, string Mod, string Change, string Records, string Result, string Line, string File, Contract.Rules.Rule? Own = null);

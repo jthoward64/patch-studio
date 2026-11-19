@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Traits;
 using ReactiveUI.Reactive;
@@ -23,9 +25,25 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
     /// <param name="session">The project, once open.</param>
     /// <param name="targets">The tab's records, each time they or the project change.</param>
     /// <param name="shown">Whether the view is in sight; rules are read only then.</param>
-    public RulesViewModel(Task<ProjectSession> session, IObservable<TraitsTarget> targets, IObservable<bool> shown)
+    /// <param name="act">Records project actions as one undo step.</param>
+    public RulesViewModel(Task<ProjectSession> session, IObservable<TraitsTarget> targets, IObservable<bool> shown, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act)
     {
         _session = session;
+        _subscriptions.Add(targets.Subscribe(t => Kind = t.Kind));
+        var own = this.WhenAnyValue(r => r.Selected).Select(s => s?.Own);
+        NewRule = ReactiveCommand.CreateFromTask(() => WriteAsync(null), this.WhenAnyValue(r => r.Kind).Select(k => k is not null));
+        EditRule = ReactiveCommand.CreateFromTask(() => WriteAsync(Selected!.Own), own.CombineLatest(this.WhenAnyValue(r => r.Kind))
+            .Select(t => t.First is not null && t.Second is not null && session.IsCompletedSuccessfully && RuleForm.Of(t.First, session.Result.Modlist) is not null));
+        DeleteRule = ReactiveCommand.CreateFromTask(async () => await act.Execute([new RemoveRule(Selected!.Own!)]), own.Select(o => o is not null));
+
+        async Task WriteAsync(Contract.Rules.Rule? editing)
+        {
+            using var editor = new RuleEditorViewModel(await session.ConfigureAwait(true), Kind!.Name, editing);
+            if (await AskRule.Handle(editor).ConfigureAwait(true) && editor.Action is { } action)
+            {
+                await act.Execute([action]);
+            }
+        }
         var wanted = targets.CombineLatest(shown, this.WhenAnyValue(r => r.ShowsAll)).Where(t => t.Second).Select(t => (Target: t.First, All: t.Third));
         _subscriptions.Add(wanted.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Status = Strings.RulesWorking));
         _subscriptions.Add(wanted.Latest((w, cancel) => w.All ? Installed() : RowsAsync(session, w.Target, cancel))
@@ -65,6 +83,30 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
+
+    /// <summary>The tab's record type, which a new rule is over; null with no records.</summary>
+    public Core.Records.RecordKind? Kind
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public RuleRowViewModel? Selected
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public ReactiveCommand<Unit, Unit> NewRule { get; }
+
+    /// <summary>Edits the selected rule of the project's own, when the editor can show it.</summary>
+    public ReactiveCommand<Unit, Unit> EditRule { get; }
+
+    /// <summary>Takes the selected rule of the project's own back.</summary>
+    public ReactiveCommand<Unit, Unit> DeleteRule { get; }
+
+    /// <summary>Asks the view to show the rule editor; true when the rule was saved.</summary>
+    public Interaction<RuleEditorViewModel, bool> AskRule { get; } = new();
 
     public void Dispose() => _subscriptions.Dispose();
 

@@ -11,4 +11,5 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Source">The installed line; null for the project's own.</param>
 /// <param name="Changes">What it does to the record, each with the rule that overrides it, if one does.</param>
 /// <param name="Decided">False when whether the framework applies it cannot be told.</param>
-public sealed record RecordRule(string? Framework, string? Mod, RuleSource? Source, IReadOnlyList<MatchedChange> Changes, bool Decided = true);
+/// <param name="Own">The project's own rule, to edit or take back; null for an installed one.</param>
+public sealed record RecordRule(string? Framework, string? Mod, RuleSource? Source, IReadOnlyList<MatchedChange> Changes, bool Decided = true, Contract.Rules.Rule? Own = null);

@@ -1,0 +1,115 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+
+namespace PatchStudio.Core.Projects;
+
+/// <summary>A rule as the rule editor shows it: one record type, keyword and name tests, and keywords and Traits to give.</summary>
+/// <param name="RecordType">The type it is limited to, as <see cref="IRecordContext.RecordType"/> names it.</param>
+/// <param name="All">Editor IDs of keywords a record must carry every one of.</param>
+/// <param name="Any">Editor IDs of keywords it must carry one of; empty for no such test.</param>
+/// <param name="None">Editor IDs of keywords it must carry none of.</param>
+/// <param name="NameContains">Text its name holds, in any case; empty for no such test.</param>
+/// <param name="Add">Editor IDs of keywords given.</param>
+/// <param name="Remove">Editor IDs of keywords taken off.</param>
+/// <param name="Traits">Qualified names of Traits applied.</param>
+public sealed record RuleForm(
+    string RecordType, IReadOnlyList<string> All, IReadOnlyList<string> Any, IReadOnlyList<string> None, string NameContains,
+    IReadOnlyList<string> Add, IReadOnlyList<string> Remove, IReadOnlyList<string> Traits)
+{
+    /// <summary>The rule; or why there is none, such as a keyword no plugin defines in a test.</summary>
+    /// <param name="modlist">Finds keywords by editor ID.</param>
+    public (Rule? Rule, string? Problem) Build(IModlistContext modlist)
+    {
+        var unknown = All.Concat(Any).Concat(None).Concat(Remove).Where(k => modlist.FindKeyword(k) is null).ToList();
+        if (unknown.Count > 0)
+        {
+            return (null, $"No plugin loaded defines {string.Join(", ", unknown)}");
+        }
+        if (Add.Count + Remove.Count + Traits.Count == 0)
+        {
+            return (null, "The rule changes nothing");
+        }
+        HasKeyword Has(string k) => new(new KeywordForm(modlist.FindKeyword(k)!.Value));
+        // a keyword given that no plugin defines is made by the export
+        KeywordRef Given(string k) => modlist.FindKeyword(k) is { } form ? new KeywordForm(form) : new RuntimeKeyword(k);
+        RuleFilter filter = new AllOf(
+        [
+            new RecordTypeIs(RecordType),
+            .. All.Select(Has),
+            .. Any.Count > 0 ? [new AnyOf([.. Any.Select(Has)])] : Array.Empty<RuleFilter>(),
+            .. None.Count > 0 ? [new Negated(new AnyOf([.. None.Select(Has)]))] : Array.Empty<RuleFilter>(),
+            .. NameContains.Length > 0 ? [new TextMatches(TextSource.Name, TextMatch.Contains, NameContains, TextCase.AsciiInsensitive)] : Array.Empty<RuleFilter>(),
+        ]);
+        return (new Rule(filter, [.. Add.Select(k => (Change)new AddKeyword(Given(k))), .. Remove.Select(k => new RemoveKeyword(Given(k))), .. Traits.Select(t => new HasTrait(t))]), null);
+    }
+
+    /// <summary>The form a rule takes in the editor; null for one with more than it can show.</summary>
+    /// <param name="rule">A rule of the project's own.</param>
+    /// <param name="modlist">Names keywords by editor ID.</param>
+    public static RuleForm? Of(Rule rule, IModlistContext modlist)
+    {
+        var parts = rule.Filter is AllOf all ? all.Filters : [rule.Filter];
+        if (parts.OfType<RecordTypeIs>().ToList() is not [var type])
+        {
+            return null;
+        }
+        List<string> every = [], any = [], none = [], add = [], remove = [], traits = [];
+        var name = "";
+        foreach (var part in parts.Where(p => p is not RecordTypeIs))
+        {
+            switch (part)
+            {
+                case HasKeyword { Keyword: KeywordForm form } when modlist.KeywordEditorId(form.FormKey) is { } id:
+                    every.Add(id);
+                    break;
+                case AnyOf group when any.Count == 0 && Ids(group.Filters, modlist) is { Count: > 0 } ids:
+                    any.AddRange(ids);
+                    break;
+                case Negated { Filter: AnyOf group } when Ids(group.Filters, modlist) is { } ids:
+                    none.AddRange(ids);
+                    break;
+                case TextMatches { Source: TextSource.Name, Match: TextMatch.Contains, Case: TextCase.AsciiInsensitive } text when name.Length == 0:
+                    name = text.Text;
+                    break;
+                default:
+                    return null;
+            }
+        }
+        foreach (var change in rule.Changes)
+        {
+            switch (change)
+            {
+                case AddKeyword { Keyword: var keyword } when Id(keyword, modlist) is { } id:
+                    add.Add(id);
+                    break;
+                case RemoveKeyword { Keyword: var keyword } when Id(keyword, modlist) is { } id:
+                    remove.Add(id);
+                    break;
+                case HasTrait has when has.Recipe is null:
+                    traits.Add(has.Trait);
+                    break;
+                default:
+                    return null;
+            }
+        }
+        return new RuleForm(type.RecordType, every, any, none, name, add, remove, traits);
+    }
+
+    private static string? Id(KeywordRef keyword, IModlistContext modlist) => keyword switch
+    {
+        KeywordForm form => modlist.KeywordEditorId(form.FormKey),
+        RuntimeKeyword runtime => runtime.EditorId,
+        _ => null,
+    };
+
+    // null unless every filter carries a keyword the load order names
+    private static List<string>? Ids(IReadOnlyList<RuleFilter> filters, IModlistContext modlist)
+    {
+        var ids = filters.Select(f => f is HasKeyword { Keyword: KeywordForm form } ? modlist.KeywordEditorId(form.FormKey) : null).ToList();
+        return ids.Contains(null) ? null : [.. ids.OfType<string>()];
+    }
+}

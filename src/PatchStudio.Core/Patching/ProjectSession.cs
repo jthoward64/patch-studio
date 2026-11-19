@@ -172,6 +172,20 @@ public sealed class ProjectSession
         return [.. (Contract.Rules.RuleScope.RecordTypes(rule.Filter) ?? new HashSet<string>()).SelectMany(RecordsOf).Where(Matches)];
     }
 
+    /// <summary>How many records the rule matches as the load order leaves them.</summary>
+    public int Matching(Contract.Rules.Rule rule)
+    {
+        lock (_lock)
+        {
+            Resolve(Contract.Rules.RuleScope.Forms(rule.Filter) ?? Enumerable.Empty<FormKey>());
+            return Matched(rule).Count;
+        }
+    }
+
+    /// <summary>The editor IDs of the keywords the load order puts on records of the type, in order.</summary>
+    public IReadOnlyList<string> KeywordsUsedOn(string recordType) =>
+        [.. (Modlist.KeywordsUsedOn(recordType)?.Keys ?? []).Select(Modlist.KeywordEditorId).OfType<string>().Order(StringComparer.OrdinalIgnoreCase)];
+
     /// <summary>How many Edits the file's rules make on the modlist as the project's own rules.</summary>
     public int EditsOf(Import.RuleFile file)
     {
@@ -188,7 +202,7 @@ public sealed class ProjectSession
     public IReadOnlyList<RecordRule> Rules(IRecordContext record) => RuleOverrides.Mark<RecordRule>(
         [
             .. Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
-                .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))])),
+                .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))], Own: r)),
             .. UseBaseline ? _runtime.Matches(record) : [],
         ],
         r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });

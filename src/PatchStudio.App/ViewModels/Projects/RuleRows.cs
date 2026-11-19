@@ -22,11 +22,11 @@ internal static class RuleRows
         return
         [
             .. rules.SelectMany(r => r)
-                .Select(rule => (rule.Framework, rule.Source, rule.Mod, Does: Does(rule, formName, traitName), Outcome: Outcome(rule)))
+                .Select(rule => (rule.Framework, rule.Source, rule.Mod, Does: Does(rule, formName, traitName), Outcome: Outcome(rule), rule.Own))
                 .GroupBy(r => r)
                 .Select(g => new RuleRowViewModel(
                     g.Key.Framework ?? Strings.RulesProject, g.Key.Mod ?? "", g.Key.Does, Formats.Format(Formats.RulesRecords, g.Count(), total), g.Key.Outcome,
-                    g.Key.Source is { } source ? line(source) : "", g.Key.Source?.ToString() ?? "")),
+                    g.Key.Source is { } source ? line(source) : "", g.Key.Source?.ToString() ?? "", g.Key.Own)),
         ];
     }
 

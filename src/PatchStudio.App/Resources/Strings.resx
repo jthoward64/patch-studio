@@ -663,6 +663,54 @@
   <data name="NewProjectTookIn" xml:space="preserve">
     <value>Took in {0} rules from {1} files. They still apply in game until you disable them once you export: {2}. {3} files could not be taken in and still run as installed.</value>
   </data>
+  <data name="RuleEditorNew" xml:space="preserve">
+    <value>New rule over {0} records</value>
+  </data>
+  <data name="RuleEditorEdit" xml:space="preserve">
+    <value>Edit a rule over {0} records</value>
+  </data>
+  <data name="RuleEditorMatches" xml:space="preserve">
+    <value>Matches {0} records as the load order leaves them.</value>
+  </data>
+  <data name="RuleEditorHint" xml:space="preserve">
+    <value>Keywords by editor ID, separated by commas. A keyword given that no plugin defines is made by the export.</value>
+  </data>
+  <data name="RuleEditorAll" xml:space="preserve">
+    <value>Has every keyword of</value>
+  </data>
+  <data name="RuleEditorAny" xml:space="preserve">
+    <value>Has a keyword of</value>
+  </data>
+  <data name="RuleEditorNone" xml:space="preserve">
+    <value>Has no keyword of</value>
+  </data>
+  <data name="RuleEditorName" xml:space="preserve">
+    <value>Name contains</value>
+  </data>
+  <data name="RuleEditorAdd" xml:space="preserve">
+    <value>Add keywords</value>
+  </data>
+  <data name="RuleEditorRemove" xml:space="preserve">
+    <value>Remove keywords</value>
+  </data>
+  <data name="RuleEditorTraits" xml:space="preserve">
+    <value>Apply Traits (patcher:Name)</value>
+  </data>
+  <data name="RuleEditorKeywords" xml:space="preserve">
+    <value>Keywords on these records</value>
+  </data>
+  <data name="RuleEditorSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="RulesNew" xml:space="preserve">
+    <value>New rule…</value>
+  </data>
+  <data name="RulesEdit" xml:space="preserve">
+    <value>Edit…</value>
+  </data>
+  <data name="RulesDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
   <data name="PatcherImportTitle" xml:space="preserve">
     <value>Import from {0}</value>
   </data>

@@ -46,7 +46,7 @@ public sealed class RulesViewTests
         await Ui.Until(() => document.Rules.Rows.Count == 3 && document.Rules.Rows.All(r => r.Records.EndsWith(" of 2 records", StringComparison.Ordinal)), "the rules of both armors", () => string.Join(" / ", document.Rules.Rows)).ConfigureAwait(true);
         document.View.ShouldBe(TraitsDocumentView.Rules);
         document.Rules.Status.ShouldBeNull();
-        document.Rules.Rows.ShouldBe(
+        document.Rules.Rows.Select(r => r with { Own = null }).ShouldBe(
         [
             new RuleRowViewModel(Strings.RulesProject, "", $"{Strings.EditWeight}: 40", "1 of 2 records", Strings.RulesApplies, "", ""),
             new RuleRowViewModel(Kid, "Rules", "Add keyword Shiny", "2 of 2 records", Strings.RulesApplies, "Keyword = Shiny|Armor", "A_KID.ini:1"),
@@ -108,4 +108,60 @@ public sealed class RulesViewTests
         rows.ShouldHaveSingleItem().Change.ShouldBe($"{Strings.ChangeApplyTrait} Heavy");
         rows.Single().Framework.ShouldBe(Strings.RulesProject);
     }
+
+    [Fact]
+    public Task ARuleWrittenInTheRulesViewIsTheProjectsOwnToEditAndDeleteEachAsOneUndoStep() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor", "ArmorCuirass");
+        var armory = game.Mod("Armory");
+        var plate = armory.Armors.AddNew("PlateCuirass");
+        plate.Name = "Plate Cuirass";
+        plate.Keywords = [new Mutagen.Bethesda.Plugins.FormLink<Mutagen.Bethesda.Skyrim.IKeywordGetter>(game.Keyword("ArmorLight"))];
+        var helmet = armory.Armors.AddNew("IronHelmet");
+        helmet.Name = "Iron Helmet";
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, [.. project.Records!.Rows]);
+        var document = project.Document!;
+        document.ShowsRules = true;
+        var rules = document.Rules;
+        await Ui.Until(() => rules.Kind is not null, "the tab's record type").ConfigureAwait(true);
+        Func<RuleEditorViewModel, Task> fill = _ => Task.CompletedTask;
+        using var asking = rules.AskRule.RegisterHandler(async context =>
+        {
+            await fill(context.Input).ConfigureAwait(true);
+            context.SetOutput(await context.Input.Save.Execute().ToTask().ConfigureAwait(true) is not null);
+        });
+        var (light, vendor, cuirass) = (new KeywordForm(game.Keyword("ArmorLight")), new KeywordForm(game.Keyword("VendorItemArmor")), new KeywordForm(game.Keyword("ArmorCuirass")));
+        var written = new Contract.Rules.Rule(new Contract.Rules.AllOf([new Contract.Rules.RecordTypeIs("Armor"), new Contract.Rules.HasKeyword(light)]), [new AddKeyword(vendor)]);
+
+        fill = editor =>
+        {
+            (editor.All, editor.Add) = ("ArmorLight", "VendorItemArmor");
+            return Task.CompletedTask;
+        };
+        await rules.NewRule.Execute().ToTask().ConfigureAwait(true);
+
+        project.Project.Actions.ShouldBe([new Core.Projects.AddRule(written)]);
+        await Ui.Until(() => rules.Rows.Any(r => r.Own == written), "the new rule's row", () => string.Join(" / ", rules.Rows)).ConfigureAwait(true);
+        rules.Rows.Single(r => r.Own == written).Records.ShouldBe("1 of 2 records");
+
+        rules.Selected = rules.Rows.Single(r => r.Own == written);
+        fill = editor =>
+        {
+            editor.All.ShouldBe("ArmorLight");
+            editor.Add = "VendorItemArmor, ArmorCuirass";
+            return Task.CompletedTask;
+        };
+        await rules.EditRule.Execute().ToTask().ConfigureAwait(true);
+        var edited = written with { Changes = [new AddKeyword(vendor), new AddKeyword(cuirass)] };
+        project.Project.Actions[^1].ShouldBe(new Core.Projects.ReplaceRule(written, [edited]));
+        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(plate.FormKey, new AddKeyword(vendor)), new Edit(plate.FormKey, new AddKeyword(cuirass))]);
+
+        await Ui.Until(() => rules.Rows.Any(r => r.Own == edited), "the edited rule's row").ConfigureAwait(true);
+        rules.Selected = rules.Rows.Single(r => r.Own == edited);
+        await rules.DeleteRule.Execute().ToTask().ConfigureAwait(true);
+        project.Session.Replay.Edits.ShouldBeEmpty();
+        project.Project.Actions[^1].ShouldBe(new Core.Projects.RemoveRule(edited));
+    });
 }

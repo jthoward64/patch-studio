@@ -60,4 +60,15 @@ public sealed class DistributablesTests
         Distributables.PlaceOf("Npc").ShouldBe(DistributionPlace.Npcs);
         Distributables.PlaceOf("Armor").ShouldBeNull();
     }
+
+    [Fact]
+    public void AnNpcsInventoryHoldsEveryItemTypeAndItemListAndNothingElse()
+    {
+        var held = Distributables.HeldBy(GameRelease.SkyrimSE, "Npc", RecordKinds.For(GameRelease.SkyrimSE)).Select(k => k.Name).ToList();
+
+        held.ShouldBe(
+            ["AlchemicalApparatus", "Ammunition", "Armor", "Book", "Ingestible", "Ingredient", "Key", "LeveledItem", "Light", "MiscItem", "Scroll", "SoulGem", "Weapon"],
+            ignoreOrder: true);
+        Distributables.HeldBy(GameRelease.SkyrimSE, "Faction", RecordKinds.For(GameRelease.SkyrimSE)).ShouldBeEmpty();
+    }
 }

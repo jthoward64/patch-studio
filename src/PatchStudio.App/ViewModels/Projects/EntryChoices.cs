@@ -3,6 +3,7 @@
 
 using System.Runtime.CompilerServices;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Records;
 using PatchStudio.ViewModels.Traits;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -15,7 +16,6 @@ internal static class EntryChoices
         [NpcEntryKind.Faction] = ["Faction"],
         [NpcEntryKind.Perk] = ["Perk"],
         [NpcEntryKind.Spell] = ["Spell", "LeveledSpell", "Shout"],
-        [NpcEntryKind.Item] = ["Armor", "Weapon", "Ammunition", "Book", "Ingestible", "Ingredient", "MiscItem", "SoulGem", "Key", "Scroll", "Light", "Holotape", "LeveledItem"],
     };
 
     // the merged choices of each first type's choices, kept while every type's are the same lists
@@ -24,8 +24,10 @@ internal static class EntryChoices
     /// <returns>The records of the types the game has for the kind, ordered by label; the same list while the types' records are.</returns>
     public static IReadOnlyList<LinkChoice> Of(ProjectSession session, NpcEntryKind kind)
     {
-        IReadOnlyList<LinkChoice>[] parts =
-            [.. Types[kind].Select(session.Records.FindKind).OfType<Core.Records.RecordKind>().Select(k => LinkChoices.Of(session.Catalog(k).Records))];
+        var kinds = kind == NpcEntryKind.Item
+            ? Distributables.HeldBy(session.Modlist.Release, "Npc", session.Records.Kinds)
+            : [.. Types[kind].Select(session.Records.FindKind).OfType<RecordKind>()];
+        IReadOnlyList<LinkChoice>[] parts = [.. kinds.Select(k => LinkChoices.Of(session.Catalog(k).Records))];
         if (parts is [var only])
         {
             return only;

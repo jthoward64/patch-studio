@@ -25,6 +25,13 @@ public static class Distributables
     /// <remarks>Worn ones are outfits and the item lists outfits draw from.</remarks>
     public static IReadOnlyList<string> Targets(GameRelease release, RecordKind kind, DistributionPlace place) => [.. Targets(Holders(release, kind), place)];
 
+    /// <summary>Those of the kinds whose records a record of the holder's type holds, such as the items in an NPC's inventory.</summary>
+    /// <param name="release">The game.</param>
+    /// <param name="holder">The holder's type, such as <c>Npc</c>.</param>
+    /// <param name="kinds">The kinds to pick from.</param>
+    public static IReadOnlyList<RecordKind> HeldBy(GameRelease release, string holder, IEnumerable<RecordKind> kinds) =>
+        KnownGames.For(release).Holds.TryGetValue(holder, out var held) ? [.. kinds.Where(k => held.IsAssignableFrom(k.Getter))] : [];
+
     /// <summary>The place a record of the type is, given into; null for a type nothing is distributed into.</summary>
     public static DistributionPlace? PlaceOf(string recordType) => recordType switch
     {

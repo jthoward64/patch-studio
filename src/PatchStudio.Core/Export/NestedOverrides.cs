@@ -12,6 +12,9 @@ namespace PatchStudio.Core.Export;
 /// <param name="open">Opens a plugin of the load order.</param>
 internal sealed class NestedOverrides(IRecordMutator mutator, IMod patch, Func<ModKey, IModDisposeGetter> open) : IDisposable
 {
+    // an override is a copy, so a plugin can close once its records are taken; this many stay open at once
+    private const int Open = 32;
+
     private readonly Dictionary<ModKey, (IModDisposeGetter Plugin, Func<FormKey, Type, IMajorRecord> Override)> _winners = [];
 
     /// <param name="winner">The plugin whose version is overridden.</param>
@@ -21,6 +24,10 @@ internal sealed class NestedOverrides(IRecordMutator mutator, IMod patch, Func<M
     {
         if (!_winners.TryGetValue(winner, out var from))
         {
+            if (_winners.Count >= Open)
+            {
+                Dispose();
+            }
             var plugin = open(winner);
             _winners[winner] = from = (plugin, mutator.NestedOverrides(patch, plugin));
         }

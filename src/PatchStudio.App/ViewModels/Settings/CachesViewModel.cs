@@ -13,6 +13,8 @@ namespace PatchStudio.ViewModels.Settings;
 internal sealed class CachesViewModel : ReactiveObject
 {
     private readonly string _root;
+    // only the measure asked for last is shown, as one begun before a clear can end after the one that follows it
+    private int _measures;
 
     /// <param name="root">The cache folder.</param>
     /// <param name="forgetOpen">Makes the open project forget what it keeps, so it writes none of it back.</param>
@@ -50,14 +52,19 @@ internal sealed class CachesViewModel : ReactiveObject
 
     private async Task MeasureAsync()
     {
+        var asked = ++_measures;
         try
         {
             var size = await Task.Run(() => CacheFolder.Size(_root)).ConfigureAwait(true);
+            if (asked != _measures)
+            {
+                return;
+            }
             Summary = string.Format(CultureInfo.CurrentCulture, Formats.SettingsCachesSummary, size / 1e6, _root);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Summary = "";
+            Summary = asked == _measures ? "" : Summary;
         }
     }
 }

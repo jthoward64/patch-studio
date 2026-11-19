@@ -111,10 +111,13 @@ public sealed class RuntimeChain
     {
         if (!run.Handed.TryGetValue(count, out var handed))
         {
-            run.Handed[count] = handed = EffectiveContext.Of(record, [.. run.Project, .. run.Outputs.Take(count).SelectMany(o => o).Select(e => e.Edit)], _modlist);
+            run.Handed[count] = handed = Leaving(run, record, count);
         }
         return handed;
     }
+
+    private EffectiveContext Leaving(Run run, IRecordContext record, int count) =>
+        EffectiveContext.Of(record, [.. run.Project, .. run.Outputs.Take(count).SelectMany(o => o).Select(e => e.Edit)], _modlist);
 
     // runs the first count layers on the record, if not already; the caller holds the run
     private void Bring(Run run, IRecordContext record, ILookup<FormKey, Edit> all, int count)
@@ -139,7 +142,8 @@ public sealed class RuntimeChain
         while (run.Outputs.Count < count)
         {
             var layer = Layers[run.Outputs.Count];
-            var handed = HandedTo(run, record, run.Outputs.Count);
+            // kept only when a layer reading across records asks for it, as one for every layer of every record listed adds up
+            var handed = run.Handed.GetValueOrDefault(run.Outputs.Count) ?? Leaving(run, record, run.Outputs.Count);
             run.Outputs.Add(Untrusted.Try(() => layer.Expand(handed)
                 .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
                 .Select(e => new AppliedEdit(e.Edit, new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path))))

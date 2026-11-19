@@ -70,7 +70,7 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
     }
 
     private static int? VersionOf(XElement element) =>
-        int.TryParse((string?)element.Attribute(VersionAttribute), NumberStyles.None, CultureInfo.InvariantCulture, out var version) && version >= 1 ? version : null;
+        int.TryParse((string?)element.Attribute(VersionAttribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out var version) && version >= 1 ? version : null;
 
     private static int? VersionOnDisk(string path)
     {
@@ -83,6 +83,6 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
         {
             return null;
         }
-        return int.TryParse(reader.GetAttribute(VersionAttribute), NumberStyles.None, CultureInfo.InvariantCulture, out var version) ? version : null;
+        return int.TryParse(reader.GetAttribute(VersionAttribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out var version) ? version : null;
     }
 }

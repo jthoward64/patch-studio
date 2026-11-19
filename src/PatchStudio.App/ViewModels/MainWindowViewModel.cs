@@ -302,7 +302,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
     // every installed rule file the project can take in, as one undo step once the project opens
     private async Task TakeInRulesAsync(ProjectViewModel project)
     {
-        var session = await project.WhenAnyValue(p => p.Session).Where(s => s is not null).FirstAsync();
+        if (await project.Opened.ConfigureAwait(true) is not { } session)
+        {
+            return;
+        }
         var files = await Task.Run(() => session.RuleFiles()).ConfigureAwait(true);
         var taken = files.Where(f => f.Unimportable is null).ToList();
         await project.Act.Execute(await Task.Run(() => session.ImportActions(taken)).ConfigureAwait(true));

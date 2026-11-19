@@ -93,7 +93,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             });
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options, working));
             var queries = new ProjectQueries(_session);
-            _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
+            Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(queries.ReadAsync, queries.SameMeshesAsync, queries.OutfitsAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.RacesAsync, queries.StacksAsync, step => Act.Execute(step).Subscribe(), queries.ChangedByAsync);
             Inspector = new InspectorViewModel(queries.InspectAsync);
             // opening first, then runtime frameworks' work, then a change being applied, then the record list reading its records
@@ -176,6 +176,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    /// <summary>Ends once opening has, with the session; null when it failed, the project closed first or the modlist cannot be read.</summary>
+    public Task<ProjectSession?> Opened { get; } = Task.FromResult<ProjectSession?>(null);
 
     /// <summary>What opening the project is doing and how much of it is done, while it is.</summary>
     public BusyWork? OpenWork => Opening is { } stage ? new BusyWork(OpenStages.Text(stage), OpenStages.Done(stage)) : null;
@@ -368,22 +371,23 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Records?.Dispose();
     }
 
-    private void Opened(Task<ProjectSession> opened)
+    private ProjectSession? EndOpening(Task<ProjectSession> opened)
     {
         if (_disposed)
         {
-            return;
+            return null;
         }
         Opening = null;
         if (opened.IsFaulted)
         {
             ShowProblems([ProblemText.Of(opened.Exception.GetBaseException())]);
-            return;
+            return null;
         }
         Session = opened.Result;
         Records?.Offer(Session.Records.Kinds);
         Records?.OfferFrameworks(Session.Frameworks);
         Refresh(Session.Replay);
+        return Session;
     }
 
     // Execute runs a command whatever its canExecute says

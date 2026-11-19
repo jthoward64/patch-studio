@@ -347,6 +347,29 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task ANewProjectTakingRulesInWhoseModlistFailsToOpenSaysWhyAndLeavesNewProjectReady() => Headless.Run(async () =>
+    {
+        using var game = Import.RuleImportViewModelTests.Game();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        Directory.Delete(game.Tree.Path("MO2/profiles/P"), recursive: true);
+        main.ChooseModlist.RegisterHandler(context =>
+        {
+            context.Input.ImportFromGame = true;
+            context.SetOutput(context.Input.Choices.Single().Modlist);
+        });
+        var ready = false;
+        using var _ = main.NewProject.CanExecute.Subscribe(can => ready = can);
+
+        main.NewProject.Execute().Subscribe();
+        await Ui.Until(() => main.Project is { ProblemSummary: not null }, "the project to fail to open").ConfigureAwait(true);
+
+        await Ui.Until(() => ready, "New Project to be ready again", limit: TimeSpan.FromSeconds(5)).ConfigureAwait(true);
+        main.Project!.Session.ShouldBeNull();
+        main.Project.Project.Actions.ShouldBeEmpty();
+        main.Project.Dispose();
+    });
+
+    [Fact]
     public Task ANewProjectCanLoadPluginsOnlyWhichTheSettingsProjectPageChangesAndTheProjectKeeps() => Headless.Run(async () =>
     {
         using var game = Import.RuleImportViewModelTests.Game();

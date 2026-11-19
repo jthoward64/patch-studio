@@ -4,6 +4,7 @@
 using Avalonia;
 using Microsoft.Extensions.Logging;
 using PatchStudio.Core.Logging;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.Settings;
 using ReactiveUI.Avalonia.Reactive;
@@ -32,6 +33,7 @@ internal static partial class Program
     public static AppBuilder BuildAvaloniaApp() => AppBuilder
         .Configure<App>()
         .UsePlatformDetect()
+        .LogToPatchStudio()
         .UseWaylandWithFallback()
         .With(WaylandOptions())
         .With(X11Options())

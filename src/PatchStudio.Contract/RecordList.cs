@@ -20,4 +20,7 @@ public enum RecordList
 
     /// <summary>The regions a cell is in.</summary>
     Regions,
+
+    /// <summary>The category keywords a Fallout 4 recipe is filed under in the workbench menu.</summary>
+    Categories,
 }

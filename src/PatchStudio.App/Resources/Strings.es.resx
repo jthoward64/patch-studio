@@ -1419,6 +1419,9 @@
   <data name="ListRegions" xml:space="preserve">
     <value>Regiones</value>
   </data>
+  <data name="ListCategories" xml:space="preserve">
+    <value>Categorías</value>
+  </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
     <value>Añadir keyword</value>
   </data>

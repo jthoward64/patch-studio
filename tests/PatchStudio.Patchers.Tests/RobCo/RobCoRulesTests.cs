@@ -500,6 +500,31 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void RecipesAreFoundByTheirWorkbenchOrCategoryKeywordAndCategoryChangesDoNothing()
+    {
+        var chem = _master.Keywords.AddNew("WorkbenchChem");
+        var meds = _master.Keywords.AddNew("RecipeMeds");
+        var cooking = _master.Keywords.AddNew("WorkbenchCooking");
+        var stim = _master.ConstructibleObjects.AddNew("RecipeStim");
+        stim.WorkbenchKeyword.SetTo(chem);
+        var buffout = _master.ConstructibleObjects.AddNew("RecipeBuffout");
+        buffout.Categories = [meds.ToLink()];
+        var stew = _master.ConstructibleObjects.AddNew("RecipeStew");
+        var modlist = new TestModlist(GameRelease.Fallout4, _master);
+        modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableConstructibleObjectPatching=1\n";
+        modlist.Files[$"{Root}/constructibleObject/a.ini"] = string.Join('\n',
+            $"filterByWorkbenchKeywordsOr={Pipe(chem)}:filterByCategoryKeywordsOr={Pipe(meds)}:workbenchKeyword={Pipe(cooking)}",
+            $"filterByCobjs={Pipe(stew)}:categoryKeywordsToAdd={Pipe(meds)}");
+        var layer = BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        IEnumerable<Change> Of(IMajorRecordGetter record) => layer.ExpandDeclared(modlist.Context(record)).Select(e => e.Change);
+
+        Of(stim).ShouldBe([new SetLink(RecordLink.WorkbenchKeyword, cooking.FormKey)]);
+        Of(buffout).ShouldBe([new SetLink(RecordLink.WorkbenchKeyword, cooking.FormKey)]);
+        Of(stew).ShouldBeEmpty();
+        layer.Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ARollOrAFilterLeftUndecidedAppliesToNothingAndSaysSo()
     {
         var human = _master.Races.AddNew("Human");

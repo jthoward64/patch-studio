@@ -1443,6 +1443,9 @@
   <data name="ListRegions" xml:space="preserve">
     <value>リージョン</value>
   </data>
+  <data name="ListCategories" xml:space="preserve">
+    <value>カテゴリー</value>
+  </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
     <value>keywordを追加</value>
   </data>

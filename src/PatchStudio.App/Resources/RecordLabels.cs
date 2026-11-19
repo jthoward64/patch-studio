@@ -93,6 +93,7 @@ internal static class RecordLabels
         RecordList.Perks => Strings.ListPerks,
         RecordList.Packages => Strings.ListPackages,
         RecordList.Regions => Strings.ListRegions,
+        RecordList.Categories => Strings.ListCategories,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 

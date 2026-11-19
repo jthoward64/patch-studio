@@ -1407,6 +1407,9 @@
   <data name="ListRegions" xml:space="preserve">
     <value>Регионы</value>
   </data>
+  <data name="ListCategories" xml:space="preserve">
+    <value>Категории</value>
+  </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
     <value>Добавить keyword</value>
   </data>

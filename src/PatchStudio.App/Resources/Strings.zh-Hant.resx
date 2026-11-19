@@ -1428,6 +1428,9 @@
   <data name="ListRegions" xml:space="preserve">
     <value>區域</value>
   </data>
+  <data name="ListCategories" xml:space="preserve">
+    <value>類別</value>
+  </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
     <value>新增 keyword</value>
   </data>

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 
@@ -24,9 +25,14 @@ internal sealed class ConstructibleObject : RobCoFolder
             ? null
             : line.Scan(
                 RecordTypes,
-                [line.Listed("filterByWorkbenchKeywordsOr") ? line.UnmodelledFilter("filterByWorkbenchKeywordsOr") : null, line.Listed("filterByCategoryKeywordsOr") ? line.UnmodelledFilter("filterByCategoryKeywordsOr") : null],
+                // the workbench keyword is one, or a category keyword is one, of those named (object_cobjs.cpp:71-112)
+                [
+                    line.Listed("filterByWorkbenchKeywordsOr") ? new AnyOf([.. line.Keywords("filterByWorkbenchKeywordsOr").Select(k => (RuleFilter)new LinksTo(RecordLink.WorkbenchKeyword, k))]) : null,
+                    line.Listed("filterByCategoryKeywordsOr") ? new AnyOf([.. line.Keywords("filterByCategoryKeywordsOr").Select(k => (RuleFilter)new InList(RecordList.Categories, k))]) : null,
+                ],
                 !line.Listed(Filter) && !keyed,
                 []);
-        return One(line.NamedOrScan(RecordTypes, Filter, scan), [.. RobCoLinks.Read(line, "workbenchKeyword", RecordLink.WorkbenchKeyword), .. line.UnmodelledActions("categoryKeywordsToRemove", "categoryKeywordsToAdd")]);
+        // categoryKeywordsToAdd and categoryKeywordsToRemove are read but their code is commented out, so they do nothing (object_cobjs.cpp:117-160)
+        return One(line.NamedOrScan(RecordTypes, Filter, scan), [.. RobCoLinks.Read(line, "workbenchKeyword", RecordLink.WorkbenchKeyword)]);
     }
 }

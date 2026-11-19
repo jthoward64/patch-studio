@@ -38,7 +38,7 @@ public static class ProjectFile
             .ToDictionary(f => new EditType((string)f.Attribute("kind")!, (string)f.Attribute("recordType")!), f => (string)f.Attribute("writer")!);
         var keywordIds = (loaded.Root.Element(Name("keywordIds"))?.Elements(Name("keyword")) ?? [])
             .ToDictionary(k => (string)k.Attribute("editorId")!, k => uint.Parse((string)k.Attribute("id")!, NumberStyles.HexNumber, CultureInfo.InvariantCulture), StringComparer.OrdinalIgnoreCase);
-        return Result.Ok(new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats, KeywordIds = keywordIds }, loaded.FromNewerVersion));
+        return Result.Ok(new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats, KeywordIds = keywordIds, PluginsOnly = loaded.Root.Element(Name("pluginsOnly")) is not null }, loaded.FromNewerVersion));
     }
 
     /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: the file on disk was written by a newer version.</exception>
@@ -58,7 +58,8 @@ public static class ProjectFile
                 : new XElement(
                     Name("keywordIds"),
                     project.KeywordIds.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase).Select(k => new XElement(
-                        Name("keyword"), new XAttribute("editorId", k.Key), new XAttribute("id", k.Value.ToString("X6", CultureInfo.InvariantCulture)))))));
+                        Name("keyword"), new XAttribute("editorId", k.Key), new XAttribute("id", k.Value.ToString("X6", CultureInfo.InvariantCulture))))),
+            project.PluginsOnly ? new XElement(Name("pluginsOnly")) : null));
 
     // version 1 stored only the modlist
     private static XElement AddActions(XElement root)

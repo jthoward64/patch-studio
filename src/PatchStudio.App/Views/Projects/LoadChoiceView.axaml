@@ -1,0 +1,16 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PatchStudio.ViewModels.Projects"
+             xmlns:res="using:PatchStudio.Resources"
+             x:Class="PatchStudio.Views.Projects.LoadChoiceView"
+             x:DataType="vm:LoadChoiceViewModel">
+  <StackPanel Spacing="2">
+    <TextBlock Text="{x:Static res:Strings.ProjectLoad}" Opacity="0.7" />
+    <RadioButton GroupName="Load" Content="{x:Static res:Strings.ProjectLoadConfigs}" IsChecked="{Binding LoadConfigs}" />
+    <RadioButton GroupName="Load" Content="{x:Static res:Strings.ProjectLoadPluginsOnly}" IsChecked="{Binding PluginsOnly}" />
+  </StackPanel>
+</UserControl>

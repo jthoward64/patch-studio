@@ -56,7 +56,7 @@ public sealed class ProjectFileTests
             [new EditType(EditType.Name, "Weapon")] = "kid",
         };
 
-        ProjectFile.Save(path, new Project(id, actions) { Formats = formats });
+        ProjectFile.Save(path, new Project(id, actions) { Formats = formats, PluginsOnly = true });
         var loaded = ProjectFile.Load(path).Unwrap();
 
         loaded.ReadOnly.ShouldBeFalse();
@@ -65,6 +65,8 @@ public sealed class ProjectFileTests
         loaded.Project.Formats.ShouldBe(formats, ignoreOrder: true);
         loaded.Project.SameAs(loaded.Project with { Formats = new Dictionary<EditType, string>(formats) }).ShouldBeTrue();
         loaded.Project.SameAs(loaded.Project with { Formats = new Dictionary<EditType, string>() }).ShouldBeFalse();
+        loaded.Project.PluginsOnly.ShouldBeTrue();
+        loaded.Project.SameAs(loaded.Project with { PluginsOnly = false }).ShouldBeFalse();
     }
 
     [Fact]

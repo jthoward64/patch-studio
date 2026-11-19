@@ -121,7 +121,7 @@ public sealed class ProjectSessionTests
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
         session.Do([new AddRule(new Edit(hood.FormKey, new RemoveKeyword(keyword)))]);
 
-        session.UseBaseline = false;
+        session.PluginsOnly = true;
 
         session.RuntimeConflicts(ExportFormat.Plugin, "Out").ShouldBe([new RuntimeConflict(hood.FormKey, "Hood", new KeywordAspect(keyword), new RuntimeOrigin("Fake.dll", new RuleSource("Fake.dll", 1), null))]);
     }
@@ -143,7 +143,7 @@ public sealed class ProjectSessionTests
         ];
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer], previews: previews));
         session.Do([new AddRule(new Edit(hood.FormKey, new SetName("Cowl")))]);
-        session.UseBaseline = false;
+        session.PluginsOnly = true;
 
         var shown = session.Previews(hood.FormKey);
 
@@ -192,7 +192,7 @@ public sealed class ProjectSessionTests
 
         slots[cuirass.FormKey]!.Order().ShouldBe([32, 52]);
         slots[hood.FormKey]!.Order().ShouldBe([30]);
-        session.UseBaseline = false;
+        session.PluginsOnly = true;
         session.SlotsListed(armor)[hood.FormKey]!.Order().ShouldBe([30, 31]);
         armor.Slotted.ShouldBeTrue();
         session.Records.Kind("Weapon").Slotted.ShouldBeFalse();

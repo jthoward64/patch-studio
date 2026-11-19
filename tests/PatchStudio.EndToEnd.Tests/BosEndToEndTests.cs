@@ -41,7 +41,7 @@ public sealed class BosEndToEndTests
             new RecordRule(null, null, null, [new MatchedChange(new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true))]),
             new RecordRule("Base Object Swapper (BOS)", "Rules", new RuleSource("A_SWAP.ini", 2), [new MatchedChange(new SetLink(RecordLink.BaseObject, bench.FormKey))]),
         ], new RecordRuleComparer());
-        session.UseBaseline = false;
+        session.PluginsOnly = true;
         session.Rules(context).ShouldHaveSingleItem().Framework.ShouldBeNull();
     }
 

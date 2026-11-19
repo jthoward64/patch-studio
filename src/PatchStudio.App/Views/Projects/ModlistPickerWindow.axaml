@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-only
                      xmlns:vm="using:PatchStudio.ViewModels.Projects"
                      xmlns:mv="using:PatchStudio.Views.Modlists"
                      xmlns:res="using:PatchStudio.Resources"
+                     xmlns:pv="using:PatchStudio.Views.Projects"
                      x:Class="PatchStudio.Views.Projects.ModlistPickerWindow"
                      x:TypeArguments="vm:ModlistPickerViewModel"
                      x:DataType="vm:ModlistPickerViewModel"
@@ -17,10 +18,11 @@ SPDX-License-Identifier: GPL-3.0-only
   <DockPanel Margin="{StaticResource DialogPadding}">
     <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
       <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="{StaticResource SectionMargin}">
-        <TextBlock Text="{x:Static res:Strings.NewProjectRules}" Opacity="0.7" />
-        <RadioButton GroupName="Rules" Content="{x:Static res:Strings.NewProjectKeepRules}" IsChecked="{Binding KeepRules}" />
-        <RadioButton GroupName="Rules" Content="{x:Static res:Strings.NewProjectTakeInRules}" IsChecked="{Binding TakeInRules}" />
+        <TextBlock Text="{x:Static res:Strings.NewProjectStart}" Opacity="0.7" />
+        <RadioButton GroupName="Start" Content="{x:Static res:Strings.NewProjectFromScratch}" IsChecked="{Binding FromScratch}" />
+        <RadioButton GroupName="Start" Content="{x:Static res:Strings.NewProjectImport}" IsChecked="{Binding ImportFromGame}" />
       </StackPanel>
+      <pv:LoadChoiceView DockPanel.Dock="Top" DataContext="{Binding Load}" Margin="{StaticResource SectionMargin}" />
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{StaticResource DialogButtonSpacing}">
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.Choose}" Command="{Binding Choose}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
         <Button Content="{x:Static res:Strings.ModlistsCancel}" Command="{Binding Cancel}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />

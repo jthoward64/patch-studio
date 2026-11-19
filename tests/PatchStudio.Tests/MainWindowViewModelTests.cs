@@ -325,7 +325,7 @@ public sealed class MainWindowViewModelTests
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
         main.ChooseModlist.RegisterHandler(context =>
         {
-            context.Input.TakeInRules = true;
+            context.Input.ImportFromGame = true;
             context.SetOutput(context.Input.Choices.Single().Modlist);
         });
 
@@ -338,6 +338,49 @@ public sealed class MainWindowViewModelTests
         main.Project.Session!.RuleFiles().ShouldHaveSingleItem().Path.ShouldEndWith("Chance_KID.ini");
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
         main.Project.Project.Actions.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task ANewProjectCanLoadPluginsOnlyWhichTheSettingsProjectPageChangesAndTheProjectKeeps() => Headless.Run(async () =>
+    {
+        using var game = Import.RuleImportViewModelTests.Game();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context =>
+        {
+            context.Input.FromScratch.ShouldBeTrue();
+            context.Input.Load.LoadConfigs.ShouldBeTrue();
+            context.Input.Load.PluginsOnly = true;
+            context.SetOutput(context.Input.Choices.Single().Modlist);
+        });
+        IReadOnlyList<Type> pages = [];
+        main.ShowSettings.RegisterHandler(context =>
+        {
+            pages = [.. context.Input.Pages.Select(p => p.GetType())];
+            var page = context.Input.Pages.OfType<ProjectSettingsViewModel>().Single();
+            page.Load.PluginsOnly.ShouldBeTrue();
+            page.Load.LoadConfigs = true;
+            page.IsDirty.ShouldBeTrue();
+            context.Input.Ok.Execute().Subscribe();
+            context.SetOutput(Unit.Default);
+        });
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        var project = main.Project!;
+
+        project.Project.Actions.ShouldBeEmpty();
+        (project.PluginsOnly, project.Project.PluginsOnly).ShouldBe((true, true));
+        project.Session!.InstalledRules().ShouldNotBeEmpty();
+        var context = project.Session.Contexts(project.Session.Records.Kind("Armor"), project.Session.Records.Catalog(project.Session.Records.Kind("Armor")).Records).Single();
+        project.Session.Rules(context).ShouldBeEmpty();
+        project.MarkSaved();
+
+        await main.OpenSettings.Execute().ToTask().ConfigureAwait(true);
+
+        pages.ShouldContain(typeof(ProjectSettingsViewModel));
+        (project.PluginsOnly, project.Project.PluginsOnly, project.IsDirty).ShouldBe((false, false, true));
+        project.Session.Rules(context).ShouldNotBeEmpty();
+        project.Dispose();
     });
 
     private static UserData Data(SkyrimMo2 game, Modlist modlist)

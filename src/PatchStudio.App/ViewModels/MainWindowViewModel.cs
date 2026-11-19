@@ -221,7 +221,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         using var modlists = new ModlistsViewModel(_data.Modlists, library.Stored, library.Discovered);
-        using var settings = new SettingsViewModel([new GeneralViewModel(_gui), modlists, new PatchersViewModel(_loaded, _settings, Project?.Session?.Patchers.Closed.ToDictionary(c => c.Patcher.Id, c => c.Reason))]);
+        using var settings = new SettingsViewModel([new GeneralViewModel(_gui), .. Project is { Session: not null } open ? [new ProjectSettingsViewModel(open)] : Array.Empty<ISettingsPage>(), modlists, new PatchersViewModel(_loaded, _settings, Project?.Session?.Patchers.Closed.ToDictionary(c => c.Patcher.Id, c => c.Reason))]);
         await ShowSettings.Handle(settings).ConfigureAwait(true);
     }
 
@@ -235,8 +235,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var picker = new ModlistPickerViewModel(library, _data.Modlists);
         if (await ChooseModlist.Handle(picker).ConfigureAwait(true) is { } modlist)
         {
-            var project = Project = ProjectFor(null, new Project(modlist.Id, []), readOnly: false, library);
-            if (picker.TakeInRules)
+            var project = Project = ProjectFor(null, new Project(modlist.Id, []) { PluginsOnly = picker.Load.PluginsOnly }, readOnly: false, library);
+            if (picker.ImportFromGame)
             {
                 await TakeInRulesAsync(project).ConfigureAwait(true);
             }

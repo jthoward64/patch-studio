@@ -108,6 +108,7 @@ public sealed class ProjectSession
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
         _history = new ActionHistory(project.Actions);
         _formats = [with(project.Formats)];
+        PluginsOnly = project.PluginsOnly;
         _keywordIds = new Dictionary<string, uint>(project.KeywordIds, StringComparer.OrdinalIgnoreCase);
         progress?.Report(OpenStage.Replaying);
         Replay = Refresh();
@@ -130,15 +131,25 @@ public sealed class ProjectSession
     /// <summary>The built-in plugin writer, then those the patchers contribute.</summary>
     public IReadOnlyList<IWriter> Writers { get; }
 
-    /// <summary>Whether runtime frameworks' rules count as part of the records, as the game will have them.</summary>
-    public bool UseBaseline { get; set; } = true;
+    /// <summary>Whether the editor reads only plugins, so runtime frameworks' rules are no part of the records; saved with the project.</summary>
+    public bool PluginsOnly
+    {
+        get;
+        set
+        {
+            lock (_lock)
+            {
+                field = value;
+            }
+        }
+    }
 
     /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
     public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems =>
         [.. _runtime.Layers.Select(l => (l.Info.Name, l.Problems)).Where(p => p.Problems.Count > 0)];
 
-    /// <summary>What runtime frameworks do to the record; nothing when <see cref="UseBaseline"/> is off.</summary>
-    public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => UseBaseline ? RuntimeEffects(record) : [];
+    /// <summary>What runtime frameworks do to the record; nothing with <see cref="PluginsOnly"/>.</summary>
+    public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => PluginsOnly ? [] : RuntimeEffects(record);
 
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
     public IReadOnlyList<RecordRule> InstalledRules() =>
@@ -229,13 +240,13 @@ public sealed class ProjectSession
         }
     }
 
-    /// <summary>The rules touching the record: the project's own, then those runtime frameworks match unless <see cref="UseBaseline"/> is off.</summary>
+    /// <summary>The rules touching the record: the project's own, then those runtime frameworks match unless <see cref="PluginsOnly"/>.</summary>
     /// <remarks>A change a later rule's change to the same part overrides names that rule; frameworks apply after the project's own.</remarks>
     public IReadOnlyList<RecordRule> Rules(IRecordContext record) => RuleOverrides.Mark<RecordRule>(
         [
             .. Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
                 .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))], Own: r)),
-            .. UseBaseline ? _runtime.Matches(record) : [],
+            .. PluginsOnly ? [] : _runtime.Matches(record),
         ],
         r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });
 
@@ -266,7 +277,7 @@ public sealed class ProjectSession
         {
             lock (_lock)
             {
-                return new Project(_modlistId, [.. _history.Actions]) { Formats = new Dictionary<EditType, string>(_formats), KeywordIds = new Dictionary<string, uint>(_keywordIds, StringComparer.OrdinalIgnoreCase) };
+                return new Project(_modlistId, [.. _history.Actions]) { Formats = new Dictionary<EditType, string>(_formats), KeywordIds = new Dictionary<string, uint>(_keywordIds, StringComparer.OrdinalIgnoreCase), PluginsOnly = PluginsOnly };
             }
         }
     }
@@ -352,7 +363,7 @@ public sealed class ProjectSession
     /// <returns>Only records whose name or slots something could change; for a type without slots, those an Edit or a runtime framework renames.</returns>
     public IReadOnlyList<IRecordContext> Listed(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
-        var layers = UseBaseline ? ListedLayers(kind.Slotted) : 0;
+        var layers = PluginsOnly ? 0 : ListedLayers(kind.Slotted);
         var edited = Replay.Edits.Select(e => e.Edit.Target).ToHashSet();
         List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || layers > 0 || edited.Contains(r.FormKey))];
         return wanted.Count == 0 ? [] : TraitStates.Effective(Replay, Contexts(kind, wanted), Modlist, r => RuntimeEffects(r, layers));

@@ -59,23 +59,26 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether the new project takes the installed frameworks' rule files in rather than leaving them to run as installed.</summary>
-    public bool TakeInRules
+    /// <summary>Whether the new project starts by taking in every installed patcher config it can, rather than from scratch.</summary>
+    public bool ImportFromGame
     {
         get;
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(KeepRules));
+            this.RaisePropertyChanged(nameof(FromScratch));
         }
     }
 
-    /// <summary>The other choice of <see cref="TakeInRules"/>, for its own radio button.</summary>
-    public bool KeepRules
+    /// <summary>The other choice of <see cref="ImportFromGame"/>, for its own radio button.</summary>
+    public bool FromScratch
     {
-        get => !TakeInRules;
-        set => TakeInRules = !value;
+        get => !ImportFromGame;
+        set => ImportFromGame = !value;
     }
+
+    /// <summary>What the new project's editor reads.</summary>
+    public LoadChoiceViewModel Load { get; } = new(pluginsOnly: false);
 
     /// <summary>The chosen modlist, so the dialog can close with it.</summary>
     public ReactiveCommand<Unit, Modlist?> Choose { get; }

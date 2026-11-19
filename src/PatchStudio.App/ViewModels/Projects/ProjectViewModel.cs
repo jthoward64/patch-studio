@@ -205,15 +205,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether runtime frameworks' installed rules count as part of the records.</summary>
-    public bool UseBaseline
+    /// <summary>Whether the editor reads only plugins, leaving installed framework configs unread; saved with the project.</summary>
+    public bool PluginsOnly
     {
-        get => Session?.UseBaseline ?? true;
+        get => Session?.PluginsOnly ?? false;
         set
         {
-            if (Session is { } session && session.UseBaseline != value)
+            if (Session is { } session && session.PluginsOnly != value)
             {
-                session.UseBaseline = value;
+                session.PluginsOnly = value;
+                IsDirty = !session.Project.SameAs(_saved);
                 this.RaisePropertyChanged();
                 _changed.OnNext(Unit.Default);
             }

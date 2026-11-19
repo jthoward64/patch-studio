@@ -130,7 +130,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         _rows = [.. selection.Traits.Select(Row)];
         var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
         var layouts = new List<TraitLayoutViewModel>();
-        foreach (var (patcher, layout) in selection.Layouts.OrderBy(l => l.Patcher.Id == "vanilla" ? 0 : 1).ThenBy(l => l.Patcher.Name, StringComparer.CurrentCulture))
+        foreach (var (patcher, layout) in selection.Layouts.ByPatcher(l => l.Patcher))
         {
             if (!_layouts.TryGetValue(patcher.Id, out var cache))
             {
@@ -198,8 +198,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         var search = Search.Trim();
         Searching = search.Length > 0;
         var groups = _rows.Where(r => Searching && r.Matches(search))
-            .OrderBy(r => r.State.Trait.Patcher.Id == "vanilla" ? 0 : 1)
-            .ThenBy(r => r.State.Trait.Patcher.Name, StringComparer.CurrentCulture)
+            .ByPatcher(r => r.State.Trait.Patcher)
             .GroupBy(r => Title(r.State.Trait))
             .Select(g =>
             {

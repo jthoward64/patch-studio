@@ -38,6 +38,8 @@ internal static class RecordLabels
         RecordField.RotationZ => Strings.EditRotationZ,
         RecordField.Scale => Strings.EditScale,
         RecordField.Height => Strings.EditHeight,
+        RecordField.ChanceNone => Strings.EditChanceNone,
+        RecordField.MaxCount => Strings.EditMaxCount,
         RecordField.BaseCost => Strings.EditBaseCost,
         RecordField.ChargeTime => Strings.EditChargeTime,
         RecordField.EnchantmentAmount => Strings.EditEnchantmentAmount,
@@ -70,6 +72,7 @@ internal static class RecordLabels
         RecordLink.Skin => Strings.EditSkin,
         RecordLink.Template => Strings.EditTemplate,
         RecordLink.ParentWorldspace => Strings.EditParentWorldspace,
+        RecordLink.ChanceGlobal => Strings.EditChanceGlobal,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 
@@ -87,6 +90,10 @@ internal static class RecordLabels
         RecordFlagKind.DistantLodOnly => Strings.FlagDistantLodOnly,
         RecordFlagKind.PlayerFollowersCannotTravelHere => Strings.FlagPlayerFollowersCannotTravelHere,
         RecordFlagKind.InitiallyDisabled => Strings.FlagInitiallyDisabled,
+        RecordFlagKind.CalculateFromAllLevels => Strings.FlagCalculateFromAllLevels,
+        RecordFlagKind.CalculateForEachItem => Strings.FlagCalculateForEachItem,
+        RecordFlagKind.UseAll => Strings.FlagUseAll,
+        RecordFlagKind.SpecialLoot => Strings.FlagSpecialLoot,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 

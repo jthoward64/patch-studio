@@ -41,6 +41,18 @@ public enum RecordFlagKind
 
     /// <summary>A placed reference starts disabled.</summary>
     InitiallyDisabled,
+
+    /// <summary>A leveled list picks from every entry up to the player's level, not only the highest.</summary>
+    CalculateFromAllLevels,
+
+    /// <summary>A leveled list picks again for each item of an entry's count.</summary>
+    CalculateForEachItem,
+
+    /// <summary>A leveled list gives every entry it can.</summary>
+    UseAll,
+
+    /// <summary>A Skyrim leveled list is special loot.</summary>
+    SpecialLoot,
 }
 
 /// <summary>Turns a flag on or off.</summary>

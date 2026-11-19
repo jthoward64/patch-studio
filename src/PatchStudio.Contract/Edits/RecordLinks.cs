@@ -27,7 +27,7 @@ public static class RecordLinks
         RecordLink.DefaultOutfit or RecordLink.SleepOutfit => "Outfit",
         RecordLink.VoiceType => "VoiceType",
         RecordLink.Skin => "Armor",
-        RecordLink.Template => null,
+        RecordLink.Template or RecordLink.ChanceGlobal => null,
         RecordLink.ParentWorldspace => "Worldspace",
         _ => throw new ArgumentOutOfRangeException(nameof(link), link, null),
     };

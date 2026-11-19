@@ -35,6 +35,83 @@ public sealed class SkyPatcherLeveledListTests
         Changes(modlist, list).ShouldBe([edits[0].Change]);
     }
 
+    [Fact]
+    public void EachFlagSwitchSetsTheWholeFlagByteAndTheLastOnWins()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var loot = master.LeveledItems.AddNew("Loot");
+        loot.Flags = LeveledItem.Flag.SpecialLoot | LeveledItem.Flag.UseAll;
+        var gems = master.LeveledItems.AddNew("Gems");
+        var bandits = master.LeveledNpcs.AddNew("Bandits");
+        var cleared = master.LeveledItems.AddNew("Cleared");
+        cleared.Flags = LeveledItem.Flag.CalculateForEachItemInCount;
+        var modlist = Modlist(master);
+        modlist.Files[$"{Folder}/a.ini"] = string.Join('\n',
+            $"filterByLLs={Pipe(loot.FormKey)}:calcForLevel= True ",
+            $"filterByLLs={Pipe(gems.FormKey)}:calcUseAll=yes:calcEachItem=on:calcForLevel=off",
+            $"filterByLLNPCs={Pipe(bandits.FormKey)}:calcLevelAndEachItem=1:calcUseAll=NO",
+            $"filterByLLs={Pipe(cleared.FormKey)}:calcForLevel=true:clearFlags=x");
+
+        Changes(modlist, loot).ShouldBe([On(RecordFlagKind.CalculateFromAllLevels), Off(RecordFlagKind.UseAll), Off(RecordFlagKind.SpecialLoot)], ignoreOrder: true);
+        Changes(modlist, gems).ShouldBe([On(RecordFlagKind.UseAll)]);
+        Changes(modlist, bandits).ShouldBe([On(RecordFlagKind.CalculateFromAllLevels), On(RecordFlagKind.CalculateForEachItem)], ignoreOrder: true);
+        Changes(modlist, cleared).ShouldBe([Off(RecordFlagKind.CalculateForEachItem)]);
+    }
+
+    [Fact]
+    public void ChanceOfNoneIsReadAsStoulAndHeldTo100AndChanceGlobalTakesAGlobalOrNull()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var global = new GlobalShort(master) { EditorID = "LootChance" };
+        master.Globals.Add(global);
+        var keyword = master.Keywords.AddNew("NotAGlobal");
+        var lists = Enumerable.Range(0, 7).Select(i => master.LeveledItems.AddNew($"L{i}")).ToList();
+        lists[6].Global.SetTo(global);
+        var modlist = Modlist(master);
+        modlist.Files[$"{Folder}/a.ini"] = string.Join('\n',
+            $"filterByLLs={Pipe(lists[0].FormKey)}:chanceNone= 35x",
+            $"filterByLLs={Pipe(lists[1].FormKey)}:chanceNone=250",
+            $"filterByLLs={Pipe(lists[2].FormKey)}:chanceNone=-5",
+            $"filterByLLs={Pipe(lists[3].FormKey)}:chanceNone=70000",
+            $"filterByLLs={Pipe(lists[4].FormKey)}:chanceNone=none:chanceGlobal=LootChance",
+            $"filterByLLs={Pipe(lists[5].FormKey)}:chanceGlobal={Pipe(keyword.FormKey)}",
+            $"filterByLLs={Pipe(lists[6].FormKey)}:chanceGlobal=NULL");
+
+        Changes(modlist, lists[0]).ShouldBe([new SetField(RecordField.ChanceNone, 35)]);
+        Changes(modlist, lists[1]).ShouldBe([new SetField(RecordField.ChanceNone, 100)]);
+        Changes(modlist, lists[2]).ShouldBeEmpty();
+        Changes(modlist, lists[3]).ShouldBeEmpty();
+        Changes(modlist, lists[4]).ShouldBe([new SetLink(RecordLink.ChanceGlobal, global.FormKey)]);
+        Changes(modlist, lists[5]).ShouldBeEmpty();
+        Changes(modlist, lists[6]).ShouldBe([new SetLink(RecordLink.ChanceGlobal, null)]);
+    }
+
+    [Fact]
+    public void WritesAChanceOfNoneAndGlobalAsSkyPatcherReadsThemBack()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var global = new GlobalFloat(master) { EditorID = "LootChance" };
+        master.Globals.Add(global);
+        var list = master.LeveledItems.AddNew("Loot");
+        var modlist = Modlist(master);
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var records = new Dictionary<FormKey, IRecordContext> { [list.FormKey] = modlist.Context(list) };
+        Change[] changes = [new SetField(RecordField.ChanceNone, 40), new SetLink(RecordLink.ChanceGlobal, global.FormKey)];
+        Edit[] edits = [.. changes.Select(c => new Edit(list.FormKey, c))];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Loot", "Loot", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = $"{Folder}/Loot/Skyrim.esm.ini";
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        Changes(modlist, list).ShouldBe(changes, ignoreOrder: true);
+    }
+
+    private static SetRecordFlag On(RecordFlagKind flag) => new(flag, true);
+
+    private static SetRecordFlag Off(RecordFlagKind flag) => new(flag, false);
+
     private static TestModlist Modlist(SkyrimMod master)
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);

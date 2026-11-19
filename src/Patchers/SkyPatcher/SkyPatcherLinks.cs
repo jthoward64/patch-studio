@@ -16,7 +16,8 @@ internal static class SkyPatcherLinks
     /// <param name="key">The key setting the field.</param>
     /// <param name="link">The field.</param>
     /// <param name="empties">Whether <c>null</c> is known to empty the field; when not, such a line is carried as written.</param>
-    public static IEnumerable<Change> Read(SkyPatcherLineReader line, string key, RecordLink link, bool empties = true)
+    /// <param name="accepts">The record types the field takes, when not the one <see cref="RecordLinks.Takes"/> names.</param>
+    public static IEnumerable<Change> Read(SkyPatcherLineReader line, string key, RecordLink link, bool empties = true, IReadOnlyList<string>? accepts = null)
     {
         if (line.Text.Value(key) is not { } value)
         {
@@ -30,7 +31,9 @@ internal static class SkyPatcherLinks
         {
             return [];
         }
-        return (RecordLinks.Takes(link) is { } type ? line.Modlist.IsRecordType(form, type) : null) switch
+        var types = accepts ?? (RecordLinks.Takes(link) is { } type ? [type] : []);
+        var known = types.Select(t => line.Modlist.IsRecordType(form, t)).ToList();
+        return (known.Contains(true) ? true : known.Count > 0 && known.All(k => k == false) ? false : (bool?)null) switch
         {
             true => [new SetLink(link, form)],
             false => [],

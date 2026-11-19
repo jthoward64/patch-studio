@@ -537,6 +537,18 @@
   <data name="FlagInitiallyDisabled" xml:space="preserve">
     <value>Empieza desactivado</value>
   </data>
+  <data name="FlagCalculateFromAllLevels" xml:space="preserve">
+    <value>Calcular con todos los niveles hasta el del jugador</value>
+  </data>
+  <data name="FlagCalculateForEachItem" xml:space="preserve">
+    <value>Calcular para cada objeto de la cantidad</value>
+  </data>
+  <data name="FlagUseAll" xml:space="preserve">
+    <value>Usar todos</value>
+  </data>
+  <data name="FlagSpecialLoot" xml:space="preserve">
+    <value>Botín especial</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>Multiplicador de probabilidad crítica</value>
   </data>
@@ -1415,6 +1427,15 @@
   </data>
   <data name="EditParentWorldspace" xml:space="preserve">
     <value>Espacio de mundo padre</value>
+  </data>
+  <data name="EditChanceNone" xml:space="preserve">
+    <value>Probabilidad de nada</value>
+  </data>
+  <data name="EditChanceGlobal" xml:space="preserve">
+    <value>Global de probabilidad de nada</value>
+  </data>
+  <data name="EditMaxCount" xml:space="preserve">
+    <value>Cantidad máxima</value>
   </data>
   <data name="ListFactions" xml:space="preserve">
     <value>Facciones</value>

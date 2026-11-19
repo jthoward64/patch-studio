@@ -564,6 +564,18 @@
   <data name="FlagInitiallyDisabled" xml:space="preserve">
     <value>Starts disabled</value>
   </data>
+  <data name="FlagCalculateFromAllLevels" xml:space="preserve">
+    <value>Calculate from all levels up to the player's</value>
+  </data>
+  <data name="FlagCalculateForEachItem" xml:space="preserve">
+    <value>Calculate for each item in count</value>
+  </data>
+  <data name="FlagUseAll" xml:space="preserve">
+    <value>Use all</value>
+  </data>
+  <data name="FlagSpecialLoot" xml:space="preserve">
+    <value>Special loot</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>Critical chance multiplier</value>
   </data>
@@ -1475,6 +1487,15 @@
   </data>
   <data name="EditParentWorldspace" xml:space="preserve">
     <value>Parent worldspace</value>
+  </data>
+  <data name="EditChanceNone" xml:space="preserve">
+    <value>Chance of none</value>
+  </data>
+  <data name="EditChanceGlobal" xml:space="preserve">
+    <value>Chance of none global</value>
+  </data>
+  <data name="EditMaxCount" xml:space="preserve">
+    <value>Max count</value>
   </data>
   <data name="ListFactions" xml:space="preserve">
     <value>Factions</value>

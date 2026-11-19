@@ -109,6 +109,10 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
     /// <summary>A value filter this reproduction does not decide, kept as written; null when absent.</summary>
     public RuleFilter? ValueFilter(string key) => text.Value(key) is { } value ? new FrameworkFilter(SkyPatcherFramework.Id, key, value) : null;
 
+    /// <summary>Whether a value key is on: present and not <c>none</c>, <c>false</c>, <c>no</c>, <c>0</c> or <c>off</c> in any case (utility.cpp:282-286).</summary>
+    public bool Switch(string key) =>
+        text.Value(key) is { } value && AsciiText.Lower(value) is not ("none" or "false" or "no" or "0" or "off");
+
     /// <summary>Adds the keywords of a list key.</summary>
     public IEnumerable<Change> AddKeywords(string key = "keywordsToAdd") => Keywords(key).Select(k => new AddKeyword(new KeywordForm(k)));
 

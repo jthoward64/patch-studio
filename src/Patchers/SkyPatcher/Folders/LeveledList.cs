@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.RegularExpressions;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
 
@@ -40,13 +41,24 @@ internal sealed class LeveledList : SkyPatcherFolder
         return One(filter,
         [
             .. line.ListActions("formsToReplace", "removeFromLLs", "removeObjectsByKeyword"),
-            .. line.ValueActions("clear", "calcForLevel", "calcEachItem", "calcLevelAndEachItem", "calcUseAll", "clearFlags"),
+            .. line.ValueActions("clear"),
+            .. FlagSwitches.Where(s => line.Switch(s.Key)).SelectMany(s => LeveledListFlagBits.Set(s.Bits, LeveledListFlagBits.Skyrim)),
             .. Distributions.Leveled(line, "addToLLs"),
             .. line.ListActions("addOnceToLLs"),
-            .. line.ValueActions("chanceGlobal", "chanceNone"),
+            .. SkyPatcherLinks.Read(line, "chanceGlobal", RecordLink.ChanceGlobal, accepts: Globals),
+            .. ChanceNone(line),
             .. line.ListActions("objectMultCount"),
         ]);
     }
+
+    // each switch sets the whole flag byte (leveledlist.cpp:462-487)
+    private static readonly (string Key, int Bits)[] FlagSwitches = [("calcForLevel", 1), ("calcEachItem", 2), ("calcLevelAndEachItem", 3), ("calcUseAll", 4), ("clearFlags", 0)];
+
+    public static IReadOnlyList<string> Globals { get; } = ["GlobalShort", "GlobalInt", "GlobalFloat"];
+
+    // std::stoul held to 16 bits, then to 100 (leveledlist.cpp:303-315, 559-569)
+    private static IEnumerable<Change> ChanceNone(SkyPatcherLineReader line) =>
+        line.Number("chanceNone", t => CNumbers.Stoul(t)) is { } chance and <= ushort.MaxValue ? [new SetField(RecordField.ChanceNone, Math.Min(chance, 100))] : [];
 
     // noFilterLL=... anywhere in the line, any case; on for true or yes (leveledlist.cpp:50-88)
     private static bool On(SkyPatcherLineReader line, string key) =>

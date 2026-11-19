@@ -37,7 +37,9 @@ internal sealed class LeveledList : RobCoFolder
         [
             .. One(lists,
             [
-                .. line.UnmodelledActions("removeFromLLs", "removeObjectsByKeyword", "addTemplateKeywords", "clear", "calcForLevel", "calcEachItem", "calcLevelAndEachItem", "calcUseAll"),
+                .. line.UnmodelledActions("removeFromLLs", "removeObjectsByKeyword", "addTemplateKeywords", "clear"),
+                .. FlagSwitches.Where(s => text.Squeezed(s.Key) is "yes" or "true").SelectMany(s => LeveledListFlagBits.Set(s.Bits, LeveledListFlagBits.Fallout4)),
+                .. UseAll(text.Squeezed("calcUseAll")),
                 .. Entries(line, "addToLLs", 4).SelectMany(e => ListEntry(line, e)),
             ]),
             .. One(containers,
@@ -47,6 +49,15 @@ internal sealed class LeveledList : RobCoFolder
             ]),
         ];
     }
+
+    // each switch sets the whole flag byte (object_leveledLists.cpp:930-964)
+    private static readonly (string Key, int Bits)[] FlagSwitches = [("calcForLevel", 1), ("calcEachItem", 2), ("calcLevelAndEachItem", 3)];
+
+    // a strict integer from 0 to 127 sets use all and the max count (object_leveledLists.cpp:957-964)
+    private static IEnumerable<Change> UseAll(string? value) =>
+        value is not null && CNumbers.Stoi(value) is { Value: { } count and >= 0 and <= sbyte.MaxValue, Whole: true }
+            ? [.. LeveledListFlagBits.Set(4, LeveledListFlagBits.Fallout4), new SetField(RecordField.MaxCount, count)]
+            : [];
 
     // extractToArr2D: the value cut after its first '=', split on ',' then '~', parts trimmed of spaces (utility.cpp:1100-1145)
     private static IEnumerable<string[]> Entries(RobCoLineReader line, string key, int parts)

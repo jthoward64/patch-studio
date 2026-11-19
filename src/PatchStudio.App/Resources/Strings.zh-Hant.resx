@@ -540,6 +540,18 @@
   <data name="FlagInitiallyDisabled" xml:space="preserve">
     <value>初始為停用</value>
   </data>
+  <data name="FlagCalculateFromAllLevels" xml:space="preserve">
+    <value>從不高於玩家等級的所有等級計算</value>
+  </data>
+  <data name="FlagCalculateForEachItem" xml:space="preserve">
+    <value>按數量逐個計算</value>
+  </data>
+  <data name="FlagUseAll" xml:space="preserve">
+    <value>全部使用</value>
+  </data>
+  <data name="FlagSpecialLoot" xml:space="preserve">
+    <value>特殊戰利品</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>暴擊機率倍率</value>
   </data>
@@ -1424,6 +1436,15 @@
   </data>
   <data name="EditParentWorldspace" xml:space="preserve">
     <value>上層 worldspace</value>
+  </data>
+  <data name="EditChanceNone" xml:space="preserve">
+    <value>空結果機率</value>
+  </data>
+  <data name="EditChanceGlobal" xml:space="preserve">
+    <value>空結果機率全域變數</value>
+  </data>
+  <data name="EditMaxCount" xml:space="preserve">
+    <value>最大數量</value>
   </data>
   <data name="ListFactions" xml:space="preserve">
     <value>陣營</value>

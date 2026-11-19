@@ -89,6 +89,12 @@ public enum RecordField
 
     /// <summary>An enchantment's charge amount.</summary>
     EnchantmentAmount,
+
+    /// <summary>The chance in percent that a leveled list gives nothing.</summary>
+    ChanceNone,
+
+    /// <summary>A Fallout 4 leveled list's max count.</summary>
+    MaxCount,
 }
 
 /// <summary>Sets a numeric field.</summary>

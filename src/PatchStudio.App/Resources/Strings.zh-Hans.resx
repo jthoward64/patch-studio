@@ -534,6 +534,18 @@
   <data name="FlagInitiallyDisabled" xml:space="preserve">
     <value>初始禁用</value>
   </data>
+  <data name="FlagCalculateFromAllLevels" xml:space="preserve">
+    <value>从不高于玩家等级的所有等级计算</value>
+  </data>
+  <data name="FlagCalculateForEachItem" xml:space="preserve">
+    <value>按数量逐个计算</value>
+  </data>
+  <data name="FlagUseAll" xml:space="preserve">
+    <value>全部使用</value>
+  </data>
+  <data name="FlagSpecialLoot" xml:space="preserve">
+    <value>特殊战利品</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>暴击几率倍数</value>
   </data>
@@ -1403,6 +1415,15 @@
   </data>
   <data name="EditParentWorldspace" xml:space="preserve">
     <value>上级世界空间</value>
+  </data>
+  <data name="EditChanceNone" xml:space="preserve">
+    <value>空结果几率</value>
+  </data>
+  <data name="EditChanceGlobal" xml:space="preserve">
+    <value>空结果几率全局变量</value>
+  </data>
+  <data name="EditMaxCount" xml:space="preserve">
+    <value>最大数量</value>
   </data>
   <data name="ListFactions" xml:space="preserve">
     <value>派系</value>

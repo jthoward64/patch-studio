@@ -91,8 +91,8 @@ internal static class SkyPatcherFormat
                 }),
             },
         },
-        ["LeveledItem"] = Of<LeveledList>("LeveledItem") with { Distribution = RuleDistribution.LeveledList },
-        ["LeveledNpc"] = Of<LeveledList>("LeveledNpc") with { Distribution = RuleDistribution.LeveledList },
+        ["LeveledItem"] = LeveledList("LeveledItem"),
+        ["LeveledNpc"] = LeveledList("LeveledNpc"),
         ["Container"] = Of<Container>("Container") with { Distribution = RuleDistribution.Container },
         ["Outfit"] = Of<Outfit>("Outfit") with { Distribution = RuleDistribution.FormsToAdd },
         ["FormList"] = Of<FormList>("FormList") with { FormList = true },
@@ -125,6 +125,13 @@ internal static class SkyPatcherFormat
         n => !n.Contains('~', StringComparison.Ordinal) && !n.Contains(':', StringComparison.Ordinal)
             && !n.Contains(" ;", StringComparison.Ordinal) && !n.Contains("\t;", StringComparison.Ordinal),
         (type, line, modlist) => SkyPatcherRules.ReadFilter(Types[type].Folder, line, modlist));
+
+    private static RuleType LeveledList(string recordType) => Of<LeveledList>(recordType) with
+    {
+        Distribution = RuleDistribution.LeveledList,
+        Fields = RuleType.FieldKeys(("chanceNone", RecordField.ChanceNone)),
+        Links = new Dictionary<RecordLink, LinkKey> { [RecordLink.ChanceGlobal] = new("chanceGlobal", Accepts: Folders.LeveledList.Globals) },
+    };
 
     // a record type as the folder SkyPatcher reads it from names and switches it
     private static RuleType Of<TFolder>(string recordType) where TFolder : SkyPatcherFolder => SkyPatcherRules.Folders.OfType<TFolder>().Single().Type(recordType);

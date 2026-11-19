@@ -3,6 +3,7 @@
 
 using System.Numerics;
 using Mutagen.Bethesda.Plugins.Records;
+using Noggog;
 using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Core.Records.Access;
@@ -27,6 +28,13 @@ internal readonly struct FieldMembers<TGetter, TSetter>(AccessTable<RecordField,
         where T : IBinaryInteger<T>
     {
         members.Add(key, get, set is null ? null : (r, v) => set(r, T.CreateTruncating(v)), v => double.CreateTruncating(WholeNumber.Of<T>(v)));
+        return this;
+    }
+
+    /// <summary>Adds a field the game holds as a whole percent, which a value is rounded and held from 0 to 100 for.</summary>
+    public FieldMembers<TGetter, TSetter> Percent(RecordField key, Func<TGetter, Percent> get, Action<TSetter, Percent> set)
+    {
+        members.Add(key, r => Math.Round(get(r).Value * 100), (r, v) => set(r, BytePercent.Of(v)), v => Math.Clamp(Math.Round(v, MidpointRounding.AwayFromZero), 0, 100));
         return this;
     }
 }

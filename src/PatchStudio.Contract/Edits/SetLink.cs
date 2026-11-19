@@ -79,6 +79,9 @@ public enum RecordLink
 
     /// <summary>The worldspace a worldspace takes its land and the like from.</summary>
     ParentWorldspace,
+
+    /// <summary>The global whose value is a leveled list's chance of none in place of its own.</summary>
+    ChanceGlobal,
 }
 
 /// <summary>Sets a field holding one form.</summary>

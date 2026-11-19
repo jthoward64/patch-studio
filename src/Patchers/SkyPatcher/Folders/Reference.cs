@@ -23,7 +23,7 @@ internal sealed class Reference : SkyPatcherFolder
     public override IEnumerable<Rule> Read(SkyPatcherLineReader line) =>
         One(
             RuleFilters.All(new AnyOf([.. line.Forms(Filter).Select(f => new FormIs(f))]), new Negated(new AnyOf([.. line.Forms("filterByRefsExcluded").Select(f => new FormIs(f))]))),
-            [.. Base(line), .. IsSwitchOn(line.Text.Value("disable")) ? [new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true)] : Array.Empty<Change>()]);
+            [.. Base(line), .. line.Switch("disable") ? [new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true)] : Array.Empty<Change>()]);
 
     // reference.cpp:165-188: a bound object of a type it allows; another bound object is warned and skipped
     private static IEnumerable<Change> Base(SkyPatcherLineReader line)
@@ -36,8 +36,4 @@ internal sealed class Reference : SkyPatcherFolder
             ? [new SetLink(RecordLink.BaseObject, form)]
             : [];
     }
-
-    // utility.cpp:282-286
-    private static bool IsSwitchOn(string? value) =>
-        value is not null && string.Concat(value.Where(c => !char.IsWhiteSpace(c))).ToUpperInvariant() is { Length: > 0 } on && on is not ("NONE" or "FALSE" or "NO" or "0" or "OFF");
 }

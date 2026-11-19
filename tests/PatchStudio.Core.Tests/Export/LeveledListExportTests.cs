@@ -56,6 +56,79 @@ public sealed class LeveledListExportTests
         (entry.Reference.FormKey, entry.Level, entry.Count).ShouldBe((raider.FormKey, (short)7, (short)1));
     }
 
+    [Fact]
+    public void WritesSkyrimLeveledListsChanceOfNoneGlobalAndFlagsAsBitsOfTheirFlagByte()
+    {
+        using var tree = new TempTree();
+        var master = new Sk.SkyrimMod(ModKey.FromFileName("Base.esm"), Sk.SkyrimRelease.SkyrimSE);
+        var chance = new Sk.GlobalShort(master) { EditorID = "Chance", Data = 50 };
+        master.Globals.Add(chance);
+        var items = master.LeveledItems.AddNew("LItem");
+        items.Flags = Sk.LeveledItem.Flag.SpecialLoot;
+        var npcs = master.LeveledNpcs.AddNew("LChar");
+        var spells = master.LeveledSpells.AddNew("LSpell");
+        Edit[] edits =
+        [
+            new Edit(items.FormKey, new SetField(RecordField.ChanceNone, 35)),
+            new Edit(items.FormKey, new SetLink(RecordLink.ChanceGlobal, chance.FormKey)),
+            new Edit(items.FormKey, new SetRecordFlag(RecordFlagKind.SpecialLoot, false)),
+            new Edit(items.FormKey, new SetRecordFlag(RecordFlagKind.CalculateFromAllLevels, true)),
+            new Edit(npcs.FormKey, new SetRecordFlag(RecordFlagKind.UseAll, true)),
+            new Edit(npcs.FormKey, new SetField(RecordField.ChanceNone, 250)),
+            new Edit(spells.FormKey, new SetRecordFlag(RecordFlagKind.CalculateForEachItem, true)),
+        ];
+
+        using var patch = Export(tree, master, GameRelease.SkyrimSE, edits);
+
+        var mod = (Sk.ISkyrimModGetter)patch;
+        var item = mod.LeveledItems.ShouldHaveSingleItem();
+        item.Flags.ShouldBe(Sk.LeveledItem.Flag.CalculateFromAllLevelsLessThanOrEqualPlayer);
+        item.Global.FormKey.ShouldBe(chance.FormKey);
+        Math.Round(item.ChanceNone.Value * 100).ShouldBe(35);
+        var npc = mod.LeveledNpcs.ShouldHaveSingleItem();
+        ((int)npc.Flags).ShouldBe(4);
+        Math.Round(npc.ChanceNone.Value * 100).ShouldBe(100);
+        mod.LeveledSpells.ShouldHaveSingleItem().Flags.ShouldBe(Sk.LeveledSpell.Flag.CalculateForEachItemInCount);
+    }
+
+    [Fact]
+    public void WritesEveryChanceOfNoneAsTheByteItIs()
+    {
+        using var tree = new TempTree();
+        var master = new Sk.SkyrimMod(ModKey.FromFileName("Base.esm"), Sk.SkyrimRelease.SkyrimSE);
+        var lists = Enumerable.Range(0, 101).Select(i => master.LeveledItems.AddNew($"L{i}")).ToList();
+
+        using var patch = Export(tree, master, GameRelease.SkyrimSE, [.. lists.Select((l, i) => new Edit(l.FormKey, new SetField(RecordField.ChanceNone, i)))]);
+
+        var bytes = File.ReadAllBytes(tree.Path("out/Studio.esp"));
+        var written = Enumerable.Range(0, bytes.Length - 6)
+            .Where(i => bytes[i] == 'L' && bytes[i + 1] == 'V' && bytes[i + 2] == 'L' && bytes[i + 3] == 'D' && bytes[i + 4] == 1 && bytes[i + 5] == 0)
+            .Select(i => (int)bytes[i + 6]);
+        written.Order().ShouldBe(Enumerable.Range(0, 101));
+    }
+
+    [Fact]
+    public void WritesFallout4LeveledListsMaxCountAndFlags()
+    {
+        using var tree = new TempTree();
+        var master = new Fo4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fo4.Fallout4Release.Fallout4);
+        var items = master.LeveledItems.AddNew("LL_Loot");
+        items.Flags = Fo4.LeveledItem.Flag.CalculateForEachItemInCount;
+
+        using var patch = Export(tree, master, GameRelease.Fallout4,
+        [
+            new Edit(items.FormKey, new SetRecordFlag(RecordFlagKind.CalculateForEachItem, false)),
+            new Edit(items.FormKey, new SetRecordFlag(RecordFlagKind.UseAll, true)),
+            new Edit(items.FormKey, new SetField(RecordField.MaxCount, 3)),
+            new Edit(items.FormKey, new SetField(RecordField.ChanceNone, 20)),
+        ]);
+
+        var item = ((Fo4.IFallout4ModGetter)patch).LeveledItems.ShouldHaveSingleItem();
+        item.Flags.ShouldBe(Fo4.LeveledItem.Flag.UseAll);
+        item.MaxCount.ShouldBe((byte)3);
+        Math.Round(item.ChanceNone.Value * 100).ShouldBe(20);
+    }
+
     // the edits exported to a plugin of their own over a game holding only the master, all of them carried
     private static IModDisposeGetter Export(TempTree tree, IMod master, GameRelease release, IReadOnlyList<Edit> edits)
     {

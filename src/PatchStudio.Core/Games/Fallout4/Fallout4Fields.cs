@@ -45,6 +45,12 @@ internal static class Fallout4Fields
         table.Of<IKeyGetter, IKey>()
             .Add(RecordField.Weight, k => k.Weight, (k, v) => k.Weight = v)
             .Whole<uint>(RecordField.Value, k => k.Value, (k, v) => k.Value = v);
+        table.Of<ILeveledItemGetter, ILeveledItem>()
+            .Percent(RecordField.ChanceNone, l => l.ChanceNone, (l, v) => l.ChanceNone = v)
+            .Whole<byte>(RecordField.MaxCount, l => l.MaxCount, (l, v) => l.MaxCount = v);
+        table.Of<ILeveledNpcGetter, ILeveledNpc>()
+            .Percent(RecordField.ChanceNone, l => l.ChanceNone, (l, v) => l.ChanceNone = v)
+            .Whole<byte>(RecordField.MaxCount, l => l.MaxCount, (l, v) => l.MaxCount = v);
         table.Of<ICellGetter, ICell>().Add(RecordField.WaterHeight, c => c.WaterHeight, (c, v) => c.WaterHeight = v);
         // no boolean global: Mutagen cannot read back one it writes
         table.Of<IGlobalFloatGetter, IGlobalFloat>().Add(RecordField.GlobalValue, g => g.Data ?? 0, (g, v) => g.Data = v);

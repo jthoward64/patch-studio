@@ -17,8 +17,8 @@ public sealed class RecordAccessTests
 
     public static TheoryData<GameRelease, int, int> Games => new()
     {
-        { GameRelease.SkyrimSE, 59, 20 },
-        { GameRelease.Fallout4, 43, 28 },
+        { GameRelease.SkyrimSE, 62, 22 },
+        { GameRelease.Fallout4, 47, 30 },
     };
 
     [Theory]
@@ -80,7 +80,12 @@ public sealed class RecordAccessTests
                 set.Add((record.GetType().Name, flag));
             }
         }
-        set.Where(s => s.Type != "Cell").ShouldBe([("PlacedNpc", RecordFlagKind.InitiallyDisabled), ("PlacedObject", RecordFlagKind.InitiallyDisabled)], ignoreOrder: true);
+        var skyrim = release == GameRelease.SkyrimSE;
+        string[] leveled = skyrim ? ["LeveledItem", "LeveledNpc", "LeveledSpell"] : ["LeveledItem", "LeveledNpc"];
+        RecordFlagKind[] leveledFlags = [RecordFlagKind.CalculateFromAllLevels, RecordFlagKind.CalculateForEachItem, RecordFlagKind.UseAll, .. skyrim ? [RecordFlagKind.SpecialLoot] : Array.Empty<RecordFlagKind>()];
+        set.Where(s => s.Type != "Cell").ShouldBe(
+            [("PlacedNpc", RecordFlagKind.InitiallyDisabled), ("PlacedObject", RecordFlagKind.InitiallyDisabled), .. leveled.SelectMany(t => leveledFlags.Select(f => (t, f)))],
+            ignoreOrder: true);
         set.Count(s => s.Type == "Cell").ShouldBeGreaterThan(5);
         set.ShouldNotContain(("Cell", RecordFlagKind.InitiallyDisabled));
         var keyword = EveryRecord(release).Single(r => r.GetType().Name == "Keyword");

@@ -7,125 +7,20 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Records;
+using PatchStudio.Core.Records.Access;
 using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
 namespace PatchStudio.Core.Export;
 
 internal sealed class Fallout4RecordMutator : IRecordMutator
 {
-    public bool CanSet(IMajorRecordGetter record, RecordField field) => (record, field) switch
-    {
-        (IArmorGetter, RecordField.Weight or RecordField.Value or RecordField.ArmorRating) => true,
-        (IWeaponGetter, RecordField.Weight or RecordField.Value or RecordField.Damage or RecordField.Speed or RecordField.Reach or RecordField.RangeMin
-            or RecordField.RangeMax or RecordField.ActionPointCost or RecordField.CritDamageMult or RecordField.BashDamage) => true,
-        (IAmmunitionGetter, RecordField.Weight or RecordField.Value or RecordField.Damage) => true,
-        (IIngestibleGetter or IBookGetter or IMiscItemGetter or IKeyGetter, RecordField.Weight or RecordField.Value) => true,
-        (ICellGetter, RecordField.WaterHeight) => true,
-        // Mutagen cannot read back a boolean global it writes
-        (IGlobalFloatGetter or IGlobalIntGetter or IGlobalShortGetter, RecordField.GlobalValue) => true,
-        (IPlacedObjectGetter or IPlacedNpcGetter, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => true,
-        _ => false,
-    };
+    public bool CanSet(IMajorRecordGetter record, RecordField field) => Fallout4Fields.Table.CanSet(record, field);
 
-    public void Set(IMajorRecord record, RecordField field, double value)
-    {
-        switch (record, field)
-        {
-            case (IPlacedObject placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale):
-                (placed.Position, placed.Rotation, placed.Scale) = Placed(placed.Position, placed.Rotation, placed.Scale, field, value);
-                break;
-            case (IPlacedNpc placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale):
-                (placed.Position, placed.Rotation, placed.Scale) = Placed(placed.Position, placed.Rotation, placed.Scale, field, value);
-                break;
-            case (IArmor armor, RecordField.Weight):
-                armor.Weight = (float)value;
-                break;
-            case (IArmor armor, RecordField.Value):
-                armor.Value = (int)value;
-                break;
-            case (IArmor armor, RecordField.ArmorRating):
-                armor.ArmorRating = (ushort)value;
-                break;
-            case (IWeapon weapon, RecordField.Weight):
-                weapon.Weight = (float)value;
-                break;
-            case (IWeapon weapon, RecordField.Value):
-                weapon.Value = (uint)value;
-                break;
-            case (IWeapon weapon, RecordField.Damage):
-                weapon.BaseDamage = (ushort)value;
-                break;
-            case (IWeapon weapon, RecordField.Speed):
-                weapon.Speed = (float)value;
-                break;
-            case (IWeapon weapon, RecordField.Reach):
-                weapon.Reach = (float)value;
-                break;
-            case (IWeapon weapon, RecordField.RangeMin):
-                weapon.MinRange = (float)value;
-                break;
-            case (IWeapon weapon, RecordField.RangeMax):
-                weapon.MaxRange = (float)value;
-                break;
-            case (IWeapon weapon, RecordField.ActionPointCost):
-                weapon.ActionPointCost = (float)value;
-                break;
-            case (IWeapon weapon, RecordField.CritDamageMult):
-                weapon.CritDamageMult = (float)value;
-                break;
-            case (IWeapon weapon, RecordField.BashDamage):
-                weapon.SecondaryDamage = (float)value;
-                break;
-            case (IAmmunition ammo, RecordField.Weight):
-                ammo.Weight = (float)value;
-                break;
-            case (IAmmunition ammo, RecordField.Value):
-                ammo.Value = (uint)value;
-                break;
-            case (IAmmunition ammo, RecordField.Damage):
-                ammo.Damage = (float)value;
-                break;
-            case (IIngestible item, RecordField.Weight):
-                item.Weight = (float)value;
-                break;
-            case (IIngestible item, RecordField.Value):
-                item.Value = (uint)value;
-                break;
-            case (IBook item, RecordField.Weight):
-                item.Weight = (float)value;
-                break;
-            case (IBook item, RecordField.Value):
-                item.Value = (uint)value;
-                break;
-            case (IMiscItem item, RecordField.Weight):
-                item.Weight = (float)value;
-                break;
-            case (IMiscItem item, RecordField.Value):
-                item.Value = (int)value;
-                break;
-            case (IKey item, RecordField.Weight):
-                item.Weight = (float)value;
-                break;
-            case (IKey item, RecordField.Value):
-                item.Value = (uint)value;
-                break;
-            case (ICell cell, RecordField.WaterHeight):
-                cell.WaterHeight = (float)value;
-                break;
-            case (IGlobalFloat global, RecordField.GlobalValue):
-                global.Data = (float)value;
-                break;
-            case (IGlobalInt global, RecordField.GlobalValue):
-                global.Data = (int)Math.Round(value);
-                break;
-            case (IGlobalShort global, RecordField.GlobalValue):
-                global.Data = (short)Math.Round(value);
-                break;
+    public void Set(IMajorRecord record, RecordField field, double value) => Fallout4Fields.Table.Set(record, field, value);
 
-            default:
-                throw new NotSupportedException($"{field} on {record.GetType().Name}");
-        }
-    }
+    public bool CanSetLink(IMajorRecordGetter record, RecordLink link) => Fallout4Links.Table.CanSet(record, link);
+
+    public void SetLink(IMajorRecord record, RecordLink link, FormKey? value) => Fallout4Links.Table.Set(record, link, value);
 
     public bool CanSetFlag(IMajorRecordGetter record, RecordFlagKind flag) => (record, flag) switch
     {
@@ -171,79 +66,6 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         };
         slots.RemoveAll(s => removed.Contains(s.FormKey));
         slots.AddRange(added.Where(a => !slots.Any(s => s.FormKey == a)).Select(a => new FormLink<IKeywordGetter>(a)));
-    }
-
-    public bool CanSetLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
-    {
-        (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject) => true,
-        (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) => true,
-        (ILocationGetter, RecordLink.ParentLocation) => true,
-        (IWeaponGetter, RecordLink.Ammo or RecordLink.InstanceNamingRule) => true,
-        (IArmorGetter, RecordLink.InstanceNamingRule) => true,
-        (IAObjectModificationGetter, RecordLink.AttachPoint) => true,
-        (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword or RecordLink.CreatedObject) => true,
-        (IWeaponGetter, RecordLink.NpcAmmoList) => true,
-        _ => false,
-    };
-
-    public void SetLink(IMajorRecord record, RecordLink link, FormKey? value)
-    {
-        switch (record, link)
-        {
-            case (IPlacedObject placed, RecordLink.BaseObject):
-                placed.Base.SetTo(value);
-                break;
-            case (IPlacedNpc placed, RecordLink.BaseObject):
-                placed.Base.SetTo(value);
-                break;
-            case (ICell cell, RecordLink.Location):
-                cell.Location.SetTo(value);
-                break;
-            case (ICell cell, RecordLink.LightingTemplate):
-                cell.LightingTemplate.SetTo(value);
-                break;
-            case (ICell cell, RecordLink.ImageSpace):
-                cell.ImageSpace.SetTo(value);
-                break;
-            case (ICell cell, RecordLink.Music):
-                cell.Music.SetTo(value);
-                break;
-            case (ICell cell, RecordLink.AcousticSpace):
-                cell.AcousticSpace.SetTo(value);
-                break;
-            case (ICell cell, RecordLink.EncounterZone):
-                cell.EncounterZone.SetTo(value);
-                break;
-            case (ICell cell, RecordLink.SkyRegion):
-                cell.SkyAndWeatherFromRegion.SetTo(value);
-                break;
-            case (ILocation location, RecordLink.ParentLocation):
-                location.ParentLocation.SetTo(value);
-                break;
-            case (IWeapon weapon, RecordLink.Ammo):
-                weapon.Ammo.SetTo(value);
-                break;
-            case (IWeapon weapon, RecordLink.InstanceNamingRule):
-                weapon.InstanceNaming.SetTo(value);
-                break;
-            case (IArmor armor, RecordLink.InstanceNamingRule):
-                armor.InstanceNaming.SetTo(value);
-                break;
-            case (IAObjectModification omod, RecordLink.AttachPoint):
-                omod.AttachPoint.SetTo(value);
-                break;
-            case (IConstructibleObject recipe, RecordLink.WorkbenchKeyword):
-                recipe.WorkbenchKeyword.SetTo(value);
-                break;
-            case (IConstructibleObject recipe, RecordLink.CreatedObject):
-                recipe.CreatedObject.SetTo(value);
-                break;
-            case (IWeapon weapon, RecordLink.NpcAmmoList):
-                weapon.NpcAddAmmoList.SetTo(value);
-                break;
-            default:
-                throw new ArgumentException($"{record.GetType().Name} has no {link}", nameof(link));
-        }
     }
 
     public IMajorRecord OverrideNested(IMod patch, IModGetter winner, FormKey key, Type getter) =>
@@ -312,22 +134,5 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         var references = ((IFallout4Mod)patch).ModHeader.MasterReferences;
         references.Clear();
         references.AddRange(masters.Select(m => new MasterReference { Master = m }));
-    }
-
-    // one axis of a reference's position or rotation, or its scale, set; the rest kept
-    private static (Noggog.P3Float Position, Noggog.P3Float Rotation, float? Scale) Placed(
-        Noggog.P3Float position, Noggog.P3Float rotation, float? scale, RecordField field, double value)
-    {
-        var v = (float)value;
-        return field switch
-        {
-            RecordField.PositionX => (position with { X = v }, rotation, scale),
-            RecordField.PositionY => (position with { Y = v }, rotation, scale),
-            RecordField.PositionZ => (position with { Z = v }, rotation, scale),
-            RecordField.RotationX => (position, rotation with { X = v }, scale),
-            RecordField.RotationY => (position, rotation with { Y = v }, scale),
-            RecordField.RotationZ => (position, rotation with { Z = v }, scale),
-            _ => (position, rotation, v),
-        };
     }
 }

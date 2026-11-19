@@ -6,83 +6,18 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Records;
+using PatchStudio.Core.Records.Access;
 using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
 namespace PatchStudio.Core.Import;
 
 internal sealed class Fallout4RecordReader : IRecordReader
 {
-    public double? Get(IMajorRecordGetter record, RecordField field) => (record, field) switch
-    {
-        (IArmorGetter a, RecordField.Weight) => a.Weight,
-        (IArmorGetter a, RecordField.Value) => a.Value,
-        (IArmorGetter a, RecordField.ArmorRating) => a.ArmorRating,
-        (IWeaponGetter w, RecordField.Weight) => w.Weight,
-        (IWeaponGetter w, RecordField.Value) => w.Value,
-        (IWeaponGetter w, RecordField.Damage) => w.BaseDamage,
-        (IWeaponGetter w, RecordField.Speed) => w.Speed,
-        (IWeaponGetter w, RecordField.Reach) => w.Reach,
-        (IWeaponGetter w, RecordField.RangeMin) => w.MinRange,
-        (IWeaponGetter w, RecordField.RangeMax) => w.MaxRange,
-        (IWeaponGetter w, RecordField.ActionPointCost) => w.ActionPointCost,
-        (IWeaponGetter w, RecordField.CritDamageMult) => w.CritDamageMult,
-        (IWeaponGetter w, RecordField.BashDamage) => w.SecondaryDamage,
-        (IAmmunitionGetter a, RecordField.Weight) => a.Weight,
-        (IAmmunitionGetter a, RecordField.Value) => a.Value,
-        (IAmmunitionGetter a, RecordField.Damage) => a.Damage,
-        (IIngestibleGetter i, RecordField.Weight) => i.Weight,
-        (IIngestibleGetter i, RecordField.Value) => i.Value,
-        (IBookGetter b, RecordField.Weight) => b.Weight,
-        (IBookGetter b, RecordField.Value) => b.Value,
-        (IMiscItemGetter m, RecordField.Weight) => m.Weight,
-        (IMiscItemGetter m, RecordField.Value) => m.Value,
-        (IKeyGetter k, RecordField.Weight) => k.Weight,
-        (IKeyGetter k, RecordField.Value) => k.Value,
-        (ICellGetter c, RecordField.WaterHeight) => c.WaterHeight,
-        (IGlobalFloatGetter g, RecordField.GlobalValue) => g.Data ?? 0,
-        (IGlobalIntGetter g, RecordField.GlobalValue) => g.Data ?? 0,
-        (IGlobalShortGetter g, RecordField.GlobalValue) => g.Data ?? 0,
-        (IPlacedObjectGetter placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => Placed(placed.Position, placed.Rotation, placed.Scale, field),
-        (IPlacedNpcGetter placed, RecordField.PositionX or RecordField.PositionY or RecordField.PositionZ or RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ or RecordField.Scale) => Placed(placed.Position, placed.Rotation, placed.Scale, field),
-        _ => null,
-    };
+    public double? Get(IMajorRecordGetter record, RecordField field) => Fallout4Fields.Table.Get(record, field);
 
-    // a reference without a scale is at its base's size
-    private static double? Placed(Noggog.P3Float position, Noggog.P3Float rotation, float? scale, RecordField field) => field switch
-    {
-        RecordField.PositionX => position.X,
-        RecordField.PositionY => position.Y,
-        RecordField.PositionZ => position.Z,
-        RecordField.RotationX => rotation.X,
-        RecordField.RotationY => rotation.Y,
-        RecordField.RotationZ => rotation.Z,
-        RecordField.Scale => scale ?? 1,
-        _ => null,
-    };
+    public FormKey? Link(IMajorRecordGetter record, RecordLink link) => Fallout4Links.Table.Form(record, link);
 
-    // the traits are Skyrim's
-    public FormKey? Link(IMajorRecordGetter record, RecordLink link) => (record, link) switch
-    {
-        (ICellGetter cell, RecordLink.Location) => cell.Location.FormKeyNullable,
-        (IPlacedObjectGetter placed, RecordLink.BaseObject) => placed.Base.FormKeyNullable,
-        (IPlacedNpcGetter placed, RecordLink.BaseObject) => placed.Base.FormKeyNullable,
-        (ICellGetter cell, RecordLink.LightingTemplate) => cell.LightingTemplate.FormKeyNullable,
-        (ICellGetter cell, RecordLink.ImageSpace) => cell.ImageSpace.FormKeyNullable,
-        (ICellGetter cell, RecordLink.Music) => cell.Music.FormKeyNullable,
-        (ICellGetter cell, RecordLink.AcousticSpace) => cell.AcousticSpace.FormKeyNullable,
-        (ICellGetter cell, RecordLink.EncounterZone) => cell.EncounterZone.FormKeyNullable,
-        (ICellGetter cell, RecordLink.SkyRegion) => cell.SkyAndWeatherFromRegion.FormKeyNullable,
-        (ILocationGetter location, RecordLink.ParentLocation) => location.ParentLocation.FormKeyNullable,
-        (IWeaponGetter weapon, RecordLink.Ammo) => weapon.Ammo.FormKeyNullable,
-        (IAObjectModificationGetter omod, RecordLink.AttachPoint) => omod.AttachPoint.FormKeyNullable,
-        (IWeaponGetter weapon, RecordLink.InstanceNamingRule) => weapon.InstanceNaming.FormKeyNullable,
-        (IArmorGetter armor, RecordLink.InstanceNamingRule) => armor.InstanceNaming.FormKeyNullable,
-        (IConstructibleObjectGetter recipe, RecordLink.WorkbenchKeyword) => recipe.WorkbenchKeyword.FormKeyNullable,
-        (IConstructibleObjectGetter recipe, RecordLink.CreatedObject) => recipe.CreatedObject.FormKeyNullable,
-        (IWeaponGetter weapon, RecordLink.NpcAmmoList) => weapon.NpcAddAmmoList.FormKeyNullable,
-        (IWorldspaceGetter worldspace, RecordLink.ParentWorldspace) => worldspace.Parent?.Worldspace.FormKeyNullable,
-        _ => null,
-    };
+    public bool HasLink(IMajorRecordGetter record, RecordLink link) => Fallout4Links.Table.Has(record, link);
 
     // a flag is a cell's when Mutagen's cell flags name it
     public bool? Flag(IMajorRecordGetter record, RecordFlagKind flag) => (record, flag) switch
@@ -141,15 +76,6 @@ internal sealed class Fallout4RecordReader : IRecordReader
     };
 
     private static HashSet<FormKey> Slots(IReadOnlyList<IFormLinkGetter<IKeywordGetter>>? slots) => slots?.Select(s => s.FormKey).ToHashSet() ?? [];
-
-    public bool HasLink(IMajorRecordGetter record, RecordLink link) => (record, link) switch
-    {
-        (IPlacedObjectGetter or IPlacedNpcGetter, RecordLink.BaseObject) or (ICellGetter, RecordLink.Location or RecordLink.LightingTemplate or RecordLink.ImageSpace or RecordLink.Music or RecordLink.AcousticSpace or RecordLink.EncounterZone or RecordLink.SkyRegion) or (ILocationGetter, RecordLink.ParentLocation) or (IWeaponGetter, RecordLink.Ammo or RecordLink.InstanceNamingRule)
-            or (IArmorGetter, RecordLink.InstanceNamingRule) or (IAObjectModificationGetter, RecordLink.AttachPoint) or (IConstructibleObjectGetter, RecordLink.WorkbenchKeyword) => true,
-        (IWorldspaceGetter, RecordLink.ParentWorldspace) => true,
-        (IConstructibleObjectGetter, RecordLink.CreatedObject) or (IWeaponGetter, RecordLink.NpcAmmoList) => true,
-        _ => false,
-    };
 
     public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => null;
 

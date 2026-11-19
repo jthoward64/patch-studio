@@ -15,5 +15,5 @@ public sealed record CoverageShare(string Name, CoverageCheck Check, ClothFilter
 
     public override double? Value(CoverageReadings readings) => (Cloth ?? ClothFilter.Opaque).Share(readings.Result(Check));
 
-    public override string Describe(double? value) => $"{Name} {(value is { } v ? Percent(v) : "unknown")} covered";
+    public override string Describe(double? value) => Strings.FormatCoverageCovered(Name, Percent(value));
 }

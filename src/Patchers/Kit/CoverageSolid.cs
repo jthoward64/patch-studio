@@ -20,5 +20,5 @@ public sealed record CoverageSolid(string Name, CoverageCheck Check) : CoverageM
     }
 
     public override string Describe(double? value) =>
-        $"{Name} {(value is { } v ? Percent(v) : "unknown")} solid";
+        Strings.FormatCoverageSolid(Name, Percent(value));
 }

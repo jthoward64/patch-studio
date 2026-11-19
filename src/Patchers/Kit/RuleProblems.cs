@@ -14,17 +14,17 @@ public static class RuleProblems
     {
         if (Leaves(rule.Filter).OfType<Chance>().Any(c => c.Percent < 100))
         {
-            yield return "a chance roll this reproduction cannot make, so the line applies to no record whose match turns on it";
+            yield return Strings.RuleChance;
         }
         var filters = Leaves(rule.Filter).OfType<FrameworkFilter>().Select(f => f.Key).Distinct(StringComparer.Ordinal).ToList();
         if (filters.Count > 0)
         {
-            yield return $"filters this reproduction does not decide, so the line applies to no record whose match turns on them ({string.Join(", ", filters)})";
+            yield return Strings.FormatRuleFilters(string.Join(", ", filters));
         }
         var actions = rule.Changes.OfType<FrameworkAction>().Select(a => a.Key).Distinct(StringComparer.Ordinal).ToList();
         if (actions.Count > 0)
         {
-            yield return $"actions this reproduction does not apply ({string.Join(", ", actions)})";
+            yield return Strings.FormatRuleActions(string.Join(", ", actions));
         }
     }
 

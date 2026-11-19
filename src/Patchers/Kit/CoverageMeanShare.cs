@@ -16,5 +16,5 @@ public sealed record CoverageMeanShare(string Name, IReadOnlyList<CoverageShare>
     public override double? Value(CoverageReadings readings) =>
         Shares.Select(s => s.Value(readings)).OfType<double>().ToList() is { Count: > 0 } known ? known.Average() : null;
 
-    public override string Describe(double? value) => $"{Name} {(value is { } v ? Percent(v) : "unknown")} covered";
+    public override string Describe(double? value) => Strings.FormatCoverageCovered(Name, Percent(value));
 }

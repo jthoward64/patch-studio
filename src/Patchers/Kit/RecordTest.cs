@@ -11,5 +11,5 @@ namespace PatchStudio.Patchers.Kit;
 public sealed record RecordTest(string Description, Func<IRecordContext, bool> Holds)
 {
     /// <summary>The record carries one of these keywords.</summary>
-    public static RecordTest AnyKeyword(params IReadOnlyList<string> keywords) => new(string.Join(" or ", keywords), r => keywords.Any(r.HasKeyword));
+    public static RecordTest AnyKeyword(params IReadOnlyList<string> keywords) => new(string.Join(Strings.ListOr, keywords), r => keywords.Any(r.HasKeyword));
 }

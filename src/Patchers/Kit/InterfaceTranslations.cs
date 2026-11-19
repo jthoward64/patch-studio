@@ -22,17 +22,17 @@ public sealed class InterfaceTranslations(IModlistContext modlist)
     {
         if (!_strings.Value.TryGetValue(key, out var found))
         {
-            return (key, "no translation");
+            return (key, Strings.TranslationNone);
         }
         if (found.Where(f => f.Rank < int.MaxValue).OrderBy(f => f.Rank).FirstOrDefault() is { File: not null } first)
         {
-            return (first.Text, $"translated by {first.File}, the first plugin's file to define it");
+            return (first.Text, Strings.FormatTranslationFirst(first.File));
         }
         // files no plugin is named after apply only if an SKSE plugin reads them itself, after every plugin's file
         var texts = found.Select(f => f.Text).Distinct(StringComparer.Ordinal).ToList();
         return texts.Count == 1
-            ? (texts[0], $"translated by {string.Join(", ", found.Select(f => f.File))}, which an SKSE plugin reads itself")
-            : (string.Join(" or ", texts), $"translated differently by {string.Join(", ", found.Select(f => $"{f.File} ({f.Text})"))}, which SKSE plugins read themselves in an order not known here");
+            ? (texts[0], Strings.FormatTranslationSksePlugin(string.Join(", ", found.Select(f => f.File))))
+            : (string.Join(Strings.ListOr, texts), Strings.FormatTranslationConflicting(string.Join(", ", found.Select(f => $"{f.File} ({f.Text})"))));
     }
 
     private static Dictionary<string, List<(string, string, int)>> Read(IModlistContext modlist)

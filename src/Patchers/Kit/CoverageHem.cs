@@ -22,5 +22,5 @@ public sealed record CoverageHem(string Name, IReadOnlyList<(double At, Coverage
         return shares.Any(s => s.Share is null) ? null : shares.TakeWhile(s => (s.Share >= Covered) != Bare).Select(s => s.At).LastOrDefault();
     }
 
-    public override string Describe(double? value) => $"{Name} {(value is { } v ? Percent(v) : "unknown")} of the way down {(Bare ? "bare" : "covered")}";
+    public override string Describe(double? value) => Bare ? Strings.FormatCoverageDownBare(Name, Percent(value)) : Strings.FormatCoverageDownCovered(Name, Percent(value));
 }

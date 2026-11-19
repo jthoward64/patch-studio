@@ -15,5 +15,5 @@ public sealed record CoverageMostShare(string Name, IReadOnlyList<CoverageShare>
 
     public override double? Value(CoverageReadings readings) => Shares.Max(s => s.Value(readings));
 
-    public override string Describe(double? value) => $"{Name} {(value is { } v ? Percent(v) : "unknown")} covered";
+    public override string Describe(double? value) => Strings.FormatCoverageCovered(Name, Percent(value));
 }

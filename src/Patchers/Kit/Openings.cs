@@ -11,12 +11,12 @@ public static class Openings
 {
     /// <summary>A patcher for one game, opened for another's modlist.</summary>
     public static PatcherOpening OnlyFor(params GameCategory[] games) =>
-        PatcherOpening.NotOpened($"Only for {string.Join(" and ", games.Select(g => g == GameCategory.Fallout4 ? "Fallout 4" : g.ToString()))}");
+        PatcherOpening.NotOpened(Strings.FormatOnlyFor(Listed(games.Select(g => g == GameCategory.Fallout4 ? Strings.GameFallout4 : Strings.GameSkyrim))));
 
     /// <summary>A patcher whose editor would be useless without mods the load order lacks.</summary>
     /// <param name="mods">The mods, by name.</param>
-    public static PatcherOpening Needs(params IEnumerable<string> mods) => PatcherOpening.NotOpened($"Needs {Listed(mods)}");
+    public static PatcherOpening Needs(params IEnumerable<string> mods) => PatcherOpening.NotOpened(Strings.FormatNeeds(Listed(mods)));
 
     /// <summary>Mods named as one phrase, such as <c>SkyUI and Inventory Injector</c>.</summary>
-    public static string Listed(IEnumerable<string> mods) => string.Join(" and ", mods);
+    public static string Listed(IEnumerable<string> mods) => string.Join(Strings.ListAnd, mods);
 }

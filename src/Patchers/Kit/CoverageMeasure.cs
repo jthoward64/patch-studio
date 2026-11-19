@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using PatchStudio.Contract.Coverage;
 
 namespace PatchStudio.Patchers.Kit;
@@ -20,5 +21,7 @@ public abstract record CoverageMeasure(string Name)
     /// <param name="value">The value, as <see cref="Value"/> gave it.</param>
     public abstract string Describe(double? value);
 
-    private protected static string Percent(double value) => (value * 100).ToString("F0", System.Globalization.CultureInfo.InvariantCulture) + "%";
+    private protected static string Percent(double? value) => value is { } v ? Strings.FormatCoveragePercent((v * 100).ToString("F0", CultureInfo.CurrentCulture)) : Strings.CoverageUnknown;
+
+    private protected static string Units(double? value, string missing) => value is { } v ? Strings.FormatCoverageUnits(v.ToString("F1", CultureInfo.CurrentCulture)) : missing;
 }

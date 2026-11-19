@@ -12,7 +12,14 @@
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'PatchStudio.Patchers.Kit'">
     <RootNamespace>$(MSBuildProjectName)</RootNamespace>
   </PropertyGroup>
+  <!-- each patcher words its own text from its own Strings.resx -->
+  <ItemDefinitionGroup>
+    <EmbeddedResource>
+      <EmitFormatMethods>true</EmitFormatMethods>
+    </EmbeddedResource>
+  </ItemDefinitionGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.ResxSourceGenerator" PrivateAssets="all" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../PatchStudio.Contract/PatchStudio.Contract.csproj" Private="false" ExcludeAssets="runtime" />
     <PackageReference Include="Mutagen.Bethesda.Core" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>

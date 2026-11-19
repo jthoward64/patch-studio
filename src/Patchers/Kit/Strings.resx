@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="OnlyFor" xml:space="preserve">
+    <value>Only for {0}</value>
+  </data>
+  <data name="Needs" xml:space="preserve">
+    <value>Needs {0}</value>
+  </data>
+  <data name="ListAnd" xml:space="preserve">
+    <value> and </value>
+  </data>
+  <data name="ListOr" xml:space="preserve">
+    <value> or </value>
+  </data>
+  <data name="GameSkyrim" xml:space="preserve">
+    <value>Skyrim</value>
+  </data>
+  <data name="GameFallout4" xml:space="preserve">
+    <value>Fallout 4</value>
+  </data>
+  <data name="TranslationNone" xml:space="preserve">
+    <value>no translation</value>
+  </data>
+  <data name="TranslationFirst" xml:space="preserve">
+    <value>translated by {0}, the first plugin's file to define it</value>
+  </data>
+  <data name="TranslationSksePlugin" xml:space="preserve">
+    <value>translated by {0}, which an SKSE plugin reads itself</value>
+  </data>
+  <data name="TranslationConflicting" xml:space="preserve">
+    <value>translated differently by {0}, which SKSE plugins read themselves in an order not known here</value>
+  </data>
+  <data name="ProblemLogLine" xml:space="preserve">
+    <value>{0}: {1} lines, such as {2}</value>
+  </data>
+  <data name="RuleChance" xml:space="preserve">
+    <value>a chance roll this reproduction cannot make, so the line applies to no record whose match turns on it</value>
+  </data>
+  <data name="RuleFilters" xml:space="preserve">
+    <value>filters this reproduction does not decide, so the line applies to no record whose match turns on them ({0})</value>
+  </data>
+  <data name="RuleActions" xml:space="preserve">
+    <value>actions this reproduction does not apply ({0})</value>
+  </data>
+  <data name="WriterPerGroup" xml:space="preserve">
+    <value>{0} writes a file per group and patched plugin</value>
+  </data>
+  <data name="WriterSwitchOff" xml:space="preserve">
+    <value>{0}: {1} is not on in {2}, so {3} skips this folder</value>
+  </data>
+  <data name="WriterFeatureOff" xml:space="preserve">
+    <value>{0}: [Features] {1} is not on in {2}, so {3} does not apply this folder</value>
+  </data>
+  <data name="ReasonAlso" xml:space="preserve">
+    <value>{0} (also: {1})</value>
+  </data>
+  <data name="CoveragePercent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="CoverageUnits" xml:space="preserve">
+    <value>{0} units</value>
+  </data>
+  <data name="CoverageUnknown" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="CoverageNone" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="CoverageCovered" xml:space="preserve">
+    <value>{0} {1} covered</value>
+  </data>
+  <data name="CoverageOffSkin" xml:space="preserve">
+    <value>{0} {1} off the skin</value>
+  </data>
+  <data name="CoverageDownBare" xml:space="preserve">
+    <value>{0} {1} of the way down bare</value>
+  </data>
+  <data name="CoverageDownCovered" xml:space="preserve">
+    <value>{0} {1} of the way down covered</value>
+  </data>
+  <data name="CoverageSolid" xml:space="preserve">
+    <value>{0} {1} solid</value>
+  </data>
+  <data name="CoverageSeeThrough" xml:space="preserve">
+    <value>{0} {1} see-through</value>
+  </data>
+  <data name="CoverageHigh" xml:space="preserve">
+    <value>{0} {1} high</value>
+  </data>
+  <data name="CoverageFrameworkHeel" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+</root>

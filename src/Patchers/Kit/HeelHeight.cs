@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
 using PatchStudio.Contract.Coverage;
 
 namespace PatchStudio.Patchers.Kit;
@@ -25,7 +24,7 @@ public sealed record HeelHeight(string Name, IReadOnlyList<CoverageCheck> Steps)
     }
 
     public override string Describe(double? value) =>
-        $"{Name} {(value is { } v ? v.ToString("F1", CultureInfo.InvariantCulture) + " units" : "unknown")} high";
+        Strings.FormatCoverageHigh(Name, Units(value, Strings.CoverageUnknown));
 
     // where along each ray the cloth it meets sits, up and down
     private static double? Height(CoverageResult result)

@@ -15,7 +15,7 @@ public sealed class ProblemLog
     public IReadOnlySet<string> Files => _files;
 
     public IReadOnlyList<string> Lines =>
-        [.. _problems.Select(p => $"{p.Key}: {p.Value.Count} lines, such as {string.Join("; ", p.Value.Examples)}")];
+        [.. _problems.Select(p => Strings.FormatProblemLogLine(p.Key, p.Value.Count, string.Join("; ", p.Value.Examples)))];
 
     /// <param name="reason">Why the line is not reproduced.</param>
     /// <param name="source">Where the line is, such as <c>file:line</c>.</param>

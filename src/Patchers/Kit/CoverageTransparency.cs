@@ -19,5 +19,5 @@ public sealed record CoverageTransparency(string Name, CoverageCheck Check) : Co
         return met.Count == 0 ? null : met.Average();
     }
 
-    public override string Describe(double? value) => $"{Name} {(value is { } v ? Percent(v) : "unknown")} see-through";
+    public override string Describe(double? value) => Strings.FormatCoverageSeeThrough(Name, Percent(value));
 }

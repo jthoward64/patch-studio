@@ -60,7 +60,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
     {
         if (request.Group is not { } group || (request.Edits.Count > 0 && request.Plugin is null))
         {
-            return new WriteResult([], [new PatcherText($"{info.DisplayName} writes a file per group and patched plugin")]);
+            return new WriteResult([], [new PatcherText(Strings.FormatWriterPerGroup(info.DisplayName))]);
         }
         var problems = new List<Problem>();
         var paths = new SortedDictionary<string, (RuleType Type, List<string> Lines)>(StringComparer.Ordinal);
@@ -99,11 +99,11 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             files.Add(path);
             if (!RuleFormat.Enabled(settings, type.Switch))
             {
-                problems.Add(new PatcherText($"{folder}: {type.Switch} is not on in {format.Settings}, so {info.DisplayName} skips this folder"));
+                problems.Add(new PatcherText(Strings.FormatWriterSwitchOff(folder, type.Switch, format.Settings, info.DisplayName)));
             }
             if (type.Feature is { } feature && !RuleFormat.Enabled(settings, feature, "Features"))
             {
-                problems.Add(new PatcherText($"{folder}: [Features] {feature} is not on in {format.Settings}, so {info.DisplayName} does not apply this folder"));
+                problems.Add(new PatcherText(Strings.FormatWriterFeatureOff(folder, feature, format.Settings, info.DisplayName)));
             }
         }
         return new WriteResult(files, problems);

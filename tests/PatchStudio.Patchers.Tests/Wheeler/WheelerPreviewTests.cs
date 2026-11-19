@@ -47,6 +47,21 @@ public sealed class WheelerPreviewTests
         preview.Show(Effective(modlist, modlist.Context(bare), "Archived", "WeapTypeDagger")).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's own icon for its type");
     }
 
+    [Fact]
+    public void AFormIconNameWithSvgBeforeItsIdTakesTheRestOfTheNameAsTheIdAsWheelerDoes()
+    {
+        var odd = new SkyrimMod(ModKey.FromFileName("Odd.svg.esp"), SkyrimRelease.SkyrimSE);
+        var sword = odd.Weapons.AddNew("Sword");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _items, odd);
+        modlist.Files["SKSE/Plugins/wheeler.dll"] = "";
+        modlist.Files[$"{Folder}/FID_a.svg_0x1.svg"] = "<svg/>";
+        modlist.Files[$"{Folder}/FID_Odd.svg.esp_0x{sword.FormKey.ID:X}.svg"] = "<svg/>";
+
+        var preview = BuiltPatchers.Open("wheeler", modlist).Previews.ShouldHaveSingleItem();
+
+        preview.Show(Effective(modlist, modlist.Context(sword))).ShouldHaveSingleItem().Value.ShouldBe($"FID_Odd.svg.esp_0x{sword.FormKey.ID:X}.svg");
+    }
+
     private static EffectiveContext Effective(TestModlist modlist, IRecordContext record, params string[] keywords) =>
         EffectiveWith.Keywords(record, modlist, keywords.Select(k => new RuntimeKeyword(k)));
 }

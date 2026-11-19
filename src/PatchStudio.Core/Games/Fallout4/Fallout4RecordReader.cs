@@ -47,7 +47,16 @@ internal sealed class Fallout4RecordReader : IRecordReader
         }
     }
 
-    public IReadOnlySet<FormKey>? Entries(IMajorRecordGetter record, Contract.RecordList list) => null;
+    public IReadOnlySet<FormKey>? Entries(IMajorRecordGetter record, Contract.RecordList list) => (record, list) switch
+    {
+        (INpcGetter npc, Contract.RecordList.Factions) => Set(npc.Factions.Select(f => f.Faction.FormKey)),
+        (INpcGetter npc, Contract.RecordList.Spells) => Set((npc.ActorEffect ?? []).Select(s => s.FormKey)),
+        (INpcGetter npc, Contract.RecordList.Perks) => Set((npc.Perks ?? []).Select(p => p.Perk.FormKey)),
+        (INpcGetter npc, Contract.RecordList.Packages) => Set(npc.Packages.Select(p => p.FormKey)),
+        _ => null,
+    };
+
+    private static HashSet<FormKey> Set(IEnumerable<FormKey> forms) => [.. forms];
 
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties(IMajorRecordGetter record) => ObjectModPropertyLists.Of(record);
 

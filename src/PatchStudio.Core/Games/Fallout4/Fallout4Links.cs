@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Records.Access;
 
@@ -34,6 +35,14 @@ internal static class Fallout4Links
         table.Of<IConstructibleObjectGetter, IConstructibleObject>()
             .Add(RecordLink.WorkbenchKeyword, r => r.WorkbenchKeyword.FormKeyNullable, (r, v) => r.WorkbenchKeyword.SetTo(v))
             .Add(RecordLink.CreatedObject, r => r.CreatedObject.FormKeyNullable, (r, v) => r.CreatedObject.SetTo(v));
+        table.Of<INpcGetter, INpc>()
+            .Add(RecordLink.Race, n => n.Race.FormKeyNullable, (n, v) => n.Race.SetTo(v ?? FormKey.Null))
+            .Add(RecordLink.Class, n => n.Class.FormKeyNullable, (n, v) => n.Class.SetTo(v))
+            .Add(RecordLink.CombatStyle, n => n.CombatStyle.FormKeyNullable, (n, v) => n.CombatStyle.SetTo(v))
+            .Add(RecordLink.DefaultOutfit, n => n.DefaultOutfit.FormKeyNullable, (n, v) => n.DefaultOutfit.SetTo(v))
+            .Add(RecordLink.SleepOutfit, n => n.SleepingOutfit.FormKeyNullable, (n, v) => n.SleepingOutfit.SetTo(v))
+            .Add(RecordLink.VoiceType, n => n.Voice.FormKeyNullable, (n, v) => n.Voice.SetTo(v))
+            .Add(RecordLink.Skin, n => n.Skin.FormKeyNullable, (n, v) => n.Skin.SetTo(v));
         table.Of<IWorldspaceGetter, IWorldspace>().Add(RecordLink.ParentWorldspace, w => w.Parent?.Worldspace.FormKeyNullable);
         return table;
     }

@@ -19,6 +19,6 @@ public sealed class RobCoPatcher() : GamePatcher(RobCoFramework.Identity, GameCa
 
     private static FolderRuleLayer Layer(RobCoRules rules, IModlistContext modlist) => new(
         RobCoFramework.Identity, new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"), Strings.LayerDescription,
-        [typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(AddAttachParentSlot), typeof(RemoveAttachParentSlot), typeof(AddObjectModProperty)],
+        [typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(AddAttachParentSlot), typeof(RemoveAttachParentSlot), typeof(AddObjectModProperty), typeof(AddEntry), typeof(RemoveEntry)],
         [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, rules.ProblemFiles, modlist);
 }

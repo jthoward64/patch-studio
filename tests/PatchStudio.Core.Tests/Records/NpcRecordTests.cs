@@ -12,6 +12,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
+using Fallout4 = Mutagen.Bethesda.Fallout4;
 
 namespace PatchStudio.Core.Tests.Records;
 
@@ -105,6 +106,73 @@ public sealed class NpcRecordTests
         written.ActorEffect!.Select(e => e.FormKey).ShouldBe([npc.Spell, frost.FormKey]);
         written.Perks!.Select(p => (p.Perk.FormKey, p.Rank)).ShouldBe([(npc.Perk, (byte)1), (light.FormKey, (byte)1)]);
         written.Packages.Select(p => p.FormKey).ShouldBe([npc.Package, patrol.FormKey]);
+    }
+
+    [Fact]
+    public void ReadsAndExportsAFallout4NpcsListsAndLinks()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
+        var town = master.Factions.AddNew("Town");
+        var guild = master.Factions.AddNew("Guild");
+        var regen = master.Spells.AddNew("Regen");
+        var heal = master.Spells.AddNew("Heal");
+        var armsman = master.Perks.AddNew("Armsman");
+        var lead = master.Perks.AddNew("LeadBelly");
+        var sandbox = master.Packages.AddNew("Sandbox");
+        var human = master.Races.AddNew("Human");
+        var ghoul = master.Races.AddNew("Ghoul");
+        var settler = master.Classes.AddNew("Settler");
+        var rags = master.Outfits.AddNew("Rags");
+        var armor = master.Outfits.AddNew("CombatArmor");
+        var skin = master.Armors.AddNew("SkinHuman");
+        var npc = master.Npcs.AddNew("Piper");
+        npc.Race.SetTo(human);
+        npc.Class.SetTo(settler);
+        npc.DefaultOutfit.SetTo(rags);
+        npc.Skin.SetTo(skin);
+        npc.Factions.Add(new Fallout4.RankPlacement { Faction = town.ToLink(), Rank = 1 });
+        npc.ActorEffect = [regen.ToLink<Fallout4.ISpellRecordGetter>()];
+        npc.Perks = [new Fallout4.PerkPlacement { Perk = armsman.ToLink(), Rank = 1 }];
+        npc.Packages.Add(sandbox);
+        tree.Dir("game/Data");
+        Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+        tree.File("plugins.txt", "*Base.esm\n");
+        var session = new ProjectSession(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))), new Project(Guid.Empty, []), []);
+        var read = Contexts(session)[npc.FormKey];
+
+        read.Entries(RecordList.Factions).ShouldBe([town.FormKey]);
+        read.Entries(RecordList.Spells).ShouldBe([regen.FormKey]);
+        read.Entries(RecordList.Perks).ShouldBe([armsman.FormKey]);
+        read.Entries(RecordList.Packages).ShouldBe([sandbox.FormKey]);
+        read.Link(RecordLink.Race).ShouldBe(human.FormKey);
+        read.Link(RecordLink.Class).ShouldBe(settler.FormKey);
+        read.Link(RecordLink.DefaultOutfit).ShouldBe(rags.FormKey);
+        read.Link(RecordLink.Skin).ShouldBe(skin.FormKey);
+
+        session.Do(
+        [
+            new AddRule(new Edit(npc.FormKey, new AddEntry(RecordList.Factions, guild.FormKey, 2))),
+            new AddRule(new Edit(npc.FormKey, new RemoveEntry(RecordList.Factions, town.FormKey))),
+            new AddRule(new Edit(npc.FormKey, new AddEntry(RecordList.Spells, heal.FormKey))),
+            new AddRule(new Edit(npc.FormKey, new AddEntry(RecordList.Perks, lead.FormKey, 1))),
+            new AddRule(new Edit(npc.FormKey, new SetLink(RecordLink.Race, ghoul.FormKey))),
+            new AddRule(new Edit(npc.FormKey, new SetLink(RecordLink.DefaultOutfit, armor.FormKey))),
+            new AddRule(new Edit(npc.FormKey, new SetLink(RecordLink.Skin, null))),
+        ]).Problems.ShouldBeEmpty();
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+
+        result.Problems.ShouldBeEmpty();
+        using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4.Fallout4Release.Fallout4);
+        var written = patch.Npcs.ShouldHaveSingleItem();
+        written.Factions.Select(f => (f.Faction.FormKey, f.Rank)).ShouldBe([(guild.FormKey, (sbyte)2)]);
+        written.ActorEffect!.Select(e => e.FormKey).ShouldBe([regen.FormKey, heal.FormKey]);
+        written.Perks!.Select(p => (p.Perk.FormKey, p.Rank)).ShouldBe([(armsman.FormKey, (byte)1), (lead.FormKey, (byte)1)]);
+        written.Packages.Select(p => p.FormKey).ShouldBe([sandbox.FormKey]);
+        written.Race.FormKey.ShouldBe(ghoul.FormKey);
+        written.DefaultOutfit.FormKey.ShouldBe(armor.FormKey);
+        written.Skin.IsNull.ShouldBeTrue();
+        written.Class.FormKey.ShouldBe(settler.FormKey);
     }
 
     private static (Npc Npc, FormKey Race, FormKey Class, FormKey Outfit, FormKey Skin, FormKey Faction, FormKey Spell, FormKey Perk, FormKey Package) Npc(SkyrimMod master)

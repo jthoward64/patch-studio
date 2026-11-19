@@ -398,6 +398,45 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void NpcsJoinAndLeaveFactionsTakePerksSpellsOutfitsASkinARaceAndAClassAsRobCoSetsThem()
+    {
+        var town = _master.Factions.AddNew("Town");
+        var guild = _master.Factions.AddNew("Guild");
+        var perk = _master.Perks.AddNew("Armsman");
+        var spell = _master.Spells.AddNew("Regen");
+        var outfit = _master.Outfits.AddNew("GuardOutfit");
+        var skin = _master.Armors.AddNew("SkinGuard");
+        var human = _master.Races.AddNew("Human");
+        var ghoul = _master.Races.AddNew("Ghoul");
+        var soldier = _master.Classes.AddNew("Soldier");
+        var loot = _master.LeveledItems.AddNew("Loot");
+        var guard = _master.Npcs.AddNew("Guard");
+        guard.Race.SetTo(human);
+        guard.Skin.SetTo(skin);
+        guard.Factions.Add(new RankPlacement { Faction = town.ToLink() });
+        var hermit = _master.Npcs.AddNew("Hermit");
+        _modlist.Files[$"{Root}/npc/a.ini"] = string.Join('\n',
+            $"filterByNpcs={Pipe(guard)}:factionsToRemove={Pipe(town)}:factionsToAdd={Pipe(guild)}=2:perksToAdd={Pipe(perk)},{Pipe(spell)}:spellsToAdd={Pipe(spell)}:outfitDefault={Pipe(outfit)}:outfitSleep=null:skin=null:race={Pipe(ghoul)}:class={Pipe(soldier)}",
+            $"filterByNpcs={Pipe(hermit)}:factionsToAdd={Pipe(guild)}=1~3:deathItem={Pipe(loot)}");
+
+        var layer = Layer();
+
+        layer.ExpandDeclared(_modlist.Context(guard)).Select(e => e.Change).ShouldBe(
+        [
+            new RemoveEntry(RecordList.Factions, town.FormKey),
+            new AddEntry(RecordList.Factions, guild.FormKey, 2),
+            new AddEntry(RecordList.Perks, perk.FormKey, 1),
+            new AddEntry(RecordList.Spells, spell.FormKey),
+            new SetLink(RecordLink.DefaultOutfit, outfit.FormKey),
+            new SetLink(RecordLink.Skin, null),
+            new SetLink(RecordLink.Race, ghoul.FormKey),
+            new SetLink(RecordLink.Class, soldier.FormKey),
+        ], ignoreOrder: true);
+        layer.ExpandDeclared(_modlist.Context(hermit)).ShouldBeEmpty();
+        layer.Problems.ShouldBe([$"actions this reproduction does not apply (factionsToAdd, deathItem): 1 lines, such as {Root}/npc/a.ini:2"]);
+    }
+
+    [Fact]
     public void ARollOrAFilterLeftUndecidedAppliesToNothingAndSaysSo()
     {
         var human = _master.Races.AddNew("Human");

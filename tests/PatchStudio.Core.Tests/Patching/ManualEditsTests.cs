@@ -147,7 +147,7 @@ public sealed class ManualEditsTests
         var state = ManualEdits.State([plate, helmet, sword], replay, Skyrim, [Writer]);
 
         state.SlotRecords.ShouldBe(2);
-        state.Slots.Where(s => s.Holding > 0).Select(s => (s.Slot, s.Name, s.Holding)).ShouldBe([(30, "Head", 1), (32, "Body", 2), (33, "Hands", 1)]);
+        state.Slots.Where(s => s.Holding > 0).Select(s => (s.Slot, s.Game, s.Holding)).ShouldBe([(30, GameCategory.Skyrim, 1), (32, GameCategory.Skyrim, 2), (33, GameCategory.Skyrim, 1)]);
         state.Slots.Count.ShouldBe(32);
     }
 

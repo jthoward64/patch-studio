@@ -45,6 +45,6 @@ public sealed record ManualState(
 }
 
 /// <param name="Slot">The slot's number, 30 to 61.</param>
-/// <param name="Name">What it is for.</param>
+/// <param name="Game">The game, which decides what the slot is for.</param>
 /// <param name="Holding">How many of the records hold it.</param>
-public sealed record SlotHolding(int Slot, string Name, int Holding);
+public sealed record SlotHolding(int Slot, Mutagen.Bethesda.GameCategory Game, int Holding);

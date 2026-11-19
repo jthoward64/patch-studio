@@ -76,7 +76,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .Do(a => Error = ProblemText.Optional(a.Error) ?? Error)
             .Select(a => a.Result);
         SlotChoices = [.. slotNames.OrderBy(n => n.Key).Select(n => new SlotChoice(n.Key, n.Value))];
-        SlotGroups = [.. slotGroups.Select(g => new SlotGroupChoice(g.Name, [.. SlotChoices.Where(c => g.Slots.Contains(c.Slot))]))];
+        SlotGroups = [.. slotGroups.Select(g => new SlotGroupChoice(SlotNames.Group(g.Kind), [.. SlotChoices.Where(c => g.Slots.Contains(c.Slot))]))];
         var uses = SlotChoices.Count == 0
             ? Observable.Return<IList<SlotUse>>([])
             : SlotChoices.Select(c => c.WhenAnyValue(x => x.Use)).CombineLatest();

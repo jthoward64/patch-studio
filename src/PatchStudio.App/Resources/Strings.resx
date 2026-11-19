@@ -1809,4 +1809,217 @@
   <data name="ProblemSwfBitmapTooShort" xml:space="preserve">
     <value>a bitmap in the SWF is shorter than its size</value>
   </data>
+  <data name="SlotSkyrim_30" xml:space="preserve">
+    <value>Head</value>
+  </data>
+  <data name="SlotSkyrim_31" xml:space="preserve">
+    <value>Hair</value>
+  </data>
+  <data name="SlotSkyrim_32" xml:space="preserve">
+    <value>Body</value>
+  </data>
+  <data name="SlotSkyrim_33" xml:space="preserve">
+    <value>Hands</value>
+  </data>
+  <data name="SlotSkyrim_34" xml:space="preserve">
+    <value>Forearms</value>
+  </data>
+  <data name="SlotSkyrim_35" xml:space="preserve">
+    <value>Amulet</value>
+  </data>
+  <data name="SlotSkyrim_36" xml:space="preserve">
+    <value>Ring</value>
+  </data>
+  <data name="SlotSkyrim_37" xml:space="preserve">
+    <value>Feet</value>
+  </data>
+  <data name="SlotSkyrim_38" xml:space="preserve">
+    <value>Calves</value>
+  </data>
+  <data name="SlotSkyrim_39" xml:space="preserve">
+    <value>Shield</value>
+  </data>
+  <data name="SlotSkyrim_40" xml:space="preserve">
+    <value>Tail</value>
+  </data>
+  <data name="SlotSkyrim_41" xml:space="preserve">
+    <value>Long hair</value>
+  </data>
+  <data name="SlotSkyrim_42" xml:space="preserve">
+    <value>Circlet</value>
+  </data>
+  <data name="SlotSkyrim_43" xml:space="preserve">
+    <value>Ears</value>
+  </data>
+  <data name="SlotSkyrim_44" xml:space="preserve">
+    <value>Face (gags, masks)</value>
+  </data>
+  <data name="SlotSkyrim_45" xml:space="preserve">
+    <value>Neck (collars, scarves)</value>
+  </data>
+  <data name="SlotSkyrim_46" xml:space="preserve">
+    <value>Chest, outer (cloaks, capes)</value>
+  </data>
+  <data name="SlotSkyrim_47" xml:space="preserve">
+    <value>Back (backpacks, wings)</value>
+  </data>
+  <data name="SlotSkyrim_48" xml:space="preserve">
+    <value>Misc (accessories, horns, body physics)</value>
+  </data>
+  <data name="SlotSkyrim_49" xml:space="preserve">
+    <value>Pelvis, outer (skirts, belts, pants)</value>
+  </data>
+  <data name="SlotSkyrim_50" xml:space="preserve">
+    <value>Decapitated head</value>
+  </data>
+  <data name="SlotSkyrim_51" xml:space="preserve">
+    <value>Decapitation</value>
+  </data>
+  <data name="SlotSkyrim_52" xml:space="preserve">
+    <value>Pelvis, under (panties, genitals)</value>
+  </data>
+  <data name="SlotSkyrim_53" xml:space="preserve">
+    <value>Right leg</value>
+  </data>
+  <data name="SlotSkyrim_54" xml:space="preserve">
+    <value>Left leg (stockings)</value>
+  </data>
+  <data name="SlotSkyrim_55" xml:space="preserve">
+    <value>Face, jewelry (blindfolds, glasses)</value>
+  </data>
+  <data name="SlotSkyrim_56" xml:space="preserve">
+    <value>Chest, under (bras)</value>
+  </data>
+  <data name="SlotSkyrim_57" xml:space="preserve">
+    <value>Shoulders (pauldrons)</value>
+  </data>
+  <data name="SlotSkyrim_58" xml:space="preserve">
+    <value>Left arm (harnesses)</value>
+  </data>
+  <data name="SlotSkyrim_59" xml:space="preserve">
+    <value>Right arm (cuffs)</value>
+  </data>
+  <data name="SlotSkyrim_60" xml:space="preserve">
+    <value>Misc (piercings, body physics)</value>
+  </data>
+  <data name="SlotSkyrim_61" xml:space="preserve">
+    <value>FX (nails)</value>
+  </data>
+  <data name="SlotFallout4_30" xml:space="preserve">
+    <value>Hair, top</value>
+  </data>
+  <data name="SlotFallout4_31" xml:space="preserve">
+    <value>Hair, long</value>
+  </data>
+  <data name="SlotFallout4_32" xml:space="preserve">
+    <value>Head</value>
+  </data>
+  <data name="SlotFallout4_33" xml:space="preserve">
+    <value>Body</value>
+  </data>
+  <data name="SlotFallout4_34" xml:space="preserve">
+    <value>Left hand</value>
+  </data>
+  <data name="SlotFallout4_35" xml:space="preserve">
+    <value>Right hand</value>
+  </data>
+  <data name="SlotFallout4_36" xml:space="preserve">
+    <value>Torso, under armor</value>
+  </data>
+  <data name="SlotFallout4_37" xml:space="preserve">
+    <value>Left arm, under armor</value>
+  </data>
+  <data name="SlotFallout4_38" xml:space="preserve">
+    <value>Right arm, under armor</value>
+  </data>
+  <data name="SlotFallout4_39" xml:space="preserve">
+    <value>Left leg, under armor</value>
+  </data>
+  <data name="SlotFallout4_40" xml:space="preserve">
+    <value>Right leg, under armor</value>
+  </data>
+  <data name="SlotFallout4_41" xml:space="preserve">
+    <value>Torso armor</value>
+  </data>
+  <data name="SlotFallout4_42" xml:space="preserve">
+    <value>Left arm armor</value>
+  </data>
+  <data name="SlotFallout4_43" xml:space="preserve">
+    <value>Right arm armor</value>
+  </data>
+  <data name="SlotFallout4_44" xml:space="preserve">
+    <value>Left leg armor</value>
+  </data>
+  <data name="SlotFallout4_45" xml:space="preserve">
+    <value>Right leg armor</value>
+  </data>
+  <data name="SlotFallout4_46" xml:space="preserve">
+    <value>Headband</value>
+  </data>
+  <data name="SlotFallout4_47" xml:space="preserve">
+    <value>Eyes</value>
+  </data>
+  <data name="SlotFallout4_48" xml:space="preserve">
+    <value>Beard</value>
+  </data>
+  <data name="SlotFallout4_49" xml:space="preserve">
+    <value>Mouth</value>
+  </data>
+  <data name="SlotFallout4_50" xml:space="preserve">
+    <value>Neck</value>
+  </data>
+  <data name="SlotFallout4_51" xml:space="preserve">
+    <value>Ring</value>
+  </data>
+  <data name="SlotFallout4_52" xml:space="preserve">
+    <value>Scalp</value>
+  </data>
+  <data name="SlotFallout4_53" xml:space="preserve">
+    <value>Decapitation</value>
+  </data>
+  <data name="SlotFallout4_54" xml:space="preserve">
+    <value>Unnamed (backpacks)</value>
+  </data>
+  <data name="SlotFallout4_55" xml:space="preserve">
+    <value>Unnamed</value>
+  </data>
+  <data name="SlotFallout4_56" xml:space="preserve">
+    <value>Unnamed</value>
+  </data>
+  <data name="SlotFallout4_57" xml:space="preserve">
+    <value>Unnamed</value>
+  </data>
+  <data name="SlotFallout4_58" xml:space="preserve">
+    <value>Unnamed (earrings)</value>
+  </data>
+  <data name="SlotFallout4_59" xml:space="preserve">
+    <value>Shield</value>
+  </data>
+  <data name="SlotFallout4_60" xml:space="preserve">
+    <value>Pip-Boy</value>
+  </data>
+  <data name="SlotFallout4_61" xml:space="preserve">
+    <value>FX</value>
+  </data>
+  <data name="SlotGroupHead" xml:space="preserve">
+    <value>Head</value>
+  </data>
+  <data name="SlotGroupTorso" xml:space="preserve">
+    <value>Torso</value>
+  </data>
+  <data name="SlotGroupArms" xml:space="preserve">
+    <value>Arms</value>
+  </data>
+  <data name="SlotGroupLegs" xml:space="preserve">
+    <value>Legs</value>
+  </data>
+  <data name="SlotGroupLimbs" xml:space="preserve">
+    <value>Limbs</value>
+  </data>
+  <data name="SlotGroupPelvis" xml:space="preserve">
+    <value>Pelvis</value>
+  </data>
+  <data name="SlotGroupAccessories" xml:space="preserve">
+    <value>Accessories</value>
+  </data>
 </root>

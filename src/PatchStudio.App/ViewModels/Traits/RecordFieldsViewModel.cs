@@ -256,7 +256,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
 
     private Task<bool> SetSlotAsync(ChipChange<int> change) => ChangeAsync(Slots, (r, p, m, w) => ManualEdits.SetSlot(r, p, change.Slot, change.Held, m, w));
 
-    private static string SlotLabel(SlotHolding slot) => $"{slot.Slot.ToString(CultureInfo.CurrentCulture)} {slot.Name}";
+    private static string SlotLabel(SlotHolding slot) => $"{slot.Slot.ToString(CultureInfo.CurrentCulture)} {SlotNames.Of(slot.Game, slot.Slot)}";
 
     private static string? Only(IReadOnlySet<string?> values) => values.Count == 1 ? values.Single() : null;
 

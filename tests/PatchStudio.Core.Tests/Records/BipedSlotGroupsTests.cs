@@ -12,13 +12,12 @@ public sealed class BipedSlotGroupsTests
     [Theory]
     [InlineData(GameRelease.SkyrimSE)]
     [InlineData(GameRelease.Fallout4)]
-    public void GroupsHoldOnlyNamedSlotsAndTheLimbsAreTheArmsAndLegs(GameRelease release)
+    public void GroupsHoldOnlyRealSlotsAndTheLimbsAreTheArmsAndLegs(GameRelease release)
     {
-        var groups = BipedSlotGroups.For(release).ToDictionary(g => g.Name);
-        var named = BipedSlotNames.For(release);
+        var groups = BipedSlotGroups.For(release).ToDictionary(g => g.Kind);
 
-        groups.Values.ShouldAllBe(g => g.Slots.Count > 0 && g.Slots.All(named.ContainsKey));
-        groups["Limbs"].Slots.ShouldBe(groups["Arms"].Slots.Union(groups["Legs"].Slots), ignoreOrder: true);
-        groups["Arms"].Slots.ShouldNotContain(s => groups["Legs"].Slots.Contains(s));
+        groups.Values.ShouldAllBe(g => g.Slots.Count > 0 && g.Slots.All(BipedSlots.All.Contains));
+        groups[SlotGroupKind.Limbs].Slots.ShouldBe(groups[SlotGroupKind.Arms].Slots.Union(groups[SlotGroupKind.Legs].Slots), ignoreOrder: true);
+        groups[SlotGroupKind.Arms].Slots.ShouldNotContain(s => groups[SlotGroupKind.Legs].Slots.Contains(s));
     }
 }

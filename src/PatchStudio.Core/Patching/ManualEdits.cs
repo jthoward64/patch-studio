@@ -69,7 +69,7 @@ public static class ManualEdits
             fields,
             links,
             flags,
-            [.. BipedSlotNames.For(modlist.Release).Select(n => new SlotHolding(n.Key, n.Value, slotted.Count(s => s.Contains(n.Key))))],
+            [.. BipedSlots.All.Select(n => new SlotHolding(n, modlist.Release.ToCategory(), slotted.Count(s => s.Contains(n))))],
             slotted.Count,
             attachSlotted.SelectMany(s => s).GroupBy(s => s).ToDictionary(g => g.Key, g => g.Count()),
             attachSlotted.Count,

@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Logging;
+using PatchStudio.Logging;
+
 namespace PatchStudio.ViewModels;
 
 internal static class Questions
@@ -10,7 +13,10 @@ internal static class Questions
     {
         try
         {
-            return await question.Handle(input).ConfigureAwait(true);
+            var answer = await question.Handle(input).ConfigureAwait(true);
+            var asked = ItemNames.Of(input);
+            Log.For(WorkLog.Category).Asked(asked, answer);
+            return answer;
         }
         catch (UnhandledInteractionException<TInput, bool>)
         {

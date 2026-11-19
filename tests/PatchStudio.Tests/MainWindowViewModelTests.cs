@@ -638,7 +638,7 @@ public sealed class MainWindowViewModelTests
         project.Dispose();
     });
 
-    private static UserData Data(SkyrimMo2 game, Modlist modlist)
+    internal static UserData Data(SkyrimMo2 game, Modlist modlist)
     {
         var modlists = game.Tree.Path("config/modlists.xml");
         Directory.CreateDirectory(Path.GetDirectoryName(modlists)!);

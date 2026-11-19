@@ -3,6 +3,8 @@
 
 using System.Reactive.Linq;
 using PatchStudio.Core;
+using PatchStudio.Core.Logging;
+using PatchStudio.Logging;
 
 namespace PatchStudio.ViewModels;
 
@@ -12,5 +14,9 @@ internal static class LatestRequests
     public static IObservable<Answer<TRequest, TResult>> Latest<TRequest, TResult>(this IObservable<TRequest> requests, Func<TRequest, CancellationToken, Task<TResult>> work) =>
         Observable.Switch(requests.Select(request => Observable.FromAsync(cancel => work(request, cancel))
             .Select(result => new Answer<TRequest, TResult>(request, result, null))
-            .Catch((Exception e) => Observable.Return(new Answer<TRequest, TResult>(request, default, Failures.Of(e))))));
+            .Catch((Exception e) =>
+            {
+                Log.For(WorkLog.Category).RequestFailed(ItemNames.Of(request), e);
+                return Observable.Return(new Answer<TRequest, TResult>(request, default, Failures.Of(e)));
+            })));
 }

@@ -13,10 +13,12 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Inspection;
 using PatchStudio.ViewModels.Models;
@@ -660,6 +662,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     private void ShowProblems(ProblemRowViewModel[] problems)
     {
+        var log = Log.For(ProjectLog.Category);
+        if (problems.Length != Problems.Count)
+        {
+            log.ProblemCount(problems.Length);
+        }
+        foreach (var problem in problems.Except(Problems))
+        {
+            log.Problem(problem);
+        }
         Problems = problems;
         ProblemSummary = problems.Length == 0 ? null : Formats.Format(Formats.ProjectProblems, problems.Length);
     }

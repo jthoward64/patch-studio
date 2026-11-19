@@ -6,12 +6,14 @@ using System.Reactive.Linq;
 using PatchStudio.Contract;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Import;
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Import;
@@ -133,7 +135,14 @@ internal sealed class MainWindowViewModel : ReactiveObject
     public string? Status
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            if (value is not null)
+            {
+                Log.For(ProjectLog.Category).Status(value);
+            }
+        }
     }
 
     public ProjectViewModel? Project
@@ -143,6 +152,15 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             var previous = field;
             this.RaiseAndSetIfChanged(ref field, value);
+            var log = Log.For(ProjectLog.Category);
+            if (previous is not null && !ReferenceEquals(previous, value))
+            {
+                log.Closed(previous.DisplayName);
+            }
+            if (value is not null)
+            {
+                log.Shown(value.DisplayName, value.ModlistName, value.Path, value.ReadOnly);
+            }
             previous?.Dispose();
             _title?.Dispose();
             _title = null;
@@ -168,7 +186,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             return true;
         }
-        switch (await AskToSave.Handle(Formats.Format(Formats.UnsavedMessage, project.DisplayName)).ConfigureAwait(true))
+        var answer = await AskToSave.Handle(Formats.Format(Formats.UnsavedMessage, project.DisplayName)).ConfigureAwait(true);
+        Log.For(ProjectLog.Category).Unsaved(project.DisplayName, answer switch { null => "cancel", true => "save", false => "discard" });
+        switch (answer)
         {
             case null:
                 return false;
@@ -262,6 +282,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var picker = new ModlistPickerViewModel(library, _data.Modlists);
         if (await ChooseModlist.Handle(picker).ConfigureAwait(true) is { } modlist)
         {
+            var name = ModlistNames.Of(modlist);
+            Log.For(ProjectLog.Category).Created(name, picker.Load.PluginsOnly, picker.ImportFromGame);
             var project = Project = ProjectFor(null, new Project(modlist.Id, []) { PluginsOnly = picker.Load.PluginsOnly }, readOnly: false, library);
             if (picker.ImportFromGame)
             {
@@ -303,6 +325,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     private async Task OpenAsync(string path)
     {
+        Log.For(ProjectLog.Category).Opening(path);
         var (loaded, library) = await Task.Run(() => (ProjectFile.Load(path).Unwrap(), _data.Library())).ConfigureAwait(true);
         Project = ProjectFor(path, loaded.Project, loaded.ReadOnly, library);
     }
@@ -376,6 +399,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         }
         var groups = ImportGroups.In(promoted, session.Patchers);
         var chosen = groups.Count == 0 ? new HashSet<ImportGroup>() : await ChooseRuleGroups.Handle(new RuleGroupsViewModel(groups)).ConfigureAwait(true);
+        Log.For(ProjectLog.Category).TakingIn(chosen?.Count ?? 0, groups.Count);
         if (chosen is null || Project != project)
         {
             return;
@@ -404,6 +428,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             ProjectFile.Save(path, project.Project);
             project.Path = path;
             project.MarkSaved();
+            Log.For(ProjectLog.Category).Saved(path);
         }
     }
 

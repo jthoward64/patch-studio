@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Diagnostics;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
+using PatchStudio.Core.Logging;
+using PatchStudio.Logging;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -15,6 +18,7 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
 
     private readonly IDisposable _subscription;
     private BusyWork? _current;
+    private (string Text, long Started)? _logged;
     private IDisposable? _pending;
 
     /// <param name="work">The work going on, null for none.</param>
@@ -25,6 +29,7 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
         _subscription = work.ObserveOn(ui).Subscribe(w =>
         {
             _current = w;
+            LogChange(w);
             if (w is null)
             {
                 _pending?.Dispose();
@@ -51,6 +56,26 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    // each new kind of work once, not each step of how much is done
+    private void LogChange(BusyWork? work)
+    {
+        if (_logged?.Text == work?.Text)
+        {
+            return;
+        }
+        var log = Log.For(WorkLog.Category);
+        if (_logged is { } ended)
+        {
+            var elapsed = (long)Stopwatch.GetElapsedTime(ended.Started).TotalMilliseconds;
+            log.Idle(ended.Text, elapsed);
+        }
+        if (work is not null)
+        {
+            log.Busy(work.Text);
+        }
+        _logged = work is null ? null : (work.Text, Stopwatch.GetTimestamp());
     }
 
     public void Dispose()

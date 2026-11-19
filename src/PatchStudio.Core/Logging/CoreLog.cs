@@ -46,4 +46,16 @@ internal static partial class CoreLog
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not open a log file in {Folder}")]
     public static partial void LogFileFailed(this ILogger logger, string folder, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Doing: {Actions}")]
+    public static partial void Doing(this ILogger logger, string actions);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Undoing")]
+    public static partial void Undoing(this ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Redoing")]
+    public static partial void Redoing(this ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Reading plugins only: {PluginsOnly}")]
+    public static partial void ReadingPluginsOnly(this ILogger logger, bool pluginsOnly);
 }

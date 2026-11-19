@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Microsoft.Extensions.Logging;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Logging;
 using PatchStudio.Core.Projects;
@@ -68,6 +69,7 @@ internal sealed class SessionHistory
     /// <summary>Changes whether the editor reads only plugins.</summary>
     public void PluginsOnly(bool value)
     {
+        Log.For("Project").ReadingPluginsOnly(value);
         lock (_lock)
         {
             State = State with { Frameworks = State.Frameworks.WithPluginsOnly(value) };
@@ -78,11 +80,27 @@ internal sealed class SessionHistory
     public ReplayResult Start() => Change(() => { });
 
     /// <summary>Records actions as one undo step, the Traits panel's gestures as the rules they come to.</summary>
-    public ReplayResult Do(IReadOnlyList<ProjectAction> step) => Change(() => _history.Do(TraitGestures.Resolve(step, _history.Actions, Trial)));
+    public ReplayResult Do(IReadOnlyList<ProjectAction> step)
+    {
+        var log = Log.For("Project");
+        if (log.IsEnabled(LogLevel.Information))
+        {
+            log.Doing(ActionText.Of(step));
+        }
+        return Change(() => _history.Do(TraitGestures.Resolve(step, _history.Actions, Trial)));
+    }
 
-    public ReplayResult Undo() => Change(_history.Undo);
+    public ReplayResult Undo()
+    {
+        Log.For("Project").Undoing();
+        return Change(_history.Undo);
+    }
 
-    public ReplayResult Redo() => Change(_history.Redo);
+    public ReplayResult Redo()
+    {
+        Log.For("Project").Redoing();
+        return Change(_history.Redo);
+    }
 
     private ReplayResult Change(Action change)
     {

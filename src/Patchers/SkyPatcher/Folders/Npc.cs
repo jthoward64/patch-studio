@@ -114,25 +114,14 @@ internal sealed partial class Npc : ScanFolder
     private static AnyOf? Has(SkyPatcherLineReader line, string reference) =>
         line.HasKeyword(reference) is { } has ? new AnyOf([has, new FrameworkFilter(SkyPatcherFramework.Id, "raceKeyword", reference)]) : null;
 
-    // forms of one type put in or taken out of a list of the NPC; a list naming any form by editor ID is carried as written, as the
-    // game's editor ID map is not the load order's. A perk joins at rank 1 (npc.cpp:1075-1092); a form of another type does nothing.
-    private static IEnumerable<Change> Entries(SkyPatcherLineReader line, string key, RecordList list, string recordType, bool add)
-    {
-        var references = line.Text.List(key);
-        if (references.Count == 0)
-        {
-            return [];
-        }
-        if (references.Any(r => !r.Contains('|', StringComparison.Ordinal)))
-        {
-            return line.ListActions(key);
-        }
-        return line.Forms(key).Where(f => line.Modlist.IsRecordType(f, recordType) == true)
+    // forms of one type put in or taken out of a list of the NPC; a perk joins at rank 1 (npc.cpp:1075-1092); a form of another type
+    // does nothing
+    private static IEnumerable<Change> Entries(SkyPatcherLineReader line, string key, RecordList list, string recordType, bool add) =>
+        line.Forms(key).Where(f => line.Modlist.IsRecordType(f, recordType) == true)
             .Select(f => add ? (Change)new AddEntry(list, f, list == RecordList.Perks ? (short)1 : (short)0) : new RemoveEntry(list, f));
-    }
 
-    // factionsToAdd=Plugin|ID=rank[~rank], rank clamped to 0-127 (npc.cpp:844-872); a rank range, rolled in game, or a faction by editor ID
-    // carries the key as written
+    // factionsToAdd=Plugin|ID=rank[~rank], rank clamped to 0-127 (npc.cpp:844-872); an entry without Plugin|ID is skipped by the regex
+    // (parsetable.h:461-489); a rank range, rolled in game, carries the key as written
     private static IEnumerable<Change> Factions(SkyPatcherLineReader line)
     {
         if (line.Text.ListText("factionsToAdd") is not { } value)
@@ -153,7 +142,7 @@ internal sealed partial class Npc : ScanFolder
                 added.Add(new AddEntry(RecordList.Factions, faction, (short)Math.Clamp(number, 0, 127)));
             }
         }
-        return matches.Count == line.Text.List("factionsToAdd").Count ? added : line.ListActions("factionsToAdd");
+        return added;
     }
 
     // objectsToAdd=Plugin|ID=count, repeated (parsetable.h:159-163)

@@ -121,9 +121,10 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
     public IEnumerable<Change> ValueActions(params string[] keys) =>
         keys.Select(k => (Key: k, Value: text.Value(k) ?? text.Tilde(k))).Where(k => k.Value is not null).Select(k => new FrameworkAction(SkyPatcherFramework.Id, k.Key, k.Value!));
 
-    // a Plugin|hex form, or an editor ID through the engine's editor-ID map
+    // a Plugin|hex form, or an editor ID through the game's editor-ID map; a type the host does not index by editor ID, such as a cell,
+    // by the record's own editor ID
     private RuleFilter? Record(string reference) =>
-        reference.Contains('|', StringComparison.Ordinal)
-            ? SkyPatcherForms.Resolve(reference, modlist) is { } form ? new FormIs(form) : null
-            : editorIds && reference.Length > 0 ? new TextMatches(TextSource.EditorId, TextMatch.Equals, reference, TextCase.AsciiInsensitive) : null;
+        SkyPatcherForms.Resolve(reference, modlist) is { } form ? new FormIs(form)
+        : !reference.Contains('|', StringComparison.Ordinal) && editorIds && reference.Length > 0
+            ? new TextMatches(TextSource.EditorId, TextMatch.Equals, reference, TextCase.AsciiInsensitive) : null;
 }

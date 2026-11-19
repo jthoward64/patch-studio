@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.SkyPatcher;
@@ -40,6 +41,21 @@ public sealed class SkyPatcherActorRulesTests
     private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";
 
     private IRuntimeLayer Layer() => BuiltPatchers.Open("skypatcher", _modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+    // the same plugins and files with po3 Tweaks, as a new modlist, since a modlist's editor ID lookup is read once
+    private TestModlist Tweaked()
+    {
+        var tweaked = new TestModlist(GameRelease.SkyrimSE, _master);
+        foreach (var (path, text) in _modlist.Files)
+        {
+            tweaked.Files[path] = text;
+        }
+        tweaked.Binary[Po3Tweaks.Path] = [];
+        return tweaked;
+    }
+
+    private static IReadOnlyList<Change> Changes(TestModlist modlist, IMajorRecordGetter record) =>
+        [.. BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(modlist.Context(record)).Select(e => e.Change)];
 
     private IReadOnlyList<Change> Changes(IMajorRecordGetter record) => [.. Layer().ExpandDeclared(_modlist.Context(record)).Select(e => e.Change)];
 
@@ -150,7 +166,8 @@ public sealed class SkyPatcherActorRulesTests
         Of(cells[0]).ShouldBe([new SetLink(RecordLink.Location, town.FormKey)]);
         Of(cells[1]).ShouldBe([new SetLink(RecordLink.Location, null)]);
         cells[2..].Select(c => Of(c).Count).ShouldBe([0, 0, 0, 0]);
-        layer.Problems.ShouldBe([$"actions this reproduction does not apply (location): 1 lines, such as {Root}/cell/a.ini:5"]);
+        layer.Problems.ShouldBeEmpty();
+        Changes(Tweaked(), cells[4]).ShouldBe([new SetLink(RecordLink.Location, town.FormKey)]);
     }
 
     [Fact]
@@ -188,7 +205,8 @@ public sealed class SkyPatcherActorRulesTests
         Of(cells[2]).ShouldBeEmpty();
         Of(cells[3]).ShouldBeEmpty();
         layer.Problems.ShouldContain(p => p.Contains("waterHeight", StringComparison.Ordinal));
-        layer.Problems.ShouldContain(p => p.Contains("encounterZone", StringComparison.Ordinal));
+        layer.Problems.ShouldNotContain(p => p.Contains("encounterZone", StringComparison.Ordinal));
+        Changes(Tweaked(), cells[3]).ShouldBe([new SetLink(RecordLink.EncounterZone, zone.FormKey)]);
     }
 
     [Fact]
@@ -233,7 +251,8 @@ public sealed class SkyPatcherActorRulesTests
         Of(refs[1]).ShouldBeEmpty();
         Of(refs[2]).ShouldBeEmpty();
         Of(refs[3]).ShouldBeEmpty();
-        Layer().Problems.ShouldContain(p => p.Contains("replaceBaseObject", StringComparison.Ordinal));
+        Layer().Problems.ShouldNotContain(p => p.Contains("replaceBaseObject", StringComparison.Ordinal));
+        Changes(Tweaked(), refs[2]).ShouldBe([new SetLink(RecordLink.BaseObject, rock.FormKey)]);
     }
 
     [Fact]
@@ -271,6 +290,7 @@ public sealed class SkyPatcherActorRulesTests
         Of(locations[1]).ShouldBe([new SetLink(RecordLink.ParentLocation, null)]);
         Of(locations[2]).ShouldBeEmpty();
         Of(locations[3]).ShouldBeEmpty();
-        layer.Problems.ShouldBe([$"actions this reproduction does not apply (parentLocation): 1 lines, such as {Root}/location/a.ini:4"]);
+        layer.Problems.ShouldBeEmpty();
+        Changes(Tweaked(), locations[3]).ShouldBe([new SetLink(RecordLink.ParentLocation, hold.FormKey)]);
     }
 }

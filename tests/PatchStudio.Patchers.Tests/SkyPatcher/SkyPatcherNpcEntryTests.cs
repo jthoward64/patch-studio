@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.SkyPatcher;
@@ -19,7 +20,7 @@ public sealed class SkyPatcherNpcEntryTests
     private readonly SkyrimMod _master = new(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
 
     [Fact]
-    public void ReadsAnNpcsFactionsPerksSpellsAndShoutsAsEntriesAndItsOutfitSkinAndRaceAsLinksKeepingRankRangesAndEditorIdsAsWritten()
+    public void ReadsAnNpcsFactionsPerksSpellsAndShoutsAsEntriesAndItsOutfitSkinAndRaceAsLinksKeepingRankRangesAsWrittenAndFindingNoEditorIdWithoutTweaks()
     {
         var npc = Npcs();
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
@@ -103,6 +104,36 @@ public sealed class SkyPatcherNpcEntryTests
             new RuleMatch(Line(2), [new(new SetLink(RecordLink.DefaultOutfit, other.FormKey))]),
         ], RuleMatchComparer.Instance);
         layer.Expand(modlist.Context(npc.Guard)).Single(e => e.Edit.Change is SetLink).Source.ShouldBe(Line(2));
+    }
+
+    [Fact]
+    public void FindsFormsNamedByEditorIdThroughTheGamesMapWithTweaksButNotInObjectOrFactionEntriesWhichNeedPluginAndId()
+    {
+        var npc = Npcs();
+        npc.Hermit.ActorEffect = [npc.Old.ToLink<ISpellRecordGetter>()];
+        var patch = new SkyrimMod(ModKey.FromFileName("Patch.esp"), SkyrimRelease.SkyrimSE);
+        patch.Npcs.GetOrAddAsOverride(npc.Hermit).EditorID = "HermitRenamed";
+        var bread = _master.Ingestibles.AddNew("Bread");
+        var outfitList = _master.Outfits.AddNew("HermitRags");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master, patch);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files[$"{Root}.ini"] = Settings + "iEnableOutfitPatching=1\n";
+        modlist.Files[$"{Root}/npc/a.ini"] = """
+            filterByNpcs=Hermit:spellsToAdd=Flames:spellsToRemove=OldSpell:perksToAdd=Armsman:outfitDefault=GuardOutfit:skin=SkinNaked:objectsToAdd=Bread=2:factionsToAdd=GuildFaction=1
+            """;
+        modlist.Files[$"{Root}/outfit/a.ini"] = "filterByOutfits=HermitRags:formsToAdd=Bread";
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(patch.Npcs.Single())).Select(e => e.Change).ShouldBe(
+        [
+            new AddEntry(RecordList.Spells, npc.Flames.FormKey),
+            new RemoveEntry(RecordList.Spells, npc.Old.FormKey),
+            new AddEntry(RecordList.Perks, npc.Perk.FormKey, 1),
+            new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey),
+            new SetLink(RecordLink.Skin, _master.Armors.Single(a => a.EditorID == "SkinNaked").FormKey),
+        ], ignoreOrder: true);
+        layer.ExpandDeclared(modlist.Context(outfitList)).Select(e => e.Change).ShouldBe([new DistributeItem(bread.FormKey)]);
+        layer.ExpandDeclared(modlist.Context(npc.Guard)).ShouldBeEmpty();
     }
 
     private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";

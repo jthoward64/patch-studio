@@ -68,6 +68,7 @@ internal static class ProblemText
             RuleAcrossWriters p => Formats.Format(Formats.ProblemRuleAcrossWriters, p.Records, string.Join(", ", p.Writers.Select(WriterText.Name))),
             RuleAsMatchedNow p => Formats.Format(Formats.ProblemRuleAsMatchedNow, p.Records, WriterText.Name(p.Writer)),
             RuleRecordByRecord p => Formats.Format(Formats.ProblemRuleRecordByRecord, p.Records, WriterText.Name(p.Writer), Split(p)),
+            RuleReadsDifferently p => ReadsDifferently(p, formName),
             RecipeMissing p => Formats.Format(Formats.ProblemRecipeMissing, p.Recipe),
             TraitMissing p => Formats.Format(Formats.ProblemTraitMissing, p.Trait),
             RecordGone p => Formats.Format(Formats.ProblemRecordGone, formName(p.Record)),
@@ -101,6 +102,21 @@ internal static class ProblemText
         RuleSplitReason.FindsDifferently => Formats.Format(Formats.ProblemSplitFindsDifferently, rule.FoundInGame, rule.Records, WriterText.Name(rule.Writer)),
         _ => rule.Reason.ToString(),
     };
+
+    private static string ReadsDifferently(RuleReadsDifferently rule, Func<FormKey, string> formName)
+    {
+        string Tests(IReadOnlyList<Contract.Rules.RuleFilter> tests) => string.Join(", ", tests.Select(t => FilterText.Of(t, formName)));
+        List<string> parts = [Formats.Format(Formats.ProblemRuleReadsDifferently, rule.Records, WriterText.Name(rule.Writer))];
+        if (rule.OnlyInGame.Count > 0)
+        {
+            parts.Add(Formats.Format(Formats.ProblemReadAlsoTests, Tests(rule.OnlyInGame)));
+        }
+        if (rule.OnlyInRule.Count > 0)
+        {
+            parts.Add(Formats.Format(Formats.ProblemReadDoesNotTest, Tests(rule.OnlyInRule)));
+        }
+        return string.Join("; ", parts);
+    }
 
     private static string Part(UnreadablePart part) => part.Part switch
     {

@@ -207,9 +207,12 @@ public sealed class SkyrimExportTests
         var plan = session.Plan(ExportFormat.PatcherConfig);
         var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
 
-        plan.Notes.ShouldBeEmpty();
+        // KID also reads each keyword on an enchantment's costliest effect
+        var note = plan.Notes.ShouldHaveSingleItem().ShouldBeOfType<RuleReadsDifferently>();
+        note.OnlyInGame.ShouldBe([new EffectHasKeyword(new KeywordForm(light)), new EffectHasKeyword(new KeywordForm(cuirass)), new EffectHasKeyword(new KeywordForm(heavy))], ignoreOrder: true);
+        note.OnlyInRule.ShouldBeEmpty();
         plan.Rules.ShouldHaveSingleItem();
-        result.Problems.ShouldBeEmpty();
+        result.Problems.ShouldBe(plan.Notes);
         result.Files.ShouldBe([Path]);
         game.Tree.Lines($"out/{Path}").ShouldContain(
             $"Keyword = VendorItemArmor|Armor|0x{light.ID:X}~Skyrim.esm,0x{cuirass.ID:X}~Skyrim.esm,-0x{heavy.ID:X}~Skyrim.esm|NONE|100");
@@ -234,7 +237,7 @@ public sealed class SkyrimExportTests
     [Theory]
     [InlineData("skypatcher", "SKSE/Plugins/SkyPatcher/armor/Manual/Rules.ini")]
     [InlineData("kid", "Manual_KID.ini")]
-    public void ARuleOverSlotsAPluginAndArmorRatingExportsAsOneLineTheFrameworkReadsTheSame(string writer, string path)
+    public void ARuleOverSlotsAPluginAndArmorRatingExportsAsOneLineFindingTheSameRecordsNotingWhatTheFrameworkReadsOtherwise(string writer, string path)
     {
         using var game = new SkyrimMo2(Keywords);
         var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
@@ -266,9 +269,12 @@ public sealed class SkyrimExportTests
         var plan = session.Plan(ExportFormat.PatcherConfig);
         var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
 
-        plan.Notes.ShouldBeEmpty();
-        plan.Rules.ShouldHaveSingleItem();
-        result.Problems.ShouldBeEmpty();
+        // KID also reads the keyword on an enchantment's costliest effect; SkyPatcher matches the plugin's name in its case
+        var info = plan.Rules.ShouldHaveSingleItem().Writer.Info;
+        plan.Notes.ShouldBe([writer == "kid"
+            ? new RuleReadsDifferently(1, info, [new EffectHasKeyword(new KeywordForm(light))], [])
+            : new RuleReadsDifferently(1, info, [new DefinedIn("Armory.esp", TextCase.Exact)], [new DefinedIn("Armory.esp", TextCase.AsciiInsensitive)])]);
+        result.Problems.ShouldBe(plan.Notes);
         game.Tree.Lines($"out/{path}").ShouldContain(writer == "kid"
             ? $"Keyword = VendorItemArmor|Armor|0x{light.ID:X}~Skyrim.esm+Armory.esp|32,AR(10/999999999)|100"
             : $"filterByKeywords=Skyrim.esm|{light.ID:X}:restrictToBipedSlots=2:filterByModNames=Armory.esp:keywordsToAdd=Skyrim.esm|{vendor.ID:X}");

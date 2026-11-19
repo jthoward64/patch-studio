@@ -57,12 +57,17 @@ public static class RuleExports
                 notes.Add(new RuleAsMatchedNow(records.Count, writer.Info));
                 continue;
             }
-            if (Split(rule, records, edits, writer, ofType, modlist, inPlugins) is { } split)
+            var (split, asRead) = Check(rule, records, edits, writer, ofType, modlist, inPlugins);
+            if (split is not null)
             {
                 notes.Add(split);
                 continue;
             }
             var type = RuleScope.RecordTypes(rule.Filter)!.Single();
+            if (FilterMeaning.Compare(rule.Filter, asRead!, type) is { } difference)
+            {
+                notes.Add(new RuleReadsDifferently(records.Count, writer.Info, difference.OnlyOther, difference.OnlyFirst));
+            }
             rules.Add(new RuleAssignment(writer, new WrittenRule(rule.Filter, type, Changes(edits, records[0])), edits[0].Origin));
             lifted.UnionWith(edits);
         }
@@ -74,29 +79,29 @@ public static class RuleExports
         };
     }
 
-    // why the rule cannot be written as one; null when it can
-    private static RuleRecordByRecord? Split(
+    // why the rule cannot be written as one, else the filter the framework reads it as
+    private static (RuleRecordByRecord? Split, RuleFilter? AsRead) Check(
         Rule rule, IReadOnlyList<FormKey> records, List<AppliedEdit> edits, IWriter writer, Func<string, IEnumerable<IRecordContext>> ofType, IModlistContext modlist,
         ILookup<FormKey, Edit> inPlugins)
     {
         if (RuleScope.RecordTypes(rule.Filter) is not { Count: 1 } types)
         {
-            return new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.NotOneRecordType);
+            return (new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.NotOneRecordType), null);
         }
         var first = Changes(edits, records[0]);
         if (records.Any(r => !Changes(edits, r).SequenceEqual(first)))
         {
-            return new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.DiffersByRecord);
+            return (new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.DiffersByRecord), null);
         }
         if (Untrusted.Try(() => writer.AsRead(new WrittenRule(rule.Filter, types.Single(), first))) is not { } asRead)
         {
-            return new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.WriterCannotWrite);
+            return (new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.WriterCannotWrite), null);
         }
         var match = asRead.Compile(modlist);
         var inGame = ofType(types.Single()).Where(r => match(EffectiveContext.Of(r, inPlugins[r.FormKey], modlist)) == true).Select(r => r.FormKey).ToHashSet();
         return inGame.SetEquals(records)
-            ? null
-            : new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.FindsDifferently, inGame.Count);
+            ? (null, asRead)
+            : (new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.FindsDifferently, inGame.Count), null);
     }
 
     private static List<Change> Changes(List<AppliedEdit> edits, FormKey record) => [.. edits.Where(e => e.Edit.Target == record).Select(e => e.Edit.Change)];

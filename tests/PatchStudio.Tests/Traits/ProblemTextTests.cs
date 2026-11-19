@@ -4,6 +4,7 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Documents;
@@ -37,6 +38,7 @@ public sealed class ProblemTextTests
         .. Enum.GetValues<FileKind>().SelectMany(k => Enum.GetValues<FileFault>().Select(f => new UnreadableFile(k == FileKind.Ba2 ? "a.ba2" : null, k, f, 7))),
         new RuleAcrossWriters(3, [Kid, new WriterInfo("esp", "Plugin")]), new RuleAsMatchedNow(3, Kid),
         .. Enum.GetValues<RuleSplitReason>().Select(r => new RuleRecordByRecord(3, Kid, r, 2)),
+        new RuleReadsDifferently(3, Kid, [new EffectHasKeyword(new KeywordForm(Guild))], [new DefinedIn("Dawnguard.esm", TextCase.Exact)]),
         new RecipeMissing("sakr:Armor"), new TraitMissing("sakr:Heavy"), new RecordGone(Sword), new RuleWithoutTargets(), new CannotCreate(Sword, "PS_Den", "Location"),
         .. Enum.GetValues<CarriedKind>().Select(k => new Carried("Armor", new CarriedChange(k, "Weight"), 2)),
     ];
@@ -66,6 +68,17 @@ public sealed class ProblemTextTests
         ProblemText.Of(new RecordGone(Sword)).ShouldBe($"Record {Sword} is no longer in the modlist");
         ProblemText.Of(new CannotCreate(Sword, "PS_Den", "Location")).ShouldBe("Record PS_Den is a Location, which cannot be created in a plugin of its own");
     }
+
+    [Fact]
+    public void ARuleReadDifferentlyNamesTheTestsOnlyOneSideMakes() =>
+        ProblemText.Of(
+                new RuleReadsDifferently(
+                    3, Kid, [new HasKeyword(new KeywordForm(Guild)), new TextMatches(TextSource.Name, TextMatch.Equals, "Guard", TextCase.AsciiInsensitive)],
+                    [new DefinedIn("Dawnguard.esm", TextCase.Exact)]),
+                form => form == Guild ? "GuildKeyword" : "?")
+            .ShouldBe(
+                "A rule over 3 records is written to KID as one rule; it finds the same records today, but KID reads its filter differently, so a record a mod adds later "
+                + "may be treated otherwise; in game it also tests: has keyword GuildKeyword, name is \"Guard\"; in game it does not test: defined in Dawnguard.esm, matching case");
 
     [Fact]
     public void FindsEveryFormTheProblemsName() =>

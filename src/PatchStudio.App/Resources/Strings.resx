@@ -2193,4 +2193,64 @@
   <data name="ProblemRuleChangesNothing" xml:space="preserve">
     <value>The rule changes nothing</value>
   </data>
+  <data name="ProblemRuleReadsDifferently" xml:space="preserve">
+    <value>A rule over {0} records is written to {1} as one rule; it finds the same records today, but {1} reads its filter differently, so a record a mod adds later may be treated otherwise</value>
+  </data>
+  <data name="ProblemReadAlsoTests" xml:space="preserve">
+    <value>in game it also tests: {0}</value>
+  </data>
+  <data name="ProblemReadDoesNotTest" xml:space="preserve">
+    <value>in game it does not test: {0}</value>
+  </data>
+  <data name="FilterHasKeyword" xml:space="preserve">
+    <value>has keyword {0}</value>
+  </data>
+  <data name="FilterEffectHasKeyword" xml:space="preserve">
+    <value>its costliest effect has keyword {0}</value>
+  </data>
+  <data name="FilterTextEquals" xml:space="preserve">
+    <value>{0} is "{1}"</value>
+  </data>
+  <data name="FilterTextContains" xml:space="preserve">
+    <value>{0} contains "{1}"</value>
+  </data>
+  <data name="FilterMatchingCase" xml:space="preserve">
+    <value>{0}, matching case</value>
+  </data>
+  <data name="FilterSourceEditorId" xml:space="preserve">
+    <value>editor ID</value>
+  </data>
+  <data name="FilterSourceName" xml:space="preserve">
+    <value>name</value>
+  </data>
+  <data name="FilterSourceKeywords" xml:space="preserve">
+    <value>a keyword's editor ID</value>
+  </data>
+  <data name="FilterDefinedIn" xml:space="preserve">
+    <value>defined in {0}</value>
+  </data>
+  <data name="FilterFromTo" xml:space="preserve">
+    <value>{0} from {1} to {2}</value>
+  </data>
+  <data name="FilterAtLeast" xml:space="preserve">
+    <value>{0} at least {1}</value>
+  </data>
+  <data name="FilterAtMost" xml:space="preserve">
+    <value>{0} at most {1}</value>
+  </data>
+  <data name="FilterHasSlot" xml:space="preserve">
+    <value>takes slot {0}</value>
+  </data>
+  <data name="FilterTraitIs" xml:space="preserve">
+    <value>{0} is {1}</value>
+  </data>
+  <data name="FilterFormIs" xml:space="preserve">
+    <value>is {0}</value>
+  </data>
+  <data name="FilterIsDeleted" xml:space="preserve">
+    <value>is deleted</value>
+  </data>
+  <data name="FilterChance" xml:space="preserve">
+    <value>a {0}% chance</value>
+  </data>
 </root>

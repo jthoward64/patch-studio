@@ -13,6 +13,9 @@ namespace PatchStudio.Patchers.Kid;
 public sealed class KidWriter(IModlistContext modlist) : IWriter
 {
 
+    // KID's ranges are closed, so a bound written past any real value stands in for none
+    private const double Unbounded = 999_999_999;
+
     public WriterInfo Info { get; } = new("kid", "Keyword Item Distributor (KID)", Strings.WriterDescription);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
@@ -40,8 +43,13 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
         {
             return null;
         }
-        return new AllOf([new RecordTypeIs(rule.RecordType), .. read.Filter is { } filter ? [filter] : Array.Empty<RuleFilter>(), .. traits]);
+        return new AllOf([new RecordTypeIs(rule.RecordType), .. read.Filter is { } filter ? [filter] : Array.Empty<RuleFilter>(), .. traits.Select(Open)]);
     }
+
+    // a bound past any value a record holds bounds nothing
+    private static RuleFilter Open(RuleFilter trait) => trait is InRange range
+        ? range with { Min = range.Min <= -Unbounded ? null : range.Min, Max = range.Max >= Unbounded ? null : range.Max }
+        : trait;
 
     private static bool Writable(KeywordRef keyword) => keyword is not RuntimeKeyword { EditorId: var id } || FormRefs.IsPlainEditorId(id);
 
@@ -64,10 +72,9 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
         return (pieces.Count == 0 ? "NONE" : string.Join(',', pieces), traits);
     }
 
-    // KID keeps the last token of each kind, so one slot at most; its ranges are closed, so a bound past any real value stands in for none
+    // KID keeps the last token of each kind, so one slot at most
     private static string? Traits(LineFilter filter, string recordType)
     {
-        const double Unbounded = 999_999_999;
         if (filter.Slots.Count > 1 || (filter.Slots.Count > 0 && recordType != "Armor"))
         {
             return null;

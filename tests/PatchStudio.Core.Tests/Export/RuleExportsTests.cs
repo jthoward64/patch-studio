@@ -92,6 +92,29 @@ public sealed class RuleExportsTests
     }
 
     [Fact]
+    public void ARuleTheFrameworkReadsMoreBroadlyButFindingTheSameRecordsTodayIsWrittenAsARuleWithANote()
+    {
+        var sturdy = new HasKeyword(new KeywordForm(Sturdy));
+        var kid = new RuleWriter("kid", reads: r => new AnyOf([r.Filter, new AllOf([new RecordTypeIs("Armor"), sturdy])]));
+
+        var plan = Lift([new AddRule(HeavyGets(new HasTrait("t:sturdy")))], kid);
+
+        plan.Rules.ShouldHaveSingleItem();
+        plan.Notes.ShouldBe([new RuleReadsDifferently(2, kid.Info, [sturdy], [])]);
+    }
+
+    [Fact]
+    public void ARuleTheFrameworkReadsToMeanTheSameHasNoNote()
+    {
+        var plan = Lift(
+            [new AddRule(HeavyGets(new HasTrait("t:sturdy")))],
+            new RuleWriter("kid", reads: r => new AnyOf([new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(Heavy))])])));
+
+        plan.Rules.ShouldHaveSingleItem();
+        plan.Notes.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ARuleWrittenToAPluginSaysItCoversOnlyTheRecordsItMatchesNow()
     {
         var plan = Lift([new AddRule(HeavyGets(new HasTrait("t:sturdy")))], new RuleWriter(EspWriter.Id));

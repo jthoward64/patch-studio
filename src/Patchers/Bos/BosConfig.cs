@@ -72,12 +72,12 @@ internal sealed class BosConfig
         {
             return (Strings.NoSecondField, true);
         }
-        var properties = BosProperties.Parse(line.Properties);
-        if (properties.Throws || BosChance.Of(line.Chance) is null)
+        var properties = line.Parsed;
+        if (properties.Throws || line.ChancePercent is null)
         {
             return (Strings.UnreadableValue, true);
         }
-        if (BosChance.Of(line.Chance) < 100)
+        if (line.ChancePercent < 100)
         {
             return (Strings.ChanceRoll, false);
         }

@@ -71,7 +71,7 @@ public sealed class BosRuntimeLayer : RuleRunLayer
         // BOS applies one line of each kind, so the lines it passes over give way whole to it; they come first, as the winners are applied last
         foreach (var (line, other) in Enumerable.Reverse(passed))
         {
-            run.Overridden([new SetLink(RecordLink.BaseObject, other), .. BosProperties.Parse(line.Properties) is { Valid: true, Undecided: false } own ? own.Changes : []], line.Source, winner!.Source);
+            run.Overridden([new SetLink(RecordLink.BaseObject, other), .. line.Parsed is { Valid: true, Undecided: false } own ? own.Changes : []], line.Source, winner!.Source);
         }
         foreach (var (line, shadowed) in Enumerable.Reverse(outweighed))
         {
@@ -117,7 +117,7 @@ public sealed class BosRuntimeLayer : RuleRunLayer
                     }
                     continue;
                 }
-                if (BosChance.Of(line.Chance) < 100 || swap.Undecided)
+                if (line.ChancePercent < 100 || swap.Undecided)
                 {
                     return (false, line, swap.Target, []);
                 }
@@ -144,7 +144,7 @@ public sealed class BosRuntimeLayer : RuleRunLayer
     {
         (BosLine, BosProperties)? won = null;
         List<(BosLine, BosProperties)> shadowed = [];
-        if (swapLine is not null && BosProperties.Parse(swapLine.Properties) is { Valid: true } own)
+        if (swapLine is not null && swapLine.Parsed is { Valid: true } own)
         {
             if (own.Undecided)
             {
@@ -164,7 +164,7 @@ public sealed class BosRuntimeLayer : RuleRunLayer
             }
             foreach (var line in Enumerable.Reverse(lines))
             {
-                var properties = BosProperties.Parse(line.Properties);
+                var properties = line.Parsed;
                 if (won is not null)
                 {
                     if (properties is { Valid: true, Undecided: false })
@@ -173,7 +173,7 @@ public sealed class BosRuntimeLayer : RuleRunLayer
                     }
                     continue;
                 }
-                if (BosChance.Of(line.Chance) < 100 || properties is { Valid: true, Undecided: true })
+                if (line.ChancePercent < 100 || properties is { Valid: true, Undecided: true })
                 {
                     return (null, []);
                 }

@@ -104,7 +104,7 @@ internal sealed class BosPlan
         var targets = BosReference.List(line.Fields[1], modlist, list: true);
         if (targets.Count == 1)
         {
-            return keys == 1 && line.Fields[0] == line.Fields[1] && !BosProperties.Parse(line.Properties).Valid ? new BosSwap(null, false) : new BosSwap(targets[0], false);
+            return keys == 1 && line.Fields[0] == line.Fields[1] && !line.Parsed.Valid ? new BosSwap(null, false) : new BosSwap(targets[0], false);
         }
         return new BosSwap(null, targets.Count > 1 && (keys == 1 || targets.Count >= keys));
     }

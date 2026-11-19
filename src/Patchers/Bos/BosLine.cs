@@ -37,7 +37,7 @@ internal sealed record BosCondition(string Text, bool Negated);
 internal sealed record BosLine(RuleSource Source, BosKind Kind, string? Group, IReadOnlyList<BosCondition> Conditions, string Section, string Text)
 {
     /// <summary>The line's fields, split on <c>|</c> without trimming.</summary>
-    public string[] Fields => Text.Split('|');
+    public string[] Fields => field ??= Text.Split('|');
 
     /// <summary>Whether it swaps a base, rather than only giving properties.</summary>
     public bool Swaps => Kind is BosKind.References or BosKind.Forms or BosKind.ConditionalForms;
@@ -47,4 +47,18 @@ internal sealed record BosLine(RuleSource Source, BosKind Kind, string? Group, I
 
     /// <summary>Its chance field; null when it has none.</summary>
     public string? Chance => Fields.ElementAtOrDefault(Swaps ? 3 : 2);
+
+    /// <summary>Its properties field as BOS applies it, read once.</summary>
+    public BosProperties Parsed => field ??= BosProperties.Parse(Properties);
+
+    /// <summary>Its chance in percent as <see cref="BosChance.Of"/> reads it, read once.</summary>
+    public double? ChancePercent => ChanceRead.Value;
+
+    // boxed, as no chance read is an answer too
+    private System.Runtime.CompilerServices.StrongBox<double?> ChanceRead => field ??= new(BosChance.Of(Chance));
+
+    // a line is itself: its source sets it apart from every other, and what it has read is no part of what it is
+    public bool Equals(BosLine? other) => ReferenceEquals(this, other);
+
+    public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
 }

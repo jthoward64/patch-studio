@@ -21,9 +21,9 @@ internal static class CaekdRules
     private static readonly (string Covered, string Exposed, double AtLeast, double AtMost, Func<MaleFemaleGender, (string Name, CoverageCheck Check)[]> Checks)[] Areas =
     [
         ("CoveredNipples", "ExposedNipples", 0.6, 0.25, _ => [(Regions.LeftNipple, LeftNipple), (Regions.RightNipple, RightNipple)]),
-        ("CoveredNavel", "ExposedNavel", 0.6, 0.25, _ => [("navel", Navel)]),
+        ("CoveredNavel", "ExposedNavel", 0.6, 0.25, _ => [(Regions.Navel, Navel)]),
         ("CoveredGenitals", "ExposedGenitals", 0.6, 0.25, sex => [(Regions.Genitals, Genitals(sex))]),
-        ("CoveredWaist", "ExposedWaist", 0.85, 0.3, _ => [("waist", Waist)]),
+        ("CoveredWaist", "ExposedWaist", 0.85, 0.3, _ => [(Regions.Waist, Waist)]),
     ];
 
     public static IReadOnlyList<CoverageRule> All { get; } =

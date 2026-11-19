@@ -69,6 +69,32 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (INpcGetter npc, Contract.RecordTrait.PcLevelMult) => Flag(npc.Configuration.Level is IPcLevelMultGetter),
         (IRaceGetter race, Contract.RecordTrait.Child) => Flag(race.Flags.HasFlag(Race.Flag.Child)),
         (IModeledGetter { Model: { } model }, Contract.RecordTrait.Model) => model.File.GivenPath,
+        (IIngestibleGetter potion, Contract.RecordTrait.Poison) => Flag(potion.Flags.HasFlag(Ingestible.Flag.Poison)),
+        (IIngestibleGetter potion, Contract.RecordTrait.Food) => Flag(potion.Flags.HasFlag(Ingestible.Flag.FoodItem) && !potion.Flags.HasFlag(Ingestible.Flag.Poison)),
+        (IIngredientGetter ingredient, Contract.RecordTrait.Food) => Flag(ingredient.Flags.HasFlag(Ingredient.Flag.FoodItem)),
+        (IBookGetter book, Contract.RecordTrait.BookTeaches) => book.Teaches switch
+        {
+            IBookSpellGetter => "Spell",
+            IBookSkillGetter => "Skill",
+            _ => "Nothing",
+        },
+        (ISoulGemGetter gem, Contract.RecordTrait.SoulCapacity) => Number((int)gem.MaximumCapacity),
+        (ISoulGemGetter gem, Contract.RecordTrait.ContainedSoul) => Number((int)gem.ContainedSoul),
+        (ISoulGemGetter gem, Contract.RecordTrait.HoldsNpcSoul) => Flag(gem.MajorFlags.HasFlag(SoulGem.MajorFlag.CanHoldNpcSoul)),
+        (ISpellGetter spell, Contract.RecordTrait.CastType) => Number((int)spell.CastType),
+        (ISpellGetter spell, Contract.RecordTrait.Delivery) => Number((int)spell.TargetType),
+        (ISpellGetter spell, Contract.RecordTrait.SpellType) => Number((int)spell.Type),
+        (IScrollGetter scroll, Contract.RecordTrait.CastType) => Number((int)scroll.CastType),
+        (IScrollGetter scroll, Contract.RecordTrait.Delivery) => Number((int)scroll.TargetType),
+        (IScrollGetter scroll, Contract.RecordTrait.SpellType) => Number((int)scroll.Type),
+        (IObjectEffectGetter enchantment, Contract.RecordTrait.CastType) => Number((int)enchantment.CastType),
+        (IObjectEffectGetter enchantment, Contract.RecordTrait.Delivery) => Number((int)enchantment.TargetType),
+        (IObjectEffectGetter enchantment, Contract.RecordTrait.SpellType) => Number((int)enchantment.EnchantType),
+        (IMagicEffectGetter effect, Contract.RecordTrait.CastType) => Number((int)effect.CastType),
+        (IMagicEffectGetter effect, Contract.RecordTrait.Delivery) => Number((int)effect.TargetType),
+        (IMagicEffectGetter effect, Contract.RecordTrait.Hostile) => Flag(effect.Flags.HasFlag(MagicEffect.Flag.Hostile)),
+        (IMagicEffectGetter effect, Contract.RecordTrait.DispelWithKeywords) => Flag(effect.Flags.HasFlag(MagicEffect.Flag.DispelWithKeywords)),
+        (IMagicEffectGetter effect, Contract.RecordTrait.ResistValue) => Number((int)effect.ResistValue),
         _ => null,
     };
 
@@ -84,6 +110,8 @@ internal sealed class SkyrimRecordReader : IRecordReader
     };
 
     private static string Flag(bool value) => value ? "true" : "false";
+
+    private static string Number(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     private static HashSet<FormKey> Set(IEnumerable<FormKey> forms) => [.. forms];
 

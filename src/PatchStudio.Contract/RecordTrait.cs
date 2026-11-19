@@ -41,4 +41,40 @@ public enum RecordTrait
 
     /// <summary>The model path the game's TESModel part of the record holds, as the plugin writes it; Skyrim records only so far.</summary>
     Model,
+
+    /// <summary>Whether an ingestible is a poison: <c>true</c> or <c>false</c>.</summary>
+    Poison,
+
+    /// <summary>Whether an ingestible (food and not a poison) or an ingredient is food: <c>true</c> or <c>false</c>.</summary>
+    Food,
+
+    /// <summary>What a book teaches: <c>Spell</c>, <c>Skill</c> or <c>Nothing</c>.</summary>
+    BookTeaches,
+
+    /// <summary>The largest soul a soul gem holds, by the game's soul level number, <c>0</c> to <c>5</c>.</summary>
+    SoulCapacity,
+
+    /// <summary>The soul a soul gem holds, by the game's soul level number, <c>0</c> to <c>5</c>.</summary>
+    ContainedSoul,
+
+    /// <summary>Whether a soul gem can hold an NPC's soul: <c>true</c> or <c>false</c>.</summary>
+    HoldsNpcSoul,
+
+    /// <summary>A spell's, scroll's, enchantment's or magic effect's casting type, by the game's number.</summary>
+    CastType,
+
+    /// <summary>A spell's, scroll's, enchantment's or magic effect's delivery, by the game's number.</summary>
+    Delivery,
+
+    /// <summary>A spell's, scroll's or enchantment's spell type, by the game's number.</summary>
+    SpellType,
+
+    /// <summary>Whether a magic effect is hostile: <c>true</c> or <c>false</c>.</summary>
+    Hostile,
+
+    /// <summary>Whether a magic effect is dispelled by keywords: <c>true</c> or <c>false</c>.</summary>
+    DispelWithKeywords,
+
+    /// <summary>The actor value resisting a magic effect, by the game's number, <c>-1</c> for none.</summary>
+    ResistValue,
 }

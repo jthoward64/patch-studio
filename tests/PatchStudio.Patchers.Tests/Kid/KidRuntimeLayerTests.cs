@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -93,6 +94,64 @@ public sealed class KidRuntimeLayerTests
         layer.ExpandDeclared(modlist.Context(bowl)).Select(e => e.Change).ShouldBe([new AddKeyword(new RuntimeKeyword("PS_Cook"))]);
         layer.ExpandDeclared(modlist.Context(helmet)).ShouldBeEmpty();
         layer.Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ItemAndMagicTraitsAreDecidedAsKidsTraitClassesReadThemLeavingASpellBooksSkillUndecided()
+    {
+        var poison = _master.Ingestibles.AddNew("Poison");
+        poison.Flags = Ingestible.Flag.Poison | Ingestible.Flag.FoodItem;
+        var bread = _master.Ingestibles.AddNew("Bread");
+        bread.Flags = Ingestible.Flag.FoodItem;
+        var apple = _master.Ingredients.AddNew("Apple");
+        apple.Flags = Ingredient.Flag.FoodItem;
+        var root = _master.Ingredients.AddNew("Root");
+        var flames = _master.Spells.AddNew("Flames");
+        flames.CastType = CastType.Concentration;
+        flames.TargetType = TargetType.Aimed;
+        var tome = _master.Books.AddNew("Tome");
+        tome.Teaches = new BookSpell { Spell = flames.ToNullableLink() };
+        var manual = _master.Books.AddNew("Manual");
+        manual.Teaches = new BookSkill { Skill = Skill.OneHanded };
+        var novel = _master.Books.AddNew("Novel");
+        var black = _master.SoulGems.AddNew("BlackGem");
+        black.MajorFlags = SoulGem.MajorFlag.CanHoldNpcSoul;
+        black.MaximumCapacity = SoulGem.Level.Grand;
+        var petty = _master.SoulGems.AddNew("PettyGem");
+        petty.MaximumCapacity = SoulGem.Level.Petty;
+        var fire = _master.MagicEffects.AddNew("FireDamage");
+        fire.Flags = MagicEffect.Flag.Hostile;
+        fire.ResistValue = ActorValue.ResistFire;
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_KID.ini"] = $"""
+            Keyword = PS_Poison|Potion|NONE|P
+            Keyword = PS_Food|Potion|NONE|F
+            Keyword = PS_IngredientFood|Ingredient|NONE|F
+            Keyword = PS_AnyIngredient|Ingredient|NONE|F,P
+            Keyword = PS_SpellBook|Book|NONE|S
+            Keyword = PS_SkillBook|Book|NONE|AV,-S
+            Keyword = PS_Skill|Book|NONE|18
+            Keyword = PS_Black|Soul Gem|NONE|BLACK,GEM(5)
+            Keyword = PS_Concentration|Spell|NONE|CT(2),D(2)
+            Keyword = PS_Hostile|Magic Effect|NONE|H,R({(int)ActorValue.ResistFire}),21
+            """;
+
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        IEnumerable<string> Added(IMajorRecordGetter record) =>
+            layer.ExpandDeclared(modlist.Context(record)).Select(e => e.Change).OfType<AddKeyword>().Select(a => ((RuntimeKeyword)a.Keyword).EditorId);
+
+        Added(poison).ShouldBe(["PS_Poison"]);
+        Added(bread).ShouldBe(["PS_Food"]);
+        Added(apple).ShouldBe(["PS_IngredientFood", "PS_AnyIngredient"], ignoreOrder: true);
+        Added(root).ShouldBe(["PS_AnyIngredient"]);
+        Added(tome).ShouldBe(["PS_SpellBook"]);
+        Added(manual).ShouldBe(["PS_SkillBook", "PS_Skill"], ignoreOrder: true);
+        Added(novel).ShouldBe(["PS_Skill"]);
+        Added(black).ShouldBe(["PS_Black"]);
+        Added(petty).ShouldBeEmpty();
+        Added(flames).ShouldBe(["PS_Concentration"]);
+        Added(fire).ShouldBe(["PS_Hostile"]);
+        layer.Problems.ShouldHaveSingleItem().ShouldContain("(traits)");
     }
 
     [Fact]

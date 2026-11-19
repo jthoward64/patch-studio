@@ -28,9 +28,6 @@ internal static partial class KidTraitField
         ["Crossbow"] = "Crossbow",
     };
 
-    // types whose trait class this reproduction does not decide (Traits.h:630-657)
-    private static readonly HashSet<string> Undecided = ["MagicEffect", "Ingestible", "Ingredient", "Book", "SoulGem", "Spell", "Scroll", "ObjectEffect", "Furniture"];
-
     /// <returns>A filter per trait kind; throws for a token KID cannot parse.</returns>
     public static IReadOnlyList<RuleFilter> Read(string field, string recordType)
     {
@@ -38,9 +35,15 @@ internal static partial class KidTraitField
         {
             return [];
         }
-        if (Undecided.Contains(recordType))
+        // an ingredient's whole field is one token (Traits.h IngredientTraits)
+        if (recordType == "Ingredient")
         {
-            return [new FrameworkFilter(KidFramework.Id, "traits", field)];
+            return field switch
+            {
+                "F" => [new TraitIs(RecordTrait.Food, "true")],
+                "-F" => [new TraitIs(RecordTrait.Food, "false")],
+                _ => [],
+            };
         }
         var kinds = new Dictionary<string, RuleFilter>(StringComparer.Ordinal);
         foreach (var token in field.Split(','))
@@ -71,8 +74,52 @@ internal static partial class KidTraitField
         ("Weapon", _) when WeaponTypes.TryGetValue(token, out var animation) => ("animation", new TraitIs(RecordTrait.WeaponAnimation, animation)),
         ("Ammunition", "B") => ("B", new TraitIs(RecordTrait.Bolt, "true")),
         ("Ammunition", "-B") => ("B", new TraitIs(RecordTrait.Bolt, "false")),
+        ("Ingestible", "P") => ("P", new TraitIs(RecordTrait.Poison, "true")),
+        ("Ingestible", "-P") => ("P", new TraitIs(RecordTrait.Poison, "false")),
+        ("Ingestible", "F") => ("F", new TraitIs(RecordTrait.Food, "true")),
+        ("Ingestible", "-F") => ("F", new TraitIs(RecordTrait.Food, "false")),
+        ("Book", "S") => ("S", new TraitIs(RecordTrait.BookTeaches, "Spell")),
+        ("Book", "-S") => ("S", new Negated(new TraitIs(RecordTrait.BookTeaches, "Spell"))),
+        ("Book", "AV") => ("AV", new TraitIs(RecordTrait.BookTeaches, "Skill")),
+        ("Book", "-AV") => ("AV", new Negated(new TraitIs(RecordTrait.BookTeaches, "Skill"))),
+        // only a spell book is held to the skill, through its spell's associated skill, which is not read here
+        ("Book", _) when token.Length > 0 && token.All(char.IsAsciiDigit) =>
+            ("skill", new AnyOf([new Negated(new TraitIs(RecordTrait.BookTeaches, "Spell")), Undecided(token)])),
+        ("SoulGem", "BLACK") => ("BLACK", new TraitIs(RecordTrait.HoldsNpcSoul, "true")),
+        ("SoulGem", "-BLACK") => ("BLACK", new TraitIs(RecordTrait.HoldsNpcSoul, "false")),
+        ("SoulGem", _) when token.Contains("SOUL(", StringComparison.Ordinal) => Single("SOUL", token, RecordTrait.ContainedSoul),
+        ("SoulGem", _) => Single("GEM", token, RecordTrait.SoulCapacity),
+        ("Spell" or "Scroll" or "ObjectEffect", "H" or "-H") => ("H", Undecided(token)),
+        ("Spell" or "Scroll" or "ObjectEffect", _) when token.Length > 0 && token.All(char.IsAsciiDigit) => ("skill", Undecided(token)),
+        ("Spell" or "Scroll" or "ObjectEffect", _) when token.Contains("ST(", StringComparison.Ordinal) => Single("ST", token, RecordTrait.SpellType),
+        ("Spell" or "Scroll" or "ObjectEffect" or "MagicEffect", _) when token.Contains("D(", StringComparison.Ordinal) => Single("D", token, RecordTrait.Delivery),
+        ("Spell" or "Scroll" or "ObjectEffect" or "MagicEffect", _) when token.Contains("CT(", StringComparison.Ordinal) => Single("CT", token, RecordTrait.CastType),
+        ("MagicEffect", "H") => ("H", new TraitIs(RecordTrait.Hostile, "true")),
+        ("MagicEffect", "-H") => ("H", new TraitIs(RecordTrait.Hostile, "false")),
+        ("MagicEffect", "DISPEL") => ("DISPEL", new TraitIs(RecordTrait.DispelWithKeywords, "true")),
+        ("MagicEffect", "-DISPEL") => ("DISPEL", new TraitIs(RecordTrait.DispelWithKeywords, "false")),
+        ("MagicEffect", _) when token.Contains("R(", StringComparison.Ordinal) => Single("R", token, RecordTrait.ResistValue),
+        ("MagicEffect", _) when token.Contains('(', StringComparison.Ordinal) => ("skill", Undecided(token)),
+        ("Furniture", _) when token.Contains("BT(", StringComparison.Ordinal) => ("BT", Undecided(token)),
+        ("Furniture", _) when token.Contains("US(", StringComparison.Ordinal) => ("US", Undecided(token)),
+        ("Furniture", _) when token.Contains("T(", StringComparison.Ordinal) => ("T", Undecided(token)),
         _ => null,
     };
+
+    private static FrameworkFilter Undecided(string token) => new(KidFramework.Id, "traits", token);
+
+    // the first number in the token, as extract_single_value reads it (Traits.h:17-24); none sets nothing, a fraction is not read here
+    private static (string Kind, RuleFilter Filter)? Single(string kind, string token, RecordTrait trait)
+    {
+        var match = FirstNumber().Match(token);
+        if (!match.Success)
+        {
+            return null;
+        }
+        return int.TryParse(match.Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
+            ? (kind, new TraitIs(trait, number.ToString(CultureInfo.InvariantCulture)))
+            : (kind, Undecided(token));
+    }
 
     // AR(10/50) or AR(10 50), bounds included; one number is exactly that (Ranges.h:19-34); no number leaves the token ignored
     private static (string Kind, RuleFilter Filter)? Range(string kind, string token, RecordField field)
@@ -88,4 +135,7 @@ internal static partial class KidTraitField
 
     [GeneratedRegex(@"^[^-+.\d]*([-+]?\d*\.?\d+)(?:[^-+.\d]+([-+]?\d*\.?\d+))?")]
     private static partial Regex Numbers();
+
+    [GeneratedRegex(@"[-+]?\d*\.?\d+")]
+    private static partial Regex FirstNumber();
 }

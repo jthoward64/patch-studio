@@ -12,10 +12,13 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Projects;
 
 /// <summary>A record in a record list.</summary>
+/// <param name="kind">The type the record was listed as.</param>
 /// <param name="record">The record.</param>
 /// <param name="slotNames">What the game's biped slots are for.</param>
-internal sealed class RecordRowViewModel(RecordSummary record, IReadOnlyDictionary<int, string> slotNames) : ReactiveObject
+internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, IReadOnlyDictionary<int, string> slotNames) : ReactiveObject
 {
+    public RecordKind Kind => kind;
+
     public RecordSummary Record => record;
 
     /// <summary>The name as runtime frameworks and the project leave it.</summary>

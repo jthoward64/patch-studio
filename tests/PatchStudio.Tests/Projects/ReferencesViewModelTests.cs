@@ -12,8 +12,8 @@ public sealed class ReferencesViewModelTests
     [Fact]
     public Task AReadThatFailsSaysWhyInPlaceAndTheNextTargetIsStillRead() => Headless.Run(async () =>
     {
-        var failing = new TraitsTarget(null, []);
-        var fine = new TraitsTarget(null, []);
+        var failing = new TraitsTarget([]);
+        var fine = new TraitsTarget([]);
         using var references = new ReferencesViewModel(
             t => ReferenceEquals(t, failing) ? Task.FromException<IReadOnlyList<ReferenceRowViewModel>>(new InvalidOperationException("index gone")) : Task.FromResult<IReadOnlyList<ReferenceRowViewModel>>([]),
             (_, _) => Task.FromResult(0), _ => Task.FromResult<IReadOnlyList<LinkChoice>>([]), _ => { })

@@ -3,10 +3,12 @@
 
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.ViewModels.Projects;
@@ -373,6 +375,59 @@ public sealed class RecordListViewModelTests
     }
 
     // two armors in one plugin and one in another, and a sword; the cuirass takes slot 32, the boots 37
+    [Fact]
+    public Task ASelectionKeepsTheTypeItsRowsWereListedAsWhileAnotherTypeIsStillBeingRead() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _);
+        var modlist = game.Write();
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [])).ConfigureAwait(true);
+        var queries = new ProjectQueries(Task.FromResult(session));
+        var armor = session.Records.Kind("Armor");
+        var weapon = session.Records.Kind("Weapon");
+        var weapons = new TaskCompletionSource();
+        // every selection and every lookup of the listed rows, with the type each was paired with
+        List<(RecordKind? Kind, IReadOnlyList<RecordSummary> Records)> targets = [];
+        using var records = new RecordListViewModel(
+            async kind =>
+            {
+                if (kind == weapon)
+                {
+                    await weapons.Task.ConfigureAwait(false);
+                }
+                return session.Catalog(kind);
+            },
+            queries.SameMeshesAsync, queries.OutfitsAsync,
+            (kind, listed) =>
+            {
+                targets.Add((kind, listed));
+                return queries.ListedAsync(kind, listed);
+            },
+            new Dictionary<int, string>(), [], queries.RacesAsync, queries.StacksAsync, _ => { }, queries.ChangedByAsync);
+        using var watching = records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows =>
+        {
+            var target = new TraitsTarget(rows);
+            targets.Add((target.Kind, [.. target.Rows.Select(r => r.Record)]));
+        });
+        records.Kind = armor;
+        await Ui.Until(() => records.Rows.Count == 3, "the armors to be listed").ConfigureAwait(true);
+        records.SelectedRows = [records.Rows[0]];
+        records.Selected = records.Rows[0];
+
+        records.Kind = weapon;
+        records.Mark(_ => true, _ => FlagKind.None);
+        records.RefreshListed();
+        Dispatcher.UIThread.RunJobs();
+
+        new TraitsTarget(records.SelectedRows).Kind.ShouldBe(armor);
+        records.Selected!.Kind.ShouldBe(armor);
+        await Ui.Until(() => targets.Count(t => t.Kind == armor && t.Records.Count == 3) == 2, "the armors' names to be read again").ConfigureAwait(true);
+        weapons.SetResult();
+        await Ui.Until(() => records.Rows.Count == 1, "the sword to be listed").ConfigureAwait(true);
+        records.Rows.Single().Kind.ShouldBe(weapon);
+        targets.ShouldAllBe(t => t.Records.All(r => session.Catalog(t.Kind!).Find(r.FormKey) == r));
+        new TraitsTarget(records.SelectedRows).Rows.ShouldBeEmpty();
+    });
+
     private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate)
     {
         var game = new SkyrimMo2("ArmorHeavy");

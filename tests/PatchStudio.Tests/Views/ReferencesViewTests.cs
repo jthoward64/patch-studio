@@ -34,7 +34,7 @@ public sealed class ReferencesViewTests
         {
             IsShown = true,
         };
-        references.Show(new TraitsTarget(null, []));
+        references.Show(new TraitsTarget([]));
         var window = new Window { Width = 800, Height = 400, Content = new ReferencesView { DataContext = references } };
         window.Show();
         await Ui.Until(() => window.GetVisualDescendants().OfType<DataGridRow>().Count() == 2, "the reference rows").ConfigureAwait(true);

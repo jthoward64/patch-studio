@@ -16,9 +16,6 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <summary>Records of a kind to show the Traits of.</summary>
-internal sealed record TraitsTarget(RecordKind? Kind, IReadOnlyList<RecordRowViewModel> Rows);
-
 /// <summary>A tab of Traits: the selection as it changes, or records kept in a tab of their own.</summary>
 /// <remarks>Fields set by hand apply to the records the tab last showed.</remarks>
 internal sealed class TraitsTab : IDisposable
@@ -26,9 +23,9 @@ internal sealed class TraitsTab : IDisposable
     private readonly Task<ProjectSession> _session;
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly BehaviorSubject<TraitsTarget> _shownTargets = new(new TraitsTarget(null, []));
+    private readonly BehaviorSubject<TraitsTarget> _shownTargets = new(new TraitsTarget([]));
     private readonly RecordFieldsViewModel _record;
-    private TraitsTarget _shown = new(null, []);
+    private TraitsTarget _shown = new([]);
     // how many targets have been asked for, and which of them the Traits and the suggestions shown are for
     private int _asked;
     private int _traitsFor;

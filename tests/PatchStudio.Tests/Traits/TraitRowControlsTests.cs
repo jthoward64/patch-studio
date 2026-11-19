@@ -37,10 +37,10 @@ public sealed class TraitRowControlsTests
             layout: new TraitSection(null, [new TraitRadios("Fit", ["snug", "loose"]), new TraitCheckboxes("Extras", ["padded"])]));
         var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [patcher])).ConfigureAwait(true);
         var armor = session.Records.Kind("Armor");
-        var row = new RecordRowViewModel(session.Records.Catalog(armor).Records.Single(), new Dictionary<int, string>());
+        var row = new RecordRowViewModel(armor, session.Records.Catalog(armor).Records.Single(), new Dictionary<int, string>());
         List<ProjectAction> acted = [];
         using var act = ReactiveCommand.Create<IReadOnlyList<ProjectAction>>(acted.AddRange);
-        using var targets = new BehaviorSubject<TraitsTarget>(new(armor, [row]));
+        using var targets = new BehaviorSubject<TraitsTarget>(new([row]));
         var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<string?>(null));
         using var tab = new TraitsTab("Traits", Task.FromResult(session), targets, act, icons, _ => { });
         var window = new Window { Width = 800, Height = 600, Content = new TraitsView { DataContext = tab.Traits } };

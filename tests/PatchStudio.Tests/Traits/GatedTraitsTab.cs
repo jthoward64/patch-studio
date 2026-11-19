@@ -75,7 +75,7 @@ internal sealed class GatedTraitsTab : IDisposable
         var session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [new FakePatcher("p", [new FakeTrait("tag", _ => [])], [recipe, after])]));
         var opened = await session.ConfigureAwait(true);
         gated._armor = opened.Records.Kinds.Single(k => k.Name == "Armor");
-        gated._rows = opened.Records.Catalog(gated._armor).Records.ToDictionary(r => r.EditorId!, r => new RecordRowViewModel(r, new Dictionary<int, string>()));
+        gated._rows = opened.Records.Catalog(gated._armor).Records.ToDictionary(r => r.EditorId!, r => new RecordRowViewModel(gated._armor, r, new Dictionary<int, string>()));
         var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<string?>(null));
         var targets = first.Count == 0 ? gated._targets : gated._targets.StartWith(gated.Target(first));
         gated.Tab = new TraitsTab("Traits", session, targets, gated._act, icons, _ => { });
@@ -105,5 +105,5 @@ internal sealed class GatedTraitsTab : IDisposable
         _game.Dispose();
     }
 
-    private TraitsTarget Target(IEnumerable<string> armors) => new(_armor, [.. armors.Select(id => _rows[id])]);
+    private TraitsTarget Target(IEnumerable<string> armors) => new([.. armors.Select(id => _rows[id])]);
 }

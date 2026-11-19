@@ -12,6 +12,7 @@ namespace PatchStudio.Tests.Projects;
 public sealed class RecordFilterTests
 {
     private static readonly ModKey Armory = ModKey.FromFileName("Armory.esp");
+    private static readonly RecordKind Armor = new(typeof(Mutagen.Bethesda.Skyrim.IArmorGetter), "Armor", "ARMO");
 
     [Fact]
     public void AStackShowsAsItsLeadWhenAnyOfItsRecordsMatchesAndItsMembersNeverAlone()
@@ -59,5 +60,5 @@ public sealed class RecordFilterTests
         new("", false, null, null, null, new HashSet<FlagKind>(), new HashSet<int>(), new HashSet<int>(), null, false, null);
 
     private static RecordRowViewModel Row(string editorId, string name, uint id) =>
-        new(new RecordSummary(new FormKey(Armory, id), editorId, name, [Armory]), new Dictionary<int, string>());
+        new(Armor, new RecordSummary(new FormKey(Armory, id), editorId, name, [Armory]), new Dictionary<int, string>());
 }

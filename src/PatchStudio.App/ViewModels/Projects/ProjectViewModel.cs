@@ -115,36 +115,36 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _traits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
-                .Select(rows => new TraitsTarget(Records.Kind, rows)), Act, icons, ShowProblems);
+                .Select(rows => new TraitsTarget(rows)), Act, icons, ShowProblems);
             _icons = icons;
             CurrentTraits = _traits;
             References = new ReferencesViewModel(ReferenceRowsAsync, ChangeReferencesAsync, BasesAsync, KeepReferences);
             _subscriptions.Add(References);
-            _subscriptions.Add(Observable.Switch(this.WhenAnyValue(p => p.CurrentTraits).Select(tab => tab?.ShownTargets ?? Observable.Return(new TraitsTarget(null, []))))
+            _subscriptions.Add(Observable.Switch(this.WhenAnyValue(p => p.CurrentTraits).Select(tab => tab?.ShownTargets ?? Observable.Return(new TraitsTarget([]))))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(References.Show));
             _subscriptions.Add(Records.KeepTraits.Subscribe(rows =>
-                Keep(new TraitsTarget(Records.Kind, rows), rows is [var row] ? row.Name : Formats.Format(Formats.TraitsSelection, rows.Count))));
+                Keep(new TraitsTarget(rows), rows is [var row] ? row.Name : Formats.Format(Formats.TraitsSelection, rows.Count))));
             _subscriptions.Add(_changed.Subscribe(_ => Records.RefreshListed()));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => NewLocationFor.Execute(rows).Subscribe(_ => { }, _ => { })));
             _subscriptions.Add(Records.ApplySuggestions.Subscribe(rows => ApplySuggestionsFor.Execute(rows).Subscribe(_ => { }, _ => { })));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
-                .Where(row => row is not null && Records.Kind is not null)
+                .WhereNotNull()
                 .Subscribe(row =>
                 {
-                    Inspector.Show(Records.Kind!, row!.Record);
-                    Previews!.Show(Records.Kind!, row.Record);
+                    Inspector.Show(row.Kind, row.Record);
+                    Previews!.Show(row.Kind, row.Record);
                 }));
             // models and textures come from the load order alone, so project changes leave them be
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
-                .Where(row => row is not null && Records.Kind is not null)
-                .DistinctUntilChanged(row => (Records.Kind, row!.Record.FormKey))
+                .WhereNotNull()
+                .DistinctUntilChanged(row => (row.Kind, row.Record.FormKey))
                 .Subscribe(row =>
                 {
-                    Model!.Show(Records.Kind!, row!.Record);
-                    Mesh3D!.Show(Records.Kind!, row.Record);
-                    Texture!.Show(Records.Kind!, row.Record);
+                    Model!.Show(row.Kind, row.Record);
+                    Mesh3D!.Show(row.Kind, row.Record);
+                    Texture!.Show(row.Kind, row.Record);
                 }));
         }
     }
@@ -504,8 +504,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         foreach (var group in references.GroupBy(r => r.Kind))
         {
             var kind = Session!.Records.PlacedKind(group.Key);
-            IReadOnlyList<RecordRowViewModel> rows = [.. group.Select(r => new RecordRowViewModel(r.Summary, new Dictionary<int, string>()))];
-            Keep(new TraitsTarget(kind, rows), rows is [var row] ? row.Record.FormKey.ToString() : Formats.Format(Formats.TraitsSelection, rows.Count));
+            IReadOnlyList<RecordRowViewModel> rows = [.. group.Select(r => new RecordRowViewModel(kind, r.Summary, new Dictionary<int, string>()))];
+            Keep(new TraitsTarget(rows), rows is [var row] ? row.Record.FormKey.ToString() : Formats.Format(Formats.TraitsSelection, rows.Count));
         }
     }
 
@@ -518,7 +518,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     private async Task CreateLocationAsync(IReadOnlyList<RecordRowViewModel> cells)
     {
         var session = Session!;
-        var kind = Records?.Kind;
         var locations = session.Records.Kind(RecordLinks.Takes(RecordLink.Location)!);
         var asked = new NewLocationViewModel(await Task.Run(() => session.Catalog(locations).Records).ConfigureAwait(true), cells.Count);
         if (!await AskNewLocation.Handle(asked).ConfigureAwait(true))
@@ -529,7 +528,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         ManualEditStep? step = null;
         await ChangeAsync(s => s.Do((step = NewLocations.Plan(
             s.Project.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenParent,
-            cells.Count == 0 || kind is null ? [] : s.Contexts(kind, cells.Select(r => r.Record)), s.Replay, s.Writers)).Actions)).ConfigureAwait(true);
+            cells is [var cell, ..] ? s.Contexts(cell.Kind, cells.Select(r => r.Record)) : [], s.Replay, s.Writers)).Actions)).ConfigureAwait(true);
         if (step?.Skipped.Count > 0)
         {
             ShowProblems([Formats.Format(Formats.EditSkipped, step.Skipped.Count)]);
@@ -555,7 +554,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
 
     private async Task ApplySuggestionsAsync(IReadOnlyList<RecordRowViewModel> rows)
     {
-        if (Records?.Kind is not { } kind || rows.Count == 0)
+        if (rows is not [{ Kind: var kind }, ..])
         {
             return;
         }

@@ -29,7 +29,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly Subject<Unit> _reloads = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, bool> _edited = _ => false;
-    private IReadOnlyList<RecordSummary> _sameMeshesOf = [];
+    // the catalog the rows were listed from; null before any is
+    private RecordCatalog? _listed;
+    private TraitsTarget _sameMeshesOf = new([]);
     private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly Func<Task<IReadOnlyList<OutfitGroup>>> _readOutfits;
@@ -74,7 +76,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(flags.Subscribe(f => FlagSummary = f.Count == 0 ? Strings.RecordsAnyFlag : string.Join(", ", FlagChoices.Where(c => c.IsChecked).Select(c => c.Label))));
         // a failed lookup filters nothing and says why
         var meshes = this.WhenAnyValue(l => l.SameMeshesOnly, l => l.MatchTextures, (on, textures) => (On: on, Textures: textures))
-            .Latest(async (m, _) => m.On && Kind is { } kind && _sameMeshesOf.Count > 0 ? await sameMeshes(kind, _sameMeshesOf, m.Textures).ConfigureAwait(false) : null)
+            .Latest(async (m, _) => m.On && _sameMeshesOf.Kind is { } kind ? await sameMeshes(kind, [.. _sameMeshesOf.Rows.Select(r => r.Record)], m.Textures).ConfigureAwait(false) : null)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(a => Error = ProblemText.Optional(a.Error) ?? Error)
             .Select(a => a.Result);
@@ -82,7 +84,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         var changed = Observable.Switch(this.WhenAnyValue(l => l.Framework).Select(f => f?.Framework)
                 .Select(f => f is null ? Observable.Return(f) : _marks.Select(_ => f)))
             .Do(f => Status = f is null ? Status : Formats.Format(Formats.RecordsFindingChanges, f))
-            .Latest(async (f, _) => f is not null && Kind is { } kind && _rows.Count > 0 ? await changedBy(kind, [.. _rows.Items.Select(r => r.Record)], f).ConfigureAwait(false) : null)
+            .Latest(async (f, _) => f is not null && _listed is { Records.Count: > 0 } listed ? await changedBy(listed.Kind, listed.Records, f).ConfigureAwait(false) : null)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(a => (Error, Status) = (ProblemText.Optional(a.Error) ?? Error, null))
             .Select(a => a.Result);
@@ -237,7 +239,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         {
             if (value != field)
             {
-                _sameMeshesOf = value ? [.. SelectedRows.Select(r => r.Record)] : [];
+                _sameMeshesOf = new(value ? SelectedRows : []);
                 SameMeshesAs = !value ? null : SelectedRows switch
                 {
                     [] => null,
@@ -470,9 +472,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     // stacking off folds nothing
     private Task<IReadOnlyList<IReadOnlyList<FormKey>>> StacksOf(
         Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks) =>
-        !StackSameMeshes || Kind is not { } kind || _rows.Count == 0
+        !StackSameMeshes || _listed is not { Records.Count: > 0 } listed
             ? Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([])
-            : stacks(kind, [.. _rows.Items.Select(r => r.Record)], MatchTextures);
+            : stacks(listed.Kind, listed.Records, MatchTextures);
 
     private static IReadOnlyList<RecordRowViewModel> WithStacks(IReadOnlyList<RecordRowViewModel> rows) =>
         rows.Any(r => r.Stacked.Count > 0) ? [.. rows.Concat(rows.SelectMany(r => r.Stacked)).Distinct()] : rows;
@@ -524,7 +526,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     // null with nothing listed
     private async Task<IReadOnlyList<IRecordContext>?> ListedOf(Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed) =>
-        Kind is not { } kind || _rows.Count == 0 ? null : await listed(kind, [.. _rows.Items.Select(r => r.Record)]).ConfigureAwait(false);
+        _listed is not { Records.Count: > 0 } shown ? null : await listed(shown.Kind, shown.Records).ConfigureAwait(false);
 
     private void ShowListed(IReadOnlyList<IRecordContext>? found, string? error)
     {
@@ -543,7 +545,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             // a record left out is as the plugins have it
             var effective = byKey.GetValueOrDefault(row.Record.FormKey);
             row.Name = effective?.Name ?? row.Record.Name ?? "";
-            if (effective is not null && Kind is { Slotted: true })
+            if (effective is not null && row.Kind.Slotted)
             {
                 row.BipedSlots = effective.BipedSlots;
             }
@@ -587,6 +589,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         Status = null;
         Error = error;
         SelectedRows = [];
+        _listed = catalog;
         Unreadable = catalog is { Unreadable.Count: > 0 } ? Formats.Format(Formats.UnreadablePlugins, catalog.Unreadable.Count) : null;
         var all = new PluginChoice(null, Strings.RecordsAllPlugins);
         Plugins =
@@ -604,7 +607,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _rows.Edit(rows =>
         {
             rows.Clear();
-            rows.AddRange(catalog?.Records.Select(r => new RecordRowViewModel(r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
+            rows.AddRange(catalog?.Records.Select(r => new RecordRowViewModel(catalog.Kind, r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
         RefreshListed();
         _stackRequests.OnNext(Unit.Default);

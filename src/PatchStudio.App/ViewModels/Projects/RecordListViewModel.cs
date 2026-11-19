@@ -90,7 +90,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
             .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), meshes, flags, slotFilter,
                 this.WhenAnyValue(l => l.Race), this.WhenAnyValue(l => l.LackingRace), _marks,
-                (search, changedOnly, plugin, outfit, meshes, flags, slots, race, lacking, _) => Matching(search, changedOnly, plugin, outfit, meshes, flags, slots.Include, slots.Exclude, race?.Race, lacking));
+                (search, changedOnly, plugin, outfit, meshes, flags, slots, race, lacking, _) =>
+                    (Func<RecordRowViewModel, bool>)new RecordFilter(search, changedOnly, plugin?.Plugin, outfit?.Outfit, meshes, flags, slots.Include, slots.Exclude, race?.Race, lacking).Shows);
         _subscriptions.Add(_rows.Connect()
             .Filter(filters)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -426,28 +427,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     // a type without slots is never narrowed by them
     private HashSet<int> Used(SlotUse use, RecordKind? kind) => kind?.Slotted ?? false ? [.. SlotChoices.Where(c => c.Use == use).Select(c => c.Slot)] : [];
-
-    // a stack shows as its lead when any of its records matches
-    private static Func<RecordRowViewModel, bool> Matching(
-        string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes, IReadOnlySet<FlagKind> flags,
-        HashSet<int> include, HashSet<int> exclude, FormKey? race, bool lacking)
-    {
-        var matches = RecordMatching(search, changedOnly, plugin, outfit, meshes, flags, include, exclude, race, lacking);
-        return row => row.StackedUnder is null && (matches(row) || row.Stacked.Any(matches));
-    }
-
-    private static Func<RecordRowViewModel, bool> RecordMatching(
-        string search, bool changedOnly, PluginChoice? plugin, OutfitChoice? outfit, IReadOnlySet<FormKey>? meshes, IReadOnlySet<FlagKind> flags,
-        HashSet<int> include, HashSet<int> exclude, FormKey? race, bool lacking) => row =>
-        (search.Length == 0 || row.Matches(search))
-        && (meshes is null || meshes.Contains(row.Record.FormKey))
-        && (!changedOnly || row.Edited)
-        && (flags.Count == 0 || flags.Contains(row.Flag))
-        && (include.Count == 0 || (row.BipedSlots?.Overlaps(include) ?? false))
-        && (exclude.Count == 0 || !(row.BipedSlots?.Overlaps(exclude) ?? false))
-        && (race is not { } wanted || (row.Races?.Contains(wanted) ?? false) != lacking)
-        && (plugin?.Plugin is not { } only || row.Record.Origin == only)
-        && (outfit?.Outfit is not { } group || group.Items.Contains(row.Record.FormKey));
 
     // stacking off folds nothing
     private Task<IReadOnlyList<IReadOnlyList<FormKey>>> StacksOf(

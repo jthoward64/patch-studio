@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Bos;
 
@@ -44,15 +45,28 @@ internal sealed class BosPlan
     /// <summary>Conditional property sections in the order tried.</summary>
     public List<BosGroup> TransformGroups { get; } = [];
 
+    /// <summary>Lines the plan leaves out, as only the game can tell what they apply to.</summary>
+    public ProblemLog Problems { get; } = new();
+
     public BosSwap SwapOf(BosLine line) => _swaps[line];
 
-    public static BosPlan Make(BosConfig config, IModlistContext modlist)
+    /// <param name="config">The installed lines.</param>
+    /// <param name="modlist">Looks the forms up.</param>
+    /// <param name="fallout4">The Fallout 4 build: a key is one form, a conditional line is its own group, worldspaces are no condition.</param>
+    public static BosPlan Make(BosConfig config, IModlistContext modlist, bool fallout4 = false)
     {
         var plan = new BosPlan();
         var groups = new SortedDictionary<string, (BosLine First, Dictionary<FormKey, List<BosLine>> Lines)>(StringComparer.Ordinal);
+        var ordinal = 0;
         foreach (var line in config.Lines)
         {
-            var keys = BosReference.List(line.Fields[0], modlist, line.Kind is not BosKind.Transforms);
+            var keys = BosReference.List(line.Fields[0], modlist, !fallout4 && line.Kind is not BosKind.Transforms);
+            // a material swap key matches any base carrying that swap in game, which records here do not say (F:src/Hooks.cpp:10-15)
+            if (fallout4 && keys.Any(k => modlist.IsRecordType(k, "MaterialSwap") == true))
+            {
+                plan.Problems.Add("a key naming a material swap, which bases carry in game, so not simulated", line.Source.ToString());
+                continue;
+            }
             if (line.Swaps)
             {
                 plan._swaps[line] = Swap(line, keys.Count, modlist);
@@ -62,7 +76,8 @@ internal sealed class BosPlan
                 BosKind.References => plan.References,
                 BosKind.Forms => plan.Forms,
                 BosKind.Transforms => plan.Transforms,
-                _ => groups.TryGetValue(line.Group!, out var group) ? group.Lines : (groups[line.Group!] = (line, [])).Lines,
+                // one group per line in Fallout 4, numbered so they sort in load order
+                _ => GroupOf(fallout4 ? $"{ordinal++:D9}" : line.Group!, line),
             };
             foreach (var key in keys)
             {
@@ -75,10 +90,12 @@ internal sealed class BosPlan
         }
         foreach (var (_, (first, lines)) in groups.Reverse())
         {
-            var group = new BosGroup([.. first.Conditions.Select(c => Condition(c, modlist))], lines);
+            var group = new BosGroup([.. first.Conditions.Select(c => Condition(c, modlist, fallout4))], lines);
             (first.Kind == BosKind.ConditionalForms ? plan.SwapGroups : plan.TransformGroups).Add(group);
         }
         return plan;
+
+        Dictionary<FormKey, List<BosLine>> GroupOf(string id, BosLine line) => groups.TryGetValue(id, out var group) ? group.Lines : (groups[id] = (line, [])).Lines;
     }
 
     // one target for any key; as many as the keys or more, drawn once when the game loads; a key that is its own target needs properties
@@ -92,13 +109,14 @@ internal sealed class BosPlan
         return new BosSwap(null, targets.Count > 1 && (keys == 1 || targets.Count >= keys));
     }
 
-    private static BosResolvedCondition Condition(BosCondition condition, IModlistContext modlist)
+    // Fallout 4 has no worldspace conditions (F:src/ConditionalData.cpp:23-56)
+    private static BosResolvedCondition Condition(BosCondition condition, IModlistContext modlist, bool fallout4)
     {
         if (BosReference.Resolve(condition.Text, modlist) is not { } form)
         {
             return new BosResolvedCondition(condition, null, null);
         }
-        string[] types = ["Location", "Region", "Keyword", "Cell", "Worldspace"];
+        string[] types = fallout4 ? ["Location", "Region", "Keyword", "Cell"] : ["Location", "Region", "Keyword", "Cell", "Worldspace"];
         return new BosResolvedCondition(condition, form, types.FirstOrDefault(t => modlist.IsRecordType(form, t) == true) ?? "Other");
     }
 }

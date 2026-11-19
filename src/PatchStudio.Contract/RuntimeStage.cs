@@ -17,6 +17,9 @@ public enum ExtenderMessage
 
     /// <summary>A Skyrim placed reference initialising in game; frameworks patch the reference then.</summary>
     SkseReferenceInit,
+
+    /// <summary>A Fallout 4 placed reference initialising in game; frameworks patch the reference then.</summary>
+    F4seReferenceInit,
 }
 
 /// <summary>When a runtime framework patches records in game, which orders its layer among the others.</summary>

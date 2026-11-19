@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -18,21 +19,26 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
     private readonly IModlistContext _modlist;
     private readonly Lazy<BosPlan> _plan;
 
+    // the Fallout 4 build, which differs where docs/rule-syntax/bos.md's "Fallout 4 differences" says
+    private readonly bool _fallout4;
+
     internal BosRuntimeLayer(BosConfig config, IModlistContext modlist)
     {
         _config = config;
         _modlist = modlist;
-        _plan = new(() => BosPlan.Make(config, modlist));
+        _fallout4 = modlist.Release.ToCategory() == GameCategory.Fallout4;
+        _plan = new(() => BosPlan.Make(config, modlist, _fallout4));
+        Info = new(
+            "Base Object Swapper (BOS)", new HashSet<Type> { typeof(SetLink), typeof(SetField), typeof(SetRecordFlag) },
+            _fallout4 ? new RuntimeStage(ExtenderMessage.F4seReferenceInit, "po3_BaseObjectSwapperF4.dll") : new RuntimeStage(ExtenderMessage.SkseReferenceInit, "po3_BaseObjectSwapper.dll"),
+            "Base swaps, transforms and flags Base Object Swapper gives placed references from the _SWAP.ini files installed");
     }
 
-    public RuntimeLayerInfo Info { get; } = new(
-        "Base Object Swapper (BOS)", new HashSet<Type> { typeof(SetLink), typeof(SetField), typeof(SetRecordFlag) },
-        new RuntimeStage(ExtenderMessage.SkseReferenceInit, "po3_BaseObjectSwapper.dll"),
-        "Base swaps, transforms and flags Base Object Swapper gives placed references from the _SWAP.ini files installed");
+    public RuntimeLayerInfo Info { get; }
 
-    public IReadOnlyList<string> Problems => _config.Problems;
+    public IReadOnlyList<string> Problems => [.. _config.Problems, .. _plan.Value.Problems.Lines];
 
-    public IReadOnlySet<string> ProblemFiles => _config.ProblemFiles;
+    public IReadOnlySet<string> ProblemFiles => _config.ProblemFiles.Union(_plan.Value.Problems.Files, StringComparer.OrdinalIgnoreCase).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The installed lines as rules on placed references, each carried as written under its section.</summary>
     public IReadOnlyList<Rule> Rules =>
@@ -94,7 +100,7 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
     {
         (BosLine Line, FormKey? Target)? won = null;
         List<(BosLine, FormKey)> shadowed = [];
-        foreach (var lines in Stages(plan.References.GetValueOrDefault(reference), plan.SwapGroups, plan.Forms.GetValueOrDefault(original), original, place))
+        foreach (var lines in Stages(plan.References.GetValueOrDefault(reference), plan.SwapGroups, plan.Forms.GetValueOrDefault(original), original, place, _fallout4))
         {
             if (lines is null)
             {
@@ -123,12 +129,13 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
                 {
                     continue;
                 }
-                // a leveled list is worked out at the reference's level, and an encounter zone cancels the swap (Manager.cpp:236-247)
+                // a leveled list is worked out at the reference's level, and an encounter zone cancels the swap (Manager.cpp:236-247), where
+                // in Fallout 4 it leaves the leveled list the base (F:src/Manager.cpp:246-254)
                 if (type == "LeveledItem" && !place.Value.InEncounterZone)
                 {
                     return (false, line, target, []);
                 }
-                won = (line, type == "LeveledItem" ? null : target);
+                won = (line, type == "LeveledItem" && !_fallout4 ? null : target);
             }
         }
         return (true, won?.Line, won?.Target, shadowed);
@@ -136,7 +143,7 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
 
     // the swap line's own, then [Transforms] by the reference, then conditional ones by base, then [Transforms] by the original base; the first
     // that counts wins (Manager.cpp:261-274), and none when which does cannot be told; with the lines below it that would count
-    private static ((BosLine Line, BosProperties Properties)? Won, List<(BosLine Line, BosProperties Properties)> Shadowed) Properties(
+    private ((BosLine Line, BosProperties Properties)? Won, List<(BosLine Line, BosProperties Properties)> Shadowed) Properties(
         BosPlan plan, FormKey reference, FormKey original, BosLine? swapLine, Lazy<BosPlace> place)
     {
         (BosLine, BosProperties)? won = null;
@@ -149,7 +156,7 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
             }
             won = (swapLine, own);
         }
-        foreach (var lines in Stages(plan.Transforms.GetValueOrDefault(reference), plan.TransformGroups, plan.Transforms.GetValueOrDefault(original), original, place))
+        foreach (var lines in Stages(plan.Transforms.GetValueOrDefault(reference), plan.TransformGroups, plan.Transforms.GetValueOrDefault(original), original, place, _fallout4))
         {
             if (lines is null)
             {
@@ -183,8 +190,10 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
         return (won, shadowed);
     }
 
-    // the lines keyed by the reference, then each passing group's by base, then those keyed by base; null where a group's conditions cannot be told
-    private static IEnumerable<List<BosLine>?> Stages(List<BosLine>? first, List<BosGroup> groups, List<BosLine>? last, FormKey original, Lazy<BosPlace> place)
+    // the lines keyed by the reference, then each passing group's by base, then those keyed by base; null where a group's conditions cannot be told.
+    // Fallout 4 tries only the first passing group, each one line (F:src/Manager.cpp:166-174,190-198)
+    private static IEnumerable<List<BosLine>?> Stages(
+        List<BosLine>? first, List<BosGroup> groups, List<BosLine>? last, FormKey original, Lazy<BosPlace> place, bool firstGroupOnly)
     {
         if (first is not null)
         {
@@ -205,6 +214,10 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
             if (holds == true)
             {
                 yield return lines;
+                if (firstGroupOnly)
+                {
+                    break;
+                }
             }
         }
         if (last is not null)

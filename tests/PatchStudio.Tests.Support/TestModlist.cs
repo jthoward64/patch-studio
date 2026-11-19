@@ -101,7 +101,7 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
             .FirstOrDefault(r => string.Equals(r.EditorID, editorId, StringComparison.OrdinalIgnoreCase) && ReferenceEquals(Winner(r.FormKey), r))?.FormKey;
     }
 
-    // the last plugin placing the reference, in a Skyrim cell; an exterior cell's worldspace
+    // the last plugin placing the reference, in a Skyrim or Fallout 4 cell; an exterior cell's worldspace
     public ReferencePlacement? Placement(FormKey reference)
     {
         foreach (var plugin in plugins.Reverse().OfType<Mutagen.Bethesda.Skyrim.ISkyrimModGetter>())
@@ -109,6 +109,18 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
             var worldspaces = plugin.Worldspaces.SelectMany(w => w.EnumerateMajorRecords<Mutagen.Bethesda.Skyrim.ICellGetter>().Select(c => (Cell: c.FormKey, World: w.FormKey)))
                 .ToDictionary(c => c.Cell, c => c.World);
             foreach (var cell in plugin.EnumerateMajorRecords<Mutagen.Bethesda.Skyrim.ICellGetter>())
+            {
+                if (cell.Persistent.Concat(cell.Temporary).Any(r => r.FormKey == reference))
+                {
+                    return new ReferencePlacement(cell.FormKey, worldspaces.TryGetValue(cell.FormKey, out var world) ? world : null);
+                }
+            }
+        }
+        foreach (var plugin in plugins.Reverse().OfType<Mutagen.Bethesda.Fallout4.IFallout4ModGetter>())
+        {
+            var worldspaces = plugin.Worldspaces.SelectMany(w => w.EnumerateMajorRecords<Mutagen.Bethesda.Fallout4.ICellGetter>().Select(c => (Cell: c.FormKey, World: w.FormKey)))
+                .ToDictionary(c => c.Cell, c => c.World);
+            foreach (var cell in plugin.EnumerateMajorRecords<Mutagen.Bethesda.Fallout4.ICellGetter>())
             {
                 if (cell.Persistent.Concat(cell.Temporary).Any(r => r.FormKey == reference))
                 {

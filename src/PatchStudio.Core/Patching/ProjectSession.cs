@@ -151,6 +151,9 @@ public sealed class ProjectSession
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
     public IReadOnlyList<RecordRule> InstalledRules() => _history.State.Frameworks.InstalledRules();
 
+    /// <summary>How many installed rules test NPCs for each group, the most tested first.</summary>
+    public IReadOnlyList<(Contract.Rules.NpcGroup Group, int Rules)> NpcGroups() => _history.State.Frameworks.NpcGroups();
+
     /// <summary>The installed rule files the project has taken in, by path in the data folder, which its frameworks no longer read in the editor.</summary>
     public IReadOnlySet<string> TakenIn => _history.State.Frameworks.Ignored;
 

@@ -39,6 +39,27 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
     /// <summary>The installed entries as rules, in the order SPID distributes them.</summary>
     public override IReadOnlyList<Rule> Rules => _plan.Value.Rules;
 
+    /// <summary>The factions, races and classes of each entry's form filters and the keywords its string filters name, excluded ones left out.</summary>
+    public override IEnumerable<NpcGroup> NpcGroups => _plan.Value.Resolved.SelectMany(r => Groups(r).Distinct());
+
+    private IEnumerable<NpcGroup> Groups(SpidResolved resolved)
+    {
+        foreach (var form in resolved.All.Concat(resolved.Match))
+        {
+            if (Enum.TryParse<NpcGroupKind>(form.Type, out var kind) && kind != NpcGroupKind.Keyword)
+            {
+                yield return new NpcGroup(kind, form.Form);
+            }
+        }
+        foreach (var text in resolved.Entry.Strings.All.Concat(resolved.Entry.Strings.Match))
+        {
+            if (_modlist.FindKeyword(text) is { } keyword)
+            {
+                yield return new NpcGroup(NpcGroupKind.Keyword, keyword);
+            }
+        }
+    }
+
     public override void Connect(IRuntimeRecords records) => _matcher.Connect(records);
 
     protected override RuleRun? Run(IRecordContext record)

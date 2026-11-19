@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
 using Shouldly;
 
@@ -223,6 +224,29 @@ public sealed class SkyPatcherNpcEntryTests
         ], ignoreOrder: true);
         layer.ExpandDeclared(modlist.Context(npc.Hermit)).Select(e => e.Change).ShouldBe([new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey)]);
         layer.Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void TheGroupsAnNpcLineTestsForAreItsFactionRaceClassAndKeywordFiltersLeavingThoseItExcludesAndOtherTypesLines()
+    {
+        var npc = Npcs();
+        var warrior = _master.Classes.AddNew("WarriorClass");
+        var keyword = _master.Keywords.AddNew("ActorTypeNPC");
+        var heavy = _master.Keywords.AddNew("ArmorHeavy");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files[$"{Root}.ini"] = Settings + "iEnableArmorPatching=1\n";
+        modlist.Files[$"{Root}/npc/a.ini"] = $"""
+            filterByFactions={Pipe(npc.Town)}:filterByRaces={Pipe(npc.Race)}:filterByFactionsExcluded={Pipe(npc.Guild)}:perksToAdd={Pipe(npc.Perk)}
+            filterByClass={Pipe(warrior)}:filterByKeywords={Pipe(keyword)}:spellsToAdd={Pipe(npc.Flames)}
+            """;
+        modlist.Files[$"{Root}/armor/a.ini"] = $"filterByKeywords={Pipe(heavy)}:keywordsToAdd={Pipe(keyword)}";
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.NpcGroups.ShouldBe(
+        [
+            new(NpcGroupKind.Faction, npc.Town.FormKey), new(NpcGroupKind.Race, npc.Race.FormKey),
+            new(NpcGroupKind.Class, warrior.FormKey), new(NpcGroupKind.Keyword, keyword.FormKey),
+        ], ignoreOrder: true);
     }
 
     private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";

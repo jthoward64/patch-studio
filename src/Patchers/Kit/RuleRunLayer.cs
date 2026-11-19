@@ -22,6 +22,9 @@ public abstract class RuleRunLayer : IRuntimeLayer
     public abstract IReadOnlyList<Rule> Rules { get; }
 
     /// <inheritdoc/>
+    public virtual IEnumerable<NpcGroup> NpcGroups => NpcGroup.Filtered(Rules);
+
+    /// <inheritdoc/>
     public virtual void Connect(IRuntimeRecords records)
     {
     }

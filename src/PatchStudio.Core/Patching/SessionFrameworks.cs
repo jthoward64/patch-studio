@@ -89,6 +89,18 @@ internal sealed class SessionFrameworks
             .Select(r => new RecordRule(layer.Info.Name, _sources.Modlist.ModOf(r.Source!.Path), r.Source, [.. r.Changes.Select(c => new MatchedChange(c))]))),
     ];
 
+    /// <summary>How many installed rules test NPCs for each group, the most tested first, groups tested alike in order of their forms.</summary>
+    public IReadOnlyList<(Contract.Rules.NpcGroup Group, int Rules)> NpcGroups() =>
+    [
+        .. Runtime.Layers.SelectMany(layer => Untrusted.Try(() => layer.NpcGroups.ToList()) ?? [])
+            .CountBy(g => g)
+            .OrderByDescending(c => c.Value)
+            .ThenBy(c => c.Key.Form.ModKey.FileName.String, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(c => c.Key.Form.ID)
+            .ThenBy(c => c.Key.Kind)
+            .Select(c => (c.Key, c.Value)),
+    ];
+
     /// <summary>Every installed rule file not taken in, in the order the frameworks patch; files a patcher cannot read are left out.</summary>
     /// <param name="patcher">The ID of the one patcher whose files to read; every patcher's when null.</param>
     public IReadOnlyList<Import.RuleFile> RuleFiles(string? patcher)

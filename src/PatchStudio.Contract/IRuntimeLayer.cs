@@ -47,6 +47,9 @@ public interface IRuntimeLayer
     /// <summary>Every rule installed, each with the line it was read from.</summary>
     IReadOnlyList<Rule> Rules => [];
 
+    /// <summary>The NPC groups the installed rules test NPCs for, once per rule testing for each.</summary>
+    IEnumerable<NpcGroup> NpcGroups => NpcGroup.Filtered(Rules);
+
     /// <summary>Called once by the host before any <see cref="Expand"/>, for a layer that reads records of other types.</summary>
     /// <param name="records">The records of the types in <see cref="RuntimeLayerInfo.Reads"/>.</param>
     void Connect(IRuntimeRecords records)

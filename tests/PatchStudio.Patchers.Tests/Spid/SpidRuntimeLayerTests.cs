@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
 using Shouldly;
 
@@ -139,6 +140,34 @@ public sealed class SpidRuntimeLayerTests
             new AddEntry(RecordList.Spells, spell.FormKey),
             new DistributeItem(boots.FormKey),
         ], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void TheGroupsAnEntryTestsForAreItsFactionRaceAndClassFormFiltersAndTheKeywordsItsStringsNameLeavingThoseItExcludes()
+    {
+        var npcKeyword = _master.Keywords.AddNew("ActorTypeNPC");
+        var undead = _master.Keywords.AddNew("ActorTypeUndead");
+        var race = _master.Races.AddNew("NordRace");
+        var warrior = _master.Classes.AddNew("WarriorClass");
+        var town = _master.Factions.AddNew("TownFaction");
+        var guild = _master.Factions.AddNew("GuildFaction");
+        _master.MiscItems.AddNew("Gold001");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_DISTR.ini"] = """
+            Item = Gold001|ActorTypeNPC,-ActorTypeUndead|TownFaction,NordRace,WarriorClass|NONE|NONE|1
+            Keyword = SPID_A|ActorTypeNPC+Bandit|-GuildFaction
+            Keyword = SPID_B|NONE|GuildFaction+TownFaction
+            """;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.NpcGroups.ShouldBe(
+        [
+            new(NpcGroupKind.Keyword, npcKeyword.FormKey), new(NpcGroupKind.Faction, town.FormKey), new(NpcGroupKind.Race, race.FormKey),
+            new(NpcGroupKind.Class, warrior.FormKey), new(NpcGroupKind.Keyword, npcKeyword.FormKey), new(NpcGroupKind.Faction, guild.FormKey),
+            new(NpcGroupKind.Faction, town.FormKey),
+        ], ignoreOrder: true);
+        layer.NpcGroups.ShouldNotContain(new NpcGroup(NpcGroupKind.Keyword, undead.FormKey));
     }
 
     private Npc Npc(string editorId, string name, Race race, short level, bool female)

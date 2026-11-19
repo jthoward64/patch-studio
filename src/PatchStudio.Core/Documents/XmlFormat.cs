@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
@@ -69,7 +70,7 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
     }
 
     private static int? VersionOf(XElement element) =>
-        int.TryParse((string?)element.Attribute(VersionAttribute), out var version) && version >= 1 ? version : null;
+        int.TryParse((string?)element.Attribute(VersionAttribute), NumberStyles.None, CultureInfo.InvariantCulture, out var version) && version >= 1 ? version : null;
 
     private static int? VersionOnDisk(string path)
     {
@@ -82,6 +83,6 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
         {
             return null;
         }
-        return int.TryParse(reader.GetAttribute(VersionAttribute), out var version) ? version : null;
+        return int.TryParse(reader.GetAttribute(VersionAttribute), NumberStyles.None, CultureInfo.InvariantCulture, out var version) ? version : null;
     }
 }

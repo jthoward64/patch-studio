@@ -100,6 +100,30 @@ public sealed class ProjectFileTests
         Should.Throw<ProblemException>(() => ProjectFile.Save(path, loaded.Project)).Problem.ShouldBeOfType<WrittenByNewer>();
     }
 
+    [Fact]
+    public void FormatsAndKeywordIdsThatDoNotReadAreSkippedAndTheFirstOfARepeatKept()
+    {
+        using var tree = new TempTree();
+        var id = Guid.NewGuid();
+        var newer = tree.File("new.patchstudio", $"""
+            <project xmlns="urn:patchstudio:project" version="9"><modlist id="{id}"/><actions/>
+              <formats><format kind="Keywords" recordType="Armor" writer="kid"/><format kind="Keywords" recordType="Armor" writer="esp"/><format kind="Names"/></formats>
+              <keywordIds><keyword editorId="PS_Tag" id="FFFFFF"/><keyword editorId="ps_tag" id="FFFFFE"/><keyword editorId="PS_Bad" id="xyz"/><keyword id="000001"/></keywordIds>
+            </project>
+            """);
+        var current = tree.File("now.patchstudio", $"""
+            <project xmlns="urn:patchstudio:project" version="2"><modlist id="{id}"/><actions/>
+              <keywordIds><keyword editorId="PS_Tag" id="FFFFFF"/><keyword editorId="ps_tag" id="FFFFFE"/></keywordIds>
+            </project>
+            """);
+
+        var loaded = ProjectFile.Load(newer).Unwrap().Project;
+
+        loaded.Formats.ShouldBe(new Dictionary<EditType, string> { [new EditType("Keywords", "Armor")] = "kid" });
+        loaded.KeywordIds.ShouldBe(new Dictionary<string, uint> { ["PS_Tag"] = 0xFFFFFF });
+        ProjectFile.Load(current).Unwrap().Project.KeywordIds.ShouldBe(new Dictionary<string, uint> { ["PS_Tag"] = 0xFFFFFF });
+    }
+
     [Theory]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="not-a-guid"/><actions/></project>""")]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="2"/>""")]

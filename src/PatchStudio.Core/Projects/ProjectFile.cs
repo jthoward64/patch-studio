@@ -34,10 +34,23 @@ public static class ProjectFile
         {
             return new UnreadablePart(path, DocumentPart.ProjectAction);
         }
-        var formats = (loaded.Root.Element(Name("formats"))?.Elements(Name("format")) ?? [])
-            .ToDictionary(f => new EditType((string)f.Attribute("kind")!, (string)f.Attribute("recordType")!), f => (string)f.Attribute("writer")!);
-        var keywordIds = (loaded.Root.Element(Name("keywordIds"))?.Elements(Name("keyword")) ?? [])
-            .ToDictionary(k => (string)k.Attribute("editorId")!, k => uint.Parse((string)k.Attribute("id")!, NumberStyles.HexNumber, CultureInfo.InvariantCulture), StringComparer.OrdinalIgnoreCase);
+        // an entry that does not read is skipped and the first of a repeat kept, as a newer version's file is not checked against the schema
+        var formats = new Dictionary<EditType, string>();
+        foreach (var format in loaded.Root.Element(Name("formats"))?.Elements(Name("format")) ?? [])
+        {
+            if (((string?)format.Attribute("kind"), (string?)format.Attribute("recordType"), (string?)format.Attribute("writer")) is ({ } kind, { } recordType, { } writer))
+            {
+                formats.TryAdd(new EditType(kind, recordType), writer);
+            }
+        }
+        var keywordIds = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+        foreach (var keyword in loaded.Root.Element(Name("keywordIds"))?.Elements(Name("keyword")) ?? [])
+        {
+            if ((string?)keyword.Attribute("editorId") is { } editorId && uint.TryParse((string?)keyword.Attribute("id"), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var keywordId))
+            {
+                keywordIds.TryAdd(editorId, keywordId);
+            }
+        }
         return Result.Ok(new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats, KeywordIds = keywordIds, PluginsOnly = loaded.Root.Element(Name("pluginsOnly")) is not null }, loaded.FromNewerVersion));
     }
 

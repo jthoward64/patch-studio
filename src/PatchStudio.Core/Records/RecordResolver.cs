@@ -91,32 +91,45 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
 
     /// <param name="keys">The records wanted.</param>
     /// <param name="likely">Types to look in first, after those already catalogued.</param>
+    /// <param name="types">The type each record was last found as, by name, looked in before any other for that record.</param>
     /// <returns>Every record found, with its type; one in no active plugin is left out.</returns>
     /// <remarks>
-    /// Searches the types already catalogued and the likely ones, then every other type and placed references: placed references first once
-    /// they have been read, last otherwise, so a project without them never reads them.
+    /// Searches each record's given type, the types already catalogued and the likely ones, then every other type and placed references: placed
+    /// references first once they have been read, last otherwise, so a project without them never reads them.
     /// </remarks>
-    public IReadOnlyDictionary<FormKey, ResolvedRecord> Resolve(IEnumerable<FormKey> keys, IEnumerable<RecordKind> likely)
+    public IReadOnlyDictionary<FormKey, ResolvedRecord> Resolve(IEnumerable<FormKey> keys, IEnumerable<RecordKind> likely, IReadOnlyDictionary<FormKey, string>? types = null)
     {
-        var first = kinds.Where(_catalogs.ContainsKey).Concat(likely).Distinct().ToList();
-        var found = Search(keys, first);
-        Func<IEnumerable<FormKey>, IReadOnlyDictionary<FormKey, ResolvedRecord>>[] rest = _references.IsValueCreated
-            ? [Placed, k => Search(k, kinds.Except(first))]
-            : [k => Search(k, kinds.Except(first)), Placed];
-        foreach (var stage in rest)
+        var wanted = keys.ToList();
+        var found = new Dictionary<FormKey, ResolvedRecord>();
+        foreach (var group in types is null ? [] : wanted.Where(types.ContainsKey).GroupBy(k => types[k], StringComparer.Ordinal))
         {
-            var missing = keys.Where(k => !found.ContainsKey(k)).ToList();
+            if (FindKind(group.Key) is { } kind)
+            {
+                Add(found, Search(group, [kind]));
+            }
+            else if (PlacedKinds.Any(k => k.Name == group.Key))
+            {
+                Add(found, Placed(group));
+            }
+        }
+        var first = Catalogued.Concat(likely).Distinct().ToList();
+        Func<IEnumerable<FormKey>, IReadOnlyDictionary<FormKey, ResolvedRecord>>[] stages = _references.IsValueCreated
+            ? [k => Search(k, first), Placed, k => Search(k, kinds.Except(first))]
+            : [k => Search(k, first), k => Search(k, kinds.Except(first)), Placed];
+        foreach (var stage in stages)
+        {
+            var missing = wanted.Where(k => !found.ContainsKey(k)).ToList();
             if (missing.Count == 0)
             {
                 break;
             }
-            foreach (var (key, record) in stage(missing))
-            {
-                found[key] = record;
-            }
+            Add(found, stage(missing));
         }
         return found;
     }
+
+    /// <summary>The listed types whose catalogs have been read, in the game's order.</summary>
+    internal IReadOnlyList<RecordKind> Catalogued => [.. kinds.Where(_catalogs.ContainsKey)];
 
     /// <summary>The placed references' winning records; one in no active plugin, or not placed, is left out.</summary>
     public IReadOnlyDictionary<FormKey, ResolvedRecord> Placed(IEnumerable<FormKey> keys)
@@ -165,6 +178,13 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
         return found;
     }
 
+    private static void Add(Dictionary<FormKey, ResolvedRecord> found, IReadOnlyDictionary<FormKey, ResolvedRecord> more)
+    {
+        foreach (var (key, record) in more)
+        {
+            found[key] = record;
+        }
+    }
 }
 
 /// <param name="Kind">The record's type.</param>

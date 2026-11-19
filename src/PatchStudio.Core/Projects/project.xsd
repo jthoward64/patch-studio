@@ -107,6 +107,23 @@ SPDX-License-Identifier: GPL-3.0-only
             </xs:sequence>
           </xs:complexType>
         </xs:element>
+        <!-- the type each record the actions name was last found as -->
+        <xs:element name="recordTypes" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="record" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="form" type="p:Form" use="required"/>
+                  <xs:attribute name="type" type="xs:NCName" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="OneTypePerRecord">
+            <xs:selector xpath="p:record"/>
+            <xs:field xpath="@form"/>
+          </xs:unique>
+        </xs:element>
         <xs:element name="pluginsOnly" minOccurs="0">
           <xs:complexType/>
         </xs:element>

@@ -32,6 +32,8 @@ public sealed class ProjectSession
     private readonly Dictionary<EditType, string> _formats;
     private readonly Dictionary<string, uint> _keywordIds;
     private readonly Dictionary<FormKey, IRecordContext?> _contexts = [];
+    // where the project file says its records were last found
+    private readonly IReadOnlyDictionary<FormKey, string> _storedTypes;
     private readonly IReadOnlyList<IPatcher> _patchers;
     private readonly IReadOnlySet<string>? _quiet;
     private readonly IProgress<RuntimeWork?>? _working;
@@ -117,6 +119,7 @@ public sealed class ProjectSession
         _history = new ActionHistory(project.Actions);
         _formats = [with(project.Formats)];
         _keywordIds = new Dictionary<string, uint>(project.KeywordIds, StringComparer.OrdinalIgnoreCase);
+        _storedTypes = project.RecordTypes;
         progress?.Report(OpenStage.Replaying);
         Replay = Refresh();
         if (caches is not null)
@@ -332,7 +335,13 @@ public sealed class ProjectSession
         {
             lock (_lock)
             {
-                return new Project(_modlistId, [.. _history.Actions]) { Formats = new Dictionary<EditType, string>(_formats), KeywordIds = new Dictionary<string, uint>(_keywordIds, StringComparer.OrdinalIgnoreCase), PluginsOnly = PluginsOnly };
+                return new Project(_modlistId, [.. _history.Actions])
+                {
+                    Formats = new Dictionary<EditType, string>(_formats),
+                    KeywordIds = new Dictionary<string, uint>(_keywordIds, StringComparer.OrdinalIgnoreCase),
+                    RecordTypes = RecordTypes(),
+                    PluginsOnly = PluginsOnly,
+                };
             }
         }
     }
@@ -667,6 +676,20 @@ public sealed class ProjectSession
         _createProblems = problems;
     }
 
+    // the records the actions name as resolved, those the project creates left out as their actions give their type
+    private Dictionary<FormKey, string> RecordTypes()
+    {
+        var types = new Dictionary<FormKey, string>();
+        foreach (var key in _history.Actions.SelectMany(ActionTargets.Of))
+        {
+            if (!_created.ContainsKey(key) && _contexts.GetValueOrDefault(key) is { } context)
+            {
+                types.TryAdd(key, context.RecordType);
+            }
+        }
+        return types;
+    }
+
     private void Resolve(IEnumerable<FormKey> records)
     {
         var missing = records.Where(k => !_contexts.ContainsKey(k)).ToHashSet();
@@ -674,7 +697,7 @@ public sealed class ProjectSession
         {
             return;
         }
-        var found = Records.Resolve(missing, Records.Kinds.Where(k => LikelyTargets.Contains(k.Name)));
+        var found = Records.Resolve(missing, Records.Kinds.Where(k => LikelyTargets.Contains(k.Name)), _storedTypes);
         foreach (var key in missing)
         {
             _contexts[key] = found.TryGetValue(key, out var record) ? Modlist.ContextOf(record.Record, record.Kind, record.Plugin) : null;

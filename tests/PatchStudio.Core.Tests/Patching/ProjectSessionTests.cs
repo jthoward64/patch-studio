@@ -280,6 +280,28 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void AProjectSavedWithTheTypesOfTheRecordsItEditsOpensReadingOnlyThoseTypesCatalogs()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var scroll = master.Scrolls.AddNew("FireScroll");
+        master.Activators.AddNew("Lever");
+        var path = tree.Path("Scrolls" + ProjectFile.Extension);
+        var unsaved = Open(tree, master, new Project(Guid.Empty, [new AddRule(new Edit(scroll.FormKey, new SetName("Flames")))]));
+        unsaved.Records.Catalogued.Select(k => k.Name).ShouldContain("Activator");
+
+        ProjectFile.Save(path, unsaved.Project);
+        var saved = ProjectFile.Load(path).Unwrap().Project;
+        var session = Open(tree, master, saved);
+
+        saved.RecordTypes.ShouldBe(new Dictionary<FormKey, string> { [scroll.FormKey] = "Scroll" });
+        session.Replay.Edits.Select(e => e.Edit.Target).ShouldBe([scroll.FormKey]);
+        session.Layers(scroll.FormKey, "Edits").Select(l => l.Name).ShouldBe(["Edits"]);
+        // the session reads keywords and, ahead of time, armor and weapons
+        session.Records.Catalogued.Select(k => k.Name).ShouldBeSubsetOf(["Armor", "Keyword", "Scroll", "Weapon"]);
+    }
+
+    [Fact]
     public void ARecordsContextIsMadeOnceAndHandedBackOnEveryLaterAsk()
     {
         using var tree = new TempTree();

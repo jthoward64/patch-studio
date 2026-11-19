@@ -56,7 +56,9 @@ public sealed class ProjectFileTests
             [new EditType(EditType.Name, "Weapon")] = "kid",
         };
 
-        ProjectFile.Save(path, new Project(id, actions) { Formats = formats, PluginsOnly = true });
+        var recordTypes = new Dictionary<FormKey, string> { [Cuirass] = "Armor", [List] = "LeveledItem" };
+
+        ProjectFile.Save(path, new Project(id, actions) { Formats = formats, RecordTypes = recordTypes, PluginsOnly = true });
         var loaded = ProjectFile.Load(path).Unwrap();
 
         loaded.ReadOnly.ShouldBeFalse();
@@ -67,6 +69,8 @@ public sealed class ProjectFileTests
         loaded.Project.SameAs(loaded.Project with { Formats = new Dictionary<EditType, string>() }).ShouldBeFalse();
         loaded.Project.PluginsOnly.ShouldBeTrue();
         loaded.Project.SameAs(loaded.Project with { PluginsOnly = false }).ShouldBeFalse();
+        loaded.Project.RecordTypes.ShouldBe(recordTypes, ignoreOrder: true);
+        loaded.Project.SameAs(loaded.Project with { RecordTypes = new Dictionary<FormKey, string>() }).ShouldBeTrue();
     }
 
     [Fact]

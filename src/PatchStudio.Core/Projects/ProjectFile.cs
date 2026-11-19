@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using System.Xml.Linq;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Documents;
 using PatchStudio.Core.Export;
 using static PatchStudio.Core.Projects.ProjectXmlNames;
@@ -50,7 +51,15 @@ public static class ProjectFile
                 keywordIds.TryAdd(editorId, keywordId);
             }
         }
-        return Result.Ok(new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats, KeywordIds = keywordIds, PluginsOnly = loaded.Root.Element(Name("pluginsOnly")) is not null }, loaded.FromNewerVersion));
+        var recordTypes = new Dictionary<FormKey, string>();
+        foreach (var record in loaded.Root.Element(Name("recordTypes"))?.Elements(Name("record")) ?? [])
+        {
+            if (FormKey.TryFactory((string?)record.Attribute("form"), out var form) && (string?)record.Attribute("type") is { Length: > 0 } type)
+            {
+                recordTypes.TryAdd(form, type);
+            }
+        }
+        return Result.Ok(new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats, KeywordIds = keywordIds, RecordTypes = recordTypes, PluginsOnly = loaded.Root.Element(Name("pluginsOnly")) is not null }, loaded.FromNewerVersion));
     }
 
     /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: the file on disk was written by a newer version.</exception>
@@ -71,5 +80,11 @@ public static class ProjectFile
                     Name("keywordIds"),
                     project.KeywordIds.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase).Select(k => new XElement(
                         Name("keyword"), new XAttribute("editorId", k.Key), new XAttribute("id", k.Value.ToString("X6", CultureInfo.InvariantCulture))))),
+            project.RecordTypes.Count == 0
+                ? null
+                : new XElement(
+                    Name("recordTypes"),
+                    project.RecordTypes.OrderBy(r => r.Key.ToString(), StringComparer.Ordinal).Select(r => new XElement(
+                        Name("record"), new XAttribute("form", r.Key.ToString()), new XAttribute("type", r.Value)))),
             project.PluginsOnly ? new XElement(Name("pluginsOnly")) : null));
 }

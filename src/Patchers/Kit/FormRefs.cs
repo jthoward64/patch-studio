@@ -45,9 +45,15 @@ public static class FormRefs
     /// <summary>Whether the text is <c>0x</c> then only hex digits, as CLibUtil's <c>string::is_only_hex</c> asks of a runtime form ID.</summary>
     public static bool IsRuntimeIdText(string text) => text.Length > 2 && text[0] == '0' && text[1] is 'x' or 'X' && text[2..].All(char.IsAsciiHexDigit);
 
-    /// <summary>A keyword as a config line names it: one the load order has by editor ID where no other keyword shares it, else by ID; one it lacks by editor ID, for the framework to create.</summary>
-    public static string KeywordText(IModlistContext modlist, KeywordRef keyword) =>
-        Resolve(modlist, keyword) is { } form ? UniqueEditorId(modlist, form) ?? Tilde(form) : ((RuntimeKeyword)keyword).EditorId;
+    /// <summary>A keyword as a config line names it: one the load order has by editor ID where no other keyword shares it and the framework
+    /// reads it as written, else by ID; one it lacks by editor ID, for the framework to create.</summary>
+    /// <param name="modlist">Finds the keyword.</param>
+    /// <param name="keyword">The keyword.</param>
+    /// <param name="readsAsWritten">Whether the framework reads an editor ID as itself; <see cref="IsPlainEditorId"/> when not given.</param>
+    public static string KeywordText(IModlistContext modlist, KeywordRef keyword, Func<string, bool>? readsAsWritten = null) =>
+        Resolve(modlist, keyword) is { } form
+            ? UniqueEditorId(modlist, form) is { } editorId && (readsAsWritten ?? IsPlainEditorId)(editorId) ? editorId : Tilde(form)
+            : ((RuntimeKeyword)keyword).EditorId;
 
     /// <summary>The keyword's editor ID when it names that keyword alone in the load order.</summary>
     public static string? UniqueEditorId(IModlistContext modlist, FormKey keyword) =>

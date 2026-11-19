@@ -68,4 +68,29 @@ public sealed class KidWriterTests
         modlist.FindKeyword("PS_Dup").ShouldBe(new FormKey(later.ModKey, 0x800));
         output.Lines("Out_KID.ini")[1].ShouldBe($"Keyword = PS_Dup|Armor|0x{armor.FormKey.ID:X}~Skyrim.esm|NONE|100");
     }
+
+    [Fact]
+    public void ALoadedKeywordWhoseEditorIdKidWouldMisreadIsWrittenByIdAndReadsBack()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        string[] misread = ["0xBEEF", "Has|Bar", "Has~Tilde", "Has,Comma", "Has Space"];
+        var keywords = misread.Append("Plain").Select(id => master.Keywords.AddNew(id)).ToList();
+        var armor = master.Armors.AddNew("A");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var writer = BuiltPatchers.Open("kid", modlist).Writers.ShouldHaveSingleItem();
+        var records = new IRecordContext[] { modlist.Context(armor) }.ToDictionary(r => r.FormKey);
+        using var output = new TempTree();
+        Change[] changes = [.. keywords.Select(k => new AddKeyword(new KeywordForm(k.FormKey)))];
+
+        writer.Write(new WriteRequest([.. changes.Select(c => new Edit(armor.FormKey, c))], records, modlist, output.Root, "Out")).Problems.ShouldBeEmpty();
+
+        var lines = output.Lines("Out_KID.ini");
+        lines.ShouldContain($"Keyword = Plain|Armor|0x{armor.FormKey.ID:X}~Skyrim.esm|NONE|100");
+        lines.Count(l => l.StartsWith("Keyword = 0x", StringComparison.Ordinal) && l.Contains("~Skyrim.esm|Armor|", StringComparison.Ordinal)).ShouldBe(misread.Length);
+        var reread = new TestModlist(GameRelease.SkyrimSE, master);
+        reread.Files["Out_KID.ini"] = string.Join('\n', lines);
+        var layer = BuiltPatchers.Open("kid", reread).RuntimeLayers.ShouldHaveSingleItem();
+        layer.ExpandDeclared(reread.Context(armor)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
+        layer.Problems.ShouldBeEmpty();
+    }
 }

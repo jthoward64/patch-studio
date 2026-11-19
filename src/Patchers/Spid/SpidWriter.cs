@@ -41,7 +41,7 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
     // the key and form a change gives, and the sections after the filters; null for one SPID cannot give
     private (string Head, string Tail)? Given(Change change, IRecordContext? target) => change switch
     {
-        AddKeyword add when Writable(add.Keyword) => ($"Keyword = {FormRefs.KeywordText(modlist, add.Keyword)}", ""),
+        AddKeyword add when Writable(add.Keyword) => ($"Keyword = {FormRefs.KeywordText(modlist, add.Keyword, ReadsAsWritten)}", ""),
         DistributeItem item => ($"Item = {FormRefs.Tilde(item.Item)}", $"|NONE|{item.Count}"),
         AddEntry add when Key(add, target) is { } type => ($"{type} = {FormRefs.Tilde(add.Form)}", ""),
         SetLink set when Key(set, target) is { } type => ($"{type} = {FormRefs.Tilde(set.Value!.Value)}", ""),
@@ -50,7 +50,11 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
 
     // a keyword the load order lacks SPID creates from its editor ID (FormData.h, find_or_create_keyword), so it must survive SPID's line parsing
     private bool Writable(KeywordRef keyword) =>
-        FormRefs.Resolve(modlist, keyword) is not null || (keyword is RuntimeKeyword { EditorId: var id } && FormRefs.IsPlainEditorId(id));
+        FormRefs.Resolve(modlist, keyword) is not null || (keyword is RuntimeKeyword { EditorId: var id } && ReadsAsWritten(id));
+
+    // an editor ID SPID's sanitizing leaves alone and its get_record takes for one, not a plugin or a form ID
+    private static bool ReadsAsWritten(string editorId) =>
+        FormRefs.IsPlainEditorId(editorId) && SpidText.Sanitize(editorId) == editorId && SpidReference.Parse(editorId) is SpidReference.EditorId;
 
     private string? Key(Change change, IRecordContext? target) => change switch
     {

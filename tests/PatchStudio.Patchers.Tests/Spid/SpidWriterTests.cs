@@ -97,6 +97,34 @@ public sealed class SpidWriterTests
         layer.ExpandDeclared(reread.Context(guard)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
     }
 
+    [Fact]
+    public void ALoadedKeywordWhoseEditorIdSpidWouldMisreadIsWrittenByIdAndReadsBack()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        string[] misread = ["0xBEEF", "Has|Bar", "Has~Tilde", "Has,Comma", "Has Space", "Kw.esque", "Kw-001"];
+        var keywords = misread.Append("Plain").Select(id => master.Keywords.AddNew(id)).ToList();
+        var npc = master.Npcs.AddNew("Guard");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var writer = BuiltPatchers.Open("spid", modlist).Writers.ShouldHaveSingleItem();
+        var records = new IRecordContext[] { modlist.Context(npc) }.ToDictionary(r => r.FormKey);
+        using var output = new TempTree();
+        Change[] changes = [.. keywords.Select(k => new AddKeyword(new KeywordForm(k.FormKey)))];
+
+        writer.CanExpress(new Edit(npc.FormKey, new AddKeyword(new RuntimeKeyword("Other.esque"))), records[npc.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(npc.FormKey, new AddKeyword(new RuntimeKeyword("Other-001"))), records[npc.FormKey]).ShouldBeFalse();
+        writer.Write(new WriteRequest([.. changes.Select(c => new Edit(npc.FormKey, c))], records, modlist, output.Root, "Out"));
+
+        var lines = output.Lines("Out_DISTR.ini");
+        lines.ShouldContain($"Keyword = Plain|NONE|0x{npc.FormKey.ID:X}~Skyrim.esm");
+        lines.Count(l => l.StartsWith("Keyword = 0x", StringComparison.Ordinal) && l.Contains("~Skyrim.esm|NONE|", StringComparison.Ordinal)).ShouldBe(misread.Length);
+        var reread = new TestModlist(GameRelease.SkyrimSE, master);
+        reread.Files["Out_DISTR.ini"] = string.Join('\n', lines);
+        var layer = BuiltPatchers.Open("spid", reread).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new Races(reread));
+        layer.ExpandDeclared(reread.Context(npc)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
+        layer.Problems.ShouldBeEmpty();
+    }
+
     // races as the plugins leave them
     private sealed class Races(TestModlist modlist, params Race[] races) : IRuntimeRecords
     {

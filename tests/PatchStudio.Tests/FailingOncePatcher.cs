@@ -6,7 +6,7 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Tests;
 
-/// <summary>A patcher whose importers cannot be listed the first time they are asked for, and are one importer after.</summary>
+/// <summary>A patcher whose importers are listed as it opens, cannot be the next time they are asked for, and are one importer after.</summary>
 internal sealed class FailingOncePatcher : IPatcher, IPatcherSession, IImporter
 {
     public const string Failure = "the importers could not be listed";
@@ -16,7 +16,7 @@ internal sealed class FailingOncePatcher : IPatcher, IPatcherSession, IImporter
 
     public PatcherManifest Manifest { get; } = new("failing-once", "Failing Once", new Version(1, 0), HostContract.Version);
 
-    public IReadOnlyList<IImporter> Importers => ++Asked == 1 ? throw new InvalidOperationException(Failure) : [this];
+    public IReadOnlyList<IImporter> Importers => ++Asked == 2 ? throw new InvalidOperationException(Failure) : [this];
 
     public ImporterInfo Info { get; } = new("Late Importer");
 

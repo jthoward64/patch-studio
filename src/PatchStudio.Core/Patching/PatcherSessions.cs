@@ -88,7 +88,14 @@ public sealed class PatcherSessions
             }
             else if (opening.Session is { } opened)
             {
-                sessions.Add((patcher.Manifest, opened));
+                if (Untrusted.Run(() => Offered(opened)).TryGet(out _, out var broken))
+                {
+                    sessions.Add((patcher.Manifest, opened));
+                }
+                else
+                {
+                    failures.Add(new SessionFailure(patcher.Manifest, broken));
+                }
             }
             else
             {
@@ -102,6 +109,10 @@ public sealed class PatcherSessions
                 ? (patcher, opening, null)
                 : (patcher, null, error);
     }
+
+    // everything a session offers but its runtime layers, asked once so a session that cannot answer fails as one that cannot open
+    private static int Offered(IPatcherSession session) =>
+        session.Traits.Select(t => t.Info.Name).Concat(session.Recipes.Select(r => r.Info.Name)).Count() + session.Writers.Count + session.Previews.Count + session.Importers.Count;
 
     /// <summary>The sessions with every runtime layer's files read, a patcher whose reading throws failed as one whose opening throws is.</summary>
     public PatcherSessions WithLayersRead()

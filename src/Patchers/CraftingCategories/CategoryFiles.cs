@@ -18,35 +18,11 @@ internal static class CategoryFiles
     {
         var manager = new CategoryManager();
         var problems = new List<string>();
-        var read = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var plugin in modlist.LoadOrder)
-        {
-            var file = Path.ChangeExtension(plugin.FileName.String, "json");
-            using var stream = modlist.OpenFile($"{Folder}/{file}");
-            if (stream is null)
-            {
-                continue;
-            }
-            read.Add(file);
-            try
-            {
-                using var document = Jsoncpp.Parse(stream);
-                Read(document.RootElement, manager);
-            }
-            catch (JsonException e)
-            {
-                problems.Add($"{file} does not parse ({e.Message}); CraftingCategories skips it too.");
-            }
-        }
+        var unread = PluginJson.Each(modlist, Folder, (_, root) => Read(root, manager), (file, error) => problems.Add($"{file} does not parse ({error}); CraftingCategories skips it too."));
         // the data handler lists every plugin file in the data folder, active or not, in an order not reproduced here
-        var others = modlist.FilesUnder(Folder)
-            .Select(Path.GetFileName)
-            .OfType<string>()
-            .Where(f => f.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && !read.Contains(f))
-            .ToList();
-        if (others.Count > 0)
+        if (unread.Count > 0)
         {
-            problems.Add($"Not applied, since no active plugin has their names: {string.Join(", ", others)}; CraftingCategories reads them if such a plugin is in the data folder.");
+            problems.Add($"Not applied, since no active plugin has their names: {string.Join(", ", unread)}; CraftingCategories reads them if such a plugin is in the data folder.");
         }
         return (manager, problems);
     }

@@ -27,28 +27,12 @@ internal sealed class RuleFiles
     {
         var rules = new List<InjectorRule>();
         var problems = new List<string>();
-        foreach (var plugin in modlist.LoadOrder)
-        {
-            var file = Path.ChangeExtension(plugin.FileName.String, "json");
-            using var stream = modlist.OpenFile($"{Folder}/{file}");
-            if (stream is null)
+        var unread = PluginJson.Each(
+            modlist,
+            Folder,
+            (file, root) =>
             {
-                continue;
-            }
-            JsonDocument document;
-            try
-            {
-                document = Jsoncpp.Parse(stream);
-            }
-            catch (JsonException e)
-            {
-                problems.Add($"{file}: does not parse ({e.Message}); InventoryInjector skips the file");
-                continue;
-            }
-            using (document)
-            {
-                if (document.RootElement.ValueKind == JsonValueKind.Object
-                    && document.RootElement.TryGetProperty("rules", out var list) && list.ValueKind == JsonValueKind.Array)
+                if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("rules", out var list) && list.ValueKind == JsonValueKind.Array)
                 {
                     var index = 0;
                     foreach (var rule in list.EnumerateArray())
@@ -60,7 +44,11 @@ internal sealed class RuleFiles
                         }
                     }
                 }
-            }
+            },
+            (file, error) => problems.Add($"{file}: does not parse ({error}); InventoryInjector skips the file"));
+        if (unread.Count > 0)
+        {
+            problems.Add($"Not applied, since no active plugin has their names: {string.Join(", ", unread)}");
         }
         return new RuleFiles(rules, problems);
     }

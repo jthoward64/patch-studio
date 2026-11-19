@@ -136,6 +136,19 @@ public sealed class InjectorPreviewTests
     }
 
     [Fact]
+    public void DescribesFilesItCannotReadAndThoseNoActivePluginNames()
+    {
+        var modlist = Modlist();
+        modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = "{ \"rules\": [ }";
+        modlist.Files["SKSE/Plugins/InventoryInjector/Inactive.json"] = "{}";
+
+        var description = Preview(modlist).Info.Description!;
+
+        description.ShouldContain("First.json: does not parse");
+        description.ShouldContain("Not applied, since no active plugin has their names: Inactive.json");
+    }
+
+    [Fact]
     public void WithoutTheFrameworkOffersTheRulesTraitsOnlyWhenMissingModsAreOfferedAndThereAreRules()
     {
         _first.Keywords.AddNew("ClothingCirclet");

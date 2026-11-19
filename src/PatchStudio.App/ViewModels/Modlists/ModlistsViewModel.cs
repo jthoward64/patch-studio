@@ -43,7 +43,7 @@ internal sealed class ModlistsViewModel : ReactiveObject, ISettingsPage, IDispos
         Groups = groups;
         Add = ReactiveCommand.Create<NewModlistOption>(option =>
         {
-            var item = new ModlistItemViewModel(Guid.NewGuid(), Strings.ModlistNewName, discovered: false, starred: false, [], option.Create(PathPicker));
+            var item = new ModlistItemViewModel(Guid.NewGuid(), Strings.ModlistNewName, discoveredName: null, starred: false, [], option.Create(PathPicker));
             _items.Add(item);
             SelectedNode = item;
         });
@@ -131,8 +131,8 @@ internal sealed class ModlistsViewModel : ReactiveObject, ISettingsPage, IDispos
 
     private ModlistItemViewModel Item(ModlistEntry entry) => new(
         entry.Modlist.Id,
-        entry.Modlist.Name,
-        entry.Discovered,
+        ModlistNames.Of(entry.Modlist),
+        entry.Discovered ? ModlistNames.FromSource(entry.Modlist.Source) : null,
         entry.Modlist.Starred,
         entry.Modlist.ExcludedMods,
         SourceEditors.For(entry.Modlist.Source, readOnly: entry.Discovered, PathPicker));

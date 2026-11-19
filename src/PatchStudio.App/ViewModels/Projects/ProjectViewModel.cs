@@ -60,7 +60,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         _saved = project;
         ReadOnly = readOnly;
         var modlist = library.Find(project.ModlistId);
-        ModlistName = modlist?.Name;
+        ModlistName = modlist is null ? null : ModlistNames.Of(modlist);
         Error = modlist is null ? Strings.ModlistNotFound : null;
 
         var canAct = this.WhenAnyValue(p => p.Session).Select(s => s is not null && !readOnly);

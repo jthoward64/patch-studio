@@ -50,7 +50,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <Path Classes="glyph" Data="{Binding Modlist.Source, Converter={x:Static mv:SourceIconConverter.Instance}}" />
               </Viewbox>
               <TextBlock DockPanel.Dock="Right" Text="{Binding Game}" Opacity="0.55" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
-              <TextBlock Text="{Binding Modlist.Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             </DockPanel>
           </DataTemplate>
         </ListBox.ItemTemplate>

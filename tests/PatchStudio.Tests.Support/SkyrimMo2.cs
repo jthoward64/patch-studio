@@ -63,7 +63,7 @@ public sealed class SkyrimMo2 : IDisposable
             mod.WriteToBinary(Tree.Path($"MO2/mods/{mod.ModKey.Name}/{mod.ModKey.FileName}"), new BinaryWriteParameters { LowerRangeDisallowedHandler = new NoCheckIfLowerRangeDisallowed() });
         }
         Tree.File("MO2/profiles/P/plugins.txt", string.Concat(_plugins.Select(m => $"*{m.ModKey.FileName}\n")));
-        return Modlist.Discovered("Test", new Mo2Profile(ini, "P"));
+        return Modlist.Discovered(new Mo2Profile(ini, "P"));
     }
 
     /// <summary>A session over the modlist with its armors listed, as the project view opens one.</summary>

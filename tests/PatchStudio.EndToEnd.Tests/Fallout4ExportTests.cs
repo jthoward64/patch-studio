@@ -30,7 +30,7 @@ public sealed class Fallout4ExportTests
         var coat = mod.Armors.AddNew("FieldCoat");
         coat.Name = "Field Coat";
         mod.WriteToBinary(tree.Path("game/Data/Outfitter.esp"));
-        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Outfitter.esp\n")));
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Outfitter.esp\n")));
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
         var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
@@ -57,7 +57,7 @@ public sealed class Fallout4ExportTests
         tree.Dir("game/Data");
         master.WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
         tree.File("game/Data/F4SE/Plugins/RobCo_Patcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
-        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "")));
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "")));
         var session = Open(modlist);
         session.Do([new AddRule(new Edit(vest.FormKey, new AddBipedSlot(41))), new AddRule(new Edit(vest.FormKey, new RemoveBipedSlot(33)))]);
         session.ChooseFormat(new EditType(nameof(AddBipedSlot), "Armor"), "robco");
@@ -110,7 +110,7 @@ public sealed class Fallout4ExportTests
         webley.Ammo.SetTo(rounds);
         webley.NpcAddAmmoList.SetTo(npcRounds);
         calibers.WriteToBinary(tree.Path("game/Data/Calibers.esp"));
-        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Dank_ECO.esp\n*Calibers.esp\n")));
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Dank_ECO.esp\n*Calibers.esp\n")));
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
         var ammunition = session.Records.Kind("Ammunition");
         session.Contexts(ammunition, session.Records.Catalog(ammunition).Records);
@@ -142,7 +142,7 @@ public sealed class Fallout4ExportTests
         master.WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
         tree.File("game/Data/F4SE/Plugins/RobCo_Patcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var plugins = tree.File("plugins.txt", "");
-        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), plugins));
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), plugins));
         var session = Open(modlist);
         session.Do([new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(light))]), [new AddKeyword(new KeywordForm(vendor))]))]);
         session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "robco");

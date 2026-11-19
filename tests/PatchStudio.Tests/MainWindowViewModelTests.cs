@@ -114,13 +114,13 @@ public sealed class MainWindowViewModelTests
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
-        main.Title.ShouldBe($"{modlist.Name} - PatchStudio");
+        main.Title.ShouldBe($"{ModlistNames.Of(modlist)} - PatchStudio");
         await main.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project.IsDirty, "the change").ConfigureAwait(true);
-        main.Title.ShouldBe($"{modlist.Name} * - PatchStudio");
+        main.Title.ShouldBe($"{ModlistNames.Of(modlist)} * - PatchStudio");
         await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
 
-        await Ui.Until(() => main.Title == $"Armory ({modlist.Name}) - PatchStudio", "the saved project's name", () => main.Title).ConfigureAwait(true);
+        await Ui.Until(() => main.Title == $"Armory ({ModlistNames.Of(modlist)}) - PatchStudio", "the saved project's name", () => main.Title).ConfigureAwait(true);
         main.Project.Dispose();
     });
 
@@ -148,7 +148,7 @@ public sealed class MainWindowViewModelTests
         await main.OpenProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !ReferenceEquals(main.Project, saved) && main.Project?.Session is not null, "the saved project to open").ConfigureAwait(true);
         main.Project!.Path.ShouldBe(file);
-        main.Project.ModlistName.ShouldBe(modlist.Name);
+        main.Project.ModlistName.ShouldBe(ModlistNames.Of(modlist));
         main.Project.Project.Actions.ShouldBe([Projects.Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Projects.Actions.Comparer);
         main.Project.Dispose();
     });

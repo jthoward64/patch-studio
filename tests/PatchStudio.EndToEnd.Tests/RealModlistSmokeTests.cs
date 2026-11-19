@@ -30,6 +30,7 @@ public sealed class RealModlistSmokeTests
 
         foreach (var modlist in library.Entries.Select(e => e.Modlist))
         {
+            var label = modlist.Name ?? modlist.Source.ToString();
             var clock = Stopwatch.StartNew();
             var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All, options: SessionOptions.Default with { Coverage = true });
             var opened = clock.Elapsed;
@@ -42,9 +43,9 @@ public sealed class RealModlistSmokeTests
                 session.Previews(record.FormKey);
             }
 
-            session.Patchers.Failures.ShouldBeEmpty(modlist.Name);
+            session.Patchers.Failures.ShouldBeEmpty(label);
             TestContext.Current.SendDiagnosticMessage(
-                $"{modlist.Name}: opened in {opened.TotalSeconds:F1}s, {records.Count} armors read in {(clock.Elapsed - opened).TotalSeconds:F1}s, {states.Count} trait states, {suggestions.Count} suggestions");
+                $"{label}: opened in {opened.TotalSeconds:F1}s, {records.Count} armors read in {(clock.Elapsed - opened).TotalSeconds:F1}s, {states.Count} trait states, {suggestions.Count} suggestions");
         }
     }
 }

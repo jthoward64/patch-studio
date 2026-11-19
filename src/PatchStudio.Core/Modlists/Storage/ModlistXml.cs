@@ -18,7 +18,7 @@ internal static class ModlistXml
     public static XElement ToXml(Modlist modlist) => new(
         Modlist,
         new XAttribute("id", modlist.Id),
-        new XAttribute("name", modlist.Name),
+        modlist.Name is { } name ? new XAttribute("name", name) : null,
         modlist.Starred ? new XAttribute("starred", true) : null,
         ModlistSourceXml.ToXml(modlist.Source),
         modlist.ExcludedMods.Select(m => new XElement(Exclude, new XAttribute("mod", m))));
@@ -26,10 +26,9 @@ internal static class ModlistXml
     /// <returns>Null when the element holds anything this version cannot read.</returns>
     public static Modlist? FromXml(XElement e) =>
         Guid.TryParse((string?)e.Attribute("id"), out var id)
-        && (string?)e.Attribute("name") is { } name
         && e.Elements().FirstOrDefault() is { } first
         && ModlistSourceXml.FromXml(first) is { } source
-            ? new Modlist(id, name, source, [.. e.Elements(Exclude).Select(x => (string?)x.Attribute("mod")).OfType<string>()], (bool?)e.Attribute("starred") ?? false)
+            ? new Modlist(id, (string?)e.Attribute("name"), source, [.. e.Elements(Exclude).Select(x => (string?)x.Attribute("mod")).OfType<string>()], (bool?)e.Attribute("starred") ?? false)
             : null;
 
     /// <param name="id">A starred discovered modlist.</param>

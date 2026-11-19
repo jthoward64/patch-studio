@@ -80,7 +80,7 @@ public sealed class ModlistsViewModelTests
     public Task AnEditUndoneIsNoChangeAndAStoreFromANewerVersionIsNotApplied() => Headless.Run(() =>
     {
         using var tree = new TempTree();
-        var discovered = Modlist.Discovered("Found", new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt")));
+        var discovered = Modlist.Discovered(new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt")));
         using var dialog = new ModlistsViewModel(tree.Path("modlists.xml"), Empty with { ReadOnly = true }, [discovered]);
         var item = dialog.Selected!;
 
@@ -99,7 +99,7 @@ public sealed class ModlistsViewModelTests
     public Task DiscoveredModlistsCannotBeEditedOrDeletedButAddedOnesCan() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
-        var discovered = Modlist.Discovered("Found", new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt")));
+        var discovered = Modlist.Discovered(new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt")));
         using var dialog = new ModlistsViewModel(tree.Path("modlists.xml"), Empty, [discovered]);
         bool? canDelete = null;
         using var watch = dialog.Delete.CanExecute.Subscribe(c => canDelete = c);

@@ -100,7 +100,7 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
             .. modlists.Select(m => new ModlistChoice(m))
                 .OrderByDescending(c => c.Modlist.Starred)
                 .ThenBy(c => c.Game, StringComparer.CurrentCultureIgnoreCase)
-                .ThenBy(c => c.Modlist.Name, StringComparer.CurrentCultureIgnoreCase),
+                .ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase),
         ];
         Filter();
     }

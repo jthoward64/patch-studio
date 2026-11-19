@@ -38,7 +38,7 @@ public sealed class RealModlistResponsivenessTests
         var name = Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS_MODLIST");
         var folder = Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS");
         Assert.SkipWhen(string.IsNullOrEmpty(name) || string.IsNullOrEmpty(folder), "PATCHSTUDIO_RESPONSIVENESS_MODLIST and PATCHSTUDIO_RESPONSIVENESS name no modlist and report folder");
-        var modlist = ModlistDiscovery.Find().Single(m => m.Name == name);
+        var modlist = ModlistDiscovery.Find().Single(m => ModlistNames.Of(m) == name);
         Directory.CreateDirectory(folder!);
 
         using var steps = new Steps(Threshold, Patience, Settle);
@@ -54,8 +54,8 @@ public sealed class RealModlistResponsivenessTests
         }
         finally
         {
-            var report = steps.Report(modlist.Name, failure);
-            await File.WriteAllTextAsync(Path.Combine(folder!, modlist.Name + ".txt"), report, CancellationToken.None).ConfigureAwait(true);
+            var report = steps.Report(ModlistNames.Of(modlist), failure);
+            await File.WriteAllTextAsync(Path.Combine(folder!, ModlistNames.Of(modlist) + ".txt"), report, CancellationToken.None).ConfigureAwait(true);
             TestContext.Current.SendDiagnosticMessage(report);
         }
     });

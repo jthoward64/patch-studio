@@ -33,7 +33,7 @@ public sealed class ModlistTests
         using var tree = new TempTree();
         tree.Dir("game/Data");
         var plugins = tree.File("plugins.txt");
-        var modlist = Modlist.Discovered("Vanilla", new GameDataFolder(GameRelease.SkyrimSE, tree.Path("game"), plugins));
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.SkyrimSE, tree.Path("game"), plugins));
 
         modlist.Open().Source.PluginsFileMissing.ShouldBeFalse();
     }

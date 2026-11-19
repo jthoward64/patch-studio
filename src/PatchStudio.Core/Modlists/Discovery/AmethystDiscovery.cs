@@ -18,5 +18,5 @@ internal static class AmethystDiscovery
         where settings is not null
         let staging = settings.StagingDirectory(config, game.ManagerName)
         from profile in ProfileFolders.ForAmethyst(staging)
-        select Modlist.Discovered(profile, new AmethystProfile(staging, profile, config));
+        select Modlist.Discovered(new AmethystProfile(staging, profile, config));
 }

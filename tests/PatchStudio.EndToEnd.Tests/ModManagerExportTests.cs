@@ -74,7 +74,7 @@ public sealed class ModManagerExportTests
 
     private static ProjectSession Open(ModlistSource source)
     {
-        var modlist = Modlist.Discovered("Test", source);
+        var modlist = Modlist.Discovered(source);
         return new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
     }
 

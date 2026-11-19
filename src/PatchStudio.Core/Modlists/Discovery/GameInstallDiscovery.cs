@@ -13,13 +13,11 @@ internal static class GameInstallDiscovery
     {
         foreach (var install in installs)
         {
-            var name = install.Game.ManagerName;
             yield return Modlist.Discovered(
-                name, new GameDataFolder(install.Game.Release, install.Directory, install.PluginsFile, install.IniDirectory));
+                new GameDataFolder(install.Game.Release, install.Directory, install.PluginsFile, install.IniDirectory));
             if (VortexSource.HasManifests(install.Directory))
             {
                 yield return Modlist.Discovered(
-                    $"{name} (Vortex)",
                     new VortexDeployment(install.Game.Release, install.Directory, install.PluginsFile, install.WinePrefix, install.IniDirectory));
             }
         }

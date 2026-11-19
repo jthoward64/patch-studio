@@ -23,7 +23,7 @@ public sealed class AmethystDiscoveryTests
 
         var found = AmethystDiscovery.Find([config]).ToList();
 
-        found.Select(m => m.Name).ShouldBe(["Main", "Wasteland"]);
+        found.ShouldAllBe(m => m.Name == null);
         found.Select(m => m.Source).ShouldBe(
         [
             new AmethystProfile(staging, "Main", config),

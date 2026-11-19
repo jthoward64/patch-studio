@@ -101,7 +101,7 @@ public sealed class FisLayoutTests
         gear.WriteToBinary(tree.Path("game/Data/Gear.esp"));
         tree.File("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml", Main);
         tree.File("game/Data/Interface/ItemSorter/FIS/FIS Categories.xml", Categories);
-        return Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
+        return Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
     }
 
     private const string Main = """

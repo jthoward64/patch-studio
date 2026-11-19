@@ -19,7 +19,7 @@ public sealed class Mo2DiscoveryTests
 
         var found = Mo2Discovery.Find([tree.Path("Local"), tree.Path("Nowhere")]).ShouldHaveSingleItem();
 
-        found.Name.ShouldBe("Skyrim / P");
+        found.Name.ShouldBeNull();
         found.Source.ShouldBe(new Mo2Profile(ini, "P"));
     }
 }

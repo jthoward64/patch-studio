@@ -19,5 +19,5 @@ internal static class Mo2Discovery
         let instance = Untrusted.Try(() => Mo2Instance.Load(ini))
         where instance is not null
         from profile in ProfileFolders.In(instance.ProfilesDirectory)
-        select Modlist.Discovered($"{Path.GetFileName(directory)} / {profile}", new Mo2Profile(ini, profile));
+        select Modlist.Discovered(new Mo2Profile(ini, profile));
 }

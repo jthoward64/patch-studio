@@ -148,7 +148,7 @@ public sealed class Fallout4EditExportTests
     // a fresh project over the game folder with these plugins active, in order
     private static ProjectSession Session(TempTree tree, params string[] plugins)
     {
-        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", string.Concat(plugins.Select(p => $"*{p}\n")))));
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", string.Concat(plugins.Select(p => $"*{p}\n")))));
         return new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
     }
 

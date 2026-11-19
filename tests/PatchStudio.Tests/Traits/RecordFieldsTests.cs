@@ -256,7 +256,7 @@ public sealed class RecordFieldsTests
         lined.AttachParentSlots = [lining.ToLink()];
         var plain = gear.Armors.AddNew("PlainVest");
         Mutagen.Bethesda.Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(gear, tree.Path("game/Data/Gear.esp"));
-        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
         using var project = ProjectSetup.Open(modlist);
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, [.. project.Records!.Rows]);
@@ -308,7 +308,7 @@ public sealed class RecordFieldsTests
             gear.ObjectModifications.Add(mod);
         }
         Mutagen.Bethesda.Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(gear, tree.Path("game/Data/Gear.esp"));
-        var modlist = Modlist.Discovered("Test", new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
         using var project = ProjectSetup.Open(modlist);
         await Ui.Until(() => project.Session is not null && project.Records!.Kinds.Count > 0, "the project to open").ConfigureAwait(true);
         project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "WeaponModification");

@@ -28,13 +28,16 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
     private readonly BehaviorSubject<ModlistContents?> _contents = new(null);
     private readonly SourceList<ModRowViewModel> _mods = new();
     private readonly ReadOnlyObservableCollection<ModRowViewModel> _visibleMods;
+    // a discovered modlist's name until the user renames it; null for one the user made
+    private readonly string? _discoveredName;
 
-    public ModlistItemViewModel(Guid id, string name, bool discovered, bool starred, IEnumerable<string> excluded, SourceEditorViewModel source)
+    public ModlistItemViewModel(Guid id, string name, string? discoveredName, bool starred, IEnumerable<string> excluded, SourceEditorViewModel source)
     {
         Id = id;
         Name = name;
         Starred = starred;
-        Discovered = discovered;
+        _discoveredName = discoveredName;
+        var discovered = Discovered = discoveredName is not null;
         Source = source;
         SourceLabel = discovered ? Formats.Format(Formats.SourceDiscovered, source.Kind) : source.Kind;
         _excluded = new HashSet<string>(excluded, StringComparer.OrdinalIgnoreCase);
@@ -164,7 +167,7 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
 
     /// <returns>Null while the source is incomplete.</returns>
     public Modlist? ToModlist() =>
-        Source.Current is { } source ? new Modlist(Id, Name, source, [.. _excluded.Order(StringComparer.OrdinalIgnoreCase)], Starred) : null;
+        Source.Current is { } source ? new Modlist(Id, Name == _discoveredName ? null : Name, source, [.. _excluded.Order(StringComparer.OrdinalIgnoreCase)], Starred) : null;
 
     public void Dispose()
     {

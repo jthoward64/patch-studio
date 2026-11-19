@@ -73,13 +73,13 @@ public sealed class SettingsWindowTests
     {
         using var errors = BindingErrors.Capture();
         using var tree = new TempTree();
-        var discovered = Modlist.Discovered("Found", new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt")));
+        var discovered = Modlist.Discovered(new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt")));
         using var modlists = new ModlistsViewModel(tree.Path("modlists.xml"), new StoredModlists([], [], ReadOnly: false), [discovered]);
         using var settings = new SettingsViewModel([modlists]);
         var window = new SettingsWindow { ViewModel = settings };
 
         window.Show();
-        await Ui.Until(() => Texts(window).Contains("Found") && Texts(window).Contains(Strings.ModlistsTitle), "the modlists page on screen").ConfigureAwait(true);
+        await Ui.Until(() => Texts(window).Contains("Skyrim Special Edition") && Texts(window).Contains(Strings.ModlistsTitle), "the modlists page on screen").ConfigureAwait(true);
         window.Close();
 
         errors.Logged.ShouldBeEmpty();
@@ -90,7 +90,7 @@ public sealed class SettingsWindowTests
     {
         using var tree = new TempTree();
         var name = "A modlist named at such length that no list of modlists has room for all of it";
-        var discovered = Modlist.Discovered(name, new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt")));
+        var discovered = Modlist.Discovered(new GameDataFolder(Mutagen.Bethesda.GameRelease.SkyrimSE, tree.Dir("game"), tree.File("plugins.txt"))) with { Name = name };
         using var modlists = new ModlistsViewModel(tree.Path("modlists.xml"), new StoredModlists([], [], ReadOnly: false), [discovered]);
         using var settings = new SettingsViewModel([modlists]);
         var window = new SettingsWindow { ViewModel = settings };

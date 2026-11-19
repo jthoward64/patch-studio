@@ -34,12 +34,13 @@ public sealed class GameInstallDiscoveryTests
 
         var found = GameInstallDiscovery.Find([skyrim, fallout]).ToList();
 
-        found.Select(m => (m.Name, m.Source.GetType())).ShouldBe(
+        found.Select(m => (m.Source.GetType(), m.Source.ReadGame())).ShouldBe(
         [
-            ("Skyrim Special Edition", typeof(GameDataFolder)),
-            ("Fallout 4", typeof(GameDataFolder)),
-            ("Fallout 4 (Vortex)", typeof(VortexDeployment)),
+            (typeof(GameDataFolder), GameRelease.SkyrimSE),
+            (typeof(GameDataFolder), GameRelease.Fallout4),
+            (typeof(VortexDeployment), GameRelease.Fallout4),
         ]);
+        found.ShouldAllBe(m => m.Name == null);
         found[2].Source.ShouldBe(new VortexDeployment(GameRelease.Fallout4, fallout.Directory, fallout.PluginsFile, "/pfx", fallout.IniDirectory));
     }
 }

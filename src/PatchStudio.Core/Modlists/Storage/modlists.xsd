@@ -62,7 +62,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </xs:element>
     </xs:sequence>
     <xs:attribute name="id" type="t:Guid" use="required"/>
-    <xs:attribute name="name" type="m:Text" use="required"/>
+    <xs:attribute name="name" type="m:Text"/>
     <xs:attribute name="starred" type="xs:boolean"/>
   </xs:complexType>
 

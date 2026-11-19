@@ -7,5 +7,9 @@
     <ProjectReference Include="..\..\src\PatchStudio.App\PatchStudio.App.csproj" />
     <ProjectReference Include="..\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\build\flatpak\*.yml;..\..\build\flatpak\*.desktop;..\..\build\flatpak\*.metainfo.xml;..\..\build\flatpak\*.svg"
+          LinkBase="flatpak" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
 </Project>

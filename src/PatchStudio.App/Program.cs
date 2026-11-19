@@ -30,8 +30,18 @@ internal static partial class Program
         .Configure<App>()
         .UsePlatformDetect()
         .UseWaylandWithFallback()
-        .With(WindowSession.WaylandOptions())
+        .With(WaylandOptions())
+        .With(X11Options())
         .UseReactiveUI(_ => { });
+
+    internal static WaylandPlatformOptions WaylandOptions()
+    {
+        var options = WindowSession.WaylandOptions();
+        options.AppId = DesktopEntry.Id;
+        return options;
+    }
+
+    internal static X11PlatformOptions X11Options() => new() { WmClass = DesktopEntry.Id };
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Starting PatchStudio {Version}")]
     private static partial void Starting(ILogger logger, Version? version);

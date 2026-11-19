@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: CC0-1.0
+-->
+<component type="desktop-application">
+  <id>dev.jthoward.PatchStudio</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>PatchStudio</name>
+  <summary>Hand-author patches to Skyrim and Fallout 4 armor and weapons</summary>
+  <developer id="dev.jthoward">
+    <name>Tag Howard</name>
+  </developer>
+  <description>
+    <p>
+      An interactive studio for hand-authoring patches to armor and weapon records in Skyrim Special Edition and
+      Fallout 4, for the changes that need manual judgement.
+    </p>
+  </description>
+  <launchable type="desktop-id">dev.jthoward.PatchStudio.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+</component>

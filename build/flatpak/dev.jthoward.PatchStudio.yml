@@ -32,6 +32,9 @@ modules:
         -p:PublishTrimmed=false --source "$PWD/nuget-sources" -o /app/lib/patchstudio
       - install -d /app/bin
       - ln -s ../lib/patchstudio/PatchStudio /app/bin/patchstudio
+      - install -Dm644 -t /app/share/applications ${FLATPAK_ID}.desktop
+      - install -Dm644 -t /app/share/icons/hicolor/scalable/apps ${FLATPAK_ID}.svg
+      - install -Dm644 -t /app/share/metainfo ${FLATPAK_ID}.metainfo.xml
     sources:
       - type: git
         path: ../..
@@ -44,3 +47,9 @@ modules:
         only-arches:
           - x86_64
       - nuget-sources.json
+      - type: file
+        path: dev.jthoward.PatchStudio.desktop
+      - type: file
+        path: dev.jthoward.PatchStudio.svg
+      - type: file
+        path: dev.jthoward.PatchStudio.metainfo.xml

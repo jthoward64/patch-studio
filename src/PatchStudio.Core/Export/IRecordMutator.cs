@@ -38,12 +38,11 @@ internal interface IRecordMutator
     /// <summary>Adds slots after the record's own, in order, and takes others off.</summary>
     void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed);
 
-    /// <summary>Overrides a record that sits inside another, such as a cell, carrying the record and its parents' headers but none of its children.</summary>
-    /// <param name="patch">The plugin the override goes in.</param>
-    /// <param name="winner">The plugin whose version is overridden.</param>
-    /// <param name="key">The record.</param>
-    /// <param name="getter">The record's getter type.</param>
-    IMajorRecord OverrideNested(IMod patch, IModGetter winner, FormKey key, Type getter);
+    /// <summary>What overrides records that sit inside others, such as a cell, each carrying the record and its parents' headers but none of its children.</summary>
+    /// <param name="patch">The plugin the overrides go in.</param>
+    /// <param name="winner">The plugin whose versions are overridden.</param>
+    /// <returns>Overrides one record, given its key and getter type.</returns>
+    Func<FormKey, Type, IMajorRecord> NestedOverrides(IMod patch, IModGetter winner);
 
     /// <summary>Whether the record is a leveled list, container, outfit or NPC that items can be added to.</summary>
     bool CanDistributeTo(IMajorRecordGetter record);

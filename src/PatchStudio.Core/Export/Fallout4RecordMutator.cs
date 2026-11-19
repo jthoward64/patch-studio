@@ -68,8 +68,11 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         slots.AddRange(added.Where(a => !slots.Any(s => s.FormKey == a)).Select(a => new FormLink<IKeywordGetter>(a)));
     }
 
-    public IMajorRecord OverrideNested(IMod patch, IModGetter winner, FormKey key, Type getter) =>
-        ((IFallout4ModGetter)winner).ToImmutableLinkCache().ResolveContext(key, getter).GetOrAddAsOverride((IFallout4Mod)patch);
+    public Func<FormKey, Type, IMajorRecord> NestedOverrides(IMod patch, IModGetter winner)
+    {
+        var links = ((IFallout4ModGetter)winner).ToImmutableLinkCache();
+        return (key, getter) => links.ResolveContext(key, getter).GetOrAddAsOverride((IFallout4Mod)patch);
+    }
 
     public bool CanDistributeTo(IMajorRecordGetter record) => record is ILeveledItemGetter or IContainerGetter or IOutfitGetter or INpcGetter;
 

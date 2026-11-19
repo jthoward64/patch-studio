@@ -37,7 +37,12 @@ public sealed class CellLinkExportTests
         ];
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
-        var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: new PluginReader(data).Open);
+        var (reader, opened) = (new PluginReader(data), new List<ModKey>());
+        var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: plugin =>
+        {
+            opened.Add(plugin);
+            return reader.Open(plugin);
+        });
 
         records[ids.Interior].Link(RecordLink.Location).ShouldBe(ids.Town);
         records[ids.Interior].Plugin.ShouldBe(Patch);
@@ -46,6 +51,7 @@ public sealed class CellLinkExportTests
 
         plan.Unexpressed.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();
+        opened.ShouldBe(records.Values.Select(r => r.Plugin).Distinct(), ignoreOrder: true);
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Homes.esp"), SkyrimRelease.SkyrimSE);
         patch.ModHeader.MasterReferences.Select(m => m.Master).ShouldBe([Base, Patch]);
         var cells = patch.EnumerateMajorRecords<ICellGetter>().ToDictionary(c => c.FormKey);

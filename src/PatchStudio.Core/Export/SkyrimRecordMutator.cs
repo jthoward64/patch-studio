@@ -87,8 +87,11 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     public void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed) =>
         throw new ArgumentException($"{record.GetType().Name} has no attach parent slots", nameof(record));
 
-    public IMajorRecord OverrideNested(IMod patch, IModGetter winner, FormKey key, Type getter) =>
-        ((ISkyrimModGetter)winner).ToImmutableLinkCache().ResolveContext(key, getter).GetOrAddAsOverride((ISkyrimMod)patch);
+    public Func<FormKey, Type, IMajorRecord> NestedOverrides(IMod patch, IModGetter winner)
+    {
+        var links = ((ISkyrimModGetter)winner).ToImmutableLinkCache();
+        return (key, getter) => links.ResolveContext(key, getter).GetOrAddAsOverride((ISkyrimMod)patch);
+    }
 
     public bool CanDistributeTo(IMajorRecordGetter record) => record is ILeveledItemGetter or IContainerGetter or IOutfitGetter or INpcGetter;
 

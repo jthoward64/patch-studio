@@ -52,6 +52,7 @@ public sealed class EspWriter(
         var addons = new Dictionary<FormKey, IMajorRecord>();
         // each record the project created, with the FormKey it takes in this plugin
         var created = new Dictionary<FormKey, FormKey>();
+        using var nested = open is null ? null : new NestedOverrides(_mutator, patch, open);
         foreach (var edits in request.Edits.GroupBy(e => e.Target))
         {
             if (!request.Records.TryGetValue(edits.Key, out var target))
@@ -68,11 +69,10 @@ public sealed class EspWriter(
             {
                 group.AddUntyped(patcher.Patch(target, [.. edits]));
             }
-            else if (open is not null)
+            else if (nested is not null)
             {
-                using var winner = open(target.Plugin);
                 var getter = LoquiRegistration.GetRegister(target.Record.GetType()).GetterType;
-                patcher.Apply(_mutator.OverrideNested(patch, winner, target.FormKey, getter), target, [.. edits]);
+                patcher.Apply(nested.Of(target.Plugin, target.FormKey, getter), target, [.. edits]);
             }
             else
             {

@@ -1482,6 +1482,9 @@
   <data name="EditProjectile" xml:space="preserve">
     <value>Снаряд</value>
   </data>
+  <data name="EditDeathItem" xml:space="preserve">
+    <value>Предмет после смерти</value>
+  </data>
   <data name="EditMaxCount" xml:space="preserve">
     <value>Максимальное количество</value>
   </data>

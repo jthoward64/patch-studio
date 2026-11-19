@@ -17,8 +17,8 @@ public sealed class RecordAccessTests
 
     public static TheoryData<GameRelease, int, int> Games => new()
     {
-        { GameRelease.SkyrimSE, 68, 23 },
-        { GameRelease.Fallout4, 54, 32 },
+        { GameRelease.SkyrimSE, 68, 24 },
+        { GameRelease.Fallout4, 54, 33 },
     };
 
     [Theory]

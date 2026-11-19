@@ -461,8 +461,8 @@ public sealed class RobCoRulesTests
             new SetLink(RecordLink.Race, ghoul.FormKey),
             new SetLink(RecordLink.Class, soldier.FormKey),
         ], ignoreOrder: true);
-        layer.ExpandDeclared(_modlist.Context(hermit)).ShouldBeEmpty();
-        layer.Problems.ShouldBe([$"actions this reproduction does not apply (factionsToAdd, deathItem): 1 lines, such as {Root}/npc/a.ini:2"]);
+        layer.ExpandDeclared(_modlist.Context(hermit)).Select(e => e.Change).ShouldBe([new SetLink(RecordLink.DeathItem, loot.FormKey)]);
+        layer.Problems.ShouldBe([$"actions this reproduction does not apply (factionsToAdd): 1 lines, such as {Root}/npc/a.ini:2"]);
     }
 
     [Fact]

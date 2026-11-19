@@ -81,6 +81,7 @@ internal static class RecordLabels
         RecordLink.ParentWorldspace => Strings.EditParentWorldspace,
         RecordLink.ChanceGlobal => Strings.EditChanceGlobal,
         RecordLink.Projectile => Strings.EditProjectile,
+        RecordLink.DeathItem => Strings.EditDeathItem,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 

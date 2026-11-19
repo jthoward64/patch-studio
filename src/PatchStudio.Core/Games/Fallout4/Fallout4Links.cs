@@ -39,6 +39,7 @@ internal static class Fallout4Links
             .Add(RecordLink.WorkbenchKeyword, r => r.WorkbenchKeyword.FormKeyNullable, (r, v) => r.WorkbenchKeyword.SetTo(v))
             .Add(RecordLink.CreatedObject, r => r.CreatedObject.FormKeyNullable, (r, v) => r.CreatedObject.SetTo(v));
         table.Of<INpcGetter, INpc>()
+            .Add(RecordLink.DeathItem, n => n.DeathItem.FormKeyNullable, (n, v) => n.DeathItem.SetTo(v))
             .Add(RecordLink.Race, n => n.Race.FormKeyNullable, (n, v) => n.Race.SetTo(v ?? FormKey.Null))
             .Add(RecordLink.Class, n => n.Class.FormKeyNullable, (n, v) => n.Class.SetTo(v))
             .Add(RecordLink.CombatStyle, n => n.CombatStyle.FormKeyNullable, (n, v) => n.CombatStyle.SetTo(v))

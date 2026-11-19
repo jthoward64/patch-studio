@@ -97,7 +97,8 @@ internal sealed partial class Npc : RobCoFolder
             .. RobCoLinks.Read(line, "race", RecordLink.Race, empties: false),
             .. RobCoLinks.Read(line, "class", RecordLink.Class, empties: false),
             .. line.Entries("spellsToAdd", RecordList.Spells, "Spell", add: true),
-            .. line.UnmodelledActions("deathItem", "powerArmorStand"),
+            .. RobCoLinks.Read(line, "deathItem", RecordLink.DeathItem),
+            .. line.UnmodelledActions("powerArmorStand"),
             // std::stof into 16-bit fields (object_npcs.cpp:860-887; CommonLibF4 ACTOR_BASE_DATA)
             .. Whole(line, "xpValueOffset", RecordField.XpValueOffset, short.MinValue),
             .. level is null ? line.UnmodelledActions("level") : [],

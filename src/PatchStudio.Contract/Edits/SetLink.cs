@@ -85,6 +85,9 @@ public enum RecordLink
 
     /// <summary>The projectile ammunition fires.</summary>
     Projectile,
+
+    /// <summary>The leveled list an NPC's body holds once it dies.</summary>
+    DeathItem,
 }
 
 /// <summary>Sets a field holding one form.</summary>

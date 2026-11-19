@@ -117,7 +117,8 @@ internal sealed partial class Npc : ScanFolder
         .. line.Entries("perksToAdd", RecordList.Perks, "Perk", add: true),
         .. SkyPatcherLinks.Read(line, "outfitDefault", RecordLink.DefaultOutfit, empties: false),
         .. SkyPatcherLinks.Read(line, "outfitSleep", RecordLink.SleepOutfit, empties: false),
-        .. line.ValueActions("deathItem"),
+        // npc.cpp:1112-1123
+        .. SkyPatcherLinks.Read(line, "deathItem", RecordLink.DeathItem),
         .. SkyPatcherLinks.Read(line, "skin", RecordLink.Skin),
         .. SkyPatcherLinks.Read(line, "race", RecordLink.Race, empties: false),
         .. SkyPatcherLinks.Read(line, "class", RecordLink.Class, empties: false),

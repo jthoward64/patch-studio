@@ -14,7 +14,7 @@ public static class RecordLinks
         RecordLink.AttachPoint or RecordLink.WorkbenchKeyword => "Keyword",
         RecordLink.InstanceNamingRule => "InstanceNamingRules",
         RecordLink.BaseObject or RecordLink.CreatedObject => null,
-        RecordLink.NpcAmmoList => "LeveledItem",
+        RecordLink.NpcAmmoList or RecordLink.DeathItem => "LeveledItem",
         RecordLink.LightingTemplate => "LightingTemplate",
         RecordLink.ImageSpace => "ImageSpace",
         RecordLink.Music => "MusicType",

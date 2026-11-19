@@ -71,10 +71,11 @@ internal static class SkyPatcherFormat
             Fields = RuleType.FieldKeys(("weight", RecordField.Weight), ("height", RecordField.Height)),
             Links = new Dictionary<RecordLink, LinkKey>
             {
-                // only skin is known to clear on null (npc.cpp:1125-1140)
+                // only skin and the death item are known to clear on null (npc.cpp:1112-1140)
                 [RecordLink.DefaultOutfit] = new("outfitDefault", Empties: false, Accepts: ["Outfit"]),
                 [RecordLink.SleepOutfit] = new("outfitSleep", Empties: false, Accepts: ["Outfit"]),
                 [RecordLink.Skin] = new("skin", Accepts: ["Armor"]),
+                [RecordLink.DeathItem] = new("deathItem", Accepts: ["LeveledItem"]),
                 [RecordLink.Race] = new("race", Empties: false, Accepts: ["Race"]),
                 [RecordLink.Class] = new("class", Empties: false, Accepts: ["Class"]),
                 [RecordLink.VoiceType] = new("voiceType", Empties: false, Accepts: ["VoiceType"]),

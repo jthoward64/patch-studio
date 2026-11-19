@@ -26,7 +26,7 @@ public sealed class SkyPatcherNpcEntryTests
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
         modlist.Files[$"{Root}.ini"] = Settings;
         modlist.Files[$"{Root}/npc/a.ini"] = $"""
-            filterByNpcs={Pipe(npc.Guard)}:factionsToAdd={Pipe(npc.Guild)}=2,{Pipe(npc.Watch)}=300:factionsToRemove={Pipe(npc.Town)}:perksToAdd={Pipe(npc.Perk)}:spellsToAdd={Pipe(npc.Flames)}:spellsToRemove={Pipe(npc.Old)}:shoutsToAdd={Pipe(npc.Shout)}:outfitDefault={Pipe(npc.Outfit)}:skin=null:race={Pipe(npc.Race)}
+            filterByNpcs={Pipe(npc.Guard)}:factionsToAdd={Pipe(npc.Guild)}=2,{Pipe(npc.Watch)}=300:factionsToRemove={Pipe(npc.Town)}:perksToAdd={Pipe(npc.Perk)}:spellsToAdd={Pipe(npc.Flames)}:spellsToRemove={Pipe(npc.Old)}:shoutsToAdd={Pipe(npc.Shout)}:outfitDefault={Pipe(npc.Outfit)}:skin=null:race={Pipe(npc.Race)}:deathItem={Pipe(npc.Loot)}
             filterByNpcs={Pipe(npc.Hermit)}:factionsToAdd={Pipe(npc.Guild)}=1~3:spellsToAdd=Flames
             """;
         var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
@@ -43,6 +43,7 @@ public sealed class SkyPatcherNpcEntryTests
             new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey),
             new SetLink(RecordLink.Skin, null),
             new SetLink(RecordLink.Race, npc.Race.FormKey),
+            new SetLink(RecordLink.DeathItem, npc.Loot.FormKey),
         ], ignoreOrder: true);
         layer.ExpandDeclared(modlist.Context(npc.Hermit)).ShouldBeEmpty();
     }
@@ -64,6 +65,7 @@ public sealed class SkyPatcherNpcEntryTests
             new AddEntry(RecordList.Spells, npc.Shout.FormKey),
             new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey),
             new SetLink(RecordLink.Skin, null),
+            new SetLink(RecordLink.DeathItem, npc.Loot.FormKey),
         ];
         Edit[] edits = [.. changes.Select(c => new Edit(npc.Guard.FormKey, c))];
         var records = new Dictionary<FormKey, IRecordContext> { [npc.Guard.FormKey] = modlist.Context(npc.Guard) };
@@ -224,7 +226,7 @@ public sealed class SkyPatcherNpcEntryTests
 
     private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";
 
-    private (Npc Guard, Npc Hermit, Faction Guild, Faction Watch, Faction Town, Perk Perk, Spell Flames, Spell Old, Shout Shout, Outfit Outfit, Race Race) Npcs()
+    private (Npc Guard, Npc Hermit, Faction Guild, Faction Watch, Faction Town, Perk Perk, Spell Flames, Spell Old, Shout Shout, Outfit Outfit, Race Race, LeveledItem Loot) Npcs()
     {
         var town = _master.Factions.AddNew("TownFaction");
         var guild = _master.Factions.AddNew("GuildFaction");
@@ -241,6 +243,7 @@ public sealed class SkyPatcherNpcEntryTests
         guard.ActorEffect = [old.ToLink<ISpellRecordGetter>()];
         guard.WornArmor.SetTo(skin);
         var hermit = _master.Npcs.AddNew("Hermit");
-        return (guard, hermit, guild, watch, town, perk, flames, old, shout, outfit, race);
+        var loot = _master.LeveledItems.AddNew("DeathItemGuard");
+        return (guard, hermit, guild, watch, town, perk, flames, old, shout, outfit, race, loot);
     }
 }

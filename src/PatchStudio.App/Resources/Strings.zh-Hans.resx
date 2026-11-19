@@ -1482,6 +1482,9 @@
   <data name="EditProjectile" xml:space="preserve">
     <value>弹道</value>
   </data>
+  <data name="EditDeathItem" xml:space="preserve">
+    <value>死亡物品</value>
+  </data>
   <data name="EditMaxCount" xml:space="preserve">
     <value>最大数量</value>
   </data>

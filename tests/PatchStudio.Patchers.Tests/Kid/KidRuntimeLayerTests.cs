@@ -155,6 +155,26 @@ public sealed class KidRuntimeLayerTests
     }
 
     [Fact]
+    public void ARuntimeFormIdResolvesWithinTheGamesOwnMastersAndIsLeftUndecidedPastThem()
+    {
+        var marker = _master.Keywords.AddNew("Marker");
+        var helmet = Armor("Helmet", "Helmet", ArmorType.LightArmor);
+        var boots = Armor("Boots", "Boots", ArmorType.LightArmor);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_KID.ini"] = $"""
+            Keyword = PS_ByRuntimeId|Armor|0x{helmet.FormKey.ID:X8}
+            Keyword = 0x{marker.FormKey.ID:X8}|Armor|0x{boots.FormKey.ID:X8}
+            Keyword = PS_PastMasters|Armor|0x05000800
+            """;
+
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(helmet)).Select(e => e.Change).ShouldBe([new AddKeyword(new RuntimeKeyword("PS_ByRuntimeId"))]);
+        layer.ExpandDeclared(modlist.Context(boots)).Select(e => e.Change).ShouldBe([new AddKeyword(new KeywordForm(marker.FormKey))]);
+        layer.Problems.ShouldHaveSingleItem().ShouldContain("(runtimeFormId)");
+    }
+
+    [Fact]
     public void AllHexTextIsAFormIdOnlyWithAPrefix()
     {
         var helmet = Armor("Helmet", "Helmet", ArmorType.LightArmor);

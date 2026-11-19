@@ -14,7 +14,11 @@ internal abstract record KidReference
     public sealed record Form(FormKey? Key) : KidReference;
 
     /// <summary><c>0xID</c>, a runtime form ID, which depends on load order indexes.</summary>
-    public sealed record RuntimeId(string Text) : KidReference;
+    public sealed record RuntimeId(string Text) : KidReference
+    {
+        /// <summary>The form, when the ID's load order index is one of the game's own masters; null past them.</summary>
+        public FormKey? Resolve(IModlistContext modlist) => Hex(Text) is { } id ? FormRefs.Runtime(id, modlist) : null;
+    }
 
     /// <summary>An editor ID, or a plugin name when it ends in a lower-case plugin extension.</summary>
     public sealed record Name(string Text) : KidReference

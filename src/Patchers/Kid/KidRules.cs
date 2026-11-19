@@ -138,6 +138,7 @@ internal sealed class KidRules
         KidReference.Parse(text, modlist) switch
         {
             KidReference.Form { Key: { } form } when modlist.KeywordEditorId(form) is { Length: > 0 } => new KidKeyword(form, null),
+            KidReference.RuntimeId runtime when runtime.Resolve(modlist) is { } form && modlist.KeywordEditorId(form) is { Length: > 0 } => new KidKeyword(form, null),
             KidReference.Name { Text.Length: > 0 } name when modlist.FindKeyword(name.Text) is { } form => new KidKeyword(form, null),
             KidReference.Name { Text.Length: > 0 } name when created.TryGetValue(AsciiText.Lower(name.Text), out var spelling) => new KidKeyword(null, spelling),
             _ => null,

@@ -184,6 +184,8 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                 return null;
             case KidReference.Form { Key: { } form }:
                 return modlist.KeywordEditorId(form) is not null ? Keyword(new KidKeyword(form, null), KidKey.Of(form)) : (new FormIs(form), KidKey.Of(form));
+            case KidReference.RuntimeId runtime when runtime.Resolve(modlist) is { } form:
+                return modlist.KeywordEditorId(form) is not null ? Keyword(new KidKeyword(form, null), KidKey.Of(form)) : (new FormIs(form), KidKey.Of(form));
             case KidReference.RuntimeId runtime:
                 return (new FrameworkFilter(KidFramework.Id, "runtimeFormId", runtime.Text), null);
             case KidReference.Name { IsPlugin: true } plugin:

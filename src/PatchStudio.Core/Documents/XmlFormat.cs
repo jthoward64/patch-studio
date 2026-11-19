@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
+using PatchStudio.Core.Logging;
 
 namespace PatchStudio.Core.Documents;
 
@@ -19,6 +20,25 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema)
 
     /// <returns>The root as written; a problem when the file is not this format or, unless a newer version wrote it, fails its schema.</returns>
     public Result<LoadedXml> Load(string path)
+    {
+        var loaded = Read(path);
+        var log = Log.For("Files");
+        if (!loaded.TryGet(out var xml, out var problem))
+        {
+            log.DocumentUnreadable(path, problem);
+        }
+        else if (xml.FromNewerVersion)
+        {
+            log.DocumentFromNewer(path);
+        }
+        else
+        {
+            log.DocumentRead(path);
+        }
+        return loaded;
+    }
+
+    private Result<LoadedXml> Read(string path)
     {
         XElement element;
         try
@@ -61,6 +81,7 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema)
         }
         content.SetAttributeValue(VersionAttribute, CurrentVersion);
         AtomicFile.Write(path, new XDocument(content).Save);
+        Log.For("Files").DocumentWritten(path);
     }
 
     private static int? VersionOf(XElement element) =>

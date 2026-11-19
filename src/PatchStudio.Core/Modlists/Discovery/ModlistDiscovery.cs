@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists.ModManagers.Amethyst;
 
 namespace PatchStudio.Core.Modlists.Discovery;
@@ -10,14 +11,22 @@ public static class ModlistDiscovery
 {
     public static IReadOnlyList<Modlist> Find()
     {
+        var started = Since.Now();
         var installs = GameInstalls.Find();
-        return
+        IReadOnlyList<Modlist> found =
         [
             .. GameInstallDiscovery.Find(installs)
                 .Concat(Mo2Discovery.Find(LocalAppData(installs)))
                 .Concat(AmethystDiscovery.Find(AmethystConfig.ConfigDirectories()))
                 .DistinctBy(m => m.Id),
         ];
+        var log = Log.For("Discovery");
+        log.Discovered(installs.Count, found.Count, started);
+        foreach (var modlist in found)
+        {
+            log.DiscoveredModlist(modlist.Source);
+        }
+        return found;
     }
 
     // on Windows the user's own; elsewhere every Proton prefix in the libraries games were found in

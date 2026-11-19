@@ -85,4 +85,31 @@ internal static partial class CoreLog
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "{Patcher} failed reading its runtime layers: {Problem}")]
     public static partial void LayersFailed(this ILogger logger, string patcher, Contract.Problem problem);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{Release} data: {Layers} layers with {Mods} mods, {Loose} loose files, {Active} of {Plugins} plugins active, {Archives} archives holding {Archived} files")]
+    public static partial void DataLoaded(this ILogger logger, Mutagen.Bethesda.GameRelease release, int layers, int mods, int loose, int active, int plugins, int archives, int archived);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Left {Plugin} out of the load order: {Problem}")]
+    public static partial void PluginDropped(this ILogger logger, string plugin, Modlists.LoadOrder.PluginProblem? problem);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not read the archive {Path}")]
+    public static partial void ArchiveUnreadable(this ILogger logger, string path);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Found {Installs} game installs and {Modlists} modlists in {Elapsed} ms")]
+    public static partial void Discovered(this ILogger logger, int installs, int modlists, Since elapsed);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Found {Source}")]
+    public static partial void DiscoveredModlist(this ILogger logger, Modlists.Sources.ModlistSource source);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Read {Path}")]
+    public static partial void DocumentRead(this ILogger logger, string path);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Read {Path}, written by a newer version, as read only")]
+    public static partial void DocumentFromNewer(this ILogger logger, string path);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not read {Path}: {Problem}")]
+    public static partial void DocumentUnreadable(this ILogger logger, string path, Contract.Problem problem);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Wrote {Path}")]
+    public static partial void DocumentWritten(this ILogger logger, string path);
 }

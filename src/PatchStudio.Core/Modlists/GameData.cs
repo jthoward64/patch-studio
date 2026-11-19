@@ -3,6 +3,7 @@
 
 using System.Collections.Concurrent;
 using PatchStudio.Core.Caching;
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists.Archives;
 using PatchStudio.Core.Modlists.LoadOrder;
 using PatchStudio.Core.Modlists.VirtualFiles;
@@ -60,7 +61,24 @@ public sealed class GameData
         progress?.Report(OpenStage.ReadingLoadOrder);
         var loadOrder = PluginLoadOrder.Build(source, loose);
         progress?.Report(OpenStage.IndexingArchives);
-        return new GameData(source, loose, loadOrder, ArchiveIndex.Build(source, loose, loadOrder));
+        var archives = ArchiveIndex.Build(source, loose, loadOrder);
+        Logged(source, loose, loadOrder, archives);
+        return new GameData(source, loose, loadOrder, archives);
+    }
+
+    private static void Logged(DataSource source, DataFileIndex loose, PluginLoadOrder loadOrder, ArchiveIndex archives)
+    {
+        var log = Log.For("Modlist");
+        var (mods, active) = (source.Mods.Count(), loadOrder.Active.Count());
+        log.DataLoaded(source.Release, source.Layers.Count, mods, loose.Count, active, loadOrder.Plugins.Count, archives.Archives.Count, archives.Count);
+        foreach (var plugin in loadOrder.Dropped)
+        {
+            log.PluginDropped(plugin.ModKey.FileName, plugin.Problem);
+        }
+        foreach (var archive in archives.Unreadable)
+        {
+            log.ArchiveUnreadable(archive.FullPath);
+        }
     }
 
     /// <param name="path">Relative to the data folder; either separator, any case.</param>

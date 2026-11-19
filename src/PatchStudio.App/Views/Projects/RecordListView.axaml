@@ -64,16 +64,23 @@ SPDX-License-Identifier: GPL-3.0-only
       <StackPanel Name="FilterPanel" Spacing="{StaticResource ToolbarSpacing}">
         <!-- the switches look like the choices beside them; one turned on is tinted -->
         <StackPanel.Styles>
-          <Style Selector=":is(Button)">
+          <Style Selector="Button, ToggleButton, DropDownButton">
             <Setter Property="FontWeight" Value="Normal" />
             <Setter Property="BorderThickness" Value="1" />
-          </Style>
-          <Style Selector=":is(Button) /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+          </Style>
+          <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter, ToggleButton /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorBackground}" />
             <Setter Property="BorderBrush" Value="Transparent" />
           </Style>
-          <Style Selector=":is(Button):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+          <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorPointeroverBackground}" />
+          </Style>
+          <Style Selector="DropDownButton /template/ Border#PART_Background">
+            <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorBackground}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+          </Style>
+          <Style Selector="DropDownButton:pointerover /template/ Border#PART_Background">
             <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorPointeroverBackground}" />
           </Style>
           <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
@@ -83,26 +90,23 @@ SPDX-License-Identifier: GPL-3.0-only
           <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLightPointerover}" />
           </Style>
-          <Style Selector=":is(Button):disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource ButtonDefaultDisabledForeground}" />
-          </Style>
         </StackPanel.Styles>
       <WrapPanel Name="FilterDropdowns" ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
-        <c:SearchComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" Width="140"
+        <c:SearchComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" Width="140" PlaceholderText="{x:Static res:Strings.RecordsPlugin}"
                           TextSearch.TextBinding="{Binding Label, DataType=vm:PluginChoice}"
                           AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
           <c:SearchComboBox.ItemTemplate>
             <DataTemplate x:DataType="vm:PluginChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
           </c:SearchComboBox.ItemTemplate>
         </c:SearchComboBox>
-        <c:SearchComboBox ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" Width="140" IsVisible="{Binding ShowsOutfits}"
+        <c:SearchComboBox ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" Width="140" PlaceholderText="{x:Static res:Strings.RecordsOutfit}" IsVisible="{Binding ShowsOutfits}"
                           TextSearch.TextBinding="{Binding Label, DataType=vm:OutfitChoice}"
                           AutomationProperties.Name="{x:Static res:Strings.RecordsOutfit}">
           <c:SearchComboBox.ItemTemplate>
             <DataTemplate x:DataType="vm:OutfitChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
           </c:SearchComboBox.ItemTemplate>
         </c:SearchComboBox>
-        <c:SearchComboBox ItemsSource="{Binding Races}" SelectedItem="{Binding Race}" Width="140" IsVisible="{Binding ShowsRaces}"
+        <c:SearchComboBox ItemsSource="{Binding Races}" SelectedItem="{Binding Race}" Width="140" PlaceholderText="{x:Static res:Strings.RecordsRace}" IsVisible="{Binding ShowsRaces}"
                           TextSearch.TextBinding="{Binding Label, DataType=vm:RaceChoice}"
                           AutomationProperties.Name="{x:Static res:Strings.RecordsRace}">
           <c:SearchComboBox.ItemTemplate>

@@ -63,8 +63,8 @@ internal static class CoverageRules
         .. Clothing(Male("sakr_kwd_topSmallCoverage_MALE", [Covered(Regions.ChestFront, ChestFront, 0.1), Open(Regions.ChestFront, ChestFront, 0.5)])),
         .. Clothing(Male("sakr_kwd_topTagFrontTorso_MALE", [Covered(Regions.ChestFront, ChestFront, 0.8), Open(Regions.ChestBack, ChestBack, 0.2)])),
         // armor pieces: most of the upper body, the breasts only, or barely the nipples
-        .. ArmorTop("sakr_kwd_armorTopFull", sex => [.. Front(sex), Covered(Regions.ChestBack, ChestBack, 0.6), Covered(Regions.Belly, BellyFront, 0.6)]),
-        .. ArmorTop("sakr_kwd_armorTopBreast", sex => [.. Front(sex), Open(Regions.Belly, BellyFront, 0.3)]),
+        .. ArmorTop("sakr_kwd_armorTopFull", sex => [.. Front(sex), Covered(Regions.ChestBack, ChestBack, 0.6), Covered(Regions.Belly, BellyFrontWhole, 0.6)]),
+        .. ArmorTop("sakr_kwd_armorTopBreast", sex => [.. Front(sex), Under(Regions.Belly, BellyFrontWhole, 0.6)]),
         .. ArmorTop("sakr_kwd_armorTopLewd", sex => sex == MaleFemaleGender.Female ? [Within(new CoverageShare(Regions.Breasts, Breasts, Worn), 0.05, 0.4)] : [Covered(Regions.ChestFront, ChestFront, 0.05), Open(Regions.ChestFront, ChestFront, 0.4)]),
         // most of the legs, the butt and groin only, or barely the groin
         .. ArmorBottom("sakr_kwd_armorBottomFull", (_, leg) => [Within(leg.Hem(Worn), 0.5, 1)]),

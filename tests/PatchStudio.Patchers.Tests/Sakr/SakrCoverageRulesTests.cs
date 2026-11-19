@@ -15,7 +15,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_shoesHighHeels" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -66,6 +66,16 @@ public sealed class SakrCoverageRulesTests
     [Fact]
     public void ASleevelessPlateCarrierIsArmorNotATankTop() =>
         Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } }).ShouldNotContain("sakr:sakr_kwd_topTagTankTop");
+
+    [Theory]
+    [InlineData(0.3, "sakr:sakr_kwd_armorTopBreast")]
+    [InlineData(1, "sakr:sakr_kwd_armorTopFull")]
+    public void AnArmorTopIsFullOnlyWhereItCoversTheBellyBelowItsTop(double belly, string armor)
+    {
+        var suggested = Suggested(new() { [Breasts] = 1, [Chest] = 1, [ChestBack] = 1, [BellyFront] = 1, [BellyFrontWhole] = belly, Gaps = { [Chest] = 2 }, Solid = { Chest } });
+
+        suggested.Where(t => t.StartsWith("sakr:sakr_kwd_armorTop", StringComparison.Ordinal)).ShouldBe([armor]);
+    }
 
     [Fact]
     public void AFrameworkHeightGivesNoHeelsToShoesMeasuredFlat()

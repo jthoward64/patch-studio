@@ -104,6 +104,9 @@ public static class BodyChecks
     /// <summary>Straight out from the belly's front.</summary>
     public static CoverageCheck BellyFront { get; } = Skin(new SkinArea(BodyPart.Belly, SkinFacing.Front, To: 0.4f));
 
+    /// <summary>Straight out from the whole belly's front, down to the pelvis.</summary>
+    public static CoverageCheck BellyFrontWhole { get; } = Skin(new SkinArea(BodyPart.Belly, SkinFacing.Front));
+
     /// <summary>Forward and a little down from the belly's bones, at the navel.</summary>
     public static CoverageCheck Navel { get; } = new(new BodyPoint(BodyRegion.Belly, 0.2f), new Aim(0, -10), new Cone(12, 28));
 

@@ -38,6 +38,10 @@ public enum RuleDistribution
 /// <param name="Reaches">Whether the patcher is known to reach a record of the type; null for every one.</param>
 /// <param name="Entries">The keys for each list of the record it puts forms in and takes them out of.</param>
 /// <param name="KeywordFilters">Reads <c>filterByKeywords</c>, <c>filterByKeywordsOr</c> and <c>filterByKeywordsExcluded</c> as the record's keywords, scanning every record of the type when no positive filter is given.</param>
+/// <param name="SlotKey">The key a rule line lists biped slots under for a record taking one of them; null where it has none.</param>
+/// <param name="SlotKeyIsGroup">
+/// Whether <paramref name="SlotKey"/> is a filter group of its own, which a record passes by passing it or the keyword group, rather than a test on top of the keywords.
+/// </param>
 public sealed record RuleType(
     string Folder,
     string Filter,
@@ -59,4 +63,6 @@ public sealed record RuleType(
     string? Feature = null,
     Func<Contract.IRecordContext, bool>? Reaches = null,
     IReadOnlyDictionary<Contract.RecordList, EntryKeys>? Entries = null,
-    bool KeywordFilters = false);
+    bool KeywordFilters = false,
+    string? SlotKey = null,
+    bool SlotKeyIsGroup = false);

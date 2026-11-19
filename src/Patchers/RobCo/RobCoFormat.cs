@@ -21,7 +21,7 @@ internal static class RobCoFormat
     {
         ["Armor"] = new("armor", "filterByArmors", "iEnableArmorPatching", true, true, true,
             Fields(("weight", RecordField.Weight), ("damageResist", RecordField.ArmorRating)), Excluded: "filterByArmorsExcluded", BipedSlots: true, AttachParentSlots: true,
-            Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.InstanceNamingRule] = new("instanceNamingRule") }, KeywordFilters: true),
+            Links: new Dictionary<RecordLink, LinkKey> { [RecordLink.InstanceNamingRule] = new("instanceNamingRule") }, KeywordFilters: true, SlotKey: "filterByBipedSlotsOr", SlotKeyIsGroup: true),
         ["Weapon"] = new("weapon", "filterByWeapons", "iEnableWeaponPatching", true, true, true,
             Fields(("weight", RecordField.Weight), ("value", RecordField.Value), ("attackDamage", RecordField.Damage), ("minRange", RecordField.RangeMin), ("maxRange", RecordField.RangeMax),
                 ("attackActionPointCost", RecordField.ActionPointCost), ("bashDamage", RecordField.BashDamage)),
@@ -49,7 +49,8 @@ internal static class RobCoFormat
 
     // only a tilde breaks fullName=~...~
     public static readonly RuleFormat Format = new(
-        Root, Settings, "//", Types, i => $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}~0", n => !n.Contains('~', StringComparison.Ordinal));
+        Root, Settings, "//", Types, i => $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}~0", n => !n.Contains('~', StringComparison.Ordinal),
+        (type, line, modlist) => RobCoRules.ReadFilter(Types[type].Folder, line, modlist));
 
     public static IEnumerable<RuleType> All => Types.Values;
 

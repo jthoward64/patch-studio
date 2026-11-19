@@ -37,11 +37,13 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         _ => false,
     };
 
-    // the scan skips deleted records
-    public RuleFilter? AsRead(WrittenRule rule) => CanWrite(rule) ? new AllOf([rule.Filter, new Negated(new IsDeleted())]) : null;
+    // as the patcher's own reading of the line finds it
+    public RuleFilter? AsRead(WrittenRule rule) => CanWrite(rule) ? format.ReadFilter(rule.RecordType, RuleLine(format.Types[rule.RecordType], rule), modlist) : null;
 
     private bool CanWrite(WrittenRule rule) =>
-        format.Types.GetValueOrDefault(rule.RecordType) is { KeywordFilters: true } type && KeywordFilter.Of(rule.Filter, rule.RecordType) is not null
+        format.Types.GetValueOrDefault(rule.RecordType) is { KeywordFilters: true } type
+        && LineFilter.Of(rule.Filter, rule.RecordType) is { Ranges.Count: 0 } filter
+        && (filter.Slots.Count == 0 || (type.SlotKey is not null && !(type.SlotKeyIsGroup && filter.All.Count + filter.Any.Count > 0)))
         && rule.Changes.Count > 0 && rule.Changes.All(change => change switch
         {
             AddKeyword add => type.AddsKeywords && FormRefs.Resolve(modlist, add.Keyword) is not null,
@@ -112,11 +114,16 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
     // the keyword filters, then the changes, the last of each field's
     private string RuleLine(RuleType type, WrittenRule rule)
     {
-        var filter = KeywordFilter.Of(rule.Filter, rule.RecordType)!;
+        var filter = LineFilter.Of(rule.Filter, rule.RecordType)!;
         var parts = new List<string>();
         AddList(parts, "filterByKeywords", filter.All.Select(FormRefs.Pipe));
         AddList(parts, "filterByKeywordsOr", filter.Any.Select(FormRefs.Pipe));
         AddList(parts, "filterByKeywordsExcluded", filter.None.Select(FormRefs.Pipe));
+        if (type.SlotKey is { } slotKey)
+        {
+            AddList(parts, slotKey, filter.Slots.Select(RuleSlots.Write));
+        }
+        AddList(parts, "filterByModNames", filter.Plugins);
         var keywordKeys = type.KeywordKeys ?? KeywordKeys.Default;
         AddList(parts, keywordKeys.Add, rule.Changes.OfType<AddKeyword>()
             .Select(a => string.Format(CultureInfo.InvariantCulture, keywordKeys.AddEntry, FormRefs.Pipe(FormRefs.Resolve(modlist, a.Keyword)!.Value))));

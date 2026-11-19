@@ -19,6 +19,13 @@ internal sealed class RobCoRules
         NamedOrAll.Projectile, NamedOrAll.Explosion, new Ingestible(), new FormList(), NamedOrAll.AimModel, new LeveledList(),
     ];
 
+    /// <summary>One line's filter as its folder reads it; null for a line that is not one rule, or that stops RobCo Patcher.</summary>
+    public static RuleFilter? ReadFilter(string folderName, string line, IModlistContext modlist) =>
+        Folders.FirstOrDefault(f => f.Name == folderName) is { } folder && new RobCoText(line) is var text && !folder.Aborts(text)
+        && folder.Read(new RobCoLineReader(text, modlist)).ToList() is [var rule]
+            ? rule.Filter
+            : null;
+
     private readonly ProblemLog _problems = new();
 
     private RobCoRules(IReadOnlyList<(RobCoFolder Folder, IReadOnlyList<Rule> Rules)> folders) => ByFolder = folders;

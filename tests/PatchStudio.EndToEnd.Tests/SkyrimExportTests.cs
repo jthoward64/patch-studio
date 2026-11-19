@@ -231,6 +231,75 @@ public sealed class SkyrimExportTests
         given[robe.FormKey].ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData("skypatcher", "SKSE/Plugins/SkyPatcher/armor/Manual/Rules.ini")]
+    [InlineData("kid", "Manual_KID.ini")]
+    public void ARuleOverSlotsAPluginAndArmorRatingExportsAsOneLineTheFrameworkReadsTheSame(string writer, string path)
+    {
+        using var game = new SkyrimMo2(Keywords);
+        var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
+        Armor Made(SkyrimMod mod, string id, BipedObjectFlag slot)
+        {
+            var armor = mod.Armors.AddNew(id);
+            (armor.BodyTemplate, armor.ArmorRating) = (new BodyTemplate { FirstPersonFlags = slot }, 40);
+            armor.Keywords = [new FormLink<IKeywordGetter>(light)];
+            return armor;
+        }
+        var armory = game.Mod("Armory");
+        var plate = Made(armory, "PlateCuirass", BipedObjectFlag.Body);
+        var helmet = Made(armory, "PlateHelmet", BipedObjectFlag.Head);
+        var other = Made(game.Mod("Other"), "OtherCuirass", BipedObjectFlag.Body);
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var filter = new AllOf(
+        [
+            new RecordTypeIs("Armor"),
+            new HasKeyword(new KeywordForm(light)),
+            new AnyOf([new HasBipedSlot(32)]),
+            new AnyOf([new DefinedIn("Armory.esp", TextCase.AsciiInsensitive)]),
+            .. writer == "kid" ? [new InRange(RecordField.ArmorRating, 10, null)] : Array.Empty<RuleFilter>(),
+        ]);
+        session.Do([new AddRule(new Rule(filter, [new AddKeyword(new KeywordForm(vendor))]))]);
+        session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), writer);
+
+        var plan = session.Plan(ExportFormat.PatcherConfig);
+        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
+
+        plan.Notes.ShouldBeEmpty();
+        plan.Rules.ShouldHaveSingleItem();
+        result.Problems.ShouldBeEmpty();
+        game.Tree.Lines($"out/{path}").ShouldContain(writer == "kid"
+            ? $"Keyword = VendorItemArmor|Armor|0x{light.ID:X}~Skyrim.esm+Armory.esp|32,AR(10/999999999)|100"
+            : $"filterByKeywords=Skyrim.esm|{light.ID:X}:restrictToBipedSlots=2:filterByModNames=Armory.esp:keywordsToAdd=Skyrim.esm|{vendor.ID:X}");
+        game.Files("Out", path, File.ReadAllText(game.Tree.Path($"out/{path}")));
+        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+        var armor = installed.Records.Kind("Armor");
+        var given = installed.Contexts(armor, installed.Records.Catalog(armor).Records)
+            .ToDictionary(c => c.FormKey, c => installed.Baseline(c).Select(e => e.Edit.Change).ToList());
+
+        given[plate.FormKey].ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
+        given[helmet.FormKey].ShouldBeEmpty();
+        given[other.FormKey].ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ARuleOverSeveralSlotsGoesToKidRecordByRecordAndSaysWhy()
+    {
+        using var game = new SkyrimMo2(Keywords);
+        PlateCuirass(game);
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var filter = new AllOf([new RecordTypeIs("Armor"), new AnyOf([new HasBipedSlot(32), new HasBipedSlot(30)])]);
+        session.Do([new AddRule(new Rule(filter, [new AddKeyword(new KeywordForm(game.Keyword("VendorItemArmor")))]))]);
+        session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "kid");
+
+        var plan = session.Plan(ExportFormat.PatcherConfig);
+
+        plan.Rules.ShouldBeEmpty();
+        plan.Notes.ShouldHaveSingleItem();
+    }
+
     [Fact]
     public void KeywordsExportedToOutfitKeywordTaggerImportBackAsTheSameEdits()
     {

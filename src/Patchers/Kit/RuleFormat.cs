@@ -12,13 +12,15 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Types">Each record type's keys, by record type name.</param>
 /// <param name="LeveledListEntry">One <c>addToLLs</c> entry.</param>
 /// <param name="Nameable">Whether <c>fullName=~...~</c> can carry a name.</param>
+/// <param name="ReadFilter">The filter of one line for a record type, as the patcher's own reading finds it; null for a line it does not read as one rule.</param>
 public sealed record RuleFormat(
     string Root,
     string Settings,
     string Comment,
     IReadOnlyDictionary<string, RuleType> Types,
     Func<DistributeItem, string> LeveledListEntry,
-    Func<string, bool> Nameable)
+    Func<string, bool> Nameable,
+    Func<string, string, Contract.IModlistContext, Contract.Rules.RuleFilter?> ReadFilter)
 {
     /// <summary>Whether a folder's switch is on, as <c>GetPrivateProfileInt</c> reads it.</summary>
     public static bool Enabled(IniValues? settings, string @switch, string section = "Patcher") =>

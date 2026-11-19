@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
@@ -17,38 +18,80 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
     public bool CanExpress(Edit edit, IRecordContext target) =>
         edit.Change is AddKeyword add && KidTypes.Of(target.RecordType) is not null && Writable(add.Keyword);
 
-    // as KID's own reading of the field finds it, effects' keywords included
+    // as KID's own reading of the fields finds it, effects' keywords included
     public RuleFilter? AsRead(WrittenRule rule)
     {
-        if (KidTypes.Of(rule.RecordType) is null || Field(rule) is not { } field || rule.Changes.Count == 0
+        if (KidTypes.Of(rule.RecordType) is null || Fields(rule) is not { } fields || rule.Changes.Count == 0
             || !rule.Changes.All(c => c is AddKeyword add && Writable(add.Keyword)))
         {
             return null;
         }
         var read = new KidFilterField(modlist, new Dictionary<string, string>(), rule.RecordType, editorIds: true);
-        if (read.Read(field) is not null)
+        if (read.Read(fields.Filters) is not null)
         {
             return null;
         }
-        return read.Filter is { } filter ? new AllOf([new RecordTypeIs(rule.RecordType), filter]) : new RecordTypeIs(rule.RecordType);
+        IReadOnlyList<RuleFilter> traits;
+        try
+        {
+            traits = KidTraitField.Read(fields.Traits, rule.RecordType);
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+        return new AllOf([new RecordTypeIs(rule.RecordType), .. read.Filter is { } filter ? [filter] : Array.Empty<RuleFilter>(), .. traits]);
     }
 
     private static bool Writable(KeywordRef keyword) => keyword is not RuntimeKeyword { EditorId: var id } || FormRefs.IsPlainEditorId(id);
 
-    // every keyword of All in one '+' group, with one of Any in each group when it lists any, then each of None excluded
-    private static string? Field(WrittenRule rule)
+    // the filter field: every keyword of All in one '+' group, with one of Any in each group when it lists any and one of Plugins when it lists any, then each of
+    // None excluded; and the traits field
+    private static (string Filters, string Traits)? Fields(WrittenRule rule)
     {
-        if (KeywordFilter.Of(rule.Filter, rule.RecordType) is not { } filter)
+        if (LineFilter.Of(rule.Filter, rule.RecordType) is not { } filter || Traits(filter, rule.RecordType) is not { } traits)
         {
             return null;
         }
         var all = filter.All.Select(FormRefs.Tilde).ToList();
-        List<string> pieces = filter.Any.Count > 0 ? [.. filter.Any.Select(k => string.Join('+', [.. all, FormRefs.Tilde(k)]))]
-            : all.Count > 0 ? [string.Join('+', all)]
-            : [];
+        List<List<string>> groups = filter.Any.Count > 0 ? [.. filter.Any.Select(k => (List<string>)[.. all, FormRefs.Tilde(k)])] : [all];
+        if (filter.Plugins.Count > 0)
+        {
+            groups = [.. groups.SelectMany(g => filter.Plugins.Select(p => (List<string>)[.. g, p]))];
+        }
+        List<string> pieces = [.. groups.Where(g => g.Count > 0).Select(g => string.Join('+', g))];
         pieces.AddRange(filter.None.Select(k => "-" + FormRefs.Tilde(k)));
-        return pieces.Count == 0 ? "NONE" : string.Join(',', pieces);
+        return (pieces.Count == 0 ? "NONE" : string.Join(',', pieces), traits);
     }
+
+    // KID keeps the last token of each kind, so one slot at most; its ranges are closed, so a bound past any real value stands in for none
+    private static string? Traits(LineFilter filter, string recordType)
+    {
+        const double Unbounded = 999_999_999;
+        if (filter.Slots.Count > 1 || (filter.Slots.Count > 0 && recordType != "Armor"))
+        {
+            return null;
+        }
+        List<string> tokens = [.. filter.Slots.Select(s => s.ToString(CultureInfo.InvariantCulture))];
+        foreach (var range in filter.Ranges)
+        {
+            if (TraitKey(range.Field, recordType) is not { } key)
+            {
+                return null;
+            }
+            tokens.Add(FormattableString.Invariant($"{key}({range.Min ?? -Unbounded}/{range.Max ?? Unbounded})"));
+        }
+        return tokens.Count == 0 ? "NONE" : string.Join(',', tokens);
+    }
+
+    // the range traits KidTraitField reads, by type
+    private static string? TraitKey(RecordField field, string recordType) => (field, recordType) switch
+    {
+        (RecordField.ArmorRating, "Armor") => "AR",
+        (RecordField.Weight, "Armor" or "Weapon") => "W",
+        (RecordField.Damage, "Weapon" or "Ammunition") => "D",
+        _ => null,
+    };
 
     public WriteResult Write(WriteRequest request)
     {
@@ -88,7 +131,8 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
         {
             foreach (var add in rule.Changes.OfType<AddKeyword>())
             {
-                writer.WriteLine($"Keyword = {Keyword(add.Keyword)}|{KidTypes.Of(rule.RecordType)}|{Field(rule)}|NONE|100");
+                var (filters, traits) = Fields(rule)!.Value;
+                writer.WriteLine($"Keyword = {Keyword(add.Keyword)}|{KidTypes.Of(rule.RecordType)}|{filters}|{traits}|100");
             }
         }
         return new WriteResult([fileName], problems);

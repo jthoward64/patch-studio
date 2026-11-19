@@ -7,14 +7,21 @@ using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>A filter over one record type by keywords alone: every one of some, any of others, none of the rest.</summary>
+/// <summary>
+/// A filter over one record type a rule line can say: keywords every one of, any of and none of, then one of some biped slots, one of some plugins, and number
+/// ranges.
+/// </summary>
 /// <param name="All">Keywords the record carries every one of.</param>
 /// <param name="Any">Keywords it carries at least one of; empty for no such test.</param>
 /// <param name="None">Keywords it carries none of.</param>
-public sealed record KeywordFilter(IReadOnlyList<FormKey> All, IReadOnlyList<FormKey> Any, IReadOnlyList<FormKey> None)
+/// <param name="Slots">Biped slots it takes one of; empty for no such test.</param>
+/// <param name="Plugins">File names of plugins one of which defines it; empty for no such test.</param>
+/// <param name="Ranges">Bounds on number fields, at most one per field.</param>
+public sealed record LineFilter(
+    IReadOnlyList<FormKey> All, IReadOnlyList<FormKey> Any, IReadOnlyList<FormKey> None, IReadOnlyList<int> Slots, IReadOnlyList<string> Plugins, IReadOnlyList<InRange> Ranges)
 {
-    /// <returns>Null when the filter tests anything else, or more than one group of keywords any of which will do.</returns>
-    public static KeywordFilter? Of(RuleFilter filter, string recordType)
+    /// <returns>Null when the filter tests anything else, or more than one group of any one kind.</returns>
+    public static LineFilter? Of(RuleFilter filter, string recordType)
     {
         var parts = filter is AllOf all ? all.Filters : [filter];
         if (!parts.Contains(new RecordTypeIs(recordType)))
@@ -22,6 +29,9 @@ public sealed record KeywordFilter(IReadOnlyList<FormKey> All, IReadOnlyList<For
             return null;
         }
         List<FormKey> every = [], any = [], none = [];
+        List<int> slots = [];
+        List<string> plugins = [];
+        List<InRange> ranges = [];
         foreach (var part in parts.Where(p => p != new RecordTypeIs(recordType)))
         {
             switch (part)
@@ -31,6 +41,15 @@ public sealed record KeywordFilter(IReadOnlyList<FormKey> All, IReadOnlyList<For
                     break;
                 case AnyOf group when any.Count == 0 && Keywords(group.Filters) is { Count: > 0 } keywords:
                     any.AddRange(keywords);
+                    break;
+                case AnyOf group when slots.Count == 0 && group.Filters is [_, ..] && group.Filters.All(f => f is HasBipedSlot):
+                    slots.AddRange(group.Filters.Cast<HasBipedSlot>().Select(f => f.Slot));
+                    break;
+                case AnyOf group when plugins.Count == 0 && group.Filters is [_, ..] && group.Filters.All(f => f is DefinedIn):
+                    plugins.AddRange(group.Filters.Cast<DefinedIn>().Select(f => f.Plugin));
+                    break;
+                case InRange range when ranges.All(r => r.Field != range.Field):
+                    ranges.Add(range);
                     break;
                 case Negated { Filter: HasKeyword { Keyword: KeywordForm form } }:
                     none.Add(form.FormKey);
@@ -42,8 +61,11 @@ public sealed record KeywordFilter(IReadOnlyList<FormKey> All, IReadOnlyList<For
                     return null;
             }
         }
-        return new KeywordFilter(every, any, none);
+        return new LineFilter(every, any, none, slots, plugins, ranges);
     }
+
+    /// <summary>Whether it tests only keywords.</summary>
+    public bool KeywordsOnly => Slots.Count == 0 && Plugins.Count == 0 && Ranges.Count == 0;
 
     // null unless every filter carries a keyword by form
     private static List<FormKey>? Keywords(IReadOnlyList<RuleFilter> filters) =>

@@ -169,6 +169,54 @@ public sealed class Fallout4ExportTests
         given[robe.FormKey].ShouldBeEmpty();
     }
 
+    [Fact]
+    public void ASlotRuleExportsToRobCoAsOneLineButOneAlsoTestingKeywordsGoesRecordByRecordAsRobCoWouldEitherOfThem()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var light = master.Keywords.AddNew("ArmorTypeLight").FormKey;
+        var vendor = master.Keywords.AddNew("VendorItemArmor").FormKey;
+        var chest = master.Keywords.AddNew("ArmorBodyPartChest").FormKey;
+        var vest = master.Armors.AddNew("Vest");
+        vest.BipedBodyTemplate = new BipedBodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([33]) };
+        vest.Keywords = [new FormLink<IKeywordGetter>(light)];
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        tree.File("game/Data/F4SE/Plugins/RobCo_Patcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        var plugins = tree.File("plugins.txt", "");
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), plugins));
+        var session = Open(modlist);
+        var slot = new AnyOf([new HasBipedSlot(33)]);
+        session.Do(
+        [
+            new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), slot]), [new AddKeyword(new KeywordForm(vendor))])),
+            new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(light)), slot]), [new AddKeyword(new KeywordForm(chest))])),
+        ]);
+        session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "robco");
+        const string Path = "F4SE/Plugins/RobCo_Patcher/armor/Manual/Rules.ini";
+
+        var plan = session.Plan(ExportFormat.PatcherConfig);
+        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, tree.Path("out"), "Out", zip: false);
+
+        plan.Rules.ShouldHaveSingleItem().Rule.Changes.ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
+        plan.Notes.ShouldHaveSingleItem();
+        tree.Lines($"out/{Path}").ShouldContain($"filterByBipedSlotsOr=3:keywordsToAdd=Fallout4.esm|{vendor.ID:X}");
+        tree.File($"game/Data/{Path}", File.ReadAllText(tree.Path($"out/{Path}")));
+        var later = new Fallout4Mod(ModKey.FromFileName("Later.esp"), Fallout4Release.Fallout4);
+        var coat = later.Armors.AddNew("Coat");
+        coat.BipedBodyTemplate = new BipedBodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([33]) };
+        var robe = later.Armors.AddNew("Robe");
+        robe.BipedBodyTemplate = new BipedBodyTemplate { FirstPersonFlags = (BipedObjectFlag)BipedSlotFlags.Of([34]) };
+        later.WriteToBinary(tree.Path("game/Data/Later.esp"));
+        tree.File("plugins.txt", "*Later.esp\n");
+        var installed = Open(modlist);
+        var armor = installed.Records.Kind("Armor");
+        var given = installed.Contexts(armor, installed.Records.Catalog(armor).Records)
+            .ToDictionary(c => c.FormKey, c => installed.Baseline(c).Select(e => e.Edit.Change).OfType<AddKeyword>().Count(k => k.Keyword == new KeywordForm(vendor)));
+
+        (given[vest.FormKey], given[coat.FormKey], given[robe.FormKey]).ShouldBe((1, 1, 0));
+    }
+
     private static ProjectSession Open(Modlist modlist)
     {
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);

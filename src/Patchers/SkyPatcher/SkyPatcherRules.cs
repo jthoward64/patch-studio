@@ -53,6 +53,13 @@ internal sealed class SkyPatcherRules
         return rules;
     }
 
+    /// <summary>One line's filter as its folder reads it; null for a line that is not one rule.</summary>
+    public static RuleFilter? ReadFilter(string folderName, string line, IModlistContext modlist) =>
+        SkyPatcherText.Parse(line) is { } text && Folders.FirstOrDefault(f => f.Name == folderName) is { } folder
+        && folder.Read(new SkyPatcherLineReader(text, modlist, modlist.FileExists(Po3Tweaks.Path))).ToList() is [var rule]
+            ? rule.Filter
+            : null;
+
     private void ReadFile(IModlistContext modlist, SkyPatcherFolder folder, string path, bool editorIds, List<Rule> read)
     {
         using var stream = modlist.OpenFile(path)!;

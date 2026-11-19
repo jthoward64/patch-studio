@@ -18,7 +18,7 @@ internal static class SkyPatcherFormat
 
     private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
     {
-        ["Armor"] = Scanned(Item("armor", "filterByArmors", "Armor", ("damageResist", RecordField.ArmorRating)) with { BipedSlots = true }),
+        ["Armor"] = Scanned(Item("armor", "filterByArmors", "Armor", ("damageResist", RecordField.ArmorRating)) with { BipedSlots = true, SlotKey = "restrictToBipedSlots" }),
         ["Weapon"] = Scanned(Item("weapon", "filterByWeapons", "Weapon", ("attackDamage", RecordField.Damage), ("critDamage", RecordField.CritDamage), ("speed", RecordField.Speed),
             ("reach", RecordField.Reach), ("rangeMin", RecordField.RangeMin), ("rangeMax", RecordField.RangeMax), ("stagger", RecordField.Stagger),
             ("critPercentMult", RecordField.CritChanceMult))),
@@ -90,7 +90,8 @@ internal static class SkyPatcherFormat
         Types,
         i => $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}",
         n => !n.Contains('~', StringComparison.Ordinal) && !n.Contains(':', StringComparison.Ordinal)
-            && !n.Contains(" ;", StringComparison.Ordinal) && !n.Contains("\t;", StringComparison.Ordinal));
+            && !n.Contains(" ;", StringComparison.Ordinal) && !n.Contains("\t;", StringComparison.Ordinal),
+        (type, line, modlist) => SkyPatcherRules.ReadFilter(Types[type].Folder, line, modlist));
 
     // an inventory item with keywords both ways, a name, weight and value
     private static RuleType Item(string folder, string filter, string @switch, params (string Key, RecordField Field)[] extra) =>

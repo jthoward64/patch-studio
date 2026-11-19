@@ -150,17 +150,14 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
             npcs.Add(FormRefs.Tilde(edit.Target));
         }
 
-        var fileName = request.Name + "_DISTR.ini";
-        Directory.CreateDirectory(request.OutputDirectory);
-        File.WriteAllLines(
-            Path.Combine(request.OutputDirectory, fileName),
+        return WrittenConfigs.WriteRoot(
+            request,
+            SpidFiles.Tag,
             [
-                $"; {WrittenConfigs.Header}",
                 .. lines.OrderBy(l => l.Key.Head + l.Key.Tail, StringComparer.Ordinal).SelectMany(l => l.Value.Chunk(WrittenConfigs.FormsPerLine)
                     .Select(chunk => $"{l.Key.Head}|NONE|{string.Join(',', chunk)}{(l.Key.Tail.Length > 0 ? "|NONE" + l.Key.Tail : "")}")),
                 .. (request.Rules ?? []).SelectMany(rule => rule.Changes.Select(c => Line(rule, c)!)),
                 .. carried,
             ]);
-        return new WriteResult([fileName], []);
     }
 }

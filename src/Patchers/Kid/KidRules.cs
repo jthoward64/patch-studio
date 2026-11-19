@@ -13,6 +13,9 @@ internal sealed class KidRules
 {
     public const string Framework = "kid";
 
+    /// <summary>What a config's name holds.</summary>
+    public const string Tag = "_KID";
+
     private const string GroupKey = "ExclusiveGroup";
 
     private readonly List<KidLine> _lines = [];
@@ -36,7 +39,7 @@ internal sealed class KidRules
     public static KidRules Read(IModlistContext modlist)
     {
         var rules = new KidRules();
-        var entries = RootConfigs.List(modlist, "_KID")
+        var entries = RootConfigs.List(modlist, Tag)
             .SelectMany(p => SimpleIni.Read(modlist, p))
             .ToList();
         var distribution = entries.Where(e => e.Key != GroupKey).ToList();

@@ -123,26 +123,13 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
             forms.Add(FormRefs.Tilde(edit.Target));
         }
 
-        var fileName = request.Name + "_KID.ini";
-        Directory.CreateDirectory(request.OutputDirectory);
-        using var writer = new StreamWriter(Path.Combine(request.OutputDirectory, fileName));
-        writer.WriteLine($"; {WrittenConfigs.Header}");
-        foreach (var ((type, keyword), forms) in rules)
+        var listed = rules.SelectMany(r => r.Value.Chunk(WrittenConfigs.FormsPerLine).Select(chunk => $"Keyword = {r.Key.Keyword}|{r.Key.Type}|{string.Join(',', chunk)}|NONE|100"));
+        var filtered = (request.Rules ?? []).SelectMany(rule => rule.Changes.OfType<AddKeyword>().Select(add =>
         {
-            foreach (var chunk in forms.Chunk(WrittenConfigs.FormsPerLine))
-            {
-                writer.WriteLine($"Keyword = {keyword}|{type}|{string.Join(',', chunk)}|NONE|100");
-            }
-        }
-        foreach (var rule in request.Rules ?? [])
-        {
-            foreach (var add in rule.Changes.OfType<AddKeyword>())
-            {
-                var (filters, traits) = Fields(rule)!.Value;
-                writer.WriteLine($"Keyword = {Keyword(add.Keyword)}|{KidTypes.Of(rule.RecordType)}|{filters}|{traits}|100");
-            }
-        }
-        return new WriteResult([fileName], problems);
+            var (filters, traits) = Fields(rule)!.Value;
+            return $"Keyword = {Keyword(add.Keyword)}|{KidTypes.Of(rule.RecordType)}|{filters}|{traits}|100";
+        }));
+        return WrittenConfigs.WriteRoot(request, KidRules.Tag, [.. listed, .. filtered], problems);
     }
 
     // an editor ID reads best; an unknown one makes KID create the keyword

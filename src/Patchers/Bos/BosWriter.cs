@@ -58,12 +58,7 @@ public sealed class BosWriter : IWriter
                 Add("Transforms", $"{key}|{properties}");
             }
         }
-        var fileName = request.Name + "_SWAP.ini";
-        Directory.CreateDirectory(request.OutputDirectory);
-        File.WriteAllLines(
-            Path.Combine(request.OutputDirectory, fileName),
-            [$"; {WrittenConfigs.Header}", .. sections.SelectMany(s => (IEnumerable<string>)[$"[{s.Key}]", .. s.Value])]);
-        return new WriteResult([fileName], []);
+        return WrittenConfigs.WriteRoot(request, BosFiles.Tag, sections.SelectMany(s => (IEnumerable<string>)[$"[{s.Key}]", .. s.Value]));
     }
 
     // pos and rot set all three axes, so axes not changed keep the reference's own; rotation in degrees, scale in percent

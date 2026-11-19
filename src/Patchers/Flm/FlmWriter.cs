@@ -19,8 +19,6 @@ public sealed class FlmWriter : IWriter
 
     public WriteResult Write(WriteRequest request)
     {
-        var fileName = request.Name + "_FLM.ini";
-        Directory.CreateDirectory(request.OutputDirectory);
         var actions = request.Edits.Where(e => e.Change is FrameworkAction).Select(e => (e.Target, Action: (FrameworkAction)e.Change)).ToList();
         var collections = Collections(actions.Where(a => a.Action.Key == FlmRules.CollectionKey).Select(a => a.Action.Value));
         var adds = request.Edits.Where(e => e.Change is AddToFormList)
@@ -41,8 +39,7 @@ public sealed class FlmWriter : IWriter
             .OfType<string>().Distinct().Order(StringComparer.Ordinal);
         // in the order they were named, which is the definitions' order
         var definitions = collections.Select(c => $"Collection = {c.Value}{c.Key[FlmCollections.NameOf(c.Key).Length..]}");
-        File.WriteAllLines(Path.Combine(request.OutputDirectory, fileName), [$"; {WrittenConfigs.Header}", .. definitions, .. pairs, .. lists, .. events]);
-        return new WriteResult([fileName], []);
+        return WrittenConfigs.WriteRoot(request, FlmFiles.Tag, [.. definitions, .. pairs, .. lists, .. events]);
     }
 
     // each definition under its own name; a second definition of a name is written under a numbered one, since FLM keeps the first

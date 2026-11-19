@@ -27,6 +27,6 @@ public sealed class ProblemLog
             examples.Add(source);
         }
         _problems[reason] = (count + 1, examples);
-        _files.Add(source.AsSpan().LastIndexOf(':') is var colon and > 0 && int.TryParse(source.AsSpan(colon + 1), out _) ? source[..colon] : source);
+        _files.Add(source.AsSpan().LastIndexOf(':') is var colon and > 0 && int.TryParse(source.AsSpan(colon + 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _) ? source[..colon] : source);
     }
 }

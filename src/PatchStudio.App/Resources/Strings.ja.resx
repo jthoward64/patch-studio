@@ -2295,4 +2295,7 @@
   <data name="ProblemRuleChangesNothing" xml:space="preserve">
     <value>このルールは何も変更しません</value>
   </data>
+  <data name="GroupStandsFor" xml:space="preserve">
+    <value>{0}は{1}の略です</value>
+  </data>
 </root>

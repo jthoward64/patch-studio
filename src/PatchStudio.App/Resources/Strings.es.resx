@@ -2265,4 +2265,7 @@
   <data name="ProblemRuleChangesNothing" xml:space="preserve">
     <value>La regla no cambia nada</value>
   </data>
+  <data name="GroupStandsFor" xml:space="preserve">
+    <value>{0} significa {1}</value>
+  </data>
 </root>

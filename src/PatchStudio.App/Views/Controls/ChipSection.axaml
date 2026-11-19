@@ -18,7 +18,7 @@ SPDX-License-Identifier: GPL-3.0-only
                         TextSearch.TextBinding="{Binding Label, DataType=vm:ChipOption}" AutomationProperties.Name="{Binding Name}">
         <c:SearchComboBox.ItemTemplate>
           <DataTemplate x:DataType="vm:ChipOption">
-            <TextBlock Text="{Binding Label}" />
+            <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Tip}" />
           </DataTemplate>
         </c:SearchComboBox.ItemTemplate>
       </c:SearchComboBox>
@@ -28,7 +28,7 @@ SPDX-License-Identifier: GPL-3.0-only
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:RecordChip">
-            <c:Chip Content="{Binding Label}" IsPartial="{Binding IsPartial}"
+            <c:Chip Content="{Binding Label}" IsPartial="{Binding IsPartial}" ToolTip.Tip="{Binding Tip}"
                     RemoveCommand="{Binding $parent[ItemsControl].((vm:RecordChips)DataContext).ChangeCommand}" RemoveParameter="{Binding Remove}" RemoveName="{Binding RemoveName}"
                     GiveCommand="{Binding $parent[ItemsControl].((vm:RecordChips)DataContext).ChangeCommand}" GiveParameter="{Binding Fill}" GiveName="{Binding GiveName}" />
           </DataTemplate>

@@ -6,6 +6,7 @@ using Mutagen.Bethesda;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Traits;
 
 namespace PatchStudio.ViewModels.Projects;
 
@@ -16,13 +17,15 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Fields">The number fields records of the type carry.</param>
 /// <param name="Keywords">Every keyword of the load order, by editor ID.</param>
 /// <param name="Traits">Every Trait, by qualified name, ordered by label.</param>
+/// <param name="TraitTips">Spells out the short group names in the Traits' labels.</param>
 internal sealed record RuleChoices(
     IReadOnlyList<(string Item, string Label)> Used,
     IReadOnlyList<(int Item, string Label)>? Slots,
     IReadOnlyList<(string Item, string Label)> Plugins,
     IReadOnlyList<RecordField> Fields,
     IReadOnlyList<(string Item, string Label)> Keywords,
-    IReadOnlyList<(string Item, string Label)> Traits)
+    IReadOnlyList<(string Item, string Label)> Traits,
+    GroupTips TraitTips)
 {
     /// <summary>Reads them from the session, which takes a while on a large load order.</summary>
     public static RuleChoices Of(ProjectSession session, string recordType)
@@ -36,7 +39,8 @@ internal sealed record RuleChoices(
             fields,
             Labelled(session.Modlist.Keywords.Select(session.Modlist.KeywordEditorId).OfType<string>().Order(StringComparer.OrdinalIgnoreCase)),
             [.. session.Patchers.Traits.Select(t => (t.QualifiedName, Formats.Format(Formats.RuleEditorTraitChoice, t.Trait.Info.DisplayName, t.Group)))
-                .OrderBy(t => t.Item2, StringComparer.CurrentCultureIgnoreCase)]);
+                .OrderBy(t => t.Item2, StringComparer.CurrentCultureIgnoreCase)],
+            new GroupTips(session.Patchers.Traits));
     }
 
     private static List<(string, string)> Labelled(IEnumerable<string> items) => [.. items.Select(i => (i, i))];

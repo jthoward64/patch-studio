@@ -8,7 +8,8 @@ namespace PatchStudio.ViewModels.Traits;
 /// <param name="IsPartial">Whether only some of the records hold it.</param>
 /// <param name="RemoveName">What taking it off is called, for its button.</param>
 /// <param name="GiveName">What giving it to the rest is called, for its button.</param>
-internal abstract record RecordChip(string Label, bool IsPartial, string RemoveName, string GiveName)
+/// <param name="Tip">Explains the label; null for none.</param>
+internal abstract record RecordChip(string Label, bool IsPartial, string RemoveName, string GiveName, string? Tip = null)
 {
     /// <summary>Takes it off every selected record, as the section's change.</summary>
     public abstract object Remove { get; }
@@ -18,7 +19,8 @@ internal abstract record RecordChip(string Label, bool IsPartial, string RemoveN
 }
 
 /// <summary>A chip for a slot, or whatever else the section holds, of this type.</summary>
-internal sealed record RecordChip<TSlot>(TSlot Slot, string Label, bool IsPartial, string RemoveName, string GiveName) : RecordChip(Label, IsPartial, RemoveName, GiveName)
+internal sealed record RecordChip<TSlot>(TSlot Slot, string Label, bool IsPartial, string RemoveName, string GiveName, string? Tip = null)
+    : RecordChip(Label, IsPartial, RemoveName, GiveName, Tip)
 {
     public override ChipChange<TSlot> Remove => new(Slot, false);
 
@@ -29,8 +31,11 @@ internal sealed record RecordChip<TSlot>(TSlot Slot, string Label, bool IsPartia
 internal sealed record ChipChange<TSlot>(TSlot Slot, bool Held);
 
 /// <summary>Something none of the selected records hold, to add.</summary>
-internal record ChipOption(string Label);
+/// <param name="Label">What the search lists it as.</param>
+/// <param name="Tip">Explains the label; null for none.</param>
+internal record ChipOption(string Label, string? Tip = null);
 
 /// <param name="Slot">What it is.</param>
 /// <param name="Label">What the search lists it as.</param>
-internal sealed record ChipOption<TSlot>(TSlot Slot, string Label) : ChipOption(Label);
+/// <param name="Tip">Explains the label; null for none.</param>
+internal sealed record ChipOption<TSlot>(TSlot Slot, string Label, string? Tip = null) : ChipOption(Label, Tip);

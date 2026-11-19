@@ -25,10 +25,10 @@
     <value>Keyword нарядов по покрытию</value>
   </data>
   <data name="GroupAndFemale" xml:space="preserve">
-    <value>Advanced Nudity Detection (AND), женский</value>
+    <value>Advanced Nudity Detection, женский</value>
   </data>
   <data name="GroupAndMale" xml:space="preserve">
-    <value>Advanced Nudity Detection (AND), мужской</value>
+    <value>Advanced Nudity Detection, мужской</value>
   </data>
   <data name="NameContains" xml:space="preserve">
     <value>Название содержит «{0}»</value>

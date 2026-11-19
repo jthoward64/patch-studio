@@ -20,7 +20,8 @@ internal sealed class EcoAmmoConversion(EcoAmmoFramework framework, IRecordConte
         Strings.FormatEcoConversionDescription(conversion.Record.EditorID),
         Strings.EcoConversionCategory,
         ExclusiveGroup: "ECO_AmmoConversion",
-        Group: "ECO");
+        Group: "ECO",
+        GroupName: EcoAmmoFramework.Name);
 
     // an empty conversion, or this ammunition's
     public bool AppliesTo(IRecordContext record) =>

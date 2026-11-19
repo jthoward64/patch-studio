@@ -55,7 +55,8 @@ SPDX-License-Identifier: GPL-3.0-only
       <c:ChipSection />
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitFoldViewModel">
-      <Expander Header="{Binding Name}" HorizontalAlignment="Stretch">
+      <Expander HorizontalAlignment="Stretch">
+        <Expander.Header><TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" /></Expander.Header>
         <ItemsControl ItemsSource="{Binding Children}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
@@ -65,7 +66,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitSectionViewModel">
       <StackPanel Spacing="4">
-        <TextBlock Classes="subheader" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="subheader" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Children}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
@@ -75,7 +76,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitChecksViewModel">
       <StackPanel Spacing="2">
-        <TextBlock Classes="subheader" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="subheader" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{Binding Radio, DataType=lvm:TraitChecksViewModel, Converter={StaticResource RowTemplates}}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -119,7 +120,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataTemplate DataType="lvm:TraitSelectViewModel">
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="{StaticResource FieldLabelWidth}"
+          <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" MinWidth="{StaticResource FieldLabelWidth}"
                      IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ContentControl Content="{Binding Dropdown}" />
         </DockPanel>
@@ -131,7 +132,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitListViewModel">
       <DockPanel>
-        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0"
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0"
                    IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <StackPanel Spacing="4">
           <DockPanel>
@@ -185,7 +186,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataTemplate DataType="lvm:TraitChoiceViewModel">
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="{StaticResource FieldLabelWidth}"
+          <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" MinWidth="{StaticResource FieldLabelWidth}"
                      IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ContentControl Content="{Binding Dropdown}" />
         </DockPanel>
@@ -395,7 +396,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:TraitGroupViewModel">
                 <StackPanel Margin="0,0,0,8" Spacing="2">
-                  <TextBlock Classes="subheader" Text="{Binding Title}" Margin="0,0,0,2" />
+                  <TextBlock Classes="subheader" Text="{Binding Title}" ToolTip.Tip="{Binding Tip}" Margin="0,0,0,2" />
                   <ItemsControl ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>

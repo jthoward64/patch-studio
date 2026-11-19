@@ -25,22 +25,22 @@
     <value>Outfit keywords from coverage</value>
   </data>
   <data name="GroupAndFemale" xml:space="preserve">
-    <value>Advanced Nudity Detection (AND), female</value>
+    <value>Advanced Nudity Detection, female</value>
   </data>
   <data name="GroupAndMale" xml:space="preserve">
-    <value>Advanced Nudity Detection (AND), male</value>
+    <value>Advanced Nudity Detection, male</value>
   </data>
   <data name="GroupBare" xml:space="preserve">
-    <value>Brimming Arousal Reveals Everything (BARE)</value>
+    <value>Brimming Arousal Reveals Everything</value>
   </data>
   <data name="GroupCaekd" xml:space="preserve">
-    <value>Clothing &amp; Armor Exposure Keyword Distribution (CAEKD)</value>
+    <value>Clothing &amp; Armor Exposure Keyword Distribution</value>
   </data>
   <data name="GroupOrf" xml:space="preserve">
-    <value>Outfit Recognition Framework (ORF)</value>
+    <value>Outfit Recognition Framework</value>
   </data>
   <data name="GroupSla" xml:space="preserve">
-    <value>SexLab Aroused (SLA)</value>
+    <value>SexLab Aroused</value>
   </data>
   <data name="NameContains" xml:space="preserve">
     <value>Name contains "{0}"</value>

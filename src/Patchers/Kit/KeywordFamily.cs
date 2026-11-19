@@ -19,6 +19,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="KeywordType">Contains the keywords of this Fallout 4 keyword type, whatever their editor IDs; the prefix only shortens display names.</param>
 /// <param name="SplitAfter">Splits the family's category by the first word after this, such as <c>Body</c> in <c>OCF_BodyCuirass</c> after <c>OCF_</c>.</param>
 /// <param name="Words">Names for those words where they are abbreviated, such as <c>Material</c> for <c>Mat</c>.</param>
+/// <param name="GroupName">The Traits' <see cref="Contract.TraitInfo.GroupName"/>.</param>
 public sealed partial record KeywordFamily(
     string Category,
     string Prefix,
@@ -31,7 +32,8 @@ public sealed partial record KeywordFamily(
     bool OfficialTag = false,
     string? KeywordType = null,
     string? SplitAfter = null,
-    IReadOnlyDictionary<string, string>? Words = null)
+    IReadOnlyDictionary<string, string>? Words = null,
+    string? GroupName = null)
 {
     /// <summary>The word after <see cref="SplitAfter"/> that names a keyword's part of the family, as <see cref="Words"/> names it; null when there is none.</summary>
     public string? WordOf(string editorId) =>

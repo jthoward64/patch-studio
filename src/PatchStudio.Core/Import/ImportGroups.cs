@@ -34,5 +34,8 @@ public static class ImportGroups
     ];
 
     private static ImportGroup Traits(string trait, PatcherSessions patchers) =>
-        new(ImportGroupKind.Traits, patchers.FindTrait(trait)?.Group ?? QualifiedNames.PatcherOf(trait));
+        new(ImportGroupKind.Traits, patchers.FindTrait(trait)?.GroupName ?? PatcherName(QualifiedNames.PatcherOf(trait), patchers));
+
+    private static string PatcherName(string id, PatcherSessions patchers) =>
+        patchers.Sessions.Select(s => s.Patcher).FirstOrDefault(p => p.Id == id)?.Name ?? id;
 }

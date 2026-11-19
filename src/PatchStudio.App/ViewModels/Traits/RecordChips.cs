@@ -45,7 +45,9 @@ internal abstract class RecordChips(string name) : ReactiveObject, ISkippable
 /// <param name="removeNamed">What taking a chip off is called, the chip's label in place of <c>{0}</c>.</param>
 /// <param name="giveNamed">What giving a chip to the rest is called, the chip's label in place of <c>{0}</c>.</param>
 /// <param name="set">Gives the selected records something, or takes it off them.</param>
-internal sealed class RecordChips<TSlot>(string name, string removeNamed, string giveNamed, Func<ChipChange<TSlot>, Task> set) : RecordChips(name)
+/// <param name="tip">Explains a label, for chips and choices; null for no tips.</param>
+internal sealed class RecordChips<TSlot>(string name, string removeNamed, string giveNamed, Func<ChipChange<TSlot>, Task> set, Func<string, string?>? tip = null)
+    : RecordChips(name)
     where TSlot : notnull
 {
     private readonly CompositeFormat _removeNamed = CompositeFormat.Parse(removeNamed);
@@ -82,8 +84,8 @@ internal sealed class RecordChips<TSlot>(string name, string removeNamed, string
     public void Show(bool applies, IEnumerable<(TSlot Slot, string Label, bool Partial)> chips, IEnumerable<(TSlot Slot, string Label)> choices)
     {
         Applies = applies;
-        CollectionSync.To(_chips, Kept(_chips, chips.Select(c => new RecordChip<TSlot>(c.Slot, c.Label, c.Partial, Named(_removeNamed, c.Label), Named(_giveNamed, c.Label)))));
-        CollectionSync.To(_choices, Kept(_choices, choices.Select(c => new ChipOption<TSlot>(c.Slot, c.Label))));
+        CollectionSync.To(_chips, Kept(_chips, chips.Select(c => new RecordChip<TSlot>(c.Slot, c.Label, c.Partial, Named(_removeNamed, c.Label), Named(_giveNamed, c.Label), tip?.Invoke(c.Label)))));
+        CollectionSync.To(_choices, Kept(_choices, choices.Select(c => new ChipOption<TSlot>(c.Slot, c.Label, tip?.Invoke(c.Label)))));
     }
 
     // the items already shown in place of equal new ones, so they keep their controls

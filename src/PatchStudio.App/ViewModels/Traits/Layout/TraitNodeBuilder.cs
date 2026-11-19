@@ -23,6 +23,7 @@ namespace PatchStudio.ViewModels.Traits.Layout;
 /// <param name="traitIcon">A Trait's icon.</param>
 /// <param name="branchIcon">A choice branch's icon, by its path.</param>
 /// <param name="chosen">The branch the user last chose for each choice, by its path; kept across selections.</param>
+/// <param name="tips">Spells out the short group names in node names.</param>
 internal sealed class TraitNodeBuilder(
     PatcherManifest patcher,
     TraitLayoutCache cache,
@@ -32,7 +33,8 @@ internal sealed class TraitNodeBuilder(
     Func<TraitState, TraitRowViewModel> row,
     Func<SessionTrait, IconViewModel?> traitIcon,
     Func<string, PreviewIcon, IconViewModel> branchIcon,
-    IDictionary<string, string> chosen)
+    IDictionary<string, string> chosen,
+    GroupTips tips)
 {
     private List<TraitState> _unlisted = [];
 
@@ -64,14 +66,14 @@ internal sealed class TraitNodeBuilder(
             return null;
         }
         return section.Collapsed
-            ? cache.Node(path, () => new TraitFoldViewModel(section.Name)).Update(children)
-            : cache.Node(path, () => new TraitSectionViewModel(section.Name)).Update(children);
+            ? Node(path, () => new TraitFoldViewModel(section.Name)).Update(children)
+            : Node(path, () => new TraitSectionViewModel(section.Name)).Update(children);
     }
 
     private TraitChecksViewModel? Checks(string? name, IReadOnlyList<string> traits, bool radio, string path)
     {
         var rows = Fitting(traits).Select(row).ToList();
-        return rows.Count > 0 ? cache.Node(path, () => new TraitChecksViewModel(name, radio)).Update(rows) : null;
+        return rows.Count > 0 ? Node(path, () => new TraitChecksViewModel(name, radio)).Update(rows) : null;
     }
 
     private TraitNodeViewModel? Select(TraitSelect select, string path, bool enabled, TraitState? fallback)
@@ -102,7 +104,7 @@ internal sealed class TraitNodeBuilder(
                 }
             });
         }
-        var node = cache.Node(path, () => new TraitSelectViewModel(select.Name));
+        var node = Node(path, () => new TraitSelectViewModel(select.Name));
         node.Dropdown.Update(
             entries, value, e => act(e.Key is { } key ? [Apply(states[key])] : fallback is not null ? [Apply(fallback)] : [.. Remove(options)]), enabled, sidecar);
         return node.Update(refinement, Warning(select.WarnOnReplace, options));
@@ -116,7 +118,7 @@ internal sealed class TraitNodeBuilder(
         {
             return null;
         }
-        return cache.Node(path, () => new TraitListViewModel(list.Name)).Update(
+        return Node(path, () => new TraitListViewModel(list.Name)).Update(
             [.. options.Where(s => !s.PresentOnNone).Select(row)],
             [.. options.Where(s => s.PresentOnNone).Select(Entry)],
             key => act([Apply(states[key])]),
@@ -153,7 +155,7 @@ internal sealed class TraitNodeBuilder(
                 : entries.First(e => e.Key == State(value.FirstSlot)!.Trait.QualifiedName);
             dropdown.Update(entries, shown, e => act(held.Pick(secondList, options.FirstOrDefault(o => State(o.FirstSlot)!.Trait.QualifiedName == e.Key))), enabled);
         }
-        var node = cache.Node(path, () => new TraitPairViewModel(pair.Name));
+        var node = Node(path, () => new TraitPairViewModel(pair.Name));
         Fill(node.First, first, false);
         Fill(node.Second, second, true);
         return node.Update(pair.FirstName, pair.SecondName, held.Swapped, enabled && held.CanSwap ? () => act(held.Swap()) : null);
@@ -188,7 +190,7 @@ internal sealed class TraitNodeBuilder(
         TraitNodeViewModel? Content(string name) =>
             shown.FirstOrDefault(s => s.Branch.Name == name) is ({ } branch, var preset)
                 ? Build(branch.Content, $"{path}/{name}", enabled, preset ?? fallback)
-                    ?? (preset is null ? null : cache.Node($"{path}/{name}#", () => new TraitSectionViewModel(null)))
+                    ?? (preset is null ? null : Node($"{path}/{name}#", () => new TraitSectionViewModel(null)))
                 : null;
         // none takes off what the project put under the choice, back to the enclosing default
         void Choose(string? name)
@@ -224,7 +226,7 @@ internal sealed class TraitNodeBuilder(
             });
         }
         var last = chosen.TryGetValue(path, out var remembered) && shown.Any(s => s.Branch.Name == remembered) ? remembered : null;
-        return cache.Node(path, () => new TraitChoiceViewModel(choice.Name)).Update(options, holding ?? last, Content, Choose, sidecar);
+        return Node(path, () => new TraitChoiceViewModel(choice.Name)).Update(options, holding ?? last, Content, Choose, sidecar);
     }
 
     private IReadOnlySet<string> Traits(TraitNode node) =>
@@ -250,4 +252,12 @@ internal sealed class TraitNodeBuilder(
 
     private static IEnumerable<ProjectAction> Remove(IEnumerable<TraitState?> options) =>
         options.OfType<TraitState>().Where(s => s.Applied > 0).Select(s => new RemoveTrait(s.Trait.QualifiedName, s.Records));
+
+    private T Node<T>(string path, Func<T> make)
+        where T : TraitNodeViewModel => cache.Node(path, () =>
+        {
+            var node = make();
+            node.Tip = tips.Of(node.Name);
+            return node;
+        });
 }

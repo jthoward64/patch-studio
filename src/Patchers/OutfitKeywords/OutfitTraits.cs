@@ -32,7 +32,7 @@ internal static class OutfitTraits
                     var missing = k.Form is null && !modlist.IsActive(k.Plugin) ? k.Plugin.FileName.String : null;
                     return new KeywordTrait(
                         new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), GroupNames.Of(k.Group.Name), group,
-                            Group: GroupNames.ShortOf(k.Group.Name), Missing: missing),
+                            Group: GroupNames.ShortOf(k.Group.Name), Missing: missing, GroupName: GroupNames.Of(k.Group.Name)),
                         o.Offered!,
                         ItemTypes.Armor,
                         others);

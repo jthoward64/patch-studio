@@ -10,4 +10,7 @@ namespace PatchStudio.ViewModels.Traits.Layout;
 internal abstract class TraitNodeViewModel(string? name) : ReactiveObject
 {
     public string? Name => name;
+
+    /// <summary>Spells out the short group names in <see cref="Name"/>; null when it has none.</summary>
+    public string? Tip { get; set; }
 }

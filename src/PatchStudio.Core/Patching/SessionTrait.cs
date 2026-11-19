@@ -12,6 +12,9 @@ public sealed record SessionTrait(string QualifiedName, PatcherManifest Patcher,
 {
     /// <summary>The Trait's group, or its patcher's name when it names none.</summary>
     public string Group => Trait.Info.Group ?? Patcher.Name;
+
+    /// <summary>The full name of <see cref="Group"/>.</summary>
+    public string GroupName => Trait.Info.GroupName ?? Group;
 }
 
 /// <param name="QualifiedName">The Recipe's name, qualified by its patcher.</param>

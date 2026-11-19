@@ -18,7 +18,8 @@ internal sealed class RulePicks<T> : ReactiveObject
     /// <param name="name">What the list is called.</param>
     /// <param name="choices">What can be picked, in order, with what it is listed as.</param>
     /// <param name="chosen">What the rule holds already.</param>
-    public RulePicks(string name, IEnumerable<(T Item, string Label)> choices, IEnumerable<T> chosen)
+    /// <param name="tip">Explains a label; null for no tips.</param>
+    public RulePicks(string name, IEnumerable<(T Item, string Label)> choices, IEnumerable<T> chosen, Func<string, string?>? tip = null)
     {
         _choices = [.. choices];
         foreach (var (item, label) in _choices)
@@ -26,7 +27,7 @@ internal sealed class RulePicks<T> : ReactiveObject
             _labels.TryAdd(item, label);
         }
         Chosen = [.. chosen];
-        Chips = new RecordChips<T>(name, Strings.RuleEditorTakeOut, Strings.RuleEditorTakeOut, Change);
+        Chips = new RecordChips<T>(name, Strings.RuleEditorTakeOut, Strings.RuleEditorTakeOut, Change, tip);
         Show();
     }
 

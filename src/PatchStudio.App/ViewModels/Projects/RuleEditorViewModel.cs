@@ -40,7 +40,7 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
         Ranges = [.. choices.Fields.Select(f => new RuleRangeViewModel(f, form?.Ranges.FirstOrDefault(r => r.Field == f)))];
         Add = new(Strings.RuleEditorAdd, choices.Keywords, form?.Add ?? []);
         Remove = new(Strings.RuleEditorRemove, choices.Used, form?.Remove ?? []);
-        Traits = new(Strings.RuleEditorTraits, choices.Traits, form?.Traits ?? []);
+        Traits = new(Strings.RuleEditorTraits, choices.Traits, form?.Traits ?? [], choices.TraitTips.Of);
         var built = Observable.Merge(
             [
                 // Chosen is the only property picks raise

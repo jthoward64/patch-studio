@@ -37,6 +37,10 @@ internal static class TraitTree
     public static TraitPairViewModel? FirstPair(TraitsViewModel traits) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitPairViewModel>().FirstOrDefault();
 
+    /// <returns>The nodes whose name contains that text, anywhere in the panel's layouts.</returns>
+    public static IEnumerable<TraitNodeViewModel> Named(TraitsViewModel traits, string text) =>
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).Where(n => n.Name?.Contains(text, StringComparison.Ordinal) == true);
+
     private static IEnumerable<TraitNodeViewModel> Nodes(TraitNodeViewModel? node) => node switch
     {
         null => [],

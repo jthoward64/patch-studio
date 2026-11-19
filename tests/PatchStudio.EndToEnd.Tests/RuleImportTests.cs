@@ -100,7 +100,7 @@ public sealed class RuleImportTests
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
         var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
         var promoted = session.Promote([.. session.RuleFiles()]);
-        var traits = new ImportGroup(ImportGroupKind.Traits, session.Patchers.FindTrait("vanilla:VendorItemArmor")!.Group);
+        var traits = new ImportGroup(ImportGroupKind.Traits, session.Patchers.FindTrait("vanilla:VendorItemArmor")!.GroupName);
         var keywords = new ImportGroup(ImportGroupKind.Keywords);
 
         ImportGroups.In(promoted, session.Patchers).ShouldBe([(traits, 1), (keywords, 1)]);
@@ -112,6 +112,22 @@ public sealed class RuleImportTests
         session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).Select(e => e.Edit.Change)
             .ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
         RuleImport.Actions(promoted).OfType<IgnoreRuleFiles>().ShouldHaveSingleItem().Files.ShouldBe([Armor]);
+    }
+
+    [Fact]
+    public void ATraitGroupNamedByAcronymIsOfferedByItsFullName()
+    {
+        using var game = new SkyrimMo2("ArmorLight");
+        var light = game.Keyword("ArmorLight");
+        game.Mod("Armory").Armors.AddNew("Leather").Keywords = [new FormLink<IKeywordGetter>(light)];
+        var enchanted = game.Mod("OCF").Keywords.AddNew("OCF_HasEnchantmentT");
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=OCF.esp|{enchanted.FormKey.ID:X}\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+
+        ImportGroups.In(session.Promote([.. session.RuleFiles()]), session.Patchers)
+            .ShouldBe([(new ImportGroup(ImportGroupKind.Traits, "Object Categorization Framework"), 1)]);
     }
 
     [Fact]

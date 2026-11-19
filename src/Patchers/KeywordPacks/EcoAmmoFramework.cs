@@ -15,6 +15,8 @@ internal sealed class EcoAmmoFramework(IModlistContext modlist)
 {
     public static readonly ModKey Eco = ModKey.FromFileName("Dank_ECO.esp");
 
+    public const string Name = "Equipment and Crafting Overhaul";
+
     private static readonly string[] GlobalTypes = ["GlobalFloat", "GlobalShort", "GlobalInt"];
 
     private readonly Lazy<ILookup<FormKey, RecordCondition>> _conditions = new(() =>

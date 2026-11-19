@@ -2283,4 +2283,7 @@
   <data name="ProblemRuleChangesNothing" xml:space="preserve">
     <value>此規則不會變更任何內容</value>
   </data>
+  <data name="GroupStandsFor" xml:space="preserve">
+    <value>{0} 是 {1} 的縮寫</value>
+  </data>
 </root>

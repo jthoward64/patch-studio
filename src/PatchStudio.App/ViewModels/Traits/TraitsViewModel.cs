@@ -130,13 +130,14 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         _rows = [.. selection.Traits.Select(Row)];
         var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
         var layouts = new List<TraitLayoutViewModel>();
+        var tips = new GroupTips(selection.Traits.Select(s => s.Trait));
         foreach (var (patcher, layout) in selection.Layouts.ByPatcher(l => l.Patcher))
         {
             if (!_layouts.TryGetValue(patcher.Id, out var cache))
             {
                 _layouts[patcher.Id] = cache = new TraitLayoutCache(patcher.Name);
             }
-            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _act, Row, TraitIcon, BranchIcon, _chosen).Build(layout);
+            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _act, Row, TraitIcon, BranchIcon, _chosen, tips).Build(layout);
             if (cache.Layout.Root is not null)
             {
                 layouts.Add(cache.Layout);
@@ -197,6 +198,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     {
         var search = Search.Trim();
         Searching = search.Length > 0;
+        var tips = new GroupTips(_rows.Select(r => r.State.Trait));
         var groups = _rows.Where(r => Searching && r.Matches(search))
             .ByPatcher(r => r.State.Trait.Patcher)
             .GroupBy(r => Title(r.State.Trait))
@@ -204,7 +206,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             {
                 if (!_knownGroups.TryGetValue(g.Key, out var group))
                 {
-                    _knownGroups[g.Key] = group = new TraitGroupViewModel(g.Key);
+                    _knownGroups[g.Key] = group = new TraitGroupViewModel(g.Key, tips.Of(g.Key));
                 }
                 CollectionSync.To(group.Rows, [.. g]);
                 return group;

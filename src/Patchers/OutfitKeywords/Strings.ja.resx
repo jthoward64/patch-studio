@@ -25,10 +25,10 @@
     <value>カバー範囲によるOutfit keyword</value>
   </data>
   <data name="GroupAndFemale" xml:space="preserve">
-    <value>Advanced Nudity Detection (AND)、女性</value>
+    <value>Advanced Nudity Detection、女性</value>
   </data>
   <data name="GroupAndMale" xml:space="preserve">
-    <value>Advanced Nudity Detection (AND)、男性</value>
+    <value>Advanced Nudity Detection、男性</value>
   </data>
   <data name="NameContains" xml:space="preserve">
     <value>名前に「{0}」を含む</value>

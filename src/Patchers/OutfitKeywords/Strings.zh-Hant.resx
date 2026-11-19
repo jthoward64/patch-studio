@@ -25,10 +25,10 @@
     <value>依遮蓋範圍產生的 outfit keyword</value>
   </data>
   <data name="GroupAndFemale" xml:space="preserve">
-    <value>Advanced Nudity Detection (AND)，女性</value>
+    <value>Advanced Nudity Detection，女性</value>
   </data>
   <data name="GroupAndMale" xml:space="preserve">
-    <value>Advanced Nudity Detection (AND)，男性</value>
+    <value>Advanced Nudity Detection，男性</value>
   </data>
   <data name="NameContains" xml:space="preserve">
     <value>名稱包含「{0}」</value>

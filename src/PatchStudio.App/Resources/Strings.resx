@@ -789,6 +789,9 @@
   <data name="RuleEditorTraitChoice" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>
+  <data name="GroupStandsFor" xml:space="preserve">
+    <value>{0} stands for {1}</value>
+  </data>
   <data name="RuleEditorTakeOut" xml:space="preserve">
     <value>Take {0} out of the rule</value>
   </data>

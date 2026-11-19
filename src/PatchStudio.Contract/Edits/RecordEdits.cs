@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Diagnostics;
 using Mutagen.Bethesda.Plugins;
 
 namespace PatchStudio.Contract.Edits;
@@ -80,63 +79,53 @@ internal sealed class RecordEdits(IRecordContext record)
         return refs;
     }
 
-    public RecordPart Apply(Change change)
+    public RecordPart Apply(Change change) => change switch
     {
-        switch (change)
-        {
-            case AddKeyword add:
-                return Keywords.Add(add.Keyword) ? RecordPart.Keywords : RecordPart.None;
-            case RemoveKeyword remove:
-                return Keywords.Remove(remove.Keyword) ? RecordPart.Keywords : RecordPart.None;
-            case SetName set:
-                BaseName = set.Name;
-                return RecordPart.Name;
-            case AddNameTag { Position: NameTagPosition.Prefix } tag:
-                _prefixes.Add(tag.Text);
-                return RecordPart.Name;
-            case AddNameTag tag:
-                _suffixes.Add(tag.Text);
-                return RecordPart.Name;
-            case SetField set:
-                Fields[set.Field] = set.Value;
-                return RecordPart.Field;
-            case AddToField add when Field(add.Field) is { } value:
-                Fields[add.Field] = value + add.Amount;
-                return RecordPart.Field;
-            case MultiplyField multiply when Field(multiply.Field) is { } value:
-                Fields[multiply.Field] = value * multiply.Factor;
-                return RecordPart.Field;
-            case AddToField or MultiplyField:
-                return RecordPart.None;
-            case SetLink set:
-                Links[set.Link] = set.Value;
-                return RecordPart.Link;
-            case SetRecordFlag set:
-                Flags[set.Flag] = set.On;
-                return RecordPart.Flag;
-            case AddBipedSlot add:
-                return BipedSlots?.Add(add.Slot) == true ? RecordPart.BipedSlots : RecordPart.None;
-            case RemoveBipedSlot remove:
-                return BipedSlots?.Remove(remove.Slot) == true ? RecordPart.BipedSlots : RecordPart.None;
-            case AddAttachParentSlot add:
-                return AttachParentSlots?.Add(add.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None;
-            case RemoveAttachParentSlot remove:
-                return AttachParentSlots?.Remove(remove.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None;
-            case AddObjectModProperty add when ObjectModProperties is { } properties:
-                properties.Add(add.Property);
-                return RecordPart.ObjectModProperties;
-            case RemoveObjectModProperty remove:
-                return ObjectModProperties?.Remove(remove.Property) == true ? RecordPart.ObjectModProperties : RecordPart.None;
-            case AddObjectModProperty:
-                return RecordPart.None;
-            case AddEntry add:
-                return Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None;
-            case RemoveEntry remove:
-                return Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None;
-            case DistributeItem or AddToFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion:
-                return RecordPart.None;
-            default:
-                throw new UnreachableException();
-        }
+        AddKeyword add => Keywords.Add(add.Keyword) ? RecordPart.Keywords : RecordPart.None,
+        RemoveKeyword remove => Keywords.Remove(remove.Keyword) ? RecordPart.Keywords : RecordPart.None,
+        SetName set => Rename(set.Name),
+        AddNameTag { Position: NameTagPosition.Prefix } tag => Tag(_prefixes, tag.Text),
+        AddNameTag tag => Tag(_suffixes, tag.Text),
+        SetField set => Put(Fields, set.Field, set.Value, RecordPart.Field),
+        AddToField add when Field(add.Field) is { } value => Put(Fields, add.Field, value + add.Amount, RecordPart.Field),
+        MultiplyField multiply when Field(multiply.Field) is { } value => Put(Fields, multiply.Field, value * multiply.Factor, RecordPart.Field),
+        AddToField or MultiplyField => RecordPart.None,
+        SetLink set => Put(Links, set.Link, set.Value, RecordPart.Link),
+        SetRecordFlag set => Put(Flags, set.Flag, set.On, RecordPart.Flag),
+        AddBipedSlot add => BipedSlots?.Add(add.Slot) == true ? RecordPart.BipedSlots : RecordPart.None,
+        RemoveBipedSlot remove => BipedSlots?.Remove(remove.Slot) == true ? RecordPart.BipedSlots : RecordPart.None,
+        AddAttachParentSlot add => AttachParentSlots?.Add(add.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None,
+        RemoveAttachParentSlot remove => AttachParentSlots?.Remove(remove.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None,
+        AddObjectModProperty add when ObjectModProperties is { } properties => Append(properties, add.Property),
+        AddObjectModProperty => RecordPart.None,
+        RemoveObjectModProperty remove => ObjectModProperties?.Remove(remove.Property) == true ? RecordPart.ObjectModProperties : RecordPart.None,
+        AddEntry add => Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None,
+        RemoveEntry remove => Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None,
+        DistributeItem or AddToFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => RecordPart.None,
+    };
+
+    private RecordPart Rename(string? name)
+    {
+        BaseName = name;
+        return RecordPart.Name;
+    }
+
+    private static RecordPart Tag(List<string> tags, string text)
+    {
+        tags.Add(text);
+        return RecordPart.Name;
+    }
+
+    private static RecordPart Put<TKey, TValue>(Dictionary<TKey, TValue> values, TKey key, TValue value, RecordPart part)
+        where TKey : notnull
+    {
+        values[key] = value;
+        return part;
+    }
+
+    private static RecordPart Append(List<ObjectModProperty> properties, ObjectModProperty property)
+    {
+        properties.Add(property);
+        return RecordPart.ObjectModProperties;
     }
 }

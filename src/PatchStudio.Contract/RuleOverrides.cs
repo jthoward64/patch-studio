@@ -19,7 +19,7 @@ public static class RuleOverrides
         IReadOnlyList<T> rules, Func<T, RuleSource?> source, Func<T, bool> decided, Func<T, IReadOnlyList<MatchedChange>> changes,
         Func<T, IReadOnlyList<MatchedChange>, T> with)
     {
-        Dictionary<(string, object?), int> last = [];
+        Dictionary<ChangePart, int> last = [];
         for (var i = 0; i < rules.Count; i++)
         {
             if (!decided(rules[i]))

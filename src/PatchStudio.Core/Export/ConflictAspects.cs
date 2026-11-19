@@ -13,15 +13,15 @@ public abstract record ConflictAspect
     // a property is one aspect whatever its value, so a framework changing the value shows against the project's
     internal static ConflictAspect? Of(Edit edit) => ChangeParts.Of(edit.Change) switch
     {
-        ("keyword", KeywordRef keyword) => new KeywordAspect(keyword),
-        ("name", _) => new NameAspect(),
-        ("field", RecordField field) => new FieldAspect(field),
-        ("link", RecordLink link) => new LinkAspect(link),
-        ("flag", RecordFlagKind flag) => new FlagAspect(flag),
-        ("attach", FormKey slot) => new AttachParentSlotAspect(slot),
-        ("property", ObjectModProperty property) => new ObjectModPropertyAspect(property.Name),
-        ("entry", (RecordList list, FormKey form)) => new EntryAspect(list, form),
-        ("slot", int slot) => new SlotAspect(slot),
+        { Kind: ChangePartKind.Keyword, Key: KeywordRef keyword } => new KeywordAspect(keyword),
+        { Kind: ChangePartKind.Name } => new NameAspect(),
+        { Kind: ChangePartKind.Field, Key: RecordField field } => new FieldAspect(field),
+        { Kind: ChangePartKind.Link, Key: RecordLink link } => new LinkAspect(link),
+        { Kind: ChangePartKind.Flag, Key: RecordFlagKind flag } => new FlagAspect(flag),
+        { Kind: ChangePartKind.AttachParentSlot, Key: FormKey slot } => new AttachParentSlotAspect(slot),
+        { Kind: ChangePartKind.ObjectModProperty, Key: ObjectModProperty property } => new ObjectModPropertyAspect(property.Name),
+        { Kind: ChangePartKind.Entry, Key: (RecordList list, FormKey form) } => new EntryAspect(list, form),
+        { Kind: ChangePartKind.BipedSlot, Key: int slot } => new SlotAspect(slot),
         _ => null,
     };
 

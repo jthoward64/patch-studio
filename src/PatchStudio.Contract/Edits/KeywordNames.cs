@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Diagnostics;
-
 namespace PatchStudio.Contract.Edits;
 
 /// <summary>Names of keywords as the load order knows them.</summary>
@@ -13,6 +11,5 @@ public static class KeywordNames
     {
         KeywordForm form => modlist.KeywordEditorId(form.FormKey),
         RuntimeKeyword runtime => runtime.EditorId,
-        _ => throw new UnreachableException(),
     };
 }

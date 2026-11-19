@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.Kit;
 public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
 {
     // the last change to touch a part decides it, whether it adds or removes
-    private readonly Dictionary<(string Kind, object? Key), RuleSource> _decided = [with(capacity: 16)];
+    private readonly Dictionary<ChangePart, RuleSource> _decided = [with(capacity: 16)];
 
     // the rank the last addition gave each list entry
     private readonly Dictionary<(RecordList List, FormKey Form), short> _ranks = [];

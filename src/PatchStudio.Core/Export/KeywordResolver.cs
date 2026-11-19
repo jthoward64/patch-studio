@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Diagnostics;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -19,7 +18,6 @@ internal sealed class KeywordResolver(IModlistContext modlist, Func<string, Form
     {
         KeywordForm form => form.FormKey,
         RuntimeKeyword runtime => modlist.FindKeyword(runtime.EditorId) ?? Define(runtime.EditorId),
-        _ => throw new UnreachableException(),
     };
 
     private FormKey Define(string editorId)

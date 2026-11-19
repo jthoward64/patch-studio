@@ -9,7 +9,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Kid;
 
 /// <summary>The keywords KID adds to a record: one pass over its type's keywords in dependency order, the first matching line of each adding it.</summary>
-public sealed class KidRuntimeLayer : IRuntimeLayer
+public sealed class KidRuntimeLayer : RuleRunLayer
 {
     private readonly IModlistContext _modlist;
     private readonly KidRules _rules;
@@ -29,19 +29,15 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
             .Distinct().ToLookup(p => p.Keyword, p => p.Other);
     }
 
-    public RuntimeLayerInfo Info { get; } = new("Keyword Item Distributor (KID)", new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "po3_KeywordItemDistributor.dll"), Strings.LayerDescription);
+    public override RuntimeLayerInfo Info { get; } = new("Keyword Item Distributor (KID)", new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "po3_KeywordItemDistributor.dll"), Strings.LayerDescription);
 
-    public IReadOnlyList<string> Problems => _rules.Problems;
+    public override IReadOnlyList<string> Problems => _rules.Problems;
 
-    public IReadOnlySet<string> ProblemFiles => _rules.ProblemFiles;
+    public override IReadOnlySet<string> ProblemFiles => _rules.ProblemFiles;
 
-    public IReadOnlyList<Rule> Rules => [.. _rules.Lines.Select(l => l.Rule)];
+    public override IReadOnlyList<Rule> Rules => [.. _rules.Lines.Select(l => l.Rule)];
 
-    public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];
-
-    public IEnumerable<RuleMatch> Matches(IRecordContext record) => Run(record)?.Matches ?? [];
-
-    private RuleRun? Run(IRecordContext record)
+    protected override RuleRun? Run(IRecordContext record)
     {
         if (!_byType.TryGetValue(record.RecordType, out var index))
         {

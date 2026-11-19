@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Flm;
 
@@ -15,17 +16,19 @@ namespace PatchStudio.Patchers.Flm;
 public sealed class FlmRuntimeLayer : IRuntimeLayer
 {
     private readonly FlmConfig _config;
-    private readonly IModlistContext _modlist;
     private readonly Lazy<(FlmMembership Membership, IReadOnlyList<Rule> Rules)> _resolved;
-    private readonly Lock _gate = new();
-    private IRuntimeRecords? _records;
-    private (long Version, IReadOnlyDictionary<FormKey, RuntimeEdit[]> Added)? _added;
+    // collections' members may differ whenever any record's Edits change
+    private readonly RuntimeRead<IReadOnlyDictionary<FormKey, RuntimeEdit[]>> _added;
 
     internal FlmRuntimeLayer(FlmConfig config, IModlistContext modlist)
     {
         _config = config;
-        _modlist = modlist;
         _resolved = new(() => Resolve(config, modlist));
+        _added = new(records =>
+        {
+            var (membership, rules) = _resolved.Value;
+            return FlmSimulation.Run(rules, modlist, records is null ? new Dictionary<string, IReadOnlyList<FormKey>>() : membership.Members(records));
+        });
         Info = new(
             "FormList Manipulator (FLM)", new HashSet<Type> { typeof(AddToFormList) },
             new RuntimeStage(ExtenderMessage.SkseDataLoaded, "FormListManipulator.dll", "po3_KeywordItemDistributor.dll"),
@@ -42,10 +45,10 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
     /// <summary>The installed configs as rules, in the order FLM applies them.</summary>
     public IReadOnlyList<Rule> Rules => _resolved.Value.Rules;
 
-    public void Connect(IRuntimeRecords records) => _records = records;
+    public void Connect(IRuntimeRecords records) => _added.Connect(records);
 
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record) =>
-        record.RecordType == "FormList" && _config.Entries.Count > 0 && Added().TryGetValue(record.FormKey, out var added) ? added : [];
+        record.RecordType == "FormList" && _config.Entries.Count > 0 && _added.Value.TryGetValue(record.FormKey, out var added) ? added : [];
 
     // additions never override one another
     public IEnumerable<RuleMatch> Matches(IRecordContext record) =>
@@ -55,21 +58,5 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
     {
         var collections = FlmCollections.Resolve(config.Collections, modlist);
         return (new FlmMembership(collections), FlmRules.Resolve(config, collections, modlist));
-    }
-
-    // worked out again when any record's Edits change, since collections' members may then differ
-    private IReadOnlyDictionary<FormKey, RuntimeEdit[]> Added()
-    {
-        var version = _records?.Version ?? 0;
-        lock (_gate)
-        {
-            if (_added is not { } cached || cached.Version != version)
-            {
-                var (membership, rules) = _resolved.Value;
-                var members = _records is null ? new Dictionary<string, IReadOnlyList<FormKey>>() : membership.Members(_records);
-                _added = cached = (version, FlmSimulation.Run(rules, _modlist, members));
-            }
-            return cached.Added;
-        }
     }
 }

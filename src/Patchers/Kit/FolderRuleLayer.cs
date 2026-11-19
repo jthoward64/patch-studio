@@ -9,7 +9,7 @@ namespace PatchStudio.Patchers.Kit;
 
 /// <summary>What a framework's installed rules do to a record, folder by folder and line by line as it applies them, where each folder
 /// holds the rules for some record types (RobCo Patcher, SkyPatcher).</summary>
-public sealed class FolderRuleLayer : IRuntimeLayer
+public sealed class FolderRuleLayer : RuleRunLayer
 {
     private readonly IModlistContext _modlist;
     private readonly Dictionary<string, CompiledRule[]> _byType;
@@ -33,20 +33,16 @@ public sealed class FolderRuleLayer : IRuntimeLayer
         Info = info(Rules.SelectMany(r => r.Changes).Any(c => c is AddBipedSlot or RemoveBipedSlot));
     }
 
-    public RuntimeLayerInfo Info { get; }
+    public override RuntimeLayerInfo Info { get; }
 
-    public IReadOnlyList<string> Problems { get; }
+    public override IReadOnlyList<string> Problems { get; }
 
-    public IReadOnlySet<string> ProblemFiles { get; }
+    public override IReadOnlySet<string> ProblemFiles { get; }
 
     // each line applies to every record before the next, so a keyword one line adds counts for the lines after it
-    public IReadOnlyList<Rule> Rules { get; }
+    public override IReadOnlyList<Rule> Rules { get; }
 
-    public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];
-
-    public IEnumerable<RuleMatch> Matches(IRecordContext record) => Run(record)?.Matches ?? [];
-
-    private RuleRun? Run(IRecordContext record)
+    protected override RuleRun? Run(IRecordContext record)
     {
         if (!_byType.TryGetValue(record.RecordType, out var rules))
         {

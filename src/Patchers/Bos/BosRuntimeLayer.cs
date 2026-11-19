@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.Bos;
 /// <summary>The base swaps, transforms and flags Base Object Swapper gives placed references from the _SWAP.ini files installed.</summary>
 /// <remarks>Conditions are decided on where the reference is placed in the editor; chance rolls, picks among several forms, ranges and leveled
 /// targets are decided per reference in game and not simulated.</remarks>
-public sealed class BosRuntimeLayer : IRuntimeLayer
+public sealed class BosRuntimeLayer : RuleRunLayer
 {
     private readonly BosConfig _config;
     private readonly IModlistContext _modlist;
@@ -34,24 +34,20 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
             Strings.LayerDescription);
     }
 
-    public RuntimeLayerInfo Info { get; }
+    public override RuntimeLayerInfo Info { get; }
 
-    public IReadOnlyList<string> Problems => [.. _config.Problems, .. _plan.Value.Problems.Lines];
+    public override IReadOnlyList<string> Problems => [.. _config.Problems, .. _plan.Value.Problems.Lines];
 
-    public IReadOnlySet<string> ProblemFiles => _config.ProblemFiles.Union(_plan.Value.Problems.Files, StringComparer.OrdinalIgnoreCase).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    public override IReadOnlySet<string> ProblemFiles => _config.ProblemFiles.Union(_plan.Value.Problems.Files, StringComparer.OrdinalIgnoreCase).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The installed lines as rules on placed references, each carried as written under its section.</summary>
-    public IReadOnlyList<Rule> Rules =>
+    public override IReadOnlyList<Rule> Rules =>
     [
         .. _config.Lines.Select(l => new Rule(
             new AnyOf([new RecordTypeIs("PlacedObject"), new RecordTypeIs("PlacedNpc")]), [new FrameworkAction(BosConfig.Framework, l.Section, l.Text)], l.Source)),
     ];
 
-    public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];
-
-    public IEnumerable<RuleMatch> Matches(IRecordContext record) => Run(record)?.Matches ?? [];
-
-    private RuleRun? Run(IRecordContext record)
+    protected override RuleRun? Run(IRecordContext record)
     {
         if (record.RecordType is not ("PlacedObject" or "PlacedNpc") || _config.Lines.Count == 0 || record.Link(RecordLink.BaseObject) is not { } original)
         {

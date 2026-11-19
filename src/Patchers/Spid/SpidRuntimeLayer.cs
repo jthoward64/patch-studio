@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.Spid;
 /// <summary>The keywords and items Spell Perk Item Distributor gives NPCs from the _DISTR.ini files installed.</summary>
 /// <remarks>SPID patches an actor's base when the actor loads, so what is decided per actor (chance, actor and location filters, count
 /// ranges, skills, the leveled and dead traits) is not simulated; the other types it distributes are carried as written.</remarks>
-public sealed class SpidRuntimeLayer : IRuntimeLayer
+public sealed class SpidRuntimeLayer : RuleRunLayer
 {
     private static readonly FormKey Player = new(ModKey.FromFileName("Skyrim.esm"), 0x000007);
 
@@ -20,9 +20,8 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
     private readonly IModlistContext _modlist;
     private readonly bool _editorIds;
     private readonly Lazy<SpidPlan> _plan;
-    private readonly Lock _gate = new();
-    private IRuntimeRecords? _records;
-    private (long Version, SpidMatcher Matcher)? _matcher;
+    // races as the frameworks before SPID leave them
+    private readonly RuntimeRead<SpidMatcher> _matcher;
 
     internal SpidRuntimeLayer(SpidConfig config, IModlistContext modlist)
     {
@@ -30,27 +29,24 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
         _modlist = modlist;
         _editorIds = modlist.FileExists(Po3Tweaks.Path);
         _plan = new(() => SpidPlan.Make(config, modlist));
+        _matcher = new(records => new SpidMatcher(modlist, records?.All("Race").ToDictionary(r => r.FormKey) ?? [], _editorIds));
     }
 
-    public RuntimeLayerInfo Info { get; } = new(
+    public override RuntimeLayerInfo Info { get; } = new(
         "Spell Perk Item Distributor (SPID)", new HashSet<Type> { typeof(AddKeyword), typeof(DistributeItem), typeof(AddEntry), typeof(SetLink) },
         new RuntimeStage(ExtenderMessage.SkseActorLoad, "po3_SpellPerkItemDistributor.dll"),
         Strings.LayerDescription, new HashSet<string>(StringComparer.Ordinal) { "Race" });
 
-    public IReadOnlyList<string> Problems => _config.Problems;
+    public override IReadOnlyList<string> Problems => _config.Problems;
 
-    public IReadOnlySet<string> ProblemFiles => _config.ProblemFiles;
+    public override IReadOnlySet<string> ProblemFiles => _config.ProblemFiles;
 
     /// <summary>The installed entries as rules, in the order SPID distributes them.</summary>
-    public IReadOnlyList<Rule> Rules => _plan.Value.Rules;
+    public override IReadOnlyList<Rule> Rules => _plan.Value.Rules;
 
-    public void Connect(IRuntimeRecords records) => _records = records;
+    public override void Connect(IRuntimeRecords records) => _matcher.Connect(records);
 
-    public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];
-
-    public IEnumerable<RuleMatch> Matches(IRecordContext record) => Run(record)?.Matches ?? [];
-
-    private RuleRun? Run(IRecordContext record)
+    protected override RuleRun? Run(IRecordContext record)
     {
         if (record.RecordType != "Npc" || _config.Entries.Count == 0 || record.FormKey == Player || record.Record.IsDeleted)
         {
@@ -58,7 +54,7 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
         }
         var plan = _plan.Value;
         var run = new RuleRun(record, _modlist);
-        var npc = Matcher().For(run.Current);
+        var npc = _matcher.Value.For(run.Current);
         // each keyword is the NPC's at once, so later keyword lines and the item lines see it
         foreach (var node in plan.Keywords)
         {
@@ -125,19 +121,4 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
     private bool Excluded(SpidPlan plan, SpidNpc npc, KeywordRef keyword) =>
         keyword is KeywordForm form && plan.Partners.TryGetValue(form.FormKey, out var partners)
         && partners.Any(m => _modlist.KeywordEditorId(m) is { } id ? npc.HasKeyword(id) : npc.Has(m) == true);
-
-    // races as the frameworks before SPID leave them, read again when any record's Edits change
-    private SpidMatcher Matcher()
-    {
-        var version = _records?.Version ?? 0;
-        lock (_gate)
-        {
-            if (_matcher is not { } cached || cached.Version != version)
-            {
-                var races = _records?.All("Race").ToDictionary(r => r.FormKey) ?? [];
-                _matcher = cached = (version, new SpidMatcher(_modlist, races, _editorIds));
-            }
-            return cached.Matcher;
-        }
-    }
 }

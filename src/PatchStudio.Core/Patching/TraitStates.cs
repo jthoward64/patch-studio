@@ -102,8 +102,8 @@ public static class TraitStates
         ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
         CancellationToken cancel = default)
     {
-        var edits = replay.Edits.ToLookup(e => e.Edit.Target, e => e.Edit);
         // runtime layers evaluate each record on its own, so large selections spread across cores
-        return [.. records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => (IRecordContext)EffectiveContext.Of(r, baseline(r).Select(e => e.Edit).Concat(edits[r.FormKey]), modlist))];
+        return [.. records.AsParallel().AsOrdered().WithCancellation(cancel)
+            .Select(r => (IRecordContext)EffectiveContext.Of(r, baseline(r).Concat(replay.EditsOn[r.FormKey]).Select(e => e.Edit), modlist))];
     }
 }

@@ -190,9 +190,9 @@ public sealed class ProjectSession
         var state = _history.State;
         return RuleOverrides.Mark<RecordRule>(
             [
-                .. state.Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
+                .. state.Replay.EditsOn[record.FormKey].Select(e => e.Origin).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
                     .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))], Own: r)),
-                .. state.Frameworks.Runtime.Matches(record, state.EditsOn),
+                .. state.Frameworks.Runtime.Matches(record, state.Replay.EditsOn),
             ],
             r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });
     }
@@ -249,9 +249,8 @@ public sealed class ProjectSession
     {
         var state = _history.State;
         var layers = state.Frameworks.ListedLayers(kind.Slotted);
-        var edited = state.Replay.Edits.Select(e => e.Edit.Target).ToHashSet();
-        List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || layers > 0 || edited.Contains(r.FormKey))];
-        return wanted.Count == 0 ? [] : TraitStates.Effective(state.Replay, Contexts(kind, wanted), Modlist, r => state.Frameworks.Runtime.Effects(r, layers, state.EditsOn));
+        List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || layers > 0 || state.Replay.EditsOn.Contains(r.FormKey))];
+        return wanted.Count == 0 ? [] : TraitStates.Effective(state.Replay, Contexts(kind, wanted), Modlist, r => state.Frameworks.Runtime.Effects(r, layers, state.Replay.EditsOn));
     }
 
     /// <summary>The record after the plugins: with each runtime framework that changes it in turn, then with the project's Edits.</summary>
@@ -273,7 +272,7 @@ public sealed class ProjectSession
             applied.AddRange(stage.Select(e => e.Edit));
             layers.Add((stage.Key, EditPreview.Of(context, [.. applied], Modlist)));
         }
-        var edits = state.Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit).ToList();
+        var edits = state.Replay.EditsOn[record].Select(e => e.Edit).ToList();
         if (edits.Count > 0)
         {
             layers.Add((editsName, EditPreview.Of(context, [.. applied, .. edits], Modlist)));
@@ -291,7 +290,7 @@ public sealed class ProjectSession
         }
         var state = _history.State;
         // what the game shows, whether or not the panels show the baseline
-        List<Edit> edits = [.. RuntimeEffects(state, context).Select(e => e.Edit), .. state.Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit)];
+        List<Edit> edits = [.. RuntimeEffects(state, context).Select(e => e.Edit), .. state.Replay.EditsOn[record].Select(e => e.Edit)];
         var shown = new List<ShownPreview>();
         foreach (var preview in state.Frameworks.Patchers.Previews)
         {
@@ -328,7 +327,7 @@ public sealed class ProjectSession
     public ExportResult Export(ExportFormat format, string outputDirectory, string name) => _export.Export(format, outputDirectory, name);
 
     private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
-        state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.EditsOn);
+        state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);
 
     private ReferencePlacement? Placement(FormKey reference) =>
         Records.ReferencesAsync().Result is var index && index.Find(reference) is { } found ? new ReferencePlacement(found.Cell, index.WorldspaceOf(found.Cell)) : null;

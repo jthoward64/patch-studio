@@ -42,7 +42,7 @@ internal sealed class SessionFrameworks
     /// <param name="edits">The project's Edits by record.</param>
     public static SessionFrameworks Open(
         IEnumerable<IPatcher> patchers, ModlistContext modlist, bool pluginsOnly, IReadOnlySet<string>? quiet, IProgress<RuntimeWork?>? working,
-        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, Edit>> edits)
+        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, AppliedEdit>> edits)
     {
         var sources = new Sources([.. patchers], modlist, quiet, working, recordsOf, edits);
         var sessions = PatcherSessions.Open(sources.Patchers, modlist, quiet);
@@ -140,5 +140,5 @@ internal sealed class SessionFrameworks
 
     private sealed record Sources(
         IReadOnlyList<IPatcher> Patchers, ModlistContext Modlist, IReadOnlySet<string>? Quiet, IProgress<RuntimeWork?>? Working,
-        Func<string, IReadOnlyList<IRecordContext>> RecordsOf, Func<ILookup<FormKey, Edit>> Edits);
+        Func<string, IReadOnlyList<IRecordContext>> RecordsOf, Func<ILookup<FormKey, AppliedEdit>> Edits);
 }

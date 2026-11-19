@@ -42,8 +42,11 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
         {
             return resolver.Catalog(kind);
         }
-        var names = replay().Edits.Where(e => e.Edit.Change is SetName).ToLookup(e => e.Edit.Target, e => ((SetName)e.Edit.Change).Name);
-        return resolver.Catalog(kind).With([.. created.Select(r => new RecordSummary(r.Record.FormKey, r.Record.EditorID, names[r.Record.FormKey].LastOrDefault(), [r.Plugin]))]);
+        var edits = replay().EditsOn;
+        return resolver.Catalog(kind).With([
+            .. created.Select(r => new RecordSummary(
+                r.Record.FormKey, r.Record.EditorID, edits[r.Record.FormKey].Select(e => e.Edit.Change).OfType<SetName>().LastOrDefault()?.Name, [r.Plugin])),
+        ]);
     }
 
     /// <summary>Contexts for records of one type.</summary>

@@ -43,7 +43,7 @@ public static class RuntimeConflicts
         {
             var installed = new ExportOverlay(modlist, folder, export(folder).Files);
             // the game has the export's plugin Edits on every record before any framework patches
-            var plugin = planned.Where(p => p.Plugin).ToLookup(p => p.Edit.Target, p => p.Edit);
+            var plugin = plan.Assignments.Where(a => PluginWriters.Contains(a.Writer.Info.Id)).SelectMany(a => a.Edits).ToLookup(e => e.Edit.Target);
             var chain = new RuntimeChain([.. PatcherSessions.Open(patchers, installed).WithLayersRead().RuntimeLayers], installed, modOf, recordsOf, () => plugin);
             var conflicts = new List<RuntimeConflict>();
             foreach (var edits in planned.GroupBy(p => p.Edit.Target))
@@ -53,7 +53,7 @@ public static class RuntimeConflicts
                     continue;
                 }
                 var runtime = chain.Effects(record, chain.Layers.Count, plugin);
-                var game = EffectiveContext.Of(record, [.. plugin[edits.Key], .. runtime.Select(e => e.Edit)], modlist);
+                var game = EffectiveContext.Of(record, [.. plugin[edits.Key].Select(e => e.Edit), .. runtime.Select(e => e.Edit)], modlist);
                 var intended = EffectiveContext.Of(record, edits.Select(e => e.Edit), modlist);
                 foreach (var change in edits.Select(e => ConflictAspect.Of(e.Edit)).OfType<ConflictAspect>().Distinct())
                 {

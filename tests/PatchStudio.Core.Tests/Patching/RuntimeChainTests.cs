@@ -19,7 +19,7 @@ public sealed class RuntimeChainTests
     private readonly TestModlist _modlist;
     private readonly Armor _cuirass;
     private readonly Weapon _sword;
-    private ILookup<FormKey, Edit> _edits = Array.Empty<Edit>().ToLookup(e => e.Target);
+    private ILookup<FormKey, AppliedEdit> _edits = Array.Empty<AppliedEdit>().ToLookup(e => e.Edit.Target);
 
     public RuntimeChainTests()
     {
@@ -40,7 +40,7 @@ public sealed class RuntimeChainTests
             return [new Edit(r.FormKey, new SetName(r.Name + tag))];
         }, typeof(SetName));
         var chain = Chain(Names("+a"), Names("+b"));
-        _edits = new[] { new Edit(_cuirass.FormKey, new SetName("Plate")) }.ToLookup(e => e.Target);
+        _edits = new[] { AppliedEdit.Manual(new Edit(_cuirass.FormKey, new SetName("Plate"))) }.ToLookup(e => e.Edit.Target);
         var record = _modlist.Context(_cuirass);
 
         chain.Effects(record, 0, _edits).ShouldBeEmpty();
@@ -93,7 +93,7 @@ public sealed class RuntimeChainTests
         (plain, reading).ShouldBe((2, 1));
         var version = records!.Version;
 
-        _edits = new[] { new Edit(_sword.FormKey, new SetName("Blade")) }.ToLookup(e => e.Target);
+        _edits = new[] { AppliedEdit.Manual(new Edit(_sword.FormKey, new SetName("Blade"))) }.ToLookup(e => e.Edit.Target);
 
         records.Version.ShouldBeGreaterThan(version);
         chain.Effects(cuirass, 2, _edits).Select(e => e.Edit.Change).Last().ShouldBe(new SetName("Blade!"));

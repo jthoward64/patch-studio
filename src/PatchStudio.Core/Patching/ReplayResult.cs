@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Runtime.CompilerServices;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Projects;
 
@@ -18,8 +19,14 @@ public sealed record ReplayResult(
     IReadOnlyDictionary<FormKey, IReadOnlySet<string>> Dismissed,
     IReadOnlyDictionary<FormKey, FlagKind> Flags)
 {
+    // derived from the Edits list itself, so a copy with other Edits never keeps a stale lookup and equality is the record's own
+    private static readonly ConditionalWeakTable<IReadOnlyList<AppliedEdit>, ILookup<FormKey, AppliedEdit>> Lookups = [];
+
     /// <summary>The records each of the project's rules that tests more than which record it is matched; one naming records is left out.</summary>
     public IReadOnlyDictionary<Contract.Rules.Rule, IReadOnlyList<FormKey>> Matched { get; init; } = new Dictionary<Contract.Rules.Rule, IReadOnlyList<FormKey>>();
+
+    /// <summary><see cref="Edits"/> by record, built once.</summary>
+    public ILookup<FormKey, AppliedEdit> EditsOn => Lookups.GetValue(Edits, edits => edits.ToLookup(e => e.Edit.Target));
 
     /// <summary>The Traits dismissed for a record.</summary>
     public IReadOnlySet<string> DismissedFor(FormKey record) => Dismissed.GetValueOrDefault(record) ?? new HashSet<string>();

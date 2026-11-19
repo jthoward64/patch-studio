@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Logging;
 using PatchStudio.Core.Projects;
 
@@ -22,11 +21,11 @@ internal sealed class SessionHistory
     /// <param name="modlist">The modlist.</param>
     /// <param name="frameworks">Opens the frameworks, before the actions take any rule files in, on the project's Edits by record.</param>
     public SessionHistory(
-        IEnumerable<ProjectAction> actions, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, Edit>>, SessionFrameworks> frameworks)
+        IEnumerable<ProjectAction> actions, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks)
     {
         (_history, _records, _modlist) = (new ActionHistory(actions), records, modlist);
         ReplayResult none = new([], new Dictionary<FormKey, IReadOnlyDictionary<string, string?>>(), [], new Dictionary<FormKey, IReadOnlySet<string>>(), new Dictionary<FormKey, FlagKind>());
-        State = new SessionState(none, Array.Empty<Edit>().ToLookup(e => e.Target), 0, frameworks(() => State.EditsOn));
+        State = new SessionState(none, 0, frameworks(() => State.Replay.EditsOn));
     }
 
     /// <summary>The replay and frameworks now; take it once and read only it.</summary>
@@ -106,7 +105,7 @@ internal sealed class SessionHistory
         _records.Resolve(replay.Edits.Select(e => e.Edit.Target));
         var result = createProblems.Count == 0 ? replay : replay with { Problems = [.. replay.Problems, .. createProblems] };
         Log.For("Replay").Replayed(_history.Actions.Count, result.Edits.Count, result.Problems.Count, started);
-        return new SessionState(result, result.Edits.ToLookup(e => e.Edit.Target, e => e.Edit), before.EditVersion + 1, frameworks);
+        return new SessionState(result, before.EditVersion + 1, frameworks);
     }
 
     // replays actions not yet recorded, for some records only

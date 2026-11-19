@@ -20,4 +20,9 @@ public sealed class HitAlphaTests
 
     [Fact]
     public void ABlendedSurfaceWhoseTextureIsSolidIsOpaque() => new HitAlpha(true, false, 0, 255).Opaque.ShouldBeTrue();
+
+    [Theory]
+    [InlineData(230, true)]
+    [InlineData(200, false)]
+    public void BlendedClothATenthSeeThroughStillHidesWhatIsBehind(byte alpha, bool opaque) => new HitAlpha(true, false, 0, alpha).Opaque.ShouldBe(opaque);
 }

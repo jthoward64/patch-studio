@@ -58,4 +58,31 @@ internal static partial class CoreLog
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Reading plugins only: {PluginsOnly}")]
     public static partial void ReadingPluginsOnly(this ILogger logger, bool pluginsOnly);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Read {Path}")]
+    public static partial void FileRead(this ILogger logger, string path);
+
+    [LoggerMessage(Level = LogLevel.Trace, Message = "Looked for {Path}, which is not there")]
+    public static partial void FileMissing(this ILogger logger, string path);
+
+    [LoggerMessage(Level = LogLevel.Trace, Message = "Checked for {Path}: {Exists}")]
+    public static partial void FileChecked(this ILogger logger, string path, bool exists);
+
+    [LoggerMessage(Level = LogLevel.Trace, Message = "Listed the files under {Folder}")]
+    public static partial void FilesListed(this ILogger logger, string folder);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "{Patcher} opened in {Elapsed} ms offering {Traits} Traits, {Recipes} Recipes, {Writers} writers, {Previews} previews and {Importers} importers")]
+    public static partial void PatcherOpened(this ILogger logger, string patcher, Since elapsed, int traits, int recipes, int writers, int previews, int importers);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{Patcher} does not apply: {Reason}")]
+    public static partial void PatcherClosed(this ILogger logger, string patcher, string reason);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Patcher} failed to open: {Problem}")]
+    public static partial void PatcherFailed(this ILogger logger, string patcher, Contract.Problem problem);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "{Patcher} read {Layers} runtime layers in {Elapsed} ms")]
+    public static partial void LayersOpened(this ILogger logger, string patcher, int layers, Since elapsed);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Patcher} failed reading its runtime layers: {Problem}")]
+    public static partial void LayersFailed(this ILogger logger, string patcher, Contract.Problem problem);
 }

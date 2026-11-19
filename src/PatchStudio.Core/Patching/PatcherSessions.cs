@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Core.Logging;
 
@@ -80,51 +81,82 @@ public sealed class PatcherSessions
         var closed = new List<(PatcherManifest, string)>();
         List<IPatcher> all = [.. patchers];
         // a partition each, so one slow patcher holds up no other
-        foreach (var (patcher, opening, error) in all.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Clamp(all.Count, 1, 512)).Select(Opened))
+        var log = Log.For("Patchers");
+        foreach (var (patcher, opening, error, started) in all.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Clamp(all.Count, 1, 512)).Select(Opened))
         {
+            var id = patcher.Manifest.Id;
             if (error is not null || opening is null)
             {
-                failures.Add(new SessionFailure(patcher.Manifest, error ?? new NoSession()));
+                var problem = error ?? new NoSession();
+                log.PatcherFailed(id, problem);
+                failures.Add(new SessionFailure(patcher.Manifest, problem));
             }
             else if (opening.Session is { } opened)
             {
-                if (Untrusted.Run(() => Offered(opened)).TryGet(out _, out var broken))
+                if (Untrusted.Run(() => Offered(opened, id, started, log)).TryGet(out _, out var broken))
                 {
                     sessions.Add((patcher.Manifest, opened));
                 }
                 else
                 {
+                    log.PatcherFailed(id, broken);
                     failures.Add(new SessionFailure(patcher.Manifest, broken));
                 }
             }
             else
             {
+                log.PatcherClosed(id, opening.Reason!);
                 closed.Add((patcher.Manifest, opening.Reason!));
             }
         }
         return new PatcherSessions(sessions, failures, closed, quiet ?? new HashSet<string>());
 
-        (IPatcher, PatcherOpening?, Problem?) Opened(IPatcher patcher) =>
-            Untrusted.Run(() => patcher.Open(modlist, Log.For("Patchers." + patcher.Manifest.Id))) is var opened && opened.TryGet(out var opening, out var error)
-                ? (patcher, opening, null)
-                : (patcher, null, error);
+        (IPatcher, PatcherOpening?, Problem?, Since) Opened(IPatcher patcher)
+        {
+            var started = Since.Now();
+            var own = Log.For("Patchers." + patcher.Manifest.Id);
+            return Untrusted.Run(() => patcher.Open(new PatcherFiles(modlist, own), own)) is var opened && opened.TryGet(out var opening, out var error)
+                ? (patcher, opening, null, started)
+                : (patcher, null, error, started);
+        }
     }
 
     // everything a session offers but its runtime layers, asked once so a session that cannot answer fails as one that cannot open
-    private static int Offered(IPatcherSession session) =>
-        session.Traits.Select(t => t.Info.Name).Concat(session.Recipes.Select(r => r.Info.Name)).Count() + session.Writers.Count + session.Previews.Count + session.Importers.Count;
+    private static int Offered(IPatcherSession session, string id, Since started, ILogger log)
+    {
+        var (traits, recipes) = (session.Traits.Select(t => t.Info.Name).Count(), session.Recipes.Select(r => r.Info.Name).Count());
+        var (writers, previews, importers) = (session.Writers.Count, session.Previews.Count, session.Importers.Count);
+        log.PatcherOpened(id, started, traits, recipes, writers, previews, importers);
+        return traits + recipes + writers + previews + importers;
+    }
 
     /// <summary>The sessions with every runtime layer's files read, a patcher whose reading throws failed as one whose opening throws is.</summary>
     public PatcherSessions WithLayersRead()
     {
+        var log = Log.For("Patchers");
         var read = Sessions.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Clamp(Sessions.Count, 1, 512))
-            .Select(s => (Session: s, Error: Untrusted.Run(() => s.Session.RuntimeLayers).TryGet(out _, out var error) ? null : error))
+            .Select(s => (Session: s, Error: LayersOf(s.Patcher.Id, s.Session, log)))
             .ToList();
         return new PatcherSessions(
             [.. read.Where(r => r.Error is null).Select(r => r.Session)],
             [.. Failures, .. read.Where(r => r.Error is not null).Select(r => new SessionFailure(r.Session.Patcher, r.Error!))],
             Closed,
             _quiet);
+    }
+
+    private static Problem? LayersOf(string id, IPatcherSession session, ILogger log)
+    {
+        var started = Since.Now();
+        if (Untrusted.Run(() => session.RuntimeLayers).TryGet(out var layers, out var error))
+        {
+            if (layers.Count > 0)
+            {
+                log.LayersOpened(id, layers.Count, started);
+            }
+            return null;
+        }
+        log.LayersFailed(id, error);
+        return error;
     }
 
     public SessionTrait? FindTrait(string qualifiedName) => _traits.GetValueOrDefault(qualifiedName);

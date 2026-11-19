@@ -41,7 +41,7 @@ public sealed class ProjectSession
     private RuntimeChain _runtime;
 
     // the rule files the project's actions took in, which the runtime chain runs without
-    private IReadOnlySet<string> _ignored = new HashSet<string>();
+    private HashSet<string> _ignored = [];
     private ILookup<FormKey, Edit> _editsOn = null!;
 
     // the records the actions create, rebuilt when those actions change
@@ -102,16 +102,21 @@ public sealed class ProjectSession
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         _patchers = [.. patchers];
         progress?.Report(OpenStage.OpeningPatchers);
-        Patchers = PatcherSessions.Open(_patchers, Modlist, options.QuietPatchers);
-        LogPatchers();
         (_quiet, _working) = (options.QuietPatchers, working);
-        _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf, RecordsOf, () => _editsOn, working);
+        // the frameworks' files are read at open, so one that cannot be read fails its patcher, unless the editor reads plugins only
+        Patchers = PatcherSessions.Open(_patchers, Modlist, options.QuietPatchers);
+        PluginsOnly = project.PluginsOnly;
+        if (!PluginsOnly)
+        {
+            Patchers = Patchers.WithLayersRead();
+        }
+        _runtime = Chain();
+        LogPatchers();
         var addons = Records.Kind("ArmorAddon");
         var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open, KeywordId);
-        Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
+        BuiltInWriters = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find)];
         _history = new ActionHistory(project.Actions);
         _formats = [with(project.Formats)];
-        PluginsOnly = project.PluginsOnly;
         _keywordIds = new Dictionary<string, uint>(project.KeywordIds, StringComparer.OrdinalIgnoreCase);
         progress?.Report(OpenStage.Replaying);
         Replay = Refresh();
@@ -138,12 +143,17 @@ public sealed class ProjectSession
     /// <summary>The data folder's skeletons, each read once.</summary>
     public Skeletons Skeletons { get; }
 
-    public PatcherSessions Patchers { get; }
+    public PatcherSessions Patchers { get; private set; }
+
+    private IReadOnlyList<IWriter> BuiltInWriters { get; }
 
     /// <summary>The built-in plugin writer, then those the patchers contribute.</summary>
-    public IReadOnlyList<IWriter> Writers { get; }
+    public IReadOnlyList<IWriter> Writers => [.. BuiltInWriters, .. Patchers.Writers];
 
-    /// <summary>Whether the editor reads only plugins, so runtime frameworks' rules are no part of the records; saved with the project.</summary>
+    /// <summary>
+    /// Whether the editor reads only plugins, leaving every installed framework file unread, so runtime frameworks' rules are no part of the records; saved with the
+    /// project. Turned off, the frameworks' files are read then, failing a patcher whose files cannot be read.
+    /// </summary>
     public bool PluginsOnly
     {
         get;
@@ -151,17 +161,34 @@ public sealed class ProjectSession
         {
             lock (_lock)
             {
+                if (field == value)
+                {
+                    return;
+                }
                 field = value;
+                if (!value)
+                {
+                    Patchers = Patchers.WithLayersRead();
+                }
+                _runtime = Chain();
+                if (!value)
+                {
+                    LogPatchers();
+                }
             }
         }
     }
+
+    /// <summary>The patchers offering runtime layers, found without reading their files, to take rule files in from.</summary>
+    public IReadOnlyList<PatcherManifest> RuleSources =>
+        [.. Patchers.Sessions.Where(s => Untrusted.Run(() => s.Session.HasRuntimeLayers).TryGet(out var has, out _) && has).Select(s => s.Patcher)];
 
     /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
     public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems =>
         [.. _runtime.Layers.Select(l => (l.Info.Name, l.Problems)).Where(p => p.Problems.Count > 0)];
 
     /// <summary>The runtime frameworks the editor runs, by name, in the order they patch; none with <see cref="PluginsOnly"/>.</summary>
-    public IReadOnlyList<string> Frameworks => PluginsOnly ? [] : [.. _runtime.Layers.Select(l => l.Info.Name)];
+    public IReadOnlyList<string> Frameworks => [.. _runtime.Layers.Select(l => l.Info.Name)];
 
     /// <summary>Those of the records a runtime framework changes; none with <see cref="PluginsOnly"/>.</summary>
     /// <param name="kind">The records' type.</param>
@@ -169,14 +196,12 @@ public sealed class ProjectSession
     /// <param name="framework">The framework, as <see cref="Frameworks"/> names it.</param>
     public IReadOnlySet<FormKey> ChangedBy(RecordKind kind, IReadOnlyList<RecordSummary> records, string framework)
     {
-        HashSet<FormKey> changed = PluginsOnly
-            ? []
-            : [.. Contexts(kind, records).Where(r => RuntimeEffects(r).Any(e => e.Origin is RuntimeOrigin { } origin && origin.Framework == framework)).Select(r => r.FormKey)];
+        HashSet<FormKey> changed = [.. Contexts(kind, records).Where(r => RuntimeEffects(r).Any(e => e.Origin is RuntimeOrigin { } origin && origin.Framework == framework)).Select(r => r.FormKey)];
         return changed;
     }
 
     /// <summary>What runtime frameworks do to the record; nothing with <see cref="PluginsOnly"/>.</summary>
-    public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => PluginsOnly ? [] : RuntimeEffects(record);
+    public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => RuntimeEffects(record);
 
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
     public IReadOnlyList<RecordRule> InstalledRules() =>
@@ -198,12 +223,16 @@ public sealed class ProjectSession
         }
     }
 
-    /// <summary>Every installed rule file of the frameworks the project has not taken in, in the order they patch.</summary>
-    public IReadOnlyList<Import.RuleFile> RuleFiles()
+    /// <summary>Every installed rule file the project has not taken in, in the order the frameworks patch; files a patcher cannot read are left out.</summary>
+    /// <param name="patcher">The ID of the one patcher whose files to read; every patcher's when null.</param>
+    public IReadOnlyList<Import.RuleFile> RuleFiles(string? patcher = null)
     {
         lock (_lock)
         {
-            return Import.RuleImport.Files(Patchers.RuntimeLayers, Modlist.ModOf, _ignored);
+            var layers = Patchers.Sessions.Where(s => patcher is null || s.Patcher.Id == patcher)
+                .SelectMany(s => Untrusted.Try(() => s.Session.RuntimeLayers) ?? [])
+                .OrderBy(l => l.Info.Stage, Contract.RuntimeStage.GameOrder);
+            return Import.RuleImport.Files(layers, Modlist.ModOf, _ignored);
         }
     }
 
@@ -273,7 +302,7 @@ public sealed class ProjectSession
         [
             .. Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
                 .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))], Own: r)),
-            .. PluginsOnly ? [] : _runtime.Matches(record),
+            .. _runtime.Matches(record),
         ],
         r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });
 
@@ -390,7 +419,7 @@ public sealed class ProjectSession
     /// <returns>Only records whose name or slots something could change; for a type without slots, those an Edit or a runtime framework renames.</returns>
     public IReadOnlyList<IRecordContext> Listed(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
-        var layers = PluginsOnly ? 0 : ListedLayers(kind.Slotted);
+        var layers = ListedLayers(kind.Slotted);
         var edited = Replay.Edits.Select(e => e.Edit.Target).ToHashSet();
         List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || layers > 0 || edited.Contains(r.FormKey))];
         return wanted.Count == 0 ? [] : TraitStates.Effective(Replay, Contexts(kind, wanted), Modlist, r => RuntimeEffects(r, layers));
@@ -576,9 +605,19 @@ public sealed class ProjectSession
             return;
         }
         _ignored = files;
-        var visible = files.Count == 0 ? (IModlistContext)Modlist : new HiddenFiles(Modlist, files);
-        var layers = files.Count == 0 ? Patchers.RuntimeLayers : PatcherSessions.Open(_patchers, visible, _quiet).RuntimeLayers;
-        _runtime = new RuntimeChain([.. layers], visible, Modlist.ModOf, RecordsOf, () => _editsOn, _working);
+        _runtime = Chain();
+    }
+
+    // the runtime frameworks over the modlist without the files taken in, opened again on it when there are any; none with PluginsOnly
+    private RuntimeChain Chain()
+    {
+        var visible = _ignored.Count == 0 ? (IModlistContext)Modlist : new HiddenFiles(Modlist, _ignored);
+        if (PluginsOnly)
+        {
+            return new RuntimeChain([], visible, Modlist.ModOf, RecordsOf, () => _editsOn, _working);
+        }
+        var layers = _ignored.Count == 0 ? Patchers.RuntimeLayers : PatcherSessions.Open(_patchers, visible, _quiet).WithLayersRead().RuntimeLayers;
+        return new RuntimeChain([.. layers], visible, Modlist.ModOf, RecordsOf, () => _editsOn, _working);
     }
 
     // replays actions not yet recorded, for some records only
@@ -597,7 +636,7 @@ public sealed class ProjectSession
         {
             return;
         }
-        foreach (var layer in Patchers.RuntimeLayers)
+        foreach (var layer in _runtime.Layers)
         {
             var problems = Untrusted.Try(() => layer.Problems) ?? [];
             log.LayerRead(layer.Info.Name, (Untrusted.Try(() => layer.Rules) ?? []).Count, problems.Count);

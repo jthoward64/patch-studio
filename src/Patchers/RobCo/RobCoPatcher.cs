@@ -21,7 +21,7 @@ public sealed class RobCoPatcher : IPatcher
             ? PatcherOpening.Opened(new PatcherSession(
                 [],
                 writers: [new RuleLineWriter(Writer, RobCoFormat.Format, modlist)],
-                runtimeLayers: [Layer(RobCoRules.Read(modlist), modlist)]))
+                runtimeLayers: () => [Layer(RobCoRules.Read(modlist), modlist)]))
             : Openings.OnlyFor(GameCategory.Fallout4);
 
     private static FolderRuleLayer Layer(RobCoRules rules, IModlistContext modlist) => new(

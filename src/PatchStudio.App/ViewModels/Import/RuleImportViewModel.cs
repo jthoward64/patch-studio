@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Reactive;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
+using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -16,12 +17,14 @@ namespace PatchStudio.ViewModels.Import;
 internal sealed class RuleImportViewModel : ReactiveObject
 {
     /// <param name="session">The project.</param>
-    /// <param name="framework">The framework whose files are listed.</param>
+    /// <param name="framework">What the framework is called.</param>
+    /// <param name="files">Its installed rule files, read from <see cref="ProjectSession.RuleFiles"/>.</param>
     /// <param name="act">Records project actions as one undo step.</param>
-    public RuleImportViewModel(ProjectSession session, string framework, Func<IReadOnlyList<ProjectAction>, Task> act)
+    public RuleImportViewModel(ProjectSession session, string framework, IReadOnlyList<RuleFile> files, Func<IReadOnlyList<ProjectAction>, Task> act)
     {
         Title = Formats.Format(Formats.RuleImportTitle, framework);
-        Files = [.. session.RuleFiles().Where(f => f.Framework == framework).OrderBy(f => f.Mod, StringComparer.OrdinalIgnoreCase).ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
+        Empty = files.Count == 0 ? Formats.Format(Formats.RuleImportNone, framework) : null;
+        Files = [.. files.OrderBy(f => f.Mod, StringComparer.OrdinalIgnoreCase).ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
             .Select(f => new RuleFileRowViewModel(f))];
         Counted = Task.Run(() =>
         {
@@ -46,6 +49,9 @@ internal sealed class RuleImportViewModel : ReactiveObject
         Import.ThrownExceptions.Subscribe(e => Result = ProblemText.Of(e));
         Close = ReactiveCommand.Create(() => { });
     }
+
+    /// <summary>Says the framework has no files to take in; null when it has some.</summary>
+    public string? Empty { get; }
 
     public string Title { get; }
 

@@ -21,6 +21,9 @@ public interface IPatcherSession
     /// <summary>What runtime frameworks do to records from the rule files installed.</summary>
     IReadOnlyList<IRuntimeLayer> RuntimeLayers => [];
 
+    /// <summary>Whether it offers runtime layers, told without reading the files they read.</summary>
+    bool HasRuntimeLayers => RuntimeLayers.Count > 0;
+
     /// <summary>How mods will show records in game.</summary>
     IReadOnlyList<IRecordPreview> Previews => [];
 

@@ -24,6 +24,9 @@ namespace PatchStudio.Tests;
 
 public sealed class MainWindowViewModelTests
 {
+    // the Skyrim patchers that read installed rule files
+    private static readonly string[] RuleReaders = ["Base Object Swapper", "FormList Manipulator", "Keyword Item Distributor (KID)", "SkyPatcher", "Spell Perk Item Distributor"];
+
     [Fact]
     public Task ThePatchersPageSaysWhyAPatcherIsNotActiveForTheOpenProjectsModlist() => Headless.Run(async () =>
     {
@@ -295,7 +298,7 @@ public sealed class MainWindowViewModelTests
 
     // the user's files in the test's own folder, with the modlist stored and nothing discovered
     [Fact]
-    public Task ImportListsAPluginAndEachFrameworkWithRuleFilesAndAFrameworkOpensItsFiles() => Headless.Run(async () =>
+    public Task ImportListsAPluginAndEachPatcherReadingRuleFilesWithoutReadingThemAndOneOpensItsFiles() => Headless.Run(async () =>
     {
         using var game = Import.RuleImportViewModelTests.Game();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
@@ -310,7 +313,10 @@ public sealed class MainWindowViewModelTests
         await Ui.Until(() => main.ImportSources.Count > 1, "the frameworks to be listed").ConfigureAwait(true);
 
         main.ImportSources.Select(s => s.Label).ShouldBe(
-            [Strings.ImportPlugin, Formats.Format(Formats.ImportRules, "Keyword Item Distributor (KID)"), Formats.Format(Formats.ImportRules, "SkyPatcher"), "Outfit Keyword Tagger…"],
+            [
+                Strings.ImportPlugin, .. RuleReaders.Select(n => Formats.Format(Formats.ImportRules, n)),
+                "Outfit Keyword Tagger…",
+            ],
             ignoreOrder: true);
         main.ImportSources[0].Label.ShouldBe(Strings.ImportPlugin);
         await main.ImportSources.Single(s => s.Label.StartsWith("SkyPatcher", StringComparison.Ordinal)).Open.Execute().ToTask().ConfigureAwait(true);
@@ -370,7 +376,7 @@ public sealed class MainWindowViewModelTests
 
         project.Project.Actions.ShouldBeEmpty();
         (project.PluginsOnly, project.Project.PluginsOnly).ShouldBe((true, true));
-        project.Session!.InstalledRules().ShouldNotBeEmpty();
+        project.Session!.InstalledRules().ShouldBeEmpty();
         var context = project.Session.Contexts(project.Session.Records.Kind("Armor"), project.Session.Records.Catalog(project.Session.Records.Kind("Armor")).Records).Single();
         project.Session.Rules(context).ShouldBeEmpty();
         project.MarkSaved();
@@ -379,6 +385,7 @@ public sealed class MainWindowViewModelTests
 
         pages.ShouldContain(typeof(ProjectSettingsViewModel));
         (project.PluginsOnly, project.Project.PluginsOnly, project.IsDirty).ShouldBe((false, false, true));
+        project.Session.InstalledRules().ShouldNotBeEmpty();
         project.Session.Rules(context).ShouldNotBeEmpty();
         project.Dispose();
     });

@@ -36,8 +36,8 @@ public sealed class RuleImportViewModelTests
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
 
-        var skyPatcher = new RuleImportViewModel(project.Session!, "SkyPatcher", step => project.Act.Execute(step).ToTask());
-        var kid = new RuleImportViewModel(project.Session!, "Keyword Item Distributor (KID)", step => project.Act.Execute(step).ToTask());
+        var skyPatcher = new RuleImportViewModel(project.Session!, "SkyPatcher", project.Session!.RuleFiles("skypatcher"), step => project.Act.Execute(step).ToTask());
+        var kid = new RuleImportViewModel(project.Session!, "Keyword Item Distributor (KID)", project.Session!.RuleFiles("kid"), step => project.Act.Execute(step).ToTask());
         await skyPatcher.Counted.ConfigureAwait(true);
         await Ui.Until(() => skyPatcher.Files.All(f => f.Edits.Length > 0), "the Edits to be counted").ConfigureAwait(true);
 

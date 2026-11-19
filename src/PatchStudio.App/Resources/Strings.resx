@@ -747,6 +747,9 @@
   <data name="PatcherImportDone" xml:space="preserve">
     <value>Brought in {0} Edits.</value>
   </data>
+  <data name="RuleImportNone" xml:space="preserve">
+    <value>{0} has no installed rule files the project has not taken in.</value>
+  </data>
   <data name="RuleImportTitle" xml:space="preserve">
     <value>Import {0} rules</value>
   </data>

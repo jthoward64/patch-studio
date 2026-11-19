@@ -15,6 +15,6 @@ public sealed class KidPatcher : IPatcher
 
     public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
         modlist.Release.ToCategory() == GameCategory.Skyrim
-            ? PatcherOpening.Opened(new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: [new KidRuntimeLayer(modlist, KidRules.Read(modlist))]))
+            ? PatcherOpening.Opened(new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: () => [new KidRuntimeLayer(modlist, KidRules.Read(modlist))]))
             : Openings.OnlyFor(GameCategory.Skyrim);
 }

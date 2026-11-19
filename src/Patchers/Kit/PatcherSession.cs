@@ -5,12 +5,12 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>A session that offers fixed Traits, Recipes, writers, runtime layers, previews and importers.</summary>
+/// <summary>A session that offers fixed Traits, Recipes, writers, previews and importers, and runtime layers read when first asked for.</summary>
 public sealed class PatcherSession(
     IReadOnlyList<ITrait> traits,
     IReadOnlyList<IRecipe>? recipes = null,
     IReadOnlyList<IWriter>? writers = null,
-    IReadOnlyList<IRuntimeLayer>? runtimeLayers = null,
+    Func<IReadOnlyList<IRuntimeLayer>>? runtimeLayers = null,
     IReadOnlyList<IRecordPreview>? previews = null,
     Contract.Layout.TraitNode? layout = null,
     IReadOnlyList<IImporter>? importers = null) : IPatcherSession
@@ -23,7 +23,11 @@ public sealed class PatcherSession(
 
     public IReadOnlyList<IWriter> Writers => writers ?? [];
 
-    public IReadOnlyList<IRuntimeLayer> RuntimeLayers => runtimeLayers ?? [];
+    private readonly Lazy<IReadOnlyList<IRuntimeLayer>> _runtimeLayers = new(runtimeLayers ?? (() => []));
+
+    public IReadOnlyList<IRuntimeLayer> RuntimeLayers => _runtimeLayers.Value;
+
+    public bool HasRuntimeLayers => runtimeLayers is not null;
 
     public IReadOnlyList<IRecordPreview> Previews => previews ?? [];
 

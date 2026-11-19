@@ -68,20 +68,20 @@ internal sealed class MainWindowViewModel : ReactiveObject
         // the frameworks with rule files are listed off the UI thread once a project opens
         Observable.Switch(this.WhenAnyValue(m => m.Project!.Session)
                 .Select(s => s is null
-                    ? Observable.Return<(IReadOnlyList<string>, IReadOnlyList<IImporter>)>(([], []))
-                    : Observable.FromAsync(() => Task.Run(() => ((IReadOnlyList<string>)[.. s.RuleFiles().Select(f => f.Framework).Distinct()], (IReadOnlyList<IImporter>)[.. s.Patchers.Importers])))))
+                    ? Observable.Return<(IReadOnlyList<PatcherManifest>, IReadOnlyList<IImporter>)>(([], []))
+                    : Observable.FromAsync(() => Task.Run(() => (s.RuleSources, (IReadOnlyList<IImporter>)[.. s.Patchers.Importers])))))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(found => ImportSources =
             [
                 new(Strings.ImportPlugin, Import),
-                .. found.Item1.Select(f => new ImportSource(Formats.Format(Formats.ImportRules, f), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(f)))),
+                .. found.Item1.Select(p => new ImportSource(Formats.Format(Formats.ImportRules, p.Name), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(p)))),
                 .. found.Item2.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(() => ImportFromAsync(i)))),
             ]);
     }
 
     public string PatcherSummary { get; }
 
-    /// <summary>What File > Import offers: a plugin, and each framework with rule files installed.</summary>
+    /// <summary>What File > Import offers: a plugin, and each patcher reading installed rule files, listed without reading them.</summary>
     public IReadOnlyList<ImportSource> ImportSources
     {
         get;
@@ -290,17 +290,20 @@ internal sealed class MainWindowViewModel : ReactiveObject
         await ShowImport.Handle(new ImportViewModel(project.Session!, async step => await project.Act.Execute(step))).ConfigureAwait(true);
     }
 
-    private async Task ImportRulesAsync(string framework)
+    // the patcher's files are read only now, off the UI thread
+    private async Task ImportRulesAsync(PatcherManifest patcher)
     {
         var project = Project!;
-        await ShowRuleImport.Handle(new RuleImportViewModel(project.Session!, framework, async step => await project.Act.Execute(step))).ConfigureAwait(true);
+        var session = project.Session!;
+        var files = await Task.Run(() => session.RuleFiles(patcher.Id)).ConfigureAwait(true);
+        await ShowRuleImport.Handle(new RuleImportViewModel(session, patcher.Name, files, async step => await project.Act.Execute(step))).ConfigureAwait(true);
     }
 
     // every installed rule file the project can take in, as one undo step once the project opens
     private async Task TakeInRulesAsync(ProjectViewModel project)
     {
         var session = await project.WhenAnyValue(p => p.Session).Where(s => s is not null).FirstAsync();
-        var files = await Task.Run(session.RuleFiles).ConfigureAwait(true);
+        var files = await Task.Run(() => session.RuleFiles()).ConfigureAwait(true);
         var taken = files.Where(f => f.Unimportable is null).ToList();
         await project.Act.Execute(await Task.Run(() => session.ImportActions(taken)).ConfigureAwait(true));
         var mods = taken.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);

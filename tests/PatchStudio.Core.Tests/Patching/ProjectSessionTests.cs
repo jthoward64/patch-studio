@@ -127,7 +127,7 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void PreviewsSeeRuntimeFrameworksAndTheProjectsEditsAndReportFailures()
+    public void PreviewsSeeRuntimeFrameworksUnlessPluginsOnlyAndTheProjectsEditsAndReportFailures()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
@@ -143,12 +143,13 @@ public sealed class ProjectSessionTests
         ];
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer], previews: previews));
         session.Do([new AddRule(new Edit(hood.FormKey, new SetName("Cowl")))]);
-        session.PluginsOnly = true;
 
         var shown = session.Previews(hood.FormKey);
+        session.PluginsOnly = true;
 
         shown.Select(p => (p.Name, p.Error)).ShouldBe([("Names", null), ("Broken", new Failed("bad"))]);
         shown[0].Rows.ShouldBe([new PreviewRow("Name", "Cowl"), new PreviewRow("Hooded", "yes")]);
+        session.Previews(hood.FormKey)[0].Rows.ShouldBe([new PreviewRow("Name", "Cowl"), new PreviewRow("Hooded", "no")]);
     }
 
     [Fact]
@@ -555,14 +556,48 @@ public sealed class ProjectSessionTests
         after[helmet.FormKey].Keywords.ShouldContain(chosen.FormKey);
     }
 
-    private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher)
+    [Fact]
+    public void APluginsOnlyProjectReadsNoFrameworkFileUntilSwitchedWhenOneThatCannotBeReadFailsItsPatcherAsAtOpen()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Hood");
+        var (reads, broken) = (new ReadingPatcher("reads", fails: false), new ReadingPatcher("broken", fails: true));
+        var session = Open(tree, master, new Project(Guid.Empty, []) { PluginsOnly = true }, reads, broken);
+        var armor = session.Records.Kind("Armor");
+        var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single();
+
+        session.Baseline(context).ShouldBeEmpty();
+        session.Frameworks.ShouldBeEmpty();
+        session.InstalledRules().ShouldBeEmpty();
+        session.BaselineProblems.ShouldBeEmpty();
+        session.Rules(context).ShouldBeEmpty();
+        session.Listed(armor, session.Records.Catalog(armor).Records);
+        session.Plan(ExportFormat.PatcherConfig);
+        session.RuleSources.Select(p => p.Id).ShouldBe(["reads", "broken"], ignoreOrder: true);
+        session.Writers.Select(w => w.Info.Id).ShouldContain("broken");
+        (reads.Read, broken.Read).ShouldBe((0, 0));
+
+        session.PluginsOnly = false;
+
+        (reads.Read, broken.Read).ShouldBe((1, 1));
+        session.Frameworks.ShouldBe(["reads"]);
+        session.Patchers.Failures.Select(f => f.Patcher.Id).ShouldBe(["broken"]);
+        session.Writers.Select(w => w.Info.Id).ShouldNotContain("broken");
+        using var other = new TempTree();
+        Open(other, master, new Project(Guid.Empty, []), new ReadingPatcher("broken", fails: true)).Patchers.Failures.Select(f => f.Patcher.Id).ShouldBe(["broken"]);
+    }
+
+    private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher) => Open(tree, master, new Project(Guid.Empty, []), patcher);
+
+    private static ProjectSession Open(TempTree tree, SkyrimMod master, Project project, params IPatcher[] patchers)
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         tree.Dir($"{mods}/Base");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
-        var session = new ProjectSession(data, new Project(Guid.Empty, []), [patcher]);
+        var session = new ProjectSession(data, project, patchers);
         var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;
@@ -601,6 +636,36 @@ public sealed class ProjectSessionTests
         public IReadOnlyList<string> Problems => [];
 
         public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => expand(record).Select(e => new RuntimeEdit(e, new RuleSource(Dll, 1)));
+    }
+
+    // counts how often its runtime layer's files are read, keeping what it read as the Kit's sessions do, and offers a writer named for it
+    private sealed class ReadingPatcher(string id, bool fails) : IPatcher, IPatcherSession, IWriter
+    {
+        public int Read { get; private set; }
+
+        public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
+
+        public WriterInfo Info { get; } = new(id, id);
+
+        public IReadOnlyList<ITrait> Traits => [];
+
+        public IReadOnlyList<IWriter> Writers => [this];
+
+        public bool HasRuntimeLayers => true;
+
+        public IReadOnlyList<IRuntimeLayer> RuntimeLayers => field ??= ReadLayers();
+
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(this);
+
+        public bool CanExpress(Edit edit, IRecordContext target) => false;
+
+        private IReadOnlyList<IRuntimeLayer> ReadLayers()
+        {
+            Read++;
+            return fails ? throw new InvalidOperationException("unreadable") : [new FakeLayer(_ => []) { Dll = id }];
+        }
+
+        public WriteResult Write(WriteRequest request) => new([], []);
     }
 
     // reports as told, on the reporting thread

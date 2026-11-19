@@ -15,6 +15,6 @@ public sealed class BosPatcher : IPatcher
 
     public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
         modlist.Release.ToCategory() is GameCategory.Skyrim or GameCategory.Fallout4
-            ? PatcherOpening.Opened(new PatcherSession([], writers: [new BosWriter()], runtimeLayers: [new BosRuntimeLayer(BosConfig.Read(modlist), modlist)]))
+            ? PatcherOpening.Opened(new PatcherSession([], writers: [new BosWriter()], runtimeLayers: () => [new BosRuntimeLayer(BosConfig.Read(modlist), modlist)]))
             : Openings.OnlyFor(GameCategory.Skyrim, GameCategory.Fallout4);
 }

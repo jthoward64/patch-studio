@@ -21,7 +21,7 @@ public sealed class SkyPatcherPatcher : IPatcher
             ? PatcherOpening.Opened(new PatcherSession(
                 [],
                 writers: [new RuleLineWriter(Writer, SkyPatcherFormat.Format, modlist)],
-                runtimeLayers: [Layer(SkyPatcherRules.Read(modlist), modlist)]))
+                runtimeLayers: () => [Layer(SkyPatcherRules.Read(modlist), modlist)]))
             : Openings.OnlyFor(GameCategory.Skyrim);
 
     private static FolderRuleLayer Layer(SkyPatcherRules rules, IModlistContext modlist) => new(

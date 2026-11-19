@@ -103,6 +103,19 @@ public sealed class PatcherSessions
                 : (patcher, null, error);
     }
 
+    /// <summary>The sessions with every runtime layer's files read, a patcher whose reading throws failed as one whose opening throws is.</summary>
+    public PatcherSessions WithLayersRead()
+    {
+        var read = Sessions.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Clamp(Sessions.Count, 1, 512))
+            .Select(s => (Session: s, Error: Untrusted.Run(() => s.Session.RuntimeLayers).TryGet(out _, out var error) ? null : error))
+            .ToList();
+        return new PatcherSessions(
+            [.. read.Where(r => r.Error is null).Select(r => r.Session)],
+            [.. Failures, .. read.Where(r => r.Error is not null).Select(r => new SessionFailure(r.Session.Patcher, r.Error!))],
+            Closed,
+            _quiet);
+    }
+
     public SessionTrait? FindTrait(string qualifiedName) => _traits.GetValueOrDefault(qualifiedName);
 
     public SessionRecipe? FindRecipe(string qualifiedName) => _recipes.GetValueOrDefault(qualifiedName);

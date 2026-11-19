@@ -24,6 +24,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </StackPanel>
     </StackPanel>
     <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.RuleImportHint}" Opacity="0.65" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Empty}" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
     <Border Classes="card" Padding="6">
       <DataGrid ItemsSource="{Binding Files}" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True" IsReadOnly="False">
         <DataGrid.Columns>

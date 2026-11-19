@@ -11,6 +11,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels.Projects;
 using Shouldly;
 
@@ -387,22 +388,11 @@ public sealed class RecordListViewModelTests
         var weapons = new TaskCompletionSource();
         // every selection and every lookup of the listed rows, with the type each was paired with
         List<(RecordKind? Kind, IReadOnlyList<RecordSummary> Records)> targets = [];
-        using var records = new RecordListViewModel(
-            async kind =>
-            {
-                if (kind == weapon)
-                {
-                    await weapons.Task.ConfigureAwait(false);
-                }
-                return session.Catalog(kind);
-            },
-            queries.SameMeshesAsync, queries.OutfitsAsync,
-            (kind, listed) =>
-            {
-                targets.Add((kind, listed));
-                return queries.ListedAsync(kind, listed);
-            },
-            new Dictionary<int, string>(), [], queries.RacesAsync, queries.StacksAsync, _ => { }, queries.ChangedByAsync);
+        using var records = HeldList(session, weapon, weapons.Task, (kind, listed) =>
+        {
+            targets.Add((kind, listed));
+            return queries.ListedAsync(kind, listed);
+        }, queries.ChangedByAsync);
         using var watching = records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows =>
         {
             var target = new TraitsTarget(rows);
@@ -427,6 +417,49 @@ public sealed class RecordListViewModelTests
         targets.ShouldAllBe(t => t.Records.All(r => session.Catalog(t.Kind!).Find(r.FormKey) == r));
         new TraitsTarget(records.SelectedRows).Rows.ShouldBeEmpty();
     });
+
+    [Fact]
+    public Task FindingAFrameworksChangesLeavesTheReadOfAnotherTypeShownAsRunning() => Headless.Run(async () =>
+    {
+        using var game = Armory(out var plate);
+        var modlist = game.Write();
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [])).ConfigureAwait(true);
+        var queries = new ProjectQueries(Task.FromResult(session));
+        var weapon = session.Records.Kind("Weapon");
+        var weapons = new TaskCompletionSource();
+        using var records = HeldList(session, weapon, weapons.Task, queries.ListedAsync,
+            (_, _, _) => Task.FromResult<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>(new HashSet<Mutagen.Bethesda.Plugins.FormKey> { plate }));
+        records.OfferFrameworks(["Gated"]);
+        records.Kind = session.Records.Kind("Armor");
+        await Ui.Until(() => records.Rows.Count == 3, "the armors to be listed").ConfigureAwait(true);
+
+        records.Kind = weapon;
+        records.Framework = records.Frameworks.Single(f => f.Framework == "Gated");
+        await Ui.Until(() => records.Rows.Count == 1, "the framework's changes to narrow the list").ConfigureAwait(true);
+
+        records.Status.ShouldBe(Formats.Format(Formats.Reading, "Weapon"));
+        weapons.SetResult();
+        await Ui.Until(() => records.Rows.Count == 1 && records.Rows[0].Kind == weapon, "the sword to be listed").ConfigureAwait(true);
+        records.Status.ShouldBeNull();
+    });
+
+    // a list over the session's records whose read of one type waits for the gate
+    private static RecordListViewModel HeldList(
+        ProjectSession session, RecordKind held, Task gate, Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed,
+        Func<RecordKind, IReadOnlyList<RecordSummary>, string, Task<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>> changedBy)
+    {
+        var queries = new ProjectQueries(Task.FromResult(session));
+        return new RecordListViewModel(
+            async kind =>
+            {
+                if (kind == held)
+                {
+                    await gate.ConfigureAwait(false);
+                }
+                return session.Catalog(kind);
+            },
+            queries.SameMeshesAsync, queries.OutfitsAsync, listed, new Dictionary<int, string>(), [], queries.RacesAsync, queries.StacksAsync, _ => { }, changedBy);
+    }
 
     private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate)
     {

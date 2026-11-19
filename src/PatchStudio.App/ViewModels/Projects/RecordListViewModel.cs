@@ -83,10 +83,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         // what a framework changes turns on the project's own changes, so it is looked up again once they are marked
         var changed = Observable.Switch(this.WhenAnyValue(l => l.Framework).Select(f => f?.Framework)
                 .Select(f => f is null ? Observable.Return(f) : _marks.Select(_ => f)))
-            .Do(f => Status = f is null ? Status : Formats.Format(Formats.RecordsFindingChanges, f))
+            .Do(f => Finding = f is null ? null : Formats.Format(Formats.RecordsFindingChanges, f))
             .Latest(async (f, _) => f is not null && _listed is { Records.Count: > 0 } listed ? await changedBy(listed.Kind, listed.Records, f).ConfigureAwait(false) : null)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Do(a => (Error, Status) = (ProblemText.Optional(a.Error) ?? Error, null))
+            .Do(a => (Error, Finding) = (ProblemText.Optional(a.Error) ?? Error, null))
             .Select(a => a.Result);
         SlotChoices = [.. slotNames.OrderBy(n => n.Key).Select(n => new SlotChoice(n.Key, n.Value))];
         SlotGroups = [.. slotGroups.Select(g => new SlotGroupChoice(SlotNames.Group(g.Kind), [.. SlotChoices.Where(c => g.Slots.Contains(c.Slot))]))];
@@ -113,7 +113,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         var loads = this.WhenAnyValue(l => l.Kind)
             .Merge(_reloads.Select(_ => Kind))
             .Where(k => k is not null)
-            .Do(k => (Status, Error, Unreadable) = (Formats.Format(Formats.Reading, k!.Name), null, null))
+            .Do(k => (Reading, Error, Unreadable) = (Formats.Format(Formats.Reading, k!.Name), null, null))
             .Latest((k, _) => read(k!));
         _subscriptions.Add(loads
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -196,10 +196,28 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public bool ShowsOutfits => Kind?.Name == "Armor";
 
     /// <summary>What is being read, while it is.</summary>
-    public string? Status
+    public string? Status => Reading ?? Finding;
+
+    // the records being read, while they are
+    private string? Reading
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            field = value;
+            this.RaisePropertyChanged(nameof(Status));
+        }
+    }
+
+    // the framework whose changes are being looked up, while they are
+    private string? Finding
+    {
+        get;
+        set
+        {
+            field = value;
+            this.RaisePropertyChanged(nameof(Status));
+        }
     }
 
     public string? Error
@@ -586,7 +604,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     private void Show(RecordCatalog? catalog, string? error)
     {
-        Status = null;
+        Reading = null;
         Error = error;
         SelectedRows = [];
         _listed = catalog;

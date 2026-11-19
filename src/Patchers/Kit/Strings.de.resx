@@ -165,6 +165,9 @@
   <data name="RegionCrotch" xml:space="preserve">
     <value>Schritt</value>
   </data>
+  <data name="RegionCrotchFront" xml:space="preserve">
+    <value>Schritt vorn</value>
+  </data>
   <data name="RegionDegrees" xml:space="preserve">
     <value>{0} Grad</value>
   </data>

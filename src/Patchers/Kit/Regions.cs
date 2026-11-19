@@ -52,6 +52,8 @@ public static class Regions
 
     public static string Crotch => Strings.RegionCrotch;
 
+    public static string CrotchFront => Strings.RegionCrotchFront;
+
     public static string Front => Strings.RegionFront;
 
     public static string FrontHanging => Strings.RegionFrontHanging;

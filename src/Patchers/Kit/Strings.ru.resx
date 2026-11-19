@@ -159,6 +159,9 @@
   <data name="RegionCrotch" xml:space="preserve">
     <value>промежность</value>
   </data>
+  <data name="RegionCrotchFront" xml:space="preserve">
+    <value>промежность спереди</value>
+  </data>
   <data name="RegionDegrees" xml:space="preserve">
     <value>{0} градусов</value>
   </data>

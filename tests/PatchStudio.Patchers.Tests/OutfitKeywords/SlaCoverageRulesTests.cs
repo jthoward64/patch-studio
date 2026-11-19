@@ -17,7 +17,10 @@ public sealed class SlaCoverageRulesTests
     public SlaCoverageRulesTests()
     {
         _skyrim.Keywords.Add(new Keyword(new FormKey(_skyrim.ModKey, 0x6C0EC), SkyrimRelease.SkyrimSE) { EditorID = "ArmorCuirass" });
-        _sla.Keywords.Add(new Keyword(new FormKey(_sla.ModKey, 0x8F3FD), SkyrimRelease.SkyrimSE) { EditorID = "SLA_ArmorTransparent" });
+        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt") })
+        {
+            _sla.Keywords.Add(new Keyword(new FormKey(_sla.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
+        }
     }
 
     [Theory]
@@ -30,6 +33,12 @@ public sealed class SlaCoverageRulesTests
     [Fact]
     public void SheerPantiesAreTransparent() =>
         Suggested(new() { [Vulva] = 1, [Body] = 0.03, Sheer = { [Vulva] = 0.5 } }).ShouldContain("outfit:SLA_ArmorTransparent");
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    public void ASkirtHangsInFrontOfTheCrotchWhereAPanelAtTheHipDoesNot(double front, bool skirt) =>
+        Suggested(new() { [LeftHip] = 1, [RightHip] = 1, [PelvisFrontLow] = front }).Contains("outfit:SLA_MicroSkirt").ShouldBe(skirt);
 
     private List<string> Suggested(FakeCoverage coverage)
     {

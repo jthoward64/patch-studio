@@ -165,6 +165,9 @@
   <data name="RegionCrotch" xml:space="preserve">
     <value>裆部</value>
   </data>
+  <data name="RegionCrotchFront" xml:space="preserve">
+    <value>裆部前侧</value>
+  </data>
   <data name="RegionDegrees" xml:space="preserve">
     <value>{0} 度</value>
   </data>

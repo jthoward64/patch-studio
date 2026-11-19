@@ -159,6 +159,9 @@
   <data name="RegionCrotch" xml:space="preserve">
     <value>entrejambe</value>
   </data>
+  <data name="RegionCrotchFront" xml:space="preserve">
+    <value>devant de l'entrejambe</value>
+  </data>
   <data name="RegionDegrees" xml:space="preserve">
     <value>{0} degrés</value>
   </data>

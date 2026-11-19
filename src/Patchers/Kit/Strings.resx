@@ -171,6 +171,9 @@
   <data name="RegionCrotch" xml:space="preserve">
     <value>crotch</value>
   </data>
+  <data name="RegionCrotchFront" xml:space="preserve">
+    <value>crotch front</value>
+  </data>
   <data name="RegionDegrees" xml:space="preserve">
     <value>{0} degrees</value>
   </data>

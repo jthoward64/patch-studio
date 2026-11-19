@@ -51,8 +51,11 @@ public static class BodyChecks
     /// <summary>Straight out from the pelvis's front: a panty's front.</summary>
     public static CoverageCheck PelvisFront { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front));
 
-    /// <summary>Straight out from the middle of the lower pelvis's front, past cloth lying on the skin: a flap or skirt hanging in front.</summary>
-    public static CoverageCheck PelvisFrontOuter { get; } = Outer(Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front, BodySide.Middle, 0.5f, 1)));
+    /// <summary>Straight out from the middle of the lower pelvis's front: what is worn in front of the crotch.</summary>
+    public static CoverageCheck PelvisFrontLow { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front, BodySide.Middle, 0.5f, 1));
+
+    /// <summary><see cref="PelvisFrontLow"/> past cloth lying on the skin: a flap or skirt hanging in front.</summary>
+    public static CoverageCheck PelvisFrontOuter { get; } = Outer(PelvisFrontLow);
 
     /// <summary>Straight out from the buttocks' lower half, past cloth lying on the skin: a flap or skirt hanging behind.</summary>
     public static CoverageCheck ButtLowerHalfOuter { get; } = Outer(ButtLowerHalf);

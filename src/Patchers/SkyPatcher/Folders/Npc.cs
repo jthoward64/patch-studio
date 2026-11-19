@@ -112,9 +112,9 @@ internal sealed partial class Npc : ScanFolder
 
     private static (bool Given, RuleFilter? Group) Guarded(RuleFilter? group) => (group is not null, group is null ? null : RuleFilters.All(NotPlayer, group));
 
-    // the race's keywords are not read here, so a keyword the NPC lacks leaves the match undecided
+    // a keyword counts on the NPC or its race as the race patcher left it (npc.cpp:2370-2373, formfilter.cpp holdsKeyword)
     private static AnyOf? Has(SkyPatcherLineReader line, string reference) =>
-        line.HasKeyword(reference) is { } has ? new AnyOf([has, new FrameworkFilter(SkyPatcherFramework.Id, "raceKeyword", reference)]) : null;
+        line.HasKeyword(reference) is { } has ? new AnyOf([has, new LinkedRecord(RecordLink.Race, "Race", has)]) : null;
 
 
     // factionsToAdd=Plugin|ID=rank[~rank], rank clamped to 0-127 (npc.cpp:844-872); an entry without Plugin|ID is skipped by the regex

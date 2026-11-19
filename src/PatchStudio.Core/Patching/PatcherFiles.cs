@@ -4,7 +4,6 @@
 using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Core.Logging;
-using PatchStudio.Core.Modlists;
 
 namespace PatchStudio.Core.Patching;
 

@@ -93,7 +93,7 @@ public sealed class SpidWriterTests
         var reread = new TestModlist(GameRelease.SkyrimSE, master);
         reread.Files["Out_DISTR.ini"] = File.ReadAllText(Path.Combine(output.Root, "Out_DISTR.ini"));
         var layer = BuiltPatchers.Open("spid", reread).RuntimeLayers.ShouldHaveSingleItem();
-        layer.Connect(new Races(reread, race));
+        layer.Connect(new TestRecords(reread, race));
         layer.ExpandDeclared(reread.Context(guard)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
     }
 
@@ -120,7 +120,7 @@ public sealed class SpidWriterTests
         var reread = new TestModlist(GameRelease.SkyrimSE, master);
         reread.Files["Out_DISTR.ini"] = string.Join('\n', lines);
         var layer = BuiltPatchers.Open("spid", reread).RuntimeLayers.ShouldHaveSingleItem();
-        layer.Connect(new Races(reread));
+        layer.Connect(new TestRecords(reread));
         layer.ExpandDeclared(reread.Context(npc)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
         layer.Problems.ShouldBeEmpty();
     }
@@ -145,12 +145,4 @@ public sealed class SpidWriterTests
     }
 
     // races as the plugins leave them
-    private sealed class Races(TestModlist modlist, params Race[] races) : IRuntimeRecords
-    {
-        public IProgress<RuntimeWork?> Progress { get; } = new Progress<RuntimeWork?>();
-
-        public long Version => 0;
-
-        public IReadOnlyList<IRecordContext> All(string recordType) => [.. races.Select(modlist.Context)];
-    }
 }

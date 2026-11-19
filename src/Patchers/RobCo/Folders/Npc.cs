@@ -44,7 +44,8 @@ internal sealed class Npc : RobCoFolder
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {
         var text = line.Text;
-        // the race's keywords are not read here, so a keyword the NPC lacks leaves the match undecided
+        // the race's keyword counts only for an NPC without baseTemplateForm (object_npcs.cpp:386), which is not yet tied to a record field here, so a
+        // keyword the NPC lacks leaves the match undecided
         static RuleFilter Has(FormKey keyword) => new AnyOf([new HasKeyword(new KeywordForm(keyword)), new FrameworkFilter(RobCoFramework.Id, "raceKeyword", FormRefs.Pipe(keyword))]);
         var everything = !Positive.Any(line.Listed);
         // membership at any rank (object_npcs.cpp:424-482, 536-552; CommonLibF4 TESActorBaseData::HasFaction)

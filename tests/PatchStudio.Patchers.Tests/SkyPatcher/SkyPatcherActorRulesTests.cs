@@ -84,18 +84,26 @@ public sealed class SkyPatcherActorRulesTests
     }
 
     [Fact]
-    public void AnNpcKeywordFilterIsUndecidedWhenOnlyTheRaceCouldCarryIt()
+    public void AnNpcKeywordFilterIsDecidedOnTheNpcAndItsRaceAndNotByAnotherRace()
     {
+        var nord = _master.Races.AddNew("NordRace");
+        nord.Keywords = [_a.ToLink()];
+        var elf = _master.Races.AddNew("HighElfRace");
         var guard = _master.Npcs.AddNew("Guard");
+        guard.Race.SetTo(nord);
         var tagged = _master.Npcs.AddNew("Tagged");
         tagged.Keywords = [_a.ToLink()];
+        var elder = _master.Npcs.AddNew("Elder");
+        elder.Race.SetTo(elf);
         _modlist.Files[$"{Root}/npc/a.ini"] = $"filterByKeywords={Pipe(_a)}:keywordsToAdd={Pipe(_b)}";
 
         var layer = Layer();
+        layer.Connect(new TestRecords(_modlist, nord, elf));
 
         layer.ExpandDeclared(_modlist.Context(tagged)).Select(e => e.Change).ShouldBe([Adds(_b)]);
-        layer.ExpandDeclared(_modlist.Context(guard)).ShouldBeEmpty();
-        layer.Problems.ShouldContain(p => p.Contains("raceKeyword", StringComparison.Ordinal));
+        layer.ExpandDeclared(_modlist.Context(guard)).Select(e => e.Change).ShouldBe([Adds(_b)]);
+        layer.ExpandDeclared(_modlist.Context(elder)).ShouldBeEmpty();
+        layer.Problems.ShouldBeEmpty();
     }
 
     [Fact]

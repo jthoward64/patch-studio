@@ -158,6 +158,32 @@ public sealed class SkyPatcherNpcEntryTests
         layer.Problems.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void AKeywordCountsOnAnNpcsRaceAsTheLoadOrderAndTheRacePatcherBeforeItLeaveIt()
+    {
+        var npc = Npcs();
+        var loaded = _master.Keywords.AddNew("RaceLoaded");
+        var added = _master.Keywords.AddNew("RaceAdded");
+        npc.Race.Keywords = [loaded.ToLink()];
+        npc.Guard.Race.SetTo(npc.Race);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files[$"{Root}.ini"] = Settings + "iEnableRacePatching=1\n";
+        modlist.Files[$"{Root}/race/a.ini"] = $"filterByRaces={Pipe(npc.Race)}:keywordsToAdd={Pipe(added)}";
+        modlist.Files[$"{Root}/npc/a.ini"] = $"""
+            filterByKeywords={Pipe(added)}:outfitDefault={Pipe(npc.Outfit)}
+            filterByKeywordsOr={Pipe(loaded)}:perksToAdd={Pipe(npc.Perk)}
+            filterByKeywordsExcluded={Pipe(added)}:spellsToAdd={Pipe(npc.Flames)}
+            """;
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Info.Reads.ShouldBe(["Race"]);
+        layer.Connect(new TestRecords(modlist, npc.Race));
+
+        layer.ExpandDeclared(modlist.Context(npc.Guard)).Select(e => e.Change).ShouldBe(
+            [new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey), new AddEntry(RecordList.Perks, npc.Perk.FormKey, 1)], ignoreOrder: true);
+        layer.ExpandDeclared(modlist.Context(npc.Hermit)).Select(e => e.Change).ShouldBe([new AddEntry(RecordList.Spells, npc.Flames.FormKey)]);
+        layer.Problems.ShouldBeEmpty();
+    }
+
     private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";
 
     private (Npc Guard, Npc Hermit, Faction Guild, Faction Watch, Faction Town, Perk Perk, Spell Flames, Spell Old, Shout Shout, Outfit Outfit, Race Race) Npcs()

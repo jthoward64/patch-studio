@@ -6,7 +6,6 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Core.Export;
-using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using Shouldly;
 

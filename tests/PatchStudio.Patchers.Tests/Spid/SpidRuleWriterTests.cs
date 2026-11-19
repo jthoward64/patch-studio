@@ -75,7 +75,7 @@ public sealed class SpidRuleWriterTests
         reread.Files[Po3Tweaks.Path] = "";
         reread.Files["Out_DISTR.ini"] = File.ReadAllText(Path.Combine(output.Root, "Out_DISTR.ini"));
         var layer = BuiltPatchers.Open("spid", reread).RuntimeLayers.ShouldHaveSingleItem();
-        layer.Connect(new Races(reread, _nord));
+        layer.Connect(new TestRecords(reread, _nord));
         var given = npcs.Where(n => layer.ExpandDeclared(reread.Context(n.Value)).Count > 0).Select(n => n.Key).ToList();
         given.ShouldBe(["guard", "named like the keyword", "by editor ID", "templated on the guard"], ignoreOrder: true);
         npcs.Where(n => asRead.Matches(modlist.Context(n.Value), modlist) == true).Select(n => n.Key).ShouldBe(given, ignoreOrder: true);
@@ -127,12 +127,4 @@ public sealed class SpidRuleWriterTests
     }
 
     // races as the plugins leave them
-    private sealed class Races(TestModlist modlist, params Race[] races) : IRuntimeRecords
-    {
-        public IProgress<RuntimeWork?> Progress { get; } = new Progress<RuntimeWork?>();
-
-        public long Version => 0;
-
-        public IReadOnlyList<IRecordContext> All(string recordType) => [.. races.Select(modlist.Context)];
-    }
 }

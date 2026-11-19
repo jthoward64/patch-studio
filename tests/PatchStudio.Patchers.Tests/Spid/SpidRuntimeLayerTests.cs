@@ -53,7 +53,7 @@ public sealed class SpidRuntimeLayerTests
             """;
         var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
         layer.Info.Reads.ShouldBe(["Race"]);
-        layer.Connect(new Races(modlist, race));
+        layer.Connect(new TestRecords(modlist, race));
 
         Keywords(layer, modlist, guard).ShouldBe(["SPID_A", "SPID_B", "SPID_E", "SPID_I", "SPID_J", "SPID_K"], ignoreOrder: true);
         Keywords(layer, modlist, bandit).ShouldBe(["SPID_C", "SPID_D", "SPID_G", "SPID_H"], ignoreOrder: true);
@@ -97,7 +97,7 @@ public sealed class SpidRuntimeLayerTests
             Outfit = FancyOutfit|NONE
             """;
         var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
-        layer.Connect(new Races(modlist, race));
+        layer.Connect(new TestRecords(modlist, race));
 
         layer.Expand(modlist.Context(guard)).Select(e => (e.Edit.Change, e.Source.Line)).ShouldBe(
         [
@@ -132,7 +132,7 @@ public sealed class SpidRuntimeLayerTests
             Item = ArmorStormcloakBoots|NONE
             """;
         var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
-        layer.Connect(new Races(modlist, race));
+        layer.Connect(new TestRecords(modlist, race));
 
         layer.ExpandDeclared(modlist.Context(guard)).Select(e => e.Change).ShouldBe(
         [
@@ -163,12 +163,4 @@ public sealed class SpidRuntimeLayerTests
         });
 
     // races as the plugins leave them
-    private sealed class Races(TestModlist modlist, params Race[] races) : IRuntimeRecords
-    {
-        public IProgress<RuntimeWork?> Progress { get; } = new Progress<RuntimeWork?>();
-
-        public long Version => 0;
-
-        public IReadOnlyList<IRecordContext> All(string recordType) => [.. races.Select(modlist.Context)];
-    }
 }

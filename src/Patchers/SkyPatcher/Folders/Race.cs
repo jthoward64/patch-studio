@@ -11,9 +11,19 @@ namespace PatchStudio.Patchers.SkyPatcher.Folders;
 /// <summary>race.cpp: keywords, editor IDs, skeleton paths and voices; the game keeps races' editor IDs.</summary>
 internal sealed class Race : ScanFolder
 {
-    private static readonly string[] Numbers =
+    private static readonly (string Key, RecordField Field)[] Numbers =
     [
-        "baseMass", "baseCarryweight", "startingHealth", "startingStamina", "startingMagicka", "regenHealth", "regenStamina", "regenMagicka", "damageUnarmed", "reachUnarmed",
+        ("baseMass", RecordField.Mass), ("baseCarryweight", RecordField.CarryWeight), ("startingHealth", RecordField.StartingHealth),
+        ("startingStamina", RecordField.StartingStamina), ("startingMagicka", RecordField.StartingMagicka), ("regenHealth", RecordField.HealthRegen),
+        ("regenStamina", RecordField.StaminaRegen), ("regenMagicka", RecordField.MagickaRegen), ("damageUnarmed", RecordField.UnarmedDamage),
+        ("reachUnarmed", RecordField.UnarmedReach),
+    ];
+
+    private static readonly (string Key, RecordField Field)[] Build =
+    [
+        ("heightMale", RecordField.MaleHeight), ("heightFemale", RecordField.FemaleHeight), ("weightMale", RecordField.MaleWeight),
+        ("weightFemale", RecordField.FemaleWeight), ("accelerationRate", RecordField.AccelerationRate), ("decelerationRate", RecordField.DecelerationRate),
+        ("accelerationAngularRate", RecordField.AngularAccelerationRate), ("aimAngleTolerance", RecordField.AimAngleTolerance),
     ];
 
     public override string Name => "race";
@@ -67,9 +77,10 @@ internal sealed class Race : ScanFolder
         .. line.Entries("levSpellsToRemove", RecordList.Spells, "LeveledSpell", add: false),
         .. line.Entries("shoutsToAdd", RecordList.Spells, "Shout", add: true),
         .. line.Entries("shoutsToRemove", RecordList.Spells, "Shout", add: false),
-        .. line.ValueActions([.. Numbers, .. Numbers.Select(n => n + "Mult")]),
-        .. line.ValueActions(
-            "skin", "voiceTypeMale", "voiceTypeFemale", "heightMale", "heightFemale", "weightMale", "weightFemale", "accelerationRate", "decelerationRate",
-            "accelerationAngularRate", "aimAngleTolerance"),
+        // std::stof into the race's data, every value set before any is multiplied (race.cpp:835-994, 1049-1110)
+        .. Numbers.SelectMany(n => line.Set(n.Key, n.Field, CNumbers.Stof)),
+        .. Numbers.SelectMany(n => line.Multiply(n.Key + "Mult", n.Field, CNumbers.Stof)),
+        .. line.ValueActions("skin", "voiceTypeMale", "voiceTypeFemale"),
+        .. Build.SelectMany(n => line.Set(n.Key, n.Field, CNumbers.Stof)),
     ];
 }

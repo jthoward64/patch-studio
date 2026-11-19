@@ -1446,6 +1446,60 @@
   <data name="EditGravity" xml:space="preserve">
     <value>重力</value>
   </data>
+  <data name="EditMass" xml:space="preserve">
+    <value>质量</value>
+  </data>
+  <data name="EditCarryWeight" xml:space="preserve">
+    <value>负重</value>
+  </data>
+  <data name="EditStartingHealth" xml:space="preserve">
+    <value>初始生命</value>
+  </data>
+  <data name="EditStartingStamina" xml:space="preserve">
+    <value>初始耐力</value>
+  </data>
+  <data name="EditStartingMagicka" xml:space="preserve">
+    <value>初始法力</value>
+  </data>
+  <data name="EditHealthRegen" xml:space="preserve">
+    <value>生命恢复</value>
+  </data>
+  <data name="EditStaminaRegen" xml:space="preserve">
+    <value>耐力恢复</value>
+  </data>
+  <data name="EditMagickaRegen" xml:space="preserve">
+    <value>法力恢复</value>
+  </data>
+  <data name="EditUnarmedDamage" xml:space="preserve">
+    <value>徒手伤害</value>
+  </data>
+  <data name="EditUnarmedReach" xml:space="preserve">
+    <value>徒手距离</value>
+  </data>
+  <data name="EditMaleHeight" xml:space="preserve">
+    <value>男性身高</value>
+  </data>
+  <data name="EditFemaleHeight" xml:space="preserve">
+    <value>女性身高</value>
+  </data>
+  <data name="EditMaleWeight" xml:space="preserve">
+    <value>男性体重</value>
+  </data>
+  <data name="EditFemaleWeight" xml:space="preserve">
+    <value>女性体重</value>
+  </data>
+  <data name="EditAccelerationRate" xml:space="preserve">
+    <value>加速度</value>
+  </data>
+  <data name="EditDecelerationRate" xml:space="preserve">
+    <value>减速度</value>
+  </data>
+  <data name="EditAngularAccelerationRate" xml:space="preserve">
+    <value>转向加速度</value>
+  </data>
+  <data name="EditAimAngleTolerance" xml:space="preserve">
+    <value>瞄准角容差</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>种族</value>
   </data>

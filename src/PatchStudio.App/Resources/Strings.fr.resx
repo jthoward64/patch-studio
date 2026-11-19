@@ -1434,6 +1434,60 @@
   <data name="EditGravity" xml:space="preserve">
     <value>Gravité</value>
   </data>
+  <data name="EditMass" xml:space="preserve">
+    <value>Masse</value>
+  </data>
+  <data name="EditCarryWeight" xml:space="preserve">
+    <value>Capacité de charge</value>
+  </data>
+  <data name="EditStartingHealth" xml:space="preserve">
+    <value>Santé initiale</value>
+  </data>
+  <data name="EditStartingStamina" xml:space="preserve">
+    <value>Vigueur initiale</value>
+  </data>
+  <data name="EditStartingMagicka" xml:space="preserve">
+    <value>Magie initiale</value>
+  </data>
+  <data name="EditHealthRegen" xml:space="preserve">
+    <value>Régénération de santé</value>
+  </data>
+  <data name="EditStaminaRegen" xml:space="preserve">
+    <value>Régénération de vigueur</value>
+  </data>
+  <data name="EditMagickaRegen" xml:space="preserve">
+    <value>Régénération de magie</value>
+  </data>
+  <data name="EditUnarmedDamage" xml:space="preserve">
+    <value>Dégâts à mains nues</value>
+  </data>
+  <data name="EditUnarmedReach" xml:space="preserve">
+    <value>Allonge à mains nues</value>
+  </data>
+  <data name="EditMaleHeight" xml:space="preserve">
+    <value>Taille (homme)</value>
+  </data>
+  <data name="EditFemaleHeight" xml:space="preserve">
+    <value>Taille (femme)</value>
+  </data>
+  <data name="EditMaleWeight" xml:space="preserve">
+    <value>Corpulence (homme)</value>
+  </data>
+  <data name="EditFemaleWeight" xml:space="preserve">
+    <value>Corpulence (femme)</value>
+  </data>
+  <data name="EditAccelerationRate" xml:space="preserve">
+    <value>Accélération</value>
+  </data>
+  <data name="EditDecelerationRate" xml:space="preserve">
+    <value>Décélération</value>
+  </data>
+  <data name="EditAngularAccelerationRate" xml:space="preserve">
+    <value>Accélération en rotation</value>
+  </data>
+  <data name="EditAimAngleTolerance" xml:space="preserve">
+    <value>Tolérance de visée</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Race</value>
   </data>

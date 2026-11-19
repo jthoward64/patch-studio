@@ -1416,6 +1416,60 @@
   <data name="EditGravity" xml:space="preserve">
     <value>Schwerkraft</value>
   </data>
+  <data name="EditMass" xml:space="preserve">
+    <value>Masse</value>
+  </data>
+  <data name="EditCarryWeight" xml:space="preserve">
+    <value>Tragkraft</value>
+  </data>
+  <data name="EditStartingHealth" xml:space="preserve">
+    <value>Anfangsgesundheit</value>
+  </data>
+  <data name="EditStartingStamina" xml:space="preserve">
+    <value>Anfangsausdauer</value>
+  </data>
+  <data name="EditStartingMagicka" xml:space="preserve">
+    <value>Anfangsmagicka</value>
+  </data>
+  <data name="EditHealthRegen" xml:space="preserve">
+    <value>Gesundheitsregeneration</value>
+  </data>
+  <data name="EditStaminaRegen" xml:space="preserve">
+    <value>Ausdauerregeneration</value>
+  </data>
+  <data name="EditMagickaRegen" xml:space="preserve">
+    <value>Magickaregeneration</value>
+  </data>
+  <data name="EditUnarmedDamage" xml:space="preserve">
+    <value>Waffenloser Schaden</value>
+  </data>
+  <data name="EditUnarmedReach" xml:space="preserve">
+    <value>Waffenlose Reichweite</value>
+  </data>
+  <data name="EditMaleHeight" xml:space="preserve">
+    <value>Größe (männlich)</value>
+  </data>
+  <data name="EditFemaleHeight" xml:space="preserve">
+    <value>Größe (weiblich)</value>
+  </data>
+  <data name="EditMaleWeight" xml:space="preserve">
+    <value>Statur (männlich)</value>
+  </data>
+  <data name="EditFemaleWeight" xml:space="preserve">
+    <value>Statur (weiblich)</value>
+  </data>
+  <data name="EditAccelerationRate" xml:space="preserve">
+    <value>Beschleunigung</value>
+  </data>
+  <data name="EditDecelerationRate" xml:space="preserve">
+    <value>Verzögerung</value>
+  </data>
+  <data name="EditAngularAccelerationRate" xml:space="preserve">
+    <value>Drehbeschleunigung</value>
+  </data>
+  <data name="EditAimAngleTolerance" xml:space="preserve">
+    <value>Zielwinkeltoleranz</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Rasse</value>
   </data>

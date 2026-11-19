@@ -1521,6 +1521,60 @@
   <data name="EditGravity" xml:space="preserve">
     <value>Gravity</value>
   </data>
+  <data name="EditMass" xml:space="preserve">
+    <value>Mass</value>
+  </data>
+  <data name="EditCarryWeight" xml:space="preserve">
+    <value>Carry weight</value>
+  </data>
+  <data name="EditStartingHealth" xml:space="preserve">
+    <value>Starting health</value>
+  </data>
+  <data name="EditStartingStamina" xml:space="preserve">
+    <value>Starting stamina</value>
+  </data>
+  <data name="EditStartingMagicka" xml:space="preserve">
+    <value>Starting magicka</value>
+  </data>
+  <data name="EditHealthRegen" xml:space="preserve">
+    <value>Health regeneration</value>
+  </data>
+  <data name="EditStaminaRegen" xml:space="preserve">
+    <value>Stamina regeneration</value>
+  </data>
+  <data name="EditMagickaRegen" xml:space="preserve">
+    <value>Magicka regeneration</value>
+  </data>
+  <data name="EditUnarmedDamage" xml:space="preserve">
+    <value>Unarmed damage</value>
+  </data>
+  <data name="EditUnarmedReach" xml:space="preserve">
+    <value>Unarmed reach</value>
+  </data>
+  <data name="EditMaleHeight" xml:space="preserve">
+    <value>Male height</value>
+  </data>
+  <data name="EditFemaleHeight" xml:space="preserve">
+    <value>Female height</value>
+  </data>
+  <data name="EditMaleWeight" xml:space="preserve">
+    <value>Male weight</value>
+  </data>
+  <data name="EditFemaleWeight" xml:space="preserve">
+    <value>Female weight</value>
+  </data>
+  <data name="EditAccelerationRate" xml:space="preserve">
+    <value>Acceleration</value>
+  </data>
+  <data name="EditDecelerationRate" xml:space="preserve">
+    <value>Deceleration</value>
+  </data>
+  <data name="EditAngularAccelerationRate" xml:space="preserve">
+    <value>Turning acceleration</value>
+  </data>
+  <data name="EditAimAngleTolerance" xml:space="preserve">
+    <value>Aim angle tolerance</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Race</value>
   </data>

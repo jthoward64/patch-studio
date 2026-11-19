@@ -1446,6 +1446,60 @@
   <data name="EditGravity" xml:space="preserve">
     <value>Гравитация</value>
   </data>
+  <data name="EditMass" xml:space="preserve">
+    <value>Масса</value>
+  </data>
+  <data name="EditCarryWeight" xml:space="preserve">
+    <value>Переносимый вес</value>
+  </data>
+  <data name="EditStartingHealth" xml:space="preserve">
+    <value>Начальное здоровье</value>
+  </data>
+  <data name="EditStartingStamina" xml:space="preserve">
+    <value>Начальный запас сил</value>
+  </data>
+  <data name="EditStartingMagicka" xml:space="preserve">
+    <value>Начальная магия</value>
+  </data>
+  <data name="EditHealthRegen" xml:space="preserve">
+    <value>Восстановление здоровья</value>
+  </data>
+  <data name="EditStaminaRegen" xml:space="preserve">
+    <value>Восстановление запаса сил</value>
+  </data>
+  <data name="EditMagickaRegen" xml:space="preserve">
+    <value>Восстановление магии</value>
+  </data>
+  <data name="EditUnarmedDamage" xml:space="preserve">
+    <value>Урон без оружия</value>
+  </data>
+  <data name="EditUnarmedReach" xml:space="preserve">
+    <value>Дальность удара без оружия</value>
+  </data>
+  <data name="EditMaleHeight" xml:space="preserve">
+    <value>Рост (мужчины)</value>
+  </data>
+  <data name="EditFemaleHeight" xml:space="preserve">
+    <value>Рост (женщины)</value>
+  </data>
+  <data name="EditMaleWeight" xml:space="preserve">
+    <value>Телосложение (мужчины)</value>
+  </data>
+  <data name="EditFemaleWeight" xml:space="preserve">
+    <value>Телосложение (женщины)</value>
+  </data>
+  <data name="EditAccelerationRate" xml:space="preserve">
+    <value>Ускорение</value>
+  </data>
+  <data name="EditDecelerationRate" xml:space="preserve">
+    <value>Замедление</value>
+  </data>
+  <data name="EditAngularAccelerationRate" xml:space="preserve">
+    <value>Ускорение поворота</value>
+  </data>
+  <data name="EditAimAngleTolerance" xml:space="preserve">
+    <value>Допуск угла прицела</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Раса</value>
   </data>

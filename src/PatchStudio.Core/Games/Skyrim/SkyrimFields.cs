@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Records.Access;
@@ -71,6 +72,25 @@ internal static class SkyrimFields
             .Add(RecordField.ProjectileSpeed, p => p.Speed, (p, v) => p.Speed = v)
             .Add(RecordField.ProjectileRange, p => p.Range, (p, v) => p.Range = v)
             .Add(RecordField.Gravity, p => p.Gravity, (p, v) => p.Gravity = v);
+        table.Of<IRaceGetter, IRace>()
+            .Add(RecordField.Mass, r => r.BaseMass, (r, v) => r.BaseMass = v)
+            .Add(RecordField.CarryWeight, r => r.BaseCarryWeight, (r, v) => r.BaseCarryWeight = v)
+            .Add(RecordField.StartingHealth, r => Stat(r.Starting, BasicStat.Health), (r, v) => r.Starting[BasicStat.Health] = v)
+            .Add(RecordField.StartingStamina, r => Stat(r.Starting, BasicStat.Stamina), (r, v) => r.Starting[BasicStat.Stamina] = v)
+            .Add(RecordField.StartingMagicka, r => Stat(r.Starting, BasicStat.Magicka), (r, v) => r.Starting[BasicStat.Magicka] = v)
+            .Add(RecordField.HealthRegen, r => Stat(r.Regen, BasicStat.Health), (r, v) => r.Regen[BasicStat.Health] = v)
+            .Add(RecordField.StaminaRegen, r => Stat(r.Regen, BasicStat.Stamina), (r, v) => r.Regen[BasicStat.Stamina] = v)
+            .Add(RecordField.MagickaRegen, r => Stat(r.Regen, BasicStat.Magicka), (r, v) => r.Regen[BasicStat.Magicka] = v)
+            .Add(RecordField.UnarmedDamage, r => r.UnarmedDamage, (r, v) => r.UnarmedDamage = v)
+            .Add(RecordField.UnarmedReach, r => r.UnarmedReach, (r, v) => r.UnarmedReach = v)
+            .Add(RecordField.MaleHeight, r => r.Height.Male, (r, v) => r.Height = new GenderedItem<float>(v, r.Height.Female))
+            .Add(RecordField.FemaleHeight, r => r.Height.Female, (r, v) => r.Height = new GenderedItem<float>(r.Height.Male, v))
+            .Add(RecordField.MaleWeight, r => r.Weight.Male, (r, v) => r.Weight = new GenderedItem<float>(v, r.Weight.Female))
+            .Add(RecordField.FemaleWeight, r => r.Weight.Female, (r, v) => r.Weight = new GenderedItem<float>(r.Weight.Male, v))
+            .Add(RecordField.AccelerationRate, r => r.AccelerationRate, (r, v) => r.AccelerationRate = v)
+            .Add(RecordField.DecelerationRate, r => r.DecelerationRate, (r, v) => r.DecelerationRate = v)
+            .Add(RecordField.AngularAccelerationRate, r => r.AngularAccelerationRate, (r, v) => r.AngularAccelerationRate = v)
+            .Add(RecordField.AimAngleTolerance, r => r.AimAngleTolerance, (r, v) => r.AimAngleTolerance = v);
         table.Of<ICellGetter, ICell>().Add(RecordField.WaterHeight, c => c.WaterHeight, (c, v) => c.WaterHeight = v);
         table.Of<IGlobalFloatGetter, IGlobalFloat>().Add(RecordField.GlobalValue, g => g.Data ?? 0, (g, v) => g.Data = v);
         table.Of<IGlobalIntGetter, IGlobalInt>().Whole<int>(RecordField.GlobalValue, g => g.Data ?? 0, (g, v) => g.Data = v);
@@ -102,4 +122,6 @@ internal static class SkyrimFields
             (p, v) => p.Scale = v);
         return table;
     }
+
+    private static double? Stat(IReadOnlyDictionary<BasicStat, float> stats, BasicStat stat) => stats.TryGetValue(stat, out var value) ? value : null;
 }

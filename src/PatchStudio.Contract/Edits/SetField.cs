@@ -117,6 +117,60 @@ public enum RecordField
 
     /// <summary>How strongly a projectile falls.</summary>
     Gravity,
+
+    /// <summary>A race's base mass.</summary>
+    Mass,
+
+    /// <summary>A race's base carry weight.</summary>
+    CarryWeight,
+
+    /// <summary>A race's starting health.</summary>
+    StartingHealth,
+
+    /// <summary>A race's starting stamina.</summary>
+    StartingStamina,
+
+    /// <summary>A race's starting magicka.</summary>
+    StartingMagicka,
+
+    /// <summary>A race's health regeneration rate.</summary>
+    HealthRegen,
+
+    /// <summary>A race's stamina regeneration rate.</summary>
+    StaminaRegen,
+
+    /// <summary>A race's magicka regeneration rate.</summary>
+    MagickaRegen,
+
+    /// <summary>A race's unarmed damage.</summary>
+    UnarmedDamage,
+
+    /// <summary>A race's unarmed reach.</summary>
+    UnarmedReach,
+
+    /// <summary>A race's height for men.</summary>
+    MaleHeight,
+
+    /// <summary>A race's height for women.</summary>
+    FemaleHeight,
+
+    /// <summary>A race's build for men.</summary>
+    MaleWeight,
+
+    /// <summary>A race's build for women.</summary>
+    FemaleWeight,
+
+    /// <summary>How fast a race speeds up.</summary>
+    AccelerationRate,
+
+    /// <summary>How fast a race slows down.</summary>
+    DecelerationRate,
+
+    /// <summary>How fast a race turns.</summary>
+    AngularAccelerationRate,
+
+    /// <summary>How far off a race's aim may be.</summary>
+    AimAngleTolerance,
 }
 
 /// <summary>Sets a numeric field.</summary>

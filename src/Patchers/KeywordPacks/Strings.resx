@@ -15,6 +15,12 @@
   <data name="CategoryHeels" xml:space="preserve">
     <value>Heels</value>
   </data>
+  <data name="CategoryShieldTypes" xml:space="preserve">
+    <value>Shield types</value>
+  </data>
+  <data name="CategoryWeaponTypes" xml:space="preserve">
+    <value>Weapon types</value>
+  </data>
   <data name="EcoConversionCategory" xml:space="preserve">
     <value>ECO ammo conversion</value>
   </data>
@@ -32,6 +38,18 @@
   </data>
   <data name="NoteEnchantedDescription" xml:space="preserve">
     <value>Armor or a weapon that carries an enchantment; OCF gives it to every enchanted one</value>
+  </data>
+  <data name="NoteHtDontManage" xml:space="preserve">
+    <value>Don't manage this item</value>
+  </data>
+  <data name="NoteHtDontManageDescription" xml:space="preserve">
+    <value>Helmet Toggle leaves this headgear alone</value>
+  </data>
+  <data name="NoteHtWorkaround" xml:space="preserve">
+    <value>Baldness workaround</value>
+  </data>
+  <data name="NoteHtWorkaroundDescription" xml:space="preserve">
+    <value>Helmet Toggle hides this character's headgear instead of taking it off, for hair worn as a wig</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>Not enchanted</value>

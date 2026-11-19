@@ -34,4 +34,22 @@ public sealed class KeywordVocabularyTests
         replay.Traits[spear.FormKey].Keys.ShouldBe(["packs:BoobiesWeapTypeSpear"]);
         replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(spear.FormKey, new AddKeyword(new RuntimeKeyword("BoobiesWeapTypeSpear")))]);
     }
+
+    [Fact]
+    public void AKidLineGivingKcfsKeywordByFormShowsAsItsWeaponTypeWhereAnotherModsKeywordWinsTheEditorId()
+    {
+        using var game = new SkyrimMo2();
+        var kcf = game.Plugin(ModKey.FromFileName("kcf.esm")).Keywords.AddNew("WeapTypeSpear");
+        game.Mod("SkyrimSpearMechanic").Keywords.AddNew("WeapTypeSpear");
+        var spear = game.Mod("Armory").Weapons.AddNew("IronSpear");
+        spear.Name = "Iron Spear";
+        game.Files("KCF Rules", "kcf_KID.ini", $"Keyword = 0x{kcf.FormKey.ID:X}~kcf.esm|Weapon|*Spear\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+
+        var replay = session.Do(session.ImportActions([.. session.RuleFiles()]));
+
+        replay.Traits[spear.FormKey].Keys.ShouldBe(["packs:WeapTypeSpear"]);
+        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(spear.FormKey, new AddKeyword(new KeywordForm(kcf.FormKey)))]);
+    }
 }

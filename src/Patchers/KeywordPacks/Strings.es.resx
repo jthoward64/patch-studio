@@ -15,6 +15,12 @@
     <data name="EcoConversionCategory" xml:space="preserve">
     <value>Conversión de munición de ECO</value>
   </data>
+  <data name="CategoryShieldTypes" xml:space="preserve">
+    <value>Tipos de escudo</value>
+  </data>
+  <data name="CategoryWeaponTypes" xml:space="preserve">
+    <value>Tipos de arma</value>
+  </data>
   <data name="EcoConversionDescription" xml:space="preserve">
     <value>El {0} de Equipment and Crafting Overhaul convierte armas a esta munición</value>
   </data>
@@ -29,6 +35,18 @@
   </data>
   <data name="NoteEnchantedDescription" xml:space="preserve">
     <value>Armadura o arma que lleva un encantamiento; OCF se lo da a todas las encantadas</value>
+  </data>
+  <data name="NoteHtDontManage" xml:space="preserve">
+    <value>No gestionar esta prenda</value>
+  </data>
+  <data name="NoteHtDontManageDescription" xml:space="preserve">
+    <value>Helmet Toggle no toca esta prenda de cabeza</value>
+  </data>
+  <data name="NoteHtWorkaround" xml:space="preserve">
+    <value>Solución contra la calvicie</value>
+  </data>
+  <data name="NoteHtWorkaroundDescription" xml:space="preserve">
+    <value>Helmet Toggle oculta la prenda de cabeza de este personaje en lugar de quitársela, para pelo llevado como peluca</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>Sin encantar</value>

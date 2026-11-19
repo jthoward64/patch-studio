@@ -15,6 +15,12 @@
     <data name="CategoryHeels" xml:space="preserve">
     <value>ヒール</value>
   </data>
+  <data name="CategoryShieldTypes" xml:space="preserve">
+    <value>盾の種類</value>
+  </data>
+  <data name="CategoryWeaponTypes" xml:space="preserve">
+    <value>武器の種類</value>
+  </data>
   <data name="EcoConversionCategory" xml:space="preserve">
     <value>ECO弾薬変換</value>
   </data>
@@ -32,6 +38,18 @@
   </data>
   <data name="NoteEnchantedDescription" xml:space="preserve">
     <value>エンチャントを持つアーマーまたは武器。OCFはエンチャント済みのすべてに付与します</value>
+  </data>
+  <data name="NoteHtDontManage" xml:space="preserve">
+    <value>このアイテムを管理しない</value>
+  </data>
+  <data name="NoteHtDontManageDescription" xml:space="preserve">
+    <value>Helmet Toggle はこの頭装備に手を出さない</value>
+  </data>
+  <data name="NoteHtWorkaround" xml:space="preserve">
+    <value>ハゲ対策</value>
+  </data>
+  <data name="NoteHtWorkaroundDescription" xml:space="preserve">
+    <value>Helmet Toggle はこのキャラクターの頭装備を外さずに隠す（かつらとして装備する髪のため）</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>エンチャントなし</value>

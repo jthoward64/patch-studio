@@ -15,6 +15,12 @@
   <data name="CategoryHeels" xml:space="preserve">
     <value>高跟鞋</value>
   </data>
+  <data name="CategoryShieldTypes" xml:space="preserve">
+    <value>盾牌類型</value>
+  </data>
+  <data name="CategoryWeaponTypes" xml:space="preserve">
+    <value>武器類型</value>
+  </data>
   <data name="EcoConversionCategory" xml:space="preserve">
     <value>ECO 彈藥轉換</value>
   </data>
@@ -32,6 +38,18 @@
   </data>
   <data name="NoteEnchantedDescription" xml:space="preserve">
     <value>帶有附魔的護甲或武器；OCF 會將其賦予每一件已附魔的物品</value>
+  </data>
+  <data name="NoteHtDontManage" xml:space="preserve">
+    <value>不管理此物品</value>
+  </data>
+  <data name="NoteHtDontManageDescription" xml:space="preserve">
+    <value>Helmet Toggle 不處理這件頭飾</value>
+  </data>
+  <data name="NoteHtWorkaround" xml:space="preserve">
+    <value>禿頭規避</value>
+  </data>
+  <data name="NoteHtWorkaroundDescription" xml:space="preserve">
+    <value>Helmet Toggle 隱藏此角色的頭飾而不是摘下，適用於作為假髮佩戴的頭髮</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>未附魔</value>

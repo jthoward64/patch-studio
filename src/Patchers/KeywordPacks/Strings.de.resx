@@ -15,6 +15,12 @@
   <data name="CategoryHeels" xml:space="preserve">
     <value>Absätze</value>
   </data>
+  <data name="CategoryShieldTypes" xml:space="preserve">
+    <value>Schildtypen</value>
+  </data>
+  <data name="CategoryWeaponTypes" xml:space="preserve">
+    <value>Waffentypen</value>
+  </data>
   <data name="EcoConversionCategory" xml:space="preserve">
     <value>ECO-Munitionsumwandlung</value>
   </data>
@@ -32,6 +38,18 @@
   </data>
   <data name="NoteEnchantedDescription" xml:space="preserve">
     <value>Rüstung oder Waffe mit einer Verzauberung; OCF gibt es jeder verzauberten</value>
+  </data>
+  <data name="NoteHtDontManage" xml:space="preserve">
+    <value>Dieses Teil nicht verwalten</value>
+  </data>
+  <data name="NoteHtDontManageDescription" xml:space="preserve">
+    <value>Helmet Toggle lässt diese Kopfbedeckung in Ruhe</value>
+  </data>
+  <data name="NoteHtWorkaround" xml:space="preserve">
+    <value>Glatzen-Umgehung</value>
+  </data>
+  <data name="NoteHtWorkaroundDescription" xml:space="preserve">
+    <value>Helmet Toggle blendet die Kopfbedeckung dieser Figur aus, statt sie abzunehmen, für Haare, die als Perücke getragen werden</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>Nicht verzaubert</value>

@@ -15,6 +15,12 @@
   <data name="CategoryHeels" xml:space="preserve">
     <value>Talons</value>
   </data>
+  <data name="CategoryShieldTypes" xml:space="preserve">
+    <value>Types de bouclier</value>
+  </data>
+  <data name="CategoryWeaponTypes" xml:space="preserve">
+    <value>Types d'arme</value>
+  </data>
   <data name="EcoConversionCategory" xml:space="preserve">
     <value>Conversion de munitions ECO</value>
   </data>
@@ -32,6 +38,18 @@
   </data>
   <data name="NoteEnchantedDescription" xml:space="preserve">
     <value>Armure ou arme qui porte un enchantement ; OCF l'attribue à chaque objet enchanté</value>
+  </data>
+  <data name="NoteHtDontManage" xml:space="preserve">
+    <value>Ne pas gérer cet objet</value>
+  </data>
+  <data name="NoteHtDontManageDescription" xml:space="preserve">
+    <value>Helmet Toggle ne touche pas à ce couvre-chef</value>
+  </data>
+  <data name="NoteHtWorkaround" xml:space="preserve">
+    <value>Contournement de la calvitie</value>
+  </data>
+  <data name="NoteHtWorkaroundDescription" xml:space="preserve">
+    <value>Helmet Toggle masque le couvre-chef de ce personnage au lieu de le retirer, pour des cheveux portés comme perruque</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>Non enchanté</value>

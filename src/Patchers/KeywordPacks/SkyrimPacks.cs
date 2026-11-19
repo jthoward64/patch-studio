@@ -42,5 +42,7 @@ internal static class SkyrimPacks
         new("SexLab", "SexLab", ItemTypes.Armor, Only: new HashSet<string> { "SexLabNoStrip" }, Group: "SexLab"),
         new(Strings.CategoryHeels, "", ItemTypes.Armor, Only: new HashSet<string> { "ClothingHH", "HighHeel", "checkHeels", "SLA_KillerHeels", "ArmorTypeHeels", "HeelsFixKeyword" }, Group: "Heels"),
         .. Boobies.All,
+        .. HelmetToggle.All,
+        .. WeaponTypes.All,
     ];
 }

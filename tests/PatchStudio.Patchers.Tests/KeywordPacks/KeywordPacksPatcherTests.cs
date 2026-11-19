@@ -128,6 +128,65 @@ public sealed class KeywordPacksPatcherTests
     }
 
     [Fact]
+    public void OffersKcfsWeaponTypesOverTheModsKeywordsOfTheSameEditorIdAndTheModsWithoutIt()
+    {
+        var kcf = new Skyrim.SkyrimMod(ModKey.FromFileName("kcf.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        var kcfSpear = kcf.Keywords.AddNew("WeapTypeSpear");
+        kcf.Keywords.AddNew("ArmorShieldLarge");
+        kcf.Keywords.AddNew("SpikeWorkaround");
+        var ssm = new Skyrim.SkyrimMod(ModKey.FromFileName("SkyrimSpearMechanic.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        var ssmSpear = ssm.Keywords.AddNew("WeapTypeSpear");
+        ssm.Keywords.AddNew("WeapTypeJavelin");
+        var spear = ssm.Weapons.AddNew("IronSpear");
+        var shields = new Skyrim.SkyrimMod(ModKey.FromFileName("Ultra Shields.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        shields.Keywords.AddNew("ArmorTargeShield");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, kcf, ssm, shields);
+
+        var traits = BuiltPatchers.Open("packs", modlist).Traits;
+
+        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category, t.Info.Group)).ShouldBe(
+        [
+            ("WeapTypeSpear", "Spear", "Weapon types", "KCF"),
+            ("WeapTypeJavelin", "Javelin", "Weapon types", "SSM"),
+            ("ArmorShieldLarge", "Shield Large", "Shield types", "KCF"),
+            ("ArmorTargeShield", "Targe Shield", "Shield types", "UltraShields"),
+        ]);
+        traits[0].Expand(modlist.Context(spear)).ShouldHaveSingleItem().Change.ShouldBe(new AddKeyword(new KeywordForm(kcfSpear.FormKey)));
+        var withoutKcf = new TestModlist(GameRelease.SkyrimSE, ssm);
+        BuiltPatchers.Open("packs", withoutKcf).Traits.Single(t => t.Info.Name == "WeapTypeSpear").Expand(withoutKcf.Context(spear)).ShouldHaveSingleItem().Change
+            .ShouldBe(new AddKeyword(new KeywordForm(ssmSpear.FormKey)));
+    }
+
+    [Fact]
+    public void OffersHelmetTogglesHeadgearKindsOnArmorItsWorkaroundOnCharactersAndItsHeadgearPlacesOnLocations()
+    {
+        var toggle = new Skyrim.SkyrimMod(ModKey.FromFileName("Helmet Toggle 2.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "HT_ArmorHood", "HT_ArmorHelmetAlt", "HT_IgnoreHeadgear", "HT_DontManageThisItem", "HT_ApplyWorkaround", "HT_EquipHeadgearHere", "HT_UnequipHeadgearHere" })
+        {
+            toggle.Keywords.AddNew(id);
+        }
+        var hood = toggle.Armors.AddNew("Hood");
+        var npc = toggle.Npcs.AddNew("Guard");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, toggle);
+
+        var traits = BuiltPatchers.Open("packs", modlist).Traits;
+
+        traits.Select(t => (t.Info.Name, t.Info.DisplayName)).ShouldBe(
+        [
+            ("HT_ArmorHelmetAlt", "Helmet Alt"),
+            ("HT_ArmorHood", "Hood"),
+            ("HT_DontManageThisItem", "Don't manage this item"),
+            ("HT_IgnoreHeadgear", "Ignore Headgear"),
+            ("HT_ApplyWorkaround", "Baldness workaround"),
+            ("HT_EquipHeadgearHere", "Equip Headgear Here"),
+            ("HT_UnequipHeadgearHere", "Unequip Headgear Here"),
+        ]);
+        traits.ShouldAllBe(t => t.Info.Category == "Helmet Toggle" && t.Info.Group == "HT");
+        traits.Where(t => t.AppliesTo(modlist.Context(hood))).Select(t => t.Info.Name).ShouldBe(["HT_ArmorHelmetAlt", "HT_ArmorHood", "HT_DontManageThisItem", "HT_IgnoreHeadgear"]);
+        traits.Where(t => t.AppliesTo(modlist.Context(npc))).Select(t => t.Info.Name).ShouldBe(["HT_ApplyWorkaround"]);
+    }
+
+    [Fact]
     public void LeavesDeviousDevicesOut()
     {
         var devices = new Fallout4.Fallout4Mod(ModKey.FromFileName("Devious Devices.esm"), Fallout4.Fallout4Release.Fallout4);

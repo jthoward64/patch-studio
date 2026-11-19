@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -87,7 +88,34 @@ public sealed class RuleImportTests
     }
 
     [Fact]
-    public void WorkingOutTheActionsReportsTheShareOfRulesDoneAfterEachRule()
+    public void TakingInOnlyTheKeywordsLeavesTheFileRunningInTheEditorForTheRestWithoutAddingTheTakenKeywordAgain()
+    {
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor", "TweaksOwnKeyword");
+        var (light, vendor, own) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"), game.Keyword("TweaksOwnKeyword"));
+        var leather = game.Mod("Armory").Armors.AddNew("Leather");
+        leather.Keywords = [new FormLink<IKeywordGetter>(light)];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X},Skyrim.esm|{own.ID:X}\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
+        var promoted = session.Promote([.. session.RuleFiles()]);
+        var traits = new ImportGroup(ImportGroupKind.Traits, session.Patchers.FindTrait("vanilla:VendorItemArmor")!.Group);
+        var keywords = new ImportGroup(ImportGroupKind.Keywords);
+
+        ImportGroups.In(promoted, session.Patchers).ShouldBe([(traits, 1), (keywords, 1)]);
+        var actions = RuleImport.Actions(promoted, c => ImportGroups.Of(c, session.Patchers) == keywords);
+        var replay = session.Do(actions);
+
+        actions.ShouldHaveSingleItem().ShouldBeOfType<AddRule>().Rule.Changes.ShouldBe([new AddKeyword(new KeywordForm(own))]);
+        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, new AddKeyword(new KeywordForm(own)))]);
+        session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).Select(e => e.Edit.Change)
+            .ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
+        RuleImport.Actions(promoted).OfType<IgnoreRuleFiles>().ShouldHaveSingleItem().Files.ShouldBe([Armor]);
+    }
+
+    [Fact]
+    public void PromotingReportsTheShareOfRulesDoneAfterEachRule()
     {
         using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");
         var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
@@ -98,7 +126,7 @@ public sealed class RuleImportTests
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
         var told = new List<double>();
 
-        session.ImportActions([.. session.RuleFiles()], new Told(told)).OfType<AddRule>().Count().ShouldBe(2);
+        session.Promote([.. session.RuleFiles()], new Told(told)).ShouldHaveSingleItem().Rules.Count.ShouldBe(2);
 
         told.ShouldBe([0.5, 1]);
     }

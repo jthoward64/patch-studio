@@ -16,22 +16,34 @@ namespace PatchStudio.Core.Patching;
 /// <param name="patchers">The patchers opened now.</param>
 internal sealed class RuleIntake(SessionRecords records, ModlistContext modlist, Func<PatcherSessions> patchers)
 {
-    /// <summary>The actions taking the files in, an added keyword that a Trait adds alone on every record its rule matches becoming that Trait.</summary>
+    /// <summary>The files with an added keyword that a Trait adds alone on every record its rule matches become that Trait.</summary>
     /// <param name="files">The files.</param>
     /// <param name="progress">The share of the rules worked out so far.</param>
-    public IReadOnlyList<ProjectAction> ImportActions(IReadOnlyList<RuleFile> files, IProgress<double>? progress = null)
+    public IReadOnlyList<RuleFile> Promote(IReadOnlyList<RuleFile> files, IProgress<double>? progress = null)
     {
         var promotion = new TraitPromotion(patchers());
         records.Resolve(files.SelectMany(f => f.Rules).SelectMany(r => RuleScope.Forms(r.Filter) ?? Enumerable.Empty<FormKey>()));
         var total = files.Sum(f => f.Rules.Count);
         var done = 0;
-        return RuleImport.Actions(files, rule =>
-        {
-            var promoted = promotion.Promote(rule, Matched(rule));
-            progress?.Report((double)++done / total);
-            return promoted;
-        });
+        return
+        [
+            .. files.Select(f => f with
+            {
+                Rules =
+                [
+                    .. f.Rules.Select(rule =>
+                    {
+                        var promoted = promotion.Promote(rule, Matched(rule));
+                        progress?.Report((double)++done / total);
+                        return promoted;
+                    }),
+                ],
+            }),
+        ];
     }
+
+    /// <summary>The actions taking the files in whole, as <see cref="Promote"/> leaves them.</summary>
+    public IReadOnlyList<ProjectAction> ImportActions(IReadOnlyList<RuleFile> files) => RuleImport.Actions(Promote(files));
 
     /// <summary>How many records the rule matches as the load order leaves them.</summary>
     public int Matching(Rule rule)

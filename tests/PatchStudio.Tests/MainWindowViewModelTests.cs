@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
@@ -421,10 +423,17 @@ public sealed class MainWindowViewModelTests
             context.Input.ImportFromGame = true;
             context.SetOutput(context.Input.Choices.Single().Modlist);
         });
+        IReadOnlyList<string> offered = [];
+        main.ChooseRuleGroups.RegisterHandler(context =>
+        {
+            offered = [.. context.Input.Groups.Select(g => g.Label)];
+            context.SetOutput(context.Input.Choose.Execute().Wait());
+        });
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
 
-        var actions = main.Project!.Project.Actions;
+        offered.ShouldBe([main.Project!.Session!.Patchers.FindTrait("vanilla:VendorItemArmor")!.Group]);
+        var actions = main.Project.Project.Actions;
         actions.OfType<AddRule>().ShouldHaveSingleItem().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
         actions.OfType<IgnoreRuleFiles>().ShouldHaveSingleItem().Files.ShouldHaveSingleItem().ShouldEndWith("vendor.ini");
         main.Status.ShouldBe(Formats.Format(Formats.NewProjectTookIn, 1, 1, "Tweaks", 1));
@@ -432,6 +441,60 @@ public sealed class MainWindowViewModelTests
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
         main.Project.Project.Actions.ShouldBeEmpty();
     });
+
+    [Fact]
+    public Task ANewProjectLeavingAGroupUntickedTakesTheRestInAndKeepsTheFileRunning() => Headless.Run(async () =>
+    {
+        using var game = TwoGroupGame();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context =>
+        {
+            context.Input.ImportFromGame = true;
+            context.SetOutput(context.Input.Choices.Single().Modlist);
+        });
+        main.ChooseRuleGroups.RegisterHandler(context =>
+        {
+            context.Input.Groups.Select(g => g.Label).ShouldBe([context.Input.Groups[0].Label, Strings.ImportGroupKeywords]);
+            context.Input.Groups[1].Picked = false;
+            context.SetOutput(context.Input.Choose.Execute().Wait());
+        });
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+
+        main.Project!.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<AddRule>().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
+        main.Status.ShouldBe(Formats.Format(Formats.NewProjectTookIn, 1, 1, "", 1));
+        main.Project.Session!.RuleFiles().ShouldHaveSingleItem().Path.ShouldEndWith("vendor.ini");
+    });
+
+    [Fact]
+    public Task ANewProjectCancellingTheGroupsTakesNothingIn() => Headless.Run(async () =>
+    {
+        using var game = TwoGroupGame();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context =>
+        {
+            context.Input.ImportFromGame = true;
+            context.SetOutput(context.Input.Choices.Single().Modlist);
+        });
+        main.ChooseRuleGroups.RegisterHandler(context => context.SetOutput(context.Input.Cancel.Execute().Wait()));
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+
+        main.Project!.Project.Actions.ShouldBeEmpty();
+        main.Project.IsDirty.ShouldBeFalse();
+    });
+
+    // a SkyPatcher file adding a keyword a Trait stands for and one none does
+    private static SkyrimMo2 TwoGroupGame()
+    {
+        var game = new SkyrimMo2("ArmorLight", "VendorItemArmor", "TweaksOwnKeyword");
+        var light = game.Keyword("ArmorLight");
+        game.Mod("Armory").Armors.AddNew("Leather").Keywords = [new FormLink<IKeywordGetter>(light)];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("Tweaks", "SKSE/Plugins/SkyPatcher/armor/Tweaks/vendor.ini",
+            $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("VendorItemArmor").ID:X},Skyrim.esm|{game.Keyword("TweaksOwnKeyword").ID:X}\n");
+        return game;
+    }
 
     [Fact]
     public Task ANewProjectTakingRulesInWhoseModlistFailsToOpenSaysWhyAndLeavesNewProjectReady() => Headless.Run(async () =>

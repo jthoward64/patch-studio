@@ -38,13 +38,19 @@ public static class RuleImport
         }),
     ];
 
-    /// <summary>The actions taking the files in: their rules in game order, and the files no longer run in the editor.</summary>
+    /// <summary>The actions taking the files in: their rules in game order with the changes kept, and the files whose every change is kept no longer run in the editor.</summary>
     /// <param name="files">Files to take in, in the order <see cref="Files"/> lists them.</param>
-    /// <param name="promote">The rule as the project takes it in, such as with Traits in place of keywords; as read when null.</param>
-    public static IReadOnlyList<ProjectAction> Actions(IReadOnlyList<RuleFile> files, Func<Rule, Rule>? promote = null) =>
-        files.Count == 0
-            ? []
-            : [.. files.SelectMany(f => f.Rules).Select(r => new AddRule(promote?.Invoke(r) ?? r)), new IgnoreRuleFiles([.. files.Select(f => f.Path)])];
+    /// <param name="keep">Whether a change is taken in; every one when null.</param>
+    public static IReadOnlyList<ProjectAction> Actions(IReadOnlyList<RuleFile> files, Func<Change, bool>? keep = null)
+    {
+        var kept = files.Select(f => (File: f, Rules: f.Rules.Select(r => r with { Changes = [.. r.Changes.Where(c => keep?.Invoke(c) ?? true)] }).ToList())).ToList();
+        var whole = kept.Where(k => k.Rules.Zip(k.File.Rules).All(r => r.First.Changes.Count == r.Second.Changes.Count)).Select(k => k.File.Path).ToList();
+        return
+        [
+            .. kept.SelectMany(k => k.Rules).Where(r => r.Changes.Count > 0).Select(r => new AddRule(r)),
+            .. whole.Count == 0 ? Array.Empty<ProjectAction>() : [new IgnoreRuleFiles(whole)],
+        ];
+    }
 
     // the project can match it and do what it does the same way
     private static bool Modelled(Rule rule) => Decided(rule.Filter) && !rule.Changes.Any(c => c is FrameworkAction);

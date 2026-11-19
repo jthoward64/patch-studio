@@ -1,0 +1,38 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<rxui:ReactiveWindow xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
+                     xmlns:vm="using:PatchStudio.ViewModels.Import"
+                     xmlns:res="using:PatchStudio.Resources"
+                     x:Class="PatchStudio.Views.Import.RuleGroupsWindow"
+                     x:TypeArguments="vm:RuleGroupsViewModel"
+                     x:DataType="vm:RuleGroupsViewModel"
+                     Title="{x:Static res:Strings.RuleGroupsTitle}"
+                     Width="560" Height="480"
+                     WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}" Margin="{StaticResource DialogFooterMargin}">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportRun}" Command="{Binding Choose}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.RuleGroupsCancel}" Command="{Binding Cancel}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.RuleGroupsHint}" Opacity="0.65" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
+    <Border Classes="card" Padding="6">
+      <DataGrid ItemsSource="{Binding Groups}" CanUserResizeColumns="True" CanUserSortColumns="True" IsReadOnly="False">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Width="Auto">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:RuleGroupRowViewModel">
+                <CheckBox IsChecked="{Binding Picked}" HorizontalAlignment="Center" AutomationProperties.Name="{Binding Label}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="{x:Static res:Strings.RuleGroupsChanges}" Binding="{Binding Label}" IsReadOnly="True" Width="*" x:DataType="vm:RuleGroupRowViewModel" />
+          <DataGridTextColumn Header="{x:Static res:Strings.RuleGroupsRules}" Binding="{Binding Rules}" IsReadOnly="True" x:DataType="vm:RuleGroupRowViewModel" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </DockPanel>
+</rxui:ReactiveWindow>

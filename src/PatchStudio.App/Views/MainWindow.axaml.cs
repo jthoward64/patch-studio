@@ -69,6 +69,8 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 await new ExportWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
                 context.SetOutput(Unit.Default);
             }));
+            disposables(ViewModel.ChooseRuleGroups.RegisterHandler(async context =>
+                context.SetOutput(await new RuleGroupsWindow { ViewModel = context.Input }.ShowDialog<IReadOnlySet<Core.Import.ImportGroup>?>(this).ConfigureAwait(true))));
             disposables(ViewModel.ChooseModlist.RegisterHandler(async context =>
                 context.SetOutput(await new ModlistPickerWindow { ViewModel = context.Input }.ShowDialog<Core.Modlists.Modlist?>(this).ConfigureAwait(true))));
             disposables(ViewModel.PickProjectToOpen.RegisterHandler(async context =>

@@ -158,10 +158,14 @@ public sealed class ProjectSession
     /// <param name="patcher">The ID of the one patcher whose files to read; every patcher's when null.</param>
     public IReadOnlyList<Import.RuleFile> RuleFiles(string? patcher = null) => _history.State.Frameworks.RuleFiles(patcher);
 
-    /// <summary>The actions taking the files in, an added keyword that a Trait adds alone on every record its rule matches becoming that Trait.</summary>
+    /// <summary>The files with an added keyword that a Trait adds alone on every record its rule matches become that Trait.</summary>
     /// <param name="files">Files <see cref="RuleFiles"/> listed, in its order.</param>
     /// <param name="progress">The share of the rules worked out so far.</param>
-    public IReadOnlyList<ProjectAction> ImportActions(IReadOnlyList<Import.RuleFile> files, IProgress<double>? progress = null) => _intake.ImportActions(files, progress);
+    public IReadOnlyList<Import.RuleFile> Promote(IReadOnlyList<Import.RuleFile> files, IProgress<double>? progress = null) => _intake.Promote(files, progress);
+
+    /// <summary>The actions taking the files in whole, as <see cref="Promote"/> leaves them.</summary>
+    /// <param name="files">Files <see cref="RuleFiles"/> listed, in its order.</param>
+    public IReadOnlyList<ProjectAction> ImportActions(IReadOnlyList<Import.RuleFile> files) => _intake.ImportActions(files);
 
     /// <summary>How many records the rule matches as the load order leaves them.</summary>
     public int Matching(Contract.Rules.Rule rule) => _intake.Matching(rule);

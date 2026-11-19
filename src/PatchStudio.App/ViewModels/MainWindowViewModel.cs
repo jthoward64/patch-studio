@@ -5,6 +5,7 @@ using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Contract;
 using PatchStudio.Core.Caching;
+using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Patchers;
@@ -102,6 +103,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     /// <summary>Asks the view to show a framework's rule import dialog until it closes.</summary>
     public Interaction<RuleImportViewModel, Unit> ShowRuleImport { get; } = new();
+
+    /// <summary>Asks which groups of imported rules' changes to take in; null when the user takes none in.</summary>
+    public Interaction<RuleGroupsViewModel, IReadOnlySet<ImportGroup>?> ChooseRuleGroups { get; } = new();
 
     public string Title
     {
@@ -323,25 +327,32 @@ internal sealed class MainWindowViewModel : ReactiveObject
         await ShowRuleImport.Handle(import).ConfigureAwait(true);
     }
 
-    // every installed rule file the project can take in, as one undo step once the project opens
+    // the installed rules' changes the user picks, as one undo step once the project opens
     private async Task TakeInRulesAsync(ProjectViewModel project)
     {
         if (await project.Opened.ConfigureAwait(true) is not { } session)
         {
             return;
         }
+        IReadOnlyList<RuleFile> files = [], promoted = [];
         await project.WorkAsync(Strings.TakingInRules, async progress =>
-        {
-            var (files, taken, actions) = await Task.Run(() =>
+            (files, promoted) = await Task.Run(() =>
             {
                 var files = session.RuleFiles();
-                var taken = files.Where(f => f.Unimportable is null).ToList();
-                return (files, taken, session.ImportActions(taken, progress));
-            }).ConfigureAwait(true);
-            await project.Act.Execute(actions);
-            var mods = taken.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
-            Status = Formats.Format(Formats.NewProjectTookIn, taken.Sum(f => f.Rules.Count), taken.Count, string.Join(", ", mods), files.Count - taken.Count);
-        }).ConfigureAwait(true);
+                return (files, session.Promote([.. files.Where(f => f.Unimportable is null)], progress));
+            }).ConfigureAwait(true)).ConfigureAwait(true);
+        var groups = ImportGroups.In(promoted, session.Patchers);
+        var chosen = groups.Count == 0 ? new HashSet<ImportGroup>() : await ChooseRuleGroups.Handle(new RuleGroupsViewModel(groups)).ConfigureAwait(true);
+        if (chosen is null)
+        {
+            return;
+        }
+        var actions = RuleImport.Actions(promoted, c => chosen.Contains(ImportGroups.Of(c, session.Patchers)));
+        await project.Act.Execute(actions);
+        var rules = actions.OfType<AddRule>().Select(a => a.Rule.Source?.Path).ToList();
+        var whole = actions.OfType<IgnoreRuleFiles>().SelectMany(i => i.Files).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var mods = promoted.Where(f => whole.Contains(f.Path)).Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
+        Status = Formats.Format(Formats.NewProjectTookIn, rules.Count, rules.Distinct(StringComparer.OrdinalIgnoreCase).Count(), string.Join(", ", mods), files.Count - whole.Count);
     }
 
     private async Task ImportFromAsync(IImporter importer)

@@ -4,7 +4,11 @@
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
+using PatchStudio.Core.Records;
 using PatchStudio.ViewModels.Projects;
 using Shouldly;
 
@@ -306,6 +310,52 @@ public sealed class RecordListViewModelTests
     });
 
     // a cuirass and a helmet, and a later plugin's cuirass built from the same addon
+    [Fact]
+    public Task MarkingChangesWithNoFrameworkChosenFiltersEachRowOnce() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass").FormKey;
+        var data = GameData.Load(game.Write().Open().Source);
+        var armor = RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == "Armor");
+        var lookups = new CountingKeys();
+        IReadOnlySet<FormKey> same = new HashSet<FormKey>(lookups) { plate };
+        using var records = new RecordListViewModel(
+            kind => Task.FromResult(RecordCatalog.Read(data, kind)),
+            (_, _, _) => Task.FromResult(same),
+            () => Task.FromResult<IReadOnlyList<OutfitGroup>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<IRecordContext>>([]),
+            new Dictionary<int, string>(), [],
+            (_, _) => Task.FromResult(new RaceSupport(new Dictionary<FormKey, IReadOnlySet<FormKey>>(), new Dictionary<FormKey, RecordSummary>())),
+            (_, _, _) => Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([]),
+            _ => { },
+            (_, _, _) => Task.FromResult<IReadOnlySet<FormKey>>(new HashSet<FormKey>()));
+        records.Offer([armor]);
+        records.Kind = armor;
+        await Ui.Until(() => records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        records.SelectedRows = [.. records.Rows];
+        records.SameMeshesOnly = true;
+        await Settled(() => lookups.Hashed > 1).ConfigureAwait(true);
+        records.Framework.ShouldBeNull();
+        var before = lookups.Hashed;
+
+        records.Mark(_ => true, _ => FlagKind.None);
+        await Settled(() => lookups.Hashed > before).ConfigureAwait(true);
+
+        (lookups.Hashed - before).ShouldBe(1);
+        records.Rows.ShouldHaveSingleItem().Edited.ShouldBeTrue();
+
+        // every filter that was coming has come once none comes for a while
+        async Task Settled(Func<bool> begun)
+        {
+            await Ui.Until(begun, "the rows to be filtered").ConfigureAwait(true);
+            for (var (seen, quiet) = (lookups.Hashed, 0); quiet < 30; quiet = lookups.Hashed == seen ? quiet + 1 : 0, seen = lookups.Hashed)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                await Task.Delay(10, TestContext.Current.CancellationToken).ConfigureAwait(true);
+            }
+        }
+    });
+
     private static SkyrimMo2 Stacks()
     {
         var game = new SkyrimMo2("ArmorHeavy");

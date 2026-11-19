@@ -79,7 +79,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .Do(a => Error = ProblemText.Optional(a.Error) ?? Error)
             .Select(a => a.Result);
         // what a framework changes turns on the project's own changes, so it is looked up again once they are marked
-        var changed = this.WhenAnyValue(l => l.Framework).CombineLatest(_marks, (f, _) => f?.Framework)
+        var changed = Observable.Switch(this.WhenAnyValue(l => l.Framework).Select(f => f?.Framework)
+                .Select(f => f is null ? Observable.Return(f) : _marks.Select(_ => f)))
             .Do(f => Status = f is null ? Status : Formats.Format(Formats.RecordsFindingChanges, f))
             .Latest(async (f, _) => f is not null && Kind is { } kind && _rows.Count > 0 ? await changedBy(kind, [.. _rows.Items.Select(r => r.Record)], f).ConfigureAwait(false) : null)
             .ObserveOn(RxSchedulers.MainThreadScheduler)

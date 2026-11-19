@@ -119,6 +119,11 @@ internal static class Formats
     public static readonly CompositeFormat ProblemSwfUnknownBitmapFormat = CompositeFormat.Parse(Strings.ProblemSwfUnknownBitmapFormat);
     public static readonly CompositeFormat ModelAddonMale = CompositeFormat.Parse(Strings.ModelAddonMale);
     public static readonly CompositeFormat ModelAddonFemale = CompositeFormat.Parse(Strings.ModelAddonFemale);
+    public static readonly CompositeFormat ConflictKeyword = CompositeFormat.Parse(Strings.ConflictKeyword);
+    public static readonly CompositeFormat ConflictEntry = CompositeFormat.Parse(Strings.ConflictEntry);
+    public static readonly CompositeFormat ConflictAttachSlot = CompositeFormat.Parse(Strings.ConflictAttachSlot);
+    public static readonly CompositeFormat ConflictProperty = CompositeFormat.Parse(Strings.ConflictProperty);
+    public static readonly CompositeFormat ConflictSlot = CompositeFormat.Parse(Strings.ConflictSlot);
     public static readonly CompositeFormat ProblemRecordNotFound = CompositeFormat.Parse(Strings.ProblemRecordNotFound);
     public static readonly CompositeFormat ProblemCannotOverride = CompositeFormat.Parse(Strings.ProblemCannotOverride);
     public static readonly CompositeFormat ProblemLinkCleared = CompositeFormat.Parse(Strings.ProblemLinkCleared);

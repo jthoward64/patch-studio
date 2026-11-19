@@ -123,7 +123,7 @@ public sealed class ProjectSessionTests
 
         session.UseBaseline = false;
 
-        session.RuntimeConflicts(ExportFormat.Plugin, "Out").ShouldBe([new RuntimeConflict(hood.FormKey, "Hood", "keyword Hooded", new RuntimeOrigin("Fake.dll", new RuleSource("Fake.dll", 1), null))]);
+        session.RuntimeConflicts(ExportFormat.Plugin, "Out").ShouldBe([new RuntimeConflict(hood.FormKey, "Hood", new KeywordAspect(keyword), new RuntimeOrigin("Fake.dll", new RuleSource("Fake.dll", 1), null))]);
     }
 
     [Fact]

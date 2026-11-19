@@ -5,5 +5,5 @@ namespace PatchStudio.Core.Patching;
 
 /// <summary>Edits that contradict each other on one record.</summary>
 /// <param name="Edits">The contradicting Edits.</param>
-/// <param name="Reason">What contradicts.</param>
-public sealed record Collision(IReadOnlyList<AppliedEdit> Edits, string Reason);
+/// <param name="Part">The part of the record they contradict on, as <see cref="Contract.Edits.ChangeParts"/> names it, such as <c>keyword</c>.</param>
+public sealed record Collision(IReadOnlyList<AppliedEdit> Edits, string Part);

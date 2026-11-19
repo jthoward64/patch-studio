@@ -37,7 +37,7 @@ public sealed class ExportConflictTests
 
         var conflicts = session.RuntimeConflicts(format, "Out");
 
-        conflicts.ShouldBe(undone ? [new RuntimeConflict(plate.FormKey, "Plate Cuirass", "keyword ArmorHeavy",
+        conflicts.ShouldBe(undone ? [new RuntimeConflict(plate.FormKey, "Plate Cuirass", new KeywordAspect(new KeywordForm(game.Keyword("ArmorHeavy"))),
             new RuntimeOrigin("SkyPatcher", new RuleSource("SKSE/Plugins/SkyPatcher/armor/a.ini", 1), "SkyPatcher"))] : []);
     }
 }

@@ -2082,4 +2082,28 @@
   <data name="ModelAddonFemale" xml:space="preserve">
     <value>Female, armor addon {0}</value>
   </data>
+  <data name="ConflictKeyword" xml:space="preserve">
+    <value>keyword {0}</value>
+  </data>
+  <data name="ConflictName" xml:space="preserve">
+    <value>name</value>
+  </data>
+  <data name="ConflictEntry" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ConflictAttachSlot" xml:space="preserve">
+    <value>attach parent slot {0}</value>
+  </data>
+  <data name="ConflictProperty" xml:space="preserve">
+    <value>object mod property {0}</value>
+  </data>
+  <data name="ConflictSlot" xml:space="preserve">
+    <value>slot {0}</value>
+  </data>
+  <data name="WriterPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="WriterSpriggit" xml:space="preserve">
+    <value>Spriggit</value>
+  </data>
 </root>

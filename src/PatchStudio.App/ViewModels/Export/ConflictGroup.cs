@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Export;
 using PatchStudio.Resources;
 
@@ -12,7 +13,9 @@ namespace PatchStudio.ViewModels.Export;
 internal sealed record ConflictGroup(string Header, IReadOnlyList<ConflictRule> Rules)
 {
     /// <summary>Grouped by mod, most changes first, then by rule.</summary>
-    public static IReadOnlyList<ConflictGroup> Of(IReadOnlyList<RuntimeConflict> conflicts) =>
+    /// <param name="conflicts">The conflicts.</param>
+    /// <param name="formName">A form's name or editor ID.</param>
+    public static IReadOnlyList<ConflictGroup> Of(IReadOnlyList<RuntimeConflict> conflicts, Func<FormKey, string> formName) =>
     [
         .. conflicts
             .GroupBy(c => c.UndoneBy is null ? Strings.ExportConflictsUnapplied : c.UndoneBy.Mod ?? Strings.ExportConflictsNoMod)
@@ -26,7 +29,7 @@ internal sealed record ConflictGroup(string Header, IReadOnlyList<ConflictRule> 
                         .ThenBy(r => r.Key?.Rule.Line)
                         .Select(r => new ConflictRule(
                             r.Key is { } rule ? Formats.Format(Formats.ExportConflictsRule, rule.Framework, rule.Rule) : null,
-                            [.. r.Select(c => Formats.Format(Formats.ExportConflictsChange, c.RecordName, c.Change))])),
+                            [.. r.Select(c => Formats.Format(Formats.ExportConflictsChange, c.RecordName, ConflictText.Of(c.Change, formName)))])),
                 ])),
     ];
 }

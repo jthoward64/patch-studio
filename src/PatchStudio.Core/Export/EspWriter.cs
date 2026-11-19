@@ -36,7 +36,7 @@ public sealed class EspWriter(
 
     private readonly IRecordMutator _mutator = RecordMutators.For(release);
 
-    public WriterInfo Info { get; } = new(Id, "Plugin", "An ESP overriding each changed record.", CreatesRecords: true);
+    public WriterInfo Info { get; } = new(Id, Id, CreatesRecords: true);
 
     public bool CanExpress(Edit edit, IRecordContext target) => RecordPatcher.CanCarry(_mutator, edit, target);
 

@@ -36,8 +36,7 @@ public sealed class CollisionsTests
             AppliedEdit.Manual(new Edit(other, new SetLink(RecordLink.Location, null))),
         ];
 
-        Collisions.Find(edits).Select(c => (c.Reason, c.Edits.Count)).ShouldBe(
-            [("added and removed", 2), ("named differently", 2), ("set to different values", 2), ("linked to different records", 2)]);
+        Collisions.Find(edits).Select(c => (c.Part, c.Edits.Count)).ShouldBe([("keyword", 2), ("name", 2), ("field", 2), ("link", 2)]);
     }
 
     [Fact]
@@ -61,6 +60,6 @@ public sealed class CollisionsTests
             new(new Edit(list, new RemoveEntry(RecordList.Factions, gone)), trait),
         ];
 
-        Collisions.Find(edits).Select(c => (c.Reason, c.Edits.Count)).ShouldBe([("list entry added and removed", 2)]);
+        Collisions.Find(edits).Select(c => (c.Part, c.Edits.Count)).ShouldBe([("entry", 2)]);
     }
 }

@@ -16,7 +16,7 @@ public sealed class SpriggitWriter(EspWriter plugin, GameRelease release, Func<S
 {
     public const string Id = "spriggit";
 
-    public WriterInfo Info { get; } = new(Id, "Spriggit", "The plugin as Spriggit text, in a folder named after it, through the installed Spriggit CLI.", CreatesRecords: true);
+    public WriterInfo Info { get; } = new(Id, Id, CreatesRecords: true);
 
     public bool CanExpress(Edit edit, IRecordContext target) => plugin.CanExpress(edit, target);
 

@@ -11,9 +11,9 @@ namespace PatchStudio.Core.Export;
 /// <summary>Something an export changes that is not so in game.</summary>
 /// <param name="Record">The record.</param>
 /// <param name="RecordName">Its name, or editor ID when it has none.</param>
-/// <param name="Change">What the export changes, such as <c>keyword ArmorHeavy</c>.</param>
+/// <param name="Change">What of it the export changes.</param>
 /// <param name="UndoneBy">The rule that last changes it; null when nothing applies it.</param>
-public sealed record RuntimeConflict(FormKey Record, string RecordName, string Change, RuntimeOrigin? UndoneBy);
+public sealed record RuntimeConflict(FormKey Record, string RecordName, ConflictAspect Change, RuntimeOrigin? UndoneBy);
 
 public static class RuntimeConflicts
 {
@@ -55,12 +55,12 @@ public static class RuntimeConflicts
                 var runtime = chain.Effects(record, chain.Layers.Count);
                 var game = EffectiveContext.Of(record, [.. plugin[edits.Key], .. runtime.Select(e => e.Edit)], modlist);
                 var intended = EffectiveContext.Of(record, edits.Select(e => e.Edit), modlist);
-                foreach (var change in edits.Select(e => Aspect.Of(e.Edit)).OfType<Aspect>().Distinct())
+                foreach (var change in edits.Select(e => ConflictAspect.Of(e.Edit)).OfType<ConflictAspect>().Distinct())
                 {
                     if (!Equals(change.In(intended), change.In(game)))
                     {
                         conflicts.Add(new RuntimeConflict(
-                            record.FormKey, record.Name ?? record.EditorId ?? record.FormKey.ToString(), change.Describe(modlist),
+                            record.FormKey, record.Name ?? record.EditorId ?? record.FormKey.ToString(), change,
                             runtime.LastOrDefault(e => change.Touches(e.Edit))?.Origin as RuntimeOrigin));
                     }
                 }
@@ -71,134 +71,5 @@ public static class RuntimeConflicts
         {
             Directory.Delete(folder, recursive: true);
         }
-    }
-
-    // one thing an Edit changes, compared between what the project means and what the game has
-    private abstract record Aspect
-    {
-        // a property is one aspect whatever its value, so a framework changing the value shows against the project's
-        public static Aspect? Of(Edit edit) => ChangeParts.Of(edit.Change) switch
-        {
-            ("keyword", KeywordRef keyword) => new KeywordAspect(keyword),
-            ("name", _) => new NameAspect(),
-            ("field", RecordField field) => new FieldAspect(field),
-            ("link", RecordLink link) => new LinkAspect(link),
-            ("flag", RecordFlagKind flag) => new FlagAspect(flag),
-            ("attach", FormKey slot) => new AttachParentSlotAspect(slot),
-            ("property", ObjectModProperty property) => new ObjectModPropertyAspect(property.Name),
-            ("entry", (RecordList list, FormKey form)) => new EntryAspect(list, form),
-            ("slot", int slot) => new SlotAspect(slot),
-            _ => null,
-        };
-
-        public abstract object? In(EffectiveContext record);
-
-        public abstract bool Touches(Edit edit);
-
-        public abstract string Describe(IModlistContext modlist);
-    }
-
-    private sealed record KeywordAspect(KeywordRef Keyword) : Aspect
-    {
-        public override object? In(EffectiveContext record) => record.KeywordRefs.Contains(Keyword);
-
-        public override bool Touches(Edit edit) => edit.Change switch
-        {
-            AddKeyword add => add.Keyword == Keyword,
-            RemoveKeyword remove => remove.Keyword == Keyword,
-            _ => false,
-        };
-
-        public override string Describe(IModlistContext modlist) => "keyword " + Keyword switch
-        {
-            KeywordForm form => modlist.KeywordEditorId(form.FormKey) ?? form.FormKey.ToString(),
-            RuntimeKeyword runtime => runtime.EditorId,
-            _ => Keyword.ToString(),
-        };
-    }
-
-    private sealed record NameAspect : Aspect
-    {
-        public override object? In(EffectiveContext record) => record.Name;
-
-        public override bool Touches(Edit edit) => edit.Change is SetName or AddNameTag;
-
-        public override string Describe(IModlistContext modlist) => "name";
-    }
-
-    private sealed record FieldAspect(RecordField Field) : Aspect
-    {
-        public override object? In(EffectiveContext record) => record.ChangedFields.TryGetValue(Field, out var value) ? value : null;
-
-        public override bool Touches(Edit edit) => edit.Change switch
-        {
-            SetField set => set.Field == Field,
-            AddToField add => add.Field == Field,
-            MultiplyField multiply => multiply.Field == Field,
-            _ => false,
-        };
-
-        public override string Describe(IModlistContext modlist) => Field.ToString();
-    }
-
-    private sealed record LinkAspect(RecordLink Link) : Aspect
-    {
-        public override object? In(EffectiveContext record) => record.ChangedLinks.TryGetValue(Link, out var value) ? value : null;
-
-        public override bool Touches(Edit edit) => edit.Change is SetLink set && set.Link == Link;
-
-        public override string Describe(IModlistContext modlist) => Link.ToString();
-    }
-
-    private sealed record FlagAspect(RecordFlagKind Flag) : Aspect
-    {
-        public override object? In(EffectiveContext record) => record.ChangedFlags.TryGetValue(Flag, out var on) ? on : null;
-
-        public override bool Touches(Edit edit) => edit.Change is SetRecordFlag set && set.Flag == Flag;
-
-        public override string Describe(IModlistContext modlist) => Flag.ToString();
-    }
-
-    private sealed record EntryAspect(RecordList List, FormKey Form) : Aspect
-    {
-        public override object? In(EffectiveContext record) => record.ChangedLists.Contains(List) ? record.Entries(List)!.Contains(Form) : null;
-
-        public override bool Touches(Edit edit) => edit.Change is AddEntry add ? add.List == List && add.Form == Form : edit.Change is RemoveEntry remove && remove.List == List && remove.Form == Form;
-
-        public override string Describe(IModlistContext modlist) => $"{List} {Form}";
-    }
-
-    private sealed record AttachParentSlotAspect(FormKey Slot) : Aspect
-    {
-        public override object? In(EffectiveContext record) => record.AttachParentSlots?.Contains(Slot);
-
-        public override bool Touches(Edit edit) => (edit.Change is AddAttachParentSlot add && add.Slot == Slot) || (edit.Change is RemoveAttachParentSlot remove && remove.Slot == Slot);
-
-        public override string Describe(IModlistContext modlist) => $"attach parent slot {modlist.KeywordEditorId(Slot) ?? Slot.ToString()}";
-    }
-
-    private sealed record ObjectModPropertyAspect(string Name) : Aspect
-    {
-        public override object? In(EffectiveContext record) =>
-            record.ObjectModProperties is { } properties ? string.Join(';', properties.Where(p => p.Name == Name)) : null;
-
-        public override bool Touches(Edit edit) =>
-            (edit.Change is AddObjectModProperty add && add.Property.Name == Name) || (edit.Change is RemoveObjectModProperty remove && remove.Property.Name == Name);
-
-        public override string Describe(IModlistContext modlist) => $"object mod property {Name}";
-    }
-
-    private sealed record SlotAspect(int Slot) : Aspect
-    {
-        public override object? In(EffectiveContext record) => record.BipedSlots?.Contains(Slot);
-
-        public override bool Touches(Edit edit) => edit.Change switch
-        {
-            AddBipedSlot add => add.Slot == Slot,
-            RemoveBipedSlot remove => remove.Slot == Slot,
-            _ => false,
-        };
-
-        public override string Describe(IModlistContext modlist) => $"slot {Slot}";
     }
 }

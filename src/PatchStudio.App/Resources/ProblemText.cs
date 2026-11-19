@@ -60,11 +60,11 @@ internal static class ProblemText
             SpriggitFailed p => Formats.Format(Formats.ProblemSpriggitFailed, p.Command, p.ExitCode, p.Output),
             Unexpressible p => Formats.Format(Formats.ProblemUnexpressible, formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
             NeedsPlugin p => Formats.Format(Formats.ProblemNeedsPlugin, formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
-            FromWriter p => Formats.Format(Formats.ProblemFromWriter, p.Writer.DisplayName, Of(p.Problem, formName)),
-            WriterFailed p => Formats.Format(Formats.ProblemWriterFailed, p.Writer.DisplayName, Of(p.Error, formName)),
-            RuleAcrossWriters p => Formats.Format(Formats.ProblemRuleAcrossWriters, p.Records, string.Join(", ", p.Writers.Select(w => w.DisplayName))),
-            RuleAsMatchedNow p => Formats.Format(Formats.ProblemRuleAsMatchedNow, p.Records, p.Writer.DisplayName),
-            RuleRecordByRecord p => Formats.Format(Formats.ProblemRuleRecordByRecord, p.Records, p.Writer.DisplayName, Split(p)),
+            FromWriter p => Formats.Format(Formats.ProblemFromWriter, WriterText.Name(p.Writer), Of(p.Problem, formName)),
+            WriterFailed p => Formats.Format(Formats.ProblemWriterFailed, WriterText.Name(p.Writer), Of(p.Error, formName)),
+            RuleAcrossWriters p => Formats.Format(Formats.ProblemRuleAcrossWriters, p.Records, string.Join(", ", p.Writers.Select(WriterText.Name))),
+            RuleAsMatchedNow p => Formats.Format(Formats.ProblemRuleAsMatchedNow, p.Records, WriterText.Name(p.Writer)),
+            RuleRecordByRecord p => Formats.Format(Formats.ProblemRuleRecordByRecord, p.Records, WriterText.Name(p.Writer), Split(p)),
             RecipeMissing p => Formats.Format(Formats.ProblemRecipeMissing, p.Recipe),
             TraitMissing p => Formats.Format(Formats.ProblemTraitMissing, p.Trait),
             RecordGone p => Formats.Format(Formats.ProblemRecordGone, formName(p.Record)),
@@ -94,8 +94,8 @@ internal static class ProblemText
     {
         RuleSplitReason.NotOneRecordType => Strings.ProblemSplitNotOneType,
         RuleSplitReason.DiffersByRecord => Strings.ProblemSplitDiffers,
-        RuleSplitReason.WriterCannotWrite => Formats.Format(Formats.ProblemSplitCannotWrite, rule.Writer.DisplayName),
-        RuleSplitReason.FindsDifferently => Formats.Format(Formats.ProblemSplitFindsDifferently, rule.FoundInGame, rule.Records, rule.Writer.DisplayName),
+        RuleSplitReason.WriterCannotWrite => Formats.Format(Formats.ProblemSplitCannotWrite, WriterText.Name(rule.Writer)),
+        RuleSplitReason.FindsDifferently => Formats.Format(Formats.ProblemSplitFindsDifferently, rule.FoundInGame, rule.Records, WriterText.Name(rule.Writer)),
         _ => rule.Reason.ToString(),
     };
 

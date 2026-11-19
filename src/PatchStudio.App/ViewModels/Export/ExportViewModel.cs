@@ -3,6 +3,7 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
@@ -64,7 +65,7 @@ internal sealed class ExportViewModel : ReactiveObject
                     Conflicts = c;
                 }
             });
-        ShowConflictList = ReactiveCommand.CreateFromTask(() => ShowConflicts.Handle(ConflictGroup.Of(Conflicts.Found)));
+        ShowConflictList = ReactiveCommand.CreateFromTask(() => ShowConflicts.Handle(ConflictGroup.Of(Conflicts.Found, Conflicts.Names ?? (form => form.ToString()))));
         this.WhenAnyValue(e => e.Folder, e => e.Zip, ModFolderWarning).Subscribe(w => Warning = w);
         var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, (f, n, p, w) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
@@ -277,8 +278,8 @@ internal sealed class ExportViewModel : ReactiveObject
         }
         string[] lines =
         [
-            .. plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, a.Writer.Info.DisplayName, a.Edits.Count)),
-            .. plan.Rules.GroupBy(r => r.Writer).Select(g => Formats.Format(Formats.ExportPlanRules, g.Key.Info.DisplayName, g.Count())),
+            .. plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, WriterText.Name(a.Writer.Info), a.Edits.Count)),
+            .. plan.Rules.GroupBy(r => r.Writer).Select(g => Formats.Format(Formats.ExportPlanRules, WriterText.Name(g.Key.Info), g.Count())),
             .. plan.Notes.Count > 0 ? [Formats.Format(Formats.ExportPlanNotes, plan.Notes.Count)] : Array.Empty<string>(),
             .. plan.NotExported.Count > 0 ? [Formats.Format(Formats.ExportNotExportedCount, plan.NotExported.Count)] : Array.Empty<string>(),
             .. plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, plan.Unexpressed.Count)] : Array.Empty<string>(),
@@ -301,10 +302,15 @@ internal sealed class ExportViewModel : ReactiveObject
         Problems = problems;
     }
 
-    private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name) =>
-        name.Trim().Length == 0
-            ? new ConflictCheck([], null)
-            : new ConflictCheck(session.RuntimeConflicts(format, name), null);
+    private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name)
+    {
+        if (name.Trim().Length == 0)
+        {
+            return new ConflictCheck([], null);
+        }
+        var found = session.RuntimeConflicts(format, name);
+        return new ConflictCheck(found, null, FormNames.Of(session, ConflictText.Forms(found.Select(c => c.Change))));
+    }
 
     private async Task ExportAsync()
     {
@@ -333,4 +339,5 @@ internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, I
 
 /// <param name="Found">What does not last in game.</param>
 /// <param name="Failure">Why the check could not run; null when it ran.</param>
-internal sealed record ConflictCheck(IReadOnlyList<RuntimeConflict> Found, string? Failure);
+/// <param name="Names">The names of the forms the conflicts name; null when there are none.</param>
+internal sealed record ConflictCheck(IReadOnlyList<RuntimeConflict> Found, string? Failure, Func<FormKey, string>? Names = null);

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Coverage;
 using PatchStudio.Core.Coverage;
@@ -48,5 +50,21 @@ public sealed class SkyrimCoverageTests
         Share(boots, BodyRegion.RightCalf).ShouldBe(1);
         Share(boots, BodyRegion.LeftThigh).ShouldBe(0);
         Share(boots, BodyRegion.Chest).ShouldBe(0);
+    }
+
+    [Fact]
+    public void AnArmorIsMeasuredAsTheDefaultPlayerRaceWearsItNotWithAnotherRacesAddon()
+    {
+        using var game = new SkyrimMo2();
+        var nord = SkyrimWearers.Race(game, "3ba", "3ba", new FormKey(game.Master.ModKey, 0x013746));
+        var orc = game.Master.Races.AddNew("OrcRace");
+        orc.Flags = Race.Flag.Playable;
+        var outfits = game.Mod("Outfits");
+        var armor = SkyrimWearers.Outfit(game, outfits, nord, "barbarian/torsof_1.nif", BipedObjectFlag.Body);
+        armor.Armature.Add(SkyrimWearers.Outfit(game, outfits, orc, "guard/cuirassf_1.nif", BipedObjectFlag.Body).Armature.Single());
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+
+        Covered.Share(new SessionCoverage(session), ListedRecord.Of(session, armor.FormKey), BodyRegion.Belly).ShouldBe(0);
     }
 }

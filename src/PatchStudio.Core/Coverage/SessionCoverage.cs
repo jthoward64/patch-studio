@@ -41,7 +41,7 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
 
     public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks)
     {
-        List<ModelFile> files = [.. ModelAssets.Files(session, record).Where(f => f.Sex == sex)];
+        List<ModelFile> files = [.. ModelAssets.Worn(session, record).Where(f => f.Sex == sex)];
         if (files.Count == 0 || !ModelAssets.WornByPeople(session, record))
         {
             return null;
@@ -88,7 +88,7 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
         return kept.Value;
     }
 
-    public float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => _heels.Of(ModelAssets.Files(session, record).Where(f => f.Sex == sex));
+    public float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => _heels.Of(ModelAssets.Worn(session, record).Where(f => f.Sex == sex));
 
     /// <summary>Every result for a record and wearer, whichever checks asked since the project's Edits last changed, cast again where let go.</summary>
     /// <param name="record">The record.</param>

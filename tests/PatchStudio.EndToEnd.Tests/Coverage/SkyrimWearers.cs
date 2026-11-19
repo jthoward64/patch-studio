@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 
@@ -12,12 +13,13 @@ internal static class SkyrimWearers
 {
     private const string Assets = @"actors\character\character assets\";
 
-    /// <summary>A race whose women wear the vendored body on the vendored skeleton, both as loose files in mods of their own.</summary>
-    public static Race Race(SkyrimMo2 game, string body, string skeleton)
+    /// <summary>A race whose women wear the vendored body on the vendored skeleton, both as loose files in mods of their own; at the key given, or a new form.</summary>
+    public static Race Race(SkyrimMo2 game, string body, string skeleton, FormKey? key = null)
     {
         game.Files("Bodies", $"meshes/actors/character/character assets/femalebody_1.nif", TestAssets.Read($"skyrimse/bodies/{body}/femalebody_1.nif"));
         game.Files("Skeleton", $"meshes/actors/character/character assets/skeleton_female.nif", TestAssets.Read($"skyrimse/skeletons/{skeleton}/skeleton_female.nif"));
-        var race = game.Master.Races.AddNew("TestRace");
+        var race = key is { } at ? game.Master.Races.AddNew(at) : game.Master.Races.AddNew();
+        race.EditorID = "TestRace";
         race.Flags = Mutagen.Bethesda.Skyrim.Race.Flag.Playable;
         race.SkeletalModel = new GenderedItem<SimpleModel?>(null, new SimpleModel { File = Assets + "skeleton_female.nif" });
         var naked = game.Master.ArmorAddons.AddNew("NakedTorso");

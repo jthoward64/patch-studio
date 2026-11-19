@@ -26,6 +26,38 @@ public static class ModelAssets
     public static IReadOnlyList<ModelFile> Files(ProjectSession session, Contract.IRecordContext record) =>
         ModelFiles.Of(record.Record, key => Find(session, key));
 
+    /// <summary>The meshes an armor puts on whoever wears it, as <see cref="Wearer"/> picks them.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
+    public static IReadOnlyList<ModelFile> Worn(ProjectSession session, Contract.IRecordContext record) =>
+        Wearer(session, record) is { } wearer ? ModelFiles.Of(record.Record, key => Find(session, key), wearer) : [];
+
+    // the games' default player races: Skyrim's Nord, Fallout 4's human
+    private static readonly FormKey SkyrimWearer = FormKey.Factory("013746:Skyrim.esm");
+    private static readonly FormKey Fallout4Wearer = FormKey.Factory("013746:Fallout4.esm");
+
+    /// <summary>
+    /// The race an armor is measured on: the game's default player race; where it has no addon for that one, as a follower's
+    /// outfit has only for her own, the race the armor names; failing that, its first addon's, as a child's coat has.
+    /// </summary>
+    /// <param name="session">The project.</param>
+    /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
+    /// <returns>Null for a record that is not an armor.</returns>
+    public static FormKey? Wearer(ProjectSession session, Contract.IRecordContext record)
+    {
+        var (player, own, first) = record.Record switch
+        {
+            Skyrim.IArmorGetter armor => (SkyrimWearer, armor.Race.FormKey, armor.Armature.Select(a => Find(session, a.FormKey)).OfType<Skyrim.IArmorAddonGetter>().FirstOrDefault()?.Race.FormKey),
+            Fallout4.IArmorGetter armor => (Fallout4Wearer, armor.Race.FormKey, armor.Armatures.Select(a => Find(session, a.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>().FirstOrDefault()?.Race.FormKey),
+            _ => (FormKey.Null, FormKey.Null, null),
+        };
+        if (player.IsNull)
+        {
+            return null;
+        }
+        return new[] { player, own }.FirstOrDefault(race => ModelFiles.Of(record.Record, key => Find(session, key), race).Count > 0) is { IsNull: false } found ? found : first;
+    }
+
     // slots only jewellery fills, so an armor in nothing else covers nothing worth measuring; rings are left in, as some
     // authors put anything there
     private const Skyrim.BipedObjectFlag SkyrimJewellery = Skyrim.BipedObjectFlag.Amulet | Skyrim.BipedObjectFlag.Ears | Skyrim.BipedObjectFlag.Circlet;
@@ -55,7 +87,7 @@ public static class ModelAssets
         };
     }
 
-    /// <summary>The naked body an armor is worn over: its race's skin, as the game gives that race its addons, less the parts in the armor's slots.</summary>
+    /// <summary>The naked body an armor is worn over: its wearer's skin (see <see cref="Wearer"/>), less the parts in the armor's slots.</summary>
     /// <param name="session">The project.</param>
     /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
     /// <returns>Empty for a record that is not an armor, or whose race has no skin.</returns>
@@ -70,11 +102,12 @@ public static class ModelAssets
     private static IReadOnlyList<ModelFile> RaceSkin(ProjectSession session, Contract.IRecordContext record, bool whole)
     {
         IMajorRecordGetter? Resolve(FormKey key) => Find(session, key);
-        var (race, slots) = record.Record switch
+        var race = Wearer(session, record) ?? FormKey.Null;
+        var slots = record.Record switch
         {
-            Skyrim.IArmorGetter armor => (armor.Race.FormKey, (uint)(armor.BodyTemplate?.FirstPersonFlags ?? 0)),
-            Fallout4.IArmorGetter armor => (armor.Race.FormKey, (uint)(armor.BipedBodyTemplate?.FirstPersonFlags ?? 0)),
-            _ => (FormKey.Null, 0u),
+            Skyrim.IArmorGetter armor => (uint)(armor.BodyTemplate?.FirstPersonFlags ?? 0),
+            Fallout4.IArmorGetter armor => (uint)(armor.BipedBodyTemplate?.FirstPersonFlags ?? 0),
+            _ => 0u,
         };
         var skin = Resolve(race) switch
         {

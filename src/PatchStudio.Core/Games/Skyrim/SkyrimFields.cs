@@ -39,6 +39,19 @@ internal static class SkyrimFields
         table.Of<IIngredientGetter, IIngredient>()
             .Add(RecordField.Weight, i => i.Weight, (i, v) => i.Weight = v)
             .Whole<uint>(RecordField.Value, i => i.Value, (i, v) => i.Value = v);
+        // the game holds cost overrides as int32 (SpellItem.h:49, EnchantmentItem.h:37)
+        table.Of<ISpellGetter, ISpell>()
+            .Whole<int>(RecordField.BaseCost, s => unchecked((int)s.BaseCost), (s, v) => s.BaseCost = unchecked((uint)v))
+            .Add(RecordField.ChargeTime, s => s.ChargeTime, (s, v) => s.ChargeTime = v);
+        table.Of<IScrollGetter, IScroll>()
+            .Add(RecordField.Weight, s => s.Weight, (s, v) => s.Weight = v)
+            .Whole<uint>(RecordField.Value, s => s.Value, (s, v) => s.Value = v)
+            .Whole<int>(RecordField.BaseCost, s => unchecked((int)s.BaseCost), (s, v) => s.BaseCost = unchecked((uint)v))
+            .Add(RecordField.ChargeTime, s => s.ChargeTime, (s, v) => s.ChargeTime = v);
+        table.Of<IObjectEffectGetter, IObjectEffect>()
+            .Whole<int>(RecordField.BaseCost, e => unchecked((int)e.EnchantmentCost), (e, v) => e.EnchantmentCost = unchecked((uint)v))
+            .Whole<int>(RecordField.EnchantmentAmount, e => e.EnchantmentAmount, (e, v) => e.EnchantmentAmount = v)
+            .Add(RecordField.ChargeTime, e => e.ChargeTime, (e, v) => e.ChargeTime = v);
         table.Of<IBookGetter, IBook>()
             .Add(RecordField.Weight, b => b.Weight, (b, v) => b.Weight = v)
             .Whole<uint>(RecordField.Value, b => b.Value, (b, v) => b.Value = v);

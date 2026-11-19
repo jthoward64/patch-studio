@@ -32,7 +32,7 @@ internal static class SkyPatcherFormat
         ["Ingredient"] = Item<Ingredient>("Ingredient"),
         ["MiscItem"] = Item<Misc>("MiscItem"),
         ["SoulGem"] = Item<SoulGem>("SoulGem"),
-        ["Scroll"] = Item<Scroll>("Scroll"),
+        ["Scroll"] = Item<Scroll>("Scroll", ("baseCost", RecordField.BaseCost), ("chargeTime", RecordField.ChargeTime)),
         ["Location"] = Of<Location>("Location") with
         {
             AddsKeywords = true,
@@ -47,8 +47,20 @@ internal static class SkyPatcherFormat
         ["PlacedObject"] = Reference("PlacedObject"),
         ["PlacedNpc"] = Reference("PlacedNpc"),
         ["MagicEffect"] = Of<MagicEffect>("MagicEffect") with { AddsKeywords = true, RemovesKeywords = true, Names = true },
-        ["Spell"] = Of<Spell>("Spell") with { AddsKeywords = true, RemovesKeywords = true, Names = true },
-        ["ObjectEffect"] = Of<Enchantment>("ObjectEffect") with { AddsKeywords = true, RemovesKeywords = true, Names = true },
+        ["Spell"] = Of<Spell>("Spell") with
+        {
+            AddsKeywords = true,
+            RemovesKeywords = true,
+            Names = true,
+            Fields = RuleType.FieldKeys(("baseCost", RecordField.BaseCost), ("chargeTime", RecordField.ChargeTime)),
+        },
+        ["ObjectEffect"] = Of<Enchantment>("ObjectEffect") with
+        {
+            AddsKeywords = true,
+            RemovesKeywords = true,
+            Names = true,
+            Fields = RuleType.FieldKeys(("baseCost", RecordField.BaseCost), ("enchantmentAmount", RecordField.EnchantmentAmount), ("chargeTime", RecordField.ChargeTime)),
+        },
         ["Race"] = Of<Race>("Race") with { AddsKeywords = true, RemovesKeywords = true },
         ["Npc"] = Of<Npc>("Npc") with
         {

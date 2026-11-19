@@ -1368,6 +1368,15 @@
   <data name="EditHeight" xml:space="preserve">
     <value>Рост</value>
   </data>
+  <data name="EditBaseCost" xml:space="preserve">
+    <value>Базовая стоимость</value>
+  </data>
+  <data name="EditChargeTime" xml:space="preserve">
+    <value>Время зарядки</value>
+  </data>
+  <data name="EditEnchantmentAmount" xml:space="preserve">
+    <value>Заряд зачарования</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Раса</value>
   </data>

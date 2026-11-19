@@ -1404,6 +1404,15 @@
   <data name="EditHeight" xml:space="preserve">
     <value>身長</value>
   </data>
+  <data name="EditBaseCost" xml:space="preserve">
+    <value>基本コスト</value>
+  </data>
+  <data name="EditChargeTime" xml:space="preserve">
+    <value>チャージ時間</value>
+  </data>
+  <data name="EditEnchantmentAmount" xml:space="preserve">
+    <value>エンチャントのチャージ量</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>種族</value>
   </data>

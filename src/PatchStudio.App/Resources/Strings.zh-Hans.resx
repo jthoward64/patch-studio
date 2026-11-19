@@ -1368,6 +1368,15 @@
   <data name="EditHeight" xml:space="preserve">
     <value>身高</value>
   </data>
+  <data name="EditBaseCost" xml:space="preserve">
+    <value>基础消耗</value>
+  </data>
+  <data name="EditChargeTime" xml:space="preserve">
+    <value>蓄力时间</value>
+  </data>
+  <data name="EditEnchantmentAmount" xml:space="preserve">
+    <value>附魔充能</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>种族</value>
   </data>

@@ -38,6 +38,9 @@ internal static class RecordLabels
         RecordField.RotationZ => Strings.EditRotationZ,
         RecordField.Scale => Strings.EditScale,
         RecordField.Height => Strings.EditHeight,
+        RecordField.BaseCost => Strings.EditBaseCost,
+        RecordField.ChargeTime => Strings.EditChargeTime,
+        RecordField.EnchantmentAmount => Strings.EditEnchantmentAmount,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 

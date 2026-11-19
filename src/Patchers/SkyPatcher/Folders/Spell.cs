@@ -37,7 +37,10 @@ internal sealed class Spell : ScanFolder
         .. line.ValueActions("clear"),
         .. line.ListActions(MagicItem.EffectActions),
         .. line.Name(),
-        .. line.ValueActions("baseCost", "halfCostPerk", "castType", "equipSlot", "chargeTime"),
+        // std::stoi into costOverride, std::stof into chargeTime, each skipped when it throws (spell.cpp:897-952)
+        .. line.Set("baseCost", RecordField.BaseCost, CNumbers.Stoi),
+        .. line.ValueActions("halfCostPerk", "castType", "equipSlot"),
+        .. line.Set("chargeTime", RecordField.ChargeTime, CNumbers.Stof),
         .. line.ListActions("setFlags", "removeFlags"),
     ];
 }

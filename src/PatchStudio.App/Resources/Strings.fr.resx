@@ -1356,6 +1356,15 @@
   <data name="EditHeight" xml:space="preserve">
     <value>Taille</value>
   </data>
+  <data name="EditBaseCost" xml:space="preserve">
+    <value>Coût de base</value>
+  </data>
+  <data name="EditChargeTime" xml:space="preserve">
+    <value>Temps de charge</value>
+  </data>
+  <data name="EditEnchantmentAmount" xml:space="preserve">
+    <value>Charge d'enchantement</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Race</value>
   </data>

@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -31,9 +32,12 @@ internal sealed class Enchantment : ScanFolder
         .. line.RemoveKeywords(),
         .. line.ValueActions("clear"),
         .. line.ListActions(MagicItem.EffectActions),
-        .. line.ValueActions("baseCost", "enchantmentAmount"),
+        // std::stoi into costOverride and chargeOverride, std::stof into chargeTime, each skipped when it throws (enchant.cpp:823-872)
+        .. line.Set("baseCost", RecordField.BaseCost, CNumbers.Stoi),
+        .. line.Set("enchantmentAmount", RecordField.EnchantmentAmount, CNumbers.Stoi),
         .. line.Name(),
-        .. line.ValueActions("castType", "chargeTime"),
+        .. line.ValueActions("castType"),
+        .. line.Set("chargeTime", RecordField.ChargeTime, CNumbers.Stof),
         .. line.ListActions("setFlags", "removeFlags"),
     ];
 }

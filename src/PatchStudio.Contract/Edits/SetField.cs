@@ -80,6 +80,15 @@ public enum RecordField
 
     /// <summary>An NPC's height, as a multiple of its race's.</summary>
     Height,
+
+    /// <summary>A spell's, scroll's or enchantment's cost, which the game uses in place of the one its effects give when its cost override flag is on.</summary>
+    BaseCost,
+
+    /// <summary>A spell's, scroll's or enchantment's charge time, in seconds.</summary>
+    ChargeTime,
+
+    /// <summary>An enchantment's charge amount.</summary>
+    EnchantmentAmount,
 }
 
 /// <summary>Sets a numeric field.</summary>

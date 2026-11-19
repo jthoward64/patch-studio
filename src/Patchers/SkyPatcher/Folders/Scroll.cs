@@ -37,7 +37,10 @@ internal sealed class Scroll : ScanFolder
         .. line.ValueActions("clear"),
         .. line.ListActions(MagicItem.EffectActions),
         .. line.Name(),
-        .. line.ValueActions("baseCost", "halfCostPerk", "castType", "chargeTime"),
+        // as spell.cpp, on the scroll's spell data (scroll.cpp:833-878)
+        .. line.Set("baseCost", RecordField.BaseCost, CNumbers.Stoi),
+        .. line.ValueActions("halfCostPerk", "castType"),
+        .. line.Set("chargeTime", RecordField.ChargeTime, CNumbers.Stof),
         .. line.ListActions("setFlags", "removeFlags"),
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.Set("value", RecordField.Value, CNumbers.Stoi),

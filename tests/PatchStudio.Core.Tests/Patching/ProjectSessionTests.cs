@@ -337,6 +337,20 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void AProjectWithARuleOverTheTypeOfARecordItCreatesOpens()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cave = master.Locations.AddNew("Cave");
+        var den = ProjectRecords.Next([]);
+
+        var session = Open(tree, master, new Project(Guid.Empty, [new CreateRecord("Location", den, "PS_Den"), new AddRule(new Rule(new RecordTypeIs("Location"), [new SetName("Somewhere")]))]));
+
+        session.Replay.Problems.ShouldBeEmpty();
+        session.Replay.Edits.Select(e => e.Edit.Target).ShouldBe([cave.FormKey, den], ignoreOrder: true);
+    }
+
+    [Fact]
     public void APatcherWhoseTraitOrRecipeThrowsChangesNothingAndLeavesTheProjectWorking()
     {
         using var tree = new TempTree();

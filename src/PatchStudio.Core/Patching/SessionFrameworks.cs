@@ -1,0 +1,144 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Microsoft.Extensions.Logging;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Logging;
+
+namespace PatchStudio.Core.Patching;
+
+/// <summary>The patchers opened for a session's modlist and the runtime frameworks the editor runs with them; a change makes a new one.</summary>
+internal sealed class SessionFrameworks
+{
+    private readonly Sources _sources;
+
+    private SessionFrameworks(Sources sources, PatcherSessions patchers, IReadOnlySet<string> ignored, bool pluginsOnly)
+    {
+        (_sources, Patchers, Ignored, PluginsOnly) = (sources, patchers, ignored, pluginsOnly);
+        Runtime = Chain();
+    }
+
+    public PatcherSessions Patchers { get; }
+
+    /// <summary>The runtime frameworks over the modlist without the files taken in; none with <see cref="PluginsOnly"/>.</summary>
+    public RuntimeChain Runtime { get; }
+
+    /// <summary>The installed rule files the project's actions took in, which the runtime frameworks run without.</summary>
+    public IReadOnlySet<string> Ignored { get; }
+
+    /// <summary>Whether the editor reads only plugins, leaving every installed framework file unread.</summary>
+    public bool PluginsOnly { get; }
+
+    /// <summary>The patchers opened on the modlist; their frameworks' files are read now, failing a patcher whose files cannot be read, unless
+    /// <paramref name="pluginsOnly"/>.</summary>
+    /// <param name="patchers">The installed patchers.</param>
+    /// <param name="modlist">The modlist.</param>
+    /// <param name="pluginsOnly">Whether the editor reads only plugins.</param>
+    /// <param name="quiet">IDs of the patchers whose Recipes suggest nothing.</param>
+    /// <param name="working">Told the work runtime layers do over many records.</param>
+    /// <param name="recordsOf">Every record of a type, for runtime layers that read across records.</param>
+    /// <param name="edits">The project's Edits by record.</param>
+    public static SessionFrameworks Open(
+        IEnumerable<IPatcher> patchers, ModlistContext modlist, bool pluginsOnly, IReadOnlySet<string>? quiet, IProgress<RuntimeWork?>? working,
+        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, Edit>> edits)
+    {
+        var sources = new Sources([.. patchers], modlist, quiet, working, recordsOf, edits);
+        var sessions = PatcherSessions.Open(sources.Patchers, modlist, quiet);
+        var opened = new SessionFrameworks(sources, pluginsOnly ? sessions : sessions.WithLayersRead(), new HashSet<string>(), pluginsOnly);
+        opened.LogOpened();
+        return opened;
+    }
+
+    /// <summary>These frameworks run without the files instead; this when those are the files already.</summary>
+    public SessionFrameworks WithIgnored(HashSet<string> files) =>
+        files.SetEquals(Ignored) ? this : new SessionFrameworks(_sources, Patchers, files, PluginsOnly);
+
+    /// <summary>These frameworks with the setting; turned off, the frameworks' files are read now.</summary>
+    public SessionFrameworks WithPluginsOnly(bool pluginsOnly)
+    {
+        if (pluginsOnly == PluginsOnly)
+        {
+            return this;
+        }
+        var next = new SessionFrameworks(_sources, pluginsOnly ? Patchers : Patchers.WithLayersRead(), Ignored, pluginsOnly);
+        if (!pluginsOnly)
+        {
+            next.LogOpened();
+        }
+        return next;
+    }
+
+    /// <summary>The patchers offering runtime layers, found without reading their files.</summary>
+    public IReadOnlyList<PatcherManifest> RuleSources =>
+        [.. Patchers.Sessions.Where(s => Untrusted.Run(() => s.Session.HasRuntimeLayers).TryGet(out var has, out _) && has).Select(s => s.Patcher)];
+
+    /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
+    public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems =>
+        [.. Runtime.Layers.Select(l => (l.Info.Name, l.Problems)).Where(p => p.Problems.Count > 0)];
+
+    /// <summary>The runtime frameworks run, by name, in the order they patch.</summary>
+    public IReadOnlyList<string> Names => [.. Runtime.Layers.Select(l => l.Info.Name)];
+
+    /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
+    public IReadOnlyList<RecordRule> InstalledRules() =>
+    [
+        .. Runtime.Layers.SelectMany(layer => (Untrusted.Try(() => layer.Rules.ToList()) ?? [])
+            .Where(r => r.Source is not null)
+            .Select(r => new RecordRule(layer.Info.Name, _sources.Modlist.ModOf(r.Source!.Path), r.Source, [.. r.Changes.Select(c => new MatchedChange(c))]))),
+    ];
+
+    /// <summary>Every installed rule file not taken in, in the order the frameworks patch; files a patcher cannot read are left out.</summary>
+    /// <param name="patcher">The ID of the one patcher whose files to read; every patcher's when null.</param>
+    public IReadOnlyList<Import.RuleFile> RuleFiles(string? patcher)
+    {
+        var layers = Patchers.Sessions.Where(s => patcher is null || s.Patcher.Id == patcher)
+            .SelectMany(s => Untrusted.Try(() => s.Session.RuntimeLayers) ?? [])
+            .OrderBy(l => l.Info.Stage, RuntimeStage.GameOrder);
+        return Import.RuleImport.Files(layers, _sources.Modlist.ModOf, Ignored);
+    }
+
+    /// <summary>How many runtime layers to run for what a record list shows: up to the last that can change a name, or slots where the type has them.</summary>
+    // slots need the layers up to the last that can change them, since a slot change can depend on what earlier layers did
+    public int ListedLayers(bool slotted) =>
+        Runtime.Layers.Select((l, i) => l.Info.Changes.Contains(typeof(SetName)) || l.Info.Changes.Contains(typeof(AddNameTag))
+            || (slotted && (l.Info.Changes.Contains(typeof(AddBipedSlot)) || l.Info.Changes.Contains(typeof(RemoveBipedSlot)))) ? i + 1 : 0).DefaultIfEmpty().Max();
+
+    // the frameworks opened again on the modlist without the files taken in, when there are any
+    private RuntimeChain Chain()
+    {
+        var (patchers, modlist, quiet, working, recordsOf, edits) = _sources;
+        var visible = Ignored.Count == 0 ? (IModlistContext)modlist : new HiddenFiles(modlist, Ignored);
+        if (PluginsOnly)
+        {
+            return new RuntimeChain([], visible, modlist.ModOf, recordsOf, edits, working);
+        }
+        var layers = Ignored.Count == 0 ? Patchers.RuntimeLayers : PatcherSessions.Open(patchers, visible, quiet).WithLayersRead().RuntimeLayers;
+        return new RuntimeChain([.. layers], visible, modlist.ModOf, recordsOf, edits, working);
+    }
+
+    // each layer's rules are listed only when someone reads the debug log
+    private void LogOpened()
+    {
+        Log.For("Patchers").PatchersOpened(Patchers.Sessions.Count, Patchers.Failures.Count);
+        var log = Log.For("RuntimeLayers");
+        if (!log.IsEnabled(LogLevel.Debug))
+        {
+            return;
+        }
+        foreach (var layer in Runtime.Layers)
+        {
+            var problems = Untrusted.Try(() => layer.Problems) ?? [];
+            log.LayerRead(layer.Info.Name, (Untrusted.Try(() => layer.Rules) ?? []).Count, problems.Count);
+            foreach (var problem in problems)
+            {
+                log.LayerProblem(layer.Info.Name, problem);
+            }
+        }
+    }
+
+    private sealed record Sources(
+        IReadOnlyList<IPatcher> Patchers, ModlistContext Modlist, IReadOnlySet<string>? Quiet, IProgress<RuntimeWork?>? Working,
+        Func<string, IReadOnlyList<IRecordContext>> RecordsOf, Func<ILookup<FormKey, Edit>> Edits);
+}

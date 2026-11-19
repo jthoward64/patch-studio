@@ -25,7 +25,9 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
     /// <param name="targets">The tab's records, each time they or the project change.</param>
     /// <param name="shown">Whether the view is in sight; rules are read only then.</param>
     /// <param name="act">Records project actions as one undo step.</param>
-    public RulesViewModel(Task<ProjectSession> session, IObservable<TraitsTarget> targets, IObservable<bool> shown, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act)
+    /// <param name="problems">Shows failures.</param>
+    public RulesViewModel(
+        Task<ProjectSession> session, IObservable<TraitsTarget> targets, IObservable<bool> shown, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act, Action<string[]> problems)
     {
         _session = session;
         _subscriptions.Add(targets.Subscribe(t => Kind = t.Kind));
@@ -34,11 +36,12 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
         EditRule = ReactiveCommand.CreateFromTask(() => WriteAsync(Selected!.Own), own.CombineLatest(this.WhenAnyValue(r => r.Kind))
             .Select(t => t.First is not null && t.Second is not null && session.IsCompletedSuccessfully && RuleForm.Of(t.First, session.Result.Modlist) is not null));
         DeleteRule = ReactiveCommand.CreateFromTask(async () => await act.Execute([new RemoveRule(Selected!.Own!)]), own.Select(o => o is not null));
+        _subscriptions.Add(Observable.Merge(NewRule.ThrownExceptions, EditRule.ThrownExceptions, DeleteRule.ThrownExceptions).Subscribe(e => problems([ProblemText.Of(e)])));
 
         async Task WriteAsync(Contract.Rules.Rule? editing)
         {
             using var editor = await RuleEditorViewModel.OpenAsync(await session.ConfigureAwait(true), Kind!.Name, editing).ConfigureAwait(true);
-            if (await AskRule.Handle(editor).ConfigureAwait(true) && editor.Action is { } action)
+            if (await AskRule.AskAsync(editor).ConfigureAwait(true) && editor.Action is { } action)
             {
                 await act.Execute([action]);
             }

@@ -143,7 +143,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             SetLink set => await LinkAsync(session, manual, set).ConfigureAwait(true),
             _ => new EditValueViewModel(manual[0].Change, EditValueKind.Typed, []) { Text = values is [var only] ? only : "" },
         };
-        if (!await AskValue.Handle(ask).ConfigureAwait(true))
+        if (!await AskValue.AskAsync(ask).ConfigureAwait(true))
         {
             return;
         }

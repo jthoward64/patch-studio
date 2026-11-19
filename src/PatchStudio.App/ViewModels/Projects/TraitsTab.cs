@@ -45,7 +45,7 @@ internal sealed class TraitsTab : IDisposable
             record => _shown.Rows.FirstOrDefault(r => r.Record.FormKey == record)?.Name ?? record.ToString());
         Traits = new TraitsViewModel(step => act.Run(step), icons, _record);
         Document = new TraitsDocumentViewModel(
-            Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act));
+            Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems));
         var shared = targets.Select((target, index) => (Target: target, Number: index + 1)).Publish();
         _subscriptions.Add(shared.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(t =>
         {

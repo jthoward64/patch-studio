@@ -266,6 +266,25 @@ public sealed class RulesViewTests
     });
 
     // as the window does: picked from the search over what is left
+    [Fact]
+    public Task WritingARuleWithNoViewToAskIsQuietlyLeftAndChangesNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorLight");
+        game.Mod("Armory").Armors.AddNew("PlateCuirass").Name = "Plate Cuirass";
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, [.. project.Records!.Rows]);
+        var document = project.Document!;
+        document.ShowsRules = true;
+        var rules = document.Rules;
+        await Ui.Until(() => rules.Kind is not null, "the tab's record type").ConfigureAwait(true);
+
+        await rules.NewRule.Execute().ToTask().ConfigureAwait(true);
+
+        project.Project.Actions.ShouldBeEmpty();
+        project.Problems.ShouldBeEmpty();
+    });
+
     private static void Pick<T>(RulePicks<T> picks, string label)
         where T : notnull =>
         picks.Chips.Adding = picks.Chips.Choices.Single(c => c.Label == label);

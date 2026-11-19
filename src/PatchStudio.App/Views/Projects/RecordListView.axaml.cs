@@ -10,6 +10,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Projects;
+using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
@@ -29,6 +30,8 @@ internal sealed partial class RecordListView : UserControl
     private readonly AvaloniaList<MenuItem> _columnItems = [];
     private readonly Flyout _filtersFlyout = new() { Placement = PlacementMode.BottomEdgeAlignedRight };
     private double _filterLine;
+    // the type the filter line was measured for
+    private RecordKind? _filterLineKind;
     private bool _replacingSelection;
     private RecordRowViewModel? _menuRow;
     private RecordListViewModel? _list;
@@ -107,6 +110,7 @@ internal sealed partial class RecordListView : UserControl
         }
         ShowColumns();
         LabelFilters();
+        RefitFilters();
     }
 
     private void FillSlotMenu()
@@ -154,10 +158,9 @@ internal sealed partial class RecordListView : UserControl
         {
             ShowColumns();
         }
-        // another type shows other filters, so their line is measured again inline
-        if (e.PropertyName is nameof(RecordListViewModel.Kind) && FiltersButton.IsVisible)
+        if (e.PropertyName is nameof(RecordListViewModel.Kind))
         {
-            Collapse(false);
+            RefitFilters();
         }
         if (e.PropertyName is nameof(RecordListViewModel.ActiveFilters))
         {
@@ -176,9 +179,19 @@ internal sealed partial class RecordListView : UserControl
                 return;
             }
             _filterLine = lines.Max(LineWidth);
+            _filterLineKind = _list?.Kind;
             Collapse(true);
         }
         else if (Bounds.Width >= _filterLine)
+        {
+            Collapse(false);
+        }
+    }
+
+    // another type shows other filters, so their line is measured again inline
+    private void RefitFilters()
+    {
+        if (FiltersButton.IsVisible && _list?.Kind != _filterLineKind)
         {
             Collapse(false);
         }

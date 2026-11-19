@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Aura3D.Avalonia;
 using Aura3D.Core.Nodes;
 using Aura3D.Core.Resources;
@@ -15,7 +16,7 @@ namespace PatchStudio.Views.Models;
 internal sealed class AuraMeshRenderer : IMeshRenderer
 {
     private readonly Aura3DView _view;
-    private readonly List<Mesh> _meshes = [];
+    private readonly ShownParts<Mesh> _meshes;
     private readonly DirectionalLight _light = new();
     private IReadOnlyList<RenderPart>? _pending;
     private bool _ready;
@@ -28,6 +29,7 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
     public AuraMeshRenderer(Aura3DView view)
     {
         _view = view;
+        _meshes = new ShownParts<Mesh>(Make, mesh => _view.AddNode(mesh), _view.Remove);
         _view.SceneInitialized += Initialized;
         _view.PointerPressed += Pressed;
         _view.PointerMoved += Moved;
@@ -42,18 +44,10 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
             _pending = parts;
             return;
         }
-        foreach (var mesh in _meshes)
-        {
-            _view.Remove(mesh);
-        }
-        _meshes.Clear();
+        _meshes.Show(parts);
         var (min, max) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
         foreach (var part in parts)
         {
-            // the games are z-up
-            var mesh = new Mesh { Geometry = Geometry(part.Part), Material = Material(part), RotationDegrees = new Vector3(-90, 0, 0) };
-            _view.AddNode(mesh);
-            _meshes.Add(mesh);
             var positions = part.Part.Positions.Span;
             for (var i = 0; i + 2 < positions.Length; i += 3)
             {
@@ -61,7 +55,7 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
                 (min, max) = (Vector3.Min(min, p), Vector3.Max(max, p));
             }
         }
-        if (_meshes.Count > 0)
+        if (_meshes.Any)
         {
             _target = (min + max) / 2;
             _distance = Math.Max(1, (max - min).Length() * 0.75f);
@@ -83,6 +77,9 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         }
     }
 
+    // the games are z-up
+    private static Mesh Make(RenderPart part) => new() { Geometry = Geometry(part.Part), Material = Material(part), RotationDegrees = new Vector3(-90, 0, 0) };
+
     private static Geometry Geometry(MeshPart part)
     {
         var geometry = new Geometry { PrimitiveType = PrimitiveType.Triangles };
@@ -102,7 +99,8 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
             // the games' normal maps point green down, OpenGL's up
             geometry.SetVertexAttribute(BuildInVertexAttribute.Bitangent, 3, [.. bitangents.Select(b => -b)]);
         }
-        geometry.SetIndices([.. part.Indices.Span]);
+        // Aura3D copies the indices, so an array behind them is handed over as it is
+        geometry.SetIndices(MemoryMarshal.TryGetArray(part.Indices, out var indices) ? indices : part.Indices.ToArray());
         return geometry;
     }
 
@@ -133,18 +131,10 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         return material;
     }
 
-    // Aura3D takes RGBA; the decoder gives BGRA
-    private static Texture Texture(DdsImage image, bool gamma)
-    {
-        var rgba = image.Bgra.ToArray();
-        for (var i = 0; i + 3 < rgba.Length; i += 4)
-        {
-            (rgba[i], rgba[i + 2]) = (rgba[i + 2], rgba[i]);
-        }
+    private static Texture Texture(RgbaImage image, bool gamma) =>
         // Aura3D clamps by default; the games tile, and meshes such as vault suits map one side at u + 1
-        return new Texture().SetLdrData(rgba, (uint)image.Width, (uint)image.Height).SetColorFormat(ColorFormat.RGBA).SetIsGammaSpace(gamma)
+        new Texture().SetLdrData(image.Rgba.Span, (uint)image.Width, (uint)image.Height).SetColorFormat(ColorFormat.RGBA).SetIsGammaSpace(gamma)
             .SetWrapS(TextureWrapMode.Repeat).SetWrapT(TextureWrapMode.Repeat);
-    }
 
     private void Place()
     {

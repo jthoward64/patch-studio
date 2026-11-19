@@ -23,9 +23,11 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="opening">The project, once open.</param>
 internal sealed class ProjectQueries(Task<ProjectSession> opening)
 {
-    // each generation half the budget, so at most thumbnails and textures 64 MB each and movies 32 MB are kept
-    private readonly TaskGenerations<(string Path, int Size), DdsImage?> _thumbnails = new(32L << 20, ImageBytes);
-    private readonly TaskGenerations<(string Path, int Size), DdsImage?> _textures = new(32L << 20, ImageBytes);
+    // each generation half the budget, so at most thumbnails, the 3D view's textures and its drawn meshes 64 MB each, and movies and skin patterns 32 MB, are kept
+    private readonly TaskGenerations<(string Path, int Size), DdsImage?> _thumbnails = new(32L << 20, image => image?.Bgra.Length ?? 0);
+    private readonly TaskGenerations<string, RgbaImage?> _drawnTextures = new(32L << 20, image => image?.Rgba.Length ?? 0, StringComparer.OrdinalIgnoreCase);
+    private readonly TaskGenerations<(int Width, int Height), RgbaImage> _checkers = new(16L << 20, image => image.Rgba.Length);
+    private readonly TaskGenerations<ModelFile, IReadOnlyList<RenderPart>> _drawings = new(32L << 20, parts => parts.Sum(p => p.Bytes));
     private readonly TaskGenerations<string, SwfMovie?> _movies = new(16L << 20, m => m?.Bytes ?? 0, StringComparer.OrdinalIgnoreCase);
 
     public async Task<InspectedRecord> InspectAsync(RecordKind kind, RecordSummary record)
@@ -82,7 +84,7 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
     }
 
     // one pixel, blue green red alpha; past the cloth at half alpha, so it shows through
-    private static DdsImage RayColour(RayKind kind, bool beyond)
+    private static RgbaImage RayColour(RayKind kind, bool beyond)
     {
         var alpha = beyond ? (byte)128 : (byte)255;
         byte[] bgra = kind switch
@@ -91,34 +93,43 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
             RayKind.SeeThrough => [60, 200, 230, alpha],
             _ => [70, 70, 220, 255],
         };
-        return new DdsImage(1, 1, bgra);
+        return RgbaImage.Of(new DdsImage(1, 1, bgra));
     }
 
-    public async Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file)
-    {
-        var session = await opening.ConfigureAwait(false);
-        var parts = await Task.Run(() => ModelAssets.Geometry(session, file)).ConfigureAwait(false);
-        return await Task.WhenAll(parts.Select(async part =>
+    // meshes and textures come from the load order alone, so a mesh drawn once is drawn the same again, its parts the same objects
+    public Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file) =>
+        _drawings.Get(file, async key =>
         {
-            // skin is never shown: a pattern the size of its texture stands in, whichever mesh carries it
-            if (part.Shape.Skin)
+            var session = await opening.ConfigureAwait(false);
+            var parts = await Task.Run(() => ModelAssets.Geometry(session, key)).ConfigureAwait(false);
+            return await Task.WhenAll(parts.Select(async part =>
             {
-                var size = part.Shape.Textures is [{ Length: > 0 } skin, ..] ? await Task.Run(() => Untrusted(() => ModelAssets.TextureSize(session, skin))).ConfigureAwait(false) : null;
-                return new RenderPart(part, size is var (w, h) ? TestPattern.Checker(w, h, 1024) : TestPattern.Checker(1024, 1024), null);
-            }
-            var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(d) : Task.FromResult<DdsImage?>(null);
-            var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? DrawnTexture(n) : Task.FromResult<DdsImage?>(null);
-            return new RenderPart(part, await diffuse.ConfigureAwait(false), await normal.ConfigureAwait(false));
-        })).ConfigureAwait(false);
-    }
+                // skin is never shown: a pattern the size of its texture stands in, whichever mesh carries it
+                if (part.Shape.Skin)
+                {
+                    var size = part.Shape.Textures is [{ Length: > 0 } skin, ..] ? await Task.Run(() => Untrusted(() => ModelAssets.TextureSize(session, skin))).ConfigureAwait(false) : null;
+                    return new RenderPart(part, await CheckerAsync(size ?? (1024, 1024)).ConfigureAwait(false), null);
+                }
+                var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(d) : Task.FromResult<RgbaImage?>(null);
+                var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? DrawnTexture(n) : Task.FromResult<RgbaImage?>(null);
+                return new RenderPart(part, await diffuse.ConfigureAwait(false), await normal.ConfigureAwait(false));
+            })).ConfigureAwait(false);
+        });
+
+    private Task<RgbaImage> CheckerAsync((int Width, int Height) size) =>
+        _checkers.Get(size, s => Task.Run(() => RgbaImage.Of(TestPattern.Checker(s.Width, s.Height, 1024))));
 
     // a texture that is missing or does not decode, for whatever reason, leaves its shape untextured
     [SuppressMessage("Design", "CA1031", Justification = "Third-party texture data can fail to decode in any way; the shape is drawn without it")]
-    private async Task<DdsImage?> DrawnTexture(string path)
+    private async Task<RgbaImage?> DrawnTexture(string path)
     {
         try
         {
-            return await TextureAsync(path, 1024).ConfigureAwait(false);
+            return await _drawnTextures.Get(path, async key =>
+            {
+                var session = await opening.ConfigureAwait(false);
+                return await Task.Run(() => ModelAssets.Texture(session, key, 1024) is { } image ? RgbaImage.Of(image) : null).ConfigureAwait(false);
+            }).ConfigureAwait(false);
         }
         catch (Exception)
         {
@@ -126,9 +137,9 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
         }
     }
 
-    // thumbnails are small and repeat across shapes and records, and the 3D view's textures are far larger, so each kind has its own budget
+    // thumbnails are small and repeat across shapes and records
     public Task<DdsImage?> TextureAsync(string path, int maxSize) =>
-        (maxSize <= 256 ? _thumbnails : _textures).Get((path.ToUpperInvariant(), maxSize), async _ =>
+        _thumbnails.Get((path.ToUpperInvariant(), maxSize), async _ =>
         {
             var session = await opening.ConfigureAwait(false);
             return await Task.Run(() => ModelAssets.Texture(session, path, maxSize)).ConfigureAwait(false);
@@ -141,8 +152,6 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
             var session = await opening.ConfigureAwait(false);
             return await Task.Run(() => IconAssets.Movie(session, key)).ConfigureAwait(false);
         });
-
-    private static long ImageBytes(DdsImage? image) => image?.Bgra.Length ?? 0;
 
     public async Task<string?> SvgAsync(string path)
     {

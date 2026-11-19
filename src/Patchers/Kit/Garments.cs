@@ -38,6 +38,9 @@ public static class Garments
     /// <summary><see cref="BodyChecks.BreastsOrChest"/> at most this covered.</summary>
     public static CoverageTerm BreastsBare(MaleFemaleGender sex, double atMost, ClothFilter? cloth = null) => Open(BreastsName(sex), BreastsOrChest(sex), atMost, cloth);
 
+    /// <summary><see cref="BodyChecks.BreastsOrChest"/>'s cloth this see-through.</summary>
+    public static CoverageTerm BreastsSeeThrough(MaleFemaleGender sex, double atLeast, double atMost) => SeeThrough(BreastsName(sex), BreastsOrChest(sex), atLeast, atMost);
+
     private static string BreastsName(MaleFemaleGender sex) => sex == MaleFemaleGender.Female ? Regions.Breasts : Regions.ChestFront;
 
     /// <summary>

@@ -17,6 +17,9 @@ internal static class SlaRules
     // how far a heel lifts the foot to count as one, in game units
     private const double Heeled = 2;
 
+    // the most see-through cloth still drawn
+    private const double Sheerest = 0.9;
+
     private static readonly ClothFilter Any = new(ClothOpacity.Any);
 
     // back from the calf: a long cape hangs well behind it
@@ -72,6 +75,9 @@ internal static class SlaRules
         .. Both("SLA_ArmorLewdLeotard", sex => [.. Front(sex, Any), Covered(Regions.Belly, BellyFront, 0.6, Any), Covered(Regions.Genitals, Genitals(sex), 0.6, Any), Within(Leg.Left.Hem(Any), 0, 0.1), Open(Regions.Body, Body, 0.6, Any)], BodyPieces),
         .. Both("SLA_ArmorSpendex", _ => [Covered(Regions.Body, Body, 0.6, Any), OffSkin(Regions.Body, Body, 0, 0.6)], BodyPieces),
         .. Both("SLA_ArmorTransparent", _ => [Covered(Regions.Body, Body, 0.3, Any), SeeThrough(Regions.Body, Body, 0.3, 1)], BodyPieces),
+        // or a sheer top or bottom, however little else it covers; cloth all cut away is not there to see through
+        .. Both("SLA_ArmorTransparent", sex => [.. Front(sex, Any), BreastsSeeThrough(sex, 0.3, Sheerest)], BodyPieces),
+        .. Both("SLA_ArmorTransparent", sex => [Covered(Regions.Genitals, Genitals(sex), 0.6, Any), SeeThrough(Regions.Genitals, Genitals(sex), 0.3, Sheerest)], BodyPieces),
         .. Both("SLA_ArmorCurtain", sex => [.. Hangs(Regions.Genitals, Genitals(sex)), Open(Regions.BetweenThighs, BetweenThighs, 0.3, Any)], BodyPieces),
     ];
 }

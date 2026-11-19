@@ -148,6 +148,30 @@ public sealed class ProjectSession
         }
     }
 
+    /// <summary>The actions taking the files in, an added keyword that a Trait adds alone on every record its rule matches becoming that Trait.</summary>
+    /// <param name="files">Files <see cref="RuleFiles"/> listed, in its order.</param>
+    public IReadOnlyList<ProjectAction> ImportActions(IReadOnlyList<Import.RuleFile> files)
+    {
+        var promotion = new Import.TraitPromotion(Patchers);
+        lock (_lock)
+        {
+            Resolve(files.SelectMany(f => f.Rules).SelectMany(r => Contract.Rules.RuleScope.Forms(r.Filter) ?? Enumerable.Empty<FormKey>()));
+            return Import.RuleImport.Actions(files, rule => promotion.Promote(rule, Matched(rule)));
+        }
+    }
+
+    // the records a rule matches as the load order leaves them
+    private List<IRecordContext> Matched(Contract.Rules.Rule rule)
+    {
+        var match = rule.Filter.Compile(Modlist);
+        bool Matches(IRecordContext r) => match(EffectiveContext.From(r, Modlist)) == true;
+        if (Contract.Rules.RuleScope.Forms(rule.Filter) is { } forms)
+        {
+            return [.. forms.Select(f => _contexts.GetValueOrDefault(f)).OfType<IRecordContext>().Where(Matches)];
+        }
+        return [.. (Contract.Rules.RuleScope.RecordTypes(rule.Filter) ?? new HashSet<string>()).SelectMany(RecordsOf).Where(Matches)];
+    }
+
     /// <summary>How many Edits the file's rules make on the modlist as the project's own rules.</summary>
     public int EditsOf(Import.RuleFile file)
     {

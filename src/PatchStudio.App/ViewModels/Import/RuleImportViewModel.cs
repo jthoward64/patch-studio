@@ -5,7 +5,6 @@ using System.Globalization;
 using System.Reactive;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
-using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -36,7 +35,7 @@ internal sealed class RuleImportViewModel : ReactiveObject
         Import = ReactiveCommand.CreateFromTask(async () =>
         {
             var files = Files.Where(f => f.Picked).Select(f => f.File).ToList();
-            await act(RuleImport.Actions(files)).ConfigureAwait(true);
+            await act(await Task.Run(() => session.ImportActions(files)).ConfigureAwait(true)).ConfigureAwait(true);
             Result = Formats.Format(Formats.RuleImportDone, files.Sum(f => f.Rules.Count), files.Count);
             foreach (var row in Files.Where(f => f.Picked).ToList())
             {

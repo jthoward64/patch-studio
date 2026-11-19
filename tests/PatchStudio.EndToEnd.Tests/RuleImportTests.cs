@@ -5,7 +5,6 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -19,12 +18,12 @@ public sealed class RuleImportTests
     [Fact]
     public void AnImportedFileBecomesTheProjectsRulesAndItsFrameworkStopsRunningItInTheEditorUntilUndone()
     {
-        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");
-        var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor", "TweaksOwnKeyword");
+        var (light, vendor, own) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"), game.Keyword("TweaksOwnKeyword"));
         var leather = game.Mod("Armory").Armors.AddNew("Leather");
         leather.Keywords = [new FormLink<IKeywordGetter>(light)];
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
-        game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n");
+        game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X},Skyrim.esm|{own.ID:X}\n");
         game.Files("Chances", "Chance_KID.ini", $"Keyword = VendorItemArmor|Armor|0x{light.ID:X}~Skyrim.esm|NONE|50\n");
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
@@ -36,18 +35,22 @@ public sealed class RuleImportTests
         tweaks.Framework.ShouldBe("SkyPatcher");
         tweaks.Mod.ShouldBe("Tweaks");
         tweaks.Unimportable.ShouldBeNull();
-        session.EditsOf(tweaks).ShouldBe(1);
+        session.EditsOf(tweaks).ShouldBe(2);
         files.Single(f => f.Path.EndsWith("Chance_KID.ini", StringComparison.OrdinalIgnoreCase)).Unimportable.ShouldNotBeNull().ShouldContain("chance", Case.Sensitive);
+        var ownAdded = new AddKeyword(new KeywordForm(own));
         session.Baseline(context).Select(e => e.Edit.Change).ShouldContain(added);
 
-        var replay = session.Do(RuleImport.Actions([tweaks]));
+        var actions = session.ImportActions([tweaks]);
+        var replay = session.Do(actions);
 
-        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, added)]);
-        replay.Edits.Single().Origin.ShouldBeOfType<ProjectOrigin>().Rule.Source.ShouldBe(tweaks.Rules.Single().Source);
+        actions.OfType<AddRule>().ShouldHaveSingleItem().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor"), ownAdded]);
+        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, added), new Edit(leather.FormKey, ownAdded)], ignoreOrder: true);
+        replay.Edits.Select(e => e.Origin).OfType<ProjectOrigin>().ShouldAllBe(o => o.Rule.Source == tweaks.Rules.Single().Source);
+        replay.Traits[leather.FormKey].Keys.ShouldBe(["vanilla:VendorItemArmor"]);
         session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).ShouldBeEmpty();
         session.RuleFiles().ShouldNotContain(f => f.Path == tweaks.Path);
 
         session.Undo().Edits.ShouldBeEmpty();
-        session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).Select(e => e.Edit.Change).ShouldBe([added]);
+        session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).Select(e => e.Edit.Change).ShouldBe([added, ownAdded], ignoreOrder: true);
     }
 }

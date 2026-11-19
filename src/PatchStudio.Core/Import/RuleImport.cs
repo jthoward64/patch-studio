@@ -40,8 +40,11 @@ public static class RuleImport
 
     /// <summary>The actions taking the files in: their rules in game order, and the files no longer run in the editor.</summary>
     /// <param name="files">Files to take in, in the order <see cref="Files"/> lists them.</param>
-    public static IReadOnlyList<ProjectAction> Actions(IReadOnlyList<RuleFile> files) =>
-        files.Count == 0 ? [] : [.. files.SelectMany(f => f.Rules).Select(r => new AddRule(r)), new IgnoreRuleFiles([.. files.Select(f => f.Path)])];
+    /// <param name="promote">The rule as the project takes it in, such as with Traits in place of keywords; as read when null.</param>
+    public static IReadOnlyList<ProjectAction> Actions(IReadOnlyList<RuleFile> files, Func<Rule, Rule>? promote = null) =>
+        files.Count == 0
+            ? []
+            : [.. files.SelectMany(f => f.Rules).Select(r => new AddRule(promote?.Invoke(r) ?? r)), new IgnoreRuleFiles([.. files.Select(f => f.Path)])];
 
     // the project can match it and do what it does the same way
     private static bool Modelled(Rule rule) => Decided(rule.Filter) && !rule.Changes.Any(c => c is FrameworkAction);

@@ -43,15 +43,16 @@ public static class KeywordTraits
             var installed = family.CreatedBy is null || modlist.IsActive(ModKey.FromFileName(family.CreatedBy));
             if (installed || modlist.OffersMissing)
             {
-                found.AddRange(family.Created!.Select(id => new Member(
-                    order, family, id, modlist.FindKeyword(id) is { } form ? new KeywordForm(form) : new RuntimeKeyword(id), installed ? null : family.CreatedBy)));
+                found.AddRange(family.Created!.Select(id => new Member(order, family, id, Named(id), installed ? null : family.CreatedBy)));
             }
         }
         var members = found.GroupBy(m => m.EditorId, StringComparer.Ordinal)
             .Select(g => g.OrderBy(m => m.Order).ThenBy(m => m.Keyword is KeywordForm form && modlist.FindKeyword(m.EditorId) == form.FormKey ? 0 : 1).First())
             .ToList();
+        KeywordRef Named(string id) => modlist.FindKeyword(id) is { } form ? new KeywordForm(form) : new RuntimeKeyword(id);
+        IReadOnlyList<KeywordRef> Needed(Member m) => [.. (m.Family.Needs?.GetValueOrDefault(m.EditorId) ?? []).Select(Named)];
         var groups = members.Where(m => m.Family.ExclusiveGroup is not null)
-            .ToLookup(m => m.Family.ExclusiveGroup, m => m.Keyword);
+            .ToLookup(m => m.Family.ExclusiveGroup, m => (IReadOnlyList<KeywordRef>)[m.Keyword, .. Needed(m)]);
         // the part of its family each keyword of a split family would be listed under, kept where enough keywords share it
         var parts = members.Where(m => m.Family.SplitAfter is not null)
             .ToDictionary(m => m.EditorId, m => m.Family.WordOf(m.EditorId) is { } word ? $"{Split(m.Family)}: {word}" : null, StringComparer.Ordinal);
@@ -67,8 +68,9 @@ public static class KeywordTraits
                     : new TraitInfo(m.EditorId, DisplayNames.FromEditorId(m.Family.Stem(m.EditorId), m.Family.Prefix), m.EditorId, CategoryOf(m), m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName),
                 m.Keyword,
                 m.Family.RecordTypes,
-                m.Family.ExclusiveGroup is { } group ? [.. groups[group].Where(k => k != m.Keyword)] : [],
-                modlist)),
+                m.Family.ExclusiveGroup is { } group ? [.. groups[group].SelectMany(k => k).Distinct().Except([m.Keyword, .. Needed(m)])] : [],
+                modlist,
+                Needed(m))),
         ];
     }
 

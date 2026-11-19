@@ -100,7 +100,7 @@ public sealed class KeywordPacksPatcherTests
     }
 
     [Fact]
-    public void OffersBoobiesKeywordsWithoutItsPluginOnlyWhenAskedNamingThePlugin()
+    public void OffersKeywordsAModCreatesWithoutItOnlyWhenAskedNamingItsPlugin()
     {
         var other = new Skyrim.SkyrimMod(ModKey.FromFileName("Other.esp"), Skyrim.SkyrimRelease.SkyrimSE);
         var modlist = new TestModlist(GameRelease.SkyrimSE, other);
@@ -108,7 +108,8 @@ public sealed class KeywordPacksPatcherTests
         BuiltPatchers.Open("packs", modlist).Traits.ShouldBeEmpty();
 
         modlist.OffersMissing = true;
-        BuiltPatchers.Open("packs", modlist).Traits.Select(t => t.Info.Missing).Distinct().ShouldBe(["BOOBIES_ImmersiveIcons.esp"]);
+        BuiltPatchers.Open("packs", modlist).Traits.Select(t => t.Info.Missing).Distinct()
+            .ShouldBe(["BOOBIES_ImmersiveIcons.esp", "TaberuAnimation.esp", "FirstPersonInteractions.esp", "ImmersiveInteractions.esp"]);
     }
 
     [Fact]
@@ -184,6 +185,69 @@ public sealed class KeywordPacksPatcherTests
         traits.ShouldAllBe(t => t.Info.Category == "Helmet Toggle" && t.Info.Group == "HT");
         traits.Where(t => t.AppliesTo(modlist.Context(hood))).Select(t => t.Info.Name).ShouldBe(["HT_ArmorHelmetAlt", "HT_ArmorHood", "HT_DontManageThisItem", "HT_IgnoreHeadgear"]);
         traits.Where(t => t.AppliesTo(modlist.Context(npc))).Select(t => t.Info.Name).ShouldBe(["HT_ApplyWorkaround"]);
+    }
+
+    [Fact]
+    public void OffersEatingAnimationsFoodsAsOneChoiceEachAddingTheKeywordsItsScriptReadsAndTakingAnotherFoodsAway()
+    {
+        var eating = new Skyrim.SkyrimMod(ModKey.FromFileName("TaberuAnimation.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        var patch = new Skyrim.SkyrimMod(ModKey.FromFileName("Patch.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        var all = patch.Keywords.AddNew("EASKID_All");
+        var breadGroup = patch.Keywords.AddNew("EASKID_Group02");
+        var bread = patch.Keywords.AddNew("EASkey_Bread");
+        var loaf = patch.Ingestibles.AddNew("Loaf");
+        loaf.Keywords = [new FormLink<Skyrim.IKeywordGetter>(all.FormKey), new FormLink<Skyrim.IKeywordGetter>(breadGroup.FormKey), new FormLink<Skyrim.IKeywordGetter>(bread.FormKey)];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, eating, patch);
+        var context = modlist.Context(loaf);
+
+        var traits = BuiltPatchers.Open("packs", modlist).Traits;
+
+        traits.Count.ShouldBe(98);
+        traits.ShouldAllBe(t => t.Info.ExclusiveGroup == "EAS" && t.Info.Category == "Eating Animations and Sounds" && t.Info.Group == "EAS");
+        traits.Single(t => t.Info.Name == "EASkey_Bread").IsPresent(context).ShouldBeTrue();
+        var ale = traits.Single(t => t.Info.Name == "EASkey_Ale");
+        ale.Info.DisplayName.ShouldBe("Ale");
+        ale.IsPresent(context).ShouldBeFalse();
+        ale.Expand(context).Select(e => e.Change).ShouldBe(
+        [
+            new RemoveKeyword(new KeywordForm(breadGroup.FormKey)),
+            new RemoveKeyword(new KeywordForm(bread.FormKey)),
+            new AddKeyword(new KeywordForm(all.FormKey)),
+            new AddKeyword(new RuntimeKeyword("EASKID_Group01")),
+            new AddKeyword(new RuntimeKeyword("EASkey_Ale")),
+        ], ignoreOrder: true);
+        traits.Single(t => t.Info.Name == "EASkey_Butter").Expand(context).Select(e => e.Change).ShouldBe(
+        [
+            new RemoveKeyword(new KeywordForm(bread.FormKey)),
+            new AddKeyword(new KeywordForm(all.FormKey)),
+            new AddKeyword(new KeywordForm(breadGroup.FormKey)),
+            new AddKeyword(new RuntimeKeyword("EASkey_Butter")),
+        ], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void OffersHarvestingPrayingAndIngredientAnimationsOnThePlantsShrinesAndIngredientsTheirScriptsRead()
+    {
+        var looting = new Skyrim.SkyrimMod(ModKey.FromFileName("LootingAnimations.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        looting.Keywords.AddNew("LA_Kneeled_Flower");
+        var interactions = new Skyrim.SkyrimMod(ModKey.FromFileName("FirstPersonInteractions.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        interactions.Keywords.AddNew("FP_Shrine");
+        var immersive = new Skyrim.SkyrimMod(ModKey.FromFileName("ImmersiveInteractions.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        var root = immersive.Ingredients.AddNew("Nirnroot");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, looting, interactions, immersive);
+
+        var traits = BuiltPatchers.Open("packs", modlist).Traits;
+
+        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category, t.Info.ExclusiveGroup)).ShouldBe(
+        [
+            ("LA_Kneeled_Flower", "Kneeled Flower", "Dynamic Looting and Harvesting", null),
+            ("FP_Shrine", "Shrine", "First Person Interactions", null),
+            ("FP_HarvestFirewood", "Harvest Firewood", "First Person Interactions", null),
+            ("AR_IngredientBig", "Ingredient Big", "Immersive Interactions", "AR_Ingredient"),
+            ("AR_IngredientBowl", "Ingredient Bowl", "Immersive Interactions", "AR_Ingredient"),
+            ("AR_IngredientSmall", "Ingredient Small", "Immersive Interactions", "AR_Ingredient"),
+        ]);
+        traits.Where(t => t.AppliesTo(modlist.Context(root))).Select(t => t.Info.Name).ShouldBe(["AR_IngredientBig", "AR_IngredientBowl", "AR_IngredientSmall"]);
     }
 
     [Fact]

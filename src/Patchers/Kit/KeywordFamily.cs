@@ -25,6 +25,10 @@ namespace PatchStudio.Patchers.Kit;
 /// offered as the loaded keyword of that editor ID, or by editor ID.
 /// </param>
 /// <param name="CreatedBy">The plugin of the mod creating <see cref="Created"/>; while it is inactive they are offered only as <see cref="Contract.IModlistContext.OffersMissing"/> asks.</param>
+/// <param name="Needs">
+/// Keywords a framework reads only alongside a keyword of the family, by editor ID; its Trait adds them with it, and one of an exclusive group
+/// removes what the others need and it does not.
+/// </param>
 public sealed partial record KeywordFamily(
     string Category,
     string Prefix,
@@ -40,7 +44,8 @@ public sealed partial record KeywordFamily(
     IReadOnlyDictionary<string, string>? Words = null,
     string? GroupName = null,
     IReadOnlySet<string>? Created = null,
-    string? CreatedBy = null)
+    string? CreatedBy = null,
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs = null)
 {
     /// <summary>The word after <see cref="SplitAfter"/> that names a keyword's part of the family, as <see cref="Words"/> names it; null when there is none.</summary>
     public string? WordOf(string editorId) =>

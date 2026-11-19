@@ -44,5 +44,7 @@ internal static class SkyrimPacks
         .. Boobies.All,
         .. HelmetToggle.All,
         .. WeaponTypes.All,
+        .. EatingAnimations.All,
+        .. Interactions.All,
     ];
 }

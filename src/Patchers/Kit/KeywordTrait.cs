@@ -7,13 +7,16 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>Adds one keyword, removing the other keywords of its exclusive group the record carries.</summary>
+/// <summary>Adds one keyword and those it needs, removing the other keywords of its exclusive group the record carries.</summary>
 /// <param name="info">Identity and grouping.</param>
 /// <param name="keyword">The keyword added: one a plugin defines, or one named by editor ID for a runtime distributor to resolve.</param>
 /// <param name="recordTypes">The record types it may apply to.</param>
 /// <param name="othersInGroup">The keywords it replaces.</param>
 /// <param name="usage">Where the load order uses the keyword, for <see cref="UsedOn"/>; null to leave it unknown.</param>
-public sealed class KeywordTrait(TraitInfo info, KeywordRef keyword, IReadOnlySet<string> recordTypes, IReadOnlyCollection<KeywordRef> othersInGroup, IModlistContext? usage = null)
+/// <param name="needs">Keywords a framework reads only alongside it; it is present only with them all.</param>
+public sealed class KeywordTrait(
+    TraitInfo info, KeywordRef keyword, IReadOnlySet<string> recordTypes, IReadOnlyCollection<KeywordRef> othersInGroup, IModlistContext? usage = null,
+    IReadOnlyList<KeywordRef>? needs = null)
     : ITrait
 {
     private readonly Lazy<IReadOnlySet<string>?> _usedOn = new(() => UsedOnBy(keyword, recordTypes, usage));
@@ -49,11 +52,12 @@ public sealed class KeywordTrait(TraitInfo info, KeywordRef keyword, IReadOnlySe
         return [.. (own.Count > 0 ? own : users).Select(u => u.Type)];
     }
 
-    public bool IsPresent(IRecordContext record) => Carries(record, keyword);
+    public bool IsPresent(IRecordContext record) => Carries(record, keyword) && (needs ?? []).All(k => Carries(record, k));
 
     public IEnumerable<Edit> Expand(IRecordContext record) =>
     [
         .. othersInGroup.Where(k => Carries(record, k)).Select(k => new Edit(record.FormKey, new RemoveKeyword(k))),
+        .. (needs ?? []).Select(k => new Edit(record.FormKey, new AddKeyword(k))),
         new Edit(record.FormKey, new AddKeyword(keyword)),
     ];
 

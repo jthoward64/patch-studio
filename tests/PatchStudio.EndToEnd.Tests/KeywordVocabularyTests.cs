@@ -52,4 +52,26 @@ public sealed class KeywordVocabularyTests
         replay.Traits[spear.FormKey].Keys.ShouldBe(["packs:WeapTypeSpear"]);
         replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(spear.FormKey, new AddKeyword(new KeywordForm(kcf.FormKey)))]);
     }
+
+    [Fact]
+    public void EatingAnimationsKidLinesForAFoodShowAsItsFoodGivenByEachLine()
+    {
+        using var game = new SkyrimMo2();
+        game.Plugin(ModKey.FromFileName("TaberuAnimation.esp"));
+        var ale = game.Mod("Brewery").Ingestibles.AddNew("BreweryAle");
+        game.Files("Tweaks", "SKSE/Plugins/po3_Tweaks.dll", "");
+        game.Files("EAS Patch", "EAS_Brewery_KID.ini", "Keyword = EASKID_All|Potion|BreweryAle\nKeyword = EASKID_Group01|Potion|BreweryAle\nKeyword = EASkey_Ale|Potion|BreweryAle\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var ingestible = session.Records.Kind("Ingestible");
+        var context = session.Contexts(ingestible, session.Records.Catalog(ingestible).Records).Single();
+
+        var states = TraitStates.For(session.Patchers, session.Replay, [context], session.Modlist, session.Baseline, TestContext.Current.CancellationToken)
+            .Where(s => s.Trait.Trait.Info.Group == "EAS" && s.Present > 0).ToList();
+
+        var state = states.ShouldHaveSingleItem();
+        state.Trait.QualifiedName.ShouldBe("packs:EASkey_Ale");
+        state.PresentOn.ShouldBe([ale.FormKey]);
+        state.GivenBy.ShouldNotBeNull().Select(o => o.Rule.Line).ShouldBe([1, 2, 3], ignoreOrder: true);
+    }
 }

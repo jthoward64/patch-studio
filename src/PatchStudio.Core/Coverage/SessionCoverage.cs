@@ -21,7 +21,8 @@ namespace PatchStudio.Core.Coverage;
 /// <param name="session">The project.</param>
 /// <param name="generation">The bytes of casts each of the cache's two generations holds.</param>
 /// <param name="bodies">The naked bodies each of their two generations holds.</param>
-public sealed class SessionCoverage(ProjectSession session, long generation = SessionCoverage.Generation, int bodies = SessionCoverage.Bodies) : ICoverage
+/// <param name="values">The file measured values are kept in between sessions; null keeps them only in memory.</param>
+public sealed class SessionCoverage(ProjectSession session, long generation = SessionCoverage.Generation, int bodies = SessionCoverage.Bodies, string? values = null) : ICoverage
 {
     private const long Generation = 256L << 20;
 
@@ -31,15 +32,66 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     // a result's bytes besides its hits, and an asked key's besides its text
     private const int EntryBytes = 64;
 
-    private readonly ByteGenerations<string, Lazy<IReadOnlyList<CoverageResult>?>> _results = new(generation, StringComparer.Ordinal);
+    // a measure's name, or null for one that cannot be named whole
+    private static readonly ConditionalWeakTable<object, string?> MeasureKeys = [];
+
+    private readonly ByteGenerations<string, Lazy<Cast>> _results = new(generation, StringComparer.Ordinal);
     // counted, not sized: a body grows as its checks' rays are kept
     private readonly ByteGenerations<string, Lazy<NakedBody>> _bodies = new(bodies, StringComparer.Ordinal);
     // the checks asked for each record and wearer since the project's Edits last changed, by the key their cast is cached under
     private readonly ByteGenerations<(FormKey, MaleFemaleGender, long), ConcurrentDictionary<string, IReadOnlyList<CoverageCheck>>> _asked = new(AskedGeneration);
     private readonly HeelHeights _heels = new(session);
     private readonly TextureAlphas _textures = new(session);
+    private readonly CoverageValues _values = new(
+        session.Modlist.Data, values, () => $"{string.Join("\n", session.Skeletons.Races)}\n\n{new HeelHeights(session).JsonText()}", TimeSpan.FromSeconds(15));
 
-    public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks)
+    public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks) =>
+        Wearer(record, sex) is { } wearer ? CastFor(Ask(record, sex, wearer, checks), wearer, checks).Results : null;
+
+    public IReadOnlyList<double?>? Measure(
+        IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks, IReadOnlyList<object> measures,
+        Func<IReadOnlyList<CoverageResult>, IReadOnlyList<double?>> values)
+    {
+        if (Wearer(record, sex) is not { } wearer)
+        {
+            return null;
+        }
+        var key = Ask(record, sex, wearer, checks);
+        List<string?> named = [.. measures.Select(m => MeasureKeys.GetValue(m, Named))];
+        var keys = named.Contains(null) ? null : named.OfType<string>().ToList();
+        if (keys is not null && _values.Get(wearer.Meshes, keys) is { } kept)
+        {
+            return kept;
+        }
+        var cast = CastFor(key, wearer, checks);
+        var made = values(cast.Results);
+        if (keys is not null)
+        {
+            _values.Put(wearer.Meshes, cast.Inputs.Concat(HeelHeights.Inputs(wearer.Files)), keys, made);
+        }
+        return made;
+    }
+
+    /// <summary>Forgets every measured value, in memory and in the file it is kept in.</summary>
+    public void ClearValues() => _values.Clear();
+
+    /// <summary>Writes the measured values to their file now rather than shortly after the last was added.</summary>
+    public void SaveValues() => _values.Save();
+
+    private static string? Named(object measure)
+    {
+        try
+        {
+            return CanonicalKey.Of(measure);
+        }
+        catch (NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    // a record's meshes for one wearer and that wearer's naked body; null when it has none or is not worn by people
+    private Worn? Wearer(IRecordContext record, MaleFemaleGender sex)
     {
         List<ModelFile> files = [.. ModelAssets.Worn(session, record).Where(f => f.Sex == sex)];
         if (files.Count == 0 || !ModelAssets.WornByPeople(session, record))
@@ -47,9 +99,14 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
             return null;
         }
         List<ModelFile> naked = [.. ModelAssets.Naked(session, record).Where(f => f.Sex == sex)];
-        var bodyKey = ModelFile.Key(naked);
+        return new Worn(files, naked, ModelFile.Key(naked), $"{ModelFile.Key(files)}\n{ModelFile.Key(naked)}");
+    }
+
+    // the key the checks' cast is cached under, kept as asked for the record and wearer
+    private string Ask(IRecordContext record, MaleFemaleGender sex, Worn wearer, IReadOnlyList<CoverageCheck> checks)
+    {
         // checks are records, whose text names every value, so equal checks give equal keys
-        var key = string.Join("\n", [ModelFile.Key(files), bodyKey, .. checks.Select(c => c.ToString())]);
+        var key = string.Join("\n", [wearer.Meshes, .. checks.Select(c => c.ToString())]);
         var askedKey = (record.FormKey, sex, session.EditVersion);
         if (!_asked.TryGet(askedKey, out var asked))
         {
@@ -59,12 +116,20 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
         {
             _asked.Charge((key.Length * sizeof(char)) + EntryBytes);
         }
+        return key;
+    }
+
+    private Cast CastFor(string key, Worn wearer, IReadOnlyList<CoverageCheck> checks)
+    {
         if (_results.TryGet(key, out var cached))
         {
             return cached.Value;
         }
-        var made = new Lazy<IReadOnlyList<CoverageResult>?>(() =>
-            CoverageAssets.Check(session, files, Body(bodyKey, naked), _textures, checks));
+        var made = new Lazy<Cast>(() =>
+        {
+            var read = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            return new Cast(CoverageAssets.Check(session, wearer.Files, Body(wearer.Body, wearer.Naked), _textures, checks, read), read);
+        });
         var kept = _results.GetOrAdd(key, made);
         if (ReferenceEquals(kept, made))
         {
@@ -96,7 +161,17 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     public IReadOnlyList<CoverageResult> Results(IRecordContext record, MaleFemaleGender sex) =>
         _asked.TryGet((record.FormKey, sex, session.EditVersion), out var asked) ? [.. asked.Values.ToList().SelectMany(checks => Check(record, sex, checks) ?? [])] : [];
 
-    // its hits, and an entry for each result and the list
-    private static long Size(IReadOnlyList<CoverageResult>? results) =>
-        results is null ? EntryBytes : (results.Sum(r => (long)(r.Hits?.Count ?? 0)) * Unsafe.SizeOf<RayHit>()) + ((results.Count + 1L) * EntryBytes);
+    // its hits, and an entry for each result, input and the list
+    private static long Size(Cast cast) =>
+        (cast.Results.Sum(r => (long)(r.Hits?.Count ?? 0)) * Unsafe.SizeOf<RayHit>()) + ((cast.Results.Count + cast.Inputs.Count + 1L) * EntryBytes);
+
+    /// <param name="Files">The meshes worn.</param>
+    /// <param name="Naked">The wearer's naked body.</param>
+    /// <param name="Body">The body's key.</param>
+    /// <param name="Meshes">The meshes' and body's key.</param>
+    private sealed record Worn(IReadOnlyList<ModelFile> Files, IReadOnlyList<ModelFile> Naked, string Body, string Meshes);
+
+    /// <param name="Results">One result for each check.</param>
+    /// <param name="Inputs">Every data file the results can depend on.</param>
+    private sealed record Cast(IReadOnlyList<CoverageResult> Results, IReadOnlyCollection<string> Inputs);
 }

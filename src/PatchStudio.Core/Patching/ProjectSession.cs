@@ -87,7 +87,7 @@ public sealed class ProjectSession
         var effects = new EffectKeywords(key => Records.ResolveAmong([key], carriers).GetValueOrDefault(key)?.Record);
         var editorIds = new EditorIdIndex(data, Records.Kinds);
         Modlist = new ModlistContext(
-            data, Records.Catalog(Records.Kind("Keyword")), options.Coverage ? () => new SessionCoverage(this) : null, usage.On, effects, Records.IsRecordType, editorIds.Find,
+            data, Records.Catalog(Records.Kind("Keyword")), options.Coverage ? () => new SessionCoverage(this, values: caches is null ? null : Path.Combine(caches, "coverage.bin")) : null, usage.On, effects, Records.IsRecordType, editorIds.Find,
             LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf, options.OffersMissing);
         // read ahead, off the session's thread
         _ = Task.Run(() =>

@@ -16,13 +16,22 @@ public static class CoverageAssets
     /// <param name="body">The wearer's whole naked body, for where rays cross the skin.</param>
     /// <param name="textures">Textures' alpha, shared across the armors checked.</param>
     /// <param name="checks">The checks to run.</param>
+    /// <param name="read">Given every data file the results can depend on, read now or kept from before; null when not wanted.</param>
     /// <exception cref="InvalidDataException">A mesh does not parse.</exception>
-    public static IReadOnlyList<CoverageResult> Check(ProjectSession session, IReadOnlyList<ModelFile> files, NakedBody body, TextureAlphas textures, IReadOnlyList<CoverageCheck> checks)
+    public static IReadOnlyList<CoverageResult> Check(ProjectSession session, IReadOnlyList<ModelFile> files, NakedBody body, TextureAlphas textures, IReadOnlyList<CoverageCheck> checks, ICollection<string>? read = null)
     {
-        var parts = files.SelectMany(f => ModelAssets.Geometry(session, f)).ToList();
+        var parts = files.SelectMany(f => ModelAssets.Geometry(session, f, read)).ToList();
         // the bones the armor is placed on: a power armor piece stands on the frame's, not the wearer race's
-        var skeleton = session.Skeletons.For([.. parts.SelectMany(p => p.Bones).Distinct()], files.Select(f => f.Skeleton).FirstOrDefault(s => s is not null));
-        AlphaMap? Diffuse(MeshPart part) => part.Shape.Textures is [{ Length: > 0 } path, ..] ? textures.Of(path) : null;
+        var skeleton = session.Skeletons.For([.. parts.SelectMany(p => p.Bones).Distinct()], files.Select(f => f.Skeleton).FirstOrDefault(s => s is not null), read);
+        static string? DiffusePath(MeshPart part) => part.Shape.Textures is [{ Length: > 0 } path, ..] ? path : null;
+        AlphaMap? Diffuse(MeshPart part) => DiffusePath(part) is { } path ? textures.Of(path) : null;
+        if (read is not null)
+        {
+            foreach (var path in body.Inputs.Concat(parts.Select(DiffusePath).OfType<string>().Select(ModelAssets.TexturePath)))
+            {
+                read.Add(path);
+            }
+        }
         var swings = SwingingBones.Of(skeleton);
         var caster = new CoverageCaster([.. parts.Where(p => !HairShapes.Of(p, swings))], Diffuse, body, swings);
         var wearer = new Wearer(b => skeleton is not null && skeleton.TryGet(b, out var t) ? t.Translation : null, body.Skin);

@@ -26,6 +26,9 @@ public sealed class NakedBody
     /// <summary>Every shape of the body.</summary>
     public IReadOnlyList<MeshPart> Parts { get; }
 
+    /// <summary>The data files it was made from, as <see cref="ModelAssets.Geometry"/> gives them.</summary>
+    public IReadOnlyCollection<string> Inputs { get; init; } = [];
+
     /// <summary>The shapes that are skin.</summary>
     public IReadOnlyList<MeshPart> Skin { get; }
 
@@ -45,5 +48,9 @@ public sealed class NakedBody
     /// <summary>Reads a wearer's naked body.</summary>
     /// <param name="session">The project.</param>
     /// <param name="files">The body's meshes, as <see cref="ModelAssets.Naked"/> lists them.</param>
-    public static NakedBody Of(Patching.ProjectSession session, IReadOnlyList<ModelFile> files) => new([.. files.SelectMany(f => ModelAssets.Geometry(session, f))]);
+    public static NakedBody Of(Patching.ProjectSession session, IReadOnlyList<ModelFile> files)
+    {
+        var read = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return new([.. files.SelectMany(f => ModelAssets.Geometry(session, f, read))]) { Inputs = read };
+    }
 }

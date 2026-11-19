@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.Concurrent;
+using PatchStudio.Core.Caching;
 using PatchStudio.Core.Modlists.Archives;
 using PatchStudio.Core.Modlists.LoadOrder;
 using PatchStudio.Core.Modlists.VirtualFiles;
@@ -12,6 +13,8 @@ namespace PatchStudio.Core.Modlists;
 public sealed class GameData
 {
     private readonly ConcurrentDictionary<string, Lazy<IGameArchive>> _openArchives = [with(StringComparer.Ordinal)];
+    // by the file read from, taken before its first open, so a file changed after that never matches what was read
+    private readonly ConcurrentDictionary<string, FileStamp?> _stamps = [with(StringComparer.Ordinal)];
     private readonly Lazy<DataFolderTree> _tree;
     private readonly Lazy<DataFileSystem> _fileSystem;
 
@@ -70,20 +73,43 @@ public sealed class GameData
         Archives.Files.Where(a => !Loose.TryGet(a.Path, out _)).Select(a => new GameFile(a.Path, a))
             .Concat(Loose.Files.Select(l => new GameFile(l.Path, l)));
 
-    public Stream OpenRead(GameFile file) => file.Source switch
+    /// <summary>The file a data file is read from, its archive for an archived one, and that file's stamp as it was before first read this session.</summary>
+    /// <param name="path">Relative to the data folder; either separator, any case.</param>
+    /// <returns>Null when the data folder lacks it.</returns>
+    public (string From, FileStamp? Stamp)? Stamp(string path) => TryGet(path, out var file) ? Stamp(file) : null;
+
+    private (string From, FileStamp? Stamp) Stamp(GameFile file)
     {
-        DataFile loose => File.OpenRead(loose.FullPath),
-        ArchivedFile archived => OpenArchive(archived.Archive).Open(archived.Path),
-    };
+        var from = file.Source switch
+        {
+            DataFile loose => loose.FullPath,
+            ArchivedFile archived => archived.Archive.FullPath,
+        };
+        return (from, _stamps.GetOrAdd(from, FileStamp.Of));
+    }
+
+    public Stream OpenRead(GameFile file)
+    {
+        Stamp(file);
+        return file.Source switch
+        {
+            DataFile loose => File.OpenRead(loose.FullPath),
+            ArchivedFile archived => OpenArchive(archived.Archive).Open(archived.Path),
+        };
+    }
 
     /// <summary>A DDS texture from its first mip level no wider or taller than asked, read into memory, the larger levels not read where the file allows.</summary>
     /// <param name="file">The texture.</param>
     /// <param name="maxSize">The largest width or height wanted.</param>
-    public Stream OpenTexture(GameFile file, int maxSize) => file.Source switch
+    public Stream OpenTexture(GameFile file, int maxSize)
     {
-        ArchivedFile archived => OpenArchive(archived.Archive).OpenTexture(archived.Path, maxSize),
-        _ => TrimmedLoose(file, maxSize),
-    };
+        Stamp(file);
+        return file.Source switch
+        {
+            ArchivedFile archived => OpenArchive(archived.Archive).OpenTexture(archived.Path, maxSize),
+            _ => TrimmedLoose(file, maxSize),
+        };
+    }
 
     private MemoryStream TrimmedLoose(GameFile file, int maxSize)
     {

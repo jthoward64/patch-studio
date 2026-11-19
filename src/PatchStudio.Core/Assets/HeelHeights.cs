@@ -32,8 +32,20 @@ public sealed class HeelHeights(ProjectSession session)
     public float? Of(IEnumerable<ModelFile> files) => files.Max(f => _meshes.GetOrAdd(Normalize(f.Path), Of));
 
     private float? Of(string mesh) =>
-        Text(Path.ChangeExtension(mesh, ".txt")) ?? Text($"{HhsFolder}/{Path.GetFileNameWithoutExtension(mesh)}.txt")
-        ?? (_json.Value.TryGetValue(mesh, out var json) ? json : (float?)null) ?? FromNif(mesh);
+        Text(BesideText(mesh)) ?? Text(FolderText(mesh)) ?? (_json.Value.TryGetValue(mesh, out var json) ? json : (float?)null) ?? FromNif(mesh);
+
+    /// <summary>The data files <see cref="Of(IEnumerable{ModelFile})"/> reads for the meshes, present or not, besides the folder's json.</summary>
+    /// <param name="files">An armor's meshes for one wearer.</param>
+    public static IEnumerable<string> Inputs(IEnumerable<ModelFile> files) =>
+        files.Select(f => Normalize(f.Path)).SelectMany(mesh => new[] { BesideText(mesh), FolderText(mesh), mesh });
+
+    /// <summary>The heights the High Heels System's json gives, by mesh, one <c>mesh=height</c> line each in order of mesh.</summary>
+    public string JsonText() =>
+        string.Join("\n", _json.Value.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p => $"{p.Key}={BitConverter.SingleToInt32Bits(p.Value):x}"));
+
+    private static string BesideText(string mesh) => Path.ChangeExtension(mesh, ".txt");
+
+    private static string FolderText(string mesh) => $"{HhsFolder}/{Path.GetFileNameWithoutExtension(mesh)}.txt";
 
     private float? Text(string path)
     {

@@ -150,16 +150,28 @@ public static class ModelAssets
     }
 
     /// <summary>A mesh's triangles and its attachments', placed on the skeleton the game wears it on; empty for files the data folder lacks.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="file">The mesh.</param>
+    /// <param name="read">Given each data file the parts are made from, mesh, material and skeleton, read now or kept from before; null when not wanted.</param>
     /// <exception cref="InvalidDataException">A mesh does not parse.</exception>
-    public static IReadOnlyList<MeshPart> Geometry(ProjectSession session, ModelFile file)
+    public static IReadOnlyList<MeshPart> Geometry(ProjectSession session, ModelFile file, ICollection<string>? read = null)
     {
         Skeleton? Skeleton(IReadOnlyList<string> bones) => session.Skeletons.For([.. bones], file.Skeleton);
         return
         [
             .. new[] { file.Path }.Concat(file.Attachments).SelectMany(mesh =>
             {
+                read?.Add(mesh);
                 var parts = NifCache.Use(session.Modlist, mesh, file => NifGeometry.Read(file, Skeleton)) ?? [];
-                return parts.Select(part => part with { Shape = WithMaterial(session, part.Shape) });
+                if (read is not null)
+                {
+                    // the parts may be kept from an earlier read, so the skeleton each skinned one was placed on is looked up again
+                    foreach (var part in parts.Where(p => p.Bones.Count > 0))
+                    {
+                        session.Skeletons.For([.. part.Bones], file.Skeleton, read);
+                    }
+                }
+                return parts.Select(part => part with { Shape = WithMaterial(session, part.Shape, read) });
             }),
         ];
     }
@@ -174,14 +186,16 @@ public static class ModelAssets
     }
 
     // a Fallout 4 shape naming a material takes its textures from it, and its alpha from both, as Outfit Studio draws it
-    private static NifShape WithMaterial(ProjectSession session, NifShape shape)
+    private static NifShape WithMaterial(ProjectSession session, NifShape shape, ICollection<string>? read)
     {
         if (shape.Material is not { Length: > 0 } name)
         {
             return shape;
         }
         var path = name.Replace('\\', '/').TrimStart('/');
-        if (Material(session, path.StartsWith("materials/", StringComparison.OrdinalIgnoreCase) ? path : "Materials/" + path) is not { } material)
+        path = path.StartsWith("materials/", StringComparison.OrdinalIgnoreCase) ? path : "Materials/" + path;
+        read?.Add(path);
+        if (Material(session, path) is not { } material)
         {
             return shape;
         }
@@ -214,7 +228,9 @@ public static class ModelAssets
         return kept.Value;
     }
 
-    private static string TexturePath(string path)
+    /// <summary>A texture's path relative to the data folder.</summary>
+    /// <param name="path">Relative to <c>Textures</c>, as a texture set names it.</param>
+    public static string TexturePath(string path)
     {
         var relative = path.Replace('\\', '/').TrimStart('/');
         return relative.StartsWith("textures/", StringComparison.OrdinalIgnoreCase) ? relative : "Textures/" + relative;
@@ -233,7 +249,7 @@ public static class ModelAssets
             {
                 return new ModelInfo(file, shapes, error);
             }
-            shapes.AddRange(read!.Select(shape => WithMaterial(session, shape)));
+            shapes.AddRange(read!.Select(shape => WithMaterial(session, shape, null)));
         }
         return new ModelInfo(file, shapes, null);
     }

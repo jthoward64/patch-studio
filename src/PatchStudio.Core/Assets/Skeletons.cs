@@ -26,16 +26,32 @@ public sealed class Skeletons(Func<string, Stream?> open, GameRelease release, F
     /// <summary>The skeleton a skinned shape is placed on: the preferred one when it has every bone the shape is weighted to, else the first race's that does.</summary>
     /// <param name="bones">The shape's bones.</param>
     /// <param name="preferred">The skeleton of the race that wears the shape, relative to the data folder.</param>
+    /// <param name="read">Given each skeleton file looked at; null when not wanted.</param>
     /// <returns>The preferred skeleton when no race's has every bone.</returns>
-    public Skeleton? For(IReadOnlyCollection<string> bones, string? preferred)
+    public Skeleton? For(IReadOnlyCollection<string> bones, string? preferred, ICollection<string>? read = null)
     {
+        if (preferred is not null)
+        {
+            read?.Add(preferred);
+        }
         var first = preferred is null ? null : Get(preferred);
         if (bones.Count == 0 || Has(first, bones))
         {
             return first;
         }
-        return races().Distinct(StringComparer.OrdinalIgnoreCase).Select(Get).FirstOrDefault(s => Has(s, bones)) ?? first;
+        foreach (var path in Races)
+        {
+            read?.Add(path);
+            if (Get(path) is { } skeleton && Has(skeleton, bones))
+            {
+                return skeleton;
+            }
+        }
+        return first;
     }
+
+    /// <summary>The skeletons a shape the preferred one lacks bones for is tried on, in order.</summary>
+    public IEnumerable<string> Races => races().Distinct(StringComparer.OrdinalIgnoreCase);
 
     private static bool Has(Skeleton? skeleton, IEnumerable<string> bones) => skeleton is not null && bones.All(b => skeleton.TryGet(b, out _));
 }

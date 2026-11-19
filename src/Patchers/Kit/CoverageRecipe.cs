@@ -46,25 +46,30 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
         }
         foreach (var sexRules in rules.GroupBy(r => r.Sex))
         {
-            var checks = sexRules.SelectMany(r => r.Terms.Concat(r.Reported ?? [])).SelectMany(t => t.Measure.Checks).Distinct().ToList();
-            if (coverage.Check(record, sexRules.Key, checks) is not { } results)
+            var gated = sexRules.Where(r => r.Requires?.Holds(record) == false).ToHashSet();
+            // measures are records, so the same measure in different rules is one
+            List<CoverageMeasure> measures = [.. sexRules.Where(r => !gated.Contains(r)).SelectMany(r => r.Terms.Concat(r.Reported ?? [])).Select(t => t.Measure).Distinct()];
+            var checks = measures.SelectMany(m => m.Checks).Distinct().ToList();
+            var sex = sexRules.Key;
+            if (coverage.Measure(record, sex, checks, measures, results =>
+            {
+                var byCheck = checks.Zip(results).ToDictionary(p => p.First, p => p.Second);
+                var heel = new Lazy<float?>(() => coverage.HeelHeight(record, sex));
+                var readings = new CoverageReadings(check => byCheck[check], () => heel.Value);
+                return [.. measures.Select(m => m.Value(readings))];
+            }) is not { } measured)
             {
                 continue;
             }
-            var byCheck = checks.Zip(results).ToDictionary(p => p.First, p => p.Second);
-            var heel = new Lazy<float?>(() => coverage.HeelHeight(record, sexRules.Key));
-            var readings = new CoverageReadings(check => byCheck[check], () => heel.Value);
-            // measures are records, so the same measure in different rules is one key
-            var values = new Dictionary<CoverageMeasure, double?>();
-            double? Value(CoverageMeasure measure) => values.TryGetValue(measure, out var value) ? value : values[measure] = measure.Value(readings);
+            var values = measures.Zip(measured).ToDictionary(p => p.First, p => p.Second);
             foreach (var rule in sexRules)
             {
-                var gated = rule.Requires?.Holds(record) == false;
+                var isGated = gated.Contains(rule);
                 yield return new RuleOutcome(
                     rule,
-                    gated,
-                    gated ? [] : [.. rule.Terms.Select(t => (t, Value(t.Measure)))],
-                    gated ? [] : [.. (rule.Reported ?? []).Select(t => (t, Value(t.Measure)))]);
+                    isGated,
+                    isGated ? [] : [.. rule.Terms.Select(t => (t, values[t.Measure]))],
+                    isGated ? [] : [.. (rule.Reported ?? []).Select(t => (t, values[t.Measure]))]);
             }
         }
     }

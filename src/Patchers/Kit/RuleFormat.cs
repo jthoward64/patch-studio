@@ -22,7 +22,12 @@ public sealed record RuleFormat(
     Func<string, bool> Nameable,
     Func<string, string, Contract.IModlistContext, Contract.Rules.RuleFilter?> ReadFilter)
 {
-    /// <summary>Whether a folder's switch is on, as <c>GetPrivateProfileInt</c> reads it.</summary>
-    public static bool Enabled(IniValues? settings, string @switch, string section = "Patcher") =>
-        settings?.Get(section, @switch) is { } value && int.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var number) && number != 0;
+    /// <summary>Whether a folder's switch is on, as RobCo Patcher and SkyPatcher read it with <c>GetPrivateProfileIntA</c> (RobCo main.cpp:207-315,
+    /// SkyPatcher main.cpp:1485-1728).</summary>
+    /// <param name="settings">The settings; null when there are none.</param>
+    /// <param name="switch">The switch.</param>
+    /// <param name="section">Its section.</param>
+    /// <param name="onByDefault">Whether a switch that is missing or empty is on.</param>
+    public static bool Enabled(IniValues? settings, string @switch, string section = "Patcher", bool onByDefault = false) =>
+        (settings?.GetInt(section, @switch, onByDefault ? 1 : 0) ?? (onByDefault ? 1 : 0)) != 0;
 }

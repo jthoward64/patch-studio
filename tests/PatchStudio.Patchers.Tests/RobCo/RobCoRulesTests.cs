@@ -49,6 +49,19 @@ public sealed class RobCoRulesTests
     private static AddKeyword Adds(Keyword keyword) => new(new KeywordForm(keyword.FormKey));
 
     [Fact]
+    public void ASwitchIsReadByItsLeadingIntegerAsGetPrivateProfileIntReadsIt()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        var gun = _master.Weapons.AddNew("Gun");
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableArmorPatching=1 ; on\niEnableWeaponPatching=0x0\n";
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"filterByArmors={Pipe(vest)}:keywordsToAdd={Pipe(_a)}";
+        _modlist.Files[$"{Root}/weapon/a.ini"] = $"filterByWeapons={Pipe(gun)}:keywordsToAdd={Pipe(_a)}";
+
+        Changes(vest).ShouldBe([Adds(_a)]);
+        Changes(gun).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void FilesMustEndInIniAndAPluginNamedFileNeedsThatWholeName()
     {
         var vest = _master.Armors.AddNew("Vest");

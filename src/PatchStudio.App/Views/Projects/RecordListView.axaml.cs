@@ -8,6 +8,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Projects;
@@ -75,18 +76,35 @@ internal sealed partial class RecordListView : UserControl
             newLocation.IsVisible = _list?.ShowsCells ?? false;
         };
         FillFlagMenu(rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "FlagMenu"));
-        AttachedToVisualTree += (_, _) => _panel.PropertyChanged += PanelChanged;
-        DetachedFromVisualTree += (_, _) => _panel.PropertyChanged -= PanelChanged;
+        AttachedToVisualTree += (_, _) =>
+        {
+            _panel.PropertyChanged += PanelChanged;
+            Follow();
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _panel.PropertyChanged -= PanelChanged;
+            _list?.PropertyChanged -= ListChanged;
+        };
     }
 
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
+        Follow();
+        FillSlotMenu();
+    }
+
+    // the list is followed only while the view is in a window, and caught up with when it comes back to one
+    private void Follow()
+    {
         _list?.PropertyChanged -= ListChanged;
         _list = DataContext as RecordListViewModel;
-        _list?.PropertyChanged += ListChanged;
+        if (this.IsAttachedToVisualTree())
+        {
+            _list?.PropertyChanged += ListChanged;
+        }
         ShowColumns();
-        FillSlotMenu();
         LabelFilters();
     }
 

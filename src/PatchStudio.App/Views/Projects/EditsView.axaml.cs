@@ -3,6 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects;
@@ -16,12 +17,19 @@ internal sealed partial class EditsView : UserControl
     public EditsView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) =>
-        {
-            _asking?.Dispose();
-            _asking = List?.AskValue.RegisterHandler(async context =>
-                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new EditValueWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true)));
-        };
+        DataContextChanged += (_, _) => Answer();
+        AttachedToVisualTree += (_, _) => Answer();
+        DetachedFromVisualTree += (_, _) => _asking?.Dispose();
+    }
+
+    // the list's questions are answered only while the view is in a window to show them over
+    private void Answer()
+    {
+        _asking?.Dispose();
+        _asking = this.IsAttachedToVisualTree()
+            ? List?.AskValue.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new EditValueWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true)))
+            : null;
     }
 
     private EditsViewModel? List => DataContext as EditsViewModel;

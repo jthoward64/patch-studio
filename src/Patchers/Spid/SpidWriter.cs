@@ -89,7 +89,5 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
         return new WriteResult([fileName], []);
     }
 
-    // SPID's reference prefers editor IDs, which survive merging and compaction
-    private string Keyword(KeywordRef keyword) =>
-        FormRefs.Resolve(modlist, keyword) is { } form ? FormRefs.UniqueEditorId(modlist, form) ?? FormRefs.Tilde(form) : ((RuntimeKeyword)keyword).EditorId;
+    private string Keyword(KeywordRef keyword) => FormRefs.KeywordText(modlist, keyword);
 }

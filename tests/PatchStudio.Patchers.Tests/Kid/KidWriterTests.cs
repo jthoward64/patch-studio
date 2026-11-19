@@ -48,4 +48,24 @@ public sealed class KidWriterTests
             $"Keyword = ArmorHeavy|Book|0x{book.FormKey.ID:X}~Skyrim.esm|NONE|100",
         ]);
     }
+
+    [Fact]
+    public void ARuntimeKeywordTheLoadOrderNowHasIsWrittenByTheEditorIdThatFindsIt()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        master.Keywords.AddNew("PS_Dup");
+        var later = new SkyrimMod(ModKey.FromFileName("Later.esp"), SkyrimRelease.SkyrimSE);
+        later.Keywords.AddNew("PS_Dup");
+        var armor = master.Armors.AddNew("A");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master, later);
+        var writer = BuiltPatchers.Open("kid", modlist).Writers.ShouldHaveSingleItem();
+        var records = new IRecordContext[] { modlist.Context(armor) }.ToDictionary(r => r.FormKey);
+        using var output = new TempTree();
+
+        writer.Write(new WriteRequest([new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("PS_Dup")))], records, modlist, output.Root, "Out"));
+
+        // the editor ID finds the later plugin's keyword, as the load order's lookup does
+        modlist.FindKeyword("PS_Dup").ShouldBe(new FormKey(later.ModKey, 0x800));
+        output.Lines("Out_KID.ini")[1].ShouldBe($"Keyword = PS_Dup|Armor|0x{armor.FormKey.ID:X}~Skyrim.esm|NONE|100");
+    }
 }

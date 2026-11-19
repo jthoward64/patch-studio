@@ -63,4 +63,51 @@ public sealed class RuleImportViewModelTests
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         project.Session.Replay.Edits.ShouldBeEmpty();
     });
+
+    [Fact]
+    public Task AFileWhoseEditsCannotBeCountedIsLeftBlankAndTheFilesAfterItAreStillCounted() => Headless.Run(async () =>
+    {
+        using var game = Game();
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
+        var vendor = project.Session!.RuleFiles("skypatcher").ShouldHaveSingleItem();
+        var broken = vendor with { Mod = "Broken", Rules = new WatchedRules(vendor.Rules, () => throw new InvalidOperationException("the rules cannot be read")) };
+
+        using var import = new RuleImportViewModel(project.Session, "SkyPatcher", [vendor, broken], step => project.Act.Execute(step).ToTask());
+        await import.Counted.ConfigureAwait(true);
+        await Ui.Until(() => import.Files[1].Edits.Length > 0, "the file after the broken one to be counted").ConfigureAwait(true);
+
+        import.Files.Select(f => (f.Mod, f.Edits)).ShouldBe([("Broken", ""), ("Tweaks", "1")]);
+    });
+
+    [Fact]
+    public Task ClosingTheDialogStopsCountingTheFilesNotYetCounted() => Headless.Run(async () =>
+    {
+        using var game = Game();
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
+        var vendor = project.Session!.RuleFiles("skypatcher").ShouldHaveSingleItem();
+        var counting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var closed = new ManualResetEventSlim();
+        var later = 0;
+        var first = vendor with
+        {
+            Mod = "First",
+            Rules = new WatchedRules(vendor.Rules, () =>
+            {
+                counting.SetResult();
+                closed.Wait(TimeSpan.FromSeconds(20)).ShouldBeTrue();
+            }),
+        };
+        var second = vendor with { Mod = "Second", Rules = new WatchedRules(vendor.Rules, () => Interlocked.Increment(ref later)) };
+
+        var import = new RuleImportViewModel(project.Session, "SkyPatcher", [first, second], step => project.Act.Execute(step).ToTask());
+        await counting.Task.ConfigureAwait(true);
+        import.Dispose();
+        closed.Set();
+        await import.Counted.ConfigureAwait(true);
+
+        later.ShouldBe(0);
+        import.Files.Select(f => f.Edits).ShouldBe(["", ""]);
+    });
 }

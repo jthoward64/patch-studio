@@ -304,7 +304,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var project = Project!;
         var session = project.Session!;
         var files = await Task.Run(() => session.RuleFiles(patcher.Id)).ConfigureAwait(true);
-        await ShowRuleImport.Handle(new RuleImportViewModel(session, patcher.Name, files, async step => await project.Act.Execute(step))).ConfigureAwait(true);
+        using var import = new RuleImportViewModel(session, patcher.Name, files, async step => await project.Act.Execute(step));
+        await ShowRuleImport.Handle(import).ConfigureAwait(true);
     }
 
     // every installed rule file the project can take in, as one undo step once the project opens

@@ -3,7 +3,6 @@
 
 using System.Globalization;
 using System.Reactive;
-using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
@@ -14,8 +13,10 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Import;
 
 /// <summary>Picks a framework's installed rule files, whole, and takes their rules into the project.</summary>
-internal sealed class RuleImportViewModel : ReactiveObject
+internal sealed class RuleImportViewModel : ReactiveObject, IDisposable
 {
+    private readonly CancellationTokenSource _closed = new();
+
     /// <param name="session">The project.</param>
     /// <param name="framework">What the framework is called.</param>
     /// <param name="files">Its installed rule files, read from <see cref="ProjectSession.RuleFiles"/>.</param>
@@ -26,14 +27,7 @@ internal sealed class RuleImportViewModel : ReactiveObject
         Empty = files.Count == 0 ? Formats.Format(Formats.RuleImportNone, framework) : null;
         Files = [.. files.OrderBy(f => f.Mod, StringComparer.OrdinalIgnoreCase).ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
             .Select(f => new RuleFileRowViewModel(f))];
-        Counted = Task.Run(() =>
-        {
-            foreach (var row in Files)
-            {
-                var edits = session.EditsOf(row.File).ToString(CultureInfo.CurrentCulture);
-                RxSchedulers.MainThreadScheduler.Schedule(() => row.Edits = edits);
-            }
-        });
+        Counted = CountAsync(session);
         var picked = Observable.Merge(Files.Select(r => r.WhenAnyValue(f => f.Picked))).Select(_ => Files.Any(f => f.Picked)).StartWith(false);
         Import = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -58,7 +52,7 @@ internal sealed class RuleImportViewModel : ReactiveObject
     /// <summary>The framework's files the project has not taken in, by mod.</summary>
     public IReadOnlyList<RuleFileRowViewModel> Files { get; }
 
-    /// <summary>Finishes once every file's Edits are counted.</summary>
+    /// <summary>Finishes once every file's Edits are counted, or the dialog has closed.</summary>
     public Task Counted { get; }
 
     public bool Working
@@ -76,4 +70,30 @@ internal sealed class RuleImportViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> Import { get; }
 
     public ReactiveCommand<Unit, Unit> Close { get; }
+
+    /// <summary>Stops counting the files' Edits.</summary>
+    public void Dispose()
+    {
+        _closed.Cancel();
+        _closed.Dispose();
+    }
+
+    // a file that cannot be counted is left blank and the rest are still counted
+    private async Task CountAsync(ProjectSession session)
+    {
+        var closed = _closed.Token;
+        foreach (var row in Files)
+        {
+            var counted = Task.Run(() => session.EditsOf(row.File), CancellationToken.None);
+            await Task.WhenAny(counted).ConfigureAwait(true);
+            if (closed.IsCancellationRequested)
+            {
+                return;
+            }
+            if (counted.Exception is null)
+            {
+                row.Edits = (await counted.ConfigureAwait(true)).ToString(CultureInfo.CurrentCulture);
+            }
+        }
+    }
 }

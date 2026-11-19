@@ -82,6 +82,9 @@ public enum RecordLink
 
     /// <summary>The global whose value is a leveled list's chance of none in place of its own.</summary>
     ChanceGlobal,
+
+    /// <summary>The projectile ammunition fires.</summary>
+    Projectile,
 }
 
 /// <summary>Sets a field holding one form.</summary>

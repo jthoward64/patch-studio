@@ -47,6 +47,9 @@ internal static class RecordLabels
         RecordField.CalcLevelMax => Strings.EditCalcLevelMax,
         RecordField.LevelMult => Strings.EditLevelMult,
         RecordField.XpValueOffset => Strings.EditXpValueOffset,
+        RecordField.ProjectileSpeed => Strings.EditProjectileSpeed,
+        RecordField.ProjectileRange => Strings.EditProjectileRange,
+        RecordField.Gravity => Strings.EditGravity,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 
@@ -77,6 +80,7 @@ internal static class RecordLabels
         RecordLink.Template => Strings.EditTemplate,
         RecordLink.ParentWorldspace => Strings.EditParentWorldspace,
         RecordLink.ChanceGlobal => Strings.EditChanceGlobal,
+        RecordLink.Projectile => Strings.EditProjectile,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 

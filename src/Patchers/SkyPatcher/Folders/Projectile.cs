@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -23,7 +24,14 @@ internal sealed class Projectile : ScanFolder
 
     protected override IEnumerable<Change> Actions(SkyPatcherLineReader line) =>
     [
-        .. line.ValueActions("speed", "speedMult", "range", "rangeMult", "gravity", "gravityMult", "sound", "type"),
+        // std::stof into the projectile's data, each set then multiplied (projectile.cpp:152-198)
+        .. line.Set("speed", RecordField.ProjectileSpeed, CNumbers.Stof),
+        .. line.Multiply("speedMult", RecordField.ProjectileSpeed, CNumbers.Stof),
+        .. line.Set("range", RecordField.ProjectileRange, CNumbers.Stof),
+        .. line.Multiply("rangeMult", RecordField.ProjectileRange, CNumbers.Stof),
+        .. line.Set("gravity", RecordField.Gravity, CNumbers.Stof),
+        .. line.Multiply("gravityMult", RecordField.Gravity, CNumbers.Stof),
+        .. line.ValueActions("sound", "type"),
         .. line.ListActions("setFlags", "removeFlags"),
         .. line.ValueActions("explosion", "model"),
     ];

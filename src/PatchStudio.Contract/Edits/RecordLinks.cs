@@ -29,6 +29,7 @@ public static class RecordLinks
         RecordLink.Skin => "Armor",
         RecordLink.Template or RecordLink.ChanceGlobal => null,
         RecordLink.ParentWorldspace => "Worldspace",
+        RecordLink.Projectile => "Projectile",
         _ => throw new ArgumentOutOfRangeException(nameof(link), link, null),
     };
 }

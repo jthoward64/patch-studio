@@ -27,6 +27,7 @@ internal static class SkyrimLinks
             .Add(RecordLink.SkyRegion, c => c.SkyAndWeatherFromRegion.FormKeyNullable, (c, v) => c.SkyAndWeatherFromRegion.SetTo(v));
         table.Of<ILeveledItemGetter, ILeveledItem>().Add(RecordLink.ChanceGlobal, l => l.Global.FormKeyNullable, (l, v) => l.Global.SetTo(v));
         table.Of<ILeveledNpcGetter, ILeveledNpc>().Add(RecordLink.ChanceGlobal, l => l.Global.FormKeyNullable, (l, v) => l.Global.SetTo(v));
+        table.Of<IAmmunitionGetter, IAmmunition>().Add(RecordLink.Projectile, a => a.Projectile.FormKeyNullable, (a, v) => a.Projectile.SetTo(v ?? FormKey.Null));
         table.Of<ILocationGetter, ILocation>().Add(RecordLink.ParentLocation, l => l.ParentLocation.FormKeyNullable, (l, v) => l.ParentLocation.SetTo(v));
         table.Of<IConstructibleObjectGetter, IConstructibleObject>()
             .Add(RecordLink.WorkbenchKeyword, r => r.WorkbenchKeyword.FormKeyNullable, (r, v) => r.WorkbenchKeyword.SetTo(v))

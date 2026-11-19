@@ -1467,6 +1467,15 @@
   <data name="EditXpValueOffset" xml:space="preserve">
     <value>経験値補正</value>
   </data>
+  <data name="EditProjectileSpeed" xml:space="preserve">
+    <value>弾速</value>
+  </data>
+  <data name="EditProjectileRange" xml:space="preserve">
+    <value>弾の射程</value>
+  </data>
+  <data name="EditGravity" xml:space="preserve">
+    <value>重力</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>種族</value>
   </data>
@@ -1499,6 +1508,9 @@
   </data>
   <data name="EditChanceGlobal" xml:space="preserve">
     <value>何も出ない確率のグローバル</value>
+  </data>
+  <data name="EditProjectile" xml:space="preserve">
+    <value>弾</value>
   </data>
   <data name="EditMaxCount" xml:space="preserve">
     <value>最大数</value>

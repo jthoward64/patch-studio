@@ -41,7 +41,9 @@ internal sealed class Ammo : RobCoFolder
             .. line.Multiply("attackDamageMult", RecordField.Damage, CNumbers.Stof),
             .. line.Set("value", RecordField.Value, CNumbers.Stod, (int.MinValue, int.MaxValue)),
             .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stod),
-            .. line.UnmodelledActions("ammoCategory", "setNewProjectile"),
+            .. line.UnmodelledActions("ammoCategory"),
+            // object_ammos.cpp:310-322
+            .. RobCoLinks.Read(line, "setNewProjectile", RecordLink.Projectile, empties: false),
             .. line.AddKeywords("keywordsToAdd"),
             .. line.UnmodelledActions("addToFormList"),
             .. line.Name(),

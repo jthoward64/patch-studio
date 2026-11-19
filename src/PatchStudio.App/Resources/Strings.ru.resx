@@ -1431,6 +1431,15 @@
   <data name="EditXpValueOffset" xml:space="preserve">
     <value>Смещение опыта</value>
   </data>
+  <data name="EditProjectileSpeed" xml:space="preserve">
+    <value>Скорость снаряда</value>
+  </data>
+  <data name="EditProjectileRange" xml:space="preserve">
+    <value>Дальность снаряда</value>
+  </data>
+  <data name="EditGravity" xml:space="preserve">
+    <value>Гравитация</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Раса</value>
   </data>
@@ -1463,6 +1472,9 @@
   </data>
   <data name="EditChanceGlobal" xml:space="preserve">
     <value>Глобальная переменная шанса ничего не дать</value>
+  </data>
+  <data name="EditProjectile" xml:space="preserve">
+    <value>Снаряд</value>
   </data>
   <data name="EditMaxCount" xml:space="preserve">
     <value>Максимальное количество</value>

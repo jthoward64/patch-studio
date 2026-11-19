@@ -35,7 +35,8 @@ internal sealed class Ammo : ScanFolder
         .. line.Set("attackDamage", RecordField.Damage, CNumbers.Stof),
         .. line.Add("attackDamageToAdd", RecordField.Damage, CNumbers.Stof),
         .. line.Multiply("attackDamageMult", RecordField.Damage, CNumbers.Stof),
-        .. line.ValueActions("setNewProjectile"),
+        // ammo.cpp:313-324
+        .. SkyPatcherLinks.Read(line, "setNewProjectile", RecordLink.Projectile, empties: false),
         .. line.AddKeywords(),
         .. line.ListActions("addToFormList"),
         .. line.Name(),

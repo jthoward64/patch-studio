@@ -1431,6 +1431,15 @@
   <data name="EditXpValueOffset" xml:space="preserve">
     <value>经验值偏移</value>
   </data>
+  <data name="EditProjectileSpeed" xml:space="preserve">
+    <value>弹道速度</value>
+  </data>
+  <data name="EditProjectileRange" xml:space="preserve">
+    <value>弹道射程</value>
+  </data>
+  <data name="EditGravity" xml:space="preserve">
+    <value>重力</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>种族</value>
   </data>
@@ -1463,6 +1472,9 @@
   </data>
   <data name="EditChanceGlobal" xml:space="preserve">
     <value>空结果几率全局变量</value>
+  </data>
+  <data name="EditProjectile" xml:space="preserve">
+    <value>弹道</value>
   </data>
   <data name="EditMaxCount" xml:space="preserve">
     <value>最大数量</value>

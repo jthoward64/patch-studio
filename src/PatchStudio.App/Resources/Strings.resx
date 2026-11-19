@@ -1506,6 +1506,15 @@
   <data name="EditXpValueOffset" xml:space="preserve">
     <value>Experience offset</value>
   </data>
+  <data name="EditProjectileSpeed" xml:space="preserve">
+    <value>Projectile speed</value>
+  </data>
+  <data name="EditProjectileRange" xml:space="preserve">
+    <value>Projectile range</value>
+  </data>
+  <data name="EditGravity" xml:space="preserve">
+    <value>Gravity</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Race</value>
   </data>
@@ -1538,6 +1547,9 @@
   </data>
   <data name="EditChanceGlobal" xml:space="preserve">
     <value>Chance of none global</value>
+  </data>
+  <data name="EditProjectile" xml:space="preserve">
+    <value>Projectile</value>
   </data>
   <data name="EditMaxCount" xml:space="preserve">
     <value>Max count</value>

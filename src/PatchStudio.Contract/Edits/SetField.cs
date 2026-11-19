@@ -108,6 +108,15 @@ public enum RecordField
 
     /// <summary>What a Fallout 4 NPC's experience reward is offset by.</summary>
     XpValueOffset,
+
+    /// <summary>A projectile's speed.</summary>
+    ProjectileSpeed,
+
+    /// <summary>How far a projectile flies.</summary>
+    ProjectileRange,
+
+    /// <summary>How strongly a projectile falls.</summary>
+    Gravity,
 }
 
 /// <summary>Sets a numeric field.</summary>

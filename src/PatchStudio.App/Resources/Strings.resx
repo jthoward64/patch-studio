@@ -661,7 +661,7 @@
     <value>Take them into the project, to change and export as you choose</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>Took in {0} rules from {1} files. They still apply in game until you disable them once you export: {2}. {3} files could not be taken in and still run as installed.</value>
+    <value>Took in {0} rules from {1} files. They still apply in game until you export with them switched off, or disable these mods: {2}. {3} files could not be taken in and still run as installed.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>New rule over {0} records</value>
@@ -745,10 +745,10 @@
     <value>Import {0} rules</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>Tick whole files to take their rules into the project. The editor then runs the framework without them, and an export writes their rules wherever you choose. The files still apply in game until you disable them.</value>
+    <value>Tick whole files to take their rules into the project. The editor then runs the framework without them, and an export writes their rules wherever you choose. The files still apply in game until you export with them switched off, or disable them.</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>Took in {0} rules from {1} files. Those files still apply in game: disable them once you export.</value>
+    <value>Took in {0} rules from {1} files. Those files still apply in game until you export with them switched off, or disable them.</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>File</value>
@@ -869,6 +869,12 @@
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>Panels</value>
+  </data>
+  <data name="ExportSwitchOff" xml:space="preserve">
+    <value>Switch off the rule files the project took in</value>
+  </data>
+  <data name="ExportSwitchOffHint" xml:space="preserve">
+    <value>Writes an empty copy of each of the {0} files, so they do nothing in game once this mod wins over the mods they came from: {1}.</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>As one .zip archive</value>

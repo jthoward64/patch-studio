@@ -15,13 +15,21 @@ public static class ExportRun
     /// <param name="folder">Where the files, or the archive, go.</param>
     /// <param name="name">Base name for the plugin, and the archive's name.</param>
     /// <param name="zip">Whether to write one <c>.zip</c> laid out like the data folder instead of loose files.</param>
+    /// <param name="switchOff">
+    /// Whether to write an empty file in place of each rule file the project took in, so a mod manager laying the export over the mods they came from leaves
+    /// their frameworks nothing to read; a path the export writes itself is left as written.
+    /// </param>
     /// <returns>Paths relative to <paramref name="folder"/>, and what was not written.</returns>
-    public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip)
+    public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip, bool switchOff = false)
     {
         var staging = zip ? Directory.CreateTempSubdirectory("patchstudio-export-").FullName : folder;
         try
         {
             var result = session.Export(format, staging, name);
+            if (switchOff)
+            {
+                result = result with { Files = [.. result.Files, .. Blank(session.TakenIn, staging, result.Files)] };
+            }
             if (!zip)
             {
                 ExportedMods.Record(folder, result.Files, result.Complete);
@@ -41,6 +49,22 @@ public static class ExportRun
             }
         }
     }
+
+    private static List<string> Blank(IEnumerable<string> files, string folder, IReadOnlyList<string> written)
+    {
+        var taken = new HashSet<string>(written.Select(Slashed), StringComparer.OrdinalIgnoreCase);
+        var blanked = new List<string>();
+        foreach (var file in files.Select(Slashed).Order(StringComparer.OrdinalIgnoreCase).Where(taken.Add))
+        {
+            var path = Path.Combine(folder, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, []);
+            blanked.Add(file);
+        }
+        return blanked;
+    }
+
+    private static string Slashed(string path) => path.Replace('\\', '/');
 
     /// <summary>Lists the files a folder export wrote, so the next export to that folder removes those it no longer writes.</summary>
     public const string Manifest = ExportedMods.Marker;

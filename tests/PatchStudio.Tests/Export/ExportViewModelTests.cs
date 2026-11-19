@@ -80,6 +80,35 @@ public sealed class ExportViewModelTests
     });
 
     [Fact]
+    public Task AProjectThatTookInRuleFilesOffersToSwitchThemOffNamingTheirModsAndDoesSoByDefault() => Headless.Run(async () =>
+    {
+        const string Tweaks = "SKSE/Plugins/SkyPatcher/armor/Tweaks/vendor.ini";
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("Tweaks", Tweaks, $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("ArmorHeavy").ID:X}\n");
+        var session = Open(game);
+        var untouched = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("none"), "Out");
+        session.Do(session.ImportActions([.. session.RuleFiles()]));
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+
+        (untouched.HasTakenIn, untouched.SwitchOff).ShouldBe((false, false));
+        (export.HasTakenIn, export.SwitchOff).ShouldBe((true, true));
+        export.SwitchOffHint.ShouldBe(Formats.Format(Formats.ExportSwitchOffHint, 1, "Tweaks"));
+        await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
+        await export.Preview.Execute().ToTask().ConfigureAwait(true);
+        export.Output.Select(o => o.Path).ShouldBe(["Out.esp", Tweaks], ignoreOrder: true);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+
+        new FileInfo(game.Tree.Path($"out/{Tweaks}")).Length.ShouldBe(0);
+        export.SwitchOff = false;
+        await export.Preview.Execute().ToTask().ConfigureAwait(true);
+        export.Output.Select(o => o.Path).ShouldBe(["Out.esp"]);
+    });
+
+    [Fact]
     public Task UsingTheModFolderExportsUnzippedIntoAModOfTheExportsName() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

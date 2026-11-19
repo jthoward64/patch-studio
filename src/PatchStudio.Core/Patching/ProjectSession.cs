@@ -148,6 +148,18 @@ public sealed class ProjectSession
             .Select(r => new RecordRule(layer.Info.Name, Modlist.ModOf(r.Source!.Path), r.Source, [.. r.Changes.Select(c => new MatchedChange(c))]))),
     ];
 
+    /// <summary>The installed rule files the project has taken in, by path in the data folder, which its frameworks no longer read in the editor.</summary>
+    public IReadOnlySet<string> TakenIn
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _ignored;
+            }
+        }
+    }
+
     /// <summary>Every installed rule file of the frameworks the project has not taken in, in the order they patch.</summary>
     public IReadOnlyList<Import.RuleFile> RuleFiles()
     {

@@ -29,6 +29,11 @@ internal sealed class ExportViewModel : ReactiveObject
         Folder = folder;
         Name = name;
         ModsDirectory = session.Records.Data.Source.ModsDirectory;
+        var takenIn = session.TakenIn;
+        SwitchOff = HasTakenIn = takenIn.Count > 0;
+        SwitchOffHint = Formats.Format(
+            Formats.ExportSwitchOffHint, takenIn.Count,
+            string.Join(", ", takenIn.Select(f => session.Modlist.ModOf(f) ?? f).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)));
         var format = this.WhenAnyValue(e => e.Format).DistinctUntilChanged();
         this.WhenAnyValue(e => e.ToPatcherConfig).Where(config => !config).Subscribe(_ => Zip = false);
         Choose = ReactiveCommand.Create<(EditType Type, string? Writer)>(choice => choose(choice.Type, choice.Writer));
@@ -148,6 +153,19 @@ internal sealed class ExportViewModel : ReactiveObject
 
     /// <summary>Records the format chosen for a kind of Edit.</summary>
     public ReactiveCommand<(EditType Type, string? Writer), Unit> Choose { get; }
+
+    /// <summary>Whether the project took in installed rule files, which an export can switch off.</summary>
+    public bool HasTakenIn { get; }
+
+    /// <summary>Writes an empty copy of each rule file the project took in.</summary>
+    public bool SwitchOff
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>What switching them off writes, and which mods the export must win over.</summary>
+    public string SwitchOffHint { get; }
 
     /// <summary>Writes one <c>.zip</c> instead of loose files; patcher config only.</summary>
     public bool Zip
@@ -291,10 +309,10 @@ internal sealed class ExportViewModel : ReactiveObject
 
     private async Task PreviewAsync()
     {
-        var (format, name) = (Format, Name);
+        var (format, name, switchOff) = (Format, Name, SwitchOff);
         var (files, problems) = await Task.Run(() =>
         {
-            var (files, result) = ExportPreview.Of(_session, format, name);
+            var (files, result) = ExportPreview.Of(_session, format, name, switchOff);
             return (files, Words(_session, result.Problems));
         }).ConfigureAwait(true);
         Output = files;
@@ -314,10 +332,10 @@ internal sealed class ExportViewModel : ReactiveObject
 
     private async Task ExportAsync()
     {
-        var (format, folder, name, zip) = (Format, Folder, Name, Zip);
+        var (format, folder, name, zip, switchOff) = (Format, Folder, Name, Zip, SwitchOff);
         var (result, problems) = await Task.Run(() =>
         {
-            var result = ExportRun.Write(_session, format, folder, name, zip);
+            var result = ExportRun.Write(_session, format, folder, name, zip, switchOff);
             return (result, Words(_session, result.Problems));
         }).ConfigureAwait(true);
         Result = Formats.Format(Formats.ExportDone, string.Join(", ", result.Files.Select(f => Path.Combine(folder, f))));

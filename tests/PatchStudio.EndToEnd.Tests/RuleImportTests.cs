@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -52,5 +53,36 @@ public sealed class RuleImportTests
 
         session.Undo().Edits.ShouldBeEmpty();
         session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).Select(e => e.Edit.Change).ShouldBe([added, ownAdded], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void AnExportCanSwitchOffTheFilesTheProjectTookInWithEmptyCopiesThatWinOverTheirMods()
+    {
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");
+        var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
+        var leather = game.Mod("Armory").Armors.AddNew("Leather");
+        leather.Keywords = [new FormLink<IKeywordGetter>(light)];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        session.Do(session.ImportActions([.. session.RuleFiles()]));
+
+        var kept = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("kept"), "Out", zip: false);
+        var (preview, _) = ExportPreview.Of(session, ExportFormat.Plugin, "Out", switchOff: true);
+        var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false, switchOff: true);
+
+        session.TakenIn.ShouldBe([Armor], ignoreOrder: true);
+        kept.Files.ShouldBe(["Out.esp"]);
+        result.Files.ShouldBe(["Out.esp", Armor]);
+        preview.Select(f => (f.Path, f.Text)).ShouldContain((Armor, ""));
+        new FileInfo(game.Tree.Path($"out/{Armor}")).Length.ShouldBe(0);
+        File.ReadAllText(game.Tree.Path($"out/{ExportRun.Manifest}")).ShouldContain(Armor, Case.Sensitive);
+
+        game.Files("Out", Armor, "");
+        var installed = game.Write();
+        var after = SkyrimMo2.Open(installed, new Project(installed.Id, []));
+        var context = after.Contexts(after.Records.Kind("Armor"), after.Records.Catalog(after.Records.Kind("Armor")).Records).Single();
+        after.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).ShouldBeEmpty();
     }
 }

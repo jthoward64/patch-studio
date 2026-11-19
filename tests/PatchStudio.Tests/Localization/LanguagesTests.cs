@@ -7,7 +7,7 @@ using Shouldly;
 
 namespace PatchStudio.Tests.Localization;
 
-// the process's default UI culture changes here, which every other thread words its text by
+// the process's default cultures change here, which every other thread words its text and numbers by
 [CollectionDefinition("Culture", DisableParallelization = true)]
 [Collection("Culture")]
 public sealed class LanguagesTests
@@ -15,11 +15,11 @@ public sealed class LanguagesTests
     [Fact]
     public void AppliedLanguageWordsTheAppsTextAndTheSystemsLeavesItAlone()
     {
-        var (ui, defaultUi) = (CultureInfo.CurrentUICulture, CultureInfo.DefaultThreadCurrentUICulture);
+        var saved = Saved();
         try
         {
             Languages.Apply(null);
-            CultureInfo.CurrentUICulture.ShouldBe(ui);
+            Saved().ShouldBe(saved);
 
             Languages.Apply("fr");
             Strings.SettingsLanguage.ShouldBe("Langue");
@@ -30,9 +30,36 @@ public sealed class LanguagesTests
         }
         finally
         {
-            (CultureInfo.CurrentUICulture, CultureInfo.DefaultThreadCurrentUICulture) = (ui, defaultUi);
+            Restore(saved);
         }
     }
+
+    [Fact]
+    public void AppliedLanguageWritesAndReadsNumbersAsItDoesHereAndOnThreadsStartedAfter()
+    {
+        var saved = Saved();
+        try
+        {
+            Languages.Apply("de");
+
+            RecordLabels.Number(1.5).ShouldBe("1,5");
+            NumberText.Read("1,5").ShouldBe(1.5);
+            CultureInfo.DefaultThreadCurrentCulture.ShouldBe(CultureInfo.GetCultureInfo("de"));
+            Languages.Apply("en");
+            RecordLabels.Number(1.5).ShouldBe("1.5");
+        }
+        finally
+        {
+            Restore(saved);
+        }
+    }
+
+    private static (CultureInfo Ui, CultureInfo? DefaultUi, CultureInfo Culture, CultureInfo? DefaultCulture) Saved() =>
+        (CultureInfo.CurrentUICulture, CultureInfo.DefaultThreadCurrentUICulture, CultureInfo.CurrentCulture, CultureInfo.DefaultThreadCurrentCulture);
+
+    private static void Restore((CultureInfo Ui, CultureInfo? DefaultUi, CultureInfo Culture, CultureInfo? DefaultCulture) saved) =>
+        (CultureInfo.CurrentUICulture, CultureInfo.DefaultThreadCurrentUICulture, CultureInfo.CurrentCulture, CultureInfo.DefaultThreadCurrentCulture) =
+        (saved.Ui, saved.DefaultUi, saved.Culture, saved.DefaultCulture);
 
     [Fact]
     public void EveryChoiceNamesACultureTheAppHasTextFor()

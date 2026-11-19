@@ -25,7 +25,7 @@ internal static class Languages
         new("zh-Hant", "繁體中文"),
     ];
 
-    /// <summary>Words text in <paramref name="culture"/> from here on, patchers included; the system's culture when <see langword="null"/>.</summary>
+    /// <summary>Words text, and writes and reads numbers, in <paramref name="culture"/> from here on, patchers included; the system's culture when <see langword="null"/>.</summary>
     public static void Apply(string? culture)
     {
         if (culture is null)
@@ -36,5 +36,7 @@ internal static class Languages
         var info = CultureInfo.GetCultureInfo(culture);
         CultureInfo.DefaultThreadCurrentUICulture = info;
         CultureInfo.CurrentUICulture = info;
+        CultureInfo.DefaultThreadCurrentCulture = info;
+        CultureInfo.CurrentCulture = info;
     }
 }

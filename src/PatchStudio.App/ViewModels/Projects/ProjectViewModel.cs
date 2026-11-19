@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
@@ -361,6 +362,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Records?.Dispose();
     }
 
+    [SuppressMessage("Design", "CA1031", Justification = "The session is open whatever filling the views does; a failure there is shown, not left in an unobserved task")]
     private ProjectSession? EndOpening(Task<ProjectSession> opened)
     {
         if (_disposed)
@@ -374,9 +376,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             return null;
         }
         Session = opened.Result;
-        Records?.Offer(Session.Records.Kinds);
-        Records?.OfferFrameworks(Session.Frameworks);
-        Refresh(Session.Replay);
+        try
+        {
+            Records?.Offer(Session.Records.Kinds);
+            Records?.OfferFrameworks(Session.Frameworks);
+            Refresh(Session.Replay);
+        }
+        catch (Exception e)
+        {
+            ShowProblems([ProblemText.Of(e)]);
+        }
         return Session;
     }
 

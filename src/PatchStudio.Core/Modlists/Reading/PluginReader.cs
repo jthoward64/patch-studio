@@ -5,7 +5,6 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Strings;
-using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Modlists.VirtualFiles;
 
 namespace PatchStudio.Core.Modlists.Reading;
@@ -30,7 +29,7 @@ public sealed class PluginReader
     {
         _data = data;
         _fileSystem = data.FileSystem;
-        Language = GameLanguage.Of(data.Source);
+        Language = data.Language;
         Parameters = new BinaryReadParameters
         {
             FileSystem = _fileSystem,

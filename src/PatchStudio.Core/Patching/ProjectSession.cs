@@ -11,7 +11,6 @@ using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists;
-using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 
@@ -113,7 +112,7 @@ public sealed class ProjectSession
         _runtime = Chain();
         LogPatchers();
         var addons = Records.Kind("ArmorAddon");
-        var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open, KeywordId);
+        var plugin = new EspWriter(data.Source.Release, data.LoadOrder, data.Language, keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open, KeywordId);
         BuiltInWriters = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find)];
         _history = new ActionHistory(project.Actions);
         _formats = [with(project.Formats)];

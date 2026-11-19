@@ -17,6 +17,7 @@ public sealed class GameData
     private readonly ConcurrentDictionary<string, FileStamp?> _stamps = [with(StringComparer.Ordinal)];
     private readonly Lazy<DataFolderTree> _tree;
     private readonly Lazy<DataFileSystem> _fileSystem;
+    private readonly Lazy<Mutagen.Bethesda.Strings.Language> _language;
 
     private GameData(DataSource source, DataFileIndex loose, PluginLoadOrder loadOrder, ArchiveIndex archives)
     {
@@ -26,7 +27,11 @@ public sealed class GameData
         Archives = archives;
         _tree = new(() => new DataFolderTree(this));
         _fileSystem = new(() => new DataFileSystem(this));
+        _language = new(() => Games.GameLanguage.Of(source));
     }
+
+    /// <summary>The language the game plays in, read from its INI files once.</summary>
+    public Mutagen.Bethesda.Strings.Language Language => _language.Value;
 
     public DataSource Source { get; }
 

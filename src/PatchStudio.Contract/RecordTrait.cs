@@ -38,4 +38,7 @@ public enum RecordTrait
 
     /// <summary>Whether a race is a child race: <c>true</c> or <c>false</c>.</summary>
     Child,
+
+    /// <summary>The model path the game's TESModel part of the record holds, as the plugin writes it; Skyrim records only so far.</summary>
+    Model,
 }

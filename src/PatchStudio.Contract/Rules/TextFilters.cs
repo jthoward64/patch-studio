@@ -16,6 +16,9 @@ public enum TextSource
 
     /// <summary>The editor ID of any keyword it carries.</summary>
     KeywordEditorIds,
+
+    /// <summary>Its model path, as <see cref="RecordTrait.Model"/> reads it.</summary>
+    Model,
 }
 
 /// <summary>How a <see cref="TextMatches"/> compares.</summary>
@@ -57,6 +60,8 @@ public sealed record TextMatches(TextSource Source, TextMatch Match, string Text
                 (TextSource.EditorId, TextMatch.Equals) => record => record.LoweredEditorId == lowered,
                 (TextSource.Name, TextMatch.Contains) => record => record.LoweredName?.Contains(lowered, StringComparison.Ordinal) == true,
                 (TextSource.Name, TextMatch.Equals) => record => record.LoweredName == lowered,
+                (TextSource.Model, TextMatch.Contains) => record => record.Trait(RecordTrait.Model) is { } model && AsciiText.Lower(model).Contains(lowered, StringComparison.Ordinal),
+                (TextSource.Model, TextMatch.Equals) => record => record.Trait(RecordTrait.Model) is { } model && AsciiText.Lower(model) == lowered,
                 _ => throw new UnreachableException(),
             };
         }
@@ -65,6 +70,7 @@ public sealed record TextMatches(TextSource Source, TextMatch Match, string Text
             TextSource.EditorId => record => Holds(record.EditorId),
             TextSource.Name => record => Holds(record.Name),
             TextSource.KeywordEditorIds => record => record.KeywordEditorIds.Any(Holds),
+            TextSource.Model => record => Holds(record.Trait(RecordTrait.Model)),
             _ => throw new UnreachableException(),
         };
     }

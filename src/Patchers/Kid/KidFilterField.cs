@@ -102,7 +102,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                 {
                     partial.Add(read.Value.Filter);
                     // a model path or an empty string cannot narrow which records to try
-                    indexable &= read.Value.Filter is not FrameworkFilter && rest.Length > 0;
+                    indexable &= read.Value.Filter is not (FrameworkFilter or TextMatches { Source: TextSource.Model }) && rest.Length > 0;
                     needles.Add(AsciiText.Lower(rest));
                 }
             }
@@ -158,9 +158,14 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
     // null for an entry KID drops; throws for one KID cannot parse
     private (RuleFilter Filter, KidKey? Key)? Entry(string text, bool partial)
     {
+        // an entry holding .nif is sanitized as a path and, ending in .nif, compared with the lowered model (BaseFilters.cpp:18-20, BaseFilters.h:35,
+        // ItemData.cpp:32-40, 240-262); one that does not end in it is left undecided
         if (text.Contains(".nif", StringComparison.OrdinalIgnoreCase))
         {
-            return (new FrameworkFilter(KidFramework.Id, "model", text), null);
+            var path = KidModelPath.Sanitize(text);
+            return path.EndsWith(".nif", StringComparison.Ordinal)
+                ? (new TextMatches(TextSource.Model, partial ? TextMatch.Contains : TextMatch.Equals, path, TextCase.AsciiInsensitive), null)
+                : (new FrameworkFilter(KidFramework.Id, "model", text), null);
         }
         if (partial)
         {

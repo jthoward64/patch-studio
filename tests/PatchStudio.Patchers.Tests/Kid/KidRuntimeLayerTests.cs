@@ -72,6 +72,30 @@ public sealed class KidRuntimeLayerTests
     }
 
     [Fact]
+    public void AModelEntryMatchesTheModelOfRecordsTheGameKeepsOneForAsKidSanitizesTheEntry()
+    {
+        var meal = _master.MiscItems.AddNew("HomeCookedMeal");
+        meal.Model = new Model { File = "Clutter\\HomeCookMesh\\HomeCookedMeal01.nif" };
+        var bowl = _master.MiscItems.AddNew("Bowl");
+        bowl.Model = new Model { File = "Clutter\\HomeCookMesh\\Bowl01.nif" };
+        var helmet = Armor("Helmet", "Helmet", ArmorType.LightArmor);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_KID.ini"] = """
+            Keyword = PS_Meal|Misc Item|Data/Meshes//Clutter/HomeCookMesh/HomeCookedMeal01.NIF
+            Keyword = PS_Cook|Misc Item|*homecookmesh\bowl01.nif
+            Keyword = PS_Helmet|Armor|*.nif
+            Keyword = PS_Lead|Misc Item|\\\\x\\meshes\\y\\Meshes\\clutter\\homecookmesh\\homecookedmeal01.nif
+            """;
+
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(meal)).Select(e => e.Change).ShouldBe([new AddKeyword(new RuntimeKeyword("PS_Lead")), new AddKeyword(new RuntimeKeyword("PS_Meal"))], ignoreOrder: true);
+        layer.ExpandDeclared(modlist.Context(bowl)).Select(e => e.Change).ShouldBe([new AddKeyword(new RuntimeKeyword("PS_Cook"))]);
+        layer.ExpandDeclared(modlist.Context(helmet)).ShouldBeEmpty();
+        layer.Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void AllHexTextIsAFormIdOnlyWithAPrefix()
     {
         var helmet = Armor("Helmet", "Helmet", ArmorType.LightArmor);

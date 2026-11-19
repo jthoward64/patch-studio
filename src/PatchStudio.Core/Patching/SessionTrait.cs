@@ -21,4 +21,4 @@ public sealed record SessionRecipe(string QualifiedName, PatcherManifest Patcher
 
 /// <param name="Patcher">The patcher whose session failed to open.</param>
 /// <param name="Error">Why.</param>
-public sealed record SessionFailure(PatcherManifest Patcher, Exception Error);
+public sealed record SessionFailure(PatcherManifest Patcher, Problem Error);

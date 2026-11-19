@@ -26,7 +26,7 @@ internal sealed class InspectorRowViewModel(InspectedField field, int depth, boo
     public IReadOnlyList<InspectorCell> Cells { get; } =
     [
         .. field.Values.Select((value, i) => new InspectorCell(
-            value ?? (field.Errors[i] is { } error ? Formats.Format(Formats.FieldError, error) : ""),
+            value ?? (field.Errors[i] is { } error ? Formats.Format(Formats.FieldError, ProblemText.Of(error)) : ""),
             i > 0 && (value != field.Values[i - 1] || field.Errors[i] != field.Errors[i - 1]))),
     ];
 

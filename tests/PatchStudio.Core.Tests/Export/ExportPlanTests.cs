@@ -4,9 +4,9 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
-using PatchStudio.Contract.Rules;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Export;
@@ -99,7 +99,7 @@ public sealed class ExportPlanTests
         var result = Exporter.Export(plan, records, null!, "out", "Studio", groupOf: null);
 
         result.Files.ShouldBe(["y.txt"]);
-        result.Problems.ShouldBe([new WriterFailed(throwing.Info, "disk full")]);
+        result.Problems.ShouldBe([new WriterFailed(throwing.Info, new Failed("disk full"))]);
     }
 
     [Fact]

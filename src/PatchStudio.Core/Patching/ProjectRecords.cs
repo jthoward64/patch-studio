@@ -61,7 +61,7 @@ public static class ProjectRecords
         foreach (var create in created)
         {
             if (kinds.FirstOrDefault(k => k.Name == create.RecordType) is not { } kind
-                || Untrusted.Try(() => mod.TryGetTopLevelGroup(kind.Getter), out _) is not { } group)
+                || Untrusted.Try(() => mod.TryGetTopLevelGroup(kind.Getter)) is not { } group)
             {
                 problems.Add(new CannotCreate(create.Record, create.EditorId, create.RecordType));
                 continue;

@@ -26,7 +26,7 @@ public static class CoverageDebug
         var effective = TraitStates.Effective(session.Replay, [record], session.Modlist, session.Baseline).Single();
         foreach (var recipe in session.Patchers.Recipes)
         {
-            _ = Untrusted.Try(() => recipe.Recipe.Suggest(effective, NoneDismissed).ToList(), out _);
+            _ = Untrusted.Try(() => recipe.Recipe.Suggest(effective, NoneDismissed).ToList());
         }
         return coverage.Results(record, sex);
     }

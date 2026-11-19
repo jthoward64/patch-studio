@@ -97,6 +97,11 @@ internal static class Formats
     public static readonly CompositeFormat ExportDone = CompositeFormat.Parse(Strings.ExportDone);
     public static readonly CompositeFormat ExportFailed = CompositeFormat.Parse(Strings.ExportFailed);
     public static readonly CompositeFormat ProblemNotWritable = CompositeFormat.Parse(Strings.ProblemNotWritable);
+    public static readonly CompositeFormat ProblemNotInDataFolder = CompositeFormat.Parse(Strings.ProblemNotInDataFolder);
+    public static readonly CompositeFormat ProblemPatcherAssemblyMissing = CompositeFormat.Parse(Strings.ProblemPatcherAssemblyMissing);
+    public static readonly CompositeFormat ProblemNoPatcherExported = CompositeFormat.Parse(Strings.ProblemNoPatcherExported);
+    public static readonly CompositeFormat ProblemSeveralPatchersExported = CompositeFormat.Parse(Strings.ProblemSeveralPatchersExported);
+    public static readonly CompositeFormat ProblemContractMismatch = CompositeFormat.Parse(Strings.ProblemContractMismatch);
     public static readonly CompositeFormat ProblemRecordNotFound = CompositeFormat.Parse(Strings.ProblemRecordNotFound);
     public static readonly CompositeFormat ProblemCannotOverride = CompositeFormat.Parse(Strings.ProblemCannotOverride);
     public static readonly CompositeFormat ProblemLinkCleared = CompositeFormat.Parse(Strings.ProblemLinkCleared);

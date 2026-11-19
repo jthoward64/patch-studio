@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Subjects;
+using PatchStudio.Core;
 using PatchStudio.ViewModels;
 using Shouldly;
 
@@ -20,7 +21,7 @@ public sealed class LatestRequestsTests
         requests.OnNext(2);
         requests.OnNext(3);
 
-        answers.Select(a => (a.Request, a.Result, a.Error?.Message)).ShouldBe([(1, "r1", null), (2, null, "two"), (3, "r3", null)]);
+        answers.Select(a => (a.Request, a.Result, a.Error)).ShouldBe([(1, "r1", null), (2, null, new Failed("two")), (3, "r3", null)]);
     }
 
     [Fact]

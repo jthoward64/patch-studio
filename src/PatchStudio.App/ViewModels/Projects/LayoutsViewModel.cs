@@ -3,6 +3,7 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
+using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -44,7 +45,7 @@ internal sealed class LayoutsViewModel : ReactiveObject
             this.WhenAnyValue(l => l.NewName, n => _layouts.PathOf(n) is not null));
         Close = ReactiveCommand.Create(() => { });
         Observable.Merge(Apply.ThrownExceptions, MakeDefault.ThrownExceptions, Delete.ThrownExceptions, Save.ThrownExceptions)
-            .Subscribe(e => Error = e.Message);
+            .Subscribe(e => Error = ProblemText.Of(e));
     }
 
     /// <summary>Why the last action failed.</summary>

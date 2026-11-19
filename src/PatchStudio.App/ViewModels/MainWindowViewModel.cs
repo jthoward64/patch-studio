@@ -63,7 +63,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         Observable.Merge(
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
                 SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
-            .Subscribe(e => Status = e.Message);
+            .Subscribe(e => Status = ProblemText.Of(e));
         // the frameworks with rule files are listed off the UI thread once a project opens
         Observable.Switch(this.WhenAnyValue(m => m.Project!.Session)
                 .Select(s => s is null
@@ -161,7 +161,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
-                    Status = e.Message;
+                    Status = ProblemText.Of(e);
                     return false;
                 }
                 return !project.IsDirty;

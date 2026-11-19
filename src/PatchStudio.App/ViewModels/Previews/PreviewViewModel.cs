@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Patching;
+using PatchStudio.Resources;
 
 namespace PatchStudio.ViewModels.Previews;
 
@@ -12,7 +13,7 @@ internal sealed class PreviewViewModel(ShownPreview preview, IconFiles files)
 
     public string? Description => preview.Description;
 
-    public string? Error => preview.Error;
+    public string? Error => ProblemText.Optional(preview.Error);
 
     public IReadOnlyList<PreviewRowViewModel> Rows { get; } = [.. preview.Rows.Select(r => new PreviewRowViewModel(r, files))];
 }

@@ -27,7 +27,7 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
             .Do(r => (Status, Error) = (Formats.Format(Formats.Reading, r.Record.Name ?? r.Record.EditorId ?? r.Record.FormKey.ToString()), null))
             .Latest((r, _) => read(r.Kind, r.Record))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(a => Loaded(a.Result, a.Error?.Message)));
+            .Subscribe(a => Loaded(a.Result, ProblemText.Optional(a.Error))));
         _subscriptions.Add(this.WhenAnyValue(i => i.ChangedOnly, i => i.HideHousekeeping, (_, _) => true)
             .Merge(this.WhenAnyValue(i => i.Search).Throttle(TimeSpan.FromMilliseconds(250)).Select(_ => true))
             .ObserveOn(RxSchedulers.MainThreadScheduler)

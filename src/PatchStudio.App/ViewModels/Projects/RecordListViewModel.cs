@@ -73,7 +73,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         var meshes = this.WhenAnyValue(l => l.SameMeshesOnly, l => l.MatchTextures, (on, textures) => (On: on, Textures: textures))
             .Latest(async (m, _) => m.On && Kind is { } kind && _sameMeshesOf.Count > 0 ? await sameMeshes(kind, _sameMeshesOf, m.Textures).ConfigureAwait(false) : null)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Do(a => Error = a.Error?.Message ?? Error)
+            .Do(a => Error = ProblemText.Optional(a.Error) ?? Error)
             .Select(a => a.Result);
         SlotChoices = [.. slotNames.OrderBy(n => n.Key).Select(n => new SlotChoice(n.Key, n.Value))];
         SlotGroups = [.. slotGroups.Select(g => new SlotGroupChoice(g.Name, [.. SlotChoices.Where(c => g.Slots.Contains(c.Slot))]))];
@@ -104,18 +104,18 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .Latest((k, _) => read(k!));
         _subscriptions.Add(loads
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(a => Show(a.Result, a.Error?.Message)));
+            .Subscribe(a => Show(a.Result, ProblemText.Optional(a.Error))));
         _subscriptions.Add(this.WhenAnyValue(l => l.StackSameMeshes, l => l.MatchTextures).Skip(1).Subscribe(_ => _stackRequests.OnNext(Unit.Default)));
         _subscriptions.Add(_stackRequests.Latest((_, _) => StacksOf(stacks))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
-                Error = a.Error?.Message ?? Error;
+                Error = ProblemText.Optional(a.Error) ?? Error;
                 Stack(a.Result ?? []);
             }));
         _subscriptions.Add(_listRequests.Latest((_, _) => ListedOf(listed))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(a => ShowListed(a.Result, a.Error?.Message)));
+            .Subscribe(a => ShowListed(a.Result, ProblemText.Optional(a.Error))));
     }
 
     /// <summary>The types to choose from; none until <see cref="Offer"/>.</summary>
@@ -480,7 +480,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                     Outfits = [AnyOutfit, .. groups.Select(g => new OutfitChoice(g.Group, Formats.Format(Formats.RecordsPluginChoice, g.Group.Label, g.Count)))];
                     Outfit = Outfits.FirstOrDefault(c => c.Outfit is { } group && group.Outfit == picked) ?? AnyOutfit;
                 },
-                e => Outfits = [AnyOutfit, new OutfitChoice(null, Formats.Format(Formats.RecordsOutfitsFailed, e.Message))]);
+                e => Outfits = [AnyOutfit, new OutfitChoice(null, Formats.Format(Formats.RecordsOutfitsFailed, ProblemText.Of(e)))]);
     }
 
     // null with nothing listed
@@ -540,7 +540,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                     Races = [anyRace, .. races.Choices];
                     _marks.OnNext(_marks.Value + 1);
                 },
-                e => Races = [anyRace, new RaceChoice(null, Formats.Format(Formats.RecordsRacesFailed, e.Message))]);
+                e => Races = [anyRace, new RaceChoice(null, Formats.Format(Formats.RecordsRacesFailed, ProblemText.Of(e)))]);
     }
 
     private void Show(RecordCatalog? catalog, string? error)

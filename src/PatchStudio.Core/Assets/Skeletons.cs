@@ -20,7 +20,7 @@ public sealed class Skeletons(Func<string, Stream?> open, GameRelease release, F
     public Skeleton? Get(string path) => _read.GetOrAdd(path, p => new Lazy<Skeleton?>(() =>
     {
         using var stream = open(p);
-        return stream is null ? null : Untrusted.Try(() => Skeleton.Read(stream, _root), out _);
+        return stream is null ? null : Untrusted.Try(() => Skeleton.Read(stream, _root));
     })).Value;
 
     /// <summary>The skeleton a skinned shape is placed on: the preferred one when it has every bone the shape is weighted to, else the first race's that does.</summary>

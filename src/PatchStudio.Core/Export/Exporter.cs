@@ -43,7 +43,7 @@ public static class Exporter
             {
                 var request = new WriteRequest(batch.Edits, records, modlist, outputDirectory, batch.Name, batch.Group, batch.Plugin, batch.Rules);
                 var writing = Since.Now();
-                if (Untrusted.Try(() => assignment.Writer.Write(request), out var error) is { } result)
+                if (Untrusted.Run(() => assignment.Writer.Write(request)).TryGet(out var result, out var error))
                 {
                     log.Wrote(writer.Info.DisplayName, result.Files.Count, result.Problems.Count, writing);
                     files.AddRange(result.Files);
@@ -52,7 +52,7 @@ public static class Exporter
                 }
                 else
                 {
-                    problems.Add(new WriterFailed(writer.Info, error?.Message ?? ""));
+                    problems.Add(new WriterFailed(writer.Info, error));
                     complete = false;
                 }
             }

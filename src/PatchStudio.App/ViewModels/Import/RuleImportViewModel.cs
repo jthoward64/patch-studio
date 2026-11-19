@@ -43,7 +43,7 @@ internal sealed class RuleImportViewModel : ReactiveObject
             }
         }, picked);
         Import.IsExecuting.Subscribe(on => Working = on);
-        Import.ThrownExceptions.Subscribe(e => Result = e.Message);
+        Import.ThrownExceptions.Subscribe(e => Result = ProblemText.Of(e));
         Close = ReactiveCommand.Create(() => { });
     }
 

@@ -24,7 +24,7 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
             Working = false;
             var shown = a.Result?.Shown ?? [];
             Previews = [.. shown.Select(s => new PreviewViewModel(s, files))];
-            Message = a.Error?.Message ?? (shown.Count > 0 ? null : a.Result!.Covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind);
+            Message = ProblemText.Optional(a.Error) ?? (shown.Count > 0 ? null : a.Result!.Covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind);
         }));
     }
 

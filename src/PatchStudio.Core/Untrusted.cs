@@ -11,24 +11,22 @@ namespace PatchStudio.Core;
 internal static class Untrusted
 {
     [SuppressMessage("Design", "CA1031", Justification = "Third-party files and code can throw anything; the caller reports the failure")]
-    public static T? Try<T>(Func<T> read, out Exception? error, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
-        where T : class?
+    public static Result<T> Run<T>(Func<T> read, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
         try
         {
-            error = null;
-            return read();
+            return Result.Ok(read());
         }
         catch (Exception e)
         {
             Caught(e, file, member);
-            error = e;
-            return null;
+            return Failures.Of(e);
         }
     }
 
+    /// <returns>Null when it fails.</returns>
     public static T? Try<T>(Func<T> read, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
-        where T : class? => Try(read, out _, file, member);
+        where T : class? => Run(read, file, member).TryGet(out var value, out _) ? value : null;
 
     /// <returns>The test's answer; false when it throws.</returns>
     [SuppressMessage("Design", "CA1031", Justification = "Third-party code can throw anything; a test that fails does not hold")]

@@ -26,7 +26,7 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
     {
         _subscriptions.Add(_requests.Requests.Latest((r, _) => models(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
-            _listError = a.Error?.Message;
+            _listError = ProblemText.Optional(a.Error);
             Paths = a.Result is { } found ? TexturesOf(found) : [];
             Selected = Find(_wanted) ?? (Paths.Count > 0 ? Paths[0] : null);
             if (Paths.Count == 0)
@@ -36,7 +36,7 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
         }));
         _subscriptions.Add(this.WhenAnyValue(t => t.Selected).Skip(1).Subscribe(_loads.OnNext));
         _subscriptions.Add(_loads.Latest((path, _) => path is null ? Task.FromResult<DdsImage?>(null) : texture(path)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
-            (Image, Message) = (a.Result, a.Error?.Message ?? (a.Result is not null ? null : a.Request is null ? _listError ?? Strings.TextureNone : Strings.ModelTextureMissing))));
+            (Image, Message) = (a.Result, ProblemText.Optional(a.Error) ?? (a.Result is not null ? null : a.Request is null ? _listError ?? Strings.TextureNone : Strings.ModelTextureMissing))));
     }
 
     /// <summary>The textures of the focused record's meshes, each once.</summary>

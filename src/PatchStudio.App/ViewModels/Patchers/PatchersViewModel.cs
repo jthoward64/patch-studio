@@ -25,7 +25,7 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
         Patchers = [.. loaded.Loaded.OrderBy(p => p.Patcher.Manifest.Name, StringComparer.CurrentCulture)
             .Select(p => new PatcherRowViewModel(
                 p, !settings.DisabledPatchers.Contains(p.Patcher.Manifest.Id), !settings.QuietPatchers.Contains(p.Patcher.Manifest.Id), closed?.GetValueOrDefault(p.Patcher.Manifest.Id)))];
-        Failures = [.. loaded.Failed.Select(f => $"{Path.GetFileName(f.Directory)}: {f.Error.Message}")];
+        Failures = [.. loaded.Failed.Select(f => $"{Path.GetFileName(f.Directory)}: {ProblemText.Of(f.Error)}")];
         (Coverage, OffersMissing) = (settings.Coverage, settings.OffersMissing);
         Patchers.Select(r => r.WhenAnyValue(x => x.Enabled, x => x.Suggests).Select(_ => Unit.Default))
             .Append(this.WhenAnyValue(x => x.Coverage, x => x.OffersMissing).Select(_ => Unit.Default))

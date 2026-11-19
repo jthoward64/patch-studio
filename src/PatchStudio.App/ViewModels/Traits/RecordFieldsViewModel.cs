@@ -94,7 +94,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasManualEdits));
         Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, AttachSlots.Change.ThrownExceptions, Properties.Errors,
             Properties.Change.ThrownExceptions, Properties.Add.ThrownExceptions, Properties.Replace.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
-            .Subscribe(e => Message = e.Message);
+            .Subscribe(e => Message = ProblemText.Of(e));
     }
 
     public bool HasSelection

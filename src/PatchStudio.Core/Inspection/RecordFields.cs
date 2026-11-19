@@ -10,6 +10,7 @@ using Mutagen.Bethesda.Plugins.Assets;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Strings;
 using Noggog;
+using PatchStudio.Contract;
 
 namespace PatchStudio.Core.Inspection;
 
@@ -21,15 +22,15 @@ public static class RecordFields
     private static List<FieldNode> Fields(ILoquiObject value) => [.. FieldAccessors.For(value).Select(f => Field(f.Name, f.Getter, value))];
 
     private static FieldNode Field(string name, PropertyInfo getter, object owner) =>
-        Untrusted.Try(() => new Box(getter.GetValue(owner)), out var error) is { } read
-            ? Node(name, read.Value)
-            : Failed(name, error!);
+        Untrusted.Run(() => getter.GetValue(owner)).TryGet(out var read, out var error)
+            ? Node(name, read)
+            : Failed(name, error);
 
     // Mutagen's getters can throw for data they do not model; the field shows why instead of the record failing
     private static FieldNode Node(string name, object? value) =>
-        Untrusted.Try(() => new FieldNode(name, Format(value), Children(value)), out var error) ?? Failed(name, error!);
+        Untrusted.Run(() => new FieldNode(name, Format(value), Children(value))).TryGet(out var node, out var error) ? node : Failed(name, error);
 
-    private static FieldNode Failed(string name, Exception error) => new(name, null, [], (error.InnerException ?? error).Message);
+    private static FieldNode Failed(string name, Problem error) => new(name, null, [], error);
 
     private static List<FieldNode> Children(object? value) => value switch
     {

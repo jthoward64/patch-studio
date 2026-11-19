@@ -9,6 +9,7 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels.Previews;
 using PatchStudio.ViewModels.Traits;
 using ReactiveUI.Reactive;
@@ -62,7 +63,7 @@ internal sealed class TraitsTab : IDisposable
                 _traitsFor = a.Request.Number;
                 if (a.Error is { } error)
                 {
-                    problems([error.Message]);
+                    problems([ProblemText.Of(error)]);
                 }
                 else
                 {
@@ -79,7 +80,7 @@ internal sealed class TraitsTab : IDisposable
                 _suggestionsFor = a.Request.Number;
                 if (a.Error is { } error)
                 {
-                    problems([error.Message]);
+                    problems([ProblemText.Of(error)]);
                 }
                 else
                 {

@@ -46,8 +46,8 @@ public sealed class RecordCatalog
         var records = RecordReaders.For(data.Source.Release);
         var plugins = data.LoadOrder.Active.Select(p => p.ModKey).ToList();
         var perPlugin = new IReadOnlyList<RecordSummary>?[plugins.Count];
-        var errors = new Exception?[plugins.Count];
-        Parallel.For(0, plugins.Count, i => perPlugin[i] = Untrusted.Try(() => ReadPlugin(reader, records, plugins[i], kind), out errors[i]));
+        var errors = new Contract.Problem?[plugins.Count];
+        Parallel.For(0, plugins.Count, i => perPlugin[i] = Untrusted.Run(() => ReadPlugin(reader, records, plugins[i], kind)).TryGet(out var read, out errors[i]) ? read : null);
 
         var winners = new Dictionary<FormKey, RecordSummary>();
         foreach (var record in perPlugin.OfType<IReadOnlyList<RecordSummary>>().SelectMany(r => r))

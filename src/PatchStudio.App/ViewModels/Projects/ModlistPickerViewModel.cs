@@ -6,6 +6,7 @@ using System.Reactive.Linq;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Modlists.Storage;
+using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -27,7 +28,7 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
         Choose = ReactiveCommand.Create(() => Selected?.Modlist, this.WhenAnyValue(p => p.Selected).Select(s => s is not null));
         Cancel = ReactiveCommand.Create(() => (Modlist?)null);
         ToggleStar = ReactiveCommand.Create<ModlistChoice>(Star, Observable.Return(!library.Stored.ReadOnly));
-        ToggleStar.ThrownExceptions.Subscribe(e => Error = e.Message);
+        ToggleStar.ThrownExceptions.Subscribe(e => Error = ProblemText.Of(e));
     }
 
     public IReadOnlyList<ModlistChoice> Choices

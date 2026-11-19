@@ -72,7 +72,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         ApplySuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ApplySuggestionsAsync, canAct);
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, NewLocation.ThrownExceptions, NewLocationFor.ThrownExceptions,
                 ApplySuggestionsFor.ThrownExceptions)
-            .Subscribe(e => ShowProblems([e.Message])));
+            .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         if (modlist?.Source.ReadGame() is { } game)
         {
@@ -375,7 +375,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         Opening = null;
         if (opened.IsFaulted)
         {
-            ShowProblems([opened.Exception.GetBaseException().Message]);
+            ShowProblems([ProblemText.Of(opened.Exception.GetBaseException())]);
             return;
         }
         Session = opened.Result;
@@ -516,7 +516,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         CanRedo = session.CanRedo;
         string[] problems =
         [
-            .. session.Patchers.Failures.Select(f => Formats.Format(Formats.PatchersFailed, f.Patcher.Name, f.Error.Message)),
+            .. session.Patchers.Failures.Select(f => Formats.Format(Formats.PatchersFailed, f.Patcher.Name, ProblemText.Of(f.Error))),
             .. session.BaselineProblems.SelectMany(p => p.Problems.Select(line => Formats.Format(Formats.BaselineProblems, p.Layer, line))),
             .. replay.Problems.Select(p => ProblemText.Of(p)),
         ];

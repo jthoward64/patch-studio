@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract;
+
 namespace PatchStudio.Core.Inspection;
 
 /// <summary>A field across a record's override chain.</summary>
@@ -10,7 +12,7 @@ namespace PatchStudio.Core.Inspection;
 /// <param name="SetBy">The plugin, as an index into the chain, that last changed the field; 0 when only the origin set it.</param>
 /// <param name="Children">The fields of a sub-object, or the entries of a list, merged the same way.</param>
 public sealed record InspectedField(
-    string Name, IReadOnlyList<string?> Values, IReadOnlyList<string?> Errors, int SetBy, IReadOnlyList<InspectedField> Children)
+    string Name, IReadOnlyList<string?> Values, IReadOnlyList<Problem?> Errors, int SetBy, IReadOnlyList<InspectedField> Children)
 {
     /// <summary>A plugin after the origin changed it.</summary>
     public bool Changed => SetBy > 0;

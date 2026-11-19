@@ -39,7 +39,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
             .Latest(async (r, _) => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)));
         _subscriptions.Add(lists.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
-            _listError = a.Error?.Message;
+            _listError = ProblemText.Optional(a.Error);
             _body = a.Result.Body ?? [];
             Files = a.Result.Files ?? [];
             var selected = Files.FirstOrDefault(m => m.Sex == previewSex()) ?? (Files.Count > 0 ? Files[0] : null);
@@ -70,7 +70,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(drawings.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
             (Parts, Working) = (a.Result ?? [], false);
-            Message = a.Error?.Message ?? (a.Request is null ? _listError : null) ?? (Parts.Count == 0 ? Strings.ModelNone : null);
+            Message = ProblemText.Optional(a.Error) ?? (a.Request is null ? _listError : null) ?? (Parts.Count == 0 ? Strings.ModelNone : null);
         }));
     }
 

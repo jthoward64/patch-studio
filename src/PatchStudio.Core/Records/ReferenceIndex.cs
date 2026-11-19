@@ -55,10 +55,10 @@ public sealed class ReferenceIndex
         var plugins = data.LoadOrder.Active.Select(p => p.ModKey).ToArray();
         var perPlugin = new IReadOnlyList<PlacedReference>?[plugins.Length];
         var cells = new IReadOnlyList<(FormKey Cell, FormKey Worldspace)>?[plugins.Length];
-        var errors = new Exception?[plugins.Length];
+        var errors = new Contract.Problem?[plugins.Length];
         Parallel.For(0, plugins.Length, i =>
         {
-            var read = Untrusted.Try(() => Read(reader, records, plugins[i]), out errors[i]);
+            var read = Untrusted.Run(() => Read(reader, records, plugins[i])) is var run && run.TryGet(out var value, out errors[i]) ? value : null;
             (perPlugin[i], cells[i]) = (read?.References, read?.Cells);
         });
 

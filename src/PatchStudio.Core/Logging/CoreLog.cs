@@ -39,5 +39,5 @@ internal static partial class CoreLog
     public static partial void Caught(this ILogger logger, string caller, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not load the patcher in {Folder}")]
-    public static partial void PatcherLoadFailed(this ILogger logger, string folder, Exception exception);
+    public static partial void PatcherLoadFailed(this ILogger logger, string folder);
 }

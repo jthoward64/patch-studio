@@ -4,8 +4,11 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
+using PatchStudio.Core.Modlists.VirtualFiles;
+using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
 using Shouldly;
@@ -22,7 +25,8 @@ public sealed class ProblemTextTests
     [
         new PatcherText("as the patcher says"), new NotWritable(Sword), new RecordNotFound(Sword), new CannotOverride(Sword, "Cell"), new LinkCleared(Sword),
         new NotOurs("Out.esp"), new SpriggitMissing(), new SpriggitFailed("serialize", 3, "bad"), new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1))),
-        new NeedsPlugin(new Edit(Sword, new SetName("Blade"))), new FromWriter(Kid, new NotWritable(Sword)), new WriterFailed(Kid, "disk full"),
+        new NeedsPlugin(new Edit(Sword, new SetName("Blade"))), new FromWriter(Kid, new NotWritable(Sword)), new WriterFailed(Kid, new Failed("disk full")), new Failed("Access denied"), new NoSession(), new NotInDataFolder("meshes/a.nif"),
+        new PatcherAssemblyMissing("patchers/Kid/Kid.dll"), new NoPatcherExported("Kid"), new SeveralPatchersExported("Kid"), new ContractMismatch("Kid", 5, 6),
         new RuleAcrossWriters(3, [Kid, new WriterInfo("esp", "Plugin")]), new RuleAsMatchedNow(3, Kid),
         .. Enum.GetValues<RuleSplitReason>().Select(r => new RuleRecordByRecord(3, Kid, r, 2)),
         new RecipeMissing("sakr:Armor"), new TraitMissing("sakr:Heavy"), new RecordGone(Sword), new RuleWithoutTargets(), new CannotCreate(Sword, "PS_Den", "Location"),

@@ -3,6 +3,7 @@
 
 using System.Reactive.Linq;
 using PatchStudio.Core.Assets;
+using PatchStudio.Resources;
 
 namespace PatchStudio.ViewModels.Models;
 
@@ -13,7 +14,7 @@ internal sealed class MeshViewModel(ModelInfo model, Func<string, Task<DdsImage?
 
     public string Path => model.File.Path;
 
-    public string? Error => model.Error;
+    public string? Error => ProblemText.Optional(model.Error);
 
     public IReadOnlyList<ShapeViewModel> Shapes { get; } = [.. model.Shapes.Select(s => new ShapeViewModel(s, texture))];
 }

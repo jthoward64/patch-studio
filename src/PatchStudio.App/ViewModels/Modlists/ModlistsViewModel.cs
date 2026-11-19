@@ -111,7 +111,7 @@ internal sealed class ModlistsViewModel : ReactiveObject, ISettingsPage, IDispos
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            return e.Message;
+            return ProblemText.Of(e);
         }
         _applied = States();
         this.RaisePropertyChanged(nameof(IsDirty));

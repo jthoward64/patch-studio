@@ -54,7 +54,7 @@ public sealed class PatcherLoaderTests
             root.CreateSubdirectory("Empty");
 
             var failure = PatcherLoader.LoadAll(root.FullName).Failed.ShouldHaveSingleItem();
-            failure.Error.ShouldBeOfType<FileNotFoundException>();
+            failure.Error.ShouldBe(new PatcherAssemblyMissing(Path.Combine(root.FullName, "Empty", "Empty.dll")));
         }
         finally
         {

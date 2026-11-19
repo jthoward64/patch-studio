@@ -26,7 +26,7 @@ public sealed class TextureAlphas(ProjectSession session)
         {
             return cached.Value;
         }
-        var made = new Lazy<AlphaMap?>(() => Untrusted.Try(() => ModelAssets.TextureAlpha(session, path, MaxSize), out _));
+        var made = new Lazy<AlphaMap?>(() => Untrusted.Try(() => ModelAssets.TextureAlpha(session, path, MaxSize)));
         var kept = _alphas.GetOrAdd(path, made);
         if (ReferenceEquals(kept, made))
         {

@@ -21,13 +21,17 @@ internal sealed class PatcherImportViewModel : ReactiveObject
         Description = importer.Info.Description ?? "";
         Import = ReactiveCommand.CreateFromTask(async () =>
         {
-            var result = await Task.Run(() => PatcherImport.Run(importer)).ConfigureAwait(true);
+            if (!(await Task.Run(() => PatcherImport.Run(importer)).ConfigureAwait(true)).TryGet(out var result, out var problem))
+            {
+                (Result, Skipped) = (ProblemText.Of(problem), []);
+                return;
+            }
             await act(result.Actions).ConfigureAwait(true);
             Result = Formats.Format(Formats.PatcherImportDone, result.Actions.Count);
             Skipped = [.. result.Carried.Select(c => ProblemText.Of(c))];
         });
         Import.IsExecuting.Subscribe(on => Working = on);
-        Import.ThrownExceptions.Subscribe(e => (Result, Skipped) = (e.Message, []));
+        Import.ThrownExceptions.Subscribe(e => (Result, Skipped) = (ProblemText.Of(e), []));
         Close = ReactiveCommand.Create(() => { });
     }
 

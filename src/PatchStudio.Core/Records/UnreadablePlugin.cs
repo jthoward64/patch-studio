@@ -7,4 +7,4 @@ namespace PatchStudio.Core.Records;
 
 /// <param name="Plugin">The plugin.</param>
 /// <param name="Error">Why reading it failed.</param>
-public sealed record UnreadablePlugin(ModKey Plugin, Exception Error);
+public sealed record UnreadablePlugin(ModKey Plugin, Contract.Problem Error);

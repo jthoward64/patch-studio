@@ -51,7 +51,7 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
             .Subscribe(a =>
             {
                 _unfiltered = a.Result ?? [];
-                Status = a.Error?.Message ?? (_unfiltered.Count > 0 ? null : a.Request.All ? Strings.RulesNoneInstalled : a.Request.Target.Rows.Count == 0 ? Strings.RulesNoRecords : Strings.RulesNone);
+                Status = ProblemText.Optional(a.Error) ?? (_unfiltered.Count > 0 ? null : a.Request.All ? Strings.RulesNoneInstalled : a.Request.Target.Rows.Count == 0 ? Strings.RulesNoRecords : Strings.RulesNone);
                 ShowFiltered();
             }));
         _subscriptions.Add(this.WhenAnyValue(r => r.Filter).Skip(1).Subscribe(_ => ShowFiltered()));

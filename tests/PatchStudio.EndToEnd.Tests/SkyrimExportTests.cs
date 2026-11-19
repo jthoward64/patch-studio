@@ -251,7 +251,7 @@ public sealed class SkyrimExportTests
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
         var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
 
-        var imported = PatcherImport.Run(installed.Patchers.Importers.ShouldHaveSingleItem());
+        var imported = PatcherImport.Run(installed.Patchers.Importers.ShouldHaveSingleItem()).Unwrap();
 
         imported.Carried.ShouldBeEmpty();
         installed.Do(imported.Actions).Edits.Select(e => e.Edit).ShouldBe(edits, ignoreOrder: true);

@@ -34,7 +34,7 @@ internal sealed class ExportViewModel : ReactiveObject
         // each request says it is pending, then gives its result
         var plans = format.CombineLatest(Choose.StartWith(Unit.Default), (f, _) => f)
             .Select(f => Observable.FromAsync(() => Task.Run(() => Summarize(session, f)))
-                .Catch((Exception e) => Observable.Return(new PlanSummary([e.Message], false, [])))
+                .Catch((Exception e) => Observable.Return(new PlanSummary([ProblemText.Of(e)], false, [])))
                 .Select(p => (PlanSummary?)p)
                 .StartWith((PlanSummary?)null));
         Observable.Switch(plans)
@@ -51,7 +51,7 @@ internal sealed class ExportViewModel : ReactiveObject
         // the name decides which files the export writes, and so where its rules fall among the installed ones
         var checks = format.CombineLatest(Choose.StartWith(Unit.Default), this.WhenAnyValue(e => e.Name).Throttle(TimeSpan.FromMilliseconds(250)), (f, _, n) => (Format: f, Name: n))
             .Select(c => Observable.FromAsync(() => Task.Run(() => Check(session, c.Format, c.Name)))
-                .Catch((Exception e) => Observable.Return(new ConflictCheck([], Formats.Format(Formats.ExportConflictsFailed, e.Message))))
+                .Catch((Exception e) => Observable.Return(new ConflictCheck([], Formats.Format(Formats.ExportConflictsFailed, ProblemText.Of(e)))))
                 .Select(c => (ConflictCheck?)c)
                 .StartWith((ConflictCheck?)null));
         Observable.Switch(checks)
@@ -70,9 +70,9 @@ internal sealed class ExportViewModel : ReactiveObject
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Preview = ReactiveCommand.CreateFromTask(PreviewAsync, ready);
         Export.IsExecuting.CombineLatest(Preview.IsExecuting, (exporting, previewing) => exporting || previewing).Subscribe(r => SetWorking(ref _running, r));
-        Preview.ThrownExceptions.Subscribe(e => (Output, Result) = ([], Formats.Format(Formats.ExportFailed, e.Message)));
-        Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, e.Message), []));
-        Choose.ThrownExceptions.Subscribe(e => Result = Formats.Format(Formats.ExportFailed, e.Message));
+        Preview.ThrownExceptions.Subscribe(e => (Output, Result) = ([], Formats.Format(Formats.ExportFailed, ProblemText.Of(e))));
+        Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, ProblemText.Of(e)), []));
+        Choose.ThrownExceptions.Subscribe(e => Result = Formats.Format(Formats.ExportFailed, ProblemText.Of(e)));
         Browse = ReactiveCommand.CreateFromTask(async () =>
         {
             if (await PickFolder.Handle(Folder).ConfigureAwait(true) is { } picked)

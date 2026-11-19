@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Runtime.CompilerServices;
+using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Caching;
+using PatchStudio.Core.Modlists.VirtualFiles;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
-using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Skyrim = Mutagen.Bethesda.Skyrim;
 
 namespace PatchStudio.Core.Assets;
@@ -226,13 +227,13 @@ public static class ModelAssets
         {
             if (!session.Modlist.FileExists(mesh))
             {
-                return new ModelInfo(file, shapes, $"Not in the data folder: {mesh}");
+                return new ModelInfo(file, shapes, new NotInDataFolder(mesh));
             }
-            if (Untrusted.Try(() => NifCache.Use(session.Modlist, mesh, NifShapes.Read), out var error) is not { } read)
+            if (!Untrusted.Run(() => NifCache.Use(session.Modlist, mesh, NifShapes.Read)).TryGet(out var read, out var error))
             {
-                return new ModelInfo(file, shapes, error?.Message);
+                return new ModelInfo(file, shapes, error);
             }
-            shapes.AddRange(read.Select(shape => WithMaterial(session, shape)));
+            shapes.AddRange(read!.Select(shape => WithMaterial(session, shape)));
         }
         return new ModelInfo(file, shapes, null);
     }

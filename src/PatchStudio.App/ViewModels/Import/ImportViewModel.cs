@@ -30,7 +30,7 @@ internal sealed class ImportViewModel : ReactiveObject
             await ApplyAsync(await Task.Run(() => EspImporter.Import(session.Records, plugin)).ConfigureAwait(true)).ConfigureAwait(true);
         }, this.WhenAnyValue(i => i.Selected).Select(s => s is not null));
         Import.IsExecuting.Subscribe(on => Working = on);
-        Import.ThrownExceptions.Subscribe(e => (Result, Carried) = (e.Message, []));
+        Import.ThrownExceptions.Subscribe(e => (Result, Carried) = (ProblemText.Of(e), []));
 
         async Task ApplyAsync(ImportResult result)
         {

@@ -41,5 +41,5 @@ public sealed record FromWriter(WriterInfo Writer, Problem Problem) : Problem;
 
 /// <summary>A writer that threw.</summary>
 /// <param name="Writer">The writer.</param>
-/// <param name="Message">The exception's message.</param>
-public sealed record WriterFailed(WriterInfo Writer, string Message) : Problem;
+/// <param name="Error">What it threw.</param>
+public sealed record WriterFailed(WriterInfo Writer, Problem Error) : Problem;

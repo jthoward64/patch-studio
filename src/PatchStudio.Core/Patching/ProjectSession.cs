@@ -375,10 +375,10 @@ public sealed class ProjectSession
         foreach (var preview in Patchers.Previews)
         {
             // each preview its own, as one could apply changes to what it is handed
-            var rows = Untrusted.Try(() => preview.Show(EffectiveContext.Of(context, edits, Modlist)), out var error);
-            if (error is not null || rows is { Count: > 0 })
+            var shows = Untrusted.Run(() => preview.Show(EffectiveContext.Of(context, edits, Modlist)));
+            if (!shows.TryGet(out var rows, out var error) || rows.Count > 0)
             {
-                shown.Add(new ShownPreview(preview.Info.Name, preview.Info.Description, rows ?? [], error?.Message));
+                shown.Add(new ShownPreview(preview.Info.Name, preview.Info.Description, rows ?? [], error));
             }
         }
         return shown;

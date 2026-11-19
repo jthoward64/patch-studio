@@ -30,7 +30,7 @@ internal sealed class ModelViewModel : ReactiveObject, IDisposable
             Working = false;
             var models = a.Result ?? [];
             Meshes = [.. models.Select(m => new MeshViewModel(m, path => texture(path, ThumbnailSize)))];
-            Message = a.Error?.Message ?? (models.Count == 0 ? Strings.ModelNone : null);
+            Message = ProblemText.Optional(a.Error) ?? (models.Count == 0 ? Strings.ModelNone : null);
         }));
     }
 

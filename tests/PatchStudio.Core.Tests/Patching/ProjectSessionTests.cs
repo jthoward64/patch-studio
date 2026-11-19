@@ -147,7 +147,7 @@ public sealed class ProjectSessionTests
 
         var shown = session.Previews(hood.FormKey);
 
-        shown.Select(p => (p.Name, p.Error)).ShouldBe([("Names", null), ("Broken", "bad")]);
+        shown.Select(p => (p.Name, p.Error)).ShouldBe([("Names", null), ("Broken", new Failed("bad"))]);
         shown[0].Rows.ShouldBe([new PreviewRow("Name", "Cowl"), new PreviewRow("Hooded", "yes")]);
     }
 

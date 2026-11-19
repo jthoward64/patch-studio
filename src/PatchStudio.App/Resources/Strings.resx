@@ -1716,4 +1716,22 @@
   <data name="CarriedRemovedFormListEntries" xml:space="preserve">
     <value>{0} removed form list entries: {1} records</value>
   </data>
+  <data name="ProblemNoSession" xml:space="preserve">
+    <value>Open returned no session</value>
+  </data>
+  <data name="ProblemNotInDataFolder" xml:space="preserve">
+    <value>Not in the data folder: {0}</value>
+  </data>
+  <data name="ProblemPatcherAssemblyMissing" xml:space="preserve">
+    <value>Patcher assembly not found: {0}</value>
+  </data>
+  <data name="ProblemNoPatcherExported" xml:space="preserve">
+    <value>{0} exports no patcher</value>
+  </data>
+  <data name="ProblemSeveralPatchersExported" xml:space="preserve">
+    <value>{0} exports more than one patcher</value>
+  </data>
+  <data name="ProblemContractMismatch" xml:space="preserve">
+    <value>{0} targets contract {1}, this build provides {2}</value>
+  </data>
 </root>

@@ -20,13 +20,13 @@ internal sealed class IconViewModel : ReactiveObject
         {
             _ = Observable.FromAsync(() => files.Svg(icon.Path))
                 .Select(svg => (Svg: svg, Error: svg is null ? Strings.ModelTextureMissing : null))
-                .Catch((Exception e) => Observable.Return<(string? Svg, string? Error)>((null, e.Message)))
+                .Catch((Exception e) => Observable.Return<(string? Svg, string? Error)>((null, ProblemText.Of(e))))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(r => (Svg, Error) = r);
             return;
         }
         _ = Observable.FromAsync(() => IconDrawing.DrawAsync(icon, files))
-            .Catch((Exception e) => Observable.Return<(IReadOnlyList<SwfPath>? Paths, string? Error)>((null, e.Message)))
+            .Catch((Exception e) => Observable.Return<(IReadOnlyList<SwfPath>? Paths, string? Error)>((null, ProblemText.Of(e))))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(r => (Paths, Error) = r);
     }

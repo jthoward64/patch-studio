@@ -57,7 +57,7 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
             .Do(_ => IsLoading = true);
         _subscriptions.Add(sources.Latest((source, _) => source is null ? Task.FromResult<ModlistContents?>(null) : Task.Run(() => (ModlistContents?)ModlistContents.Load(source)))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(a => Loaded(a.Result, a.Error is { } error ? Formats.Format(Formats.ModsLoadFailed, error.Message) : null)));
+            .Subscribe(a => Loaded(a.Result, a.Error is { } error ? Formats.Format(Formats.ModsLoadFailed, ProblemText.Of(error)) : null)));
         var dropped = _contents.CombineLatest(_exclusions.Throttle(Settle), (contents, exclusions) => (Contents: contents, Exclusions: exclusions))
             .Latest((d, _) => d.Contents is null ? Task.FromResult<IReadOnlyList<Plugin>>([]) : Task.Run(() => d.Contents.DroppedBy(d.Exclusions)));
         _subscriptions.Add(dropped
@@ -65,7 +65,7 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
             .Subscribe(a =>
             {
                 DroppedPlugins = [.. (a.Result ?? []).Select(Describe)];
-                LoadError = a.Error?.Message ?? LoadError;
+                LoadError = ProblemText.Optional(a.Error) ?? LoadError;
             }));
     }
 

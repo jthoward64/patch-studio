@@ -38,12 +38,12 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             .Subscribe(a =>
             {
                 (Rows, SelectedRows, Message) = (a.Result ?? [], [], null);
-                Status = a.Error?.Message ?? (Rows.Count > 0 ? null : a.Request.Rows.Count == 0 ? Strings.EditsNoRecords : Strings.EditsNone);
+                Status = ProblemText.Optional(a.Error) ?? (Rows.Count > 0 ? null : a.Request.Rows.Count == 0 ? Strings.EditsNoRecords : Strings.EditsNone);
             }));
         var manual = this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.IsManual));
         Remove = ReactiveCommand.CreateFromObservable(() => act.Execute(ManualEdits.TakeBack(SelectedRows.Where(r => r.IsManual).Select(r => r.Made))), manual);
         Edit = ReactiveCommand.CreateFromTask(() => EditAsync(SelectedRows), this.WhenAnyValue(e => e.SelectedRows).Select(rows => Shared(rows) is not null));
-        _subscriptions.Add(Remove.ThrownExceptions.Merge(Edit.ThrownExceptions).Subscribe(e => problems([e.Message])));
+        _subscriptions.Add(Remove.ThrownExceptions.Merge(Edit.ThrownExceptions).Subscribe(e => problems([ProblemText.Of(e)])));
     }
 
     public IReadOnlyList<EditRowViewModel> Rows
@@ -147,7 +147,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         }
         catch (FormatException e)
         {
-            Message = e.Message;
+            Message = ProblemText.Of(e);
             return Task.CompletedTask;
         }
     }

@@ -8,6 +8,7 @@ using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
@@ -333,7 +334,7 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, ISkippable,
     {
         if (answer.Error is { } error)
         {
-            _errors.OnNext(error);
+            _errors.OnNext(new ProblemException(error));
         }
         return answer.Result;
     }

@@ -84,7 +84,7 @@ public sealed class PatcherSessions
         {
             if (error is not null || opening is null)
             {
-                failures.Add(new SessionFailure(patcher.Manifest, error ?? new InvalidOperationException("Open returned null")));
+                failures.Add(new SessionFailure(patcher.Manifest, error ?? new NoSession()));
             }
             else if (opening.Session is { } opened)
             {
@@ -97,7 +97,10 @@ public sealed class PatcherSessions
         }
         return new PatcherSessions(sessions, failures, closed, quiet ?? new HashSet<string>());
 
-        (IPatcher, PatcherOpening?, Exception?) Opened(IPatcher patcher) => (patcher, Untrusted.Try(() => patcher.Open(modlist, Log.For("Patchers." + patcher.Manifest.Id)), out var error), error);
+        (IPatcher, PatcherOpening?, Problem?) Opened(IPatcher patcher) =>
+            Untrusted.Run(() => patcher.Open(modlist, Log.For("Patchers." + patcher.Manifest.Id))) is var opened && opened.TryGet(out var opening, out var error)
+                ? (patcher, opening, null)
+                : (patcher, null, error);
     }
 
     public SessionTrait? FindTrait(string qualifiedName) => _traits.GetValueOrDefault(qualifiedName);

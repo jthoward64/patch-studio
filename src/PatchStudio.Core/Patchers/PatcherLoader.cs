@@ -20,44 +20,38 @@ public static class PatcherLoader
 
         foreach (var dir in Directory.EnumerateDirectories(root).Order(StringComparer.Ordinal))
         {
-            if (Untrusted.Try(() => Load(dir), out var error) is { } patcher)
+            if (Untrusted.Run(() => Load(dir)).Then(r => r).TryGet(out var patcher, out var error))
             {
                 loaded.Add(new LoadedPatcher(patcher, dir));
             }
             else
             {
-                Log.For("Patchers").PatcherLoadFailed(dir, error!);
-                failed.Add(new PatcherLoadFailure(dir, error!));
+                Log.For("Patchers").PatcherLoadFailed(dir);
+                failed.Add(new PatcherLoadFailure(dir, error));
             }
         }
         return new PatcherLoadResult(loaded, failed);
     }
 
-    private static IPatcher Load(string dir)
+    private static Result<IPatcher> Load(string dir)
     {
         var name = Path.GetFileName(dir);
         var path = Path.Combine(dir, name + ".dll");
         if (!File.Exists(path))
         {
-            throw new FileNotFoundException("Patcher assembly not found", path);
+            return new PatcherAssemblyMissing(path);
         }
 
         var assembly = new PatcherLoadContext(path, name).LoadFromAssemblyPath(path);
-        var type = assembly.GetExportedTypes()
-            .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IPatcher).IsAssignableFrom(t))
-            .ToList() switch
+        var types = assembly.GetExportedTypes().Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IPatcher).IsAssignableFrom(t)).ToList();
+        if (types is not [var type])
         {
-            [var single] => single,
-            [] => throw new InvalidOperationException($"{name} exports no {nameof(IPatcher)}"),
-            _ => throw new InvalidOperationException($"{name} exports more than one {nameof(IPatcher)}"),
-        };
+            return types.Count == 0 ? new NoPatcherExported(name) : new SeveralPatchersExported(name);
+        }
 
         var patcher = (IPatcher)Activator.CreateInstance(type)!;
-        if (patcher.Manifest.ContractVersion != HostContract.Version)
-        {
-            throw new InvalidOperationException(
-                $"{name} targets contract {patcher.Manifest.ContractVersion}, host provides {HostContract.Version}");
-        }
-        return patcher;
+        return patcher.Manifest.ContractVersion == HostContract.Version
+            ? Result.Ok(patcher)
+            : new ContractMismatch(name, patcher.Manifest.ContractVersion, HostContract.Version);
     }
 }

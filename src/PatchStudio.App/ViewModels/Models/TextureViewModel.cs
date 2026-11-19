@@ -16,7 +16,7 @@ internal sealed class TextureViewModel : ReactiveObject
         Path = path;
         _ = Observable.FromAsync(() => texture(path))
             .Select(i => (Image: i, Error: i is null ? Strings.ModelTextureMissing : null))
-            .Catch((Exception e) => Observable.Return<(DdsImage? Image, string? Error)>((null, e.Message)))
+            .Catch((Exception e) => Observable.Return<(DdsImage? Image, string? Error)>((null, ProblemText.Of(e))))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(r => (Image, Error) = r);
     }

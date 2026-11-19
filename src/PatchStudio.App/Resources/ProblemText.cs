@@ -3,8 +3,11 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Core;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
+using PatchStudio.Core.Modlists.VirtualFiles;
+using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Resources;
@@ -12,6 +15,12 @@ namespace PatchStudio.Resources;
 /// <summary>A problem as the user reads it.</summary>
 internal static class ProblemText
 {
+    /// <summary>What an exception says: the problem it carries, or its own message.</summary>
+    public static string Of(Exception error) => Of(Failures.Of(error));
+
+    /// <returns>Null for no problem.</returns>
+    public static string? Optional(Problem? problem) => problem is null ? null : Of(problem);
+
     /// <param name="problem">The problem.</param>
     /// <param name="formName">A form's name or editor ID; its FormKey when null.</param>
     public static string Of(Problem problem, Func<FormKey, string>? formName = null)
@@ -20,6 +29,13 @@ internal static class ProblemText
         return problem switch
         {
             PatcherText text => text.Text,
+            Failed failed => failed.Message,
+            NoSession => Strings.ProblemNoSession,
+            NotInDataFolder p => Formats.Format(Formats.ProblemNotInDataFolder, p.Path),
+            PatcherAssemblyMissing p => Formats.Format(Formats.ProblemPatcherAssemblyMissing, p.Path),
+            NoPatcherExported p => Formats.Format(Formats.ProblemNoPatcherExported, p.Patcher),
+            SeveralPatchersExported p => Formats.Format(Formats.ProblemSeveralPatchersExported, p.Patcher),
+            ContractMismatch p => Formats.Format(Formats.ProblemContractMismatch, p.Patcher, p.Targets, p.Host),
             NotWritable p => Formats.Format(Formats.ProblemNotWritable, formName(p.Record)),
             RecordNotFound p => Formats.Format(Formats.ProblemRecordNotFound, formName(p.Record)),
             CannotOverride p => Formats.Format(Formats.ProblemCannotOverride, formName(p.Record), p.RecordType),
@@ -30,7 +46,7 @@ internal static class ProblemText
             Unexpressible p => Formats.Format(Formats.ProblemUnexpressible, formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
             NeedsPlugin p => Formats.Format(Formats.ProblemNeedsPlugin, formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
             FromWriter p => Formats.Format(Formats.ProblemFromWriter, p.Writer.DisplayName, Of(p.Problem, formName)),
-            WriterFailed p => Formats.Format(Formats.ProblemWriterFailed, p.Writer.DisplayName, p.Message),
+            WriterFailed p => Formats.Format(Formats.ProblemWriterFailed, p.Writer.DisplayName, Of(p.Error, formName)),
             RuleAcrossWriters p => Formats.Format(Formats.ProblemRuleAcrossWriters, p.Records, string.Join(", ", p.Writers.Select(w => w.DisplayName))),
             RuleAsMatchedNow p => Formats.Format(Formats.ProblemRuleAsMatchedNow, p.Records, p.Writer.DisplayName),
             RuleRecordByRecord p => Formats.Format(Formats.ProblemRuleRecordByRecord, p.Records, p.Writer.DisplayName, Split(p)),

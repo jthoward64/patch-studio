@@ -100,7 +100,11 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         Status = null;
         Error = error;
         _inspected = record;
-        Plugins = [.. record?.Layers ?? []];
+        // the view builds a column per plugin on each change
+        if (!Plugins.SequenceEqual(record?.Layers ?? []))
+        {
+            Plugins = [.. record?.Layers ?? []];
+        }
         Rebuild();
     }
 

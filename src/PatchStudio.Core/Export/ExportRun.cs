@@ -54,7 +54,7 @@ public static class ExportRun
     {
         var taken = new HashSet<string>(written.Select(Slashed), StringComparer.OrdinalIgnoreCase);
         var blanked = new List<string>();
-        foreach (var file in files.Select(Slashed).Order(StringComparer.OrdinalIgnoreCase).Where(taken.Add))
+        foreach (var file in files.Select(Slashed).Where(ExportedMods.Inside).Order(StringComparer.OrdinalIgnoreCase).Where(taken.Add))
         {
             var path = Path.Combine(folder, file);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);

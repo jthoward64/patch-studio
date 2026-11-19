@@ -71,5 +71,6 @@ public static class ExportedMods
 
     private static string Normal(string path) => path.Trim().Replace('\\', '/');
 
-    private static bool Inside(string path) => !Path.IsPathRooted(path) && !path.Split('/').Contains("..");
+    /// <summary>Whether a path relative to a folder, with forward slashes, stays inside it.</summary>
+    internal static bool Inside(string path) => !Path.IsPathRooted(path) && !path.Split('/').Contains("..");
 }

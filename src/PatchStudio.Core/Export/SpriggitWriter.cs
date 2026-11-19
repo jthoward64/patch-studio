@@ -26,7 +26,8 @@ public sealed class SpriggitWriter(EspWriter plugin, GameRelease release, Func<S
         {
             return new WriteResult([], [new SpriggitMissing()]);
         }
-        var staging = Directory.CreateTempSubdirectory("patchstudio-spriggit-").FullName;
+        // beside the output, so the text moves into place on the same filesystem
+        var staging = Directory.CreateDirectory(Path.Combine(request.OutputDirectory, $".patchstudio-spriggit-{Guid.NewGuid():N}")).FullName;
         try
         {
             var written = plugin.Write(request with { OutputDirectory = staging });
@@ -47,7 +48,6 @@ public sealed class SpriggitWriter(EspWriter plugin, GameRelease release, Func<S
                 else
                 {
                     var folder = Path.Combine(request.OutputDirectory, file);
-                    Directory.CreateDirectory(request.OutputDirectory);
                     Directory.Move(text, folder);
                     files.AddRange(Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(request.OutputDirectory, f)));
                 }

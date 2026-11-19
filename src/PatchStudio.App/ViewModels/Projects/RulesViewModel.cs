@@ -17,7 +17,7 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
     private readonly Task<ProjectSession> _session;
-    // installed files do not change while the project is open, so every installed rule is read once
+    // installed files do not change while the project is open, so every installed rule is read once, unless the read fails
     private Task<IReadOnlyList<RuleRowViewModel>>? _installed;
     private IReadOnlyList<RuleRowViewModel> _unfiltered = [];
 
@@ -111,7 +111,7 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
 
     private void ShowFiltered() => Rows = Filter.Length == 0 ? _unfiltered : [.. _unfiltered.Where(r => RuleRows.Holds(r, Filter))];
 
-    private Task<IReadOnlyList<RuleRowViewModel>> Installed() => _installed ??= InstalledAsync(_session);
+    private Task<IReadOnlyList<RuleRowViewModel>> Installed() => _installed is { IsFaulted: false } read ? read : _installed = InstalledAsync(_session);
 
     private static async Task<IReadOnlyList<RuleRowViewModel>> InstalledAsync(Task<ProjectSession> sessionTask)
     {

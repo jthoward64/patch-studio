@@ -70,6 +70,35 @@ public sealed class RulesViewTests
     });
 
     [Fact]
+    public Task EveryInstalledRuleIsReadAgainAfterAReadThatFailed() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("PlateCuirass").Name = "Plate Cuirass";
+        const string Lines = "Keyword = Shiny|Armor\n";
+        game.Files("Rules", "A_KID.ini", Lines);
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        var rules = project.Document!.Rules;
+        project.Document.ShowsRules = true;
+        // a folder where the file was cannot be read as one
+        var file = game.Tree.Path("MO2/mods/Rules/A_KID.ini");
+        File.Delete(file);
+        Directory.CreateDirectory(file);
+
+        rules.ShowsAll = true;
+        await Ui.Until(() => rules.Status is { } status && status != Strings.RulesWorking && status != Strings.RulesNoRecords, "the failed read to say why", () => $"{rules.Status}; {string.Join(" / ", rules.Rows)}").ConfigureAwait(true);
+        rules.Rows.ShouldBeEmpty();
+        Directory.Delete(file);
+        await File.WriteAllTextAsync(file, Lines, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        rules.ShowsAll = false;
+        await Ui.Until(() => rules.Status == Strings.RulesNoRecords, "no records' rules").ConfigureAwait(true);
+        rules.ShowsAll = true;
+
+        await Ui.Until(() => rules.Rows.Count == 1, "every installed rule", () => $"{rules.Status}").ConfigureAwait(true);
+        rules.Rows.Single().Line.ShouldBe("Keyword = Shiny|Armor");
+    });
+
+    [Fact]
     public void RecordsARuleTouchesAlikeShareARowAndOverriddenOrUndecidedChangesSaySo()
     {
         var sword = FormKey.Factory("000800:Skyrim.esm");

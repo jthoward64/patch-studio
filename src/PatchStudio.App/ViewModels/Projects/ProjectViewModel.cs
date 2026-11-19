@@ -667,7 +667,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         {
             log.ProblemCount(problems.Length);
         }
-        foreach (var problem in problems.Except(Problems))
+        foreach (var problem in problems.Select(p => p.Text).Except(Problems.Select(p => p.Text)))
         {
             log.Problem(problem);
         }

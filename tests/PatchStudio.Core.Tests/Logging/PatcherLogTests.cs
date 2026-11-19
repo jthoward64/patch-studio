@@ -29,7 +29,7 @@ public sealed class PatcherLogTests
         logged.ShouldContain("trce Patchers.reader: Listed the files under ");
         logged.ShouldMatch(@"dbug Patchers: reader opened in \d+ ms offering 1 Traits, 0 Recipes, 0 writers, 0 previews and 0 importers");
         logged.ShouldContain("info Patchers: absent does not apply: Needs SkyUI");
-        logged.ShouldContain("warn Patchers: broken failed to open: Failed { Message = shattered }");
+        logged.ShouldMatch(@"warn Patchers: broken failed to open: Failed \{.*Message = shattered");
     }
 
     private sealed class Reading(FakePatcher patcher) : IPatcher

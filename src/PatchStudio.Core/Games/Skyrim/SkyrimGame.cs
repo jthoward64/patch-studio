@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Export;
@@ -49,4 +50,18 @@ internal sealed class SkyrimGame : IGame
     };
 
     public IMajorRecordGetter WithoutChildren(IMajorRecordGetter record) => SkyrimRecordCopy.WithoutChildren(record);
+
+    public IRecordEffects? Effects(Func<FormKey, IMajorRecordGetter?> resolve) => new SkyrimEffects(resolve);
+
+    public IReadOnlySet<FormKey>? PropertyKeywords(IMajorRecordGetter record) => null;
+
+    public bool AddPropertyKeyword(IMajorRecord record, FormKey keyword) => false;
+
+    public bool RemovePropertyKeyword(IMajorRecord record, FormKey keyword) => false;
+
+    public IReadOnlyDictionary<string, string> ObjectModKinds { get; } = new Dictionary<string, string>();
+
+    public IEnumerable<FormKey>? ObjectModTargetKeywords(IMajorRecordGetter record) => null;
+
+    public Type? ObjectModPropertyIds(string recordType) => null;
 }

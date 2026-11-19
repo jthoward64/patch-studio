@@ -7,18 +7,18 @@ using System.Reflection;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
-using PatchStudio.Core.Records;
+using PatchStudio.Core.Games;
 
 namespace PatchStudio.Core.Export;
 
 /// <summary>Adds and removes keywords on any keyworded record of either game.</summary>
 internal static class KeywordLists
 {
-    public static bool IsKeyworded(IMajorRecord record) => KeywordType(record) is not null || ObjectModKeywords.Of(record) is not null;
+    public static bool IsKeyworded(IMajorRecord record) => KeywordType(record) is not null || KnownGames.Of(record).PropertyKeywords(record) is not null;
 
     public static void Add(IMajorRecord record, FormKey keyword)
     {
-        if (ObjectModKeywords.Add(record, keyword))
+        if (KnownGames.Of(record).AddPropertyKeyword(record, keyword))
         {
             return;
         }
@@ -33,9 +33,10 @@ internal static class KeywordLists
     /// <summary>Puts one keyword where another was, keeping the list's order.</summary>
     public static void Replace(IMajorRecord record, FormKey old, FormKey keyword)
     {
-        if (ObjectModKeywords.Remove(record, old))
+        var game = KnownGames.Of(record);
+        if (game.RemovePropertyKeyword(record, old))
         {
-            ObjectModKeywords.Add(record, keyword);
+            game.AddPropertyKeyword(record, keyword);
             return;
         }
         var type = KeywordType(record)!;
@@ -52,7 +53,7 @@ internal static class KeywordLists
 
     public static void Remove(IMajorRecord record, FormKey keyword)
     {
-        if (ObjectModKeywords.Remove(record, keyword))
+        if (KnownGames.Of(record).RemovePropertyKeyword(record, keyword))
         {
             return;
         }

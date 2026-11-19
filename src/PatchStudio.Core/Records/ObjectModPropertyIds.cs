@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Fallout4;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Games;
 
 namespace PatchStudio.Core.Records;
 
@@ -29,11 +29,5 @@ public static class ObjectModPropertyIds
     /// <returns>The name; null for an id the mod type does not have.</returns>
     public static string? Name(string recordType, int id) => Type(recordType) is { } type ? Enum.GetName(type, id) : null;
 
-    private static Type? Type(string recordType) => recordType switch
-    {
-        "WeaponModification" => typeof(Weapon.Property),
-        "ArmorModification" => typeof(Armor.Property),
-        "NpcModification" => typeof(Npc.Property),
-        _ => null,
-    };
+    private static Type? Type(string recordType) => KnownGames.All.Select(g => g.ObjectModPropertyIds(recordType)).OfType<Type>().FirstOrDefault();
 }

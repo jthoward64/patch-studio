@@ -69,7 +69,7 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
             {
                 // the mod types share one group, so a kind lists them all
                 var used = Records(kind, Catalog(kind).Records).Values.Where(kind.Getter.IsInstanceOfType)
-                    .SelectMany(r => ObjectModPropertyLists.Of(r) ?? []).Where(p => p.Name == name).ToList();
+                    .SelectMany(r => RecordReaders.Of(r).ObjectModProperties(r) ?? []).Where(p => p.Name == name).ToList();
                 var forms = used.Select(p => p.Form).OfType<FormKey>().Where(f => _active.Value.Contains(f.ModKey)).ToList();
                 return new ObjectModPropertyUse(
                     [.. used.GroupBy(p => p.Type).OrderByDescending(g => g.Count()).Select(g => g.Key)],

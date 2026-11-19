@@ -5,7 +5,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 
-namespace PatchStudio.Core.Records;
+namespace PatchStudio.Core.Games.Fallout4;
 
 /// <summary>A Fallout 4 object mod's keywords: the forms its Keywords properties add. Properties that remove keywords are left as they are.</summary>
 internal static class ObjectModKeywords

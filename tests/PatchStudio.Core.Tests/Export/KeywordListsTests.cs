@@ -73,10 +73,10 @@ public sealed class KeywordListsTests
         KeywordLists.Add(mod, A);
         KeywordLists.Add(mod, A);
         KeywordLists.Add(mod, B);
-        ObjectModKeywords.Of(mod).ShouldBe([A, B], ignoreOrder: true);
+        RecordKeywords.Of(mod).ShouldBe([A, B], ignoreOrder: true);
         KeywordLists.Replace(mod, A, C);
         KeywordLists.Remove(mod, B);
-        ObjectModKeywords.Of(mod).ShouldBe([C]);
+        RecordKeywords.Of(mod).ShouldBe([C]);
 
         KeywordLists.IsKeyworded(new Skyrim.GlobalFloat(new FormKey(Plugin, 0x801), Skyrim.SkyrimRelease.SkyrimSE)).ShouldBeFalse();
     }

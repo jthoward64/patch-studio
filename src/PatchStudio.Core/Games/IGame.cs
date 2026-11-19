@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
@@ -49,4 +50,27 @@ internal interface IGame
 
     /// <summary>A copy of the record without the records nested in it.</summary>
     IMajorRecordGetter WithoutChildren(IMajorRecordGetter record);
+
+    /// <summary>Follows records to their effects; null where the game's are not read.</summary>
+    /// <param name="resolve">A record's winning version by FormKey; null when the load order lacks it.</param>
+    IRecordEffects? Effects(Func<FormKey, IMajorRecordGetter?> resolve);
+
+    /// <summary>The keywords a record adds through its properties rather than a keyword list, such as a Fallout 4 object mod's; null for other records.</summary>
+    IReadOnlySet<FormKey>? PropertyKeywords(IMajorRecordGetter record);
+
+    /// <returns>Whether the record adds keywords through its properties, which now add this one.</returns>
+    bool AddPropertyKeyword(IMajorRecord record, FormKey keyword);
+
+    /// <returns>Whether the record adds keywords through its properties, which no longer add this one.</returns>
+    bool RemovePropertyKeyword(IMajorRecord record, FormKey keyword);
+
+    /// <summary>The object mod type that targets each record type, by name, such as <c>ArmorModification</c> for <c>Armor</c>.</summary>
+    IReadOnlyDictionary<string, string> ObjectModKinds { get; }
+
+    /// <summary>The keywords an object mod needs on what it attaches to; null for other records.</summary>
+    IEnumerable<FormKey>? ObjectModTargetKeywords(IMajorRecordGetter record);
+
+    /// <summary>The enum whose members name an object mod type's properties and whose values are the game's ids for them; null for another type.</summary>
+    /// <param name="recordType">The mod's type, such as <c>WeaponModification</c>.</param>
+    Type? ObjectModPropertyIds(string recordType);
 }

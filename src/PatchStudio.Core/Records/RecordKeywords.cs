@@ -4,6 +4,7 @@
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Games;
 
 namespace PatchStudio.Core.Records;
 
@@ -11,5 +12,5 @@ internal static class RecordKeywords
 {
     /// <returns>A record's keywords, a Fallout 4 object mod's those its properties add; null for a record type without keywords.</returns>
     public static IReadOnlySet<FormKey>? Of(IMajorRecordGetter record) =>
-        record is IKeywordedGetter keyworded ? keyworded.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [] : ObjectModKeywords.Of(record);
+        record is IKeywordedGetter keyworded ? keyworded.Keywords?.Select(k => k.FormKey).ToHashSet() ?? [] : KnownGames.Of(record).PropertyKeywords(record);
 }

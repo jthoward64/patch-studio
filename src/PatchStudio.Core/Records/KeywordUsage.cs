@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.Concurrent;
-using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Games;
 using PatchStudio.Core.Modlists.Reading;
 
 namespace PatchStudio.Core.Records;
@@ -37,9 +37,10 @@ public sealed class KeywordUsage(RecordResolver records)
         {
             Each(kind, r => Use(r, RecordKeywords.Of(r)));
         }
-        if (ObjectMods(recordType) is var (mods, modType))
+        var game = KnownGames.For(records.Data.Source.Release);
+        if (game.ObjectModKinds.GetValueOrDefault(recordType) is { } modKind && Kind(modKind) is { } mods)
         {
-            Each(mods, r => Use(r, modType.IsInstanceOfType(r) ? ((IAObjectModificationGetter)r).TargetOmodKeywords?.Select(k => k.FormKey) : null));
+            Each(mods, r => Use(r, game.ObjectModTargetKeywords(r)));
         }
         return used.ToDictionary(p => p.Key, IReadOnlySet<ModKey> (p) => p.Value.Keys.ToHashSet());
     }
@@ -55,16 +56,6 @@ public sealed class KeywordUsage(RecordResolver records)
                 read(record);
             }
         });
-
-    // Fallout 4's object mods share one group, so each mod kind lists them all
-    private (RecordKind Kind, Type Getter)? ObjectMods(string recordType) => recordType switch
-    {
-        "Armor" => Mods("ArmorModification", typeof(IArmorModificationGetter)),
-        "Weapon" => Mods("WeaponModification", typeof(IWeaponModificationGetter)),
-        _ => null,
-    };
-
-    private (RecordKind, Type)? Mods(string kind, Type getter) => Kind(kind) is { } found ? (found, getter) : null;
 
     private RecordKind? Kind(string name) => records.FindKind(name);
 }

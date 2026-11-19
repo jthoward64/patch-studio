@@ -5,10 +5,11 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Records;
 using static Mutagen.Bethesda.Fallout4.ObjectModProperty;
 using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
-namespace PatchStudio.Core.Records;
+namespace PatchStudio.Core.Games.Fallout4;
 
 /// <summary>A Fallout 4 object mod's properties as <see cref="ObjectModProperty"/> values; those adding keywords are its keywords (<see cref="ObjectModKeywords"/>).</summary>
 internal static class ObjectModPropertyLists

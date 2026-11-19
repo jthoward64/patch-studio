@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Export;
@@ -49,4 +50,29 @@ internal sealed class Fallout4Game : IGame
     };
 
     public IMajorRecordGetter WithoutChildren(IMajorRecordGetter record) => Fallout4RecordCopy.WithoutChildren(record);
+
+    public IRecordEffects? Effects(Func<FormKey, IMajorRecordGetter?> resolve) => null;
+
+    public IReadOnlySet<FormKey>? PropertyKeywords(IMajorRecordGetter record) => ObjectModKeywords.Of(record);
+
+    public bool AddPropertyKeyword(IMajorRecord record, FormKey keyword) => ObjectModKeywords.Add(record, keyword);
+
+    public bool RemovePropertyKeyword(IMajorRecord record, FormKey keyword) => ObjectModKeywords.Remove(record, keyword);
+
+    public IReadOnlyDictionary<string, string> ObjectModKinds { get; } = new Dictionary<string, string>
+    {
+        ["Armor"] = "ArmorModification",
+        ["Weapon"] = "WeaponModification",
+    };
+
+    public IEnumerable<FormKey>? ObjectModTargetKeywords(IMajorRecordGetter record) =>
+        record is IAObjectModificationGetter mod ? mod.TargetOmodKeywords?.Select(k => k.FormKey) : null;
+
+    public Type? ObjectModPropertyIds(string recordType) => recordType switch
+    {
+        "WeaponModification" => typeof(Weapon.Property),
+        "ArmorModification" => typeof(Armor.Property),
+        "NpcModification" => typeof(Npc.Property),
+        _ => null,
+    };
 }

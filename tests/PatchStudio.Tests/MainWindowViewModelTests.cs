@@ -325,6 +325,25 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task APatcherFailingToListItsImportersSaysWhyAndTheNextProjectStillListsItsSources() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var patcher = new FailingOncePatcher();
+        var main = new MainWindowViewModel(new PatcherLoadResult([new LoadedPatcher(patcher, "failing-once")], []), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Status == FailingOncePatcher.Failure, "the failure to be said", () => $"{main.Status}; asked {patcher.Asked}").ConfigureAwait(true);
+        main.ImportSources.Select(s => s.Label).ShouldBe([Strings.ImportPlugin]);
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => main.ImportSources.Count == 2, "the next project's sources", () => $"asked {patcher.Asked}").ConfigureAwait(true);
+        main.ImportSources.Select(s => s.Label).ShouldBe([Strings.ImportPlugin, "Late Importer…"]);
+        main.Project!.Dispose();
+    });
+
+    [Fact]
     public Task ANewProjectTakingTheInstalledRulesInHasThemAsOneUndoStepAndSaysWhichModsToDisable() => Headless.Run(async () =>
     {
         using var game = Import.RuleImportViewModelTests.Game();

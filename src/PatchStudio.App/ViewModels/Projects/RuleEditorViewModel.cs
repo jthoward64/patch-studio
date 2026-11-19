@@ -22,8 +22,10 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
     /// <param name="session">The project.</param>
     /// <param name="recordType">The type the rule is over.</param>
     /// <param name="editing">The rule it replaces; null for a new one.</param>
-    public RuleEditorViewModel(ProjectSession session, string recordType, Rule? editing)
+    /// <param name="matching">How many records a rule matches; the session's count when null.</param>
+    public RuleEditorViewModel(ProjectSession session, string recordType, Rule? editing, Func<Rule, int>? matching = null)
     {
+        matching ??= session.Matching;
         (_session, RecordType, Editing) = (session, recordType, editing);
         Title = Formats.Format(editing is null ? Formats.RuleEditorNew : Formats.RuleEditorEdit, recordType);
         var form = editing is null ? null : RuleForm.Of(editing, session.Modlist);
@@ -56,10 +58,10 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
                 .. Ranges.Select(r => r.WhenAnyValue(e => e.Min, e => e.Max).Select(_ => Unit.Default)),
             ])
             .Select(_ => Build());
-        _counting = Observable.Switch(built.Throttle(TimeSpan.FromMilliseconds(250))
-                .Select(b => Observable.FromAsync(() => Task.Run(() => b.Rule is { } rule ? Formats.Format(Formats.RuleEditorMatches, session.Matching(rule)) : b.Problem))))
+        _counting = built.Throttle(TimeSpan.FromMilliseconds(250))
+            .Latest((b, cancel) => Task.Run(() => b.Rule is { } rule ? Formats.Format(Formats.RuleEditorMatches, matching(rule)) : b.Problem, cancel))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(said => Said = said);
+            .Subscribe(counted => Said = ProblemText.Optional(counted.Error) ?? counted.Result);
         Save = ReactiveCommand.Create(() => Built = Build().Rule, built.Select(b => b.Rule is not null));
         AddNewKeyword = ReactiveCommand.Create(
             () =>

@@ -66,17 +66,25 @@ internal sealed class MainWindowViewModel : ReactiveObject
                 SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
             .Subscribe(e => Status = ProblemText.Of(e));
         // the frameworks with rule files are listed off the UI thread once a project opens
-        Observable.Switch(this.WhenAnyValue(m => m.Project!.Session)
-                .Select(s => s is null
-                    ? Observable.Return<(IReadOnlyList<PatcherManifest>, IReadOnlyList<IImporter>)>(([], []))
-                    : Observable.FromAsync(() => Task.Run(() => (s.RuleSources, (IReadOnlyList<IImporter>)[.. s.Patchers.Importers])))))
+        this.WhenAnyValue(m => m.Project!.Session)
+            .Latest((s, cancel) => s is null
+                ? Task.FromResult<(IReadOnlyList<PatcherManifest> Rules, IReadOnlyList<IImporter> Importers)>(([], []))
+                : Task.Run(() => (s.RuleSources, (IReadOnlyList<IImporter>)[.. s.Patchers.Importers]), cancel))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(found => ImportSources =
-            [
-                new(Strings.ImportPlugin, Import),
-                .. found.Item1.Select(p => new ImportSource(Formats.Format(Formats.ImportRules, p.Name), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(p)))),
-                .. found.Item2.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(() => ImportFromAsync(i)))),
-            ]);
+            .Subscribe(found =>
+            {
+                if (found.Error is { } error)
+                {
+                    Status = ProblemText.Of(error);
+                }
+                var (rules, importers) = found.Error is null ? found.Result : ([], []);
+                ImportSources =
+                [
+                    new(Strings.ImportPlugin, Import),
+                    .. rules.Select(p => new ImportSource(Formats.Format(Formats.ImportRules, p.Name), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(p)))),
+                    .. importers.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(() => ImportFromAsync(i)))),
+                ];
+            });
     }
 
     public string PatcherSummary { get; }

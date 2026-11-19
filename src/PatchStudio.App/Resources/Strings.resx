@@ -673,7 +673,7 @@
     <value>Matches {0} records as the load order leaves them.</value>
   </data>
   <data name="RuleEditorHint" xml:space="preserve">
-    <value>Keywords by editor ID, separated by commas. A keyword given that no plugin defines is made by the export.</value>
+    <value>Pick from each list; × takes an item back out. A keyword to add that no plugin defines goes under New keyword, and the export makes it.</value>
   </data>
   <data name="RuleEditorAll" xml:space="preserve">
     <value>Has every keyword of</value>
@@ -694,10 +694,31 @@
     <value>Remove keywords</value>
   </data>
   <data name="RuleEditorTraits" xml:space="preserve">
-    <value>Apply Traits (patcher:Name)</value>
+    <value>Apply Traits</value>
   </data>
-  <data name="RuleEditorKeywords" xml:space="preserve">
-    <value>Keywords on these records</value>
+  <data name="RuleEditorSlots" xml:space="preserve">
+    <value>Takes a slot of</value>
+  </data>
+  <data name="RuleEditorPlugins" xml:space="preserve">
+    <value>Defined by a plugin of</value>
+  </data>
+  <data name="RuleEditorAtLeast" xml:space="preserve">
+    <value>at least</value>
+  </data>
+  <data name="RuleEditorAtMost" xml:space="preserve">
+    <value>at most</value>
+  </data>
+  <data name="RuleEditorNewKeyword" xml:space="preserve">
+    <value>New keyword</value>
+  </data>
+  <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="RuleEditorTraitChoice" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="RuleEditorTakeOut" xml:space="preserve">
+    <value>Take {0} out of the rule</value>
   </data>
   <data name="RuleEditorSave" xml:space="preserve">
     <value>Save</value>

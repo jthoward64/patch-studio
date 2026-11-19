@@ -195,6 +195,17 @@ public sealed class ProjectSession
     public IReadOnlyList<string> KeywordsUsedOn(string recordType) =>
         [.. (Modlist.KeywordsUsedOn(recordType)?.Keys ?? []).Select(Modlist.KeywordEditorId).OfType<string>().Order(StringComparer.OrdinalIgnoreCase)];
 
+    /// <summary>What a rule can test on records of the type beyond keywords and names: the number fields they carry, and whether they take biped slots.</summary>
+    public (IReadOnlyList<RecordField> Fields, bool Slots) TestsOn(string recordType)
+    {
+        // which fields and slots a record has is fixed by its type
+        if (Records.FindKind(recordType) is not { } kind || Contexts(kind, [.. Catalog(kind).Records.Take(1)]) is not [var first])
+        {
+            return ([], false);
+        }
+        return ([.. Enum.GetValues<RecordField>().Where(f => first.Field(f) is not null)], first.BipedSlots is not null);
+    }
+
     /// <summary>How many Edits the file's rules make on the modlist as the project's own rules.</summary>
     public int EditsOf(Import.RuleFile file)
     {

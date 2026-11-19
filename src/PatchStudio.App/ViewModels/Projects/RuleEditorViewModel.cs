@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
+using Mutagen.Bethesda;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -11,9 +13,10 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <summary>Writes one of the project's own rules over a record type: keywords and a name to find records by, keywords and Traits to give them.</summary>
+/// <summary>Writes one of the project's own rules over a record type: what to find records by, and keywords and Traits to give them.</summary>
 internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
 {
+    private readonly ProjectSession _session;
     private readonly IDisposable _counting;
 
     /// <param name="session">The project.</param>
@@ -21,21 +24,50 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
     /// <param name="editing">The rule it replaces; null for a new one.</param>
     public RuleEditorViewModel(ProjectSession session, string recordType, Rule? editing)
     {
-        (RecordType, Editing) = (recordType, editing);
+        (_session, RecordType, Editing) = (session, recordType, editing);
         Title = Formats.Format(editing is null ? Formats.RuleEditorNew : Formats.RuleEditorEdit, recordType);
-        Keywords = string.Join(", ", session.KeywordsUsedOn(recordType));
-        if (editing is not null && RuleForm.Of(editing, session.Modlist) is { } form)
+        var form = editing is null ? null : RuleForm.Of(editing, session.Modlist);
+        var used = Labelled(session.KeywordsUsedOn(recordType));
+        All = new(Strings.RuleEditorAll, used, form?.All ?? []);
+        Any = new(Strings.RuleEditorAny, used, form?.Any ?? []);
+        None = new(Strings.RuleEditorNone, used, form?.None ?? []);
+        NameContains = form?.NameContains ?? "";
+        var (fields, slots) = session.TestsOn(recordType);
+        if (slots)
         {
-            (All, Any, None, NameContains, Add, Remove, Traits) =
-                (Join(form.All), Join(form.Any), Join(form.None), form.NameContains, Join(form.Add), Join(form.Remove), Join(form.Traits));
+            var game = session.Modlist.Release.ToCategory();
+            Slots = new(Strings.RuleEditorSlots, Core.Records.BipedSlots.All.Select(s => (s, $"{s.ToString(CultureInfo.CurrentCulture)} {SlotNames.Of(game, s)}")), form?.Slots ?? []);
         }
-        var built = this.WhenAnyValue(e => e.All, e => e.Any, e => e.None, e => e.NameContains, e => e.Add, e => e.Remove, e => e.Traits)
-            .Select(_ => Form().Build(session.Modlist));
+        Plugins = new(Strings.RuleEditorPlugins, Labelled(session.Modlist.LoadOrder.Select(p => p.FileName.String)), form?.Plugins ?? []);
+        Ranges = [.. fields.Select(f => new RuleRangeViewModel(f, form?.Ranges.FirstOrDefault(r => r.Field == f)))];
+        Add = new(Strings.RuleEditorAdd, Labelled(session.Modlist.Keywords.Select(session.Modlist.KeywordEditorId).OfType<string>().Order(StringComparer.OrdinalIgnoreCase)), form?.Add ?? []);
+        Remove = new(Strings.RuleEditorRemove, used, form?.Remove ?? []);
+        Traits = new(
+            Strings.RuleEditorTraits,
+            session.Patchers.Traits.Select(t => (t.QualifiedName, Label: Formats.Format(Formats.RuleEditorTraitChoice, t.Trait.Info.DisplayName, t.Group)))
+                .OrderBy(t => t.Label, StringComparer.CurrentCultureIgnoreCase),
+            form?.Traits ?? []);
+        var built = Observable.Merge(
+            [
+                // Chosen is the only property picks raise
+                .. new[] { All, Any, None, Plugins, Add, Remove, Traits }.Select(p => p.Changed.Select(_ => Unit.Default)),
+                Slots?.Changed.Select(_ => Unit.Default) ?? Observable.Empty<Unit>(),
+                this.WhenAnyValue(e => e.NameContains).Select(_ => Unit.Default),
+                .. Ranges.Select(r => r.WhenAnyValue(e => e.Min, e => e.Max).Select(_ => Unit.Default)),
+            ])
+            .Select(_ => Build());
         _counting = Observable.Switch(built.Throttle(TimeSpan.FromMilliseconds(250))
-                .Select(b => Observable.FromAsync(() => Task.Run(() => b.TryGet(out var rule, out var problem) ? Formats.Format(Formats.RuleEditorMatches, session.Matching(rule)) : ProblemText.Of(problem)))))
+                .Select(b => Observable.FromAsync(() => Task.Run(() => b.Rule is { } rule ? Formats.Format(Formats.RuleEditorMatches, session.Matching(rule)) : b.Problem))))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(said => Said = said);
-        Save = ReactiveCommand.Create<Rule?>(() => Built = Form().Build(session.Modlist).Unwrap(), built.Select(b => b.Problem is null));
+        Save = ReactiveCommand.Create(() => Built = Build().Rule, built.Select(b => b.Rule is not null));
+        AddNewKeyword = ReactiveCommand.Create(
+            () =>
+            {
+                Add.Pick(NewKeyword.Trim());
+                NewKeyword = "";
+            },
+            this.WhenAnyValue(e => e.NewKeyword).Select(k => k.Trim().Length > 0));
     }
 
     public string RecordType { get; }
@@ -45,50 +77,47 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
 
     public string Title { get; }
 
-    /// <summary>The keywords the load order uses on the type, to pick from.</summary>
-    public string Keywords { get; }
+    /// <summary>Keywords a record must carry every one of, by editor ID.</summary>
+    public RulePicks<string> All { get; }
 
-    public string All
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    } = "";
+    /// <summary>Keywords it must carry one of.</summary>
+    public RulePicks<string> Any { get; }
 
-    public string Any
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    } = "";
-
-    public string None
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    } = "";
+    /// <summary>Keywords it must carry none of.</summary>
+    public RulePicks<string> None { get; }
 
     public string NameContains
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
-    } = "";
+    }
 
-    public string Add
+    /// <summary>Biped slots it must take one of; null for a type without slots.</summary>
+    public RulePicks<int>? Slots { get; }
+
+    /// <summary>Plugins, by file name, one of which must define it.</summary>
+    public RulePicks<string> Plugins { get; }
+
+    /// <summary>Bounds on each number field the type carries.</summary>
+    public IReadOnlyList<RuleRangeViewModel> Ranges { get; }
+
+    /// <summary>Keywords given, by editor ID.</summary>
+    public RulePicks<string> Add { get; }
+
+    /// <summary>Keywords taken off.</summary>
+    public RulePicks<string> Remove { get; }
+
+    /// <summary>Traits applied, by qualified name.</summary>
+    public RulePicks<string> Traits { get; }
+
+    /// <summary>The editor ID of a keyword to give that no plugin defines.</summary>
+    public string NewKeyword
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
 
-    public string Remove
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    } = "";
-
-    public string Traits
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    } = "";
+    public ReactiveCommand<Unit, Unit> AddNewKeyword { get; }
 
     /// <summary>How many records the rule matches, or why there is no rule yet.</summary>
     public string? Said
@@ -107,9 +136,18 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
 
     public void Dispose() => _counting.Dispose();
 
-    private RuleForm Form() => new(RecordType, Split(All), Split(Any), Split(None), NameContains.Trim(), Split(Add), Split(Remove), Split(Traits));
+    private (Rule? Rule, string? Problem) Build()
+    {
+        var ranges = Ranges.Select(r => r.Read()).ToList();
+        if (ranges.Select(r => r.Problem).OfType<string>().FirstOrDefault() is { } problem)
+        {
+            return (null, problem);
+        }
+        var built = new RuleForm(
+            RecordType, All.Chosen, Any.Chosen, None.Chosen, NameContains.Trim(), Slots?.Chosen ?? [], Plugins.Chosen, [.. ranges.Select(r => r.Range).OfType<InRange>()],
+            Add.Chosen, Remove.Chosen, Traits.Chosen).Build(_session.Modlist);
+        return built.TryGet(out var rule, out var error) ? (rule, null) : (null, ProblemText.Of(error));
+    }
 
-    private static List<string> Split(string text) => [.. text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
-
-    private static string Join(IEnumerable<string> items) => string.Join(", ", items);
+    private static List<(string, string)> Labelled(IEnumerable<string> items) => [.. items.Select(i => (i, i))];
 }

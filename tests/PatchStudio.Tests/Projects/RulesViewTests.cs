@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -137,7 +138,8 @@ public sealed class RulesViewTests
 
         fill = editor =>
         {
-            (editor.All, editor.Add) = ("ArmorLight", "VendorItemArmor");
+            Pick(editor.All, "ArmorLight");
+            Pick(editor.Add, "VendorItemArmor");
             return Task.CompletedTask;
         };
         await rules.NewRule.Execute().ToTask().ConfigureAwait(true);
@@ -149,8 +151,9 @@ public sealed class RulesViewTests
         rules.Selected = rules.Rows.Single(r => r.Own == written);
         fill = editor =>
         {
-            editor.All.ShouldBe("ArmorLight");
-            editor.Add = "VendorItemArmor, ArmorCuirass";
+            editor.All.Chosen.ShouldBe(["ArmorLight"]);
+            editor.Add.Chosen.ShouldBe(["VendorItemArmor"]);
+            Pick(editor.Add, "ArmorCuirass");
             return Task.CompletedTask;
         };
         await rules.EditRule.Execute().ToTask().ConfigureAwait(true);
@@ -164,4 +167,77 @@ public sealed class RulesViewTests
         project.Session.Replay.Edits.ShouldBeEmpty();
         project.Project.Actions[^1].ShouldBe(new Core.Projects.RemoveRule(edited));
     });
+
+    [Fact]
+    public Task ARuleCanTestSlotsPluginsAndNumbersAndGiveAKeywordNoPluginDefines() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var plate = armory.Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.Weight, plate.BodyTemplate) = ("Plate Cuirass", 30, new Mutagen.Bethesda.Skyrim.BodyTemplate { FirstPersonFlags = Mutagen.Bethesda.Skyrim.BipedObjectFlag.Body });
+        var helmet = armory.Armors.AddNew("IronHelmet");
+        (helmet.Name, helmet.Weight, helmet.BodyTemplate) = ("Iron Helmet", 5, new Mutagen.Bethesda.Skyrim.BodyTemplate { FirstPersonFlags = Mutagen.Bethesda.Skyrim.BipedObjectFlag.Head });
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, [.. project.Records!.Rows]);
+        var document = project.Document!;
+        document.ShowsRules = true;
+        var rules = document.Rules;
+        await Ui.Until(() => rules.Kind is not null, "the tab's record type").ConfigureAwait(true);
+        Func<RuleEditorViewModel, Task> fill = _ => Task.CompletedTask;
+        using var asking = rules.AskRule.RegisterHandler(async context =>
+        {
+            await fill(context.Input).ConfigureAwait(true);
+            context.SetOutput(await context.Input.Save.Execute().ToTask().ConfigureAwait(true) is not null);
+        });
+        var written = new Contract.Rules.Rule(
+            new Contract.Rules.AllOf(
+            [
+                new Contract.Rules.RecordTypeIs("Armor"),
+                new Contract.Rules.AnyOf([new Contract.Rules.HasBipedSlot(32)]),
+                new Contract.Rules.AnyOf([new Contract.Rules.DefinedIn("Armory.esp", Contract.Rules.TextCase.AsciiInsensitive)]),
+                new Contract.Rules.InRange(RecordField.Weight, 10, null),
+            ]),
+            [new AddKeyword(new RuntimeKeyword("PS_Heavy"))]);
+
+        fill = async editor =>
+        {
+            var slots = editor.Slots.ShouldNotBeNull();
+            slots.Chips.Choices.Select(c => c.Label).ShouldContain($"32 {SlotNames.Of(GameCategory.Skyrim, 32)}");
+            editor.Ranges.Select(r => r.Field).ShouldContain(RecordField.Weight);
+            editor.Ranges.Select(r => r.Field).ShouldNotContain(RecordField.Damage);
+            Pick(slots, $"32 {SlotNames.Of(GameCategory.Skyrim, 32)}");
+            Pick(editor.Plugins, "Armory.esp");
+            var weight = editor.Ranges.Single(r => r.Field == RecordField.Weight);
+            weight.Min = "heavy";
+            await Ui.Until(() => editor.Said == Formats.Format(Formats.EditInvalidNumber, Strings.EditWeight), "the bound refused").ConfigureAwait(true);
+            (await editor.Save.CanExecute.FirstAsync()).ShouldBeFalse();
+            weight.Min = "10";
+            editor.NewKeyword = "PS_Heavy";
+            await editor.AddNewKeyword.Execute().ToTask().ConfigureAwait(true);
+            editor.NewKeyword.ShouldBeEmpty();
+            await Ui.Until(() => editor.Said == Formats.Format(Formats.RuleEditorMatches, 1), "the plate alone to match").ConfigureAwait(true);
+        };
+        await rules.NewRule.Execute().ToTask().ConfigureAwait(true);
+
+        project.Project.Actions.ShouldBe([new Core.Projects.AddRule(written)]);
+        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(plate.FormKey, new AddKeyword(new RuntimeKeyword("PS_Heavy")))]);
+        await Ui.Until(() => rules.Rows.Any(r => r.Own == written), "the new rule's row").ConfigureAwait(true);
+        rules.Selected = rules.Rows.Single(r => r.Own == written);
+        fill = editor =>
+        {
+            editor.Slots.ShouldNotBeNull().Chosen.ShouldBe([32]);
+            editor.Plugins.Chosen.ShouldBe(["Armory.esp"]);
+            editor.Add.Chosen.ShouldBe(["PS_Heavy"]);
+            editor.Ranges.Single(r => r.Field == RecordField.Weight).Min.ShouldBe(10.ToString(System.Globalization.CultureInfo.CurrentCulture));
+            return Task.CompletedTask;
+        };
+        await rules.EditRule.Execute().ToTask().ConfigureAwait(true);
+        project.Project.Actions[^1].ShouldBe(new Core.Projects.ReplaceRule(written, [written]));
+    });
+
+    // as the window does: picked from the search over what is left
+    private static void Pick<T>(RulePicks<T> picks, string label)
+        where T : notnull =>
+        picks.Chips.Adding = picks.Chips.Choices.Single(c => c.Label == label);
 }

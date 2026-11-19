@@ -82,6 +82,14 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="Margin" Value="0,0,8,0" />
   </Style>
 
+  <!-- beside what needs a closer look: a change left out on some records, or a Trait for a mod that is not installed -->
+  <Style Selector="TextBlock.caution">
+    <Setter Property="Text" Value="⚠" />
+    <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="4,0,0,0" />
+  </Style>
+
   <!-- a text box drawn as plain text until edited -->
   <Style Selector="TextBlock.warning">
     <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />

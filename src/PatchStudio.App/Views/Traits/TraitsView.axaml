@@ -45,43 +45,10 @@ SPDX-License-Identifier: GPL-3.0-only
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <!-- beside what needs a closer look: a change left out on some records, or a Trait for a mod that is not installed -->
-    <Style Selector="TextBlock.caution">
-      <Setter Property="Text" Value="⚠" />
-      <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="Margin" Value="4,0,0,0" />
-    </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="vm:RecordChips">
-      <DockPanel IsVisible="{Binding Applies}">
-        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
-        <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <DockPanel>
-          <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4"
-                            MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
-                            TextSearch.TextBinding="{Binding Label, DataType=vm:ChipOption}" AutomationProperties.Name="{Binding Name}">
-            <c:SearchComboBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:ChipOption">
-                <TextBlock Text="{Binding Label}" />
-              </DataTemplate>
-            </c:SearchComboBox.ItemTemplate>
-          </c:SearchComboBox>
-          <ItemsControl ItemsSource="{Binding Chips}" Margin="0,3,0,0">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:RecordChip">
-                <c:Chip Content="{Binding Label}" IsPartial="{Binding IsPartial}"
-                        RemoveCommand="{Binding $parent[ItemsControl].((vm:RecordChips)DataContext).ChangeCommand}" RemoveParameter="{Binding Remove}" RemoveName="{Binding RemoveName}"
-                        GiveCommand="{Binding $parent[ItemsControl].((vm:RecordChips)DataContext).ChangeCommand}" GiveParameter="{Binding Fill}" GiveName="{Binding GiveName}" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </DockPanel>
-      </DockPanel>
+      <c:ChipSection />
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitFoldViewModel">
       <Expander Header="{Binding Name}" HorizontalAlignment="Stretch">

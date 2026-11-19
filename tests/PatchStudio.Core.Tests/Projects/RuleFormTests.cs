@@ -23,7 +23,9 @@ public sealed class RuleFormTests
             _mod.Keywords.AddNew(id);
         }
         var modlist = new TestModlist(GameRelease.SkyrimSE, _mod);
-        var form = new RuleForm("Armor", ["ArmorCuirass"], ["ArmorLight", "ArmorHeavy"], ["Old"], "iron", ["VendorItemArmor", "PS_New"], ["Old"], ["vanilla:ArmorHeavy"]);
+        var form = new RuleForm(
+            "Armor", ["ArmorCuirass"], ["ArmorLight", "ArmorHeavy"], ["Old"], "iron", [32, 33], ["Armory.esp", "Plates.esp"],
+            [new InRange(RecordField.ArmorRating, 10, null), new InRange(RecordField.Weight, null, 5)], ["VendorItemArmor", "PS_New"], ["Old"], ["vanilla:ArmorHeavy"]);
 
         var rule = form.Build(modlist).Unwrap();
 
@@ -36,8 +38,8 @@ public sealed class RuleFormTests
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, _mod);
 
-        new RuleForm("Armor", ["Nowhere"], [], [], "", ["PS_New"], [], []).Build(modlist).Problem.ShouldBe(new UnknownKeywords(["Nowhere"]));
-        new RuleForm("Armor", [], [], [], "", [], [], []).Build(modlist).Problem.ShouldBe(new RuleChangesNothing());
+        new RuleForm("Armor", ["Nowhere"], [], [], "", [], [], [], ["PS_New"], [], []).Build(modlist).Problem.ShouldBe(new UnknownKeywords(["Nowhere"]));
+        new RuleForm("Armor", [], [], [], "", [], [], [], [], [], []).Build(modlist).Problem.ShouldBe(new RuleChangesNothing());
     }
 
     [Fact]
@@ -57,6 +59,8 @@ public sealed class RuleFormTests
         public int GetHashCode(RuleForm obj) => Text(obj).GetHashCode(StringComparison.Ordinal);
 
         private static string Text(RuleForm f) =>
-            string.Join('/', f.RecordType, string.Join(',', f.All), string.Join(',', f.Any), string.Join(',', f.None), f.NameContains, string.Join(',', f.Add), string.Join(',', f.Remove), string.Join(',', f.Traits));
+            string.Join(
+                '/', f.RecordType, string.Join(',', f.All), string.Join(',', f.Any), string.Join(',', f.None), f.NameContains, string.Join(',', f.Slots), string.Join(',', f.Plugins),
+                string.Join(',', f.Ranges), string.Join(',', f.Add), string.Join(',', f.Remove), string.Join(',', f.Traits));
     }
 }

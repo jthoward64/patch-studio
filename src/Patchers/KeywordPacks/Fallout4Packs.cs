@@ -7,5 +7,8 @@ namespace PatchStudio.Patchers.KeywordPacks;
 
 internal static class Fallout4Packs
 {
-    public static readonly IReadOnlyList<KeywordFamily> All = [];
+    public static readonly IReadOnlyList<KeywordFamily> All =
+    [
+        new("Immersive Animation Framework", "IAF_", ItemTypes.Ingestible, Plugins: Plugins.Of("ImmersiveAnimationFramework.esp"), Group: "IAF", Suffix: "Keyword"),
+    ];
 }

@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -73,5 +77,28 @@ public sealed class KeywordVocabularyTests
         state.Trait.QualifiedName.ShouldBe("packs:EASkey_Ale");
         state.PresentOn.ShouldBe([ale.FormKey]);
         state.GivenBy.ShouldNotBeNull().Select(o => o.Rule.Line).ShouldBe([1, 2, 3], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ARobCoLineAddingAnImmersiveAnimationFrameworkKeywordShowsAsItsTraitAndIsTakenInAsIt()
+    {
+        using var tree = new TempTree();
+        tree.Dir("game/Data");
+        new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4).WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        var iaf = new Fallout4Mod(ModKey.FromFileName("ImmersiveAnimationFramework.esp"), Fallout4Release.Fallout4);
+        var nuka = iaf.Keywords.AddNew("IAF_Nuka_Keyword");
+        iaf.WriteToBinary(tree.Path("game/Data/ImmersiveAnimationFramework.esp"), new BinaryWriteParameters { LowerRangeDisallowedHandler = new NoCheckIfLowerRangeDisallowed() });
+        var drinks = new Fallout4Mod(ModKey.FromFileName("Drinks.esp"), Fallout4Release.Fallout4);
+        var cola = drinks.Ingestibles.AddNew("NukaColaWild");
+        drinks.WriteToBinary(tree.Path("game/Data/Drinks.esp"));
+        tree.File("game/Data/F4SE/Plugins/RobCo_Patcher.ini", "[Patcher]\niEnableIngestiblePatching=1\n");
+        tree.File("game/Data/F4SE/Plugins/RobCo_Patcher/ingestible/IAF/Drinks.esp.ini", $"filterByAlchs=Drinks.esp|{cola.FormKey.ID:X}:keywordsToAdd=ImmersiveAnimationFramework.esp|{nuka.FormKey.ID:X}\n");
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*ImmersiveAnimationFramework.esp\n*Drinks.esp\n")));
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+
+        var replay = session.Do(session.ImportActions([.. session.RuleFiles()]));
+
+        replay.Traits[cola.FormKey].Keys.ShouldBe(["packs:IAF_Nuka_Keyword"]);
+        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(cola.FormKey, new AddKeyword(new KeywordForm(nuka.FormKey)))]);
     }
 }

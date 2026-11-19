@@ -251,6 +251,27 @@ public sealed class KeywordPacksPatcherTests
     }
 
     [Fact]
+    public void OffersImmersiveAnimationFrameworksAnimationsOnFallout4IngestiblesNamedWithoutTheKeywordSuffix()
+    {
+        var iaf = new Fallout4.Fallout4Mod(ModKey.FromFileName("ImmersiveAnimationFramework.esp"), Fallout4.Fallout4Release.Fallout4);
+        iaf.Keywords.AddNew("IAF_Nuka_Keyword");
+        iaf.Keywords.AddNew("IAF_FakeChemKeyword");
+        var cola = iaf.Ingestibles.AddNew("NukaCola");
+        var other = new Fallout4.Fallout4Mod(ModKey.FromFileName("Other.esp"), Fallout4.Fallout4Release.Fallout4);
+        other.Keywords.AddNew("IAF_Lookalike_Keyword");
+        var modlist = new TestModlist(GameRelease.Fallout4, iaf, other);
+
+        var traits = BuiltPatchers.Open("packs", modlist).Traits.Where(t => t.Info.Group == "IAF").ToList();
+
+        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category)).ShouldBe(
+        [
+            ("IAF_FakeChemKeyword", "Fake Chem", "Immersive Animation Framework"),
+            ("IAF_Nuka_Keyword", "Nuka", "Immersive Animation Framework"),
+        ]);
+        traits.ShouldAllBe(t => t.AppliesTo(modlist.Context(cola)));
+    }
+
+    [Fact]
     public void LeavesDeviousDevicesOut()
     {
         var devices = new Fallout4.Fallout4Mod(ModKey.FromFileName("Devious Devices.esm"), Fallout4.Fallout4Release.Fallout4);

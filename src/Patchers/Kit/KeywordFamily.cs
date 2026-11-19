@@ -29,6 +29,7 @@ namespace PatchStudio.Patchers.Kit;
 /// Keywords a framework reads only alongside a keyword of the family, by editor ID; its Trait adds them with it, and one of an exclusive group
 /// removes what the others need and it does not.
 /// </param>
+/// <param name="Suffix">Editor IDs may end with it; it is left out of display names.</param>
 public sealed partial record KeywordFamily(
     string Category,
     string Prefix,
@@ -45,8 +46,13 @@ public sealed partial record KeywordFamily(
     string? GroupName = null,
     IReadOnlySet<string>? Created = null,
     string? CreatedBy = null,
-    IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs = null)
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs = null,
+    string? Suffix = null)
 {
+    /// <summary>A keyword's display name from its editor ID, less the prefix and suffix.</summary>
+    public string NameOf(string editorId) =>
+        DisplayNames.FromEditorId(Stem(editorId) is var stem && Suffix is { } suffix && stem.EndsWith(suffix, StringComparison.Ordinal) ? stem[..^suffix.Length] : stem, Prefix);
+
     /// <summary>The word after <see cref="SplitAfter"/> that names a keyword's part of the family, as <see cref="Words"/> names it; null when there is none.</summary>
     public string? WordOf(string editorId) =>
         SplitAfter is { } split && Stem(editorId) is var stem && stem.StartsWith(split, StringComparison.Ordinal) && FirstWord().Match(stem[split.Length..]) is { Success: true } word

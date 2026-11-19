@@ -47,10 +47,11 @@ internal static class CoverageRules
     // is not
     private static readonly CoverageTerm[] ArmorShape = [Covered(Regions.Chest, Chest, 0.3, Worn), OffSkin(Regions.Chest, Chest, 1, double.PositiveInfinity), Solid(Regions.Chest, Chest, 0.25)];
 
-    // short of the armor shape in any one way, or sleeved, as a coat or jacket is and an armor chest piece, its arms worn
-    // apart, is not
-    private static readonly CoverageTerm[][] NotArmor =
-        [.. ArmorShape.Select(t => new[] { Short(t) }), [Covered(Regions.LeftUpperArm, LeftUpperArm, 0.3), Covered(Regions.RightUpperArm, RightUpperArm, 0.3)]];
+    // sleeved, as a coat or jacket is and an armor chest piece, its arms worn apart, is not
+    private static readonly CoverageTerm[] Sleeved = [Covered(Regions.LeftUpperArm, LeftUpperArm, 0.3), Covered(Regions.RightUpperArm, RightUpperArm, 0.3)];
+
+    // short of the armor shape in any one way, or sleeved
+    private static readonly CoverageTerm[][] NotArmor = [.. ArmorShape.Select(t => new[] { Short(t) }), Sleeved];
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
@@ -140,7 +141,7 @@ internal static class CoverageRules
     private static CoverageTerm Short(CoverageTerm term) => term with { AtLeast = 0, AtMost = Math.BitDecrement(term.AtLeast), HoldsUnknown = true };
 
     private static IEnumerable<CoverageRule> ArmorTop(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms) =>
-        [.. Both(keyword, terms, ArmorRecord), .. Both(keyword, sex => [.. terms(sex), .. ArmorShape])];
+        [.. Both(keyword, terms, ArmorRecord), .. Sleeved.SelectMany(sleeve => Both(keyword, sex => [.. terms(sex), .. ArmorShape, Short(sleeve)]))];
 
     private static IEnumerable<CoverageRule> ArmorBottom(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms) => EitherLeg(keyword, terms, ArmorRecord);
 

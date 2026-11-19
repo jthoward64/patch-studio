@@ -69,15 +69,18 @@ public sealed class SakrCoverageRulesTests
         Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } }).ShouldNotContain("sakr:sakr_kwd_topTagTankTop");
 
     [Fact]
-    public void ASleevedCoatStandingSolidOffTheChestIsStillATop()
+    public void ASleevedCoatStandingSolidOffTheChestIsATopNotArmor()
     {
-        var coat = new FakeCoverage { [Breasts] = 1, [Chest] = 1, [Belly] = 1, [LeftUpperArm] = 1, [RightUpperArm] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } };
+        var coat = new FakeCoverage { [Breasts] = 1, [Chest] = 1, [ChestBack] = 1, [Belly] = 1, [BellyFrontWhole] = 1, [LeftUpperArm] = 1, [RightUpperArm] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } };
         foreach (var neckline in Garments.Cleavage.Checks)
         {
             coat[neckline] = 1;
         }
 
-        Suggested(coat).ShouldContain("sakr:sakr_kwd_topFull");
+        var suggested = Suggested(coat);
+
+        suggested.ShouldContain("sakr:sakr_kwd_topFull");
+        suggested.ShouldNotContain("sakr:sakr_kwd_armorTopFull");
     }
 
     [Theory]

@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.Kit;
 public sealed class FolderRuleLayer : RuleRunLayer
 {
     private readonly IModlistContext _modlist;
-    private readonly Dictionary<string, CompiledRule[]> _byType;
+    private readonly Dictionary<string, FormRuleIndex> _byType;
 
     /// <param name="framework">The framework.</param>
     /// <param name="stage">When it patches records in game.</param>
@@ -34,7 +34,8 @@ public sealed class FolderRuleLayer : RuleRunLayer
         // each type's rules in folder order, as the folders apply one after another; one that can never match changes nothing
         _byType = byFolder.SelectMany(f => f.RecordTypes.Distinct().Select(t => (Type: t, f.Rules)))
             .GroupBy(f => f.Type, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.SelectMany(f => f.Rules).Where(r => r.Filter.CanMatch).Select(r => CompiledRule.Of(r, modlist)).ToArray(), StringComparer.Ordinal);
+            .ToDictionary(
+                g => g.Key, g => new FormRuleIndex([.. g.SelectMany(f => f.Rules).Where(r => r.Filter.CanMatch).Select(r => CompiledRule.Of(r, modlist))]), StringComparer.Ordinal);
         var slots = Rules.SelectMany(r => r.Changes).Any(c => c is AddBipedSlot or RemoveBipedSlot);
         Info = framework.Layer(new HashSet<Type>([.. RuleLayerChanges.Of(slots), .. changes]), stage, description);
     }
@@ -55,7 +56,7 @@ public sealed class FolderRuleLayer : RuleRunLayer
             return null;
         }
         var run = new RuleRun(record, _modlist);
-        foreach (var rule in rules)
+        foreach (var rule in rules.For(record.FormKey))
         {
             run.Apply(rule);
         }

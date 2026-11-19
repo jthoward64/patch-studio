@@ -18,4 +18,7 @@
   <data name="WriterDescription" xml:space="preserve">
     <value>Файлы INI, которые RobCo Patcher применяет во время выполнения, по папке на каждый тип записи.</value>
   </data>
+  <data name="UnreadableNumber" xml:space="preserve">
+    <value>число, которое RobCo Patcher не может прочитать, из-за чего он останавливается здесь: ни одна последующая строка или папка не применяется</value>
+  </data>
 </root>

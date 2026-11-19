@@ -18,4 +18,7 @@
   <data name="WriterDescription" xml:space="preserve">
     <value>RobCo Patcher 在執行階段套用的 INI 檔案，每種記錄類型一個資料夾。</value>
   </data>
+  <data name="UnreadableNumber" xml:space="preserve">
+    <value>RobCo Patcher 無法讀取的數字，會使其在此停止：之後的行與資料夾皆不再套用</value>
+  </data>
 </root>

@@ -18,4 +18,7 @@
   <data name="WriterDescription" xml:space="preserve">
     <value>Archivos INI que RobCo Patcher aplica en tiempo de ejecución, una carpeta por tipo de registro.</value>
   </data>
+  <data name="UnreadableNumber" xml:space="preserve">
+    <value>un número que RobCo Patcher no puede leer, lo que lo detiene aquí: no se aplica ninguna línea ni carpeta posterior</value>
+  </data>
 </root>

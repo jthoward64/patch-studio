@@ -18,4 +18,7 @@
   <data name="WriterDescription" xml:space="preserve">
     <value>INI files RobCo Patcher applies at runtime, one folder per record type.</value>
   </data>
+  <data name="UnreadableNumber" xml:space="preserve">
+    <value>a number RobCo Patcher cannot read, which stops it here: no later line or folder applies</value>
+  </data>
 </root>

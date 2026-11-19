@@ -18,4 +18,7 @@
   <data name="WriterDescription" xml:space="preserve">
     <value>RobCo Patcherが実行時に適用するINIファイル。レコードタイプごとに1フォルダー。</value>
   </data>
+  <data name="UnreadableNumber" xml:space="preserve">
+    <value>RobCo Patcherが読み取れない数値。RobCo Patcherはここで停止するため、以降の行やフォルダーは適用されません</value>
+  </data>
 </root>

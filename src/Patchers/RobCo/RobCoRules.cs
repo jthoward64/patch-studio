@@ -75,7 +75,7 @@ internal sealed class RobCoRules
             var text = new RobCoText(line);
             if (folder.Aborts(text))
             {
-                _problems.Add("a number RobCo Patcher cannot read, which stops it here: no later line or folder applies", source.ToString());
+                _problems.Add(Strings.UnreadableNumber, source.ToString());
                 return false;
             }
             foreach (var rule in folder.Read(new RobCoLineReader(text, modlist)))

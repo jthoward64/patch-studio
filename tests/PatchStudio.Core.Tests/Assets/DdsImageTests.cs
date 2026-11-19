@@ -41,7 +41,7 @@ public sealed class DdsImageTests
 
     [Fact]
     public void RejectsAFileThatIsNotATexture() =>
-        Should.Throw<InvalidDataException>(() => DdsImage.Size(new MemoryStream("not a texture at all"u8.ToArray())));
+        Should.Throw<ProblemException>(() => DdsImage.Size(new MemoryStream("not a texture at all"u8.ToArray()))).Problem.ShouldBe(new UnreadableFile(null, FileKind.Dds, FileFault.WrongFormat));
 
     // a 32-bit BGRA DDS with square mip levels, each filled with one colour
     private static byte[] Uncompressed((int Size, byte Blue)[] levels)

@@ -42,7 +42,7 @@ public sealed class ModlistsViewModelTests
         dialog.Apply().ShouldBeNull();
 
         dialog.IsDirty.ShouldBeFalse();
-        var saved = ModlistStore.Load(store).Modlists.ShouldHaveSingleItem();
+        var saved = ModlistStore.Load(store).Unwrap().Modlists.ShouldHaveSingleItem();
         saved.Name.ShouldBe("Test list");
         saved.Source.ShouldBe(new Mo2Profile(ini, "P"));
         saved.ExcludedMods.ShouldBe(["Wardrobe"]);

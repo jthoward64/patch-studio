@@ -29,7 +29,7 @@ internal sealed record Mo2Instance(
             return WindowsPaths.ToHost(configured.Replace("%BASE_DIR%", baseDir, StringComparison.Ordinal), prefix);
         }
 
-        string Required(string key) => ini.Get("General/" + key) ?? throw new InvalidDataException($"{iniPath} has no {key}");
+        string Required(string key) => ini.Get("General/" + key) ?? throw new ProblemException(new IniKeyMissing(iniPath, key));
 
         var gamePath = Required("gamePath");
         return new Mo2Instance(

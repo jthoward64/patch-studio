@@ -17,9 +17,8 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
 
     public int CurrentVersion => migrations.Count + 1;
 
-    /// <returns>The root at the current version, or as written when a newer version wrote it.</returns>
-    /// <exception cref="InvalidDataException">The file is not this format or fails its schema.</exception>
-    public LoadedXml Load(string path)
+    /// <returns>The root at the current version, or as written when a newer version wrote it; a problem when the file is not this format or fails its schema.</returns>
+    public Result<LoadedXml> Load(string path)
     {
         XElement element;
         try
@@ -28,38 +27,42 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
         }
         catch (XmlException e)
         {
-            throw new InvalidDataException($"{path}: {e.Message}", e);
+            return new NotWellFormed(path, e.Message);
         }
         if (element.Name != root)
         {
-            throw new InvalidDataException($"{path}: expected <{root.LocalName}>, found <{element.Name.LocalName}>");
+            return new WrongRoot(path, root.LocalName, element.Name.LocalName);
         }
-        var version = VersionOf(element) ?? throw new InvalidDataException($"{path}: no valid {VersionAttribute} attribute");
+        if (VersionOf(element) is not { } version)
+        {
+            return new NoVersion(path);
+        }
         if (version > CurrentVersion)
         {
-            return new LoadedXml(element, FromNewerVersion: true);
+            return Result.Ok(new LoadedXml(element, FromNewerVersion: true));
         }
         foreach (var migrate in migrations.Skip(version - 1))
         {
             element = migrate(element);
             element.SetAttributeValue(VersionAttribute, ++version);
         }
+        string? invalid = null;
         new XDocument(element).Validate(schema, (_, e) =>
         {
             if (e.Severity == XmlSeverityType.Error)
             {
-                throw new InvalidDataException($"{path}: {e.Message}", e.Exception);
+                invalid ??= e.Message;
             }
         });
-        return new LoadedXml(element, FromNewerVersion: false);
+        return invalid is null ? Result.Ok(new LoadedXml(element, FromNewerVersion: false)) : new FailsSchema(path, invalid);
     }
 
-    /// <exception cref="InvalidOperationException">The file on disk was written by a newer version.</exception>
+    /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: the file on disk was written by a newer version.</exception>
     public void Save(string path, XElement content)
     {
         if (File.Exists(path) && VersionOnDisk(path) > CurrentVersion)
         {
-            throw new InvalidOperationException($"{path} was written by a newer PatchStudio");
+            throw new ProblemException(new WrittenByNewer(path));
         }
         content.SetAttributeValue(VersionAttribute, CurrentVersion);
         AtomicFile.Write(path, new XDocument(content).Save);

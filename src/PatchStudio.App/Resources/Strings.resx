@@ -1734,4 +1734,79 @@
   <data name="ProblemContractMismatch" xml:space="preserve">
     <value>{0} targets contract {1}, this build provides {2}</value>
   </data>
+  <data name="ProblemNotWellFormed" xml:space="preserve">
+    <value>{0} is not well-formed XML: {1}</value>
+  </data>
+  <data name="ProblemWrongRoot" xml:space="preserve">
+    <value>{0}: expected &lt;{1}&gt;, found &lt;{2}&gt;</value>
+  </data>
+  <data name="ProblemNoVersion" xml:space="preserve">
+    <value>{0}: no valid version attribute</value>
+  </data>
+  <data name="ProblemFailsSchema" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ProblemWrittenByNewer" xml:space="preserve">
+    <value>{0} was written by a newer PatchStudio</value>
+  </data>
+  <data name="ProblemNoModlistInProject" xml:space="preserve">
+    <value>{0}: no modlist</value>
+  </data>
+  <data name="ProblemUnreadableAction" xml:space="preserve">
+    <value>{0}: an action could not be read</value>
+  </data>
+  <data name="ProblemUnreadableModlist" xml:space="preserve">
+    <value>{0}: a modlist could not be read</value>
+  </data>
+  <data name="ProblemNoGamePath" xml:space="preserve">
+    <value>No game path for Amethyst profile {0}</value>
+  </data>
+  <data name="ProblemIniKeyMissing" xml:space="preserve">
+    <value>{0} has no {1}</value>
+  </data>
+  <data name="ProblemDriveNeedsPrefix" xml:space="preserve">
+    <value>Drive {0}: needs a Wine prefix to resolve</value>
+  </data>
+  <data name="ProblemUnsupportedGame" xml:space="preserve">
+    <value>Unsupported game: {0}</value>
+  </data>
+  <data name="ProblemUnreadableFileAt" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ProblemNotBa2" xml:space="preserve">
+    <value>not a BA2 archive</value>
+  </data>
+  <data name="ProblemNotSwf" xml:space="preserve">
+    <value>not a SWF file</value>
+  </data>
+  <data name="ProblemNotDds" xml:space="preserve">
+    <value>not a DDS texture</value>
+  </data>
+  <data name="ProblemNifDoesNotParse" xml:space="preserve">
+    <value>the mesh does not parse</value>
+  </data>
+  <data name="ProblemBa2NoNameTable" xml:space="preserve">
+    <value>the archive has no name table</value>
+  </data>
+  <data name="ProblemSwfLzma" xml:space="preserve">
+    <value>LZMA-compressed SWF files are not read</value>
+  </data>
+  <data name="ProblemSwfTagPastEnd" xml:space="preserve">
+    <value>a tag runs past the end of the SWF</value>
+  </data>
+  <data name="ProblemSwfUnterminatedString" xml:space="preserve">
+    <value>a string in the SWF is not terminated</value>
+  </data>
+  <data name="ProblemSwfEndsInsideTag" xml:space="preserve">
+    <value>the SWF ends inside a tag</value>
+  </data>
+  <data name="ProblemSwfUnknownFillStyle" xml:space="preserve">
+    <value>the SWF has a fill style of unknown type 0x{0:X2}</value>
+  </data>
+  <data name="ProblemSwfUnknownBitmapFormat" xml:space="preserve">
+    <value>the SWF has a lossless bitmap of unknown format {0}</value>
+  </data>
+  <data name="ProblemSwfBitmapTooShort" xml:space="preserve">
+    <value>a bitmap in the SWF is shorter than its size</value>
+  </data>
 </root>

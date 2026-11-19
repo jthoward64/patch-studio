@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using PatchStudio.Core.Documents;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Core.Modlists.Storage;
@@ -30,7 +31,7 @@ public sealed class ModlistStoreTests
         var starred = Guid.NewGuid();
 
         ModlistStore.Save(path, new StoredModlists(modlists, [starred], ReadOnly: false));
-        var stored = ModlistStore.Load(path);
+        var stored = ModlistStore.Load(path).Unwrap();
 
         stored.ReadOnly.ShouldBeFalse();
         stored.Modlists.Select(m => (m.Id, m.Name, m.Source)).ShouldBe(modlists.Select(m => (m.Id, m.Name, m.Source)));
@@ -44,7 +45,7 @@ public sealed class ModlistStoreTests
     {
         using var tree = new TempTree();
 
-        var stored = ModlistStore.Load(tree.Path("modlists.xml"));
+        var stored = ModlistStore.Load(tree.Path("modlists.xml")).Unwrap();
 
         stored.Modlists.ShouldBeEmpty();
         stored.ReadOnly.ShouldBeFalse();
@@ -61,11 +62,11 @@ public sealed class ModlistStoreTests
             </modlists>
             """);
 
-        var stored = ModlistStore.Load(path);
+        var stored = ModlistStore.Load(path).Unwrap();
 
         stored.ReadOnly.ShouldBeTrue();
         stored.Modlists.ShouldHaveSingleItem().Source.ShouldBe(new Mo2Profile("/mo2.ini", "P"));
-        Should.Throw<InvalidOperationException>(() => ModlistStore.Save(path, stored));
+        Should.Throw<ProblemException>(() => ModlistStore.Save(path, stored)).Problem.ShouldBeOfType<WrittenByNewer>();
     }
 
     [Theory]
@@ -78,6 +79,6 @@ public sealed class ModlistStoreTests
         using var tree = new TempTree();
         var path = tree.File("modlists.xml", $"""<modlists xmlns="urn:patchstudio:modlists" version="1">{modlists}</modlists>""");
 
-        Should.Throw<InvalidDataException>(() => ModlistStore.Load(path));
+        ModlistStore.Load(path).Problem.ShouldNotBeNull();
     }
 }

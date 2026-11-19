@@ -15,14 +15,14 @@ internal static class SwfReader
         Span<byte> header = stackalloc byte[8];
         if (swf.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) < header.Length)
         {
-            throw new InvalidDataException("Not a SWF file.");
+            throw new ProblemException(new UnreadableFile(null, FileKind.Swf, FileFault.WrongFormat));
         }
         var bytes = header[..3] switch
         {
             [(byte)'F', (byte)'W', (byte)'S'] => ReadAll(swf),
             [(byte)'C', (byte)'W', (byte)'S'] => Inflate(swf),
-            [(byte)'Z', (byte)'W', (byte)'S'] => throw new NotSupportedException("LZMA-compressed SWF files are not read."),
-            _ => throw new InvalidDataException("Not a SWF file."),
+            [(byte)'Z', (byte)'W', (byte)'S'] => throw new ProblemException(new UnreadableFile(null, FileKind.Swf, FileFault.LzmaCompressed)),
+            _ => throw new ProblemException(new UnreadableFile(null, FileKind.Swf, FileFault.WrongFormat)),
         };
         var length = (int)BinaryPrimitives.ReadUInt32LittleEndian(header[4..]) - 8;
         var bits = new SwfBits(bytes.AsMemory(0, Math.Min(Math.Max(length, 0), bytes.Length)));

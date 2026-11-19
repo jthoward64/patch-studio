@@ -43,7 +43,8 @@ public sealed class Ba2ArchiveTests
     public void RejectsWhatIsNotBa2()
     {
         using var tree = new TempTree();
-        Should.Throw<InvalidDataException>(() => new Ba2Archive(tree.File("x.ba2", "not an archive at all")));
+        var path = tree.File("x.ba2", "not an archive at all");
+        Should.Throw<ProblemException>(() => new Ba2Archive(path)).Problem.ShouldBe(new UnreadableFile(path, FileKind.Ba2, FileFault.WrongFormat));
     }
 
     private static string Read(Ba2Archive archive, string path)

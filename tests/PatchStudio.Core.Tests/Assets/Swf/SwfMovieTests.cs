@@ -3,6 +3,7 @@
 
 using System.IO.Compression;
 using System.Numerics;
+using PatchStudio.Core.Assets;
 using PatchStudio.Core.Assets.Swf;
 using Shouldly;
 using static PatchStudio.Core.Tests.Assets.Swf.TestSwf;
@@ -174,8 +175,8 @@ public sealed class SwfMovieTests
     [Fact]
     public void RefusesWhatIsNotASwf()
     {
-        Should.Throw<InvalidDataException>(() => Read("GIF89a"u8.ToArray()));
-        Should.Throw<NotSupportedException>(() => Read([.. "ZWS"u8, 10, 0, 0, 0, 0]));
+        Should.Throw<ProblemException>(() => Read("GIF89a"u8.ToArray())).Problem.ShouldBe(new UnreadableFile(null, FileKind.Swf, FileFault.WrongFormat));
+        Should.Throw<ProblemException>(() => Read([.. "ZWS"u8, 10, 0, 0, 0, 0])).Problem.ShouldBe(new UnreadableFile(null, FileKind.Swf, FileFault.LzmaCompressed));
     }
 
     private static SwfMovie Read(byte[] swf)

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.ModManagers;
 using PatchStudio.Core.Modlists.ModManagers.Amethyst;
 using Shouldly;
 using static PatchStudio.Tests.Support.TestAmethyst;
@@ -46,7 +47,7 @@ public sealed class AmethystSourceTests
         using var tree = new TempTree();
         var staging = Staging(tree, Skyrim, "{}");
 
-        Should.Throw<InvalidDataException>(() => AmethystSource.FromProfile(staging, "P", tree.Path("config")));
+        Should.Throw<ProblemException>(() => AmethystSource.FromProfile(staging, "P", tree.Path("config"))).Problem.ShouldBe(new NoGamePath("P"));
     }
 
     [Fact]

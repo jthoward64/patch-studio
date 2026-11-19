@@ -19,28 +19,29 @@ public static class ProjectFile
         XmlSchemas.FromResource(typeof(ProjectFile).Assembly, "PatchStudio.Core.Projects.project.xsd"),
         [AddActions]);
 
-    /// <exception cref="InvalidDataException">The file is not a project this version can read.</exception>
-    public static LoadedProject Load(string path)
+    /// <returns>A problem when the file is not a project this version can read.</returns>
+    public static Result<LoadedProject> Load(string path) => Format.Load(path).Then(loaded => Read(path, loaded));
+
+    private static Result<LoadedProject> Read(string path, LoadedXml loaded)
     {
-        var loaded = Format.Load(path);
         var id = (string?)loaded.Root.Element(Name("modlist"))?.Attribute("id");
         if (!Guid.TryParse(id, out var modlistId))
         {
-            throw new InvalidDataException($"{path}: no modlist");
+            return new UnreadablePart(path, DocumentPart.ProjectModlist);
         }
         var actions = loaded.Root.Element(Name("actions"))?.Elements().Select(ActionXml.FromXml).ToList() ?? [];
         if (!loaded.FromNewerVersion && actions.Contains(null))
         {
-            throw new InvalidDataException($"{path}: an action could not be read");
+            return new UnreadablePart(path, DocumentPart.ProjectAction);
         }
         var formats = (loaded.Root.Element(Name("formats"))?.Elements(Name("format")) ?? [])
             .ToDictionary(f => new EditType((string)f.Attribute("kind")!, (string)f.Attribute("recordType")!), f => (string)f.Attribute("writer")!);
         var keywordIds = (loaded.Root.Element(Name("keywordIds"))?.Elements(Name("keyword")) ?? [])
             .ToDictionary(k => (string)k.Attribute("editorId")!, k => uint.Parse((string)k.Attribute("id")!, NumberStyles.HexNumber, CultureInfo.InvariantCulture), StringComparer.OrdinalIgnoreCase);
-        return new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats, KeywordIds = keywordIds }, loaded.FromNewerVersion);
+        return Result.Ok(new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats, KeywordIds = keywordIds }, loaded.FromNewerVersion));
     }
 
-    /// <exception cref="InvalidOperationException">The file on disk was written by a newer version.</exception>
+    /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: the file on disk was written by a newer version.</exception>
     public static void Save(string path, Project project) =>
         Format.Save(path, new XElement(
             Name("project"),

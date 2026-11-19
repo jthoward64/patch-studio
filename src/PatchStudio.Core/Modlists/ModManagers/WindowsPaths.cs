@@ -29,7 +29,7 @@ internal static class WindowsPaths
         {
             return "/" + rest;
         }
-        throw new ArgumentException($"Drive {drive}: needs a Wine prefix to resolve", nameof(path));
+        throw new ProblemException(new DriveNeedsPrefix(drive));
     }
 
     /// <summary>The nearest ancestor of <paramref name="path"/> that is a Wine prefix.</summary>

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.ModManagers;
 using PatchStudio.Core.Modlists.ModManagers.Mo2;
 using Shouldly;
 
@@ -55,7 +56,7 @@ public sealed class Mo2SourceTests
         using var tree = new TempTree();
         var ini = tree.File("MO2/ModOrganizer.ini", "[General]\ngameName=Skyrim Special Edition\n");
 
-        Should.Throw<InvalidDataException>(() => Mo2Source.FromInstance(ini, "Default"));
+        Should.Throw<ProblemException>(() => Mo2Source.FromInstance(ini, "Default")).Problem.ShouldBe(new IniKeyMissing(ini, "gamePath"));
     }
 
     [Fact]

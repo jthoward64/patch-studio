@@ -25,7 +25,7 @@ public sealed class RealModlistSmokeTests
     {
         var store = Environment.GetEnvironmentVariable("PATCHSTUDIO_SMOKE_MODLISTS");
         Assert.SkipWhen(string.IsNullOrEmpty(store), "PATCHSTUDIO_SMOKE_MODLISTS names no stored modlists file");
-        var library = new ModlistLibrary(ModlistStore.Load(store!), ModlistDiscovery.Find());
+        var library = new ModlistLibrary(ModlistStore.Load(store!).Unwrap(), ModlistDiscovery.Find());
         library.Entries.ShouldNotBeEmpty();
 
         foreach (var modlist in library.Entries.Select(e => e.Modlist))

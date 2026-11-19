@@ -25,10 +25,11 @@ public sealed class SettingsFile
     {
         try
         {
-            var loaded = format.Load(path);
-            return new SettingsFile(path, format, loaded.Root, loaded.FromNewerVersion);
+            return format.Load(path).TryGet(out var loaded, out _)
+                ? new SettingsFile(path, format, loaded.Root, loaded.FromNewerVersion)
+                : new SettingsFile(path, format, null, fromNewerVersion: false);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             return new SettingsFile(path, format, null, fromNewerVersion: false);
         }

@@ -265,7 +265,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     private async Task OpenAsync(string path)
     {
-        var (loaded, library) = await Task.Run(() => (ProjectFile.Load(path), _data.Library())).ConfigureAwait(true);
+        var (loaded, library) = await Task.Run(() => (ProjectFile.Load(path).Unwrap(), _data.Library())).ConfigureAwait(true);
         Project = ProjectFor(path, loaded.Project, loaded.ReadOnly, library);
     }
 

@@ -23,5 +23,5 @@ internal sealed record UserData(string Modlists, string Settings, string Gui, Fu
     public LayoutLibrary Layouts => new(Path.GetDirectoryName(Modlists)!);
 
     /// <summary>The stored modlists and those discovery finds.</summary>
-    public ModlistLibrary Library() => new(ModlistStore.Load(Modlists), Discover());
+    public ModlistLibrary Library() => new(ModlistStore.Load(Modlists).Unwrap(), Discover());
 }

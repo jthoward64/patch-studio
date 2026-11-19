@@ -15,7 +15,7 @@ public sealed record DdsImage(int Width, int Height, ReadOnlyMemory<byte> Bgra)
         Span<byte> header = stackalloc byte[20];
         if (dds.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) < header.Length || !header[..4].SequenceEqual("DDS "u8))
         {
-            throw new InvalidDataException("Not a DDS texture.");
+            throw new ProblemException(new UnreadableFile(null, FileKind.Dds, FileFault.WrongFormat));
         }
         return (BitConverter.ToInt32(header[16..]), BitConverter.ToInt32(header[12..]));
     }

@@ -40,7 +40,7 @@ internal sealed partial class DataFiles(IFileSystem fileSystem, IFile real, Game
         }
         return _tree.TryGetFile(dataPath, out var file)
             ? new DataFileStream(_data.OpenRead(file), path)
-            : throw new FileNotFoundException("Not in the data folder", path);
+            : throw new FileNotFoundException(null, path);
     }
 
     public StreamReader OpenText(string path) => _paths.ToData(path) is null ? _real.OpenText(path) : new StreamReader(OpenRead(path));

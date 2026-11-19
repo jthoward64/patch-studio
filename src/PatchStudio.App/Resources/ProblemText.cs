@@ -4,8 +4,11 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core;
+using PatchStudio.Core.Assets;
+using PatchStudio.Core.Documents;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
+using PatchStudio.Core.Modlists.ModManagers;
 using PatchStudio.Core.Modlists.VirtualFiles;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
@@ -36,6 +39,18 @@ internal static class ProblemText
             NoPatcherExported p => Formats.Format(Formats.ProblemNoPatcherExported, p.Patcher),
             SeveralPatchersExported p => Formats.Format(Formats.ProblemSeveralPatchersExported, p.Patcher),
             ContractMismatch p => Formats.Format(Formats.ProblemContractMismatch, p.Patcher, p.Targets, p.Host),
+            NotWellFormed p => Formats.Format(Formats.ProblemNotWellFormed, p.Path, p.Message),
+            WrongRoot p => Formats.Format(Formats.ProblemWrongRoot, p.Path, p.Expected, p.Found),
+            NoVersion p => Formats.Format(Formats.ProblemNoVersion, p.Path),
+            FailsSchema p => Formats.Format(Formats.ProblemFailsSchema, p.Path, p.Message),
+            WrittenByNewer p => Formats.Format(Formats.ProblemWrittenByNewer, p.Path),
+            UnreadablePart p => Part(p),
+            NoGamePath p => Formats.Format(Formats.ProblemNoGamePath, p.Profile),
+            IniKeyMissing p => Formats.Format(Formats.ProblemIniKeyMissing, p.Ini, p.Key),
+            DriveNeedsPrefix p => Formats.Format(Formats.ProblemDriveNeedsPrefix, p.Drive),
+            UnsupportedGame p => Formats.Format(Formats.ProblemUnsupportedGame, p.Name),
+            UnreadableFile { Path: { } path } p => Formats.Format(Formats.ProblemUnreadableFileAt, path, Fault(p)),
+            UnreadableFile p => Fault(p),
             NotWritable p => Formats.Format(Formats.ProblemNotWritable, formName(p.Record)),
             RecordNotFound p => Formats.Format(Formats.ProblemRecordNotFound, formName(p.Record)),
             CannotOverride p => Formats.Format(Formats.ProblemCannotOverride, formName(p.Record), p.RecordType),
@@ -82,6 +97,35 @@ internal static class ProblemText
         RuleSplitReason.WriterCannotWrite => Formats.Format(Formats.ProblemSplitCannotWrite, rule.Writer.DisplayName),
         RuleSplitReason.FindsDifferently => Formats.Format(Formats.ProblemSplitFindsDifferently, rule.FoundInGame, rule.Records, rule.Writer.DisplayName),
         _ => rule.Reason.ToString(),
+    };
+
+    private static string Part(UnreadablePart part) => part.Part switch
+    {
+        DocumentPart.ProjectModlist => Formats.Format(Formats.ProblemNoModlistInProject, part.Path),
+        DocumentPart.ProjectAction => Formats.Format(Formats.ProblemUnreadableAction, part.Path),
+        DocumentPart.Modlist => Formats.Format(Formats.ProblemUnreadableModlist, part.Path),
+        _ => part.ToString(),
+    };
+
+    private static string Fault(UnreadableFile file) => file.Fault switch
+    {
+        FileFault.WrongFormat => file.Kind switch
+        {
+            FileKind.Ba2 => Strings.ProblemNotBa2,
+            FileKind.Swf => Strings.ProblemNotSwf,
+            FileKind.Dds => Strings.ProblemNotDds,
+            _ => Strings.ProblemNifDoesNotParse,
+        },
+        FileFault.DoesNotParse => Strings.ProblemNifDoesNotParse,
+        FileFault.NoNameTable => Strings.ProblemBa2NoNameTable,
+        FileFault.LzmaCompressed => Strings.ProblemSwfLzma,
+        FileFault.TagPastEnd => Strings.ProblemSwfTagPastEnd,
+        FileFault.UnterminatedString => Strings.ProblemSwfUnterminatedString,
+        FileFault.EndsInsideTag => Strings.ProblemSwfEndsInsideTag,
+        FileFault.UnknownFillStyle => Formats.Format(Formats.ProblemSwfUnknownFillStyle, file.Code),
+        FileFault.UnknownBitmapFormat => Formats.Format(Formats.ProblemSwfUnknownBitmapFormat, file.Code),
+        FileFault.BitmapTooShort => Strings.ProblemSwfBitmapTooShort,
+        _ => file.ToString(),
     };
 
     private static string Carried(Carried carried) => carried.Change.Kind switch

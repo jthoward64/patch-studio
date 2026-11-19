@@ -3,6 +3,7 @@
 
 using System.IO.Compression;
 using System.Text;
+using PatchStudio.Core.Assets;
 
 namespace PatchStudio.Core.Modlists.Archives;
 
@@ -25,7 +26,7 @@ internal sealed class Ba2Archive : IGameArchive
         using var reader = new BinaryReader(File.OpenRead(path), Encoding.Latin1);
         if (reader.ReadUInt32() != Magic)
         {
-            throw new InvalidDataException($"{path} is not a BA2 archive");
+            throw new ProblemException(new UnreadableFile(path, FileKind.Ba2, FileFault.WrongFormat));
         }
         reader.ReadUInt32(); // version
         _general = reader.ReadUInt32() == General;
@@ -33,7 +34,7 @@ internal sealed class Ba2Archive : IGameArchive
         var nameTable = reader.ReadInt64();
         if (nameTable <= 0 || nameTable >= reader.BaseStream.Length)
         {
-            throw new InvalidDataException($"{path} has no name table");
+            throw new ProblemException(new UnreadableFile(path, FileKind.Ba2, FileFault.NoNameTable));
         }
         if (!_general)
         {

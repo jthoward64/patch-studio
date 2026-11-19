@@ -99,7 +99,7 @@ internal static class SwfShapeReader
                     ? new BitmapPaint(bitmap, placed, type is 0x40 or 0x42, type is 0x40 or 0x41, SwfColorTransform.Identity)
                     : new SolidPaint(default);
             default:
-                throw new InvalidDataException($"The SWF has a fill style of unknown type 0x{type:X2}.");
+                throw new ProblemException(new UnreadableFile(null, FileKind.Swf, FileFault.UnknownFillStyle, type));
         }
     }
 

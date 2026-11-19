@@ -60,7 +60,7 @@ public sealed class HeelHeights(ProjectSession session)
         {
             return NifCache.Use(session.Modlist, mesh, Lift);
         }
-        catch (InvalidDataException)
+        catch (ProblemException e) when (e.Problem is UnreadableFile)
         {
             return null;
         }

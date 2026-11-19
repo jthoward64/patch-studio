@@ -20,7 +20,7 @@ public static class AmethystSource
         var state = AmethystProfileState.Load(Path.Combine(profile, "profile_state.json"));
         var config = AmethystConfig.Load(gameName, configDirectory);
 
-        var gamePath = state.GamePath ?? config.GamePath ?? throw new InvalidDataException($"No game path for Amethyst profile {profileName}");
+        var gamePath = state.GamePath ?? config.GamePath ?? throw new ProblemException(new NoGamePath(profileName));
         var mods = state.ProfileSpecificMods ? Path.Combine(profile, "mods") : Path.Combine(stagingDirectory, "mods");
         var iniDirectory = (state.ProfileIniFiles ?? config.ProfileIniFiles) ? Path.Combine(profile, "ini files")
             : config.PrefixPath is { } prefix ? game.WineMyGames(prefix)

@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Documents;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Projects;
-using PatchStudio.Contract;
-using PatchStudio.Contract.Rules;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Projects;
@@ -56,7 +57,7 @@ public sealed class ProjectFileTests
         };
 
         ProjectFile.Save(path, new Project(id, actions) { Formats = formats });
-        var loaded = ProjectFile.Load(path);
+        var loaded = ProjectFile.Load(path).Unwrap();
 
         loaded.ReadOnly.ShouldBeFalse();
         loaded.Project.ModlistId.ShouldBe(id);
@@ -73,7 +74,7 @@ public sealed class ProjectFileTests
         var id = Guid.NewGuid();
         var path = tree.File("old.patchstudio", $"""<project xmlns="urn:patchstudio:project" version="1"><modlist id="{id}"/></project>""");
 
-        var loaded = ProjectFile.Load(path);
+        var loaded = ProjectFile.Load(path).Unwrap();
 
         loaded.Project.ModlistId.ShouldBe(id);
         loaded.Project.Actions.ShouldBeEmpty();
@@ -90,11 +91,11 @@ public sealed class ProjectFileTests
             </project>
             """);
 
-        var loaded = ProjectFile.Load(path);
+        var loaded = ProjectFile.Load(path).Unwrap();
 
         loaded.ReadOnly.ShouldBeTrue();
         loaded.Project.Actions.Select(Describe).ShouldBe([Describe(new SetFlag(FlagKind.Done, [Cuirass]))]);
-        Should.Throw<InvalidOperationException>(() => ProjectFile.Save(path, loaded.Project));
+        Should.Throw<ProblemException>(() => ProjectFile.Save(path, loaded.Project)).Problem.ShouldBeOfType<WrittenByNewer>();
     }
 
     [Theory]
@@ -108,7 +109,7 @@ public sealed class ProjectFileTests
     {
         using var tree = new TempTree();
 
-        Should.Throw<InvalidDataException>(() => ProjectFile.Load(tree.File("bad.patchstudio", xml)));
+        ProjectFile.Load(tree.File("bad.patchstudio", xml)).Problem.ShouldNotBeNull();
     }
 
     [Fact]
@@ -172,7 +173,7 @@ public sealed class ProjectFileTests
 
         ProjectFile.Save(path, new Project(Guid.NewGuid(), actions));
 
-        ProjectFile.Load(path).Project.Actions.ShouldBe(actions);
+        ProjectFile.Load(path).Unwrap().Project.Actions.ShouldBe(actions);
     }
 
     // actions hold lists, so compare their contents rather than the records

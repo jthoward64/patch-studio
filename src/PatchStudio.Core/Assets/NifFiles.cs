@@ -21,8 +21,8 @@ public static class NifFiles
         // what the library throws reading a file whose blocks do not hold together
         catch (Exception e) when (e is NullReferenceException or IndexOutOfRangeException or ArgumentException or InvalidCastException or EndOfStreamException)
         {
-            throw new InvalidDataException("The mesh does not parse.", e);
+            throw new ProblemException(new UnreadableFile(null, FileKind.Nif, FileFault.DoesNotParse), e);
         }
-        return result == 0 ? file : throw new InvalidDataException("The mesh does not parse.");
+        return result == 0 ? file : throw new ProblemException(new UnreadableFile(null, FileKind.Nif, FileFault.DoesNotParse));
     }
 }

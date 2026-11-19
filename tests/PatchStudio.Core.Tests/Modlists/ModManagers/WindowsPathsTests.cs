@@ -19,7 +19,7 @@ public sealed class WindowsPathsTests
     public void OtherDrivesNeedPrefix()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "host paths are Windows paths");
-        Should.Throw<ArgumentException>(() => WindowsPaths.ToHost(@"C:\Games", null));
+        Should.Throw<ProblemException>(() => WindowsPaths.ToHost(@"C:\Games", null)).Problem.ShouldBe(new DriveNeedsPrefix('c'));
     }
 
     [Fact]

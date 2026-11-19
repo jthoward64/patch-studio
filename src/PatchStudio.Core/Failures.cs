@@ -16,6 +16,9 @@ public sealed class ProblemException : Exception
     public ProblemException(Problem problem)
         : base(problem.ToString()) => Problem = problem;
 
+    public ProblemException(Problem problem, Exception innerException)
+        : base(problem.ToString(), innerException) => Problem = problem;
+
     public ProblemException()
         : this(new Failed(""))
     {

@@ -52,7 +52,7 @@ public sealed class SkyrimExportTests
         var path = game.Tree.Path("Armory" + ProjectFile.Extension);
 
         ProjectFile.Save(path, session.Project);
-        var loaded = ProjectFile.Load(path);
+        var loaded = ProjectFile.Load(path).Unwrap();
         var reopened = SkyrimMo2.Open(modlist, loaded.Project);
 
         loaded.ReadOnly.ShouldBeFalse();

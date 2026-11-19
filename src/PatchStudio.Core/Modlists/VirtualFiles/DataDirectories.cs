@@ -98,7 +98,7 @@ internal sealed partial class DataDirectories(IFileSystem fileSystem, IDirectory
         }
         if (!_tree.TryGetFolder(dataPath, out var start))
         {
-            throw new DirectoryNotFoundException($"Not in the data folder: {path}");
+            throw new DirectoryNotFoundException(path);
         }
         return Entries(start, pattern, recurse, names);
     }

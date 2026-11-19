@@ -451,7 +451,7 @@ public sealed class ProjectSessionTests
         var second = Exported(session, "second");
         var path = tree.Path("p.patchstudio");
         ProjectFile.Save(path, session.Project);
-        var reopened = new ProjectSession(session.Records.Data, ProjectFile.Load(path).Project, [new FakePatcher("t", [])]);
+        var reopened = new ProjectSession(session.Records.Data, ProjectFile.Load(path).Unwrap().Project, [new FakePatcher("t", [])]);
         reopened.Do([new RemoveRule(Rule.For(zed))]);
         var third = Exported(reopened, "third");
 

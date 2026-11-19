@@ -54,7 +54,7 @@ internal static class SwfBitmapReader
                 }
                 break;
             default:
-                throw new InvalidDataException($"The SWF has a lossless bitmap of unknown format {format}.");
+                throw new ProblemException(new UnreadableFile(null, FileKind.Swf, FileFault.UnknownBitmapFormat, format));
         }
         return new SwfPixels(width, height, bgra);
     }
@@ -85,7 +85,7 @@ internal static class SwfBitmapReader
     }
 
     private static byte At(byte[] data, int index) =>
-        index < data.Length ? data[index] : throw new InvalidDataException("A bitmap in the SWF is shorter than its size.");
+        index < data.Length ? data[index] : throw new ProblemException(new UnreadableFile(null, FileKind.Swf, FileFault.BitmapTooShort));
 
     private static byte Five(int value) => (byte)((((value & 0x1F) * 255) + 15) / 31);
 

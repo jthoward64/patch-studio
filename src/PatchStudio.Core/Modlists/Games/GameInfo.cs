@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using PatchStudio.Core.Modlists.ModManagers;
 
 namespace PatchStudio.Core.Modlists.Games;
 
@@ -23,7 +24,7 @@ internal sealed record GameInfo(GameRelease Release, string ManagerName, string 
         All.FirstOrDefault(g => g.Release == release) ?? throw new NotSupportedException($"Unsupported game: {release}");
 
     public static GameInfo FromManagerName(string name) =>
-        All.FirstOrDefault(g => g.ManagerName == name) ?? throw new NotSupportedException($"Unsupported game: {name}");
+        All.FirstOrDefault(g => g.ManagerName == name) ?? throw new ProblemException(new UnsupportedGame(name));
 
     /// <summary>The game's <c>My Games</c> folder inside a Proton prefix.</summary>
     public string WineMyGames(string winePrefix) =>

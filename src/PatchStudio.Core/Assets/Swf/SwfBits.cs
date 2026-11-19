@@ -72,7 +72,7 @@ internal sealed class SwfBits(ReadOnlyMemory<byte> data)
         Align();
         if (Position + length > data.Length)
         {
-            throw new InvalidDataException("A tag runs past the end of the SWF.");
+            throw new ProblemException(new UnreadableFile(null, FileKind.Swf, FileFault.TagPastEnd));
         }
         var tag = new SwfBits(data.Slice(Position, length));
         Position += length;
@@ -93,7 +93,7 @@ internal sealed class SwfBits(ReadOnlyMemory<byte> data)
         var end = span.IndexOf((byte)0);
         if (end < 0)
         {
-            throw new InvalidDataException("A string in the SWF is not terminated.");
+            throw new ProblemException(new UnreadableFile(null, FileKind.Swf, FileFault.UnterminatedString));
         }
         Position += end + 1;
         return Encoding.UTF8.GetString(span[..end]);
@@ -146,5 +146,5 @@ internal sealed class SwfBits(ReadOnlyMemory<byte> data)
 
     public SwfColor Rgba() => new(U8(), U8(), U8(), U8());
 
-    private byte Current() => Position < data.Length ? data.Span[Position] : throw new InvalidDataException("The SWF ends inside a tag.");
+    private byte Current() => Position < data.Length ? data.Span[Position] : throw new ProblemException(new UnreadableFile(null, FileKind.Swf, FileFault.EndsInsideTag));
 }

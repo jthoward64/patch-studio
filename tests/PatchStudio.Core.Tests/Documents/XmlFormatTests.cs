@@ -25,7 +25,7 @@ public sealed class XmlFormatTests
         using var tree = new TempTree();
         var path = tree.File("item.xml", $"""<item xmlns="{Ns}" version="1" old="x"/>""");
 
-        var loaded = Format.Load(path);
+        var loaded = Format.Load(path).Unwrap();
 
         loaded.FromNewerVersion.ShouldBeFalse();
         ((string?)loaded.Root.Attribute("new")).ShouldBe("x");
@@ -33,17 +33,17 @@ public sealed class XmlFormatTests
     }
 
     [Theory]
-    [InlineData($"""<item xmlns="{Ns}" version="2" old="x"/>""")]
-    [InlineData($"""<other xmlns="{Ns}" version="2" new="x"/>""")]
-    [InlineData($"""<item version="2" new="x"/>""")]
-    [InlineData($"""<item xmlns="{Ns}" new="x"/>""")]
-    [InlineData($"""<item xmlns="{Ns}" version="0" new="x"/>""")]
-    [InlineData("<item not well-formed")]
-    public void RejectsFilesNotInTheFormat(string xml)
+    [InlineData($"""<item xmlns="{Ns}" version="2" old="x"/>""", nameof(FailsSchema))]
+    [InlineData($"""<other xmlns="{Ns}" version="2" new="x"/>""", nameof(WrongRoot))]
+    [InlineData($"""<item version="2" new="x"/>""", nameof(WrongRoot))]
+    [InlineData($"""<item xmlns="{Ns}" new="x"/>""", nameof(NoVersion))]
+    [InlineData($"""<item xmlns="{Ns}" version="0" new="x"/>""", nameof(NoVersion))]
+    [InlineData("<item not well-formed", nameof(NotWellFormed))]
+    public void RejectsFilesNotInTheFormat(string xml, string problem)
     {
         using var tree = new TempTree();
 
-        Should.Throw<InvalidDataException>(() => Format.Load(tree.File("item.xml", xml)));
+        Format.Load(tree.File("item.xml", xml)).Problem.ShouldNotBeNull().GetType().Name.ShouldBe(problem);
     }
 
     [Fact]
@@ -53,11 +53,11 @@ public sealed class XmlFormatTests
         var xml = $"""<item xmlns="{Ns}" version="3" renamed="x"/>""";
         var path = tree.File("item.xml", xml);
 
-        var loaded = Format.Load(path);
+        var loaded = Format.Load(path).Unwrap();
 
         loaded.FromNewerVersion.ShouldBeTrue();
         ((string?)loaded.Root.Attribute("renamed")).ShouldBe("x");
-        Should.Throw<InvalidOperationException>(() => Format.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y"))));
+        Should.Throw<ProblemException>(() => Format.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y")))).Problem.ShouldBe(new WrittenByNewer(path));
         File.ReadAllText(path).ShouldBe(xml);
     }
 
@@ -69,7 +69,7 @@ public sealed class XmlFormatTests
 
         Format.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y")));
 
-        ((string?)Format.Load(path).Root.Attribute("new")).ShouldBe("y");
+        ((string?)Format.Load(path).Unwrap().Root.Attribute("new")).ShouldBe("y");
         Directory.GetFiles(tree.Path("nested")).ShouldBe([path]);
     }
 
@@ -81,7 +81,7 @@ public sealed class XmlFormatTests
 
         Format.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y")));
 
-        ((string?)Format.Load(path).Root.Attribute("new")).ShouldBe("y");
+        ((string?)Format.Load(path).Unwrap().Root.Attribute("new")).ShouldBe("y");
     }
 
     private static XmlSchemaSet Schema()

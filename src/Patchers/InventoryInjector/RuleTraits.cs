@@ -13,7 +13,7 @@ internal static class RuleTraits
 {
     // what a rule shows in the menu, which names its Trait and the subsection it is listed in, most telling first
     private static readonly (string Key, string Category)[] Shown =
-        [("subTypeDisplay", "Item type"), ("materialDisplay", "Material"), ("weightClassDisplay", "Weight class"), ("iconLabel", "Icon")];
+        [("subTypeDisplay", Strings.CategoryItemType), ("materialDisplay", Strings.CategoryMaterial), ("weightClassDisplay", Strings.CategoryWeightClass), ("iconLabel", Strings.CategoryIcon)];
 
     /// <summary>A subsection for each thing the rules show, in the order of <see cref="Shown"/>, the long ones as lists.</summary>
     public static TraitNode Layout(IEnumerable<ITrait> traits) =>
@@ -42,11 +42,11 @@ internal static class RuleTraits
             {
                 continue;
             }
-            var (category, shows) = Shown.Select(s => (s.Category, Value: rule.Data.GetValueOrDefault(s.Key))).FirstOrDefault(s => s.Value is not null, ("Other", null));
+            var (category, shows) = Shown.Select(s => (s.Category, Value: rule.Data.GetValueOrDefault(s.Key))).FirstOrDefault(s => s.Value is not null, (Strings.CategoryOther, null));
             var info = new TraitInfo(
                 keyword.Keyword,
                 shows is string text ? $"{text} ({keyword.Keyword})" : keyword.Keyword,
-                $"Adds {keyword.Keyword}, which {rule.Name} matches.",
+                Strings.FormatAdds(keyword.Keyword, rule.Name),
                 category,
                 Missing: missing);
             traits[keyword.Keyword] = new KeywordTrait(info, new KeywordForm(form), types, [], modlist);

@@ -29,7 +29,7 @@ public sealed class KidRuntimeLayer : IRuntimeLayer
             .Distinct().ToLookup(p => p.Keyword, p => p.Other);
     }
 
-    public RuntimeLayerInfo Info { get; } = new("Keyword Item Distributor (KID)", new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "po3_KeywordItemDistributor.dll"), "Keywords Keyword Item Distributor adds from the _KID.ini files installed");
+    public RuntimeLayerInfo Info { get; } = new("Keyword Item Distributor (KID)", new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "po3_KeywordItemDistributor.dll"), Strings.LayerDescription);
 
     public IReadOnlyList<string> Problems => _rules.Problems;
 

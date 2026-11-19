@@ -11,7 +11,7 @@ namespace PatchStudio.Patchers.KeywordPacks;
 /// <summary>Keywords that frameworks and resource mods define, and Equipment and Crafting Overhaul's entry point, offered when those mods are installed.</summary>
 public sealed class KeywordPacksPatcher : IPatcher
 {
-    public PatcherManifest Manifest { get; } = new("packs", "Keyword packs", new Version(1, 0), HostContract.Version);
+    public PatcherManifest Manifest { get; } = new("packs", Strings.PatcherName, new Version(1, 0), HostContract.Version);
 
     public PatcherOpening Open(IModlistContext modlist, ILogger log)
     {

@@ -15,7 +15,7 @@ internal sealed class EcoEntryPoint(FormKey keyword, FormKey slot) : ITrait
 {
     private static readonly ModKey Eco = ModKey.FromFileName("Dank_ECO.esp");
 
-    public TraitInfo Info { get; } = new("ECO_EntryPoint", "ECO entry point", "Equipment and Crafting Overhaul's Equipment Enhancement slots on this item", "ECO", Group: "ECO");
+    public TraitInfo Info { get; } = new("ECO_EntryPoint", Strings.EcoEntryPoint, Strings.EcoEntryPointDescription, "ECO", Group: "ECO");
 
     /// <returns>The Trait; null when ECO is not loaded.</returns>
     public static EcoEntryPoint? For(IModlistContext modlist)

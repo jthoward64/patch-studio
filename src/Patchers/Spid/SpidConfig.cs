@@ -54,7 +54,7 @@ internal sealed class SpidConfig
         if (unprefixed.StartsWith("Linked", StringComparison.Ordinal) || (key.StartsWith("Final", StringComparison.Ordinal) ? key[5..] : key).StartsWith("Death", StringComparison.Ordinal))
         {
             _carried.Add(new SpidCarried(source, key, value));
-            _problems.Add("a linked or death distribution, carried as written and not simulated", where);
+            _problems.Add(Strings.LinkedOrDeath, where);
             return;
         }
         if (SpidLineParser.Parse(key, value, source) is not { } entry)
@@ -93,19 +93,19 @@ internal sealed class SpidConfig
     {
         if (entry.Chance < 1)
         {
-            yield return "a chance roll, made per actor in game, so not simulated";
+            yield return Strings.ChanceRoll;
         }
         if (entry.Type == SpidType.Item && entry.Count.Min != entry.Count.Max)
         {
-            yield return "a count range, rolled per actor in game, so not simulated";
+            yield return Strings.CountRange;
         }
         if (entry.Levels.Skills)
         {
-            yield return "skill filters, which come from class and level in game, so not simulated";
+            yield return Strings.SkillFilters;
         }
         if (entry.Traits.Leveled is not null || entry.Traits.Dead is not null)
         {
-            yield return "a leveled or dead trait, which is the actor's, so not simulated";
+            yield return Strings.LeveledOrDead;
         }
     }
 }

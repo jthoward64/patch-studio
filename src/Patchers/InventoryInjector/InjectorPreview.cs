@@ -17,7 +17,7 @@ internal sealed class InjectorPreview(IModlistContext modlist, RuleFiles files) 
     public PreviewInfo Info { get; } = new(
         "InventoryInjector",
         InventoryEntry.RecordTypes,
-        string.Join(' ', ["The columns and icon InventoryInjector's rules change on top of SkyUI.", .. files.Problems]));
+        string.Join(' ', [Strings.PreviewDescription, .. files.Problems]));
 
     public IReadOnlyList<PreviewRow> Show(EffectiveContext effective)
     {
@@ -72,14 +72,14 @@ internal sealed class InjectorPreview(IModlistContext modlist, RuleFiles files) 
         }
         if (changed.Contains("iconColor") && entry.Members.GetValueOrDefault("iconColor") is double color)
         {
-            rows.Add(new PreviewRow("Icon colour", $"#{(uint)color:X6}", entry.Sources["iconColor"]));
+            rows.Add(new PreviewRow(Strings.IconColour, $"#{(uint)color:X6}", entry.Sources["iconColor"]));
         }
         if (skipped.Count > 0)
         {
             rows.Add(new PreviewRow(
-                "Not reproduced",
-                skipped.Count.ToString(CultureInfo.InvariantCulture) + (skipped.Count == 1 ? " rule" : " rules"),
-                string.Join("; ", skipped.Take(3).Select(r => $"{r.Name} tests {string.Join(", ", r.Unmodelled)}")) + (skipped.Count > 3 ? "; ..." : "")));
+                Strings.NotReproduced,
+                skipped.Count == 1 ? Strings.OneRule : Strings.FormatRules(skipped.Count.ToString(CultureInfo.CurrentCulture)),
+                string.Join("; ", skipped.Take(3).Select(r => Strings.FormatRuleTests(r.Name, string.Join(", ", r.Unmodelled)))) + (skipped.Count > 3 ? "; ..." : "")));
         }
         return changed.Count == 0 && skipped.Count == 0 ? [] : rows;
     }

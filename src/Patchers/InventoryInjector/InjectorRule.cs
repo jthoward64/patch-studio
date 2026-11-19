@@ -20,7 +20,7 @@ internal sealed record InjectorRule(string File, int Index, IReadOnlyDictionary<
         "parts", "mainPart",
     };
 
-    public string Name => $"{File} rule {Index}";
+    public string Name => Strings.FormatRuleName(File, Index);
 
     /// <summary>The form types the rule can match; null when it does not test the form type.</summary>
     public IReadOnlySet<double>? FormTypes { get; init; }
@@ -36,5 +36,5 @@ internal sealed record InjectorRule(string File, int Index, IReadOnlyDictionary<
 
     /// <summary>What the rule tests that the preview does not model.</summary>
     public IEnumerable<string> Unmodelled =>
-        Matches.Where(m => !Modelled.Contains(m.Key) || m.Value is RuntimeIdMatch).Select(m => m.Value is RuntimeIdMatch ? "a numeric formId" : m.Key);
+        Matches.Where(m => !Modelled.Contains(m.Key) || m.Value is RuntimeIdMatch).Select(m => m.Value is RuntimeIdMatch ? Strings.NumericFormId : m.Key);
 }

@@ -12,13 +12,13 @@ internal static class SkyrimPacks
     // OCF's abbreviated parts, by the word after OCF_
     private static readonly IReadOnlyDictionary<string, string> OcfWords = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["Acti"] = "Activator",
-        ["Alch"] = "Ingestible",
-        ["Flor"] = "Flora",
-        ["Has"] = "Enchantment",
-        ["Mat"] = "Material",
-        ["Weap"] = "Weapon",
-        ["var"] = "Exclusions",
+        ["Acti"] = Strings.WordActivator,
+        ["Alch"] = Strings.WordIngestible,
+        ["Flor"] = Strings.WordFlora,
+        ["Has"] = Strings.WordEnchantment,
+        ["Mat"] = Strings.WordMaterial,
+        ["Weap"] = Strings.WordWeapon,
+        ["var"] = Strings.WordExclusions,
     };
 
     public static readonly IReadOnlyList<KeywordFamily> All =
@@ -26,8 +26,8 @@ internal static class SkyrimPacks
         // OCF and WACCF inject their keywords into Update.esm; OCF names each by the record type it is for
         new("Object Categorization Framework (OCF)", "OCF_HasEnchantment", ItemTypes.ArmorAndWeapon, Plugins: Ocf, Group: "OCF", SplitAfter: "OCF_", Words: OcfWords, Notes: new Dictionary<string, KeywordNote>
         {
-            ["OCF_HasEnchantmentT"] = new("Enchanted", "Armor or a weapon that carries an enchantment; OCF gives it to every enchanted one"),
-            ["OCF_HasEnchantmentF"] = new("Not enchanted", "Armor or a weapon without an enchantment; OCF gives it to every unenchanted one"),
+            ["OCF_HasEnchantmentT"] = new(Strings.NoteEnchanted, Strings.NoteEnchantedDescription),
+            ["OCF_HasEnchantmentF"] = new(Strings.NoteNotEnchanted, Strings.NoteNotEnchantedDescription),
         }),
         new("Object Categorization Framework (OCF)", "OCF_Weap", ItemTypes.Weapon, Plugins: Ocf, Group: "OCF", SplitAfter: "OCF_", Words: OcfWords),
         new("Object Categorization Framework (OCF)", "OCF_Ammo", new HashSet<string> { "Ammunition" }, Plugins: Ocf, Group: "OCF", SplitAfter: "OCF_", Words: OcfWords),
@@ -37,6 +37,6 @@ internal static class SkyrimPacks
         new("Object Categorization Framework (OCF)", "OCF_", ItemTypes.InventoryAndFlora, Plugins: Ocf, Group: "OCF", SplitAfter: "OCF_", Words: OcfWords),
         new("Weapons Armor Clothing & Clutter Fixes (WACCF)", "WAF_", ItemTypes.Inventory, Plugins: Plugins.Of("Update.esm"), Group: "WACCF", SplitAfter: "WAF_"),
         new("SexLab", "SexLab", ItemTypes.Armor, Only: new HashSet<string> { "SexLabNoStrip" }, Group: "SexLab"),
-        new("Heels", "", ItemTypes.Armor, Only: new HashSet<string> { "ClothingHH", "HighHeel", "checkHeels", "SLA_KillerHeels", "ArmorTypeHeels", "HeelsFixKeyword" }, Group: "Heels"),
+        new(Strings.CategoryHeels, "", ItemTypes.Armor, Only: new HashSet<string> { "ClothingHH", "HighHeel", "checkHeels", "SLA_KillerHeels", "ArmorTypeHeels", "HeelsFixKeyword" }, Group: "Heels"),
     ];
 }

@@ -80,8 +80,8 @@ internal sealed class KidRules
         {
             _problems.Add(
                 KidReference.Parse(fields[0], modlist) is KidReference.RuntimeId
-                    ? "a keyword by runtime form ID, which depends on load order indexes, so the line is not reproduced"
-                    : "a keyword KID cannot find or create, so it skips the line",
+                    ? Strings.RuntimeKeyword
+                    : Strings.UnknownKeyword,
                 source.ToString());
             return;
         }
@@ -106,7 +106,7 @@ internal sealed class KidRules
         }
         catch (FormatException)
         {
-            _problems.Add("a value KID cannot parse, so it skips the line", source.ToString());
+            _problems.Add(Strings.UnparsableValue, source.ToString());
         }
     }
 
@@ -121,7 +121,7 @@ internal sealed class KidRules
         var tokens = parts[1].Split(',');
         if (tokens.Any(t => t.Length == 0))
         {
-            _problems.Add("an empty exclusive group entry, which KID cannot parse", source.ToString());
+            _problems.Add(Strings.EmptyExclusiveGroup, source.ToString());
             return;
         }
         if (!_groups.TryGetValue(parts[0], out var group))

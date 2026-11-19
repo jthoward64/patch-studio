@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="EmptyExclusiveGroup" xml:space="preserve">
+    <value>an empty exclusive group entry, which KID cannot parse</value>
+  </data>
+  <data name="InvalidFilters" xml:space="preserve">
+    <value>invalid or missing filters, so KID skips the line</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Keywords Keyword Item Distributor adds from the _KID.ini files installed</value>
+  </data>
+  <data name="RuntimeKeyword" xml:space="preserve">
+    <value>a keyword by runtime form ID, which depends on load order indexes, so the line is not reproduced</value>
+  </data>
+  <data name="UnknownKeyword" xml:space="preserve">
+    <value>a keyword KID cannot find or create, so it skips the line</value>
+  </data>
+  <data name="UnparsableValue" xml:space="preserve">
+    <value>a value KID cannot parse, so it skips the line</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>A _KID.ini adding keywords at runtime; KID cannot remove keywords.</value>
+  </data>
+</root>

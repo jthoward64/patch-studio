@@ -45,10 +45,10 @@ internal sealed class RuleFiles
                     }
                 }
             },
-            (file, error) => problems.Add($"{file}: does not parse ({error}); InventoryInjector skips the file"));
+            (file, error) => problems.Add(Strings.FormatDoesNotParse(file, error)));
         if (unread.Count > 0)
         {
-            problems.Add($"Not applied, since no active plugin has their names: {string.Join(", ", unread)}");
+            problems.Add(Strings.FormatNotApplied(string.Join(", ", unread)));
         }
         return new RuleFiles(rules, problems);
     }

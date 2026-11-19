@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChanceRoll" xml:space="preserve">
+    <value>a chance roll, made per actor in game, so not simulated</value>
+  </data>
+  <data name="CountRange" xml:space="preserve">
+    <value>a count range, rolled per actor in game, so not simulated</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Keywords and items Spell Perk Item Distributor gives NPCs from the _DISTR.ini files installed</value>
+  </data>
+  <data name="LeveledOrDead" xml:space="preserve">
+    <value>a leveled or dead trait, which is the actor's, so not simulated</value>
+  </data>
+  <data name="LinkedOrDeath" xml:space="preserve">
+    <value>a linked or death distribution, carried as written and not simulated</value>
+  </data>
+  <data name="SkillFilters" xml:space="preserve">
+    <value>skill filters, which come from class and level in game, so not simulated</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>A _DISTR.ini distributing keywords, items, factions, perks, spells, packages and outfits to NPCs at runtime.</value>
+  </data>
+</root>

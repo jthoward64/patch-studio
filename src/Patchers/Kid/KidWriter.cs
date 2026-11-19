@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.Kid;
 public sealed class KidWriter(IModlistContext modlist) : IWriter
 {
 
-    public WriterInfo Info { get; } = new("kid", "Keyword Item Distributor (KID)", "A _KID.ini adding keywords at runtime; KID cannot remove keywords.");
+    public WriterInfo Info { get; } = new("kid", "Keyword Item Distributor (KID)", Strings.WriterDescription);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
         edit.Change is AddKeyword add && KidTypes.Of(target.RecordType) is not null && Writable(add.Keyword);

@@ -17,8 +17,8 @@ internal sealed class EcoAmmoConversion(EcoAmmoFramework framework, IRecordConte
     public TraitInfo Info { get; } = new(
         $"ECO_AmmoConversion_{conversion.Record.EditorID}",
         conversion.Name ?? conversion.Record.EditorID!,
-        $"Equipment and Crafting Overhaul's {conversion.Record.EditorID} converts weapons to this ammunition",
-        "ECO ammo conversion",
+        Strings.FormatEcoConversionDescription(conversion.Record.EditorID),
+        Strings.EcoConversionCategory,
         ExclusiveGroup: "ECO_AmmoConversion",
         Group: "ECO");
 

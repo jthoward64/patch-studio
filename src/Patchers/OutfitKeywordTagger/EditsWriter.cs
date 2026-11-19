@@ -13,7 +13,7 @@ internal sealed class EditsWriter(IModlistContext modlist) : IWriter
 {
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
-    public WriterInfo Info { get; } = new("okt", "Outfit Keyword Tagger", "Edits.json, merged with the one installed; it replaces that file when installed.", OneFile: true);
+    public WriterInfo Info { get; } = new("okt", "Outfit Keyword Tagger", Strings.WriterDescription, OneFile: true);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
         target.RecordType == "Armor" && edit.Change is AddKeyword or RemoveKeyword;
@@ -54,6 +54,6 @@ internal sealed class EditsWriter(IModlistContext modlist) : IWriter
         var full = Path.Combine(request.OutputDirectory, EditsFile.Path);
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
         File.WriteAllText(full, root.ToJsonString(Indented) + "\n");
-        return new WriteResult([EditsFile.Path], existing > 0 ? [new PatcherText($"Merged with the {existing} armors in the installed Edits.json; installing this file replaces it.")] : []);
+        return new WriteResult([EditsFile.Path], existing > 0 ? [new PatcherText(Strings.FormatMerged(existing))] : []);
     }
 }

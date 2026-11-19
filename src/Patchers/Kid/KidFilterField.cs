@@ -125,11 +125,11 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
         }
         if ((hadExact && exact.Count == 0) || (hadExcluded && excluded.Count == 0) || (hadGroups && groups.Count == 0))
         {
-            return "invalid or missing filters, so KID skips the line";
+            return Strings.InvalidFilters;
         }
         if (groups.Count == 0 && excluded.Count == 0 && exact.Count == 0 && partial.Count == 0)
         {
-            return hadGroups || hadExact || hadExcluded ? "invalid or missing filters, so KID skips the line" : null;
+            return hadGroups || hadExact || hadExcluded ? Strings.InvalidFilters : null;
         }
         var or = excluded.Count + exact.Count + partial.Count == 0
             ? null

@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.Spid;
 public sealed class SpidWriter(IModlistContext modlist) : IWriter
 {
 
-    public WriterInfo Info { get; } = new("spid", "Spell Perk Item Distributor", "A _DISTR.ini distributing keywords, items, factions, perks, spells, packages and outfits to NPCs at runtime.");
+    public WriterInfo Info { get; } = new("spid", "Spell Perk Item Distributor", Strings.WriterDescription);
 
     // SPID's form filter also matches NPCs using a listed one as a template; a keyword the load order lacks SPID creates
     // from its editor ID (FormData.h, find_or_create_keyword), so it must survive SPID's line parsing

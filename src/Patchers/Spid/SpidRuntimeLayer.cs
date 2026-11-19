@@ -35,7 +35,7 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
     public RuntimeLayerInfo Info { get; } = new(
         "Spell Perk Item Distributor (SPID)", new HashSet<Type> { typeof(AddKeyword), typeof(DistributeItem), typeof(AddEntry), typeof(SetLink) },
         new RuntimeStage(ExtenderMessage.SkseActorLoad, "po3_SpellPerkItemDistributor.dll"),
-        "Keywords and items Spell Perk Item Distributor gives NPCs from the _DISTR.ini files installed", new HashSet<string>(StringComparer.Ordinal) { "Race" });
+        Strings.LayerDescription, new HashSet<string>(StringComparer.Ordinal) { "Race" });
 
     public IReadOnlyList<string> Problems => _config.Problems;
 

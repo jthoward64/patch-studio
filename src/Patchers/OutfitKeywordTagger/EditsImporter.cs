@@ -10,7 +10,7 @@ namespace PatchStudio.Patchers.OutfitKeywordTagger;
 /// <summary>Brings the keywords a player tagged on armors in game into the project.</summary>
 internal sealed class EditsImporter(IModlistContext modlist) : IImporter
 {
-    public ImporterInfo Info { get; } = new("Outfit Keyword Tagger", "The keywords tagged on armors in game, from the installed Edits.json");
+    public ImporterInfo Info { get; } = new("Outfit Keyword Tagger", Strings.ImporterDescription);
 
     public ImportedEdits Import()
     {
@@ -24,7 +24,7 @@ internal sealed class EditsImporter(IModlistContext modlist) : IImporter
         {
             if (EditsFile.Form(key) is not { } armor || !modlist.IsActive(armor.ModKey))
             {
-                skipped.Add($"{key}: an armor in no plugin loaded");
+                skipped.Add(Strings.FormatNoArmor(key));
                 continue;
             }
             foreach (var (list, make) in new (string, Func<KeywordRef, Change>)[] { ("add", k => new AddKeyword(k)), ("remove", k => new RemoveKeyword(k)) })
@@ -37,7 +37,7 @@ internal sealed class EditsImporter(IModlistContext modlist) : IImporter
                     }
                     else
                     {
-                        skipped.Add($"{key}: {keyword} is no keyword loaded");
+                        skipped.Add(Strings.FormatNoKeyword(key, keyword));
                     }
                 }
             }

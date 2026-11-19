@@ -95,7 +95,7 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         return (key, getter) => links.ResolveContext(key, getter).GetOrAddAsOverride((IFallout4Mod)patch);
     }
 
-    public bool CanDistributeTo(IMajorRecordGetter record) => record is ILeveledItemGetter or IContainerGetter or IOutfitGetter or INpcGetter;
+    public bool CanDistributeTo(IMajorRecordGetter record) => record is ILeveledItemGetter or ILeveledNpcGetter or IContainerGetter or IOutfitGetter or INpcGetter;
 
     public void Distribute(IMajorRecord record, FormKey item, short level, short count)
     {
@@ -103,6 +103,9 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         {
             case ILeveledItem list:
                 (list.Entries ??= []).Add(new LeveledItemEntry { Data = new LeveledItemEntryData { Level = level, Count = count, Reference = new FormLink<IItemGetter>(item) } });
+                break;
+            case ILeveledNpc list:
+                (list.Entries ??= []).Add(new LeveledNpcEntry { Data = new LeveledNpcEntryData { Level = level, Count = count, Reference = new FormLink<INpcSpawnGetter>(item) } });
                 break;
             case IContainer container:
                 (container.Items ??= []).Add(new ContainerEntry { Item = new ContainerItem { Item = new FormLink<IItemGetter>(item), Count = count } });

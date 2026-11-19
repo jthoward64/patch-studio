@@ -92,6 +92,7 @@ internal static class SkyPatcherFormat
             },
         },
         ["LeveledItem"] = Of<LeveledList>("LeveledItem") with { Distribution = RuleDistribution.LeveledList },
+        ["LeveledNpc"] = Of<LeveledList>("LeveledNpc") with { Distribution = RuleDistribution.LeveledList },
         ["Container"] = Of<Container>("Container") with { Distribution = RuleDistribution.Container },
         ["Outfit"] = Of<Outfit>("Outfit") with { Distribution = RuleDistribution.FormsToAdd },
         ["FormList"] = Of<FormList>("FormList") with { FormList = true },

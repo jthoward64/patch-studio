@@ -84,7 +84,8 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         return (key, getter) => links.ResolveContext(key, getter).GetOrAddAsOverride((ISkyrimMod)patch);
     }
 
-    public bool CanDistributeTo(IMajorRecordGetter record) => record is ILeveledItemGetter or IContainerGetter or IOutfitGetter or INpcGetter;
+    public bool CanDistributeTo(IMajorRecordGetter record) =>
+        record is ILeveledItemGetter or ILeveledNpcGetter or ILeveledSpellGetter or IContainerGetter or IOutfitGetter or INpcGetter;
 
     public void Distribute(IMajorRecord record, FormKey item, short level, short count)
     {
@@ -94,6 +95,18 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
                 (list.Entries ??= []).Add(new LeveledItemEntry
                 {
                     Data = new LeveledItemEntryData { Level = level, Count = count, Reference = new FormLink<IItemGetter>(item) },
+                });
+                break;
+            case ILeveledNpc list:
+                (list.Entries ??= []).Add(new LeveledNpcEntry
+                {
+                    Data = new LeveledNpcEntryData { Level = level, Count = count, Reference = new FormLink<INpcSpawnGetter>(item) },
+                });
+                break;
+            case ILeveledSpell list:
+                (list.Entries ??= []).Add(new LeveledSpellEntry
+                {
+                    Data = new LeveledSpellEntryData { Level = level, Count = count, Reference = new FormLink<ISpellRecordGetter>(item) },
                 });
                 break;
             case IContainer container:

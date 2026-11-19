@@ -89,6 +89,7 @@ internal sealed class Fallout4RecordReader : IRecordReader
     public IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record) => record switch
     {
         ILeveledItemGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledItemEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, d.Count))],
+        ILeveledNpcGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledNpcEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, d.Count))],
         IContainerGetter container => [.. (container.Items ?? []).Select(e => (e.Item.Item.FormKey, (short)1, (short)e.Item.Count))],
         IOutfitGetter outfit => [.. (outfit.Items ?? []).Select(i => (i.FormKey, (short)1, (short)1))],
         INpcGetter npc => [.. (npc.Items ?? []).Select(e => (e.Item.Item.FormKey, (short)1, (short)e.Item.Count))],

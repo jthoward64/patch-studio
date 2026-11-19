@@ -2298,6 +2298,12 @@
   <data name="FilterLinksTo" xml:space="preserve">
     <value>{0} is {1}</value>
   </data>
+  <data name="FilterSourceMaleSkeleton" xml:space="preserve">
+    <value>male skeleton</value>
+  </data>
+  <data name="FilterSourceFemaleSkeleton" xml:space="preserve">
+    <value>female skeleton</value>
+  </data>
   <data name="FilterSourceModel" xml:space="preserve">
     <value>model</value>
   </data>

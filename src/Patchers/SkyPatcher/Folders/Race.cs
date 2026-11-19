@@ -26,7 +26,11 @@ internal sealed class Race : ScanFolder
     protected override bool KeepsEditorIds => true;
 
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
-        [Given(line.ListFilter("filterByMaleModelContains")), Given(line.ListFilter("filterByFemaleModelContains")), Given(line.ListFilter("filterByVoiceTypeOr"))];
+        [Given(Skeleton(line, "filterByMaleModelContains", TextSource.MaleSkeletonModel)), Given(Skeleton(line, "filterByFemaleModelContains", TextSource.FemaleSkeletonModel)), Given(line.ListFilter("filterByVoiceTypeOr"))];
+
+    // any needle within the skeleton path (race.cpp:212-222, 299-317)
+    private static AnyOf? Skeleton(SkyPatcherLineReader line, string key, TextSource source) =>
+        line.Listed(key) ? new AnyOf([.. line.Text.List(key).Select(n => new TextMatches(source, TextMatch.Contains, n, TextCase.Path))]) : null;
 
     protected override IEnumerable<Change> Actions(SkyPatcherLineReader line) =>
     [

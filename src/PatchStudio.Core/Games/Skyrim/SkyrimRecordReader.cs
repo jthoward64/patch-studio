@@ -68,6 +68,8 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (INpcGetter npc, Contract.RecordTrait.Summonable) => Flag(npc.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Summonable)),
         (INpcGetter npc, Contract.RecordTrait.PcLevelMult) => Flag(npc.Configuration.Level is IPcLevelMultGetter),
         (IRaceGetter race, Contract.RecordTrait.Child) => Flag(race.Flags.HasFlag(Race.Flag.Child)),
+        (IRaceGetter race, Contract.RecordTrait.MaleSkeletonModel) => race.SkeletalModel?.Male?.File.GivenPath,
+        (IRaceGetter race, Contract.RecordTrait.FemaleSkeletonModel) => race.SkeletalModel?.Female?.File.GivenPath,
         (IModeledGetter { Model: { } model }, Contract.RecordTrait.Model) => model.File.GivenPath,
         (IIngestibleGetter potion, Contract.RecordTrait.Poison) => Flag(potion.Flags.HasFlag(Ingestible.Flag.Poison)),
         (IIngestibleGetter potion, Contract.RecordTrait.Food) => Flag(potion.Flags.HasFlag(Ingestible.Flag.FoodItem) && !potion.Flags.HasFlag(Ingestible.Flag.Poison)),

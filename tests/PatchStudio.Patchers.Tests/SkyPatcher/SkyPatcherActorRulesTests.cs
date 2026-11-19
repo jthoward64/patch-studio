@@ -107,6 +107,24 @@ public sealed class SkyPatcherActorRulesTests
     }
 
     [Fact]
+    public void RacesMatchANeedleInTheirSkeletonPathsAsSkyPatcherNormalizesBoth()
+    {
+        var nord = _master.Races.AddNew("NordRace");
+        nord.SkeletalModel = new GenderedItem<SimpleModel?>(
+            new SimpleModel { File = "Actors\\Character\\Character Assets\\skeleton.nif" },
+            new SimpleModel { File = "Actors\\Character\\Character Assets Female\\skeleton_female.nif" });
+        var dragon = _master.Races.AddNew("DragonRace");
+        dragon.SkeletalModel = new GenderedItem<SimpleModel?>(new SimpleModel { File = "Actors\\Dragon\\Character Assets\\skeleton.nif" }, null);
+        _modlist.Files[$"{Root}/race/a.ini"] = string.Join('\n',
+            $"filterByMaleModelContains= actors/CHARACTER/ :keywordsToAdd={Pipe(_a)}",
+            $"filterByFemaleModelContains=assets female\\skeleton:keywordsToAdd={Pipe(_b)}");
+
+        Changes(nord).ShouldBe([Adds(_a), Adds(_b)], ignoreOrder: true);
+        Changes(dragon).ShouldBeEmpty();
+        Layer().Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void RacesKeepTheirEditorIdsWithoutPo3Tweaks()
     {
         var nord = _master.Races.AddNew("NordRace");

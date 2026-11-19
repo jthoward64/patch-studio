@@ -77,4 +77,10 @@ public enum RecordTrait
 
     /// <summary>The actor value resisting a magic effect, by the game's number, <c>-1</c> for none.</summary>
     ResistValue,
+
+    /// <summary>A race's male skeleton model path, as the plugin writes it.</summary>
+    MaleSkeletonModel,
+
+    /// <summary>A race's female skeleton model path, as the plugin writes it.</summary>
+    FemaleSkeletonModel,
 }

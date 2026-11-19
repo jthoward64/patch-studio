@@ -47,6 +47,8 @@ internal static class FilterText
         TextSource.Name => Strings.FilterSourceName,
         TextSource.KeywordEditorIds => Strings.FilterSourceKeywords,
         TextSource.Model => Strings.FilterSourceModel,
+        TextSource.MaleSkeletonModel => Strings.FilterSourceMaleSkeleton,
+        TextSource.FemaleSkeletonModel => Strings.FilterSourceFemaleSkeleton,
         _ => source.ToString(),
     };
 

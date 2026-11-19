@@ -26,6 +26,7 @@ public sealed class CachesViewModelTests
         tree.File("cache/a/coverage.bin", new string('x', 2_500_000));
         var filesWhenForgotten = -1;
         var caches = new CachesViewModel(root, () => filesWhenForgotten = Directory.GetFiles(root, "*", SearchOption.AllDirectories).Length);
+        await caches.Measured.ConfigureAwait(true);
         caches.Summary.ShouldStartWith(2.5.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " MB");
         caches.Summary.ShouldContain(root);
 
@@ -50,6 +51,34 @@ public sealed class CachesViewModelTests
             var caches = new CachesViewModel(root, () => { });
             await caches.Clear.Execute().ToTask().ConfigureAwait(true);
             caches.Left.ShouldNotBeNull().ShouldContain("1");
+        }
+        finally
+        {
+            Mode(locked, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    });
+
+    [Fact]
+    public Task TheFolderIsMeasuredOffTheCallingThreadAndOneThatCannotBeReadShowsNoSize() => Headless.Run(async () =>
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "a folder's mode keeps it from being read");
+        using var tree = new TempTree();
+        var root = tree.Path("cache");
+        tree.File("cache/a/coverage.bin", new string('x', 2_500_000));
+        tree.File("cache/locked/coverage.bin", "x");
+        var locked = tree.Path("cache/locked");
+
+        var readable = new CachesViewModel(tree.Path("cache/a"), () => { });
+        readable.Summary.ShouldBeEmpty();
+        await readable.Measured.ConfigureAwait(true);
+        readable.Summary.ShouldStartWith(2.5.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " MB");
+
+        Mode(locked, UnixFileMode.None);
+        try
+        {
+            var caches = new CachesViewModel(root, () => { });
+            await caches.Measured.ConfigureAwait(true);
+            caches.Summary.ShouldBeEmpty();
         }
         finally
         {

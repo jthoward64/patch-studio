@@ -19,22 +19,25 @@ internal sealed class CachesViewModel : ReactiveObject
     public CachesViewModel(string root, Action forgetOpen)
     {
         _root = root;
-        Summary = Describe();
+        Measured = MeasureAsync();
         Clear = ReactiveCommand.CreateFromTask(async () =>
         {
             forgetOpen();
             var left = await Task.Run(() => CacheFolder.Clear(root)).ConfigureAwait(true);
             Left = left.Count == 0 ? null : string.Format(CultureInfo.CurrentCulture, Formats.SettingsCachesLeft, left.Count);
-            Summary = Describe();
+            await MeasureAsync().ConfigureAwait(true);
         });
     }
 
-    /// <summary>How much is kept, and where.</summary>
+    /// <summary>How much is kept, and where; empty until the folder is measured, or when it cannot be.</summary>
     public string Summary
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    } = "";
+
+    /// <summary>Ends once the folder as it was found is measured.</summary>
+    public Task Measured { get; }
 
     /// <summary>What the last clear could not delete; null when it deleted everything.</summary>
     public string? Left
@@ -45,5 +48,16 @@ internal sealed class CachesViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Clear { get; }
 
-    private string Describe() => string.Format(CultureInfo.CurrentCulture, Formats.SettingsCachesSummary, CacheFolder.Size(_root) / 1e6, _root);
+    private async Task MeasureAsync()
+    {
+        try
+        {
+            var size = await Task.Run(() => CacheFolder.Size(_root)).ConfigureAwait(true);
+            Summary = string.Format(CultureInfo.CurrentCulture, Formats.SettingsCachesSummary, size / 1e6, _root);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Summary = "";
+        }
+    }
 }

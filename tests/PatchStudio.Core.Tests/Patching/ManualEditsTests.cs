@@ -187,7 +187,7 @@ public sealed class ManualEditsTests
         state.Links.Keys.ShouldBe(
         [
             RecordLink.Location, RecordLink.LightingTemplate, RecordLink.ImageSpace, RecordLink.Music, RecordLink.AcousticSpace, RecordLink.EncounterZone,
-            RecordLink.SkyRegion, RecordLink.ParentLocation,
+            RecordLink.SkyRegion, RecordLink.ParentLocation, RecordLink.Race,
         ], ignoreOrder: true);
         state.Links[RecordLink.Location].ShouldBe([null]);
         state.Links[RecordLink.ParentLocation].ShouldBe([hold.FormKey]);

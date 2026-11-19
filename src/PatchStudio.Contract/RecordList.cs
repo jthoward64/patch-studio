@@ -26,4 +26,7 @@ public enum RecordList
 
     /// <summary>The magic effects a spell's, scroll's, enchantment's, ingestible's or ingredient's effects are of; read only, changed through its effects.</summary>
     Effects,
+
+    /// <summary>The armor addons an armor draws its models from; read only.</summary>
+    ArmorAddons,
 }

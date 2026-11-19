@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Kennzeichnet Rüstungen als bedeckend oder freizügig, wie TNG es nach dem Laden der Spieldaten tut, anhand der [Armor]-Zeilen der INI-Dateien in SKSE/Plugins/TNG und der im Spiel gewählten Zustände in seinen Einstellungen.</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Führt Rüstungen als bedeckend oder freizügig in einer INI-Datei in SKSE/Plugins/TNG auf, die TNG beim Spielstart liest.</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Bedeckend oder freizügig</value>
+  </data>
+  <data name="Covering" xml:space="preserve">
+    <value>Bedeckend</value>
+  </data>
+  <data name="CoveringDescription" xml:space="preserve">
+    <value>Bedeckt die Genitalien aller Träger</value>
+  </data>
+  <data name="Revealing" xml:space="preserve">
+    <value>Freizügig</value>
+  </data>
+  <data name="RevealingDescription" xml:space="preserve">
+    <value>Lässt die Genitalien aller Träger sichtbar</value>
+  </data>
+  <data name="RevealingOnlyWomen" xml:space="preserve">
+    <value>Nur bei Frauen freizügig</value>
+  </data>
+  <data name="RevealingOnlyWomenDescription" xml:space="preserve">
+    <value>Lässt die Genitalien von Frauen sichtbar und bedeckt die von Männern</value>
+  </data>
+  <data name="RevealingOnlyMen" xml:space="preserve">
+    <value>Nur bei Männern freizügig</value>
+  </data>
+  <data name="RevealingOnlyMenDescription" xml:space="preserve">
+    <value>Lässt die Genitalien von Männern sichtbar und bedeckt die von Frauen</value>
+  </data>
+</root>

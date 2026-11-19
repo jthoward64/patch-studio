@@ -2448,4 +2448,7 @@
   <data name="GroupStandsFor" xml:space="preserve">
     <value>{0} означает {1}</value>
   </data>
+  <data name="ListArmorAddons" xml:space="preserve">
+    <value>Аддоны брони</value>
+  </data>
 </root>

@@ -55,6 +55,7 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (INpcGetter npc, Contract.RecordList.Packages) => Set(npc.Packages.Select(p => p.FormKey)),
         (IRaceGetter race, Contract.RecordList.Spells) => Set((race.ActorEffect ?? []).Select(s => s.FormKey)),
         (IConstructibleObjectGetter recipe, Contract.RecordList.Categories) => Set((recipe.Categories ?? []).Select(c => c.FormKey)),
+        (IArmorGetter armor, Contract.RecordList.ArmorAddons) => Set(armor.Armatures.Select(a => a.ArmorAddon.FormKey)),
         (_, Contract.RecordList.Effects) => Effects(record) is { } effects ? Set(effects.Select(e => e.Effect).OfType<FormKey>()) : null,
         _ => null,
     };

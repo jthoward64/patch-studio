@@ -110,6 +110,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (INpcGetter npc, Contract.RecordList.Packages) => Set(npc.Packages.Select(p => p.FormKey)),
         (IRaceGetter race, Contract.RecordList.Spells) => Set((race.ActorEffect ?? []).Select(s => s.FormKey)),
         (ICellGetter cell, Contract.RecordList.Regions) => Set((cell.Regions ?? []).Select(r => r.FormKey)),
+        (IArmorGetter armor, Contract.RecordList.ArmorAddons) => Set(armor.Armature.Select(a => a.FormKey)),
         (_, Contract.RecordList.Effects) => Effects(record) is { } effects ? Set(effects.Select(e => e.Effect).OfType<FormKey>()) : null,
         _ => null,
     };

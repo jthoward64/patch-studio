@@ -2643,4 +2643,7 @@
   <data name="FilterLinked" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
+  <data name="ListArmorAddons" xml:space="preserve">
+    <value>Armor addons</value>
+  </data>
 </root>

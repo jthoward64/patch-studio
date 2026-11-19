@@ -38,6 +38,7 @@ internal static class Fallout4Links
         table.Of<IConstructibleObjectGetter, IConstructibleObject>()
             .Add(RecordLink.WorkbenchKeyword, r => r.WorkbenchKeyword.FormKeyNullable, (r, v) => r.WorkbenchKeyword.SetTo(v))
             .Add(RecordLink.CreatedObject, r => r.CreatedObject.FormKeyNullable, (r, v) => r.CreatedObject.SetTo(v));
+        table.Of<IArmorGetter, IArmor>().Add(RecordLink.Race, a => a.Race.FormKeyNullable);
         table.Of<INpcGetter, INpc>()
             .Add(RecordLink.DeathItem, n => n.DeathItem.FormKeyNullable, (n, v) => n.DeathItem.SetTo(v))
             .Add(RecordLink.Race, n => n.Race.FormKeyNullable, (n, v) => n.Race.SetTo(v ?? FormKey.Null))

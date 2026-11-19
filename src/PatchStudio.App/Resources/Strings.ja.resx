@@ -2493,4 +2493,7 @@
   <data name="GroupStandsFor" xml:space="preserve">
     <value>{0}は{1}の略です</value>
   </data>
+  <data name="ListArmorAddons" xml:space="preserve">
+    <value>防具アドオン</value>
+  </data>
 </root>

@@ -36,7 +36,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     public void SetEffects(IMajorRecord record, IReadOnlyList<Contract.RecordEffect> effects) => SkyrimEffectLists.Set(record, effects);
 
     public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) =>
-        (record is INpcGetter && list is not (Contract.RecordList.Regions or Contract.RecordList.Categories or Contract.RecordList.Effects)) || (record is IRaceGetter && list == Contract.RecordList.Spells);
+        (record is INpcGetter && list is not (Contract.RecordList.Regions or Contract.RecordList.Categories or Contract.RecordList.Effects or Contract.RecordList.ArmorAddons)) || (record is IRaceGetter && list == Contract.RecordList.Spells);
 
     public void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed)
     {
@@ -75,6 +75,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
             case Contract.RecordList.Regions:
             case Contract.RecordList.Categories:
             case Contract.RecordList.Effects:
+            case Contract.RecordList.ArmorAddons:
             default:
                 throw new ArgumentOutOfRangeException(nameof(list), list, null);
         }

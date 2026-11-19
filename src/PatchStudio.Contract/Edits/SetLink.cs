@@ -53,7 +53,7 @@ public enum RecordLink
     /// <summary>The base object a placed reference places.</summary>
     BaseObject,
 
-    /// <summary>An NPC's race.</summary>
+    /// <summary>An NPC's race, or the race an armor is for, which is read only.</summary>
     Race,
 
     /// <summary>An NPC's class.</summary>

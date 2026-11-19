@@ -38,7 +38,7 @@ public static class CNumbers
 
     /// <summary>As <c>std::stoul</c> on a 32-bit <c>unsigned long</c>; a minus sign wraps.</summary>
     /// <param name="text">The text.</param>
-    /// <param name="radix">10, or 16, where a <c>0x</c> or <c>0X</c> before the digits is skipped.</param>
+    /// <param name="radix">10; 16, where a <c>0x</c> or <c>0X</c> before the digits is skipped; or 0, as <c>strtoul</c> takes it: 16 after <c>0x</c>, 8 after a leading 0, else 10.</param>
     public static CNumber Stoul(string text, int radix = 10)
     {
         var number = Integer(text, -(double)uint.MaxValue, uint.MaxValue, radix);
@@ -53,9 +53,14 @@ public static class CNumbers
         {
             i++;
         }
-        bool IsDigit(int at) => at < text.Length && (radix == 16 ? char.IsAsciiHexDigit(text[at]) : char.IsAsciiDigit(text[at]));
+        var hexPrefix = i + 2 < text.Length && text[i] == '0' && text[i + 1] is 'x' or 'X' && char.IsAsciiHexDigit(text[i + 2]);
+        if (radix == 0)
+        {
+            radix = hexPrefix ? 16 : i < text.Length && text[i] == '0' ? 8 : 10;
+        }
+        bool IsDigit(int at) => at < text.Length && (radix == 16 ? char.IsAsciiHexDigit(text[at]) : char.IsAsciiDigit(text[at]) && text[at] - '0' < radix);
         // strtoul takes the prefix only when a digit follows it
-        if (radix == 16 && i + 1 < text.Length && text[i] == '0' && text[i + 1] is 'x' or 'X' && IsDigit(i + 2))
+        if (radix == 16 && hexPrefix)
         {
             i += 2;
         }

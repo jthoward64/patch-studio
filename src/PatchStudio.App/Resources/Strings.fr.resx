@@ -2451,4 +2451,7 @@
   <data name="GroupStandsFor" xml:space="preserve">
     <value>{0} signifie {1}</value>
   </data>
+  <data name="ListArmorAddons" xml:space="preserve">
+    <value>Addons d'armure</value>
+  </data>
 </root>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Marks armors covering or revealing as TNG does once the game's data is loaded, from the [Armor] lines of the ini files in SKSE/Plugins/TNG and the statuses chosen in game that its settings keep.</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Lists armors as covering or revealing in an ini file in SKSE/Plugins/TNG, which TNG reads as the game starts.</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Covering or revealing</value>
+  </data>
+  <data name="Covering" xml:space="preserve">
+    <value>Covering</value>
+  </data>
+  <data name="CoveringDescription" xml:space="preserve">
+    <value>Covers the genitals of whoever wears it</value>
+  </data>
+  <data name="Revealing" xml:space="preserve">
+    <value>Revealing</value>
+  </data>
+  <data name="RevealingDescription" xml:space="preserve">
+    <value>Leaves the genitals of whoever wears it shown</value>
+  </data>
+  <data name="RevealingOnlyWomen" xml:space="preserve">
+    <value>Revealing on women only</value>
+  </data>
+  <data name="RevealingOnlyWomenDescription" xml:space="preserve">
+    <value>Leaves a woman's genitals shown and covers a man's</value>
+  </data>
+  <data name="RevealingOnlyMen" xml:space="preserve">
+    <value>Revealing on men only</value>
+  </data>
+  <data name="RevealingOnlyMenDescription" xml:space="preserve">
+    <value>Leaves a man's genitals shown and covers a woman's</value>
+  </data>
+</root>

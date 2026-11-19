@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>按 TNG 在游戏数据加载后的做法，根据 SKSE/Plugins/TNG 中 ini 文件的 [Armor] 行及其设置中保存的游戏内所选状态，将护甲标记为遮挡或暴露。</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>将护甲作为遮挡或暴露列入 SKSE/Plugins/TNG 中的 ini 文件，TNG 在游戏启动时读取。</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>遮挡或暴露</value>
+  </data>
+  <data name="Covering" xml:space="preserve">
+    <value>遮挡</value>
+  </data>
+  <data name="CoveringDescription" xml:space="preserve">
+    <value>遮挡任何穿戴者的生殖器</value>
+  </data>
+  <data name="Revealing" xml:space="preserve">
+    <value>暴露</value>
+  </data>
+  <data name="RevealingDescription" xml:space="preserve">
+    <value>任何穿戴者的生殖器仍然可见</value>
+  </data>
+  <data name="RevealingOnlyWomen" xml:space="preserve">
+    <value>仅女性暴露</value>
+  </data>
+  <data name="RevealingOnlyWomenDescription" xml:space="preserve">
+    <value>女性的生殖器仍然可见，男性的被遮挡</value>
+  </data>
+  <data name="RevealingOnlyMen" xml:space="preserve">
+    <value>仅男性暴露</value>
+  </data>
+  <data name="RevealingOnlyMenDescription" xml:space="preserve">
+    <value>男性的生殖器仍然可见，女性的被遮挡</value>
+  </data>
+</root>

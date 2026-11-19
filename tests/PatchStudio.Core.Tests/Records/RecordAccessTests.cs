@@ -124,7 +124,7 @@ public sealed class RecordAccessTests
         mutator.CanSetLink(worldspace, RecordLink.ParentWorldspace).ShouldBeFalse();
         Should.Throw<NotSupportedException>(() => mutator.SetLink(worldspace, RecordLink.ParentWorldspace, null));
         records.SelectMany(r => Enum.GetValues<RecordLink>().Where(l => reader.HasLink(r, l) && !mutator.CanSetLink(r, l)).Select(l => (r.GetType().Name, l)))
-            .ShouldBe([("Worldspace", RecordLink.ParentWorldspace)]);
+            .ShouldBe([("Armor", RecordLink.Race), ("Worldspace", RecordLink.ParentWorldspace)], ignoreOrder: true);
 
         reader.Get(keyword, RecordField.Weight).ShouldBeNull();
         reader.HasLink(keyword, RecordLink.Location).ShouldBeFalse();

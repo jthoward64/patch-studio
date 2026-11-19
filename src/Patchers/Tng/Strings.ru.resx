@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Отмечает броню как закрывающую или открытую, как TNG делает после загрузки данных игры, по строкам [Armor] ini-файлов в SKSE/Plugins/TNG и выбранным в игре состояниям из его настроек.</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Записывает броню как закрывающую или открытую в ini-файл в SKSE/Plugins/TNG, который TNG читает при запуске игры.</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Закрывающая или открытая</value>
+  </data>
+  <data name="Covering" xml:space="preserve">
+    <value>Закрывающая</value>
+  </data>
+  <data name="CoveringDescription" xml:space="preserve">
+    <value>Закрывает гениталии любого носящего</value>
+  </data>
+  <data name="Revealing" xml:space="preserve">
+    <value>Открытая</value>
+  </data>
+  <data name="RevealingDescription" xml:space="preserve">
+    <value>Оставляет гениталии любого носящего видимыми</value>
+  </data>
+  <data name="RevealingOnlyWomen" xml:space="preserve">
+    <value>Открытая только на женщинах</value>
+  </data>
+  <data name="RevealingOnlyWomenDescription" xml:space="preserve">
+    <value>Оставляет гениталии женщины видимыми и закрывает гениталии мужчины</value>
+  </data>
+  <data name="RevealingOnlyMen" xml:space="preserve">
+    <value>Открытая только на мужчинах</value>
+  </data>
+  <data name="RevealingOnlyMenDescription" xml:space="preserve">
+    <value>Оставляет гениталии мужчины видимыми и закрывает гениталии женщины</value>
+  </data>
+</root>

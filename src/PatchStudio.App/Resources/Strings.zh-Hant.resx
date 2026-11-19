@@ -2481,4 +2481,7 @@
   <data name="GroupStandsFor" xml:space="preserve">
     <value>{0} 是 {1} 的縮寫</value>
   </data>
+  <data name="ListArmorAddons" xml:space="preserve">
+    <value>護甲附件</value>
+  </data>
 </root>

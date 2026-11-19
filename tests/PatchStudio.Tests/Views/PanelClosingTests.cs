@@ -68,12 +68,16 @@ public sealed class PanelClosingTests
         var previews = project.Previews.ShouldNotBeNull();
         factory.Show(root, "Previews");
         previews.IsShown.ShouldBeTrue();
+        var title = Find(root, "Previews").Title;
+        using var log = LogCapture.Start();
 
         factory.CloseDockable(Find(root, "Previews"));
         previews.IsShown.ShouldBeFalse();
+        log.Text.ShouldContain($"info Ui: Closed the {title} panel");
 
         factory.Show(root, "Previews");
         previews.IsShown.ShouldBeTrue();
+        log.Text.ShouldContain($"dbug Ui: Showing the {title} panel");
         return Task.CompletedTask;
     });
 

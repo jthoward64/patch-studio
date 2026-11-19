@@ -5,6 +5,8 @@ using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Model.Inpc;
 using Dock.Model.Inpc.Controls;
+using PatchStudio.Core.Logging;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Projects.Panels;
@@ -130,6 +132,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             default:
                 break;
         }
+        Log.For(UiTrace.Category).PanelShown(dockable?.Title);
         Shown(dockable);
     }
 
@@ -140,6 +143,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         {
             project.Release(kept.Tab);
         }
+        Log.For(UiTrace.Category).PanelClosed(dockable?.Title);
         Shown(dockable);
     }
 

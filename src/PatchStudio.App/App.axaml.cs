@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Logging;
 using PatchStudio.ViewModels;
 using PatchStudio.Views;
 
@@ -16,6 +17,7 @@ internal sealed partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        UiTrace.Start();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), UserData.Default);

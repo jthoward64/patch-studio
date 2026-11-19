@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics.CodeAnalysis;
-using Microsoft.Extensions.Logging;
 using PatchStudio.Core.Logging;
 
 namespace PatchStudio.Core.Tests.Logging;
@@ -17,17 +16,7 @@ public sealed class GlobalLog
     /// <summary>The action's result and what Core logs at any level while it runs.</summary>
     public static (T Result, string Logged) Capture<T>(Func<T> action)
     {
-        using var output = new StringWriter();
-        var previous = Log.Factory;
-        using var factory = LoggerFactory.Create(b => b.SetMinimumLevel(LogLevel.Trace).AddProvider(new TextWriterLoggerProvider(output)));
-        Log.Factory = factory;
-        try
-        {
-            return (action(), output.ToString());
-        }
-        finally
-        {
-            Log.Factory = previous;
-        }
+        using var log = LogCapture.Start();
+        return (action(), log.Text);
     }
 }

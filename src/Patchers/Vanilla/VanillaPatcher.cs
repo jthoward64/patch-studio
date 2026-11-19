@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.Vanilla;
 /// <summary>The base game's own keywords: weight class, slot, material, type, vendor and survival; and the workbench a recipe is crafted at.</summary>
 public sealed class VanillaPatcher : IPatcher
 {
-    public PatcherManifest Manifest { get; } = new("vanilla", "Vanilla", new Version(1, 0), HostContract.Version);
+    public PatcherManifest Manifest { get; } = new("vanilla", Strings.PatcherName, new Version(1, 0), HostContract.Version);
 
     public PatcherOpening Open(IModlistContext modlist, ILogger log)
     {
@@ -43,12 +43,12 @@ public sealed class VanillaPatcher : IPatcher
             .Where(b => b.EditorId is not null)
             .OrderBy(b => b.EditorId, StringComparer.Ordinal)
             .Select(b => new LinkTrait(
-                new TraitInfo($"CraftedAt_{b.EditorId}", DisplayNames.FromEditorId(b.EditorId!), b.EditorId!, "Crafted at", "CraftedAt"),
+                new TraitInfo($"CraftedAt_{b.EditorId}", DisplayNames.FromEditorId(b.EditorId!), b.EditorId!, Strings.CategoryCraftedAt, "CraftedAt"),
                 RecordLink.WorkbenchKeyword, b.Bench, Recipes));
 
     private static readonly IReadOnlySet<string> Recipes = new HashSet<string> { "ConstructibleObject" };
 
-    private static readonly HashSet<string> WarnOn = ["Object type", "Armor type", "Weapon type", "Weight class"];
+    private static readonly HashSet<string> WarnOn = [Strings.CategoryObjectType, Strings.CategoryArmorType, Strings.CategoryWeaponType, Strings.CategoryWeightClass];
 
     private static HashSet<ModKey> BaseMasters(IModlistContext modlist) =>
     [

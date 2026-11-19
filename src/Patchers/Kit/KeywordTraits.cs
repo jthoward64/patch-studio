@@ -40,7 +40,7 @@ public static class KeywordTraits
         bool Other((int Order, KeywordFamily Family, string EditorId, FormKey Keyword) m) =>
             m.Family.SplitAfter is not null && !(parts[m.Keyword] is { } part && shared.Contains(part));
         string CategoryOf((int Order, KeywordFamily Family, string EditorId, FormKey Keyword) m) =>
-            m.Family.SplitAfter is null ? m.Family.Category : Other(m) ? $"{Split(m.Family)}: Other" : parts[m.Keyword]!;
+            m.Family.SplitAfter is null ? m.Family.Category : Other(m) ? Strings.FormatCategoryOther(Split(m.Family)) : parts[m.Keyword]!;
         return
         [
             .. members.OrderBy(m => m.Order).ThenBy(Other).ThenBy(m => m.EditorId, StringComparer.Ordinal).Select(m => new KeywordTrait(

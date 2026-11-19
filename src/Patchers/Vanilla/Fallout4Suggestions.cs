@@ -12,7 +12,7 @@ internal sealed class Fallout4Suggestions(IReadOnlyList<KeywordTrait> traits) : 
 {
     private readonly Dictionary<string, KeywordTrait> _byName = traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
 
-    public RecipeInfo Info { get; } = new("suggest", "Suggested vanilla keywords", "Object type keywords for weapons and ammunition");
+    public RecipeInfo Info { get; } = new("suggest", Strings.RecipeName, Strings.RecipeFallout4Description);
 
     public IEnumerable<string> TraitsFor(IRecordContext record) => Suggest(record, new HashSet<string>()).Select(s => s.Trait);
 
@@ -31,10 +31,10 @@ internal sealed class Fallout4Suggestions(IReadOnlyList<KeywordTrait> traits) : 
         switch (record.Record)
         {
             case IWeaponGetter weapon when !weapon.MajorFlags.HasFlag(Weapon.MajorFlag.NonPlayable) && weapon.Name?.String is { Length: > 0 }:
-                yield return ("ObjectTypeWeapon", "A playable weapon");
+                yield return ("ObjectTypeWeapon", Strings.ReasonPlayableWeapon);
                 break;
             case IAmmunitionGetter:
-                yield return ("ObjectTypeAmmo", "An ammunition record");
+                yield return ("ObjectTypeAmmo", Strings.ReasonAmmunition);
                 break;
             default:
                 break;

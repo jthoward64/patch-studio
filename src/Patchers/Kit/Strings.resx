@@ -324,4 +324,7 @@
   <data name="RegionWaist" xml:space="preserve">
     <value>waist</value>
   </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>{0}: Other</value>
+  </data>
 </root>

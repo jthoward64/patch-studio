@@ -14,7 +14,7 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
 {
     private readonly Dictionary<string, KeywordTrait> _byName = traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
 
-    public RecipeInfo Info { get; } = new("suggest", "Suggested vanilla keywords", "Weight class, slot, material, weapon type and vendor keywords from the item's data and name");
+    public RecipeInfo Info { get; } = new("suggest", Strings.RecipeName, Strings.RecipeSkyrimDescription);
 
     public IEnumerable<string> TraitsFor(IRecordContext record) => Suggest(record, new HashSet<string>()).Select(s => s.Trait);
 
@@ -45,7 +45,7 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
         var clothing = type == ArmorType.Clothing;
         if (type is { } weight)
         {
-            yield return (weight switch { ArmorType.HeavyArmor => "ArmorHeavy", ArmorType.LightArmor => "ArmorLight", _ => "ArmorClothing" }, $"Armor type is {weight}");
+            yield return (weight switch { ArmorType.HeavyArmor => "ArmorHeavy", ArmorType.LightArmor => "ArmorLight", _ => "ArmorClothing" }, Strings.FormatReasonArmorType(weight));
         }
         (BipedObjectFlag Slot, string Armor, string Clothing)[] bySlot =
         [
@@ -58,20 +58,20 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
         ];
         if (bySlot.FirstOrDefault(s => slots.HasFlag(s.Slot)) is { Armor: not null } slot)
         {
-            yield return (clothing ? slot.Clothing : slot.Armor, $"Covers the {slot.Slot} slot");
+            yield return (clothing ? slot.Clothing : slot.Armor, Strings.FormatReasonCoversSlot(slot.Slot));
         }
         (BipedObjectFlag Slot, string Keyword)[] jewelry =
             [(BipedObjectFlag.Amulet, "ClothingNecklace"), (BipedObjectFlag.Ring, "ClothingRing"), (BipedObjectFlag.Circlet, "ClothingCirclet")];
         var piece = jewelry.FirstOrDefault(j => slots.HasFlag(j.Slot));
         if (piece.Keyword is not null && !slots.HasFlag(BipedObjectFlag.Body))
         {
-            yield return (piece.Keyword, $"Covers the {piece.Slot} slot");
+            yield return (piece.Keyword, Strings.FormatReasonCoversSlot(piece.Slot));
         }
         if (Material("ArmorMaterial", name, type) is { } material)
         {
             yield return material;
         }
-        yield return piece.Keyword is not null ? ("VendorItemJewelry", "Jewelry") : clothing ? ("VendorItemClothing", "Clothing") : ("VendorItemArmor", "Armor");
+        yield return piece.Keyword is not null ? ("VendorItemJewelry", Strings.ReasonJewelry) : clothing ? ("VendorItemClothing", Strings.ReasonClothing) : ("VendorItemArmor", Strings.ReasonArmor);
     }
 
     private IEnumerable<(string EditorId, string Reason)> Weapon(IWeaponGetter weapon, string? name)
@@ -91,13 +91,13 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
         };
         if (kind is not null)
         {
-            yield return (kind, $"Animation type is {animation}");
+            yield return (kind, Strings.FormatReasonAnimationType(animation));
         }
         if (Material("WeapMaterial", name, null) is { } material)
         {
             yield return material;
         }
-        yield return animation == WeaponAnimationType.Staff ? ("VendorItemStaff", "Staff") : ("VendorItemWeapon", "Weapon");
+        yield return animation == WeaponAnimationType.Staff ? ("VendorItemStaff", Strings.ReasonStaff) : ("VendorItemWeapon", Strings.ReasonWeapon);
     }
 
     // the longest material named in the name, as a whole phrase; a DLC material's light or heavy variant must match the armor type
@@ -113,7 +113,7 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
             .Select(t => (Trait: t, Phrase: Phrase(t.Info.DisplayName)))
             .Where(t => Variant(t.Trait.Info.Name, type) && Patterns.Of($@"\b{Regex.Escape(t.Phrase)}\b", RegexOptions.CultureInvariant).IsMatch(lowered))
             .OrderByDescending(t => t.Phrase.Length)
-            .Select(t => ((string EditorId, string Reason)?)(t.Trait.Info.Name, $"Name contains \"{t.Trait.Info.DisplayName}\""))
+            .Select(t => ((string EditorId, string Reason)?)(t.Trait.Info.Name, Strings.FormatReasonNameContains(t.Trait.Info.DisplayName)))
             .FirstOrDefault();
     }
 

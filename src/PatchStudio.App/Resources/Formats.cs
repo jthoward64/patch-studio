@@ -86,6 +86,8 @@ internal static class Formats
     public static readonly CompositeFormat ChangeNotSimulated = CompositeFormat.Parse(Strings.ChangeNotSimulated);
     public static readonly CompositeFormat ChangeItemCount = CompositeFormat.Parse(Strings.ChangeItemCount);
     public static readonly CompositeFormat ChangeItemCountLevel = CompositeFormat.Parse(Strings.ChangeItemCountLevel);
+    public static readonly CompositeFormat ChangeItemChanceNone = CompositeFormat.Parse(Strings.ChangeItemChanceNone);
+    public static readonly CompositeFormat ChangeItemBounds = CompositeFormat.Parse(Strings.ChangeItemBounds);
     public static readonly CompositeFormat ChangeFormListPair = CompositeFormat.Parse(Strings.ChangeFormListPair);
     public static readonly CompositeFormat ChangeOverridden = CompositeFormat.Parse(Strings.ChangeOverridden);
     public static readonly CompositeFormat RulesOverridden = CompositeFormat.Parse(Strings.RulesOverridden);

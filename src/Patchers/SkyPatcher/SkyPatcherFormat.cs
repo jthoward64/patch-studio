@@ -121,7 +121,8 @@ internal static class SkyPatcherFormat
         Settings,
         ";",
         Types,
-        i => string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}"),
+        // a per-entry chance of none is Fallout 4's
+        i => i.ChanceNone != 0 ? null : (i.Once ? "addOnceToLLs" : "addToLLs", string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}")),
         n => !n.Contains('~', StringComparison.Ordinal) && !n.Contains(':', StringComparison.Ordinal)
             && !n.Contains(" ;", StringComparison.Ordinal) && !n.Contains("\t;", StringComparison.Ordinal),
         (type, line, modlist) => SkyPatcherRules.ReadFilter(Types[type].Folder, line, modlist));

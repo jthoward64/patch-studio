@@ -390,6 +390,12 @@
   <data name="ExportKindDistributeItem" xml:space="preserve">
     <value>Objets distribués</value>
   </data>
+  <data name="ExportKindRemoveItem" xml:space="preserve">
+    <value>Objets retirés des listes à niveaux</value>
+  </data>
+  <data name="ExportKindClearItems" xml:space="preserve">
+    <value>Listes à niveaux vidées</value>
+  </data>
   <data name="ExportKindAddToFormList" xml:space="preserve">
     <value>Entrées de listes de formes</value>
   </data>
@@ -1467,6 +1473,12 @@
   <data name="EditMaxCount" xml:space="preserve">
     <value>Nombre maximal</value>
   </data>
+  <data name="EditCount" xml:space="preserve">
+    <value>Quantité</value>
+  </data>
+  <data name="EditEntries" xml:space="preserve">
+    <value>Entrées</value>
+  </data>
   <data name="ListFactions" xml:space="preserve">
     <value>Factions</value>
   </data>
@@ -1697,6 +1709,18 @@
   </data>
   <data name="ChangeFormListPair" xml:space="preserve">
     <value>{0}, avec {1} ajouté à {2}</value>
+  </data>
+  <data name="ChangeGiveOnce" xml:space="preserve">
+    <value>Donner si absent</value>
+  </data>
+  <data name="ChangeItemChanceNone" xml:space="preserve">
+    <value>{0}, {1} % de chance de rien</value>
+  </data>
+  <data name="ChangeTakeOut" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="ChangeItemBounds" xml:space="preserve">
+    <value>{0} ({1})</value>
   </data>
   <data name="EditsView" xml:space="preserve">
     <value>Modifications</value>

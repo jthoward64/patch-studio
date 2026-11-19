@@ -19,6 +19,6 @@ public sealed class SkyPatcherPatcher() : GamePatcher(SkyPatcherFramework.Identi
 
     private static FolderRuleLayer Layer(SkyPatcherRules rules, IModlistContext modlist) => new(
         SkyPatcherFramework.Identity, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "SkyPatcher.dll"), Strings.LayerDescription,
-        [typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(SetRecordFlag), typeof(AddEntry), typeof(RemoveEntry), .. EffectChanges.Types],
+        [typeof(DistributeItem), typeof(RemoveItem), typeof(ClearItems), typeof(AddToFormList), typeof(SetLink), typeof(SetRecordFlag), typeof(AddEntry), typeof(RemoveEntry), .. EffectChanges.Types],
         [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, rules.ProblemFiles, modlist);
 }

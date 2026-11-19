@@ -414,6 +414,12 @@
   <data name="ExportKindDistributeItem" xml:space="preserve">
     <value>配布されたアイテム</value>
   </data>
+  <data name="ExportKindRemoveItem" xml:space="preserve">
+    <value>レベルリストから取り除いたアイテム</value>
+  </data>
+  <data name="ExportKindClearItems" xml:space="preserve">
+    <value>空にしたレベルリスト</value>
+  </data>
   <data name="ExportKindAddToFormList" xml:space="preserve">
     <value>フォームリストのエントリー</value>
   </data>
@@ -1515,6 +1521,12 @@
   <data name="EditMaxCount" xml:space="preserve">
     <value>最大数</value>
   </data>
+  <data name="EditCount" xml:space="preserve">
+    <value>数</value>
+  </data>
+  <data name="EditEntries" xml:space="preserve">
+    <value>エントリ</value>
+  </data>
   <data name="ListFactions" xml:space="preserve">
     <value>ファクション</value>
   </data>
@@ -1742,6 +1754,18 @@
   </data>
   <data name="ChangeFormListPair" xml:space="preserve">
     <value>{0}（{2}に{1}を追加）</value>
+  </data>
+  <data name="ChangeGiveOnce" xml:space="preserve">
+    <value>無ければ与える</value>
+  </data>
+  <data name="ChangeItemChanceNone" xml:space="preserve">
+    <value>{0}、何も出ない確率 {1}%</value>
+  </data>
+  <data name="ChangeTakeOut" xml:space="preserve">
+    <value>取り除く</value>
+  </data>
+  <data name="ChangeItemBounds" xml:space="preserve">
+    <value>{0}（{1}）</value>
   </data>
   <data name="EditsView" xml:space="preserve">
     <value>編集</value>

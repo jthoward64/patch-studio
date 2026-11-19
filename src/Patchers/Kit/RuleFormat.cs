@@ -10,7 +10,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Settings">The INI holding the <c>[Patcher]</c> enable switches.</param>
 /// <param name="Comment">What starts a comment line.</param>
 /// <param name="Types">Each record type's keys, by record type name.</param>
-/// <param name="LeveledListEntry">One <c>addToLLs</c> entry.</param>
+/// <param name="LeveledListEntry">The key and entry adding an item to a leveled list; null for one the patcher cannot add.</param>
 /// <param name="Nameable">Whether <c>fullName=~...~</c> can carry a name.</param>
 /// <param name="ReadFilter">The filter of one line for a record type, as the patcher's own reading finds it; null for a line it does not read as one rule.</param>
 public sealed record RuleFormat(
@@ -18,7 +18,7 @@ public sealed record RuleFormat(
     string Settings,
     string Comment,
     IReadOnlyDictionary<string, RuleType> Types,
-    Func<DistributeItem, string> LeveledListEntry,
+    Func<DistributeItem, (string Key, string Entry)?> LeveledListEntry,
     Func<string, bool> Nameable,
     Func<string, string, Contract.IModlistContext, Contract.Rules.RuleFilter?> ReadFilter)
 {

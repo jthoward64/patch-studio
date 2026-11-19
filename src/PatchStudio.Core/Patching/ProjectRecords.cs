@@ -36,6 +36,7 @@ public static class ProjectRecords
         AddKeyword { Keyword: KeywordForm form } => [form.FormKey],
         RemoveKeyword { Keyword: KeywordForm form } => [form.FormKey],
         DistributeItem item => [item.Item],
+        RemoveItem item => [item.Item],
         AddToFormList item => [item.Item],
         SetLink { Value: { } value } => [value],
         AddAttachParentSlot slot => [slot.Slot],
@@ -50,7 +51,7 @@ public static class ProjectRecords
         SetEffectValues { Effect: { } effect } => [effect],
         AddToEffectValues effect => [effect.Effect],
         AddKeyword or RemoveKeyword or SetLink or SetRecordFlag or AddObjectModProperty or RemoveObjectModProperty or SetName or AddNameTag or SetField or AddToField or MultiplyField or AddBipedSlot or RemoveBipedSlot
-            or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or ClearEffects or SetEffectValues => [],
+            or ClearItems or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or ClearEffects or SetEffectValues => [],
     };
 
     /// <summary>The created records as records of the game, with the types they name.</summary>

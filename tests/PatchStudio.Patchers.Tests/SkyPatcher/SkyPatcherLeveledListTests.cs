@@ -108,6 +108,95 @@ public sealed class SkyPatcherLeveledListTests
         Changes(modlist, list).ShouldBe(changes, ignoreOrder: true);
     }
 
+    [Fact]
+    public void RemovalsReadTheirBoundsAsSplitRelationNumberAndStoulDoAndADroppedBoundDropsTheEntry()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var sword = master.Weapons.AddNew("Sword");
+        var list = master.LeveledItems.AddNew("Loot");
+        var modlist = Modlist(master);
+        string[] entries =
+        [
+            $"{Pipe(sword.FormKey)}",
+            $"{Pipe(sword.FormKey)}~5",
+            $"{Pipe(sword.FormKey)}~lvl>=5~ == 2",
+            $"{Pipe(sword.FormKey)}~none~<3",
+            $"{Pipe(sword.FormKey)}~>9x",
+            $"{Pipe(sword.FormKey)}~<0",
+            $"{Pipe(sword.FormKey)}~<=70000",
+            $"{Pipe(sword.FormKey)}~x5",
+            "Missing.esp|800",
+        ];
+        modlist.Files[$"{Folder}/a.ini"] = $"filterByLLs={Pipe(list.FormKey)}:removeFromLLs={string.Join(',', entries)}";
+
+        Changes(modlist, list).ShouldBe(
+        [
+            new RemoveItem(sword.FormKey),
+            new RemoveItem(sword.FormKey, 5, 5),
+            new RemoveItem(sword.FormKey, 5, null, 2, 2),
+            new RemoveItem(sword.FormKey, MaxCount: 2),
+            new RemoveItem(sword.FormKey, 10),
+        ]);
+    }
+
+    [Fact]
+    public void ALinesRemovalsClearAdditionsAndAdditionsOnceApplyInSkyPatchersOrderToTheListAsWritten()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var sword = master.Weapons.AddNew("Sword");
+        var axe = master.Weapons.AddNew("Axe");
+        var bow = master.Weapons.AddNew("Bow");
+        var loot = master.LeveledItems.AddNew("Loot");
+        loot.Entries = [Entry(sword, 1, 1), Entry(sword, 6, 2), Entry(axe, 3, 1)];
+        var cleared = master.LeveledItems.AddNew("Cleared");
+        cleared.Entries = [Entry(sword, 1, 1)];
+        var modlist = Modlist(master);
+        modlist.Files[$"{Folder}/a.ini"] = string.Join('\n',
+            $"filterByLLs={Pipe(loot.FormKey)}:addOnceToLLs={Pipe(axe.FormKey)}~2,{Pipe(bow.FormKey)}~4~3:removeFromLLs={Pipe(sword.FormKey)}~>=5",
+            $"filterByLLs={Pipe(loot.FormKey)}:addOnceToLLs={Pipe(bow.FormKey)}~9",
+            $"filterByLLs={Pipe(cleared.FormKey)}:addToLLs={Pipe(bow.FormKey)}:clear=true");
+
+        Entries(modlist, loot).ShouldBe([(sword.FormKey, 1, 1), (axe.FormKey, 3, 1), (bow.FormKey, 4, 3)]);
+        Entries(modlist, cleared).ShouldBe([(bow.FormKey, 1, 1)]);
+    }
+
+    [Fact]
+    public void WritesAnAdditionOnceAsSkyPatcherReadsItBackAndRefusesAChanceOfNone()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var sword = master.Weapons.AddNew("Sword");
+        var axe = master.Weapons.AddNew("Axe");
+        var list = master.LeveledItems.AddNew("Loot");
+        var modlist = Modlist(master);
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var records = new Dictionary<FormKey, IRecordContext> { [list.FormKey] = modlist.Context(list) };
+        Change[] changes = [new DistributeItem(sword.FormKey, 2, 1, Once: true), new DistributeItem(axe.FormKey, 3)];
+        Edit[] edits = [.. changes.Select(c => new Edit(list.FormKey, c))];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.CanExpress(new Edit(list.FormKey, new DistributeItem(sword.FormKey, ChanceNone: 5)), records[list.FormKey]).ShouldBeFalse();
+        writer.CanExpress(new Edit(list.FormKey, new RemoveItem(sword.FormKey)), records[list.FormKey]).ShouldBeFalse();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Loot", "Loot", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = $"{Folder}/Loot/Skyrim.esm.ini";
+        output.Lines(File).Skip(1).ShouldBe([$"filterByLLs={Pipe(list.FormKey)}:addOnceToLLs={Pipe(sword.FormKey)}~2~1:addToLLs={Pipe(axe.FormKey)}~3~1"]);
+        modlist.Files[File] = string.Join('\n', output.Lines(File));
+        Changes(modlist, list).ShouldBe([changes[1], changes[0]]);
+    }
+
+    private static LeveledItemEntry Entry(IItemGetter item, short level, short count) =>
+        new() { Data = new LeveledItemEntryData { Reference = item.ToLink(), Level = level, Count = count } };
+
+    // the list's entries once a plugin written from the rules' Edits overrides it
+    private static IEnumerable<(FormKey, int, int)> Entries(TestModlist modlist, LeveledItem list)
+    {
+        var context = modlist.Context(list);
+        var edits = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(context);
+        var patched = (ILeveledItemGetter)PatchStudio.Core.Export.EditPreview.Of(context, edits, modlist);
+        return patched.Entries!.Select(e => (e.Data!.Reference.FormKey, (int)e.Data.Level, (int)e.Data.Count));
+    }
+
     private static SetRecordFlag On(RecordFlagKind flag) => new(flag, true);
 
     private static SetRecordFlag Off(RecordFlagKind flag) => new(flag, false);

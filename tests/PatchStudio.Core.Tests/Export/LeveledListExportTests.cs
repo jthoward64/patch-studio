@@ -129,6 +129,53 @@ public sealed class LeveledListExportTests
         Math.Round(item.ChanceNone.Value * 100).ShouldBe(20);
     }
 
+    [Fact]
+    public void TakesOutClearsAndAddsOnceInTheOrderOfTheEditsAndAFallout4EntryKeepsItsChanceOfNone()
+    {
+        using var tree = new TempTree();
+        var master = new Fo4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fo4.Fallout4Release.Fallout4);
+        var gun = master.Weapons.AddNew("Gun");
+        var vest = master.Armors.AddNew("Vest");
+        var loot = master.LeveledItems.AddNew("LL_Loot");
+        loot.Entries = [Entry(gun, 1, 1), Entry(gun, 6, 2), Entry(vest, 3, 1)];
+        var cleared = master.LeveledItems.AddNew("LL_Cleared");
+        cleared.Entries = [Entry(gun, 1, 1)];
+        Edit[] edits =
+        [
+            new Edit(loot.FormKey, new RemoveItem(gun.FormKey, MinLevel: 5)),
+            new Edit(loot.FormKey, new DistributeItem(vest.FormKey, 9, Once: true)),
+            new Edit(loot.FormKey, new DistributeItem(gun.FormKey, 4, Once: true)),
+            new Edit(loot.FormKey, new DistributeItem(gun.FormKey, 7, ChanceNone: 30)),
+            new Edit(cleared.FormKey, new DistributeItem(vest.FormKey)),
+            new Edit(cleared.FormKey, new ClearItems()),
+            new Edit(cleared.FormKey, new DistributeItem(gun.FormKey, 2)),
+        ];
+
+        using var patch = Export(tree, master, GameRelease.Fallout4, edits);
+
+        var lists = ((Fo4.IFallout4ModGetter)patch).LeveledItems.ToDictionary(l => l.FormKey);
+        static IEnumerable<(FormKey, short, double)> Entries(Fo4.ILeveledItemGetter list) =>
+            list.Entries!.Select(e => (e.Data!.Reference.FormKey, e.Data.Level, Math.Round(e.Data.ChanceNone.Value * 100)));
+        Entries(lists[loot.FormKey]).ShouldBe([(gun.FormKey, (short)1, 0), (vest.FormKey, (short)3, 0), (gun.FormKey, (short)7, 30)]);
+        Entries(lists[cleared.FormKey]).ShouldBe([(gun.FormKey, (short)2, 0)]);
+    }
+
+    [Fact]
+    public void ASkyrimEntryCannotCarryAChanceOfNoneAndOnlyLeveledListsTakeEntriesOut()
+    {
+        var skyrim = Core.Export.RecordMutators.For(GameRelease.SkyrimSE);
+        var master = new Sk.SkyrimMod(ModKey.FromFileName("Base.esm"), Sk.SkyrimRelease.SkyrimSE);
+        var list = master.LeveledItems.AddNew("LItem");
+        var chest = master.Containers.AddNew("Chest");
+
+        skyrim.HasEntryChances(list).ShouldBeFalse();
+        skyrim.CanTakeFrom(list).ShouldBeTrue();
+        skyrim.CanTakeFrom(chest).ShouldBeFalse();
+    }
+
+    private static Fo4.LeveledItemEntry Entry(Fo4.IItemGetter item, short level, short count) =>
+        new() { Data = new Fo4.LeveledItemEntryData { Reference = item.ToLink(), Level = level, Count = count } };
+
     // the edits exported to a plugin of their own over a game holding only the master, all of them carried
     private static IModDisposeGetter Export(TempTree tree, IMod master, GameRelease release, IReadOnlyList<Edit> edits)
     {

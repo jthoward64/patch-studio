@@ -21,7 +21,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         SetName set => type.Names && format.Nameable(set.Name) && (target.Name is null || format.Nameable(target.Name)),
         AddNameTag tag => type.Names && format.Nameable(tag.Text) && (target.Name is null || format.Nameable(target.Name)),
         SetField field => type.Fields?.ContainsKey(field.Field) ?? false,
-        DistributeItem => type.Distribution != RuleDistribution.None,
+        DistributeItem item => Distribution(type, item) is not null,
         AddToFormList => type.FormList,
         AddBipedSlot or RemoveBipedSlot => type.BipedSlots,
         SetLink link => type.Links?.GetValueOrDefault(link.Link) is { } key && (link.Value is { } form
@@ -185,20 +185,10 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             AddList(parts, flags.Set, effective.ChangedFlags.Where(f => f.Value).Select(f => flags.Names[f.Key]));
             AddList(parts, flags.Remove, effective.ChangedFlags.Where(f => !f.Value).Select(f => flags.Names[f.Key]));
         }
-        var items = edits.Select(e => e.Change).OfType<DistributeItem>().ToList();
-        AddList(parts, type.Distribution switch
+        foreach (var key in edits.Select(e => e.Change).OfType<DistributeItem>().Select(i => Distribution(type, i)!.Value).GroupBy(d => d.Key, StringComparer.Ordinal))
         {
-            RuleDistribution.LeveledList => "addToLLs",
-            RuleDistribution.Container => "addToContainers",
-            RuleDistribution.Npc => "objectsToAdd",
-            _ => "formsToAdd",
-        }, items.Select(i => type.Distribution switch
-        {
-            RuleDistribution.LeveledList => format.LeveledListEntry(i),
-            RuleDistribution.Container => string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(i.Item)}~{i.Count}"),
-            RuleDistribution.Npc => string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(i.Item)}={i.Count}"),
-            _ => FormRefs.Pipe(i.Item),
-        }));
+            AddList(parts, key.Key, key.Select(d => d.Entry));
+        }
         AddList(parts, "formsToAdd", edits.Select(e => e.Change).OfType<AddToFormList>().Select(a => FormRefs.Pipe(a.Item)));
         if (type.Properties is { } properties && target.ObjectModProperties is { } propertiesBefore && effective.ObjectModProperties is { } propertiesAfter)
         {
@@ -217,6 +207,17 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         }
         return string.Join(':', parts);
     }
+
+    // the key and entry giving the item; null where the type takes none or not as given
+    private (string Key, string Entry)? Distribution(RuleType type, DistributeItem item) => type.Distribution switch
+    {
+        RuleDistribution.LeveledList => format.LeveledListEntry(item),
+        _ when item.Once || item.ChanceNone != 0 => null,
+        RuleDistribution.Container => ("addToContainers", string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(item.Item)}~{item.Count}")),
+        RuleDistribution.Npc => ("objectsToAdd", string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(item.Item)}={item.Count}")),
+        RuleDistribution.FormsToAdd => ("formsToAdd", FormRefs.Pipe(item.Item)),
+        _ => null,
+    };
 
     // a key the patcher reads once per line: values for one already on the line join its list
     private static void AddList(List<string> parts, string key, IEnumerable<string> values)

@@ -92,8 +92,33 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     public bool CanDistributeTo(IMajorRecordGetter record) =>
         record is ILeveledItemGetter or ILeveledNpcGetter or ILeveledSpellGetter or IContainerGetter or IOutfitGetter or INpcGetter;
 
-    public void Distribute(IMajorRecord record, FormKey item, short level, short count)
+    public bool HasEntryChances(IMajorRecordGetter record) => false;
+
+    public bool CanTakeFrom(IMajorRecordGetter record) => record is ILeveledItemGetter or ILeveledNpcGetter or ILeveledSpellGetter;
+
+    public void RemoveItems(IMajorRecord record, Func<FormKey, int, int, bool> takes)
     {
+        // the game holds levels and counts unsigned
+        static bool Takes(Func<FormKey, int, int, bool> takes, FormKey item, short level, short count) => takes(item, (ushort)level, (ushort)count);
+        switch (record)
+        {
+            case ILeveledItem list:
+                list.Entries?.RemoveAll(e => e.Data is { } d && Takes(takes, d.Reference.FormKey, d.Level, d.Count));
+                break;
+            case ILeveledNpc list:
+                list.Entries?.RemoveAll(e => e.Data is { } d && Takes(takes, d.Reference.FormKey, d.Level, d.Count));
+                break;
+            case ILeveledSpell list:
+                list.Entries?.RemoveAll(e => e.Data is { } d && Takes(takes, d.Reference.FormKey, d.Level, d.Count));
+                break;
+            default:
+                throw new NotSupportedException($"Taking entries out of {record.GetType().Name}");
+        }
+    }
+
+    public void Distribute(IMajorRecord record, DistributeItem distributed)
+    {
+        var (item, level, count) = (distributed.Item, distributed.Level, distributed.Count);
         switch (record)
         {
             case ILeveledItem list:

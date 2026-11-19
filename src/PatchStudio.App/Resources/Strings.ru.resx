@@ -399,6 +399,12 @@
   <data name="ExportKindDistributeItem" xml:space="preserve">
     <value>Распределённые предметы</value>
   </data>
+  <data name="ExportKindRemoveItem" xml:space="preserve">
+    <value>Предметы, убранные из уровневых списков</value>
+  </data>
+  <data name="ExportKindClearItems" xml:space="preserve">
+    <value>Очищенные уровневые списки</value>
+  </data>
   <data name="ExportKindAddToFormList" xml:space="preserve">
     <value>Элементы списков форм</value>
   </data>
@@ -1479,6 +1485,12 @@
   <data name="EditMaxCount" xml:space="preserve">
     <value>Максимальное количество</value>
   </data>
+  <data name="EditCount" xml:space="preserve">
+    <value>Количество</value>
+  </data>
+  <data name="EditEntries" xml:space="preserve">
+    <value>Записи</value>
+  </data>
   <data name="ListFactions" xml:space="preserve">
     <value>Фракции</value>
   </data>
@@ -1700,6 +1712,18 @@
   </data>
   <data name="ChangeFormListPair" xml:space="preserve">
     <value>{0}, с добавлением {1} в {2}</value>
+  </data>
+  <data name="ChangeGiveOnce" xml:space="preserve">
+    <value>Дать, если нет</value>
+  </data>
+  <data name="ChangeItemChanceNone" xml:space="preserve">
+    <value>{0}, шанс ничего не дать {1}%</value>
+  </data>
+  <data name="ChangeTakeOut" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="ChangeItemBounds" xml:space="preserve">
+    <value>{0} ({1})</value>
   </data>
   <data name="EditsView" xml:space="preserve">
     <value>Правки</value>

@@ -405,6 +405,12 @@
   <data name="ExportKindDistributeItem" xml:space="preserve">
     <value>分配的物品</value>
   </data>
+  <data name="ExportKindRemoveItem" xml:space="preserve">
+    <value>從等級列表移除的物品</value>
+  </data>
+  <data name="ExportKindClearItems" xml:space="preserve">
+    <value>已清空的等級列表</value>
+  </data>
   <data name="ExportKindAddToFormList" xml:space="preserve">
     <value>Form list 項目</value>
   </data>
@@ -1500,6 +1506,12 @@
   <data name="EditMaxCount" xml:space="preserve">
     <value>最大數量</value>
   </data>
+  <data name="EditCount" xml:space="preserve">
+    <value>數量</value>
+  </data>
+  <data name="EditEntries" xml:space="preserve">
+    <value>條目</value>
+  </data>
   <data name="ListFactions" xml:space="preserve">
     <value>陣營</value>
   </data>
@@ -1727,6 +1739,18 @@
   </data>
   <data name="ChangeFormListPair" xml:space="preserve">
     <value>{0}，並將 {1} 加入 {2}</value>
+  </data>
+  <data name="ChangeGiveOnce" xml:space="preserve">
+    <value>缺少時給予</value>
+  </data>
+  <data name="ChangeItemChanceNone" xml:space="preserve">
+    <value>{0}，空結果機率 {1}%</value>
+  </data>
+  <data name="ChangeTakeOut" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="ChangeItemBounds" xml:space="preserve">
+    <value>{0}（{1}）</value>
   </data>
   <data name="EditsView" xml:space="preserve">
     <value>Edits</value>

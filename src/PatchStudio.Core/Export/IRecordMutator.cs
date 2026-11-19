@@ -53,7 +53,17 @@ internal interface IRecordMutator
     /// <summary>Whether the record is a leveled list, container, outfit or NPC that items can be added to.</summary>
     bool CanDistributeTo(IMajorRecordGetter record);
 
-    void Distribute(IMajorRecord record, FormKey item, short level, short count);
+    /// <summary>Whether the record's entries each have a chance of none, as a Fallout 4 leveled list's do.</summary>
+    bool HasEntryChances(IMajorRecordGetter record);
+
+    /// <summary>Adds an item after the record's own entries.</summary>
+    void Distribute(IMajorRecord record, DistributeItem item);
+
+    /// <summary>Whether entries can be taken out of the record: a leveled list.</summary>
+    bool CanTakeFrom(IMajorRecordGetter record);
+
+    /// <summary>Takes out every entry the test passes, given its item, level and count as the game holds them.</summary>
+    void RemoveItems(IMajorRecord record, Func<FormKey, int, int, bool> takes);
 
     bool IsFormList(IMajorRecordGetter record);
 

@@ -80,7 +80,7 @@ internal static class RobCoFormat
 
     // only a tilde breaks fullName=~...~
     public static readonly RuleFormat Format = new(
-        Root, Settings, "//", Types, i => string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}~0"), n => !n.Contains('~', StringComparison.Ordinal),
+        Root, Settings, "//", Types, i => i.Once ? null : ("addToLLs", string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(i.Item)}~{i.Level}~{i.Count}~{i.ChanceNone}")), n => !n.Contains('~', StringComparison.Ordinal),
         (type, line, modlist) => RobCoRules.ReadFilter(Types[type].Folder, line, modlist));
 
     // a record type as the folder RobCo Patcher reads it from names and switches it

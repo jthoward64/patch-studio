@@ -21,7 +21,19 @@ internal static class ChangeXml
         AddNameTag c => Element("addNameTag", ("position", c.Position.ToString()), ("text", c.Text)),
         SetField c => Element("setField", ("field", c.Field.ToString()), ("value", c.Value.ToString("R", CultureInfo.InvariantCulture))),
         DistributeItem c => Element(
-            "distributeItem", ("item", c.Item.ToString()), ("level", Number(c.Level)), ("count", Number(c.Count))),
+            "distributeItem",
+            [
+                ("item", c.Item.ToString()), ("level", Number(c.Level)), ("count", Number(c.Count)),
+                .. c.Once ? [("once", "true")] : Array.Empty<(string, string)>(),
+                .. c.ChanceNone != 0 ? [("chanceNone", c.ChanceNone.ToString(CultureInfo.InvariantCulture))] : Array.Empty<(string, string)>(),
+            ]),
+        RemoveItem c => Element(
+            "removeItem",
+            [
+                ("item", c.Item.ToString()),
+                .. Bound("minLevel", c.MinLevel), .. Bound("maxLevel", c.MaxLevel), .. Bound("minCount", c.MinCount), .. Bound("maxCount", c.MaxCount),
+            ]),
+        ClearItems => Element("clearItems"),
         AddToFormList c => Element(
             "addToFormList",
             [("item", c.Item.ToString()), .. c.Pair is { } pair ? [("pairList", pair.List.ToString()), ("pairItem", pair.Item.ToString())] : Array.Empty<(string, string)>()]),
@@ -63,7 +75,12 @@ internal static class ChangeXml
         "distributeItem" when Form(e, "item") is { } item
             && short.TryParse(Text(e, "level"), CultureInfo.InvariantCulture, out var level)
             && short.TryParse(Text(e, "count"), CultureInfo.InvariantCulture, out var count) =>
-            new DistributeItem(item, level, count),
+            new DistributeItem(
+                item, level, count, Text(e, "once") == "true",
+                byte.TryParse(Text(e, "chanceNone"), CultureInfo.InvariantCulture, out var chanceNone) ? chanceNone : (byte)0),
+        "removeItem" when Form(e, "item") is { } item =>
+            new RemoveItem(item, WholeOf(e, "minLevel"), WholeOf(e, "maxLevel"), WholeOf(e, "minCount"), WholeOf(e, "maxCount")),
+        "clearItems" => new ClearItems(),
         "addToFormList" when Form(e, "item") is { } item =>
             new AddToFormList(item, Form(e, "pairList") is { } list && Form(e, "pairItem") is { } paired ? new FormListEntry(list, paired) : null),
         "addBipedSlot" when Slot(e) is { } slot => new AddBipedSlot(slot),
@@ -129,6 +146,8 @@ internal static class ChangeXml
 
     private static IEnumerable<(string Name, string Value)> EffectValues(float? magnitude, int? area, int? duration) =>
         [.. Optional(("magnitude", magnitude is { } m ? Real(m) : null)), .. Optional(("area", area is { } a ? Whole(a) : null)), .. Optional(("duration", duration is { } d ? Whole(d) : null))];
+
+    private static IEnumerable<(string Name, string Value)> Bound(string name, int? value) => Optional((name, value is { } bound ? Whole(bound) : null));
 
     private static XElement Property(string name, ObjectModProperty property) => Element(
         name,

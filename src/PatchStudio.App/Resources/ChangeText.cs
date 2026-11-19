@@ -79,8 +79,9 @@ internal static class ChangeText
             FrameworkAction action => Set(action.Key, Formats.Format(Formats.ChangeNotSimulated, action.Value)),
             AddAttachParentSlot add => Act(Strings.ChangeAddAttachSlot, formName(add.Slot)),
             RemoveAttachParentSlot remove => Act(Strings.ChangeRemoveAttachSlot, formName(remove.Slot)),
-            DistributeItem { Level: > 1 } item => Act(Strings.ChangeGive, Formats.Format(Formats.ChangeItemCountLevel, item.Count, formName(item.Item), item.Level)),
-            DistributeItem item => Act(Strings.ChangeGive, Formats.Format(Formats.ChangeItemCount, item.Count, formName(item.Item))),
+            DistributeItem item => Act(item.Once ? Strings.ChangeGiveOnce : Strings.ChangeGive, Given(item, formName)),
+            RemoveItem remove => Act(Strings.ChangeTakeOut, Taken(remove, formName(remove.Item))),
+            ClearItems => Set(Strings.EditEntries, Strings.EditLinkNone),
             AddToFormList { Pair: { } pair } add => Act(Strings.ChangeAddToFormList, Formats.Format(Formats.ChangeFormListPair, formName(add.Item), formName(pair.Item), formName(pair.List))),
             AddToFormList add => Act(Strings.ChangeAddToFormList, formName(add.Item)),
             HasTrait has => Act(Strings.ChangeApplyTrait, Trait(has.Trait)),
@@ -105,6 +106,33 @@ internal static class ChangeText
         duration is { } d ? Formats.Format(Formats.ChangeEffectDuration, RecordLabels.Number(d)) : null,
         factor is { } f ? Formats.Format(Formats.ChangeEffectFactor, RecordLabels.Number(f)) : null,
     }.OfType<string>());
+
+    private static string Given(DistributeItem item, Func<FormKey, string> formName)
+    {
+        var given = item.Level > 1
+            ? Formats.Format(Formats.ChangeItemCountLevel, item.Count, formName(item.Item), item.Level)
+            : Formats.Format(Formats.ChangeItemCount, item.Count, formName(item.Item));
+        return item.ChanceNone > 0 ? Formats.Format(Formats.ChangeItemChanceNone, given, item.ChanceNone) : given;
+    }
+
+    private static string Taken(RemoveItem remove, string item)
+    {
+        string[] bounds = [.. Bound(Strings.EditLevel, remove.MinLevel, remove.MaxLevel), .. Bound(Strings.EditCount, remove.MinCount, remove.MaxCount)];
+        return bounds.Length == 0 ? item : Formats.Format(Formats.ChangeItemBounds, item, string.Join(Strings.ChangeValueSeparator, bounds));
+    }
+
+    private static IEnumerable<string> Bound(string what, int? min, int? max)
+    {
+        static string Number(int value) => value.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        return (min, max) switch
+        {
+            ({ } low, { } high) when low == high => [Formats.Format(Formats.FilterLinksTo, what, Number(low))],
+            ({ } low, { } high) => [Formats.Format(Formats.FilterFromTo, what, Number(low), Number(high))],
+            ({ } low, null) => [Formats.Format(Formats.FilterAtLeast, what, Number(low))],
+            (null, { } high) => [Formats.Format(Formats.FilterAtMost, what, Number(high))],
+            _ => [],
+        };
+    }
 
     // rotations are kept in radians and read in degrees
     private static string Value(RecordField field, double value) => field is RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ

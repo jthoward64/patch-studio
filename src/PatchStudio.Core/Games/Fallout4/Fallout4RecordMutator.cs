@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Records.Access;
 using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
 namespace PatchStudio.Core.Games.Fallout4;
@@ -102,15 +103,37 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
 
     public bool CanDistributeTo(IMajorRecordGetter record) => record is ILeveledItemGetter or ILeveledNpcGetter or IContainerGetter or IOutfitGetter or INpcGetter;
 
-    public void Distribute(IMajorRecord record, FormKey item, short level, short count)
+    public bool HasEntryChances(IMajorRecordGetter record) => record is ILeveledItemGetter or ILeveledNpcGetter;
+
+    public bool CanTakeFrom(IMajorRecordGetter record) => record is ILeveledItemGetter or ILeveledNpcGetter;
+
+    public void RemoveItems(IMajorRecord record, Func<FormKey, int, int, bool> takes)
     {
+        // the game holds levels and counts unsigned
+        static bool Takes(Func<FormKey, int, int, bool> takes, FormKey item, short level, short count) => takes(item, (ushort)level, (ushort)count);
         switch (record)
         {
             case ILeveledItem list:
-                (list.Entries ??= []).Add(new LeveledItemEntry { Data = new LeveledItemEntryData { Level = level, Count = count, Reference = new FormLink<IItemGetter>(item) } });
+                list.Entries?.RemoveAll(e => e.Data is { } d && Takes(takes, d.Reference.FormKey, d.Level, d.Count));
                 break;
             case ILeveledNpc list:
-                (list.Entries ??= []).Add(new LeveledNpcEntry { Data = new LeveledNpcEntryData { Level = level, Count = count, Reference = new FormLink<INpcSpawnGetter>(item) } });
+                list.Entries?.RemoveAll(e => e.Data is { } d && Takes(takes, d.Reference.FormKey, d.Level, d.Count));
+                break;
+            default:
+                throw new NotSupportedException($"Taking entries out of {record.GetType().Name}");
+        }
+    }
+
+    public void Distribute(IMajorRecord record, DistributeItem distributed)
+    {
+        var (item, level, count) = (distributed.Item, distributed.Level, distributed.Count);
+        switch (record)
+        {
+            case ILeveledItem list:
+                (list.Entries ??= []).Add(new LeveledItemEntry { Data = new LeveledItemEntryData { Level = level, Count = count, ChanceNone = BytePercent.Of(distributed.ChanceNone), Reference = new FormLink<IItemGetter>(item) } });
+                break;
+            case ILeveledNpc list:
+                (list.Entries ??= []).Add(new LeveledNpcEntry { Data = new LeveledNpcEntryData { Level = level, Count = count, ChanceNone = BytePercent.Of(distributed.ChanceNone), Reference = new FormLink<INpcSpawnGetter>(item) } });
                 break;
             case IContainer container:
                 (container.Items ??= []).Add(new ContainerEntry { Item = new ContainerItem { Item = new FormLink<IItemGetter>(item), Count = count } });

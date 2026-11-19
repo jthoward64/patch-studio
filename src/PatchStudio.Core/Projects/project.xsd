@@ -320,7 +320,21 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="item" type="p:Form" use="required"/>
           <xs:attribute name="level" type="xs:short" use="required"/>
           <xs:attribute name="count" type="xs:short" use="required"/>
+          <xs:attribute name="once" type="xs:boolean"/>
+          <xs:attribute name="chanceNone" type="xs:unsignedByte"/>
         </xs:complexType>
+      </xs:element>
+      <xs:element name="removeItem">
+        <xs:complexType>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+          <xs:attribute name="minLevel" type="xs:int"/>
+          <xs:attribute name="maxLevel" type="xs:int"/>
+          <xs:attribute name="minCount" type="xs:int"/>
+          <xs:attribute name="maxCount" type="xs:int"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="clearItems">
+        <xs:complexType/>
       </xs:element>
       <xs:element name="addToFormList">
         <xs:complexType>

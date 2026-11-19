@@ -93,7 +93,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                 case RemoveEntry remove:
                     _lists.Add(remove.List);
                     break;
-                case DistributeItem or AddToFormList:
+                case DistributeItem or RemoveItem or ClearItems or AddToFormList:
                 case AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues when touched:
                     _listed.Add(new RuntimeEdit(new Edit(record.FormKey, change), source));
                     break;

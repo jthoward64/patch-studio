@@ -40,15 +40,45 @@ internal sealed class LeveledList : SkyPatcherFolder
         ]);
         return One(filter,
         [
-            .. line.ListActions("formsToReplace", "removeFromLLs", "removeObjectsByKeyword"),
-            .. line.ValueActions("clear"),
+            .. line.ListActions("formsToReplace"),
+            .. Removals(line),
+            .. line.ListActions("removeObjectsByKeyword"),
+            .. line.Switch("clear") ? [new ClearItems()] : Array.Empty<Change>(),
             .. FlagSwitches.Where(s => line.Switch(s.Key)).SelectMany(s => LeveledListFlagBits.Set(s.Bits, LeveledListFlagBits.Skyrim)),
             .. Distributions.Leveled(line, "addToLLs"),
-            .. line.ListActions("addOnceToLLs"),
+            .. Distributions.Leveled(line, "addOnceToLLs", once: true),
             .. SkyPatcherLinks.Read(line, "chanceGlobal", RecordLink.ChanceGlobal, accepts: Globals),
             .. ChanceNone(line),
             .. line.ListActions("objectMultCount"),
         ]);
+    }
+
+    // form[~level][~count]; a bound that does not read drops the entry (leveledlist.cpp:376-440)
+    private static IEnumerable<Change> Removals(SkyPatcherLineReader line)
+    {
+        foreach (var entry in line.Text.Entries("removeFromLLs"))
+        {
+            if (SkyPatcherForms.Resolve(entry[0], line.Modlist) is { } item
+                && Bound(entry.Length < 2 ? "none" : entry[1]) is (true, { } level)
+                && Bound(entry.Length < 3 ? "none" : entry[2]) is (true, { } count))
+            {
+                yield return new RemoveItem(item, level.Min, level.Max, count.Min, count.Max);
+            }
+        }
+    }
+
+    // splitRelationNumber, then std::stoul held to 16 bits (utility.cpp:353-376); Read is false for a bound that drops its entry, Bound null for one nothing passes
+    private static (bool Read, EntryBound? Bound) Bound(string text)
+    {
+        var match = Patterns.Of(@"([<>]=?|==?)\s*(\d+)", RegexOptions.ECMAScript).Match(text);
+        if (!match.Success && !Patterns.Of(@"\d", RegexOptions.ECMAScript).IsMatch(text))
+        {
+            return (true, default(EntryBound));
+        }
+        var relation = match.Success && match.Groups[1].Value is not ("=" or "==") ? match.Groups[1].Value : "";
+        return CNumbers.Stoul(match.Success ? match.Groups[2].Value : text).Value is { } number and <= ushort.MaxValue
+            ? (true, EntryBound.Of(relation, (int)number))
+            : (false, null);
     }
 
     // each switch sets the whole flag byte (leveledlist.cpp:462-487)

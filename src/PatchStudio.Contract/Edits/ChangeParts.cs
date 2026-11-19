@@ -34,7 +34,7 @@ public static class ChangeParts
         HasTrait has => new(ChangePartKind.Trait, has.Trait),
         NotTrait not => new(ChangePartKind.Trait, not.Trait),
         SuppressSuggestion suppress => new(ChangePartKind.Suggestion, suppress.Trait),
-        DistributeItem or AddToFormList or FrameworkAction or AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => null,
+        DistributeItem or RemoveItem or ClearItems or AddToFormList or FrameworkAction or AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => null,
     };
 
     /// <summary>Whether the change decides the part.</summary>

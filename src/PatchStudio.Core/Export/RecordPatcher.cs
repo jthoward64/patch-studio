@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Games;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Export;
@@ -28,7 +29,8 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         SwapObjectModPropertyForm => target.ObjectModProperties is not null,
         AddEntry add => mutator.HasEntries(target.Record, add.List),
         RemoveEntry remove => mutator.HasEntries(target.Record, remove.List),
-        DistributeItem => mutator.CanDistributeTo(target.Record),
+        DistributeItem item => mutator.CanDistributeTo(target.Record) && (item.ChanceNone == 0 || mutator.HasEntryChances(target.Record)),
+        RemoveItem or ClearItems => mutator.CanTakeFrom(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
         AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => mutator.HasEffects(target.Record),
@@ -137,8 +139,16 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         {
             switch (edit.Change)
             {
+                case DistributeItem { Once: true } item when KnownGames.Of(record).Reader.Contents(record).Any(e => e.Item == item.Item):
+                    break;
                 case DistributeItem item:
-                    mutator.Distribute(record, item.Item, item.Level, item.Count);
+                    mutator.Distribute(record, item);
+                    break;
+                case RemoveItem remove:
+                    mutator.RemoveItems(record, remove.Takes);
+                    break;
+                case ClearItems:
+                    mutator.RemoveItems(record, static (_, _, _) => true);
                     break;
                 case AddToFormList add:
                     mutator.AddToFormList(record, add.Item);

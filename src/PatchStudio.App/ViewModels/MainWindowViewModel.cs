@@ -49,6 +49,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         ReopenLast = ReactiveCommand.CreateFromTask(ReopenLastAsync);
         SaveProject = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: false), canSave);
         SaveProjectAs = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: true), canSave);
+        CloseProject = ReactiveCommand.CreateFromTask(CloseProjectAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null));
         Export = ReactiveCommand.CreateFromTask(ExportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         Import = ReactiveCommand.CreateFromTask(ImportAsync, this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null));
         ManageLayouts = ReactiveCommand.CreateFromTask(
@@ -63,7 +64,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         });
         Observable.Merge(
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
             .Subscribe(e => Status = ProblemText.Of(e));
         // the frameworks with rule files are listed off the UI thread once a project opens
         this.WhenAnyValue(m => m.Project!.Session)
@@ -224,6 +225,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> SaveProjectAs { get; }
 
+    /// <summary>Closes the project once its changes are saved or discarded, so the next launch opens none.</summary>
+    public ReactiveCommand<Unit, Unit> CloseProject { get; }
+
     private Task<ModlistLibrary> LoadLibraryAsync() => Task.Run(_data.Library);
 
     private async Task ShowSettingsAsync()
@@ -262,6 +266,17 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             await OpenAsync(path).ConfigureAwait(true);
         }
+    }
+
+    private async Task CloseProjectAsync()
+    {
+        if (!await ResolveUnsavedAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+        _gui.LastProject = null;
+        _gui.Save();
+        Project = null;
     }
 
     private async Task ReopenLastAsync()

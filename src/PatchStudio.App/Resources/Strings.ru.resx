@@ -132,6 +132,9 @@
   <data name="MenuSaveAs" xml:space="preserve">
     <value>Сохранить _как…</value>
   </data>
+  <data name="MenuCloseProject" xml:space="preserve">
+    <value>_Закрыть проект</value>
+  </data>
   <data name="NoProject" xml:space="preserve">
     <value>Создайте или откройте проект, чтобы начать.</value>
   </data>

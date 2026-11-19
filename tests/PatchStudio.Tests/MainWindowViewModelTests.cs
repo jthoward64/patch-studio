@@ -234,6 +234,74 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task ClosingAChangedProjectAsksFirstAndOnceDiscardedLeavesNoneOpenNorAnyToReopen() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var data = Data(game, game.Write());
+        var patchers = PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers"));
+        var main = new MainWindowViewModel(patchers, data);
+        var file = game.Tree.Path("Armory" + ProjectFile.Extension);
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
+        bool? answer = null;
+        var asked = 0;
+        main.AskToSave.RegisterHandler(context =>
+        {
+            asked++;
+            context.SetOutput(answer);
+        });
+        bool? canClose = null;
+        using var watch = main.CloseProject.CanExecute.Subscribe(c => canClose = c);
+        canClose.ShouldBe(false);
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
+        await main.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project.IsDirty, "the change").ConfigureAwait(true);
+        canClose.ShouldBe(true);
+        var open = main.Project;
+
+        await main.CloseProject.Execute().ToTask().ConfigureAwait(true);
+        asked.ShouldBe(1);
+        main.Project.ShouldBeSameAs(open);
+        GuiSettings.Load(data.Gui).LastProject.ShouldBe(file);
+
+        answer = false;
+        await main.CloseProject.Execute().ToTask().ConfigureAwait(true);
+        asked.ShouldBe(2);
+        main.Project.ShouldBeNull();
+        main.Title.ShouldBe("PatchStudio");
+        canClose.ShouldBe(false);
+        GuiSettings.Load(data.Gui).LastProject.ShouldBeNull();
+        var next = new MainWindowViewModel(patchers, data);
+        await next.ReopenLast.Execute().ToTask().ConfigureAwait(true);
+        next.Project.ShouldBeNull();
+    });
+
+    [Fact]
+    public Task ClosingAnUnchangedProjectAsksNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        var asked = false;
+        main.AskToSave.RegisterHandler(context =>
+        {
+            asked = true;
+            context.SetOutput(null);
+        });
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+
+        await main.CloseProject.Execute().ToTask().ConfigureAwait(true);
+
+        asked.ShouldBeFalse();
+        main.Project.ShouldBeNull();
+    });
+
+    [Fact]
     public Task ALastProjectSinceDeletedOpensNothingAndSaysNothing() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

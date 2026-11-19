@@ -132,6 +132,9 @@
   <data name="MenuSaveAs" xml:space="preserve">
     <value>另存为(_A)…</value>
   </data>
+  <data name="MenuCloseProject" xml:space="preserve">
+    <value>关闭项目(_C)</value>
+  </data>
   <data name="NoProject" xml:space="preserve">
     <value>新建或打开一个项目以开始。</value>
   </data>

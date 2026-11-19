@@ -123,6 +123,9 @@
   <data name="MenuSaveAs" xml:space="preserve">
     <value>Speichern _unter…</value>
   </data>
+  <data name="MenuCloseProject" xml:space="preserve">
+    <value>Projekt s_chließen</value>
+  </data>
   <data name="NoProject" xml:space="preserve">
     <value>Erstellen oder öffnen Sie ein Projekt, um zu beginnen.</value>
   </data>

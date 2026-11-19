@@ -132,6 +132,9 @@
   <data name="MenuSaveAs" xml:space="preserve">
     <value>名前を付けて保存(_A)…</value>
   </data>
+  <data name="MenuCloseProject" xml:space="preserve">
+    <value>プロジェクトを閉じる(_C)</value>
+  </data>
   <data name="NoProject" xml:space="preserve">
     <value>開始するには、プロジェクトを作成するか開いてください。</value>
   </data>

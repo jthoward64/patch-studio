@@ -1167,9 +1167,6 @@
   <data name="ReferencesColumnCell" xml:space="preserve">
     <value>Zelle</value>
   </data>
-  <data name="ReferencesColumnDisabled" xml:space="preserve">
-    <value>Deaktiviert</value>
-  </data>
   <data name="EditProperties" xml:space="preserve">
     <value>Eigenschaften</value>
   </data>

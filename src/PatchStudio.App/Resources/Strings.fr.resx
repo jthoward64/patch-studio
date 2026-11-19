@@ -1185,9 +1185,6 @@
   <data name="ReferencesColumnCell" xml:space="preserve">
     <value>Cellule</value>
   </data>
-  <data name="ReferencesColumnDisabled" xml:space="preserve">
-    <value>Désactivée</value>
-  </data>
   <data name="EditProperties" xml:space="preserve">
     <value>Propriétés</value>
   </data>

@@ -1215,9 +1215,6 @@
   <data name="ReferencesColumnPlugin" xml:space="preserve">
     <value>Plugin</value>
   </data>
-  <data name="ReferencesColumnDisabled" xml:space="preserve">
-    <value>已停用</value>
-  </data>
   <data name="EditProperties" xml:space="preserve">
     <value>屬性</value>
   </data>

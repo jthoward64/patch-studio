@@ -1194,9 +1194,6 @@
   <data name="ReferencesColumnCell" xml:space="preserve">
     <value>Ячейка</value>
   </data>
-  <data name="ReferencesColumnDisabled" xml:space="preserve">
-    <value>Отключена</value>
-  </data>
   <data name="EditProperties" xml:space="preserve">
     <value>Свойства</value>
   </data>

@@ -1233,9 +1233,6 @@
   <data name="ReferencesColumnPlugin" xml:space="preserve">
     <value>Plugin</value>
   </data>
-  <data name="ReferencesColumnDisabled" xml:space="preserve">
-    <value>無効</value>
-  </data>
   <data name="EditProperties" xml:space="preserve">
     <value>プロパティ</value>
   </data>

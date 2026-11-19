@@ -77,6 +77,29 @@ public sealed partial class TranslationTests
         }
     }
 
+    [Fact]
+    public void EveryStringOfTheAppIsUsedByIt()
+    {
+        var app = Path.Combine(Root(), "src", "PatchStudio.App");
+        var used = Directory.EnumerateFiles(app, "*", SearchOption.AllDirectories)
+            .Where(p => Path.GetExtension(p) is ".cs" or ".axaml"
+                && !p.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                && !p.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .SelectMany(p => WordRegex().Matches(File.ReadAllText(p)).Select(m => m.Value))
+            .ToHashSet(StringComparer.Ordinal);
+
+        // slot names are read by a key made from the game and the slot
+        Read(Path.Combine(app, "Resources", "Strings.resx")).Keys
+            .Where(k => !used.Contains(k) && !SlotKeyRegex().IsMatch(k))
+            .ShouldBeEmpty("strings nothing shows");
+    }
+
+    [GeneratedRegex(@"\w+")]
+    private static partial Regex WordRegex();
+
+    [GeneratedRegex(@"^Slot[A-Za-z0-9]+_\d+$")]
+    private static partial Regex SlotKeyRegex();
+
     [GeneratedRegex(@"\{(\d+)(?:[:,][^}]*)?\}")]
     private static partial Regex PlaceholderRegex();
 }

@@ -17,7 +17,7 @@ public sealed class SlaCoverageRulesTests
     public SlaCoverageRulesTests()
     {
         _skyrim.Keywords.Add(new Keyword(new FormKey(_skyrim.ModKey, 0x6C0EC), SkyrimRelease.SkyrimSE) { EditorID = "ArmorCuirass" });
-        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt") })
+        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini") })
         {
             _sla.Keywords.Add(new Keyword(new FormKey(_sla.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -40,6 +40,12 @@ public sealed class SlaCoverageRulesTests
     [InlineData(0, false)]
     public void ASkirtHangsInFrontOfTheCrotchWhereAPanelAtTheHipDoesNot(double front, bool skirt) =>
         Suggested(new() { [LeftHip] = 1, [RightHip] = 1, [PelvisFrontLow] = front }).Contains("outfit:SLA_MicroSkirt").ShouldBe(skirt);
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    public void ACapeHangsFromTheShouldersWhereABackpackSitsOnTheBack(double shoulders, bool cape) =>
+        Suggested(new() { [ChestBack] = 1, [Shoulders] = shoulders, Gaps = { [ChestBack] = 3 } }).Contains("outfit:SLA_ArmorCapeMini").ShouldBe(cape);
 
     private List<string> Suggested(FakeCoverage coverage)
     {

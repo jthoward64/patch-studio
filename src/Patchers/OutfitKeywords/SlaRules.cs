@@ -25,7 +25,7 @@ internal static class SlaRules
     // back from the calf: a long cape hangs well behind it
     private static readonly CoverageCheck BehindCalf = new(new BodyPoint(BodyRegion.LeftCalf, 0.3f), new Aim(180), new Cone(10, 20), MaxDistance: 30);
 
-    private static readonly CoverageTerm[] Cape = [Covered(Regions.Back, ChestBack, 0.6, Any), OffSkin(Regions.Back, ChestBack, 1, double.PositiveInfinity), Open(Regions.BellyFront, BellyFront, 0.3, Any)];
+    private static readonly CoverageTerm[] Cape = [Covered(Regions.Back, ChestBack, 0.6, Any), OffSkin(Regions.Back, ChestBack, 1, double.PositiveInfinity), Open(Regions.BellyFront, BellyFront, 0.3, Any), Covered(Regions.Shoulders, Shoulders, 0.4, Any)];
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace PatchStudio.Core.Logging;
 
 /// <summary>Writes each entry as one line: time, level, category and message, then the exception if any.</summary>
-internal sealed class StdoutLogger(string category, TextWriter output, Lock writing) : ILogger
+internal sealed class TextWriterLogger(string category, TextWriter output, Lock writing) : ILogger
 {
     public IDisposable? BeginScope<TState>(TState state)
         where TState : notnull => null;

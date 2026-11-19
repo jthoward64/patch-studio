@@ -25,7 +25,7 @@ public sealed partial class LoggingTests
     public void EachEntryIsOneLineOfTimeLevelCategoryAndMessageWithItsExceptionAfter()
     {
         using var output = new StringWriter();
-        using var factory = LoggerFactory.Create(b => b.SetMinimumLevel(LogLevel.Information).AddProvider(new StdoutLoggerProvider(output)));
+        using var factory = LoggerFactory.Create(b => b.SetMinimumLevel(LogLevel.Information).AddProvider(new TextWriterLoggerProvider(output)));
         var log = factory.CreateLogger("Patching.Replay");
 
         Hidden(log);

@@ -13,7 +13,7 @@ public sealed class OpenStageLogTests
     public void EachStepIsPassedOnAndLoggedWithHowLongItTookOnceTheNextStartsThenTheWholeOpen()
     {
         using var output = new StringWriter();
-        using var factory = LoggerFactory.Create(b => b.SetMinimumLevel(LogLevel.Debug).AddProvider(new StdoutLoggerProvider(output)));
+        using var factory = LoggerFactory.Create(b => b.SetMinimumLevel(LogLevel.Debug).AddProvider(new TextWriterLoggerProvider(output)));
         var told = new List<OpenStage>();
         var stages = new OpenStageLog(new Progress(told), factory.CreateLogger("Opening"));
 

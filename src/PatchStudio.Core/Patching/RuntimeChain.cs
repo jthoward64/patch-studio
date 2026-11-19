@@ -53,7 +53,11 @@ public sealed class RuntimeChain
         lock (run)
         {
             Bring(run, record, all, count);
-            return [.. run.Outputs.Take(count).SelectMany(o => o)];
+            if (!run.Effects.TryGetValue(count, out var effects))
+            {
+                run.Effects[count] = effects = [.. run.Outputs.Take(count).SelectMany(o => o)];
+            }
+            return effects;
         }
     }
 
@@ -90,11 +94,7 @@ public sealed class RuntimeChain
         lock (run)
         {
             Bring(run, record, all, count);
-            if (!run.Handed.TryGetValue(count, out var handed))
-            {
-                run.Handed[count] = handed = EffectiveContext.Of(record, [.. run.Project, .. run.Outputs.Take(count).SelectMany(o => o).Select(e => e.Edit)], _modlist);
-            }
-            return handed;
+            return HandedTo(run, record, count);
         }
     }
 
@@ -102,8 +102,18 @@ public sealed class RuntimeChain
     private (Run Run, ILookup<FormKey, Edit> All) RunOf(IRecordContext record)
     {
         var all = _edits();
-        List<Edit> project = [.. all[record.FormKey]];
-        return (_runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project) ? cached : new Run(project), all);
+        var project = all[record.FormKey];
+        return (_runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project) ? cached : new Run([.. project]), all);
+    }
+
+    // the record as its Edits and the first count layers, already run, leave it; the caller holds the run
+    private EffectiveContext HandedTo(Run run, IRecordContext record, int count)
+    {
+        if (!run.Handed.TryGetValue(count, out var handed))
+        {
+            run.Handed[count] = handed = EffectiveContext.Of(record, [.. run.Project, .. run.Outputs.Take(count).SelectMany(o => o).Select(e => e.Edit)], _modlist);
+        }
+        return handed;
     }
 
     // runs the first count layers on the record, if not already; the caller holds the run
@@ -119,13 +129,17 @@ public sealed class RuntimeChain
                 {
                     run.Handed.Remove(stale);
                 }
+                foreach (var stale in run.Effects.Keys.Where(k => k > _firstReader).ToList())
+                {
+                    run.Effects.Remove(stale);
+                }
             }
             run.Edits = all;
         }
         while (run.Outputs.Count < count)
         {
             var layer = Layers[run.Outputs.Count];
-            var handed = EffectiveContext.Of(record, [.. run.Project, .. run.Outputs.SelectMany(o => o).Select(e => e.Edit)], _modlist);
+            var handed = HandedTo(run, record, run.Outputs.Count);
             run.Outputs.Add(Untrusted.Try(() => layer.Expand(handed)
                 .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
                 .Select(e => new AppliedEdit(e.Edit, new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path))))
@@ -145,6 +159,9 @@ public sealed class RuntimeChain
 
         // the record handed to the layer at each index, as the layers before it leave it
         public Dictionary<int, EffectiveContext> Handed { get; } = [];
+
+        // what the first so many layers do, as Effects answers it
+        public Dictionary<int, IReadOnlyList<AppliedEdit>> Effects { get; } = [];
     }
 
     // the records a layer reads, run through the layers before it only

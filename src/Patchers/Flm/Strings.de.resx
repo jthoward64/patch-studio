@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Forms, die FormList Manipulator aus den installierten _FLM.ini-Dateien zu Formlisten hinzufügt</value>
+  </data>
+  <data name="ModEvent" xml:space="preserve">
+    <value>Ergänzungen, die nur erfolgen, wenn eine andere Mod das Mod-Event sendet; unverändert übernommen und nicht simuliert</value>
+  </data>
+  <data name="RuntimeForm" xml:space="preserve">
+    <value>eine Form über eine Laufzeit-FormID jenseits der Spiel-Master, die von der Ladereihenfolge abhängt; unverändert übernommen und nicht simuliert</value>
+  </data>
+  <data name="RuntimeMember" xml:space="preserve">
+    <value>ein Formlisten- oder Paar-Mitglied über eine Laufzeit-FormID jenseits der Spiel-Master, die von der Ladereihenfolge abhängt; ausgelassen</value>
+  </data>
+  <data name="UnreadableId" xml:space="preserve">
+    <value>eine ID, die FLM nicht lesen kann, was in FLM einen Fehler auslöst; was das Spiel dann tut, ist unbekannt, daher wird die Zeile ausgelassen</value>
+  </data>
+  <data name="WorkingOutCollections" xml:space="preserve">
+    <value>FormList-Manipulator-Sammlungen werden ermittelt</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Eine _FLM.ini, die zur Laufzeit Forms zu Formlisten hinzufügt.</value>
+  </data>
+</root>

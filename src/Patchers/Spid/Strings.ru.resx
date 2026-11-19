@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChanceRoll" xml:space="preserve">
+    <value>бросок шанса, делаемый для каждого персонажа в игре, поэтому не имитируется</value>
+  </data>
+  <data name="CountRange" xml:space="preserve">
+    <value>диапазон количества, выбираемый для каждого персонажа в игре, поэтому не имитируется</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Keyword и предметы, которые Spell Perk Item Distributor даёт NPC из установленных файлов _DISTR.ini</value>
+  </data>
+  <data name="LeveledOrDead" xml:space="preserve">
+    <value>признак уровня или смерти, относящийся к персонажу, поэтому не имитируется</value>
+  </data>
+  <data name="LinkedOrDeath" xml:space="preserve">
+    <value>связанное или посмертное распределение, переносится как написано и не имитируется</value>
+  </data>
+  <data name="SkillFilters" xml:space="preserve">
+    <value>фильтры навыков, которые в игре берутся из класса и уровня, поэтому не имитируются</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>_DISTR.ini, распределяющий keyword, предметы, фракции, умения, заклинания, пакеты и наряды между NPC во время выполнения.</value>
+  </data>
+</root>

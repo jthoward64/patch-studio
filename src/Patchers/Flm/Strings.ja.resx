@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="LayerDescription" xml:space="preserve">
+    <value>インストール済みの_FLM.iniファイルから、FormList Manipulatorがフォームリストに追加するフォーム</value>
+  </data>
+  <data name="ModEvent" xml:space="preserve">
+    <value>別のmodがmodイベントを送ったときにのみ行われる追加。記述のまま保持し、シミュレートしません</value>
+  </data>
+  <data name="RuntimeForm" xml:space="preserve">
+    <value>ゲーム本体のmasterを超えるランタイムFormIDによるフォーム。ロード順に依存するため、記述のまま保持し、シミュレートしません</value>
+  </data>
+  <data name="RuntimeMember" xml:space="preserve">
+    <value>ゲーム本体のmasterを超えるランタイムFormIDによるフォームリストまたはペアのメンバー。ロード順に依存するため、除外します</value>
+  </data>
+  <data name="UnreadableId" xml:space="preserve">
+    <value>FLMが読み取れないID。FLMで例外が発生し、その後のゲームの挙動は不明なため、その行は除外します</value>
+  </data>
+  <data name="WorkingOutCollections" xml:space="preserve">
+    <value>FormList Manipulatorのコレクションを算出しています</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>実行時にフォームリストへフォームを追加する_FLM.ini。</value>
+  </data>
+</root>

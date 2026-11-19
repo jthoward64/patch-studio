@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AndWarhammer" xml:space="preserve">
+    <value>{0} und WeapTypeWarhammer</value>
+  </data>
+  <data name="AnimationType" xml:space="preserve">
+    <value>Animationstyp {0}</value>
+  </data>
+  <data name="ArmorType" xml:space="preserve">
+    <value>Rüstungstyp {0}</value>
+  </data>
+  <data name="BaseFormId" xml:space="preserve">
+    <value>Basis-Form ID {0}</value>
+  </data>
+  <data name="ColumnIcon" xml:space="preserve">
+    <value>Symbol</value>
+  </data>
+  <data name="ColumnSlot" xml:space="preserve">
+    <value>Slot</value>
+  </data>
+  <data name="ColumnType" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="ColumnWeightClass" xml:space="preserve">
+    <value>Gewichtsklasse</value>
+  </data>
+  <data name="FirstInOrder" xml:space="preserve">
+    <value>{0}, der erste in der Reihenfolge von SkyUI</value>
+  </data>
+  <data name="IconFor" xml:space="preserve">
+    <value>Symbol von SkyUI für {0}</value>
+  </data>
+  <data name="IconForWeaponType" xml:space="preserve">
+    <value>Symbol von SkyUI für den Waffentyp</value>
+  </data>
+  <data name="ItemIcons" xml:space="preserve">
+    <value>Gegenstandssymbole von SkyUI</value>
+  </data>
+  <data name="KindClothing" xml:space="preserve">
+    <value>Kleidung</value>
+  </data>
+  <data name="KindHeavyArmor" xml:space="preserve">
+    <value>schwere Rüstung</value>
+  </data>
+  <data name="KindJewelry" xml:space="preserve">
+    <value>Schmuck</value>
+  </data>
+  <data name="KindLightArmor" xml:space="preserve">
+    <value>leichte Rüstung</value>
+  </data>
+  <data name="NoLabel" xml:space="preserve">
+    <value>keine Bezeichnung gesetzt</value>
+  </data>
+  <data name="NoMaterialKeyword" xml:space="preserve">
+    <value>Kein Material-keyword, das SkyUI liest</value>
+  </data>
+  <data name="NoWeightKeyword" xml:space="preserve">
+    <value>Kein Gewichtsklassen- oder Händler-keyword, das SkyUI liest</value>
+  </data>
+  <data name="NoWeightKeywordSlot" xml:space="preserve">
+    <value>Kein Gewichtsklassen- oder Händler-keyword; {0} ist {1}</value>
+  </data>
+  <data name="SlotMask" xml:space="preserve">
+    <value>Slots {0}</value>
+  </data>
+  <data name="UnnamedSlot" xml:space="preserve">
+    <value>{0}, den SkyUI nicht benennt</value>
+  </data>
+  <data name="VampireLordArmor" xml:space="preserve">
+    <value>Basis-Form ID {0} (Rüstung des Vampirlords)</value>
+  </data>
+  <data name="WeddingWreath" xml:space="preserve">
+    <value>Basis-Form ID {0} (Hochzeitskranz)</value>
+  </data>
+</root>

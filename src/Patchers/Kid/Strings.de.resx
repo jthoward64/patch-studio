@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="EmptyExclusiveGroup" xml:space="preserve">
+    <value>ein leerer Eintrag einer exklusiven Gruppe, den KID nicht parsen kann</value>
+  </data>
+  <data name="InvalidFilters" xml:space="preserve">
+    <value>ungültige oder fehlende Filter, daher überspringt KID die Zeile</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>keywords, die Keyword Item Distributor aus den installierten _KID.ini-Dateien hinzufügt</value>
+  </data>
+  <data name="RuntimeKeyword" xml:space="preserve">
+    <value>ein keyword über eine Laufzeit-FormID, die von Ladereihenfolge-Indizes abhängt, daher wird die Zeile nicht nachgebildet</value>
+  </data>
+  <data name="UnknownKeyword" xml:space="preserve">
+    <value>ein keyword, das KID weder finden noch erstellen kann, daher überspringt es die Zeile</value>
+  </data>
+  <data name="UnparsableValue" xml:space="preserve">
+    <value>ein Wert, den KID nicht parsen kann, daher überspringt es die Zeile</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Eine _KID.ini, die zur Laufzeit keywords hinzufügt; KID kann keine keywords entfernen.</value>
+  </data>
+</root>

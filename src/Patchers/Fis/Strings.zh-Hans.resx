@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="FirstDescription" xml:space="preserve">
+    <value>将物品命名为“{0} ...”，使 FallUI 将其归档并绘制为 {1}。</value>
+  </data>
+  <data name="GuessDescription" xml:space="preserve">
+    <value>选择 FallUI 显示该物品所在的容器标签页</value>
+  </data>
+  <data name="GuessLabel" xml:space="preserve">
+    <value>推测</value>
+  </data>
+  <data name="NodeGroup" xml:space="preserve">
+    <value>组</value>
+  </data>
+  <data name="NodeOther" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="NodeSpecific" xml:space="preserve">
+    <value>具体</value>
+  </data>
+  <data name="NodeSubgroup" xml:space="preserve">
+    <value>子组</value>
+  </data>
+  <data name="NodeTab" xml:space="preserve">
+    <value>标签页</value>
+  </data>
+  <data name="NodeTag" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="NodeUnlisted" xml:space="preserve">
+    <value>未列出</value>
+  </data>
+  <data name="OverlayExtra" xml:space="preserve">
+    <value>额外</value>
+  </data>
+  <data name="OverlayParts" xml:space="preserve">
+    <value>部件</value>
+  </data>
+  <data name="OverlayQuests" xml:space="preserve">
+    <value>任务</value>
+  </data>
+  <data name="OverlayRadio" xml:space="preserve">
+    <value>广播</value>
+  </data>
+  <data name="OverlaySets" xml:space="preserve">
+    <value>套装</value>
+  </data>
+  <data name="OverlayType" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="SecondDescription" xml:space="preserve">
+    <value>将物品命名为“[...] {0} ...”，使 FallUI 把 {1} 小小地绘制在其第一个标签的图标上。</value>
+  </data>
+  <data name="SecondName" xml:space="preserve">
+    <value>{0} 第二个</value>
+  </data>
+</root>

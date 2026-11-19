@@ -1,0 +1,2082 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PatcherSummary" xml:space="preserve">
+    <value>Patchers chargés : {0}, en échec : {1}</value>
+  </data>
+  <data name="ModlistsTitle" xml:space="preserve">
+    <value>Modlists</value>
+  </data>
+  <data name="ModlistsNew" xml:space="preserve">
+    <value>Nouvelle</value>
+  </data>
+  <data name="ModlistsDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="ModlistsCancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="ModlistsReadOnly" xml:space="preserve">
+    <value>Ce fichier de modlists a été écrit par une version plus récente de PatchStudio. Les modifications ne peuvent pas être enregistrées.</value>
+  </data>
+  <data name="ModlistsIncomplete" xml:space="preserve">
+    <value>Renseignez la source de chaque modlist avant d'enregistrer.</value>
+  </data>
+  <data name="ModlistNewName" xml:space="preserve">
+    <value>Nouvelle modlist</value>
+  </data>
+  <data name="ModlistName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SourceGameData" xml:space="preserve">
+    <value>Données du jeu</value>
+  </data>
+  <data name="FieldProfile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="FieldStaging" xml:space="preserve">
+    <value>Dossier de staging</value>
+  </data>
+  <data name="FieldAmethystConfig" xml:space="preserve">
+    <value>Dossier de configuration (facultatif)</value>
+  </data>
+  <data name="FieldGame" xml:space="preserve">
+    <value>Jeu</value>
+  </data>
+  <data name="FieldGameDirectory" xml:space="preserve">
+    <value>Dossier du jeu</value>
+  </data>
+  <data name="FieldIniDirectory" xml:space="preserve">
+    <value>Dossier INI (facultatif)</value>
+  </data>
+  <data name="FieldWinePrefix" xml:space="preserve">
+    <value>Préfixe Wine (facultatif)</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Parcourir…</value>
+  </data>
+  <data name="ModsFilter" xml:space="preserve">
+    <value>Filtrer les mods</value>
+  </data>
+  <data name="ModsSummary" xml:space="preserve">
+    <value>{0} mods, {1} exclus</value>
+  </data>
+  <data name="ModsLoading" xml:space="preserve">
+    <value>Lecture de la modlist…</value>
+  </data>
+  <data name="ModsLoadFailed" xml:space="preserve">
+    <value>Impossible de lire cette modlist : {0}</value>
+  </data>
+  <data name="PluginsFileMissing" xml:space="preserve">
+    <value>plugins.txt est introuvable, donc seuls les plugins du jeu et du Creation Club sont chargés.</value>
+  </data>
+  <data name="ColumnExclude" xml:space="preserve">
+    <value>Exclure</value>
+  </data>
+  <data name="ColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="ColumnVersion" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="ColumnNexus" xml:space="preserve">
+    <value>ID Nexus</value>
+  </data>
+  <data name="PluginMissing" xml:space="preserve">
+    <value>{0} : son mod est exclu</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>{0} : illisible</value>
+  </data>
+  <data name="PluginMasterNotLoaded" xml:space="preserve">
+    <value>{0} : nécessite {1}</value>
+  </data>
+  <data name="SourceDiscovered" xml:space="preserve">
+    <value>{0} - découvert</value>
+  </data>
+  <data name="ModNotInModlist" xml:space="preserve">
+    <value>absent de cette modlist</value>
+  </data>
+  <data name="DroppedPluginsHeader" xml:space="preserve">
+    <value>Plugins que les exclusions retirent de l'ordre de chargement : {0}</value>
+  </data>
+  <data name="UnknownGame" xml:space="preserve">
+    <value>Jeu inconnu</value>
+  </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>_Fichier</value>
+  </data>
+  <data name="MenuNewProject" xml:space="preserve">
+    <value>_Nouveau projet…</value>
+  </data>
+  <data name="MenuOpenProject" xml:space="preserve">
+    <value>_Ouvrir un projet…</value>
+  </data>
+  <data name="MenuSave" xml:space="preserve">
+    <value>_Enregistrer</value>
+  </data>
+  <data name="MenuSaveAs" xml:space="preserve">
+    <value>Enregistrer _sous…</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>Créez ou ouvrez un projet pour commencer.</value>
+  </data>
+  <data name="ProjectFileType" xml:space="preserve">
+    <value>Projet PatchStudio</value>
+  </data>
+  <data name="ProjectReadOnly" xml:space="preserve">
+    <value>Ce projet a été écrit par une version plus récente de PatchStudio. Les modifications ne peuvent pas être enregistrées.</value>
+  </data>
+  <data name="ModlistNotFound" xml:space="preserve">
+    <value>La modlist de ce projet n'est plus disponible.</value>
+  </data>
+  <data name="Reading" xml:space="preserve">
+    <value>Lecture de {0}…</value>
+  </data>
+  <data name="UpdatingProject" xml:space="preserve">
+    <value>Mise à jour du projet…</value>
+  </data>
+  <data name="UnreadablePlugins" xml:space="preserve">
+    <value>{0} plugins n'ont pas pu être lus, donc leurs enregistrements sont absents.</value>
+  </data>
+  <data name="ChooseModlistTitle" xml:space="preserve">
+    <value>Choisir une modlist</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Choisir</value>
+  </data>
+  <data name="RecordsFilter" xml:space="preserve">
+    <value>Rechercher par nom, form ID ou plugin</value>
+  </data>
+  <data name="RecordsSummary" xml:space="preserve">
+    <value>{0} enregistrements</value>
+  </data>
+  <data name="ColumnName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="ColumnOrigin" xml:space="preserve">
+    <value>Base</value>
+  </data>
+  <data name="RecordKind" xml:space="preserve">
+    <value>Type d'enregistrement</value>
+  </data>
+  <data name="RecordsPickType" xml:space="preserve">
+    <value>Choisissez un type d'enregistrement pour en lister les enregistrements.</value>
+  </data>
+  <data name="InspectorEmpty" xml:space="preserve">
+    <value>Sélectionnez un enregistrement pour l'inspecter.</value>
+  </data>
+  <data name="ColumnField" xml:space="preserve">
+    <value>Champ</value>
+  </data>
+  <data name="ColumnSetBy" xml:space="preserve">
+    <value>Défini par</value>
+  </data>
+  <data name="InspectorChangedOnly" xml:space="preserve">
+    <value>Modifiés uniquement</value>
+  </data>
+  <data name="InspectorHideHousekeeping" xml:space="preserve">
+    <value>Masquer les champs techniques</value>
+  </data>
+  <data name="InspectorSearch" xml:space="preserve">
+    <value>Rechercher des champs et des valeurs</value>
+  </data>
+  <data name="FieldError" xml:space="preserve">
+    <value>Illisible : {0}</value>
+  </data>
+  <data name="ModlistsSearch" xml:space="preserve">
+    <value>Rechercher des modlists</value>
+  </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>_Édition</value>
+  </data>
+  <data name="MenuUndo" xml:space="preserve">
+    <value>_Annuler</value>
+  </data>
+  <data name="MenuRedo" xml:space="preserve">
+    <value>_Rétablir</value>
+  </data>
+  <data name="MenuExport" xml:space="preserve">
+    <value>_Exporter…</value>
+  </data>
+  <data name="EditorTitle" xml:space="preserve">
+    <value>Éditeur</value>
+  </data>
+  <data name="TraitsTitle" xml:space="preserve">
+    <value>Traits</value>
+  </data>
+  <data name="TraitsFilter" xml:space="preserve">
+    <value>Filtrer les Traits</value>
+  </data>
+  <data name="TraitsRecord" xml:space="preserve">
+    <value>Enregistrement</value>
+  </data>
+  <data name="TraitsEmpty" xml:space="preserve">
+    <value>Sélectionnez des enregistrements pour voir les Traits qui s'y appliquent.</value>
+  </data>
+  <data name="TraitsNoneApply" xml:space="preserve">
+    <value>Aucun Trait ne s'applique aux enregistrements sélectionnés.</value>
+  </data>
+  <data name="TraitsSelection" xml:space="preserve">
+    <value>{0} sélectionnés</value>
+  </data>
+  <data name="RecordsKeepTraits" xml:space="preserve">
+    <value>Ouvrir dans un nouvel onglet de l'Éditeur</value>
+  </data>
+  <data name="EditsLayer" xml:space="preserve">
+    <value>Modifications</value>
+  </data>
+  <data name="ProjectProblems" xml:space="preserve">
+    <value>{0} problèmes</value>
+  </data>
+  <data name="OpeningPatchers" xml:space="preserve">
+    <value>Ouverture des patchers…</value>
+  </data>
+  <data name="OpenScanningFiles" xml:space="preserve">
+    <value>Analyse des fichiers de mods…</value>
+  </data>
+  <data name="OpenReadingLoadOrder" xml:space="preserve">
+    <value>Lecture de l'ordre de chargement…</value>
+  </data>
+  <data name="OpenIndexingArchives" xml:space="preserve">
+    <value>Indexation des archives…</value>
+  </data>
+  <data name="OpenReadingRecordTypes" xml:space="preserve">
+    <value>Lecture des types d'enregistrement et des keywords…</value>
+  </data>
+  <data name="OpenReplaying" xml:space="preserve">
+    <value>Application des modifications du projet…</value>
+  </data>
+  <data name="ColumnSlots" xml:space="preserve">
+    <value>Emplacements</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Exporter</value>
+  </data>
+  <data name="ExportFolder" xml:space="preserve">
+    <value>Dossier de sortie</value>
+  </data>
+  <data name="ExportName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="ExportPlanWriter" xml:space="preserve">
+    <value>{0} : {1} modifications</value>
+  </data>
+  <data name="ExportPlanRules" xml:space="preserve">
+    <value>{0} : {1} règles, qui trouvent leurs enregistrements en jeu</value>
+  </data>
+  <data name="ExportPlanNotes" xml:space="preserve">
+    <value>{0} règles écrites enregistrement par enregistrement ; l'aperçu en donne la raison</value>
+  </data>
+  <data name="ExportUnexpressed" xml:space="preserve">
+    <value>{0} modifications que les formats choisis ne peuvent pas écrire sont écartées</value>
+  </data>
+  <data name="ExportRun" xml:space="preserve">
+    <value>Exporter</value>
+  </data>
+  <data name="ExportClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="ExportDone" xml:space="preserve">
+    <value>{0} écrit</value>
+  </data>
+  <data name="ExportNothing" xml:space="preserve">
+    <value>Le projet ne contient encore aucune modification.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Échec de l'exportation : {0}</value>
+  </data>
+  <data name="ExportToPlugin" xml:space="preserve">
+    <value>Un plugin</value>
+  </data>
+  <data name="ExportToConfig" xml:space="preserve">
+    <value>Fichiers de configuration de patchers</value>
+  </data>
+  <data name="ExportAsSpriggit" xml:space="preserve">
+    <value>En texte Spriggit</value>
+  </data>
+  <data name="ExportNotExported" xml:space="preserve">
+    <value>Non exporté</value>
+  </data>
+  <data name="ExportNotExportedCount" xml:space="preserve">
+    <value>{0} modifications non exportées ; choisissez un format pour leur type afin de les inclure</value>
+  </data>
+  <data name="ExportConflictCount" xml:space="preserve">
+    <value>{0} modifications exportées ne tiennent pas en jeu</value>
+  </data>
+  <data name="ExportConflictsShow" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="ExportConflictsTitle" xml:space="preserve">
+    <value>Modifications exportées qui ne tiennent pas en jeu</value>
+  </data>
+  <data name="ExportConflictsNoMod" xml:space="preserve">
+    <value>Ne provient pas d'un mod</value>
+  </data>
+  <data name="ExportConflictsUnapplied" xml:space="preserve">
+    <value>Appliqué par rien en jeu</value>
+  </data>
+  <data name="ExportConflictsChange" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="ExportConflictsFailed" xml:space="preserve">
+    <value>Impossible de vérifier ce qui tient en jeu : {0}</value>
+  </data>
+  <data name="TraitsGivenBy" xml:space="preserve">
+    <value>Attribué en jeu par {0}, {1}</value>
+  </data>
+  <data name="TraitsLocked" xml:space="preserve">
+    <value>Les enregistrements l'ont déjà par l'ordre de chargement, donc le projet ne peut pas le retirer</value>
+  </data>
+  <data name="TraitsGivenByMod" xml:space="preserve">
+    <value>Attribué en jeu par {0}, {1}, depuis {2}</value>
+  </data>
+  <data name="TraitsGivenByMany" xml:space="preserve">
+    <value>Attribué en jeu par {0} règles</value>
+  </data>
+  <data name="ExportChoices" xml:space="preserve">
+    <value>Format pour chaque type de modification</value>
+  </data>
+  <data name="ExportChoice" xml:space="preserve">
+    <value>{0} sur {1} ({2})</value>
+  </data>
+  <data name="ExportKindAddKeyword" xml:space="preserve">
+    <value>Keywords ajoutés</value>
+  </data>
+  <data name="ExportKindRemoveKeyword" xml:space="preserve">
+    <value>Keywords retirés</value>
+  </data>
+  <data name="ExportKindName" xml:space="preserve">
+    <value>Noms</value>
+  </data>
+  <data name="ExportKindSetField" xml:space="preserve">
+    <value>Valeurs</value>
+  </data>
+  <data name="ExportKindAddAttachParentSlot" xml:space="preserve">
+    <value>Emplacements parents d'attache ajoutés</value>
+  </data>
+  <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
+    <value>Emplacements parents d'attache retirés</value>
+  </data>
+  <data name="ExportKindAddEntry" xml:space="preserve">
+    <value>Factions, sorts, atouts et paquets ajoutés</value>
+  </data>
+  <data name="ExportKindRemoveEntry" xml:space="preserve">
+    <value>Factions, sorts, atouts et paquets retirés</value>
+  </data>
+  <data name="ExportKindSetRecordFlag" xml:space="preserve">
+    <value>Indicateurs</value>
+  </data>
+  <data name="ExportKindSetLink" xml:space="preserve">
+    <value>Liens</value>
+  </data>
+  <data name="ExportKindDistributeItem" xml:space="preserve">
+    <value>Objets distribués</value>
+  </data>
+  <data name="ExportKindAddToFormList" xml:space="preserve">
+    <value>Entrées de listes de formes</value>
+  </data>
+  <data name="ExportKindAddBipedSlot" xml:space="preserve">
+    <value>Emplacements ajoutés</value>
+  </data>
+  <data name="ExportKindRemoveBipedSlot" xml:space="preserve">
+    <value>Emplacements retirés</value>
+  </data>
+  <data name="PatchersFailed" xml:space="preserve">
+    <value>{0} patchers n'ont pas pu s'ouvrir : {1}</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="EditPrefix" xml:space="preserve">
+    <value>Préfixe du nom</value>
+  </data>
+  <data name="EditSuffix" xml:space="preserve">
+    <value>Suffixe du nom</value>
+  </data>
+  <data name="EditWeight" xml:space="preserve">
+    <value>Poids</value>
+  </data>
+  <data name="EditValue" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="EditArmorRating" xml:space="preserve">
+    <value>Indice d'armure</value>
+  </data>
+  <data name="EditSlots" xml:space="preserve">
+    <value>Emplacements</value>
+  </data>
+  <data name="EditLocation" xml:space="preserve">
+    <value>Lieu</value>
+  </data>
+  <data name="EditParentLocation" xml:space="preserve">
+    <value>Lieu parent</value>
+  </data>
+  <data name="EditCritDamage" xml:space="preserve">
+    <value>Dégâts critiques</value>
+  </data>
+  <data name="EditSpeed" xml:space="preserve">
+    <value>Vitesse</value>
+  </data>
+  <data name="EditReach" xml:space="preserve">
+    <value>Allonge</value>
+  </data>
+  <data name="EditStagger" xml:space="preserve">
+    <value>Déséquilibre</value>
+  </data>
+  <data name="EditRangeMin" xml:space="preserve">
+    <value>Portée minimale</value>
+  </data>
+  <data name="EditRangeMax" xml:space="preserve">
+    <value>Portée maximale</value>
+  </data>
+  <data name="EditActionPointCost" xml:space="preserve">
+    <value>Coût en points d'action</value>
+  </data>
+  <data name="EditAmmo" xml:space="preserve">
+    <value>Munitions</value>
+  </data>
+  <data name="EditLightingTemplate" xml:space="preserve">
+    <value>Modèle d'éclairage</value>
+  </data>
+  <data name="EditImageSpace" xml:space="preserve">
+    <value>Image space</value>
+  </data>
+  <data name="EditMusic" xml:space="preserve">
+    <value>Musique</value>
+  </data>
+  <data name="EditAcousticSpace" xml:space="preserve">
+    <value>Espace acoustique</value>
+  </data>
+  <data name="EditEncounterZone" xml:space="preserve">
+    <value>Zone de rencontre</value>
+  </data>
+  <data name="EditSkyRegion" xml:space="preserve">
+    <value>Région du ciel et de la météo</value>
+  </data>
+  <data name="EditWaterHeight" xml:space="preserve">
+    <value>Hauteur de l'eau</value>
+  </data>
+  <data name="FlagHasWater" xml:space="preserve">
+    <value>Contient de l'eau</value>
+  </data>
+  <data name="FlagCantTravelFromHere" xml:space="preserve">
+    <value>Voyage rapide impossible d'ici</value>
+  </data>
+  <data name="FlagNoLodWater" xml:space="preserve">
+    <value>Pas d'eau lointaine</value>
+  </data>
+  <data name="FlagPublicArea" xml:space="preserve">
+    <value>Zone publique</value>
+  </data>
+  <data name="FlagHandChanged" xml:space="preserve">
+    <value>Modifié à la main</value>
+  </data>
+  <data name="FlagShowSky" xml:space="preserve">
+    <value>Afficher le ciel</value>
+  </data>
+  <data name="FlagUseSkyLighting" xml:space="preserve">
+    <value>Utiliser l'éclairage du ciel</value>
+  </data>
+  <data name="FlagHiddenFromInteriorCellList" xml:space="preserve">
+    <value>Masqué de la liste des cellules intérieures</value>
+  </data>
+  <data name="FlagSunlightShadows" xml:space="preserve">
+    <value>Ombres du soleil</value>
+  </data>
+  <data name="FlagDistantLodOnly" xml:space="preserve">
+    <value>LOD lointain uniquement</value>
+  </data>
+  <data name="FlagPlayerFollowersCannotTravelHere" xml:space="preserve">
+    <value>Les suivants ne peuvent pas voyager ici</value>
+  </data>
+  <data name="EditFlags" xml:space="preserve">
+    <value>Indicateurs</value>
+  </data>
+  <data name="EditAttachPoint" xml:space="preserve">
+    <value>Point d'attache</value>
+  </data>
+  <data name="EditInstanceNamingRule" xml:space="preserve">
+    <value>Règles de nommage d'instance</value>
+  </data>
+  <data name="EditWorkbenchKeyword" xml:space="preserve">
+    <value>Fabriqué à</value>
+  </data>
+  <data name="EditAttachSlots" xml:space="preserve">
+    <value>Emplacements d'attache</value>
+  </data>
+  <data name="EditBaseObject" xml:space="preserve">
+    <value>Objet de base</value>
+  </data>
+  <data name="FlagInitiallyDisabled" xml:space="preserve">
+    <value>Désactivé au départ</value>
+  </data>
+  <data name="EditCritChanceMult" xml:space="preserve">
+    <value>Multiplicateur de chance critique</value>
+  </data>
+  <data name="EditCritDamageMult" xml:space="preserve">
+    <value>Multiplicateur de dégâts critiques</value>
+  </data>
+  <data name="EditBashDamage" xml:space="preserve">
+    <value>Dégâts de coup de bouclier</value>
+  </data>
+  <data name="EditLinkNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="EditDamage" xml:space="preserve">
+    <value>Dégâts</value>
+  </data>
+  <data name="EditClear" xml:space="preserve">
+    <value>Supprimer les modifications manuelles</value>
+  </data>
+  <data name="EditSkipped" xml:space="preserve">
+    <value>{0} des enregistrements sélectionnés ignorés : aucun format installé ne peut y écrire cette modification.</value>
+  </data>
+  <data name="EditInvalidNumber" xml:space="preserve">
+    <value>{0} : n'est pas un nombre</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>_Affichage</value>
+  </data>
+  <data name="BaselineProblems" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="UnsavedTitle" xml:space="preserve">
+    <value>Modifications non enregistrées</value>
+  </data>
+  <data name="UnsavedMessage" xml:space="preserve">
+    <value>{0} contient des modifications non enregistrées.</value>
+  </data>
+  <data name="UnsavedSave" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="UnsavedDiscard" xml:space="preserve">
+    <value>Ne pas enregistrer</value>
+  </data>
+  <data name="ProblemsTitle" xml:space="preserve">
+    <value>Problèmes</value>
+  </data>
+  <data name="UntitledProject" xml:space="preserve">
+    <value>Sans titre</value>
+  </data>
+  <data name="SuggestionAccept" xml:space="preserve">
+    <value>Accepter</value>
+  </data>
+  <data name="SuggestionDismiss" xml:space="preserve">
+    <value>Ignorer</value>
+  </data>
+  <data name="SuggestionAcceptAll" xml:space="preserve">
+    <value>Tout accepter</value>
+  </data>
+  <data name="SuggestionFollowsOn" xml:space="preserve">
+    <value>Découle des suggestions ci-dessus</value>
+  </data>
+  <data name="SuggestionClash" xml:space="preserve">
+    <value>Entre en conflit avec {0} ; acceptez celle que vous voulez</value>
+  </data>
+  <data name="SuggestionFemale" xml:space="preserve">
+    <value>Modèle féminin</value>
+  </data>
+  <data name="SuggestionMale" xml:space="preserve">
+    <value>Modèle masculin</value>
+  </data>
+  <data name="SuggestionRecords" xml:space="preserve">
+    <value>sur {0}</value>
+  </data>
+  <data name="MenuImport" xml:space="preserve">
+    <value>_Importer</value>
+  </data>
+  <data name="ImportPlugin" xml:space="preserve">
+    <value>Plugin…</value>
+  </data>
+  <data name="ImportRules" xml:space="preserve">
+    <value>{0} règles…</value>
+  </data>
+  <data name="NewProjectStart" xml:space="preserve">
+    <value>Comment le projet démarre</value>
+  </data>
+  <data name="NewProjectFromScratch" xml:space="preserve">
+    <value>De zéro</value>
+  </data>
+  <data name="NewProjectImport" xml:space="preserve">
+    <value>Importer depuis le jeu : reprendre dans le projet toutes les configurations de patchers installées possibles, pour les modifier et les exporter à votre guise</value>
+  </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>Ce que l'éditeur lit</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>Plugins et configurations de patchers installées (KID, SPID, SkyPatcher, RobCo et autres)</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>Plugins uniquement : les configurations de patchers installées ne sont pas lues, mais s'appliquent toujours en jeu</value>
+  </data>
+  <data name="NewProjectTookIn" xml:space="preserve">
+    <value>{0} règles reprises depuis {1} fichiers. Elles s'appliquent toujours en jeu tant que vous n'exportez pas avec elles désactivées, ou que vous ne désactivez pas ces mods : {2}. {3} fichiers n'ont pas pu être repris et s'appliquent toujours en jeu.</value>
+  </data>
+  <data name="RuleEditorNew" xml:space="preserve">
+    <value>Nouvelle règle sur {0} enregistrements</value>
+  </data>
+  <data name="RuleEditorEdit" xml:space="preserve">
+    <value>Modifier une règle sur {0} enregistrements</value>
+  </data>
+  <data name="RuleEditorMatches" xml:space="preserve">
+    <value>Correspond à {0} enregistrements dans l'état de l'ordre de chargement.</value>
+  </data>
+  <data name="RuleEditorHint" xml:space="preserve">
+    <value>Choisissez dans chaque liste ; × retire un élément. Un keyword à ajouter qu'aucun plugin ne définit va sous Nouveau keyword, et l'exportation le crée.</value>
+  </data>
+  <data name="RuleEditorAll" xml:space="preserve">
+    <value>Possède chaque keyword de</value>
+  </data>
+  <data name="RuleEditorAny" xml:space="preserve">
+    <value>Possède un keyword de</value>
+  </data>
+  <data name="RuleEditorNone" xml:space="preserve">
+    <value>N'a aucun keyword de</value>
+  </data>
+  <data name="RuleEditorName" xml:space="preserve">
+    <value>Le nom contient</value>
+  </data>
+  <data name="RuleEditorAdd" xml:space="preserve">
+    <value>Ajouter des keywords</value>
+  </data>
+  <data name="RuleEditorRemove" xml:space="preserve">
+    <value>Retirer des keywords</value>
+  </data>
+  <data name="RuleEditorTraits" xml:space="preserve">
+    <value>Appliquer des Traits</value>
+  </data>
+  <data name="RuleEditorSlots" xml:space="preserve">
+    <value>Occupe un emplacement de</value>
+  </data>
+  <data name="RuleEditorPlugins" xml:space="preserve">
+    <value>Défini par un plugin de</value>
+  </data>
+  <data name="RuleEditorAtLeast" xml:space="preserve">
+    <value>au moins</value>
+  </data>
+  <data name="RuleEditorAtMost" xml:space="preserve">
+    <value>au plus</value>
+  </data>
+  <data name="RuleEditorNewKeyword" xml:space="preserve">
+    <value>Nouveau keyword</value>
+  </data>
+  <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="RuleEditorTakeOut" xml:space="preserve">
+    <value>Retirer {0} de la règle</value>
+  </data>
+  <data name="RuleEditorSave" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="RulesNew" xml:space="preserve">
+    <value>Nouvelle règle…</value>
+  </data>
+  <data name="RulesEdit" xml:space="preserve">
+    <value>Modifier…</value>
+  </data>
+  <data name="RulesDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="PatcherImportTitle" xml:space="preserve">
+    <value>Importer depuis {0}</value>
+  </data>
+  <data name="PatcherImportHint" xml:space="preserve">
+    <value>Ce qu'il apporte devient les modifications propres du projet, en une seule étape d'annulation. Le mod applique toujours sa propre copie en jeu tant que vous ne la désactivez pas.</value>
+  </data>
+  <data name="PatcherImportDone" xml:space="preserve">
+    <value>{0} modifications apportées.</value>
+  </data>
+  <data name="RuleImportTitle" xml:space="preserve">
+    <value>Importer {0} règles</value>
+  </data>
+  <data name="RuleImportHint" xml:space="preserve">
+    <value>Cochez des fichiers entiers pour reprendre leurs règles dans le projet. L'éditeur exécute alors le framework sans elles, et une exportation écrit leurs règles où vous le choisissez. Les fichiers s'appliquent toujours en jeu tant que vous n'exportez pas avec eux désactivés, ou que vous ne les désactivez pas.</value>
+  </data>
+  <data name="RuleImportDone" xml:space="preserve">
+    <value>{0} règles reprises depuis {1} fichiers. Ces fichiers s'appliquent toujours en jeu tant que vous n'exportez pas avec eux désactivés, ou que vous ne les désactivez pas.</value>
+  </data>
+  <data name="RuleImportFile" xml:space="preserve">
+    <value>Fichier</value>
+  </data>
+  <data name="RuleImportMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="RuleImportLines" xml:space="preserve">
+    <value>Lignes</value>
+  </data>
+  <data name="RuleImportEdits" xml:space="preserve">
+    <value>Modifications</value>
+  </data>
+  <data name="RuleImportNote" xml:space="preserve">
+    <value>Importation impossible</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Importer un plugin</value>
+  </data>
+  <data name="ImportSearch" xml:space="preserve">
+    <value>Rechercher des plugins</value>
+  </data>
+  <data name="ImportRun" xml:space="preserve">
+    <value>Importer</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>{0} modifications importées.</value>
+  </data>
+  <data name="ImportCarried" xml:space="preserve">
+    <value>Conservé tel qu'écrit, non modifiable :</value>
+  </data>
+  <data name="ImportHint" xml:space="preserve">
+    <value>Chaque enregistrement que le plugin remplace devient des modifications par rapport à la version précédente dans l'ordre de chargement.</value>
+  </data>
+  <data name="PanelRecords" xml:space="preserve">
+    <value>Enregistrements</value>
+  </data>
+  <data name="PanelInspector" xml:space="preserve">
+    <value>Inspecteur</value>
+  </data>
+  <data name="LayoutsTitle" xml:space="preserve">
+    <value>Dispositions des panneaux</value>
+  </data>
+  <data name="MenuLayouts" xml:space="preserve">
+    <value>Dispositions des panneaux…</value>
+  </data>
+  <data name="LayoutsSave" xml:space="preserve">
+    <value>Enregistrer l'actuelle</value>
+  </data>
+  <data name="LayoutsNewName" xml:space="preserve">
+    <value>Nom de la disposition actuelle</value>
+  </data>
+  <data name="LayoutsDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="LayoutsMakeDefault" xml:space="preserve">
+    <value>Définir par défaut</value>
+  </data>
+  <data name="LayoutsApply" xml:space="preserve">
+    <value>Appliquer</value>
+  </data>
+  <data name="LayoutsDefault" xml:space="preserve">
+    <value>par défaut</value>
+  </data>
+  <data name="LayoutStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="LayoutStacked" xml:space="preserve">
+    <value>Enregistrements au-dessus de l'Éditeur</value>
+  </data>
+  <data name="LayoutRecords" xml:space="preserve">
+    <value>Enregistrements d'abord</value>
+  </data>
+  <data name="Mesh3DChoice" xml:space="preserve">
+    <value>Maillage à dessiner</value>
+  </data>
+  <data name="Mesh3DShowBody" xml:space="preserve">
+    <value>Afficher le corps</value>
+  </data>
+  <data name="Mesh3DShowRays" xml:space="preserve">
+    <value>Afficher les rayons de couverture : vert pour tissu rencontré, jaune pour tissu transparent, rouge pour ouvert</value>
+  </data>
+  <data name="PanelModel" xml:space="preserve">
+    <value>Modèle</value>
+  </data>
+  <data name="ModelNone" xml:space="preserve">
+    <value>Aucun maillage ne dessine cet enregistrement.</value>
+  </data>
+  <data name="ModelTextureMissing" xml:space="preserve">
+    <value>Absente du dossier de données.</value>
+  </data>
+  <data name="PanelTexture" xml:space="preserve">
+    <value>Texture</value>
+  </data>
+  <data name="TextureChoice" xml:space="preserve">
+    <value>Texture à afficher</value>
+  </data>
+  <data name="TextureNone" xml:space="preserve">
+    <value>Les maillages de cet enregistrement ne nomment aucune texture.</value>
+  </data>
+  <data name="TextureSize" xml:space="preserve">
+    <value>{0} x {1} pixels ; la molette zoome, le glisser déplace.</value>
+  </data>
+  <data name="IconNoFrame" xml:space="preserve">
+    <value>{0} n'a aucune image nommée {1}.</value>
+  </data>
+  <data name="PanelPreviews" xml:space="preserve">
+    <value>Aperçus</value>
+  </data>
+  <data name="PreviewsNone" xml:space="preserve">
+    <value>Aucun patcher installé ne montre comment un mod présente cet enregistrement.</value>
+  </data>
+  <data name="MenuResetLayout" xml:space="preserve">
+    <value>Réinitialiser la disposition des panneaux</value>
+  </data>
+  <data name="MenuPanels" xml:space="preserve">
+    <value>Panneaux</value>
+  </data>
+  <data name="ExportSwitchOff" xml:space="preserve">
+    <value>Désactiver les fichiers de règles repris par le projet</value>
+  </data>
+  <data name="ExportSwitchOffHint" xml:space="preserve">
+    <value>Écrit une copie vide de chacun des {0} fichiers, pour qu'ils ne fassent rien en jeu une fois que ce mod l'emporte sur les mods d'où ils viennent : {1}.</value>
+  </data>
+  <data name="ExportZip" xml:space="preserve">
+    <value>En une seule archive .zip</value>
+  </data>
+  <data name="ExportPreview" xml:space="preserve">
+    <value>Aperçu de la sortie</value>
+  </data>
+  <data name="ExportPreviewBinary" xml:space="preserve">
+    <value>{0} est un fichier binaire de {1:N0} octets ; ouvrez-le dans xEdit pour le lire.</value>
+  </data>
+  <data name="ExportPreviewFiles" xml:space="preserve">
+    <value>Fichiers que l'exportation écrit</value>
+  </data>
+  <data name="ExportModFolder" xml:space="preserve">
+    <value>Dans un dossier de mod</value>
+  </data>
+  <data name="ExportModsRoot" xml:space="preserve">
+    <value>Ceci est le dossier des mods du gestionnaire de mods lui-même ; exportez dans un dossier de mod qu'il contient.</value>
+  </data>
+  <data name="ExportModFolderZip" xml:space="preserve">
+    <value>Un gestionnaire de mods ne lit pas les fichiers d'un mod depuis une archive de son dossier. Exportez des fichiers libres dans un dossier de mod.</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>_Paramètres…</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="SettingsApply" xml:space="preserve">
+    <value>_Appliquer</value>
+  </data>
+  <data name="SettingsDefaults" xml:space="preserve">
+    <value>_Valeurs par défaut</value>
+  </data>
+  <data name="SettingsUnapplied" xml:space="preserve">
+    <value>Les paramètres contiennent des modifications non appliquées.</value>
+  </data>
+  <data name="SettingsGeneral" xml:space="preserve">
+    <value>Général</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>Projet</value>
+  </data>
+  <data name="SettingsReopenLastProject" xml:space="preserve">
+    <value>Rouvrir le dernier projet au démarrage</value>
+  </data>
+  <data name="SettingsPreviewSex" xml:space="preserve">
+    <value>Aperçu 3D par défaut</value>
+  </data>
+  <data name="SettingsCaches" xml:space="preserve">
+    <value>Données en cache</value>
+  </data>
+  <data name="SettingsCachesSummary" xml:space="preserve">
+    <value>{0:0.0} Mo dans {1}</value>
+  </data>
+  <data name="SettingsClearCaches" xml:space="preserve">
+    <value>Vider les caches</value>
+  </data>
+  <data name="SettingsClearCachesTip" xml:space="preserve">
+    <value>Supprime ce que PatchStudio a construit à partir de vos modlists, comme la couverture et les références placées. Reconstruit au prochain besoin.</value>
+  </data>
+  <data name="SettingsCachesLeft" xml:space="preserve">
+    <value>{0} fichiers sont utilisés et ont été conservés</value>
+  </data>
+  <data name="SexMale" xml:space="preserve">
+    <value>Masculin</value>
+  </data>
+  <data name="SexFemale" xml:space="preserve">
+    <value>Féminin</value>
+  </data>
+  <data name="PatchersTitle" xml:space="preserve">
+    <value>Patchers</value>
+  </data>
+  <data name="PatchersHint" xml:space="preserve">
+    <value>Les changements s'appliquent aux projets ouverts à partir de maintenant.</value>
+  </data>
+  <data name="PatchersFailedHeader" xml:space="preserve">
+    <value>Chargement impossible :</value>
+  </data>
+  <data name="PatcherSuggestions" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="PatcherSuggestionsName" xml:space="preserve">
+    <value>Suggestions de {0}</value>
+  </data>
+  <data name="PatchersCoverage" xml:space="preserve">
+    <value>Vérifications de couverture</value>
+  </data>
+  <data name="PatcherInactive" xml:space="preserve">
+    <value>Inactif pour cette modlist : {0}</value>
+  </data>
+  <data name="PatchersOffersMissing" xml:space="preserve">
+    <value>Traits pour des mods non installés</value>
+  </data>
+  <data name="PatchersOffersMissingHint" xml:space="preserve">
+    <value>Lorsqu'un patcher connaît les keywords d'un mod sans qu'il soit installé, les propose quand même, pour qu'un patch puisse aussi servir ce mod. Ils ne font rien en jeu tant que le mod n'est pas installé.</value>
+  </data>
+  <data name="PatchersCoverageHint" xml:space="preserve">
+    <value>Mesure ce que l'armure couvre à partir de ses maillages. Nécessite 5 à 10 Go de RAM et de la mémoire vidéo sur les grandes modlists.</value>
+  </data>
+  <data name="RecordsStackSameMeshes" xml:space="preserve">
+    <value>Regrouper par maillage</value>
+  </data>
+  <data name="RecordsStackSameMeshesTip" xml:space="preserve">
+    <value>Affiche en une seule ligne les enregistrements bâtis sur les mêmes maillages, menée par celui dont le plugin se charge en premier ; la sélectionner les sélectionne tous</value>
+  </data>
+  <data name="RecordsMatchTextures" xml:space="preserve">
+    <value>Faire correspondre les textures</value>
+  </data>
+  <data name="RecordsMatchTexturesTip" xml:space="preserve">
+    <value>Ne compte les enregistrements comme bâtis sur les mêmes maillages que si leurs remplacements de textures correspondent aussi</value>
+  </data>
+  <data name="RecordsNameBefore" xml:space="preserve">
+    <value>Dans les plugins : {0}</value>
+  </data>
+  <data name="RecordsAnyRace" xml:space="preserve">
+    <value>Toute race</value>
+  </data>
+  <data name="RecordsRacesFailed" xml:space="preserve">
+    <value>Impossible de lire les races : {0}</value>
+  </data>
+  <data name="RecordsRace" xml:space="preserve">
+    <value>Race</value>
+  </data>
+  <data name="RecordsLackingRace" xml:space="preserve">
+    <value>Dépourvus</value>
+  </data>
+  <data name="RecordsLackingRaceTip" xml:space="preserve">
+    <value>Affiche plutôt les enregistrements non conçus pour la race</value>
+  </data>
+  <data name="RecordsAllOutfits" xml:space="preserve">
+    <value>Toute tenue</value>
+  </data>
+  <data name="RecordsOutfitsFailed" xml:space="preserve">
+    <value>Impossible de lire les tenues : {0}</value>
+  </data>
+  <data name="RecordsOutfit" xml:space="preserve">
+    <value>Tenue</value>
+  </data>
+  <data name="RecordsFramework" xml:space="preserve">
+    <value>Modifié par</value>
+  </data>
+  <data name="RecordsAnyFramework" xml:space="preserve">
+    <value>Modifié par n'importe lequel ou aucun</value>
+  </data>
+  <data name="RecordsFindingChanges" xml:space="preserve">
+    <value>Recherche de ce que {0} modifie…</value>
+  </data>
+  <data name="RecordsAllPlugins" xml:space="preserve">
+    <value>Tout plugin de base</value>
+  </data>
+  <data name="RecordsChangedOnly" xml:space="preserve">
+    <value>Modifiés uniquement</value>
+  </data>
+  <data name="RecordsPlugin" xml:space="preserve">
+    <value>Plugin de base</value>
+  </data>
+  <data name="RecordsSameMeshes" xml:space="preserve">
+    <value>Mêmes maillages</value>
+  </data>
+  <data name="RecordsSameMeshesTip" xml:space="preserve">
+    <value>Uniquement les enregistrements bâtis sur les mêmes maillages que la sélection ; sélectionnez-les tous avec Ctrl+A</value>
+  </data>
+  <data name="ColumnFlag" xml:space="preserve">
+    <value>Indicateur</value>
+  </data>
+  <data name="RecordsFlag" xml:space="preserve">
+    <value>_Indicateur</value>
+  </data>
+  <data name="RecordsFlags" xml:space="preserve">
+    <value>Indicateurs</value>
+  </data>
+  <data name="RecordsAnyFlag" xml:space="preserve">
+    <value>Tout indicateur</value>
+  </data>
+  <data name="RecordsSlots" xml:space="preserve">
+    <value>Emplacements</value>
+  </data>
+  <data name="RecordsAnySlot" xml:space="preserve">
+    <value>Tout emplacement</value>
+  </data>
+  <data name="FlagNone" xml:space="preserve">
+    <value>Aucun indicateur</value>
+  </data>
+  <data name="FlagUnflagged" xml:space="preserve">
+    <value>Non marqué</value>
+  </data>
+  <data name="FlagSuspect" xml:space="preserve">
+    <value>Suspect</value>
+  </data>
+  <data name="FlagImportant" xml:space="preserve">
+    <value>Important</value>
+  </data>
+  <data name="FlagDone" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="FlagFlagged" xml:space="preserve">
+    <value>Marqué</value>
+  </data>
+  <data name="ModlistStar" xml:space="preserve">
+    <value>Étoile pour la lister en premier</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="RecordsCopyName" xml:space="preserve">
+    <value>Copier le _nom</value>
+  </data>
+  <data name="RecordsCopyEditorId" xml:space="preserve">
+    <value>Copier l'_Editor ID</value>
+  </data>
+  <data name="RecordsCopyFormKey" xml:space="preserve">
+    <value>Copier la _FormKey</value>
+  </data>
+  <data name="RecordsInvertSelection" xml:space="preserve">
+    <value>_Inverser la sélection</value>
+  </data>
+  <data name="IconNoClass" xml:space="preserve">
+    <value>{0} n'exporte aucune classe {1}.</value>
+  </data>
+  <data name="TraitsNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="TraitsMixed" xml:space="preserve">
+    <value>Mixte</value>
+  </data>
+  <data name="TraitsOther" xml:space="preserve">
+    <value>Autre : {0}</value>
+  </data>
+  <data name="TraitsUsedOn" xml:space="preserve">
+    <value>Utilisé sur {0} dans cet ordre de chargement</value>
+  </data>
+  <data name="TraitsUsedOnNone" xml:space="preserve">
+    <value>Rien dans cet ordre de chargement ne l'utilise</value>
+  </data>
+  <data name="TraitsSlots" xml:space="preserve">
+    <value>Emplacements</value>
+  </data>
+  <data name="TraitsReplaces" xml:space="preserve">
+    <value>Remplace {0} du plugin</value>
+  </data>
+  <data name="TraitsAdd" xml:space="preserve">
+    <value>Ajouter…</value>
+  </data>
+  <data name="TraitsSwap" xml:space="preserve">
+    <value>Échanger</value>
+  </data>
+  <data name="TraitsSwapTip" xml:space="preserve">
+    <value>Échange la liste qui remplit le premier emplacement</value>
+  </data>
+  <data name="MenuNewLocation" xml:space="preserve">
+    <value>Nouveau _lieu…</value>
+  </data>
+  <data name="RecordsApplySuggestions" xml:space="preserve">
+    <value>Appliquer toutes les suggestions</value>
+  </data>
+  <data name="ApplyingSuggestions" xml:space="preserve">
+    <value>Calcul des suggestions : {0} enregistrements sur {1}</value>
+  </data>
+  <data name="SuggestionsLeftClashing" xml:space="preserve">
+    <value>{0} : {1} et {2} entrent en conflit, donc aucune n'a été appliquée</value>
+  </data>
+  <data name="SuggestionClashesTitle" xml:space="preserve">
+    <value>Suggestions écartées</value>
+  </data>
+  <data name="SuggestionClashesFlag" xml:space="preserve">
+    <value>Marquer ces enregistrements comme Suspect</value>
+  </data>
+  <data name="EditSkippedOn" xml:space="preserve">
+    <value>Non modifié sur {0} : aucun framework installé ne peut y écrire cette modification</value>
+  </data>
+  <data name="EditSkippedMore" xml:space="preserve">
+    <value>{0} et {1} de plus</value>
+  </data>
+  <data name="TraitsMissing" xml:space="preserve">
+    <value>Nécessite {0}, qui n'est pas installé : ne fait rien en jeu tant qu'il ne l'est pas</value>
+  </data>
+  <data name="ExportMissingMasters" xml:space="preserve">
+    <value>Le plugin aura besoin de {0} comme master, qui n'est pas installé, donc il ne se chargera pas sans lui. Les fichiers de configuration ignorent plutôt ces keywords.</value>
+  </data>
+  <data name="BusyCancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="RecordsNewLocation" xml:space="preserve">
+    <value>Nouveau lieu pour ces cellules…</value>
+  </data>
+  <data name="NewLocationTitle" xml:space="preserve">
+    <value>Nouveau lieu</value>
+  </data>
+  <data name="NewLocationName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="NewLocationCreate" xml:space="preserve">
+    <value>Créer</value>
+  </data>
+  <data name="NewLocationEditorIdMissing" xml:space="preserve">
+    <value>Donnez un Editor ID au lieu</value>
+  </data>
+  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+    <value>Un Editor ID n'accepte que des lettres, des chiffres et des tirets bas</value>
+  </data>
+  <data name="NewLocationEditorIdTaken" xml:space="preserve">
+    <value>Un autre lieu a cet Editor ID</value>
+  </data>
+  <data name="NewLocationCells" xml:space="preserve">
+    <value>Les {0} cellules sélectionnées y seront placées.</value>
+  </data>
+  <data name="PanelReferences" xml:space="preserve">
+    <value>Références</value>
+  </data>
+  <data name="ReferencesSwap" xml:space="preserve">
+    <value>Échanger</value>
+  </data>
+  <data name="ReferencesSwapTitle" xml:space="preserve">
+    <value>Échanger l'objet de base</value>
+  </data>
+  <data name="ReferencesSwapMenu" xml:space="preserve">
+    <value>Échanger l'objet de base…</value>
+  </data>
+  <data name="ReferencesDisable" xml:space="preserve">
+    <value>Désactiver</value>
+  </data>
+  <data name="ReferencesEnable" xml:space="preserve">
+    <value>Activer</value>
+  </data>
+  <data name="ReferencesOpenTraits" xml:space="preserve">
+    <value>Ouvrir dans un onglet de l'Éditeur</value>
+  </data>
+  <data name="ReferencesReading" xml:space="preserve">
+    <value>Lecture des références placées…</value>
+  </data>
+  <data name="ReferencesNone" xml:space="preserve">
+    <value>Aucune référence placée</value>
+  </data>
+  <data name="ReferencesColumnReference" xml:space="preserve">
+    <value>Référence</value>
+  </data>
+  <data name="ReferencesColumnBase" xml:space="preserve">
+    <value>Objet de base</value>
+  </data>
+  <data name="ReferencesColumnRuntimeBase" xml:space="preserve">
+    <value>Base en jeu</value>
+  </data>
+  <data name="ReferencesColumnCell" xml:space="preserve">
+    <value>Cellule</value>
+  </data>
+  <data name="ReferencesColumnDisabled" xml:space="preserve">
+    <value>Désactivée</value>
+  </data>
+  <data name="EditProperties" xml:space="preserve">
+    <value>Propriétés</value>
+  </data>
+  <data name="EditPropertyName" xml:space="preserve">
+    <value>Propriété</value>
+  </data>
+  <data name="EditPropertyType" xml:space="preserve">
+    <value>Type de valeur</value>
+  </data>
+  <data name="EditPropertyFunction" xml:space="preserve">
+    <value>Fonction</value>
+  </data>
+  <data name="EditPropertyValue" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="EditPropertyValue2" xml:space="preserve">
+    <value>Puis ajouter</value>
+  </data>
+  <data name="EditPropertyFormKind" xml:space="preserve">
+    <value>Type de forme</value>
+  </data>
+  <data name="EditPropertyForm" xml:space="preserve">
+    <value>Forme</value>
+  </data>
+  <data name="EditPropertyOn" xml:space="preserve">
+    <value>Sur</value>
+  </data>
+  <data name="EditPropertyAddButton" xml:space="preserve">
+    <value>Ajouter la propriété</value>
+  </data>
+  <data name="EditPropertyReplaceButton" xml:space="preserve">
+    <value>Remplacer</value>
+  </data>
+  <data name="EditPropertyCancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="EditPropertyEditing" xml:space="preserve">
+    <value>Remplacement de {0}</value>
+  </data>
+  <data name="EditPropertyTrue" xml:space="preserve">
+    <value>vrai</value>
+  </data>
+  <data name="EditPropertyFalse" xml:space="preserve">
+    <value>faux</value>
+  </data>
+  <data name="EditPropertyMultAndAdd" xml:space="preserve">
+    <value>Multiplier et ajouter</value>
+  </data>
+  <data name="EditPropertySet" xml:space="preserve">
+    <value>Définir</value>
+  </data>
+  <data name="EditPropertyAdd" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="EditPropertyRemove" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="EditPropertyAnd" xml:space="preserve">
+    <value>Et</value>
+  </data>
+  <data name="EditPropertyOr" xml:space="preserve">
+    <value>Ou</value>
+  </data>
+  <data name="EditPropertyTypeNumber" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="EditPropertyTypeWholeNumber" xml:space="preserve">
+    <value>Nombre entier</value>
+  </data>
+  <data name="EditPropertyTypeBool" xml:space="preserve">
+    <value>Vrai ou faux</value>
+  </data>
+  <data name="EditPropertyTypeEnum" xml:space="preserve">
+    <value>Choix par numéro</value>
+  </data>
+  <data name="EditPropertyTypeForm" xml:space="preserve">
+    <value>Forme</value>
+  </data>
+  <data name="EditPropertyTypeFormNumber" xml:space="preserve">
+    <value>Forme avec nombre</value>
+  </data>
+  <data name="ExportKindAddObjectModProperty" xml:space="preserve">
+    <value>Propriétés de mods d'objet ajoutées</value>
+  </data>
+  <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
+    <value>Propriétés de mods d'objet retirées</value>
+  </data>
+  <data name="EditPropertyEdit" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="EditGlobalValue" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="EditCreatedObject" xml:space="preserve">
+    <value>Crée</value>
+  </data>
+  <data name="EditNpcAmmoList" xml:space="preserve">
+    <value>Liste de munitions du PNJ</value>
+  </data>
+  <data name="EditLevel" xml:space="preserve">
+    <value>Niveau</value>
+  </data>
+  <data name="EditPositionX" xml:space="preserve">
+    <value>Position X</value>
+  </data>
+  <data name="EditPositionY" xml:space="preserve">
+    <value>Position Y</value>
+  </data>
+  <data name="EditPositionZ" xml:space="preserve">
+    <value>Position Z</value>
+  </data>
+  <data name="EditRotationX" xml:space="preserve">
+    <value>Rotation X</value>
+  </data>
+  <data name="EditRotationY" xml:space="preserve">
+    <value>Rotation Y</value>
+  </data>
+  <data name="EditRotationZ" xml:space="preserve">
+    <value>Rotation Z</value>
+  </data>
+  <data name="EditScale" xml:space="preserve">
+    <value>Échelle</value>
+  </data>
+  <data name="EditRace" xml:space="preserve">
+    <value>Race</value>
+  </data>
+  <data name="EditClass" xml:space="preserve">
+    <value>Classe</value>
+  </data>
+  <data name="EditCombatStyle" xml:space="preserve">
+    <value>Style de combat</value>
+  </data>
+  <data name="EditDefaultOutfit" xml:space="preserve">
+    <value>Tenue</value>
+  </data>
+  <data name="EditSleepOutfit" xml:space="preserve">
+    <value>Tenue de sommeil</value>
+  </data>
+  <data name="EditVoiceType" xml:space="preserve">
+    <value>Type de voix</value>
+  </data>
+  <data name="EditSkin" xml:space="preserve">
+    <value>Peau</value>
+  </data>
+  <data name="EditTemplate" xml:space="preserve">
+    <value>Modèle</value>
+  </data>
+  <data name="EditParentWorldspace" xml:space="preserve">
+    <value>Espace de monde parent</value>
+  </data>
+  <data name="ListFactions" xml:space="preserve">
+    <value>Factions</value>
+  </data>
+  <data name="ListSpells" xml:space="preserve">
+    <value>Sorts</value>
+  </data>
+  <data name="ListPerks" xml:space="preserve">
+    <value>Atouts</value>
+  </data>
+  <data name="ListPackages" xml:space="preserve">
+    <value>Paquets</value>
+  </data>
+  <data name="ListRegions" xml:space="preserve">
+    <value>Régions</value>
+  </data>
+  <data name="ChangeAddKeyword" xml:space="preserve">
+    <value>Ajouter un keyword</value>
+  </data>
+  <data name="ChangeRemoveKeyword" xml:space="preserve">
+    <value>Retirer un keyword</value>
+  </data>
+  <data name="ChangeAddProperty" xml:space="preserve">
+    <value>Ajouter une propriété</value>
+  </data>
+  <data name="ChangeRemoveProperty" xml:space="preserve">
+    <value>Retirer une propriété</value>
+  </data>
+  <data name="ChangeAddSlot" xml:space="preserve">
+    <value>Ajouter un emplacement de corps</value>
+  </data>
+  <data name="ChangeRemoveSlot" xml:space="preserve">
+    <value>Retirer un emplacement de corps</value>
+  </data>
+  <data name="ChangeSet" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="ChangeAddTo" xml:space="preserve">
+    <value>ajouter {0}</value>
+  </data>
+  <data name="ChangeMultiply" xml:space="preserve">
+    <value>multiplier par {0}</value>
+  </data>
+  <data name="ChangeOn" xml:space="preserve">
+    <value>activé</value>
+  </data>
+  <data name="ChangeOff" xml:space="preserve">
+    <value>désactivé</value>
+  </data>
+  <data name="ChangeAddEntry" xml:space="preserve">
+    <value>Ajouter à {0}</value>
+  </data>
+  <data name="ChangeRemoveEntry" xml:space="preserve">
+    <value>Retirer de {0}</value>
+  </data>
+  <data name="ChangeAddAttachSlot" xml:space="preserve">
+    <value>Ajouter un emplacement d'attache</value>
+  </data>
+  <data name="ChangeRemoveAttachSlot" xml:space="preserve">
+    <value>Retirer un emplacement d'attache</value>
+  </data>
+  <data name="ChangeAddToFormList" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="ChangeApplyTrait" xml:space="preserve">
+    <value>Appliquer le Trait</value>
+  </data>
+  <data name="ChangeRemoveTrait" xml:space="preserve">
+    <value>Retirer le Trait</value>
+  </data>
+  <data name="ChangeSuppressSuggestion" xml:space="preserve">
+    <value>Ne plus suggérer</value>
+  </data>
+  <data name="RulesView" xml:space="preserve">
+    <value>Règles</value>
+  </data>
+  <data name="RulesProject" xml:space="preserve">
+    <value>Projet</value>
+  </data>
+  <data name="RulesApplies" xml:space="preserve">
+    <value>S'applique</value>
+  </data>
+  <data name="RulesOverridden" xml:space="preserve">
+    <value>Remplacée par {0}</value>
+  </data>
+  <data name="RulesPartlyOverridden" xml:space="preserve">
+    <value>En partie remplacée par {0}</value>
+  </data>
+  <data name="RulesUndecided" xml:space="preserve">
+    <value>Ne peut pas être déterminé dans l'éditeur</value>
+  </data>
+  <data name="RulesNoChange" xml:space="preserve">
+    <value>Ne change rien ici</value>
+  </data>
+  <data name="RulesRecords" xml:space="preserve">
+    <value>{0} enregistrements sur {1}</value>
+  </data>
+  <data name="RulesNone" xml:space="preserve">
+    <value>Aucune règle ne touche ces enregistrements</value>
+  </data>
+  <data name="RulesNoRecords" xml:space="preserve">
+    <value>Sélectionnez des enregistrements pour voir les règles qui les touchent</value>
+  </data>
+  <data name="RulesWorking" xml:space="preserve">
+    <value>Lecture des règles…</value>
+  </data>
+  <data name="ChangeOverridden" xml:space="preserve">
+    <value>{0} (remplacée par {1})</value>
+  </data>
+  <data name="RulesColumnFramework" xml:space="preserve">
+    <value>Framework</value>
+  </data>
+  <data name="RulesColumnFile" xml:space="preserve">
+    <value>Fichier</value>
+  </data>
+  <data name="RulesColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="RulesColumnLine" xml:space="preserve">
+    <value>Ligne</value>
+  </data>
+  <data name="RulesColumnChange" xml:space="preserve">
+    <value>Modification</value>
+  </data>
+  <data name="RulesColumnRecords" xml:space="preserve">
+    <value>Enregistrements</value>
+  </data>
+  <data name="RulesColumnResult" xml:space="preserve">
+    <value>Résultat</value>
+  </data>
+  <data name="RulesShowAll" xml:space="preserve">
+    <value>Afficher toutes les règles installées</value>
+  </data>
+  <data name="RulesFilter" xml:space="preserve">
+    <value>Filtrer par framework, mod, modification, ligne ou fichier</value>
+  </data>
+  <data name="RulesNoneInstalled" xml:space="preserve">
+    <value>Aucune règle n'est installée</value>
+  </data>
+  <data name="EditClearTip" xml:space="preserve">
+    <value>Supprime toutes les modifications faites à la main sur les enregistrements sélectionnés, en laissant ce que leurs Traits et les patchers leur donnent</value>
+  </data>
+  <data name="SuggestionAcceptAllTip" xml:space="preserve">
+    <value>Accepte toutes les suggestions pour les enregistrements sélectionnés, et ce qui en découle, sauf celles qui entrent en conflit</value>
+  </data>
+  <data name="EditPropertyAddTip" xml:space="preserve">
+    <value>Ajoute cette propriété aux mods d'objet sélectionnés</value>
+  </data>
+  <data name="EditPropertyReplaceTip" xml:space="preserve">
+    <value>Remplace la propriété en cours de modification sur les mods d'objet sélectionnés par celle-ci</value>
+  </data>
+  <data name="EditPropertyCancelTip" xml:space="preserve">
+    <value>Arrête la modification de la propriété en la laissant telle qu'elle était</value>
+  </data>
+  <data name="TraitsViewTip" xml:space="preserve">
+    <value>Affiche les Traits des enregistrements sélectionnés</value>
+  </data>
+  <data name="RulesViewTip" xml:space="preserve">
+    <value>Affiche les règles qui touchent les enregistrements sélectionnés</value>
+  </data>
+  <data name="PreviewsNoneForKind" xml:space="preserve">
+    <value>Aucun patcher installé ne présente en aperçu ce type d'enregistrement.</value>
+  </data>
+  <data name="ChangeEntryRank" xml:space="preserve">
+    <value>{0} au rang {1}</value>
+  </data>
+  <data name="ChangeNotSimulated" xml:space="preserve">
+    <value>{0} (non simulé)</value>
+  </data>
+  <data name="ChangeGive" xml:space="preserve">
+    <value>Donner</value>
+  </data>
+  <data name="ChangeItemCount" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="ChangeItemCountLevel" xml:space="preserve">
+    <value>{0} × {1} à partir du niveau {2}</value>
+  </data>
+  <data name="ChangeFormListPair" xml:space="preserve">
+    <value>{0}, avec {1} ajouté à {2}</value>
+  </data>
+  <data name="EditsView" xml:space="preserve">
+    <value>Modifications</value>
+  </data>
+  <data name="EditsWorking" xml:space="preserve">
+    <value>Lecture des modifications…</value>
+  </data>
+  <data name="EditsNoRecords" xml:space="preserve">
+    <value>Sélectionnez des enregistrements pour voir leurs modifications</value>
+  </data>
+  <data name="EditsNone" xml:space="preserve">
+    <value>Aucune modification sur ces enregistrements</value>
+  </data>
+  <data name="EditsColumnRecord" xml:space="preserve">
+    <value>Enregistrement</value>
+  </data>
+  <data name="EditsColumnChange" xml:space="preserve">
+    <value>Modification</value>
+  </data>
+  <data name="EditsColumnValue" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="EditsColumnFrom" xml:space="preserve">
+    <value>De</value>
+  </data>
+  <data name="EditsColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="EditsColumnFile" xml:space="preserve">
+    <value>Fichier</value>
+  </data>
+  <data name="EditsRemove" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="EditsViewTip" xml:space="preserve">
+    <value>Affiche les modifications des enregistrements sélectionnés : les vôtres, celles des Traits et celles que les frameworks apportent en jeu</value>
+  </data>
+  <data name="EditsApply" xml:space="preserve">
+    <value>Appliquer</value>
+  </data>
+  <data name="EditsEdit" xml:space="preserve">
+    <value>Modifier…</value>
+  </data>
+  <data name="RecordsColumnNoRoom" xml:space="preserve">
+    <value>Masquée tant que la liste n'est pas assez large</value>
+  </data>
+  <data name="ModelOpenTexture" xml:space="preserve">
+    <value>Affiche cette texture en taille réelle dans le panneau Texture</value>
+  </data>
+  <data name="PanelExpand" xml:space="preserve">
+    <value>Affiche ce panneau sur toute la disposition</value>
+  </data>
+  <data name="PanelRestore" xml:space="preserve">
+    <value>Remet ce panneau dans la disposition (Échap)</value>
+  </data>
+  <data name="RecordsSameMeshesAs" xml:space="preserve">
+    <value>Mêmes maillages que {0}</value>
+  </data>
+  <data name="RecordsSameMeshesAsMany" xml:space="preserve">
+    <value>Mêmes maillages que {0} et {1} de plus</value>
+  </data>
+  <data name="RecordsSameMeshesClear" xml:space="preserve">
+    <value>Ne plus restreindre à ces maillages</value>
+  </data>
+  <data name="RecordsFilters" xml:space="preserve">
+    <value>Filtres</value>
+  </data>
+  <data name="RecordsFiltersActive" xml:space="preserve">
+    <value>Filtres ({0})</value>
+  </data>
+  <data name="TraitRemoveNamed" xml:space="preserve">
+    <value>Retirer {0}</value>
+  </data>
+  <data name="TraitGiveNamed" xml:space="preserve">
+    <value>Donner {0} à chaque enregistrement sélectionné</value>
+  </data>
+  <data name="SuggestionDismissNamed" xml:space="preserve">
+    <value>Ignorer {0}</value>
+  </data>
+  <data name="SuggestionAcceptNamed" xml:space="preserve">
+    <value>Accepter {0}</value>
+  </data>
+  <data name="SlotRemoveNamed" xml:space="preserve">
+    <value>Retirer l'emplacement {0}</value>
+  </data>
+  <data name="SlotGiveNamed" xml:space="preserve">
+    <value>Donner l'emplacement {0} à chaque armure sélectionnée</value>
+  </data>
+  <data name="AttachSlotRemoveNamed" xml:space="preserve">
+    <value>Retirer l'emplacement d'attache {0}</value>
+  </data>
+  <data name="AttachSlotGiveNamed" xml:space="preserve">
+    <value>Donner l'emplacement d'attache {0} à chaque enregistrement sélectionné</value>
+  </data>
+  <data name="PropertyEditNamed" xml:space="preserve">
+    <value>Modifier la propriété {0}</value>
+  </data>
+  <data name="PropertyRemoveNamed" xml:space="preserve">
+    <value>Retirer la propriété {0}</value>
+  </data>
+  <data name="PropertyGiveNamed" xml:space="preserve">
+    <value>Donner la propriété {0} à chaque mod sélectionné</value>
+  </data>
+  <data name="ProblemNotWritable" xml:space="preserve">
+    <value>{0} : n'est pas un enregistrement que ce format peut écrire</value>
+  </data>
+  <data name="ProblemRecordNotFound" xml:space="preserve">
+    <value>{0} : enregistrement introuvable</value>
+  </data>
+  <data name="ProblemCannotOverride" xml:space="preserve">
+    <value>{0} : les enregistrements {1} ne peuvent pas être remplacés depuis un plugin</value>
+  </data>
+  <data name="ProblemLinkCleared" xml:space="preserve">
+    <value>{0} : un enregistrement créé par le projet, lié mais introuvable, donc le lien est effacé</value>
+  </data>
+  <data name="ProblemNotOurs" xml:space="preserve">
+    <value>{0} contient des fichiers que PatchStudio n'a pas écrits, donc il n'a pas été écrit</value>
+  </data>
+  <data name="ProblemSpriggitMissing" xml:space="preserve">
+    <value>Spriggit n'est pas installé : ni spriggit ni Spriggit.CLI ne se trouve dans le PATH.</value>
+  </data>
+  <data name="ProblemSpriggitFailed" xml:space="preserve">
+    <value>spriggit {0} s'est terminé avec {1} : {2}</value>
+  </data>
+  <data name="ProblemUnexpressible" xml:space="preserve">
+    <value>{0} : {1} : aucun format ne peut l'exprimer, ou pas celui choisi pour son type</value>
+  </data>
+  <data name="ProblemNeedsPlugin" xml:space="preserve">
+    <value>{0} : {1} : porte sur un enregistrement créé par le projet, ou le nomme, ce que seule une exportation en plugin écrit</value>
+  </data>
+  <data name="ProblemFromWriter" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="ProblemWriterFailed" xml:space="preserve">
+    <value>{0} a échoué : {1}</value>
+  </data>
+  <data name="ProblemRuleAcrossWriters" xml:space="preserve">
+    <value>Une règle sur {0} enregistrements est écrite enregistrement par enregistrement, car ses modifications vont vers {1}</value>
+  </data>
+  <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
+    <value>Une règle sur {0} enregistrements est écrite dans {1} comme les enregistrements qu'elle cible maintenant, donc un enregistrement qu'un mod ajoute plus tard ne la reçoit pas</value>
+  </data>
+  <data name="ProblemRuleRecordByRecord" xml:space="preserve">
+    <value>Une règle sur {0} enregistrements est écrite dans {1} enregistrement par enregistrement, car {2}</value>
+  </data>
+  <data name="ProblemSplitNotOneType" xml:space="preserve">
+    <value>son filtre n'est pas limité à un seul type d'enregistrement</value>
+  </data>
+  <data name="ProblemSplitDiffers" xml:space="preserve">
+    <value>ce qu'elle fait diffère d'un enregistrement à l'autre</value>
+  </data>
+  <data name="ProblemSplitCannotWrite" xml:space="preserve">
+    <value>{0} ne peut pas écrire son filtre ou ce qu'elle fait</value>
+  </data>
+  <data name="ProblemSplitFindsDifferently" xml:space="preserve">
+    <value>en jeu elle trouverait {0} enregistrements au lieu de {1}, car {2} lit son filtre différemment ou ses tests portent sur des modifications absentes d'un plugin, seul à se charger avant tous les frameworks</value>
+  </data>
+  <data name="ProblemRecipeMissing" xml:space="preserve">
+    <value>La recette {0} n'est pas installée</value>
+  </data>
+  <data name="ProblemTraitMissing" xml:space="preserve">
+    <value>Le Trait {0} n'est pas installé</value>
+  </data>
+  <data name="ProblemRecordGone" xml:space="preserve">
+    <value>L'enregistrement {0} n'est plus dans la modlist</value>
+  </data>
+  <data name="ProblemRuleWithoutTargets" xml:space="preserve">
+    <value>Une règle ne nomme aucun enregistrement ni type d'enregistrement à cibler, donc elle est écartée</value>
+  </data>
+  <data name="ProblemCannotCreate" xml:space="preserve">
+    <value>L'enregistrement {0} est de type {1}, qui ne peut pas être créé dans un plugin à part</value>
+  </data>
+  <data name="CarriedNewRecords" xml:space="preserve">
+    <value>Nouveaux enregistrements : {0} enregistrements</value>
+  </data>
+  <data name="CarriedField" xml:space="preserve">
+    <value>{0} {1} : {2} enregistrements</value>
+  </data>
+  <data name="CarriedChangedEntries" xml:space="preserve">
+    <value>{0} entrées modifiées : {1} enregistrements</value>
+  </data>
+  <data name="CarriedRemovedEntries" xml:space="preserve">
+    <value>{0} entrées retirées : {1} enregistrements</value>
+  </data>
+  <data name="CarriedRemovedFormListEntries" xml:space="preserve">
+    <value>{0} entrées de liste de formes retirées : {1} enregistrements</value>
+  </data>
+  <data name="ProblemNoSession" xml:space="preserve">
+    <value>L'ouverture n'a renvoyé aucune session</value>
+  </data>
+  <data name="ProblemNotInDataFolder" xml:space="preserve">
+    <value>Absent du dossier de données : {0}</value>
+  </data>
+  <data name="ProblemPatcherAssemblyMissing" xml:space="preserve">
+    <value>Assembly de patcher introuvable : {0}</value>
+  </data>
+  <data name="ProblemNoPatcherExported" xml:space="preserve">
+    <value>{0} n'exporte aucun patcher</value>
+  </data>
+  <data name="ProblemSeveralPatchersExported" xml:space="preserve">
+    <value>{0} exporte plus d'un patcher</value>
+  </data>
+  <data name="ProblemContractMismatch" xml:space="preserve">
+    <value>{0} cible le contrat {1}, cette version fournit {2}</value>
+  </data>
+  <data name="ProblemNotWellFormed" xml:space="preserve">
+    <value>{0} n'est pas du XML bien formé : {1}</value>
+  </data>
+  <data name="ProblemWrongRoot" xml:space="preserve">
+    <value>{0} : &lt;{1}&gt; attendu, &lt;{2}&gt; trouvé</value>
+  </data>
+  <data name="ProblemNoVersion" xml:space="preserve">
+    <value>{0} : aucun attribut de version valide</value>
+  </data>
+  <data name="ProblemFailsSchema" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="ProblemWrittenByNewer" xml:space="preserve">
+    <value>{0} a été écrit par une version plus récente de PatchStudio</value>
+  </data>
+  <data name="ProblemNoModlistInProject" xml:space="preserve">
+    <value>{0} : aucune modlist</value>
+  </data>
+  <data name="ProblemUnreadableAction" xml:space="preserve">
+    <value>{0} : une action n'a pas pu être lue</value>
+  </data>
+  <data name="ProblemUnreadableModlist" xml:space="preserve">
+    <value>{0} : une modlist n'a pas pu être lue</value>
+  </data>
+  <data name="ProblemNoGamePath" xml:space="preserve">
+    <value>Aucun chemin de jeu pour le profil Amethyst {0}</value>
+  </data>
+  <data name="ProblemIniKeyMissing" xml:space="preserve">
+    <value>{0} n'a pas de {1}</value>
+  </data>
+  <data name="ProblemDriveNeedsPrefix" xml:space="preserve">
+    <value>Le lecteur {0} : nécessite un préfixe Wine pour être résolu</value>
+  </data>
+  <data name="ProblemUnsupportedGame" xml:space="preserve">
+    <value>Jeu non pris en charge : {0}</value>
+  </data>
+  <data name="ProblemUnreadableFileAt" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="ProblemNotBa2" xml:space="preserve">
+    <value>n'est pas une archive BA2</value>
+  </data>
+  <data name="ProblemNotSwf" xml:space="preserve">
+    <value>n'est pas un fichier SWF</value>
+  </data>
+  <data name="ProblemNotDds" xml:space="preserve">
+    <value>n'est pas une texture DDS</value>
+  </data>
+  <data name="ProblemNifDoesNotParse" xml:space="preserve">
+    <value>le maillage ne peut pas être analysé</value>
+  </data>
+  <data name="ProblemBa2NoNameTable" xml:space="preserve">
+    <value>l'archive n'a pas de table de noms</value>
+  </data>
+  <data name="ProblemSwfLzma" xml:space="preserve">
+    <value>les fichiers SWF compressés en LZMA ne sont pas lus</value>
+  </data>
+  <data name="ProblemSwfTagPastEnd" xml:space="preserve">
+    <value>une balise dépasse la fin du SWF</value>
+  </data>
+  <data name="ProblemSwfUnterminatedString" xml:space="preserve">
+    <value>une chaîne du SWF n'est pas terminée</value>
+  </data>
+  <data name="ProblemSwfEndsInsideTag" xml:space="preserve">
+    <value>le SWF se termine au milieu d'une balise</value>
+  </data>
+  <data name="ProblemSwfUnknownFillStyle" xml:space="preserve">
+    <value>le SWF a un style de remplissage de type inconnu 0x{0:X2}</value>
+  </data>
+  <data name="ProblemSwfUnknownBitmapFormat" xml:space="preserve">
+    <value>le SWF a une image bitmap sans perte de format inconnu {0}</value>
+  </data>
+  <data name="ProblemSwfBitmapTooShort" xml:space="preserve">
+    <value>une image bitmap du SWF est plus courte que sa taille</value>
+  </data>
+  <data name="SlotSkyrim_30" xml:space="preserve">
+    <value>Tête</value>
+  </data>
+  <data name="SlotSkyrim_31" xml:space="preserve">
+    <value>Cheveux</value>
+  </data>
+  <data name="SlotSkyrim_32" xml:space="preserve">
+    <value>Corps</value>
+  </data>
+  <data name="SlotSkyrim_33" xml:space="preserve">
+    <value>Mains</value>
+  </data>
+  <data name="SlotSkyrim_34" xml:space="preserve">
+    <value>Avant-bras</value>
+  </data>
+  <data name="SlotSkyrim_35" xml:space="preserve">
+    <value>Amulette</value>
+  </data>
+  <data name="SlotSkyrim_36" xml:space="preserve">
+    <value>Anneau</value>
+  </data>
+  <data name="SlotSkyrim_37" xml:space="preserve">
+    <value>Pieds</value>
+  </data>
+  <data name="SlotSkyrim_38" xml:space="preserve">
+    <value>Mollets</value>
+  </data>
+  <data name="SlotSkyrim_39" xml:space="preserve">
+    <value>Bouclier</value>
+  </data>
+  <data name="SlotSkyrim_40" xml:space="preserve">
+    <value>Queue</value>
+  </data>
+  <data name="SlotSkyrim_41" xml:space="preserve">
+    <value>Cheveux longs</value>
+  </data>
+  <data name="SlotSkyrim_42" xml:space="preserve">
+    <value>Diadème</value>
+  </data>
+  <data name="SlotSkyrim_43" xml:space="preserve">
+    <value>Oreilles</value>
+  </data>
+  <data name="SlotSkyrim_44" xml:space="preserve">
+    <value>Visage (bâillons, masques)</value>
+  </data>
+  <data name="SlotSkyrim_45" xml:space="preserve">
+    <value>Cou (colliers, écharpes)</value>
+  </data>
+  <data name="SlotSkyrim_46" xml:space="preserve">
+    <value>Torse, extérieur (manteaux, capes)</value>
+  </data>
+  <data name="SlotSkyrim_47" xml:space="preserve">
+    <value>Dos (sacs à dos, ailes)</value>
+  </data>
+  <data name="SlotSkyrim_48" xml:space="preserve">
+    <value>Divers (accessoires, cornes, physique du corps)</value>
+  </data>
+  <data name="SlotSkyrim_49" xml:space="preserve">
+    <value>Bassin, extérieur (jupes, ceintures, pantalons)</value>
+  </data>
+  <data name="SlotSkyrim_50" xml:space="preserve">
+    <value>Tête décapitée</value>
+  </data>
+  <data name="SlotSkyrim_51" xml:space="preserve">
+    <value>Décapitation</value>
+  </data>
+  <data name="SlotSkyrim_52" xml:space="preserve">
+    <value>Bassin, dessous (culottes, parties génitales)</value>
+  </data>
+  <data name="SlotSkyrim_53" xml:space="preserve">
+    <value>Jambe droite</value>
+  </data>
+  <data name="SlotSkyrim_54" xml:space="preserve">
+    <value>Jambe gauche (bas)</value>
+  </data>
+  <data name="SlotSkyrim_55" xml:space="preserve">
+    <value>Visage, bijoux (bandeaux, lunettes)</value>
+  </data>
+  <data name="SlotSkyrim_56" xml:space="preserve">
+    <value>Torse, dessous (soutiens-gorge)</value>
+  </data>
+  <data name="SlotSkyrim_57" xml:space="preserve">
+    <value>Épaules (épaulières)</value>
+  </data>
+  <data name="SlotSkyrim_58" xml:space="preserve">
+    <value>Bras gauche (harnais)</value>
+  </data>
+  <data name="SlotSkyrim_59" xml:space="preserve">
+    <value>Bras droit (manchettes)</value>
+  </data>
+  <data name="SlotSkyrim_60" xml:space="preserve">
+    <value>Divers (piercings, physique du corps)</value>
+  </data>
+  <data name="SlotSkyrim_61" xml:space="preserve">
+    <value>FX (ongles)</value>
+  </data>
+  <data name="SlotFallout4_30" xml:space="preserve">
+    <value>Cheveux, dessus</value>
+  </data>
+  <data name="SlotFallout4_31" xml:space="preserve">
+    <value>Cheveux longs</value>
+  </data>
+  <data name="SlotFallout4_32" xml:space="preserve">
+    <value>Tête</value>
+  </data>
+  <data name="SlotFallout4_33" xml:space="preserve">
+    <value>Corps</value>
+  </data>
+  <data name="SlotFallout4_34" xml:space="preserve">
+    <value>Main gauche</value>
+  </data>
+  <data name="SlotFallout4_35" xml:space="preserve">
+    <value>Main droite</value>
+  </data>
+  <data name="SlotFallout4_36" xml:space="preserve">
+    <value>Torse, sous l'armure</value>
+  </data>
+  <data name="SlotFallout4_37" xml:space="preserve">
+    <value>Bras gauche, sous l'armure</value>
+  </data>
+  <data name="SlotFallout4_38" xml:space="preserve">
+    <value>Bras droit, sous l'armure</value>
+  </data>
+  <data name="SlotFallout4_39" xml:space="preserve">
+    <value>Jambe gauche, sous l'armure</value>
+  </data>
+  <data name="SlotFallout4_40" xml:space="preserve">
+    <value>Jambe droite, sous l'armure</value>
+  </data>
+  <data name="SlotFallout4_41" xml:space="preserve">
+    <value>Armure du torse</value>
+  </data>
+  <data name="SlotFallout4_42" xml:space="preserve">
+    <value>Armure du bras gauche</value>
+  </data>
+  <data name="SlotFallout4_43" xml:space="preserve">
+    <value>Armure du bras droit</value>
+  </data>
+  <data name="SlotFallout4_44" xml:space="preserve">
+    <value>Armure de la jambe gauche</value>
+  </data>
+  <data name="SlotFallout4_45" xml:space="preserve">
+    <value>Armure de la jambe droite</value>
+  </data>
+  <data name="SlotFallout4_46" xml:space="preserve">
+    <value>Bandeau</value>
+  </data>
+  <data name="SlotFallout4_47" xml:space="preserve">
+    <value>Yeux</value>
+  </data>
+  <data name="SlotFallout4_48" xml:space="preserve">
+    <value>Barbe</value>
+  </data>
+  <data name="SlotFallout4_49" xml:space="preserve">
+    <value>Bouche</value>
+  </data>
+  <data name="SlotFallout4_50" xml:space="preserve">
+    <value>Cou</value>
+  </data>
+  <data name="SlotFallout4_51" xml:space="preserve">
+    <value>Anneau</value>
+  </data>
+  <data name="SlotFallout4_52" xml:space="preserve">
+    <value>Cuir chevelu</value>
+  </data>
+  <data name="SlotFallout4_53" xml:space="preserve">
+    <value>Décapitation</value>
+  </data>
+  <data name="SlotFallout4_54" xml:space="preserve">
+    <value>Sans nom (sacs à dos)</value>
+  </data>
+  <data name="SlotFallout4_55" xml:space="preserve">
+    <value>Sans nom</value>
+  </data>
+  <data name="SlotFallout4_56" xml:space="preserve">
+    <value>Sans nom</value>
+  </data>
+  <data name="SlotFallout4_57" xml:space="preserve">
+    <value>Sans nom</value>
+  </data>
+  <data name="SlotFallout4_58" xml:space="preserve">
+    <value>Sans nom (boucles d'oreilles)</value>
+  </data>
+  <data name="SlotFallout4_59" xml:space="preserve">
+    <value>Bouclier</value>
+  </data>
+  <data name="SlotGroupHead" xml:space="preserve">
+    <value>Tête</value>
+  </data>
+  <data name="SlotGroupTorso" xml:space="preserve">
+    <value>Torse</value>
+  </data>
+  <data name="SlotGroupArms" xml:space="preserve">
+    <value>Bras</value>
+  </data>
+  <data name="SlotGroupLegs" xml:space="preserve">
+    <value>Jambes</value>
+  </data>
+  <data name="SlotGroupLimbs" xml:space="preserve">
+    <value>Membres</value>
+  </data>
+  <data name="SlotGroupPelvis" xml:space="preserve">
+    <value>Bassin</value>
+  </data>
+  <data name="SlotGroupAccessories" xml:space="preserve">
+    <value>Accessoires</value>
+  </data>
+  <data name="ItemTypeLightArmor" xml:space="preserve">
+    <value>Armure légère</value>
+  </data>
+  <data name="ItemTypeHeavyArmor" xml:space="preserve">
+    <value>Armure lourde</value>
+  </data>
+  <data name="ItemTypeClothing" xml:space="preserve">
+    <value>Vêtements</value>
+  </data>
+  <data name="ItemTypeHandToHand" xml:space="preserve">
+    <value>Corps à corps</value>
+  </data>
+  <data name="ItemTypeOneHandSword" xml:space="preserve">
+    <value>Épée à une main</value>
+  </data>
+  <data name="ItemTypeOneHandDagger" xml:space="preserve">
+    <value>Dague</value>
+  </data>
+  <data name="ItemTypeOneHandAxe" xml:space="preserve">
+    <value>Hache à une main</value>
+  </data>
+  <data name="ItemTypeOneHandMace" xml:space="preserve">
+    <value>Masse à une main</value>
+  </data>
+  <data name="ItemTypeTwoHandSword" xml:space="preserve">
+    <value>Épée à deux mains</value>
+  </data>
+  <data name="ItemTypeTwoHandAxe" xml:space="preserve">
+    <value>Hache à deux mains</value>
+  </data>
+  <data name="ItemTypeBow" xml:space="preserve">
+    <value>Arc</value>
+  </data>
+  <data name="ItemTypeStaff" xml:space="preserve">
+    <value>Bâton</value>
+  </data>
+  <data name="ItemTypeCrossbow" xml:space="preserve">
+    <value>Arbalète</value>
+  </data>
+  <data name="ItemTypeGun" xml:space="preserve">
+    <value>Arme à feu</value>
+  </data>
+  <data name="ItemTypeGrenade" xml:space="preserve">
+    <value>Grenade</value>
+  </data>
+  <data name="ItemTypeMine" xml:space="preserve">
+    <value>Mine</value>
+  </data>
+  <data name="ModelGround" xml:space="preserve">
+    <value>Sol</value>
+  </data>
+  <data name="ModelModel" xml:space="preserve">
+    <value>Modèle</value>
+  </data>
+  <data name="ModelAddonMale" xml:space="preserve">
+    <value>Masculin, addon d'armure {0}</value>
+  </data>
+  <data name="ModelAddonFemale" xml:space="preserve">
+    <value>Féminin, addon d'armure {0}</value>
+  </data>
+  <data name="ConflictKeyword" xml:space="preserve">
+    <value>keyword {0}</value>
+  </data>
+  <data name="ConflictName" xml:space="preserve">
+    <value>nom</value>
+  </data>
+  <data name="ConflictAttachSlot" xml:space="preserve">
+    <value>emplacement parent d'attache {0}</value>
+  </data>
+  <data name="ConflictProperty" xml:space="preserve">
+    <value>propriété de mod d'objet {0}</value>
+  </data>
+  <data name="ConflictSlot" xml:space="preserve">
+    <value>emplacement {0}</value>
+  </data>
+  <data name="WriterPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ProblemUnknownKeywords" xml:space="preserve">
+    <value>Aucun plugin chargé ne définit {0}</value>
+  </data>
+  <data name="ProblemRuleChangesNothing" xml:space="preserve">
+    <value>La règle ne change rien</value>
+  </data>
+</root>

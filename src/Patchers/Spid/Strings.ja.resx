@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="ChanceRoll" xml:space="preserve">
+    <value>確率判定のため。ゲーム内でアクターごとに行われるので、シミュレートしません</value>
+  </data>
+  <data name="CountRange" xml:space="preserve">
+    <value>個数の範囲。ゲーム内でアクターごとに抽選されるため、シミュレートしません</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>インストール済みの_DISTR.iniファイルから、Spell Perk Item DistributorがNPCに与えるkeywordとアイテム</value>
+  </data>
+  <data name="LeveledOrDead" xml:space="preserve">
+    <value>レベルまたは死亡の条件。アクターに属するため、シミュレートしません</value>
+  </data>
+  <data name="LinkedOrDeath" xml:space="preserve">
+    <value>リンクまたは死亡時の配布。記述のまま保持し、シミュレートしません</value>
+  </data>
+  <data name="SkillFilters" xml:space="preserve">
+    <value>スキルフィルター。ゲーム内ではクラスとレベルから決まるため、シミュレートしません</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>実行時にkeyword、アイテム、ファクション、パーク、呪文、パッケージ、衣装をNPCに配布する_DISTR.ini。</value>
+  </data>
+</root>

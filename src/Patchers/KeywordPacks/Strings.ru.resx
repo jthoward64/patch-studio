@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CategoryHeels" xml:space="preserve">
+    <value>Каблуки</value>
+  </data>
+  <data name="EcoConversionCategory" xml:space="preserve">
+    <value>Переделка боеприпасов ECO</value>
+  </data>
+  <data name="EcoConversionDescription" xml:space="preserve">
+    <value>Equipment and Crafting Overhaul: {0} переделывает оружие под эти боеприпасы</value>
+  </data>
+  <data name="EcoEntryPoint" xml:space="preserve">
+    <value>Точка входа ECO</value>
+  </data>
+  <data name="EcoEntryPointDescription" xml:space="preserve">
+    <value>Слоты улучшения снаряжения Equipment and Crafting Overhaul на этом предмете</value>
+  </data>
+  <data name="NoteEnchanted" xml:space="preserve">
+    <value>Зачарован</value>
+  </data>
+  <data name="NoteEnchantedDescription" xml:space="preserve">
+    <value>Броня или оружие с зачарованием; OCF даёт это каждому зачарованному</value>
+  </data>
+  <data name="NoteNotEnchanted" xml:space="preserve">
+    <value>Не зачарован</value>
+  </data>
+  <data name="NoteNotEnchantedDescription" xml:space="preserve">
+    <value>Броня или оружие без зачарования; OCF даёт это каждому незачарованному</value>
+  </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>Наборы keyword</value>
+  </data>
+  <data name="WordActivator" xml:space="preserve">
+    <value>Активатор</value>
+  </data>
+  <data name="WordEnchantment" xml:space="preserve">
+    <value>Зачарование</value>
+  </data>
+  <data name="WordExclusions" xml:space="preserve">
+    <value>Исключения</value>
+  </data>
+  <data name="WordFlora" xml:space="preserve">
+    <value>Флора</value>
+  </data>
+  <data name="WordIngestible" xml:space="preserve">
+    <value>Съедобное</value>
+  </data>
+  <data name="WordMaterial" xml:space="preserve">
+    <value>Материал</value>
+  </data>
+  <data name="WordWeapon" xml:space="preserve">
+    <value>Оружие</value>
+  </data>
+</root>

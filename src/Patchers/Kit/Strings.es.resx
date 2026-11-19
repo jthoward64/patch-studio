@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="OnlyFor" xml:space="preserve">
+    <value>Solo para {0}</value>
+  </data>
+  <data name="Needs" xml:space="preserve">
+    <value>Necesita {0}</value>
+  </data>
+  <data name="ListAnd" xml:space="preserve">
+    <value> y </value>
+  </data>
+  <data name="ListOr" xml:space="preserve">
+    <value> o </value>
+  </data>
+  <data name="TranslationNone" xml:space="preserve">
+    <value>sin traducción</value>
+  </data>
+  <data name="TranslationFirst" xml:space="preserve">
+    <value>traducido por {0}, el archivo del primer plugin que lo define</value>
+  </data>
+  <data name="TranslationSksePlugin" xml:space="preserve">
+    <value>traducido por {0}, que un plugin de SKSE lee por sí mismo</value>
+  </data>
+  <data name="TranslationConflicting" xml:space="preserve">
+    <value>traducido de forma distinta por {0}, que los plugins de SKSE leen por sí mismos en un orden que aquí no se conoce</value>
+  </data>
+  <data name="ProblemLogLine" xml:space="preserve">
+    <value>{0}: {1} líneas, como {2}</value>
+  </data>
+  <data name="RuleChance" xml:space="preserve">
+    <value>una tirada de probabilidad que esta reproducción no puede hacer, por lo que la línea no se aplica a ningún registro cuya coincidencia dependa de ella</value>
+  </data>
+  <data name="RuleFilters" xml:space="preserve">
+    <value>filtros que esta reproducción no decide, por lo que la línea no se aplica a ningún registro cuya coincidencia dependa de ellos ({0})</value>
+  </data>
+  <data name="RuleActions" xml:space="preserve">
+    <value>acciones que esta reproducción no aplica ({0})</value>
+  </data>
+  <data name="WriterPerGroup" xml:space="preserve">
+    <value>{0} escribe un archivo por grupo y plugin parcheado</value>
+  </data>
+  <data name="WriterSwitchOff" xml:space="preserve">
+    <value>{0}: {1} no está activado en {2}, por lo que {3} omite esta carpeta</value>
+  </data>
+  <data name="WriterFeatureOff" xml:space="preserve">
+    <value>{0}: [Features] {1} no está activado en {2}, por lo que {3} no aplica esta carpeta</value>
+  </data>
+  <data name="ReasonAlso" xml:space="preserve">
+    <value>{0} (también: {1})</value>
+  </data>
+  <data name="CoverageUnits" xml:space="preserve">
+    <value>{0} unidades</value>
+  </data>
+  <data name="CoverageUnknown" xml:space="preserve">
+    <value>desconocido</value>
+  </data>
+  <data name="CoverageNone" xml:space="preserve">
+    <value>ninguno</value>
+  </data>
+  <data name="CoverageCovered" xml:space="preserve">
+    <value>{0} {1} cubierto</value>
+  </data>
+  <data name="CoverageOffSkin" xml:space="preserve">
+    <value>{0} {1} separado de la piel</value>
+  </data>
+  <data name="CoverageDownBare" xml:space="preserve">
+    <value>{0} {1} del recorrido hacia abajo al descubierto</value>
+  </data>
+  <data name="CoverageDownCovered" xml:space="preserve">
+    <value>{0} {1} del recorrido hacia abajo cubierto</value>
+  </data>
+  <data name="CoverageSolid" xml:space="preserve">
+    <value>{0} {1} sólido</value>
+  </data>
+  <data name="CoverageSeeThrough" xml:space="preserve">
+    <value>{0} {1} transparente</value>
+  </data>
+  <data name="CoverageHigh" xml:space="preserve">
+    <value>{0} {1} de alto</value>
+  </data>
+  <data name="RegionAnkle" xml:space="preserve">
+    <value>tobillo</value>
+  </data>
+  <data name="RegionBack" xml:space="preserve">
+    <value>espalda</value>
+  </data>
+  <data name="RegionBehindTheCalf" xml:space="preserve">
+    <value>detrás de la pantorrilla</value>
+  </data>
+  <data name="RegionBelly" xml:space="preserve">
+    <value>vientre</value>
+  </data>
+  <data name="RegionBellyFront" xml:space="preserve">
+    <value>frente del vientre</value>
+  </data>
+  <data name="RegionBetweenThighs" xml:space="preserve">
+    <value>entre los muslos</value>
+  </data>
+  <data name="RegionBody" xml:space="preserve">
+    <value>cuerpo</value>
+  </data>
+  <data name="RegionBreasts" xml:space="preserve">
+    <value>pechos</value>
+  </data>
+  <data name="RegionBreastsFronts" xml:space="preserve">
+    <value>frente de los pechos</value>
+  </data>
+  <data name="RegionBreastsOuterSides" xml:space="preserve">
+    <value>lados exteriores de los pechos</value>
+  </data>
+  <data name="RegionBreastsSides" xml:space="preserve">
+    <value>lados de los pechos</value>
+  </data>
+  <data name="RegionButtocks" xml:space="preserve">
+    <value>nalgas</value>
+  </data>
+  <data name="RegionButtocksBottom" xml:space="preserve">
+    <value>parte inferior de las nalgas</value>
+  </data>
+  <data name="RegionBySwingingCloth" xml:space="preserve">
+    <value>{0} por tela oscilante</value>
+  </data>
+  <data name="RegionChest" xml:space="preserve">
+    <value>pecho</value>
+  </data>
+  <data name="RegionChestBack" xml:space="preserve">
+    <value>espalda del pecho</value>
+  </data>
+  <data name="RegionChestBackClose" xml:space="preserve">
+    <value>espalda del pecho, ajustado</value>
+  </data>
+  <data name="RegionChestFront" xml:space="preserve">
+    <value>frente del pecho</value>
+  </data>
+  <data name="RegionChestHanging" xml:space="preserve">
+    <value>pecho, colgante</value>
+  </data>
+  <data name="RegionChestOrBelly" xml:space="preserve">
+    <value>pecho o vientre</value>
+  </data>
+  <data name="RegionCleft" xml:space="preserve">
+    <value>hendidura</value>
+  </data>
+  <data name="RegionCloth" xml:space="preserve">
+    <value>tela</value>
+  </data>
+  <data name="RegionCrotch" xml:space="preserve">
+    <value>entrepierna</value>
+  </data>
+  <data name="RegionDegrees" xml:space="preserve">
+    <value>{0} grados</value>
+  </data>
+  <data name="RegionDegreesUnder" xml:space="preserve">
+    <value>{0} grados por debajo</value>
+  </data>
+  <data name="RegionFront" xml:space="preserve">
+    <value>frente</value>
+  </data>
+  <data name="RegionFrontHanging" xml:space="preserve">
+    <value>frente, colgante</value>
+  </data>
+  <data name="RegionGenitals" xml:space="preserve">
+    <value>genitales</value>
+  </data>
+  <data name="RegionHeelsFrameworkHeight" xml:space="preserve">
+    <value>altura del framework de tacones</value>
+  </data>
+  <data name="RegionInnerThighsTop" xml:space="preserve">
+    <value>parte superior de los muslos internos</value>
+  </data>
+  <data name="RegionLeftCalf" xml:space="preserve">
+    <value>pantorrilla izquierda</value>
+  </data>
+  <data name="RegionLeftCalfStocking" xml:space="preserve">
+    <value>media de la pantorrilla izquierda</value>
+  </data>
+  <data name="RegionLeftHeel" xml:space="preserve">
+    <value>talón izquierdo</value>
+  </data>
+  <data name="RegionLeftHighThigh" xml:space="preserve">
+    <value>muslo izquierdo alto</value>
+  </data>
+  <data name="RegionLeftHip" xml:space="preserve">
+    <value>cadera izquierda</value>
+  </data>
+  <data name="RegionLeftInnerThigh" xml:space="preserve">
+    <value>muslo izquierdo interno</value>
+  </data>
+  <data name="RegionLeftLeg" xml:space="preserve">
+    <value>pierna izquierda</value>
+  </data>
+  <data name="RegionLeftLowThigh" xml:space="preserve">
+    <value>muslo izquierdo bajo</value>
+  </data>
+  <data name="RegionLeftLowThighStocking" xml:space="preserve">
+    <value>media del muslo izquierdo bajo</value>
+  </data>
+  <data name="RegionLeftMidThigh" xml:space="preserve">
+    <value>muslo izquierdo medio</value>
+  </data>
+  <data name="RegionLeftNipple" xml:space="preserve">
+    <value>pezón izquierdo</value>
+  </data>
+  <data name="RegionLeftOuterThigh" xml:space="preserve">
+    <value>muslo izquierdo externo</value>
+  </data>
+  <data name="RegionLeftSide" xml:space="preserve">
+    <value>lado izquierdo</value>
+  </data>
+  <data name="RegionLeftUpperArm" xml:space="preserve">
+    <value>parte superior del brazo izquierdo</value>
+  </data>
+  <data name="RegionNavel" xml:space="preserve">
+    <value>ombligo</value>
+  </data>
+  <data name="RegionOverTheHead" xml:space="preserve">
+    <value>sobre la cabeza</value>
+  </data>
+  <data name="RegionPelvisBack" xml:space="preserve">
+    <value>parte trasera de la pelvis</value>
+  </data>
+  <data name="RegionPelvisBelow" xml:space="preserve">
+    <value>debajo de la pelvis</value>
+  </data>
+  <data name="RegionPelvisFront" xml:space="preserve">
+    <value>parte delantera de la pelvis</value>
+  </data>
+  <data name="RegionRear" xml:space="preserve">
+    <value>parte trasera</value>
+  </data>
+  <data name="RegionRearHanging" xml:space="preserve">
+    <value>parte trasera, colgante</value>
+  </data>
+  <data name="RegionRightCalf" xml:space="preserve">
+    <value>pantorrilla derecha</value>
+  </data>
+  <data name="RegionRightCalfStocking" xml:space="preserve">
+    <value>media de la pantorrilla derecha</value>
+  </data>
+  <data name="RegionRightHeel" xml:space="preserve">
+    <value>talón derecho</value>
+  </data>
+  <data name="RegionRightHighThigh" xml:space="preserve">
+    <value>muslo derecho alto</value>
+  </data>
+  <data name="RegionRightHip" xml:space="preserve">
+    <value>cadera derecha</value>
+  </data>
+  <data name="RegionRightInnerThigh" xml:space="preserve">
+    <value>muslo derecho interno</value>
+  </data>
+  <data name="RegionRightLeg" xml:space="preserve">
+    <value>pierna derecha</value>
+  </data>
+  <data name="RegionRightLowThigh" xml:space="preserve">
+    <value>muslo derecho bajo</value>
+  </data>
+  <data name="RegionRightLowThighStocking" xml:space="preserve">
+    <value>media del muslo derecho bajo</value>
+  </data>
+  <data name="RegionRightMidThigh" xml:space="preserve">
+    <value>muslo derecho medio</value>
+  </data>
+  <data name="RegionRightNipple" xml:space="preserve">
+    <value>pezón derecho</value>
+  </data>
+  <data name="RegionRightOuterThigh" xml:space="preserve">
+    <value>muslo derecho externo</value>
+  </data>
+  <data name="RegionRightSide" xml:space="preserve">
+    <value>lado derecho</value>
+  </data>
+  <data name="RegionRightUpperArm" xml:space="preserve">
+    <value>parte superior del brazo derecho</value>
+  </data>
+  <data name="RegionSeat" xml:space="preserve">
+    <value>asiento</value>
+  </data>
+  <data name="RegionShoulders" xml:space="preserve">
+    <value>hombros</value>
+  </data>
+  <data name="RegionTorso" xml:space="preserve">
+    <value>torso</value>
+  </data>
+  <data name="RegionUnderTheBreasts" xml:space="preserve">
+    <value>debajo de los pechos</value>
+  </data>
+  <data name="RegionUnderTheBreastsHanging" xml:space="preserve">
+    <value>debajo de los pechos, colgante</value>
+  </data>
+  <data name="RegionUnderTheLeftFoot" xml:space="preserve">
+    <value>bajo el pie izquierdo</value>
+  </data>
+  <data name="RegionUnderTheRightFoot" xml:space="preserve">
+    <value>bajo el pie derecho</value>
+  </data>
+  <data name="RegionUpperBackHanging" xml:space="preserve">
+    <value>parte alta de la espalda, colgante</value>
+  </data>
+  <data name="RegionWaist" xml:space="preserve">
+    <value>cintura</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>{0}: Otro</value>
+  </data>
+  <data name="SectionAdvanced" xml:space="preserve">
+    <value>Avanzado</value>
+  </data>
+</root>

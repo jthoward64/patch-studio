@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="EmptyExclusiveGroup" xml:space="preserve">
+    <value>una entrada de grupo exclusivo vacía, que KID no puede analizar</value>
+  </data>
+  <data name="InvalidFilters" xml:space="preserve">
+    <value>filtros no válidos o ausentes, por lo que KID omite la línea</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Keywords que Keyword Item Distributor añade desde los archivos _KID.ini instalados</value>
+  </data>
+  <data name="RuntimeKeyword" xml:space="preserve">
+    <value>un keyword por ID de formulario en tiempo de ejecución, que depende de los índices del orden de carga, por lo que la línea no se reproduce</value>
+  </data>
+  <data name="UnknownKeyword" xml:space="preserve">
+    <value>un keyword que KID no puede encontrar ni crear, por lo que omite la línea</value>
+  </data>
+  <data name="UnparsableValue" xml:space="preserve">
+    <value>un valor que KID no puede analizar, por lo que omite la línea</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Un _KID.ini que añade keywords en tiempo de ejecución; KID no puede quitar keywords.</value>
+  </data>
+</root>

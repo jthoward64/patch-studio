@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Female" xml:space="preserve">
+    <value>女性</value>
+  </data>
+  <data name="GroupBottomArmor" xml:space="preserve">
+    <value>下身護甲</value>
+  </data>
+  <data name="GroupBra" xml:space="preserve">
+    <value>胸罩</value>
+  </data>
+  <data name="GroupPants" xml:space="preserve">
+    <value>長褲</value>
+  </data>
+  <data name="GroupPanty" xml:space="preserve">
+    <value>內褲</value>
+  </data>
+  <data name="GroupShoes" xml:space="preserve">
+    <value>鞋子</value>
+  </data>
+  <data name="GroupSkirt" xml:space="preserve">
+    <value>裙子</value>
+  </data>
+  <data name="GroupStockings" xml:space="preserve">
+    <value>長襪</value>
+  </data>
+  <data name="GroupTop" xml:space="preserve">
+    <value>上衣</value>
+  </data>
+  <data name="GroupTopArmor" xml:space="preserve">
+    <value>上身護甲</value>
+  </data>
+  <data name="LabelBikini" xml:space="preserve">
+    <value>比基尼</value>
+  </data>
+  <data name="LabelBreast" xml:space="preserve">
+    <value>胸部</value>
+  </data>
+  <data name="LabelButt" xml:space="preserve">
+    <value>臀部</value>
+  </data>
+  <data name="LabelCleavage" xml:space="preserve">
+    <value>乳溝</value>
+  </data>
+  <data name="LabelCropTop" xml:space="preserve">
+    <value>短版上衣</value>
+  </data>
+  <data name="LabelFrontTorso" xml:space="preserve">
+    <value>前軀幹</value>
+  </data>
+  <data name="LabelFull" xml:space="preserve">
+    <value>完整</value>
+  </data>
+  <data name="LabelGString" xml:space="preserve">
+    <value>G-String</value>
+  </data>
+  <data name="LabelHalterTop" xml:space="preserve">
+    <value>繫頸上衣</value>
+  </data>
+  <data name="LabelHighHeels" xml:space="preserve">
+    <value>高跟鞋</value>
+  </data>
+  <data name="LabelHotPants" xml:space="preserve">
+    <value>熱褲</value>
+  </data>
+  <data name="LabelKillerHeels" xml:space="preserve">
+    <value>細跟高跟鞋</value>
+  </data>
+  <data name="LabelLewd" xml:space="preserve">
+    <value>猥褻</value>
+  </data>
+  <data name="LabelLong" xml:space="preserve">
+    <value>長</value>
+  </data>
+  <data name="LabelLowCut" xml:space="preserve">
+    <value>低胸</value>
+  </data>
+  <data name="LabelMicro" xml:space="preserve">
+    <value>極小</value>
+  </data>
+  <data name="LabelMini" xml:space="preserve">
+    <value>迷你</value>
+  </data>
+  <data name="LabelNormal" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="LabelSheer" xml:space="preserve">
+    <value>薄透</value>
+  </data>
+  <data name="LabelShiny" xml:space="preserve">
+    <value>亮面</value>
+  </data>
+  <data name="LabelShort" xml:space="preserve">
+    <value>短</value>
+  </data>
+  <data name="LabelShorts" xml:space="preserve">
+    <value>短褲</value>
+  </data>
+  <data name="LabelSideBoob" xml:space="preserve">
+    <value>側乳</value>
+  </data>
+  <data name="LabelSmallCoverage" xml:space="preserve">
+    <value>小面積遮蓋</value>
+  </data>
+  <data name="LabelTankTop" xml:space="preserve">
+    <value>背心</value>
+  </data>
+  <data name="LabelThong" xml:space="preserve">
+    <value>丁字褲</value>
+  </data>
+  <data name="LabelTight" xml:space="preserve">
+    <value>緊身</value>
+  </data>
+  <data name="Male" xml:space="preserve">
+    <value>男性</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>依護甲網格所遮蓋的範圍推得的上衣與長褲標籤，以身體骨骼量測</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>依遮蓋範圍產生的 Skimpy Armor Keyword Resource (SAKR) 標籤</value>
+  </data>
+</root>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChanceRoll" xml:space="preserve">
+    <value>бросок шанса, делаемый для каждой ссылки в игре, поэтому не имитируется</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Замены баз, преобразования и флаги, которые Base Object Swapper задаёт размещённым ссылкам из установленных файлов _SWAP.ini</value>
+  </data>
+  <data name="MaterialSwap" xml:space="preserve">
+    <value>ключ, называющий замену материала, которую базы несут в игре, поэтому не имитируется</value>
+  </data>
+  <data name="NoSecondField" xml:space="preserve">
+    <value>строка без второго поля, которую BOS пропускает, поэтому она не учитывается</value>
+  </data>
+  <data name="RangeValue" xml:space="preserve">
+    <value>значение, выбираемое из диапазона для каждой ссылки в игре, поэтому не имитируется</value>
+  </data>
+  <data name="SeveralForms" xml:space="preserve">
+    <value>выбор из нескольких форм, делаемый для каждой ссылки или сеанса в игре, поэтому не имитируется</value>
+  </data>
+  <data name="UnreadableValue" xml:space="preserve">
+    <value>значение, которое BOS не может прочитать, что вызывает исключение в BOS, а что тогда делает игра, неизвестно, поэтому строка не учитывается</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>_SWAP.ini, заменяющий базы размещённых ссылок и перемещающий их во время выполнения.</value>
+  </data>
+</root>

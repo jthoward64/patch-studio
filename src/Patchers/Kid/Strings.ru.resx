@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="EmptyExclusiveGroup" xml:space="preserve">
+    <value>пустая запись исключающей группы, которую KID не может разобрать</value>
+  </data>
+  <data name="InvalidFilters" xml:space="preserve">
+    <value>неверные или отсутствующие фильтры, поэтому KID пропускает строку</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Keyword, которые Keyword Item Distributor добавляет из установленных файлов _KID.ini</value>
+  </data>
+  <data name="RuntimeKeyword" xml:space="preserve">
+    <value>keyword по runtime form ID, что зависит от индексов порядка загрузки, поэтому строка не воспроизводится</value>
+  </data>
+  <data name="UnknownKeyword" xml:space="preserve">
+    <value>keyword, который KID не может найти или создать, поэтому строка пропускается</value>
+  </data>
+  <data name="UnparsableValue" xml:space="preserve">
+    <value>значение, которое KID не может разобрать, поэтому строка пропускается</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>_KID.ini, добавляющий keyword во время выполнения; KID не умеет убирать keyword.</value>
+  </data>
+</root>

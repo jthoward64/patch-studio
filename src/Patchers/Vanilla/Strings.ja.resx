@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="CategoryActorType" xml:space="preserve">
+    <value>アクタータイプ</value>
+  </data>
+  <data name="CategoryAddiction" xml:space="preserve">
+    <value>中毒</value>
+  </data>
+  <data name="CategoryAlchemyEffect" xml:space="preserve">
+    <value>錬金効果</value>
+  </data>
+  <data name="CategoryAnimations" xml:space="preserve">
+    <value>アニメーション</value>
+  </data>
+  <data name="CategoryArmorMaterial" xml:space="preserve">
+    <value>アーマーの素材</value>
+  </data>
+  <data name="CategoryArmorType" xml:space="preserve">
+    <value>アーマータイプ</value>
+  </data>
+  <data name="CategoryBodyPart" xml:space="preserve">
+    <value>身体部位</value>
+  </data>
+  <data name="CategoryClothingQuality" xml:space="preserve">
+    <value>衣服の品質</value>
+  </data>
+  <data name="CategoryCompanionReaction" xml:space="preserve">
+    <value>コンパニオンの反応</value>
+  </data>
+  <data name="CategoryCraftedAt" xml:space="preserve">
+    <value>作成場所</value>
+  </data>
+  <data name="CategoryEnchantmentEffect" xml:space="preserve">
+    <value>エンチャント効果</value>
+  </data>
+  <data name="CategoryFistsPerk" xml:space="preserve">
+    <value>素手のパーク</value>
+  </data>
+  <data name="CategoryFollowerGift" xml:space="preserve">
+    <value>フォロワーへの贈り物</value>
+  </data>
+  <data name="CategoryFurniture" xml:space="preserve">
+    <value>家具</value>
+  </data>
+  <data name="CategoryHearthfireCategory" xml:space="preserve">
+    <value>Hearthfireのカテゴリー</value>
+  </data>
+  <data name="CategoryImmunity" xml:space="preserve">
+    <value>耐性</value>
+  </data>
+  <data name="CategoryInstanceNaming" xml:space="preserve">
+    <value>インスタンス命名</value>
+  </data>
+  <data name="CategoryJewelryAndAccessories" xml:space="preserve">
+    <value>宝飾品とアクセサリー</value>
+  </data>
+  <data name="CategoryJob" xml:space="preserve">
+    <value>職業</value>
+  </data>
+  <data name="CategoryLocationEncounter" xml:space="preserve">
+    <value>ロケーションのエンカウンター</value>
+  </data>
+  <data name="CategoryLocationSet" xml:space="preserve">
+    <value>ロケーションセット</value>
+  </data>
+  <data name="CategoryLocationType" xml:space="preserve">
+    <value>ロケーションタイプ</value>
+  </data>
+  <data name="CategoryMagicEffect" xml:space="preserve">
+    <value>魔法効果</value>
+  </data>
+  <data name="CategoryModAssociation" xml:space="preserve">
+    <value>modとの関連</value>
+  </data>
+  <data name="CategoryModSkill" xml:space="preserve">
+    <value>modのスキル</value>
+  </data>
+  <data name="CategoryObjectType" xml:space="preserve">
+    <value>オブジェクトタイプ</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="CategoryPowerArmor" xml:space="preserve">
+    <value>パワーアーマー</value>
+  </data>
+  <data name="CategoryQuickkey" xml:space="preserve">
+    <value>クイックキー</value>
+  </data>
+  <data name="CategorySlot" xml:space="preserve">
+    <value>スロット</value>
+  </data>
+  <data name="CategorySound" xml:space="preserve">
+    <value>サウンド</value>
+  </data>
+  <data name="CategorySurvival" xml:space="preserve">
+    <value>サバイバル</value>
+  </data>
+  <data name="CategoryVendor" xml:space="preserve">
+    <value>商人</value>
+  </data>
+  <data name="CategoryWeaponMaterial" xml:space="preserve">
+    <value>武器の素材</value>
+  </data>
+  <data name="CategoryWeaponType" xml:space="preserve">
+    <value>武器タイプ</value>
+  </data>
+  <data name="CategoryWeightClass" xml:space="preserve">
+    <value>重量クラス</value>
+  </data>
+  <data name="CategoryWorkbench" xml:space="preserve">
+    <value>作業台</value>
+  </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>バニラ</value>
+  </data>
+  <data name="ReasonAmmunition" xml:space="preserve">
+    <value>弾薬レコード</value>
+  </data>
+  <data name="ReasonAnimationType" xml:space="preserve">
+    <value>アニメーションタイプが{0}</value>
+  </data>
+  <data name="ReasonArmor" xml:space="preserve">
+    <value>アーマー</value>
+  </data>
+  <data name="ReasonArmorType" xml:space="preserve">
+    <value>アーマータイプが{0}</value>
+  </data>
+  <data name="ReasonClothing" xml:space="preserve">
+    <value>衣服</value>
+  </data>
+  <data name="ReasonCoversSlot" xml:space="preserve">
+    <value>{0}スロットを覆う</value>
+  </data>
+  <data name="ReasonJewelry" xml:space="preserve">
+    <value>宝飾品</value>
+  </data>
+  <data name="ReasonNameContains" xml:space="preserve">
+    <value>名前に「{0}」を含む</value>
+  </data>
+  <data name="ReasonPlayableWeapon" xml:space="preserve">
+    <value>プレイ可能な武器</value>
+  </data>
+  <data name="ReasonStaff" xml:space="preserve">
+    <value>杖</value>
+  </data>
+  <data name="ReasonWeapon" xml:space="preserve">
+    <value>武器</value>
+  </data>
+  <data name="RecipeFallout4Description" xml:space="preserve">
+    <value>武器と弾薬のオブジェクトタイプkeyword</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>バニラkeywordの提案</value>
+  </data>
+  <data name="RecipeSkyrimDescription" xml:space="preserve">
+    <value>アイテムのデータと名前から得られる、重量クラス、スロット、素材、武器タイプ、ベンダーのkeyword</value>
+  </data>
+</root>

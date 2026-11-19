@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="ChanceRoll" xml:space="preserve">
+    <value>几率判定，在游戏中按每个引用进行，因此不模拟</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Base Object Swapper 根据已安装的 _SWAP.ini 文件给予已放置引用的基础替换、变换和标志</value>
+  </data>
+  <data name="MaterialSwap" xml:space="preserve">
+    <value>指明材质替换的键，基础对象在游戏中携带它，因此不模拟</value>
+  </data>
+  <data name="NoSecondField" xml:space="preserve">
+    <value>缺少第二个字段的行，BOS 会跳过，因此将其略过</value>
+  </data>
+  <data name="RangeValue" xml:space="preserve">
+    <value>在游戏中按每个引用从范围内抽取的值，因此不模拟</value>
+  </data>
+  <data name="SeveralForms" xml:space="preserve">
+    <value>在多个表单中的选择，在游戏中按每个引用或每个会话进行，因此不模拟</value>
+  </data>
+  <data name="UnreadableValue" xml:space="preserve">
+    <value>BOS 无法读取的值，会使 BOS 抛出异常，而游戏此时的行为未知，因此将该行略过</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>一个 _SWAP.ini，在运行时替换已放置引用的基础并移动它们。</value>
+  </data>
+</root>

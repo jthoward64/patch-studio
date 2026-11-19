@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="Adds" xml:space="preserve">
+    <value>{1}に一致する{0}を追加します。</value>
+  </data>
+  <data name="CategoryIcon" xml:space="preserve">
+    <value>アイコン</value>
+  </data>
+  <data name="CategoryItemType" xml:space="preserve">
+    <value>アイテムタイプ</value>
+  </data>
+  <data name="CategoryMaterial" xml:space="preserve">
+    <value>素材</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="CategoryWeightClass" xml:space="preserve">
+    <value>重量クラス</value>
+  </data>
+  <data name="DoesNotParse" xml:space="preserve">
+    <value>{0}：解析できません（{1}）。InventoryInjectorはこのファイルをスキップします</value>
+  </data>
+  <data name="IconColour" xml:space="preserve">
+    <value>アイコンの色</value>
+  </data>
+  <data name="NotApplied" xml:space="preserve">
+    <value>次の名前を持つ有効なpluginがないため適用されません：{0}</value>
+  </data>
+  <data name="NotReproduced" xml:space="preserve">
+    <value>再現されません</value>
+  </data>
+  <data name="NumericFormId" xml:space="preserve">
+    <value>数値のformId</value>
+  </data>
+  <data name="OneRule" xml:space="preserve">
+    <value>1件のルール</value>
+  </data>
+  <data name="PreviewDescription" xml:space="preserve">
+    <value>SkyUIの上にInventoryInjectorのルールが加える列とアイコン。</value>
+  </data>
+  <data name="RuleName" xml:space="preserve">
+    <value>{0}のルール{1}</value>
+  </data>
+  <data name="RuleTests" xml:space="preserve">
+    <value>{0}は{1}を判定します</value>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>{0}件のルール</value>
+  </data>
+</root>

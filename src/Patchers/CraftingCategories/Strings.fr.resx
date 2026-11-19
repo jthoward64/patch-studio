@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="DoesNotParse" xml:space="preserve">
+    <value>{0} ne peut pas être analysé ({1}) ; CraftingCategories l'ignore aussi.</value>
+  </data>
+  <data name="NoCategoryKeyword" xml:space="preserve">
+    <value>Aucun keyword de catégorie dans cette section</value>
+  </data>
+  <data name="NoSectionKeyword" xml:space="preserve">
+    <value>Aucun keyword de section</value>
+  </data>
+  <data name="NotApplied" xml:space="preserve">
+    <value>Non appliqué, car aucun plugin actif ne contient leurs noms : {0} ; CraftingCategories les lit si un tel plugin se trouve dans le dossier de données.</value>
+  </data>
+  <data name="PreviewDescription" xml:space="preserve">
+    <value>L'endroit où le menu d'artisanat de SkyUI classe l'objet lorsqu'une recette le crée.</value>
+  </data>
+  <data name="RowCategory" xml:space="preserve">
+    <value>Catégorie</value>
+  </data>
+  <data name="RowPriority" xml:space="preserve">
+    <value>Priorité</value>
+  </data>
+  <data name="RowSection" xml:space="preserve">
+    <value>Section</value>
+  </data>
+</root>

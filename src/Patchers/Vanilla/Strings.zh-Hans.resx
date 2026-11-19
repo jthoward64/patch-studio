@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="CategoryActorType" xml:space="preserve">
+    <value>角色类型</value>
+  </data>
+  <data name="CategoryAddiction" xml:space="preserve">
+    <value>成瘾</value>
+  </data>
+  <data name="CategoryAlchemyEffect" xml:space="preserve">
+    <value>炼金效果</value>
+  </data>
+  <data name="CategoryAnimations" xml:space="preserve">
+    <value>动画</value>
+  </data>
+  <data name="CategoryArmorMaterial" xml:space="preserve">
+    <value>护甲材质</value>
+  </data>
+  <data name="CategoryArmorType" xml:space="preserve">
+    <value>护甲类型</value>
+  </data>
+  <data name="CategoryBodyPart" xml:space="preserve">
+    <value>身体部位</value>
+  </data>
+  <data name="CategoryClothingQuality" xml:space="preserve">
+    <value>服装品质</value>
+  </data>
+  <data name="CategoryCompanionReaction" xml:space="preserve">
+    <value>同伴反应</value>
+  </data>
+  <data name="CategoryCraftedAt" xml:space="preserve">
+    <value>制作于</value>
+  </data>
+  <data name="CategoryEnchantmentEffect" xml:space="preserve">
+    <value>附魔效果</value>
+  </data>
+  <data name="CategoryFistsPerk" xml:space="preserve">
+    <value>拳头特长</value>
+  </data>
+  <data name="CategoryFollowerGift" xml:space="preserve">
+    <value>追随者礼物</value>
+  </data>
+  <data name="CategoryFurniture" xml:space="preserve">
+    <value>家具</value>
+  </data>
+  <data name="CategoryHearthfireCategory" xml:space="preserve">
+    <value>Hearthfire 类别</value>
+  </data>
+  <data name="CategoryImmunity" xml:space="preserve">
+    <value>免疫</value>
+  </data>
+  <data name="CategoryInstanceNaming" xml:space="preserve">
+    <value>实例命名</value>
+  </data>
+  <data name="CategoryJewelryAndAccessories" xml:space="preserve">
+    <value>珠宝和配饰</value>
+  </data>
+  <data name="CategoryJob" xml:space="preserve">
+    <value>职业</value>
+  </data>
+  <data name="CategoryLocationEncounter" xml:space="preserve">
+    <value>地点遭遇</value>
+  </data>
+  <data name="CategoryLocationSet" xml:space="preserve">
+    <value>地点集合</value>
+  </data>
+  <data name="CategoryLocationType" xml:space="preserve">
+    <value>地点类型</value>
+  </data>
+  <data name="CategoryMagicEffect" xml:space="preserve">
+    <value>魔法效果</value>
+  </data>
+  <data name="CategoryModAssociation" xml:space="preserve">
+    <value>模组关联</value>
+  </data>
+  <data name="CategoryModSkill" xml:space="preserve">
+    <value>模组技能</value>
+  </data>
+  <data name="CategoryObjectType" xml:space="preserve">
+    <value>对象类型</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="CategoryPowerArmor" xml:space="preserve">
+    <value>动力装甲</value>
+  </data>
+  <data name="CategoryQuickkey" xml:space="preserve">
+    <value>快捷键</value>
+  </data>
+  <data name="CategorySlot" xml:space="preserve">
+    <value>部位</value>
+  </data>
+  <data name="CategorySound" xml:space="preserve">
+    <value>声音</value>
+  </data>
+  <data name="CategorySurvival" xml:space="preserve">
+    <value>生存</value>
+  </data>
+  <data name="CategoryVendor" xml:space="preserve">
+    <value>商人</value>
+  </data>
+  <data name="CategoryWeaponMaterial" xml:space="preserve">
+    <value>武器材质</value>
+  </data>
+  <data name="CategoryWeaponType" xml:space="preserve">
+    <value>武器类型</value>
+  </data>
+  <data name="CategoryWeightClass" xml:space="preserve">
+    <value>重量等级</value>
+  </data>
+  <data name="CategoryWorkbench" xml:space="preserve">
+    <value>工作台</value>
+  </data>
+  <data name="ReasonAmmunition" xml:space="preserve">
+    <value>一条弹药记录</value>
+  </data>
+  <data name="ReasonAnimationType" xml:space="preserve">
+    <value>动画类型为 {0}</value>
+  </data>
+  <data name="ReasonArmor" xml:space="preserve">
+    <value>护甲</value>
+  </data>
+  <data name="ReasonArmorType" xml:space="preserve">
+    <value>护甲类型为 {0}</value>
+  </data>
+  <data name="ReasonClothing" xml:space="preserve">
+    <value>服装</value>
+  </data>
+  <data name="ReasonCoversSlot" xml:space="preserve">
+    <value>覆盖 {0} 部位</value>
+  </data>
+  <data name="ReasonJewelry" xml:space="preserve">
+    <value>珠宝</value>
+  </data>
+  <data name="ReasonNameContains" xml:space="preserve">
+    <value>名称包含“{0}”</value>
+  </data>
+  <data name="ReasonPlayableWeapon" xml:space="preserve">
+    <value>可玩武器</value>
+  </data>
+  <data name="ReasonStaff" xml:space="preserve">
+    <value>法杖</value>
+  </data>
+  <data name="ReasonWeapon" xml:space="preserve">
+    <value>武器</value>
+  </data>
+  <data name="RecipeFallout4Description" xml:space="preserve">
+    <value>武器和弹药的对象类型 keyword</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>建议的原版 keyword</value>
+  </data>
+  <data name="RecipeSkyrimDescription" xml:space="preserve">
+    <value>根据物品数据和名称得出的重量等级、部位、材质、武器类型和商人 keyword</value>
+  </data>
+</root>

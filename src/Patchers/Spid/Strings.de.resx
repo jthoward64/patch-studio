@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChanceRoll" xml:space="preserve">
+    <value>ein Zufallswurf, der im Spiel pro Akteur erfolgt und daher nicht simuliert wird</value>
+  </data>
+  <data name="CountRange" xml:space="preserve">
+    <value>ein Mengenbereich, der im Spiel pro Akteur gewürfelt wird und daher nicht simuliert wird</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>keywords und Gegenstände, die Spell Perk Item Distributor NPCs aus den installierten _DISTR.ini-Dateien gibt</value>
+  </data>
+  <data name="LeveledOrDead" xml:space="preserve">
+    <value>ein Eigenschaftswert für Level oder Tod, der zum Akteur gehört und daher nicht simuliert wird</value>
+  </data>
+  <data name="LinkedOrDeath" xml:space="preserve">
+    <value>eine verknüpfte oder Todes-Verteilung, unverändert übernommen und nicht simuliert</value>
+  </data>
+  <data name="SkillFilters" xml:space="preserve">
+    <value>Fertigkeitsfilter, die sich im Spiel aus Klasse und Level ergeben und daher nicht simuliert werden</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Eine _DISTR.ini, die NPCs zur Laufzeit keywords, Gegenstände, Fraktionen, Perks, Zauber, Pakete und Outfits zuteilt.</value>
+  </data>
+</root>

@@ -1,0 +1,2079 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PatcherSummary" xml:space="preserve">
+    <value>Патчеры загружены: {0}, не удались: {1}</value>
+  </data>
+  <data name="ModlistsTitle" xml:space="preserve">
+    <value>Модлисты</value>
+  </data>
+  <data name="ModlistsNew" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="ModlistsDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="ModlistsOk" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="ModlistsCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ModlistsReadOnly" xml:space="preserve">
+    <value>Этот файл модлистов записан более новой версией PatchStudio. Изменения сохранить нельзя.</value>
+  </data>
+  <data name="ModlistsIncomplete" xml:space="preserve">
+    <value>Перед сохранением укажите источник каждого модлиста.</value>
+  </data>
+  <data name="ModlistNewName" xml:space="preserve">
+    <value>Новый модлист</value>
+  </data>
+  <data name="ModlistName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="SourceGameData" xml:space="preserve">
+    <value>Данные игры</value>
+  </data>
+  <data name="FieldProfile" xml:space="preserve">
+    <value>Профиль</value>
+  </data>
+  <data name="FieldStaging" xml:space="preserve">
+    <value>Папка модов</value>
+  </data>
+  <data name="FieldAmethystConfig" xml:space="preserve">
+    <value>Папка конфигурации (необязательно)</value>
+  </data>
+  <data name="FieldGame" xml:space="preserve">
+    <value>Игра</value>
+  </data>
+  <data name="FieldGameDirectory" xml:space="preserve">
+    <value>Папка игры</value>
+  </data>
+  <data name="FieldIniDirectory" xml:space="preserve">
+    <value>Папка INI (необязательно)</value>
+  </data>
+  <data name="FieldWinePrefix" xml:space="preserve">
+    <value>Префикс Wine (необязательно)</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Обзор…</value>
+  </data>
+  <data name="ModsFilter" xml:space="preserve">
+    <value>Фильтр модов</value>
+  </data>
+  <data name="ModsSummary" xml:space="preserve">
+    <value>Модов: {0}, исключено: {1}</value>
+  </data>
+  <data name="ModsLoading" xml:space="preserve">
+    <value>Чтение модлиста…</value>
+  </data>
+  <data name="ModsLoadFailed" xml:space="preserve">
+    <value>Не удалось прочитать этот модлист: {0}</value>
+  </data>
+  <data name="PluginsFileMissing" xml:space="preserve">
+    <value>plugins.txt не найден, поэтому загружаются только plugin самой игры и Creation Club.</value>
+  </data>
+  <data name="ColumnExclude" xml:space="preserve">
+    <value>Исключить</value>
+  </data>
+  <data name="ColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="ColumnVersion" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="ColumnNexus" xml:space="preserve">
+    <value>ID на Nexus</value>
+  </data>
+  <data name="PluginMissing" xml:space="preserve">
+    <value>{0}: его mod исключён</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>{0}: не читается</value>
+  </data>
+  <data name="PluginMasterNotLoaded" xml:space="preserve">
+    <value>{0}: требуется {1}</value>
+  </data>
+  <data name="SourceDiscovered" xml:space="preserve">
+    <value>{0} - обнаружено</value>
+  </data>
+  <data name="ModNotInModlist" xml:space="preserve">
+    <value>нет в этом модлисте</value>
+  </data>
+  <data name="DroppedPluginsHeader" xml:space="preserve">
+    <value>Plugin, которые исключения убирают из порядка загрузки: {0}</value>
+  </data>
+  <data name="UnknownGame" xml:space="preserve">
+    <value>Неизвестная игра</value>
+  </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>_Файл</value>
+  </data>
+  <data name="MenuNewProject" xml:space="preserve">
+    <value>_Новый проект…</value>
+  </data>
+  <data name="MenuOpenProject" xml:space="preserve">
+    <value>_Открыть проект…</value>
+  </data>
+  <data name="MenuSave" xml:space="preserve">
+    <value>_Сохранить</value>
+  </data>
+  <data name="MenuSaveAs" xml:space="preserve">
+    <value>Сохранить _как…</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>Создайте или откройте проект, чтобы начать.</value>
+  </data>
+  <data name="ProjectFileType" xml:space="preserve">
+    <value>Проект PatchStudio</value>
+  </data>
+  <data name="ProjectReadOnly" xml:space="preserve">
+    <value>Этот проект записан более новой версией PatchStudio. Изменения сохранить нельзя.</value>
+  </data>
+  <data name="ModlistNotFound" xml:space="preserve">
+    <value>Модлист этого проекта больше недоступен.</value>
+  </data>
+  <data name="Reading" xml:space="preserve">
+    <value>Чтение {0}…</value>
+  </data>
+  <data name="UpdatingProject" xml:space="preserve">
+    <value>Обновление проекта…</value>
+  </data>
+  <data name="UnreadablePlugins" xml:space="preserve">
+    <value>Не удалось прочитать plugin: {0}, поэтому их записи отсутствуют.</value>
+  </data>
+  <data name="ChooseModlistTitle" xml:space="preserve">
+    <value>Выбор модлиста</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Выбрать</value>
+  </data>
+  <data name="RecordsFilter" xml:space="preserve">
+    <value>Поиск по названию, Form ID или plugin</value>
+  </data>
+  <data name="RecordsSummary" xml:space="preserve">
+    <value>Записей: {0}</value>
+  </data>
+  <data name="ColumnName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="ColumnEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="ColumnFormId" xml:space="preserve">
+    <value>Form ID</value>
+  </data>
+  <data name="ColumnOrigin" xml:space="preserve">
+    <value>Основа</value>
+  </data>
+  <data name="RecordKind" xml:space="preserve">
+    <value>Тип записи</value>
+  </data>
+  <data name="RecordsPickType" xml:space="preserve">
+    <value>Выберите тип записи, чтобы увидеть её записи.</value>
+  </data>
+  <data name="InspectorEmpty" xml:space="preserve">
+    <value>Выберите запись, чтобы изучить её.</value>
+  </data>
+  <data name="ColumnField" xml:space="preserve">
+    <value>Поле</value>
+  </data>
+  <data name="ColumnSetBy" xml:space="preserve">
+    <value>Задано</value>
+  </data>
+  <data name="InspectorChangedOnly" xml:space="preserve">
+    <value>Только изменённые</value>
+  </data>
+  <data name="InspectorHideHousekeeping" xml:space="preserve">
+    <value>Скрыть служебные</value>
+  </data>
+  <data name="InspectorSearch" xml:space="preserve">
+    <value>Поиск по полям и значениям</value>
+  </data>
+  <data name="FieldError" xml:space="preserve">
+    <value>Не читается: {0}</value>
+  </data>
+  <data name="ModlistsSearch" xml:space="preserve">
+    <value>Поиск модлистов</value>
+  </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>_Правка</value>
+  </data>
+  <data name="MenuUndo" xml:space="preserve">
+    <value>_Отменить</value>
+  </data>
+  <data name="MenuRedo" xml:space="preserve">
+    <value>_Повторить</value>
+  </data>
+  <data name="MenuExport" xml:space="preserve">
+    <value>_Экспорт…</value>
+  </data>
+  <data name="EditorTitle" xml:space="preserve">
+    <value>Редактор</value>
+  </data>
+  <data name="TraitsTitle" xml:space="preserve">
+    <value>Особенности</value>
+  </data>
+  <data name="TraitsFilter" xml:space="preserve">
+    <value>Фильтр особенностей</value>
+  </data>
+  <data name="TraitsRecord" xml:space="preserve">
+    <value>Запись</value>
+  </data>
+  <data name="TraitsEmpty" xml:space="preserve">
+    <value>Выберите записи, чтобы увидеть применимые к ним особенности.</value>
+  </data>
+  <data name="TraitsNoneApply" xml:space="preserve">
+    <value>К выбранным записям не применяются никакие особенности.</value>
+  </data>
+  <data name="TraitsSelection" xml:space="preserve">
+    <value>Выбрано: {0}</value>
+  </data>
+  <data name="RecordsKeepTraits" xml:space="preserve">
+    <value>Открыть в новой вкладке редактора</value>
+  </data>
+  <data name="EditsLayer" xml:space="preserve">
+    <value>Правки</value>
+  </data>
+  <data name="ProjectProblems" xml:space="preserve">
+    <value>Проблем: {0}</value>
+  </data>
+  <data name="OpeningPatchers" xml:space="preserve">
+    <value>Открытие патчеров…</value>
+  </data>
+  <data name="OpenScanningFiles" xml:space="preserve">
+    <value>Сканирование файлов модов…</value>
+  </data>
+  <data name="OpenReadingLoadOrder" xml:space="preserve">
+    <value>Чтение порядка загрузки…</value>
+  </data>
+  <data name="OpenIndexingArchives" xml:space="preserve">
+    <value>Индексация архивов…</value>
+  </data>
+  <data name="OpenReadingRecordTypes" xml:space="preserve">
+    <value>Чтение типов записей и keyword…</value>
+  </data>
+  <data name="OpenReplaying" xml:space="preserve">
+    <value>Применение изменений проекта…</value>
+  </data>
+  <data name="ColumnType" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="ColumnSlots" xml:space="preserve">
+    <value>Слоты</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Экспорт</value>
+  </data>
+  <data name="ExportFolder" xml:space="preserve">
+    <value>Папка вывода</value>
+  </data>
+  <data name="ExportName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="ExportPlanWriter" xml:space="preserve">
+    <value>{0}: правок {1}</value>
+  </data>
+  <data name="ExportPlanRules" xml:space="preserve">
+    <value>{0}: правил {1}, записи ищутся в игре</value>
+  </data>
+  <data name="ExportPlanNotes" xml:space="preserve">
+    <value>Правил, записанных запись за записью: {0}; причина указана в предпросмотре</value>
+  </data>
+  <data name="ExportUnexpressed" xml:space="preserve">
+    <value>Правок, которые выбранные форматы записать не могут, пропущено: {0}</value>
+  </data>
+  <data name="ExportRun" xml:space="preserve">
+    <value>Экспортировать</value>
+  </data>
+  <data name="ExportClose" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="ExportDone" xml:space="preserve">
+    <value>Записано: {0}</value>
+  </data>
+  <data name="ExportNothing" xml:space="preserve">
+    <value>В проекте пока нет правок.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Не удалось экспортировать: {0}</value>
+  </data>
+  <data name="ExportToPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ExportToConfig" xml:space="preserve">
+    <value>Файлы конфигурации патчеров</value>
+  </data>
+  <data name="ExportAsSpriggit" xml:space="preserve">
+    <value>Как текст Spriggit</value>
+  </data>
+  <data name="ExportNotExported" xml:space="preserve">
+    <value>Не экспортируется</value>
+  </data>
+  <data name="ExportNotExportedCount" xml:space="preserve">
+    <value>Правок не экспортируется: {0}; выберите формат для их вида, чтобы включить их</value>
+  </data>
+  <data name="ExportConflictCount" xml:space="preserve">
+    <value>Экспортированных изменений, которые не действуют в игре: {0}</value>
+  </data>
+  <data name="ExportConflictsShow" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="ExportConflictsTitle" xml:space="preserve">
+    <value>Экспортированные изменения, которые не действуют в игре</value>
+  </data>
+  <data name="ExportConflictsNoMod" xml:space="preserve">
+    <value>Не из mod</value>
+  </data>
+  <data name="ExportConflictsUnapplied" xml:space="preserve">
+    <value>Ничем не применяется в игре</value>
+  </data>
+  <data name="ExportConflictsFailed" xml:space="preserve">
+    <value>Не удалось проверить, что действует в игре: {0}</value>
+  </data>
+  <data name="TraitsGivenBy" xml:space="preserve">
+    <value>Даётся в игре: {0}, {1}</value>
+  </data>
+  <data name="TraitsLocked" xml:space="preserve">
+    <value>Эти записи уже получают это из порядка загрузки, поэтому проект не может это убрать</value>
+  </data>
+  <data name="TraitsGivenByMod" xml:space="preserve">
+    <value>Даётся в игре: {0}, {1}, из {2}</value>
+  </data>
+  <data name="TraitsGivenByMany" xml:space="preserve">
+    <value>Даётся в игре правилами: {0}</value>
+  </data>
+  <data name="ExportChoices" xml:space="preserve">
+    <value>Формат для каждого вида изменений</value>
+  </data>
+  <data name="ExportChoice" xml:space="preserve">
+    <value>{0} в {1} ({2})</value>
+  </data>
+  <data name="ExportKindAddKeyword" xml:space="preserve">
+    <value>Добавленные keyword</value>
+  </data>
+  <data name="ExportKindRemoveKeyword" xml:space="preserve">
+    <value>Удалённые keyword</value>
+  </data>
+  <data name="ExportKindName" xml:space="preserve">
+    <value>Названия</value>
+  </data>
+  <data name="ExportKindSetField" xml:space="preserve">
+    <value>Значения</value>
+  </data>
+  <data name="ExportKindAddAttachParentSlot" xml:space="preserve">
+    <value>Добавленные родительские слоты крепления</value>
+  </data>
+  <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
+    <value>Удалённые родительские слоты крепления</value>
+  </data>
+  <data name="ExportKindAddEntry" xml:space="preserve">
+    <value>Добавленные фракции, заклинания, умения и пакеты</value>
+  </data>
+  <data name="ExportKindRemoveEntry" xml:space="preserve">
+    <value>Удалённые фракции, заклинания, умения и пакеты</value>
+  </data>
+  <data name="ExportKindSetRecordFlag" xml:space="preserve">
+    <value>Флаги</value>
+  </data>
+  <data name="ExportKindSetLink" xml:space="preserve">
+    <value>Связи</value>
+  </data>
+  <data name="ExportKindDistributeItem" xml:space="preserve">
+    <value>Распределённые предметы</value>
+  </data>
+  <data name="ExportKindAddToFormList" xml:space="preserve">
+    <value>Элементы списков форм</value>
+  </data>
+  <data name="ExportKindAddBipedSlot" xml:space="preserve">
+    <value>Добавленные слоты</value>
+  </data>
+  <data name="ExportKindRemoveBipedSlot" xml:space="preserve">
+    <value>Удалённые слоты</value>
+  </data>
+  <data name="PatchersFailed" xml:space="preserve">
+    <value>Не удалось открыть патчеры ({0}): {1}</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="EditPrefix" xml:space="preserve">
+    <value>Префикс названия</value>
+  </data>
+  <data name="EditSuffix" xml:space="preserve">
+    <value>Суффикс названия</value>
+  </data>
+  <data name="EditWeight" xml:space="preserve">
+    <value>Вес</value>
+  </data>
+  <data name="EditValue" xml:space="preserve">
+    <value>Стоимость</value>
+  </data>
+  <data name="EditArmorRating" xml:space="preserve">
+    <value>Показатель брони</value>
+  </data>
+  <data name="EditSlots" xml:space="preserve">
+    <value>Слоты</value>
+  </data>
+  <data name="EditLocation" xml:space="preserve">
+    <value>Локация</value>
+  </data>
+  <data name="EditParentLocation" xml:space="preserve">
+    <value>Родительская локация</value>
+  </data>
+  <data name="EditCritDamage" xml:space="preserve">
+    <value>Критический урон</value>
+  </data>
+  <data name="EditSpeed" xml:space="preserve">
+    <value>Скорость</value>
+  </data>
+  <data name="EditReach" xml:space="preserve">
+    <value>Досягаемость</value>
+  </data>
+  <data name="EditStagger" xml:space="preserve">
+    <value>Сбивание с ног</value>
+  </data>
+  <data name="EditRangeMin" xml:space="preserve">
+    <value>Минимальная дальность</value>
+  </data>
+  <data name="EditRangeMax" xml:space="preserve">
+    <value>Максимальная дальность</value>
+  </data>
+  <data name="EditActionPointCost" xml:space="preserve">
+    <value>Стоимость в очках действия</value>
+  </data>
+  <data name="EditAmmo" xml:space="preserve">
+    <value>Боеприпасы</value>
+  </data>
+  <data name="EditLightingTemplate" xml:space="preserve">
+    <value>Шаблон освещения</value>
+  </data>
+  <data name="EditImageSpace" xml:space="preserve">
+    <value>Пространство изображения</value>
+  </data>
+  <data name="EditMusic" xml:space="preserve">
+    <value>Музыка</value>
+  </data>
+  <data name="EditAcousticSpace" xml:space="preserve">
+    <value>Акустическое пространство</value>
+  </data>
+  <data name="EditEncounterZone" xml:space="preserve">
+    <value>Зона встреч</value>
+  </data>
+  <data name="EditSkyRegion" xml:space="preserve">
+    <value>Регион неба и погоды</value>
+  </data>
+  <data name="EditWaterHeight" xml:space="preserve">
+    <value>Высота воды</value>
+  </data>
+  <data name="FlagHasWater" xml:space="preserve">
+    <value>Есть вода</value>
+  </data>
+  <data name="FlagCantTravelFromHere" xml:space="preserve">
+    <value>Нельзя быстро переместиться отсюда</value>
+  </data>
+  <data name="FlagNoLodWater" xml:space="preserve">
+    <value>Нет дальней воды</value>
+  </data>
+  <data name="FlagPublicArea" xml:space="preserve">
+    <value>Общественное место</value>
+  </data>
+  <data name="FlagHandChanged" xml:space="preserve">
+    <value>Изменено вручную</value>
+  </data>
+  <data name="FlagShowSky" xml:space="preserve">
+    <value>Показывать небо</value>
+  </data>
+  <data name="FlagUseSkyLighting" xml:space="preserve">
+    <value>Освещение неба</value>
+  </data>
+  <data name="FlagHiddenFromInteriorCellList" xml:space="preserve">
+    <value>Скрыто из списка внутренних ячеек</value>
+  </data>
+  <data name="FlagSunlightShadows" xml:space="preserve">
+    <value>Тени от солнца</value>
+  </data>
+  <data name="FlagDistantLodOnly" xml:space="preserve">
+    <value>Только дальний LOD</value>
+  </data>
+  <data name="FlagPlayerFollowersCannotTravelHere" xml:space="preserve">
+    <value>Спутники не могут сюда переместиться</value>
+  </data>
+  <data name="EditFlags" xml:space="preserve">
+    <value>Флаги</value>
+  </data>
+  <data name="EditAttachPoint" xml:space="preserve">
+    <value>Точка крепления</value>
+  </data>
+  <data name="EditInstanceNamingRule" xml:space="preserve">
+    <value>Правила именования экземпляров</value>
+  </data>
+  <data name="EditWorkbenchKeyword" xml:space="preserve">
+    <value>Создаётся на</value>
+  </data>
+  <data name="EditAttachSlots" xml:space="preserve">
+    <value>Слоты крепления</value>
+  </data>
+  <data name="EditBaseObject" xml:space="preserve">
+    <value>Базовый объект</value>
+  </data>
+  <data name="FlagInitiallyDisabled" xml:space="preserve">
+    <value>Изначально отключён</value>
+  </data>
+  <data name="EditCritChanceMult" xml:space="preserve">
+    <value>Множитель шанса критического удара</value>
+  </data>
+  <data name="EditCritDamageMult" xml:space="preserve">
+    <value>Множитель критического урона</value>
+  </data>
+  <data name="EditBashDamage" xml:space="preserve">
+    <value>Урон от удара</value>
+  </data>
+  <data name="EditLinkNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="EditDamage" xml:space="preserve">
+    <value>Урон</value>
+  </data>
+  <data name="EditClear" xml:space="preserve">
+    <value>Убрать ручные правки</value>
+  </data>
+  <data name="EditSkipped" xml:space="preserve">
+    <value>Пропущено выбранных записей: {0}; ни один установленный формат не может записать это изменение для них.</value>
+  </data>
+  <data name="EditInvalidNumber" xml:space="preserve">
+    <value>{0}: не число</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>_Вид</value>
+  </data>
+  <data name="UnsavedTitle" xml:space="preserve">
+    <value>Несохранённые изменения</value>
+  </data>
+  <data name="UnsavedMessage" xml:space="preserve">
+    <value>В {0} есть несохранённые изменения.</value>
+  </data>
+  <data name="UnsavedSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="UnsavedDiscard" xml:space="preserve">
+    <value>Не сохранять</value>
+  </data>
+  <data name="ProblemsTitle" xml:space="preserve">
+    <value>Проблемы</value>
+  </data>
+  <data name="UntitledProject" xml:space="preserve">
+    <value>Без названия</value>
+  </data>
+  <data name="SuggestionAccept" xml:space="preserve">
+    <value>Принять</value>
+  </data>
+  <data name="SuggestionDismiss" xml:space="preserve">
+    <value>Отклонить</value>
+  </data>
+  <data name="SuggestionAcceptAll" xml:space="preserve">
+    <value>Принять все</value>
+  </data>
+  <data name="SuggestionFollowsOn" xml:space="preserve">
+    <value>Следует из предложений выше</value>
+  </data>
+  <data name="SuggestionClash" xml:space="preserve">
+    <value>Конфликтует с {0}; примите то, что нужно</value>
+  </data>
+  <data name="SuggestionFemale" xml:space="preserve">
+    <value>Женская модель</value>
+  </data>
+  <data name="SuggestionMale" xml:space="preserve">
+    <value>Мужская модель</value>
+  </data>
+  <data name="SuggestionRecords" xml:space="preserve">
+    <value>на {0}</value>
+  </data>
+  <data name="MenuImport" xml:space="preserve">
+    <value>_Импорт</value>
+  </data>
+  <data name="ImportPlugin" xml:space="preserve">
+    <value>Plugin…</value>
+  </data>
+  <data name="ImportRules" xml:space="preserve">
+    <value>Правила {0}…</value>
+  </data>
+  <data name="NewProjectStart" xml:space="preserve">
+    <value>С чего начинается проект</value>
+  </data>
+  <data name="NewProjectFromScratch" xml:space="preserve">
+    <value>С нуля</value>
+  </data>
+  <data name="NewProjectImport" xml:space="preserve">
+    <value>Импорт из игры: взять в проект все установленные конфигурации патчеров, какие возможно, чтобы изменять и экспортировать по выбору</value>
+  </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>Что читает редактор</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>Plugin и установленные конфигурации патчеров (KID, SPID, SkyPatcher, RobCo и подобные)</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>Только plugin: установленные конфигурации патчеров не читаются, хотя в игре они всё равно действуют</value>
+  </data>
+  <data name="NewProjectTookIn" xml:space="preserve">
+    <value>Принято правил: {0} из файлов: {1}. Они продолжают действовать в игре, пока вы не экспортируете с ними отключёнными или не отключите эти mod: {2}. Файлов, которые принять не удалось: {3}; они продолжают действовать в игре.</value>
+  </data>
+  <data name="RuleEditorNew" xml:space="preserve">
+    <value>Новое правило для записей: {0}</value>
+  </data>
+  <data name="RuleEditorEdit" xml:space="preserve">
+    <value>Правка правила для записей: {0}</value>
+  </data>
+  <data name="RuleEditorMatches" xml:space="preserve">
+    <value>Подходит записей при текущем порядке загрузки: {0}.</value>
+  </data>
+  <data name="RuleEditorHint" xml:space="preserve">
+    <value>Выбирайте из каждого списка; × убирает элемент. Keyword, которого не определяет ни один plugin, добавляется в разделе «Новый keyword», и экспорт создаст его.</value>
+  </data>
+  <data name="RuleEditorAll" xml:space="preserve">
+    <value>Имеет каждый keyword из</value>
+  </data>
+  <data name="RuleEditorAny" xml:space="preserve">
+    <value>Имеет любой keyword из</value>
+  </data>
+  <data name="RuleEditorNone" xml:space="preserve">
+    <value>Не имеет ни одного keyword из</value>
+  </data>
+  <data name="RuleEditorName" xml:space="preserve">
+    <value>Название содержит</value>
+  </data>
+  <data name="RuleEditorAdd" xml:space="preserve">
+    <value>Добавить keyword</value>
+  </data>
+  <data name="RuleEditorRemove" xml:space="preserve">
+    <value>Убрать keyword</value>
+  </data>
+  <data name="RuleEditorTraits" xml:space="preserve">
+    <value>Применить особенности</value>
+  </data>
+  <data name="RuleEditorSlots" xml:space="preserve">
+    <value>Занимает слот из</value>
+  </data>
+  <data name="RuleEditorPlugins" xml:space="preserve">
+    <value>Определено в plugin из</value>
+  </data>
+  <data name="RuleEditorAtLeast" xml:space="preserve">
+    <value>не менее</value>
+  </data>
+  <data name="RuleEditorAtMost" xml:space="preserve">
+    <value>не более</value>
+  </data>
+  <data name="RuleEditorNewKeyword" xml:space="preserve">
+    <value>Новый keyword</value>
+  </data>
+  <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="RuleEditorTakeOut" xml:space="preserve">
+    <value>Убрать {0} из правила</value>
+  </data>
+  <data name="RuleEditorSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="RulesNew" xml:space="preserve">
+    <value>Новое правило…</value>
+  </data>
+  <data name="RulesEdit" xml:space="preserve">
+    <value>Изменить…</value>
+  </data>
+  <data name="RulesDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="PatcherImportTitle" xml:space="preserve">
+    <value>Импорт из {0}</value>
+  </data>
+  <data name="PatcherImportHint" xml:space="preserve">
+    <value>Принесённое становится собственными правками проекта, одним шагом отмены. Mod по-прежнему применяет свою копию в игре, пока вы это не отключите.</value>
+  </data>
+  <data name="PatcherImportDone" xml:space="preserve">
+    <value>Принято правок: {0}.</value>
+  </data>
+  <data name="RuleImportTitle" xml:space="preserve">
+    <value>Импорт правил: {0}</value>
+  </data>
+  <data name="RuleImportHint" xml:space="preserve">
+    <value>Отметьте файлы целиком, чтобы взять их правила в проект. Редактор тогда работает с framework без них, а экспорт записывает их правила куда вы выберете. Файлы продолжают действовать в игре, пока вы не экспортируете с ними отключёнными или не отключите их.</value>
+  </data>
+  <data name="RuleImportDone" xml:space="preserve">
+    <value>Принято правил: {0} из файлов: {1}. Эти файлы продолжают действовать в игре, пока вы не экспортируете с ними отключёнными или не отключите их.</value>
+  </data>
+  <data name="RuleImportFile" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="RuleImportMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="RuleImportLines" xml:space="preserve">
+    <value>Строки</value>
+  </data>
+  <data name="RuleImportEdits" xml:space="preserve">
+    <value>Правки</value>
+  </data>
+  <data name="RuleImportNote" xml:space="preserve">
+    <value>Нельзя импортировать</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Импорт plugin</value>
+  </data>
+  <data name="ImportSearch" xml:space="preserve">
+    <value>Поиск plugin</value>
+  </data>
+  <data name="ImportRun" xml:space="preserve">
+    <value>Импортировать</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>Импортировано правок: {0}.</value>
+  </data>
+  <data name="ImportCarried" xml:space="preserve">
+    <value>Сохранено как есть, не редактируется:</value>
+  </data>
+  <data name="ImportHint" xml:space="preserve">
+    <value>Каждая запись, которую переопределяет plugin, становится правками относительно версии перед ней в порядке загрузки.</value>
+  </data>
+  <data name="PanelRecords" xml:space="preserve">
+    <value>Записи</value>
+  </data>
+  <data name="PanelInspector" xml:space="preserve">
+    <value>Инспектор</value>
+  </data>
+  <data name="LayoutsTitle" xml:space="preserve">
+    <value>Раскладки панелей</value>
+  </data>
+  <data name="MenuLayouts" xml:space="preserve">
+    <value>Раскладки панелей…</value>
+  </data>
+  <data name="LayoutsSave" xml:space="preserve">
+    <value>Сохранить текущую</value>
+  </data>
+  <data name="LayoutsNewName" xml:space="preserve">
+    <value>Название текущей раскладки</value>
+  </data>
+  <data name="LayoutsDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="LayoutsMakeDefault" xml:space="preserve">
+    <value>Сделать основной</value>
+  </data>
+  <data name="LayoutsApply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="LayoutsDefault" xml:space="preserve">
+    <value>основная</value>
+  </data>
+  <data name="LayoutStandard" xml:space="preserve">
+    <value>Стандартная</value>
+  </data>
+  <data name="LayoutStacked" xml:space="preserve">
+    <value>Записи над редактором</value>
+  </data>
+  <data name="LayoutRecords" xml:space="preserve">
+    <value>Сначала записи</value>
+  </data>
+  <data name="Mesh3DChoice" xml:space="preserve">
+    <value>Меш для отрисовки</value>
+  </data>
+  <data name="Mesh3DShowBody" xml:space="preserve">
+    <value>Показать тело</value>
+  </data>
+  <data name="Mesh3DShowRays" xml:space="preserve">
+    <value>Показать лучи покрытия: зелёный упёрся в ткань, жёлтый прошёл сквозь прозрачную ткань, красный открыт</value>
+  </data>
+  <data name="PanelModel" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="ModelNone" xml:space="preserve">
+    <value>Ни один меш не отрисовывает эту запись.</value>
+  </data>
+  <data name="ModelTextureMissing" xml:space="preserve">
+    <value>Нет в папке данных.</value>
+  </data>
+  <data name="PanelTexture" xml:space="preserve">
+    <value>Текстура</value>
+  </data>
+  <data name="TextureChoice" xml:space="preserve">
+    <value>Текстура для просмотра</value>
+  </data>
+  <data name="TextureNone" xml:space="preserve">
+    <value>Меши этой записи не указывают текстур.</value>
+  </data>
+  <data name="TextureSize" xml:space="preserve">
+    <value>{0} x {1} пикселей; колесо масштабирует, перетаскивание сдвигает.</value>
+  </data>
+  <data name="IconNoFrame" xml:space="preserve">
+    <value>В {0} нет кадра с меткой {1}.</value>
+  </data>
+  <data name="PanelPreviews" xml:space="preserve">
+    <value>Предпросмотр</value>
+  </data>
+  <data name="PreviewsNone" xml:space="preserve">
+    <value>Ни один установленный патчер не показывает, как mod представляет эту запись.</value>
+  </data>
+  <data name="MenuResetLayout" xml:space="preserve">
+    <value>Сбросить раскладку панелей</value>
+  </data>
+  <data name="MenuPanels" xml:space="preserve">
+    <value>Панели</value>
+  </data>
+  <data name="ExportSwitchOff" xml:space="preserve">
+    <value>Отключить файлы правил, принятые проектом</value>
+  </data>
+  <data name="ExportSwitchOffHint" xml:space="preserve">
+    <value>Записывает пустую копию каждого из файлов ({0}), чтобы они ничего не делали в игре, когда этот mod переопределяет mod, из которых они пришли: {1}.</value>
+  </data>
+  <data name="ExportZip" xml:space="preserve">
+    <value>Одним архивом .zip</value>
+  </data>
+  <data name="ExportPreview" xml:space="preserve">
+    <value>Предпросмотр вывода</value>
+  </data>
+  <data name="ExportPreviewBinary" xml:space="preserve">
+    <value>{0} - двоичный файл размером {1:N0} байт; откройте его в xEdit, чтобы прочитать.</value>
+  </data>
+  <data name="ExportPreviewFiles" xml:space="preserve">
+    <value>Файлы, которые запишет экспорт</value>
+  </data>
+  <data name="ExportModFolder" xml:space="preserve">
+    <value>В папку mod</value>
+  </data>
+  <data name="ExportModsRoot" xml:space="preserve">
+    <value>Это сама папка модов менеджера модов; экспортируйте в папку mod внутри неё.</value>
+  </data>
+  <data name="ExportModFolderZip" xml:space="preserve">
+    <value>Менеджер модов не читает файлы mod из архива в своей папке. Экспортируйте обычные файлы в папку mod.</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>_Настройки…</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="SettingsApply" xml:space="preserve">
+    <value>_Применить</value>
+  </data>
+  <data name="SettingsDefaults" xml:space="preserve">
+    <value>_По умолчанию</value>
+  </data>
+  <data name="SettingsUnapplied" xml:space="preserve">
+    <value>В настройках есть неприменённые изменения.</value>
+  </data>
+  <data name="SettingsGeneral" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>Проект</value>
+  </data>
+  <data name="SettingsReopenLastProject" xml:space="preserve">
+    <value>Открывать последний проект при запуске</value>
+  </data>
+  <data name="SettingsPreviewSex" xml:space="preserve">
+    <value>3D-предпросмотр по умолчанию</value>
+  </data>
+  <data name="SettingsCaches" xml:space="preserve">
+    <value>Кэшированные данные</value>
+  </data>
+  <data name="SettingsCachesSummary" xml:space="preserve">
+    <value>{0:0.0} МБ в {1}</value>
+  </data>
+  <data name="SettingsClearCaches" xml:space="preserve">
+    <value>Очистить кэш</value>
+  </data>
+  <data name="SettingsClearCachesTip" xml:space="preserve">
+    <value>Удалить то, что PatchStudio построил из ваших модлистов, например покрытие и размещённые ссылки. При необходимости это строится заново.</value>
+  </data>
+  <data name="SettingsCachesLeft" xml:space="preserve">
+    <value>Файлов используется и сохранено: {0}</value>
+  </data>
+  <data name="SexMale" xml:space="preserve">
+    <value>Мужской</value>
+  </data>
+  <data name="SexFemale" xml:space="preserve">
+    <value>Женский</value>
+  </data>
+  <data name="PatchersTitle" xml:space="preserve">
+    <value>Патчеры</value>
+  </data>
+  <data name="PatchersHint" xml:space="preserve">
+    <value>Изменения применяются к проектам, открытым с этого момента.</value>
+  </data>
+  <data name="PatchersFailedHeader" xml:space="preserve">
+    <value>Не удалось загрузить:</value>
+  </data>
+  <data name="PatcherSuggestions" xml:space="preserve">
+    <value>Предложения</value>
+  </data>
+  <data name="PatcherSuggestionsName" xml:space="preserve">
+    <value>Предложения: {0}</value>
+  </data>
+  <data name="PatchersCoverage" xml:space="preserve">
+    <value>Проверки покрытия</value>
+  </data>
+  <data name="PatcherInactive" xml:space="preserve">
+    <value>Не активен для этого модлиста: {0}</value>
+  </data>
+  <data name="PatchersOffersMissing" xml:space="preserve">
+    <value>Особенности для не установленных modов</value>
+  </data>
+  <data name="PatchersOffersMissingHint" xml:space="preserve">
+    <value>Если патчер знает keyword mod без него самого, он всё равно предлагает их, чтобы патч мог работать и для этого mod. В игре они ничего не делают, пока mod не установлен.</value>
+  </data>
+  <data name="PatchersCoverageHint" xml:space="preserve">
+    <value>Измеряет, что броня закрывает, по её мешам. Для больших модлистов нужно 5-10 ГБ ОЗУ и немного видеопамяти.</value>
+  </data>
+  <data name="RecordsStackSameMeshes" xml:space="preserve">
+    <value>Группировать по мешам</value>
+  </data>
+  <data name="RecordsStackSameMeshesTip" xml:space="preserve">
+    <value>Показывать записи из одних и тех же мешей одной строкой, первой идёт запись с plugin, загружаемым раньше; выбор строки выбирает их все</value>
+  </data>
+  <data name="RecordsMatchTextures" xml:space="preserve">
+    <value>Совпадение текстур</value>
+  </data>
+  <data name="RecordsMatchTexturesTip" xml:space="preserve">
+    <value>Считать записи построенными из одних мешей, только если совпадают и переопределения текстур</value>
+  </data>
+  <data name="RecordsNameBefore" xml:space="preserve">
+    <value>В plugin: {0}</value>
+  </data>
+  <data name="RecordsAnyRace" xml:space="preserve">
+    <value>Любая раса</value>
+  </data>
+  <data name="RecordsRacesFailed" xml:space="preserve">
+    <value>Не удалось прочитать расы: {0}</value>
+  </data>
+  <data name="RecordsRace" xml:space="preserve">
+    <value>Раса</value>
+  </data>
+  <data name="RecordsLackingRace" xml:space="preserve">
+    <value>Без</value>
+  </data>
+  <data name="RecordsLackingRaceTip" xml:space="preserve">
+    <value>Показать записи, не созданные для этой расы</value>
+  </data>
+  <data name="RecordsAllOutfits" xml:space="preserve">
+    <value>Любой наряд</value>
+  </data>
+  <data name="RecordsOutfitsFailed" xml:space="preserve">
+    <value>Не удалось прочитать наряды: {0}</value>
+  </data>
+  <data name="RecordsOutfit" xml:space="preserve">
+    <value>Наряд</value>
+  </data>
+  <data name="RecordsFramework" xml:space="preserve">
+    <value>Изменено</value>
+  </data>
+  <data name="RecordsAnyFramework" xml:space="preserve">
+    <value>Изменено чем угодно или ничем</value>
+  </data>
+  <data name="RecordsFindingChanges" xml:space="preserve">
+    <value>Поиск изменений {0}…</value>
+  </data>
+  <data name="RecordsAllPlugins" xml:space="preserve">
+    <value>Любой базовый plugin</value>
+  </data>
+  <data name="RecordsChangedOnly" xml:space="preserve">
+    <value>Только изменённые</value>
+  </data>
+  <data name="RecordsPlugin" xml:space="preserve">
+    <value>Базовый plugin</value>
+  </data>
+  <data name="RecordsSameMeshes" xml:space="preserve">
+    <value>Те же меши</value>
+  </data>
+  <data name="RecordsSameMeshesTip" xml:space="preserve">
+    <value>Только записи из тех же мешей, что и выбранная; выберите их все с помощью Ctrl+A</value>
+  </data>
+  <data name="ColumnFlag" xml:space="preserve">
+    <value>Флаг</value>
+  </data>
+  <data name="RecordsFlag" xml:space="preserve">
+    <value>_Флаг</value>
+  </data>
+  <data name="RecordsFlags" xml:space="preserve">
+    <value>Флаги</value>
+  </data>
+  <data name="RecordsAnyFlag" xml:space="preserve">
+    <value>Любой флаг</value>
+  </data>
+  <data name="RecordsSlots" xml:space="preserve">
+    <value>Слоты</value>
+  </data>
+  <data name="RecordsAnySlot" xml:space="preserve">
+    <value>Любой слот</value>
+  </data>
+  <data name="FlagNone" xml:space="preserve">
+    <value>Без флага</value>
+  </data>
+  <data name="FlagUnflagged" xml:space="preserve">
+    <value>Без флага</value>
+  </data>
+  <data name="FlagSuspect" xml:space="preserve">
+    <value>Подозрительно</value>
+  </data>
+  <data name="FlagImportant" xml:space="preserve">
+    <value>Важно</value>
+  </data>
+  <data name="FlagDone" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="FlagFlagged" xml:space="preserve">
+    <value>С флагом</value>
+  </data>
+  <data name="ModlistStar" xml:space="preserve">
+    <value>Отметить звездой, чтобы показывать первым</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="RecordsCopyName" xml:space="preserve">
+    <value>Копировать _название</value>
+  </data>
+  <data name="RecordsCopyEditorId" xml:space="preserve">
+    <value>Копировать _Editor ID</value>
+  </data>
+  <data name="RecordsCopyFormKey" xml:space="preserve">
+    <value>Копировать _FormKey</value>
+  </data>
+  <data name="RecordsInvertSelection" xml:space="preserve">
+    <value>_Инвертировать выбор</value>
+  </data>
+  <data name="IconNoClass" xml:space="preserve">
+    <value>{0} не экспортирует класс {1}.</value>
+  </data>
+  <data name="TraitsNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="TraitsMixed" xml:space="preserve">
+    <value>Разные</value>
+  </data>
+  <data name="TraitsOther" xml:space="preserve">
+    <value>Прочее: {0}</value>
+  </data>
+  <data name="TraitsUsedOn" xml:space="preserve">
+    <value>Используется для {0} в этом порядке загрузки</value>
+  </data>
+  <data name="TraitsUsedOnNone" xml:space="preserve">
+    <value>В этом порядке загрузки ничто это не использует</value>
+  </data>
+  <data name="TraitsSlots" xml:space="preserve">
+    <value>Слоты</value>
+  </data>
+  <data name="TraitsReplaces" xml:space="preserve">
+    <value>Заменяет {0} из plugin</value>
+  </data>
+  <data name="TraitsAdd" xml:space="preserve">
+    <value>Добавить…</value>
+  </data>
+  <data name="TraitsSwap" xml:space="preserve">
+    <value>Поменять</value>
+  </data>
+  <data name="TraitsSwapTip" xml:space="preserve">
+    <value>Поменять, какой список занимает первый слот</value>
+  </data>
+  <data name="MenuNewLocation" xml:space="preserve">
+    <value>Новая _локация…</value>
+  </data>
+  <data name="RecordsApplySuggestions" xml:space="preserve">
+    <value>Применить все предложения</value>
+  </data>
+  <data name="ApplyingSuggestions" xml:space="preserve">
+    <value>Подбор предложений: записей {0} из {1}</value>
+  </data>
+  <data name="SuggestionsLeftClashing" xml:space="preserve">
+    <value>{0}: {1} и {2} конфликтуют, поэтому ни одно не применено</value>
+  </data>
+  <data name="SuggestionClashesTitle" xml:space="preserve">
+    <value>Пропущенные предложения</value>
+  </data>
+  <data name="SuggestionClashesFlag" xml:space="preserve">
+    <value>Пометить эти записи как подозрительные</value>
+  </data>
+  <data name="EditSkippedOn" xml:space="preserve">
+    <value>Не изменено в {0}: ни один установленный framework не может записать там это изменение</value>
+  </data>
+  <data name="EditSkippedMore" xml:space="preserve">
+    <value>{0} и ещё {1}</value>
+  </data>
+  <data name="TraitsMissing" xml:space="preserve">
+    <value>Требуется {0}, который не установлен: пока его нет, в игре это ничего не делает</value>
+  </data>
+  <data name="ExportMissingMasters" xml:space="preserve">
+    <value>Plugin потребуется master {0}, который не установлен, поэтому без него plugin не загрузится. Файлы конфигурации пропускают такие keyword.</value>
+  </data>
+  <data name="BusyCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="RecordsNewLocation" xml:space="preserve">
+    <value>Новая локация для этих ячеек…</value>
+  </data>
+  <data name="NewLocationTitle" xml:space="preserve">
+    <value>Новая локация</value>
+  </data>
+  <data name="NewLocationEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="NewLocationName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="NewLocationCreate" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="NewLocationEditorIdMissing" xml:space="preserve">
+    <value>Укажите Editor ID локации</value>
+  </data>
+  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+    <value>Editor ID может содержать только буквы, цифры и знаки подчёркивания</value>
+  </data>
+  <data name="NewLocationEditorIdTaken" xml:space="preserve">
+    <value>Другая локация уже имеет этот Editor ID</value>
+  </data>
+  <data name="NewLocationCells" xml:space="preserve">
+    <value>В неё войдут выбранные ячейки: {0}.</value>
+  </data>
+  <data name="PanelReferences" xml:space="preserve">
+    <value>Ссылки</value>
+  </data>
+  <data name="ReferencesSwap" xml:space="preserve">
+    <value>Поменять</value>
+  </data>
+  <data name="ReferencesSwapTitle" xml:space="preserve">
+    <value>Замена базового объекта</value>
+  </data>
+  <data name="ReferencesSwapMenu" xml:space="preserve">
+    <value>Заменить базовый объект…</value>
+  </data>
+  <data name="ReferencesDisable" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="ReferencesEnable" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="ReferencesOpenTraits" xml:space="preserve">
+    <value>Открыть во вкладке редактора</value>
+  </data>
+  <data name="ReferencesReading" xml:space="preserve">
+    <value>Чтение размещённых ссылок…</value>
+  </data>
+  <data name="ReferencesNone" xml:space="preserve">
+    <value>Нет размещённых ссылок</value>
+  </data>
+  <data name="ReferencesColumnReference" xml:space="preserve">
+    <value>Ссылка</value>
+  </data>
+  <data name="ReferencesColumnBase" xml:space="preserve">
+    <value>Базовый объект</value>
+  </data>
+  <data name="ReferencesColumnRuntimeBase" xml:space="preserve">
+    <value>Основа в игре</value>
+  </data>
+  <data name="ReferencesColumnCell" xml:space="preserve">
+    <value>Ячейка</value>
+  </data>
+  <data name="ReferencesColumnDisabled" xml:space="preserve">
+    <value>Отключена</value>
+  </data>
+  <data name="EditProperties" xml:space="preserve">
+    <value>Свойства</value>
+  </data>
+  <data name="EditPropertyName" xml:space="preserve">
+    <value>Свойство</value>
+  </data>
+  <data name="EditPropertyType" xml:space="preserve">
+    <value>Вид значения</value>
+  </data>
+  <data name="EditPropertyFunction" xml:space="preserve">
+    <value>Функция</value>
+  </data>
+  <data name="EditPropertyValue" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="EditPropertyValue2" xml:space="preserve">
+    <value>Затем прибавить</value>
+  </data>
+  <data name="EditPropertyFormKind" xml:space="preserve">
+    <value>Тип формы</value>
+  </data>
+  <data name="EditPropertyForm" xml:space="preserve">
+    <value>Форма</value>
+  </data>
+  <data name="EditPropertyOn" xml:space="preserve">
+    <value>Для</value>
+  </data>
+  <data name="EditPropertyAddButton" xml:space="preserve">
+    <value>Добавить свойство</value>
+  </data>
+  <data name="EditPropertyReplaceButton" xml:space="preserve">
+    <value>Заменить</value>
+  </data>
+  <data name="EditPropertyCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="EditPropertyEditing" xml:space="preserve">
+    <value>Замена {0}</value>
+  </data>
+  <data name="EditPropertyTrue" xml:space="preserve">
+    <value>истина</value>
+  </data>
+  <data name="EditPropertyFalse" xml:space="preserve">
+    <value>ложь</value>
+  </data>
+  <data name="EditPropertyFormValue" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="EditPropertyMultAndAdd" xml:space="preserve">
+    <value>Умножить и прибавить</value>
+  </data>
+  <data name="EditPropertySet" xml:space="preserve">
+    <value>Задать</value>
+  </data>
+  <data name="EditPropertyAdd" xml:space="preserve">
+    <value>Прибавить</value>
+  </data>
+  <data name="EditPropertyRemove" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="EditPropertyAnd" xml:space="preserve">
+    <value>И</value>
+  </data>
+  <data name="EditPropertyOr" xml:space="preserve">
+    <value>Или</value>
+  </data>
+  <data name="EditPropertyTypeNumber" xml:space="preserve">
+    <value>Число</value>
+  </data>
+  <data name="EditPropertyTypeWholeNumber" xml:space="preserve">
+    <value>Целое число</value>
+  </data>
+  <data name="EditPropertyTypeBool" xml:space="preserve">
+    <value>Истина или ложь</value>
+  </data>
+  <data name="EditPropertyTypeEnum" xml:space="preserve">
+    <value>Выбор по номеру</value>
+  </data>
+  <data name="EditPropertyTypeForm" xml:space="preserve">
+    <value>Форма</value>
+  </data>
+  <data name="EditPropertyTypeFormNumber" xml:space="preserve">
+    <value>Форма с числом</value>
+  </data>
+  <data name="ExportKindAddObjectModProperty" xml:space="preserve">
+    <value>Добавленные свойства модификаций объектов</value>
+  </data>
+  <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
+    <value>Удалённые свойства модификаций объектов</value>
+  </data>
+  <data name="EditPropertyEdit" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="EditGlobalValue" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="EditCreatedObject" xml:space="preserve">
+    <value>Создаёт</value>
+  </data>
+  <data name="EditNpcAmmoList" xml:space="preserve">
+    <value>Список боеприпасов NPC</value>
+  </data>
+  <data name="EditLevel" xml:space="preserve">
+    <value>Уровень</value>
+  </data>
+  <data name="EditPositionX" xml:space="preserve">
+    <value>Положение X</value>
+  </data>
+  <data name="EditPositionY" xml:space="preserve">
+    <value>Положение Y</value>
+  </data>
+  <data name="EditPositionZ" xml:space="preserve">
+    <value>Положение Z</value>
+  </data>
+  <data name="EditRotationX" xml:space="preserve">
+    <value>Поворот X</value>
+  </data>
+  <data name="EditRotationY" xml:space="preserve">
+    <value>Поворот Y</value>
+  </data>
+  <data name="EditRotationZ" xml:space="preserve">
+    <value>Поворот Z</value>
+  </data>
+  <data name="EditScale" xml:space="preserve">
+    <value>Масштаб</value>
+  </data>
+  <data name="EditRace" xml:space="preserve">
+    <value>Раса</value>
+  </data>
+  <data name="EditClass" xml:space="preserve">
+    <value>Класс</value>
+  </data>
+  <data name="EditCombatStyle" xml:space="preserve">
+    <value>Стиль боя</value>
+  </data>
+  <data name="EditDefaultOutfit" xml:space="preserve">
+    <value>Наряд</value>
+  </data>
+  <data name="EditSleepOutfit" xml:space="preserve">
+    <value>Наряд для сна</value>
+  </data>
+  <data name="EditVoiceType" xml:space="preserve">
+    <value>Тип голоса</value>
+  </data>
+  <data name="EditSkin" xml:space="preserve">
+    <value>Кожа</value>
+  </data>
+  <data name="EditTemplate" xml:space="preserve">
+    <value>Шаблон</value>
+  </data>
+  <data name="EditParentWorldspace" xml:space="preserve">
+    <value>Родительское игровое пространство</value>
+  </data>
+  <data name="ListFactions" xml:space="preserve">
+    <value>Фракции</value>
+  </data>
+  <data name="ListSpells" xml:space="preserve">
+    <value>Заклинания</value>
+  </data>
+  <data name="ListPerks" xml:space="preserve">
+    <value>Умения</value>
+  </data>
+  <data name="ListPackages" xml:space="preserve">
+    <value>Пакеты</value>
+  </data>
+  <data name="ListRegions" xml:space="preserve">
+    <value>Регионы</value>
+  </data>
+  <data name="ChangeAddKeyword" xml:space="preserve">
+    <value>Добавить keyword</value>
+  </data>
+  <data name="ChangeRemoveKeyword" xml:space="preserve">
+    <value>Убрать keyword</value>
+  </data>
+  <data name="ChangeAddProperty" xml:space="preserve">
+    <value>Добавить свойство</value>
+  </data>
+  <data name="ChangeRemoveProperty" xml:space="preserve">
+    <value>Убрать свойство</value>
+  </data>
+  <data name="ChangeAddSlot" xml:space="preserve">
+    <value>Добавить слот тела</value>
+  </data>
+  <data name="ChangeRemoveSlot" xml:space="preserve">
+    <value>Убрать слот тела</value>
+  </data>
+  <data name="ChangeAddTo" xml:space="preserve">
+    <value>прибавить {0}</value>
+  </data>
+  <data name="ChangeMultiply" xml:space="preserve">
+    <value>умножить на {0}</value>
+  </data>
+  <data name="ChangeOn" xml:space="preserve">
+    <value>вкл.</value>
+  </data>
+  <data name="ChangeOff" xml:space="preserve">
+    <value>выкл.</value>
+  </data>
+  <data name="ChangeAddEntry" xml:space="preserve">
+    <value>Добавить в {0}</value>
+  </data>
+  <data name="ChangeRemoveEntry" xml:space="preserve">
+    <value>Убрать из {0}</value>
+  </data>
+  <data name="ChangeAddAttachSlot" xml:space="preserve">
+    <value>Добавить слот крепления</value>
+  </data>
+  <data name="ChangeRemoveAttachSlot" xml:space="preserve">
+    <value>Убрать слот крепления</value>
+  </data>
+  <data name="ChangeAddToFormList" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="ChangeApplyTrait" xml:space="preserve">
+    <value>Применить особенность</value>
+  </data>
+  <data name="ChangeRemoveTrait" xml:space="preserve">
+    <value>Убрать особенность</value>
+  </data>
+  <data name="ChangeSuppressSuggestion" xml:space="preserve">
+    <value>Больше не предлагать</value>
+  </data>
+  <data name="RulesView" xml:space="preserve">
+    <value>Правила</value>
+  </data>
+  <data name="RulesProject" xml:space="preserve">
+    <value>Проект</value>
+  </data>
+  <data name="RulesApplies" xml:space="preserve">
+    <value>Действует</value>
+  </data>
+  <data name="RulesOverridden" xml:space="preserve">
+    <value>Переопределено: {0}</value>
+  </data>
+  <data name="RulesPartlyOverridden" xml:space="preserve">
+    <value>Частично переопределено: {0}</value>
+  </data>
+  <data name="RulesUndecided" xml:space="preserve">
+    <value>Определить в редакторе нельзя</value>
+  </data>
+  <data name="RulesNoChange" xml:space="preserve">
+    <value>Здесь ничего не меняет</value>
+  </data>
+  <data name="RulesRecords" xml:space="preserve">
+    <value>Записей: {0} из {1}</value>
+  </data>
+  <data name="RulesNone" xml:space="preserve">
+    <value>Ни одно правило не затрагивает эти записи</value>
+  </data>
+  <data name="RulesNoRecords" xml:space="preserve">
+    <value>Выберите записи, чтобы увидеть затрагивающие их правила</value>
+  </data>
+  <data name="RulesWorking" xml:space="preserve">
+    <value>Чтение правил…</value>
+  </data>
+  <data name="ChangeOverridden" xml:space="preserve">
+    <value>{0} (переопределено: {1})</value>
+  </data>
+  <data name="RulesColumnFramework" xml:space="preserve">
+    <value>Framework</value>
+  </data>
+  <data name="RulesColumnFile" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="RulesColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="RulesColumnLine" xml:space="preserve">
+    <value>Строка</value>
+  </data>
+  <data name="RulesColumnChange" xml:space="preserve">
+    <value>Изменение</value>
+  </data>
+  <data name="RulesColumnRecords" xml:space="preserve">
+    <value>Записи</value>
+  </data>
+  <data name="RulesColumnResult" xml:space="preserve">
+    <value>Результат</value>
+  </data>
+  <data name="RulesShowAll" xml:space="preserve">
+    <value>Показать все установленные правила</value>
+  </data>
+  <data name="RulesFilter" xml:space="preserve">
+    <value>Фильтр по framework, mod, изменению, строке или файлу</value>
+  </data>
+  <data name="RulesNoneInstalled" xml:space="preserve">
+    <value>Правила не установлены</value>
+  </data>
+  <data name="EditClearTip" xml:space="preserve">
+    <value>Убрать все правки, сделанные вручную для выбранных записей, оставив то, что им дают особенности и патчеры</value>
+  </data>
+  <data name="SuggestionAcceptAllTip" xml:space="preserve">
+    <value>Принять все предложения для выбранных записей и всё, что из них следует, кроме конфликтующих</value>
+  </data>
+  <data name="EditPropertyAddTip" xml:space="preserve">
+    <value>Добавить это свойство выбранным модификациям объектов</value>
+  </data>
+  <data name="EditPropertyReplaceTip" xml:space="preserve">
+    <value>Заменить редактируемое свойство выбранных модификаций объектов этим</value>
+  </data>
+  <data name="EditPropertyCancelTip" xml:space="preserve">
+    <value>Прекратить правку свойства, оставив его как было</value>
+  </data>
+  <data name="TraitsViewTip" xml:space="preserve">
+    <value>Показать особенности выбранных записей</value>
+  </data>
+  <data name="RulesViewTip" xml:space="preserve">
+    <value>Показать правила, затрагивающие выбранные записи</value>
+  </data>
+  <data name="PreviewsNoneForKind" xml:space="preserve">
+    <value>Ни один установленный патчер не показывает предпросмотр этого вида записей.</value>
+  </data>
+  <data name="ChangeEntryRank" xml:space="preserve">
+    <value>{0}, ранг {1}</value>
+  </data>
+  <data name="ChangeNotSimulated" xml:space="preserve">
+    <value>{0} (не имитируется)</value>
+  </data>
+  <data name="ChangeGive" xml:space="preserve">
+    <value>Дать</value>
+  </data>
+  <data name="ChangeFormListPair" xml:space="preserve">
+    <value>{0}, с добавлением {1} в {2}</value>
+  </data>
+  <data name="EditsView" xml:space="preserve">
+    <value>Правки</value>
+  </data>
+  <data name="EditsWorking" xml:space="preserve">
+    <value>Чтение правок…</value>
+  </data>
+  <data name="EditsNoRecords" xml:space="preserve">
+    <value>Выберите записи, чтобы увидеть их правки</value>
+  </data>
+  <data name="EditsNone" xml:space="preserve">
+    <value>Нет правок для этих записей</value>
+  </data>
+  <data name="EditsColumnRecord" xml:space="preserve">
+    <value>Запись</value>
+  </data>
+  <data name="EditsColumnChange" xml:space="preserve">
+    <value>Изменение</value>
+  </data>
+  <data name="EditsColumnValue" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="EditsColumnFrom" xml:space="preserve">
+    <value>Откуда</value>
+  </data>
+  <data name="EditsColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="EditsColumnFile" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="EditsRemove" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="EditsViewTip" xml:space="preserve">
+    <value>Показать правки выбранных записей: ваши, из особенностей и те, что framework вносят в игре</value>
+  </data>
+  <data name="EditsApply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="EditsEdit" xml:space="preserve">
+    <value>Изменить…</value>
+  </data>
+  <data name="RecordsColumnNoRoom" xml:space="preserve">
+    <value>Скрыто, пока список недостаточно широк</value>
+  </data>
+  <data name="ModelOpenTexture" xml:space="preserve">
+    <value>Показать эту текстуру в натуральную величину на панели текстур</value>
+  </data>
+  <data name="PanelExpand" xml:space="preserve">
+    <value>Показать эту панель поверх всей раскладки</value>
+  </data>
+  <data name="PanelRestore" xml:space="preserve">
+    <value>Вернуть эту панель в раскладку (Esc)</value>
+  </data>
+  <data name="RecordsSameMeshesAs" xml:space="preserve">
+    <value>Те же меши, что у {0}</value>
+  </data>
+  <data name="RecordsSameMeshesAsMany" xml:space="preserve">
+    <value>Те же меши, что у {0} и ещё {1}</value>
+  </data>
+  <data name="RecordsSameMeshesClear" xml:space="preserve">
+    <value>Больше не сужать по этим мешам</value>
+  </data>
+  <data name="RecordsFilters" xml:space="preserve">
+    <value>Фильтры</value>
+  </data>
+  <data name="RecordsFiltersActive" xml:space="preserve">
+    <value>Фильтры ({0})</value>
+  </data>
+  <data name="TraitRemoveNamed" xml:space="preserve">
+    <value>Убрать {0}</value>
+  </data>
+  <data name="TraitGiveNamed" xml:space="preserve">
+    <value>Дать {0} каждой выбранной записи</value>
+  </data>
+  <data name="SuggestionDismissNamed" xml:space="preserve">
+    <value>Отклонить {0}</value>
+  </data>
+  <data name="SuggestionAcceptNamed" xml:space="preserve">
+    <value>Принять {0}</value>
+  </data>
+  <data name="SlotRemoveNamed" xml:space="preserve">
+    <value>Убрать слот {0}</value>
+  </data>
+  <data name="SlotGiveNamed" xml:space="preserve">
+    <value>Дать слот {0} каждой выбранной броне</value>
+  </data>
+  <data name="AttachSlotRemoveNamed" xml:space="preserve">
+    <value>Убрать слот крепления {0}</value>
+  </data>
+  <data name="AttachSlotGiveNamed" xml:space="preserve">
+    <value>Дать слот крепления {0} каждой выбранной записи</value>
+  </data>
+  <data name="PropertyEditNamed" xml:space="preserve">
+    <value>Изменить свойство {0}</value>
+  </data>
+  <data name="PropertyRemoveNamed" xml:space="preserve">
+    <value>Убрать свойство {0}</value>
+  </data>
+  <data name="PropertyGiveNamed" xml:space="preserve">
+    <value>Дать свойство {0} каждому выбранному mod</value>
+  </data>
+  <data name="ProblemNotWritable" xml:space="preserve">
+    <value>{0}: запись, которую этот формат записать не может</value>
+  </data>
+  <data name="ProblemRecordNotFound" xml:space="preserve">
+    <value>{0}: запись не найдена</value>
+  </data>
+  <data name="ProblemCannotOverride" xml:space="preserve">
+    <value>{0}: записи {1} нельзя переопределить из plugin</value>
+  </data>
+  <data name="ProblemLinkCleared" xml:space="preserve">
+    <value>{0}: запись, созданная проектом, на которую есть связь, но она не найдена, поэтому связь очищена</value>
+  </data>
+  <data name="ProblemNotOurs" xml:space="preserve">
+    <value>{0} содержит файлы, которые PatchStudio не записывал, поэтому он не был записан</value>
+  </data>
+  <data name="ProblemSpriggitMissing" xml:space="preserve">
+    <value>Spriggit не установлен: ни spriggit, ни Spriggit.CLI нет в PATH.</value>
+  </data>
+  <data name="ProblemSpriggitFailed" xml:space="preserve">
+    <value>spriggit {0} завершился с кодом {1}: {2}</value>
+  </data>
+  <data name="ProblemUnexpressible" xml:space="preserve">
+    <value>{0}: {1}: ни один формат не может это выразить, либо не тот, что выбран для этого вида</value>
+  </data>
+  <data name="ProblemNeedsPlugin" xml:space="preserve">
+    <value>{0}: {1}: относится к записи, которую создаёт проект, или называет её, а такое записывает только экспорт в plugin</value>
+  </data>
+  <data name="ProblemWriterFailed" xml:space="preserve">
+    <value>{0}: сбой: {1}</value>
+  </data>
+  <data name="ProblemRuleAcrossWriters" xml:space="preserve">
+    <value>Правило для записей ({0}) записывается запись за записью, так как его правки идут в {1}</value>
+  </data>
+  <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
+    <value>Правило для записей ({0}) записывается в {1} как записи, которые подходят сейчас, поэтому запись, добавленная mod позже, его не получит</value>
+  </data>
+  <data name="ProblemRuleRecordByRecord" xml:space="preserve">
+    <value>Правило для записей ({0}) записывается в {1} запись за записью, так как {2}</value>
+  </data>
+  <data name="ProblemSplitNotOneType" xml:space="preserve">
+    <value>его фильтр не ограничен одним типом записи</value>
+  </data>
+  <data name="ProblemSplitDiffers" xml:space="preserve">
+    <value>то, что оно делает, различается от записи к записи</value>
+  </data>
+  <data name="ProblemSplitCannotWrite" xml:space="preserve">
+    <value>{0} не может записать его фильтр или то, что оно делает</value>
+  </data>
+  <data name="ProblemSplitFindsDifferently" xml:space="preserve">
+    <value>в игре оно нашло бы записей: {0} вместо {1}, так как {2} читает его фильтр иначе или проверяет изменения, которых нет в plugin, а только plugin загружается раньше всех framework</value>
+  </data>
+  <data name="ProblemRecipeMissing" xml:space="preserve">
+    <value>Рецепт {0} не установлен</value>
+  </data>
+  <data name="ProblemTraitMissing" xml:space="preserve">
+    <value>Особенность {0} не установлена</value>
+  </data>
+  <data name="ProblemRecordGone" xml:space="preserve">
+    <value>Записи {0} больше нет в модлисте</value>
+  </data>
+  <data name="ProblemRuleWithoutTargets" xml:space="preserve">
+    <value>Правило не называет ни записей, ни типов записей, к которым оно применяется, поэтому пропущено</value>
+  </data>
+  <data name="ProblemCannotCreate" xml:space="preserve">
+    <value>Запись {0} имеет тип {1}, который нельзя создать в отдельном plugin</value>
+  </data>
+  <data name="CarriedNewRecords" xml:space="preserve">
+    <value>Новые записи: {0}</value>
+  </data>
+  <data name="CarriedField" xml:space="preserve">
+    <value>{0} {1}: записей {2}</value>
+  </data>
+  <data name="CarriedChangedEntries" xml:space="preserve">
+    <value>{0}, изменённые элементы: записей {1}</value>
+  </data>
+  <data name="CarriedRemovedEntries" xml:space="preserve">
+    <value>{0}, удалённые элементы: записей {1}</value>
+  </data>
+  <data name="CarriedRemovedFormListEntries" xml:space="preserve">
+    <value>{0}, удалённые элементы списков форм: записей {1}</value>
+  </data>
+  <data name="ProblemNoSession" xml:space="preserve">
+    <value>Открытие не вернуло сеанс</value>
+  </data>
+  <data name="ProblemNotInDataFolder" xml:space="preserve">
+    <value>Нет в папке данных: {0}</value>
+  </data>
+  <data name="ProblemPatcherAssemblyMissing" xml:space="preserve">
+    <value>Сборка патчера не найдена: {0}</value>
+  </data>
+  <data name="ProblemNoPatcherExported" xml:space="preserve">
+    <value>{0} не экспортирует патчер</value>
+  </data>
+  <data name="ProblemSeveralPatchersExported" xml:space="preserve">
+    <value>{0} экспортирует более одного патчера</value>
+  </data>
+  <data name="ProblemContractMismatch" xml:space="preserve">
+    <value>{0} рассчитан на контракт {1}, эта сборка предоставляет {2}</value>
+  </data>
+  <data name="ProblemNotWellFormed" xml:space="preserve">
+    <value>{0} не является корректным XML: {1}</value>
+  </data>
+  <data name="ProblemWrongRoot" xml:space="preserve">
+    <value>{0}: ожидалось &lt;{1}&gt;, найдено &lt;{2}&gt;</value>
+  </data>
+  <data name="ProblemNoVersion" xml:space="preserve">
+    <value>{0}: нет допустимого атрибута version</value>
+  </data>
+  <data name="ProblemWrittenByNewer" xml:space="preserve">
+    <value>{0} записан более новой версией PatchStudio</value>
+  </data>
+  <data name="ProblemNoModlistInProject" xml:space="preserve">
+    <value>{0}: нет модлиста</value>
+  </data>
+  <data name="ProblemUnreadableAction" xml:space="preserve">
+    <value>{0}: не удалось прочитать действие</value>
+  </data>
+  <data name="ProblemUnreadableModlist" xml:space="preserve">
+    <value>{0}: не удалось прочитать модлист</value>
+  </data>
+  <data name="ProblemNoGamePath" xml:space="preserve">
+    <value>Нет пути к игре для профиля Amethyst {0}</value>
+  </data>
+  <data name="ProblemIniKeyMissing" xml:space="preserve">
+    <value>В {0} нет {1}</value>
+  </data>
+  <data name="ProblemDriveNeedsPrefix" xml:space="preserve">
+    <value>Диск {0}: для разрешения нужен префикс Wine</value>
+  </data>
+  <data name="ProblemUnsupportedGame" xml:space="preserve">
+    <value>Неподдерживаемая игра: {0}</value>
+  </data>
+  <data name="ProblemNotBa2" xml:space="preserve">
+    <value>не архив BA2</value>
+  </data>
+  <data name="ProblemNotSwf" xml:space="preserve">
+    <value>не файл SWF</value>
+  </data>
+  <data name="ProblemNotDds" xml:space="preserve">
+    <value>не текстура DDS</value>
+  </data>
+  <data name="ProblemNifDoesNotParse" xml:space="preserve">
+    <value>меш не разбирается</value>
+  </data>
+  <data name="ProblemBa2NoNameTable" xml:space="preserve">
+    <value>в архиве нет таблицы имён</value>
+  </data>
+  <data name="ProblemSwfLzma" xml:space="preserve">
+    <value>SWF-файлы со сжатием LZMA не читаются</value>
+  </data>
+  <data name="ProblemSwfTagPastEnd" xml:space="preserve">
+    <value>тег выходит за конец SWF</value>
+  </data>
+  <data name="ProblemSwfUnterminatedString" xml:space="preserve">
+    <value>строка в SWF не завершена</value>
+  </data>
+  <data name="ProblemSwfEndsInsideTag" xml:space="preserve">
+    <value>SWF обрывается внутри тега</value>
+  </data>
+  <data name="ProblemSwfUnknownFillStyle" xml:space="preserve">
+    <value>в SWF есть стиль заливки неизвестного типа 0x{0:X2}</value>
+  </data>
+  <data name="ProblemSwfUnknownBitmapFormat" xml:space="preserve">
+    <value>в SWF есть растр без потерь неизвестного формата {0}</value>
+  </data>
+  <data name="ProblemSwfBitmapTooShort" xml:space="preserve">
+    <value>растр в SWF короче своего размера</value>
+  </data>
+  <data name="SlotSkyrim_30" xml:space="preserve">
+    <value>Голова</value>
+  </data>
+  <data name="SlotSkyrim_31" xml:space="preserve">
+    <value>Волосы</value>
+  </data>
+  <data name="SlotSkyrim_32" xml:space="preserve">
+    <value>Тело</value>
+  </data>
+  <data name="SlotSkyrim_33" xml:space="preserve">
+    <value>Кисти рук</value>
+  </data>
+  <data name="SlotSkyrim_34" xml:space="preserve">
+    <value>Предплечья</value>
+  </data>
+  <data name="SlotSkyrim_35" xml:space="preserve">
+    <value>Амулет</value>
+  </data>
+  <data name="SlotSkyrim_36" xml:space="preserve">
+    <value>Кольцо</value>
+  </data>
+  <data name="SlotSkyrim_37" xml:space="preserve">
+    <value>Ступни</value>
+  </data>
+  <data name="SlotSkyrim_38" xml:space="preserve">
+    <value>Голени</value>
+  </data>
+  <data name="SlotSkyrim_39" xml:space="preserve">
+    <value>Щит</value>
+  </data>
+  <data name="SlotSkyrim_40" xml:space="preserve">
+    <value>Хвост</value>
+  </data>
+  <data name="SlotSkyrim_41" xml:space="preserve">
+    <value>Длинные волосы</value>
+  </data>
+  <data name="SlotSkyrim_42" xml:space="preserve">
+    <value>Диадема</value>
+  </data>
+  <data name="SlotSkyrim_43" xml:space="preserve">
+    <value>Уши</value>
+  </data>
+  <data name="SlotSkyrim_44" xml:space="preserve">
+    <value>Лицо (кляпы, маски)</value>
+  </data>
+  <data name="SlotSkyrim_45" xml:space="preserve">
+    <value>Шея (ошейники, шарфы)</value>
+  </data>
+  <data name="SlotSkyrim_46" xml:space="preserve">
+    <value>Грудь, верхний слой (плащи, накидки)</value>
+  </data>
+  <data name="SlotSkyrim_47" xml:space="preserve">
+    <value>Спина (рюкзаки, крылья)</value>
+  </data>
+  <data name="SlotSkyrim_48" xml:space="preserve">
+    <value>Разное (аксессуары, рога, физика тела)</value>
+  </data>
+  <data name="SlotSkyrim_49" xml:space="preserve">
+    <value>Таз, верхний слой (юбки, ремни, штаны)</value>
+  </data>
+  <data name="SlotSkyrim_50" xml:space="preserve">
+    <value>Обезглавленная голова</value>
+  </data>
+  <data name="SlotSkyrim_51" xml:space="preserve">
+    <value>Обезглавливание</value>
+  </data>
+  <data name="SlotSkyrim_52" xml:space="preserve">
+    <value>Таз, нижний слой (трусики, гениталии)</value>
+  </data>
+  <data name="SlotSkyrim_53" xml:space="preserve">
+    <value>Правая нога</value>
+  </data>
+  <data name="SlotSkyrim_54" xml:space="preserve">
+    <value>Левая нога (чулки)</value>
+  </data>
+  <data name="SlotSkyrim_55" xml:space="preserve">
+    <value>Лицо, украшения (повязки на глаза, очки)</value>
+  </data>
+  <data name="SlotSkyrim_56" xml:space="preserve">
+    <value>Грудь, нижний слой (бюстгальтеры)</value>
+  </data>
+  <data name="SlotSkyrim_57" xml:space="preserve">
+    <value>Плечи (наплечники)</value>
+  </data>
+  <data name="SlotSkyrim_58" xml:space="preserve">
+    <value>Левая рука (упряжь)</value>
+  </data>
+  <data name="SlotSkyrim_59" xml:space="preserve">
+    <value>Правая рука (манжеты)</value>
+  </data>
+  <data name="SlotSkyrim_60" xml:space="preserve">
+    <value>Разное (пирсинг, физика тела)</value>
+  </data>
+  <data name="SlotSkyrim_61" xml:space="preserve">
+    <value>Эффекты (ногти)</value>
+  </data>
+  <data name="SlotFallout4_30" xml:space="preserve">
+    <value>Волосы, верх</value>
+  </data>
+  <data name="SlotFallout4_31" xml:space="preserve">
+    <value>Волосы, длинные</value>
+  </data>
+  <data name="SlotFallout4_32" xml:space="preserve">
+    <value>Голова</value>
+  </data>
+  <data name="SlotFallout4_33" xml:space="preserve">
+    <value>Тело</value>
+  </data>
+  <data name="SlotFallout4_34" xml:space="preserve">
+    <value>Левая кисть</value>
+  </data>
+  <data name="SlotFallout4_35" xml:space="preserve">
+    <value>Правая кисть</value>
+  </data>
+  <data name="SlotFallout4_36" xml:space="preserve">
+    <value>Торс, под бронёй</value>
+  </data>
+  <data name="SlotFallout4_37" xml:space="preserve">
+    <value>Левая рука, под бронёй</value>
+  </data>
+  <data name="SlotFallout4_38" xml:space="preserve">
+    <value>Правая рука, под бронёй</value>
+  </data>
+  <data name="SlotFallout4_39" xml:space="preserve">
+    <value>Левая нога, под бронёй</value>
+  </data>
+  <data name="SlotFallout4_40" xml:space="preserve">
+    <value>Правая нога, под бронёй</value>
+  </data>
+  <data name="SlotFallout4_41" xml:space="preserve">
+    <value>Броня торса</value>
+  </data>
+  <data name="SlotFallout4_42" xml:space="preserve">
+    <value>Броня левой руки</value>
+  </data>
+  <data name="SlotFallout4_43" xml:space="preserve">
+    <value>Броня правой руки</value>
+  </data>
+  <data name="SlotFallout4_44" xml:space="preserve">
+    <value>Броня левой ноги</value>
+  </data>
+  <data name="SlotFallout4_45" xml:space="preserve">
+    <value>Броня правой ноги</value>
+  </data>
+  <data name="SlotFallout4_46" xml:space="preserve">
+    <value>Повязка на голову</value>
+  </data>
+  <data name="SlotFallout4_47" xml:space="preserve">
+    <value>Глаза</value>
+  </data>
+  <data name="SlotFallout4_48" xml:space="preserve">
+    <value>Борода</value>
+  </data>
+  <data name="SlotFallout4_49" xml:space="preserve">
+    <value>Рот</value>
+  </data>
+  <data name="SlotFallout4_50" xml:space="preserve">
+    <value>Шея</value>
+  </data>
+  <data name="SlotFallout4_51" xml:space="preserve">
+    <value>Кольцо</value>
+  </data>
+  <data name="SlotFallout4_52" xml:space="preserve">
+    <value>Кожа головы</value>
+  </data>
+  <data name="SlotFallout4_53" xml:space="preserve">
+    <value>Обезглавливание</value>
+  </data>
+  <data name="SlotFallout4_54" xml:space="preserve">
+    <value>Без названия (рюкзаки)</value>
+  </data>
+  <data name="SlotFallout4_55" xml:space="preserve">
+    <value>Без названия</value>
+  </data>
+  <data name="SlotFallout4_56" xml:space="preserve">
+    <value>Без названия</value>
+  </data>
+  <data name="SlotFallout4_57" xml:space="preserve">
+    <value>Без названия</value>
+  </data>
+  <data name="SlotFallout4_58" xml:space="preserve">
+    <value>Без названия (серьги)</value>
+  </data>
+  <data name="SlotFallout4_59" xml:space="preserve">
+    <value>Щит</value>
+  </data>
+  <data name="SlotFallout4_60" xml:space="preserve">
+    <value>Пип-бой</value>
+  </data>
+  <data name="SlotFallout4_61" xml:space="preserve">
+    <value>Эффекты</value>
+  </data>
+  <data name="SlotGroupHead" xml:space="preserve">
+    <value>Голова</value>
+  </data>
+  <data name="SlotGroupTorso" xml:space="preserve">
+    <value>Торс</value>
+  </data>
+  <data name="SlotGroupArms" xml:space="preserve">
+    <value>Руки</value>
+  </data>
+  <data name="SlotGroupLegs" xml:space="preserve">
+    <value>Ноги</value>
+  </data>
+  <data name="SlotGroupLimbs" xml:space="preserve">
+    <value>Конечности</value>
+  </data>
+  <data name="SlotGroupPelvis" xml:space="preserve">
+    <value>Таз</value>
+  </data>
+  <data name="SlotGroupAccessories" xml:space="preserve">
+    <value>Аксессуары</value>
+  </data>
+  <data name="ItemTypeLightArmor" xml:space="preserve">
+    <value>Лёгкая броня</value>
+  </data>
+  <data name="ItemTypeHeavyArmor" xml:space="preserve">
+    <value>Тяжёлая броня</value>
+  </data>
+  <data name="ItemTypeClothing" xml:space="preserve">
+    <value>Одежда</value>
+  </data>
+  <data name="ItemTypeHandToHand" xml:space="preserve">
+    <value>Рукопашный бой</value>
+  </data>
+  <data name="ItemTypeOneHandSword" xml:space="preserve">
+    <value>Одноручный меч</value>
+  </data>
+  <data name="ItemTypeOneHandDagger" xml:space="preserve">
+    <value>Кинжал</value>
+  </data>
+  <data name="ItemTypeOneHandAxe" xml:space="preserve">
+    <value>Одноручный топор</value>
+  </data>
+  <data name="ItemTypeOneHandMace" xml:space="preserve">
+    <value>Одноручная булава</value>
+  </data>
+  <data name="ItemTypeTwoHandSword" xml:space="preserve">
+    <value>Двуручный меч</value>
+  </data>
+  <data name="ItemTypeTwoHandAxe" xml:space="preserve">
+    <value>Двуручный топор</value>
+  </data>
+  <data name="ItemTypeBow" xml:space="preserve">
+    <value>Лук</value>
+  </data>
+  <data name="ItemTypeStaff" xml:space="preserve">
+    <value>Посох</value>
+  </data>
+  <data name="ItemTypeCrossbow" xml:space="preserve">
+    <value>Арбалет</value>
+  </data>
+  <data name="ItemTypeGun" xml:space="preserve">
+    <value>Огнестрельное оружие</value>
+  </data>
+  <data name="ItemTypeGrenade" xml:space="preserve">
+    <value>Граната</value>
+  </data>
+  <data name="ItemTypeMine" xml:space="preserve">
+    <value>Мина</value>
+  </data>
+  <data name="ModelGround" xml:space="preserve">
+    <value>Земля</value>
+  </data>
+  <data name="ModelModel" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="ModelAddonMale" xml:space="preserve">
+    <value>Мужской, дополнение брони {0}</value>
+  </data>
+  <data name="ModelAddonFemale" xml:space="preserve">
+    <value>Женский, дополнение брони {0}</value>
+  </data>
+  <data name="ConflictKeyword" xml:space="preserve">
+    <value>keyword {0}</value>
+  </data>
+  <data name="ConflictName" xml:space="preserve">
+    <value>название</value>
+  </data>
+  <data name="ConflictAttachSlot" xml:space="preserve">
+    <value>родительский слот крепления {0}</value>
+  </data>
+  <data name="ConflictProperty" xml:space="preserve">
+    <value>свойство модификации объекта {0}</value>
+  </data>
+  <data name="ConflictSlot" xml:space="preserve">
+    <value>слот {0}</value>
+  </data>
+  <data name="ProblemUnknownKeywords" xml:space="preserve">
+    <value>Ни один загруженный plugin не определяет {0}</value>
+  </data>
+  <data name="ProblemRuleChangesNothing" xml:space="preserve">
+    <value>Правило ничего не меняет</value>
+  </data>
+</root>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlreadyHas" xml:space="preserve">
+    <value>Уже есть {0} - {1}</value>
+  </data>
+  <data name="BodySlot" xml:space="preserve">
+    <value>часть тела в слоте тела</value>
+  </data>
+  <data name="CoverageDescription" xml:space="preserve">
+    <value>Keyword, следующие из того, что закрывают меши брони, измеренные по костям тела</value>
+  </data>
+  <data name="CoverageName" xml:space="preserve">
+    <value>Keyword нарядов по покрытию</value>
+  </data>
+  <data name="GroupAndFemale" xml:space="preserve">
+    <value>Advanced Nudity Detection (AND), женский</value>
+  </data>
+  <data name="GroupAndMale" xml:space="preserve">
+    <value>Advanced Nudity Detection (AND), мужской</value>
+  </data>
+  <data name="NameContains" xml:space="preserve">
+    <value>Название содержит «{0}»</value>
+  </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>Keyword нарядов</value>
+  </data>
+  <data name="SuggestDescription" xml:space="preserve">
+    <value>Предложения по названию, уже имеющимся keyword и типу брони</value>
+  </data>
+  <data name="SuggestName" xml:space="preserve">
+    <value>Предлагаемые keyword нарядов</value>
+  </data>
+</root>

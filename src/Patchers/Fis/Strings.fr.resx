@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="FirstDescription" xml:space="preserve">
+    <value>Nomme l'objet « {0} ... » pour que FallUI le classe et l'affiche comme {1}.</value>
+  </data>
+  <data name="GuessDescription" xml:space="preserve">
+    <value>Choisit l'onglet de conteneur sous lequel FallUI affiche l'objet</value>
+  </data>
+  <data name="GuessLabel" xml:space="preserve">
+    <value>Estimation</value>
+  </data>
+  <data name="NodeGroup" xml:space="preserve">
+    <value>Groupe</value>
+  </data>
+  <data name="NodeOther" xml:space="preserve">
+    <value>Autre</value>
+  </data>
+  <data name="NodeSpecific" xml:space="preserve">
+    <value>Spécifique</value>
+  </data>
+  <data name="NodeSubgroup" xml:space="preserve">
+    <value>Sous-groupe</value>
+  </data>
+  <data name="NodeTab" xml:space="preserve">
+    <value>Onglet</value>
+  </data>
+  <data name="NodeTag" xml:space="preserve">
+    <value>Étiquette</value>
+  </data>
+  <data name="NodeUnlisted" xml:space="preserve">
+    <value>Non listé</value>
+  </data>
+  <data name="OverlayExtra" xml:space="preserve">
+    <value>Supplément</value>
+  </data>
+  <data name="OverlayParts" xml:space="preserve">
+    <value>Pièces</value>
+  </data>
+  <data name="OverlayQuests" xml:space="preserve">
+    <value>Quêtes</value>
+  </data>
+  <data name="OverlayRadio" xml:space="preserve">
+    <value>Radio</value>
+  </data>
+  <data name="OverlaySets" xml:space="preserve">
+    <value>Ensembles</value>
+  </data>
+  <data name="OverlayType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="SecondDescription" xml:space="preserve">
+    <value>Nomme l'objet « [...] {0} ... » pour que FallUI affiche {1} en petit sur l'icône de sa première étiquette.</value>
+  </data>
+  <data name="SecondName" xml:space="preserve">
+    <value>{0} en second</value>
+  </data>
+</root>

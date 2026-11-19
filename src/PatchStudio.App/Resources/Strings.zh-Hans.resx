@@ -1,0 +1,2082 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="PatcherSummary" xml:space="preserve">
+    <value>已加载补丁器：{0}，失败：{1}</value>
+  </data>
+  <data name="ModlistsTitle" xml:space="preserve">
+    <value>模组列表</value>
+  </data>
+  <data name="ModlistsNew" xml:space="preserve">
+    <value>新建</value>
+  </data>
+  <data name="ModlistsDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="ModlistsOk" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="ModlistsCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="ModlistsReadOnly" xml:space="preserve">
+    <value>此模组列表文件由较新版本的 PatchStudio 写入，无法保存更改。</value>
+  </data>
+  <data name="ModlistsIncomplete" xml:space="preserve">
+    <value>保存前请填写每个模组列表的来源。</value>
+  </data>
+  <data name="ModlistNewName" xml:space="preserve">
+    <value>新模组列表</value>
+  </data>
+  <data name="ModlistName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="SourceGameData" xml:space="preserve">
+    <value>游戏数据</value>
+  </data>
+  <data name="FieldProfile" xml:space="preserve">
+    <value>配置文件</value>
+  </data>
+  <data name="FieldStaging" xml:space="preserve">
+    <value>暂存文件夹</value>
+  </data>
+  <data name="FieldAmethystConfig" xml:space="preserve">
+    <value>配置文件夹（可选）</value>
+  </data>
+  <data name="FieldGame" xml:space="preserve">
+    <value>游戏</value>
+  </data>
+  <data name="FieldGameDirectory" xml:space="preserve">
+    <value>游戏文件夹</value>
+  </data>
+  <data name="FieldIniDirectory" xml:space="preserve">
+    <value>INI 文件夹（可选）</value>
+  </data>
+  <data name="FieldWinePrefix" xml:space="preserve">
+    <value>Wine 前缀（可选）</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>浏览…</value>
+  </data>
+  <data name="ModsFilter" xml:space="preserve">
+    <value>筛选模组</value>
+  </data>
+  <data name="ModsSummary" xml:space="preserve">
+    <value>{0} 个模组，{1} 个已排除</value>
+  </data>
+  <data name="ModsLoading" xml:space="preserve">
+    <value>正在读取模组列表…</value>
+  </data>
+  <data name="ModsLoadFailed" xml:space="preserve">
+    <value>无法读取此模组列表：{0}</value>
+  </data>
+  <data name="PluginsFileMissing" xml:space="preserve">
+    <value>未找到 plugins.txt，因此只会加载游戏自带和 Creation Club 的 plugin。</value>
+  </data>
+  <data name="ColumnExclude" xml:space="preserve">
+    <value>排除</value>
+  </data>
+  <data name="ColumnMod" xml:space="preserve">
+    <value>模组</value>
+  </data>
+  <data name="ColumnVersion" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="ColumnNexus" xml:space="preserve">
+    <value>Nexus ID</value>
+  </data>
+  <data name="PluginMissing" xml:space="preserve">
+    <value>{0}：其模组已被排除</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>{0}：无法读取</value>
+  </data>
+  <data name="PluginMasterNotLoaded" xml:space="preserve">
+    <value>{0}：需要 {1}</value>
+  </data>
+  <data name="SourceDiscovered" xml:space="preserve">
+    <value>{0} - 已发现</value>
+  </data>
+  <data name="ModNotInModlist" xml:space="preserve">
+    <value>不在此模组列表中</value>
+  </data>
+  <data name="DroppedPluginsHeader" xml:space="preserve">
+    <value>排除项使以下 plugin 退出加载顺序：{0}</value>
+  </data>
+  <data name="UnknownGame" xml:space="preserve">
+    <value>未知游戏</value>
+  </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>文件(_F)</value>
+  </data>
+  <data name="MenuNewProject" xml:space="preserve">
+    <value>新建项目(_N)…</value>
+  </data>
+  <data name="MenuOpenProject" xml:space="preserve">
+    <value>打开项目(_O)…</value>
+  </data>
+  <data name="MenuSave" xml:space="preserve">
+    <value>保存(_S)</value>
+  </data>
+  <data name="MenuSaveAs" xml:space="preserve">
+    <value>另存为(_A)…</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>新建或打开一个项目以开始。</value>
+  </data>
+  <data name="ProjectFileType" xml:space="preserve">
+    <value>PatchStudio 项目</value>
+  </data>
+  <data name="ProjectReadOnly" xml:space="preserve">
+    <value>此项目由较新版本的 PatchStudio 写入，无法保存更改。</value>
+  </data>
+  <data name="ModlistNotFound" xml:space="preserve">
+    <value>此项目的模组列表已不可用。</value>
+  </data>
+  <data name="Reading" xml:space="preserve">
+    <value>正在读取 {0}…</value>
+  </data>
+  <data name="UpdatingProject" xml:space="preserve">
+    <value>正在更新项目…</value>
+  </data>
+  <data name="UnreadablePlugins" xml:space="preserve">
+    <value>有 {0} 个 plugin 无法读取，因此缺少它们的记录。</value>
+  </data>
+  <data name="ChooseModlistTitle" xml:space="preserve">
+    <value>选择模组列表</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>选择</value>
+  </data>
+  <data name="RecordsFilter" xml:space="preserve">
+    <value>按名称、FormID 或 plugin 搜索</value>
+  </data>
+  <data name="RecordsSummary" xml:space="preserve">
+    <value>{0} 条记录</value>
+  </data>
+  <data name="ColumnName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="ColumnEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="ColumnFormId" xml:space="preserve">
+    <value>FormID</value>
+  </data>
+  <data name="ColumnPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ColumnOrigin" xml:space="preserve">
+    <value>基础</value>
+  </data>
+  <data name="RecordKind" xml:space="preserve">
+    <value>记录类型</value>
+  </data>
+  <data name="RecordsPickType" xml:space="preserve">
+    <value>选择一种记录类型以列出其记录。</value>
+  </data>
+  <data name="InspectorEmpty" xml:space="preserve">
+    <value>选择一条记录以检查它。</value>
+  </data>
+  <data name="ColumnField" xml:space="preserve">
+    <value>字段</value>
+  </data>
+  <data name="ColumnSetBy" xml:space="preserve">
+    <value>设置者</value>
+  </data>
+  <data name="InspectorChangedOnly" xml:space="preserve">
+    <value>仅已更改</value>
+  </data>
+  <data name="InspectorHideHousekeeping" xml:space="preserve">
+    <value>隐藏杂项</value>
+  </data>
+  <data name="InspectorSearch" xml:space="preserve">
+    <value>搜索字段和值</value>
+  </data>
+  <data name="FieldError" xml:space="preserve">
+    <value>无法读取：{0}</value>
+  </data>
+  <data name="ModlistsSearch" xml:space="preserve">
+    <value>搜索模组列表</value>
+  </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>编辑(_E)</value>
+  </data>
+  <data name="MenuUndo" xml:space="preserve">
+    <value>撤销(_U)</value>
+  </data>
+  <data name="MenuRedo" xml:space="preserve">
+    <value>重做(_R)</value>
+  </data>
+  <data name="MenuExport" xml:space="preserve">
+    <value>导出(_E)…</value>
+  </data>
+  <data name="EditorTitle" xml:space="preserve">
+    <value>编辑器</value>
+  </data>
+  <data name="TraitsTitle" xml:space="preserve">
+    <value>特性</value>
+  </data>
+  <data name="TraitsFilter" xml:space="preserve">
+    <value>筛选特性</value>
+  </data>
+  <data name="TraitsRecord" xml:space="preserve">
+    <value>记录</value>
+  </data>
+  <data name="TraitsEmpty" xml:space="preserve">
+    <value>选择记录以查看适用于它们的特性。</value>
+  </data>
+  <data name="TraitsNoneApply" xml:space="preserve">
+    <value>没有适用于所选记录的特性。</value>
+  </data>
+  <data name="TraitsSelection" xml:space="preserve">
+    <value>已选择 {0} 项</value>
+  </data>
+  <data name="RecordsKeepTraits" xml:space="preserve">
+    <value>在新的编辑器标签页中打开</value>
+  </data>
+  <data name="EditsLayer" xml:space="preserve">
+    <value>修改项</value>
+  </data>
+  <data name="ProjectProblems" xml:space="preserve">
+    <value>{0} 个问题</value>
+  </data>
+  <data name="OpeningPatchers" xml:space="preserve">
+    <value>正在打开补丁器…</value>
+  </data>
+  <data name="OpenScanningFiles" xml:space="preserve">
+    <value>正在扫描模组文件…</value>
+  </data>
+  <data name="OpenReadingLoadOrder" xml:space="preserve">
+    <value>正在读取加载顺序…</value>
+  </data>
+  <data name="OpenIndexingArchives" xml:space="preserve">
+    <value>正在索引存档…</value>
+  </data>
+  <data name="OpenReadingRecordTypes" xml:space="preserve">
+    <value>正在读取记录类型和 keyword…</value>
+  </data>
+  <data name="OpenReplaying" xml:space="preserve">
+    <value>正在应用项目的更改…</value>
+  </data>
+  <data name="ColumnType" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="ColumnSlots" xml:space="preserve">
+    <value>部位</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>导出</value>
+  </data>
+  <data name="ExportFolder" xml:space="preserve">
+    <value>输出文件夹</value>
+  </data>
+  <data name="ExportName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="ExportPlanWriter" xml:space="preserve">
+    <value>{0}：{1} 项修改</value>
+  </data>
+  <data name="ExportPlanRules" xml:space="preserve">
+    <value>{0}：{1} 条规则，在游戏中查找其记录</value>
+  </data>
+  <data name="ExportPlanNotes" xml:space="preserve">
+    <value>{0} 条规则逐条记录写入；预览会说明原因</value>
+  </data>
+  <data name="ExportUnexpressed" xml:space="preserve">
+    <value>所选格式无法写入的 {0} 项修改将被略过</value>
+  </data>
+  <data name="ExportRun" xml:space="preserve">
+    <value>导出</value>
+  </data>
+  <data name="ExportClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="ExportDone" xml:space="preserve">
+    <value>已写入 {0}</value>
+  </data>
+  <data name="ExportNothing" xml:space="preserve">
+    <value>项目还没有任何修改项。</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>导出失败：{0}</value>
+  </data>
+  <data name="ExportToPlugin" xml:space="preserve">
+    <value>plugin</value>
+  </data>
+  <data name="ExportToConfig" xml:space="preserve">
+    <value>补丁器配置文件</value>
+  </data>
+  <data name="ExportAsSpriggit" xml:space="preserve">
+    <value>Spriggit 文本</value>
+  </data>
+  <data name="ExportNotExported" xml:space="preserve">
+    <value>未导出</value>
+  </data>
+  <data name="ExportNotExportedCount" xml:space="preserve">
+    <value>{0} 项修改未导出；请为其类型选择格式以包含它们</value>
+  </data>
+  <data name="ExportConflictCount" xml:space="preserve">
+    <value>{0} 项导出的更改在游戏中不会保留</value>
+  </data>
+  <data name="ExportConflictsShow" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="ExportConflictsTitle" xml:space="preserve">
+    <value>在游戏中不会保留的导出更改</value>
+  </data>
+  <data name="ExportConflictsNoMod" xml:space="preserve">
+    <value>不来自任何模组</value>
+  </data>
+  <data name="ExportConflictsUnapplied" xml:space="preserve">
+    <value>游戏中无任何内容应用</value>
+  </data>
+  <data name="ExportConflictsFailed" xml:space="preserve">
+    <value>无法检查游戏中保留的内容：{0}</value>
+  </data>
+  <data name="TraitsGivenBy" xml:space="preserve">
+    <value>游戏中由 {0}，{1} 赋予</value>
+  </data>
+  <data name="TraitsLocked" xml:space="preserve">
+    <value>这些记录已从加载顺序获得此项，因此项目无法移除</value>
+  </data>
+  <data name="TraitsGivenByMod" xml:space="preserve">
+    <value>游戏中由 {0}，{1} 赋予，来自 {2}</value>
+  </data>
+  <data name="TraitsGivenByMany" xml:space="preserve">
+    <value>游戏中由 {0} 条规则赋予</value>
+  </data>
+  <data name="ExportChoices" xml:space="preserve">
+    <value>每种更改的格式</value>
+  </data>
+  <data name="ExportKindAddKeyword" xml:space="preserve">
+    <value>已添加的 keyword</value>
+  </data>
+  <data name="ExportKindRemoveKeyword" xml:space="preserve">
+    <value>已移除的 keyword</value>
+  </data>
+  <data name="ExportKindName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="ExportKindSetField" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="ExportKindAddAttachParentSlot" xml:space="preserve">
+    <value>已添加的附加父级插槽</value>
+  </data>
+  <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
+    <value>已移除的附加父级插槽</value>
+  </data>
+  <data name="ExportKindAddEntry" xml:space="preserve">
+    <value>已添加的派系、法术、特长和行为包</value>
+  </data>
+  <data name="ExportKindRemoveEntry" xml:space="preserve">
+    <value>已移除的派系、法术、特长和行为包</value>
+  </data>
+  <data name="ExportKindSetRecordFlag" xml:space="preserve">
+    <value>标志</value>
+  </data>
+  <data name="ExportKindSetLink" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="ExportKindDistributeItem" xml:space="preserve">
+    <value>已分发的物品</value>
+  </data>
+  <data name="ExportKindAddToFormList" xml:space="preserve">
+    <value>表单列表条目</value>
+  </data>
+  <data name="ExportKindAddBipedSlot" xml:space="preserve">
+    <value>已添加的部位</value>
+  </data>
+  <data name="ExportKindRemoveBipedSlot" xml:space="preserve">
+    <value>已移除的部位</value>
+  </data>
+  <data name="PatchersFailed" xml:space="preserve">
+    <value>{0} 个补丁器打开失败：{1}</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="EditPrefix" xml:space="preserve">
+    <value>名称前缀</value>
+  </data>
+  <data name="EditSuffix" xml:space="preserve">
+    <value>名称后缀</value>
+  </data>
+  <data name="EditWeight" xml:space="preserve">
+    <value>重量</value>
+  </data>
+  <data name="EditValue" xml:space="preserve">
+    <value>价值</value>
+  </data>
+  <data name="EditArmorRating" xml:space="preserve">
+    <value>护甲等级</value>
+  </data>
+  <data name="EditSlots" xml:space="preserve">
+    <value>部位</value>
+  </data>
+  <data name="EditLocation" xml:space="preserve">
+    <value>地点</value>
+  </data>
+  <data name="EditParentLocation" xml:space="preserve">
+    <value>上级地点</value>
+  </data>
+  <data name="EditCritDamage" xml:space="preserve">
+    <value>暴击伤害</value>
+  </data>
+  <data name="EditSpeed" xml:space="preserve">
+    <value>速度</value>
+  </data>
+  <data name="EditReach" xml:space="preserve">
+    <value>攻击范围</value>
+  </data>
+  <data name="EditStagger" xml:space="preserve">
+    <value>踉跄</value>
+  </data>
+  <data name="EditRangeMin" xml:space="preserve">
+    <value>最小射程</value>
+  </data>
+  <data name="EditRangeMax" xml:space="preserve">
+    <value>最大射程</value>
+  </data>
+  <data name="EditActionPointCost" xml:space="preserve">
+    <value>行动点消耗</value>
+  </data>
+  <data name="EditAmmo" xml:space="preserve">
+    <value>弹药</value>
+  </data>
+  <data name="EditLightingTemplate" xml:space="preserve">
+    <value>光照模板</value>
+  </data>
+  <data name="EditImageSpace" xml:space="preserve">
+    <value>图像空间</value>
+  </data>
+  <data name="EditMusic" xml:space="preserve">
+    <value>音乐</value>
+  </data>
+  <data name="EditAcousticSpace" xml:space="preserve">
+    <value>声学空间</value>
+  </data>
+  <data name="EditEncounterZone" xml:space="preserve">
+    <value>遭遇区域</value>
+  </data>
+  <data name="EditSkyRegion" xml:space="preserve">
+    <value>天空和天气区域</value>
+  </data>
+  <data name="EditWaterHeight" xml:space="preserve">
+    <value>水面高度</value>
+  </data>
+  <data name="FlagHasWater" xml:space="preserve">
+    <value>有水</value>
+  </data>
+  <data name="FlagCantTravelFromHere" xml:space="preserve">
+    <value>无法从此处快速旅行</value>
+  </data>
+  <data name="FlagNoLodWater" xml:space="preserve">
+    <value>无远景水体</value>
+  </data>
+  <data name="FlagPublicArea" xml:space="preserve">
+    <value>公共区域</value>
+  </data>
+  <data name="FlagHandChanged" xml:space="preserve">
+    <value>手动更改</value>
+  </data>
+  <data name="FlagShowSky" xml:space="preserve">
+    <value>显示天空</value>
+  </data>
+  <data name="FlagUseSkyLighting" xml:space="preserve">
+    <value>使用天空光照</value>
+  </data>
+  <data name="FlagHiddenFromInteriorCellList" xml:space="preserve">
+    <value>在室内单元格列表中隐藏</value>
+  </data>
+  <data name="FlagSunlightShadows" xml:space="preserve">
+    <value>阳光阴影</value>
+  </data>
+  <data name="FlagDistantLodOnly" xml:space="preserve">
+    <value>仅远景 LOD</value>
+  </data>
+  <data name="FlagPlayerFollowersCannotTravelHere" xml:space="preserve">
+    <value>追随者无法前往此处</value>
+  </data>
+  <data name="EditFlags" xml:space="preserve">
+    <value>标志</value>
+  </data>
+  <data name="EditAttachPoint" xml:space="preserve">
+    <value>附加点</value>
+  </data>
+  <data name="EditInstanceNamingRule" xml:space="preserve">
+    <value>实例命名规则</value>
+  </data>
+  <data name="EditWorkbenchKeyword" xml:space="preserve">
+    <value>制作于</value>
+  </data>
+  <data name="EditAttachSlots" xml:space="preserve">
+    <value>附加插槽</value>
+  </data>
+  <data name="EditBaseObject" xml:space="preserve">
+    <value>基础对象</value>
+  </data>
+  <data name="FlagInitiallyDisabled" xml:space="preserve">
+    <value>初始禁用</value>
+  </data>
+  <data name="EditCritChanceMult" xml:space="preserve">
+    <value>暴击几率倍数</value>
+  </data>
+  <data name="EditCritDamageMult" xml:space="preserve">
+    <value>暴击伤害倍数</value>
+  </data>
+  <data name="EditBashDamage" xml:space="preserve">
+    <value>猛击伤害</value>
+  </data>
+  <data name="EditLinkNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="EditDamage" xml:space="preserve">
+    <value>伤害</value>
+  </data>
+  <data name="EditClear" xml:space="preserve">
+    <value>移除手动修改</value>
+  </data>
+  <data name="EditSkipped" xml:space="preserve">
+    <value>已略过所选记录中的 {0} 条：没有已安装的格式能在它们上写入该更改。</value>
+  </data>
+  <data name="EditInvalidNumber" xml:space="preserve">
+    <value>{0}：不是数字</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>视图(_V)</value>
+  </data>
+  <data name="UnsavedTitle" xml:space="preserve">
+    <value>未保存的更改</value>
+  </data>
+  <data name="UnsavedMessage" xml:space="preserve">
+    <value>{0} 有未保存的更改。</value>
+  </data>
+  <data name="UnsavedSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="UnsavedDiscard" xml:space="preserve">
+    <value>不保存</value>
+  </data>
+  <data name="ProblemsTitle" xml:space="preserve">
+    <value>问题</value>
+  </data>
+  <data name="UntitledProject" xml:space="preserve">
+    <value>未命名</value>
+  </data>
+  <data name="SuggestionAccept" xml:space="preserve">
+    <value>接受</value>
+  </data>
+  <data name="SuggestionDismiss" xml:space="preserve">
+    <value>忽略</value>
+  </data>
+  <data name="SuggestionAcceptAll" xml:space="preserve">
+    <value>全部接受</value>
+  </data>
+  <data name="SuggestionFollowsOn" xml:space="preserve">
+    <value>承接上方的建议</value>
+  </data>
+  <data name="SuggestionClash" xml:space="preserve">
+    <value>与 {0} 冲突；请接受你想要的那一个</value>
+  </data>
+  <data name="SuggestionFemale" xml:space="preserve">
+    <value>女性模型</value>
+  </data>
+  <data name="SuggestionMale" xml:space="preserve">
+    <value>男性模型</value>
+  </data>
+  <data name="SuggestionRecords" xml:space="preserve">
+    <value>于 {0}</value>
+  </data>
+  <data name="MenuImport" xml:space="preserve">
+    <value>导入(_I)</value>
+  </data>
+  <data name="ImportPlugin" xml:space="preserve">
+    <value>Plugin…</value>
+  </data>
+  <data name="ImportRules" xml:space="preserve">
+    <value>{0} 规则…</value>
+  </data>
+  <data name="NewProjectStart" xml:space="preserve">
+    <value>项目的起点</value>
+  </data>
+  <data name="NewProjectFromScratch" xml:space="preserve">
+    <value>从零开始</value>
+  </data>
+  <data name="NewProjectImport" xml:space="preserve">
+    <value>从游戏导入：把所有能读取的已安装补丁器配置纳入项目，供你更改并按需导出</value>
+  </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>编辑器读取的内容</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>Plugin 和已安装的补丁器配置（KID、SPID、SkyPatcher、RobCo 等）</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>仅 plugin：不读取已安装的补丁器配置，但它们在游戏中仍会生效</value>
+  </data>
+  <data name="NewProjectTookIn" xml:space="preserve">
+    <value>已从 {1} 个文件纳入 {0} 条规则。在你关闭它们再导出，或禁用这些模组之前，它们在游戏中仍会生效：{2}。有 {3} 个文件无法纳入，仍会在游戏中生效。</value>
+  </data>
+  <data name="RuleEditorNew" xml:space="preserve">
+    <value>针对 {0} 条记录的新规则</value>
+  </data>
+  <data name="RuleEditorEdit" xml:space="preserve">
+    <value>编辑针对 {0} 条记录的规则</value>
+  </data>
+  <data name="RuleEditorMatches" xml:space="preserve">
+    <value>按加载顺序当前的结果，匹配 {0} 条记录。</value>
+  </data>
+  <data name="RuleEditorHint" xml:space="preserve">
+    <value>从每个列表中选取；× 可把项目移回。要添加但没有 plugin 定义的 keyword 放在“新 keyword”下，导出时会创建它。</value>
+  </data>
+  <data name="RuleEditorAll" xml:space="preserve">
+    <value>拥有以下全部 keyword</value>
+  </data>
+  <data name="RuleEditorAny" xml:space="preserve">
+    <value>拥有以下任一 keyword</value>
+  </data>
+  <data name="RuleEditorNone" xml:space="preserve">
+    <value>不含以下任何 keyword</value>
+  </data>
+  <data name="RuleEditorName" xml:space="preserve">
+    <value>名称包含</value>
+  </data>
+  <data name="RuleEditorAdd" xml:space="preserve">
+    <value>添加 keyword</value>
+  </data>
+  <data name="RuleEditorRemove" xml:space="preserve">
+    <value>移除 keyword</value>
+  </data>
+  <data name="RuleEditorTraits" xml:space="preserve">
+    <value>应用特性</value>
+  </data>
+  <data name="RuleEditorSlots" xml:space="preserve">
+    <value>占用以下部位之一</value>
+  </data>
+  <data name="RuleEditorPlugins" xml:space="preserve">
+    <value>由以下 plugin 之一定义</value>
+  </data>
+  <data name="RuleEditorAtLeast" xml:space="preserve">
+    <value>至少</value>
+  </data>
+  <data name="RuleEditorAtMost" xml:space="preserve">
+    <value>至多</value>
+  </data>
+  <data name="RuleEditorNewKeyword" xml:space="preserve">
+    <value>新 keyword</value>
+  </data>
+  <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="RuleEditorTakeOut" xml:space="preserve">
+    <value>将 {0} 从规则中移除</value>
+  </data>
+  <data name="RuleEditorSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="RulesNew" xml:space="preserve">
+    <value>新规则…</value>
+  </data>
+  <data name="RulesEdit" xml:space="preserve">
+    <value>编辑…</value>
+  </data>
+  <data name="RulesDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="PatcherImportTitle" xml:space="preserve">
+    <value>从 {0} 导入</value>
+  </data>
+  <data name="PatcherImportHint" xml:space="preserve">
+    <value>导入的内容会成为项目自己的修改项，作为一次撤销步骤。在你将其关闭之前，模组在游戏中仍会应用它自己的副本。</value>
+  </data>
+  <data name="PatcherImportDone" xml:space="preserve">
+    <value>已导入 {0} 项修改。</value>
+  </data>
+  <data name="RuleImportTitle" xml:space="preserve">
+    <value>导入 {0} 规则</value>
+  </data>
+  <data name="RuleImportHint" xml:space="preserve">
+    <value>勾选整个文件，把其中的规则纳入项目。编辑器随后会在没有它们的情况下运行该框架，导出时会把这些规则写到你选择的位置。在你关闭它们再导出，或禁用它们之前，这些文件在游戏中仍会生效。</value>
+  </data>
+  <data name="RuleImportDone" xml:space="preserve">
+    <value>已从 {1} 个文件纳入 {0} 条规则。在你关闭它们再导出，或禁用它们之前，这些文件在游戏中仍会生效。</value>
+  </data>
+  <data name="RuleImportFile" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="RuleImportMod" xml:space="preserve">
+    <value>模组</value>
+  </data>
+  <data name="RuleImportLines" xml:space="preserve">
+    <value>行数</value>
+  </data>
+  <data name="RuleImportEdits" xml:space="preserve">
+    <value>修改项</value>
+  </data>
+  <data name="RuleImportNote" xml:space="preserve">
+    <value>无法导入</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>导入 plugin</value>
+  </data>
+  <data name="ImportSearch" xml:space="preserve">
+    <value>搜索 plugin</value>
+  </data>
+  <data name="ImportRun" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>已导入 {0} 项修改。</value>
+  </data>
+  <data name="ImportCarried" xml:space="preserve">
+    <value>按原样保留，不可编辑：</value>
+  </data>
+  <data name="ImportHint" xml:space="preserve">
+    <value>plugin 覆盖的每条记录，都会成为针对加载顺序中其前一版本的修改项。</value>
+  </data>
+  <data name="PanelRecords" xml:space="preserve">
+    <value>记录</value>
+  </data>
+  <data name="PanelInspector" xml:space="preserve">
+    <value>检查器</value>
+  </data>
+  <data name="LayoutsTitle" xml:space="preserve">
+    <value>面板布局</value>
+  </data>
+  <data name="MenuLayouts" xml:space="preserve">
+    <value>面板布局…</value>
+  </data>
+  <data name="LayoutsSave" xml:space="preserve">
+    <value>保存当前布局</value>
+  </data>
+  <data name="LayoutsNewName" xml:space="preserve">
+    <value>当前布局的名称</value>
+  </data>
+  <data name="LayoutsDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="LayoutsMakeDefault" xml:space="preserve">
+    <value>设为默认</value>
+  </data>
+  <data name="LayoutsApply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="LayoutsDefault" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="LayoutStandard" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="LayoutStacked" xml:space="preserve">
+    <value>记录在编辑器上方</value>
+  </data>
+  <data name="LayoutRecords" xml:space="preserve">
+    <value>记录优先</value>
+  </data>
+  <data name="Mesh3DChoice" xml:space="preserve">
+    <value>要绘制的网格</value>
+  </data>
+  <data name="Mesh3DShowBody" xml:space="preserve">
+    <value>显示身体</value>
+  </data>
+  <data name="Mesh3DShowRays" xml:space="preserve">
+    <value>显示覆盖射线：绿色表示碰到布料，黄色表示透过布料，红色表示未遮挡</value>
+  </data>
+  <data name="PanelModel" xml:space="preserve">
+    <value>模型</value>
+  </data>
+  <data name="ModelNone" xml:space="preserve">
+    <value>没有网格绘制此记录。</value>
+  </data>
+  <data name="ModelTextureMissing" xml:space="preserve">
+    <value>不在 Data 文件夹中。</value>
+  </data>
+  <data name="PanelTexture" xml:space="preserve">
+    <value>纹理</value>
+  </data>
+  <data name="TextureChoice" xml:space="preserve">
+    <value>要查看的纹理</value>
+  </data>
+  <data name="TextureNone" xml:space="preserve">
+    <value>此记录的网格没有指定纹理。</value>
+  </data>
+  <data name="TextureSize" xml:space="preserve">
+    <value>{0} x {1} 像素；滚轮缩放，拖动平移。</value>
+  </data>
+  <data name="IconNoFrame" xml:space="preserve">
+    <value>{0} 没有标记为 {1} 的帧。</value>
+  </data>
+  <data name="PanelPreviews" xml:space="preserve">
+    <value>预览</value>
+  </data>
+  <data name="PreviewsNone" xml:space="preserve">
+    <value>没有已安装的补丁器显示模组如何呈现此记录。</value>
+  </data>
+  <data name="MenuResetLayout" xml:space="preserve">
+    <value>重置面板布局</value>
+  </data>
+  <data name="MenuPanels" xml:space="preserve">
+    <value>面板</value>
+  </data>
+  <data name="ExportSwitchOff" xml:space="preserve">
+    <value>关闭项目已纳入的规则文件</value>
+  </data>
+  <data name="ExportSwitchOffHint" xml:space="preserve">
+    <value>为这 {0} 个文件各写入一份空副本，这样一旦此模组覆盖它们来源的模组，它们在游戏中就不再起作用：{1}。</value>
+  </data>
+  <data name="ExportZip" xml:space="preserve">
+    <value>单个 .zip 压缩包</value>
+  </data>
+  <data name="ExportPreview" xml:space="preserve">
+    <value>预览输出</value>
+  </data>
+  <data name="ExportPreviewBinary" xml:space="preserve">
+    <value>{0} 是 {1:N0} 字节的二进制文件；请在 xEdit 中打开以阅读。</value>
+  </data>
+  <data name="ExportPreviewFiles" xml:space="preserve">
+    <value>导出将写入的文件</value>
+  </data>
+  <data name="ExportModFolder" xml:space="preserve">
+    <value>到模组文件夹</value>
+  </data>
+  <data name="ExportModsRoot" xml:space="preserve">
+    <value>这是模组管理器本身的模组文件夹；请导出到其中的某个模组文件夹。</value>
+  </data>
+  <data name="ExportModFolderZip" xml:space="preserve">
+    <value>模组管理器不会从其文件夹内的压缩包中读取模组文件。请将松散文件导出到模组文件夹。</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>设置(_S)…</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="SettingsApply" xml:space="preserve">
+    <value>应用(_A)</value>
+  </data>
+  <data name="SettingsDefaults" xml:space="preserve">
+    <value>默认值(_D)</value>
+  </data>
+  <data name="SettingsUnapplied" xml:space="preserve">
+    <value>设置有尚未应用的更改。</value>
+  </data>
+  <data name="SettingsGeneral" xml:space="preserve">
+    <value>常规</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>项目</value>
+  </data>
+  <data name="SettingsReopenLastProject" xml:space="preserve">
+    <value>启动时重新打开上次的项目</value>
+  </data>
+  <data name="SettingsPreviewSex" xml:space="preserve">
+    <value>默认 3D 预览</value>
+  </data>
+  <data name="SettingsCaches" xml:space="preserve">
+    <value>缓存数据</value>
+  </data>
+  <data name="SettingsCachesSummary" xml:space="preserve">
+    <value>{1} 中 {0:0.0} MB</value>
+  </data>
+  <data name="SettingsClearCaches" xml:space="preserve">
+    <value>清除缓存</value>
+  </data>
+  <data name="SettingsClearCachesTip" xml:space="preserve">
+    <value>删除 PatchStudio 根据你的模组列表建立的内容，例如覆盖信息和已放置的引用。下次需要时会重新建立。</value>
+  </data>
+  <data name="SettingsCachesLeft" xml:space="preserve">
+    <value>有 {0} 个文件正在使用，已保留</value>
+  </data>
+  <data name="SexMale" xml:space="preserve">
+    <value>男性</value>
+  </data>
+  <data name="SexFemale" xml:space="preserve">
+    <value>女性</value>
+  </data>
+  <data name="PatchersTitle" xml:space="preserve">
+    <value>补丁器</value>
+  </data>
+  <data name="PatchersHint" xml:space="preserve">
+    <value>更改将应用于此后打开的项目。</value>
+  </data>
+  <data name="PatchersFailedHeader" xml:space="preserve">
+    <value>无法加载：</value>
+  </data>
+  <data name="PatcherSuggestions" xml:space="preserve">
+    <value>建议</value>
+  </data>
+  <data name="PatcherSuggestionsName" xml:space="preserve">
+    <value>{0} 建议</value>
+  </data>
+  <data name="PatchersCoverage" xml:space="preserve">
+    <value>覆盖检查</value>
+  </data>
+  <data name="PatcherInactive" xml:space="preserve">
+    <value>对此模组列表未启用：{0}</value>
+  </data>
+  <data name="PatchersOffersMissing" xml:space="preserve">
+    <value>未安装模组的特性</value>
+  </data>
+  <data name="PatchersOffersMissingHint" xml:space="preserve">
+    <value>补丁器在没有某个模组的情况下也知道其 keyword 时，仍会提供它们，这样补丁也能适用于该模组。在模组安装之前，它们在游戏中不起作用。</value>
+  </data>
+  <data name="PatchersCoverageHint" xml:space="preserve">
+    <value>根据网格测量护甲的覆盖范围。在大型模组列表上需要 5-10 GB 内存和一些显存。</value>
+  </data>
+  <data name="RecordsStackSameMeshes" xml:space="preserve">
+    <value>按网格堆叠</value>
+  </data>
+  <data name="RecordsStackSameMeshesTip" xml:space="preserve">
+    <value>将由相同网格构建的记录显示为一行，以 plugin 加载最早的一条为首；选中它会选中全部</value>
+  </data>
+  <data name="RecordsMatchTextures" xml:space="preserve">
+    <value>匹配纹理</value>
+  </data>
+  <data name="RecordsMatchTexturesTip" xml:space="preserve">
+    <value>仅当纹理覆盖也相同时，才将记录视为由相同网格构建</value>
+  </data>
+  <data name="RecordsNameBefore" xml:space="preserve">
+    <value>在 plugin 中：{0}</value>
+  </data>
+  <data name="RecordsAnyRace" xml:space="preserve">
+    <value>任意种族</value>
+  </data>
+  <data name="RecordsRacesFailed" xml:space="preserve">
+    <value>无法读取种族：{0}</value>
+  </data>
+  <data name="RecordsRace" xml:space="preserve">
+    <value>种族</value>
+  </data>
+  <data name="RecordsLackingRace" xml:space="preserve">
+    <value>缺少</value>
+  </data>
+  <data name="RecordsLackingRaceTip" xml:space="preserve">
+    <value>改为显示不是为该种族构建的记录</value>
+  </data>
+  <data name="RecordsAllOutfits" xml:space="preserve">
+    <value>任意服装</value>
+  </data>
+  <data name="RecordsOutfitsFailed" xml:space="preserve">
+    <value>无法读取服装：{0}</value>
+  </data>
+  <data name="RecordsOutfit" xml:space="preserve">
+    <value>服装</value>
+  </data>
+  <data name="RecordsFramework" xml:space="preserve">
+    <value>更改者</value>
+  </data>
+  <data name="RecordsAnyFramework" xml:space="preserve">
+    <value>任意或无更改者</value>
+  </data>
+  <data name="RecordsFindingChanges" xml:space="preserve">
+    <value>正在查找 {0} 的更改…</value>
+  </data>
+  <data name="RecordsAllPlugins" xml:space="preserve">
+    <value>任意基础 plugin</value>
+  </data>
+  <data name="RecordsChangedOnly" xml:space="preserve">
+    <value>仅已更改</value>
+  </data>
+  <data name="RecordsPlugin" xml:space="preserve">
+    <value>基础 plugin</value>
+  </data>
+  <data name="RecordsSameMeshes" xml:space="preserve">
+    <value>相同网格</value>
+  </data>
+  <data name="RecordsSameMeshesTip" xml:space="preserve">
+    <value>仅显示与所选内容由相同网格构建的记录；按 Ctrl+A 全选它们</value>
+  </data>
+  <data name="ColumnFlag" xml:space="preserve">
+    <value>标志</value>
+  </data>
+  <data name="RecordsFlag" xml:space="preserve">
+    <value>标志(_L)</value>
+  </data>
+  <data name="RecordsFlags" xml:space="preserve">
+    <value>标志</value>
+  </data>
+  <data name="RecordsAnyFlag" xml:space="preserve">
+    <value>任意标志</value>
+  </data>
+  <data name="RecordsSlots" xml:space="preserve">
+    <value>部位</value>
+  </data>
+  <data name="RecordsAnySlot" xml:space="preserve">
+    <value>任意部位</value>
+  </data>
+  <data name="FlagNone" xml:space="preserve">
+    <value>无标志</value>
+  </data>
+  <data name="FlagUnflagged" xml:space="preserve">
+    <value>未标记</value>
+  </data>
+  <data name="FlagSuspect" xml:space="preserve">
+    <value>可疑</value>
+  </data>
+  <data name="FlagImportant" xml:space="preserve">
+    <value>重要</value>
+  </data>
+  <data name="FlagDone" xml:space="preserve">
+    <value>已完成</value>
+  </data>
+  <data name="FlagFlagged" xml:space="preserve">
+    <value>已标记</value>
+  </data>
+  <data name="ModlistStar" xml:space="preserve">
+    <value>加星标可置顶</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="RecordsCopyName" xml:space="preserve">
+    <value>复制名称(_N)</value>
+  </data>
+  <data name="RecordsCopyEditorId" xml:space="preserve">
+    <value>复制 Editor ID(_E)</value>
+  </data>
+  <data name="RecordsCopyFormKey" xml:space="preserve">
+    <value>复制 FormKey(_F)</value>
+  </data>
+  <data name="RecordsInvertSelection" xml:space="preserve">
+    <value>反选(_I)</value>
+  </data>
+  <data name="IconNoClass" xml:space="preserve">
+    <value>{0} 没有导出类 {1}。</value>
+  </data>
+  <data name="TraitsNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="TraitsMixed" xml:space="preserve">
+    <value>混合</value>
+  </data>
+  <data name="TraitsOther" xml:space="preserve">
+    <value>其他：{0}</value>
+  </data>
+  <data name="TraitsUsedOn" xml:space="preserve">
+    <value>在此加载顺序中用于 {0}</value>
+  </data>
+  <data name="TraitsUsedOnNone" xml:space="preserve">
+    <value>此加载顺序中没有任何内容使用它</value>
+  </data>
+  <data name="TraitsSlots" xml:space="preserve">
+    <value>部位</value>
+  </data>
+  <data name="TraitsReplaces" xml:space="preserve">
+    <value>替换 plugin 的 {0}</value>
+  </data>
+  <data name="TraitsAdd" xml:space="preserve">
+    <value>添加…</value>
+  </data>
+  <data name="TraitsSwap" xml:space="preserve">
+    <value>交换</value>
+  </data>
+  <data name="TraitsSwapTip" xml:space="preserve">
+    <value>交换由哪个列表填充第一个部位</value>
+  </data>
+  <data name="MenuNewLocation" xml:space="preserve">
+    <value>新建地点(_L)…</value>
+  </data>
+  <data name="RecordsApplySuggestions" xml:space="preserve">
+    <value>应用所有建议</value>
+  </data>
+  <data name="ApplyingSuggestions" xml:space="preserve">
+    <value>正在生成建议：{0} / {1} 条记录</value>
+  </data>
+  <data name="SuggestionsLeftClashing" xml:space="preserve">
+    <value>{0}：{1} 与 {2} 冲突，因此均未应用</value>
+  </data>
+  <data name="SuggestionClashesTitle" xml:space="preserve">
+    <value>被略过的建议</value>
+  </data>
+  <data name="SuggestionClashesFlag" xml:space="preserve">
+    <value>将这些记录标记为可疑</value>
+  </data>
+  <data name="EditSkippedOn" xml:space="preserve">
+    <value>未在 {0} 上更改：没有已安装的框架能在那里写入此更改</value>
+  </data>
+  <data name="EditSkippedMore" xml:space="preserve">
+    <value>{0} 及另外 {1} 项</value>
+  </data>
+  <data name="TraitsMissing" xml:space="preserve">
+    <value>需要 {0}，但它未安装：在安装之前它在游戏中不起作用</value>
+  </data>
+  <data name="ExportMissingMasters" xml:space="preserve">
+    <value>该 plugin 需要将 {0} 作为 master，但它未安装，因此没有它就无法加载。配置文件则会略过这类 keyword。</value>
+  </data>
+  <data name="BusyCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="RecordsNewLocation" xml:space="preserve">
+    <value>为这些单元格新建地点…</value>
+  </data>
+  <data name="NewLocationTitle" xml:space="preserve">
+    <value>新建地点</value>
+  </data>
+  <data name="NewLocationEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="NewLocationName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="NewLocationCreate" xml:space="preserve">
+    <value>创建</value>
+  </data>
+  <data name="NewLocationEditorIdMissing" xml:space="preserve">
+    <value>请为地点指定 Editor ID</value>
+  </data>
+  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+    <value>Editor ID 只能包含字母、数字和下划线</value>
+  </data>
+  <data name="NewLocationEditorIdTaken" xml:space="preserve">
+    <value>另一个地点已使用此 Editor ID</value>
+  </data>
+  <data name="NewLocationCells" xml:space="preserve">
+    <value>所选的 {0} 个单元格将归入其中。</value>
+  </data>
+  <data name="PanelReferences" xml:space="preserve">
+    <value>引用</value>
+  </data>
+  <data name="ReferencesSwap" xml:space="preserve">
+    <value>交换</value>
+  </data>
+  <data name="ReferencesSwapTitle" xml:space="preserve">
+    <value>交换基础对象</value>
+  </data>
+  <data name="ReferencesSwapMenu" xml:space="preserve">
+    <value>交换基础对象…</value>
+  </data>
+  <data name="ReferencesDisable" xml:space="preserve">
+    <value>禁用</value>
+  </data>
+  <data name="ReferencesEnable" xml:space="preserve">
+    <value>启用</value>
+  </data>
+  <data name="ReferencesOpenTraits" xml:space="preserve">
+    <value>在编辑器标签页中打开</value>
+  </data>
+  <data name="ReferencesReading" xml:space="preserve">
+    <value>正在读取已放置的引用…</value>
+  </data>
+  <data name="ReferencesNone" xml:space="preserve">
+    <value>没有已放置的引用</value>
+  </data>
+  <data name="ReferencesColumnReference" xml:space="preserve">
+    <value>引用</value>
+  </data>
+  <data name="ReferencesColumnBase" xml:space="preserve">
+    <value>基础对象</value>
+  </data>
+  <data name="ReferencesColumnRuntimeBase" xml:space="preserve">
+    <value>游戏中的基础</value>
+  </data>
+  <data name="ReferencesColumnCell" xml:space="preserve">
+    <value>单元格</value>
+  </data>
+  <data name="ReferencesColumnPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ReferencesColumnDisabled" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="EditProperties" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="EditPropertyName" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="EditPropertyType" xml:space="preserve">
+    <value>值的种类</value>
+  </data>
+  <data name="EditPropertyFunction" xml:space="preserve">
+    <value>函数</value>
+  </data>
+  <data name="EditPropertyValue" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="EditPropertyValue2" xml:space="preserve">
+    <value>然后加</value>
+  </data>
+  <data name="EditPropertyFormKind" xml:space="preserve">
+    <value>表单类型</value>
+  </data>
+  <data name="EditPropertyForm" xml:space="preserve">
+    <value>表单</value>
+  </data>
+  <data name="EditPropertyOn" xml:space="preserve">
+    <value>于</value>
+  </data>
+  <data name="EditPropertyAddButton" xml:space="preserve">
+    <value>添加属性</value>
+  </data>
+  <data name="EditPropertyReplaceButton" xml:space="preserve">
+    <value>替换</value>
+  </data>
+  <data name="EditPropertyCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="EditPropertyEditing" xml:space="preserve">
+    <value>正在替换 {0}</value>
+  </data>
+  <data name="EditPropertyTrue" xml:space="preserve">
+    <value>真</value>
+  </data>
+  <data name="EditPropertyFalse" xml:space="preserve">
+    <value>假</value>
+  </data>
+  <data name="EditPropertyMultAndAdd" xml:space="preserve">
+    <value>乘并加</value>
+  </data>
+  <data name="EditPropertySet" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="EditPropertyAdd" xml:space="preserve">
+    <value>加</value>
+  </data>
+  <data name="EditPropertyRemove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="EditPropertyAnd" xml:space="preserve">
+    <value>且</value>
+  </data>
+  <data name="EditPropertyOr" xml:space="preserve">
+    <value>或</value>
+  </data>
+  <data name="EditPropertyTypeNumber" xml:space="preserve">
+    <value>数字</value>
+  </data>
+  <data name="EditPropertyTypeWholeNumber" xml:space="preserve">
+    <value>整数</value>
+  </data>
+  <data name="EditPropertyTypeBool" xml:space="preserve">
+    <value>真或假</value>
+  </data>
+  <data name="EditPropertyTypeEnum" xml:space="preserve">
+    <value>按编号选择</value>
+  </data>
+  <data name="EditPropertyTypeForm" xml:space="preserve">
+    <value>表单</value>
+  </data>
+  <data name="EditPropertyTypeFormNumber" xml:space="preserve">
+    <value>表单加数字</value>
+  </data>
+  <data name="ExportKindAddObjectModProperty" xml:space="preserve">
+    <value>已添加的对象模组属性</value>
+  </data>
+  <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
+    <value>已移除的对象模组属性</value>
+  </data>
+  <data name="EditPropertyEdit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="EditGlobalValue" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="EditCreatedObject" xml:space="preserve">
+    <value>创建</value>
+  </data>
+  <data name="EditNpcAmmoList" xml:space="preserve">
+    <value>NPC 弹药列表</value>
+  </data>
+  <data name="EditLevel" xml:space="preserve">
+    <value>等级</value>
+  </data>
+  <data name="EditPositionX" xml:space="preserve">
+    <value>位置 X</value>
+  </data>
+  <data name="EditPositionY" xml:space="preserve">
+    <value>位置 Y</value>
+  </data>
+  <data name="EditPositionZ" xml:space="preserve">
+    <value>位置 Z</value>
+  </data>
+  <data name="EditRotationX" xml:space="preserve">
+    <value>旋转 X</value>
+  </data>
+  <data name="EditRotationY" xml:space="preserve">
+    <value>旋转 Y</value>
+  </data>
+  <data name="EditRotationZ" xml:space="preserve">
+    <value>旋转 Z</value>
+  </data>
+  <data name="EditScale" xml:space="preserve">
+    <value>缩放</value>
+  </data>
+  <data name="EditRace" xml:space="preserve">
+    <value>种族</value>
+  </data>
+  <data name="EditClass" xml:space="preserve">
+    <value>职业</value>
+  </data>
+  <data name="EditCombatStyle" xml:space="preserve">
+    <value>战斗风格</value>
+  </data>
+  <data name="EditDefaultOutfit" xml:space="preserve">
+    <value>服装</value>
+  </data>
+  <data name="EditSleepOutfit" xml:space="preserve">
+    <value>睡眠服装</value>
+  </data>
+  <data name="EditVoiceType" xml:space="preserve">
+    <value>语音类型</value>
+  </data>
+  <data name="EditSkin" xml:space="preserve">
+    <value>皮肤</value>
+  </data>
+  <data name="EditTemplate" xml:space="preserve">
+    <value>模板</value>
+  </data>
+  <data name="EditParentWorldspace" xml:space="preserve">
+    <value>上级世界空间</value>
+  </data>
+  <data name="ListFactions" xml:space="preserve">
+    <value>派系</value>
+  </data>
+  <data name="ListSpells" xml:space="preserve">
+    <value>法术</value>
+  </data>
+  <data name="ListPerks" xml:space="preserve">
+    <value>特长</value>
+  </data>
+  <data name="ListPackages" xml:space="preserve">
+    <value>行为包</value>
+  </data>
+  <data name="ListRegions" xml:space="preserve">
+    <value>区域</value>
+  </data>
+  <data name="ChangeAddKeyword" xml:space="preserve">
+    <value>添加 keyword</value>
+  </data>
+  <data name="ChangeRemoveKeyword" xml:space="preserve">
+    <value>移除 keyword</value>
+  </data>
+  <data name="ChangeAddProperty" xml:space="preserve">
+    <value>添加属性</value>
+  </data>
+  <data name="ChangeRemoveProperty" xml:space="preserve">
+    <value>移除属性</value>
+  </data>
+  <data name="ChangeAddSlot" xml:space="preserve">
+    <value>添加身体部位</value>
+  </data>
+  <data name="ChangeRemoveSlot" xml:space="preserve">
+    <value>移除身体部位</value>
+  </data>
+  <data name="ChangeAddTo" xml:space="preserve">
+    <value>加 {0}</value>
+  </data>
+  <data name="ChangeMultiply" xml:space="preserve">
+    <value>乘以 {0}</value>
+  </data>
+  <data name="ChangeOn" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="ChangeOff" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="ChangeAddEntry" xml:space="preserve">
+    <value>添加到 {0}</value>
+  </data>
+  <data name="ChangeRemoveEntry" xml:space="preserve">
+    <value>从 {0} 移除</value>
+  </data>
+  <data name="ChangeAddAttachSlot" xml:space="preserve">
+    <value>添加附加插槽</value>
+  </data>
+  <data name="ChangeRemoveAttachSlot" xml:space="preserve">
+    <value>移除附加插槽</value>
+  </data>
+  <data name="ChangeAddToFormList" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="ChangeApplyTrait" xml:space="preserve">
+    <value>应用特性</value>
+  </data>
+  <data name="ChangeRemoveTrait" xml:space="preserve">
+    <value>移除特性</value>
+  </data>
+  <data name="ChangeSuppressSuggestion" xml:space="preserve">
+    <value>不再建议</value>
+  </data>
+  <data name="RulesView" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="RulesProject" xml:space="preserve">
+    <value>项目</value>
+  </data>
+  <data name="RulesApplies" xml:space="preserve">
+    <value>生效</value>
+  </data>
+  <data name="RulesOverridden" xml:space="preserve">
+    <value>被 {0} 覆盖</value>
+  </data>
+  <data name="RulesPartlyOverridden" xml:space="preserve">
+    <value>部分被 {0} 覆盖</value>
+  </data>
+  <data name="RulesUndecided" xml:space="preserve">
+    <value>无法在编辑器中判断</value>
+  </data>
+  <data name="RulesNoChange" xml:space="preserve">
+    <value>在此无任何更改</value>
+  </data>
+  <data name="RulesRecords" xml:space="preserve">
+    <value>{1} 条记录中的 {0} 条</value>
+  </data>
+  <data name="RulesNone" xml:space="preserve">
+    <value>没有规则涉及这些记录</value>
+  </data>
+  <data name="RulesNoRecords" xml:space="preserve">
+    <value>选择记录以查看涉及它们的规则</value>
+  </data>
+  <data name="RulesWorking" xml:space="preserve">
+    <value>正在读取规则…</value>
+  </data>
+  <data name="ChangeOverridden" xml:space="preserve">
+    <value>{0}（被 {1} 覆盖）</value>
+  </data>
+  <data name="RulesColumnFramework" xml:space="preserve">
+    <value>框架</value>
+  </data>
+  <data name="RulesColumnFile" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="RulesColumnMod" xml:space="preserve">
+    <value>模组</value>
+  </data>
+  <data name="RulesColumnLine" xml:space="preserve">
+    <value>行</value>
+  </data>
+  <data name="RulesColumnChange" xml:space="preserve">
+    <value>更改</value>
+  </data>
+  <data name="RulesColumnRecords" xml:space="preserve">
+    <value>记录</value>
+  </data>
+  <data name="RulesColumnResult" xml:space="preserve">
+    <value>结果</value>
+  </data>
+  <data name="RulesShowAll" xml:space="preserve">
+    <value>显示所有已安装的规则</value>
+  </data>
+  <data name="RulesFilter" xml:space="preserve">
+    <value>按框架、模组、更改、行或文件筛选</value>
+  </data>
+  <data name="RulesNoneInstalled" xml:space="preserve">
+    <value>没有已安装的规则</value>
+  </data>
+  <data name="EditClearTip" xml:space="preserve">
+    <value>移除所选记录上所有手动做的修改，保留特性和补丁器赋予它们的内容</value>
+  </data>
+  <data name="SuggestionAcceptAllTip" xml:space="preserve">
+    <value>接受所选记录的所有建议及其后续建议，但相互冲突的除外</value>
+  </data>
+  <data name="EditPropertyAddTip" xml:space="preserve">
+    <value>将此属性添加到所选的对象模组</value>
+  </data>
+  <data name="EditPropertyReplaceTip" xml:space="preserve">
+    <value>用此属性替换所选对象模组上正在编辑的属性</value>
+  </data>
+  <data name="EditPropertyCancelTip" xml:space="preserve">
+    <value>停止编辑该属性，保持原样</value>
+  </data>
+  <data name="TraitsViewTip" xml:space="preserve">
+    <value>显示所选记录的特性</value>
+  </data>
+  <data name="RulesViewTip" xml:space="preserve">
+    <value>显示涉及所选记录的规则</value>
+  </data>
+  <data name="PreviewsNoneForKind" xml:space="preserve">
+    <value>没有已安装的补丁器预览此类记录。</value>
+  </data>
+  <data name="ChangeEntryRank" xml:space="preserve">
+    <value>{0}，等级 {1}</value>
+  </data>
+  <data name="ChangeNotSimulated" xml:space="preserve">
+    <value>{0}（未模拟）</value>
+  </data>
+  <data name="ChangeGive" xml:space="preserve">
+    <value>给予</value>
+  </data>
+  <data name="ChangeItemCountLevel" xml:space="preserve">
+    <value>{0} × {1}，自 {2} 级起</value>
+  </data>
+  <data name="ChangeFormListPair" xml:space="preserve">
+    <value>{0}，并在 {2} 中添加 {1}</value>
+  </data>
+  <data name="EditsView" xml:space="preserve">
+    <value>修改项</value>
+  </data>
+  <data name="EditsWorking" xml:space="preserve">
+    <value>正在读取修改项…</value>
+  </data>
+  <data name="EditsNoRecords" xml:space="preserve">
+    <value>选择记录以查看其修改项</value>
+  </data>
+  <data name="EditsNone" xml:space="preserve">
+    <value>这些记录上没有修改项</value>
+  </data>
+  <data name="EditsColumnRecord" xml:space="preserve">
+    <value>记录</value>
+  </data>
+  <data name="EditsColumnChange" xml:space="preserve">
+    <value>更改</value>
+  </data>
+  <data name="EditsColumnValue" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="EditsColumnFrom" xml:space="preserve">
+    <value>来自</value>
+  </data>
+  <data name="EditsColumnMod" xml:space="preserve">
+    <value>模组</value>
+  </data>
+  <data name="EditsColumnFile" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="EditsRemove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="EditsViewTip" xml:space="preserve">
+    <value>显示所选记录上的修改项：你自己的、来自特性的，以及框架在游戏中做出的</value>
+  </data>
+  <data name="EditsApply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="EditsEdit" xml:space="preserve">
+    <value>编辑…</value>
+  </data>
+  <data name="RecordsColumnNoRoom" xml:space="preserve">
+    <value>列表足够宽之前隐藏</value>
+  </data>
+  <data name="ModelOpenTexture" xml:space="preserve">
+    <value>在纹理面板中以完整大小显示此纹理</value>
+  </data>
+  <data name="PanelExpand" xml:space="preserve">
+    <value>让此面板铺满整个布局</value>
+  </data>
+  <data name="PanelRestore" xml:space="preserve">
+    <value>把此面板放回布局中（Esc）</value>
+  </data>
+  <data name="RecordsSameMeshesAs" xml:space="preserve">
+    <value>与 {0} 相同的网格</value>
+  </data>
+  <data name="RecordsSameMeshesAsMany" xml:space="preserve">
+    <value>与 {0} 及另外 {1} 项相同的网格</value>
+  </data>
+  <data name="RecordsSameMeshesClear" xml:space="preserve">
+    <value>停止限定为这些网格</value>
+  </data>
+  <data name="RecordsFilters" xml:space="preserve">
+    <value>筛选</value>
+  </data>
+  <data name="RecordsFiltersActive" xml:space="preserve">
+    <value>筛选（{0}）</value>
+  </data>
+  <data name="TraitRemoveNamed" xml:space="preserve">
+    <value>移除 {0}</value>
+  </data>
+  <data name="TraitGiveNamed" xml:space="preserve">
+    <value>将 {0} 赋予每条所选记录</value>
+  </data>
+  <data name="SuggestionDismissNamed" xml:space="preserve">
+    <value>忽略 {0}</value>
+  </data>
+  <data name="SuggestionAcceptNamed" xml:space="preserve">
+    <value>接受 {0}</value>
+  </data>
+  <data name="SlotRemoveNamed" xml:space="preserve">
+    <value>移除部位 {0}</value>
+  </data>
+  <data name="SlotGiveNamed" xml:space="preserve">
+    <value>将部位 {0} 赋予每件所选护甲</value>
+  </data>
+  <data name="AttachSlotRemoveNamed" xml:space="preserve">
+    <value>移除附加插槽 {0}</value>
+  </data>
+  <data name="AttachSlotGiveNamed" xml:space="preserve">
+    <value>将附加插槽 {0} 赋予每条所选记录</value>
+  </data>
+  <data name="PropertyEditNamed" xml:space="preserve">
+    <value>编辑属性 {0}</value>
+  </data>
+  <data name="PropertyRemoveNamed" xml:space="preserve">
+    <value>移除属性 {0}</value>
+  </data>
+  <data name="PropertyGiveNamed" xml:space="preserve">
+    <value>将属性 {0} 赋予每个所选模组</value>
+  </data>
+  <data name="ProblemNotWritable" xml:space="preserve">
+    <value>{0}：此格式无法写入的记录</value>
+  </data>
+  <data name="ProblemRecordNotFound" xml:space="preserve">
+    <value>{0}：未找到记录</value>
+  </data>
+  <data name="ProblemCannotOverride" xml:space="preserve">
+    <value>{0}：{1} 记录无法由 plugin 覆盖</value>
+  </data>
+  <data name="ProblemLinkCleared" xml:space="preserve">
+    <value>{0}：项目创建的记录，有链接指向但找不到，因此已清除该链接</value>
+  </data>
+  <data name="ProblemNotOurs" xml:space="preserve">
+    <value>{0} 含有非 PatchStudio 写入的文件，因此未写入</value>
+  </data>
+  <data name="ProblemSpriggitMissing" xml:space="preserve">
+    <value>未安装 Spriggit：PATH 中既没有 spriggit 也没有 Spriggit.CLI。</value>
+  </data>
+  <data name="ProblemSpriggitFailed" xml:space="preserve">
+    <value>spriggit {0} 以 {1} 退出：{2}</value>
+  </data>
+  <data name="ProblemUnexpressible" xml:space="preserve">
+    <value>{0}：{1}：没有格式能表达此项，或不是为其类型所选的格式</value>
+  </data>
+  <data name="ProblemNeedsPlugin" xml:space="preserve">
+    <value>{0}：{1}：作用于或指向项目创建的记录，只有 plugin 导出才会写入</value>
+  </data>
+  <data name="ProblemWriterFailed" xml:space="preserve">
+    <value>{0} 失败：{1}</value>
+  </data>
+  <data name="ProblemRuleAcrossWriters" xml:space="preserve">
+    <value>针对 {0} 条记录的规则按记录逐条写入，因为其修改项会分到 {1}</value>
+  </data>
+  <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
+    <value>针对 {0} 条记录的规则以其当前匹配的记录写入 {1}，因此日后由模组添加的记录不会获得它</value>
+  </data>
+  <data name="ProblemRuleRecordByRecord" xml:space="preserve">
+    <value>针对 {0} 条记录的规则按记录逐条写入 {1}，原因是 {2}</value>
+  </data>
+  <data name="ProblemSplitNotOneType" xml:space="preserve">
+    <value>其筛选未限定为一种记录类型</value>
+  </data>
+  <data name="ProblemSplitDiffers" xml:space="preserve">
+    <value>它的作用因记录而异</value>
+  </data>
+  <data name="ProblemSplitCannotWrite" xml:space="preserve">
+    <value>{0} 无法写入其筛选或其作用</value>
+  </data>
+  <data name="ProblemSplitFindsDifferently" xml:space="preserve">
+    <value>在游戏中它会找到 {0} 条记录而不是 {1} 条，因为 {2} 对其筛选的读取方式不同，或其测试的更改不在 plugin 中，只有 plugin 会在所有框架之前加载</value>
+  </data>
+  <data name="ProblemRecipeMissing" xml:space="preserve">
+    <value>未安装配方 {0}</value>
+  </data>
+  <data name="ProblemTraitMissing" xml:space="preserve">
+    <value>未安装特性 {0}</value>
+  </data>
+  <data name="ProblemRecordGone" xml:space="preserve">
+    <value>记录 {0} 已不在模组列表中</value>
+  </data>
+  <data name="ProblemRuleWithoutTargets" xml:space="preserve">
+    <value>规则没有指明要应用的记录或记录类型，因此被略过</value>
+  </data>
+  <data name="ProblemCannotCreate" xml:space="preserve">
+    <value>记录 {0} 是 {1}，不能在单独的 plugin 中创建</value>
+  </data>
+  <data name="CarriedNewRecords" xml:space="preserve">
+    <value>新记录：{0} 条记录</value>
+  </data>
+  <data name="CarriedField" xml:space="preserve">
+    <value>{0} {1}：{2} 条记录</value>
+  </data>
+  <data name="CarriedChangedEntries" xml:space="preserve">
+    <value>{0} 已更改的条目：{1} 条记录</value>
+  </data>
+  <data name="CarriedRemovedEntries" xml:space="preserve">
+    <value>{0} 已移除的条目：{1} 条记录</value>
+  </data>
+  <data name="CarriedRemovedFormListEntries" xml:space="preserve">
+    <value>{0} 已移除的表单列表条目：{1} 条记录</value>
+  </data>
+  <data name="ProblemNoSession" xml:space="preserve">
+    <value>打开未返回会话</value>
+  </data>
+  <data name="ProblemNotInDataFolder" xml:space="preserve">
+    <value>不在 Data 文件夹中：{0}</value>
+  </data>
+  <data name="ProblemPatcherAssemblyMissing" xml:space="preserve">
+    <value>未找到补丁器程序集：{0}</value>
+  </data>
+  <data name="ProblemNoPatcherExported" xml:space="preserve">
+    <value>{0} 未导出补丁器</value>
+  </data>
+  <data name="ProblemSeveralPatchersExported" xml:space="preserve">
+    <value>{0} 导出了多个补丁器</value>
+  </data>
+  <data name="ProblemContractMismatch" xml:space="preserve">
+    <value>{0} 面向契约 {1}，而此版本提供的是 {2}</value>
+  </data>
+  <data name="ProblemNotWellFormed" xml:space="preserve">
+    <value>{0} 不是格式正确的 XML：{1}</value>
+  </data>
+  <data name="ProblemWrongRoot" xml:space="preserve">
+    <value>{0}：应为 &lt;{1}&gt;，却是 &lt;{2}&gt;</value>
+  </data>
+  <data name="ProblemNoVersion" xml:space="preserve">
+    <value>{0}：没有有效的 version 属性</value>
+  </data>
+  <data name="ProblemWrittenByNewer" xml:space="preserve">
+    <value>{0} 由较新版本的 PatchStudio 写入</value>
+  </data>
+  <data name="ProblemNoModlistInProject" xml:space="preserve">
+    <value>{0}：没有模组列表</value>
+  </data>
+  <data name="ProblemUnreadableAction" xml:space="preserve">
+    <value>{0}：有一个操作无法读取</value>
+  </data>
+  <data name="ProblemUnreadableModlist" xml:space="preserve">
+    <value>{0}：有一个模组列表无法读取</value>
+  </data>
+  <data name="ProblemNoGamePath" xml:space="preserve">
+    <value>Amethyst 配置文件 {0} 没有游戏路径</value>
+  </data>
+  <data name="ProblemIniKeyMissing" xml:space="preserve">
+    <value>{0} 没有 {1}</value>
+  </data>
+  <data name="ProblemDriveNeedsPrefix" xml:space="preserve">
+    <value>驱动器 {0}：需要 Wine 前缀才能解析</value>
+  </data>
+  <data name="ProblemUnsupportedGame" xml:space="preserve">
+    <value>不支持的游戏：{0}</value>
+  </data>
+  <data name="ProblemNotBa2" xml:space="preserve">
+    <value>不是 BA2 存档</value>
+  </data>
+  <data name="ProblemNotSwf" xml:space="preserve">
+    <value>不是 SWF 文件</value>
+  </data>
+  <data name="ProblemNotDds" xml:space="preserve">
+    <value>不是 DDS 纹理</value>
+  </data>
+  <data name="ProblemNifDoesNotParse" xml:space="preserve">
+    <value>网格无法解析</value>
+  </data>
+  <data name="ProblemBa2NoNameTable" xml:space="preserve">
+    <value>存档没有名称表</value>
+  </data>
+  <data name="ProblemSwfLzma" xml:space="preserve">
+    <value>不读取 LZMA 压缩的 SWF 文件</value>
+  </data>
+  <data name="ProblemSwfTagPastEnd" xml:space="preserve">
+    <value>有标签超出了 SWF 的末尾</value>
+  </data>
+  <data name="ProblemSwfUnterminatedString" xml:space="preserve">
+    <value>SWF 中有字符串未终止</value>
+  </data>
+  <data name="ProblemSwfEndsInsideTag" xml:space="preserve">
+    <value>SWF 在标签内部结束</value>
+  </data>
+  <data name="ProblemSwfUnknownFillStyle" xml:space="preserve">
+    <value>SWF 有未知类型 0x{0:X2} 的填充样式</value>
+  </data>
+  <data name="ProblemSwfUnknownBitmapFormat" xml:space="preserve">
+    <value>SWF 有未知格式 {0} 的无损位图</value>
+  </data>
+  <data name="ProblemSwfBitmapTooShort" xml:space="preserve">
+    <value>SWF 中有位图比其声明的大小短</value>
+  </data>
+  <data name="SlotSkyrim_30" xml:space="preserve">
+    <value>头部</value>
+  </data>
+  <data name="SlotSkyrim_31" xml:space="preserve">
+    <value>头发</value>
+  </data>
+  <data name="SlotSkyrim_32" xml:space="preserve">
+    <value>身体</value>
+  </data>
+  <data name="SlotSkyrim_33" xml:space="preserve">
+    <value>手部</value>
+  </data>
+  <data name="SlotSkyrim_34" xml:space="preserve">
+    <value>前臂</value>
+  </data>
+  <data name="SlotSkyrim_35" xml:space="preserve">
+    <value>项链</value>
+  </data>
+  <data name="SlotSkyrim_36" xml:space="preserve">
+    <value>戒指</value>
+  </data>
+  <data name="SlotSkyrim_37" xml:space="preserve">
+    <value>脚部</value>
+  </data>
+  <data name="SlotSkyrim_38" xml:space="preserve">
+    <value>小腿</value>
+  </data>
+  <data name="SlotSkyrim_39" xml:space="preserve">
+    <value>盾牌</value>
+  </data>
+  <data name="SlotSkyrim_40" xml:space="preserve">
+    <value>尾巴</value>
+  </data>
+  <data name="SlotSkyrim_41" xml:space="preserve">
+    <value>长发</value>
+  </data>
+  <data name="SlotSkyrim_42" xml:space="preserve">
+    <value>头环</value>
+  </data>
+  <data name="SlotSkyrim_43" xml:space="preserve">
+    <value>耳朵</value>
+  </data>
+  <data name="SlotSkyrim_44" xml:space="preserve">
+    <value>脸部（口塞、面具）</value>
+  </data>
+  <data name="SlotSkyrim_45" xml:space="preserve">
+    <value>颈部（项圈、围巾）</value>
+  </data>
+  <data name="SlotSkyrim_46" xml:space="preserve">
+    <value>胸部外层（斗篷、披风）</value>
+  </data>
+  <data name="SlotSkyrim_47" xml:space="preserve">
+    <value>背部（背包、翅膀）</value>
+  </data>
+  <data name="SlotSkyrim_48" xml:space="preserve">
+    <value>杂项（配饰、角、身体物理）</value>
+  </data>
+  <data name="SlotSkyrim_49" xml:space="preserve">
+    <value>骨盆外层（裙子、腰带、裤子）</value>
+  </data>
+  <data name="SlotSkyrim_50" xml:space="preserve">
+    <value>断头的头部</value>
+  </data>
+  <data name="SlotSkyrim_51" xml:space="preserve">
+    <value>断头</value>
+  </data>
+  <data name="SlotSkyrim_52" xml:space="preserve">
+    <value>骨盆内层（内裤、生殖器）</value>
+  </data>
+  <data name="SlotSkyrim_53" xml:space="preserve">
+    <value>右腿</value>
+  </data>
+  <data name="SlotSkyrim_54" xml:space="preserve">
+    <value>左腿（长袜）</value>
+  </data>
+  <data name="SlotSkyrim_55" xml:space="preserve">
+    <value>脸部饰品（眼罩、眼镜）</value>
+  </data>
+  <data name="SlotSkyrim_56" xml:space="preserve">
+    <value>胸部内层（胸罩）</value>
+  </data>
+  <data name="SlotSkyrim_57" xml:space="preserve">
+    <value>肩部（肩甲）</value>
+  </data>
+  <data name="SlotSkyrim_58" xml:space="preserve">
+    <value>左臂（束带）</value>
+  </data>
+  <data name="SlotSkyrim_59" xml:space="preserve">
+    <value>右臂（袖口）</value>
+  </data>
+  <data name="SlotSkyrim_60" xml:space="preserve">
+    <value>杂项（穿孔饰品、身体物理）</value>
+  </data>
+  <data name="SlotSkyrim_61" xml:space="preserve">
+    <value>特效（指甲）</value>
+  </data>
+  <data name="SlotFallout4_30" xml:space="preserve">
+    <value>头发，顶部</value>
+  </data>
+  <data name="SlotFallout4_31" xml:space="preserve">
+    <value>头发，长</value>
+  </data>
+  <data name="SlotFallout4_32" xml:space="preserve">
+    <value>头部</value>
+  </data>
+  <data name="SlotFallout4_33" xml:space="preserve">
+    <value>身体</value>
+  </data>
+  <data name="SlotFallout4_34" xml:space="preserve">
+    <value>左手</value>
+  </data>
+  <data name="SlotFallout4_35" xml:space="preserve">
+    <value>右手</value>
+  </data>
+  <data name="SlotFallout4_36" xml:space="preserve">
+    <value>躯干，护甲内层</value>
+  </data>
+  <data name="SlotFallout4_37" xml:space="preserve">
+    <value>左臂，护甲内层</value>
+  </data>
+  <data name="SlotFallout4_38" xml:space="preserve">
+    <value>右臂，护甲内层</value>
+  </data>
+  <data name="SlotFallout4_39" xml:space="preserve">
+    <value>左腿，护甲内层</value>
+  </data>
+  <data name="SlotFallout4_40" xml:space="preserve">
+    <value>右腿，护甲内层</value>
+  </data>
+  <data name="SlotFallout4_41" xml:space="preserve">
+    <value>躯干护甲</value>
+  </data>
+  <data name="SlotFallout4_42" xml:space="preserve">
+    <value>左臂护甲</value>
+  </data>
+  <data name="SlotFallout4_43" xml:space="preserve">
+    <value>右臂护甲</value>
+  </data>
+  <data name="SlotFallout4_44" xml:space="preserve">
+    <value>左腿护甲</value>
+  </data>
+  <data name="SlotFallout4_45" xml:space="preserve">
+    <value>右腿护甲</value>
+  </data>
+  <data name="SlotFallout4_46" xml:space="preserve">
+    <value>头带</value>
+  </data>
+  <data name="SlotFallout4_47" xml:space="preserve">
+    <value>眼睛</value>
+  </data>
+  <data name="SlotFallout4_48" xml:space="preserve">
+    <value>胡须</value>
+  </data>
+  <data name="SlotFallout4_49" xml:space="preserve">
+    <value>嘴巴</value>
+  </data>
+  <data name="SlotFallout4_50" xml:space="preserve">
+    <value>颈部</value>
+  </data>
+  <data name="SlotFallout4_51" xml:space="preserve">
+    <value>戒指</value>
+  </data>
+  <data name="SlotFallout4_52" xml:space="preserve">
+    <value>头皮</value>
+  </data>
+  <data name="SlotFallout4_53" xml:space="preserve">
+    <value>断头</value>
+  </data>
+  <data name="SlotFallout4_54" xml:space="preserve">
+    <value>未命名（背包）</value>
+  </data>
+  <data name="SlotFallout4_55" xml:space="preserve">
+    <value>未命名</value>
+  </data>
+  <data name="SlotFallout4_56" xml:space="preserve">
+    <value>未命名</value>
+  </data>
+  <data name="SlotFallout4_57" xml:space="preserve">
+    <value>未命名</value>
+  </data>
+  <data name="SlotFallout4_58" xml:space="preserve">
+    <value>未命名（耳环）</value>
+  </data>
+  <data name="SlotFallout4_59" xml:space="preserve">
+    <value>盾牌</value>
+  </data>
+  <data name="SlotFallout4_60" xml:space="preserve">
+    <value>Pip-Boy</value>
+  </data>
+  <data name="SlotFallout4_61" xml:space="preserve">
+    <value>特效</value>
+  </data>
+  <data name="SlotGroupHead" xml:space="preserve">
+    <value>头部</value>
+  </data>
+  <data name="SlotGroupTorso" xml:space="preserve">
+    <value>躯干</value>
+  </data>
+  <data name="SlotGroupArms" xml:space="preserve">
+    <value>手臂</value>
+  </data>
+  <data name="SlotGroupLegs" xml:space="preserve">
+    <value>腿部</value>
+  </data>
+  <data name="SlotGroupLimbs" xml:space="preserve">
+    <value>四肢</value>
+  </data>
+  <data name="SlotGroupPelvis" xml:space="preserve">
+    <value>骨盆</value>
+  </data>
+  <data name="SlotGroupAccessories" xml:space="preserve">
+    <value>配饰</value>
+  </data>
+  <data name="ItemTypeLightArmor" xml:space="preserve">
+    <value>轻甲</value>
+  </data>
+  <data name="ItemTypeHeavyArmor" xml:space="preserve">
+    <value>重甲</value>
+  </data>
+  <data name="ItemTypeClothing" xml:space="preserve">
+    <value>服装</value>
+  </data>
+  <data name="ItemTypeHandToHand" xml:space="preserve">
+    <value>徒手</value>
+  </data>
+  <data name="ItemTypeOneHandSword" xml:space="preserve">
+    <value>单手剑</value>
+  </data>
+  <data name="ItemTypeOneHandDagger" xml:space="preserve">
+    <value>匕首</value>
+  </data>
+  <data name="ItemTypeOneHandAxe" xml:space="preserve">
+    <value>单手斧</value>
+  </data>
+  <data name="ItemTypeOneHandMace" xml:space="preserve">
+    <value>单手锤</value>
+  </data>
+  <data name="ItemTypeTwoHandSword" xml:space="preserve">
+    <value>双手剑</value>
+  </data>
+  <data name="ItemTypeTwoHandAxe" xml:space="preserve">
+    <value>双手斧</value>
+  </data>
+  <data name="ItemTypeBow" xml:space="preserve">
+    <value>弓</value>
+  </data>
+  <data name="ItemTypeStaff" xml:space="preserve">
+    <value>法杖</value>
+  </data>
+  <data name="ItemTypeCrossbow" xml:space="preserve">
+    <value>弩</value>
+  </data>
+  <data name="ItemTypeGun" xml:space="preserve">
+    <value>枪</value>
+  </data>
+  <data name="ItemTypeGrenade" xml:space="preserve">
+    <value>手榴弹</value>
+  </data>
+  <data name="ItemTypeMine" xml:space="preserve">
+    <value>地雷</value>
+  </data>
+  <data name="ModelGround" xml:space="preserve">
+    <value>地面</value>
+  </data>
+  <data name="ModelModel" xml:space="preserve">
+    <value>模型</value>
+  </data>
+  <data name="ModelAddonMale" xml:space="preserve">
+    <value>男性，护甲附件 {0}</value>
+  </data>
+  <data name="ModelAddonFemale" xml:space="preserve">
+    <value>女性，护甲附件 {0}</value>
+  </data>
+  <data name="ConflictKeyword" xml:space="preserve">
+    <value>keyword {0}</value>
+  </data>
+  <data name="ConflictName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="ConflictAttachSlot" xml:space="preserve">
+    <value>附加父级插槽 {0}</value>
+  </data>
+  <data name="ConflictProperty" xml:space="preserve">
+    <value>对象模组属性 {0}</value>
+  </data>
+  <data name="ConflictSlot" xml:space="preserve">
+    <value>部位 {0}</value>
+  </data>
+  <data name="ProblemUnknownKeywords" xml:space="preserve">
+    <value>没有已加载的 plugin 定义 {0}</value>
+  </data>
+  <data name="ProblemRuleChangesNothing" xml:space="preserve">
+    <value>该规则不做任何更改</value>
+  </data>
+</root>

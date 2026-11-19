@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CategoryHeels" xml:space="preserve">
+    <value>Absätze</value>
+  </data>
+  <data name="EcoConversionCategory" xml:space="preserve">
+    <value>ECO-Munitionsumwandlung</value>
+  </data>
+  <data name="EcoConversionDescription" xml:space="preserve">
+    <value>{0} von Equipment and Crafting Overhaul wandelt Waffen auf diese Munition um</value>
+  </data>
+  <data name="EcoEntryPoint" xml:space="preserve">
+    <value>ECO-Einstiegspunkt</value>
+  </data>
+  <data name="EcoEntryPointDescription" xml:space="preserve">
+    <value>Slots für Ausrüstungsverbesserungen von Equipment and Crafting Overhaul an diesem Gegenstand</value>
+  </data>
+  <data name="NoteEnchanted" xml:space="preserve">
+    <value>Verzaubert</value>
+  </data>
+  <data name="NoteEnchantedDescription" xml:space="preserve">
+    <value>Rüstung oder Waffe mit einer Verzauberung; OCF gibt es jeder verzauberten</value>
+  </data>
+  <data name="NoteNotEnchanted" xml:space="preserve">
+    <value>Nicht verzaubert</value>
+  </data>
+  <data name="NoteNotEnchantedDescription" xml:space="preserve">
+    <value>Rüstung oder Waffe ohne Verzauberung; OCF gibt es jeder unverzauberten</value>
+  </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>Keyword-Pakete</value>
+  </data>
+  <data name="WordActivator" xml:space="preserve">
+    <value>Aktivator</value>
+  </data>
+  <data name="WordEnchantment" xml:space="preserve">
+    <value>Verzauberung</value>
+  </data>
+  <data name="WordExclusions" xml:space="preserve">
+    <value>Ausschlüsse</value>
+  </data>
+  <data name="WordFlora" xml:space="preserve">
+    <value>Flora</value>
+  </data>
+  <data name="WordIngestible" xml:space="preserve">
+    <value>Verzehrbares</value>
+  </data>
+  <data name="WordMaterial" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="WordWeapon" xml:space="preserve">
+    <value>Waffe</value>
+  </data>
+</root>

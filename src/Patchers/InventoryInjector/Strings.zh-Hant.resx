@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Adds" xml:space="preserve">
+    <value>Ajoute {0}, correspondant à {1}.</value>
+  </data>
+  <data name="CategoryIcon" xml:space="preserve">
+    <value>圖示</value>
+  </data>
+  <data name="CategoryItemType" xml:space="preserve">
+    <value>物品類型</value>
+  </data>
+  <data name="CategoryMaterial" xml:space="preserve">
+    <value>材質</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="CategoryWeightClass" xml:space="preserve">
+    <value>重量等級</value>
+  </data>
+  <data name="DoesNotParse" xml:space="preserve">
+    <value>{0}：無法解析（{1}）；InventoryInjector 會略過該檔案</value>
+  </data>
+  <data name="IconColour" xml:space="preserve">
+    <value>圖示顏色</value>
+  </data>
+  <data name="NotApplied" xml:space="preserve">
+    <value>未套用，因為沒有任何啟用的 plugin 具有這些名稱：{0}</value>
+  </data>
+  <data name="NotReproduced" xml:space="preserve">
+    <value>未重現</value>
+  </data>
+  <data name="NumericFormId" xml:space="preserve">
+    <value>數字 formId</value>
+  </data>
+  <data name="OneRule" xml:space="preserve">
+    <value>1 條規則</value>
+  </data>
+  <data name="PreviewDescription" xml:space="preserve">
+    <value>InventoryInjector 的規則在 SkyUI 之上所變更的欄位與圖示。</value>
+  </data>
+  <data name="RuleName" xml:space="preserve">
+    <value>{0} 規則 {1}</value>
+  </data>
+  <data name="RuleTests" xml:space="preserve">
+    <value>{0} 測試 {1}</value>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>{0} 條規則</value>
+  </data>
+</root>

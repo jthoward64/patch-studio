@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="AndWarhammer" xml:space="preserve">
+    <value>{0} 和 WeapTypeWarhammer</value>
+  </data>
+  <data name="AnimationType" xml:space="preserve">
+    <value>动画类型 {0}</value>
+  </data>
+  <data name="ArmorType" xml:space="preserve">
+    <value>护甲类型 {0}</value>
+  </data>
+  <data name="BaseFormId" xml:space="preserve">
+    <value>基础 FormID {0}</value>
+  </data>
+  <data name="ColumnIcon" xml:space="preserve">
+    <value>图标</value>
+  </data>
+  <data name="ColumnMaterial" xml:space="preserve">
+    <value>材质</value>
+  </data>
+  <data name="ColumnSlot" xml:space="preserve">
+    <value>部位</value>
+  </data>
+  <data name="ColumnType" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="ColumnWeightClass" xml:space="preserve">
+    <value>重量等级</value>
+  </data>
+  <data name="FirstInOrder" xml:space="preserve">
+    <value>{0}，SkyUI 顺序中的第一个</value>
+  </data>
+  <data name="IconFor" xml:space="preserve">
+    <value>SkyUI 用于 {0} 的图标</value>
+  </data>
+  <data name="IconForWeaponType" xml:space="preserve">
+    <value>SkyUI 用于其武器类型的图标</value>
+  </data>
+  <data name="ItemIcons" xml:space="preserve">
+    <value>SkyUI 的物品图标</value>
+  </data>
+  <data name="KindClothing" xml:space="preserve">
+    <value>服装</value>
+  </data>
+  <data name="KindHeavyArmor" xml:space="preserve">
+    <value>重甲</value>
+  </data>
+  <data name="KindJewelry" xml:space="preserve">
+    <value>珠宝</value>
+  </data>
+  <data name="KindLightArmor" xml:space="preserve">
+    <value>轻甲</value>
+  </data>
+  <data name="NoLabel" xml:space="preserve">
+    <value>未设置标签</value>
+  </data>
+  <data name="NoMaterialKeyword" xml:space="preserve">
+    <value>没有 SkyUI 读取的材质 keyword</value>
+  </data>
+  <data name="NoWeightKeyword" xml:space="preserve">
+    <value>没有 SkyUI 读取的重量等级或商人 keyword</value>
+  </data>
+  <data name="NoWeightKeywordSlot" xml:space="preserve">
+    <value>没有重量等级或商人 keyword；{0} 为 {1}</value>
+  </data>
+  <data name="SlotMask" xml:space="preserve">
+    <value>部位 {0}</value>
+  </data>
+  <data name="SlotNumber" xml:space="preserve">
+    <value>部位 {0}</value>
+  </data>
+  <data name="UnnamedSlot" xml:space="preserve">
+    <value>{0}，SkyUI 未命名</value>
+  </data>
+  <data name="VampireLordArmor" xml:space="preserve">
+    <value>基础 FormID {0}（吸血鬼领主护甲）</value>
+  </data>
+  <data name="WeddingWreath" xml:space="preserve">
+    <value>基础 FormID {0}（婚礼花环）</value>
+  </data>
+</root>

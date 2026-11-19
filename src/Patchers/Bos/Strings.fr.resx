@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChanceRoll" xml:space="preserve">
+    <value>un tirage aléatoire, effectué pour chaque référence en jeu, donc non simulé</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Échanges de bases, transformations et indicateurs que Base Object Swapper applique aux références placées d'après les fichiers _SWAP.ini installés</value>
+  </data>
+  <data name="MaterialSwap" xml:space="preserve">
+    <value>une clé désignant un échange de matériau, que les bases portent en jeu, donc non simulé</value>
+  </data>
+  <data name="NoSecondField" xml:space="preserve">
+    <value>une ligne sans second champ, que BOS ignore, donc elle est écartée</value>
+  </data>
+  <data name="RangeValue" xml:space="preserve">
+    <value>une valeur tirée dans une plage pour chaque référence en jeu, donc non simulée</value>
+  </data>
+  <data name="SeveralForms" xml:space="preserve">
+    <value>un choix parmi plusieurs formes, effectué pour chaque référence ou session en jeu, donc non simulé</value>
+  </data>
+  <data name="UnreadableValue" xml:space="preserve">
+    <value>une valeur que BOS ne peut pas lire, ce qui provoque une exception dans BOS, et le comportement du jeu est alors inconnu, donc la ligne est écartée</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Un fichier _SWAP.ini qui échange les bases des références placées et les déplace à l'exécution.</value>
+  </data>
+</root>

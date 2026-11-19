@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="DoesNotParse" xml:space="preserve">
+    <value>{0} 無法解析（{1}）；CraftingCategories 同樣會略過。</value>
+  </data>
+  <data name="NoCategoryKeyword" xml:space="preserve">
+    <value>此區段沒有分類 keyword</value>
+  </data>
+  <data name="NoSectionKeyword" xml:space="preserve">
+    <value>沒有區段 keyword</value>
+  </data>
+  <data name="NotApplied" xml:space="preserve">
+    <value>未套用，因為沒有任何啟用的 plugin 具有這些名稱：{0}；若資料資料夾中有這類 plugin，CraftingCategories 便會讀取。</value>
+  </data>
+  <data name="PreviewDescription" xml:space="preserve">
+    <value>配方製作出該物品時，SkyUI 的製作選單將其列於何處。</value>
+  </data>
+  <data name="RowCategory" xml:space="preserve">
+    <value>分類</value>
+  </data>
+  <data name="RowPriority" xml:space="preserve">
+    <value>優先順序</value>
+  </data>
+  <data name="RowSection" xml:space="preserve">
+    <value>區段</value>
+  </data>
+</root>

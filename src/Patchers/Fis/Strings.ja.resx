@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="FirstDescription" xml:space="preserve">
+    <value>アイテム名を「{0} ...」にして、FallUIが{1}として分類・描画するようにします。</value>
+  </data>
+  <data name="GuessDescription" xml:space="preserve">
+    <value>FallUIがアイテムを表示するコンテナタブを選びます</value>
+  </data>
+  <data name="GuessLabel" xml:space="preserve">
+    <value>推測</value>
+  </data>
+  <data name="NodeGroup" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="NodeOther" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="NodeSpecific" xml:space="preserve">
+    <value>特定</value>
+  </data>
+  <data name="NodeSubgroup" xml:space="preserve">
+    <value>サブグループ</value>
+  </data>
+  <data name="NodeTab" xml:space="preserve">
+    <value>タブ</value>
+  </data>
+  <data name="NodeTag" xml:space="preserve">
+    <value>タグ</value>
+  </data>
+  <data name="NodeUnlisted" xml:space="preserve">
+    <value>未掲載</value>
+  </data>
+  <data name="OverlayExtra" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="OverlayParts" xml:space="preserve">
+    <value>パーツ</value>
+  </data>
+  <data name="OverlayQuests" xml:space="preserve">
+    <value>クエスト</value>
+  </data>
+  <data name="OverlayRadio" xml:space="preserve">
+    <value>ラジオ</value>
+  </data>
+  <data name="OverlaySets" xml:space="preserve">
+    <value>セット</value>
+  </data>
+  <data name="OverlayType" xml:space="preserve">
+    <value>タイプ</value>
+  </data>
+  <data name="SecondDescription" xml:space="preserve">
+    <value>アイテム名を「[...] {0} ...」にして、FallUIが最初のタグのアイコンの上に{1}を小さく描画するようにします。</value>
+  </data>
+  <data name="SecondName" xml:space="preserve">
+    <value>{0}（2番目）</value>
+  </data>
+</root>

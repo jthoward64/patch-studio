@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ByFormId" xml:space="preserve">
+    <value>Его form ID</value>
+  </data>
+  <data name="ByKeyword" xml:space="preserve">
+    <value>{0}, первый keyword со значком в порядке Wheeler</value>
+  </data>
+  <data name="NoCustomIcon" xml:space="preserve">
+    <value>Нет подходящего своего значка</value>
+  </data>
+  <data name="OwnIcon" xml:space="preserve">
+    <value>Собственный значок Wheeler для его типа</value>
+  </data>
+  <data name="PreviewDescription" xml:space="preserve">
+    <value>Значок, который колесо Wheeler показывает для предмета, из обычных файлов в {0}.</value>
+  </data>
+  <data name="RowIcon" xml:space="preserve">
+    <value>Значок</value>
+  </data>
+</root>

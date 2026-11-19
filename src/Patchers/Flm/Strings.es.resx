@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="LayerDescription" xml:space="preserve">
+    <value>Formularios que FormList Manipulator añade a listas de formularios desde los archivos _FLM.ini instalados</value>
+  </data>
+  <data name="ModEvent" xml:space="preserve">
+    <value>adiciones hechas solo cuando otro mod envía el evento de mod, conservadas tal como están y no simuladas</value>
+  </data>
+  <data name="RuntimeForm" xml:space="preserve">
+    <value>un formulario con un ID de formulario en tiempo de ejecución más allá de los masters propios del juego, que depende del orden de carga, conservado tal como está y no simulado</value>
+  </data>
+  <data name="RuntimeMember" xml:space="preserve">
+    <value>un miembro de lista de formularios o de par con un ID de formulario en tiempo de ejecución más allá de los masters propios del juego, que depende del orden de carga, omitido</value>
+  </data>
+  <data name="UnreadableId" xml:space="preserve">
+    <value>un ID que FLM no puede leer, lo que provoca un error en FLM, y se desconoce qué hace el juego entonces, por lo que se omite la línea</value>
+  </data>
+  <data name="WorkingOutCollections" xml:space="preserve">
+    <value>Calculando las colecciones de FormList Manipulator</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Un _FLM.ini que añade formularios a listas de formularios en tiempo de ejecución.</value>
+  </data>
+</root>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Adds" xml:space="preserve">
+    <value>Fügt {0} hinzu, was {1} trifft.</value>
+  </data>
+  <data name="CategoryIcon" xml:space="preserve">
+    <value>Symbol</value>
+  </data>
+  <data name="CategoryItemType" xml:space="preserve">
+    <value>Gegenstandstyp</value>
+  </data>
+  <data name="CategoryMaterial" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>Sonstiges</value>
+  </data>
+  <data name="CategoryWeightClass" xml:space="preserve">
+    <value>Gewichtsklasse</value>
+  </data>
+  <data name="DoesNotParse" xml:space="preserve">
+    <value>{0}: lässt sich nicht parsen ({1}); InventoryInjector überspringt die Datei</value>
+  </data>
+  <data name="IconColour" xml:space="preserve">
+    <value>Symbolfarbe</value>
+  </data>
+  <data name="NotApplied" xml:space="preserve">
+    <value>Nicht angewendet, da kein aktives Plugin diese Namen hat: {0}</value>
+  </data>
+  <data name="NotReproduced" xml:space="preserve">
+    <value>Nicht nachgebildet</value>
+  </data>
+  <data name="NumericFormId" xml:space="preserve">
+    <value>eine numerische formId</value>
+  </data>
+  <data name="OneRule" xml:space="preserve">
+    <value>1 Regel</value>
+  </data>
+  <data name="PreviewDescription" xml:space="preserve">
+    <value>Die Spalten und das Symbol, die die Regeln von InventoryInjector zusätzlich zu SkyUI ändern.</value>
+  </data>
+  <data name="RuleName" xml:space="preserve">
+    <value>{0} Regel {1}</value>
+  </data>
+  <data name="RuleTests" xml:space="preserve">
+    <value>{0} prüft {1}</value>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>{0} Regeln</value>
+  </data>
+</root>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CategoryActorType" xml:space="preserve">
+    <value>Тип персонажа</value>
+  </data>
+  <data name="CategoryAddiction" xml:space="preserve">
+    <value>Зависимость</value>
+  </data>
+  <data name="CategoryAlchemyEffect" xml:space="preserve">
+    <value>Алхимический эффект</value>
+  </data>
+  <data name="CategoryAnimations" xml:space="preserve">
+    <value>Анимации</value>
+  </data>
+  <data name="CategoryArmorMaterial" xml:space="preserve">
+    <value>Материал брони</value>
+  </data>
+  <data name="CategoryArmorType" xml:space="preserve">
+    <value>Тип брони</value>
+  </data>
+  <data name="CategoryBodyPart" xml:space="preserve">
+    <value>Часть тела</value>
+  </data>
+  <data name="CategoryClothingQuality" xml:space="preserve">
+    <value>Качество одежды</value>
+  </data>
+  <data name="CategoryCompanionReaction" xml:space="preserve">
+    <value>Реакция спутника</value>
+  </data>
+  <data name="CategoryCraftedAt" xml:space="preserve">
+    <value>Создаётся на</value>
+  </data>
+  <data name="CategoryEnchantmentEffect" xml:space="preserve">
+    <value>Эффект зачарования</value>
+  </data>
+  <data name="CategoryFistsPerk" xml:space="preserve">
+    <value>Умение кулаков</value>
+  </data>
+  <data name="CategoryFollowerGift" xml:space="preserve">
+    <value>Подарок спутнику</value>
+  </data>
+  <data name="CategoryFurniture" xml:space="preserve">
+    <value>Мебель</value>
+  </data>
+  <data name="CategoryHearthfireCategory" xml:space="preserve">
+    <value>Категория Hearthfire</value>
+  </data>
+  <data name="CategoryImmunity" xml:space="preserve">
+    <value>Иммунитет</value>
+  </data>
+  <data name="CategoryInstanceNaming" xml:space="preserve">
+    <value>Именование экземпляров</value>
+  </data>
+  <data name="CategoryJewelryAndAccessories" xml:space="preserve">
+    <value>Украшения и аксессуары</value>
+  </data>
+  <data name="CategoryJob" xml:space="preserve">
+    <value>Занятие</value>
+  </data>
+  <data name="CategoryLocationEncounter" xml:space="preserve">
+    <value>Встреча в локации</value>
+  </data>
+  <data name="CategoryLocationSet" xml:space="preserve">
+    <value>Набор локаций</value>
+  </data>
+  <data name="CategoryLocationType" xml:space="preserve">
+    <value>Тип локации</value>
+  </data>
+  <data name="CategoryMagicEffect" xml:space="preserve">
+    <value>Магический эффект</value>
+  </data>
+  <data name="CategoryModAssociation" xml:space="preserve">
+    <value>Связь с mod</value>
+  </data>
+  <data name="CategoryModSkill" xml:space="preserve">
+    <value>Навык mod</value>
+  </data>
+  <data name="CategoryObjectType" xml:space="preserve">
+    <value>Тип объекта</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>Прочее</value>
+  </data>
+  <data name="CategoryPowerArmor" xml:space="preserve">
+    <value>Силовая броня</value>
+  </data>
+  <data name="CategoryQuickkey" xml:space="preserve">
+    <value>Быстрая клавиша</value>
+  </data>
+  <data name="CategorySlot" xml:space="preserve">
+    <value>Слот</value>
+  </data>
+  <data name="CategorySound" xml:space="preserve">
+    <value>Звук</value>
+  </data>
+  <data name="CategorySurvival" xml:space="preserve">
+    <value>Выживание</value>
+  </data>
+  <data name="CategoryVendor" xml:space="preserve">
+    <value>Торговец</value>
+  </data>
+  <data name="CategoryWeaponMaterial" xml:space="preserve">
+    <value>Материал оружия</value>
+  </data>
+  <data name="CategoryWeaponType" xml:space="preserve">
+    <value>Тип оружия</value>
+  </data>
+  <data name="CategoryWeightClass" xml:space="preserve">
+    <value>Весовой класс</value>
+  </data>
+  <data name="CategoryWorkbench" xml:space="preserve">
+    <value>Верстак</value>
+  </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>Ванильный</value>
+  </data>
+  <data name="ReasonAmmunition" xml:space="preserve">
+    <value>Запись боеприпасов</value>
+  </data>
+  <data name="ReasonAnimationType" xml:space="preserve">
+    <value>Тип анимации: {0}</value>
+  </data>
+  <data name="ReasonArmor" xml:space="preserve">
+    <value>Броня</value>
+  </data>
+  <data name="ReasonArmorType" xml:space="preserve">
+    <value>Тип брони: {0}</value>
+  </data>
+  <data name="ReasonClothing" xml:space="preserve">
+    <value>Одежда</value>
+  </data>
+  <data name="ReasonCoversSlot" xml:space="preserve">
+    <value>Закрывает слот {0}</value>
+  </data>
+  <data name="ReasonJewelry" xml:space="preserve">
+    <value>Украшения</value>
+  </data>
+  <data name="ReasonNameContains" xml:space="preserve">
+    <value>Название содержит «{0}»</value>
+  </data>
+  <data name="ReasonPlayableWeapon" xml:space="preserve">
+    <value>Доступное игроку оружие</value>
+  </data>
+  <data name="ReasonStaff" xml:space="preserve">
+    <value>Посох</value>
+  </data>
+  <data name="ReasonWeapon" xml:space="preserve">
+    <value>Оружие</value>
+  </data>
+  <data name="RecipeFallout4Description" xml:space="preserve">
+    <value>Keyword типа объекта для оружия и боеприпасов</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Предлагаемые ванильные keyword</value>
+  </data>
+  <data name="RecipeSkyrimDescription" xml:space="preserve">
+    <value>Keyword весового класса, слота, материала, типа оружия и торговца по данным и названию предмета</value>
+  </data>
+</root>

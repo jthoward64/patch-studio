@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChanceRoll" xml:space="preserve">
+    <value>機率判定，於遊戲中依每個角色進行，因此不模擬</value>
+  </data>
+  <data name="CountRange" xml:space="preserve">
+    <value>數量範圍，於遊戲中依每個角色抽取，因此不模擬</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Spell Perk Item Distributor 依已安裝的 _DISTR.ini 檔案賦予 NPC 的 keyword 與物品</value>
+  </data>
+  <data name="LeveledOrDead" xml:space="preserve">
+    <value>等級化或死亡特性，屬於角色本身，因此不模擬</value>
+  </data>
+  <data name="LinkedOrDeath" xml:space="preserve">
+    <value>連結或死亡的分配，依原文保留，不模擬</value>
+  </data>
+  <data name="SkillFilters" xml:space="preserve">
+    <value>技能篩選條件，於遊戲中取決於職業與等級，因此不模擬</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>在執行階段將 keyword、物品、陣營、perk、法術、package 與服裝分配給 NPC 的 _DISTR.ini。</value>
+  </data>
+</root>

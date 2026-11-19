@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>FormList Manipulator 依已安裝的 _FLM.ini 檔案加入 form list 的 form</value>
+  </data>
+  <data name="ModEvent" xml:space="preserve">
+    <value>僅在其他 mod 傳送 mod event 時才進行的加入，依原文保留，不模擬</value>
+  </data>
+  <data name="RuntimeForm" xml:space="preserve">
+    <value>以超出遊戲本體 master 的執行階段 form ID 指定的 form，取決於載入順序，依原文保留，不模擬</value>
+  </data>
+  <data name="RuntimeMember" xml:space="preserve">
+    <value>以超出遊戲本體 master 的執行階段 form ID 指定的 form list 或配對成員，取決於載入順序，予以排除</value>
+  </data>
+  <data name="UnreadableId" xml:space="preserve">
+    <value>FLM 無法讀取的 ID，會使 FLM 擲出例外，遊戲之後的行為不明，因此予以排除</value>
+  </data>
+  <data name="WorkingOutCollections" xml:space="preserve">
+    <value>正在整理 FormList Manipulator 集合</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>在執行階段將 form 加入 form list 的 _FLM.ini。</value>
+  </data>
+</root>

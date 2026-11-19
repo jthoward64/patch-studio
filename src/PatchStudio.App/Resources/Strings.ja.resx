@@ -1,0 +1,2124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="PatcherSummary" xml:space="preserve">
+    <value>読み込んだパッチャー：{0}、失敗：{1}</value>
+  </data>
+  <data name="ModlistsTitle" xml:space="preserve">
+    <value>モッドリスト</value>
+  </data>
+  <data name="ModlistsNew" xml:space="preserve">
+    <value>新規</value>
+  </data>
+  <data name="ModlistsDelete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="ModlistsOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ModlistsCancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="ModlistsReadOnly" xml:space="preserve">
+    <value>このモッドリストファイルは新しいバージョンのPatchStudioで書き込まれたため、変更は保存できません。</value>
+  </data>
+  <data name="ModlistsIncomplete" xml:space="preserve">
+    <value>保存する前に、すべてのモッドリストのソースを入力してください。</value>
+  </data>
+  <data name="ModlistNewName" xml:space="preserve">
+    <value>新しいモッドリスト</value>
+  </data>
+  <data name="ModlistName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="SourceGameData" xml:space="preserve">
+    <value>ゲームデータ</value>
+  </data>
+  <data name="FieldProfile" xml:space="preserve">
+    <value>プロファイル</value>
+  </data>
+  <data name="FieldStaging" xml:space="preserve">
+    <value>ステージングフォルダー</value>
+  </data>
+  <data name="FieldAmethystConfig" xml:space="preserve">
+    <value>設定フォルダー（任意）</value>
+  </data>
+  <data name="FieldGame" xml:space="preserve">
+    <value>ゲーム</value>
+  </data>
+  <data name="FieldGameDirectory" xml:space="preserve">
+    <value>ゲームフォルダー</value>
+  </data>
+  <data name="FieldIniDirectory" xml:space="preserve">
+    <value>INIフォルダー（任意）</value>
+  </data>
+  <data name="FieldWinePrefix" xml:space="preserve">
+    <value>Wineプレフィックス（任意）</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>参照…</value>
+  </data>
+  <data name="ModsFilter" xml:space="preserve">
+    <value>modを絞り込む</value>
+  </data>
+  <data name="ModsSummary" xml:space="preserve">
+    <value>mod {0}個、除外 {1}個</value>
+  </data>
+  <data name="ModsLoading" xml:space="preserve">
+    <value>モッドリストを読み込んでいます…</value>
+  </data>
+  <data name="ModsLoadFailed" xml:space="preserve">
+    <value>このモッドリストを読み込めませんでした：{0}</value>
+  </data>
+  <data name="PluginsFileMissing" xml:space="preserve">
+    <value>plugins.txtが見つからないため、ゲーム本体とCreation Clubのpluginのみ読み込まれます。</value>
+  </data>
+  <data name="ColumnExclude" xml:space="preserve">
+    <value>除外</value>
+  </data>
+  <data name="ColumnMod" xml:space="preserve">
+    <value>mod</value>
+  </data>
+  <data name="ColumnVersion" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="ColumnNexus" xml:space="preserve">
+    <value>Nexus ID</value>
+  </data>
+  <data name="PluginMissing" xml:space="preserve">
+    <value>{0}：そのmodは除外されています</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>{0}：読み込めません</value>
+  </data>
+  <data name="PluginMasterNotLoaded" xml:space="preserve">
+    <value>{0}：{1}が必要です</value>
+  </data>
+  <data name="SourceDiscovered" xml:space="preserve">
+    <value>{0} - 検出済み</value>
+  </data>
+  <data name="ModNotInModlist" xml:space="preserve">
+    <value>このモッドリストにはありません</value>
+  </data>
+  <data name="DroppedPluginsHeader" xml:space="preserve">
+    <value>除外によりロード順から外れるplugin：{0}</value>
+  </data>
+  <data name="UnknownGame" xml:space="preserve">
+    <value>不明なゲーム</value>
+  </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>ファイル(_F)</value>
+  </data>
+  <data name="MenuNewProject" xml:space="preserve">
+    <value>新規プロジェクト(_N)…</value>
+  </data>
+  <data name="MenuOpenProject" xml:space="preserve">
+    <value>プロジェクトを開く(_O)…</value>
+  </data>
+  <data name="MenuSave" xml:space="preserve">
+    <value>保存(_S)</value>
+  </data>
+  <data name="MenuSaveAs" xml:space="preserve">
+    <value>名前を付けて保存(_A)…</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>開始するには、プロジェクトを作成するか開いてください。</value>
+  </data>
+  <data name="ProjectFileType" xml:space="preserve">
+    <value>PatchStudioプロジェクト</value>
+  </data>
+  <data name="ProjectReadOnly" xml:space="preserve">
+    <value>このプロジェクトは新しいバージョンのPatchStudioで書き込まれたため、変更は保存できません。</value>
+  </data>
+  <data name="ModlistNotFound" xml:space="preserve">
+    <value>このプロジェクトのモッドリストは利用できなくなりました。</value>
+  </data>
+  <data name="Reading" xml:space="preserve">
+    <value>{0}を読み込んでいます…</value>
+  </data>
+  <data name="UpdatingProject" xml:space="preserve">
+    <value>プロジェクトを更新しています…</value>
+  </data>
+  <data name="UnreadablePlugins" xml:space="preserve">
+    <value>{0}個のpluginを読み込めなかったため、そのレコードがありません。</value>
+  </data>
+  <data name="ChooseModlistTitle" xml:space="preserve">
+    <value>モッドリストを選択</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="RecordsFilter" xml:space="preserve">
+    <value>名前、Form ID、pluginで検索</value>
+  </data>
+  <data name="RecordsSummary" xml:space="preserve">
+    <value>{0}件のレコード</value>
+  </data>
+  <data name="ColumnName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="ColumnEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="ColumnFormId" xml:space="preserve">
+    <value>Form ID</value>
+  </data>
+  <data name="ColumnPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ColumnOrigin" xml:space="preserve">
+    <value>ベース</value>
+  </data>
+  <data name="RecordKind" xml:space="preserve">
+    <value>レコードタイプ</value>
+  </data>
+  <data name="RecordsPickType" xml:space="preserve">
+    <value>レコードタイプを選ぶと、そのレコードが一覧表示されます。</value>
+  </data>
+  <data name="InspectorEmpty" xml:space="preserve">
+    <value>レコードを選択すると詳細を確認できます。</value>
+  </data>
+  <data name="ColumnField" xml:space="preserve">
+    <value>フィールド</value>
+  </data>
+  <data name="ColumnSetBy" xml:space="preserve">
+    <value>設定元</value>
+  </data>
+  <data name="InspectorChangedOnly" xml:space="preserve">
+    <value>変更のみ</value>
+  </data>
+  <data name="InspectorHideHousekeeping" xml:space="preserve">
+    <value>管理用フィールドを隠す</value>
+  </data>
+  <data name="InspectorSearch" xml:space="preserve">
+    <value>フィールドと値を検索</value>
+  </data>
+  <data name="FieldError" xml:space="preserve">
+    <value>読み込めません：{0}</value>
+  </data>
+  <data name="ModlistsSearch" xml:space="preserve">
+    <value>モッドリストを検索</value>
+  </data>
+  <data name="ModlistChoiceName" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>編集(_E)</value>
+  </data>
+  <data name="MenuUndo" xml:space="preserve">
+    <value>元に戻す(_U)</value>
+  </data>
+  <data name="MenuRedo" xml:space="preserve">
+    <value>やり直し(_R)</value>
+  </data>
+  <data name="MenuExport" xml:space="preserve">
+    <value>エクスポート(_E)…</value>
+  </data>
+  <data name="EditorTitle" xml:space="preserve">
+    <value>エディター</value>
+  </data>
+  <data name="TraitsTitle" xml:space="preserve">
+    <value>特性</value>
+  </data>
+  <data name="TraitsFilter" xml:space="preserve">
+    <value>特性を絞り込む</value>
+  </data>
+  <data name="TraitsRecord" xml:space="preserve">
+    <value>レコード</value>
+  </data>
+  <data name="TraitsEmpty" xml:space="preserve">
+    <value>レコードを選択すると、適用される特性が表示されます。</value>
+  </data>
+  <data name="TraitsNoneApply" xml:space="preserve">
+    <value>選択したレコードに適用される特性はありません。</value>
+  </data>
+  <data name="TraitsSelection" xml:space="preserve">
+    <value>{0}件選択中</value>
+  </data>
+  <data name="RecordsKeepTraits" xml:space="preserve">
+    <value>新しいエディタータブで開く</value>
+  </data>
+  <data name="EditsLayer" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="ProjectProblems" xml:space="preserve">
+    <value>{0}件の問題</value>
+  </data>
+  <data name="OpeningPatchers" xml:space="preserve">
+    <value>パッチャーを開いています…</value>
+  </data>
+  <data name="OpenScanningFiles" xml:space="preserve">
+    <value>modファイルをスキャンしています…</value>
+  </data>
+  <data name="OpenReadingLoadOrder" xml:space="preserve">
+    <value>ロード順を読み込んでいます…</value>
+  </data>
+  <data name="OpenIndexingArchives" xml:space="preserve">
+    <value>アーカイブをインデックスしています…</value>
+  </data>
+  <data name="OpenReadingRecordTypes" xml:space="preserve">
+    <value>レコードタイプとkeywordを読み込んでいます…</value>
+  </data>
+  <data name="OpenReplaying" xml:space="preserve">
+    <value>プロジェクトの変更を適用しています…</value>
+  </data>
+  <data name="ColumnType" xml:space="preserve">
+    <value>タイプ</value>
+  </data>
+  <data name="ColumnSlots" xml:space="preserve">
+    <value>スロット</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>エクスポート</value>
+  </data>
+  <data name="ExportFolder" xml:space="preserve">
+    <value>出力フォルダー</value>
+  </data>
+  <data name="ExportName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="ExportPlanWriter" xml:space="preserve">
+    <value>{0}：編集 {1}件</value>
+  </data>
+  <data name="ExportPlanRules" xml:space="preserve">
+    <value>{0}：ルール {1}件（対象レコードはゲーム内で検索）</value>
+  </data>
+  <data name="ExportPlanNotes" xml:space="preserve">
+    <value>{0}件のルールをレコードごとに書き出します。理由はプレビューで確認できます</value>
+  </data>
+  <data name="ExportUnexpressed" xml:space="preserve">
+    <value>選択した形式で書き出せない編集 {0}件は除外されます</value>
+  </data>
+  <data name="ExportRun" xml:space="preserve">
+    <value>エクスポート</value>
+  </data>
+  <data name="ExportClose" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="ExportDone" xml:space="preserve">
+    <value>{0}を書き出しました</value>
+  </data>
+  <data name="ExportNothing" xml:space="preserve">
+    <value>プロジェクトにはまだ編集がありません。</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>エクスポートに失敗しました：{0}</value>
+  </data>
+  <data name="ExportToPlugin" xml:space="preserve">
+    <value>plugin</value>
+  </data>
+  <data name="ExportToConfig" xml:space="preserve">
+    <value>パッチャー設定ファイル</value>
+  </data>
+  <data name="ExportAsSpriggit" xml:space="preserve">
+    <value>Spriggitテキスト</value>
+  </data>
+  <data name="ExportNotExported" xml:space="preserve">
+    <value>エクスポートされません</value>
+  </data>
+  <data name="ExportNotExportedCount" xml:space="preserve">
+    <value>編集 {0}件がエクスポートされません。含めるには、その種類の形式を選択してください</value>
+  </data>
+  <data name="ExportConflictCount" xml:space="preserve">
+    <value>エクスポートした変更 {0}件はゲーム内で維持されません</value>
+  </data>
+  <data name="ExportConflictsShow" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="ExportConflictsTitle" xml:space="preserve">
+    <value>ゲーム内で維持されないエクスポート済みの変更</value>
+  </data>
+  <data name="ExportConflictsMod" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="ExportConflictsNoMod" xml:space="preserve">
+    <value>modに由来しません</value>
+  </data>
+  <data name="ExportConflictsUnapplied" xml:space="preserve">
+    <value>ゲーム内では何も適用しません</value>
+  </data>
+  <data name="ExportConflictsRule" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="ExportConflictsChange" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="ExportConflictsFailed" xml:space="preserve">
+    <value>ゲーム内で維持される内容を確認できませんでした：{0}</value>
+  </data>
+  <data name="TraitsGivenBy" xml:space="preserve">
+    <value>ゲーム内で{0}、{1}により付与</value>
+  </data>
+  <data name="TraitsLocked" xml:space="preserve">
+    <value>ロード順により、レコードにはすでにこれが付いているため、プロジェクトから削除できません</value>
+  </data>
+  <data name="TraitsGivenByMod" xml:space="preserve">
+    <value>ゲーム内で{0}、{1}により付与（{2}より）</value>
+  </data>
+  <data name="TraitsGivenByMany" xml:space="preserve">
+    <value>ゲーム内で{0}件のルールにより付与</value>
+  </data>
+  <data name="ExportChoices" xml:space="preserve">
+    <value>変更の種類ごとの形式</value>
+  </data>
+  <data name="ExportChoice" xml:space="preserve">
+    <value>{1}の{0}（{2}）</value>
+  </data>
+  <data name="ExportKindAddKeyword" xml:space="preserve">
+    <value>追加されたkeyword</value>
+  </data>
+  <data name="ExportKindRemoveKeyword" xml:space="preserve">
+    <value>削除されたkeyword</value>
+  </data>
+  <data name="ExportKindName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="ExportKindSetField" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="ExportKindAddAttachParentSlot" xml:space="preserve">
+    <value>追加されたアタッチ親スロット</value>
+  </data>
+  <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
+    <value>削除されたアタッチ親スロット</value>
+  </data>
+  <data name="ExportKindAddEntry" xml:space="preserve">
+    <value>追加されたファクション、呪文、パーク、パッケージ</value>
+  </data>
+  <data name="ExportKindRemoveEntry" xml:space="preserve">
+    <value>削除されたファクション、呪文、パーク、パッケージ</value>
+  </data>
+  <data name="ExportKindSetRecordFlag" xml:space="preserve">
+    <value>フラグ</value>
+  </data>
+  <data name="ExportKindSetLink" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="ExportKindDistributeItem" xml:space="preserve">
+    <value>配布されたアイテム</value>
+  </data>
+  <data name="ExportKindAddToFormList" xml:space="preserve">
+    <value>フォームリストのエントリー</value>
+  </data>
+  <data name="ExportKindAddBipedSlot" xml:space="preserve">
+    <value>追加されたスロット</value>
+  </data>
+  <data name="ExportKindRemoveBipedSlot" xml:space="preserve">
+    <value>削除されたスロット</value>
+  </data>
+  <data name="PatchersFailed" xml:space="preserve">
+    <value>{0}個のパッチャーを開けませんでした：{1}</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="EditPrefix" xml:space="preserve">
+    <value>名前の接頭辞</value>
+  </data>
+  <data name="EditSuffix" xml:space="preserve">
+    <value>名前の接尾辞</value>
+  </data>
+  <data name="EditWeight" xml:space="preserve">
+    <value>重量</value>
+  </data>
+  <data name="EditValue" xml:space="preserve">
+    <value>価値</value>
+  </data>
+  <data name="EditArmorRating" xml:space="preserve">
+    <value>防御力</value>
+  </data>
+  <data name="EditSlots" xml:space="preserve">
+    <value>スロット</value>
+  </data>
+  <data name="EditLocation" xml:space="preserve">
+    <value>ロケーション</value>
+  </data>
+  <data name="EditParentLocation" xml:space="preserve">
+    <value>親ロケーション</value>
+  </data>
+  <data name="EditCritDamage" xml:space="preserve">
+    <value>クリティカルダメージ</value>
+  </data>
+  <data name="EditSpeed" xml:space="preserve">
+    <value>速度</value>
+  </data>
+  <data name="EditReach" xml:space="preserve">
+    <value>リーチ</value>
+  </data>
+  <data name="EditStagger" xml:space="preserve">
+    <value>よろめき</value>
+  </data>
+  <data name="EditRangeMin" xml:space="preserve">
+    <value>最小射程</value>
+  </data>
+  <data name="EditRangeMax" xml:space="preserve">
+    <value>最大射程</value>
+  </data>
+  <data name="EditActionPointCost" xml:space="preserve">
+    <value>APコスト</value>
+  </data>
+  <data name="EditAmmo" xml:space="preserve">
+    <value>弾薬</value>
+  </data>
+  <data name="EditLightingTemplate" xml:space="preserve">
+    <value>ライティングテンプレート</value>
+  </data>
+  <data name="EditImageSpace" xml:space="preserve">
+    <value>イメージスペース</value>
+  </data>
+  <data name="EditMusic" xml:space="preserve">
+    <value>音楽</value>
+  </data>
+  <data name="EditAcousticSpace" xml:space="preserve">
+    <value>アコースティックスペース</value>
+  </data>
+  <data name="EditEncounterZone" xml:space="preserve">
+    <value>エンカウンターゾーン</value>
+  </data>
+  <data name="EditSkyRegion" xml:space="preserve">
+    <value>空と天候のリージョン</value>
+  </data>
+  <data name="EditWaterHeight" xml:space="preserve">
+    <value>水面の高さ</value>
+  </data>
+  <data name="FlagHasWater" xml:space="preserve">
+    <value>水あり</value>
+  </data>
+  <data name="FlagCantTravelFromHere" xml:space="preserve">
+    <value>ここからファストトラベルできない</value>
+  </data>
+  <data name="FlagNoLodWater" xml:space="preserve">
+    <value>遠景の水なし</value>
+  </data>
+  <data name="FlagPublicArea" xml:space="preserve">
+    <value>公共エリア</value>
+  </data>
+  <data name="FlagHandChanged" xml:space="preserve">
+    <value>手動で変更済み</value>
+  </data>
+  <data name="FlagShowSky" xml:space="preserve">
+    <value>空を表示</value>
+  </data>
+  <data name="FlagUseSkyLighting" xml:space="preserve">
+    <value>空のライティングを使用</value>
+  </data>
+  <data name="FlagHiddenFromInteriorCellList" xml:space="preserve">
+    <value>インテリアセル一覧に表示しない</value>
+  </data>
+  <data name="FlagSunlightShadows" xml:space="preserve">
+    <value>日光の影</value>
+  </data>
+  <data name="FlagDistantLodOnly" xml:space="preserve">
+    <value>遠景LODのみ</value>
+  </data>
+  <data name="FlagPlayerFollowersCannotTravelHere" xml:space="preserve">
+    <value>フォロワーはここへ移動できない</value>
+  </data>
+  <data name="EditFlags" xml:space="preserve">
+    <value>フラグ</value>
+  </data>
+  <data name="EditAttachPoint" xml:space="preserve">
+    <value>アタッチポイント</value>
+  </data>
+  <data name="EditInstanceNamingRule" xml:space="preserve">
+    <value>インスタンス命名ルール</value>
+  </data>
+  <data name="EditWorkbenchKeyword" xml:space="preserve">
+    <value>作成場所</value>
+  </data>
+  <data name="EditAttachSlots" xml:space="preserve">
+    <value>アタッチスロット</value>
+  </data>
+  <data name="EditBaseObject" xml:space="preserve">
+    <value>ベースオブジェクト</value>
+  </data>
+  <data name="FlagInitiallyDisabled" xml:space="preserve">
+    <value>最初は無効</value>
+  </data>
+  <data name="EditCritChanceMult" xml:space="preserve">
+    <value>クリティカル確率の倍率</value>
+  </data>
+  <data name="EditCritDamageMult" xml:space="preserve">
+    <value>クリティカルダメージの倍率</value>
+  </data>
+  <data name="EditBashDamage" xml:space="preserve">
+    <value>盾攻撃ダメージ</value>
+  </data>
+  <data name="EditLinkNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="EditDamage" xml:space="preserve">
+    <value>ダメージ</value>
+  </data>
+  <data name="EditClear" xml:space="preserve">
+    <value>手動の編集を削除</value>
+  </data>
+  <data name="EditSkipped" xml:space="preserve">
+    <value>選択したレコードのうち{0}件をスキップしました：インストール済みのどの形式でも、それらの変更は書き出せません。</value>
+  </data>
+  <data name="EditInvalidNumber" xml:space="preserve">
+    <value>{0}：数値ではありません</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>表示(_V)</value>
+  </data>
+  <data name="BaselineProblems" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="UnsavedTitle" xml:space="preserve">
+    <value>未保存の変更</value>
+  </data>
+  <data name="UnsavedMessage" xml:space="preserve">
+    <value>{0}に保存されていない変更があります。</value>
+  </data>
+  <data name="UnsavedSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="UnsavedDiscard" xml:space="preserve">
+    <value>保存しない</value>
+  </data>
+  <data name="ProblemsTitle" xml:space="preserve">
+    <value>問題</value>
+  </data>
+  <data name="ProjectOnModlist" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="UntitledProject" xml:space="preserve">
+    <value>無題</value>
+  </data>
+  <data name="SuggestionAccept" xml:space="preserve">
+    <value>承認</value>
+  </data>
+  <data name="SuggestionDismiss" xml:space="preserve">
+    <value>却下</value>
+  </data>
+  <data name="SuggestionAcceptAll" xml:space="preserve">
+    <value>すべて承認</value>
+  </data>
+  <data name="SuggestionFollowsOn" xml:space="preserve">
+    <value>上の提案から導かれます</value>
+  </data>
+  <data name="SuggestionClash" xml:space="preserve">
+    <value>{0}と競合します。使用する方を承認してください</value>
+  </data>
+  <data name="SuggestionFemale" xml:space="preserve">
+    <value>女性モデル</value>
+  </data>
+  <data name="SuggestionMale" xml:space="preserve">
+    <value>男性モデル</value>
+  </data>
+  <data name="SuggestionRecords" xml:space="preserve">
+    <value>{0}件</value>
+  </data>
+  <data name="MenuImport" xml:space="preserve">
+    <value>インポート(_I)</value>
+  </data>
+  <data name="ImportPlugin" xml:space="preserve">
+    <value>plugin…</value>
+  </data>
+  <data name="ImportRules" xml:space="preserve">
+    <value>{0}ルール…</value>
+  </data>
+  <data name="NewProjectStart" xml:space="preserve">
+    <value>プロジェクトの開始方法</value>
+  </data>
+  <data name="NewProjectFromScratch" xml:space="preserve">
+    <value>新規作成</value>
+  </data>
+  <data name="NewProjectImport" xml:space="preserve">
+    <value>ゲームからインポート：インストール済みのすべてのパッチャー設定を可能な限りプロジェクトに取り込み、自由に変更してエクスポートします</value>
+  </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>エディターが読み込む内容</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>pluginとインストール済みのパッチャー設定（KID、SPID、SkyPatcher、RobCoなど）</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>pluginのみ：インストール済みのパッチャー設定は読み込まれませんが、ゲーム内では引き続き適用されます</value>
+  </data>
+  <data name="NewProjectTookIn" xml:space="preserve">
+    <value>{1}個のファイルから{0}件のルールを取り込みました。エクスポート時にそれらをオフにするか、次のmodを無効にするまで、ゲーム内では引き続き適用されます：{2}。{3}個のファイルは取り込めず、ゲーム内では引き続き適用されます。</value>
+  </data>
+  <data name="RuleEditorNew" xml:space="preserve">
+    <value>{0}件のレコードに対する新しいルール</value>
+  </data>
+  <data name="RuleEditorEdit" xml:space="preserve">
+    <value>{0}件のレコードに対するルールを編集</value>
+  </data>
+  <data name="RuleEditorMatches" xml:space="preserve">
+    <value>ロード順の現状で{0}件のレコードに一致します。</value>
+  </data>
+  <data name="RuleEditorHint" xml:space="preserve">
+    <value>各リストから選択します。×で項目を外せます。どのpluginにも定義されていない追加用keywordは「新しいkeyword」に入力すると、エクスポート時に作成されます。</value>
+  </data>
+  <data name="RuleEditorAll" xml:space="preserve">
+    <value>次のすべてのkeywordを持つ</value>
+  </data>
+  <data name="RuleEditorAny" xml:space="preserve">
+    <value>次のいずれかのkeywordを持つ</value>
+  </data>
+  <data name="RuleEditorNone" xml:space="preserve">
+    <value>次のkeywordをどれも持たない</value>
+  </data>
+  <data name="RuleEditorName" xml:space="preserve">
+    <value>名前に含まれる文字列</value>
+  </data>
+  <data name="RuleEditorAdd" xml:space="preserve">
+    <value>keywordを追加</value>
+  </data>
+  <data name="RuleEditorRemove" xml:space="preserve">
+    <value>keywordを削除</value>
+  </data>
+  <data name="RuleEditorTraits" xml:space="preserve">
+    <value>特性を適用</value>
+  </data>
+  <data name="RuleEditorSlots" xml:space="preserve">
+    <value>次のいずれかのスロットを使用</value>
+  </data>
+  <data name="RuleEditorPlugins" xml:space="preserve">
+    <value>次のいずれかのpluginで定義</value>
+  </data>
+  <data name="RuleEditorAtLeast" xml:space="preserve">
+    <value>以上</value>
+  </data>
+  <data name="RuleEditorAtMost" xml:space="preserve">
+    <value>以下</value>
+  </data>
+  <data name="RuleEditorNewKeyword" xml:space="preserve">
+    <value>新しいkeyword</value>
+  </data>
+  <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="RuleEditorTraitChoice" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="RuleEditorTakeOut" xml:space="preserve">
+    <value>ルールから{0}を外す</value>
+  </data>
+  <data name="RuleEditorSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="RulesNew" xml:space="preserve">
+    <value>新しいルール…</value>
+  </data>
+  <data name="RulesEdit" xml:space="preserve">
+    <value>編集…</value>
+  </data>
+  <data name="RulesDelete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="PatcherImportTitle" xml:space="preserve">
+    <value>{0}からインポート</value>
+  </data>
+  <data name="PatcherImportHint" xml:space="preserve">
+    <value>取り込んだ内容はプロジェクト自身の編集になり、元に戻す操作は1回で済みます。そのmodは、オフにするまでゲーム内で自身のコピーを引き続き適用します。</value>
+  </data>
+  <data name="PatcherImportDone" xml:space="preserve">
+    <value>{0}件の編集を取り込みました。</value>
+  </data>
+  <data name="RuleImportTitle" xml:space="preserve">
+    <value>{0}ルールをインポート</value>
+  </data>
+  <data name="RuleImportHint" xml:space="preserve">
+    <value>ファイル全体にチェックを付けると、そのルールがプロジェクトに取り込まれます。以後エディターはそれらを除いてフレームワークを実行し、エクスポートでは選んだ場所にそのルールを書き出します。ファイルは、エクスポート時にオフにするか無効にするまで、ゲーム内で引き続き適用されます。</value>
+  </data>
+  <data name="RuleImportDone" xml:space="preserve">
+    <value>{1}個のファイルから{0}件のルールを取り込みました。これらのファイルは、エクスポート時にオフにするか無効にするまで、ゲーム内で引き続き適用されます。</value>
+  </data>
+  <data name="RuleImportFile" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="RuleImportMod" xml:space="preserve">
+    <value>mod</value>
+  </data>
+  <data name="RuleImportLines" xml:space="preserve">
+    <value>行</value>
+  </data>
+  <data name="RuleImportEdits" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="RuleImportNote" xml:space="preserve">
+    <value>インポートできません</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>pluginをインポート</value>
+  </data>
+  <data name="ImportSearch" xml:space="preserve">
+    <value>pluginを検索</value>
+  </data>
+  <data name="ImportRun" xml:space="preserve">
+    <value>インポート</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>{0}件の編集をインポートしました。</value>
+  </data>
+  <data name="ImportCarried" xml:space="preserve">
+    <value>そのまま保持（編集不可）：</value>
+  </data>
+  <data name="ImportHint" xml:space="preserve">
+    <value>pluginが上書きする各レコードは、ロード順でその直前のバージョンに対する編集になります。</value>
+  </data>
+  <data name="PanelRecords" xml:space="preserve">
+    <value>レコード</value>
+  </data>
+  <data name="PanelInspector" xml:space="preserve">
+    <value>インスペクター</value>
+  </data>
+  <data name="LayoutsTitle" xml:space="preserve">
+    <value>パネルレイアウト</value>
+  </data>
+  <data name="MenuLayouts" xml:space="preserve">
+    <value>パネルレイアウト…</value>
+  </data>
+  <data name="LayoutsSave" xml:space="preserve">
+    <value>現在の状態を保存</value>
+  </data>
+  <data name="LayoutsNewName" xml:space="preserve">
+    <value>現在のレイアウトの名前</value>
+  </data>
+  <data name="LayoutsDelete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="LayoutsMakeDefault" xml:space="preserve">
+    <value>既定にする</value>
+  </data>
+  <data name="LayoutsApply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="LayoutsDefault" xml:space="preserve">
+    <value>既定</value>
+  </data>
+  <data name="LayoutStandard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="LayoutStacked" xml:space="preserve">
+    <value>レコードをエディターの上に配置</value>
+  </data>
+  <data name="LayoutRecords" xml:space="preserve">
+    <value>レコード優先</value>
+  </data>
+  <data name="Mesh3DChoice" xml:space="preserve">
+    <value>描画するメッシュ</value>
+  </data>
+  <data name="Mesh3DShowBody" xml:space="preserve">
+    <value>ボディを表示</value>
+  </data>
+  <data name="Mesh3DShowRays" xml:space="preserve">
+    <value>カバー範囲のレイを表示：緑は布に当たったもの、黄は透ける布、赤は開いている部分</value>
+  </data>
+  <data name="PanelMesh3D" xml:space="preserve">
+    <value>3D</value>
+  </data>
+  <data name="PanelModel" xml:space="preserve">
+    <value>モデル</value>
+  </data>
+  <data name="ModelNone" xml:space="preserve">
+    <value>このレコードを描画するメッシュはありません。</value>
+  </data>
+  <data name="ModelTextureMissing" xml:space="preserve">
+    <value>dataフォルダーにありません。</value>
+  </data>
+  <data name="PanelTexture" xml:space="preserve">
+    <value>テクスチャ</value>
+  </data>
+  <data name="TextureChoice" xml:space="preserve">
+    <value>表示するテクスチャ</value>
+  </data>
+  <data name="TextureNone" xml:space="preserve">
+    <value>このレコードのメッシュにはテクスチャが指定されていません。</value>
+  </data>
+  <data name="TextureSize" xml:space="preserve">
+    <value>{0} x {1}ピクセル。ホイールで拡大縮小、ドラッグで移動できます。</value>
+  </data>
+  <data name="IconNoFrame" xml:space="preserve">
+    <value>{0}には「{1}」というラベルのフレームがありません。</value>
+  </data>
+  <data name="PanelPreviews" xml:space="preserve">
+    <value>プレビュー</value>
+  </data>
+  <data name="PreviewsNone" xml:space="preserve">
+    <value>このレコードがmodでどう表示されるかを示すパッチャーはインストールされていません。</value>
+  </data>
+  <data name="MenuResetLayout" xml:space="preserve">
+    <value>パネルレイアウトをリセット</value>
+  </data>
+  <data name="MenuPanels" xml:space="preserve">
+    <value>パネル</value>
+  </data>
+  <data name="ExportSwitchOff" xml:space="preserve">
+    <value>取り込んだルールファイルをオフにする</value>
+  </data>
+  <data name="ExportSwitchOffHint" xml:space="preserve">
+    <value>{0}個のファイルそれぞれの空のコピーを書き出すため、このmodが元のmodより優先されるとゲーム内では何も行われません：{1}。</value>
+  </data>
+  <data name="ExportZip" xml:space="preserve">
+    <value>1つの.zipアーカイブ</value>
+  </data>
+  <data name="ExportPreview" xml:space="preserve">
+    <value>出力のプレビュー</value>
+  </data>
+  <data name="ExportPreviewBinary" xml:space="preserve">
+    <value>{0}は{1:N0}バイトのバイナリファイルです。内容を確認するにはxEditで開いてください。</value>
+  </data>
+  <data name="ExportPreviewFiles" xml:space="preserve">
+    <value>エクスポートで書き出すファイル</value>
+  </data>
+  <data name="ExportModFolder" xml:space="preserve">
+    <value>modフォルダーへ</value>
+  </data>
+  <data name="ExportModsRoot" xml:space="preserve">
+    <value>ここはmod管理ツールのmodフォルダーそのものです。この中のmodフォルダーにエクスポートしてください。</value>
+  </data>
+  <data name="ExportModFolderZip" xml:space="preserve">
+    <value>mod管理ツールは、フォルダー内のアーカイブからmodのファイルを読み込みません。modフォルダーにルーズファイルとしてエクスポートしてください。</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>設定(_S)…</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="SettingsApply" xml:space="preserve">
+    <value>適用(_A)</value>
+  </data>
+  <data name="SettingsDefaults" xml:space="preserve">
+    <value>既定値(_D)</value>
+  </data>
+  <data name="SettingsUnapplied" xml:space="preserve">
+    <value>適用されていない設定の変更があります。</value>
+  </data>
+  <data name="SettingsGeneral" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>プロジェクト</value>
+  </data>
+  <data name="SettingsReopenLastProject" xml:space="preserve">
+    <value>起動時に前回のプロジェクトを開く</value>
+  </data>
+  <data name="SettingsPreviewSex" xml:space="preserve">
+    <value>既定の3Dプレビュー</value>
+  </data>
+  <data name="SettingsCaches" xml:space="preserve">
+    <value>キャッシュデータ</value>
+  </data>
+  <data name="SettingsCachesSummary" xml:space="preserve">
+    <value>{1}内に{0:0.0} MB</value>
+  </data>
+  <data name="SettingsClearCaches" xml:space="preserve">
+    <value>キャッシュを消去</value>
+  </data>
+  <data name="SettingsClearCachesTip" xml:space="preserve">
+    <value>モッドリストからPatchStudioが作成したデータ（カバー範囲や配置済みリファレンスなど）を削除します。次に必要になったときに再作成されます。</value>
+  </data>
+  <data name="SettingsCachesLeft" xml:space="preserve">
+    <value>{0}個のファイルが使用中のため残されました</value>
+  </data>
+  <data name="SexMale" xml:space="preserve">
+    <value>男性</value>
+  </data>
+  <data name="SexFemale" xml:space="preserve">
+    <value>女性</value>
+  </data>
+  <data name="PatchersTitle" xml:space="preserve">
+    <value>パッチャー</value>
+  </data>
+  <data name="PatchersHint" xml:space="preserve">
+    <value>変更は、これから開くプロジェクトに適用されます。</value>
+  </data>
+  <data name="PatchersFailedHeader" xml:space="preserve">
+    <value>読み込めませんでした：</value>
+  </data>
+  <data name="PatcherDetails" xml:space="preserve">
+    <value>{0} {1}、{2}</value>
+  </data>
+  <data name="PatcherSuggestions" xml:space="preserve">
+    <value>提案</value>
+  </data>
+  <data name="PatcherSuggestionsName" xml:space="preserve">
+    <value>{0}の提案</value>
+  </data>
+  <data name="PatchersCoverage" xml:space="preserve">
+    <value>カバー範囲のチェック</value>
+  </data>
+  <data name="PatcherInactive" xml:space="preserve">
+    <value>このモッドリストでは無効です：{0}</value>
+  </data>
+  <data name="PatchersOffersMissing" xml:space="preserve">
+    <value>未インストールのmod向けの特性</value>
+  </data>
+  <data name="PatchersOffersMissingHint" xml:space="preserve">
+    <value>パッチャーがmodなしでそのkeywordを把握している場合でも提示するため、1つのパッチでそのmodにも対応できます。modがインストールされるまで、ゲーム内では何も起こりません。</value>
+  </data>
+  <data name="PatchersCoverageHint" xml:space="preserve">
+    <value>メッシュからアーマーのカバー範囲を測定します。大規模なモッドリストでは5～10 GBのRAMとある程度のビデオメモリが必要です。</value>
+  </data>
+  <data name="RecordsStackSameMeshes" xml:space="preserve">
+    <value>メッシュでまとめる</value>
+  </data>
+  <data name="RecordsStackSameMeshesTip" xml:space="preserve">
+    <value>同じメッシュから作られたレコードを1行にまとめ、pluginが最初に読み込まれるものを先頭に表示します。それを選択するとすべて選択されます</value>
+  </data>
+  <data name="RecordsMatchTextures" xml:space="preserve">
+    <value>テクスチャも一致させる</value>
+  </data>
+  <data name="RecordsMatchTexturesTip" xml:space="preserve">
+    <value>テクスチャの上書きも一致する場合に限り、同じメッシュから作られたレコードとして数えます</value>
+  </data>
+  <data name="RecordsStackCount" xml:space="preserve">
+    <value>（+{0}）</value>
+  </data>
+  <data name="RecordsNameBefore" xml:space="preserve">
+    <value>pluginでの名前：{0}</value>
+  </data>
+  <data name="RecordsAnyRace" xml:space="preserve">
+    <value>すべての種族</value>
+  </data>
+  <data name="RecordsRacesFailed" xml:space="preserve">
+    <value>種族を読み込めませんでした：{0}</value>
+  </data>
+  <data name="RecordsRace" xml:space="preserve">
+    <value>種族</value>
+  </data>
+  <data name="RecordsLackingRace" xml:space="preserve">
+    <value>非対応</value>
+  </data>
+  <data name="RecordsLackingRaceTip" xml:space="preserve">
+    <value>代わりに、その種族向けに作られていないレコードを表示します</value>
+  </data>
+  <data name="RecordsAllOutfits" xml:space="preserve">
+    <value>すべての衣装</value>
+  </data>
+  <data name="RecordsOutfitsFailed" xml:space="preserve">
+    <value>衣装を読み込めませんでした：{0}</value>
+  </data>
+  <data name="RecordsOutfit" xml:space="preserve">
+    <value>衣装</value>
+  </data>
+  <data name="RecordsFramework" xml:space="preserve">
+    <value>変更元</value>
+  </data>
+  <data name="RecordsAnyFramework" xml:space="preserve">
+    <value>変更元は問わない</value>
+  </data>
+  <data name="RecordsFindingChanges" xml:space="preserve">
+    <value>{0}による変更を検索しています…</value>
+  </data>
+  <data name="RecordsAllPlugins" xml:space="preserve">
+    <value>すべてのベースplugin</value>
+  </data>
+  <data name="RecordsPluginChoice" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="RecordsChangedOnly" xml:space="preserve">
+    <value>変更のみ</value>
+  </data>
+  <data name="RecordsPlugin" xml:space="preserve">
+    <value>ベースplugin</value>
+  </data>
+  <data name="RecordsSameMeshes" xml:space="preserve">
+    <value>同じメッシュ</value>
+  </data>
+  <data name="RecordsSameMeshesTip" xml:space="preserve">
+    <value>選択中のレコードと同じメッシュから作られたレコードのみ。Ctrl+Aですべて選択できます</value>
+  </data>
+  <data name="ColumnFlag" xml:space="preserve">
+    <value>フラグ</value>
+  </data>
+  <data name="RecordsFlag" xml:space="preserve">
+    <value>フラグ(_L)</value>
+  </data>
+  <data name="RecordsFlags" xml:space="preserve">
+    <value>フラグ</value>
+  </data>
+  <data name="RecordsAnyFlag" xml:space="preserve">
+    <value>すべてのフラグ</value>
+  </data>
+  <data name="RecordsSlots" xml:space="preserve">
+    <value>スロット</value>
+  </data>
+  <data name="RecordsAnySlot" xml:space="preserve">
+    <value>すべてのスロット</value>
+  </data>
+  <data name="FlagNone" xml:space="preserve">
+    <value>フラグなし</value>
+  </data>
+  <data name="FlagUnflagged" xml:space="preserve">
+    <value>フラグなし</value>
+  </data>
+  <data name="FlagSuspect" xml:space="preserve">
+    <value>要確認</value>
+  </data>
+  <data name="FlagImportant" xml:space="preserve">
+    <value>重要</value>
+  </data>
+  <data name="FlagDone" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="FlagFlagged" xml:space="preserve">
+    <value>フラグ付き</value>
+  </data>
+  <data name="ModlistStar" xml:space="preserve">
+    <value>スターを付けると先頭に表示</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="RecordsCopyName" xml:space="preserve">
+    <value>名前をコピー(_N)</value>
+  </data>
+  <data name="RecordsCopyEditorId" xml:space="preserve">
+    <value>Editor IDをコピー(_E)</value>
+  </data>
+  <data name="RecordsCopyFormKey" xml:space="preserve">
+    <value>FormKeyをコピー(_F)</value>
+  </data>
+  <data name="RecordsInvertSelection" xml:space="preserve">
+    <value>選択を反転(_I)</value>
+  </data>
+  <data name="IconNoClass" xml:space="preserve">
+    <value>{0}にはクラス「{1}」がエクスポートされていません。</value>
+  </data>
+  <data name="TraitsNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="TraitsMixed" xml:space="preserve">
+    <value>混在</value>
+  </data>
+  <data name="TraitsOther" xml:space="preserve">
+    <value>その他：{0}</value>
+  </data>
+  <data name="TraitsUsedOn" xml:space="preserve">
+    <value>このロード順で{0}件に使用</value>
+  </data>
+  <data name="TraitsUsedOnNone" xml:space="preserve">
+    <value>このロード順では使用されていません</value>
+  </data>
+  <data name="TraitsSlots" xml:space="preserve">
+    <value>スロット</value>
+  </data>
+  <data name="TraitsReplaces" xml:space="preserve">
+    <value>pluginの{0}を置き換えます</value>
+  </data>
+  <data name="TraitsAdd" xml:space="preserve">
+    <value>追加…</value>
+  </data>
+  <data name="TraitsSwap" xml:space="preserve">
+    <value>入れ替え</value>
+  </data>
+  <data name="TraitsSwapTip" xml:space="preserve">
+    <value>最初のスロットを埋めるリストを入れ替えます</value>
+  </data>
+  <data name="MenuNewLocation" xml:space="preserve">
+    <value>新しいロケーション(_L)…</value>
+  </data>
+  <data name="RecordsApplySuggestions" xml:space="preserve">
+    <value>すべての提案を適用</value>
+  </data>
+  <data name="ApplyingSuggestions" xml:space="preserve">
+    <value>提案を算出しています：{1}件中{0}件のレコード</value>
+  </data>
+  <data name="SuggestionsLeftClashing" xml:space="preserve">
+    <value>{0}：{1}と{2}が競合するため、どちらも適用しませんでした</value>
+  </data>
+  <data name="SuggestionClashesTitle" xml:space="preserve">
+    <value>除外された提案</value>
+  </data>
+  <data name="SuggestionClashesFlag" xml:space="preserve">
+    <value>これらのレコードに「要確認」フラグを付ける</value>
+  </data>
+  <data name="EditSkippedOn" xml:space="preserve">
+    <value>{0}では変更されません：インストール済みのどのフレームワークでも、そこにこの変更は書き出せません</value>
+  </data>
+  <data name="EditSkippedMore" xml:space="preserve">
+    <value>{0}、ほか{1}件</value>
+  </data>
+  <data name="TraitsMissing" xml:space="preserve">
+    <value>{0}が必要ですが、インストールされていません。インストールされるまでゲーム内では何も起こりません</value>
+  </data>
+  <data name="ExportMissingMasters" xml:space="preserve">
+    <value>このpluginは、インストールされていない{0}をmasterとして必要とするため、それがないと読み込まれません。設定ファイルでは、そのようなkeywordはスキップされます。</value>
+  </data>
+  <data name="BusyCancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="RecordsNewLocation" xml:space="preserve">
+    <value>これらのセル用の新しいロケーション…</value>
+  </data>
+  <data name="NewLocationTitle" xml:space="preserve">
+    <value>新しいロケーション</value>
+  </data>
+  <data name="NewLocationEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="NewLocationName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="NewLocationCreate" xml:space="preserve">
+    <value>作成</value>
+  </data>
+  <data name="NewLocationEditorIdMissing" xml:space="preserve">
+    <value>ロケーションのEditor IDを入力してください</value>
+  </data>
+  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+    <value>Editor IDには英字、数字、アンダースコアのみ使用できます</value>
+  </data>
+  <data name="NewLocationEditorIdTaken" xml:space="preserve">
+    <value>このEditor IDは別のロケーションで使用されています</value>
+  </data>
+  <data name="NewLocationCells" xml:space="preserve">
+    <value>選択した{0}個のセルがこれに含まれます。</value>
+  </data>
+  <data name="PanelReferences" xml:space="preserve">
+    <value>リファレンス</value>
+  </data>
+  <data name="ReferencesSwap" xml:space="preserve">
+    <value>入れ替え</value>
+  </data>
+  <data name="ReferencesSwapTitle" xml:space="preserve">
+    <value>ベースオブジェクトを入れ替え</value>
+  </data>
+  <data name="ReferencesSwapMenu" xml:space="preserve">
+    <value>ベースオブジェクトを入れ替え…</value>
+  </data>
+  <data name="ReferencesDisable" xml:space="preserve">
+    <value>無効にする</value>
+  </data>
+  <data name="ReferencesEnable" xml:space="preserve">
+    <value>有効にする</value>
+  </data>
+  <data name="ReferencesOpenTraits" xml:space="preserve">
+    <value>エディタータブで開く</value>
+  </data>
+  <data name="ReferencesReading" xml:space="preserve">
+    <value>配置済みリファレンスを読み込んでいます…</value>
+  </data>
+  <data name="ReferencesNone" xml:space="preserve">
+    <value>配置済みリファレンスはありません</value>
+  </data>
+  <data name="ReferencesColumnReference" xml:space="preserve">
+    <value>リファレンス</value>
+  </data>
+  <data name="ReferencesColumnBase" xml:space="preserve">
+    <value>ベースオブジェクト</value>
+  </data>
+  <data name="ReferencesColumnRuntimeBase" xml:space="preserve">
+    <value>ゲーム内のベース</value>
+  </data>
+  <data name="ReferencesColumnCell" xml:space="preserve">
+    <value>セル</value>
+  </data>
+  <data name="ReferencesColumnPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ReferencesColumnDisabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="EditProperties" xml:space="preserve">
+    <value>プロパティ</value>
+  </data>
+  <data name="EditPropertyName" xml:space="preserve">
+    <value>プロパティ</value>
+  </data>
+  <data name="EditPropertyType" xml:space="preserve">
+    <value>値の種類</value>
+  </data>
+  <data name="EditPropertyFunction" xml:space="preserve">
+    <value>関数</value>
+  </data>
+  <data name="EditPropertyValue" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="EditPropertyValue2" xml:space="preserve">
+    <value>その後に加算</value>
+  </data>
+  <data name="EditPropertyFormKind" xml:space="preserve">
+    <value>フォームタイプ</value>
+  </data>
+  <data name="EditPropertyForm" xml:space="preserve">
+    <value>フォーム</value>
+  </data>
+  <data name="EditPropertyOn" xml:space="preserve">
+    <value>対象</value>
+  </data>
+  <data name="EditPropertyAddButton" xml:space="preserve">
+    <value>プロパティを追加</value>
+  </data>
+  <data name="EditPropertyReplaceButton" xml:space="preserve">
+    <value>置き換え</value>
+  </data>
+  <data name="EditPropertyCancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="EditPropertyEditing" xml:space="preserve">
+    <value>{0}を置き換え中</value>
+  </data>
+  <data name="EditPropertyTrue" xml:space="preserve">
+    <value>true</value>
+  </data>
+  <data name="EditPropertyFalse" xml:space="preserve">
+    <value>false</value>
+  </data>
+  <data name="EditPropertyMultAndAdd" xml:space="preserve">
+    <value>乗算して加算</value>
+  </data>
+  <data name="EditPropertySet" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="EditPropertyAdd" xml:space="preserve">
+    <value>加算</value>
+  </data>
+  <data name="EditPropertyRemove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="EditPropertyAnd" xml:space="preserve">
+    <value>AND</value>
+  </data>
+  <data name="EditPropertyOr" xml:space="preserve">
+    <value>OR</value>
+  </data>
+  <data name="EditPropertyTypeNumber" xml:space="preserve">
+    <value>数値</value>
+  </data>
+  <data name="EditPropertyTypeWholeNumber" xml:space="preserve">
+    <value>整数</value>
+  </data>
+  <data name="EditPropertyTypeBool" xml:space="preserve">
+    <value>真偽</value>
+  </data>
+  <data name="EditPropertyTypeEnum" xml:space="preserve">
+    <value>番号で選択</value>
+  </data>
+  <data name="EditPropertyTypeForm" xml:space="preserve">
+    <value>フォーム</value>
+  </data>
+  <data name="EditPropertyTypeFormNumber" xml:space="preserve">
+    <value>番号付きフォーム</value>
+  </data>
+  <data name="ExportKindAddObjectModProperty" xml:space="preserve">
+    <value>追加されたオブジェクトmodプロパティ</value>
+  </data>
+  <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
+    <value>削除されたオブジェクトmodプロパティ</value>
+  </data>
+  <data name="EditPropertyEdit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="EditGlobalValue" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="EditCreatedObject" xml:space="preserve">
+    <value>作成物</value>
+  </data>
+  <data name="EditNpcAmmoList" xml:space="preserve">
+    <value>NPCの弾薬リスト</value>
+  </data>
+  <data name="EditLevel" xml:space="preserve">
+    <value>レベル</value>
+  </data>
+  <data name="EditPositionX" xml:space="preserve">
+    <value>位置X</value>
+  </data>
+  <data name="EditPositionY" xml:space="preserve">
+    <value>位置Y</value>
+  </data>
+  <data name="EditPositionZ" xml:space="preserve">
+    <value>位置Z</value>
+  </data>
+  <data name="EditRotationX" xml:space="preserve">
+    <value>回転X</value>
+  </data>
+  <data name="EditRotationY" xml:space="preserve">
+    <value>回転Y</value>
+  </data>
+  <data name="EditRotationZ" xml:space="preserve">
+    <value>回転Z</value>
+  </data>
+  <data name="EditScale" xml:space="preserve">
+    <value>スケール</value>
+  </data>
+  <data name="EditRace" xml:space="preserve">
+    <value>種族</value>
+  </data>
+  <data name="EditClass" xml:space="preserve">
+    <value>クラス</value>
+  </data>
+  <data name="EditCombatStyle" xml:space="preserve">
+    <value>戦闘スタイル</value>
+  </data>
+  <data name="EditDefaultOutfit" xml:space="preserve">
+    <value>衣装</value>
+  </data>
+  <data name="EditSleepOutfit" xml:space="preserve">
+    <value>就寝時の衣装</value>
+  </data>
+  <data name="EditVoiceType" xml:space="preserve">
+    <value>ボイスタイプ</value>
+  </data>
+  <data name="EditSkin" xml:space="preserve">
+    <value>スキン</value>
+  </data>
+  <data name="EditTemplate" xml:space="preserve">
+    <value>テンプレート</value>
+  </data>
+  <data name="EditParentWorldspace" xml:space="preserve">
+    <value>親ワールドスペース</value>
+  </data>
+  <data name="ListFactions" xml:space="preserve">
+    <value>ファクション</value>
+  </data>
+  <data name="ListSpells" xml:space="preserve">
+    <value>呪文</value>
+  </data>
+  <data name="ListPerks" xml:space="preserve">
+    <value>パーク</value>
+  </data>
+  <data name="ListPackages" xml:space="preserve">
+    <value>パッケージ</value>
+  </data>
+  <data name="ListRegions" xml:space="preserve">
+    <value>リージョン</value>
+  </data>
+  <data name="ChangeAddKeyword" xml:space="preserve">
+    <value>keywordを追加</value>
+  </data>
+  <data name="ChangeRemoveKeyword" xml:space="preserve">
+    <value>keywordを削除</value>
+  </data>
+  <data name="ChangeAddProperty" xml:space="preserve">
+    <value>プロパティを追加</value>
+  </data>
+  <data name="ChangeRemoveProperty" xml:space="preserve">
+    <value>プロパティを削除</value>
+  </data>
+  <data name="ChangeAddSlot" xml:space="preserve">
+    <value>ボディスロットを追加</value>
+  </data>
+  <data name="ChangeRemoveSlot" xml:space="preserve">
+    <value>ボディスロットを削除</value>
+  </data>
+  <data name="ChangeAddTo" xml:space="preserve">
+    <value>{0}を加算</value>
+  </data>
+  <data name="ChangeMultiply" xml:space="preserve">
+    <value>{0}を乗算</value>
+  </data>
+  <data name="ChangeOn" xml:space="preserve">
+    <value>オン</value>
+  </data>
+  <data name="ChangeOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="ChangeAddEntry" xml:space="preserve">
+    <value>{0}に追加</value>
+  </data>
+  <data name="ChangeRemoveEntry" xml:space="preserve">
+    <value>{0}から削除</value>
+  </data>
+  <data name="ChangeAddAttachSlot" xml:space="preserve">
+    <value>アタッチスロットを追加</value>
+  </data>
+  <data name="ChangeRemoveAttachSlot" xml:space="preserve">
+    <value>アタッチスロットを削除</value>
+  </data>
+  <data name="ChangeAddToFormList" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="ChangeApplyTrait" xml:space="preserve">
+    <value>特性を適用</value>
+  </data>
+  <data name="ChangeRemoveTrait" xml:space="preserve">
+    <value>特性を削除</value>
+  </data>
+  <data name="ChangeSuppressSuggestion" xml:space="preserve">
+    <value>提案を停止</value>
+  </data>
+  <data name="RulesView" xml:space="preserve">
+    <value>ルール</value>
+  </data>
+  <data name="RulesProject" xml:space="preserve">
+    <value>プロジェクト</value>
+  </data>
+  <data name="RulesApplies" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="RulesOverridden" xml:space="preserve">
+    <value>{0}に上書きされます</value>
+  </data>
+  <data name="RulesPartlyOverridden" xml:space="preserve">
+    <value>{0}に一部上書きされます</value>
+  </data>
+  <data name="RulesUndecided" xml:space="preserve">
+    <value>エディターでは判定できません</value>
+  </data>
+  <data name="RulesNoChange" xml:space="preserve">
+    <value>ここでは何も変更しません</value>
+  </data>
+  <data name="RulesRecords" xml:space="preserve">
+    <value>{1}件中{0}件のレコード</value>
+  </data>
+  <data name="RulesNone" xml:space="preserve">
+    <value>これらのレコードに影響するルールはありません</value>
+  </data>
+  <data name="RulesNoRecords" xml:space="preserve">
+    <value>レコードを選択すると、影響するルールが表示されます</value>
+  </data>
+  <data name="RulesWorking" xml:space="preserve">
+    <value>ルールを読み込んでいます…</value>
+  </data>
+  <data name="ChangeOverridden" xml:space="preserve">
+    <value>{0}（{1}に上書き）</value>
+  </data>
+  <data name="RulesColumnFramework" xml:space="preserve">
+    <value>フレームワーク</value>
+  </data>
+  <data name="RulesColumnFile" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="RulesColumnMod" xml:space="preserve">
+    <value>mod</value>
+  </data>
+  <data name="RulesColumnLine" xml:space="preserve">
+    <value>行</value>
+  </data>
+  <data name="RulesColumnChange" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="RulesColumnRecords" xml:space="preserve">
+    <value>レコード</value>
+  </data>
+  <data name="RulesColumnResult" xml:space="preserve">
+    <value>結果</value>
+  </data>
+  <data name="RulesShowAll" xml:space="preserve">
+    <value>インストール済みのすべてのルールを表示</value>
+  </data>
+  <data name="RulesFilter" xml:space="preserve">
+    <value>フレームワーク、mod、変更、行、ファイルで絞り込み</value>
+  </data>
+  <data name="RulesNoneInstalled" xml:space="preserve">
+    <value>インストール済みのルールはありません</value>
+  </data>
+  <data name="EditClearTip" xml:space="preserve">
+    <value>選択したレコードへの手動の編集をすべて削除します。特性とパッチャーによる内容は残ります</value>
+  </data>
+  <data name="SuggestionAcceptAllTip" xml:space="preserve">
+    <value>競合するものを除き、選択したレコードへのすべての提案と、それに続く内容を承認します</value>
+  </data>
+  <data name="EditPropertyAddTip" xml:space="preserve">
+    <value>このプロパティを、選択したオブジェクトmodに追加します</value>
+  </data>
+  <data name="EditPropertyReplaceTip" xml:space="preserve">
+    <value>選択したオブジェクトmodで編集中のプロパティを、これに置き換えます</value>
+  </data>
+  <data name="EditPropertyCancelTip" xml:space="preserve">
+    <value>プロパティの編集を中止し、元のままにします</value>
+  </data>
+  <data name="TraitsViewTip" xml:space="preserve">
+    <value>選択したレコードの特性を表示</value>
+  </data>
+  <data name="RulesViewTip" xml:space="preserve">
+    <value>選択したレコードに影響するルールを表示</value>
+  </data>
+  <data name="PreviewsNoneForKind" xml:space="preserve">
+    <value>この種類のレコードをプレビューするパッチャーはインストールされていません。</value>
+  </data>
+  <data name="ChangeEntryRank" xml:space="preserve">
+    <value>{0}（ランク{1}）</value>
+  </data>
+  <data name="ChangeNotSimulated" xml:space="preserve">
+    <value>{0}（シミュレートされません）</value>
+  </data>
+  <data name="ChangeGive" xml:space="preserve">
+    <value>付与</value>
+  </data>
+  <data name="ChangeItemCount" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="ChangeItemCountLevel" xml:space="preserve">
+    <value>{0} × {1}（レベル{2}以降）</value>
+  </data>
+  <data name="ChangeFormListPair" xml:space="preserve">
+    <value>{0}（{2}に{1}を追加）</value>
+  </data>
+  <data name="EditsView" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="EditsWorking" xml:space="preserve">
+    <value>編集を読み込んでいます…</value>
+  </data>
+  <data name="EditsNoRecords" xml:space="preserve">
+    <value>レコードを選択すると、その編集が表示されます</value>
+  </data>
+  <data name="EditsNone" xml:space="preserve">
+    <value>これらのレコードに編集はありません</value>
+  </data>
+  <data name="EditsColumnRecord" xml:space="preserve">
+    <value>レコード</value>
+  </data>
+  <data name="EditsColumnChange" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="EditsColumnValue" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="EditsColumnFrom" xml:space="preserve">
+    <value>適用元</value>
+  </data>
+  <data name="EditsColumnMod" xml:space="preserve">
+    <value>mod</value>
+  </data>
+  <data name="EditsColumnFile" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="EditsRemove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="EditsViewTip" xml:space="preserve">
+    <value>選択したレコードの編集（手動のもの、特性によるもの、フレームワークがゲーム内で行うもの）を表示</value>
+  </data>
+  <data name="EditsApply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="EditsEdit" xml:space="preserve">
+    <value>編集…</value>
+  </data>
+  <data name="RecordsColumnNoRoom" xml:space="preserve">
+    <value>リストが十分に広くなるまで非表示です</value>
+  </data>
+  <data name="ModelOpenTexture" xml:space="preserve">
+    <value>このテクスチャをテクスチャパネルで原寸表示</value>
+  </data>
+  <data name="PanelExpand" xml:space="preserve">
+    <value>このパネルをレイアウト全体に表示</value>
+  </data>
+  <data name="PanelRestore" xml:space="preserve">
+    <value>このパネルをレイアウトに戻す（Esc）</value>
+  </data>
+  <data name="RecordsSameMeshesAs" xml:space="preserve">
+    <value>{0}と同じメッシュ</value>
+  </data>
+  <data name="RecordsSameMeshesAsMany" xml:space="preserve">
+    <value>{0}ほか{1}件と同じメッシュ</value>
+  </data>
+  <data name="RecordsSameMeshesClear" xml:space="preserve">
+    <value>これらのメッシュでの絞り込みを解除</value>
+  </data>
+  <data name="RecordsFilters" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="RecordsFiltersActive" xml:space="preserve">
+    <value>フィルター（{0}）</value>
+  </data>
+  <data name="TraitRemoveNamed" xml:space="preserve">
+    <value>{0}を削除</value>
+  </data>
+  <data name="TraitGiveNamed" xml:space="preserve">
+    <value>選択したすべてのレコードに{0}を付与</value>
+  </data>
+  <data name="SuggestionDismissNamed" xml:space="preserve">
+    <value>{0}を却下</value>
+  </data>
+  <data name="SuggestionAcceptNamed" xml:space="preserve">
+    <value>{0}を承認</value>
+  </data>
+  <data name="SlotRemoveNamed" xml:space="preserve">
+    <value>スロット{0}を削除</value>
+  </data>
+  <data name="SlotGiveNamed" xml:space="preserve">
+    <value>選択したすべてのアーマーにスロット{0}を付与</value>
+  </data>
+  <data name="AttachSlotRemoveNamed" xml:space="preserve">
+    <value>アタッチスロット{0}を削除</value>
+  </data>
+  <data name="AttachSlotGiveNamed" xml:space="preserve">
+    <value>選択したすべてのレコードにアタッチスロット{0}を付与</value>
+  </data>
+  <data name="PropertyEditNamed" xml:space="preserve">
+    <value>プロパティ{0}を編集</value>
+  </data>
+  <data name="PropertyRemoveNamed" xml:space="preserve">
+    <value>プロパティ{0}を削除</value>
+  </data>
+  <data name="PropertyGiveNamed" xml:space="preserve">
+    <value>選択したすべてのmodにプロパティ{0}を付与</value>
+  </data>
+  <data name="ProblemNotWritable" xml:space="preserve">
+    <value>{0}：この形式で書き出せないレコードです</value>
+  </data>
+  <data name="ProblemRecordNotFound" xml:space="preserve">
+    <value>{0}：レコードが見つかりません</value>
+  </data>
+  <data name="ProblemCannotOverride" xml:space="preserve">
+    <value>{0}：{1}レコードはpluginから上書きできません</value>
+  </data>
+  <data name="ProblemLinkCleared" xml:space="preserve">
+    <value>{0}：プロジェクトが作成したレコードにリンクしていますが見つからないため、リンクを解除しました</value>
+  </data>
+  <data name="ProblemNotOurs" xml:space="preserve">
+    <value>{0}にはPatchStudioが書き込んでいないファイルがあるため、書き込みませんでした</value>
+  </data>
+  <data name="ProblemSpriggitMissing" xml:space="preserve">
+    <value>Spriggitがインストールされていません。PATHにspriggitもSpriggit.CLIもありません。</value>
+  </data>
+  <data name="ProblemSpriggitFailed" xml:space="preserve">
+    <value>spriggit {0}が{1}で終了しました：{2}</value>
+  </data>
+  <data name="ProblemUnexpressible" xml:space="preserve">
+    <value>{0}：{1}：この変更はどの形式でも表現できないか、その種類に選ばれた形式では表現できません</value>
+  </data>
+  <data name="ProblemNeedsPlugin" xml:space="preserve">
+    <value>{0}：{1}：プロジェクトが作成するレコードに対するもの、またはその名前を指定しているため、pluginのエクスポートでのみ書き出せます</value>
+  </data>
+  <data name="ProblemWriterFailed" xml:space="preserve">
+    <value>{0}が失敗しました：{1}</value>
+  </data>
+  <data name="ProblemRuleAcrossWriters" xml:space="preserve">
+    <value>{0}件のレコードに対するルールは、その編集が{1}に分かれるため、レコードごとに書き出されます</value>
+  </data>
+  <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
+    <value>{0}件のレコードに対するルールは、現在一致しているレコードとして{1}に書き出されるため、後からmodが追加したレコードには適用されません</value>
+  </data>
+  <data name="ProblemRuleRecordByRecord" xml:space="preserve">
+    <value>{0}件のレコードに対するルールは、{2}ため、{1}にレコードごとに書き出されます</value>
+  </data>
+  <data name="ProblemSplitNotOneType" xml:space="preserve">
+    <value>フィルターが1つのレコードタイプに限定されていません</value>
+  </data>
+  <data name="ProblemSplitDiffers" xml:space="preserve">
+    <value>レコードごとに内容が異なります</value>
+  </data>
+  <data name="ProblemSplitCannotWrite" xml:space="preserve">
+    <value>{0}ではそのフィルターや内容を書き出せません</value>
+  </data>
+  <data name="ProblemSplitFindsDifferently" xml:space="preserve">
+    <value>ゲーム内では{1}件ではなく{0}件のレコードが見つかります。{2}がそのフィルターを異なる形で解釈するか、テスト対象の変更がpluginにないためです（pluginだけがすべてのフレームワークより先に読み込まれます）</value>
+  </data>
+  <data name="ProblemRecipeMissing" xml:space="preserve">
+    <value>レシピ{0}はインストールされていません</value>
+  </data>
+  <data name="ProblemTraitMissing" xml:space="preserve">
+    <value>特性{0}はインストールされていません</value>
+  </data>
+  <data name="ProblemRecordGone" xml:space="preserve">
+    <value>レコード{0}はモッドリストにありません</value>
+  </data>
+  <data name="ProblemRuleWithoutTargets" xml:space="preserve">
+    <value>適用先のレコードまたはレコードタイプが指定されていないルールは除外されます</value>
+  </data>
+  <data name="ProblemCannotCreate" xml:space="preserve">
+    <value>レコード{0}は{1}であり、専用のpluginでは作成できません</value>
+  </data>
+  <data name="CarriedNewRecords" xml:space="preserve">
+    <value>新規レコード：{0}件</value>
+  </data>
+  <data name="CarriedField" xml:space="preserve">
+    <value>{0} {1}：{2}件のレコード</value>
+  </data>
+  <data name="CarriedChangedEntries" xml:space="preserve">
+    <value>変更されたエントリー{0}：{1}件のレコード</value>
+  </data>
+  <data name="CarriedRemovedEntries" xml:space="preserve">
+    <value>削除されたエントリー{0}：{1}件のレコード</value>
+  </data>
+  <data name="CarriedRemovedFormListEntries" xml:space="preserve">
+    <value>削除されたフォームリストのエントリー{0}：{1}件のレコード</value>
+  </data>
+  <data name="ProblemNoSession" xml:space="preserve">
+    <value>Openがセッションを返しませんでした</value>
+  </data>
+  <data name="ProblemNotInDataFolder" xml:space="preserve">
+    <value>dataフォルダーにありません：{0}</value>
+  </data>
+  <data name="ProblemPatcherAssemblyMissing" xml:space="preserve">
+    <value>パッチャーのアセンブリが見つかりません：{0}</value>
+  </data>
+  <data name="ProblemNoPatcherExported" xml:space="preserve">
+    <value>{0}はパッチャーをエクスポートしていません</value>
+  </data>
+  <data name="ProblemSeveralPatchersExported" xml:space="preserve">
+    <value>{0}は複数のパッチャーをエクスポートしています</value>
+  </data>
+  <data name="ProblemContractMismatch" xml:space="preserve">
+    <value>{0}はコントラクト{1}を対象としていますが、このビルドはコントラクト{2}を提供します</value>
+  </data>
+  <data name="ProblemNotWellFormed" xml:space="preserve">
+    <value>{0}は整形式のXMLではありません：{1}</value>
+  </data>
+  <data name="ProblemWrongRoot" xml:space="preserve">
+    <value>{0}：&lt;{1}&gt;が必要ですが、&lt;{2}&gt;でした</value>
+  </data>
+  <data name="ProblemNoVersion" xml:space="preserve">
+    <value>{0}：有効なversion属性がありません</value>
+  </data>
+  <data name="ProblemWrittenByNewer" xml:space="preserve">
+    <value>{0}は新しいバージョンのPatchStudioで書き込まれました</value>
+  </data>
+  <data name="ProblemNoModlistInProject" xml:space="preserve">
+    <value>{0}：モッドリストがありません</value>
+  </data>
+  <data name="ProblemUnreadableAction" xml:space="preserve">
+    <value>{0}：アクションを読み込めませんでした</value>
+  </data>
+  <data name="ProblemUnreadableModlist" xml:space="preserve">
+    <value>{0}：モッドリストを読み込めませんでした</value>
+  </data>
+  <data name="ProblemNoGamePath" xml:space="preserve">
+    <value>Amethystプロファイル{0}のゲームパスがありません</value>
+  </data>
+  <data name="ProblemIniKeyMissing" xml:space="preserve">
+    <value>{0}に{1}がありません</value>
+  </data>
+  <data name="ProblemDriveNeedsPrefix" xml:space="preserve">
+    <value>ドライブ{0}：解決にはWineプレフィックスが必要です</value>
+  </data>
+  <data name="ProblemUnsupportedGame" xml:space="preserve">
+    <value>サポートされていないゲーム：{0}</value>
+  </data>
+  <data name="ProblemNotBa2" xml:space="preserve">
+    <value>BA2アーカイブではありません</value>
+  </data>
+  <data name="ProblemNotSwf" xml:space="preserve">
+    <value>SWFファイルではありません</value>
+  </data>
+  <data name="ProblemNotDds" xml:space="preserve">
+    <value>DDSテクスチャではありません</value>
+  </data>
+  <data name="ProblemNifDoesNotParse" xml:space="preserve">
+    <value>メッシュを解析できません</value>
+  </data>
+  <data name="ProblemBa2NoNameTable" xml:space="preserve">
+    <value>アーカイブに名前テーブルがありません</value>
+  </data>
+  <data name="ProblemSwfLzma" xml:space="preserve">
+    <value>LZMA圧縮のSWFファイルは読み込めません</value>
+  </data>
+  <data name="ProblemSwfTagPastEnd" xml:space="preserve">
+    <value>タグがSWFの末尾を越えています</value>
+  </data>
+  <data name="ProblemSwfUnterminatedString" xml:space="preserve">
+    <value>SWF内の文字列が終端されていません</value>
+  </data>
+  <data name="ProblemSwfEndsInsideTag" xml:space="preserve">
+    <value>SWFがタグの途中で終わっています</value>
+  </data>
+  <data name="ProblemSwfUnknownFillStyle" xml:space="preserve">
+    <value>SWFに不明な種類0x{0:X2}の塗りスタイルがあります</value>
+  </data>
+  <data name="ProblemSwfUnknownBitmapFormat" xml:space="preserve">
+    <value>SWFに不明な形式{0}のロスレスビットマップがあります</value>
+  </data>
+  <data name="ProblemSwfBitmapTooShort" xml:space="preserve">
+    <value>SWF内のビットマップがサイズより短くなっています</value>
+  </data>
+  <data name="SlotSkyrim_30" xml:space="preserve">
+    <value>頭</value>
+  </data>
+  <data name="SlotSkyrim_31" xml:space="preserve">
+    <value>髪</value>
+  </data>
+  <data name="SlotSkyrim_32" xml:space="preserve">
+    <value>身体</value>
+  </data>
+  <data name="SlotSkyrim_33" xml:space="preserve">
+    <value>手</value>
+  </data>
+  <data name="SlotSkyrim_34" xml:space="preserve">
+    <value>前腕</value>
+  </data>
+  <data name="SlotSkyrim_35" xml:space="preserve">
+    <value>アミュレット</value>
+  </data>
+  <data name="SlotSkyrim_36" xml:space="preserve">
+    <value>指輪</value>
+  </data>
+  <data name="SlotSkyrim_37" xml:space="preserve">
+    <value>足</value>
+  </data>
+  <data name="SlotSkyrim_38" xml:space="preserve">
+    <value>ふくらはぎ</value>
+  </data>
+  <data name="SlotSkyrim_39" xml:space="preserve">
+    <value>盾</value>
+  </data>
+  <data name="SlotSkyrim_40" xml:space="preserve">
+    <value>尻尾</value>
+  </data>
+  <data name="SlotSkyrim_41" xml:space="preserve">
+    <value>長い髪</value>
+  </data>
+  <data name="SlotSkyrim_42" xml:space="preserve">
+    <value>サークレット</value>
+  </data>
+  <data name="SlotSkyrim_43" xml:space="preserve">
+    <value>耳</value>
+  </data>
+  <data name="SlotSkyrim_44" xml:space="preserve">
+    <value>顔（猿ぐつわ、マスク）</value>
+  </data>
+  <data name="SlotSkyrim_45" xml:space="preserve">
+    <value>首（首輪、スカーフ）</value>
+  </data>
+  <data name="SlotSkyrim_46" xml:space="preserve">
+    <value>胸の外側（クローク、ケープ）</value>
+  </data>
+  <data name="SlotSkyrim_47" xml:space="preserve">
+    <value>背中（バックパック、翼）</value>
+  </data>
+  <data name="SlotSkyrim_48" xml:space="preserve">
+    <value>その他（アクセサリー、角、ボディ物理）</value>
+  </data>
+  <data name="SlotSkyrim_49" xml:space="preserve">
+    <value>骨盤の外側（スカート、ベルト、パンツ）</value>
+  </data>
+  <data name="SlotSkyrim_50" xml:space="preserve">
+    <value>切断された頭</value>
+  </data>
+  <data name="SlotSkyrim_51" xml:space="preserve">
+    <value>首の切断</value>
+  </data>
+  <data name="SlotSkyrim_52" xml:space="preserve">
+    <value>骨盤の内側（ショーツ、性器）</value>
+  </data>
+  <data name="SlotSkyrim_53" xml:space="preserve">
+    <value>右脚</value>
+  </data>
+  <data name="SlotSkyrim_54" xml:space="preserve">
+    <value>左脚（ストッキング）</value>
+  </data>
+  <data name="SlotSkyrim_55" xml:space="preserve">
+    <value>顔のアクセサリー（目隠し、眼鏡）</value>
+  </data>
+  <data name="SlotSkyrim_56" xml:space="preserve">
+    <value>胸の内側（ブラ）</value>
+  </data>
+  <data name="SlotSkyrim_57" xml:space="preserve">
+    <value>肩（ポールドロン）</value>
+  </data>
+  <data name="SlotSkyrim_58" xml:space="preserve">
+    <value>左腕（ハーネス）</value>
+  </data>
+  <data name="SlotSkyrim_59" xml:space="preserve">
+    <value>右腕（カフス）</value>
+  </data>
+  <data name="SlotSkyrim_60" xml:space="preserve">
+    <value>その他（ピアス、ボディ物理）</value>
+  </data>
+  <data name="SlotSkyrim_61" xml:space="preserve">
+    <value>FX（ネイル）</value>
+  </data>
+  <data name="SlotFallout4_30" xml:space="preserve">
+    <value>髪（上部）</value>
+  </data>
+  <data name="SlotFallout4_31" xml:space="preserve">
+    <value>髪（長い髪）</value>
+  </data>
+  <data name="SlotFallout4_32" xml:space="preserve">
+    <value>頭</value>
+  </data>
+  <data name="SlotFallout4_33" xml:space="preserve">
+    <value>身体</value>
+  </data>
+  <data name="SlotFallout4_34" xml:space="preserve">
+    <value>左手</value>
+  </data>
+  <data name="SlotFallout4_35" xml:space="preserve">
+    <value>右手</value>
+  </data>
+  <data name="SlotFallout4_36" xml:space="preserve">
+    <value>胴体（アーマーの下）</value>
+  </data>
+  <data name="SlotFallout4_37" xml:space="preserve">
+    <value>左腕（アーマーの下）</value>
+  </data>
+  <data name="SlotFallout4_38" xml:space="preserve">
+    <value>右腕（アーマーの下）</value>
+  </data>
+  <data name="SlotFallout4_39" xml:space="preserve">
+    <value>左脚（アーマーの下）</value>
+  </data>
+  <data name="SlotFallout4_40" xml:space="preserve">
+    <value>右脚（アーマーの下）</value>
+  </data>
+  <data name="SlotFallout4_41" xml:space="preserve">
+    <value>胴体アーマー</value>
+  </data>
+  <data name="SlotFallout4_42" xml:space="preserve">
+    <value>左腕アーマー</value>
+  </data>
+  <data name="SlotFallout4_43" xml:space="preserve">
+    <value>右腕アーマー</value>
+  </data>
+  <data name="SlotFallout4_44" xml:space="preserve">
+    <value>左脚アーマー</value>
+  </data>
+  <data name="SlotFallout4_45" xml:space="preserve">
+    <value>右脚アーマー</value>
+  </data>
+  <data name="SlotFallout4_46" xml:space="preserve">
+    <value>ヘッドバンド</value>
+  </data>
+  <data name="SlotFallout4_47" xml:space="preserve">
+    <value>目</value>
+  </data>
+  <data name="SlotFallout4_48" xml:space="preserve">
+    <value>ひげ</value>
+  </data>
+  <data name="SlotFallout4_49" xml:space="preserve">
+    <value>口</value>
+  </data>
+  <data name="SlotFallout4_50" xml:space="preserve">
+    <value>首</value>
+  </data>
+  <data name="SlotFallout4_51" xml:space="preserve">
+    <value>指輪</value>
+  </data>
+  <data name="SlotFallout4_52" xml:space="preserve">
+    <value>頭皮</value>
+  </data>
+  <data name="SlotFallout4_53" xml:space="preserve">
+    <value>首の切断</value>
+  </data>
+  <data name="SlotFallout4_54" xml:space="preserve">
+    <value>名称なし（バックパック）</value>
+  </data>
+  <data name="SlotFallout4_55" xml:space="preserve">
+    <value>名称なし</value>
+  </data>
+  <data name="SlotFallout4_56" xml:space="preserve">
+    <value>名称なし</value>
+  </data>
+  <data name="SlotFallout4_57" xml:space="preserve">
+    <value>名称なし</value>
+  </data>
+  <data name="SlotFallout4_58" xml:space="preserve">
+    <value>名称なし（イヤリング）</value>
+  </data>
+  <data name="SlotFallout4_59" xml:space="preserve">
+    <value>盾</value>
+  </data>
+  <data name="SlotFallout4_60" xml:space="preserve">
+    <value>Pip-Boy</value>
+  </data>
+  <data name="SlotFallout4_61" xml:space="preserve">
+    <value>FX</value>
+  </data>
+  <data name="SlotGroupHead" xml:space="preserve">
+    <value>頭部</value>
+  </data>
+  <data name="SlotGroupTorso" xml:space="preserve">
+    <value>胴体</value>
+  </data>
+  <data name="SlotGroupArms" xml:space="preserve">
+    <value>腕</value>
+  </data>
+  <data name="SlotGroupLegs" xml:space="preserve">
+    <value>脚</value>
+  </data>
+  <data name="SlotGroupLimbs" xml:space="preserve">
+    <value>四肢</value>
+  </data>
+  <data name="SlotGroupPelvis" xml:space="preserve">
+    <value>骨盤</value>
+  </data>
+  <data name="SlotGroupAccessories" xml:space="preserve">
+    <value>アクセサリー</value>
+  </data>
+  <data name="ItemTypeLightArmor" xml:space="preserve">
+    <value>軽装鎧</value>
+  </data>
+  <data name="ItemTypeHeavyArmor" xml:space="preserve">
+    <value>重装鎧</value>
+  </data>
+  <data name="ItemTypeClothing" xml:space="preserve">
+    <value>衣服</value>
+  </data>
+  <data name="ItemTypeHandToHand" xml:space="preserve">
+    <value>素手</value>
+  </data>
+  <data name="ItemTypeOneHandSword" xml:space="preserve">
+    <value>片手剣</value>
+  </data>
+  <data name="ItemTypeOneHandDagger" xml:space="preserve">
+    <value>短剣</value>
+  </data>
+  <data name="ItemTypeOneHandAxe" xml:space="preserve">
+    <value>片手斧</value>
+  </data>
+  <data name="ItemTypeOneHandMace" xml:space="preserve">
+    <value>片手メイス</value>
+  </data>
+  <data name="ItemTypeTwoHandSword" xml:space="preserve">
+    <value>両手剣</value>
+  </data>
+  <data name="ItemTypeTwoHandAxe" xml:space="preserve">
+    <value>両手斧</value>
+  </data>
+  <data name="ItemTypeBow" xml:space="preserve">
+    <value>弓</value>
+  </data>
+  <data name="ItemTypeStaff" xml:space="preserve">
+    <value>杖</value>
+  </data>
+  <data name="ItemTypeCrossbow" xml:space="preserve">
+    <value>クロスボウ</value>
+  </data>
+  <data name="ItemTypeGun" xml:space="preserve">
+    <value>銃</value>
+  </data>
+  <data name="ItemTypeGrenade" xml:space="preserve">
+    <value>グレネード</value>
+  </data>
+  <data name="ItemTypeMine" xml:space="preserve">
+    <value>マイン</value>
+  </data>
+  <data name="ModelGround" xml:space="preserve">
+    <value>地面</value>
+  </data>
+  <data name="ModelModel" xml:space="preserve">
+    <value>モデル</value>
+  </data>
+  <data name="ModelAddonMale" xml:space="preserve">
+    <value>男性、アーマーアドオン{0}</value>
+  </data>
+  <data name="ModelAddonFemale" xml:space="preserve">
+    <value>女性、アーマーアドオン{0}</value>
+  </data>
+  <data name="ConflictKeyword" xml:space="preserve">
+    <value>keyword {0}</value>
+  </data>
+  <data name="ConflictName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="ConflictEntry" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ConflictAttachSlot" xml:space="preserve">
+    <value>アタッチ親スロット{0}</value>
+  </data>
+  <data name="ConflictProperty" xml:space="preserve">
+    <value>オブジェクトmodプロパティ{0}</value>
+  </data>
+  <data name="ConflictSlot" xml:space="preserve">
+    <value>スロット{0}</value>
+  </data>
+  <data name="ProblemUnknownKeywords" xml:space="preserve">
+    <value>{0}を定義しているpluginは読み込まれていません</value>
+  </data>
+  <data name="ProblemRuleChangesNothing" xml:space="preserve">
+    <value>このルールは何も変更しません</value>
+  </data>
+</root>

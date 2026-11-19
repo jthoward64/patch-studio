@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChanceRoll" xml:space="preserve">
+    <value>機率判定，於遊戲中依每個參照進行，因此不模擬</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Base Object Swapper 依已安裝的 _SWAP.ini 檔案對放置的參照所做的基底替換、變形與旗標</value>
+  </data>
+  <data name="MaterialSwap" xml:space="preserve">
+    <value>指定材質替換的鍵，由遊戲中的基底攜帶，因此不模擬</value>
+  </data>
+  <data name="NoSecondField" xml:space="preserve">
+    <value>缺少第二個欄位的行，BOS 會略過不讀，因此予以排除</value>
+  </data>
+  <data name="RangeValue" xml:space="preserve">
+    <value>於遊戲中依每個參照從範圍內抽取的值，因此不模擬</value>
+  </data>
+  <data name="SeveralForms" xml:space="preserve">
+    <value>於遊戲中依每個參照或每次遊戲階段從多個 form 中擇一，因此不模擬</value>
+  </data>
+  <data name="UnreadableValue" xml:space="preserve">
+    <value>BOS 無法讀取的值，會使 BOS 擲出例外，遊戲之後的行為不明，因此予以排除</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>在執行階段替換放置參照的基底並移動它們的 _SWAP.ini。</value>
+  </data>
+</root>

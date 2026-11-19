@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChanceRoll" xml:space="preserve">
+    <value>un tirage aléatoire, effectué pour chaque acteur en jeu, donc non simulé</value>
+  </data>
+  <data name="CountRange" xml:space="preserve">
+    <value>une plage de quantité, tirée pour chaque acteur en jeu, donc non simulée</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Keywords et objets que Spell Perk Item Distributor attribue aux PNJ d'après les fichiers _DISTR.ini installés</value>
+  </data>
+  <data name="LeveledOrDead" xml:space="preserve">
+    <value>un trait de niveau ou de mort, propre à l'acteur, donc non simulé</value>
+  </data>
+  <data name="LinkedOrDeath" xml:space="preserve">
+    <value>une distribution liée ou à la mort, reprise telle qu'écrite et non simulée</value>
+  </data>
+  <data name="SkillFilters" xml:space="preserve">
+    <value>des filtres de compétence, qui proviennent de la classe et du niveau en jeu, donc non simulés</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Un fichier _DISTR.ini qui distribue à l'exécution des keywords, objets, factions, atouts, sorts, paquets et tenues aux PNJ.</value>
+  </data>
+</root>

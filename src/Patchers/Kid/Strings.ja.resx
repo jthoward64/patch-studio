@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="EmptyExclusiveGroup" xml:space="preserve">
+    <value>空の排他グループのエントリー。KIDは解析できません</value>
+  </data>
+  <data name="InvalidFilters" xml:space="preserve">
+    <value>フィルターが無効または欠落しているため、KIDはその行をスキップします</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>インストール済みの_KID.iniファイルから、Keyword Item Distributorが追加するkeyword</value>
+  </data>
+  <data name="RuntimeKeyword" xml:space="preserve">
+    <value>ランタイムフォームIDによるkeyword。ロード順のインデックスに依存するため、その行は再現されません</value>
+  </data>
+  <data name="UnknownKeyword" xml:space="preserve">
+    <value>KIDが見つけることも作成することもできないkeywordのため、その行はスキップされます</value>
+  </data>
+  <data name="UnparsableValue" xml:space="preserve">
+    <value>KIDが解析できない値のため、その行はスキップされます</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>実行時にkeywordを追加する_KID.ini。KIDはkeywordを削除できません。</value>
+  </data>
+</root>

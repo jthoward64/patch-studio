@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="LayerDescription" xml:space="preserve">
+    <value>FormList Manipulator 根据已安装的 _FLM.ini 文件添加到表单列表的表单</value>
+  </data>
+  <data name="ModEvent" xml:space="preserve">
+    <value>仅在另一个模组发送模组事件时才进行的添加，按原样保留，不模拟</value>
+  </data>
+  <data name="RuntimeForm" xml:space="preserve">
+    <value>通过游戏自带 master 之外的运行时 FormID 指定的表单，取决于加载顺序，按原样保留，不模拟</value>
+  </data>
+  <data name="RuntimeMember" xml:space="preserve">
+    <value>通过游戏自带 master 之外的运行时 FormID 指定的表单列表或配对成员，取决于加载顺序，已略过</value>
+  </data>
+  <data name="UnreadableId" xml:space="preserve">
+    <value>FLM 无法读取的 ID，会使 FLM 抛出异常，而游戏此时的行为未知，因此将该行略过</value>
+  </data>
+  <data name="WorkingOutCollections" xml:space="preserve">
+    <value>正在整理 FormList Manipulator 集合</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>一个 _FLM.ini，在运行时向表单列表添加表单。</value>
+  </data>
+</root>

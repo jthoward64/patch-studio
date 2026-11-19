@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Formes que FormList Manipulator ajoute aux listes de formes d'après les fichiers _FLM.ini installés</value>
+  </data>
+  <data name="ModEvent" xml:space="preserve">
+    <value>des ajouts effectués uniquement lorsqu'un autre mod envoie l'événement de mod, repris tels qu'écrits et non simulés</value>
+  </data>
+  <data name="RuntimeForm" xml:space="preserve">
+    <value>une forme désignée par un identifiant de forme d'exécution au-delà des masters du jeu, qui dépend de l'ordre de chargement, reprise telle qu'écrite et non simulée</value>
+  </data>
+  <data name="RuntimeMember" xml:space="preserve">
+    <value>un membre de liste de formes ou de paire désigné par un identifiant de forme d'exécution au-delà des masters du jeu, qui dépend de l'ordre de chargement, écarté</value>
+  </data>
+  <data name="UnreadableId" xml:space="preserve">
+    <value>un identifiant que FLM ne peut pas lire, ce qui provoque une exception dans FLM, et le comportement du jeu est alors inconnu, donc la ligne est écartée</value>
+  </data>
+  <data name="WorkingOutCollections" xml:space="preserve">
+    <value>Calcul des collections de FormList Manipulator</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Un fichier _FLM.ini qui ajoute des formes aux listes de formes à l'exécution.</value>
+  </data>
+</root>

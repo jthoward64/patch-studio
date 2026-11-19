@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="EcoConversionCategory" xml:space="preserve">
+    <value>Conversión de munición de ECO</value>
+  </data>
+  <data name="EcoConversionDescription" xml:space="preserve">
+    <value>El {0} de Equipment and Crafting Overhaul convierte armas a esta munición</value>
+  </data>
+  <data name="EcoEntryPoint" xml:space="preserve">
+    <value>Punto de entrada de ECO</value>
+  </data>
+  <data name="EcoEntryPointDescription" xml:space="preserve">
+    <value>Las ranuras de mejora de equipo de Equipment and Crafting Overhaul en este objeto</value>
+  </data>
+  <data name="NoteEnchanted" xml:space="preserve">
+    <value>Encantado</value>
+  </data>
+  <data name="NoteEnchantedDescription" xml:space="preserve">
+    <value>Armadura o arma que lleva un encantamiento; OCF se lo da a todas las encantadas</value>
+  </data>
+  <data name="NoteNotEnchanted" xml:space="preserve">
+    <value>Sin encantar</value>
+  </data>
+  <data name="NoteNotEnchantedDescription" xml:space="preserve">
+    <value>Armadura o arma sin encantamiento; OCF se lo da a todas las no encantadas</value>
+  </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>Paquetes de keywords</value>
+  </data>
+  <data name="WordActivator" xml:space="preserve">
+    <value>Activador</value>
+  </data>
+  <data name="WordEnchantment" xml:space="preserve">
+    <value>Encantamiento</value>
+  </data>
+  <data name="WordExclusions" xml:space="preserve">
+    <value>Exclusiones</value>
+  </data>
+  <data name="WordFlora" xml:space="preserve">
+    <value>Flora</value>
+  </data>
+  <data name="WordIngestible" xml:space="preserve">
+    <value>Ingerible</value>
+  </data>
+  <data name="WordMaterial" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="WordWeapon" xml:space="preserve">
+    <value>Arma</value>
+  </data>
+</root>

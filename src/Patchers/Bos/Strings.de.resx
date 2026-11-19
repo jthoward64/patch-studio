@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChanceRoll" xml:space="preserve">
+    <value>ein Zufallswurf, der im Spiel pro Referenz erfolgt und daher nicht simuliert wird</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Basis-Austausche, Transformationen und Flags, die Base Object Swapper platzierten Referenzen aus den installierten _SWAP.ini-Dateien gibt</value>
+  </data>
+  <data name="MaterialSwap" xml:space="preserve">
+    <value>ein Schlüssel für einen Materialaustausch, den Basisobjekte im Spiel mitbringen und der daher nicht simuliert wird</value>
+  </data>
+  <data name="NoSecondField" xml:space="preserve">
+    <value>eine Zeile ohne zweites Feld, die BOS überliest und die deshalb ausgelassen wird</value>
+  </data>
+  <data name="RangeValue" xml:space="preserve">
+    <value>ein Wert aus einem Bereich, der im Spiel pro Referenz gezogen wird und daher nicht simuliert wird</value>
+  </data>
+  <data name="SeveralForms" xml:space="preserve">
+    <value>eine Auswahl unter mehreren Forms, die im Spiel pro Referenz oder Sitzung erfolgt und daher nicht simuliert wird</value>
+  </data>
+  <data name="UnreadableValue" xml:space="preserve">
+    <value>ein Wert, den BOS nicht lesen kann, was in BOS einen Fehler auslöst; was das Spiel dann tut, ist unbekannt, daher wird die Zeile ausgelassen</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Eine _SWAP.ini, die die Basisobjekte platzierter Referenzen austauscht und sie zur Laufzeit verschiebt.</value>
+  </data>
+</root>

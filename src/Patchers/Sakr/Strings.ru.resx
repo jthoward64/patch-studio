@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Female" xml:space="preserve">
+    <value>Женский</value>
+  </data>
+  <data name="GroupBottomArmor" xml:space="preserve">
+    <value>Нижняя броня</value>
+  </data>
+  <data name="GroupBra" xml:space="preserve">
+    <value>Бюстгальтер</value>
+  </data>
+  <data name="GroupPants" xml:space="preserve">
+    <value>Штаны</value>
+  </data>
+  <data name="GroupPanty" xml:space="preserve">
+    <value>Трусики</value>
+  </data>
+  <data name="GroupShoes" xml:space="preserve">
+    <value>Обувь</value>
+  </data>
+  <data name="GroupSkirt" xml:space="preserve">
+    <value>Юбка</value>
+  </data>
+  <data name="GroupStockings" xml:space="preserve">
+    <value>Чулки</value>
+  </data>
+  <data name="GroupTop" xml:space="preserve">
+    <value>Верх</value>
+  </data>
+  <data name="GroupTopArmor" xml:space="preserve">
+    <value>Верхняя броня</value>
+  </data>
+  <data name="LabelBikini" xml:space="preserve">
+    <value>Бикини</value>
+  </data>
+  <data name="LabelBreast" xml:space="preserve">
+    <value>Грудь</value>
+  </data>
+  <data name="LabelButt" xml:space="preserve">
+    <value>Ягодицы</value>
+  </data>
+  <data name="LabelCleavage" xml:space="preserve">
+    <value>Декольте</value>
+  </data>
+  <data name="LabelCropTop" xml:space="preserve">
+    <value>Короткий топ</value>
+  </data>
+  <data name="LabelFrontTorso" xml:space="preserve">
+    <value>Перед торса</value>
+  </data>
+  <data name="LabelFull" xml:space="preserve">
+    <value>Полное</value>
+  </data>
+  <data name="LabelGString" xml:space="preserve">
+    <value>Стринги</value>
+  </data>
+  <data name="LabelHalterTop" xml:space="preserve">
+    <value>Топ с лямкой на шее</value>
+  </data>
+  <data name="LabelHighHeels" xml:space="preserve">
+    <value>Высокие каблуки</value>
+  </data>
+  <data name="LabelHotPants" xml:space="preserve">
+    <value>Горячие штаны</value>
+  </data>
+  <data name="LabelKillerHeels" xml:space="preserve">
+    <value>Убийственные каблуки</value>
+  </data>
+  <data name="LabelLewd" xml:space="preserve">
+    <value>Непристойное</value>
+  </data>
+  <data name="LabelLong" xml:space="preserve">
+    <value>Длинное</value>
+  </data>
+  <data name="LabelLowCut" xml:space="preserve">
+    <value>Глубокий вырез</value>
+  </data>
+  <data name="LabelMicro" xml:space="preserve">
+    <value>Микро</value>
+  </data>
+  <data name="LabelMini" xml:space="preserve">
+    <value>Мини</value>
+  </data>
+  <data name="LabelNormal" xml:space="preserve">
+    <value>Обычное</value>
+  </data>
+  <data name="LabelSheer" xml:space="preserve">
+    <value>Прозрачное</value>
+  </data>
+  <data name="LabelShiny" xml:space="preserve">
+    <value>Блестящее</value>
+  </data>
+  <data name="LabelShort" xml:space="preserve">
+    <value>Короткое</value>
+  </data>
+  <data name="LabelShorts" xml:space="preserve">
+    <value>Шорты</value>
+  </data>
+  <data name="LabelSideBoob" xml:space="preserve">
+    <value>Боковая грудь</value>
+  </data>
+  <data name="LabelSmallCoverage" xml:space="preserve">
+    <value>Малое покрытие</value>
+  </data>
+  <data name="LabelTankTop" xml:space="preserve">
+    <value>Майка</value>
+  </data>
+  <data name="LabelThong" xml:space="preserve">
+    <value>Танга</value>
+  </data>
+  <data name="LabelTight" xml:space="preserve">
+    <value>Облегающее</value>
+  </data>
+  <data name="Male" xml:space="preserve">
+    <value>Мужской</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Теги верха и штанов, следующие из того, что закрывают меши брони, измеренные по костям тела</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Теги Skimpy Armor Keyword Resource (SAKR) по покрытию</value>
+  </data>
+</root>

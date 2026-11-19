@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="Adds" xml:space="preserve">
+    <value>添加 {0}，由 {1} 匹配。</value>
+  </data>
+  <data name="CategoryIcon" xml:space="preserve">
+    <value>图标</value>
+  </data>
+  <data name="CategoryItemType" xml:space="preserve">
+    <value>物品类型</value>
+  </data>
+  <data name="CategoryMaterial" xml:space="preserve">
+    <value>材质</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="CategoryWeightClass" xml:space="preserve">
+    <value>重量等级</value>
+  </data>
+  <data name="DoesNotParse" xml:space="preserve">
+    <value>{0}：无法解析（{1}）；InventoryInjector 会跳过该文件</value>
+  </data>
+  <data name="IconColour" xml:space="preserve">
+    <value>图标颜色</value>
+  </data>
+  <data name="NotApplied" xml:space="preserve">
+    <value>未应用，因为没有活动的 plugin 含有它们的名称：{0}</value>
+  </data>
+  <data name="NotReproduced" xml:space="preserve">
+    <value>未复现</value>
+  </data>
+  <data name="NumericFormId" xml:space="preserve">
+    <value>数字 formId</value>
+  </data>
+  <data name="OneRule" xml:space="preserve">
+    <value>1 条规则</value>
+  </data>
+  <data name="PreviewDescription" xml:space="preserve">
+    <value>InventoryInjector 的规则在 SkyUI 之上更改的列和图标。</value>
+  </data>
+  <data name="RuleName" xml:space="preserve">
+    <value>{0} 规则 {1}</value>
+  </data>
+  <data name="RuleTests" xml:space="preserve">
+    <value>{0} 测试 {1}</value>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>{0} 条规则</value>
+  </data>
+</root>

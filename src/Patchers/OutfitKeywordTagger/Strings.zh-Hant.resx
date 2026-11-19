@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ImporterDescription" xml:space="preserve">
+    <value>遊戲中標記於護甲上的 keyword，來自已安裝的 Edits.json</value>
+  </data>
+  <data name="Merged" xml:space="preserve">
+    <value>已與已安裝 Edits.json 中的 {0} 件護甲合併；安裝此檔案會將其取代。</value>
+  </data>
+  <data name="NoArmor" xml:space="preserve">
+    <value>{0}：未載入任何 plugin 含有此護甲</value>
+  </data>
+  <data name="NoKeyword" xml:space="preserve">
+    <value>{0}：{1} 不是已載入的 keyword</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Edits.json，與已安裝的合併；安裝時會取代該檔案。</value>
+  </data>
+</root>

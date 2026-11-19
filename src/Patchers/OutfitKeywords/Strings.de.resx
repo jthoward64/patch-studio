@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlreadyHas" xml:space="preserve">
+    <value>Hat bereits {0} - {1}</value>
+  </data>
+  <data name="BodySlot" xml:space="preserve">
+    <value>ein Körperteil im Körper-Slot</value>
+  </data>
+  <data name="CoverageDescription" xml:space="preserve">
+    <value>keywords, die sich daraus ergeben, was die Meshes der Rüstung bedecken, gemessen von den Knochen des Körpers aus</value>
+  </data>
+  <data name="CoverageName" xml:space="preserve">
+    <value>Outfit-keywords aus der Bedeckung</value>
+  </data>
+  <data name="NameContains" xml:space="preserve">
+    <value>Name enthält "{0}"</value>
+  </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>Outfit-keywords</value>
+  </data>
+  <data name="SuggestDescription" xml:space="preserve">
+    <value>Vorschläge aus dem Namen, den vorhandenen keywords und dem Rüstungstyp</value>
+  </data>
+  <data name="SuggestName" xml:space="preserve">
+    <value>Vorgeschlagene Outfit-keywords</value>
+  </data>
+</root>

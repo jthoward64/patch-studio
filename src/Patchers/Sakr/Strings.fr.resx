@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Category" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="Female" xml:space="preserve">
+    <value>Féminin</value>
+  </data>
+  <data name="GroupBottomArmor" xml:space="preserve">
+    <value>Armure du bas</value>
+  </data>
+  <data name="GroupBra" xml:space="preserve">
+    <value>Soutien-gorge</value>
+  </data>
+  <data name="GroupPants" xml:space="preserve">
+    <value>Pantalon</value>
+  </data>
+  <data name="GroupPanty" xml:space="preserve">
+    <value>Culotte</value>
+  </data>
+  <data name="GroupShoes" xml:space="preserve">
+    <value>Chaussures</value>
+  </data>
+  <data name="GroupSkirt" xml:space="preserve">
+    <value>Jupe</value>
+  </data>
+  <data name="GroupStockings" xml:space="preserve">
+    <value>Bas</value>
+  </data>
+  <data name="GroupTop" xml:space="preserve">
+    <value>Haut</value>
+  </data>
+  <data name="GroupTopArmor" xml:space="preserve">
+    <value>Armure du haut</value>
+  </data>
+  <data name="LabelBikini" xml:space="preserve">
+    <value>Bikini</value>
+  </data>
+  <data name="LabelBreast" xml:space="preserve">
+    <value>Poitrine</value>
+  </data>
+  <data name="LabelButt" xml:space="preserve">
+    <value>Fessier</value>
+  </data>
+  <data name="LabelCleavage" xml:space="preserve">
+    <value>Décolleté</value>
+  </data>
+  <data name="LabelCropTop" xml:space="preserve">
+    <value>Haut court</value>
+  </data>
+  <data name="LabelFrontTorso" xml:space="preserve">
+    <value>Torse avant</value>
+  </data>
+  <data name="LabelFull" xml:space="preserve">
+    <value>Intégral</value>
+  </data>
+  <data name="LabelGString" xml:space="preserve">
+    <value>String</value>
+  </data>
+  <data name="LabelHalterTop" xml:space="preserve">
+    <value>Dos nu</value>
+  </data>
+  <data name="LabelHighHeels" xml:space="preserve">
+    <value>Talons hauts</value>
+  </data>
+  <data name="LabelHotPants" xml:space="preserve">
+    <value>Mini-short</value>
+  </data>
+  <data name="LabelKillerHeels" xml:space="preserve">
+    <value>Talons aiguilles</value>
+  </data>
+  <data name="LabelLewd" xml:space="preserve">
+    <value>Lubrique</value>
+  </data>
+  <data name="LabelLong" xml:space="preserve">
+    <value>Long</value>
+  </data>
+  <data name="LabelLowCut" xml:space="preserve">
+    <value>Décolleté plongeant</value>
+  </data>
+  <data name="LabelMicro" xml:space="preserve">
+    <value>Micro</value>
+  </data>
+  <data name="LabelMini" xml:space="preserve">
+    <value>Mini</value>
+  </data>
+  <data name="LabelNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="LabelSheer" xml:space="preserve">
+    <value>Transparent</value>
+  </data>
+  <data name="LabelShiny" xml:space="preserve">
+    <value>Brillant</value>
+  </data>
+  <data name="LabelShort" xml:space="preserve">
+    <value>Court</value>
+  </data>
+  <data name="LabelShorts" xml:space="preserve">
+    <value>Short</value>
+  </data>
+  <data name="LabelSideBoob" xml:space="preserve">
+    <value>Côtés de la poitrine</value>
+  </data>
+  <data name="LabelSmallCoverage" xml:space="preserve">
+    <value>Faible couverture</value>
+  </data>
+  <data name="LabelTankTop" xml:space="preserve">
+    <value>Débardeur</value>
+  </data>
+  <data name="LabelThong" xml:space="preserve">
+    <value>Tanga</value>
+  </data>
+  <data name="LabelTight" xml:space="preserve">
+    <value>Moulant</value>
+  </data>
+  <data name="Male" xml:space="preserve">
+    <value>Masculin</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Étiquettes de haut et de pantalon déduites de ce que les maillages de l'armure recouvrent, mesuré à partir des os du corps</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Étiquettes Skimpy Armor Keyword Resource (SAKR) d'après la couverture</value>
+  </data>
+</root>

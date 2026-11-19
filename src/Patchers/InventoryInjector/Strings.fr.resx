@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Adds" xml:space="preserve">
+    <value>Ajoute {0}, correspondant à {1}.</value>
+  </data>
+  <data name="CategoryIcon" xml:space="preserve">
+    <value>Icône</value>
+  </data>
+  <data name="CategoryItemType" xml:space="preserve">
+    <value>Type d'objet</value>
+  </data>
+  <data name="CategoryMaterial" xml:space="preserve">
+    <value>Matériau</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>Autre</value>
+  </data>
+  <data name="CategoryWeightClass" xml:space="preserve">
+    <value>Catégorie de poids</value>
+  </data>
+  <data name="DoesNotParse" xml:space="preserve">
+    <value>{0} : ne peut pas être analysé ({1}) ; InventoryInjector ignore le fichier</value>
+  </data>
+  <data name="IconColour" xml:space="preserve">
+    <value>Couleur de l'icône</value>
+  </data>
+  <data name="NotApplied" xml:space="preserve">
+    <value>Non appliqué, car aucun plugin actif ne contient leurs noms : {0}</value>
+  </data>
+  <data name="NotReproduced" xml:space="preserve">
+    <value>Non reproduit</value>
+  </data>
+  <data name="NumericFormId" xml:space="preserve">
+    <value>un formId numérique</value>
+  </data>
+  <data name="OneRule" xml:space="preserve">
+    <value>1 règle</value>
+  </data>
+  <data name="PreviewDescription" xml:space="preserve">
+    <value>Les colonnes et l'icône que les règles d'InventoryInjector modifient par-dessus SkyUI.</value>
+  </data>
+  <data name="RuleName" xml:space="preserve">
+    <value>Règle {0} {1}</value>
+  </data>
+  <data name="RuleTests" xml:space="preserve">
+    <value>{0} teste {1}</value>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>{0} règles</value>
+  </data>
+</root>

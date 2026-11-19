@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="EmptyExclusiveGroup" xml:space="preserve">
+    <value>空的互斥群組項目，KID 無法解析</value>
+  </data>
+  <data name="InvalidFilters" xml:space="preserve">
+    <value>篩選條件無效或缺少，因此 KID 會略過該行</value>
+  </data>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Keyword Item Distributor 依已安裝的 _KID.ini 檔案加入的 keyword</value>
+  </data>
+  <data name="RuntimeKeyword" xml:space="preserve">
+    <value>以執行階段 form ID 指定的 keyword，取決於載入順序索引，因此該行不予重現</value>
+  </data>
+  <data name="UnknownKeyword" xml:space="preserve">
+    <value>KID 找不到也無法建立的 keyword，因此會略過該行</value>
+  </data>
+  <data name="UnparsableValue" xml:space="preserve">
+    <value>KID 無法解析的值，因此會略過該行</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>在執行階段加入 keyword 的 _KID.ini；KID 無法移除 keyword。</value>
+  </data>
+</root>

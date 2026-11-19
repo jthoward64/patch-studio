@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="FirstDescription" xml:space="preserve">
+    <value>Называет предмет «{0} ...», чтобы FallUI отнёс его к категории и нарисовал как {1}.</value>
+  </data>
+  <data name="GuessDescription" xml:space="preserve">
+    <value>Выбирает вкладку контейнера, под которой FallUI показывает предмет</value>
+  </data>
+  <data name="GuessLabel" xml:space="preserve">
+    <value>Предположение</value>
+  </data>
+  <data name="NodeGroup" xml:space="preserve">
+    <value>Группа</value>
+  </data>
+  <data name="NodeOther" xml:space="preserve">
+    <value>Прочее</value>
+  </data>
+  <data name="NodeSpecific" xml:space="preserve">
+    <value>Особый</value>
+  </data>
+  <data name="NodeSubgroup" xml:space="preserve">
+    <value>Подгруппа</value>
+  </data>
+  <data name="NodeTab" xml:space="preserve">
+    <value>Вкладка</value>
+  </data>
+  <data name="NodeTag" xml:space="preserve">
+    <value>Тег</value>
+  </data>
+  <data name="NodeUnlisted" xml:space="preserve">
+    <value>Не в списке</value>
+  </data>
+  <data name="OverlayExtra" xml:space="preserve">
+    <value>Дополнительно</value>
+  </data>
+  <data name="OverlayParts" xml:space="preserve">
+    <value>Части</value>
+  </data>
+  <data name="OverlayQuests" xml:space="preserve">
+    <value>Задания</value>
+  </data>
+  <data name="OverlayRadio" xml:space="preserve">
+    <value>Радио</value>
+  </data>
+  <data name="OverlaySets" xml:space="preserve">
+    <value>Наборы</value>
+  </data>
+  <data name="OverlayType" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="SecondDescription" xml:space="preserve">
+    <value>Называет предмет «[...] {0} ...», чтобы FallUI нарисовал {1} мелко поверх значка его первого тега.</value>
+  </data>
+  <data name="SecondName" xml:space="preserve">
+    <value>{0}, второй</value>
+  </data>
+</root>

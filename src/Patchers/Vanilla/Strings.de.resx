@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CategoryActorType" xml:space="preserve">
+    <value>Akteurstyp</value>
+  </data>
+  <data name="CategoryAddiction" xml:space="preserve">
+    <value>Sucht</value>
+  </data>
+  <data name="CategoryAlchemyEffect" xml:space="preserve">
+    <value>Alchemie-Effekt</value>
+  </data>
+  <data name="CategoryAnimations" xml:space="preserve">
+    <value>Animationen</value>
+  </data>
+  <data name="CategoryArmorMaterial" xml:space="preserve">
+    <value>Rüstungsmaterial</value>
+  </data>
+  <data name="CategoryArmorType" xml:space="preserve">
+    <value>Rüstungstyp</value>
+  </data>
+  <data name="CategoryBodyPart" xml:space="preserve">
+    <value>Körperteil</value>
+  </data>
+  <data name="CategoryClothingQuality" xml:space="preserve">
+    <value>Kleidungsqualität</value>
+  </data>
+  <data name="CategoryCompanionReaction" xml:space="preserve">
+    <value>Reaktion von Gefährten</value>
+  </data>
+  <data name="CategoryCraftedAt" xml:space="preserve">
+    <value>Hergestellt an</value>
+  </data>
+  <data name="CategoryEnchantmentEffect" xml:space="preserve">
+    <value>Verzauberungseffekt</value>
+  </data>
+  <data name="CategoryFistsPerk" xml:space="preserve">
+    <value>Faust-Perk</value>
+  </data>
+  <data name="CategoryFollowerGift" xml:space="preserve">
+    <value>Geschenk für Gefolgsleute</value>
+  </data>
+  <data name="CategoryFurniture" xml:space="preserve">
+    <value>Möbel</value>
+  </data>
+  <data name="CategoryHearthfireCategory" xml:space="preserve">
+    <value>Hearthfire-Kategorie</value>
+  </data>
+  <data name="CategoryImmunity" xml:space="preserve">
+    <value>Immunität</value>
+  </data>
+  <data name="CategoryInstanceNaming" xml:space="preserve">
+    <value>Instanzbenennung</value>
+  </data>
+  <data name="CategoryJewelryAndAccessories" xml:space="preserve">
+    <value>Schmuck und Accessoires</value>
+  </data>
+  <data name="CategoryJob" xml:space="preserve">
+    <value>Beruf</value>
+  </data>
+  <data name="CategoryLocationEncounter" xml:space="preserve">
+    <value>Begegnung am Ort</value>
+  </data>
+  <data name="CategoryLocationSet" xml:space="preserve">
+    <value>Ortsgruppe</value>
+  </data>
+  <data name="CategoryLocationType" xml:space="preserve">
+    <value>Ortstyp</value>
+  </data>
+  <data name="CategoryMagicEffect" xml:space="preserve">
+    <value>Magieeffekt</value>
+  </data>
+  <data name="CategoryModAssociation" xml:space="preserve">
+    <value>Mod-Zuordnung</value>
+  </data>
+  <data name="CategoryModSkill" xml:space="preserve">
+    <value>Mod-Fertigkeit</value>
+  </data>
+  <data name="CategoryObjectType" xml:space="preserve">
+    <value>Objekttyp</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>Sonstiges</value>
+  </data>
+  <data name="CategoryPowerArmor" xml:space="preserve">
+    <value>Powerrüstung</value>
+  </data>
+  <data name="CategoryQuickkey" xml:space="preserve">
+    <value>Schnelltaste</value>
+  </data>
+  <data name="CategorySlot" xml:space="preserve">
+    <value>Slot</value>
+  </data>
+  <data name="CategorySound" xml:space="preserve">
+    <value>Klang</value>
+  </data>
+  <data name="CategorySurvival" xml:space="preserve">
+    <value>Überleben</value>
+  </data>
+  <data name="CategoryVendor" xml:space="preserve">
+    <value>Händler</value>
+  </data>
+  <data name="CategoryWeaponMaterial" xml:space="preserve">
+    <value>Waffenmaterial</value>
+  </data>
+  <data name="CategoryWeaponType" xml:space="preserve">
+    <value>Waffentyp</value>
+  </data>
+  <data name="CategoryWeightClass" xml:space="preserve">
+    <value>Gewichtsklasse</value>
+  </data>
+  <data name="CategoryWorkbench" xml:space="preserve">
+    <value>Werkbank</value>
+  </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>Vanilla</value>
+  </data>
+  <data name="ReasonAmmunition" xml:space="preserve">
+    <value>Ein Munitions-Record</value>
+  </data>
+  <data name="ReasonAnimationType" xml:space="preserve">
+    <value>Animationstyp ist {0}</value>
+  </data>
+  <data name="ReasonArmor" xml:space="preserve">
+    <value>Rüstung</value>
+  </data>
+  <data name="ReasonArmorType" xml:space="preserve">
+    <value>Rüstungstyp ist {0}</value>
+  </data>
+  <data name="ReasonClothing" xml:space="preserve">
+    <value>Kleidung</value>
+  </data>
+  <data name="ReasonCoversSlot" xml:space="preserve">
+    <value>Bedeckt den Slot {0}</value>
+  </data>
+  <data name="ReasonJewelry" xml:space="preserve">
+    <value>Schmuck</value>
+  </data>
+  <data name="ReasonNameContains" xml:space="preserve">
+    <value>Name enthält "{0}"</value>
+  </data>
+  <data name="ReasonPlayableWeapon" xml:space="preserve">
+    <value>Eine spielbare Waffe</value>
+  </data>
+  <data name="ReasonStaff" xml:space="preserve">
+    <value>Stab</value>
+  </data>
+  <data name="ReasonWeapon" xml:space="preserve">
+    <value>Waffe</value>
+  </data>
+  <data name="RecipeFallout4Description" xml:space="preserve">
+    <value>Objekttyp-keywords für Waffen und Munition</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Vorgeschlagene Vanilla-keywords</value>
+  </data>
+  <data name="RecipeSkyrimDescription" xml:space="preserve">
+    <value>Gewichtsklassen-, Slot-, Material-, Waffentyp- und Händler-keywords aus den Daten und dem Namen des Gegenstands</value>
+  </data>
+</root>

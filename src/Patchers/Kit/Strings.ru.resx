@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="OnlyFor" xml:space="preserve">
+    <value>Только для {0}</value>
+  </data>
+  <data name="Needs" xml:space="preserve">
+    <value>Требуется {0}</value>
+  </data>
+  <data name="ListAnd" xml:space="preserve">
+    <value> и </value>
+  </data>
+  <data name="ListOr" xml:space="preserve">
+    <value> или </value>
+  </data>
+  <data name="TranslationNone" xml:space="preserve">
+    <value>нет перевода</value>
+  </data>
+  <data name="TranslationFirst" xml:space="preserve">
+    <value>переведено в {0}, файле первого plugin, который его определяет</value>
+  </data>
+  <data name="TranslationSksePlugin" xml:space="preserve">
+    <value>переведено в {0}, который plugin SKSE читает сам</value>
+  </data>
+  <data name="TranslationConflicting" xml:space="preserve">
+    <value>переведено по-разному в {0}, которые plugin SKSE читают сами в порядке, неизвестном здесь</value>
+  </data>
+  <data name="ProblemLogLine" xml:space="preserve">
+    <value>{0}: строк {1}, например {2}</value>
+  </data>
+  <data name="RuleChance" xml:space="preserve">
+    <value>бросок шанса, который это воспроизведение сделать не может, поэтому строка не применяется ни к одной записи, чьё соответствие зависит от него</value>
+  </data>
+  <data name="RuleFilters" xml:space="preserve">
+    <value>фильтры, которые это воспроизведение не решает, поэтому строка не применяется ни к одной записи, чьё соответствие зависит от них ({0})</value>
+  </data>
+  <data name="RuleActions" xml:space="preserve">
+    <value>действия, которые это воспроизведение не применяет ({0})</value>
+  </data>
+  <data name="WriterPerGroup" xml:space="preserve">
+    <value>{0} записывает файл на каждую группу и исправляемый plugin</value>
+  </data>
+  <data name="WriterSwitchOff" xml:space="preserve">
+    <value>{0}: {1} не включён в {2}, поэтому {3} пропускает эту папку</value>
+  </data>
+  <data name="WriterFeatureOff" xml:space="preserve">
+    <value>{0}: [Features] {1} не включён в {2}, поэтому {3} не применяет эту папку</value>
+  </data>
+  <data name="ReasonAlso" xml:space="preserve">
+    <value>{0} (также: {1})</value>
+  </data>
+  <data name="CoverageUnits" xml:space="preserve">
+    <value>{0} ед.</value>
+  </data>
+  <data name="CoverageUnknown" xml:space="preserve">
+    <value>неизвестно</value>
+  </data>
+  <data name="CoverageNone" xml:space="preserve">
+    <value>нет</value>
+  </data>
+  <data name="CoverageCovered" xml:space="preserve">
+    <value>{1}: закрыто {0}</value>
+  </data>
+  <data name="CoverageOffSkin" xml:space="preserve">
+    <value>{1}: {0} от кожи</value>
+  </data>
+  <data name="CoverageDownBare" xml:space="preserve">
+    <value>{1}: {0} пути вниз открыто</value>
+  </data>
+  <data name="CoverageDownCovered" xml:space="preserve">
+    <value>{1}: {0} пути вниз закрыто</value>
+  </data>
+  <data name="CoverageSolid" xml:space="preserve">
+    <value>{1}: {0} плотно</value>
+  </data>
+  <data name="CoverageSeeThrough" xml:space="preserve">
+    <value>{1}: {0} прозрачно</value>
+  </data>
+  <data name="CoverageHigh" xml:space="preserve">
+    <value>{1}: {0} в высоту</value>
+  </data>
+  <data name="RegionAnkle" xml:space="preserve">
+    <value>лодыжка</value>
+  </data>
+  <data name="RegionBack" xml:space="preserve">
+    <value>спина</value>
+  </data>
+  <data name="RegionBehindTheCalf" xml:space="preserve">
+    <value>за голенью</value>
+  </data>
+  <data name="RegionBelly" xml:space="preserve">
+    <value>живот</value>
+  </data>
+  <data name="RegionBellyFront" xml:space="preserve">
+    <value>перед живота</value>
+  </data>
+  <data name="RegionBetweenThighs" xml:space="preserve">
+    <value>между бёдрами</value>
+  </data>
+  <data name="RegionBody" xml:space="preserve">
+    <value>тело</value>
+  </data>
+  <data name="RegionBreasts" xml:space="preserve">
+    <value>грудь</value>
+  </data>
+  <data name="RegionBreastsFronts" xml:space="preserve">
+    <value>перед груди</value>
+  </data>
+  <data name="RegionBreastsOuterSides" xml:space="preserve">
+    <value>внешние стороны груди</value>
+  </data>
+  <data name="RegionBreastsSides" xml:space="preserve">
+    <value>бока груди</value>
+  </data>
+  <data name="RegionButtocks" xml:space="preserve">
+    <value>ягодицы</value>
+  </data>
+  <data name="RegionButtocksBottom" xml:space="preserve">
+    <value>низ ягодиц</value>
+  </data>
+  <data name="RegionBySwingingCloth" xml:space="preserve">
+    <value>{0} качающейся тканью</value>
+  </data>
+  <data name="RegionChest" xml:space="preserve">
+    <value>грудная клетка</value>
+  </data>
+  <data name="RegionChestBack" xml:space="preserve">
+    <value>спина груди</value>
+  </data>
+  <data name="RegionChestBackClose" xml:space="preserve">
+    <value>спина груди, вплотную</value>
+  </data>
+  <data name="RegionChestFront" xml:space="preserve">
+    <value>перед груди</value>
+  </data>
+  <data name="RegionChestHanging" xml:space="preserve">
+    <value>грудь, свисающая</value>
+  </data>
+  <data name="RegionChestOrBelly" xml:space="preserve">
+    <value>грудь или живот</value>
+  </data>
+  <data name="RegionCleft" xml:space="preserve">
+    <value>ложбинка</value>
+  </data>
+  <data name="RegionCloth" xml:space="preserve">
+    <value>ткань</value>
+  </data>
+  <data name="RegionCrotch" xml:space="preserve">
+    <value>промежность</value>
+  </data>
+  <data name="RegionDegrees" xml:space="preserve">
+    <value>{0} градусов</value>
+  </data>
+  <data name="RegionDegreesUnder" xml:space="preserve">
+    <value>{0} градусов снизу</value>
+  </data>
+  <data name="RegionFront" xml:space="preserve">
+    <value>перед</value>
+  </data>
+  <data name="RegionFrontHanging" xml:space="preserve">
+    <value>перед, свисающий</value>
+  </data>
+  <data name="RegionGenitals" xml:space="preserve">
+    <value>гениталии</value>
+  </data>
+  <data name="RegionHeelsFrameworkHeight" xml:space="preserve">
+    <value>высота по framework каблуков</value>
+  </data>
+  <data name="RegionInnerThighsTop" xml:space="preserve">
+    <value>верх внутренней стороны бёдер</value>
+  </data>
+  <data name="RegionLeftCalf" xml:space="preserve">
+    <value>левая голень</value>
+  </data>
+  <data name="RegionLeftCalfStocking" xml:space="preserve">
+    <value>чулок на левой голени</value>
+  </data>
+  <data name="RegionLeftHeel" xml:space="preserve">
+    <value>левая пятка</value>
+  </data>
+  <data name="RegionLeftHighThigh" xml:space="preserve">
+    <value>верх левого бедра</value>
+  </data>
+  <data name="RegionLeftHip" xml:space="preserve">
+    <value>левое бедро (бок)</value>
+  </data>
+  <data name="RegionLeftInnerThigh" xml:space="preserve">
+    <value>левое бедро изнутри</value>
+  </data>
+  <data name="RegionLeftLeg" xml:space="preserve">
+    <value>левая нога</value>
+  </data>
+  <data name="RegionLeftLowThigh" xml:space="preserve">
+    <value>низ левого бедра</value>
+  </data>
+  <data name="RegionLeftLowThighStocking" xml:space="preserve">
+    <value>чулок на низе левого бедра</value>
+  </data>
+  <data name="RegionLeftMidThigh" xml:space="preserve">
+    <value>середина левого бедра</value>
+  </data>
+  <data name="RegionLeftNipple" xml:space="preserve">
+    <value>левый сосок</value>
+  </data>
+  <data name="RegionLeftOuterThigh" xml:space="preserve">
+    <value>левое бедро снаружи</value>
+  </data>
+  <data name="RegionLeftSide" xml:space="preserve">
+    <value>левый бок</value>
+  </data>
+  <data name="RegionLeftUpperArm" xml:space="preserve">
+    <value>левое плечо</value>
+  </data>
+  <data name="RegionNavel" xml:space="preserve">
+    <value>пупок</value>
+  </data>
+  <data name="RegionOverTheHead" xml:space="preserve">
+    <value>над головой</value>
+  </data>
+  <data name="RegionPelvisBack" xml:space="preserve">
+    <value>таз сзади</value>
+  </data>
+  <data name="RegionPelvisBelow" xml:space="preserve">
+    <value>таз снизу</value>
+  </data>
+  <data name="RegionPelvisFront" xml:space="preserve">
+    <value>таз спереди</value>
+  </data>
+  <data name="RegionRear" xml:space="preserve">
+    <value>зад</value>
+  </data>
+  <data name="RegionRearHanging" xml:space="preserve">
+    <value>зад, свисающий</value>
+  </data>
+  <data name="RegionRightCalf" xml:space="preserve">
+    <value>правая голень</value>
+  </data>
+  <data name="RegionRightCalfStocking" xml:space="preserve">
+    <value>чулок на правой голени</value>
+  </data>
+  <data name="RegionRightHeel" xml:space="preserve">
+    <value>правая пятка</value>
+  </data>
+  <data name="RegionRightHighThigh" xml:space="preserve">
+    <value>верх правого бедра</value>
+  </data>
+  <data name="RegionRightHip" xml:space="preserve">
+    <value>правое бедро (бок)</value>
+  </data>
+  <data name="RegionRightInnerThigh" xml:space="preserve">
+    <value>правое бедро изнутри</value>
+  </data>
+  <data name="RegionRightLeg" xml:space="preserve">
+    <value>правая нога</value>
+  </data>
+  <data name="RegionRightLowThigh" xml:space="preserve">
+    <value>низ правого бедра</value>
+  </data>
+  <data name="RegionRightLowThighStocking" xml:space="preserve">
+    <value>чулок на низе правого бедра</value>
+  </data>
+  <data name="RegionRightMidThigh" xml:space="preserve">
+    <value>середина правого бедра</value>
+  </data>
+  <data name="RegionRightNipple" xml:space="preserve">
+    <value>правый сосок</value>
+  </data>
+  <data name="RegionRightOuterThigh" xml:space="preserve">
+    <value>правое бедро снаружи</value>
+  </data>
+  <data name="RegionRightSide" xml:space="preserve">
+    <value>правый бок</value>
+  </data>
+  <data name="RegionRightUpperArm" xml:space="preserve">
+    <value>правое плечо</value>
+  </data>
+  <data name="RegionSeat" xml:space="preserve">
+    <value>седалище</value>
+  </data>
+  <data name="RegionShoulders" xml:space="preserve">
+    <value>плечи</value>
+  </data>
+  <data name="RegionTorso" xml:space="preserve">
+    <value>торс</value>
+  </data>
+  <data name="RegionUnderTheBreasts" xml:space="preserve">
+    <value>под грудью</value>
+  </data>
+  <data name="RegionUnderTheBreastsHanging" xml:space="preserve">
+    <value>под грудью, свисающий</value>
+  </data>
+  <data name="RegionUnderTheLeftFoot" xml:space="preserve">
+    <value>под левой стопой</value>
+  </data>
+  <data name="RegionUnderTheRightFoot" xml:space="preserve">
+    <value>под правой стопой</value>
+  </data>
+  <data name="RegionUpperBackHanging" xml:space="preserve">
+    <value>верх спины, свисающий</value>
+  </data>
+  <data name="RegionWaist" xml:space="preserve">
+    <value>талия</value>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>{0}: прочее</value>
+  </data>
+  <data name="SectionAdvanced" xml:space="preserve">
+    <value>Дополнительно</value>
+  </data>
+</root>

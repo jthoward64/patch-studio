@@ -13,31 +13,26 @@ public sealed class XmlFormatTests
 {
     private const string Ns = "urn:test";
 
-    // version 1 wrote "old"; version 2 writes "new"
-    private static readonly XmlFormat Format = new(
-        XName.Get("item", Ns),
-        Schema(),
-        [root => { root.SetAttributeValue("new", (string?)root.Attribute("old")); root.SetAttributeValue("old", null); return root; }]);
+    private static readonly XmlFormat Format = new(XName.Get("item", Ns), Schema());
 
     [Fact]
-    public void MigratesOlderFilesThenValidates()
+    public void FilesAtTheCurrentVersionLoadAsWritten()
     {
         using var tree = new TempTree();
-        var path = tree.File("item.xml", $"""<item xmlns="{Ns}" version="1" old="x"/>""");
+        var path = tree.File("item.xml", $"""<item xmlns="{Ns}" version="0" new="x"/>""");
 
         var loaded = Format.Load(path).Unwrap();
 
         loaded.FromNewerVersion.ShouldBeFalse();
         ((string?)loaded.Root.Attribute("new")).ShouldBe("x");
-        ((string?)loaded.Root.Attribute("version")).ShouldBe("2");
     }
 
     [Theory]
-    [InlineData($"""<item xmlns="{Ns}" version="2" old="x"/>""", nameof(FailsSchema))]
-    [InlineData($"""<other xmlns="{Ns}" version="2" new="x"/>""", nameof(WrongRoot))]
-    [InlineData($"""<item version="2" new="x"/>""", nameof(WrongRoot))]
+    [InlineData($"""<item xmlns="{Ns}" version="0" old="x"/>""", nameof(FailsSchema))]
+    [InlineData($"""<other xmlns="{Ns}" version="0" new="x"/>""", nameof(WrongRoot))]
+    [InlineData($"""<item version="0" new="x"/>""", nameof(WrongRoot))]
     [InlineData($"""<item xmlns="{Ns}" new="x"/>""", nameof(NoVersion))]
-    [InlineData($"""<item xmlns="{Ns}" version="0" new="x"/>""", nameof(NoVersion))]
+    [InlineData($"""<item xmlns="{Ns}" version="-1" new="x"/>""", nameof(NoVersion))]
     [InlineData("<item not well-formed", nameof(NotWellFormed))]
     public void RejectsFilesNotInTheFormat(string xml, string problem)
     {
@@ -50,14 +45,14 @@ public sealed class XmlFormatTests
     public void NewerFilesLoadAsWrittenAndAreNotSavedOver()
     {
         using var tree = new TempTree();
-        var xml = $"""<item xmlns="{Ns}" version="3" renamed="x"/>""";
+        var xml = $"""<item xmlns="{Ns}" version="1" renamed="x"/>""";
         var path = tree.File("item.xml", xml);
 
         var loaded = Format.Load(path).Unwrap();
 
         loaded.FromNewerVersion.ShouldBeTrue();
         ((string?)loaded.Root.Attribute("renamed")).ShouldBe("x");
-        Should.Throw<ProblemException>(() => Format.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y")))).Problem.ShouldBe(new WrittenByNewer(path));
+        Should.Throw<ProblemException>(() => XmlFormat.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y")))).Problem.ShouldBe(new WrittenByNewer(path));
         File.ReadAllText(path).ShouldBe(xml);
     }
 
@@ -67,7 +62,7 @@ public sealed class XmlFormatTests
         using var tree = new TempTree();
         var path = tree.Path("nested/item.xml");
 
-        Format.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y")));
+        XmlFormat.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y")));
 
         ((string?)Format.Load(path).Unwrap().Root.Attribute("new")).ShouldBe("y");
         Directory.GetFiles(tree.Path("nested")).ShouldBe([path]);
@@ -79,7 +74,7 @@ public sealed class XmlFormatTests
         using var tree = new TempTree();
         var path = tree.File("item.xml", "<item not well-formed");
 
-        Format.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y")));
+        XmlFormat.Save(path, new XElement(XName.Get("item", Ns), new XAttribute("new", "y")));
 
         ((string?)Format.Load(path).Unwrap().Root.Attribute("new")).ShouldBe("y");
     }
@@ -90,7 +85,7 @@ public sealed class XmlFormatTests
             <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{Ns}" elementFormDefault="qualified">
               <xs:element name="item">
                 <xs:complexType>
-                  <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
+                  <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
                   <xs:attribute name="new" type="xs:string" use="required"/>
                 </xs:complexType>
               </xs:element>

@@ -71,10 +71,10 @@ public sealed class CoreSettingsTests
 
     [Theory]
     [InlineData("<not xml")]
-    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="1"><patchers><quiet id="okt" /><quiet id="okt" /></patchers></settings>""")]
-    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="1"><coverage /></settings>""")]
-    [InlineData("""<patchers version="1"><disabled id="okt" /></patchers>""")]
-    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="1"><patchers><disabled id="okt" /><disabled id="okt" /></patchers></settings>""")]
+    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="0"><patchers><quiet id="okt" /><quiet id="okt" /></patchers></settings>""")]
+    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="0"><coverage /></settings>""")]
+    [InlineData("""<patchers version="0"><disabled id="okt" /></patchers>""")]
+    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="0"><patchers><disabled id="okt" /><disabled id="okt" /></patchers></settings>""")]
     [InlineData("""<settings xmlns="urn:patchstudio:settings"><patchers><disabled id="okt" /></patchers></settings>""")]
     public void AnUnreadableFileHoldsTheDefaultsAndIsSavedOver(string contents)
     {

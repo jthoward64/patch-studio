@@ -16,8 +16,7 @@ public sealed class CoreSettings
 
     private static readonly XmlFormat Format = new(
         Namespace + "settings",
-        XmlSchemas.FromResource(typeof(CoreSettings).Assembly, "PatchStudio.Core.Settings.settings.xsd"),
-        []);
+        XmlSchemas.FromResource(typeof(CoreSettings).Assembly, "PatchStudio.Core.Settings.settings.xsd"));
 
     private readonly SettingsFile _file;
 

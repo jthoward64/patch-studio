@@ -16,8 +16,7 @@ public static class ProjectFile
 
     private static readonly XmlFormat Format = new(
         Name("project"),
-        XmlSchemas.FromResource(typeof(ProjectFile).Assembly, "PatchStudio.Core.Projects.project.xsd"),
-        [AddActions]);
+        XmlSchemas.FromResource(typeof(ProjectFile).Assembly, "PatchStudio.Core.Projects.project.xsd"));
 
     /// <returns>A problem when the file is not a project this version can read.</returns>
     public static Result<LoadedProject> Load(string path) => Format.Load(path).Then(loaded => Read(path, loaded));
@@ -56,7 +55,7 @@ public static class ProjectFile
 
     /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: the file on disk was written by a newer version.</exception>
     public static void Save(string path, Project project) =>
-        Format.Save(path, new XElement(
+        XmlFormat.Save(path, new XElement(
             Name("project"),
             new XElement(Name("modlist"), new XAttribute("id", project.ModlistId)),
             new XElement(Name("actions"), project.Actions.Select(ActionXml.ToXml)),
@@ -73,11 +72,4 @@ public static class ProjectFile
                     project.KeywordIds.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase).Select(k => new XElement(
                         Name("keyword"), new XAttribute("editorId", k.Key), new XAttribute("id", k.Value.ToString("X6", CultureInfo.InvariantCulture))))),
             project.PluginsOnly ? new XElement(Name("pluginsOnly")) : null));
-
-    // version 1 stored only the modlist
-    private static XElement AddActions(XElement root)
-    {
-        root.Add(new XElement(Name("actions")));
-        return root;
-    }
 }

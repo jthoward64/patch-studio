@@ -70,19 +70,6 @@ public sealed class ProjectFileTests
     }
 
     [Fact]
-    public void VersionOneFilesMigrate()
-    {
-        using var tree = new TempTree();
-        var id = Guid.NewGuid();
-        var path = tree.File("old.patchstudio", $"""<project xmlns="urn:patchstudio:project" version="1"><modlist id="{id}"/></project>""");
-
-        var loaded = ProjectFile.Load(path).Unwrap();
-
-        loaded.Project.ModlistId.ShouldBe(id);
-        loaded.Project.Actions.ShouldBeEmpty();
-    }
-
-    [Fact]
     public void NewerFilesAreReadOnlyAndSkipWhatTheyCannotRead()
     {
         using var tree = new TempTree();
@@ -112,7 +99,7 @@ public sealed class ProjectFileTests
             </project>
             """);
         var current = tree.File("now.patchstudio", $"""
-            <project xmlns="urn:patchstudio:project" version="2"><modlist id="{id}"/><actions/>
+            <project xmlns="urn:patchstudio:project" version="0"><modlist id="{id}"/><actions/>
               <keywordIds><keyword editorId="PS_Tag" id="FFFFFF"/><keyword editorId="ps_tag" id="FFFFFE"/></keywordIds>
             </project>
             """);
@@ -125,12 +112,12 @@ public sealed class ProjectFileTests
     }
 
     [Theory]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="not-a-guid"/><actions/></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="2"/>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><applyRecipe recipe="noqualifier"><record>000801:Base.esm</record></applyRecipe></actions></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><addEdit><addKeyword target="000801:Base.esm"/></addEdit></actions></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="2"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions/><formats><format kind="AddKeyword" recordType="Armor" writer="kid"/><format kind="AddKeyword" recordType="Armor" writer="okt"/></formats></project>""")]
-    [InlineData("""<modlists xmlns="urn:patchstudio:modlists" version="1"/>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="not-a-guid"/><actions/></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"/>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><applyRecipe recipe="noqualifier"><record>000801:Base.esm</record></applyRecipe></actions></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><addEdit><addKeyword target="000801:Base.esm"/></addEdit></actions></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions/><formats><format kind="AddKeyword" recordType="Armor" writer="kid"/><format kind="AddKeyword" recordType="Armor" writer="okt"/></formats></project>""")]
+    [InlineData("""<modlists xmlns="urn:patchstudio:modlists" version="0"/>""")]
     public void RejectsWhatIsNotAProject(string xml)
     {
         using var tree = new TempTree();

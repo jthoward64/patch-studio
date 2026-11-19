@@ -15,8 +15,7 @@ internal sealed class GuiSettings
 
     private static readonly XmlFormat Format = new(
         Namespace + "gui",
-        XmlSchemas.FromResource(typeof(GuiSettings).Assembly, "PatchStudio.Settings.gui.xsd"),
-        []);
+        XmlSchemas.FromResource(typeof(GuiSettings).Assembly, "PatchStudio.Settings.gui.xsd"));
 
     public const bool DefaultReopenLastProject = true;
 

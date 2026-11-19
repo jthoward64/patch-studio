@@ -34,7 +34,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </xs:complexType>
         </xs:element>
       </xs:sequence>
-      <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
+      <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
       <xs:attribute name="language" type="xs:language"/>
     </xs:complexType>
   </xs:element>

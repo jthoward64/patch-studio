@@ -19,7 +19,7 @@ namespace PatchStudio.Views.Projects;
 /// </remarks>
 internal static class LayoutStore
 {
-    private const int Version = 2;
+    private const int Version = 0;
 
     /// <summary>A layout, rebuilt; null when there is none or it cannot be read.</summary>
     /// <remarks>

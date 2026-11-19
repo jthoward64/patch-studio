@@ -77,7 +77,7 @@ public sealed class ModlistStoreTests
     public void RejectsCurrentFilesItCannotRead(string modlists)
     {
         using var tree = new TempTree();
-        var path = tree.File("modlists.xml", $"""<modlists xmlns="urn:patchstudio:modlists" version="1">{modlists}</modlists>""");
+        var path = tree.File("modlists.xml", $"""<modlists xmlns="urn:patchstudio:modlists" version="0">{modlists}</modlists>""");
 
         ModlistStore.Load(path).Problem.ShouldNotBeNull();
     }

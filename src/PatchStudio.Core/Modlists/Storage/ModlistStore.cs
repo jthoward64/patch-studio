@@ -11,8 +11,7 @@ public static class ModlistStore
 {
     private static readonly XmlFormat Format = new(
         ModlistXml.Namespace + "modlists",
-        XmlSchemas.FromResource(typeof(ModlistStore).Assembly, "PatchStudio.Core.Modlists.Storage.modlists.xsd"),
-        []);
+        XmlSchemas.FromResource(typeof(ModlistStore).Assembly, "PatchStudio.Core.Modlists.Storage.modlists.xsd"));
 
     public static string DefaultPath { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PatchStudio", "modlists.xml");
@@ -36,7 +35,7 @@ public static class ModlistStore
     /// <remarks><see cref="StoredModlists.ReadOnly"/> is not saved.</remarks>
     /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: the file on disk was written by a newer version.</exception>
     public static void Save(string path, StoredModlists modlists) =>
-        Format.Save(path, new XElement(
+        XmlFormat.Save(path, new XElement(
             ModlistXml.Namespace + "modlists",
             modlists.Modlists.Select(ModlistXml.ToXml),
             modlists.StarredDiscovered.Select(ModlistXml.StarredToXml)));

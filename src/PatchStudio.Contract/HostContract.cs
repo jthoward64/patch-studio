@@ -7,5 +7,5 @@ namespace PatchStudio.Contract;
 public static class HostContract
 {
     /// <summary>Version of this contract. A patcher loads only when its manifest names exactly this version.</summary>
-    public const int Version = 6;
+    public const int Version = 0;
 }

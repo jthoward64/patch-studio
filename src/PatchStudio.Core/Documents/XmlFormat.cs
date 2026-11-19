@@ -8,17 +8,16 @@ using System.Xml.Schema;
 
 namespace PatchStudio.Core.Documents;
 
-/// <summary>A versioned XML file format: its root element, its schema, and the steps that bring older files up to date.</summary>
+/// <summary>A versioned XML file format: its root element and its schema.</summary>
 /// <param name="root">The root element's name.</param>
 /// <param name="schema">The schema files of the current version must satisfy.</param>
-/// <param name="migrations">The step at index <c>i</c> turns a version <c>i + 1</c> root into a version <c>i + 2</c> one.</param>
-public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Func<XElement, XElement>> migrations)
+public sealed class XmlFormat(XName root, XmlSchemaSet schema)
 {
+    public const int CurrentVersion = 0;
+
     private const string VersionAttribute = "version";
 
-    public int CurrentVersion => migrations.Count + 1;
-
-    /// <returns>The root at the current version, or as written when a newer version wrote it; a problem when the file is not this format or fails its schema.</returns>
+    /// <returns>The root as written; a problem when the file is not this format or, unless a newer version wrote it, fails its schema.</returns>
     public Result<LoadedXml> Load(string path)
     {
         XElement element;
@@ -42,11 +41,6 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
         {
             return Result.Ok(new LoadedXml(element, FromNewerVersion: true));
         }
-        foreach (var migrate in migrations.Skip(version - 1))
-        {
-            element = migrate(element);
-            element.SetAttributeValue(VersionAttribute, ++version);
-        }
         string? invalid = null;
         new XDocument(element).Validate(schema, (_, e) =>
         {
@@ -59,7 +53,7 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
     }
 
     /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: the file on disk was written by a newer version.</exception>
-    public void Save(string path, XElement content)
+    public static void Save(string path, XElement content)
     {
         if (File.Exists(path) && VersionOnDisk(path) > CurrentVersion)
         {
@@ -70,7 +64,7 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema, IReadOnlyList<Fun
     }
 
     private static int? VersionOf(XElement element) =>
-        int.TryParse((string?)element.Attribute(VersionAttribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out var version) && version >= 1 ? version : null;
+        int.TryParse((string?)element.Attribute(VersionAttribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out var version) && version >= 0 ? version : null;
 
     private static int? VersionOnDisk(string path)
     {

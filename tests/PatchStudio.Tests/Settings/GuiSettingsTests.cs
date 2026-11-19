@@ -52,9 +52,9 @@ public sealed class GuiSettingsTests
 
     [Theory]
     [InlineData("<not xml")]
-    [InlineData("""<gui xmlns="urn:patchstudio:gui" version="1"><projects reopenLast="maybe" /></gui>""")]
-    [InlineData("""<gui xmlns="urn:patchstudio:gui" version="1"><projects reopenLast="false" /><preview sex="either" /></gui>""")]
-    [InlineData("""<gui xmlns="urn:patchstudio:gui" version="1"><projects reopenLast="false" /><window width="0" height="600" maximized="false" /></gui>""")]
+    [InlineData("""<gui xmlns="urn:patchstudio:gui" version="0"><projects reopenLast="maybe" /></gui>""")]
+    [InlineData("""<gui xmlns="urn:patchstudio:gui" version="0"><projects reopenLast="false" /><preview sex="either" /></gui>""")]
+    [InlineData("""<gui xmlns="urn:patchstudio:gui" version="0"><projects reopenLast="false" /><window width="0" height="600" maximized="false" /></gui>""")]
     public void AnUnreadableFileHoldsTheDefaults(string contents)
     {
         using var tree = new TempTree();

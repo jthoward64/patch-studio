@@ -19,7 +19,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </xs:complexType>
         </xs:element>
       </xs:sequence>
-      <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
+      <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
     </xs:complexType>
     <xs:unique name="ModlistId">
       <xs:selector xpath="m:modlist|m:discovered"/>

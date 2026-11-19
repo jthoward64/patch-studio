@@ -9,11 +9,10 @@ namespace PatchStudio.Core.Settings;
 /// <summary>A file of the user's settings, which never stops the app: missing or unreadable, it holds the defaults.</summary>
 public sealed class SettingsFile
 {
-    private readonly XmlFormat _format;
     private readonly bool _fromNewerVersion;
 
-    private SettingsFile(string path, XmlFormat format, XElement? root, bool fromNewerVersion) =>
-        (Path, _format, Root, _fromNewerVersion) = (path, format, root, fromNewerVersion);
+    private SettingsFile(string path, XElement? root, bool fromNewerVersion) =>
+        (Path, Root, _fromNewerVersion) = (path, root, fromNewerVersion);
 
     public string Path { get; }
 
@@ -26,12 +25,12 @@ public sealed class SettingsFile
         try
         {
             return format.Load(path).TryGet(out var loaded, out _)
-                ? new SettingsFile(path, format, loaded.Root, loaded.FromNewerVersion)
-                : new SettingsFile(path, format, null, fromNewerVersion: false);
+                ? new SettingsFile(path, loaded.Root, loaded.FromNewerVersion)
+                : new SettingsFile(path, null, fromNewerVersion: false);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return new SettingsFile(path, format, null, fromNewerVersion: false);
+            return new SettingsFile(path, null, fromNewerVersion: false);
         }
     }
 
@@ -40,7 +39,7 @@ public sealed class SettingsFile
     {
         if (!_fromNewerVersion)
         {
-            _format.Save(Path, content);
+            XmlFormat.Save(Path, content);
         }
     }
 }

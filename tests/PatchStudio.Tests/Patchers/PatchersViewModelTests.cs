@@ -15,7 +15,7 @@ public sealed class PatchersViewModelTests
     public void ListsTheInstalledPatchersByNameAndShowsThoseTurnedOffAsOff()
     {
         using var tree = new TempTree();
-        var settings = CoreSettings.Load(tree.File("settings.xml", """<settings xmlns="urn:patchstudio:settings" version="1"><patchers><disabled id="kid" /></patchers></settings>"""));
+        var settings = CoreSettings.Load(tree.File("settings.xml", """<settings xmlns="urn:patchstudio:settings" version="0"><patchers><disabled id="kid" /></patchers></settings>"""));
 
         var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), settings);
 
@@ -32,7 +32,7 @@ public sealed class PatchersViewModelTests
     {
         using var tree = new TempTree();
         var settings = CoreSettings.Load(tree.File("settings.xml",
-            """<settings xmlns="urn:patchstudio:settings" version="1"><patchers><quiet id="kid" /></patchers><coverage enabled="true" /><missing offered="true" /></settings>"""));
+            """<settings xmlns="urn:patchstudio:settings" version="0"><patchers><quiet id="kid" /></patchers><coverage enabled="true" /><missing offered="true" /></settings>"""));
 
         var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), settings);
 

@@ -92,7 +92,7 @@ public sealed class KeywordPacksPatcherTests
         session.Traits.Count(t => t.Info.Name.StartsWith("BoobiesWeapType", StringComparison.Ordinal)).ShouldBe(23);
         session.Traits.Count(t => t.Info.Name.StartsWith("BoobiesBookType", StringComparison.Ordinal)).ShouldBe(11);
         var trait = session.Traits.Single(t => t.Info.Name == "BoobiesWeapTypeSpear");
-        (trait.Info.DisplayName, trait.Info.Category, trait.Info.Group, trait.Info.Missing).ShouldBe(("Spear", "BOOBIES: Weapon", "BOOBIES", null));
+        (trait.Info.DisplayName, trait.Info.Category, trait.Info.Group, trait.Info.GroupName, trait.Info.Missing).ShouldBe(("Spear", "BOOBIES: Weapon", "BOOBIES", "B.O.O.B.I.E.S", null));
         session.Traits.Single(t => t.Info.Name == "BoobiesArmorBraLight").Info.DisplayName.ShouldBe("Bra Light");
         trait.AppliesTo(modlist.Context(cuirass)).ShouldBeFalse();
         trait.Expand(modlist.Context(spear)).ShouldHaveSingleItem().Change.ShouldBe(new AddKeyword(new RuntimeKeyword("BoobiesWeapTypeSpear")));
@@ -182,7 +182,7 @@ public sealed class KeywordPacksPatcherTests
             ("HT_EquipHeadgearHere", "Equip Headgear Here"),
             ("HT_UnequipHeadgearHere", "Unequip Headgear Here"),
         ]);
-        traits.ShouldAllBe(t => t.Info.Category == "Helmet Toggle" && t.Info.Group == "HT");
+        traits.ShouldAllBe(t => t.Info.Category == "Helmet Toggle" && t.Info.Group == "HT" && t.Info.GroupName == "Helmet Toggle");
         traits.Where(t => t.AppliesTo(modlist.Context(hood))).Select(t => t.Info.Name).ShouldBe(["HT_ArmorHelmetAlt", "HT_ArmorHood", "HT_DontManageThisItem", "HT_IgnoreHeadgear"]);
         traits.Where(t => t.AppliesTo(modlist.Context(npc))).Select(t => t.Info.Name).ShouldBe(["HT_ApplyWorkaround"]);
     }

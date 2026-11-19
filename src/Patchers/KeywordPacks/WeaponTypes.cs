@@ -15,11 +15,11 @@ internal static class WeaponTypes
 
     public static readonly IReadOnlyList<KeywordFamily> All =
     [
-        new(Strings.CategoryWeaponTypes, "WeapType", ItemTypes.Weapon, Plugins: Kcf, Group: "KCF"),
-        new(Strings.CategoryWeaponTypes, "WeapType", ItemTypes.Weapon, Plugins: Plugins.Of("SkyrimSpearMechanic.esp"), Group: "SSM"),
-        new(Strings.CategoryWeaponTypes, "WeapType", ItemTypes.Weapon, Plugins: Plugins.Of("NewArmoury.esp"), Group: "NewArmoury"),
+        new(Strings.CategoryWeaponTypes, "WeapType", ItemTypes.Weapon, Plugins: Kcf, Group: "KCF", GroupName: "Keyword Compatibility Framework"),
+        new(Strings.CategoryWeaponTypes, "WeapType", ItemTypes.Weapon, Plugins: Plugins.Of("SkyrimSpearMechanic.esp"), Group: "SSM", GroupName: "Skyrim Spear Mechanic"),
+        new(Strings.CategoryWeaponTypes, "WeapType", ItemTypes.Weapon, Plugins: Plugins.Of("NewArmoury.esp"), Group: "NewArmoury", GroupName: "New Armoury"),
         new(Strings.CategoryWeaponTypes, "WeapType", ItemTypes.Weapon, Plugins: Plugins.Of("TwinbladesOfSkyrim.esp", "Nicos Twinblades.esp"), Group: "Twinblades"),
-        new(Strings.CategoryShieldTypes, "Armor", ItemTypes.Armor, Only: new HashSet<string> { "ArmorShieldLarge" }, Plugins: Kcf, Group: "KCF"),
-        new(Strings.CategoryShieldTypes, "Armor", ItemTypes.Armor, Plugins: Plugins.Of("Ultra Shields.esp"), Group: "UltraShields"),
+        new(Strings.CategoryShieldTypes, "Armor", ItemTypes.Armor, Only: new HashSet<string> { "ArmorShieldLarge" }, Plugins: Kcf, Group: "KCF", GroupName: "Keyword Compatibility Framework"),
+        new(Strings.CategoryShieldTypes, "Armor", ItemTypes.Armor, Plugins: Plugins.Of("Ultra Shields.esp"), Group: "UltraShields", GroupName: "Ultra Shields"),
     ];
 }

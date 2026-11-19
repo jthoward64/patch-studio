@@ -11,6 +11,8 @@ namespace PatchStudio.Patchers.KeywordPacks;
 /// </summary>
 internal static class EatingAnimations
 {
+    private const string Name = "Eating Animations and Sounds";
+
     private const string Prefix = "EASkey_";
 
     // by group, EASKID_Group01 first
@@ -39,7 +41,7 @@ internal static class EatingAnimations
 
     public static readonly IReadOnlyList<KeywordFamily> All =
     [
-        new("Eating Animations and Sounds", Prefix, ItemTypes.Ingestible, ExclusiveGroup: "EAS", Group: "EAS",
+        new(Name, Prefix, ItemTypes.Ingestible, ExclusiveGroup: "EAS", Group: "EAS", GroupName: Name,
             Created: Needs.Keys.ToHashSet(StringComparer.Ordinal), CreatedBy: "TaberuAnimation.esp", Needs: Needs),
     ];
 }

@@ -16,15 +16,15 @@ internal static class HelmetToggle
 
     public static readonly IReadOnlyList<KeywordFamily> All =
     [
-        new(Name, "HT_Armor", ItemTypes.Armor, Plugins: Plugin, Group: Group),
-        new(Name, "HT_", ItemTypes.Armor, Only: new HashSet<string> { "HT_IgnoreHeadgear", "HT_DontManageThisItem" }, Plugins: Plugin, Group: Group, Notes: new Dictionary<string, KeywordNote>
+        new(Name, "HT_Armor", ItemTypes.Armor, Plugins: Plugin, Group: Group, GroupName: Name),
+        new(Name, "HT_", ItemTypes.Armor, Only: new HashSet<string> { "HT_IgnoreHeadgear", "HT_DontManageThisItem" }, Plugins: Plugin, Group: Group, GroupName: Name, Notes: new Dictionary<string, KeywordNote>
         {
             ["HT_DontManageThisItem"] = new(Strings.NoteHtDontManage, Strings.NoteHtDontManageDescription),
         }),
-        new(Name, "HT_", new HashSet<string> { "Npc" }, Only: new HashSet<string> { "HT_ApplyWorkaround" }, Plugins: Plugin, Group: Group, Notes: new Dictionary<string, KeywordNote>
+        new(Name, "HT_", new HashSet<string> { "Npc" }, Only: new HashSet<string> { "HT_ApplyWorkaround" }, Plugins: Plugin, Group: Group, GroupName: Name, Notes: new Dictionary<string, KeywordNote>
         {
             ["HT_ApplyWorkaround"] = new(Strings.NoteHtWorkaround, Strings.NoteHtWorkaroundDescription),
         }),
-        new(Name, "HT_", ItemTypes.Location, Only: new HashSet<string> { "HT_EquipHeadgearHere", "HT_UnequipHeadgearHere" }, Plugins: Plugin, Group: Group),
+        new(Name, "HT_", ItemTypes.Location, Only: new HashSet<string> { "HT_EquipHeadgearHere", "HT_UnequipHeadgearHere" }, Plugins: Plugin, Group: Group, GroupName: Name),
     ];
 }

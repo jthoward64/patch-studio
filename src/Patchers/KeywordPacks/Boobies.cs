@@ -8,6 +8,8 @@ namespace PatchStudio.Patchers.KeywordPacks;
 /// <summary>B.O.O.B.I.E.S's keywords, which its KID files create and its InventoryInjector rules give icons to.</summary>
 internal static class Boobies
 {
+    private const string Name = "B.O.O.B.I.E.S";
+
     private const string Plugin = "BOOBIES_ImmersiveIcons.esp";
 
     // each also as a light and a heavy armor piece
@@ -48,6 +50,6 @@ internal static class Boobies
     ];
 
     private static KeywordFamily Family(string prefix, IReadOnlySet<string> recordTypes, IEnumerable<string> names) =>
-        new("B.O.O.B.I.E.S", prefix, recordTypes, Group: "BOOBIES", SplitAfter: "Boobies", Words: Words,
+        new(Name, prefix, recordTypes, Group: "BOOBIES", GroupName: Name, SplitAfter: "Boobies", Words: Words,
             Created: names.Select(n => prefix + n).ToHashSet(StringComparer.Ordinal), CreatedBy: Plugin);
 }

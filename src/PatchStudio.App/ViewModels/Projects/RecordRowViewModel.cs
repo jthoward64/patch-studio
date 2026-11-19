@@ -58,11 +58,8 @@ internal sealed class RecordRowViewModel(RecordSummary record, IReadOnlyDictiona
         }
     }
 
-    /// <summary>Whether a plugin other than the one that adds it wins.</summary>
-    public bool Overridden => Plugin != Origin;
-
-    /// <summary>What the row's shading says, the project's changes before an override.</summary>
-    public RowShade Shade => Edited ? RowShade.Edited : Overridden ? RowShade.Overridden : RowShade.None;
+    /// <summary>What the row's shading says.</summary>
+    public RowShade Shade => Edited ? RowShade.Edited : RowShade.None;
 
     public FlagKind Flag
     {

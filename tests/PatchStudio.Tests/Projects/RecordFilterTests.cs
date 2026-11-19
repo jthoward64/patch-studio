@@ -41,8 +41,22 @@ public sealed class RecordFilterTests
         (Filter() with { Race = nord, Lacking = true }).Shows(worn).ShouldBeFalse();
     }
 
+    [Fact]
+    public void AFrameworksChangesPickTheRecordsItChangesAndAStackByAnyOfThem()
+    {
+        var lead = Row("PlateCuirass", "Plate Cuirass", 1);
+        var member = Row("ToughCuirass", "Tough Cuirass", 2);
+        (lead.Stacked, member.StackedUnder) = ([member], lead);
+        var plain = Row("Plain", "Plain", 3);
+        var filter = Filter() with { ChangedBy = new HashSet<FormKey> { member.Record.FormKey } };
+
+        filter.Shows(lead).ShouldBeTrue();
+        filter.Shows(plain).ShouldBeFalse();
+        (filter with { ChangedBy = null }).Shows(plain).ShouldBeTrue();
+    }
+
     private static RecordFilter Filter() =>
-        new("", false, null, null, null, new HashSet<FlagKind>(), new HashSet<int>(), new HashSet<int>(), null, false);
+        new("", false, null, null, null, new HashSet<FlagKind>(), new HashSet<int>(), new HashSet<int>(), null, false, null);
 
     private static RecordRowViewModel Row(string editorId, string name, uint id) =>
         new(new RecordSummary(new FormKey(Armory, id), editorId, name, [Armory]), new Dictionary<int, string>());

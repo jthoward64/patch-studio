@@ -8,9 +8,6 @@ internal enum RowShade
 {
     None,
 
-    /// <summary>A plugin other than the one that adds it wins.</summary>
-    Overridden,
-
     /// <summary>The project changes it.</summary>
     Edited,
 }

@@ -35,6 +35,28 @@ public sealed class RecordListViewModelTests
     });
 
     [Fact]
+    public Task TheListNarrowsToTheRecordsAFrameworkChangesAndOffersNoFrameworkWithPluginsOnly() => Headless.Run(async () =>
+    {
+        using var game = Armory(out var plate);
+        game.Files("Rules", "Plate_KID.ini", $"Keyword = ArmorHeavy|Armor|0x{plate.ID:X}~Armory.esp\n");
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors to be listed").ConfigureAwait(true);
+        const string Kid = "Keyword Item Distributor (KID)";
+
+        records.HasFrameworks.ShouldBeTrue();
+        records.Framework.ShouldBe(records.Frameworks[0]);
+        records.Framework = records.Frameworks.Single(f => f.Framework == Kid);
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Plate Cuirass"]), "only what KID changes", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+        records.ActiveFilters.ShouldBe(1);
+        records.Framework = records.Frameworks[0];
+        await Ui.Until(() => ProjectSetup.Listed(project).Count == 3, "every armor again").ConfigureAwait(true);
+
+        project.PluginsOnly = true;
+        (records.HasFrameworks, records.Framework).ShouldBe((false, null));
+    });
+
+    [Fact]
     public Task FlaggingRowsIsOneUndoStepAndTheFlagFilterShowsThem() => Headless.Run(async () =>
     {
         using var game = Armory(out _);

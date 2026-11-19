@@ -18,9 +18,10 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Exclude">No rows with one of these biped slots.</param>
 /// <param name="Race">Only rows that race can wear, or with <paramref name="Lacking"/> only those it cannot; null for any.</param>
 /// <param name="Lacking">Whether <paramref name="Race"/> picks the rows without it.</param>
+/// <param name="ChangedBy">Only these records, which a runtime framework changes; null for any.</param>
 internal sealed record RecordFilter(
     string Search, bool ChangedOnly, ModKey? Plugin, OutfitGroup? Outfit, IReadOnlySet<FormKey>? Meshes, IReadOnlySet<FlagKind> Flags,
-    IReadOnlySet<int> Include, IReadOnlySet<int> Exclude, FormKey? Race, bool Lacking)
+    IReadOnlySet<int> Include, IReadOnlySet<int> Exclude, FormKey? Race, bool Lacking, IReadOnlySet<FormKey>? ChangedBy)
 {
     /// <summary>Whether the row shows: a stack shows as its lead when any of its records matches.</summary>
     public bool Shows(RecordRowViewModel row) => row.StackedUnder is null && (Matches(row) || row.Stacked.Any(Matches));
@@ -28,6 +29,7 @@ internal sealed record RecordFilter(
     private bool Matches(RecordRowViewModel row) =>
         (Search.Length == 0 || row.Matches(Search))
         && (Meshes is null || Meshes.Contains(row.Record.FormKey))
+        && (ChangedBy is null || ChangedBy.Contains(row.Record.FormKey))
         && (!ChangedOnly || row.Edited)
         && (Flags.Count == 0 || Flags.Contains(row.Flag))
         && (Include.Count == 0 || (row.BipedSlots?.Overlaps(Include) ?? false))

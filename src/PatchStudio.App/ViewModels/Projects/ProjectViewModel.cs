@@ -94,7 +94,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options, working));
             var queries = new ProjectQueries(_session);
             _session.ContinueWith(Opened, TaskScheduler.FromCurrentSynchronizationContext());
-            Records = new RecordListViewModel(queries.ReadAsync, queries.SameMeshesAsync, queries.OutfitsAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.RacesAsync, queries.StacksAsync, step => Act.Execute(step).Subscribe());
+            Records = new RecordListViewModel(queries.ReadAsync, queries.SameMeshesAsync, queries.OutfitsAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.RacesAsync, queries.StacksAsync, step => Act.Execute(step).Subscribe(), queries.ChangedByAsync);
             Inspector = new InspectorViewModel(queries.InspectAsync);
             // opening first, then runtime frameworks' work, then a change being applied, then the record list reading its records
             Busy = new BusyOverlay(Observable.CombineLatest(
@@ -215,6 +215,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             {
                 session.PluginsOnly = value;
                 IsDirty = !session.Project.SameAs(_saved);
+                Records?.OfferFrameworks(session.Frameworks);
                 this.RaisePropertyChanged();
                 _changed.OnNext(Unit.Default);
             }
@@ -381,6 +382,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         }
         Session = opened.Result;
         Records?.Offer(Session.Records.Kinds);
+        Records?.OfferFrameworks(Session.Frameworks);
         Refresh(Session.Replay);
     }
 

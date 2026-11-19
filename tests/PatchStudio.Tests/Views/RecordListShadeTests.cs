@@ -16,7 +16,7 @@ namespace PatchStudio.Tests.Views;
 public sealed class RecordListShadeTests
 {
     [Fact]
-    public Task RowsAreShadedForTheProjectsEditsOverAnotherPluginsOverride() => Headless.Run(async () =>
+    public Task RowsAreShadedForTheProjectsEditsAndNotForAnotherPluginsOverride() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var armory = game.Mod("Armory");
@@ -36,10 +36,9 @@ public sealed class RecordListShadeTests
         RowShade Shade(string name) => project.Records!.Rows.Single(r => r.Name == name).Shade;
 
         await Ui.Until(() => Shade("Edited") == RowShade.Edited, "the edited armor shaded").ConfigureAwait(true);
-        Shade("Patched").ShouldBe(RowShade.Overridden);
+        Shade("Patched").ShouldBe(RowShade.None);
         Shade("Plain").ShouldBe(RowShade.None);
         RowShades.BrushOf(RowShade.Edited).ShouldNotBeNull();
-        RowShades.BrushOf(RowShade.Overridden).ShouldNotBeNull();
         await Ui.Until(() => window.GetVisualDescendants().OfType<DataGridRow>().Count(r => r.DataContext is RecordRowViewModel) == 3, "the rows drawn").ConfigureAwait(true);
         foreach (var row in window.GetVisualDescendants().OfType<DataGridRow>().Where(r => r.DataContext is RecordRowViewModel))
         {

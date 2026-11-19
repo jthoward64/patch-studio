@@ -160,6 +160,21 @@ public sealed class ProjectSession
     public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems =>
         [.. _runtime.Layers.Select(l => (l.Info.Name, l.Problems)).Where(p => p.Problems.Count > 0)];
 
+    /// <summary>The runtime frameworks the editor runs, by name, in the order they patch; none with <see cref="PluginsOnly"/>.</summary>
+    public IReadOnlyList<string> Frameworks => PluginsOnly ? [] : [.. _runtime.Layers.Select(l => l.Info.Name)];
+
+    /// <summary>Those of the records a runtime framework changes; none with <see cref="PluginsOnly"/>.</summary>
+    /// <param name="kind">The records' type.</param>
+    /// <param name="records">The records to look through.</param>
+    /// <param name="framework">The framework, as <see cref="Frameworks"/> names it.</param>
+    public IReadOnlySet<FormKey> ChangedBy(RecordKind kind, IReadOnlyList<RecordSummary> records, string framework)
+    {
+        HashSet<FormKey> changed = PluginsOnly
+            ? []
+            : [.. Contexts(kind, records).Where(r => RuntimeEffects(r).Any(e => e.Origin is RuntimeOrigin { } origin && origin.Framework == framework)).Select(r => r.FormKey)];
+        return changed;
+    }
+
     /// <summary>What runtime frameworks do to the record; nothing with <see cref="PluginsOnly"/>.</summary>
     public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => PluginsOnly ? [] : RuntimeEffects(record);
 

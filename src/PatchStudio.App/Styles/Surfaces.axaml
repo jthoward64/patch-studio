@@ -13,9 +13,8 @@ SPDX-License-Identifier: GPL-3.0-only
           <SolidColorBrush x:Key="SurfaceRaised">#FFFFFF</SolidColorBrush>
           <SolidColorBrush x:Key="SurfaceHeader">#F5F6F8</SolidColorBrush>
           <SolidColorBrush x:Key="SurfaceBorder">#DADDE2</SolidColorBrush>
-          <!-- record list rows: the project edits it, or another plugin overrides it -->
+          <!-- record list rows the project edits -->
           <SolidColorBrush x:Key="RowEdited">#1A3B82F6</SolidColorBrush>
-          <SolidColorBrush x:Key="RowOverridden">#1A8B5CF6</SolidColorBrush>
           <StaticResource x:Key="WindowDefaultBackground" ResourceKey="SurfaceGround" />
           <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="SurfaceGround" />
           <StaticResource x:Key="DockSurfacePanelBrush" ResourceKey="SurfaceRaised" />
@@ -29,7 +28,6 @@ SPDX-License-Identifier: GPL-3.0-only
           <SolidColorBrush x:Key="SurfaceHeader">#2A2B31</SolidColorBrush>
           <SolidColorBrush x:Key="SurfaceBorder">#34353B</SolidColorBrush>
           <SolidColorBrush x:Key="RowEdited">#2A3B82F6</SolidColorBrush>
-          <SolidColorBrush x:Key="RowOverridden">#2A8B5CF6</SolidColorBrush>
           <StaticResource x:Key="WindowDefaultBackground" ResourceKey="SurfaceGround" />
           <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="SurfaceGround" />
           <StaticResource x:Key="DockSurfacePanelBrush" ResourceKey="SurfaceRaised" />

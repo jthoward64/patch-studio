@@ -50,6 +50,7 @@ internal static class Formats
     public static readonly CompositeFormat RuleEditorNew = CompositeFormat.Parse(Strings.RuleEditorNew);
     public static readonly CompositeFormat RuleEditorEdit = CompositeFormat.Parse(Strings.RuleEditorEdit);
     public static readonly CompositeFormat ExportSwitchOffHint = CompositeFormat.Parse(Strings.ExportSwitchOffHint);
+    public static readonly CompositeFormat RecordsFindingChanges = CompositeFormat.Parse(Strings.RecordsFindingChanges);
     public static readonly CompositeFormat RuleEditorMatches = CompositeFormat.Parse(Strings.RuleEditorMatches);
     public static readonly CompositeFormat RuleEditorTraitChoice = CompositeFormat.Parse(Strings.RuleEditorTraitChoice);
     public static readonly CompositeFormat NewProjectTookIn = CompositeFormat.Parse(Strings.NewProjectTookIn);

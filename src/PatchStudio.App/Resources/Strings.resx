@@ -1026,6 +1026,15 @@
   <data name="RecordsOutfit" xml:space="preserve">
     <value>Outfit</value>
   </data>
+  <data name="RecordsFramework" xml:space="preserve">
+    <value>Changed by</value>
+  </data>
+  <data name="RecordsAnyFramework" xml:space="preserve">
+    <value>Changed by any or none</value>
+  </data>
+  <data name="RecordsFindingChanges" xml:space="preserve">
+    <value>Finding what {0} changes…</value>
+  </data>
   <data name="RecordsAllPlugins" xml:space="preserve">
     <value>Any base plugin</value>
   </data>

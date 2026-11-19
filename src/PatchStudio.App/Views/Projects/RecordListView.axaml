@@ -99,6 +99,13 @@ SPDX-License-Identifier: GPL-3.0-only
             <DataTemplate x:DataType="vm:PluginChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
           </c:SearchComboBox.ItemTemplate>
         </c:SearchComboBox>
+        <c:SearchComboBox ItemsSource="{Binding Frameworks}" SelectedItem="{Binding Framework}" Width="140" PlaceholderText="{x:Static res:Strings.RecordsFramework}" IsVisible="{Binding HasFrameworks}"
+                          TextSearch.TextBinding="{Binding Label, DataType=vm:FrameworkChoice}"
+                          AutomationProperties.Name="{x:Static res:Strings.RecordsFramework}">
+          <c:SearchComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:FrameworkChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
         <c:SearchComboBox ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" Width="140" PlaceholderText="{x:Static res:Strings.RecordsOutfit}" IsVisible="{Binding ShowsOutfits}"
                           TextSearch.TextBinding="{Binding Label, DataType=vm:OutfitChoice}"
                           AutomationProperties.Name="{x:Static res:Strings.RecordsOutfit}">

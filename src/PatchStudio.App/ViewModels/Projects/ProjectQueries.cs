@@ -179,6 +179,12 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
         return await Task.Run(() => SameMeshes.As(session.Records, kind, records, textures)).ConfigureAwait(false);
     }
 
+    public async Task<IReadOnlySet<FormKey>> ChangedByAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, string framework)
+    {
+        var session = await opening.ConfigureAwait(false);
+        return await Task.Run(() => session.ChangedBy(kind, records, framework)).ConfigureAwait(false);
+    }
+
     public async Task<IReadOnlyList<IRecordContext>> ListedAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
         var session = await opening.ConfigureAwait(false);

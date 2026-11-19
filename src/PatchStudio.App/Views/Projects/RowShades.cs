@@ -17,7 +17,6 @@ internal static class RowShades
     public static IBrush? BrushOf(RowShade shade) => shade switch
     {
         RowShade.Edited => Find("RowEdited"),
-        RowShade.Overridden => Find("RowOverridden"),
         _ => null,
     };
 

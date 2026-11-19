@@ -44,7 +44,8 @@ internal static class Fallout4Links
             .Add(RecordLink.DefaultOutfit, n => n.DefaultOutfit.FormKeyNullable, (n, v) => n.DefaultOutfit.SetTo(v))
             .Add(RecordLink.SleepOutfit, n => n.SleepingOutfit.FormKeyNullable, (n, v) => n.SleepingOutfit.SetTo(v))
             .Add(RecordLink.VoiceType, n => n.Voice.FormKeyNullable, (n, v) => n.Voice.SetTo(v))
-            .Add(RecordLink.Skin, n => n.Skin.FormKeyNullable, (n, v) => n.Skin.SetTo(v));
+            .Add(RecordLink.Skin, n => n.Skin.FormKeyNullable, (n, v) => n.Skin.SetTo(v))
+            .Add(RecordLink.Template, n => n.DefaultTemplate.FormKeyNullable, (n, v) => n.DefaultTemplate.SetTo(v));
         table.Of<IWorldspaceGetter, IWorldspace>().Add(RecordLink.ParentWorldspace, w => w.Parent?.Worldspace.FormKeyNullable);
         return table;
     }

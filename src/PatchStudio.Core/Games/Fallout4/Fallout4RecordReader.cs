@@ -84,7 +84,16 @@ internal sealed class Fallout4RecordReader : IRecordReader
 
     private static HashSet<FormKey> Slots(IReadOnlyList<IFormLinkGetter<IKeywordGetter>>? slots) => slots?.Select(s => s.FormKey).ToHashSet() ?? [];
 
-    public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => null;
+    public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => (record, trait) switch
+    {
+        (INpcGetter npc, Contract.RecordTrait.Female) => Flag(npc.Flags.HasFlag(Npc.Flag.Female)),
+        (INpcGetter npc, Contract.RecordTrait.Unique) => Flag(npc.Flags.HasFlag(Npc.Flag.Unique)),
+        (INpcGetter npc, Contract.RecordTrait.Summonable) => Flag(npc.Flags.HasFlag(Npc.Flag.Summonable)),
+        (IRaceGetter race, Contract.RecordTrait.Child) => Flag(race.Flags.HasFlag(Race.Flag.Child)),
+        _ => null,
+    };
+
+    private static string Flag(bool value) => value ? "true" : "false";
 
     public IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record) => record switch
     {

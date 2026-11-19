@@ -109,7 +109,7 @@ public sealed class NpcRecordTests
     }
 
     [Fact]
-    public void ReadsAndExportsAFallout4NpcsListsAndLinks()
+    public void ReadsAndExportsAFallout4NpcsListsLinksAndTraits()
     {
         using var tree = new TempTree();
         var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
@@ -126,7 +126,12 @@ public sealed class NpcRecordTests
         var rags = master.Outfits.AddNew("Rags");
         var armor = master.Outfits.AddNew("CombatArmor");
         var skin = master.Armors.AddNew("SkinHuman");
+        var settlerTemplate = master.Npcs.AddNew("SettlerTemplate");
+        var child = master.Races.AddNew("HumanChild");
+        child.Flags |= Fallout4.Race.Flag.Child;
         var npc = master.Npcs.AddNew("Piper");
+        npc.Flags |= Fallout4.Npc.Flag.Female | Fallout4.Npc.Flag.Unique;
+        npc.DefaultTemplate.SetTo(settlerTemplate);
         npc.Race.SetTo(human);
         npc.Class.SetTo(settler);
         npc.DefaultOutfit.SetTo(rags);
@@ -149,6 +154,13 @@ public sealed class NpcRecordTests
         read.Link(RecordLink.Class).ShouldBe(settler.FormKey);
         read.Link(RecordLink.DefaultOutfit).ShouldBe(rags.FormKey);
         read.Link(RecordLink.Skin).ShouldBe(skin.FormKey);
+        read.Link(RecordLink.Template).ShouldBe(settlerTemplate.FormKey);
+        read.Trait(RecordTrait.Female).ShouldBe("true");
+        read.Trait(RecordTrait.Unique).ShouldBe("true");
+        read.Trait(RecordTrait.Summonable).ShouldBe("false");
+        var races = session.Records.Kind("Race");
+        session.Contexts(races, session.Records.Catalog(races).Records).ToDictionary(r => r.FormKey, r => r.Trait(RecordTrait.Child))
+            .ShouldBe(new Dictionary<FormKey, string?> { [human.FormKey] = "false", [ghoul.FormKey] = "false", [child.FormKey] = "true" }, ignoreOrder: true);
 
         session.Do(
         [

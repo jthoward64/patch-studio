@@ -21,7 +21,7 @@ internal sealed class Enchantment : ScanFolder
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
         [Given(line.ListFilter("filterByMinimumSkillLevel")), Given(line.ValueFilter("filterByType")), MagicItem.Effects(line)];
 
-    protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [line.ListFilter("filterByMgefsExcluded")];
+    protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [MagicItem.Excluded(line)];
 
     protected override IEnumerable<RuleFilter?> Restrictions(SkyPatcherLineReader line) =>
         [line.ListFilter("restrictToSchool"), line.ListFilter("restrictToCastingType"), line.ListFilter("restrictToSpellType")];
@@ -30,8 +30,8 @@ internal sealed class Enchantment : ScanFolder
     [
         .. line.AddKeywords(),
         .. line.RemoveKeywords(),
-        .. line.ValueActions("clear"),
-        .. line.ListActions(MagicItem.EffectActions),
+        .. MagicItem.Changes(line, EffectKeys.Spell),
+        .. MagicItem.Carried(line, EffectKeys.Spell),
         // std::stoi into costOverride and chargeOverride, std::stof into chargeTime, each skipped when it throws (enchant.cpp:823-872)
         .. line.Set("baseCost", RecordField.BaseCost, CNumbers.Stoi),
         .. line.Set("enchantmentAmount", RecordField.EnchantmentAmount, CNumbers.Stoi),

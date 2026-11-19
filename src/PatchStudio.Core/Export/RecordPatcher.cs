@@ -31,6 +31,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         DistributeItem => mutator.CanDistributeTo(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
+        AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => mutator.HasEffects(target.Record),
         FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => false,
     };
 
@@ -122,6 +123,10 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
             {
                 mutator.ChangeObjectModProperties(record, removedProperties, addedProperties);
             }
+        }
+        if (effective.Effects is { } effects && target.Effects is { } effectsBefore && !effects.SequenceEqual(effectsBefore))
+        {
+            mutator.SetEffects(record, effects);
         }
         if (effective.AttachParentSlots is { } wantedSlots && target.AttachParentSlots is { } slotsBefore && !wantedSlots.SetEquals(slotsBefore))
         {

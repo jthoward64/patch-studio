@@ -18,6 +18,7 @@ internal enum RecordPart
     AttachParentSlots,
     ObjectModProperties,
     Entries,
+    Effects,
 }
 
 /// <summary>A record's keywords, name, fields and slots as changes leave them, changed in place one change at a time.</summary>
@@ -46,10 +47,21 @@ internal sealed class RecordEdits(IRecordContext record)
 
     public List<ObjectModProperty>? ObjectModProperties { get; } = record.ObjectModProperties?.ToList();
 
+    /// <summary>The effects as changes leave them, copied from the record when first touched; null for a record without them.</summary>
+    public IReadOnlyList<RecordEffect>? Effects => _effects ?? record.Effects;
+
+    private List<RecordEffect>? _effects;
+
+    // the magic effects of the touched effects, null until read
+    private HashSet<FormKey>? _effectForms;
+
     /// <summary>The lists changes touched, as they leave them.</summary>
     public Dictionary<RecordList, HashSet<FormKey>> Entries { get; } = [];
 
-    public IReadOnlySet<FormKey>? EntriesOf(RecordList list) => Entries.TryGetValue(list, out var entries) ? entries : record.Entries(list);
+    public IReadOnlySet<FormKey>? EntriesOf(RecordList list) =>
+        list == RecordList.Effects && _effects is { } effects ? _effectForms ??= [.. effects.Select(e => e.Effect).OfType<FormKey>()]
+        : Entries.TryGetValue(list, out var entries) ? entries
+        : record.Entries(list);
 
     // the list as changes leave it, copied from the record when first touched; null for a record without it
     private HashSet<FormKey>? Touched(RecordList list)
@@ -110,6 +122,17 @@ internal sealed class RecordEdits(IRecordContext record)
         SwapObjectModPropertyForm swap => ObjectModProperties is { } swapped && Swap(swapped, swap) ? RecordPart.ObjectModProperties : RecordPart.None,
         AddEntry add => Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None,
         RemoveEntry remove => Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None,
+        AddEffect add => ChangeEffects(e => e.Insert(add.First ? 0 : e.Count, new RecordEffect(add.Effect, add.Magnitude, add.Area, add.Duration, null))),
+        RemoveEffect remove => ChangeEffects(e => e.RemoveAll(x => x.Effect == remove.Effect) > 0),
+        ClearEffects => ChangeEffects(e =>
+        {
+            var any = e.Count > 0;
+            e.Clear();
+            return any;
+        }),
+        SetEffectValues set when set.Effect is null => ChangeEffects(e => e.Count > 0 && e[0].Effect is not null && Replace(e, 0, set.Apply(e[0]))),
+        SetEffectValues set => ChangeEffects(e => ReplaceAll(e, x => x.Effect == set.Effect, set.Apply)),
+        AddToEffectValues add => ChangeEffects(e => ReplaceAll(e, x => x.Effect == add.Effect, add.Apply)),
         DistributeItem or AddToFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => RecordPart.None,
     };
 
@@ -131,6 +154,43 @@ internal sealed class RecordEdits(IRecordContext record)
         (false, _, { } mult) => Level(RecordField.Level, NpcLevelNumber.AsLevel((float)mult)),
         _ => RecordPart.None,
     };
+
+    // changes the effects in place, copying them from the record first; nothing for a record without them
+    private RecordPart ChangeEffects(Action<List<RecordEffect>> change) => ChangeEffects(e =>
+    {
+        change(e);
+        return true;
+    });
+
+    private RecordPart ChangeEffects(Func<List<RecordEffect>, bool> change)
+    {
+        if ((_effects ??= record.Effects?.ToList()) is not { } effects || !change(effects))
+        {
+            return RecordPart.None;
+        }
+        _effectForms = null;
+        return RecordPart.Effects;
+    }
+
+    private static bool Replace(List<RecordEffect> effects, int at, RecordEffect effect)
+    {
+        var changed = effects[at] != effect;
+        effects[at] = effect;
+        return changed;
+    }
+
+    private static bool ReplaceAll(List<RecordEffect> effects, Func<RecordEffect, bool> matches, Func<RecordEffect, RecordEffect> change)
+    {
+        var any = false;
+        for (var i = 0; i < effects.Count; i++)
+        {
+            if (matches(effects[i]))
+            {
+                any |= Replace(effects, i, change(effects[i]));
+            }
+        }
+        return any;
+    }
 
     private static bool Swap(List<ObjectModProperty> properties, SwapObjectModPropertyForm swap)
     {

@@ -355,6 +355,40 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="to" type="p:Form" use="required"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="addEffect">
+        <xs:complexType>
+          <xs:attribute name="effect" type="p:Form" use="required"/>
+          <xs:attribute name="magnitude" type="xs:float" use="required"/>
+          <xs:attribute name="area" type="xs:int" use="required"/>
+          <xs:attribute name="duration" type="xs:int" use="required"/>
+          <xs:attribute name="first" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeEffect">
+        <xs:complexType>
+          <xs:attribute name="effect" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="clearEffects">
+        <xs:complexType/>
+      </xs:element>
+      <xs:element name="setEffectValues">
+        <xs:complexType>
+          <xs:attribute name="effect" type="p:Form"/>
+          <xs:attribute name="magnitude" type="xs:float"/>
+          <xs:attribute name="area" type="xs:int"/>
+          <xs:attribute name="duration" type="xs:int"/>
+          <xs:attribute name="magnitudeFactor" type="xs:float"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addToEffectValues">
+        <xs:complexType>
+          <xs:attribute name="effect" type="p:Form" use="required"/>
+          <xs:attribute name="magnitude" type="xs:float"/>
+          <xs:attribute name="area" type="xs:int"/>
+          <xs:attribute name="duration" type="xs:int"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="addEntry">
         <xs:complexType>
           <xs:attribute name="list" type="xs:string" use="required"/>

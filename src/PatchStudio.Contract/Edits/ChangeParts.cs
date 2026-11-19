@@ -9,7 +9,7 @@ public static class ChangeParts
     // an NPC's level, its multiple of the player's and the flag telling which are one number in game
     private static readonly ChangePart NpcLevel = new(ChangePartKind.Field, RecordField.Level);
 
-    /// <returns>The part; null for a change that adds alongside others, such as an item given out.</returns>
+    /// <returns>The part; null for a change that adds alongside others, such as an item given out, or one whose effect follows the changes before it, such as one to a magic item's effects.</returns>
     public static ChangePart? Of(Change change) => change switch
     {
         AddKeyword add => new(ChangePartKind.Keyword, add.Keyword),
@@ -34,7 +34,7 @@ public static class ChangeParts
         HasTrait has => new(ChangePartKind.Trait, has.Trait),
         NotTrait not => new(ChangePartKind.Trait, not.Trait),
         SuppressSuggestion suppress => new(ChangePartKind.Suggestion, suppress.Trait),
-        DistributeItem or AddToFormList or FrameworkAction => null,
+        DistributeItem or AddToFormList or FrameworkAction or AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => null,
     };
 
     /// <summary>Whether the change decides the part.</summary>

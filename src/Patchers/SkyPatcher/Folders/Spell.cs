@@ -26,7 +26,7 @@ internal sealed class Spell : ScanFolder
         Given(line.ValueFilter("filterByType")),
     ];
 
-    protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [line.ListFilter("filterByFlagsExcluded"), line.ListFilter("filterByMgefsExcluded")];
+    protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [line.ListFilter("filterByFlagsExcluded"), MagicItem.Excluded(line)];
 
     protected override IEnumerable<RuleFilter?> Restrictions(SkyPatcherLineReader line) => [line.ListFilter("restrictToCastingType"), line.ListFilter("restrictToSchool")];
 
@@ -34,8 +34,8 @@ internal sealed class Spell : ScanFolder
     [
         .. line.AddKeywords(),
         .. line.RemoveKeywords(),
-        .. line.ValueActions("clear"),
-        .. line.ListActions(MagicItem.EffectActions),
+        .. MagicItem.Changes(line, EffectKeys.Spell),
+        .. MagicItem.Carried(line, EffectKeys.Spell),
         .. line.Name(),
         // std::stoi into costOverride, std::stof into chargeTime, each skipped when it throws (spell.cpp:897-952)
         .. line.Set("baseCost", RecordField.BaseCost, CNumbers.Stoi),

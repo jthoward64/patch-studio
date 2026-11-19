@@ -86,9 +86,25 @@ internal static class ChangeText
             HasTrait has => Act(Strings.ChangeApplyTrait, Trait(has.Trait)),
             NotTrait not => Act(Strings.ChangeRemoveTrait, Trait(not.Trait)),
             SuppressSuggestion suppress => Act(Strings.ChangeSuppressSuggestion, Trait(suppress.Trait)),
+            AddEffect add => Set(Formats.Format(add.First ? Formats.ChangeAddEffectFirst : Formats.ChangeAddEffectOf, formName(add.Effect)), EffectValues(add.Magnitude, add.Area, add.Duration)),
+            RemoveEffect remove => Act(Strings.ChangeRemoveEffect, formName(remove.Effect)),
+            ClearEffects => Act(Strings.ChangeClearEffects, Strings.ChangeAllEffects),
+            SetEffectValues set => Set(
+                set.Effect is { } effect ? Formats.Format(Formats.ChangeEffectOf, formName(effect)) : Strings.ChangeFirstEffect,
+                EffectValues(set.Magnitude, set.Area, set.Duration, set.MagnitudeFactor)),
+            AddToEffectValues add => Set(Formats.Format(Formats.ChangeAddToEffect, formName(add.Effect)), EffectValues(add.Magnitude, add.Area, add.Duration)),
             _ => throw new System.Diagnostics.UnreachableException(),
         };
     }
+
+    // the values given, such as magnitude 5, duration 60
+    private static string EffectValues(float? magnitude, int? area, int? duration, float? factor = null) => string.Join(Strings.ChangeValueSeparator, new[]
+    {
+        magnitude is { } m ? Formats.Format(Formats.ChangeEffectMagnitude, RecordLabels.Number(m)) : null,
+        area is { } a ? Formats.Format(Formats.ChangeEffectArea, RecordLabels.Number(a)) : null,
+        duration is { } d ? Formats.Format(Formats.ChangeEffectDuration, RecordLabels.Number(d)) : null,
+        factor is { } f ? Formats.Format(Formats.ChangeEffectFactor, RecordLabels.Number(f)) : null,
+    }.OfType<string>());
 
     // rotations are kept in radians and read in degrees
     private static string Value(RecordField field, double value) => field is RecordField.RotationX or RecordField.RotationY or RecordField.RotationZ

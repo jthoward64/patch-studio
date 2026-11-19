@@ -48,6 +48,8 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public IReadOnlySet<FormKey>? AttachParentSlots(IMajorRecordGetter record) => null;
 
+    public IReadOnlyList<Contract.RecordEffect>? Effects(IMajorRecordGetter record) => SkyrimEffectLists.Of(record);
+
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties(IMajorRecordGetter record) => null;
 
     // Skyrim's condition data has a class per function
@@ -108,6 +110,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
         (INpcGetter npc, Contract.RecordList.Packages) => Set(npc.Packages.Select(p => p.FormKey)),
         (IRaceGetter race, Contract.RecordList.Spells) => Set((race.ActorEffect ?? []).Select(s => s.FormKey)),
         (ICellGetter cell, Contract.RecordList.Regions) => Set((cell.Regions ?? []).Select(r => r.FormKey)),
+        (_, Contract.RecordList.Effects) => Effects(record) is { } effects ? Set(effects.Select(e => e.Effect).OfType<FormKey>()) : null,
         _ => null,
     };
 

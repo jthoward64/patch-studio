@@ -29,6 +29,12 @@ internal interface IRecordMutator
     /// <summary>Takes properties off an object mod, one equal to each, then adds others after its own.</summary>
     void ChangeObjectModProperties(IMajorRecord record, IReadOnlyList<ObjectModProperty> removed, IReadOnlyList<ObjectModProperty> added);
 
+    /// <summary>Whether the record carries effects, as a spell does.</summary>
+    bool HasEffects(IMajorRecordGetter record);
+
+    /// <summary>Gives the record these effects, each of its own kept with its conditions.</summary>
+    void SetEffects(IMajorRecord record, IReadOnlyList<Contract.RecordEffect> effects);
+
     /// <summary>Whether the record has the list, such as an NPC's factions.</summary>
     bool HasEntries(IMajorRecordGetter record, Contract.RecordList list);
 

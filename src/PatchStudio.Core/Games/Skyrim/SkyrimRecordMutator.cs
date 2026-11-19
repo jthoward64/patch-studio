@@ -31,8 +31,12 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     public void ChangeObjectModProperties(IMajorRecord record, IReadOnlyList<ObjectModProperty> removed, IReadOnlyList<ObjectModProperty> added) =>
         throw new ArgumentException($"{record.GetType().Name} has no object mod properties", nameof(record));
 
+    public bool HasEffects(IMajorRecordGetter record) => SkyrimEffectLists.Has(record);
+
+    public void SetEffects(IMajorRecord record, IReadOnlyList<Contract.RecordEffect> effects) => SkyrimEffectLists.Set(record, effects);
+
     public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) =>
-        (record is INpcGetter && list is not (Contract.RecordList.Regions or Contract.RecordList.Categories)) || (record is IRaceGetter && list == Contract.RecordList.Spells);
+        (record is INpcGetter && list is not (Contract.RecordList.Regions or Contract.RecordList.Categories or Contract.RecordList.Effects)) || (record is IRaceGetter && list == Contract.RecordList.Spells);
 
     public void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed)
     {
@@ -70,6 +74,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
                 break;
             case Contract.RecordList.Regions:
             case Contract.RecordList.Categories:
+            case Contract.RecordList.Effects:
             default:
                 throw new ArgumentOutOfRangeException(nameof(list), list, null);
         }

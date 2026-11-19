@@ -116,6 +116,20 @@ internal sealed class SkyPatcherText
         }
     }
 
+    /// <summary>The value of the first token whose text before its first <c>=</c>, trimmed, is the key exactly, trimmed; null when none has a value.</summary>
+    public string? Standalone(string key)
+    {
+        foreach (var (start, end) in _tokens)
+        {
+            var equals = Line.AsSpan(start, end - start).IndexOf('=') is var at and >= 0 ? start + at : -1;
+            if (equals >= 0 && equals + 1 < end && CText.Trim(Line[start..equals]) == key)
+            {
+                return CText.Trim(Line[(equals + 1)..end]);
+            }
+        }
+        return null;
+    }
+
     /// <summary>A list of <c>~</c>-separated entries, each part trimmed of spaces only; empty parts and <c>none</c> kept.</summary>
     public IReadOnlyList<string[]> Entries(string key) =>
         Find(key, exactCase: false) is { } value ? [.. value.Split(',').Select(e => e.Split('~').Select(p => p.Trim(' ')).ToArray())] : [];

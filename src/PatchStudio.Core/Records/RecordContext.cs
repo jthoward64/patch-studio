@@ -44,6 +44,8 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties { get; } = RecordReaders.Of(record).ObjectModProperties(record);
 
+    public IReadOnlyList<RecordEffect>? Effects { get; } = RecordReaders.Of(record).Effects(record);
+
     public IReadOnlyList<RecordCondition>? Conditions => RecordReaders.Of(record).Conditions(record);
 
     public IReadOnlySet<FormKey>? Entries(RecordList list) => RecordReaders.Of(record).Entries(record, list);

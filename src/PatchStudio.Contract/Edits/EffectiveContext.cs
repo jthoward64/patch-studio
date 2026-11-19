@@ -44,9 +44,11 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     }
 
     /// <summary>Applies a change on top of those before it.</summary>
-    public void Apply(Change change)
+    /// <returns>Whether it touched the record; a change that sets a part counts even when it sets the value already there.</returns>
+    public bool Apply(Change change)
     {
-        switch (_edits.Apply(change))
+        var part = _edits.Apply(change);
+        switch (part)
         {
             case RecordPart.Keywords:
                 if (change is AddKeyword { Keyword: KeywordForm added })
@@ -74,10 +76,12 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
             case RecordPart.AttachParentSlots:
             case RecordPart.Entries:
             case RecordPart.ObjectModProperties:
+            case RecordPart.Effects:
                 break;
             default:
                 throw new System.Diagnostics.UnreachableException();
         }
+        return part != RecordPart.None;
     }
 
     /// <summary>The keywords as changes leave them, those named by an editor ID the load order lacks included.</summary>
@@ -124,6 +128,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <inheritdoc/>
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties => _edits.ObjectModProperties;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<RecordEffect>? Effects => _edits.Effects;
 
     /// <inheritdoc/>
     public IReadOnlyList<RecordCondition>? Conditions => record.Conditions;

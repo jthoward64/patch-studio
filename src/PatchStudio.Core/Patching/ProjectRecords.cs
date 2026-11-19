@@ -45,8 +45,12 @@ public static class ProjectRecords
         AddEntry entry => [entry.Form],
         RemoveEntry entry => [entry.Form],
         RemoveAttachParentSlot slot => [slot.Slot],
+        AddEffect effect => [effect.Effect],
+        RemoveEffect effect => [effect.Effect],
+        SetEffectValues { Effect: { } effect } => [effect],
+        AddToEffectValues effect => [effect.Effect],
         AddKeyword or RemoveKeyword or SetLink or SetRecordFlag or AddObjectModProperty or RemoveObjectModProperty or SetName or AddNameTag or SetField or AddToField or MultiplyField or AddBipedSlot or RemoveBipedSlot
-            or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => [],
+            or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or ClearEffects or SetEffectValues => [],
     };
 
     /// <summary>The created records as records of the game, with the types they name.</summary>

@@ -1374,6 +1374,21 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>替換的 object mod 屬性 form</value>
   </data>
+  <data name="ExportKindAddEffect" xml:space="preserve">
+    <value>新增的效果</value>
+  </data>
+  <data name="ExportKindRemoveEffect" xml:space="preserve">
+    <value>移除的效果</value>
+  </data>
+  <data name="ExportKindClearEffects" xml:space="preserve">
+    <value>清空的效果列表</value>
+  </data>
+  <data name="ExportKindSetEffectValues" xml:space="preserve">
+    <value>設定的效果數值</value>
+  </data>
+  <data name="ExportKindAddToEffectValues" xml:space="preserve">
+    <value>增加的效果數值</value>
+  </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>編輯</value>
   </data>
@@ -1488,6 +1503,9 @@
   <data name="ListCategories" xml:space="preserve">
     <value>類別</value>
   </data>
+  <data name="ListEffects" xml:space="preserve">
+    <value>效果</value>
+  </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
     <value>新增 keyword</value>
   </data>
@@ -1505,6 +1523,45 @@
   </data>
   <data name="ChangeSwapForm" xml:space="preserve">
     <value>{0} → {1}</value>
+  </data>
+  <data name="ChangeAddEffectOf" xml:space="preserve">
+    <value>新增效果 {0}</value>
+  </data>
+  <data name="ChangeAddEffectFirst" xml:space="preserve">
+    <value>在最前新增效果 {0}</value>
+  </data>
+  <data name="ChangeRemoveEffect" xml:space="preserve">
+    <value>移除效果</value>
+  </data>
+  <data name="ChangeClearEffects" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="ChangeAllEffects" xml:space="preserve">
+    <value>所有效果</value>
+  </data>
+  <data name="ChangeEffectOf" xml:space="preserve">
+    <value>效果 {0}</value>
+  </data>
+  <data name="ChangeFirstEffect" xml:space="preserve">
+    <value>第一個效果</value>
+  </data>
+  <data name="ChangeAddToEffect" xml:space="preserve">
+    <value>增加效果 {0}</value>
+  </data>
+  <data name="ChangeEffectMagnitude" xml:space="preserve">
+    <value>強度 {0}</value>
+  </data>
+  <data name="ChangeEffectArea" xml:space="preserve">
+    <value>範圍 {0}</value>
+  </data>
+  <data name="ChangeEffectDuration" xml:space="preserve">
+    <value>持續時間 {0}</value>
+  </data>
+  <data name="ChangeEffectFactor" xml:space="preserve">
+    <value>強度 × {0}</value>
+  </data>
+  <data name="ChangeValueSeparator" xml:space="preserve">
+    <value>，</value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
     <value>新增身體欄位</value>

@@ -21,15 +21,15 @@ internal sealed class Ingestible : ScanFolder
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
         [MagicItem.Effects(line), Given(line.ValueFilter("filterByType")), Given(line.ListFilter("filterByAlternateTextures"))];
 
-    protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [line.ListFilter("filterByMgefsExcluded")];
+    protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [MagicItem.Excluded(line)];
 
     // value sets costOverride without the flag that makes the game use it (alch.cpp:690)
     protected override IEnumerable<Change> Actions(SkyPatcherLineReader line) =>
     [
         .. line.AddKeywords(),
         .. line.RemoveKeywords(),
-        .. line.ValueActions("clear"),
-        .. line.ListActions(MagicItem.EffectActions),
+        .. MagicItem.Changes(line, EffectKeys.Ingestible),
+        .. MagicItem.Carried(line, EffectKeys.Ingestible),
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.ValueActions("value"),
         .. line.Name(),

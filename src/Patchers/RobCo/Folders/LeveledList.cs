@@ -40,11 +40,11 @@ internal sealed class LeveledList : RobCoFolder
                 .. line.UnmodelledActions("removeFromLLs", "removeObjectsByKeyword", "addTemplateKeywords", "clear"),
                 .. FlagSwitches.Where(s => text.Squeezed(s.Key) is "yes" or "true").SelectMany(s => LeveledListFlagBits.Set(s.Bits, LeveledListFlagBits.Fallout4)),
                 .. UseAll(text.Squeezed("calcUseAll")),
-                .. Entries(line, "addToLLs", 4).SelectMany(e => ListEntry(line, e)),
+                .. line.Rows("addToLLs", 4).SelectMany(e => ListEntry(line, e)),
             ]),
             .. One(containers,
             [
-                .. Entries(line, "addToContainers", 2).SelectMany(e => ContainerEntry(line, e)),
+                .. line.Rows("addToContainers", 2).SelectMany(e => ContainerEntry(line, e)),
                 .. line.UnmodelledActions("removeFromContainers"),
             ]),
         ];
@@ -58,18 +58,6 @@ internal sealed class LeveledList : RobCoFolder
         value is not null && CNumbers.Stoi(value) is { Value: { } count and >= 0 and <= sbyte.MaxValue, Whole: true }
             ? [.. LeveledListFlagBits.Set(4, LeveledListFlagBits.Fallout4), new SetField(RecordField.MaxCount, count)]
             : [];
-
-    // extractToArr2D: the value cut after its first '=', split on ',' then '~', parts trimmed of spaces (utility.cpp:1100-1145)
-    private static IEnumerable<string[]> Entries(RobCoLineReader line, string key, int parts)
-    {
-        if (line.Text.Value(key) is not { } value)
-        {
-            return [];
-        }
-        var equals = value.IndexOf('=', StringComparison.Ordinal);
-        var list = equals >= 0 ? value[(equals + 1)..] : value;
-        return list.Split(',').Select(e => e.Split('~').Select(p => p.Trim(' ')).ToArray()).Where(e => e.Length >= parts);
-    }
 
     // FORM~level~count~chanceNone, strict integers; a chance of none other than 0 is not a plain distribution
     private static IEnumerable<Change> ListEntry(RobCoLineReader line, string[] entry)

@@ -1353,6 +1353,21 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>Заменённые формы в свойствах модификаций объектов</value>
   </data>
+  <data name="ExportKindAddEffect" xml:space="preserve">
+    <value>Добавленные эффекты</value>
+  </data>
+  <data name="ExportKindRemoveEffect" xml:space="preserve">
+    <value>Удалённые эффекты</value>
+  </data>
+  <data name="ExportKindClearEffects" xml:space="preserve">
+    <value>Очищенные списки эффектов</value>
+  </data>
+  <data name="ExportKindSetEffectValues" xml:space="preserve">
+    <value>Заданные значения эффектов</value>
+  </data>
+  <data name="ExportKindAddToEffectValues" xml:space="preserve">
+    <value>Увеличенные значения эффектов</value>
+  </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>Изменить</value>
   </data>
@@ -1467,6 +1482,9 @@
   <data name="ListCategories" xml:space="preserve">
     <value>Категории</value>
   </data>
+  <data name="ListEffects" xml:space="preserve">
+    <value>Эффекты</value>
+  </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
     <value>Добавить keyword</value>
   </data>
@@ -1484,6 +1502,45 @@
   </data>
   <data name="ChangeSwapForm" xml:space="preserve">
     <value>{0} → {1}</value>
+  </data>
+  <data name="ChangeAddEffectOf" xml:space="preserve">
+    <value>Добавить эффект {0}</value>
+  </data>
+  <data name="ChangeAddEffectFirst" xml:space="preserve">
+    <value>Добавить эффект {0} первым</value>
+  </data>
+  <data name="ChangeRemoveEffect" xml:space="preserve">
+    <value>Удалить эффект</value>
+  </data>
+  <data name="ChangeClearEffects" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="ChangeAllEffects" xml:space="preserve">
+    <value>все эффекты</value>
+  </data>
+  <data name="ChangeEffectOf" xml:space="preserve">
+    <value>Эффект {0}</value>
+  </data>
+  <data name="ChangeFirstEffect" xml:space="preserve">
+    <value>Первый эффект</value>
+  </data>
+  <data name="ChangeAddToEffect" xml:space="preserve">
+    <value>Прибавить к эффекту {0}</value>
+  </data>
+  <data name="ChangeEffectMagnitude" xml:space="preserve">
+    <value>сила {0}</value>
+  </data>
+  <data name="ChangeEffectArea" xml:space="preserve">
+    <value>область {0}</value>
+  </data>
+  <data name="ChangeEffectDuration" xml:space="preserve">
+    <value>длительность {0}</value>
+  </data>
+  <data name="ChangeEffectFactor" xml:space="preserve">
+    <value>сила × {0}</value>
+  </data>
+  <data name="ChangeValueSeparator" xml:space="preserve">
+    <value>, </value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
     <value>Добавить слот тела</value>

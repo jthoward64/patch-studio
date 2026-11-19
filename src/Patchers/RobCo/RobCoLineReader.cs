@@ -40,6 +40,21 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
         Forms(key, recordType)
             .Select(f => add ? (Change)new AddEntry(list, f, list == RecordList.Perks ? (short)1 : (short)0) : new RemoveEntry(list, f));
 
+    /// <summary>
+    /// A list as <c>extractToArr2D</c> reads it: the value cut after its first <c>=</c>, split on <c>,</c> then <c>~</c>, parts trimmed of spaces; rows
+    /// with fewer parts than needed dropped (utility.cpp:1100-1145).
+    /// </summary>
+    public IEnumerable<string[]> Rows(string key, int parts)
+    {
+        if (text.Value(key) is not { } value)
+        {
+            return [];
+        }
+        var equals = value.IndexOf('=', StringComparison.Ordinal);
+        var list = equals >= 0 ? value[(equals + 1)..] : value;
+        return list.Split(',').Select(e => e.Split('~').Select(p => p.Trim(' ')).ToArray()).Where(e => e.Length >= parts);
+    }
+
     /// <summary>The keywords a list key resolves to.</summary>
     public IReadOnlyList<FormKey> Keywords(string key) => [.. text.List(key).Select(r => RobCoForms.Keyword(r, modlist)).OfType<FormKey>()];
 

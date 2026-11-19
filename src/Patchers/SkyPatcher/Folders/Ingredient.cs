@@ -23,14 +23,13 @@ internal sealed class Ingredient : ScanFolder
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
         [MagicItem.Effects(line), Given(line.ValueFilter("filterByType")), Given(line.ListFilter("filterByAlternateTextures"))];
 
-    protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [line.ListFilter("filterByMgefsExcluded")];
+    protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [MagicItem.Excluded(line)];
 
     protected override IEnumerable<Change> Actions(SkyPatcherLineReader line) =>
     [
         .. line.AddKeywords(),
         .. line.RemoveKeywords(),
-        .. line.ValueActions("clear"),
-        .. line.ListActions("mgefsToRemove", "mgefsToAdd", "mgefsToChange", "mgefsToChangeAdd"),
+        .. MagicItem.Changes(line, EffectKeys.Ingredient),
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.Multiply("weightMult", RecordField.Weight, CNumbers.Stof),
         .. line.Set("value", RecordField.Value, CNumbers.Stoi),

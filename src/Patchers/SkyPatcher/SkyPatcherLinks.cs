@@ -23,7 +23,7 @@ internal static class SkyPatcherLinks
         {
             return [];
         }
-        if (IsNull(value))
+        if (SkyPatcherValues.IsNull(value))
         {
             return empties ? [new SetLink(link, null)] : [new FrameworkAction(SkyPatcherFramework.Id, key, value)];
         }
@@ -40,7 +40,4 @@ internal static class SkyPatcherLinks
             null => [new FrameworkAction(SkyPatcherFramework.Id, key, value)],
         };
     }
-
-    // utility.cpp:288-291, on a value already trimmed
-    private static bool IsNull(string value) => value.Equals("null", StringComparison.OrdinalIgnoreCase);
 }

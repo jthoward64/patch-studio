@@ -26,7 +26,7 @@ internal sealed class Scroll : ScanFolder
         MagicItem.Effects(line),
     ];
 
-    protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [line.ListFilter("filterByMgefsExcluded")];
+    protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [MagicItem.Excluded(line)];
 
     protected override IEnumerable<RuleFilter?> Restrictions(SkyPatcherLineReader line) => [line.ListFilter("restrictToSchool"), line.ListFilter("restrictToCastingType")];
 
@@ -34,8 +34,8 @@ internal sealed class Scroll : ScanFolder
     [
         .. line.AddKeywords(),
         .. line.RemoveKeywords(),
-        .. line.ValueActions("clear"),
-        .. line.ListActions(MagicItem.EffectActions),
+        .. MagicItem.Changes(line, EffectKeys.Scroll),
+        .. MagicItem.Carried(line, EffectKeys.Scroll),
         .. line.Name(),
         // as spell.cpp, on the scroll's spell data (scroll.cpp:833-878)
         .. line.Set("baseCost", RecordField.BaseCost, CNumbers.Stoi),

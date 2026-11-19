@@ -38,6 +38,11 @@ internal static class ChangeXml
         SwapObjectModPropertyForm c => Element("swapObjectModPropertyForm", ("from", c.From.ToString()), ("to", c.To.ToString())),
         AddEntry c => Element("addEntry", ("list", c.List.ToString()), ("form", c.Form.ToString()), ("rank", c.Rank.ToString(CultureInfo.InvariantCulture))),
         RemoveEntry c => Element("removeEntry", ("list", c.List.ToString()), ("form", c.Form.ToString())),
+        AddEffect c => Element("addEffect", [("effect", c.Effect.ToString()), ("magnitude", Real(c.Magnitude)), ("area", Whole(c.Area)), ("duration", Whole(c.Duration)), .. c.First ? [("first", "true")] : Array.Empty<(string, string)>()]),
+        RemoveEffect c => Element("removeEffect", ("effect", c.Effect.ToString())),
+        ClearEffects => Element("clearEffects"),
+        SetEffectValues c => Element("setEffectValues", [.. Optional(("effect", c.Effect?.ToString())), .. EffectValues(c.Magnitude, c.Area, c.Duration), .. Optional(("magnitudeFactor", c.MagnitudeFactor is { } f ? Real(f) : null))]),
+        AddToEffectValues c => Element("addToEffectValues", [("effect", c.Effect.ToString()), .. EffectValues(c.Magnitude, c.Area, c.Duration)]),
         FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
         HasTrait c => Element("hasTrait", [("trait", c.Trait), .. c.Recipe is { } recipe ? [("recipe", recipe)] : Array.Empty<(string, string)>()]),
         NotTrait c => Element("notTrait", ("trait", c.Trait)),
@@ -79,6 +84,12 @@ internal static class ChangeXml
         "addEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form
             && short.TryParse(Text(e, "rank"), CultureInfo.InvariantCulture, out var rank) => new AddEntry(list, form, rank),
         "removeEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form => new RemoveEntry(list, form),
+        "addEffect" when Form(e, "effect") is { } effect && RealOf(e, "magnitude") is { } magnitude && WholeOf(e, "area") is { } area && WholeOf(e, "duration") is { } duration =>
+            new AddEffect(effect, magnitude, area, duration, Text(e, "first") == "true"),
+        "removeEffect" when Form(e, "effect") is { } effect => new RemoveEffect(effect),
+        "clearEffects" => new ClearEffects(),
+        "setEffectValues" => new SetEffectValues(Form(e, "effect"), RealOf(e, "magnitude"), WholeOf(e, "area"), WholeOf(e, "duration"), RealOf(e, "magnitudeFactor")),
+        "addToEffectValues" when Form(e, "effect") is { } effect => new AddToEffectValues(effect, RealOf(e, "magnitude"), WholeOf(e, "area"), WholeOf(e, "duration")),
         "frameworkAction" when Text(e, "framework") is { } framework && Text(e, "key") is { } key && Text(e, "value") is { } value =>
             new FrameworkAction(framework, key, value),
         "hasTrait" when Text(e, "trait") is { } trait => new HasTrait(trait, Text(e, "recipe")),
@@ -105,6 +116,19 @@ internal static class ChangeXml
         int.TryParse(Text(e, "slot"), CultureInfo.InvariantCulture, out var slot) && slot is >= BipedSlotFlags.First and <= BipedSlotFlags.Last ? slot : null;
 
     private static string Number(short value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static string Real(float value) => value.ToString("R", CultureInfo.InvariantCulture);
+
+    private static string Whole(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static float? RealOf(XElement e, string attribute) => float.TryParse(Text(e, attribute), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
+
+    private static int? WholeOf(XElement e, string attribute) => int.TryParse(Text(e, attribute), CultureInfo.InvariantCulture, out var value) ? value : null;
+
+    private static IEnumerable<(string Name, string Value)> Optional((string Name, string? Value) attribute) => attribute.Value is { } value ? [(attribute.Name, value)] : [];
+
+    private static IEnumerable<(string Name, string Value)> EffectValues(float? magnitude, int? area, int? duration) =>
+        [.. Optional(("magnitude", magnitude is { } m ? Real(m) : null)), .. Optional(("area", area is { } a ? Whole(a) : null)), .. Optional(("duration", duration is { } d ? Whole(d) : null))];
 
     private static XElement Property(string name, ObjectModProperty property) => Element(
         name,

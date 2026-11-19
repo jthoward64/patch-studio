@@ -1425,6 +1425,21 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>Object mod property forms swapped</value>
   </data>
+  <data name="ExportKindAddEffect" xml:space="preserve">
+    <value>Effects added</value>
+  </data>
+  <data name="ExportKindRemoveEffect" xml:space="preserve">
+    <value>Effects removed</value>
+  </data>
+  <data name="ExportKindClearEffects" xml:space="preserve">
+    <value>Effect lists cleared</value>
+  </data>
+  <data name="ExportKindSetEffectValues" xml:space="preserve">
+    <value>Effect values set</value>
+  </data>
+  <data name="ExportKindAddToEffectValues" xml:space="preserve">
+    <value>Effect values added to</value>
+  </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>Edit</value>
   </data>
@@ -1539,6 +1554,9 @@
   <data name="ListCategories" xml:space="preserve">
     <value>Categories</value>
   </data>
+  <data name="ListEffects" xml:space="preserve">
+    <value>Effects</value>
+  </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
     <value>Add keyword</value>
   </data>
@@ -1556,6 +1574,45 @@
   </data>
   <data name="ChangeSwapForm" xml:space="preserve">
     <value>{0} → {1}</value>
+  </data>
+  <data name="ChangeAddEffectOf" xml:space="preserve">
+    <value>Add effect {0}</value>
+  </data>
+  <data name="ChangeAddEffectFirst" xml:space="preserve">
+    <value>Add effect {0} first</value>
+  </data>
+  <data name="ChangeRemoveEffect" xml:space="preserve">
+    <value>Remove effect</value>
+  </data>
+  <data name="ChangeClearEffects" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ChangeAllEffects" xml:space="preserve">
+    <value>every effect</value>
+  </data>
+  <data name="ChangeEffectOf" xml:space="preserve">
+    <value>Effect {0}</value>
+  </data>
+  <data name="ChangeFirstEffect" xml:space="preserve">
+    <value>First effect</value>
+  </data>
+  <data name="ChangeAddToEffect" xml:space="preserve">
+    <value>Add to effect {0}</value>
+  </data>
+  <data name="ChangeEffectMagnitude" xml:space="preserve">
+    <value>magnitude {0}</value>
+  </data>
+  <data name="ChangeEffectArea" xml:space="preserve">
+    <value>area {0}</value>
+  </data>
+  <data name="ChangeEffectDuration" xml:space="preserve">
+    <value>duration {0}</value>
+  </data>
+  <data name="ChangeEffectFactor" xml:space="preserve">
+    <value>magnitude × {0}</value>
+  </data>
+  <data name="ChangeValueSeparator" xml:space="preserve">
+    <value>, </value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
     <value>Add body slot</value>

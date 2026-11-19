@@ -72,6 +72,14 @@ internal static class Formats
     public static readonly CompositeFormat ChangeRemoveEntry = CompositeFormat.Parse(Strings.ChangeRemoveEntry);
     public static readonly CompositeFormat ChangeProperty = CompositeFormat.Parse(Strings.ChangeProperty);
     public static readonly CompositeFormat ChangeSwapForm = CompositeFormat.Parse(Strings.ChangeSwapForm);
+    public static readonly CompositeFormat ChangeAddEffectOf = CompositeFormat.Parse(Strings.ChangeAddEffectOf);
+    public static readonly CompositeFormat ChangeAddEffectFirst = CompositeFormat.Parse(Strings.ChangeAddEffectFirst);
+    public static readonly CompositeFormat ChangeEffectOf = CompositeFormat.Parse(Strings.ChangeEffectOf);
+    public static readonly CompositeFormat ChangeAddToEffect = CompositeFormat.Parse(Strings.ChangeAddToEffect);
+    public static readonly CompositeFormat ChangeEffectMagnitude = CompositeFormat.Parse(Strings.ChangeEffectMagnitude);
+    public static readonly CompositeFormat ChangeEffectArea = CompositeFormat.Parse(Strings.ChangeEffectArea);
+    public static readonly CompositeFormat ChangeEffectDuration = CompositeFormat.Parse(Strings.ChangeEffectDuration);
+    public static readonly CompositeFormat ChangeEffectFactor = CompositeFormat.Parse(Strings.ChangeEffectFactor);
     public static readonly CompositeFormat ChangePhrase = CompositeFormat.Parse(Strings.ChangePhrase);
     public static readonly CompositeFormat ChangeEntryRank = CompositeFormat.Parse(Strings.ChangeEntryRank);
     public static readonly CompositeFormat ChangeNotSimulated = CompositeFormat.Parse(Strings.ChangeNotSimulated);

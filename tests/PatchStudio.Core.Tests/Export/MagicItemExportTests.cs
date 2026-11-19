@@ -56,6 +56,41 @@ public sealed class MagicItemExportTests
         (enchantment.EnchantmentCost, enchantment.EnchantmentAmount, enchantment.ChargeTime).ShouldBe((7u, 300, 2f));
     }
 
+    [Fact]
+    public void WritesASkyrimSpellsEffectsAsChangedKeepingTheConditionsOfItsOwn()
+    {
+        using var tree = new TempTree();
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Base.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        var fire = master.MagicEffects.AddNew("Fire");
+        var frost = master.MagicEffects.AddNew("Frost");
+        var shock = master.MagicEffects.AddNew("Shock");
+        var flames = master.Spells.AddNew("Flames");
+        var condition = new Skyrim.ConditionFloat { CompareOperator = Skyrim.CompareOperator.GreaterThan, ComparisonValue = 10, Data = new Skyrim.GetLevelConditionData() };
+        flames.Effects.AddRange(
+        [
+            new Skyrim.Effect { BaseEffect = fire.ToNullableLink(), Data = new Skyrim.EffectData { Magnitude = 10, Duration = 1 }, Conditions = [condition] },
+            new Skyrim.Effect { BaseEffect = frost.ToNullableLink(), Data = new Skyrim.EffectData { Magnitude = 5 } },
+        ]);
+        tree.Dir("game/Data");
+        Skyrim.SkyrimModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+        Edit[] edits =
+        [
+            new Edit(flames.FormKey, new RemoveEffect(frost.FormKey)),
+            new Edit(flames.FormKey, new AddEffect(shock.FormKey, 3, 1, 2, First: true)),
+            new Edit(flames.FormKey, new SetEffectValues(fire.FormKey, 2, 4, null, 1.5f)),
+        ];
+
+        var (records, path) = Export(tree, edits);
+
+        records[flames.FormKey].Effects.ShouldBe([new RecordEffect(fire.FormKey, 10, 0, 1, 0), new RecordEffect(frost.FormKey, 5, 0, 0, 1)]);
+        records[flames.FormKey].Entries(RecordList.Effects).ShouldBe([fire.FormKey, frost.FormKey], ignoreOrder: true);
+        using var patch = Skyrim.SkyrimMod.CreateFromBinaryOverlay(path, Skyrim.SkyrimRelease.SkyrimSE);
+        var effects = patch.Spells.ShouldHaveSingleItem().Effects;
+        effects.Select(e => (e.BaseEffect.FormKey, e.Data!.Magnitude, e.Data.Area, e.Data.Duration, e.Conditions.Count))
+            .ShouldBe([(shock.FormKey, 3f, 1, 2, 0), (fire.FormKey, 3f, 4, 1, 1)]);
+        effects[1].Conditions[0].ShouldBeAssignableTo<Skyrim.IConditionFloatGetter>()!.ComparisonValue.ShouldBe(10);
+    }
+
     private static (Dictionary<FormKey, IRecordContext> Records, string Path) Export(TempTree tree, Edit[] edits)
     {
         tree.File("plugins.txt", "*Base.esm\n");

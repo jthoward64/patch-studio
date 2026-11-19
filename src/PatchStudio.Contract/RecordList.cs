@@ -23,4 +23,7 @@ public enum RecordList
 
     /// <summary>The category keywords a Fallout 4 recipe is filed under in the workbench menu.</summary>
     Categories,
+
+    /// <summary>The magic effects a spell's, scroll's, enchantment's, ingestible's or ingredient's effects are of; read only, changed through its effects.</summary>
+    Effects,
 }

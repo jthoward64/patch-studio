@@ -79,7 +79,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                     _decided[new ChangePart(ChangePartKind.ObjectModProperty, swapped with { Form = swap.To })] = source;
                 }
             }
-            Current.Apply(change);
+            var touched = Current.Apply(change);
             if (ChangeParts.Of(change) is { } part)
             {
                 _decided[part] = source;
@@ -94,6 +94,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                     _lists.Add(remove.List);
                     break;
                 case DistributeItem or AddToFormList:
+                case AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues when touched:
                     _listed.Add(new RuntimeEdit(new Edit(record.FormKey, change), source));
                     break;
                 default:
@@ -102,7 +103,10 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         }
     }
 
-    /// <summary>What the rules change, each with the rule that last decided it; field arithmetic as the value it leaves, and no <see cref="FrameworkAction"/>, which is not simulated.</summary>
+    /// <summary>
+    /// What the rules change, each with the rule that last decided it; field arithmetic as the value it leaves, changes to effects that touched them as made,
+    /// and no <see cref="FrameworkAction"/>, which is not simulated.
+    /// </summary>
     public IEnumerable<RuntimeEdit> Edits()
     {
         var keywords = Current.KeywordRefs;

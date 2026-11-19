@@ -16,7 +16,7 @@ internal sealed class Weapon : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Weapon"];
 
-    protected override string NamedKey => "filterByWeapons";
+    public override string Filter => "filterByWeapons";
 
     protected override bool Names => true;
 

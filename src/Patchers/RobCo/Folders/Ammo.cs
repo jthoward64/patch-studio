@@ -16,11 +16,13 @@ internal sealed class Ammo : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Ammunition"];
 
+    public override string Filter => "filterByAmmos";
+
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {
         var text = line.Text;
         var lessThan = text.Value("filterByWeightLessThan");
-        var named = line.Listed("filterByAmmos");
+        var named = line.Listed(Filter);
         var nameAll = text.List("filterByNameContainsAnd");
         var nameAny = text.List("filterByNameContainsOr");
         // an absent weight filter reads as "none", never empty, so a line without filters matches no ammo (object_ammos.cpp:160)
@@ -32,7 +34,7 @@ internal sealed class Ammo : RobCoFolder
                 [WeightBelow(lessThan), NameGroup(nameAll, nameAny)],
                 everything,
                 [new AnyOf([.. text.List("filterByNameContainsExclude").Select(Contains)])]);
-        return One(line.NamedOrScan(RecordTypes, "filterByAmmos", scan),
+        return One(line.NamedOrScan(RecordTypes, Filter, scan),
         [
             .. line.Set("attackDamage", RecordField.Damage, CNumbers.Stof),
             .. line.Add("attackDamageToAdd", RecordField.Damage, CNumbers.Stof),
@@ -57,7 +59,7 @@ internal sealed class Ammo : RobCoFolder
     private static RuleFilter? NameGroup(IReadOnlyList<string> all, IReadOnlyList<string> any) =>
         all.Count == 0 && any.Count == 0
             ? null
-            : RobCoLineReader.All(all.Count > 0 ? new AllOf([.. all.Select(Contains)]) : null, any.Count > 0 ? new AnyOf([.. any.Select(Contains)]) : null);
+            : RuleFilters.All(all.Count > 0 ? new AllOf([.. all.Select(Contains)]) : null, any.Count > 0 ? new AnyOf([.. any.Select(Contains)]) : null);
 
     private static RuleFilter Contains(string text) => new TextMatches(TextSource.Name, TextMatch.Contains, text, TextCase.AsciiInsensitive);
 }

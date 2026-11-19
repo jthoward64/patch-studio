@@ -16,7 +16,7 @@ internal sealed class SoulGem : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["SoulGem"];
 
-    protected override string NamedKey => "filterBySoulGems";
+    public override string Filter => "filterBySoulGems";
 
     protected override bool Keywords => false;
 

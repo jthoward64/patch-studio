@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.RobCo.Folders;
 
@@ -22,6 +23,8 @@ internal sealed class ObjectModification : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["ArmorModification", "WeaponModification", "NpcModification", "ObjectModification"];
 
+    public override string Filter => "filterByOMod";
+
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {
         var text = line.Text;
@@ -34,7 +37,7 @@ internal sealed class ObjectModification : RobCoFolder
         var nameAny = text.List("filterByNameContainsOr");
         var positive = new[]
         {
-            line.Listed("filterByOMod") ? line.Named("filterByOMod") : null,
+            line.Listed(Filter) ? line.Named(Filter) : null,
             nameAll.Count > 0 ? new AllOf([.. nameAll.Select(Contains)]) : null,
             nameAny.Count > 0 ? new AnyOf([.. nameAny.Select(Contains)]) : null,
             line.UnmodelledFilter("filterByPropertiesAnd"),
@@ -65,7 +68,7 @@ internal sealed class ObjectModification : RobCoFolder
                 .. RobCoLinks.Read(line, "setAttachPoint", RecordLink.AttachPoint, keywordType: "AttachPoint"),
             ]),
             // property names resolve by the mod's target, and an NPC's have no keywords (utility.cpp:136-138)
-            .. byTarget.Where(t => t.Value.Count > 0).SelectMany(t => One(RobCoLineReader.All(scan, RobCoLineReader.Types([t.Key])), t.Value)),
+            .. byTarget.Where(t => t.Value.Count > 0).SelectMany(t => One(RuleFilters.All(scan, RuleFilters.Types([t.Key])), t.Value)),
         ];
     }
 

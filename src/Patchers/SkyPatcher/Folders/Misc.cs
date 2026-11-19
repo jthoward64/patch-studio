@@ -16,7 +16,7 @@ internal sealed class Misc : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["MiscItem"];
 
-    protected override string NamedKey => "filterByMiscs";
+    public override string Filter => "filterByMiscs";
 
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) => [Given(line.ListFilter("filterByAlternateTextures"))];
 

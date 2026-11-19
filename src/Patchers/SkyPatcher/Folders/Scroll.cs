@@ -16,7 +16,7 @@ internal sealed class Scroll : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Scroll"];
 
-    protected override string NamedKey => "filterByScrolls";
+    public override string Filter => "filterByScrolls";
 
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
     [

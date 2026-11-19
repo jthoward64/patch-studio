@@ -15,10 +15,6 @@ namespace PatchStudio.Patchers.SkyPatcher;
 /// <param name="editorIds">Whether item editor IDs exist in game, which takes po3 Tweaks; without them each reads as empty.</param>
 internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext modlist, bool editorIds)
 {
-    public static readonly RuleFilter Everything = new AllOf([]);
-
-    public static readonly RuleFilter Nothing = new AnyOf([]);
-
     public SkyPatcherText Text => text;
 
     public IModlistContext Modlist => modlist;
@@ -46,7 +42,7 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
         if (Listed(all))
         {
             var entries = text.List(all).Select(entry).OfType<RuleFilter>().ToList();
-            parts.Add(entries.Count == 0 ? Nothing : new AllOf(entries));
+            parts.Add(entries.Count == 0 ? RuleFilters.Nothing : new AllOf(entries));
         }
         if (Listed(any))
         {
@@ -64,7 +60,7 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
 
     /// <summary>The record's editor ID holds the text, lowercased on both sides.</summary>
     public RuleFilter EditorIdContains(string part) =>
-        editorIds ? new TextMatches(TextSource.EditorId, TextMatch.Contains, part, TextCase.AsciiInsensitive) : part.Length == 0 ? Everything : Nothing;
+        editorIds ? new TextMatches(TextSource.EditorId, TextMatch.Contains, part, TextCase.AsciiInsensitive) : part.Length == 0 ? RuleFilters.Everything : RuleFilters.Nothing;
 
     /// <summary>The editor ID of a record the game keeps it for holds the text, lowercased on both sides.</summary>
     public static RuleFilter KeptEditorIdContains(string part) => new TextMatches(TextSource.EditorId, TextMatch.Contains, part, TextCase.AsciiInsensitive);
@@ -124,10 +120,6 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
     /// <summary>Value actions this reproduction does not apply, kept as written.</summary>
     public IEnumerable<Change> ValueActions(params string[] keys) =>
         keys.Select(k => (Key: k, Value: text.Value(k) ?? text.Tilde(k))).Where(k => k.Value is not null).Select(k => new FrameworkAction(SkyPatcherFramework.Id, k.Key, k.Value!));
-
-    public static RuleFilter Types(IEnumerable<string> types) => new AnyOf([.. types.Select(t => new RecordTypeIs(t))]);
-
-    public static RuleFilter All(params RuleFilter?[] filters) => new AllOf([.. filters.OfType<RuleFilter>()]);
 
     // a Plugin|hex form, or an editor ID through the engine's editor-ID map
     private RuleFilter? Record(string reference) =>

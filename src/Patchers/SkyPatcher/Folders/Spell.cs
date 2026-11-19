@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -15,12 +16,12 @@ internal sealed class Spell : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Spell"];
 
-    protected override string NamedKey => "filterBySpells";
+    public override string Filter => "filterBySpells";
 
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
     [
         Given(line.ListFilter("filterByCastingPerk")),
-        line.Listed("filterByFlags") || line.Listed("filterByFlagsOr") ? (true, SkyPatcherLineReader.All(line.ListFilter("filterByFlags"), line.ListFilter("filterByFlagsOr"))) : (false, null),
+        line.Listed("filterByFlags") || line.Listed("filterByFlagsOr") ? (true, RuleFilters.All(line.ListFilter("filterByFlags"), line.ListFilter("filterByFlagsOr"))) : (false, null),
         MagicItem.Effects(line),
         Given(line.ValueFilter("filterByType")),
     ];

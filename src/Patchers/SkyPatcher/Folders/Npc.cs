@@ -32,7 +32,7 @@ internal sealed partial class Npc : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Npc"];
 
-    protected override string NamedKey => "filterByNpcs";
+    public override string Filter => "filterByNpcs";
 
     protected override bool Keywords => false;
 
@@ -49,14 +49,14 @@ internal sealed partial class Npc : ScanFolder
         Given(line.ListFilter("filterByCombatStyle")),
         Given(line.ListFilter("filterByTemplate")),
         Guarded(line.Group("filterByEditorIdContains", "filterByEditorIdContainsOr", line.EditorIdContains)),
-        Guarded(line.Listed("filterByFactions") || line.Listed("filterByFactionsOr") ? SkyPatcherLineReader.All(line.ListFilter("filterByFactions"), line.ListFilter("filterByFactionsOr")) : null),
+        Guarded(line.Listed("filterByFactions") || line.Listed("filterByFactionsOr") ? RuleFilters.All(line.ListFilter("filterByFactions"), line.ListFilter("filterByFactionsOr")) : null),
     ];
 
     protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) =>
     [
-        SkyPatcherLineReader.All(NotPlayer, line.AnyOf("filterByKeywordsExcluded", k => Has(line, k))),
-        line.ListFilter("filterByFactionsExcluded") is { } factions ? SkyPatcherLineReader.All(NotPlayer, factions) : null,
-        SkyPatcherLineReader.All(NotPlayer, line.AnyOf("filterByEditorIdContainsExcluded", line.EditorIdContains)),
+        RuleFilters.All(NotPlayer, line.AnyOf("filterByKeywordsExcluded", k => Has(line, k))),
+        line.ListFilter("filterByFactionsExcluded") is { } factions ? RuleFilters.All(NotPlayer, factions) : null,
+        RuleFilters.All(NotPlayer, line.AnyOf("filterByEditorIdContainsExcluded", line.EditorIdContains)),
         line.ListFilter("filterByTemplateFlagExclude"),
     ];
 
@@ -108,7 +108,7 @@ internal sealed partial class Npc : ScanFolder
         .. line.ListActions("attackDataToAdd", "attackDataToRemove", "attackDataToChange"),
     ];
 
-    private static (bool Given, RuleFilter? Group) Guarded(RuleFilter? group) => (group is not null, group is null ? null : SkyPatcherLineReader.All(NotPlayer, group));
+    private static (bool Given, RuleFilter? Group) Guarded(RuleFilter? group) => (group is not null, group is null ? null : RuleFilters.All(NotPlayer, group));
 
     // the race's keywords are not read here, so a keyword the NPC lacks leaves the match undecided
     private static AnyOf? Has(SkyPatcherLineReader line, string reference) =>

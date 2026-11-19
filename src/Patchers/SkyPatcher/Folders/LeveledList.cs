@@ -16,6 +16,10 @@ internal sealed class LeveledList : SkyPatcherFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["LeveledItem", "LeveledNpc"];
 
+    public override string Filter => "filterByLLs";
+
+    public override string FilterOf(string recordType) => recordType == "LeveledNpc" ? "filterByLLNPCs" : Filter;
+
     public override IEnumerable<Rule> Read(SkyPatcherLineReader line)
     {
         // whole-list selections take only lists of at most 120 entries, which the rule cannot see
@@ -24,14 +28,14 @@ internal sealed class LeveledList : SkyPatcherFolder
         var editorIds = line.Group("filterByEditorIdContains", "filterByEditorIdContainsOr", line.EditorIdContains);
         var filter = new AnyOf(
         [
-            SkyPatcherLineReader.All(items, line.Named("filterByLLs")),
-            SkyPatcherLineReader.All(new RecordTypeIs("LeveledNpc"), line.Named("filterByLLNPCs")),
-            .. On(line, "noFilterLL") ? [SkyPatcherLineReader.All(items, small)] : Array.Empty<RuleFilter>(),
+            RuleFilters.All(items, line.Named(Filter)),
+            RuleFilters.All(new RecordTypeIs("LeveledNpc"), line.Named(FilterOf("LeveledNpc"))),
+            .. On(line, "noFilterLL") ? [RuleFilters.All(items, small)] : Array.Empty<RuleFilter>(),
             .. editorIds is null ? [] : new[]
             {
-                SkyPatcherLineReader.All(items, small, editorIds, new Negated(line.AnyOf("filterByEditorIdContainsExcluded", line.EditorIdContains))),
+                RuleFilters.All(items, small, editorIds, new Negated(line.AnyOf("filterByEditorIdContainsExcluded", line.EditorIdContains))),
             },
-            .. On(line, "noFilterLLNPC") ? [SkyPatcherLineReader.All(new RecordTypeIs("LeveledNpc"), small)] : Array.Empty<RuleFilter>(),
+            .. On(line, "noFilterLLNPC") ? [RuleFilters.All(new RecordTypeIs("LeveledNpc"), small)] : Array.Empty<RuleFilter>(),
         ]);
         return One(filter,
         [

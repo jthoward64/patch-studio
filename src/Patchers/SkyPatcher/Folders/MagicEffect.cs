@@ -17,7 +17,7 @@ internal sealed class MagicEffect : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["MagicEffect"];
 
-    protected override string NamedKey => "filterByMgefs";
+    public override string Filter => "filterByMgefs";
 
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
         [Given(line.ListFilter("filterByArchetypes")), Given(line.ValueFilter("filterByDamageHealthMgefs")), Given(line.ListFilter("filterBySounds"))];

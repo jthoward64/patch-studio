@@ -16,7 +16,7 @@ internal sealed class Ammo : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Ammunition"];
 
-    protected override string NamedKey => "filterByAmmos";
+    public override string Filter => "filterByAmmos";
 
     protected override bool HasPlugins => true;
 

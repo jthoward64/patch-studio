@@ -17,12 +17,14 @@ internal sealed class Race : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Race"];
 
+    public override string Filter => "filterByRaces";
+
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {
-        var positive = new[] { line.Listed("filterByRaces") ? line.Named("filterByRaces") : null, line.KeywordGroup("filterByKeywords", "filterByKeywordsOr") };
+        var positive = new[] { line.Listed(Filter) ? line.Named(Filter) : null, line.KeywordGroup("filterByKeywords", "filterByKeywordsOr") };
         var everything = !Positive.Any(line.Listed);
         var filter = line.Scan(RecordTypes, positive, everything, [line.AnyKeyword("filterByKeywordsExcluded"), line.Named("filterByRacesExcluded")]);
-        return One(RobCoLineReader.All(filter, Roll(line.Text)),
+        return One(RuleFilters.All(filter, Roll(line.Text)),
         [
             .. line.UnmodelledActions("changeAVIFS"),
             .. line.AddKeywords("keywordsToAdd"),

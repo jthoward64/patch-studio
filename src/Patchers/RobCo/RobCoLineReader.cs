@@ -12,8 +12,6 @@ namespace PatchStudio.Patchers.RobCo;
 /// <summary>One line's filters and actions as the folders build them, with RobCo's resolution: unresolved entries are skipped.</summary>
 internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
 {
-    private static readonly RuleFilter Everything = new AllOf([]);
-
     public RobCoText Text => text;
 
     public IModlistContext Modlist => modlist;
@@ -70,20 +68,16 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
 
     /// <summary>Every record of the types, gated by plugin, then the positive filters, then the exclusions.</summary>
     public RuleFilter Scan(IEnumerable<string> types, IEnumerable<RuleFilter?> positive, bool everything, IEnumerable<RuleFilter?> excluded) =>
-        All(
-            Types(types),
+        RuleFilters.All(
+            RuleFilters.Types(types),
             ModNames(),
             new Negated(new IsDeleted()),
-            new AnyOf([.. positive.OfType<RuleFilter>(), .. everything ? [Everything] : Array.Empty<RuleFilter>()]),
+            new AnyOf([.. positive.OfType<RuleFilter>(), .. everything ? [RuleFilters.Everything] : Array.Empty<RuleFilter>()]),
             new Negated(new AnyOf([.. excluded.OfType<RuleFilter>()])));
 
     /// <summary>Records named outright, patched whatever else the line says, or else the scan when it runs.</summary>
     public RuleFilter NamedOrScan(IEnumerable<string> types, string namedKey, RuleFilter? scan) =>
-        All(Types(types), ModNames(), new AnyOf([Named(namedKey), .. scan is null ? Array.Empty<RuleFilter>() : [scan]]));
-
-    public static RuleFilter Types(IEnumerable<string> types) => new AnyOf([.. types.Select(t => new RecordTypeIs(t))]);
-
-    public static RuleFilter All(params RuleFilter?[] filters) => new AllOf([.. filters.OfType<RuleFilter>()]);
+        RuleFilters.All(RuleFilters.Types(types), ModNames(), new AnyOf([Named(namedKey), .. scan is null ? Array.Empty<RuleFilter>() : [scan]]));
 
     /// <summary>attachParentSlotKeywordsToAdd before attachParentSlotKeywordsToRemove, each a keyword (object_weapons.cpp:1068-1096, object_armors.cpp:414-440, object_omod.cpp:1891-1924).</summary>
     public IEnumerable<Change> AttachParentSlots() =>

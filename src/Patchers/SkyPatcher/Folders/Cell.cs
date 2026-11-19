@@ -29,15 +29,17 @@ internal sealed class Cell : SkyPatcherFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Cell"];
 
+    public override string Filter => "filterByCells";
+
     public override IEnumerable<Rule> Read(SkyPatcherLineReader line)
     {
         var groups = Positive.Select(line.ListFilter).OfType<RuleFilter>().ToList();
-        var named = line.Listed("filterByCells");
-        var filter = SkyPatcherLineReader.All(
-            SkyPatcherLineReader.Types(RecordTypes),
+        var named = line.Listed(Filter);
+        var filter = RuleFilters.All(
+            RuleFilters.Types(RecordTypes),
             line.ListFilter("skipRecordByLightingTemplateFromMod") is { } template ? new Negated(template) : null,
             line.ListFilter("skipRecordByModNameContains") is { } plugin ? new Negated(plugin) : null,
-            new AnyOf([.. named ? [line.Named("filterByCells")] : Array.Empty<RuleFilter>(), .. groups, .. named || groups.Count > 0 ? [] : new[] { SkyPatcherLineReader.Everything }]),
+            new AnyOf([.. named ? [line.Named(Filter)] : Array.Empty<RuleFilter>(), .. groups, .. named || groups.Count > 0 ? [] : new[] { RuleFilters.Everything }]),
             new Negated(line.Named("filterByCellsExcluded")));
         var actions = line.Text.Keys().Where(k => !Filters.Contains(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         return One(filter,

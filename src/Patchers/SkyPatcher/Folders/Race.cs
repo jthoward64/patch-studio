@@ -20,7 +20,7 @@ internal sealed class Race : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Race"];
 
-    protected override string NamedKey => "filterByRaces";
+    public override string Filter => "filterByRaces";
 
     protected override bool KeepsEditorIds => true;
 

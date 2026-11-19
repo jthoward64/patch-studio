@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -14,17 +15,19 @@ internal sealed class RaceHook : SkyPatcherFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Race"];
 
+    public override string Filter => "filterByRaces";
+
     public override IEnumerable<Rule> Read(SkyPatcherLineReader line)
     {
         var keywords = line.Group("filterByKeywords", "filterByKeywordsOr", line.HasKeyword);
-        var filter = SkyPatcherLineReader.All(
-            SkyPatcherLineReader.Types(RecordTypes),
+        var filter = RuleFilters.All(
+            RuleFilters.Types(RecordTypes),
             line.ModNames(),
             new AnyOf(
             [
-                line.Named("filterByRaces"),
+                line.Named(Filter),
                 .. keywords is null ? [] : new[] { keywords },
-                .. line.Listed("filterByRaces") || keywords is not null ? [] : new[] { SkyPatcherLineReader.Everything },
+                .. line.Listed(Filter) || keywords is not null ? [] : new[] { RuleFilters.Everything },
             ]),
             new Negated(line.AnyOf("filterByKeywordsExcluded", line.HasKeyword)),
             new Negated(line.Named("filterByRacesExcluded")));

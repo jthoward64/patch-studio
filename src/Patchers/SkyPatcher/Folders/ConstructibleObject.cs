@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -15,7 +16,7 @@ internal sealed class ConstructibleObject : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["ConstructibleObject"];
 
-    protected override string NamedKey => "filterByCobjs";
+    public override string Filter => "filterByCobjs";
 
     protected override bool Keywords => false;
 
@@ -46,5 +47,5 @@ internal sealed class ConstructibleObject : ScanFolder
     ];
 
     private static (bool Given, RuleFilter? Group) Pair(SkyPatcherLineReader line, string all, string any) =>
-        line.Listed(all) || line.Listed(any) ? (true, SkyPatcherLineReader.All(line.ListFilter(all), line.ListFilter(any))) : (false, null);
+        line.Listed(all) || line.Listed(any) ? (true, RuleFilters.All(line.ListFilter(all), line.ListFilter(any))) : (false, null);
 }

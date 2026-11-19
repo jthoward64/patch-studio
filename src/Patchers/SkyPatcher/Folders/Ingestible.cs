@@ -16,7 +16,7 @@ internal sealed class Ingestible : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Ingestible"];
 
-    protected override string NamedKey => "filterByAlchs";
+    public override string Filter => "filterByAlchs";
 
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
         [MagicItem.Effects(line), Given(line.ValueFilter("filterByType")), Given(line.ListFilter("filterByAlternateTextures"))];

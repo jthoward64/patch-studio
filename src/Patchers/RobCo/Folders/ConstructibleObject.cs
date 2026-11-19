@@ -15,16 +15,18 @@ internal sealed class ConstructibleObject : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["ConstructibleObject"];
 
+    public override string Filter => "filterByCobjs";
+
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {
         var keyed = line.Listed("filterByWorkbenchKeywordsOr") || line.Listed("filterByCategoryKeywordsOr");
-        var scan = line.Listed("filterByCobjs") && !keyed
+        var scan = line.Listed(Filter) && !keyed
             ? null
             : line.Scan(
                 RecordTypes,
                 [line.Listed("filterByWorkbenchKeywordsOr") ? line.UnmodelledFilter("filterByWorkbenchKeywordsOr") : null, line.Listed("filterByCategoryKeywordsOr") ? line.UnmodelledFilter("filterByCategoryKeywordsOr") : null],
-                !line.Listed("filterByCobjs") && !keyed,
+                !line.Listed(Filter) && !keyed,
                 []);
-        return One(line.NamedOrScan(RecordTypes, "filterByCobjs", scan), [.. RobCoLinks.Read(line, "workbenchKeyword", RecordLink.WorkbenchKeyword), .. line.UnmodelledActions("categoryKeywordsToRemove", "categoryKeywordsToAdd")]);
+        return One(line.NamedOrScan(RecordTypes, Filter, scan), [.. RobCoLinks.Read(line, "workbenchKeyword", RecordLink.WorkbenchKeyword), .. line.UnmodelledActions("categoryKeywordsToRemove", "categoryKeywordsToAdd")]);
     }
 }

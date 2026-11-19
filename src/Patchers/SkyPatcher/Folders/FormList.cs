@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -15,13 +16,15 @@ internal sealed class FormList : SkyPatcherFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["FormList"];
 
+    public override string Filter => "filterByFormLists";
+
     public override IEnumerable<Rule> Read(SkyPatcherLineReader line) =>
         One(
-            SkyPatcherLineReader.All(
-                SkyPatcherLineReader.Types(RecordTypes),
+            RuleFilters.All(
+                RuleFilters.Types(RecordTypes),
                 line.ModNames(),
                 new Negated(new IsDeleted()),
-                line.Listed("filterByFormLists") ? line.Named("filterByFormLists") : null),
+                line.Listed(Filter) ? line.Named(Filter) : null),
             [
                 .. line.ValueActions("clear"),
                 .. line.ListActions("formsToRemove"),

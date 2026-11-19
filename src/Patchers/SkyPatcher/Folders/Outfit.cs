@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -15,7 +16,7 @@ internal sealed class Outfit : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Outfit"];
 
-    protected override string NamedKey => "filterByOutfits";
+    public override string Filter => "filterByOutfits";
 
     protected override string? ExcludedKey => null;
 
@@ -25,7 +26,7 @@ internal sealed class Outfit : ScanFolder
 
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
         line.Listed("filterByForms") || line.Listed("filterByFormsOr")
-            ? [(true, SkyPatcherLineReader.All(line.ListFilter("filterByForms"), line.ListFilter("filterByFormsOr")))]
+            ? [(true, RuleFilters.All(line.ListFilter("filterByForms"), line.ListFilter("filterByFormsOr")))]
             : [];
 
     protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [line.ListFilter("filterByFormsExclude")];

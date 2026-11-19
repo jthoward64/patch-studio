@@ -14,7 +14,7 @@ internal sealed class EncounterZone : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["EncounterZone"];
 
-    protected override string NamedKey => "filterByEncounterZones";
+    public override string Filter => "filterByEncounterZones";
 
     protected override bool Keywords => false;
 

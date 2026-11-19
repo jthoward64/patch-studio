@@ -15,7 +15,7 @@ internal sealed class Location : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Location"];
 
-    protected override string NamedKey => "filterByLocations";
+    public override string Filter => "filterByLocations";
 
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
         [Given(line.ListFilter("filterByUnreportedCrimeFaction")), Given(line.ListFilter("filterByParentLocation")), Given(line.ListFilter("filterByMusicType"))];

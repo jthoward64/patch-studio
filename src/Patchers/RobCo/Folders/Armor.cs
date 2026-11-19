@@ -18,6 +18,8 @@ internal sealed class Armor : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Armor"];
 
+    public override string Filter => "filterByArmors";
+
     public override bool Aborts(RobCoText text) => BadNumbers(text, "changeDamageTypes", FormNumbers) || BadNumbers(text, "changeDamageTypesByMult", FormNumbers);
 
     public override IEnumerable<Rule> Read(RobCoLineReader line)
@@ -25,7 +27,7 @@ internal sealed class Armor : RobCoFolder
         var text = line.Text;
         var positive = new[]
         {
-            line.Listed("filterByArmors") ? line.Named("filterByArmors") : null,
+            line.Listed(Filter) ? line.Named(Filter) : null,
             SlotGroup(text),
             line.KeywordGroup("filterByKeywords", "filterByKeywordsOr"),
         };

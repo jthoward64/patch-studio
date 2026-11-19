@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -15,11 +16,13 @@ internal sealed class Reference : SkyPatcherFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["PlacedObject", "PlacedNpc"];
 
+    public override string Filter => "filterByRefs";
+
     public override string? Feature => "iUpdateRefs";
 
     public override IEnumerable<Rule> Read(SkyPatcherLineReader line) =>
         One(
-            SkyPatcherLineReader.All(new AnyOf([.. line.Forms("filterByRefs").Select(f => new FormIs(f))]), new Negated(new AnyOf([.. line.Forms("filterByRefsExcluded").Select(f => new FormIs(f))]))),
+            RuleFilters.All(new AnyOf([.. line.Forms(Filter).Select(f => new FormIs(f))]), new Negated(new AnyOf([.. line.Forms("filterByRefsExcluded").Select(f => new FormIs(f))]))),
             [.. Base(line), .. IsSwitchOn(line.Text.Value("disable")) ? [new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true)] : Array.Empty<Change>()]);
 
     // reference.cpp:165-188: a bound object of a type it allows; another bound object is warned and skipped

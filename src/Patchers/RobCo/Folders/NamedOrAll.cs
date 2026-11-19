@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.RobCo.Folders;
 
@@ -20,11 +21,13 @@ internal sealed class NamedOrAll(string name, string switchKey, string recordTyp
 
     public override IReadOnlyList<string> RecordTypes { get; } = [recordType];
 
+    public override string Filter => named;
+
     public override bool GatedByPlugin => gated;
 
     public override IEnumerable<Rule> Read(RobCoLineReader line) =>
         One(
-            RobCoLineReader.All(RobCoLineReader.Types(RecordTypes), line.ModNames(), line.Listed(named) ? line.Named(named) : new Negated(new IsDeleted())),
+            RuleFilters.All(RuleFilters.Types(RecordTypes), line.ModNames(), line.Listed(Filter) ? line.Named(Filter) : new Negated(new IsDeleted())),
             actions.SelectMany(a => a == "fullName" ? line.Name() : line.UnmodelledActions(a)));
 
     // object_aimModel.cpp:150-276

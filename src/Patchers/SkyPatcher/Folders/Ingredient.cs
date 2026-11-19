@@ -16,7 +16,7 @@ internal sealed class Ingredient : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Ingredient"];
 
-    protected override string NamedKey => "filterByIngs";
+    public override string Filter => "filterByIngs";
 
     protected override bool EditorIds => false;
 

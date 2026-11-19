@@ -19,7 +19,7 @@ internal sealed class Listed(string name, string switchKey, string recordType, s
 
     public override IReadOnlyList<string> RecordTypes { get; } = [recordType];
 
-    protected override string NamedKey => named;
+    public override string Filter => named;
 
     protected override bool Keywords => false;
 

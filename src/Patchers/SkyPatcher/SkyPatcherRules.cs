@@ -12,8 +12,6 @@ namespace PatchStudio.Patchers.SkyPatcher;
 /// <summary>The installed SkyPatcher rules of each folder, in the order SkyPatcher applies them.</summary>
 internal sealed class SkyPatcherRules
 {
-    public const string Root = "SKSE/Plugins/SkyPatcher";
-
     /// <summary>The folders in the order SkyPatcher applies them: <c>raceHook</c> as races load, then main.cpp:1485-1735.</summary>
     public static IReadOnlyList<SkyPatcherFolder> Folders { get; } =
     [
@@ -35,7 +33,7 @@ internal sealed class SkyPatcherRules
 
     public static SkyPatcherRules Read(IModlistContext modlist)
     {
-        var settings = IniValues.Open(modlist, "SKSE/Plugins/SkyPatcher.ini");
+        var settings = IniValues.Open(modlist, SkyPatcherFormat.Settings);
         // an item's editor ID exists in game only through po3 Tweaks' GetFormEditorID
         var editorIds = modlist.FileExists(Po3Tweaks.Path);
         List<(SkyPatcherFolder, IReadOnlyList<Rule>)> folders = [];
@@ -45,7 +43,7 @@ internal sealed class SkyPatcherRules
         {
             List<Rule> read = [];
             folders.Add((folder, read));
-            foreach (var path in SkyPatcherFiles.List(modlist, $"{Root}/{folder.Name}"))
+            foreach (var path in SkyPatcherFiles.List(modlist, $"{SkyPatcherFormat.Root}/{folder.Name}"))
             {
                 rules.ReadFile(modlist, folder, path, editorIds, read);
             }

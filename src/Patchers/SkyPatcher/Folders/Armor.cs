@@ -16,7 +16,7 @@ internal sealed class Armor : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Armor"];
 
-    protected override string NamedKey => "filterByArmors";
+    public override string Filter => "filterByArmors";
 
     protected override bool Names => true;
 
@@ -27,7 +27,7 @@ internal sealed class Armor : ScanFolder
         Given(line.ListFilter("filterByArmorTypes")),
         Given(SlotGroup(line)),
         Given(line.Listed("filterByArmorAddons") || line.Listed("filterByArmorAddonsOr")
-            ? SkyPatcherLineReader.All(line.ListFilter("filterByArmorAddons"), line.ListFilter("filterByArmorAddonsOr"))
+            ? RuleFilters.All(line.ListFilter("filterByArmorAddons"), line.ListFilter("filterByArmorAddonsOr"))
             : null),
     ];
 
@@ -81,7 +81,7 @@ internal sealed class Armor : ScanFolder
         if (all.Count > 0)
         {
             var slots = all.Select(RuleSlots.Read).ToList();
-            parts.Add(slots.Any(s => s is null) ? SkyPatcherLineReader.Nothing : new AllOf([.. slots.Select(s => new HasBipedSlot(s!.Value))]));
+            parts.Add(slots.Any(s => s is null) ? RuleFilters.Nothing : new AllOf([.. slots.Select(s => new HasBipedSlot(s!.Value))]));
         }
         if (any.Count > 0)
         {

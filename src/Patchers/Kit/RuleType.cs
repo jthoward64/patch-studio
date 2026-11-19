@@ -65,4 +65,8 @@ public sealed record RuleType(
     IReadOnlyDictionary<Contract.RecordList, EntryKeys>? Entries = null,
     bool KeywordFilters = false,
     string? SlotKey = null,
-    bool SlotKeyIsGroup = false);
+    bool SlotKeyIsGroup = false)
+{
+    /// <summary>Field keys by field, for <see cref="Fields"/>.</summary>
+    public static IReadOnlyDictionary<RecordField, string> FieldKeys(params (string Key, RecordField Field)[] fields) => fields.ToDictionary(f => f.Field, f => f.Key);
+}

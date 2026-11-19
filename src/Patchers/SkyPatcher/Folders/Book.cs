@@ -16,7 +16,7 @@ internal sealed class Book : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Book"];
 
-    protected override string NamedKey => "filterByBooks";
+    public override string Filter => "filterByBooks";
 
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
     [

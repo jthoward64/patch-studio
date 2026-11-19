@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.RobCo.Folders;
 
@@ -15,10 +16,12 @@ internal sealed class FormList : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["FormList"];
 
+    public override string Filter => "filterByFormLists";
+
     public override IEnumerable<Rule> Read(RobCoLineReader line) =>
         One(
-            RobCoLineReader.All(
-                RobCoLineReader.Types(RecordTypes), line.ModNames(), line.Listed("filterByFormLists") ? line.Named("filterByFormLists") : new Negated(new IsDeleted())),
+            RuleFilters.All(
+                RuleFilters.Types(RecordTypes), line.ModNames(), line.Listed(Filter) ? line.Named(Filter) : new Negated(new IsDeleted())),
             [
                 .. line.UnmodelledActions("formsToRemove"),
                 .. line.Forms("formsToAdd").Select(f => (Change)new AddToFormList(f)),

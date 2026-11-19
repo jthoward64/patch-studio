@@ -15,7 +15,7 @@ internal sealed class Enchantment : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["ObjectEffect"];
 
-    protected override string NamedKey => "filterByEnchs";
+    public override string Filter => "filterByEnchs";
 
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
         [Given(line.ListFilter("filterByMinimumSkillLevel")), Given(line.ValueFilter("filterByType")), MagicItem.Effects(line)];

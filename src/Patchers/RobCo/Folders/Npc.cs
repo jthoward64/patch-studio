@@ -31,6 +31,8 @@ internal sealed class Npc : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Npc"];
 
+    public override string Filter => "filterByNpcs";
+
     public override bool Aborts(RobCoText text) =>
         BadNumbers(text, "changeAVIFS", @"([^,]+[ ]*[|][ ]*[a-zA-Z0-9]{1,8})\s*=\s*(-?[\d.]+)(?:\s*~\s*(-?[\d.]+))?")
         || BadNumbers(text, "factionsToAdd", FormNumbers)
@@ -44,24 +46,24 @@ internal sealed class Npc : RobCoFolder
         static RuleFilter Has(FormKey keyword) => new AnyOf([new HasKeyword(new KeywordForm(keyword)), new FrameworkFilter(RobCoFramework.Id, "raceKeyword", FormRefs.Pipe(keyword))]);
         var everything = !Positive.Any(line.Listed);
         var factions = line.Listed("filterByFactions") || line.Listed("filterByFactionsOr")
-            ? RobCoLineReader.All(line.UnmodelledFilter("filterByFactions"), line.UnmodelledFilter("filterByFactionsOr"))
+            ? RuleFilters.All(line.UnmodelledFilter("filterByFactions"), line.UnmodelledFilter("filterByFactionsOr"))
             : null;
         var positive = new[]
         {
-            line.Listed("filterByNpcs") ? line.Named("filterByNpcs") : null,
+            line.Listed(Filter) ? line.Named(Filter) : null,
             line.Listed("filterByClass") ? line.UnmodelledFilter("filterByClass") : null,
-            line.Listed("filterByRaces") ? RobCoLineReader.All(NotPlayer, line.UnmodelledFilter("filterByRaces")) : null,
-            line.KeywordGroup("filterByKeywords", "filterByKeywordsOr", Has) is { } keywords ? RobCoLineReader.All(NotPlayer, keywords) : null,
-            factions is null ? null : RobCoLineReader.All(NotPlayer, factions),
+            line.Listed("filterByRaces") ? RuleFilters.All(NotPlayer, line.UnmodelledFilter("filterByRaces")) : null,
+            line.KeywordGroup("filterByKeywords", "filterByKeywordsOr", Has) is { } keywords ? RuleFilters.All(NotPlayer, keywords) : null,
+            factions is null ? null : RuleFilters.All(NotPlayer, factions),
             everything ? NotPlayer : null,
         };
         var excluded = new[]
         {
-            RobCoLineReader.All(NotPlayer, line.AnyKeyword("filterByKeywordsExcluded", Has)),
-            line.UnmodelledFilter("filterByFactionsExcluded") is { } factionsOut ? RobCoLineReader.All(NotPlayer, factionsOut) : null,
+            RuleFilters.All(NotPlayer, line.AnyKeyword("filterByKeywordsExcluded", Has)),
+            line.UnmodelledFilter("filterByFactionsExcluded") is { } factionsOut ? RuleFilters.All(NotPlayer, factionsOut) : null,
             line.Named("filterByNpcsExcluded"),
         };
-        var filter = RobCoLineReader.All(line.Scan(RecordTypes, positive, false, excluded), line.UnmodelledFilter("filterByGender"), Race.Roll(text));
+        var filter = RuleFilters.All(line.Scan(RecordTypes, positive, false, excluded), line.UnmodelledFilter("filterByGender"), Race.Roll(text));
         return One(filter,
         [
             .. line.UnmodelledActions("setAutoCalcStats", "setPcLevelMult", "setEssential", "setProtected", "levelRange", "changeAVIFS"),

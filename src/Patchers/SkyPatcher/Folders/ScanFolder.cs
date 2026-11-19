@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -12,11 +13,8 @@ namespace PatchStudio.Patchers.SkyPatcher.Folders;
 /// </summary>
 internal abstract class ScanFolder : SkyPatcherFolder
 {
-    /// <summary>The key naming records.</summary>
-    protected abstract string NamedKey { get; }
-
     /// <summary>The key excluding records by form; null for none.</summary>
-    protected virtual string? ExcludedKey => NamedKey + "Excluded";
+    protected virtual string? ExcludedKey => Filter + "Excluded";
 
     /// <summary>Whether it reads <c>filterByKeywords</c>, <c>Or</c> and <c>Excluded</c> as the record's keywords.</summary>
     protected virtual bool Keywords => true;
@@ -31,7 +29,7 @@ internal abstract class ScanFolder : SkyPatcherFolder
     protected virtual bool KeepsEditorIds => false;
 
     /// <summary>What a line without positive filters matches.</summary>
-    protected virtual RuleFilter CatchAll => SkyPatcherLineReader.Everything;
+    protected virtual RuleFilter CatchAll => RuleFilters.Everything;
 
     /// <summary>Whether it reads <c>hasPlugins</c> and <c>hasPluginsOr</c>.</summary>
     protected virtual bool HasPlugins => false;
@@ -68,7 +66,7 @@ internal abstract class ScanFolder : SkyPatcherFolder
             groups.Add(Given(line.Group("filterByNameContains", "filterByNameContainsOr", SkyPatcherLineReader.NameContains)));
         }
         groups.AddRange(OwnGroups(line));
-        var named = line.Listed(NamedKey);
+        var named = line.Listed(Filter);
         var given = groups.Any(g => g.Given);
         RuleFilter? scan = null;
         if (!named || given)
@@ -90,16 +88,16 @@ internal abstract class ScanFolder : SkyPatcherFolder
             {
                 excluded.Add(line.Named(key));
             }
-            scan = SkyPatcherLineReader.All(
+            scan = RuleFilters.All(
             [
                 line.ModNames(),
                 new Negated(new IsDeleted()),
-                new AnyOf([.. groups.Where(g => g.Given).Select(g => g.Group ?? SkyPatcherLineReader.Nothing), .. given ? [] : new[] { CatchAll }]),
+                new AnyOf([.. groups.Where(g => g.Given).Select(g => g.Group ?? RuleFilters.Nothing), .. given ? [] : new[] { CatchAll }]),
                 new Negated(new AnyOf([.. excluded.OfType<RuleFilter>()])),
                 .. Restrictions(line),
             ]);
         }
-        var filter = SkyPatcherLineReader.All(SkyPatcherLineReader.Types(RecordTypes), new AnyOf([line.Named(NamedKey), .. scan is null ? [] : new[] { scan }]));
+        var filter = RuleFilters.All(RuleFilters.Types(RecordTypes), new AnyOf([line.Named(Filter), .. scan is null ? [] : new[] { scan }]));
         return One(filter, Actions(line));
     }
 

@@ -15,7 +15,7 @@ internal sealed class Projectile : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Projectile"];
 
-    protected override string NamedKey => "filterByProjectiles";
+    public override string Filter => "filterByProjectiles";
 
     protected override bool Keywords => false;
 

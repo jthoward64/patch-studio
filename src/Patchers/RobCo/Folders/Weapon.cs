@@ -16,6 +16,8 @@ internal sealed class Weapon : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Weapon"];
 
+    public override string Filter => "filterByWeapons";
+
     public override bool Aborts(RobCoText text) => BadNumbers(text, "changeDamageTypes", FormNumbers) || BadNumbers(text, "damageTypesToChange", FormNumbers);
 
     public override IEnumerable<Rule> Read(RobCoLineReader line)
@@ -23,7 +25,7 @@ internal sealed class Weapon : RobCoFolder
         var text = line.Text;
         var weaponList = text.Value("filterByHasAmmoFromWeaponList") is not null;
         var others = line.Listed("filterByAmmos") || line.Listed("filterByKeywords") || line.Listed("filterByKeywordsOr") || weaponList;
-        var scan = line.Listed("filterByWeapons") && !others
+        var scan = line.Listed(Filter) && !others
             ? null
             : line.Scan(
                 RecordTypes,
@@ -32,9 +34,9 @@ internal sealed class Weapon : RobCoFolder
                     line.KeywordGroup("filterByKeywords", "filterByKeywordsOr"),
                     line.UnmodelledFilter("filterByHasAmmoFromWeaponList"),
                 ],
-                !line.Listed("filterByWeapons") && !others,
+                !line.Listed(Filter) && !others,
                 [line.AnyKeyword("filterByKeywordsExcluded"), line.Named("filterByWeaponsExcluded"), line.UnmodelledFilter("filterByFlagsExcluded")]);
-        return One(line.NamedOrScan(RecordTypes, "filterByWeapons", scan),
+        return One(line.NamedOrScan(RecordTypes, Filter, scan),
         [
             .. line.Set("minRange", RecordField.RangeMin, CNumbers.Stof),
             .. line.Set("maxRange", RecordField.RangeMax, CNumbers.Stof),

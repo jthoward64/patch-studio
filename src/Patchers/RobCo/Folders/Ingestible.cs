@@ -20,6 +20,8 @@ internal sealed class Ingestible : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Ingestible"];
 
+    public override string Filter => "filterByAlchs";
+
     // weight and value catch only invalid_argument (object_alch.cpp:408-421)
     public override bool Aborts(RobCoText text) =>
         Throwing.Any(k => text.Value(k) is { } value && (k == "weight" ? CNumbers.Stof(value) : CNumbers.Stoi(value)).Error == CNumberError.OutOfRange);
@@ -27,9 +29,9 @@ internal sealed class Ingestible : RobCoFolder
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {
         var effects = line.Listed("filterByMgefs") || line.Listed("filterByMgefsOr")
-            ? RobCoLineReader.All(line.UnmodelledFilter("filterByMgefs"), line.UnmodelledFilter("filterByMgefsOr"))
+            ? RuleFilters.All(line.UnmodelledFilter("filterByMgefs"), line.UnmodelledFilter("filterByMgefsOr"))
             : null;
-        var positive = new[] { line.Listed("filterByAlchs") ? line.Named("filterByAlchs") : null, line.KeywordGroup("filterByKeywords", "filterByKeywordsOr"), effects };
+        var positive = new[] { line.Listed(Filter) ? line.Named(Filter) : null, line.KeywordGroup("filterByKeywords", "filterByKeywordsOr"), effects };
         var everything = !Positive.Any(line.Listed);
         var excluded = new[] { line.AnyKeyword("filterByKeywordsExcluded"), line.UnmodelledFilter("filterByMgefsExcluded"), line.Named("filterByAlchsExcluded") };
         return One(line.Scan(RecordTypes, positive, everything, excluded),

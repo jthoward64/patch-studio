@@ -14,7 +14,7 @@ internal sealed class Container : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Container"];
 
-    protected override string NamedKey => "filterByContainers";
+    public override string Filter => "filterByContainers";
 
     protected override string? ExcludedKey => null;
 

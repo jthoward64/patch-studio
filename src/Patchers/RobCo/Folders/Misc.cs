@@ -16,6 +16,8 @@ internal sealed class Misc : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["MiscItem"];
 
+    public override string Filter => "filterByMiscs";
+
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {
         // both component keys read as "none" when absent, so the scan always runs and match-all is unreachable (object_misc.cpp:73-75, 167-169)
@@ -24,7 +26,7 @@ internal sealed class Misc : RobCoFolder
             [line.UnmodelledFilter("filterByHasComponent"), line.UnmodelledFilter("filterByHasNoComponent"), line.KeywordGroup("filterByKeywords", "filterByKeywordsOr")],
             false,
             [line.AnyKeyword("filterByKeywordsExcluded")]);
-        return One(line.NamedOrScan(RecordTypes, "filterByMiscs", scan),
+        return One(line.NamedOrScan(RecordTypes, Filter, scan),
         [
             .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
             .. line.Multiply("weightMultiply", RecordField.Weight, CNumbers.Stof),

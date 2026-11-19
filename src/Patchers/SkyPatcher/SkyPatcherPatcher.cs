@@ -18,8 +18,7 @@ public sealed class SkyPatcherPatcher() : GamePatcher(SkyPatcherFramework.Identi
         PatcherOpening.Opened(new PatcherSession([], writers: [new RuleLineWriter(Writer, SkyPatcherFormat.Format, modlist)], runtimeLayers: () => [Layer(SkyPatcherRules.Read(modlist), modlist)]));
 
     private static FolderRuleLayer Layer(SkyPatcherRules rules, IModlistContext modlist) => new(
-        [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, rules.ProblemFiles, modlist, slots => SkyPatcherFramework.Identity.Layer(
-            new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(SetRecordFlag), typeof(AddEntry), typeof(RemoveEntry) },
-            new RuntimeStage(ExtenderMessage.SkseDataLoaded, "SkyPatcher.dll"),
-            Strings.LayerDescription));
+        SkyPatcherFramework.Identity, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "SkyPatcher.dll"), Strings.LayerDescription,
+        [typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(SetRecordFlag), typeof(AddEntry), typeof(RemoveEntry)],
+        [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, rules.ProblemFiles, modlist);
 }

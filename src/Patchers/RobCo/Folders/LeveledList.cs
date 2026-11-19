@@ -17,18 +17,22 @@ internal sealed class LeveledList : RobCoFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["LeveledItem", "Container"];
 
+    public override string Filter => "filterByLLs";
+
+    public override string FilterOf(string recordType) => recordType == "Container" ? "filterByContainers" : Filter;
+
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {
         var text = line.Text;
         // chance is parsed strictly (object_leveledLists.cpp:722-731)
         RuleFilter? roll = text.Squeezed("chance") is { } chance && CNumbers.Stoi(chance) is { Value: { } percent, Whole: true } ? new Chance(percent) : null;
         var every = text.Squeezed("noFilterLL")?.Equals("true", StringComparison.OrdinalIgnoreCase) == true;
-        var lists = RobCoLineReader.All(
-            RobCoLineReader.Types(["LeveledItem"]),
+        var lists = RuleFilters.All(
+            RuleFilters.Types(["LeveledItem"]),
             line.ModNames(),
-            every ? new AnyOf([line.Named("filterByLLs"), new Negated(new IsDeleted())]) : line.Named("filterByLLs"),
+            every ? new AnyOf([line.Named(Filter), new Negated(new IsDeleted())]) : line.Named(Filter),
             roll);
-        var containers = RobCoLineReader.All(RobCoLineReader.Types(["Container"]), line.ModNames(), line.Named("filterByContainers"), roll);
+        var containers = RuleFilters.All(RuleFilters.Types(["Container"]), line.ModNames(), line.Named(FilterOf("Container")), roll);
         return
         [
             .. One(lists,

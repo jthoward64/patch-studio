@@ -16,7 +16,7 @@ internal sealed class Light : ScanFolder
 
     public override IReadOnlyList<string> RecordTypes { get; } = ["Light"];
 
-    protected override string NamedKey => "filterByLights";
+    public override string Filter => "filterByLights";
 
     protected override bool Keywords => false;
 

@@ -29,5 +29,5 @@ public sealed record Rule(RuleFilter Filter, IReadOnlyList<Change> Changes, Rule
         other is not null && Filter == other.Filter && Changes.SequenceEqual(other.Changes) && Source == other.Source;
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(Filter, Changes.Count, Source);
+    public override int GetHashCode() => Changes.Aggregate(HashCode.Combine(Filter, Source), (hash, change) => HashCode.Combine(hash, change));
 }

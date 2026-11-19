@@ -15,6 +15,7 @@ namespace PatchStudio.Core.Records;
 public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kinds, string? referencesCache = null)
 {
     private readonly ConcurrentDictionary<RecordKind, Lazy<RecordCatalog>> _catalogs = [];
+    private readonly Dictionary<string, RecordKind> _byName = kinds.ToDictionary(k => k.Name, StringComparer.Ordinal);
     private readonly RecordStore _store = new(data);
     private readonly ConcurrentDictionary<(string, RecordLink), Lazy<IReadOnlySet<FormKey>>> _linkValues = [];
     private readonly ConcurrentDictionary<(string, string), Lazy<ObjectModPropertyUse>> _propertyUses = [];
@@ -31,7 +32,7 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     public IReadOnlyList<RecordKind> PlacedKinds { get; } = PatchStudio.Core.Records.PlacedKinds.For(data.Source.Release);
 
     /// <summary>The listed record type of a name; null for one the game does not list.</summary>
-    public RecordKind? FindKind(string name) => kinds.FirstOrDefault(k => k.Name == name);
+    public RecordKind? FindKind(string name) => _byName.GetValueOrDefault(name);
 
     /// <summary>The listed record type of a name the game is known to list.</summary>
     public RecordKind Kind(string name) => FindKind(name) ?? throw new KeyNotFoundException($"No record type {name}");

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections;
+using System.Collections.Concurrent;
+using System.Reflection;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
@@ -61,15 +63,18 @@ internal static class KeywordLists
         }
     }
 
+    private static readonly ConcurrentDictionary<Type, Type?> KeywordTypes = new();
+    private static readonly ConcurrentDictionary<Type, PropertyInfo> Lists = new();
+
     // the TKeyword of the record's IKeyworded<TKeyword>
     private static Type? KeywordType(IMajorRecord record) =>
-        record.GetType().GetInterfaces()
+        KeywordTypes.GetOrAdd(record.GetType(), static type => type.GetInterfaces()
             .FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IKeyworded<>))
-            ?.GetGenericArguments()[0];
+            ?.GetGenericArguments()[0]);
 
     private static IList List(IMajorRecord record, Type keyword)
     {
-        var property = typeof(IKeyworded<>).MakeGenericType(keyword).GetProperty(nameof(IKeyworded<>.Keywords))!;
+        var property = Lists.GetOrAdd(keyword, static k => typeof(IKeyworded<>).MakeGenericType(k).GetProperty(nameof(IKeyworded<>.Keywords))!);
         if (property.GetValue(record) is not IList list)
         {
             list = (IList)Activator.CreateInstance(property.PropertyType)!;

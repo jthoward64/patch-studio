@@ -79,7 +79,7 @@ public sealed class ReferenceIndex
             perPlugin[plugin] = null;
         }
         // stable, so a reference's entries stay in load order and the last one wins
-        var sorted = placed.Index().OrderBy(e => e.Item).ThenBy(e => e.Index).Select(e => e.Item).ToArray();
+        var sorted = placed.Order().ToArray();
         placed.Clear();
         var winners = new List<Entry>(sorted.Length);
         var overridden = new Dictionary<int, short[]>();

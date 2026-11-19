@@ -176,6 +176,17 @@ public sealed class RuleFilterTests
     }
 
     [Fact]
+    public void RulesThatAreEqualHashAlikeAndOnesOfTheSameSizeThatDifferDoNot()
+    {
+        Rule Make(string type, string name) => new(new AllOf([new RecordTypeIs(type), new AnyOf([new FormIs(_cuirass.FormKey), Unknown])]), [new SetName(name), new SetField(RecordField.Weight, 1)]);
+
+        Make("Armor", "Plate").ShouldBe(Make("Armor", "Plate"));
+        Make("Armor", "Plate").GetHashCode().ShouldBe(Make("Armor", "Plate").GetHashCode());
+        new[] { Make("Armor", "Plate"), Make("Weapon", "Plate"), Make("Armor", "Mail") }.Select(r => r.GetHashCode()).Distinct().Count().ShouldBe(3);
+        new[] { Make("Armor", "Plate").Filter, Make("Weapon", "Plate").Filter }.Select(f => f.GetHashCode()).Distinct().Count().ShouldBe(2);
+    }
+
+    [Fact]
     public void ARuleForAnEditChangesOnlyItsRecord()
     {
         var edit = new Edit(_cuirass.FormKey, new AddKeyword(new KeywordForm(_clothing.FormKey)));

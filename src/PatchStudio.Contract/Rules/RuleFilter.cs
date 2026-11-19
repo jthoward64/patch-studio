@@ -58,7 +58,7 @@ public sealed record AllOf(IReadOnlyList<RuleFilter> Filters) : RuleFilter
     public bool Equals(AllOf? other) => other is not null && Filters.SequenceEqual(other.Filters);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => Filters.Count;
+    public override int GetHashCode() => Filters.Aggregate(Filters.Count, (hash, filter) => HashCode.Combine(hash, filter));
 
     // nested ones joined into one, as they mean the same
     private static IEnumerable<RuleFilter> Flat(AllOf all) => all.Filters.SelectMany(f => f is AllOf inner ? Flat(inner) : [f]);
@@ -129,7 +129,7 @@ public sealed record AnyOf(IReadOnlyList<RuleFilter> Filters) : RuleFilter
     public bool Equals(AnyOf? other) => other is not null && Filters.SequenceEqual(other.Filters);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => Filters.Count;
+    public override int GetHashCode() => Filters.Aggregate(Filters.Count, (hash, filter) => HashCode.Combine(hash, filter));
 
     private static bool Carries(IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey> carried, Mutagen.Bethesda.Plugins.FormKey[] keywords)
     {

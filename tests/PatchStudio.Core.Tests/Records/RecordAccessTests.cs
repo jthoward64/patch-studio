@@ -65,6 +65,32 @@ public sealed class RecordAccessTests
 
     [Theory]
     [MemberData(nameof(Games))]
+    public void EveryFlagARecordTypeCanSetTurnsOnAndOffAgain(GameRelease release, int fields, int links)
+    {
+        var (reader, mutator) = (RecordReaders.For(release), RecordMutators.For(release));
+        var set = new List<(string Type, RecordFlagKind Flag)>();
+        foreach (var record in EveryRecord(release))
+        {
+            foreach (var flag in Enum.GetValues<RecordFlagKind>().Where(f => mutator.CanSetFlag(record, f)))
+            {
+                mutator.SetFlag(record, flag, true);
+                reader.Flag(record, flag).ShouldBe(true, $"{flag} on {record.GetType().Name}");
+                mutator.SetFlag(record, flag, false);
+                reader.Flag(record, flag).ShouldBe(false, $"{flag} on {record.GetType().Name}");
+                set.Add((record.GetType().Name, flag));
+            }
+        }
+        set.Where(s => s.Type != "Cell").ShouldBe([("PlacedNpc", RecordFlagKind.InitiallyDisabled), ("PlacedObject", RecordFlagKind.InitiallyDisabled)], ignoreOrder: true);
+        set.Count(s => s.Type == "Cell").ShouldBeGreaterThan(5);
+        set.ShouldNotContain(("Cell", RecordFlagKind.InitiallyDisabled));
+        var keyword = EveryRecord(release).Single(r => r.GetType().Name == "Keyword");
+        reader.Flag(keyword, RecordFlagKind.InitiallyDisabled).ShouldBeNull();
+        Should.Throw<NotSupportedException>(() => mutator.SetFlag(keyword, RecordFlagKind.InitiallyDisabled, true));
+        _ = (fields, links);
+    }
+
+    [Theory]
+    [MemberData(nameof(Games))]
     public void WhatIsOnlyReadIsRefusedAndATypeWithoutAMemberHasNone(GameRelease release, int fields, int links)
     {
         var (reader, mutator) = (RecordReaders.For(release), RecordMutators.For(release));

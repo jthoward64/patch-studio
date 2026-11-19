@@ -22,26 +22,9 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
 
     public void SetLink(IMajorRecord record, RecordLink link, FormKey? value) => Fallout4Links.Table.Set(record, link, value);
 
-    public bool CanSetFlag(IMajorRecordGetter record, RecordFlagKind flag) => (record, flag) switch
-    {
-        (IPlacedObjectGetter or IPlacedNpcGetter, RecordFlagKind.InitiallyDisabled) => true,
-        (ICellGetter, _) => Enum.TryParse<Cell.Flag>(flag.ToString(), out _),
-        _ => false,
-    };
+    public bool CanSetFlag(IMajorRecordGetter record, RecordFlagKind flag) => Fallout4Flags.Table.CanSet(record, flag);
 
-    public void SetFlag(IMajorRecord record, RecordFlagKind flag, bool on)
-    {
-        if (record is IPlacedObject or IPlacedNpc && flag == RecordFlagKind.InitiallyDisabled)
-        {
-            record.MajorRecordFlagsRaw = on ? record.MajorRecordFlagsRaw | PlacedFlags.InitiallyDisabled : record.MajorRecordFlagsRaw & ~PlacedFlags.InitiallyDisabled;
-            return;
-        }
-        if (record is not ICell cell || !Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit))
-        {
-            throw new ArgumentException($"{record.GetType().Name} has no {flag}", nameof(flag));
-        }
-        cell.Flags = on ? cell.Flags | bit : cell.Flags & ~bit;
-    }
+    public void SetFlag(IMajorRecord record, RecordFlagKind flag, bool on) => Fallout4Flags.Table.Set(record, flag, on);
 
     public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) => false;
 

@@ -18,13 +18,7 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public bool HasLink(IMajorRecordGetter record, RecordLink link) => SkyrimLinks.Table.Has(record, link);
 
-    // a flag is a cell's when Mutagen's cell flags name it
-    public bool? Flag(IMajorRecordGetter record, RecordFlagKind flag) => (record, flag) switch
-    {
-        (IPlacedObjectGetter or IPlacedNpcGetter, RecordFlagKind.InitiallyDisabled) => (record.MajorRecordFlagsRaw & PlacedFlags.InitiallyDisabled) != 0,
-        (ICellGetter cell, _) when Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit) => cell.Flags.HasFlag(bit),
-        _ => null,
-    };
+    public bool? Flag(IMajorRecordGetter record, RecordFlagKind flag) => SkyrimFlags.Table.Get(record, flag);
 
     public IEnumerable<(FormKey Cell, FormKey Worldspace)> ExteriorCells(IModGetter mod) =>
         mod.EnumerateMajorRecords<IWorldspaceGetter>().SelectMany(w => w.EnumerateMajorRecords<ICellGetter>().Select(c => (c.FormKey, w.FormKey)));

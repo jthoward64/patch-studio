@@ -6,7 +6,6 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Records;
 using PatchStudio.Core.Records.Access;
 
 namespace PatchStudio.Core.Export;
@@ -21,26 +20,9 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
 
     public void SetLink(IMajorRecord record, RecordLink link, FormKey? value) => SkyrimLinks.Table.Set(record, link, value);
 
-    public bool CanSetFlag(IMajorRecordGetter record, RecordFlagKind flag) => (record, flag) switch
-    {
-        (IPlacedObjectGetter or IPlacedNpcGetter, RecordFlagKind.InitiallyDisabled) => true,
-        (ICellGetter, _) => Enum.TryParse<Cell.Flag>(flag.ToString(), out _),
-        _ => false,
-    };
+    public bool CanSetFlag(IMajorRecordGetter record, RecordFlagKind flag) => SkyrimFlags.Table.CanSet(record, flag);
 
-    public void SetFlag(IMajorRecord record, RecordFlagKind flag, bool on)
-    {
-        if (record is IPlacedObject or IPlacedNpc && flag == RecordFlagKind.InitiallyDisabled)
-        {
-            record.MajorRecordFlagsRaw = on ? record.MajorRecordFlagsRaw | PlacedFlags.InitiallyDisabled : record.MajorRecordFlagsRaw & ~PlacedFlags.InitiallyDisabled;
-            return;
-        }
-        if (record is not ICell cell || !Enum.TryParse<Cell.Flag>(flag.ToString(), out var bit))
-        {
-            throw new ArgumentException($"{record.GetType().Name} has no {flag}", nameof(flag));
-        }
-        cell.Flags = on ? cell.Flags | bit : cell.Flags & ~bit;
-    }
+    public void SetFlag(IMajorRecord record, RecordFlagKind flag, bool on) => SkyrimFlags.Table.Set(record, flag, on);
 
     public bool HasAttachParentSlots(IMajorRecordGetter record) => false;
 

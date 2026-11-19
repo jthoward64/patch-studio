@@ -7,6 +7,8 @@ using Shouldly;
 
 namespace PatchStudio.Tests.Localization;
 
+// the process's default UI culture changes here, which every other thread words its text by
+[CollectionDefinition("Culture", DisableParallelization = true)]
 [Collection("Culture")]
 public sealed class LanguagesTests
 {

@@ -117,6 +117,8 @@ internal static class Formats
     public static readonly CompositeFormat ProblemUnreadableFileAt = CompositeFormat.Parse(Strings.ProblemUnreadableFileAt);
     public static readonly CompositeFormat ProblemSwfUnknownFillStyle = CompositeFormat.Parse(Strings.ProblemSwfUnknownFillStyle);
     public static readonly CompositeFormat ProblemSwfUnknownBitmapFormat = CompositeFormat.Parse(Strings.ProblemSwfUnknownBitmapFormat);
+    public static readonly CompositeFormat ModelAddonMale = CompositeFormat.Parse(Strings.ModelAddonMale);
+    public static readonly CompositeFormat ModelAddonFemale = CompositeFormat.Parse(Strings.ModelAddonFemale);
     public static readonly CompositeFormat ProblemRecordNotFound = CompositeFormat.Parse(Strings.ProblemRecordNotFound);
     public static readonly CompositeFormat ProblemCannotOverride = CompositeFormat.Parse(Strings.ProblemCannotOverride);
     public static readonly CompositeFormat ProblemLinkCleared = CompositeFormat.Parse(Strings.ProblemLinkCleared);

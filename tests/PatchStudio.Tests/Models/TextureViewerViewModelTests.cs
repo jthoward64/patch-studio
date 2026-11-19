@@ -17,7 +17,7 @@ public sealed class TextureViewerViewModelTests
     [Fact]
     public Task OpensATextureAskedForBeforeThePanelReadsTheRecordAndAfter() => Headless.Run(async () =>
     {
-        var model = new ModelInfo(new ModelFile("Model", "a.nif"), [new NifShape("Body", ["textures/a.dds", "textures/b.dds"], null)], null);
+        var model = new ModelInfo(new ModelFile(ModelPart.Model, "a.nif"), [new NifShape("Body", ["textures/a.dds", "textures/b.dds"], null)], null);
         using var texture = new TextureViewerViewModel((_, _) => Task.FromResult<IReadOnlyList<ModelInfo>>([model]), _ => Task.FromResult<DdsImage?>(null));
 
         texture.Show(Armor, new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 1), "Cuirass", null, []));

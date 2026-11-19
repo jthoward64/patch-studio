@@ -62,7 +62,7 @@ public sealed class RecordCatalogTests
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n"));
         var kinds = RecordKinds.For(GameRelease.SkyrimSE);
 
-        RecordCatalog.Read(data, kinds.Single(k => k.Name == "Armor")).Records.Select(r => (r.EditorId, r.Type)).ShouldBe([("Cuirass", "Light armor"), ("Ring", null)]);
+        RecordCatalog.Read(data, kinds.Single(k => k.Name == "Armor")).Records.Select(r => (r.EditorId, r.Type)).ShouldBe([("Cuirass", "LightArmor"), ("Ring", null)]);
         RecordCatalog.Read(data, kinds.Single(k => k.Name == "Weapon")).Records.ShouldHaveSingleItem().Type.ShouldBe("Bow");
     }
 }

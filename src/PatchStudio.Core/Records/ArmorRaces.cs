@@ -9,8 +9,8 @@ using Skyrim = Mutagen.Bethesda.Skyrim;
 namespace PatchStudio.Core.Records;
 
 /// <param name="ByRecord">Each record's races.</param>
-/// <param name="Names">What each of those races is called.</param>
-public sealed record RaceSupport(IReadOnlyDictionary<FormKey, IReadOnlySet<FormKey>> ByRecord, IReadOnlyDictionary<FormKey, string> Names);
+/// <param name="Races">Each of those races the modlist has, by its FormKey.</param>
+public sealed record RaceSupport(IReadOnlyDictionary<FormKey, IReadOnlySet<FormKey>> ByRecord, IReadOnlyDictionary<FormKey, RecordSummary> Races);
 
 /// <summary>The races armors are built for, through the armor addons that draw them.</summary>
 public static class ArmorRaces
@@ -45,14 +45,7 @@ public static class ArmorRaces
             byRecord = addons.ToDictionary(a => a.Key, a => (IReadOnlySet<FormKey>)a.Value.SelectMany(addon => addonRaces.GetValueOrDefault(addon, NoRaces)).ToHashSet());
         }
         var raceCatalog = records.Catalog(records.Kind("Race"));
-        var names = byRecord.Values.SelectMany(r => r).Distinct().ToDictionary(r => r, r => Name(raceCatalog.Find(r), r));
-        return new RaceSupport(byRecord, names);
+        var races = byRecord.Values.SelectMany(r => r).Distinct().Select(raceCatalog.Find).OfType<RecordSummary>().ToDictionary(r => r.FormKey);
+        return new RaceSupport(byRecord, races);
     }
-
-    private static string Name(RecordSummary? race, FormKey key) => race switch
-    {
-        { Name: { Length: > 0 } name, EditorId: { } editorId } => $"{name} ({editorId})",
-        { EditorId: { } editorId } => editorId,
-        _ => key.ToString(),
-    };
 }

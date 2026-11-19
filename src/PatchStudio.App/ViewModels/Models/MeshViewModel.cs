@@ -10,7 +10,7 @@ namespace PatchStudio.ViewModels.Models;
 /// <summary>One mesh: where it is, and its shapes.</summary>
 internal sealed class MeshViewModel(ModelInfo model, Func<string, Task<DdsImage?>> texture)
 {
-    public string Label => model.File.Label;
+    public string Label => ModelText.Label(model.File);
 
     public string Path => model.File.Path;
 

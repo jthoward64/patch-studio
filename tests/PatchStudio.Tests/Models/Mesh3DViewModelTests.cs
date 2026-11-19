@@ -14,9 +14,9 @@ namespace PatchStudio.Tests.Models;
 public sealed class Mesh3DViewModelTests
 {
     private static readonly RecordKind Armor = new(typeof(IArmorGetter), "Armor", "ARMO");
-    private static readonly ModelFile Male = new("Male", "male.nif", Sex: MaleFemaleGender.Male);
-    private static readonly ModelFile Female = new("Female", "female.nif", Sex: MaleFemaleGender.Female);
-    private static readonly ModelFile Ground = new("Ground", "ground.nif");
+    private static readonly ModelFile Male = new(ModelPart.Addon, "male.nif", Sex: MaleFemaleGender.Male) { Addon = "CuirassAA" };
+    private static readonly ModelFile Female = new(ModelPart.Addon, "female.nif", Sex: MaleFemaleGender.Female) { Addon = "CuirassAA" };
+    private static readonly ModelFile Ground = new(ModelPart.Ground, "ground.nif");
 
     [Fact]
     public Task DrawsTheMeshOfTheSexChosenAsEachRecordIsShownOrTheFirstWhenNoneIsOfItAndOffersAChoiceOnlyBetweenSeveral() => Headless.Run(async () =>

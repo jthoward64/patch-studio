@@ -44,8 +44,7 @@ public sealed class ArmorRacesTests
 
         armors.ByRecord[cuirass.FormKey].ShouldBe([nord.FormKey, khajiit.FormKey, argonian.FormKey], ignoreOrder: true);
         armors.ByRecord[ring.FormKey].ShouldBeEmpty();
-        armors.Names[nord.FormKey].ShouldBe("Nord (NordRace)");
-        armors.Names[khajiit.FormKey].ShouldBe("KhajiitRace");
+        armors.Races.Values.Select(r => (r.EditorId, r.Name)).ShouldBe([("NordRace", "Nord"), ("KhajiitRace", null), ("ArgonianRace", "Argonian")], ignoreOrder: true);
         addons.ByRecord[lizard.FormKey].ShouldBe([argonian.FormKey]);
         armor.Raced.ShouldBeTrue();
         records.Kind("Weapon").Raced.ShouldBeFalse();

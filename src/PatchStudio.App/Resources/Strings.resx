@@ -2022,4 +2022,64 @@
   <data name="SlotGroupAccessories" xml:space="preserve">
     <value>Accessories</value>
   </data>
+  <data name="ItemTypeLightArmor" xml:space="preserve">
+    <value>Light armor</value>
+  </data>
+  <data name="ItemTypeHeavyArmor" xml:space="preserve">
+    <value>Heavy armor</value>
+  </data>
+  <data name="ItemTypeClothing" xml:space="preserve">
+    <value>Clothing</value>
+  </data>
+  <data name="ItemTypeHandToHand" xml:space="preserve">
+    <value>Hand to hand</value>
+  </data>
+  <data name="ItemTypeOneHandSword" xml:space="preserve">
+    <value>One-handed sword</value>
+  </data>
+  <data name="ItemTypeOneHandDagger" xml:space="preserve">
+    <value>Dagger</value>
+  </data>
+  <data name="ItemTypeOneHandAxe" xml:space="preserve">
+    <value>One-handed axe</value>
+  </data>
+  <data name="ItemTypeOneHandMace" xml:space="preserve">
+    <value>One-handed mace</value>
+  </data>
+  <data name="ItemTypeTwoHandSword" xml:space="preserve">
+    <value>Two-handed sword</value>
+  </data>
+  <data name="ItemTypeTwoHandAxe" xml:space="preserve">
+    <value>Two-handed axe</value>
+  </data>
+  <data name="ItemTypeBow" xml:space="preserve">
+    <value>Bow</value>
+  </data>
+  <data name="ItemTypeStaff" xml:space="preserve">
+    <value>Staff</value>
+  </data>
+  <data name="ItemTypeCrossbow" xml:space="preserve">
+    <value>Crossbow</value>
+  </data>
+  <data name="ItemTypeGun" xml:space="preserve">
+    <value>Gun</value>
+  </data>
+  <data name="ItemTypeGrenade" xml:space="preserve">
+    <value>Grenade</value>
+  </data>
+  <data name="ItemTypeMine" xml:space="preserve">
+    <value>Mine</value>
+  </data>
+  <data name="ModelGround" xml:space="preserve">
+    <value>Ground</value>
+  </data>
+  <data name="ModelModel" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="ModelAddonMale" xml:space="preserve">
+    <value>Male, armor addon {0}</value>
+  </data>
+  <data name="ModelAddonFemale" xml:space="preserve">
+    <value>Female, armor addon {0}</value>
+  </data>
 </root>

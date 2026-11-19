@@ -22,7 +22,7 @@ public static class ModelFiles
             .. armor.Armature.Select(link => resolve(link.FormKey)).OfType<Skyrim.IArmorAddonGetter>()
                 .Where(a => Wears(wearer, a.Race.FormKey, a.AdditionalRaces.Select(r => r.FormKey)) && ((uint)(a.BodyTemplate?.FirstPersonFlags ?? 0) & covered) == 0)
                 .SelectMany(a => Addon(a.EditorID, a.WorldModel?.Male?.File.DataRelativePath.Path, a.WorldModel?.Female?.File.DataRelativePath.Path, resolve(wearer ?? a.Race.FormKey) is Skyrim.IRaceGetter r ? (r.SkeletalModel?.Male?.File.DataRelativePath.Path, r.SkeletalModel?.Female?.File.DataRelativePath.Path) : default)),
-            .. wearer is null ? Model("Ground", armor.WorldModel?.Male?.Model?.File.DataRelativePath.Path) : [],
+            .. wearer is null ? Model(ModelPart.Ground, armor.WorldModel?.Male?.Model?.File.DataRelativePath.Path) : [],
         ],
         Fallout4.IArmorGetter armor =>
         [
@@ -31,8 +31,8 @@ public static class ModelFiles
                 .SelectMany(a => Addon(a.EditorID, Meshes(a.WorldModel?.Male?.File), Meshes(a.WorldModel?.Female?.File), resolve(wearer ?? a.Race.FormKey) is Fallout4.IRaceGetter r ? (Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)) : default))
                 .Select(f => f with { Attachments = DefaultModMeshes(armor, resolve) }),
         ],
-        Skyrim.IModeledGetter { Model.File: var file } => [.. Model("Model", file.DataRelativePath.Path)],
-        Fallout4.IModeledGetter { Model.File: var file } => [.. Model("Model", Meshes(file))],
+        Skyrim.IModeledGetter { Model.File: var file } => [.. Model(ModelPart.Model, file.DataRelativePath.Path)],
+        Fallout4.IModeledGetter { Model.File: var file } => [.. Model(ModelPart.Model, Meshes(file))],
         _ => [],
     };
 
@@ -108,10 +108,10 @@ public static class ModelFiles
 
     private static IEnumerable<ModelFile> Addon(string? editorId, string? male, string? female, (string? Male, string? Female) skeletons) =>
     [
-        .. Model($"Male, armor addon {editorId}", male, skeletons.Male, MaleFemaleGender.Male),
-        .. Model($"Female, armor addon {editorId}", female, skeletons.Female, MaleFemaleGender.Female),
+        .. Model(ModelPart.Addon, male, skeletons.Male, MaleFemaleGender.Male).Select(f => f with { Addon = editorId }),
+        .. Model(ModelPart.Addon, female, skeletons.Female, MaleFemaleGender.Female).Select(f => f with { Addon = editorId }),
     ];
 
-    private static IEnumerable<ModelFile> Model(string label, string? path, string? skeleton = null, MaleFemaleGender? sex = null) =>
-        string.IsNullOrWhiteSpace(path) ? [] : [new ModelFile(label, path.Replace('\\', '/'), string.IsNullOrWhiteSpace(skeleton) ? null : skeleton.Replace('\\', '/'), sex)];
+    private static IEnumerable<ModelFile> Model(ModelPart part, string? path, string? skeleton = null, MaleFemaleGender? sex = null) =>
+        string.IsNullOrWhiteSpace(path) ? [] : [new ModelFile(part, path.Replace('\\', '/'), string.IsNullOrWhiteSpace(skeleton) ? null : skeleton.Replace('\\', '/'), sex)];
 }

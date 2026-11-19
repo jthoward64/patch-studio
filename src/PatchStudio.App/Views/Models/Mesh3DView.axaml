@@ -17,10 +17,10 @@ SPDX-License-Identifier: GPL-3.0-only
       <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch" IsVisible="{Binding HasChoice}"
                 AutomationProperties.Name="{x:Static res:Strings.Mesh3DChoice}">
         <ComboBox.ItemTemplate>
-          <DataTemplate x:DataType="core:ModelFile"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Path}" /></DataTemplate>
+          <DataTemplate x:DataType="core:ModelFile"><TextBlock Text="{Binding ., Converter={x:Static res:ModelText.LabelConverter}}" ToolTip.Tip="{Binding Path}" /></DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
-      <TextBlock Text="{Binding Only.Label, FallbackValue={x:Null}}" ToolTip.Tip="{Binding Only.Path, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis"
+      <TextBlock Text="{Binding Only, Converter={x:Static res:ModelText.LabelConverter}}" ToolTip.Tip="{Binding Only.Path, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis"
                  IsVisible="{Binding Only, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <CheckBox Content="{x:Static res:Strings.Mesh3DShowBody}" IsChecked="{Binding ShowBody}" IsVisible="{Binding IsWorn}" />
       <CheckBox Content="{x:Static res:Strings.Mesh3DShowRays}" IsChecked="{Binding ShowRays}" IsVisible="{Binding CanShowRays}" />

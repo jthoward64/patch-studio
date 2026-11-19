@@ -187,8 +187,8 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public string? Type(IMajorRecordGetter record) => record switch
     {
-        IArmorGetter { BodyTemplate: { } body } => ItemTypes.Name(body.ArmorType),
-        IWeaponGetter { Data: { } data } => ItemTypes.Name(data.AnimationType),
+        IArmorGetter { BodyTemplate: { } body } => body.ArmorType.ToString(),
+        IWeaponGetter { Data: { } data } => data.AnimationType.ToString(),
         _ => null,
     };
 

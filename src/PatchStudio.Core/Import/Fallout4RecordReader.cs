@@ -167,7 +167,7 @@ internal sealed class Fallout4RecordReader : IRecordReader
 
     public string? Type(IMajorRecordGetter record) => record switch
     {
-        IWeaponGetter weapon => ItemTypes.Name(weapon.AnimationType),
+        IWeaponGetter weapon => weapon.AnimationType.ToString(),
         IKeywordGetter keyword => keyword.Type?.ToString(),
         _ => null,
     };

@@ -12,6 +12,7 @@ using PatchStudio.Contract;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Traits;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -524,7 +525,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         }
         _raceChoices = Observable.FromAsync(() => _races(catalog.Kind, catalog.Records))
             .Select(support => (support.ByRecord, Choices: support.ByRecord.Values.SelectMany(r => r).GroupBy(r => r)
-                .Select(g => (Name: support.Names[g.Key], g.Key, Count: g.Count()))
+                .Select(g => (Name: support.Races.GetValueOrDefault(g.Key) is { } race ? LinkChoice.Of(race) : g.Key.ToString(), g.Key, Count: g.Count()))
                 .OrderByDescending(r => r.Count)
                 .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
                 .Select(r => new RaceChoice(r.Key, Formats.Format(Formats.RecordsPluginChoice, r.Name, r.Count)))

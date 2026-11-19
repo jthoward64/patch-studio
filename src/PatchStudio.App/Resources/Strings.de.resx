@@ -2451,4 +2451,79 @@
   <data name="EntryGiveNamed" xml:space="preserve">
     <value>{0} geben</value>
   </data>
+  <data name="DistributeTitle" xml:space="preserve">
+    <value>Verteilen</value>
+  </data>
+  <data name="DistributeGiven" xml:space="preserve">
+    <value>Gegeben an</value>
+  </data>
+  <data name="DistributeTakeBackNamed" xml:space="preserve">
+    <value>Nicht mehr an {0} geben</value>
+  </data>
+  <data name="DistributeGiveRestNamed" xml:space="preserve">
+    <value>Auch den Rest der Auswahl an {0} geben</value>
+  </data>
+  <data name="DistributePlace" xml:space="preserve">
+    <value>Hinzufügen zu</value>
+  </data>
+  <data name="DistributeLevel" xml:space="preserve">
+    <value>Stufe</value>
+  </data>
+  <data name="DistributeCount" xml:space="preserve">
+    <value>Anzahl</value>
+  </data>
+  <data name="DistributeNpcs" xml:space="preserve">
+    <value>NPC-Gruppen</value>
+  </data>
+  <data name="DistributeWorn" xml:space="preserve">
+    <value>Getragen (Outfits und ihre Listen)</value>
+  </data>
+  <data name="DistributeLeveledLists" xml:space="preserve">
+    <value>Levellisten</value>
+  </data>
+  <data name="DistributeContainers" xml:space="preserve">
+    <value>Behälter</value>
+  </data>
+  <data name="DistributeFaction" xml:space="preserve">
+    <value>Fraktion</value>
+  </data>
+  <data name="DistributeRace" xml:space="preserve">
+    <value>Rasse</value>
+  </data>
+  <data name="DistributeClass" xml:space="preserve">
+    <value>Klasse</value>
+  </data>
+  <data name="DistributeOutfit" xml:space="preserve">
+    <value>Outfit</value>
+  </data>
+  <data name="DistributeLeveledList" xml:space="preserve">
+    <value>Levelliste</value>
+  </data>
+  <data name="DistributeContainer" xml:space="preserve">
+    <value>Behälter</value>
+  </data>
+  <data name="DistributeBandits" xml:space="preserve">
+    <value>Banditen</value>
+  </data>
+  <data name="DistributeGuards" xml:space="preserve">
+    <value>Wachen</value>
+  </data>
+  <data name="DistributeRaiders" xml:space="preserve">
+    <value>Raider</value>
+  </data>
+  <data name="DistributeGunners" xml:space="preserve">
+    <value>Gunner</value>
+  </data>
+  <data name="DistributeAtLevel" xml:space="preserve">
+    <value>{0}, Stufe {1}</value>
+  </data>
+  <data name="DistributeCommon" xml:space="preserve">
+    <value>{0} ({1}, in {2} installierten Regeln)</value>
+  </data>
+  <data name="DistributeWornList" xml:space="preserve">
+    <value>{0} (Levelliste in {1})</value>
+  </data>
+  <data name="DistributeBadNumber" xml:space="preserve">
+    <value>{0} muss eine ganze Zahl von 1 bis {1} sein</value>
+  </data>
 </root>

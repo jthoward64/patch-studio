@@ -2676,4 +2676,91 @@
   <data name="EntryGiveNamed" xml:space="preserve">
     <value>Give {0}</value>
   </data>
+  <data name="DistributeTitle" xml:space="preserve">
+    <value>Distribute</value>
+  </data>
+  <data name="DistributeGiven" xml:space="preserve">
+    <value>Given to</value>
+  </data>
+  <data name="DistributeTakeBackNamed" xml:space="preserve">
+    <value>Stop giving to {0}</value>
+  </data>
+  <data name="DistributeGiveRestNamed" xml:space="preserve">
+    <value>Give the rest of the selection to {0}</value>
+  </data>
+  <data name="DistributePlace" xml:space="preserve">
+    <value>Add to</value>
+  </data>
+  <data name="DistributeLevel" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="DistributeCount" xml:space="preserve">
+    <value>Count</value>
+  </data>
+  <data name="DistributeNpcs" xml:space="preserve">
+    <value>NPC groups</value>
+  </data>
+  <data name="DistributeWorn" xml:space="preserve">
+    <value>Worn (outfits and their lists)</value>
+  </data>
+  <data name="DistributeLeveledLists" xml:space="preserve">
+    <value>Leveled lists</value>
+  </data>
+  <data name="DistributeContainers" xml:space="preserve">
+    <value>Containers</value>
+  </data>
+  <data name="DistributeFaction" xml:space="preserve">
+    <value>faction</value>
+  </data>
+  <data name="DistributeRace" xml:space="preserve">
+    <value>race</value>
+  </data>
+  <data name="DistributeClass" xml:space="preserve">
+    <value>class</value>
+  </data>
+  <data name="DistributeKeyword" xml:space="preserve">
+    <value>keyword</value>
+  </data>
+  <data name="DistributeOutfit" xml:space="preserve">
+    <value>outfit</value>
+  </data>
+  <data name="DistributeLeveledList" xml:space="preserve">
+    <value>leveled list</value>
+  </data>
+  <data name="DistributeContainer" xml:space="preserve">
+    <value>container</value>
+  </data>
+  <data name="DistributeNpc" xml:space="preserve">
+    <value>NPC</value>
+  </data>
+  <data name="DistributeBandits" xml:space="preserve">
+    <value>Bandits</value>
+  </data>
+  <data name="DistributeGuards" xml:space="preserve">
+    <value>Guards</value>
+  </data>
+  <data name="DistributeRaiders" xml:space="preserve">
+    <value>Raiders</value>
+  </data>
+  <data name="DistributeGunners" xml:space="preserve">
+    <value>Gunners</value>
+  </data>
+  <data name="DistributeKindLabel" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="DistributeAtLevel" xml:space="preserve">
+    <value>{0}, level {1}</value>
+  </data>
+  <data name="DistributeTimes" xml:space="preserve">
+    <value>{0} ×{1}</value>
+  </data>
+  <data name="DistributeCommon" xml:space="preserve">
+    <value>{0} ({1}, in {2} installed rules)</value>
+  </data>
+  <data name="DistributeWornList" xml:space="preserve">
+    <value>{0} (leveled list in {1})</value>
+  </data>
+  <data name="DistributeBadNumber" xml:space="preserve">
+    <value>{0} must be a whole number from 1 to {1}</value>
+  </data>
 </root>

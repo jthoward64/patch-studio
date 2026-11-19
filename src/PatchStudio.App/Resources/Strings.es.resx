@@ -2496,4 +2496,82 @@
   <data name="EntryGiveNamed" xml:space="preserve">
     <value>Dar {0}</value>
   </data>
+  <data name="DistributeTitle" xml:space="preserve">
+    <value>Distribuir</value>
+  </data>
+  <data name="DistributeGiven" xml:space="preserve">
+    <value>Dado a</value>
+  </data>
+  <data name="DistributeTakeBackNamed" xml:space="preserve">
+    <value>Dejar de dar a {0}</value>
+  </data>
+  <data name="DistributeGiveRestNamed" xml:space="preserve">
+    <value>Dar también el resto de la selección a {0}</value>
+  </data>
+  <data name="DistributePlace" xml:space="preserve">
+    <value>Añadir a</value>
+  </data>
+  <data name="DistributeLevel" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="DistributeCount" xml:space="preserve">
+    <value>Cantidad</value>
+  </data>
+  <data name="DistributeNpcs" xml:space="preserve">
+    <value>Grupos de PNJ</value>
+  </data>
+  <data name="DistributeWorn" xml:space="preserve">
+    <value>Puesto (atuendos y sus listas)</value>
+  </data>
+  <data name="DistributeLeveledLists" xml:space="preserve">
+    <value>Listas por nivel</value>
+  </data>
+  <data name="DistributeContainers" xml:space="preserve">
+    <value>Contenedores</value>
+  </data>
+  <data name="DistributeFaction" xml:space="preserve">
+    <value>facción</value>
+  </data>
+  <data name="DistributeRace" xml:space="preserve">
+    <value>raza</value>
+  </data>
+  <data name="DistributeClass" xml:space="preserve">
+    <value>clase</value>
+  </data>
+  <data name="DistributeOutfit" xml:space="preserve">
+    <value>atuendo</value>
+  </data>
+  <data name="DistributeLeveledList" xml:space="preserve">
+    <value>lista por nivel</value>
+  </data>
+  <data name="DistributeContainer" xml:space="preserve">
+    <value>contenedor</value>
+  </data>
+  <data name="DistributeNpc" xml:space="preserve">
+    <value>PNJ</value>
+  </data>
+  <data name="DistributeBandits" xml:space="preserve">
+    <value>Bandidos</value>
+  </data>
+  <data name="DistributeGuards" xml:space="preserve">
+    <value>Guardias</value>
+  </data>
+  <data name="DistributeRaiders" xml:space="preserve">
+    <value>Saqueadores</value>
+  </data>
+  <data name="DistributeGunners" xml:space="preserve">
+    <value>Artilleros</value>
+  </data>
+  <data name="DistributeAtLevel" xml:space="preserve">
+    <value>{0}, nivel {1}</value>
+  </data>
+  <data name="DistributeCommon" xml:space="preserve">
+    <value>{0} ({1}, en {2} reglas instaladas)</value>
+  </data>
+  <data name="DistributeWornList" xml:space="preserve">
+    <value>{0} (lista por nivel en {1})</value>
+  </data>
+  <data name="DistributeBadNumber" xml:space="preserve">
+    <value>{0} debe ser un número entero de 1 a {1}</value>
+  </data>
 </root>

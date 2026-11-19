@@ -2481,4 +2481,79 @@
   <data name="EntryGiveNamed" xml:space="preserve">
     <value>Дать {0}</value>
   </data>
+  <data name="DistributeTitle" xml:space="preserve">
+    <value>Распределение</value>
+  </data>
+  <data name="DistributeGiven" xml:space="preserve">
+    <value>Выдано</value>
+  </data>
+  <data name="DistributeTakeBackNamed" xml:space="preserve">
+    <value>Больше не выдавать: {0}</value>
+  </data>
+  <data name="DistributeGiveRestNamed" xml:space="preserve">
+    <value>Выдать и остальные выбранные записи: {0}</value>
+  </data>
+  <data name="DistributePlace" xml:space="preserve">
+    <value>Добавить в</value>
+  </data>
+  <data name="DistributeLevel" xml:space="preserve">
+    <value>Уровень</value>
+  </data>
+  <data name="DistributeCount" xml:space="preserve">
+    <value>Количество</value>
+  </data>
+  <data name="DistributeNpcs" xml:space="preserve">
+    <value>Группы NPC</value>
+  </data>
+  <data name="DistributeWorn" xml:space="preserve">
+    <value>Надето (комплекты и их списки)</value>
+  </data>
+  <data name="DistributeLeveledLists" xml:space="preserve">
+    <value>Уровневые списки</value>
+  </data>
+  <data name="DistributeContainers" xml:space="preserve">
+    <value>Контейнеры</value>
+  </data>
+  <data name="DistributeFaction" xml:space="preserve">
+    <value>фракция</value>
+  </data>
+  <data name="DistributeRace" xml:space="preserve">
+    <value>раса</value>
+  </data>
+  <data name="DistributeClass" xml:space="preserve">
+    <value>класс</value>
+  </data>
+  <data name="DistributeOutfit" xml:space="preserve">
+    <value>комплект</value>
+  </data>
+  <data name="DistributeLeveledList" xml:space="preserve">
+    <value>уровневый список</value>
+  </data>
+  <data name="DistributeContainer" xml:space="preserve">
+    <value>контейнер</value>
+  </data>
+  <data name="DistributeBandits" xml:space="preserve">
+    <value>Бандиты</value>
+  </data>
+  <data name="DistributeGuards" xml:space="preserve">
+    <value>Стражники</value>
+  </data>
+  <data name="DistributeRaiders" xml:space="preserve">
+    <value>Рейдеры</value>
+  </data>
+  <data name="DistributeGunners" xml:space="preserve">
+    <value>Стрелки</value>
+  </data>
+  <data name="DistributeAtLevel" xml:space="preserve">
+    <value>{0}, уровень {1}</value>
+  </data>
+  <data name="DistributeCommon" xml:space="preserve">
+    <value>{0} ({1}, в {2} установленных правилах)</value>
+  </data>
+  <data name="DistributeWornList" xml:space="preserve">
+    <value>{0} (уровневый список в {1})</value>
+  </data>
+  <data name="DistributeBadNumber" xml:space="preserve">
+    <value>{0}: нужно целое число от 1 до {1}</value>
+  </data>
 </root>

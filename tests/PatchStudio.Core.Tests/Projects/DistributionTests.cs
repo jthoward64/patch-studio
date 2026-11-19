@@ -78,6 +78,16 @@ public sealed class DistributionTests
     }
 
     [Fact]
+    public void ARecordIsGivenIntoAListAtALevelAndCountIntoAContainerByCountAndIntoAnOutfitAsItIs()
+    {
+        Distributions.Into(_list, "LeveledItem", 5, 2).ShouldBe(new DistributionTarget(null, _list, 5, 2));
+        Distributions.Into(_list, "LeveledSpell", 5, 2).ShouldBe(new DistributionTarget(null, _list, 5, 2));
+        Distributions.Into(_list, "Container", 5, 2).ShouldBe(new DistributionTarget(null, _list, 1, 2));
+        Distributions.Into(_list, "Outfit", 5, 2).ShouldBe(new DistributionTarget(null, _list));
+        Distributions.To(_bandits, 3).ShouldBe(new DistributionTarget(_bandits, null, 1, 3));
+    }
+
+    [Fact]
     public void GivingAddsARuleForEachRecordNotGivenThereAlreadyKeepingTheTargetAsTheRuleSaysIt()
     {
         var axe = FakeRecords.Keyword("Axe");

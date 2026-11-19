@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Projects;
 
@@ -27,6 +28,21 @@ public static class Distributions
             .GroupBy(r => r.Distribution!.Target)
             .Select(g => new GivenTarget(g.Key, [.. g.Select(r => r.Rule)])),
     ];
+
+    /// <summary>A group of NPCs given a count of a record.</summary>
+    public static DistributionTarget To(NpcGroup group, short count) => new(group, null, Count: count);
+
+    /// <summary>A record given into another: a leveled list takes a level and count, a container a count, an outfit neither.</summary>
+    /// <param name="into">The record given into.</param>
+    /// <param name="recordType">Its type.</param>
+    /// <param name="level">The level a leveled list offers it at.</param>
+    /// <param name="count">How many.</param>
+    public static DistributionTarget Into(FormKey into, string recordType, short level, short count) => Distributables.PlaceOf(recordType) switch
+    {
+        DistributionPlace.LeveledList => new(null, into, level, count),
+        DistributionPlace.Worn => new(null, into),
+        _ => new(null, into, Count: count),
+    };
 
     /// <summary>The target as a rule giving a record of the type keeps it, such as a faction given one at a time.</summary>
     public static DistributionTarget Kept(DistributionTarget target, string recordType) =>

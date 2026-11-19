@@ -2526,4 +2526,82 @@
   <data name="EntryGiveNamed" xml:space="preserve">
     <value>{0} を与える</value>
   </data>
+  <data name="DistributeTitle" xml:space="preserve">
+    <value>配布</value>
+  </data>
+  <data name="DistributeGiven" xml:space="preserve">
+    <value>付与先</value>
+  </data>
+  <data name="DistributeTakeBackNamed" xml:space="preserve">
+    <value>{0} への付与をやめる</value>
+  </data>
+  <data name="DistributeGiveRestNamed" xml:space="preserve">
+    <value>選択の残りも {0} に付与</value>
+  </data>
+  <data name="DistributePlace" xml:space="preserve">
+    <value>追加先</value>
+  </data>
+  <data name="DistributeLevel" xml:space="preserve">
+    <value>レベル</value>
+  </data>
+  <data name="DistributeCount" xml:space="preserve">
+    <value>個数</value>
+  </data>
+  <data name="DistributeNpcs" xml:space="preserve">
+    <value>NPC グループ</value>
+  </data>
+  <data name="DistributeWorn" xml:space="preserve">
+    <value>着用（衣装とそのリスト）</value>
+  </data>
+  <data name="DistributeLeveledLists" xml:space="preserve">
+    <value>レベルリスト</value>
+  </data>
+  <data name="DistributeContainers" xml:space="preserve">
+    <value>コンテナ</value>
+  </data>
+  <data name="DistributeFaction" xml:space="preserve">
+    <value>勢力</value>
+  </data>
+  <data name="DistributeRace" xml:space="preserve">
+    <value>種族</value>
+  </data>
+  <data name="DistributeClass" xml:space="preserve">
+    <value>クラス</value>
+  </data>
+  <data name="DistributeOutfit" xml:space="preserve">
+    <value>衣装</value>
+  </data>
+  <data name="DistributeLeveledList" xml:space="preserve">
+    <value>レベルリスト</value>
+  </data>
+  <data name="DistributeContainer" xml:space="preserve">
+    <value>コンテナ</value>
+  </data>
+  <data name="DistributeBandits" xml:space="preserve">
+    <value>山賊</value>
+  </data>
+  <data name="DistributeGuards" xml:space="preserve">
+    <value>衛兵</value>
+  </data>
+  <data name="DistributeRaiders" xml:space="preserve">
+    <value>レイダー</value>
+  </data>
+  <data name="DistributeGunners" xml:space="preserve">
+    <value>ガンナー</value>
+  </data>
+  <data name="DistributeKindLabel" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="DistributeAtLevel" xml:space="preserve">
+    <value>{0}、レベル {1}</value>
+  </data>
+  <data name="DistributeCommon" xml:space="preserve">
+    <value>{0}（{1}、インストール済みルール {2} 件）</value>
+  </data>
+  <data name="DistributeWornList" xml:space="preserve">
+    <value>{0}（{1} のレベルリスト）</value>
+  </data>
+  <data name="DistributeBadNumber" xml:space="preserve">
+    <value>{0} は 1 から {1} までの整数にしてください</value>
+  </data>
 </root>

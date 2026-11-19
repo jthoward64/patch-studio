@@ -2514,4 +2514,82 @@
   <data name="EntryGiveNamed" xml:space="preserve">
     <value>給予「{0}」</value>
   </data>
+  <data name="DistributeTitle" xml:space="preserve">
+    <value>分發</value>
+  </data>
+  <data name="DistributeGiven" xml:space="preserve">
+    <value>給予</value>
+  </data>
+  <data name="DistributeTakeBackNamed" xml:space="preserve">
+    <value>停止給予 {0}</value>
+  </data>
+  <data name="DistributeGiveRestNamed" xml:space="preserve">
+    <value>將所選的其餘記錄也給予 {0}</value>
+  </data>
+  <data name="DistributePlace" xml:space="preserve">
+    <value>新增到</value>
+  </data>
+  <data name="DistributeLevel" xml:space="preserve">
+    <value>等級</value>
+  </data>
+  <data name="DistributeCount" xml:space="preserve">
+    <value>數量</value>
+  </data>
+  <data name="DistributeNpcs" xml:space="preserve">
+    <value>NPC 群組</value>
+  </data>
+  <data name="DistributeWorn" xml:space="preserve">
+    <value>穿戴（服裝及其列表）</value>
+  </data>
+  <data name="DistributeLeveledLists" xml:space="preserve">
+    <value>等級列表</value>
+  </data>
+  <data name="DistributeContainers" xml:space="preserve">
+    <value>容器</value>
+  </data>
+  <data name="DistributeFaction" xml:space="preserve">
+    <value>派系</value>
+  </data>
+  <data name="DistributeRace" xml:space="preserve">
+    <value>種族</value>
+  </data>
+  <data name="DistributeClass" xml:space="preserve">
+    <value>職業</value>
+  </data>
+  <data name="DistributeOutfit" xml:space="preserve">
+    <value>服裝</value>
+  </data>
+  <data name="DistributeLeveledList" xml:space="preserve">
+    <value>等級列表</value>
+  </data>
+  <data name="DistributeContainer" xml:space="preserve">
+    <value>容器</value>
+  </data>
+  <data name="DistributeBandits" xml:space="preserve">
+    <value>強盜</value>
+  </data>
+  <data name="DistributeGuards" xml:space="preserve">
+    <value>守衛</value>
+  </data>
+  <data name="DistributeRaiders" xml:space="preserve">
+    <value>掠奪者</value>
+  </data>
+  <data name="DistributeGunners" xml:space="preserve">
+    <value>槍手</value>
+  </data>
+  <data name="DistributeKindLabel" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="DistributeAtLevel" xml:space="preserve">
+    <value>{0}，等級 {1}</value>
+  </data>
+  <data name="DistributeCommon" xml:space="preserve">
+    <value>{0}（{1}，{2} 條已安裝規則）</value>
+  </data>
+  <data name="DistributeWornList" xml:space="preserve">
+    <value>{0}（{1} 中的等級列表）</value>
+  </data>
+  <data name="DistributeBadNumber" xml:space="preserve">
+    <value>{0} 必須是 1 到 {1} 之間的整數</value>
+  </data>
 </root>

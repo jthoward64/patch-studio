@@ -41,9 +41,10 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="files">Reads icons.</param>
     /// <param name="record">The fields set by hand, shown above the Traits.</param>
     /// <param name="entries">An NPC's entries, shown below the Traits.</param>
-    public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act, IconFiles files, RecordFieldsViewModel record, NpcEntriesViewModel entries)
+    /// <param name="distribute">Where the records are given, shown below their fields.</param>
+    public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act, IconFiles files, RecordFieldsViewModel record, NpcEntriesViewModel entries, DistributeViewModel distribute)
     {
-        (_act, _files, Record, Entries) = (act, files, record, entries);
+        (_act, _files, Record, Entries, Distribute) = (act, files, record, entries, distribute);
         _shownLayouts = new(Layouts);
         AcceptAll = ReactiveCommand.Create(
             () => act(SuggestionStates.Accepting(_suggestionStates)),
@@ -56,6 +57,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     public RecordFieldsViewModel Record { get; }
 
     public NpcEntriesViewModel Entries { get; }
+
+    public DistributeViewModel Distribute { get; }
 
     public string Search
     {
@@ -120,6 +123,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         Record.Show(selection.Manual, selected > 0, selection.LinkTargets, selection.AttachPoints);
         Record.Properties.Show(selection.Manual, selection.PropertyForms, selection.FormKinds);
         Entries.Show(selection.Entries);
+        Distribute.Show(selection.Distribute);
         var records = selection.Records.Select(r => r.FormKey).ToList();
         if (!records.SequenceEqual(_records))
         {

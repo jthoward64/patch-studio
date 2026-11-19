@@ -1,0 +1,155 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Globalization;
+using System.Reactive.Linq;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Traits;
+
+/// <summary>Where the selected records are given, each target one project rule per record, and a pick of where else to give them.</summary>
+internal sealed class DistributeViewModel : ReactiveObject, IDisposable
+{
+    private readonly Func<Func<IReadOnlyList<Rule>, IReadOnlyList<ProjectAction>>, Task> _change;
+    private readonly IDisposable _choosing;
+    // the type and place whose choices to show, asked again whenever either changes
+    private readonly System.Reactive.Subjects.Subject<(string Type, DistributionPlace? Place)> _wanted = new();
+    private DistributeState _state = DistributeState.None;
+    private IReadOnlyList<(DistributePick Pick, string Label)> _choices = [];
+
+    /// <param name="choices">What a place offers to give records of a type to.</param>
+    /// <param name="change">Makes the actions worked out from the project's own rules as one undo step.</param>
+    public DistributeViewModel(
+        Func<string, DistributionPlace, Task<IReadOnlyList<(DistributePick Pick, string Label)>>> choices,
+        Func<Func<IReadOnlyList<Rule>, IReadOnlyList<ProjectAction>>, Task> change)
+    {
+        _change = change;
+        Given = new RecordChips<DistributePick>(Strings.DistributeGiven, Strings.DistributeTakeBackNamed, Strings.DistributeGiveRestNamed, SetAsync);
+        _choosing = _wanted
+            .Latest((p, _) => p.Place is { } place ? choices(p.Type, place) : Task.FromResult<IReadOnlyList<(DistributePick, string)>>([]))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(a =>
+            {
+                _choices = a.Result ?? [];
+                Message = ProblemText.Optional(a.Error);
+                ShowChips();
+            });
+        Given.Change.ThrownExceptions.Subscribe(e => Message = ProblemText.Of(e));
+    }
+
+    /// <summary>Whether records of the selection's type can be given anywhere.</summary>
+    public bool Applies
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Where records of the selection's type can go.</summary>
+    public IReadOnlyList<DistributePlaceChoice> Places
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>Where a target picked is; its targets are the choices of <see cref="Given"/>.</summary>
+    public DistributePlaceChoice? Place
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            _wanted.OnNext((_state.RecordType, value?.Place));
+            TakesLevel = value?.Place is DistributionPlace.LeveledList or DistributionPlace.Worn;
+            TakesCount = value is not null && !(value.Place == DistributionPlace.Npcs && _state.Joins);
+        }
+    }
+
+    /// <summary>Whether a target of the place offers records at a level.</summary>
+    public bool TakesLevel
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Whether a target of the place takes a count of the records.</summary>
+    public bool TakesCount
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public string Level
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = "1";
+
+    public string Count
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = "1";
+
+    /// <summary>The targets the records are given, and the place's targets to give them.</summary>
+    public RecordChips<DistributePick> Given { get; }
+
+    /// <summary>Why the last change was not made.</summary>
+    public string? Message
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <param name="state">Where the selected records are given and can go.</param>
+    public void Show(DistributeState state)
+    {
+        var moved = !state.Records.SequenceEqual(_state.Records);
+        var retyped = state.RecordType != _state.RecordType || !state.Places.SequenceEqual(Places.Select(p => p.Place));
+        _state = state;
+        Applies = state.Places.Count > 0;
+        if (moved)
+        {
+            Message = null;
+        }
+        if (retyped)
+        {
+            _choices = [];
+            Places = [.. state.Places.Select(p => new DistributePlaceChoice(p, DistributeText.Place(p)))];
+            Place = Places.Count > 0 ? Places[0] : null;
+        }
+        ShowChips();
+    }
+
+    public void Dispose()
+    {
+        _choosing.Dispose();
+        _wanted.Dispose();
+    }
+
+    private void ShowChips() => Given.Show(
+        Applies,
+        _state.Given.Select(g => (new DistributePick(g.Target), _state.Label(g.Target), g.Records.Count() < _state.Records.Count)),
+        _choices);
+
+    // a target given already keeps its level and count; one picked takes those typed
+    private Task SetAsync(ChipChange<DistributePick> change)
+    {
+        var (records, type) = (_state.Records, _state.RecordType);
+        if (!change.Held)
+        {
+            var target = change.Slot.Given;
+            return _change(rules => Distributions.Of(rules, records.ToHashSet()).FirstOrDefault(g => g.Target == target) is { } given ? Distributions.TakeBack(given) : []);
+        }
+        var picked = change.Slot.Target(TakesLevel ? Number(Level, Strings.DistributeLevel) : (short)1, TakesCount ? Number(Count, Strings.DistributeCount) : (short)1);
+        Message = null;
+        return _change(rules => Distributions.Give(picked, records, type, rules));
+    }
+
+    private static short Number(string text, string name) =>
+        short.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out var value) && value >= 1
+            ? value
+            : throw new FormatException(Formats.Format(Formats.DistributeBadNumber, name, short.MaxValue));
+}

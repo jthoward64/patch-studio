@@ -26,6 +26,7 @@ internal sealed class TraitsTab : IDisposable
     private readonly CompositeDisposable _subscriptions = [];
     private readonly BehaviorSubject<TraitsTarget> _shownTargets = new(new TraitsTarget([]));
     private readonly RecordFieldsViewModel _record;
+    private readonly DistributeViewModel _distribute;
     private TraitsTarget _shown = new([]);
     // how many targets have been asked for, and which of them the Traits and the suggestions shown are for
     private int _asked;
@@ -43,7 +44,8 @@ internal sealed class TraitsTab : IDisposable
     {
         (Title, _session, _act) = (title, session, act);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
-        Traits = new TraitsViewModel(step => act.Run(step), icons, _record, new NpcEntriesViewModel(ChangeAsync, Named));
+        _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
+        Traits = new TraitsViewModel(step => act.Run(step), icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute);
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems));
         var shared = targets.Select((target, index) => (Target: target, Number: index + 1)).Publish();
@@ -107,6 +109,7 @@ internal sealed class TraitsTab : IDisposable
         _shownTargets.Dispose();
         Traits.Dispose();
         _record.Dispose();
+        _distribute.Dispose();
     }
 
     private void ShowWorking() => Traits.Working = _traitsFor != _asked || _suggestionsFor != _asked;
@@ -129,7 +132,8 @@ internal sealed class TraitsTab : IDisposable
                 manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kind("Keyword")).Records.Where(k => k.Type == "AttachPoint")],
                 PropertyForms(session, manual),
                 manual.ObjectModRecords == 0 ? [] : session.Records.Kinds,
-                EntriesSelections.Of(session, records));
+                EntriesSelections.Of(session, records),
+                DistributeStates.Of(session, kind, records));
         }, cancel).ConfigureAwait(false);
     }
 
@@ -164,6 +168,23 @@ internal sealed class TraitsTab : IDisposable
             return ((IReadOnlyList<FormKey>)[.. records.Select(r => r.FormKey)],
                 SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline, cancel), session.Modlist, cancel));
         }, cancel).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<(DistributePick Pick, string Label)>> DistributeChoicesAsync(string recordType, Core.Projects.DistributionPlace place)
+    {
+        var session = await _session.ConfigureAwait(false);
+        return await Task.Run(() => DistributeChoices.Of(session, session.Records.Kind(recordType), place)).ConfigureAwait(false);
+    }
+
+    // worked out from the project's own rules as they stand when the change is made
+    private async Task DistributeAsync(Func<IReadOnlyList<Contract.Rules.Rule>, IReadOnlyList<ProjectAction>> change)
+    {
+        var session = await _session.ConfigureAwait(true);
+        var actions = change(ProjectReplay.Rules(session.Project.Actions));
+        if (actions.Count > 0)
+        {
+            await _act.Execute(actions);
+        }
     }
 
     private Task<ManualEditStep> ManualAsync(ManualChange change) => ChangeAsync((r, p, _, m, w) => change(r, p, m, w));

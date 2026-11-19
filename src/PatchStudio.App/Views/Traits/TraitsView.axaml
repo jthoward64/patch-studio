@@ -424,6 +424,31 @@ SPDX-License-Identifier: GPL-3.0-only
             </ItemsControl>
             <TextBlock Classes="warning" Text="{Binding Record.Message}" IsVisible="{Binding Record.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
+          <StackPanel Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource GroupMargin}" IsVisible="{Binding Distribute.Applies}">
+            <TextBlock Text="{x:Static res:Strings.DistributeTitle}" FontWeight="SemiBold" />
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.DistributePlace}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
+              <WrapPanel>
+                <ComboBox ItemsSource="{Binding Distribute.Places}" SelectedItem="{Binding Distribute.Place}" Margin="0,0,8,4" AutomationProperties.Name="{x:Static res:Strings.DistributePlace}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DistributePlaceChoice">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <StackPanel Orientation="Horizontal" Margin="0,0,8,4" IsVisible="{Binding Distribute.TakesLevel}">
+                  <TextBlock Classes="label" Text="{x:Static res:Strings.DistributeLevel}" />
+                  <TextBox Text="{Binding Distribute.Level}" Width="60" AutomationProperties.Name="{x:Static res:Strings.DistributeLevel}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,8,4" IsVisible="{Binding Distribute.TakesCount}">
+                  <TextBlock Classes="label" Text="{x:Static res:Strings.DistributeCount}" />
+                  <TextBox Text="{Binding Distribute.Count}" Width="60" AutomationProperties.Name="{x:Static res:Strings.DistributeCount}" />
+                </StackPanel>
+              </WrapPanel>
+            </DockPanel>
+            <ContentControl Content="{Binding Distribute.Given}" />
+            <TextBlock Classes="warning" Text="{Binding Distribute.Message}" IsVisible="{Binding Distribute.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
           <ItemsControl ItemsSource="{Binding Layouts}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="lvm:TraitLayoutViewModel">

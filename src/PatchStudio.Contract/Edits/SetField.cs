@@ -95,6 +95,19 @@ public enum RecordField
 
     /// <summary>A Fallout 4 leveled list's max count.</summary>
     MaxCount,
+    /// <summary>The lowest level an NPC whose level follows the player's takes.</summary>
+    CalcLevelMin,
+
+    /// <summary>The highest level an NPC whose level follows the player's takes.</summary>
+    CalcLevelMax,
+
+    /// <summary>
+    /// The multiple of the player's level an NPC takes; none for one with a fixed level, which setting it makes follow the player's.
+    /// </summary>
+    LevelMult,
+
+    /// <summary>What a Fallout 4 NPC's experience reward is offset by.</summary>
+    XpValueOffset,
 }
 
 /// <summary>Sets a numeric field.</summary>

@@ -29,6 +29,21 @@ internal static class SkyrimFlags
                 cells.Add(kind, c => c.Flags.HasFlag(bit), (c, on) => c.Flags = on ? c.Flags | bit : c.Flags & ~bit);
             }
         }
+        // likewise an NPC's, besides the level that follows the player's, which Mutagen keeps as the level's type
+        var npcs = table.Of<INpcGetter, INpc>();
+        foreach (var kind in Enum.GetValues<RecordFlagKind>())
+        {
+            if (Enum.TryParse<NpcConfiguration.Flag>(kind.ToString(), out var bit))
+            {
+                npcs.Add(kind, n => n.Configuration.Flags.HasFlag(bit), (n, on) => n.Configuration.Flags = on ? n.Configuration.Flags | bit : n.Configuration.Flags & ~bit);
+            }
+        }
+        npcs.Add(RecordFlagKind.PcLevelMult, n => n.Configuration.Level is IPcLevelMultGetter, (n, on) => n.Configuration.Level = (n.Configuration.Level, on) switch
+        {
+            (NpcLevel level, true) => new PcLevelMult { LevelMult = NpcLevelNumber.AsMult(level.Level) },
+            (PcLevelMult mult, false) => new NpcLevel { Level = NpcLevelNumber.AsLevel(mult.LevelMult) },
+            (var same, _) => same,
+        });
         return table;
     }
 }

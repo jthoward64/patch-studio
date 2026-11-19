@@ -76,7 +76,10 @@ internal static class SkyrimFields
         table.Of<INpcGetter, INpc>()
             .Add(RecordField.Height, n => n.Height, (n, v) => n.Height = v)
             .Add(RecordField.Weight, n => n.Weight, (n, v) => n.Weight = v)
-            .Whole<short>(RecordField.Level, n => n.Configuration.Level is INpcLevelGetter level ? level.Level : null, (n, v) => n.Configuration.Level = new NpcLevel { Level = v });
+            .Whole<short>(RecordField.Level, n => n.Configuration.Level is INpcLevelGetter level ? level.Level : null, (n, v) => n.Configuration.Level = new NpcLevel { Level = v })
+            .Add(RecordField.LevelMult, n => n.Configuration.Level is IPcLevelMultGetter mult ? mult.LevelMult : null, (n, v) => n.Configuration.Level = new PcLevelMult { LevelMult = v })
+            .Whole<short>(RecordField.CalcLevelMin, n => n.Configuration.CalcMinLevel, (n, v) => n.Configuration.CalcMinLevel = v)
+            .Whole<short>(RecordField.CalcLevelMax, n => n.Configuration.CalcMaxLevel, (n, v) => n.Configuration.CalcMaxLevel = v);
         PlacedFields.Add(
             table.Of<IPlacedObjectGetter, IPlacedObject>(),
             p => p.Placement?.Position,

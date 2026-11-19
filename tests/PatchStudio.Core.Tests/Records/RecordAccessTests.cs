@@ -17,8 +17,8 @@ public sealed class RecordAccessTests
 
     public static TheoryData<GameRelease, int, int> Games => new()
     {
-        { GameRelease.SkyrimSE, 62, 22 },
-        { GameRelease.Fallout4, 47, 31 },
+        { GameRelease.SkyrimSE, 65, 22 },
+        { GameRelease.Fallout4, 51, 31 },
     };
 
     [Theory]
@@ -83,8 +83,12 @@ public sealed class RecordAccessTests
         var skyrim = release == GameRelease.SkyrimSE;
         string[] leveled = skyrim ? ["LeveledItem", "LeveledNpc", "LeveledSpell"] : ["LeveledItem", "LeveledNpc"];
         RecordFlagKind[] leveledFlags = [RecordFlagKind.CalculateFromAllLevels, RecordFlagKind.CalculateForEachItem, RecordFlagKind.UseAll, .. skyrim ? [RecordFlagKind.SpecialLoot] : Array.Empty<RecordFlagKind>()];
+        RecordFlagKind[] npcFlags = [RecordFlagKind.AutoCalcStats, RecordFlagKind.PcLevelMult, RecordFlagKind.Essential, RecordFlagKind.Protected];
         set.Where(s => s.Type != "Cell").ShouldBe(
-            [("PlacedNpc", RecordFlagKind.InitiallyDisabled), ("PlacedObject", RecordFlagKind.InitiallyDisabled), .. leveled.SelectMany(t => leveledFlags.Select(f => (t, f)))],
+            [
+                ("PlacedNpc", RecordFlagKind.InitiallyDisabled), ("PlacedObject", RecordFlagKind.InitiallyDisabled), .. leveled.SelectMany(t => leveledFlags.Select(f => (t, f))),
+                .. npcFlags.Select(f => ("Npc", f)),
+            ],
             ignoreOrder: true);
         set.Count(s => s.Type == "Cell").ShouldBeGreaterThan(5);
         set.ShouldNotContain(("Cell", RecordFlagKind.InitiallyDisabled));
@@ -142,6 +146,46 @@ public sealed class RecordAccessTests
         skyrimReader.Get(skyrimRead.Npcs.Single(), RecordField.Level).ShouldBe(13);
         using var falloutRead = Mutagen.Bethesda.Fallout4.Fallout4Mod.CreateFromBinaryOverlay(tree.Path("Fallout4/Base.esm"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
         falloutReader.Get(falloutRead.Npcs.Single(), RecordField.Level).ShouldBe(30);
+    }
+
+    [Fact]
+    public void FollowingThePlayersLevelReadsTheOneNumberTheGameKeepsAsThousandthsAndBackAndItIsWrittenSo()
+    {
+        using var tree = new TempTree();
+        var skyrim = new Mutagen.Bethesda.Skyrim.SkyrimMod(Plugin, Mutagen.Bethesda.Skyrim.SkyrimRelease.SkyrimSE);
+        var (guard, follower) = (skyrim.Npcs.AddNew("Guard"), skyrim.Npcs.AddNew("Follower"));
+        guard.Configuration.Level = new Mutagen.Bethesda.Skyrim.NpcLevel { Level = 1500 };
+        follower.Configuration.Level = new Mutagen.Bethesda.Skyrim.PcLevelMult { LevelMult = 0.25f };
+        var fallout = new Mutagen.Bethesda.Fallout4.Fallout4Mod(Plugin, Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        var raider = fallout.Npcs.AddNew("Raider");
+        raider.Level = new Mutagen.Bethesda.Fallout4.NpcLevel { Level = 2000 };
+        var (skyrimReader, skyrimMutator) = (RecordReaders.For(GameRelease.SkyrimSE), RecordMutators.For(GameRelease.SkyrimSE));
+        var (falloutReader, falloutMutator) = (RecordReaders.For(GameRelease.Fallout4), RecordMutators.For(GameRelease.Fallout4));
+
+        skyrimMutator.SetFlag(guard, RecordFlagKind.PcLevelMult, true);
+        skyrimMutator.SetFlag(follower, RecordFlagKind.PcLevelMult, false);
+        falloutMutator.SetFlag(raider, RecordFlagKind.PcLevelMult, true);
+        skyrimMutator.SetFlag(follower, RecordFlagKind.Essential, true);
+        skyrimMutator.Set(follower, RecordField.CalcLevelMax, 40);
+        falloutMutator.Set(raider, RecordField.XpValueOffset, -5);
+        tree.Dir("Skyrim");
+        tree.Dir("Fallout4");
+        Mutagen.Bethesda.Skyrim.SkyrimModBinaryTranslationMixIn.WriteToBinary(skyrim, tree.Path("Skyrim/Base.esm"));
+        Mutagen.Bethesda.Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(fallout, tree.Path("Fallout4/Base.esm"));
+
+        using var skyrimRead = Mutagen.Bethesda.Skyrim.SkyrimMod.CreateFromBinaryOverlay(tree.Path("Skyrim/Base.esm"), Mutagen.Bethesda.Skyrim.SkyrimRelease.SkyrimSE);
+        var (readGuard, readFollower) = (skyrimRead.Npcs.Single(n => n.EditorID == "Guard"), skyrimRead.Npcs.Single(n => n.EditorID == "Follower"));
+        skyrimReader.Flag(readGuard, RecordFlagKind.PcLevelMult).ShouldBe(true);
+        skyrimReader.Get(readGuard, RecordField.LevelMult).ShouldBe(1.5f);
+        skyrimReader.Get(readGuard, RecordField.Level).ShouldBeNull();
+        skyrimReader.Get(readFollower, RecordField.Level).ShouldBe(250);
+        skyrimReader.Get(readFollower, RecordField.LevelMult).ShouldBeNull();
+        skyrimReader.Flag(readFollower, RecordFlagKind.Essential).ShouldBe(true);
+        skyrimReader.Flag(readFollower, RecordFlagKind.Protected).ShouldBe(false);
+        skyrimReader.Get(readFollower, RecordField.CalcLevelMax).ShouldBe(40);
+        using var falloutRead = Mutagen.Bethesda.Fallout4.Fallout4Mod.CreateFromBinaryOverlay(tree.Path("Fallout4/Base.esm"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        falloutReader.Get(falloutRead.Npcs.Single(), RecordField.LevelMult).ShouldBe(2);
+        falloutReader.Get(falloutRead.Npcs.Single(), RecordField.XpValueOffset).ShouldBe(-5);
     }
 
     [Fact]

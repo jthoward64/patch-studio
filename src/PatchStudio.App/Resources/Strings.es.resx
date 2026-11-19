@@ -549,6 +549,18 @@
   <data name="FlagSpecialLoot" xml:space="preserve">
     <value>Botín especial</value>
   </data>
+  <data name="FlagAutoCalcStats" xml:space="preserve">
+    <value>Estadísticas calculadas automáticamente</value>
+  </data>
+  <data name="FlagPcLevelMult" xml:space="preserve">
+    <value>Nivel según el del jugador</value>
+  </data>
+  <data name="FlagEssential" xml:space="preserve">
+    <value>Esencial</value>
+  </data>
+  <data name="FlagProtected" xml:space="preserve">
+    <value>Protegido</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>Multiplicador de probabilidad crítica</value>
   </data>
@@ -1400,6 +1412,18 @@
   </data>
   <data name="EditEnchantmentAmount" xml:space="preserve">
     <value>Carga del encantamiento</value>
+  </data>
+  <data name="EditCalcLevelMin" xml:space="preserve">
+    <value>Nivel mínimo</value>
+  </data>
+  <data name="EditCalcLevelMax" xml:space="preserve">
+    <value>Nivel máximo</value>
+  </data>
+  <data name="EditLevelMult" xml:space="preserve">
+    <value>Multiplicador del nivel del jugador</value>
+  </data>
+  <data name="EditXpValueOffset" xml:space="preserve">
+    <value>Ajuste de experiencia</value>
   </data>
   <data name="EditRace" xml:space="preserve">
     <value>Raza</value>

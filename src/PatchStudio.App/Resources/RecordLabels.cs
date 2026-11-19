@@ -43,6 +43,10 @@ internal static class RecordLabels
         RecordField.BaseCost => Strings.EditBaseCost,
         RecordField.ChargeTime => Strings.EditChargeTime,
         RecordField.EnchantmentAmount => Strings.EditEnchantmentAmount,
+        RecordField.CalcLevelMin => Strings.EditCalcLevelMin,
+        RecordField.CalcLevelMax => Strings.EditCalcLevelMax,
+        RecordField.LevelMult => Strings.EditLevelMult,
+        RecordField.XpValueOffset => Strings.EditXpValueOffset,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 
@@ -94,6 +98,10 @@ internal static class RecordLabels
         RecordFlagKind.CalculateForEachItem => Strings.FlagCalculateForEachItem,
         RecordFlagKind.UseAll => Strings.FlagUseAll,
         RecordFlagKind.SpecialLoot => Strings.FlagSpecialLoot,
+        RecordFlagKind.AutoCalcStats => Strings.FlagAutoCalcStats,
+        RecordFlagKind.PcLevelMult => Strings.FlagPcLevelMult,
+        RecordFlagKind.Essential => Strings.FlagEssential,
+        RecordFlagKind.Protected => Strings.FlagProtected,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 

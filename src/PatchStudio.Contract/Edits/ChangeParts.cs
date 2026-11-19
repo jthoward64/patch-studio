@@ -6,12 +6,17 @@ namespace PatchStudio.Contract.Edits;
 /// <summary>The part of a record a change decides, which the last change to it decides alone.</summary>
 public static class ChangeParts
 {
+    // an NPC's level, its multiple of the player's and the flag telling which are one number in game
+    private static readonly ChangePart NpcLevel = new(ChangePartKind.Field, RecordField.Level);
+
     /// <returns>The part; null for a change that adds alongside others, such as an item given out.</returns>
     public static ChangePart? Of(Change change) => change switch
     {
         AddKeyword add => new(ChangePartKind.Keyword, add.Keyword),
         RemoveKeyword remove => new(ChangePartKind.Keyword, remove.Keyword),
         SetName or AddNameTag => new(ChangePartKind.Name, null),
+        SetField { Field: RecordField.LevelMult } or AddToField { Field: RecordField.LevelMult } or MultiplyField { Field: RecordField.LevelMult }
+            or SetRecordFlag { Flag: RecordFlagKind.PcLevelMult } => NpcLevel,
         SetField set => new(ChangePartKind.Field, set.Field),
         AddToField add => new(ChangePartKind.Field, add.Field),
         MultiplyField multiply => new(ChangePartKind.Field, multiply.Field),

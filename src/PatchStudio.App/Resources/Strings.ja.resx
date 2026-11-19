@@ -561,6 +561,18 @@
   <data name="FlagSpecialLoot" xml:space="preserve">
     <value>特別な戦利品</value>
   </data>
+  <data name="FlagAutoCalcStats" xml:space="preserve">
+    <value>能力値を自動計算</value>
+  </data>
+  <data name="FlagPcLevelMult" xml:space="preserve">
+    <value>レベルがプレイヤーに連動</value>
+  </data>
+  <data name="FlagEssential" xml:space="preserve">
+    <value>不死</value>
+  </data>
+  <data name="FlagProtected" xml:space="preserve">
+    <value>保護</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>クリティカル確率の倍率</value>
   </data>
@@ -1424,6 +1436,18 @@
   </data>
   <data name="EditEnchantmentAmount" xml:space="preserve">
     <value>エンチャントのチャージ量</value>
+  </data>
+  <data name="EditCalcLevelMin" xml:space="preserve">
+    <value>最低レベル</value>
+  </data>
+  <data name="EditCalcLevelMax" xml:space="preserve">
+    <value>最高レベル</value>
+  </data>
+  <data name="EditLevelMult" xml:space="preserve">
+    <value>プレイヤーレベル倍率</value>
+  </data>
+  <data name="EditXpValueOffset" xml:space="preserve">
+    <value>経験値補正</value>
   </data>
   <data name="EditRace" xml:space="preserve">
     <value>種族</value>

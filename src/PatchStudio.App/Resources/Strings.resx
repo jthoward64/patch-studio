@@ -576,6 +576,18 @@
   <data name="FlagSpecialLoot" xml:space="preserve">
     <value>Special loot</value>
   </data>
+  <data name="FlagAutoCalcStats" xml:space="preserve">
+    <value>Auto-calculated stats</value>
+  </data>
+  <data name="FlagPcLevelMult" xml:space="preserve">
+    <value>Level follows the player's</value>
+  </data>
+  <data name="FlagEssential" xml:space="preserve">
+    <value>Essential</value>
+  </data>
+  <data name="FlagProtected" xml:space="preserve">
+    <value>Protected</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>Critical chance multiplier</value>
   </data>
@@ -1460,6 +1472,18 @@
   </data>
   <data name="EditEnchantmentAmount" xml:space="preserve">
     <value>Enchantment charge</value>
+  </data>
+  <data name="EditCalcLevelMin" xml:space="preserve">
+    <value>Minimum level</value>
+  </data>
+  <data name="EditCalcLevelMax" xml:space="preserve">
+    <value>Maximum level</value>
+  </data>
+  <data name="EditLevelMult" xml:space="preserve">
+    <value>Player level multiplier</value>
+  </data>
+  <data name="EditXpValueOffset" xml:space="preserve">
+    <value>Experience offset</value>
   </data>
   <data name="EditRace" xml:space="preserve">
     <value>Race</value>

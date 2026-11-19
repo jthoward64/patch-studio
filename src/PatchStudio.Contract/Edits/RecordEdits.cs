@@ -26,6 +26,9 @@ internal sealed class RecordEdits(IRecordContext record)
     private readonly List<string> _prefixes = [];
     private readonly List<string> _suffixes = [];
 
+    // fields changes left without a value
+    private readonly HashSet<RecordField> _cleared = [];
+
     public HashSet<KeywordRef> Keywords { get; } = Of(record.Keywords);
 
     /// <summary>The fields changes set, with their last values.</summary>
@@ -62,11 +65,14 @@ internal sealed class RecordEdits(IRecordContext record)
 
     public string? Name => NameTags.Compose(BaseName, _prefixes, _suffixes);
 
-    public double? Field(RecordField field) => Fields.TryGetValue(field, out var value) ? value : record.Field(field);
+    public double? Field(RecordField field) => Fields.TryGetValue(field, out var value) ? value : _cleared.Contains(field) ? null : record.Field(field);
 
     public FormKey? Link(RecordLink link) => Links.TryGetValue(link, out var value) ? value : record.Link(link);
 
-    public bool? Flag(RecordFlagKind flag) => Flags.TryGetValue(flag, out var on) ? on : record.Flag(flag);
+    public bool? Flag(RecordFlagKind flag) =>
+        flag == RecordFlagKind.PcLevelMult && Fields.ContainsKey(RecordField.LevelMult) ? true
+        : flag == RecordFlagKind.PcLevelMult && Fields.ContainsKey(RecordField.Level) ? false
+        : Flags.TryGetValue(flag, out var on) ? on : record.Flag(flag);
 
     // room for what a layer typically adds without growing
     private static HashSet<KeywordRef> Of(IReadOnlySet<FormKey> keywords)
@@ -86,11 +92,13 @@ internal sealed class RecordEdits(IRecordContext record)
         SetName set => Rename(set.Name),
         AddNameTag { Position: NameTagPosition.Prefix } tag => Tag(_prefixes, tag.Text),
         AddNameTag tag => Tag(_suffixes, tag.Text),
+        SetField { Field: RecordField.Level or RecordField.LevelMult } set when Flag(RecordFlagKind.PcLevelMult) is not null => Level(set.Field, set.Value),
         SetField set => Put(Fields, set.Field, set.Value, RecordPart.Field),
         AddToField add when Field(add.Field) is { } value => Put(Fields, add.Field, value + add.Amount, RecordPart.Field),
         MultiplyField multiply when Field(multiply.Field) is { } value => Put(Fields, multiply.Field, value * multiply.Factor, RecordPart.Field),
         AddToField or MultiplyField => RecordPart.None,
         SetLink set => Put(Links, set.Link, set.Value, RecordPart.Link),
+        SetRecordFlag { Flag: RecordFlagKind.PcLevelMult } set when Flag(set.Flag) is not null => FollowPlayer(set.On),
         SetRecordFlag set => Put(Flags, set.Flag, set.On, RecordPart.Flag),
         AddBipedSlot add => BipedSlots?.Add(add.Slot) == true ? RecordPart.BipedSlots : RecordPart.None,
         RemoveBipedSlot remove => BipedSlots?.Remove(remove.Slot) == true ? RecordPart.BipedSlots : RecordPart.None,
@@ -103,6 +111,25 @@ internal sealed class RecordEdits(IRecordContext record)
         AddEntry add => Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None,
         RemoveEntry remove => Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None,
         DistributeItem or AddToFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => RecordPart.None,
+    };
+
+    // an NPC keeps one number for a fixed level and thousandths of the player's; which of the two is set tells the flag
+    private RecordPart Level(RecordField field, double value)
+    {
+        var other = field == RecordField.Level ? RecordField.LevelMult : RecordField.Level;
+        Fields[field] = value;
+        Fields.Remove(other);
+        _cleared.Remove(field);
+        _cleared.Add(other);
+        Flags.Remove(RecordFlagKind.PcLevelMult);
+        return RecordPart.Field;
+    }
+
+    private RecordPart FollowPlayer(bool on) => (on, Field(RecordField.Level), Field(RecordField.LevelMult)) switch
+    {
+        (true, { } level, _) => Level(RecordField.LevelMult, NpcLevelNumber.AsMult((short)level)),
+        (false, _, { } mult) => Level(RecordField.Level, NpcLevelNumber.AsLevel((float)mult)),
+        _ => RecordPart.None,
     };
 
     private static bool Swap(List<ObjectModProperty> properties, SwapObjectModPropertyForm swap)

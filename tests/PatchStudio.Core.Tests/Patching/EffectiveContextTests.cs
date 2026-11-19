@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
 using Shouldly;
 
@@ -35,5 +37,29 @@ public sealed class EffectiveContextTests
         effective.KeywordRefs.ShouldBe([new KeywordForm(added), new RuntimeKeyword("SLA_Helmet")], ignoreOrder: true);
         effective.Name.ShouldBe("[H] Rusty Helmet (worn)");
         effective.ChangedFields.ShouldBe(new Dictionary<RecordField, double> { [RecordField.Weight] = 4 });
+    }
+
+    [Fact]
+    public void AnNpcsLevelItsMultipleOfThePlayersAndTheFlagTellingWhichChangeAsTheOneNumberTheGameKeeps()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var guard = master.Npcs.AddNew("Guard");
+        guard.Configuration.Level = new NpcLevel { Level = 10 };
+        var follower = master.Npcs.AddNew("Follower");
+        follower.Configuration.Level = new PcLevelMult { LevelMult = 1.5f };
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        EffectiveContext Of(Npc npc, params Change[] changes) => EffectiveContext.Of(modlist.Context(npc), [.. changes.Select(c => new Edit(npc.FormKey, c))], modlist);
+
+        var followed = Of(guard, new SetRecordFlag(RecordFlagKind.PcLevelMult, true));
+        followed.Flag(RecordFlagKind.PcLevelMult).ShouldBe(true);
+        followed.Field(RecordField.LevelMult).ShouldBe(0.01f);
+        followed.Field(RecordField.Level).ShouldBeNull();
+        var fixedAgain = Of(guard, new SetRecordFlag(RecordFlagKind.PcLevelMult, true), new SetField(RecordField.Level, 20));
+        fixedAgain.Flag(RecordFlagKind.PcLevelMult).ShouldBe(false);
+        fixedAgain.Field(RecordField.LevelMult).ShouldBeNull();
+        fixedAgain.ChangedFields.ShouldBe(new Dictionary<RecordField, double> { [RecordField.Level] = 20 });
+        fixedAgain.ChangedFlags.ShouldBeEmpty();
+        Of(follower, new SetRecordFlag(RecordFlagKind.PcLevelMult, false)).ChangedFields.ShouldBe(new Dictionary<RecordField, double> { [RecordField.Level] = 1500 });
+        Of(follower, new SetRecordFlag(RecordFlagKind.PcLevelMult, true)).ChangedFields.ShouldBeEmpty();
     }
 }

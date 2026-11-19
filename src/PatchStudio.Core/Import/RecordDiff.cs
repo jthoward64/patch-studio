@@ -67,7 +67,7 @@ internal static class RecordDiff
         }
         foreach (var flag in Enum.GetValues<RecordFlagKind>().Where(f => mutator.CanSetFlag(after, f)))
         {
-            if (reader.Flag(after, flag) is { } on && on != reader.Flag(before, flag))
+            if (reader.Flag(after, flag) is { } on && on != reader.Flag(edited, flag))
             {
                 edits.Add(new Edit(target, new SetRecordFlag(flag, on)));
                 mutator.SetFlag(edited, flag, on);

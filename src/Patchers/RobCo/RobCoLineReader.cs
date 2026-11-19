@@ -133,7 +133,8 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
     public IEnumerable<Change> UnmodelledActions(params string[] keys) =>
         keys.Select(k => (Key: k, Value: text.Value(k))).Where(k => k.Value is not null).Select(k => new FrameworkAction(RobCoFramework.Id, k.Key, k.Value!));
 
-    private double? Number(string key, Func<string, CNumber> parse, (double Min, double Max)? range)
+    /// <summary>A number a value key holds, as its parse and range leave it; null when absent, unreadable or out of range.</summary>
+    public double? Number(string key, Func<string, CNumber> parse, (double Min, double Max)? range = null)
     {
         if (text.Value(key) is not { } raw || parse(raw) is not { Value: { } value })
         {

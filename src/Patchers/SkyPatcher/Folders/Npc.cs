@@ -21,6 +21,9 @@ internal sealed partial class Npc : ScanFolder
     private static readonly string[] Restricting =
         ["restrictToSkill", "restrictToMaleModelContains", "restrictToTemplateFlags", "restrictToFlags"];
 
+    private static readonly (string Key, RecordFlagKind Flag)[] FlagKeys =
+        [("setAutoCalcStats", RecordFlagKind.AutoCalcStats), ("setEssential", RecordFlagKind.Essential), ("setProtected", RecordFlagKind.Protected)];
+
     private static readonly string[] Switches = ["filterByPCLevelMult", "filterByAutoCalc", "filterByEssential", "filterByProtected"];
 
     public override string Name => "npc";
@@ -72,9 +75,35 @@ internal sealed partial class Npc : ScanFolder
         line.Listed("restrictToKeywords") ? line.AnyOf("restrictToKeywords", k => Has(line, k)) : null,
     ];
 
+    // the flags, which skip the player, then the level, ahead of the rest: nothing between reads or sets the level or the flag that
+    // makes it follow the player's (npc.cpp:529-600, 1200-1206), and none of the flags is one a filter here reads
+    protected override IEnumerable<(RuleFilter? Condition, IEnumerable<Change> Changes)> Steps(SkyPatcherLineReader line, RuleFilter filter)
+    {
+        var flags = Flags(line).ToList();
+        var level = PcLevelMultLevel(line);
+        if (flags.Count == 0 && level is null && Raw(line, "level") is null)
+        {
+            return base.Steps(line, filter);
+        }
+        List<(RuleFilter?, IEnumerable<Change>)> steps = [];
+        if (flags.Count > 0)
+        {
+            steps.Add((NotPlayer, flags));
+        }
+        if (level is { } fallback)
+        {
+            steps.Add((RuleFilters.All(NotPlayer, NpcLevels.FollowsPlayer), [new SetField(RecordField.Level, fallback)]));
+        }
+        if (Raw(line, "level") is { } raw)
+        {
+            steps.AddRange(NpcLevels.SetRaw(raw));
+        }
+        steps.Add((null, Actions(line)));
+        return steps;
+    }
+
     protected override IEnumerable<Change> Actions(SkyPatcherLineReader line) =>
     [
-        .. line.ValueActions("setAutoCalcStats", "setPcLevelMult", "setEssential", "setProtected"),
         .. line.ListActions("setRandomCombatStyle"),
         .. line.ValueActions("setAggression", "setConfidence", "setAssistance", "setMorality", "setMood", "aggressionRadiusBehavior"),
         .. line.ListActions("aggressionRadiusRanges", "setRandomVisualStyle", "addRandomVisualStyle"),
@@ -82,8 +111,8 @@ internal sealed partial class Npc : ScanFolder
         .. line.RemoveKeywords(),
         .. line.Entries("factionsToRemove", RecordList.Factions, "Faction", add: false),
         .. Factions(line),
-        .. line.ListActions("changeStats"),
-        .. line.ValueActions("levelRange", "healthBonus", "staminaBonus", "magickaBonus"),
+        // a level range and the bonuses count only toward changeStats (npc.cpp:881-951)
+        .. line.Listed("changeStats") ? [.. line.ListActions("changeStats"), .. line.ValueActions("levelRange", "healthBonus", "staminaBonus", "magickaBonus")] : Array.Empty<Change>(),
         // npc.cpp:1075-1092
         .. line.Entries("perksToAdd", RecordList.Perks, "Perk", add: true),
         .. SkyPatcherLinks.Read(line, "outfitDefault", RecordLink.DefaultOutfit, empties: false),
@@ -97,7 +126,9 @@ internal sealed partial class Npc : ScanFolder
         // std::stof into the base NPC (npc.cpp:1182-1198)
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.Set("height", RecordField.Height, CNumbers.Stof),
-        .. line.ValueActions("level", "calcLevelMin", "calcLevelMax"),
+        .. line.Number("level", CNumbers.Stof) is not null && Raw(line, "level") is null ? line.ValueActions("level") : [],
+        .. CalcLevel(line, "calcLevelMin", RecordField.CalcLevelMin),
+        .. CalcLevel(line, "calcLevelMax", RecordField.CalcLevelMax),
         .. line.Entries("spellsToAdd", RecordList.Spells, "Spell", add: true),
         .. line.Entries("spellsToRemove", RecordList.Spells, "Spell", add: false),
         .. line.Entries("levSpellsToAdd", RecordList.Spells, "LeveledSpell", add: true),
@@ -116,6 +147,85 @@ internal sealed partial class Npc : ScanFolder
         .. line.ValueActions("copyVisualStyle"),
         .. line.ListActions("attackDataToAdd", "attackDataToRemove", "attackDataToChange"),
     ];
+
+    // yes or true sets a flag and no or false clears it, in any case (npc.cpp:529-600)
+    private static IEnumerable<Change> Flags(SkyPatcherLineReader line)
+    {
+        foreach (var (key, flag) in FlagKeys)
+        {
+            if (YesNo(line.Text.Value(key)) is { } set)
+            {
+                yield return new SetRecordFlag(flag, set);
+            }
+        }
+        if (PcLevelMult(line) is ({ } name, var level) && YesNo(name) is { } on)
+        {
+            if (on || level is null)
+            {
+                yield return new SetRecordFlag(RecordFlagKind.PcLevelMult, on);
+            }
+            else if (PcLevelMultLevel(line) is null)
+            {
+                foreach (var carried in line.ListActions("setPcLevelMult"))
+                {
+                    yield return carried;
+                }
+            }
+        }
+    }
+
+    // turned off with a level, an NPC that followed the player's takes that level, which ends the following, when SkyPatcher's ini says to
+    // set it directly; otherwise it takes the lower of that and the middle of its calculated range (npc.cpp:545-571), which no change here
+    // reproduces
+    private static short? PcLevelMultLevel(SkyPatcherLineReader line) =>
+        PcLevelMult(line) is (var name, int level) && YesNo(name) == false && PcMultLevelDirectly(line) && level is >= 0 and <= short.MaxValue
+            ? (short)level
+            : null;
+
+    private static bool PcMultLevelDirectly(SkyPatcherLineReader line) =>
+        RuleFormat.Enabled(IniValues.Open(line.Modlist, SkyPatcherFormat.Settings), "iEnableSetLevelDirectlyByPCMult", "Features");
+
+    // word or name=level[~level] entries, repeated: the first name read with whole numbers switches, its first level falls back; a lone
+    // word without = is the name (parsetable.h:420-457, 146-150)
+    private static (string Name, int? Level)? PcLevelMult(SkyPatcherLineReader line)
+    {
+        if (line.Text.ListText("setPcLevelMult") is not { } value)
+        {
+            return null;
+        }
+        foreach (Match match in MultiData().Matches(value))
+        {
+            var name = CText.Trim(match.Groups[1].Value);
+            if (name == "none")
+            {
+                break;
+            }
+            var low = match.Groups[2].Value;
+            var high = match.Groups[3].Value is { Length: > 0 } given ? given : low;
+            if (CNumbers.Stoi(low).Value is { } level && CNumbers.Stoi(high).Value is not null)
+            {
+                return (name, (int)level);
+            }
+        }
+        var word = CText.Trim(value);
+        return word.Length > 0 && word != "none" && !word.Contains('=', StringComparison.Ordinal) ? (word, null) : null;
+    }
+
+    private static bool? YesNo(string? value) => value?.ToUpperInvariant() switch
+    {
+        "YES" or "TRUE" => true,
+        "NO" or "FALSE" => false,
+        _ => null,
+    };
+
+    // std::stof into the 16-bit level (npc.cpp:1200-1206)
+    private static short? Raw(SkyPatcherLineReader line, string key) => NpcLevels.Raw(line.Number(key, CNumbers.Stof));
+
+    // std::stoi into the 16-bit calculated level (npc.cpp:1208-1226)
+    private static IEnumerable<Change> CalcLevel(SkyPatcherLineReader line, string key, RecordField field) =>
+        line.Number(key, CNumbers.Stoi) is { } value
+            ? NpcLevels.Raw(value) is { } level ? [new SetField(field, level)] : line.ValueActions(key)
+            : [];
 
     private static (bool Given, RuleFilter? Group) Guarded(RuleFilter? group) => (group is not null, group is null ? null : RuleFilters.All(NotPlayer, group));
 
@@ -176,4 +286,7 @@ internal sealed partial class Npc : ScanFolder
 
     [GeneratedRegex(@"([^,]+[ ]*[|][ ]*[a-zA-Z0-9]{1,8})\s*=\s*([^,]+)")]
     private static partial Regex ObjectEntries();
+
+    [GeneratedRegex(@"(\w+)\s*=\s*([\d.]+)(?:\s*~\s*([\d.]+))?", RegexOptions.IgnoreCase | RegexOptions.ECMAScript)]
+    private static partial Regex MultiData();
 }

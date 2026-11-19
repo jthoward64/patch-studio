@@ -546,6 +546,18 @@
   <data name="FlagSpecialLoot" xml:space="preserve">
     <value>Особая добыча</value>
   </data>
+  <data name="FlagAutoCalcStats" xml:space="preserve">
+    <value>Автоматический расчёт характеристик</value>
+  </data>
+  <data name="FlagPcLevelMult" xml:space="preserve">
+    <value>Уровень зависит от уровня игрока</value>
+  </data>
+  <data name="FlagEssential" xml:space="preserve">
+    <value>Бессмертный</value>
+  </data>
+  <data name="FlagProtected" xml:space="preserve">
+    <value>Защищённый</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>Множитель шанса критического удара</value>
   </data>
@@ -1388,6 +1400,18 @@
   </data>
   <data name="EditEnchantmentAmount" xml:space="preserve">
     <value>Заряд зачарования</value>
+  </data>
+  <data name="EditCalcLevelMin" xml:space="preserve">
+    <value>Минимальный уровень</value>
+  </data>
+  <data name="EditCalcLevelMax" xml:space="preserve">
+    <value>Максимальный уровень</value>
+  </data>
+  <data name="EditLevelMult" xml:space="preserve">
+    <value>Множитель уровня игрока</value>
+  </data>
+  <data name="EditXpValueOffset" xml:space="preserve">
+    <value>Смещение опыта</value>
   </data>
   <data name="EditRace" xml:space="preserve">
     <value>Раса</value>

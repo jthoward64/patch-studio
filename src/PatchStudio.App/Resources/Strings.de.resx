@@ -522,6 +522,18 @@
   <data name="FlagSpecialLoot" xml:space="preserve">
     <value>Besondere Beute</value>
   </data>
+  <data name="FlagAutoCalcStats" xml:space="preserve">
+    <value>Werte automatisch berechnet</value>
+  </data>
+  <data name="FlagPcLevelMult" xml:space="preserve">
+    <value>Level folgt dem des Spielers</value>
+  </data>
+  <data name="FlagEssential" xml:space="preserve">
+    <value>Essenziell</value>
+  </data>
+  <data name="FlagProtected" xml:space="preserve">
+    <value>Geschützt</value>
+  </data>
   <data name="EditCritChanceMult" xml:space="preserve">
     <value>Multiplikator für kritische Chance</value>
   </data>
@@ -1358,6 +1370,18 @@
   </data>
   <data name="EditEnchantmentAmount" xml:space="preserve">
     <value>Verzauberungsladung</value>
+  </data>
+  <data name="EditCalcLevelMin" xml:space="preserve">
+    <value>Mindestlevel</value>
+  </data>
+  <data name="EditCalcLevelMax" xml:space="preserve">
+    <value>Höchstlevel</value>
+  </data>
+  <data name="EditLevelMult" xml:space="preserve">
+    <value>Spielerlevel-Faktor</value>
+  </data>
+  <data name="EditXpValueOffset" xml:space="preserve">
+    <value>Erfahrungsversatz</value>
   </data>
   <data name="EditRace" xml:space="preserve">
     <value>Rasse</value>

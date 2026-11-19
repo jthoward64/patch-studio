@@ -53,6 +53,20 @@ public enum RecordFlagKind
 
     /// <summary>A Skyrim leveled list is special loot.</summary>
     SpecialLoot,
+    /// <summary>An NPC's stats are worked out from its level and class.</summary>
+    AutoCalcStats,
+
+    /// <summary>
+    /// An NPC's level follows the player's. The game keeps one number for both, so turning it on reads a fixed level as thousandths of
+    /// the player's, and turning it off the reverse.
+    /// </summary>
+    PcLevelMult,
+
+    /// <summary>An NPC cannot die, only be knocked down.</summary>
+    Essential,
+
+    /// <summary>An NPC can be killed only by the player.</summary>
+    Protected,
 }
 
 /// <summary>Turns a flag on or off.</summary>

@@ -2,39 +2,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Resources;
-using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Modlists;
 
-internal sealed class Mo2EditorViewModel : SourceEditorViewModel
+internal sealed class Mo2EditorViewModel(Mo2Profile? source, bool readOnly, Interaction<PathRequest, string?> picker, IScheduler settle)
+    : ProfileEditorViewModel(readOnly, new PathFieldViewModel(Strings.FieldMo2Instance, folder: false, !readOnly, picker, source?.Instance), source?.Profile, ProfileFolders.ForMo2, settle)
 {
-    public Mo2EditorViewModel(Mo2Profile? source, bool readOnly, Interaction<PathRequest, string?> picker)
-        : base(readOnly)
-    {
-        Instance = new PathFieldViewModel(Strings.FieldMo2Instance, folder: false, !readOnly, picker, source?.Instance);
-        Profile = source?.Profile;
-        Instance.WhenAnyValue(f => f.OrNull).Subscribe(ini => Profiles = ini is null ? [] : [.. ProfileFolders.ForMo2(ini)]);
-    }
-
     public override string Kind => Strings.SourceMo2;
 
-    public PathFieldViewModel Instance { get; }
-
-    public IReadOnlyList<string> Profiles
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = [];
-
-    public string? Profile
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    public PathFieldViewModel Instance => Profiled;
 
     public override ModlistSource? Current =>
         Instance.OrNull is { } ini && Profile is { Length: > 0 } profile ? new Mo2Profile(ini, profile) : null;

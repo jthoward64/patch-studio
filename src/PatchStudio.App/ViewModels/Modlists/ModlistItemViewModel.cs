@@ -3,6 +3,7 @@
 
 using System.Collections.ObjectModel;
 using System.Reactive;
+using System.Reactive.Concurrency;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
@@ -20,8 +21,6 @@ namespace PatchStudio.ViewModels.Modlists;
 /// <summary>One modlist in the dialog: its name, source, mods and exclusions.</summary>
 internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
 {
-    private static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(300);
-
     private readonly CompositeDisposable _subscriptions = [];
     private readonly HashSet<string> _excluded;
     private readonly BehaviorSubject<IReadOnlyCollection<string>> _exclusions;
@@ -31,7 +30,14 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
     // a discovered modlist's name until the user renames it; null for one the user made
     private readonly string? _discoveredName;
 
-    public ModlistItemViewModel(Guid id, string name, string? discoveredName, bool starred, IEnumerable<string> excluded, SourceEditorViewModel source)
+    /// <param name="id">The modlist's ID.</param>
+    /// <param name="name">What it is called.</param>
+    /// <param name="discoveredName">A discovered modlist's name; null for one the user made.</param>
+    /// <param name="starred">Whether it is starred.</param>
+    /// <param name="excluded">The mods left out of it.</param>
+    /// <param name="source">Edits where it is read from.</param>
+    /// <param name="settle">Times the wait for typing to stop.</param>
+    public ModlistItemViewModel(Guid id, string name, string? discoveredName, bool starred, IEnumerable<string> excluded, SourceEditorViewModel source, IScheduler settle)
     {
         Id = id;
         Name = name;
@@ -43,9 +49,14 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
         _excluded = new HashSet<string>(excluded, StringComparer.OrdinalIgnoreCase);
         _exclusions = new BehaviorSubject<IReadOnlyCollection<string>>([.. _excluded]);
 
-        _subscriptions.Add(source.Sources.Subscribe(s => GameName = s?.ReadGame() is { } game ? SupportedGames.Name(game) : Strings.UnknownGame));
+        GameName = GameOf(source.Current);
+        // a source being typed is read once typing stops
+        _subscriptions.Add(source.Sources.Skip(1).Throttle(Settling.Delay, settle)
+            .Latest((s, _) => Task.Run(() => GameOf(s)))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(a => GameName = a.Result ?? Strings.UnknownGame));
         _subscriptions.Add(_mods.Connect()
-            .Filter(this.WhenAnyValue(i => i.Filter).Throttle(Settle).Select(Matching))
+            .Filter(this.WhenAnyValue(i => i.Filter).Throttle(Settling.Delay, settle).Select(Matching))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Bind(out _visibleMods)
             .Subscribe());
@@ -55,13 +66,13 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
         var sources = this.WhenAnyValue(i => i.IsActive)
             .Where(active => active)
             .Take(1)
-            .SelectMany(_ => source.Sources.Throttle(Settle))
+            .SelectMany(_ => source.Sources.Throttle(Settling.Delay, settle))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(_ => IsLoading = true);
         _subscriptions.Add(sources.Latest((source, _) => source is null ? Task.FromResult<ModlistContents?>(null) : Task.Run(() => (ModlistContents?)ModlistContents.Load(source)))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => Loaded(a.Result, a.Error is { } error ? Formats.Format(Formats.ModsLoadFailed, ProblemText.Of(error)) : null)));
-        var dropped = _contents.CombineLatest(_exclusions.Throttle(Settle), (contents, exclusions) => (Contents: contents, Exclusions: exclusions))
+        var dropped = _contents.CombineLatest(_exclusions.Throttle(Settling.Delay, settle), (contents, exclusions) => (Contents: contents, Exclusions: exclusions))
             .Latest((d, _) => d.Contents is null ? Task.FromResult<IReadOnlyList<Plugin>>([]) : Task.Run(() => d.Contents.DroppedBy(d.Exclusions)));
         _subscriptions.Add(dropped
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -176,6 +187,8 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
         _contents.Dispose();
         _mods.Dispose();
     }
+
+    private static string GameOf(ModlistSource? source) => source?.ReadGame() is { } game ? SupportedGames.Name(game) : Strings.UnknownGame;
 
     private static Func<ModRowViewModel, bool> Matching(string filter) =>
         row => row.Name.Contains(filter, StringComparison.OrdinalIgnoreCase);

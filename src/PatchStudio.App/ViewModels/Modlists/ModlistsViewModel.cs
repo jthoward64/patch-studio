@@ -3,6 +3,7 @@
 
 using System.Collections.ObjectModel;
 using System.Reactive;
+using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
@@ -24,10 +25,16 @@ internal sealed class ModlistsViewModel : ReactiveObject, ISettingsPage, IDispos
     private readonly SourceList<ModlistItemViewModel> _items = new();
     private readonly IDisposable _grouping;
     private readonly IDisposable _edits;
+    private readonly IScheduler _settle;
     private IReadOnlyList<(Guid, string, bool, ModlistSource?, string)> _applied;
 
-    public ModlistsViewModel(string path, StoredModlists stored, IReadOnlyList<Modlist> discovered)
+    /// <param name="path">The modlists file.</param>
+    /// <param name="stored">The modlists it holds.</param>
+    /// <param name="discovered">The modlists found on this computer.</param>
+    /// <param name="settle">Times the wait for typing to stop; the default scheduler when null.</param>
+    public ModlistsViewModel(string path, StoredModlists stored, IReadOnlyList<Modlist> discovered, IScheduler? settle = null)
     {
+        _settle = settle ?? DefaultScheduler.Instance;
         _path = path;
         _discovered = discovered;
         ReadOnly = stored.ReadOnly;
@@ -43,7 +50,7 @@ internal sealed class ModlistsViewModel : ReactiveObject, ISettingsPage, IDispos
         Groups = groups;
         Add = ReactiveCommand.Create<NewModlistOption>(option =>
         {
-            var item = new ModlistItemViewModel(Guid.NewGuid(), Strings.ModlistNewName, discoveredName: null, starred: false, [], option.Create(PathPicker));
+            var item = new ModlistItemViewModel(Guid.NewGuid(), Strings.ModlistNewName, discoveredName: null, starred: false, [], option.Create(PathPicker, _settle), _settle);
             _items.Add(item);
             SelectedNode = item;
         });
@@ -135,7 +142,8 @@ internal sealed class ModlistsViewModel : ReactiveObject, ISettingsPage, IDispos
         entry.Discovered ? ModlistNames.FromSource(entry.Modlist.Source) : null,
         entry.Modlist.Starred,
         entry.Modlist.ExcludedMods,
-        SourceEditors.For(entry.Modlist.Source, readOnly: entry.Discovered, PathPicker));
+        SourceEditors.For(entry.Modlist.Source, readOnly: entry.Discovered, PathPicker, _settle),
+        _settle);
 
     private void DeleteSelected()
     {

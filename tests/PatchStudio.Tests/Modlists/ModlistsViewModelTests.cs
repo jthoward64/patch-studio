@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Concurrency;
 using System.Reactive.Threading.Tasks;
+using Avalonia.Threading;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Core.Modlists.Storage;
@@ -22,7 +24,8 @@ public sealed class ModlistsViewModelTests
         game.Write();
         var ini = game.Tree.Path("MO2/ModOrganizer.ini");
         var store = game.Tree.Path("modlists.xml");
-        using var dialog = new ModlistsViewModel(store, Empty, []);
+        var settle = new HistoricalScheduler();
+        using var dialog = new ModlistsViewModel(store, Empty, [], settle);
         dialog.IsDirty.ShouldBeFalse();
 
         await dialog.Add.Execute(Option(Strings.SourceMo2)).ToTask().ConfigureAwait(true);
@@ -31,11 +34,14 @@ public sealed class ModlistsViewModelTests
         item.Name = "Test list";
         var editor = item.Source.ShouldBeOfType<Mo2EditorViewModel>();
         editor.Instance.Value = ini;
-        editor.Profiles.ShouldBe(["P"]);
+        settle.AdvanceBy(Settling.Delay);
+        await Ui.Until(() => editor.Profiles.SequenceEqual(["P"]), "the instance's profiles", () => string.Join(", ", editor.Profiles)).ConfigureAwait(true);
         editor.Profile = "P";
+        settle.AdvanceBy(Settling.Delay);
         await Ui.Until(() => item.Mods.Count == 2, "the mods to load", () => $"{item.Mods.Count} mods, error {item.LoadError}").ConfigureAwait(true);
-        item.GameName.ShouldNotBe(Strings.UnknownGame);
+        await Ui.Until(() => item.GameName != Strings.UnknownGame, "the game to be read").ConfigureAwait(true);
         item.Mods.Single(m => m.Name == "Wardrobe").Excluded = true;
+        settle.AdvanceBy(Settling.Delay);
         await Ui.Until(() => item.HasDroppedPlugins, "the excluded mod's plugin to drop").ConfigureAwait(true);
         item.DroppedPlugins.ShouldHaveSingleItem().ShouldContain("Wardrobe.esp");
 
@@ -53,13 +59,55 @@ public sealed class ModlistsViewModelTests
     {
         using var tree = new TempTree();
         var staging = TestAmethyst.Staging(tree, TestAmethyst.Skyrim, "{}");
-        using var dialog = new ModlistsViewModel(tree.Path("modlists.xml"), Empty, []);
+        var settle = new HistoricalScheduler();
+        using var dialog = new ModlistsViewModel(tree.Path("modlists.xml"), Empty, [], settle);
 
         await dialog.Add.Execute(Option(Strings.SourceAmethyst)).ToTask().ConfigureAwait(true);
         var editor = dialog.Selected!.Source.ShouldBeOfType<AmethystEditorViewModel>();
         editor.Staging.Value = staging;
+        settle.AdvanceBy(Settling.Delay);
 
+        await Ui.Until(() => editor.Profiles.SequenceEqual(["P"]), "the staging folder's profiles", () => string.Join(", ", editor.Profiles)).ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AnInstanceBeingTypedIsReadOnlyOnceTypingStopsAndItsGameWithIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Write();
+        var ini = game.Tree.Path("MO2/ModOrganizer.ini");
+        var settle = new HistoricalScheduler();
+        using var dialog = new ModlistsViewModel(game.Tree.Path("modlists.xml"), Empty, [], settle);
+        await dialog.Add.Execute(Option(Strings.SourceMo2)).ToTask().ConfigureAwait(true);
+        var item = dialog.Selected!;
+        var editor = item.Source.ShouldBeOfType<Mo2EditorViewModel>();
+        editor.Profile = "P";
+
+        editor.Instance.Value = ini;
+        settle.AdvanceBy(Settling.Delay - TimeSpan.FromMilliseconds(1));
+        editor.Instance.Value = ini + " ";
+        settle.AdvanceBy(Settling.Delay - TimeSpan.FromMilliseconds(1));
+        Dispatcher.UIThread.RunJobs();
+        editor.Profiles.ShouldBeEmpty();
+        item.GameName.ShouldBe(Strings.UnknownGame);
+        editor.Instance.Value = ini;
+        settle.AdvanceBy(Settling.Delay);
+
+        await Ui.Until(() => editor.Profiles.SequenceEqual(["P"]) && item.GameName != Strings.UnknownGame, "the instance's profiles and game", () => $"{string.Join(", ", editor.Profiles)}; {item.GameName}").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AStoredModlistOffersItsProfilesAndGameAsTheDialogOpens() => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        var modlist = game.Write();
+        using var dialog = new ModlistsViewModel(game.Tree.Path("modlists.xml"), new StoredModlists([modlist], [], ReadOnly: false), [], new HistoricalScheduler());
+
+        var editor = dialog.Selected!.Source.ShouldBeOfType<Mo2EditorViewModel>();
         editor.Profiles.ShouldBe(["P"]);
+        editor.Profile.ShouldBe("P");
+        dialog.Selected.GameName.ShouldNotBe(Strings.UnknownGame);
+        return Task.CompletedTask;
     });
 
     [Fact]

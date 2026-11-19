@@ -393,6 +393,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     // Execute runs a command whatever its canExecute says
     private async Task ChangeAsync(Func<ProjectSession, ReplayResult> change)
     {
+        if (_disposed)
+        {
+            return;
+        }
         if (ReadOnly)
         {
             ShowProblems([Strings.ProjectReadOnly]);
@@ -547,6 +551,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             foreach (var batch in rows.Chunk(SuggestionBatch))
             {
+                if (_disposed)
+                {
+                    return;
+                }
                 _suggesting.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
                 states.AddRange(await Task.Run(() =>
                 {
@@ -563,7 +571,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         }
         finally
         {
-            _suggesting.OnNext(null);
+            if (!_disposed)
+            {
+                _suggesting.OnNext(null);
+            }
+        }
+        if (_disposed)
+        {
+            return;
         }
         if (SuggestionStates.Accepting(states) is { Count: > 0 } accepting)
         {

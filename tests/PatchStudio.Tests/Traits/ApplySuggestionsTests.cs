@@ -116,6 +116,44 @@ public sealed class ApplySuggestionsTests
         await Ui.Until(() => project.Busy!.Shown is null, "the work to stop showing").ConfigureAwait(true);
     });
 
+    [Fact]
+    public Task AProjectClosedWhileSuggestionsAreWorkedOutAppliesNothingAndFailsNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Held").Name = "Held";
+        using var held = new SemaphoreSlim(0);
+        using var release = new ManualResetEventSlim();
+        var patcher = new FakePatcher("p", [new FakeTrait("tag", _ => [])], [new FakeRecipe("suggest", _ =>
+        {
+            held.Release();
+            release.Wait(TimeSpan.FromSeconds(20));
+            return ["p:tag"];
+        })]);
+        var project = await Opened(game, 1, patcher).ConfigureAwait(true);
+
+        var applying = project.ApplySuggestionsFor.Execute([.. project.Records!.Rows]).ToTask();
+        (await held.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBeTrue("the Recipe to be asked");
+        project.Dispose();
+        release.Set();
+        await applying.ConfigureAwait(true);
+
+        project.Project.Actions.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task AChangeAskedOfAClosedProjectIsLeftUndoneAndFailsNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Held").Name = "Held";
+        var project = await Opened(game, 1).ConfigureAwait(true);
+        var held = project.Records!.Rows.Single().Record.FormKey;
+        project.Dispose();
+
+        await project.Act.Execute([new SetFlag(FlagKind.Done, [held])]).ToTask().ConfigureAwait(true);
+
+        project.Project.Actions.ShouldBeEmpty();
+    });
+
     private static FakePatcher Clashing() =>
         new("p", [new FakeTrait("covered", _ => [], "chest"), new FakeTrait("exposed", _ => [], "chest"), new FakeTrait("tag", _ => [])],
             [new FakeRecipe("suggest", r => r.EditorId == "Top" ? ["p:covered", "p:exposed", "p:tag"] : [])]);

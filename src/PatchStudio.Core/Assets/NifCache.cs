@@ -31,12 +31,24 @@ public static class NifCache
             {
                 return default;
             }
-            file = cache.GetOrAdd(path, NifFiles.Load(stream));
+            file = cache.GetOrAdd(path, Load(stream, path));
             cache.Charge(stream.Length);
         }
         lock (file)
         {
             return read(file);
+        }
+    }
+
+    private static NifFile Load(Stream stream, string path)
+    {
+        try
+        {
+            return NifFiles.Load(stream);
+        }
+        catch (ProblemException e) when (e.Problem is UnreadableFile { Path: null } unreadable)
+        {
+            throw new ProblemException(unreadable with { Path = path }, e);
         }
     }
 }

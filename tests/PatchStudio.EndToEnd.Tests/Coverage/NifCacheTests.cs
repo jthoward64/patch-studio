@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using NiflySharp;
+using PatchStudio.Core;
 using PatchStudio.Core.Assets;
 using Shouldly;
 
@@ -33,5 +34,17 @@ public sealed class NifCacheTests
 
         NifCache.Use<NifFile>(session.Modlist, "Meshes/missing.nif", file => file).ShouldBeNull();
         NifCache.Use(session.Modlist, "Meshes/missing.nif", file => (float?)1).ShouldBeNull();
+    }
+
+    [Fact]
+    public void AMeshThatDoesNotParseIsNamedInTheProblem()
+    {
+        using var tree = new TempTree();
+        tree.File("game/Data/Meshes/broken.nif", [0x47, 0x61, 0x6d, 0x65, 0x62, 0x72, 0x79, 0x6f, 0x0a, 0x00]);
+        var (session, _) = Fallout4Wearers.Open(tree, "cbbe", "zex");
+
+        var thrown = Should.Throw<ProblemException>(() => NifCache.Use(session.Modlist, "Meshes/broken.nif", file => file));
+
+        thrown.Problem.ShouldBe(new UnreadableFile("Meshes/broken.nif", FileKind.Nif, FileFault.DoesNotParse));
     }
 }

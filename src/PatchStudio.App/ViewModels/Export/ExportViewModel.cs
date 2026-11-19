@@ -51,7 +51,7 @@ internal sealed class ExportViewModel : ReactiveObject
                 if (p is not null)
                 {
                     Plan = p;
-                    Choices = [.. p.Choices.Select(c => new FormatChoiceViewModel(c, (type, writer) => Choose.Execute((type, writer)).Subscribe()))];
+                    Choices = [.. p.Choices.Select(c => new FormatChoiceViewModel(c, (type, writer) => Choose.Run((type, writer))))];
                 }
             });
         // the name decides which files the export writes, and so where its rules fall among the installed ones

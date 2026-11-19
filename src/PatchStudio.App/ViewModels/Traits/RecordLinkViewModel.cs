@@ -38,7 +38,7 @@ internal sealed class RecordLinkViewModel(RecordLink link, string label, Func<Fo
                 return;
             }
             this.RaiseAndSetIfChanged(ref _selected, value);
-            Set.Execute(value.Form).Subscribe(_ => { }, _ => { });
+            Set.Run(value.Form);
         }
     }
 

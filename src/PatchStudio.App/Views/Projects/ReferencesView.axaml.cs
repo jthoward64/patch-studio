@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects;
@@ -48,7 +49,7 @@ internal sealed partial class ReferencesView : UserControl
             {
                 list.SelectedRows = [row];
             }
-            list.Open.Execute().Subscribe();
+            list.Open.Run();
         }
     }
 }

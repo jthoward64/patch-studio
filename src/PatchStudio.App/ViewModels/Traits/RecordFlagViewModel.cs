@@ -51,7 +51,7 @@ internal sealed class RecordFlagViewModel : ReactiveObject, ISkippable
                 return;
             }
             this.RaiseAndSetIfChanged(ref _checked, on);
-            Set.Execute(on).Subscribe(_ => { }, _ => { });
+            Set.Run(on);
         }
     }
 

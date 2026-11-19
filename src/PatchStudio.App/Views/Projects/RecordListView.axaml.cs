@@ -11,6 +11,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Projects.Panels;
 using Path = Avalonia.Controls.Shapes.Path;
@@ -315,11 +316,11 @@ internal sealed partial class RecordListView : UserControl
 
     private void KeepTraits(object? sender, RoutedEventArgs e) => Keep(_menuRow);
 
-    private void NewLocation(object? sender, RoutedEventArgs e) => _list?.NewLocation.Execute(_menuRow).Subscribe();
+    private void NewLocation(object? sender, RoutedEventArgs e) => _list?.NewLocation.Run(_menuRow);
 
-    private void ApplySuggestions(object? sender, RoutedEventArgs e) => _list?.ApplySuggestions.Execute(_menuRow).Subscribe();
+    private void ApplySuggestions(object? sender, RoutedEventArgs e) => _list?.ApplySuggestions.Run(_menuRow);
 
-    private void Keep(RecordRowViewModel? row) => _list?.KeepTraits.Execute(row).Subscribe();
+    private void Keep(RecordRowViewModel? row) => _list?.KeepTraits.Run(row);
 
     private void FillFlagMenu(MenuItem menu)
     {

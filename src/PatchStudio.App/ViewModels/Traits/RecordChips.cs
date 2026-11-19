@@ -68,7 +68,7 @@ internal sealed class RecordChips<TSlot>(string name, string removeNamed, string
         {
             if (value is ChipOption<TSlot> option)
             {
-                Change.Execute(new ChipChange<TSlot>(option.Slot, true)).Subscribe(_ => { }, _ => { });
+                Change.Run(new ChipChange<TSlot>(option.Slot, true));
             }
             this.RaisePropertyChanged();
         }

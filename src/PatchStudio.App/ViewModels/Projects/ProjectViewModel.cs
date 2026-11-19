@@ -95,7 +95,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options, working));
             var queries = new ProjectQueries(_session);
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
-            Records = new RecordListViewModel(queries.ReadAsync, queries.SameMeshesAsync, queries.OutfitsAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.RacesAsync, queries.StacksAsync, step => Act.Execute(step).Subscribe(), queries.ChangedByAsync);
+            Records = new RecordListViewModel(queries.ReadAsync, queries.SameMeshesAsync, queries.OutfitsAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.RacesAsync, queries.StacksAsync, step => Act.Run(step), queries.ChangedByAsync);
             Inspector = new InspectorViewModel(queries.InspectAsync);
             // opening first, then runtime frameworks' work, then a change being applied, then the record list reading its records
             Busy = new BusyOverlay(Observable.CombineLatest(
@@ -108,7 +108,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             Model = new ModelViewModel(queries.ModelsAsync, queries.TextureAsync, path =>
             {
                 Texture!.Open(path);
-                ShowPanel.Execute("Texture").Subscribe();
+                ShowPanel.Run("Texture");
             });
             Mesh3D = new Mesh3DViewModel(queries.MeshFilesAsync, queries.DrawAsync, queries.BodyFilesAsync, options.Coverage ? queries.RaysAsync : null, previewSex);
             Texture = new TextureViewerViewModel(queries.ModelsAsync, queries.FullTextureAsync);
@@ -126,8 +126,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             _subscriptions.Add(Records.KeepTraits.Subscribe(rows =>
                 Keep(new TraitsTarget(rows), rows is [var row] ? row.Name : Formats.Format(Formats.TraitsSelection, rows.Count))));
             _subscriptions.Add(_changed.Subscribe(_ => Records.RefreshListed()));
-            _subscriptions.Add(Records.NewLocation.Subscribe(rows => NewLocationFor.Execute(rows).Subscribe(_ => { }, _ => { })));
-            _subscriptions.Add(Records.ApplySuggestions.Subscribe(rows => ApplySuggestionsFor.Execute(rows).Subscribe(_ => { }, _ => { })));
+            _subscriptions.Add(Records.NewLocation.Subscribe(rows => NewLocationFor.Run(rows)));
+            _subscriptions.Add(Records.ApplySuggestions.Subscribe(rows => ApplySuggestionsFor.Run(rows)));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
                 .WhereNotNull()

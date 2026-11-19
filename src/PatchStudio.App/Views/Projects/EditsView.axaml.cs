@@ -4,6 +4,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects;
@@ -42,7 +43,7 @@ internal sealed partial class EditsView : UserControl
     {
         if (e.Key == Key.Delete && List is { } list)
         {
-            list.Remove.Execute().Subscribe();
+            list.Remove.Run();
             e.Handled = true;
         }
     }

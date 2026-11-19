@@ -35,7 +35,7 @@ internal sealed class ReferencesViewModel : ReactiveObject, IDisposable
         Enable = ReactiveCommand.CreateFromTask(() => SetDisabledAsync(false), picked);
         Swap = ReactiveCommand.CreateFromTask(SwapAsync, picked);
         Open = ReactiveCommand.Create(() => keep([.. ActedOn.Select(r => r.Reference)]), picked);
-        Observable.Merge(Disable.ThrownExceptions, Enable.ThrownExceptions, Swap.ThrownExceptions).Subscribe(e => Message = ProblemText.Of(e));
+        Observable.Merge(Disable.ThrownExceptions, Enable.ThrownExceptions, Swap.ThrownExceptions, Open.ThrownExceptions).Subscribe(e => Message = ProblemText.Of(e));
         _requests.Latest((target, _) => read(target)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
             (Rows, SelectedRows, MenuRow, Status) = (a.Result ?? [], [], null, ProblemText.Optional(a.Error) ?? (a.Result!.Count == 0 ? Strings.ReferencesNone : null)));
     }

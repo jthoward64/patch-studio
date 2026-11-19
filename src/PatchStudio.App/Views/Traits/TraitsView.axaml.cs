@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Traits;
 
 namespace PatchStudio.Views.Traits;
@@ -24,7 +25,7 @@ internal sealed partial class TraitsView : UserControl
         {
             if (e.Source is TextBox { DataContext: RecordFieldViewModel field })
             {
-                field.Commit.Execute().Subscribe(_ => { }, _ => { });
+                field.Commit.Run();
             }
         }, RoutingStrategies.Bubble);
     }

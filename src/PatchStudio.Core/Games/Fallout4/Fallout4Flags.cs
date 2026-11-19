@@ -3,8 +3,9 @@
 
 using Mutagen.Bethesda.Fallout4;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Records.Access;
 
-namespace PatchStudio.Core.Records.Access;
+namespace PatchStudio.Core.Games.Fallout4;
 
 internal static class Fallout4Flags
 {

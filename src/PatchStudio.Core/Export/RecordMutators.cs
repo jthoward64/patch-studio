@@ -2,15 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using PatchStudio.Core.Games;
 
 namespace PatchStudio.Core.Export;
 
 internal static class RecordMutators
 {
-    public static IRecordMutator For(GameRelease release) => release.ToCategory() switch
-    {
-        GameCategory.Skyrim => new SkyrimRecordMutator(),
-        GameCategory.Fallout4 => new Fallout4RecordMutator(),
-        var other => throw new NotSupportedException($"Unsupported game: {other}"),
-    };
+    public static IRecordMutator For(GameRelease release) => KnownGames.For(release).Mutator;
 }

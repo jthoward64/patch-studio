@@ -5,11 +5,11 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Import;
 using PatchStudio.Core.Records;
-using PatchStudio.Core.Records.Access;
 using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
-namespace PatchStudio.Core.Import;
+namespace PatchStudio.Core.Games.Fallout4;
 
 internal sealed class Fallout4RecordReader : IRecordReader
 {

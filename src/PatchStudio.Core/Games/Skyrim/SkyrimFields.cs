@@ -3,8 +3,9 @@
 
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Records.Access;
 
-namespace PatchStudio.Core.Records.Access;
+namespace PatchStudio.Core.Games.Skyrim;
 
 internal static class SkyrimFields
 {

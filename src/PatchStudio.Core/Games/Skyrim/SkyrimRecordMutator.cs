@@ -6,9 +6,9 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Records.Access;
+using PatchStudio.Core.Export;
 
-namespace PatchStudio.Core.Export;
+namespace PatchStudio.Core.Games.Skyrim;
 
 internal sealed class SkyrimRecordMutator : IRecordMutator
 {

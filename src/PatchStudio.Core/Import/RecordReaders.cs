@@ -2,29 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins.Records;
-using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Games;
 
 namespace PatchStudio.Core.Import;
 
 internal static class RecordReaders
 {
     /// <summary>The reader for the game a record is from.</summary>
-    public static IRecordReader Of(IMajorRecordGetter record) => record switch
-    {
-        ISkyrimMajorRecordGetter => Skyrim,
-        IFallout4MajorRecordGetter => Fallout4,
-        _ => throw new NotSupportedException($"Unsupported record: {record.GetType().Name}"),
-    };
+    public static IRecordReader Of(IMajorRecordGetter record) => KnownGames.Of(record).Reader;
 
-    private static readonly SkyrimRecordReader Skyrim = new();
-    private static readonly Fallout4RecordReader Fallout4 = new();
-
-    public static IRecordReader For(GameRelease release) => release.ToCategory() switch
-    {
-        GameCategory.Skyrim => Skyrim,
-        GameCategory.Fallout4 => Fallout4,
-        var other => throw new NotSupportedException($"Unsupported game: {other}"),
-    };
+    public static IRecordReader For(GameRelease release) => KnownGames.For(release).Reader;
 }

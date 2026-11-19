@@ -6,11 +6,11 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Records;
-using PatchStudio.Core.Records.Access;
 using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
-namespace PatchStudio.Core.Export;
+namespace PatchStudio.Core.Games.Fallout4;
 
 internal sealed class Fallout4RecordMutator : IRecordMutator
 {

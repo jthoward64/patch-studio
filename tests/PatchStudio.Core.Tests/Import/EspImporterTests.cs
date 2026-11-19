@@ -88,7 +88,7 @@ public sealed class EspImporterTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Mine.esp\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Mine\n+Base\n"));
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
-        new SkyrimRecordReader().Get(resolver.Resolve([club.FormKey], [])[club.FormKey].Record, RecordField.Weight).ShouldBe(4);
+        RecordReaders.For(GameRelease.SkyrimSE).Get(resolver.Resolve([club.FormKey], [])[club.FormKey].Record, RecordField.Weight).ShouldBe(4);
 
         var result = EspImporter.Import(resolver, mine.ModKey);
 

@@ -1386,6 +1386,9 @@
   <data name="EditScale" xml:space="preserve">
     <value>縮放</value>
   </data>
+  <data name="EditHeight" xml:space="preserve">
+    <value>身高</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>種族</value>
   </data>

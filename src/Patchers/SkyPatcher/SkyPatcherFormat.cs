@@ -56,6 +56,7 @@ internal static class SkyPatcherFormat
             RemovesKeywords = true,
             Names = true,
             Distribution = RuleDistribution.Npc,
+            Fields = RuleType.FieldKeys(("weight", RecordField.Weight), ("height", RecordField.Height)),
             Links = new Dictionary<RecordLink, LinkKey>
             {
                 // only skin is known to clear on null (npc.cpp:1125-1140)

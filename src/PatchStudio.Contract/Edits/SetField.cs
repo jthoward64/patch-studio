@@ -77,6 +77,9 @@ public enum RecordField
 
     /// <summary>A placed reference's scale; 1 is its base's own size.</summary>
     Scale,
+
+    /// <summary>An NPC's height, as a multiple of its race's.</summary>
+    Height,
 }
 
 /// <summary>Sets a numeric field.</summary>

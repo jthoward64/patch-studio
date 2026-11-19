@@ -37,6 +37,7 @@ internal static class RecordLabels
         RecordField.RotationY => Strings.EditRotationY,
         RecordField.RotationZ => Strings.EditRotationZ,
         RecordField.Scale => Strings.EditScale,
+        RecordField.Height => Strings.EditHeight,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 

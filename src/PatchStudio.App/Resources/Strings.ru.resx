@@ -1365,6 +1365,9 @@
   <data name="EditScale" xml:space="preserve">
     <value>Масштаб</value>
   </data>
+  <data name="EditHeight" xml:space="preserve">
+    <value>Рост</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Раса</value>
   </data>

@@ -1365,6 +1365,9 @@
   <data name="EditScale" xml:space="preserve">
     <value>缩放</value>
   </data>
+  <data name="EditHeight" xml:space="preserve">
+    <value>身高</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>种族</value>
   </data>

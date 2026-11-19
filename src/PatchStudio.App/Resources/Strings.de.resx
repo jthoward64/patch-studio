@@ -1335,6 +1335,9 @@
   <data name="EditScale" xml:space="preserve">
     <value>Skalierung</value>
   </data>
+  <data name="EditHeight" xml:space="preserve">
+    <value>Größe</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Rasse</value>
   </data>

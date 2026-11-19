@@ -57,7 +57,10 @@ internal static class SkyrimFields
         table.Of<IGlobalShortGetter, IGlobalShort>().Whole<short>(RecordField.GlobalValue, g => g.Data ?? 0, (g, v) => g.Data = v);
         table.Of<IGlobalUnknownGetter, IGlobalUnknown>().Add(RecordField.GlobalValue, g => g.Data ?? 0, (g, v) => g.Data = v);
         // none for an NPC whose level follows the player's; setting one fixes it in place of that
-        table.Of<INpcGetter, INpc>().Whole<short>(RecordField.Level, n => n.Configuration.Level is INpcLevelGetter level ? level.Level : null, (n, v) => n.Configuration.Level = new NpcLevel { Level = v });
+        table.Of<INpcGetter, INpc>()
+            .Add(RecordField.Height, n => n.Height, (n, v) => n.Height = v)
+            .Add(RecordField.Weight, n => n.Weight, (n, v) => n.Weight = v)
+            .Whole<short>(RecordField.Level, n => n.Configuration.Level is INpcLevelGetter level ? level.Level : null, (n, v) => n.Configuration.Level = new NpcLevel { Level = v });
         PlacedFields.Add(
             table.Of<IPlacedObjectGetter, IPlacedObject>(),
             p => p.Placement?.Position,

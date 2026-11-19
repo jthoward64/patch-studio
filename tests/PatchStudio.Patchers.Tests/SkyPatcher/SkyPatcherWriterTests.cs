@@ -58,6 +58,31 @@ public sealed class SkyPatcherWriterTests
     }
 
     [Fact]
+    public void WritesAnNpcsHeightAndWeightAsSkyPatcherReadsThemBackAndANonNumberChangesNothing()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var lydia = master.Npcs.AddNew("Lydia");
+        lydia.Height = 1f;
+        var hermit = master.Npcs.AddNew("Hermit");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableNPCPatching=1\n";
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        var records = new Dictionary<FormKey, IRecordContext> { [lydia.FormKey] = modlist.Context(lydia) };
+        Change[] changes = [new SetField(RecordField.Height, 1.05), new SetField(RecordField.Weight, 60)];
+        Edit[] edits = [.. changes.Select(c => new Edit(lydia.FormKey, c))];
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Heights", "Heights", master.ModKey)).Problems.ShouldBeEmpty();
+
+        const string File = "SKSE/Plugins/SkyPatcher/npc/Heights/Skyrim.esm.ini";
+        modlist.Files[File] = string.Join('\n', [.. output.Lines(File), $"filterByNpcs=Skyrim.esm|{hermit.FormKey.ID:X}:height=tall"]);
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.ExpandDeclared(modlist.Context(lydia)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
+        layer.ExpandDeclared(modlist.Context(hermit)).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void WritesALocationsKeywordsAndNameAsSkyPatcherReadsThemBack()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);

@@ -1437,6 +1437,9 @@
   <data name="EditScale" xml:space="preserve">
     <value>Scale</value>
   </data>
+  <data name="EditHeight" xml:space="preserve">
+    <value>Height</value>
+  </data>
   <data name="EditRace" xml:space="preserve">
     <value>Race</value>
   </data>

@@ -94,7 +94,10 @@ internal sealed partial class Npc : ScanFolder
         .. SkyPatcherLinks.Read(line, "class", RecordLink.Class, empties: false),
         .. line.ValueActions("haircolor"),
         .. SkyPatcherLinks.Read(line, "voiceType", RecordLink.VoiceType, empties: false),
-        .. line.ValueActions("weight", "height", "level", "calcLevelMin", "calcLevelMax"),
+        // std::stof into the base NPC (npc.cpp:1182-1198)
+        .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
+        .. line.Set("height", RecordField.Height, CNumbers.Stof),
+        .. line.ValueActions("level", "calcLevelMin", "calcLevelMax"),
         .. line.Entries("spellsToAdd", RecordList.Spells, "Spell", add: true),
         .. line.Entries("spellsToRemove", RecordList.Spells, "Spell", add: false),
         .. line.Entries("levSpellsToAdd", RecordList.Spells, "LeveledSpell", add: true),

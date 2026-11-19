@@ -9,10 +9,8 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Flm;
 
 /// <summary>FormList Manipulator: adds forms to form lists at runtime from <c>_FLM.ini</c> files.</summary>
-public sealed class FlmPatcher : IPatcher
+public sealed class FlmPatcher() : GamePatcher("flm", "FormList Manipulator", GameCategory.Skyrim)
 {
-    public PatcherManifest Manifest { get; } = new("flm", "FormList Manipulator", new Version(1, 0), HostContract.Version);
-
-    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
-        modlist.Release.ToCategory() == GameCategory.Skyrim ? PatcherOpening.Opened(new PatcherSession([], writers: [new FlmWriter()], runtimeLayers: () => [new FlmRuntimeLayer(FlmConfig.Read(modlist), modlist)])) : Openings.OnlyFor(GameCategory.Skyrim);
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
+        PatcherOpening.Opened(new PatcherSession([], writers: [new FlmWriter()], runtimeLayers: () => [new FlmRuntimeLayer(FlmConfig.Read(modlist), modlist)]));
 }

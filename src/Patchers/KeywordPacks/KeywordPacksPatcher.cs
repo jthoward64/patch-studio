@@ -9,24 +9,13 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.KeywordPacks;
 
 /// <summary>Keywords that frameworks and resource mods define, and Equipment and Crafting Overhaul's entry point, offered when those mods are installed.</summary>
-public sealed class KeywordPacksPatcher : IPatcher
+public sealed class KeywordPacksPatcher() : GamePatcher("packs", Strings.PatcherName, GameCategory.Skyrim, GameCategory.Fallout4)
 {
-    public PatcherManifest Manifest { get; } = new("packs", Strings.PatcherName, new Version(1, 0), HostContract.Version);
-
-    public PatcherOpening Open(IModlistContext modlist, ILogger log)
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log)
     {
-        var families = modlist.Release.ToCategory() switch
-        {
-            GameCategory.Skyrim => SkyrimPacks.All,
-            GameCategory.Fallout4 => Fallout4Packs.All,
-            _ => null,
-        };
-        if (families is null)
-        {
-            return Openings.OnlyFor(GameCategory.Skyrim, GameCategory.Fallout4);
-        }
-        IReadOnlyList<ITrait> keywords = KeywordTraits.Build(modlist, families, _ => true);
-        if (modlist.Release.ToCategory() != GameCategory.Fallout4)
+        var fallout4 = modlist.Release.ToCategory() == GameCategory.Fallout4;
+        IReadOnlyList<ITrait> keywords = KeywordTraits.Build(modlist, fallout4 ? Fallout4Packs.All : SkyrimPacks.All, _ => true);
+        if (!fallout4)
         {
             return PatcherOpening.Opened(new PatcherSession(keywords, layout: KeywordLayout.Build(keywords)));
         }

@@ -11,28 +11,18 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Vanilla;
 
 /// <summary>The base game's own keywords: weight class, slot, material, type, vendor and survival; and the workbench a recipe is crafted at.</summary>
-public sealed class VanillaPatcher : IPatcher
+public sealed class VanillaPatcher() : GamePatcher("vanilla", Strings.PatcherName, GameCategory.Skyrim, GameCategory.Fallout4)
 {
-    public PatcherManifest Manifest { get; } = new("vanilla", Strings.PatcherName, new Version(1, 0), HostContract.Version);
-
-    public PatcherOpening Open(IModlistContext modlist, ILogger log)
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log)
     {
-        var (families, advanced) = modlist.Release.ToCategory() switch
-        {
-            GameCategory.Skyrim => (SkyrimFamilies.All, SkyrimFamilies.Advanced),
-            GameCategory.Fallout4 => (Fallout4Families.All, Fallout4Families.Advanced),
-            _ => (null, null),
-        };
-        if (families is null || advanced is null)
-        {
-            return Openings.OnlyFor(GameCategory.Skyrim, GameCategory.Fallout4);
-        }
+        var skyrim = modlist.Release.ToCategory() == GameCategory.Skyrim;
+        var (families, advanced) = skyrim ? (SkyrimFamilies.All, SkyrimFamilies.Advanced) : (Fallout4Families.All, Fallout4Families.Advanced);
         var masters = BaseMasters(modlist);
         var traits = KeywordTraits.Build(modlist, families, masters.Contains);
         IReadOnlyList<ITrait> all = [.. traits, .. CraftedAt(modlist)];
         return PatcherOpening.Opened(new PatcherSession(
             all,
-            [modlist.Release.ToCategory() == GameCategory.Skyrim ? new SkyrimSuggestions(traits) : new Fallout4Suggestions(traits)],
+            [skyrim ? new SkyrimSuggestions(traits) : new Fallout4Suggestions(traits)],
             layout: KeywordLayout.Build(all, WarnOn, advanced)));
     }
 

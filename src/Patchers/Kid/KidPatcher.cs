@@ -9,12 +9,8 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Kid;
 
 /// <summary>Keyword Item Distributor: adds keywords at runtime from <c>_KID.ini</c> files.</summary>
-public sealed class KidPatcher : IPatcher
+public sealed class KidPatcher() : GamePatcher("kid", "Keyword Item Distributor (KID)", GameCategory.Skyrim)
 {
-    public PatcherManifest Manifest { get; } = new("kid", "Keyword Item Distributor (KID)", new Version(1, 0), HostContract.Version);
-
-    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
-        modlist.Release.ToCategory() == GameCategory.Skyrim
-            ? PatcherOpening.Opened(new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: () => [new KidRuntimeLayer(modlist, KidRules.Read(modlist))]))
-            : Openings.OnlyFor(GameCategory.Skyrim);
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
+        PatcherOpening.Opened(new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: () => [new KidRuntimeLayer(modlist, KidRules.Read(modlist))]));
 }

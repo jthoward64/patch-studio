@@ -10,14 +10,10 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.SkyUI;
 
 /// <summary>SkyUI: previews how its inventory shows armor and weapons.</summary>
-public sealed class SkyUIPatcher : IPatcher
+public sealed class SkyUIPatcher() : GamePatcher("skyui", "SkyUI", GameCategory.Skyrim)
 {
     private static readonly ModKey Plugin = ModKey.FromFileName("SkyUI_SE.esp");
 
-    public PatcherManifest Manifest { get; } = new("skyui", "SkyUI", new Version(1, 0), HostContract.Version);
-
-    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
-        modlist.Release.ToCategory() != GameCategory.Skyrim ? Openings.OnlyFor(GameCategory.Skyrim)
-        : modlist.IsActive(Plugin) ? PatcherOpening.Opened(new PatcherSession([], previews: [new InventoryPreview()]))
-        : Openings.Needs("SkyUI");
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
+        modlist.IsActive(Plugin) ? PatcherOpening.Opened(new PatcherSession([], previews: [new InventoryPreview()])) : Openings.Needs("SkyUI");
 }

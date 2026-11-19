@@ -9,18 +9,12 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.OutfitKeywords;
 
 /// <summary>Keywords outfit mods read (Modesty, Advanced Nudity Detection, ORF, SexLab Aroused, Licenses, BARE, CAEKD), from the outfit keyword catalogue.</summary>
-public sealed class OutfitKeywordsPatcher : IPatcher
+public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.PatcherName, GameCategory.Skyrim)
 {
     private static readonly Lazy<Catalog> Catalog = new(OutfitKeywords.Catalog.Load);
 
-    public PatcherManifest Manifest { get; } = new("outfit", Strings.PatcherName, new Version(1, 0), HostContract.Version);
-
-    public PatcherOpening Open(IModlistContext modlist, ILogger log)
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log)
     {
-        if (modlist.Release.ToCategory() != GameCategory.Skyrim)
-        {
-            return Openings.OnlyFor(GameCategory.Skyrim);
-        }
         var catalog = Catalog.Value;
         var keywords = OutfitKeyword.Resolve(catalog, modlist, Manifest.Id);
         return PatcherOpening.Opened(new PatcherSession(

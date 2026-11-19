@@ -11,17 +11,10 @@ namespace PatchStudio.Patchers.Sakr;
 
 /// <summary>Skimpy Armor Keyword Resource's vocabulary, grouped and labelled as SAKR Tagger presents it.</summary>
 /// <remarks>Keywords are found by editor ID: SAKR REDUX renumbered most of them under the same plugin name.</remarks>
-public sealed class SakrPatcher : IPatcher
+public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Resource", GameCategory.Fallout4)
 {
-
-    public PatcherManifest Manifest { get; } = new("sakr", "Skimpy Armor Keyword Resource", new Version(1, 0), HostContract.Version);
-
-    public PatcherOpening Open(IModlistContext modlist, ILogger log)
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log)
     {
-        if (modlist.Release.ToCategory() != GameCategory.Fallout4)
-        {
-            return Openings.OnlyFor(GameCategory.Fallout4);
-        }
         // the catalogue gives editor IDs only, so a keyword the load order lacks is offered for a runtime distributor to resolve
         var offered = SakrCatalog.All
             .Select(k => (Keyword: k, Form: modlist.FindKeyword(k.EditorId)))

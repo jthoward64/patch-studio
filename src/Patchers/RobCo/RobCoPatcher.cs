@@ -10,19 +10,12 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.RobCo;
 
 /// <summary>RobCo Patcher: changes records at runtime from INI files under <c>F4SE/Plugins/RobCo_Patcher</c>.</summary>
-public sealed class RobCoPatcher : IPatcher
+public sealed class RobCoPatcher() : GamePatcher("robco", "RobCo Patcher", GameCategory.Fallout4)
 {
     private static readonly WriterInfo Writer = new("robco", "RobCo Patcher", Strings.WriterDescription);
 
-    public PatcherManifest Manifest { get; } = new("robco", "RobCo Patcher", new Version(1, 0), HostContract.Version);
-
-    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
-        modlist.Release.ToCategory() == GameCategory.Fallout4
-            ? PatcherOpening.Opened(new PatcherSession(
-                [],
-                writers: [new RuleLineWriter(Writer, RobCoFormat.Format, modlist)],
-                runtimeLayers: () => [Layer(RobCoRules.Read(modlist), modlist)]))
-            : Openings.OnlyFor(GameCategory.Fallout4);
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
+        PatcherOpening.Opened(new PatcherSession([], writers: [new RuleLineWriter(Writer, RobCoFormat.Format, modlist)], runtimeLayers: () => [Layer(RobCoRules.Read(modlist), modlist)]));
 
     private static FolderRuleLayer Layer(RobCoRules rules, IModlistContext modlist) => new(
         [.. rules.ByFolder.Select(f => (f.Folder.RecordTypes, f.Rules))], rules.Problems, rules.ProblemFiles, modlist, slots => new(

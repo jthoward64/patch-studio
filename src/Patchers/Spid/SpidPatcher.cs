@@ -9,10 +9,8 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Spid;
 
 /// <summary>Spell Perk Item Distributor: distributes to NPCs at runtime from <c>_DISTR.ini</c> files.</summary>
-public sealed class SpidPatcher : IPatcher
+public sealed class SpidPatcher() : GamePatcher("spid", "Spell Perk Item Distributor", GameCategory.Skyrim)
 {
-    public PatcherManifest Manifest { get; } = new("spid", "Spell Perk Item Distributor", new Version(1, 0), HostContract.Version);
-
-    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
-        modlist.Release.ToCategory() == GameCategory.Skyrim ? PatcherOpening.Opened(new PatcherSession([], writers: [new SpidWriter(modlist)], runtimeLayers: () => [new SpidRuntimeLayer(SpidConfig.Read(modlist), modlist)])) : Openings.OnlyFor(GameCategory.Skyrim);
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
+        PatcherOpening.Opened(new PatcherSession([], writers: [new SpidWriter(modlist)], runtimeLayers: () => [new SpidRuntimeLayer(SpidConfig.Read(modlist), modlist)]));
 }

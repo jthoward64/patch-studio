@@ -17,6 +17,10 @@ public static class Openings
     /// <param name="mods">The mods, by name.</param>
     public static PatcherOpening Needs(params IEnumerable<string> mods) => PatcherOpening.NotOpened(Strings.FormatNeeds(Listed(mods)));
 
+    /// <summary>The mods a patcher needs that the modlist lacks, by name.</summary>
+    /// <param name="mods">Each mod's name and whether the modlist has it.</param>
+    public static IReadOnlyList<string> Missing(params IEnumerable<(string Name, bool Present)> mods) => [.. mods.Where(m => !m.Present).Select(m => m.Name)];
+
     /// <summary>Mods named as one phrase, such as <c>SkyUI and Inventory Injector</c>.</summary>
     public static string Listed(IEnumerable<string> mods) => string.Join(Strings.ListAnd, mods);
 }

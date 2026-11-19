@@ -9,12 +9,8 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Wheeler;
 
 /// <summary>Wheeler: previews which custom icon its wheel draws for an item.</summary>
-public sealed class WheelerPatcher : IPatcher
+public sealed class WheelerPatcher() : GamePatcher("wheeler", "Wheeler", GameCategory.Skyrim)
 {
-    public PatcherManifest Manifest { get; } = new("wheeler", "Wheeler", new Version(1, 0), HostContract.Version);
-
-    public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
-        modlist.Release.ToCategory() != GameCategory.Skyrim ? Openings.OnlyFor(GameCategory.Skyrim)
-        : modlist.FileExists("SKSE/Plugins/wheeler.dll") ? PatcherOpening.Opened(new PatcherSession([], previews: [new WheelerPreview(CustomIcons.Load(modlist))]))
-        : Openings.Needs("Wheeler");
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
+        modlist.FileExists("SKSE/Plugins/wheeler.dll") ? PatcherOpening.Opened(new PatcherSession([], previews: [new WheelerPreview(CustomIcons.Load(modlist))])) : Openings.Needs("Wheeler");
 }

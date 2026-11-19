@@ -3,6 +3,7 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
+using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Patchers;
@@ -66,13 +67,14 @@ internal sealed class MainWindowViewModel : ReactiveObject
         // the frameworks with rule files are listed off the UI thread once a project opens
         Observable.Switch(this.WhenAnyValue(m => m.Project!.Session)
                 .Select(s => s is null
-                    ? Observable.Return<IReadOnlyList<string>>([])
-                    : Observable.FromAsync(() => Task.Run(() => (IReadOnlyList<string>)[.. s.RuleFiles().Select(f => f.Framework).Distinct()]))))
+                    ? Observable.Return<(IReadOnlyList<string>, IReadOnlyList<IImporter>)>(([], []))
+                    : Observable.FromAsync(() => Task.Run(() => ((IReadOnlyList<string>)[.. s.RuleFiles().Select(f => f.Framework).Distinct()], (IReadOnlyList<IImporter>)[.. s.Patchers.Importers])))))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(frameworks => ImportSources =
+            .Subscribe(found => ImportSources =
             [
                 new(Strings.ImportPlugin, Import),
-                .. frameworks.Select(f => new ImportSource(Formats.Format(Formats.ImportRules, f), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(f)))),
+                .. found.Item1.Select(f => new ImportSource(Formats.Format(Formats.ImportRules, f), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(f)))),
+                .. found.Item2.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(() => ImportFromAsync(i)))),
             ]);
     }
 
@@ -84,6 +86,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
+
+    /// <summary>Asks the view to show a patcher's import dialog until it closes.</summary>
+    public Interaction<PatcherImportViewModel, Unit> ShowPatcherImport { get; } = new();
 
     /// <summary>Asks the view to show a framework's rule import dialog until it closes.</summary>
     public Interaction<RuleImportViewModel, Unit> ShowRuleImport { get; } = new();
@@ -283,6 +288,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         var project = Project!;
         await ShowRuleImport.Handle(new RuleImportViewModel(project.Session!, framework, async step => await project.Act.Execute(step))).ConfigureAwait(true);
+    }
+
+    private async Task ImportFromAsync(IImporter importer)
+    {
+        var project = Project!;
+        await ShowPatcherImport.Handle(new PatcherImportViewModel(importer, async step => await project.Act.Execute(step))).ConfigureAwait(true);
     }
 
     private async Task SaveAsync(bool saveAs)

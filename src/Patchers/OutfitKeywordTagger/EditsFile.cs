@@ -31,6 +31,24 @@ internal static class EditsFile
         _ => throw new System.Diagnostics.UnreachableException(),
     };
 
+    /// <summary>The form a key names, split at its last bar as OKT splits it.</summary>
+    public static FormKey? Form(string key)
+    {
+        var bar = key.AsSpan().LastIndexOf('|');
+        return bar > 0
+            && uint.TryParse(key[(bar + 1)..].Replace("0x", "", StringComparison.OrdinalIgnoreCase), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var id)
+            && ModKey.TryFromNameAndExtension(key[..bar]) is { } plugin
+                ? new FormKey(plugin, id)
+                : null;
+    }
+
+    /// <summary>The keyword a key names: a loaded one, or for <c>*|EditorID</c> one by editor ID, made by the export when none is loaded.</summary>
+    /// <returns>Null for a form that is no keyword loaded.</returns>
+    public static KeywordRef? Keyword(string key, IModlistContext modlist) =>
+        key.StartsWith(RuntimePrefix, StringComparison.Ordinal)
+            ? modlist.FindKeyword(key[RuntimePrefix.Length..]) is { } loaded ? new KeywordForm(loaded) : new RuntimeKeyword(key[RuntimePrefix.Length..])
+            : Form(key) is { } form && modlist.KeywordEditorId(form) is not null ? new KeywordForm(form) : null;
+
     public static IEnumerable<string> Strings(JsonNode? list) =>
         list is JsonArray array ? array.Select(n => n?.GetValueKind() == JsonValueKind.String ? n.GetValue<string>() : null).OfType<string>() : [];
 

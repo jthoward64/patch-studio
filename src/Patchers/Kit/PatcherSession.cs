@@ -5,14 +5,15 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>A session that offers fixed Traits, Recipes and writers.</summary>
+/// <summary>A session that offers fixed Traits, Recipes, writers, runtime layers, previews and importers.</summary>
 public sealed class PatcherSession(
     IReadOnlyList<ITrait> traits,
     IReadOnlyList<IRecipe>? recipes = null,
     IReadOnlyList<IWriter>? writers = null,
     IReadOnlyList<IRuntimeLayer>? runtimeLayers = null,
     IReadOnlyList<IRecordPreview>? previews = null,
-    Contract.Layout.TraitNode? layout = null) : IPatcherSession
+    Contract.Layout.TraitNode? layout = null,
+    IReadOnlyList<IImporter>? importers = null) : IPatcherSession
 {
     public IReadOnlyList<ITrait> Traits => traits;
 
@@ -25,4 +26,6 @@ public sealed class PatcherSession(
     public IReadOnlyList<IRuntimeLayer> RuntimeLayers => runtimeLayers ?? [];
 
     public IReadOnlyList<IRecordPreview> Previews => previews ?? [];
+
+    public IReadOnlyList<IImporter> Importers => importers ?? [];
 }

@@ -309,7 +309,8 @@ public sealed class MainWindowViewModelTests
         await Ui.Until(() => main.ImportSources.Count > 1, "the frameworks to be listed").ConfigureAwait(true);
 
         main.ImportSources.Select(s => s.Label).ShouldBe(
-            [Strings.ImportPlugin, Formats.Format(Formats.ImportRules, "Keyword Item Distributor (KID)"), Formats.Format(Formats.ImportRules, "SkyPatcher")], ignoreOrder: true);
+            [Strings.ImportPlugin, Formats.Format(Formats.ImportRules, "Keyword Item Distributor (KID)"), Formats.Format(Formats.ImportRules, "SkyPatcher"), "Outfit Keyword Tagger…"],
+            ignoreOrder: true);
         main.ImportSources[0].Label.ShouldBe(Strings.ImportPlugin);
         await main.ImportSources.Single(s => s.Label.StartsWith("SkyPatcher", StringComparison.Ordinal)).Open.Execute().ToTask().ConfigureAwait(true);
 

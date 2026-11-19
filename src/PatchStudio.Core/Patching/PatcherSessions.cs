@@ -68,6 +68,8 @@ public sealed class PatcherSessions
 
     public IEnumerable<IRecordPreview> Previews => Sessions.SelectMany(s => s.Session.Previews);
 
+    public IEnumerable<IImporter> Importers => Sessions.SelectMany(s => s.Session.Importers);
+
     /// <param name="patchers">The patchers to open.</param>
     /// <param name="modlist">The modlist to open them for.</param>
     /// <param name="quiet">IDs of the patchers whose Recipes suggest nothing.</param>

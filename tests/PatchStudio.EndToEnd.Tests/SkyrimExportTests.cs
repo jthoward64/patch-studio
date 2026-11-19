@@ -8,6 +8,7 @@ using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -228,6 +229,32 @@ public sealed class SkyrimExportTests
         given[leather.FormKey].ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
         given[hybrid.FormKey].ShouldBeEmpty();
         given[robe.FormKey].ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void KeywordsExportedToOutfitKeywordTaggerImportBackAsTheSameEdits()
+    {
+        using var game = new SkyrimMo2(Keywords);
+        var plate = PlateCuirass(game);
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        Edit[] edits =
+        [
+            new(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("VendorItemArmor")))),
+            new(plate.FormKey, new RemoveKeyword(new KeywordForm(game.Keyword("ArmorLight")))),
+        ];
+        session.Do([.. edits.Select(e => new AddRule(e))]);
+        session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "okt");
+        session.ChooseFormat(new EditType(nameof(RemoveKeyword), "Armor"), "okt");
+        const string Path = "SKSE/Plugins/OutfitKeywordTagger/Edits.json";
+        ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
+        game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
+        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+
+        var imported = PatcherImport.Run(installed.Patchers.Importers.ShouldHaveSingleItem());
+
+        imported.Carried.ShouldBeEmpty();
+        installed.Do(imported.Actions).Edits.Select(e => e.Edit).ShouldBe(edits, ignoreOrder: true);
     }
 
     [Fact]

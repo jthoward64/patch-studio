@@ -15,6 +15,6 @@ public sealed class OutfitKeywordTaggerPatcher : IPatcher
 
     public PatcherOpening Open(IModlistContext modlist, ILogger log) =>
         modlist.Release.ToCategory() == GameCategory.Skyrim
-            ? PatcherOpening.Opened(new PatcherSession([], writers: [new EditsWriter(modlist)]))
+            ? PatcherOpening.Opened(new PatcherSession([], writers: [new EditsWriter(modlist)], importers: [new EditsImporter(modlist)]))
             : Openings.OnlyFor(GameCategory.Skyrim);
 }

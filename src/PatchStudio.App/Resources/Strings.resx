@@ -651,6 +651,15 @@
   <data name="ImportRules" xml:space="preserve">
     <value>{0} rules…</value>
   </data>
+  <data name="PatcherImportTitle" xml:space="preserve">
+    <value>Import from {0}</value>
+  </data>
+  <data name="PatcherImportHint" xml:space="preserve">
+    <value>What it brings in becomes the project's own Edits, one undo step. The mod still applies its own copy in game until you turn that off.</value>
+  </data>
+  <data name="PatcherImportDone" xml:space="preserve">
+    <value>Brought in {0} Edits.</value>
+  </data>
   <data name="RuleImportTitle" xml:space="preserve">
     <value>Import {0} rules</value>
   </data>

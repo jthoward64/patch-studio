@@ -53,4 +53,30 @@ public sealed class EditsFileTests
         entry["add"]!.AsArray().Select(n => n!.GetValue<string>()).ShouldBe(["*|Nobody", "*|PS_X"]);
         entry["remove"]!.AsArray().Select(n => n!.GetValue<string>()).ShouldBe([Key(old.FormKey), Key(bra.FormKey)]);
     }
+
+    [Fact]
+    public void TheImporterBringsTheTaggedKeywordsInAndSaysWhatItSkipped()
+    {
+        var bra = _andd.Keywords.AddNew("AND_Bra");
+        var old = _armors.Keywords.AddNew("Old");
+        var top = _armors.Armors.AddNew("Top");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _andd, _armors);
+        static string Key(FormKey k) => $"{k.ModKey.FileName}|0x{k.ID:X}";
+        modlist.Files[Path] = $$$"""
+            {"version": 1, "armors": {
+              "{{{Key(top.FormKey)}}}": {"add": ["{{{Key(bra.FormKey)}}}", "*|Nobody", "Armors.esp|0xFFF"], "remove": ["{{{Key(old.FormKey)}}}"]},
+              "Other.esp|0x900": {"add": ["{{{Key(bra.FormKey)}}}"]}}
+            }
+            """;
+
+        var imported = BuiltPatchers.Open("okt", modlist).Importers.ShouldHaveSingleItem().Import();
+
+        imported.Edits.ShouldBe(
+        [
+            new Edit(top.FormKey, new AddKeyword(new KeywordForm(bra.FormKey))),
+            new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("Nobody"))),
+            new Edit(top.FormKey, new RemoveKeyword(new KeywordForm(old.FormKey))),
+        ]);
+        imported.Skipped.ShouldBe([$"{Key(top.FormKey)}: Armors.esp|0xFFF is no keyword loaded", "Other.esp|0x900: an armor in no plugin loaded"]);
+    }
 }

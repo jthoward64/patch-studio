@@ -24,6 +24,9 @@ public interface IPatcherSession
     /// <summary>How mods will show records in game.</summary>
     IReadOnlyList<IRecordPreview> Previews => [];
 
+    /// <summary>What the user can bring into the project from what mods keep in the modlist.</summary>
+    IReadOnlyList<IImporter> Importers => [];
+
     /// <summary>The Edits this patcher's Traits applied to one record make together; by default each Trait's own.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
     /// <param name="applied">This patcher's Traits applied to it, in the order applied.</param>

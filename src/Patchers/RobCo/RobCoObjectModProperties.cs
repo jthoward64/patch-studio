@@ -47,11 +47,11 @@ internal static partial class RobCoObjectModProperties
         List<Change> others = [];
         if (removedOthers.Count > 0)
         {
-            others.Add(new FrameworkAction(RobCoLineReader.Framework, "removeOModPropertiesForm", string.Join(',', removedOthers)));
+            others.Add(new FrameworkAction(RobCoFramework.Id, "removeOModPropertiesForm", string.Join(',', removedOthers)));
         }
         if (unread.Count > 0)
         {
-            others.Add(new FrameworkAction(RobCoLineReader.Framework, Add, string.Join(',', unread)));
+            others.Add(new FrameworkAction(RobCoFramework.Id, Add, string.Join(',', unread)));
         }
         return (byTarget, others);
     }

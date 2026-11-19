@@ -15,8 +15,6 @@ namespace PatchStudio.Patchers.SkyPatcher;
 /// <param name="editorIds">Whether item editor IDs exist in game, which takes po3 Tweaks; without them each reads as empty.</param>
 internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext modlist, bool editorIds)
 {
-    public const string Framework = "skypatcher";
-
     public static readonly RuleFilter Everything = new AllOf([]);
 
     public static readonly RuleFilter Nothing = new AnyOf([]);
@@ -87,10 +85,10 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
     }
 
     /// <summary>A list filter this reproduction does not decide, kept as written; null when absent.</summary>
-    public RuleFilter? ListFilter(string key) => Listed(key) ? new FrameworkFilter(Framework, key, text.ListText(key)!) : null;
+    public RuleFilter? ListFilter(string key) => Listed(key) ? new FrameworkFilter(SkyPatcherFramework.Id, key, text.ListText(key)!) : null;
 
     /// <summary>A value filter this reproduction does not decide, kept as written; null when absent.</summary>
-    public RuleFilter? ValueFilter(string key) => text.Value(key) is { } value ? new FrameworkFilter(Framework, key, value) : null;
+    public RuleFilter? ValueFilter(string key) => text.Value(key) is { } value ? new FrameworkFilter(SkyPatcherFramework.Id, key, value) : null;
 
     /// <summary>Adds the keywords of a list key.</summary>
     public IEnumerable<Change> AddKeywords(string key = "keywordsToAdd") => Keywords(key).Select(k => new AddKeyword(new KeywordForm(k)));
@@ -121,11 +119,11 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
 
     /// <summary>List actions this reproduction does not apply, kept as written.</summary>
     public IEnumerable<Change> ListActions(params string[] keys) =>
-        keys.Where(Listed).Select(k => new FrameworkAction(Framework, k, text.ListText(k)!));
+        keys.Where(Listed).Select(k => new FrameworkAction(SkyPatcherFramework.Id, k, text.ListText(k)!));
 
     /// <summary>Value actions this reproduction does not apply, kept as written.</summary>
     public IEnumerable<Change> ValueActions(params string[] keys) =>
-        keys.Select(k => (Key: k, Value: text.Value(k) ?? text.Tilde(k))).Where(k => k.Value is not null).Select(k => new FrameworkAction(Framework, k.Key, k.Value!));
+        keys.Select(k => (Key: k, Value: text.Value(k) ?? text.Tilde(k))).Where(k => k.Value is not null).Select(k => new FrameworkAction(SkyPatcherFramework.Id, k.Key, k.Value!));
 
     public static RuleFilter Types(IEnumerable<string> types) => new AnyOf([.. types.Select(t => new RecordTypeIs(t))]);
 

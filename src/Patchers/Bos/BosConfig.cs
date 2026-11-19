@@ -9,9 +9,6 @@ namespace PatchStudio.Patchers.Bos;
 /// <summary>The installed BOS configs as lines, file by file in byte order (Manager.cpp:16-95); forms are looked up later.</summary>
 internal sealed class BosConfig
 {
-    /// <summary>The framework's writer ID, which <see cref="Contract.Edits.FrameworkAction"/>s carry.</summary>
-    public const string Framework = "bos";
-
     private readonly ProblemLog _problems = new();
     private readonly List<BosLine> _lines = [];
 

@@ -16,9 +16,6 @@ namespace PatchStudio.Patchers.Spid;
 internal sealed record SpidResolved(
     SpidEntry Entry, SpidType Type, Change Change, IReadOnlyList<SpidFilterForm> All, IReadOnlyList<SpidFilterForm> Not, IReadOnlyList<SpidFilterForm> Match)
 {
-    /// <summary>The framework's writer ID, which <see cref="FrameworkAction"/>s carry.</summary>
-    public const string Framework = "spid";
-
     private static readonly string[] BoundObjects =
         ["Armor", "Weapon", "Ammunition", "MiscItem", "Book", "Ingestible", "Ingredient", "Scroll", "SoulGem", "Key", "Light", "LeveledItem"];
 
@@ -49,7 +46,7 @@ internal sealed record SpidResolved(
             return null;
         }
         bool Is(string recordType) => modlist.IsRecordType(form, recordType) == true;
-        Change carried = new FrameworkAction(Framework, entry.Key, entry.Value);
+        Change carried = new FrameworkAction(SpidFramework.Id, entry.Key, entry.Value);
         // a form of a type the key cannot take drops the entry; factions and perks join at rank 1 (Distribute.cpp:21-34)
         var change = known switch
         {

@@ -94,7 +94,7 @@ internal sealed partial record BosProperties(IReadOnlyList<Change> Changes, bool
         }
         if (((set | clear) & ~InitiallyDisabled) != 0)
         {
-            flags.Add(new FrameworkAction(BosConfig.Framework, "flags", field));
+            flags.Add(new FrameworkAction(BosFramework.Id, "flags", field));
         }
         return new BosProperties([.. transforms, .. flags], valid, undecided, throws);
     }

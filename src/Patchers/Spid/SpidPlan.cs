@@ -38,9 +38,9 @@ internal sealed class SpidPlan
     public IReadOnlyList<Rule> Rules =>
     [
         .. Resolved.Select(r => new Rule(
-            new AllOf([new RecordTypeIs("Npc"), new FrameworkFilter(SpidResolved.Framework, "filters", string.Join('|', r.Entry.Value.Split('|').Skip(1)))]),
+            new AllOf([new RecordTypeIs("Npc"), new FrameworkFilter(SpidFramework.Id, "filters", string.Join('|', r.Entry.Value.Split('|').Skip(1)))]),
             [r.Change], r.Entry.Source)),
-        .. _carried.Select(c => new Rule(new RecordTypeIs("Npc"), [new FrameworkAction(SpidResolved.Framework, c.Key, c.Value)], c.Source)),
+        .. _carried.Select(c => new Rule(new RecordTypeIs("Npc"), [new FrameworkAction(SpidFramework.Id, c.Key, c.Value)], c.Source)),
     ];
 
     public static SpidPlan Make(SpidConfig config, IModlistContext modlist)

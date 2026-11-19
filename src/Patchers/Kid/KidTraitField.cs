@@ -40,7 +40,7 @@ internal static partial class KidTraitField
         }
         if (Undecided.Contains(recordType))
         {
-            return [new FrameworkFilter(KidRules.Framework, "traits", field)];
+            return [new FrameworkFilter(KidFramework.Id, "traits", field)];
         }
         var kinds = new Dictionary<string, RuleFilter>(StringComparer.Ordinal);
         foreach (var token in field.Split(','))
@@ -66,7 +66,7 @@ internal static partial class KidTraitField
         ("Armor" or "Weapon", _) when token.Contains("W(", StringComparison.Ordinal) => Range("W", token, RecordField.Weight),
         ("Armor", _) when token.Length == 0 => throw new FormatException("an empty slot token"),
         ("Armor", _) when token.All(char.IsAsciiDigit) && CNumbers.Stoi(token).Value is { } slot =>
-            ("slot", slot is >= BipedSlotFlags.First and <= BipedSlotFlags.Last ? new HasBipedSlot((int)slot) : new FrameworkFilter(KidRules.Framework, "slot", token)),
+            ("slot", slot is >= BipedSlotFlags.First and <= BipedSlotFlags.Last ? new HasBipedSlot((int)slot) : new FrameworkFilter(KidFramework.Id, "slot", token)),
         ("Weapon" or "Ammunition", _) when token.Contains("D(", StringComparison.Ordinal) => Range("D", token, RecordField.Damage),
         ("Weapon", _) when WeaponTypes.TryGetValue(token, out var animation) => ("animation", new TraitIs(RecordTrait.WeaponAnimation, animation)),
         ("Ammunition", "B") => ("B", new TraitIs(RecordTrait.Bolt, "true")),

@@ -160,7 +160,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
     {
         if (text.Contains(".nif", StringComparison.OrdinalIgnoreCase))
         {
-            return (new FrameworkFilter(KidRules.Framework, "model", text), null);
+            return (new FrameworkFilter(KidFramework.Id, "model", text), null);
         }
         if (partial)
         {
@@ -180,7 +180,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
             case KidReference.Form { Key: { } form }:
                 return modlist.KeywordEditorId(form) is not null ? Keyword(new KidKeyword(form, null), KidKey.Of(form)) : (new FormIs(form), KidKey.Of(form));
             case KidReference.RuntimeId runtime:
-                return (new FrameworkFilter(KidRules.Framework, "runtimeFormId", runtime.Text), null);
+                return (new FrameworkFilter(KidFramework.Id, "runtimeFormId", runtime.Text), null);
             case KidReference.Name { IsPlugin: true } plugin:
                 return modlist.ActivePlugin(plugin.Text) is not null
                     ? (new DefinedIn(plugin.Text, TextCase.AsciiInsensitive), KidKey.Of(KidKeyKind.Plugin, AsciiText.Lower(plugin.Text)))

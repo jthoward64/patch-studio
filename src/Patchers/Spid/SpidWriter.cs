@@ -17,12 +17,12 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
 {
     private readonly Lazy<bool> _editorIds = new(() => modlist.FileExists(Po3Tweaks.Path));
 
-    public WriterInfo Info { get; } = new("spid", "Spell Perk Item Distributor", Strings.WriterDescription);
+    public WriterInfo Info { get; } = SpidFramework.Identity.Writer(Strings.WriterDescription);
 
     // SPID's form filter also matches NPCs using a listed one as a template
     public bool CanExpress(Edit edit, IRecordContext target) => target.RecordType == "Npc" && edit.Change switch
     {
-        FrameworkAction { Framework: SpidResolved.Framework } => true,
+        FrameworkAction { Framework: SpidFramework.Id } => true,
         var change => Given(change, target) is not null,
     };
 

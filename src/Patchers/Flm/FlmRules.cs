@@ -14,7 +14,6 @@ namespace PatchStudio.Patchers.Flm;
 internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IModlistContext modlist)
 {
     /// <summary>The framework's writer ID, which <see cref="FrameworkAction"/>s carry.</summary>
-    public const string Framework = "flm";
 
     /// <summary>The <see cref="FrameworkAction.Key"/> of a collection's members, its value the collection's <see cref="FlmCollections.Definition"/>.</summary>
     public const string CollectionKey = "Collection";
@@ -50,7 +49,7 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
                     staged.Add((add.Apply, new Rule(Lists(lists), changes, add.Source)));
                     break;
                 case FlmEntry.ModEvent modEvent when Destinations(modEvent.Destination) is { Count: > 0 } lists && Changes(modEvent.Items) is { Count: > 0 } changes:
-                    staged.Add((FlmApply.FormList, new Rule(Lists(lists), [new FrameworkAction(Framework, ModEventKey, $"{modEvent.Event}|{Written(changes)}")], modEvent.Source)));
+                    staged.Add((FlmApply.FormList, new Rule(Lists(lists), [new FrameworkAction(FlmFramework.Id, ModEventKey, $"{modEvent.Event}|{Written(changes)}")], modEvent.Source)));
                     break;
                 case FlmEntry.Pair pair:
                     staged.AddRange(Pair(pair).Select(r => (pair.Lists.Apply, r)));
@@ -109,7 +108,7 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
     [
         .. items.SelectMany(item => item switch
         {
-            FlmItem.Form { Reference: FlmReference.RuntimeId runtime } when runtime.Resolve(modlist) is null => [new FrameworkAction(Framework, RuntimeIdKey, runtime.Text)],
+            FlmItem.Form { Reference: FlmReference.RuntimeId runtime } when runtime.Resolve(modlist) is null => [new FrameworkAction(FlmFramework.Id, RuntimeIdKey, runtime.Text)],
             FlmItem.Form form => form.Reference.Resolve(modlist) is { } found ? [new AddToFormList(found)] : [],
             FlmItem.ListCopy copy => List(copy.List) is { } list ? Contents(list).Select(f => (Change)new AddToFormList(f)) : [],
             FlmItem.Named named => _groups.GetValueOrDefault(named.Name, []).Concat(Collection(named.Name)),
@@ -118,7 +117,7 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
     ];
 
     private IEnumerable<Change> Collection(string name) =>
-        collections.Declares(name) ? [new FrameworkAction(Framework, CollectionKey, collections.Definition(name))] : [];
+        collections.Declares(name) ? [new FrameworkAction(FlmFramework.Id, CollectionKey, collections.Definition(name))] : [];
 
     private FormKey? List(FlmReference reference) =>
         reference.Resolve(modlist) is { } form && modlist.Record(form, "FormList") is not null ? form : null;

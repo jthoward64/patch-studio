@@ -19,7 +19,7 @@ internal sealed class LeveledList : SkyPatcherFolder
     public override IEnumerable<Rule> Read(SkyPatcherLineReader line)
     {
         // whole-list selections take only lists of at most 120 entries, which the rule cannot see
-        var small = new FrameworkFilter(SkyPatcherLineReader.Framework, "entries", "<=120");
+        var small = new FrameworkFilter(SkyPatcherFramework.Id, "entries", "<=120");
         var items = new RecordTypeIs("LeveledItem");
         var editorIds = line.Group("filterByEditorIdContains", "filterByEditorIdContainsOr", line.EditorIdContains);
         var filter = new AnyOf(

@@ -9,7 +9,7 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Bos;
 
 /// <summary>Base Object Swapper: swaps placed references' base objects and changes their transforms at runtime from <c>_SWAP.ini</c> files.</summary>
-public sealed class BosPatcher() : GamePatcher("bos", "Base Object Swapper", GameCategory.Skyrim, GameCategory.Fallout4)
+public sealed class BosPatcher() : GamePatcher(BosFramework.Identity, GameCategory.Skyrim, GameCategory.Fallout4)
 {
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
         PatcherOpening.Opened(new PatcherSession([], writers: [new BosWriter()], runtimeLayers: () => [new BosRuntimeLayer(BosConfig.Read(modlist), modlist)]));

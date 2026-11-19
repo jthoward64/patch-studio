@@ -49,7 +49,7 @@ internal sealed class Weapon : ScanFolder
         .. line.Set("stagger", RecordField.Stagger, CNumbers.Stof),
         .. line.Multiply("attackDamageMult", RecordField.Damage, CNumbers.Stod),
         .. line.ValueActions("impactDataSet"),
-        .. line.Text.Value("equipSound", notAfter: "un") is { } sound ? [new FrameworkAction(SkyPatcherLineReader.Framework, "equipSound", sound)] : Array.Empty<Change>(),
+        .. line.Text.Value("equipSound", notAfter: "un") is { } sound ? [new FrameworkAction(SkyPatcherFramework.Id, "equipSound", sound)] : Array.Empty<Change>(),
         .. line.ValueActions("unequipSound", "attackFailSound", "weaponHitType", "soundLevel"),
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.Set("value", RecordField.Value, CNumbers.Stoi),

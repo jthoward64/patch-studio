@@ -28,8 +28,8 @@ public sealed class BosRuntimeLayer : RuleRunLayer
         _modlist = modlist;
         _fallout4 = modlist.Release.ToCategory() == GameCategory.Fallout4;
         _plan = new(() => BosPlan.Make(config, modlist, _fallout4));
-        Info = new(
-            "Base Object Swapper (BOS)", new HashSet<Type> { typeof(SetLink), typeof(SetField), typeof(SetRecordFlag) },
+        Info = BosFramework.Identity.Layer(
+            new HashSet<Type> { typeof(SetLink), typeof(SetField), typeof(SetRecordFlag) },
             _fallout4 ? new RuntimeStage(ExtenderMessage.F4seReferenceInit, "po3_BaseObjectSwapperF4.dll") : new RuntimeStage(ExtenderMessage.SkseReferenceInit, "po3_BaseObjectSwapper.dll"),
             Strings.LayerDescription);
     }
@@ -44,7 +44,7 @@ public sealed class BosRuntimeLayer : RuleRunLayer
     public override IReadOnlyList<Rule> Rules =>
     [
         .. _config.Lines.Select(l => new Rule(
-            new AnyOf([new RecordTypeIs("PlacedObject"), new RecordTypeIs("PlacedNpc")]), [new FrameworkAction(BosConfig.Framework, l.Section, l.Text)], l.Source)),
+            new AnyOf([new RecordTypeIs("PlacedObject"), new RecordTypeIs("PlacedNpc")]), [new FrameworkAction(BosFramework.Id, l.Section, l.Text)], l.Source)),
     ];
 
     protected override RuleRun? Run(IRecordContext record)

@@ -15,14 +15,14 @@ public sealed class BosWriter : IWriter
     private static readonly RecordField[] Position = [RecordField.PositionX, RecordField.PositionY, RecordField.PositionZ];
     private static readonly RecordField[] Rotation = [RecordField.RotationX, RecordField.RotationY, RecordField.RotationZ];
 
-    public WriterInfo Info { get; } = new(BosConfig.Framework, "Base Object Swapper", Strings.WriterDescription);
+    public WriterInfo Info { get; } = BosFramework.Identity.Writer(Strings.WriterDescription);
 
     public bool CanExpress(Edit edit, IRecordContext target) => target.RecordType is "PlacedObject" or "PlacedNpc" && edit.Change switch
     {
         SetLink { Link: RecordLink.BaseObject, Value: not null } => true,
         SetField or AddToField or MultiplyField => Field(edit.Change) is { } field && (Position.Contains(field) || Rotation.Contains(field) || field == RecordField.Scale),
         SetRecordFlag { Flag: RecordFlagKind.InitiallyDisabled } => true,
-        FrameworkAction { Framework: BosConfig.Framework } => true,
+        FrameworkAction { Framework: BosFramework.Id } => true,
         _ => false,
     };
 

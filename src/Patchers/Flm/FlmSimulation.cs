@@ -62,7 +62,7 @@ internal static class FlmSimulation
     private static IEnumerable<AddToFormList> Additions(Change change, IReadOnlyDictionary<string, IReadOnlyList<FormKey>> members) => change switch
     {
         AddToFormList add => [add],
-        FrameworkAction { Framework: FlmRules.Framework, Key: FlmRules.CollectionKey } collection =>
+        FrameworkAction { Framework: FlmFramework.Id, Key: FlmRules.CollectionKey } collection =>
             members.GetValueOrDefault(FlmCollections.NameOf(collection.Value), []).Select(m => new AddToFormList(m)),
         _ => [],
     };

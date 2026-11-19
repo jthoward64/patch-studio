@@ -16,7 +16,7 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
     // KID's ranges are closed, so a bound written past any real value stands in for none
     private const double Unbounded = 999_999_999;
 
-    public WriterInfo Info { get; } = new("kid", "Keyword Item Distributor (KID)", Strings.WriterDescription);
+    public WriterInfo Info { get; } = KidFramework.Identity.Writer(Strings.WriterDescription);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
         edit.Change is AddKeyword add && KidTypes.Of(target.RecordType) is not null && Writable(add.Keyword);

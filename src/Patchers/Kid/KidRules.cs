@@ -11,8 +11,6 @@ namespace PatchStudio.Patchers.Kid;
 /// <summary>The installed <c>_KID.ini</c> files read into rules, as KID 4.1 reads them (LookupConfigs.cpp, LookupForms.cpp, ExclusiveGroups.cpp).</summary>
 internal sealed class KidRules
 {
-    public const string Framework = "kid";
-
     /// <summary>What a config's name holds.</summary>
     public const string Tag = "_KID";
 

@@ -29,8 +29,8 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
             var (membership, rules) = _resolved.Value;
             return FlmSimulation.Run(rules, modlist, records is null ? new Dictionary<string, IReadOnlyList<FormKey>>() : membership.Members(records));
         });
-        Info = new(
-            "FormList Manipulator (FLM)", new HashSet<Type> { typeof(AddToFormList) },
+        Info = FlmFramework.Identity.Layer(
+            new HashSet<Type> { typeof(AddToFormList) },
             new RuntimeStage(ExtenderMessage.SkseDataLoaded, "FormListManipulator.dll", "po3_KeywordItemDistributor.dll"),
             Strings.LayerDescription,
             config.Collections.Select(c => FlmFormTypes.RecordType(c.FormType)!).ToHashSet(StringComparer.Ordinal));

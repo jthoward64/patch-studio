@@ -25,7 +25,7 @@ namespace PatchStudio.Tests;
 public sealed class MainWindowViewModelTests
 {
     // the Skyrim patchers that read installed rule files
-    private static readonly string[] RuleReaders = ["Base Object Swapper", "FormList Manipulator", "Keyword Item Distributor (KID)", "SkyPatcher", "Spell Perk Item Distributor"];
+    private static readonly string[] RuleReaders = ["Base Object Swapper (BOS)", "FormList Manipulator (FLM)", "Keyword Item Distributor (KID)", "SkyPatcher", "Spell Perk Item Distributor (SPID)"];
 
     [Fact]
     public Task ThePatchersPageSaysWhyAPatcherIsNotActiveForTheOpenProjectsModlist() => Headless.Run(async () =>

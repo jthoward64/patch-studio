@@ -32,7 +32,7 @@ internal sealed class Reference : SkyPatcherFolder
         if (!value.Contains('|', StringComparison.Ordinal))
         {
             // an editor ID resolves through the game's editor ID map, which the load order does not show
-            return [new FrameworkAction(SkyPatcherLineReader.Framework, "replaceBaseObject", value)];
+            return [new FrameworkAction(SkyPatcherFramework.Id, "replaceBaseObject", value)];
         }
         return SkyPatcherForms.Resolve(value, line.Modlist) is { } form && SkyPatcherReferenceBases.Types.Any(t => line.Modlist.IsRecordType(form, t) == true)
             ? [new SetLink(RecordLink.BaseObject, form)]

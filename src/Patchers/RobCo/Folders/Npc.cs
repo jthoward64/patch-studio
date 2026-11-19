@@ -41,7 +41,7 @@ internal sealed class Npc : RobCoFolder
     {
         var text = line.Text;
         // the race's keywords are not read here, so a keyword the NPC lacks leaves the match undecided
-        static RuleFilter Has(FormKey keyword) => new AnyOf([new HasKeyword(new KeywordForm(keyword)), new FrameworkFilter(RobCoLineReader.Framework, "raceKeyword", FormRefs.Pipe(keyword))]);
+        static RuleFilter Has(FormKey keyword) => new AnyOf([new HasKeyword(new KeywordForm(keyword)), new FrameworkFilter(RobCoFramework.Id, "raceKeyword", FormRefs.Pipe(keyword))]);
         var everything = !Positive.Any(line.Listed);
         var factions = line.Listed("filterByFactions") || line.Listed("filterByFactionsOr")
             ? RobCoLineReader.All(line.UnmodelledFilter("filterByFactions"), line.UnmodelledFilter("filterByFactionsOr"))

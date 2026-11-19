@@ -32,8 +32,8 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
         _matcher = new(records => new SpidMatcher(modlist, records?.All("Race").ToDictionary(r => r.FormKey) ?? [], _editorIds));
     }
 
-    public override RuntimeLayerInfo Info { get; } = new(
-        "Spell Perk Item Distributor (SPID)", new HashSet<Type> { typeof(AddKeyword), typeof(DistributeItem), typeof(AddEntry), typeof(SetLink) },
+    public override RuntimeLayerInfo Info { get; } = SpidFramework.Identity.Layer(
+        new HashSet<Type> { typeof(AddKeyword), typeof(DistributeItem), typeof(AddEntry), typeof(SetLink) },
         new RuntimeStage(ExtenderMessage.SkseActorLoad, "po3_SpellPerkItemDistributor.dll"),
         Strings.LayerDescription, new HashSet<string>(StringComparer.Ordinal) { "Race" });
 

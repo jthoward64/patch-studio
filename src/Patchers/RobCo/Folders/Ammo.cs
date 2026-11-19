@@ -51,7 +51,7 @@ internal sealed class Ammo : RobCoFolder
     {
         null or "" => null,
         _ when CNumbers.Stof(value).Value is { } limit => new Negated(new InRange(RecordField.Weight, limit, null)),
-        _ => new FrameworkFilter(RobCoLineReader.Framework, "filterByWeightLessThan", value),
+        _ => new FrameworkFilter(RobCoFramework.Id, "filterByWeightLessThan", value),
     };
 
     private static RuleFilter? NameGroup(IReadOnlyList<string> all, IReadOnlyList<string> any) =>

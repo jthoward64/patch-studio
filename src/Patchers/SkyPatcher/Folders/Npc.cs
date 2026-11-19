@@ -112,7 +112,7 @@ internal sealed partial class Npc : ScanFolder
 
     // the race's keywords are not read here, so a keyword the NPC lacks leaves the match undecided
     private static AnyOf? Has(SkyPatcherLineReader line, string reference) =>
-        line.HasKeyword(reference) is { } has ? new AnyOf([has, new FrameworkFilter(SkyPatcherLineReader.Framework, "raceKeyword", reference)]) : null;
+        line.HasKeyword(reference) is { } has ? new AnyOf([has, new FrameworkFilter(SkyPatcherFramework.Id, "raceKeyword", reference)]) : null;
 
     // forms of one type put in or taken out of a list of the NPC; a list naming any form by editor ID is carried as written, as the
     // game's editor ID map is not the load order's. A perk joins at rank 1 (npc.cpp:1075-1092); a form of another type does nothing.

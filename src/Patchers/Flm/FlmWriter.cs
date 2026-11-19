@@ -12,10 +12,10 @@ namespace PatchStudio.Patchers.Flm;
 public sealed class FlmWriter : IWriter
 {
 
-    public WriterInfo Info { get; } = new("flm", "FormList Manipulator", Strings.WriterDescription);
+    public WriterInfo Info { get; } = FlmFramework.Identity.Writer(Strings.WriterDescription);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
-        edit.Change is AddToFormList or FrameworkAction { Framework: FlmRules.Framework } && target.RecordType == "FormList";
+        edit.Change is AddToFormList or FrameworkAction { Framework: FlmFramework.Id } && target.RecordType == "FormList";
 
     public WriteResult Write(WriteRequest request)
     {

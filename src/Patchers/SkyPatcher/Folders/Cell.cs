@@ -57,7 +57,7 @@ internal sealed class Cell : SkyPatcherFolder
         var names = line.Text.List(key);
         var known = SkyPatcherCellFlags.Keys.Names.Where(n => names.Contains(n.Value, StringComparer.OrdinalIgnoreCase)).Select(n => (Change)new SetRecordFlag(n.Key, on));
         var unmodelled = names.Where(SkyPatcherCellFlags.Unmodelled.Contains).ToList();
-        return [.. known, .. unmodelled.Count > 0 ? [new FrameworkAction(SkyPatcherLineReader.Framework, key, string.Join(',', unmodelled))] : Array.Empty<Change>()];
+        return [.. known, .. unmodelled.Count > 0 ? [new FrameworkAction(SkyPatcherFramework.Id, key, string.Join(',', unmodelled))] : Array.Empty<Change>()];
     }
 
     // cell.cpp:428-465: a float taking the whole text; null and default are the engine's own markers, kept as written
@@ -65,7 +65,7 @@ internal sealed class Cell : SkyPatcherFolder
     {
         null => [],
         var value when value.Equals("null", StringComparison.OrdinalIgnoreCase) || value.Equals("default", StringComparison.OrdinalIgnoreCase) =>
-            [new FrameworkAction(SkyPatcherLineReader.Framework, "waterHeight", value)],
+            [new FrameworkAction(SkyPatcherFramework.Id, "waterHeight", value)],
         _ => line.Set("waterHeight", RecordField.WaterHeight, Strict),
     };
 

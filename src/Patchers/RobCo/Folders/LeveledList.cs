@@ -65,7 +65,7 @@ internal sealed class LeveledList : RobCoFolder
         }
         return chanceNone == 0
             ? [new DistributeItem(item, level, count)]
-            : [new FrameworkAction(RobCoLineReader.Framework, "addToLLs", string.Join('~', entry))];
+            : [new FrameworkAction(RobCoFramework.Id, "addToLLs", string.Join('~', entry))];
     }
 
     private static IEnumerable<Change> ContainerEntry(RobCoLineReader line, string[] entry) =>

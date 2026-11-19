@@ -13,6 +13,14 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="games">The games it is for.</param>
 public abstract class GamePatcher(string id, string name, params GameCategory[] games) : IPatcher
 {
+    /// <summary>A patcher for a runtime framework, named as the framework is.</summary>
+    /// <param name="framework">The framework.</param>
+    /// <param name="games">The games it is for.</param>
+    protected GamePatcher(FrameworkIdentity framework, params GameCategory[] games)
+        : this(framework.Id, framework.Name, games)
+    {
+    }
+
     /// <inheritdoc/>
     public PatcherManifest Manifest { get; } = new(id, name, new Version(1, 0), HostContract.Version);
 

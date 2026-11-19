@@ -24,12 +24,12 @@ internal static class SkyPatcherLinks
         }
         if (IsNull(value))
         {
-            return empties ? [new SetLink(link, null)] : [new FrameworkAction(SkyPatcherLineReader.Framework, key, value)];
+            return empties ? [new SetLink(link, null)] : [new FrameworkAction(SkyPatcherFramework.Id, key, value)];
         }
         if (!value.Contains('|', StringComparison.Ordinal))
         {
             // an editor ID resolves through the game's editor ID map, which the load order does not show
-            return [new FrameworkAction(SkyPatcherLineReader.Framework, key, value)];
+            return [new FrameworkAction(SkyPatcherFramework.Id, key, value)];
         }
         if (SkyPatcherForms.Resolve(value, line.Modlist) is not { } form)
         {
@@ -39,7 +39,7 @@ internal static class SkyPatcherLinks
         {
             true => [new SetLink(link, form)],
             false => [],
-            null => [new FrameworkAction(SkyPatcherLineReader.Framework, key, value)],
+            null => [new FrameworkAction(SkyPatcherFramework.Id, key, value)],
         };
     }
 

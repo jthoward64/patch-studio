@@ -12,8 +12,6 @@ namespace PatchStudio.Patchers.RobCo;
 /// <summary>One line's filters and actions as the folders build them, with RobCo's resolution: unresolved entries are skipped.</summary>
 internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
 {
-    public const string Framework = "robco";
-
     private static readonly RuleFilter Everything = new AllOf([]);
 
     public RobCoText Text => text;
@@ -68,7 +66,7 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
         Listed("filterByModNames") ? new AnyOf([.. text.List("filterByModNames").Select(n => new DefinedIn(n, TextCase.AsciiInsensitive))]) : null;
 
     /// <summary>A filter this reproduction does not decide, kept as written; null when absent.</summary>
-    public RuleFilter? UnmodelledFilter(string key) => text.Value(key) is { } value ? new FrameworkFilter(Framework, key, value) : null;
+    public RuleFilter? UnmodelledFilter(string key) => text.Value(key) is { } value ? new FrameworkFilter(RobCoFramework.Id, key, value) : null;
 
     /// <summary>Every record of the types, gated by plugin, then the positive filters, then the exclusions.</summary>
     public RuleFilter Scan(IEnumerable<string> types, IEnumerable<RuleFilter?> positive, bool everything, IEnumerable<RuleFilter?> excluded) =>
@@ -124,7 +122,7 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
 
     /// <summary>An action this reproduction does not apply, kept as written; nothing when absent.</summary>
     public IEnumerable<Change> UnmodelledActions(params string[] keys) =>
-        keys.Select(k => (Key: k, Value: text.Value(k))).Where(k => k.Value is not null).Select(k => new FrameworkAction(Framework, k.Key, k.Value!));
+        keys.Select(k => (Key: k, Value: text.Value(k))).Where(k => k.Value is not null).Select(k => new FrameworkAction(RobCoFramework.Id, k.Key, k.Value!));
 
     private double? Number(string key, Func<string, CNumber> parse, (double Min, double Max)? range)
     {

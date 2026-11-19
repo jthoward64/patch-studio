@@ -31,6 +31,7 @@ public sealed class ProjectSession
     private readonly Guid _modlistId;
     private readonly ActionHistory _history;
     private readonly Dictionary<EditType, string> _formats;
+    private readonly Dictionary<string, uint> _keywordIds;
     private readonly Dictionary<FormKey, IRecordContext?> _contexts = [];
     private readonly IReadOnlyList<IPatcher> _patchers;
     private readonly IReadOnlySet<string>? _quiet;
@@ -101,10 +102,11 @@ public sealed class ProjectSession
         (_quiet, _working) = (options.QuietPatchers, working);
         _runtime = new RuntimeChain([.. Patchers.RuntimeLayers], Modlist, Modlist.ModOf, RecordsOf, () => _editsOn, working);
         var addons = Records.Kind("ArmorAddon");
-        var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open);
+        var plugin = new EspWriter(data.Source.Release, data.LoadOrder, GameLanguage.Of(data.Source), keys => Records.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open, KeywordId);
         Writers = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find), .. Patchers.Writers];
         _history = new ActionHistory(project.Actions);
         _formats = [with(project.Formats)];
+        _keywordIds = new Dictionary<string, uint>(project.KeywordIds, StringComparer.OrdinalIgnoreCase);
         progress?.Report(OpenStage.Replaying);
         Replay = Refresh();
     }
@@ -234,7 +236,7 @@ public sealed class ProjectSession
         {
             lock (_lock)
             {
-                return new Project(_modlistId, [.. _history.Actions]) { Formats = new Dictionary<EditType, string>(_formats) };
+                return new Project(_modlistId, [.. _history.Actions]) { Formats = new Dictionary<EditType, string>(_formats), KeywordIds = new Dictionary<string, uint>(_keywordIds, StringComparer.OrdinalIgnoreCase) };
             }
         }
     }
@@ -393,6 +395,19 @@ public sealed class ProjectSession
             {
                 return new Dictionary<EditType, string>(_formats);
             }
+        }
+    }
+
+    // a keyword no plugin defines keeps the ID its first export gave it; created records count up from 0x800, these down from the top
+    private uint KeywordId(string editorId)
+    {
+        lock (_lock)
+        {
+            if (!_keywordIds.TryGetValue(editorId, out var id))
+            {
+                _keywordIds[editorId] = id = _keywordIds.Values.Append(0x1000000u).Min() - 1;
+            }
+            return id;
         }
     }
 

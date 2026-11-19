@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using System.Xml.Linq;
 using PatchStudio.Core.Documents;
 using PatchStudio.Core.Export;
@@ -34,7 +35,9 @@ public static class ProjectFile
         }
         var formats = (loaded.Root.Element(Name("formats"))?.Elements(Name("format")) ?? [])
             .ToDictionary(f => new EditType((string)f.Attribute("kind")!, (string)f.Attribute("recordType")!), f => (string)f.Attribute("writer")!);
-        return new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats }, loaded.FromNewerVersion);
+        var keywordIds = (loaded.Root.Element(Name("keywordIds"))?.Elements(Name("keyword")) ?? [])
+            .ToDictionary(k => (string)k.Attribute("editorId")!, k => uint.Parse((string)k.Attribute("id")!, NumberStyles.HexNumber, CultureInfo.InvariantCulture), StringComparer.OrdinalIgnoreCase);
+        return new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats, KeywordIds = keywordIds }, loaded.FromNewerVersion);
     }
 
     /// <exception cref="InvalidOperationException">The file on disk was written by a newer version.</exception>
@@ -48,7 +51,13 @@ public static class ProjectFile
                 : new XElement(
                     Name("formats"),
                     project.Formats.OrderBy(f => f.Key.RecordType, StringComparer.Ordinal).ThenBy(f => f.Key.Kind, StringComparer.Ordinal).Select(f => new XElement(
-                        Name("format"), new XAttribute("kind", f.Key.Kind), new XAttribute("recordType", f.Key.RecordType), new XAttribute("writer", f.Value))))));
+                        Name("format"), new XAttribute("kind", f.Key.Kind), new XAttribute("recordType", f.Key.RecordType), new XAttribute("writer", f.Value)))),
+            project.KeywordIds.Count == 0
+                ? null
+                : new XElement(
+                    Name("keywordIds"),
+                    project.KeywordIds.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase).Select(k => new XElement(
+                        Name("keyword"), new XAttribute("editorId", k.Key), new XAttribute("id", k.Value.ToString("X6", CultureInfo.InvariantCulture)))))));
 
     // version 1 stored only the modlist
     private static XElement AddActions(XElement root)

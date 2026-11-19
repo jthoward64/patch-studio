@@ -431,6 +431,37 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void AKeywordAnExportDefinesKeepsItsIdAcrossExportsAndSavesAsOthersComeAndGo()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        var session = Open(tree, master, new FakePatcher("t", []));
+        IReadOnlyDictionary<string, uint> Exported(ProjectSession from, string name)
+        {
+            ExportRun.Write(from, ExportFormat.Plugin, tree.Path(name), "Out", zip: false).Problems.ShouldBeEmpty();
+            using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path($"{name}/Out.esp"), SkyrimRelease.SkyrimSE);
+            return patch.Keywords.ToDictionary(k => k.EditorID!, k => k.FormKey.ID);
+        }
+        var zed = new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Zed")));
+        session.Do([new AddRule(zed)]);
+
+        var first = Exported(session, "first");
+        session.Do([new AddRule(new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Able"))))]);
+        var second = Exported(session, "second");
+        var path = tree.Path("p.patchstudio");
+        ProjectFile.Save(path, session.Project);
+        var reopened = new ProjectSession(session.Records.Data, ProjectFile.Load(path).Project, [new FakePatcher("t", [])]);
+        reopened.Do([new RemoveRule(Rule.For(zed))]);
+        var third = Exported(reopened, "third");
+
+        second["PS_Zed"].ShouldBe(first["PS_Zed"]);
+        second["PS_Able"].ShouldNotBe(first["PS_Zed"]);
+        session.Project.KeywordIds.ShouldBe(second);
+        third.ShouldBe(new Dictionary<string, uint> { ["PS_Able"] = second["PS_Able"] });
+    }
+
+    [Fact]
     public void ALinkToACreatedRecordTheExportCannotFindIsClearedAndTheRestWritten()
     {
         using var tree = new TempTree();

@@ -295,7 +295,17 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     public void AddToFormList(IMajorRecord record, FormKey item) =>
         ((IFormList)record).Items.Add(new FormLink<IFallout4MajorRecordGetter>(item));
 
-    public FormKey DefineKeyword(IMod patch, string editorId) => ((IFallout4Mod)patch).Keywords.AddNew(editorId).FormKey;
+    public FormKey DefineKeyword(IMod patch, string editorId, uint? id)
+    {
+        var keywords = ((IFallout4Mod)patch).Keywords;
+        if (id is null)
+        {
+            return keywords.AddNew(editorId).FormKey;
+        }
+        var keyword = keywords.AddNew(new FormKey(patch.ModKey, id.Value));
+        keyword.EditorID = editorId;
+        return keyword.FormKey;
+    }
 
     public void SetMasters(IMod patch, IEnumerable<ModKey> masters)
     {

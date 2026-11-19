@@ -22,12 +22,14 @@ namespace PatchStudio.Core.Export;
 /// <param name="language">The language names are written in.</param>
 /// <param name="resolve">Finds records' winning versions, for the armor addons that follow an armor's biped slots; null leaves addons alone.</param>
 /// <param name="open">Opens a plugin, for records that sit inside others such as cells; null leaves those unwritten.</param>
+/// <param name="keywordIds">The ID a keyword no plugin defines takes, by editor ID; null gives each the plugin's next.</param>
 public sealed class EspWriter(
     GameRelease release,
     PluginLoadOrder loadOrder,
     Language language,
     Func<IReadOnlyCollection<FormKey>, IReadOnlyDictionary<FormKey, ResolvedRecord>>? resolve = null,
-    Func<ModKey, IModDisposeGetter>? open = null)
+    Func<ModKey, IModDisposeGetter>? open = null,
+    Func<string, uint>? keywordIds = null)
     : IWriter
 {
     public const string Id = "esp";
@@ -44,7 +46,7 @@ public sealed class EspWriter(
         var patch = ModFactory.Activator(ModKey.FromFileName(fileName), release);
         // created records keep their project IDs, so records the export defines start past them
         patch.NextFormID = request.Records.Keys.Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID + 1).Append(patch.NextFormID).Max();
-        var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => _mutator.DefineKeyword(patch, editorId)), request.Modlist);
+        var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => _mutator.DefineKeyword(patch, editorId, keywordIds?.Invoke(editorId))), request.Modlist);
         var problems = new List<string>();
         var winners = new HashSet<ModKey>();
         var addons = new Dictionary<FormKey, IMajorRecord>();

@@ -13,9 +13,14 @@ public sealed record Project(Guid ModlistId, IReadOnlyList<ProjectAction> Action
     /// <summary>The writer ID chosen for each kind of Edit a patcher config export writes; a kind not listed is not exported.</summary>
     public IReadOnlyDictionary<EditType, string> Formats { get; init; } = new Dictionary<EditType, string>();
 
-    /// <summary>Whether the projects hold the same actions and formats.</summary>
+    /// <summary>The ID each keyword no plugin defines takes in a plugin export, by editor ID, given on the first export that needs it and kept.</summary>
+    public IReadOnlyDictionary<string, uint> KeywordIds { get; init; } = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Whether the projects hold the same actions, formats and keyword IDs.</summary>
     public bool SameAs(Project other) =>
         Actions.SequenceEqual(other.Actions)
         && Formats.Count == other.Formats.Count
-        && Formats.All(f => other.Formats.GetValueOrDefault(f.Key) == f.Value);
+        && Formats.All(f => other.Formats.GetValueOrDefault(f.Key) == f.Value)
+        && KeywordIds.Count == other.KeywordIds.Count
+        && KeywordIds.All(k => other.KeywordIds.TryGetValue(k.Key, out var id) && id == k.Value);
 }

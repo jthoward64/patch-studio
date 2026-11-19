@@ -61,7 +61,10 @@ internal interface IRecordMutator
     void SetBipedSlots(IMajorRecord record, uint flags);
 
     /// <summary>Defines a keyword with this editor ID in the patch.</summary>
-    FormKey DefineKeyword(IMod patch, string editorId);
+    /// <param name="patch">The plugin written.</param>
+    /// <param name="editorId">The keyword's editor ID.</param>
+    /// <param name="id">The ID it takes in the patch; null for the patch's next.</param>
+    FormKey DefineKeyword(IMod patch, string editorId, uint? id);
 
     void SetMasters(IMod patch, IEnumerable<ModKey> masters);
 }

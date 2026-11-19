@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Layout;
 using Shouldly;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
@@ -59,6 +60,71 @@ public sealed class KeywordPacksPatcherTests
             [.. body.Select(id => (id, (string?)"OCF: Body")).Concat(material.Select(id => (id, (string?)"OCF: Material"))).Concat(other.Select(id => (id, (string?)"OCF: Other")))
                 .OrderBy(t => t.id, StringComparer.Ordinal)]);
         session.Layout.ShouldBeOfType<TraitSection>().Children.Select(c => c.Name).ShouldBe(["OCF: Body", "OCF: Material", "OCF: Other"]);
+    }
+
+    [Fact]
+    public void OffersAFrameworksOwnKeywordWhereAnotherPluginsCopyWinsItsEditorId()
+    {
+        var update = new Skyrim.SkyrimMod(ModKey.FromFileName("Update.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        var cloak = update.Keywords.AddNew("WAF_ClothingCloak");
+        var other = new Skyrim.SkyrimMod(ModKey.FromFileName("Other.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        other.Keywords.AddNew("WAF_ClothingCloak");
+        var armor = other.Armors.AddNew("Cloak");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, update, other);
+
+        var trait = BuiltPatchers.Open("packs", modlist).Traits.ShouldHaveSingleItem();
+
+        trait.Expand(modlist.Context(armor)).ShouldHaveSingleItem().Change.ShouldBe(new AddKeyword(new KeywordForm(cloak.FormKey)));
+    }
+
+    [Fact]
+    public void OffersBoobiesKeywordsForKidToCreateWhileItsPluginIsActiveSplitByWhatTheyAreFor()
+    {
+        var boobies = new Skyrim.SkyrimMod(ModKey.FromFileName("BOOBIES_ImmersiveIcons.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        var spear = boobies.Weapons.AddNew("IronSpear");
+        var cuirass = boobies.Armors.AddNew("IronCuirass");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, boobies);
+
+        var session = BuiltPatchers.Open("packs", modlist);
+
+        session.Traits.Count.ShouldBe(148);
+        session.Traits.Count(t => t.Info.Name.StartsWith("BoobiesArmor", StringComparison.Ordinal)).ShouldBe(114);
+        session.Traits.Count(t => t.Info.Name.StartsWith("BoobiesWeapType", StringComparison.Ordinal)).ShouldBe(23);
+        session.Traits.Count(t => t.Info.Name.StartsWith("BoobiesBookType", StringComparison.Ordinal)).ShouldBe(11);
+        var trait = session.Traits.Single(t => t.Info.Name == "BoobiesWeapTypeSpear");
+        (trait.Info.DisplayName, trait.Info.Category, trait.Info.Group, trait.Info.Missing).ShouldBe(("Spear", "BOOBIES: Weapon", "BOOBIES", null));
+        session.Traits.Single(t => t.Info.Name == "BoobiesArmorBraLight").Info.DisplayName.ShouldBe("Bra Light");
+        trait.AppliesTo(modlist.Context(cuirass)).ShouldBeFalse();
+        trait.Expand(modlist.Context(spear)).ShouldHaveSingleItem().Change.ShouldBe(new AddKeyword(new RuntimeKeyword("BoobiesWeapTypeSpear")));
+        session.Layout.ShouldBeOfType<TraitSection>().Children.Select(c => c.Name).ShouldBe(["BOOBIES: Armor", "BOOBIES: Weapon", "BOOBIES: Book"]);
+    }
+
+    [Fact]
+    public void OffersBoobiesKeywordsWithoutItsPluginOnlyWhenAskedNamingThePlugin()
+    {
+        var other = new Skyrim.SkyrimMod(ModKey.FromFileName("Other.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, other);
+
+        BuiltPatchers.Open("packs", modlist).Traits.ShouldBeEmpty();
+
+        modlist.OffersMissing = true;
+        BuiltPatchers.Open("packs", modlist).Traits.Select(t => t.Info.Missing).Distinct().ShouldBe(["BOOBIES_ImmersiveIcons.esp"]);
+    }
+
+    [Fact]
+    public void OffersACreatedKeywordAPluginDefinesAsThatPluginsKeyword()
+    {
+        var boobies = new Skyrim.SkyrimMod(ModKey.FromFileName("BOOBIES_ImmersiveIcons.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        var weapons = new Skyrim.SkyrimMod(ModKey.FromFileName("Weapons.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        var defined = weapons.Keywords.AddNew("BoobiesWeapTypeSpear");
+        var spear = weapons.Weapons.AddNew("IronSpear");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, boobies, weapons);
+
+        var traits = BuiltPatchers.Open("packs", modlist).Traits;
+
+        traits.Count(t => t.Info.Name == "BoobiesWeapTypeSpear").ShouldBe(1);
+        traits.Single(t => t.Info.Name == "BoobiesWeapTypeSpear").Expand(modlist.Context(spear)).ShouldHaveSingleItem().Change
+            .ShouldBe(new AddKeyword(new KeywordForm(defined.FormKey)));
     }
 
     [Fact]

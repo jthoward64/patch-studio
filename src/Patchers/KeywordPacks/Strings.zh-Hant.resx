@@ -45,6 +45,12 @@
   <data name="WordActivator" xml:space="preserve">
     <value>啟動器</value>
   </data>
+  <data name="WordArmor" xml:space="preserve">
+    <value>護甲</value>
+  </data>
+  <data name="WordBook" xml:space="preserve">
+    <value>書籍</value>
+  </data>
   <data name="WordEnchantment" xml:space="preserve">
     <value>附魔</value>
   </data>

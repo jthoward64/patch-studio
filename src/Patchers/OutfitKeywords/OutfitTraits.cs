@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
@@ -27,7 +28,7 @@ internal static class OutfitTraits
                 {
                     var k = o.Keyword;
                     var (group, other) = opposite.GetValueOrDefault(k.EditorId);
-                    FormKey[] others = other is not null && keywords.TryGetValue(other, out var x) && x.Form is { } form ? [form] : [];
+                    KeywordRef[] others = other is not null && keywords.TryGetValue(other, out var x) && x.Form is { } form ? [new KeywordForm(form)] : [];
                     // a keyword no plugin defines but its framework's is missing only when that plugin is
                     var missing = k.Form is null && !modlist.IsActive(k.Plugin) ? k.Plugin.FileName.String : null;
                     return new KeywordTrait(

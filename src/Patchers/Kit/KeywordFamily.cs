@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="RecordTypes">Record types the Traits apply to.</param>
 /// <param name="ExclusiveGroup">A record takes one keyword of the family; applying one removes the others.</param>
 /// <param name="Only">The family's editor IDs, when not every one with the prefix.</param>
-/// <param name="Plugins">The plugins that define the family's keywords, when not any plugin.</param>
+/// <param name="Plugins">The plugins that define the family's keywords, when not any plugin; theirs are offered even where another plugin's keyword wins the editor ID.</param>
 /// <param name="Notes">Names and descriptions for keywords whose editor IDs do not explain them, by editor ID.</param>
 /// <param name="Group">The Traits' <see cref="Contract.TraitInfo.Group"/>.</param>
 /// <param name="OfficialTag">Also matches the prefix after an official content tag, a Creation Club one such as <c>ccBGSSSE025_</c> or a DLC one such as <c>DLC04_</c>.</param>
@@ -20,6 +20,11 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="SplitAfter">Splits the family's category by the first word after this, such as <c>Body</c> in <c>OCF_BodyCuirass</c> after <c>OCF_</c>.</param>
 /// <param name="Words">Names for those words where they are abbreviated, such as <c>Material</c> for <c>Mat</c>.</param>
 /// <param name="GroupName">The Traits' <see cref="Contract.TraitInfo.GroupName"/>.</param>
+/// <param name="Created">
+/// The family's editor IDs where its mod creates the keywords at runtime, as KID creates one it is given by an editor ID no plugin defines; each is
+/// offered as the loaded keyword of that editor ID, or by editor ID.
+/// </param>
+/// <param name="CreatedBy">The plugin of the mod creating <see cref="Created"/>; while it is inactive they are offered only as <see cref="Contract.IModlistContext.OffersMissing"/> asks.</param>
 public sealed partial record KeywordFamily(
     string Category,
     string Prefix,
@@ -33,7 +38,9 @@ public sealed partial record KeywordFamily(
     string? KeywordType = null,
     string? SplitAfter = null,
     IReadOnlyDictionary<string, string>? Words = null,
-    string? GroupName = null)
+    string? GroupName = null,
+    IReadOnlySet<string>? Created = null,
+    string? CreatedBy = null)
 {
     /// <summary>The word after <see cref="SplitAfter"/> that names a keyword's part of the family, as <see cref="Words"/> names it; null when there is none.</summary>
     public string? WordOf(string editorId) =>
@@ -45,7 +52,8 @@ public sealed partial record KeywordFamily(
     /// <param name="plugin">The plugin defining it.</param>
     /// <param name="keywordType">Its Fallout 4 keyword type; null for none.</param>
     public bool Contains(string editorId, ModKey plugin, string? keywordType = null) =>
-        (KeywordType is null ? Stem(editorId) is var stem && stem.StartsWith(Prefix, StringComparison.Ordinal) && stem.Length > Prefix.Length : keywordType == KeywordType)
+        Created is null
+        && (KeywordType is null ? Stem(editorId) is var stem && stem.StartsWith(Prefix, StringComparison.Ordinal) && stem.Length > Prefix.Length : keywordType == KeywordType)
         && (Only?.Contains(editorId) ?? true)
         && (Plugins?.Contains(plugin.FileName.String) ?? true);
 

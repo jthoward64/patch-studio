@@ -41,5 +41,6 @@ internal static class SkyrimPacks
         new(WaccfName, "WAF_", ItemTypes.Inventory, Plugins: Plugins.Of("Update.esm"), Group: "WACCF", GroupName: WaccfName, SplitAfter: "WAF_"),
         new("SexLab", "SexLab", ItemTypes.Armor, Only: new HashSet<string> { "SexLabNoStrip" }, Group: "SexLab"),
         new(Strings.CategoryHeels, "", ItemTypes.Armor, Only: new HashSet<string> { "ClothingHH", "HighHeel", "checkHeels", "SLA_KillerHeels", "ArmorTypeHeels", "HeelsFixKeyword" }, Group: "Heels"),
+        .. Boobies.All,
     ];
 }

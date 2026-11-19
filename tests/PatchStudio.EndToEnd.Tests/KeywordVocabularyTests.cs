@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using Shouldly;
+
+namespace PatchStudio.EndToEnd.Tests;
+
+public sealed class KeywordVocabularyTests
+{
+    [Fact]
+    public void AKidLineAddingABoobiesKeywordShowsAsItsTraitAndIsTakenInAsIt()
+    {
+        using var game = new SkyrimMo2();
+        game.Plugin(ModKey.FromFileName("BOOBIES_ImmersiveIcons.esp"));
+        var spear = game.Mod("Armory").Weapons.AddNew("IronSpear");
+        spear.Name = "Iron Spear";
+        game.Files("BOOBIES", "BOOBIES_GENERAL_WEAPONS_KID.ini", "Keyword = BoobiesWeapTypeSpear|Weapon|*Spear\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var weapon = session.Records.Kind("Weapon");
+        var context = session.Contexts(weapon, session.Records.Catalog(weapon).Records).Single();
+
+        var state = TraitStates.For(session.Patchers, session.Replay, [context], session.Modlist, session.Baseline, TestContext.Current.CancellationToken)
+            .Single(s => s.Trait.QualifiedName == "packs:BoobiesWeapTypeSpear");
+        var replay = session.Do(session.ImportActions([.. session.RuleFiles()]));
+
+        state.PresentOn.ShouldBe([spear.FormKey]);
+        state.GivenBy.ShouldNotBeNull().ShouldHaveSingleItem().Framework.ShouldBe("Keyword Item Distributor (KID)");
+        replay.Traits[spear.FormKey].Keys.ShouldBe(["packs:BoobiesWeapTypeSpear"]);
+        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(spear.FormKey, new AddKeyword(new RuntimeKeyword("BoobiesWeapTypeSpear")))]);
+    }
+}

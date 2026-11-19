@@ -14,43 +14,64 @@ public static class KeywordTraits
 
     private static string Split(KeywordFamily family) => family.Group ?? family.Category;
 
-    /// <summary>A Trait per keyword in the load order that a family contains; the first family to contain one wins.</summary>
-    /// <remarks>Of keywords sharing an editor ID, only the one that wins it in the load order is offered.</remarks>
+    /// <summary>A Trait per keyword in the load order that a family contains, and per keyword a family's mod creates; the first family to contain an editor ID wins.</summary>
+    /// <remarks>
+    /// Of keywords sharing an editor ID, the one that wins it in the load order is offered, unless a family names the plugins defining its
+    /// keywords and one of those defines it.
+    /// </remarks>
     /// <param name="modlist">Where the keywords come from.</param>
     /// <param name="families">In order of precedence.</param>
     /// <param name="defines">Which plugins' keywords to offer.</param>
     public static IReadOnlyList<KeywordTrait> Build(IModlistContext modlist, IReadOnlyList<KeywordFamily> families, Func<ModKey, bool> defines)
     {
-        var members = new List<(int Order, KeywordFamily Family, string EditorId, FormKey Keyword)>();
+        var found = new List<Member>();
         foreach (var keyword in modlist.Keywords.Where(k => defines(k.ModKey)))
         {
-            var editorId = FormRefs.UniqueEditorId(modlist, keyword);
-            var order = editorId is null ? -1 : families.Index().FirstOrDefault(f => f.Item.Contains(editorId, keyword.ModKey, modlist.KeywordType(keyword)), (-1, null!)).Index;
+            if (modlist.KeywordEditorId(keyword) is not { } editorId)
+            {
+                continue;
+            }
+            var wins = modlist.FindKeyword(editorId) == keyword;
+            var order = families.Index().FirstOrDefault(f => (wins || f.Item.Plugins is not null) && f.Item.Contains(editorId, keyword.ModKey, modlist.KeywordType(keyword)), (-1, null!)).Index;
             if (order >= 0)
             {
-                members.Add((order, families[order], editorId!, keyword));
+                found.Add(new(order, families[order], editorId, new KeywordForm(keyword), null));
             }
         }
+        foreach (var (order, family) in families.Index().Where(f => f.Item.Created is not null))
+        {
+            var installed = family.CreatedBy is null || modlist.IsActive(ModKey.FromFileName(family.CreatedBy));
+            if (installed || modlist.OffersMissing)
+            {
+                found.AddRange(family.Created!.Select(id => new Member(
+                    order, family, id, modlist.FindKeyword(id) is { } form ? new KeywordForm(form) : new RuntimeKeyword(id), installed ? null : family.CreatedBy)));
+            }
+        }
+        var members = found.GroupBy(m => m.EditorId, StringComparer.Ordinal)
+            .Select(g => g.OrderBy(m => m.Order).ThenBy(m => m.Keyword is KeywordForm form && modlist.FindKeyword(m.EditorId) == form.FormKey ? 0 : 1).First())
+            .ToList();
         var groups = members.Where(m => m.Family.ExclusiveGroup is not null)
             .ToLookup(m => m.Family.ExclusiveGroup, m => m.Keyword);
         // the part of its family each keyword of a split family would be listed under, kept where enough keywords share it
         var parts = members.Where(m => m.Family.SplitAfter is not null)
-            .ToDictionary(m => m.Keyword, m => m.Family.WordOf(m.EditorId) is { } word ? $"{Split(m.Family)}: {word}" : null);
+            .ToDictionary(m => m.EditorId, m => m.Family.WordOf(m.EditorId) is { } word ? $"{Split(m.Family)}: {word}" : null, StringComparer.Ordinal);
         var shared = parts.Values.OfType<string>().CountBy(p => p).Where(p => p.Value >= SplitAtLeast).Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
-        bool Other((int Order, KeywordFamily Family, string EditorId, FormKey Keyword) m) =>
-            m.Family.SplitAfter is not null && !(parts[m.Keyword] is { } part && shared.Contains(part));
-        string CategoryOf((int Order, KeywordFamily Family, string EditorId, FormKey Keyword) m) =>
-            m.Family.SplitAfter is null ? m.Family.Category : Other(m) ? Strings.FormatCategoryOther(Split(m.Family)) : parts[m.Keyword]!;
+        bool Other(Member m) => m.Family.SplitAfter is not null && !(parts[m.EditorId] is { } part && shared.Contains(part));
+        string CategoryOf(Member m) =>
+            m.Family.SplitAfter is null ? m.Family.Category : Other(m) ? Strings.FormatCategoryOther(Split(m.Family)) : parts[m.EditorId]!;
         return
         [
             .. members.OrderBy(m => m.Order).ThenBy(Other).ThenBy(m => m.EditorId, StringComparer.Ordinal).Select(m => new KeywordTrait(
                 m.Family.Notes?.GetValueOrDefault(m.EditorId) is { } note
-                    ? new TraitInfo(m.EditorId, note.Name, $"{note.Description} ({m.EditorId})", CategoryOf(m), m.Family.ExclusiveGroup, Group: m.Family.Group, GroupName: m.Family.GroupName)
-                    : new TraitInfo(m.EditorId, DisplayNames.FromEditorId(m.Family.Stem(m.EditorId), m.Family.Prefix), m.EditorId, CategoryOf(m), m.Family.ExclusiveGroup, Group: m.Family.Group, GroupName: m.Family.GroupName),
-                new KeywordForm(m.Keyword),
+                    ? new TraitInfo(m.EditorId, note.Name, $"{note.Description} ({m.EditorId})", CategoryOf(m), m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName)
+                    : new TraitInfo(m.EditorId, DisplayNames.FromEditorId(m.Family.Stem(m.EditorId), m.Family.Prefix), m.EditorId, CategoryOf(m), m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName),
+                m.Keyword,
                 m.Family.RecordTypes,
                 m.Family.ExclusiveGroup is { } group ? [.. groups[group].Where(k => k != m.Keyword)] : [],
                 modlist)),
         ];
     }
+
+    // Missing: the plugin of the mod creating it that the load order lacks; null when installed
+    private sealed record Member(int Order, KeywordFamily Family, string EditorId, KeywordRef Keyword, string? Missing);
 }

@@ -42,6 +42,12 @@
   <data name="WordActivator" xml:space="preserve">
     <value>Activador</value>
   </data>
+  <data name="WordArmor" xml:space="preserve">
+    <value>Armadura</value>
+  </data>
+  <data name="WordBook" xml:space="preserve">
+    <value>Libro</value>
+  </data>
   <data name="WordEnchantment" xml:space="preserve">
     <value>Encantamiento</value>
   </data>

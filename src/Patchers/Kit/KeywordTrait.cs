@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="recordTypes">The record types it may apply to.</param>
 /// <param name="othersInGroup">The keywords it replaces.</param>
 /// <param name="usage">Where the load order uses the keyword, for <see cref="UsedOn"/>; null to leave it unknown.</param>
-public sealed class KeywordTrait(TraitInfo info, KeywordRef keyword, IReadOnlySet<string> recordTypes, IReadOnlyCollection<FormKey> othersInGroup, IModlistContext? usage = null)
+public sealed class KeywordTrait(TraitInfo info, KeywordRef keyword, IReadOnlySet<string> recordTypes, IReadOnlyCollection<KeywordRef> othersInGroup, IModlistContext? usage = null)
     : ITrait
 {
     private readonly Lazy<IReadOnlySet<string>?> _usedOn = new(() => UsedOnBy(keyword, recordTypes, usage));
@@ -49,15 +49,17 @@ public sealed class KeywordTrait(TraitInfo info, KeywordRef keyword, IReadOnlySe
         return [.. (own.Count > 0 ? own : users).Select(u => u.Type)];
     }
 
-    public bool IsPresent(IRecordContext record) => keyword switch
+    public bool IsPresent(IRecordContext record) => Carries(record, keyword);
+
+    public IEnumerable<Edit> Expand(IRecordContext record) =>
+    [
+        .. othersInGroup.Where(k => Carries(record, k)).Select(k => new Edit(record.FormKey, new RemoveKeyword(k))),
+        new Edit(record.FormKey, new AddKeyword(keyword)),
+    ];
+
+    private static bool Carries(IRecordContext record, KeywordRef keyword) => keyword switch
     {
         KeywordForm form => record.Keywords.Contains(form.FormKey),
         RuntimeKeyword runtime => record.HasKeyword(runtime.EditorId),
     };
-
-    public IEnumerable<Edit> Expand(IRecordContext record) =>
-    [
-        .. othersInGroup.Where(record.Keywords.Contains).Select(k => new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(k)))),
-        new Edit(record.FormKey, new AddKeyword(keyword)),
-    ];
 }

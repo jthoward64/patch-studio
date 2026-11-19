@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Plugins;
 using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Sakr;
@@ -21,7 +21,7 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
             .Select(k => (k.Keyword, k.Form, Offered: CatalogKeywords.Offered(modlist, k.Form, null, k.Keyword.EditorId)))
             .Where(k => k.Offered is not null)
             .ToList();
-        var groups = offered.Where(k => k.Keyword.Radio && k.Form is not null).ToLookup(k => Group(k.Keyword), k => k.Form!.Value);
+        var groups = offered.Where(k => k.Keyword.Radio && k.Form is not null).ToLookup(k => Group(k.Keyword), k => (KeywordRef)new KeywordForm(k.Form!.Value));
         return offered.Count == 0 ? Openings.Needs(Manifest.Name) : PatcherOpening.Opened(new PatcherSession(
         [
             .. offered.Select(k => new KeywordTrait(
@@ -29,7 +29,7 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
                     Group: "SAKR", Missing: k.Form is null ? Manifest.Name : null, GroupName: Manifest.Name),
                 k.Offered!,
                 ItemTypes.Armor,
-                k.Keyword.Radio ? [.. groups[Group(k.Keyword)].Where(f => f != k.Form)] : Array.Empty<FormKey>())),
+                k.Keyword.Radio ? [.. groups[Group(k.Keyword)].Where(f => f != k.Offered)] : Array.Empty<KeywordRef>())),
         ],
         modlist.Coverage is { } coverage
             ? [new CoverageRecipe(

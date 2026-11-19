@@ -49,14 +49,16 @@ public sealed class ProjectSessionConcurrencyTests
         var catalog = session.Records.Catalog(kind).Records;
         var clock = Stopwatch.StartNew();
 
-        // each worker steps through the records by its own stride; one that throws faults and fails the test
-        Task Worker(int stride, Action<int> step) => Task.Run(() =>
-        {
-            for (var n = stride; clock.Elapsed < TimeSpan.FromSeconds(2); n += stride)
+        // each worker steps through the records by its own stride on a thread of its own, so it runs however busy the pool is; one that throws faults and fails the test
+        Task Worker(int stride, Action<int> step) => Task.Factory.StartNew(
+            () =>
             {
-                step(n);
-            }
-        });
+                for (var n = stride; clock.Elapsed < TimeSpan.FromSeconds(2); n += stride)
+                {
+                    step(n);
+                }
+            },
+            TestContext.Current.CancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         IEnumerable<RecordSummary> Some(int n) => Enumerable.Range(0, 1 + (n % 5)).Select(i => catalog[(n + (i * 7)) % catalog.Count]);
 
         await Task.WhenAll(

@@ -90,6 +90,9 @@
   <data name="CoverageSolid" xml:space="preserve">
     <value>{0} {1} blickdicht</value>
   </data>
+  <data name="CoverageSheerShare" xml:space="preserve">
+    <value>{0} {1} des Stoffs durchsichtig</value>
+  </data>
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{0} {1} durchsichtig</value>
   </data>

@@ -41,6 +41,9 @@ public static class Garments
     /// <summary><see cref="BodyChecks.BreastsOrChest"/>'s cloth this see-through.</summary>
     public static CoverageTerm BreastsSeeThrough(MaleFemaleGender sex, double atLeast, double atMost) => SeeThrough(BreastsName(sex), BreastsOrChest(sex), atLeast, atMost);
 
+    /// <summary>At least this much of the cloth over <see cref="BodyChecks.BreastsOrChest"/> sheer.</summary>
+    public static CoverageTerm BreastsMostlySheer(MaleFemaleGender sex, double atLeast) => new(new CoverageSheerShare(BreastsName(sex), BreastsOrChest(sex)), AtLeast: atLeast);
+
     private static string BreastsName(MaleFemaleGender sex) => sex == MaleFemaleGender.Female ? Regions.Breasts : Regions.ChestFront;
 
     /// <summary>

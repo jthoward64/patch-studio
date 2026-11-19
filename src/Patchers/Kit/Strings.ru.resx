@@ -84,6 +84,9 @@
   <data name="CoverageSolid" xml:space="preserve">
     <value>{1}: {0} плотно</value>
   </data>
+  <data name="CoverageSheerShare" xml:space="preserve">
+    <value>{0}: {1} ткани прозрачно</value>
+  </data>
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{1}: {0} прозрачно</value>
   </data>

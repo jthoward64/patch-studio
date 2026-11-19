@@ -25,6 +25,9 @@ internal static class CoverageRules
     private const double Tight = 0.6;
     private const double TightOverChest = 0.8;
 
+    // this much of a top's cloth sheer, the sheer cloth is the top
+    private const double MostlySheer = 0.8;
+
     // a heel this high is no longer flat
     private const double HighHeel = 2;
 
@@ -62,20 +65,20 @@ internal static class CoverageRules
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         // sleeveless, or a tube top
-        .. Clothing(Both("sakr_kwd_topTagTankTop", sex => [.. Top(sex), Under(Regions.Shoulders, Shoulders, 0.5)])),
-        .. Clothing(Both("sakr_kwd_topTagHalterTop", sex => [.. Top(sex), Under(Regions.Back, ChestBack, 0.5)])),
-        .. Clothing(Both("sakr_kwd_topTagCropTop", sex => [.. Top(sex), Open(Regions.Belly, BellyFront, 0.3)])),
+        .. Clothing(Shaped("sakr_kwd_topTagTankTop", (sex, cloth) => [.. Top(sex, cloth), Under(Regions.Shoulders, Shoulders, 0.5, cloth)])),
+        .. Clothing(Shaped("sakr_kwd_topTagHalterTop", (sex, cloth) => [.. Top(sex, cloth), Under(Regions.Back, ChestBack, 0.5, cloth)])),
+        .. Clothing(Shaped("sakr_kwd_topTagCropTop", (sex, cloth) => [.. Top(sex, cloth), Open(Regions.Belly, BellyFront, 0.3, cloth)])),
         // open at the sides, or so short beneath that the breasts' undersides show
-        .. Clothing(Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female), Open(Regions.LeftSide, ChestLeftSide, 0.3), Open(Regions.RightSide, ChestRightSide, 0.3)])),
+        .. Clothing(ShapedFemale("sakr_kwd_topTagSideBoob", cloth => [.. Top(MaleFemaleGender.Female, cloth), Open(Regions.LeftSide, ChestLeftSide, 0.3, cloth), Open(Regions.RightSide, ChestRightSide, 0.3, cloth)])),
         .. Clothing(Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female, Worn), Open(Regions.UnderTheBreasts, BreastUndersides, 0.3, Worn)])),
-        .. Clothing(Female("sakr_kwd_topTagSideBoob", [.. Top(MaleFemaleGender.Female), Under(Regions.BreastsSides, BreastSides, 0.7)])),
-        .. Clothing(Both("sakr_kwd_topTagTight", sex => [.. Top(sex), .. sex == MaleFemaleGender.Female ? [OffSkin(Regions.Chest, Chest, 0, TightOverChest)] : new[] { Covered(Regions.ChestBack, ChestBack, 0.6), OffSkin(Regions.ChestFront, ChestFront, 0, Tight), OffSkin(Regions.ChestBack, ChestBack, 0, Tight) }])),
+        .. Clothing(ShapedFemale("sakr_kwd_topTagSideBoob", cloth => [.. Top(MaleFemaleGender.Female, cloth), Under(Regions.BreastsSides, BreastSides, 0.7, cloth)])),
+        .. Clothing(Shaped("sakr_kwd_topTagTight", (sex, cloth) => [.. Top(sex, cloth), .. sex == MaleFemaleGender.Female ? [OffSkin(Regions.Chest, Chest, 0, TightOverChest)] : new[] { Covered(Regions.ChestBack, ChestBack, 0.6, cloth), OffSkin(Regions.ChestFront, ChestFront, 0, Tight), OffSkin(Regions.ChestBack, ChestBack, 0, Tight) }])),
         .. Clothing(Both("sakr_kwd_topTagSheer", sex => [.. Top(sex, Worn), SeeThrough(Regions.Chest, sex == MaleFemaleGender.Female ? Breasts : ChestFront, Sheer, 1)])),
         // how far down the breastbone the neckline stays open: none, between the breasts, or past the nipples
         // between the steps of a sixth it is measured in
-        .. Clothing(Female("sakr_kwd_topFull", [.. Top(MaleFemaleGender.Female), Within(Cleavage, 0, 0.25)])),
-        .. Clothing(Female("sakr_kwd_topCleavage", [.. Top(MaleFemaleGender.Female), Within(Cleavage, 0.25, 0.58)])),
-        .. Clothing(Female("sakr_kwd_topLowCutCleavage", [.. Top(MaleFemaleGender.Female), Within(Cleavage, 0.58, 1)])),
+        .. Clothing(ShapedFemale("sakr_kwd_topFull", cloth => [.. Top(MaleFemaleGender.Female, cloth), Within(Cleavage, 0, 0.25)])),
+        .. Clothing(ShapedFemale("sakr_kwd_topCleavage", cloth => [.. Top(MaleFemaleGender.Female, cloth), Within(Cleavage, 0.25, 0.58)])),
+        .. Clothing(ShapedFemale("sakr_kwd_topLowCutCleavage", cloth => [.. Top(MaleFemaleGender.Female, cloth), Within(Cleavage, 0.58, 1)])),
         .. Clothing(Male("sakr_kwd_topFull_MALE", [Covered(Regions.ChestFront, ChestFront, 0.8), Covered(Regions.ChestBack, ChestBack, 0.6), Covered(Regions.Belly, BellyFront, 0.8)])),
         .. Clothing(Male("sakr_kwd_topBreast_MALE", [Covered(Regions.ChestFront, ChestFront, 0.8), Open(Regions.Belly, BellyFront, 0.3)])),
         .. Clothing(Male("sakr_kwd_topSmallCoverage_MALE", [Covered(Regions.ChestFront, ChestFront, 0.1), Open(Regions.ChestFront, ChestFront, 0.5)])),
@@ -137,6 +140,14 @@ internal static class CoverageRules
         from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
         where Catalogued.Contains(Sexed(keyword, sex))
         select new CoverageRule(Sexed(keyword, sex), sex, terms(sex), requires);
+
+    // a top's shape by its opaque cloth, a sheer layer over it not being the top; one nearly all sheer by its sheer cloth,
+    // which is
+    private static IEnumerable<CoverageRule> Shaped(string keyword, Func<MaleFemaleGender, ClothFilter?, CoverageTerm[]> terms) =>
+        [.. Both(keyword, sex => terms(sex, null)), .. Both(keyword, sex => [.. terms(sex, Worn), BreastsMostlySheer(sex, MostlySheer)])];
+
+    private static IEnumerable<CoverageRule> ShapedFemale(string keyword, Func<ClothFilter?, CoverageTerm[]> terms) =>
+        [Female(keyword, terms(null)), Female(keyword, [.. terms(Worn), BreastsMostlySheer(MaleFemaleGender.Female, MostlySheer)])];
 
     // SAKR's tops are its clothing layer, worn under armor: a piece shaped as armor is not one
     private static IEnumerable<CoverageRule> Clothing(params IEnumerable<CoverageRule> rules) =>

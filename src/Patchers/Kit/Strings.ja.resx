@@ -87,6 +87,9 @@
   <data name="CoverageSolid" xml:space="preserve">
     <value>{1}が{0}で不透明</value>
   </data>
+  <data name="CoverageSheerShare" xml:space="preserve">
+    <value>{0}の布の{1}が透けている</value>
+  </data>
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{1}が{0}で透けている</value>
   </data>

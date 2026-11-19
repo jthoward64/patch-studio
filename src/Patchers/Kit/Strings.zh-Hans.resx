@@ -90,6 +90,9 @@
   <data name="CoverageSolid" xml:space="preserve">
     <value>{0} {1} 实心</value>
   </data>
+  <data name="CoverageSheerShare" xml:space="preserve">
+    <value>{0} 布料 {1} 透明</value>
+  </data>
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{0} {1} 透明</value>
   </data>

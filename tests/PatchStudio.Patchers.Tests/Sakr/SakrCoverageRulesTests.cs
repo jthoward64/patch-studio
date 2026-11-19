@@ -98,6 +98,25 @@ public sealed class SakrCoverageRulesTests
         suggested.ShouldNotContain("sakr:sakr_kwd_armorTopFull");
     }
 
+    [Theory]
+    [InlineData(0.4, true)]
+    [InlineData(0, false)]
+    public void ATopAllSheerIsShapedByItsSheerCloth(double sheer, bool full)
+    {
+        var top = new FakeCoverage { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Sheer = { [Breasts] = 0.4, [Chest] = 0.4, [Belly] = 0.4 } };
+        if (sheer == 0)
+        {
+            top.Sheer.Clear();
+            top[Breasts] = 0;
+        }
+        foreach (var neckline in Garments.Cleavage.Checks)
+        {
+            top[neckline] = 1;
+        }
+
+        Suggested(top).Contains("sakr:sakr_kwd_topFull").ShouldBe(full);
+    }
+
     [Fact]
     public void ASheerTopStandingSolidOffTheChestIsSheerClothesNotArmor() =>
         Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest }, Sheer = { [Chest] = 0.4, [Breasts] = 0.4 } }).ShouldContain("sakr:sakr_kwd_topTagSheer");

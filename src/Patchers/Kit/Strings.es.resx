@@ -84,6 +84,9 @@
   <data name="CoverageSolid" xml:space="preserve">
     <value>{0} {1} sólido</value>
   </data>
+  <data name="CoverageSheerShare" xml:space="preserve">
+    <value>{0} {1} de la tela transparente</value>
+  </data>
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{0} {1} transparente</value>
   </data>

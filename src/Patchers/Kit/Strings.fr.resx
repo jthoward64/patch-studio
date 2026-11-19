@@ -84,6 +84,9 @@
   <data name="CoverageSolid" xml:space="preserve">
     <value>{0} {1} opaque</value>
   </data>
+  <data name="CoverageSheerShare" xml:space="preserve">
+    <value>{0} {1} du tissu transparent</value>
+  </data>
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{0} {1} transparent</value>
   </data>

@@ -16,10 +16,10 @@ internal sealed record BosSwap(FormKey? Target, bool Undecided);
 /// <summary>BOS's lines with their forms looked up, by what each is keyed by (Manager.cpp:96-196, SwapData.cpp).</summary>
 internal sealed class BosPlan
 {
-    /// <summary>Record types a swap target may be: the game's bound objects.</summary>
+    /// <summary>Record types a swap target may be: the game's bound objects, a movable static as each game names it.</summary>
     public static IReadOnlyList<string> Bound { get; } =
     [
-        "Activator", "TalkingActivator", "Armor", "Book", "Container", "Door", "Ingredient", "Light", "MiscItem", "Static", "MoveableStatic", "Grass",
+        "Activator", "TalkingActivator", "Armor", "Book", "Container", "Door", "Ingredient", "Light", "MiscItem", "Static", "MoveableStatic", "MovableStatic", "Grass",
         "Tree", "Flora", "Furniture", "Weapon", "Ammunition", "Npc", "LeveledNpc", "Key", "Ingestible", "IdleMarker", "Scroll", "SoulGem", "LeveledItem",
         "Explosion", "Projectile", "Hazard", "TextureSet", "AddonNode", "ArtObject",
     ];

@@ -59,4 +59,25 @@ public sealed class BosFallout4Tests
         layer.ProblemFiles.ShouldBe(["A_SWAP.ini"]);
         layer.Info.Stage.ShouldBe(new RuntimeStage(ExtenderMessage.F4seReferenceInit, "po3_BaseObjectSwapperF4.dll"));
     }
+
+    [Fact]
+    public void AReferenceIsSwappedToAMovableStatic()
+    {
+        var chair = _master.Furniture.AddNew("Chair");
+        var cart = _master.MovableStatics.AddNew("Cart");
+        var cell = new Cell(_master.GetNextFormKey(), Fallout4Release.Fallout4) { EditorID = "Yard", Flags = Cell.Flag.IsInteriorCell };
+        _master.Cells.Records.Add(new CellBlock
+        {
+            GroupType = GroupTypeEnum.InteriorCellBlock,
+            SubBlocks = [new CellSubBlock { GroupType = GroupTypeEnum.InteriorCellSubBlock, Cells = [cell] }],
+        });
+        var placed = new PlacedObject(_master.GetNextFormKey(), Fallout4Release.Fallout4) { Base = new FormLinkNullable<IPlaceableObjectGetter>(chair.FormKey) };
+        cell.Temporary.Add(placed);
+        var modlist = new TestModlist(GameRelease.Fallout4, _master);
+        modlist.Files["A_SWAP.ini"] = "[Forms]\nChair|Cart\n";
+
+        var layer = BuiltPatchers.Open("bos", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(placed)).Select(e => e.Change).ShouldBe([new SetLink(RecordLink.BaseObject, cart.FormKey)]);
+    }
 }

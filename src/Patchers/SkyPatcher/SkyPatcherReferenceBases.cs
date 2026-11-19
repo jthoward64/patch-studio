@@ -8,8 +8,8 @@ internal static class SkyPatcherReferenceBases
 {
     public static readonly IReadOnlyList<string> Types =
     [
-        "Static", "MovableStatic", "Furniture", "Container", "MiscItem", "Activator", "Light", "Flora", "Tree", "Door", "Book", "Armor", "Weapon",
+        "Static", "MoveableStatic", "Furniture", "Container", "MiscItem", "Activator", "Light", "Flora", "Tree", "Door", "Book", "Armor", "Weapon",
         "Ammunition", "Ingestible", "Ingredient", "Key", "SoulGem", "Scroll", "AlchemicalApparatus", "TalkingActivator", "IdleMarker", "SoundMarker",
-        "TextureSet", "StaticCollection",
+        "TextureSet",
     ];
 }

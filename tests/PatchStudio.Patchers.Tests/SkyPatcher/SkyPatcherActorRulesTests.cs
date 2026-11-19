@@ -237,6 +237,21 @@ public sealed class SkyPatcherActorRulesTests
     }
 
     [Fact]
+    public void AReferenceTakesAMoveableStaticAsItsBase()
+    {
+        var chair = _master.Furniture.AddNew("Chair");
+        var cart = _master.MoveableStatics.AddNew("Cart");
+        var placed = new PlacedObject(_master) { EditorID = "CartRef", Base = new FormLinkNullable<IPlaceableObjectGetter>(chair.FormKey) };
+        var yard = new Cell(_master) { EditorID = "CartYard", Flags = Cell.Flag.IsInteriorCell };
+        yard.Temporary.Add(placed);
+        _master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [yard] }] });
+        _modlist.Files[$"{Root}/reference/cart.ini"] = $"filterByRefs={Pipe(placed)}:replaceBaseObject={Pipe(cart)}";
+        _modlist.Files["SKSE/Plugins/SkyPatcher.ini"] += "\niEnableReferencePatching=1\n[Features]\niUpdateRefs=1\n";
+
+        Layer().ExpandDeclared(_modlist.Context(placed)).Select(e => e.Change).ShouldBe([new SetLink(RecordLink.BaseObject, cart.FormKey)]);
+    }
+
+    [Fact]
     public void LocationsTakeAParentLocationAsSkyPatcherResolvesIt()
     {
         var hold = _master.Locations.AddNew("Hold");

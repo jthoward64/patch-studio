@@ -394,6 +394,30 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void AChangeTellsItsGesturesResolvedThenItsRecordsReplayedAndUndoTellsOnlyTheReplay()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        List<FormKey> armors = [.. Enumerable.Range(0, 70).Select(i => master.Armors.AddNew($"Armor{i}").FormKey)];
+        var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
+        var mark = new FakeTrait("mark", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Prefix, "[M]"))]);
+        var session = Open(tree, master, new FakePatcher("t", [tag, mark]));
+        var told = new Changes();
+
+        session.Do([new ApplyTrait("t:tag", armors), new ApplyTrait("t:mark", armors)], told).Traits.Count.ShouldBe(70);
+
+        told.Told.ShouldBe(
+        [
+            new ChangeProgress(ChangeStage.Resolving, 0), new ChangeProgress(ChangeStage.Resolving, 0.5),
+            new ChangeProgress(ChangeStage.Replaying, 0), new ChangeProgress(ChangeStage.Replaying, 64.0 / 70),
+        ]);
+        session.Do([new AddRule(new Rule(new FormIs(armors[0]), [new NotTrait("t:tag")]))]);
+        told.Told.Clear();
+        session.Undo(told);
+        told.Told.ShouldBe([new ChangeProgress(ChangeStage.Replaying, 0), new ChangeProgress(ChangeStage.Replaying, 64.0 / 70)]);
+    }
+
+    [Fact]
     public void ANewLocationIsCreatedNamedUnderItsParentWithTheCellsInItAndExportsSoAsOneUndoStep()
     {
         using var tree = new TempTree();
@@ -764,6 +788,14 @@ public sealed class ProjectSessionTests
         }
 
         public WriteResult Write(WriteRequest request) => new([], []);
+    }
+
+    // reports as told, on the reporting thread
+    private sealed class Changes : IProgress<ChangeProgress>
+    {
+        public List<ChangeProgress> Told { get; } = [];
+
+        public void Report(ChangeProgress value) => Told.Add(value);
     }
 
     // reports as told, on the reporting thread

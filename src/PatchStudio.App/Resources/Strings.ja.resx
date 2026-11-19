@@ -153,6 +153,9 @@
   <data name="UpdatingProject" xml:space="preserve">
     <value>プロジェクトを更新しています…</value>
   </data>
+  <data name="WorkingOutRules" xml:space="preserve">
+    <value>プロジェクトのルールを算出しています…</value>
+  </data>
   <data name="UnreadablePlugins" xml:space="preserve">
     <value>{0}個のpluginを読み込めなかったため、そのレコードがありません。</value>
   </data>

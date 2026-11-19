@@ -168,6 +168,9 @@
   <data name="UpdatingProject" xml:space="preserve">
     <value>Updating the project…</value>
   </data>
+  <data name="WorkingOutRules" xml:space="preserve">
+    <value>Working out the project's rules…</value>
+  </data>
   <data name="UnreadablePlugins" xml:space="preserve">
     <value>{0} plugins could not be read, so their records are missing.</value>
   </data>

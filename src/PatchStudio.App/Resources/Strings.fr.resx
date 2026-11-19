@@ -150,6 +150,9 @@
   <data name="UpdatingProject" xml:space="preserve">
     <value>Mise à jour du projet…</value>
   </data>
+  <data name="WorkingOutRules" xml:space="preserve">
+    <value>Calcul des règles du projet…</value>
+  </data>
   <data name="UnreadablePlugins" xml:space="preserve">
     <value>{0} plugins n'ont pas pu être lus, donc leurs enregistrements sont absents.</value>
   </data>

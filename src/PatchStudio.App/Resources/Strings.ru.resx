@@ -153,6 +153,9 @@
   <data name="UpdatingProject" xml:space="preserve">
     <value>Обновление проекта…</value>
   </data>
+  <data name="WorkingOutRules" xml:space="preserve">
+    <value>Расчёт правил проекта…</value>
+  </data>
   <data name="UnreadablePlugins" xml:space="preserve">
     <value>Не удалось прочитать plugin: {0}, поэтому их записи отсутствуют.</value>
   </data>

@@ -153,6 +153,9 @@
   <data name="UpdatingProject" xml:space="preserve">
     <value>正在更新项目…</value>
   </data>
+  <data name="WorkingOutRules" xml:space="preserve">
+    <value>正在计算项目规则…</value>
+  </data>
   <data name="UnreadablePlugins" xml:space="preserve">
     <value>有 {0} 个 plugin 无法读取，因此缺少它们的记录。</value>
   </data>

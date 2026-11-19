@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Disposables;
@@ -40,7 +41,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private bool _disposed;
     private readonly Subject<Unit> _changed = new();
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
-    private readonly BehaviorSubject<bool> _changing = new(false);
+    private readonly BehaviorSubject<BusyWork?> _changing = new(null);
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
     private readonly TraitsTab? _traits;
     private readonly IconFiles? _icons;
@@ -67,10 +68,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Error = modlist is null ? Strings.ModlistNotFound : null;
 
         var canAct = this.WhenAnyValue(p => p.Session).Select(s => s is not null && !readOnly);
-        Act = ReactiveCommand.CreateFromTask<IReadOnlyList<ProjectAction>>(step => ChangeAsync(s => s.Do(step)), canAct);
+        Act = ReactiveCommand.CreateFromTask<IReadOnlyList<ProjectAction>>(step => ChangeAsync((s, p) => s.Do(step, p)), canAct);
         var canStart = canAct.CombineLatest(Idle, (a, i) => a && i);
-        Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Undo()), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
-        Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync(s => s.Redo()), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
+        Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
+        Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         NewLocation = ReactiveCommand.CreateFromTask(() => CreateLocationAsync([]), canStart);
         NewLocationFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(CreateLocationAsync, canAct);
         ApplySuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ApplySuggestionsAsync, canAct);
@@ -105,7 +106,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             Busy = new BusyOverlay(Observable.CombineLatest(
                 this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _working, _changing, Records.WhenAnyValue(r => r.Status),
                 (opening, runtime, suggesting, changing, reading) =>
-                    opening ?? runtime ?? suggesting ?? (changing ? new BusyWork(Strings.UpdatingProject, null) : reading is null ? null : new BusyWork(reading, null))));
+                    opening ?? runtime ?? suggesting ?? changing ?? (reading is null ? null : new BusyWork(reading, null))));
             _subscriptions.Add(Busy);
             var icons = new IconFiles(queries.MovieAsync, queries.SvgAsync);
             Previews = new PreviewsViewModel(queries.PreviewAsync, icons);
@@ -403,7 +404,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     }
 
     // Execute runs a command whatever its canExecute says
-    private Task ChangeAsync(Func<ProjectSession, ReplayResult> change)
+    private Task ChangeAsync(Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change)
     {
         if (_disposed)
         {
@@ -426,7 +427,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         await ApplyAsync(
             session,
-            s =>
+            (s, _) =>
             {
                 s.PluginsOnly = pluginsOnly;
                 return s.Replay;
@@ -439,20 +440,29 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     }
 
     // runs a change off the UI thread under the overlay, then shows what it left; applied runs before the panels hear of it
-    private async Task ApplyAsync(ProjectSession session, Func<ProjectSession, ReplayResult> change, Action? applied = null)
+    private async Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null)
     {
         var created = Created(session);
         ReplayResult replay;
-        _changing.OnNext(true);
+        var running = true;
+        var progress = new Progress<ChangeProgress>(p =>
+        {
+            if (running && !_disposed)
+            {
+                _changing.OnNext(ChangeWork(p));
+            }
+        });
+        _changing.OnNext(new BusyWork(Strings.UpdatingProject, null));
         try
         {
-            replay = await Task.Run(() => change(session)).ConfigureAwait(true);
+            replay = await Task.Run(() => change(session, progress)).ConfigureAwait(true);
         }
         finally
         {
+            running = false;
             if (!_disposed)
             {
-                _changing.OnNext(false);
+                _changing.OnNext(null);
             }
         }
         if (_disposed)
@@ -467,6 +477,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         applied?.Invoke();
         _changed.OnNext(Unit.Default);
     }
+
+    private static BusyWork ChangeWork(ChangeProgress progress) => new(
+        progress.Stage switch
+        {
+            ChangeStage.Resolving => Strings.WorkingOutRules,
+            ChangeStage.Replaying => Strings.UpdatingProject,
+            _ => throw new UnreachableException(),
+        },
+        progress.Done);
 
     // the references of a tab's base objects; a tab of references or of nothing has none
     private async Task<IReadOnlyList<ReferenceRowViewModel>> ReferenceRowsAsync(TraitsTarget target)
@@ -548,9 +567,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         // planned within the change, so the overlay covers it too
         ManualEditStep? step = null;
-        await ChangeAsync(s => s.Do((step = NewLocations.Plan(
+        await ChangeAsync((s, p) => s.Do((step = NewLocations.Plan(
             s.Project.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenParent,
-            cells is [var cell, ..] ? s.Contexts(cell.Kind, cells.Select(r => r.Record)) : [], s.Replay, s.Writers)).Actions)).ConfigureAwait(true);
+            cells is [var cell, ..] ? s.Contexts(cell.Kind, cells.Select(r => r.Record)) : [], s.Replay, s.Writers)).Actions, p)).ConfigureAwait(true);
         if (step?.Skipped.Count > 0)
         {
             ShowProblems([Formats.Format(Formats.EditSkipped, step.Skipped.Count)]);
@@ -654,7 +673,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         if (SuggestionStates.Accepting(states) is { Count: > 0 } accepting)
         {
-            await ChangeAsync(s => s.Do(accepting)).ConfigureAwait(true);
+            await ChangeAsync((s, p) => s.Do(accepting, p)).ConfigureAwait(true);
         }
         var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
         var clashing = states.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
@@ -663,7 +682,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             .ToArray();
         if (clashing.Length > 0 && await AskFlagClashes.Handle([.. clashing.Select(c => c.Line)]).ConfigureAwait(true))
         {
-            await ChangeAsync(s => s.Do([new SetFlag(FlagKind.Suspect, [.. clashing.Select(c => c.Record).Distinct()])])).ConfigureAwait(true);
+            await ChangeAsync((s, p) => s.Do([new SetFlag(FlagKind.Suspect, [.. clashing.Select(c => c.Record).Distinct()])], p)).ConfigureAwait(true);
         }
         if (problems.Count > 0)
         {

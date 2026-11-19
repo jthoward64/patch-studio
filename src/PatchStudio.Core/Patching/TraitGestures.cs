@@ -18,16 +18,19 @@ public static class TraitGestures
     /// <param name="step">The actions one command records, gestures among them.</param>
     /// <param name="done">The project's actions before the step.</param>
     /// <param name="replay">Replays actions for the given records only.</param>
+    /// <param name="progress">Told the share of the step's actions resolved.</param>
     /// <returns>The step with each gesture replaced by rule actions.</returns>
     public static IReadOnlyList<ProjectAction> Resolve(
-        IReadOnlyList<ProjectAction> step, IReadOnlyList<ProjectAction> done, Func<IReadOnlyList<ProjectAction>, IReadOnlySet<FormKey>, ReplayResult> replay)
+        IReadOnlyList<ProjectAction> step, IReadOnlyList<ProjectAction> done, Func<IReadOnlyList<ProjectAction>, IReadOnlySet<FormKey>, ReplayResult> replay,
+        IProgress<double>? progress = null)
     {
         var resolved = new List<ProjectAction>();
         // the project's actions and those resolved so far, handed to each replay without a copy
         var actions = new List<ProjectAction>(done);
-        foreach (var action in step)
+        for (var i = 0; i < step.Count; i++)
         {
-            switch (action)
+            progress?.Report((double)i / step.Count);
+            switch (step[i])
             {
                 case ApplyTrait apply:
                     Set(apply.Trait, apply.Records, on: true, apply.Recipe);
@@ -39,7 +42,7 @@ public static class TraitGestures
                     Resolved(new AddRule(new Rule(FormSets.Filter(dismiss.Records), [new SuppressSuggestion(dismiss.Trait)])));
                     break;
                 default:
-                    Resolved(action);
+                    Resolved(step[i]);
                     break;
             }
         }

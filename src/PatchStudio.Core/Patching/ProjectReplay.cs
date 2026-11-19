@@ -12,15 +12,19 @@ namespace PatchStudio.Core.Patching;
 /// <summary>Derives a project's Edits from its actions with the patchers installed now.</summary>
 public static class ProjectReplay
 {
+    // records replayed between progress reports
+    private const int ReportEvery = 64;
+
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
     /// <param name="sessions">The installed patchers, opened for the modlist.</param>
     /// <param name="records">Looks up a record as the load order leaves it; null when it no longer exists.</param>
     /// <param name="modlist">Resolves the keywords the project's rules name; null when no rule filters on more than forms and record types.</param>
     /// <param name="ofType">The records of a type, for a rule limited to types rather than forms; null when no rule needs it.</param>
     /// <param name="only">The records to replay; null for every record the actions reach.</param>
+    /// <param name="progress">Told the share of records replayed.</param>
     public static ReplayResult Replay(
         IEnumerable<ProjectAction> actions, PatcherSessions sessions, Func<FormKey, IRecordContext?> records, IModlistContext? modlist = null,
-        Func<string, IEnumerable<IRecordContext>>? ofType = null, IReadOnlySet<FormKey>? only = null)
+        Func<string, IEnumerable<IRecordContext>>? ofType = null, IReadOnlySet<FormKey>? only = null, IProgress<double>? progress = null)
     {
         var problems = new List<Problem>();
         var flags = new Dictionary<FormKey, FlagKind>();
@@ -66,8 +70,14 @@ public static class ProjectReplay
         var traits = new Dictionary<FormKey, IReadOnlyDictionary<string, string?>>();
         var dismissed = new Dictionary<FormKey, IReadOnlySet<string>>();
         var matched = new Dictionary<Rule, List<FormKey>>();
+        var replayed = 0;
         foreach (var (key, (record, indices)) in candidates)
         {
+            if (replayed % ReportEvery == 0)
+            {
+                progress?.Report((double)replayed / candidates.Count);
+            }
+            replayed++;
             var result = new RecordReplay(record, sessions, modlist!, problems).Run(compiled, indices);
             edits.AddRange(result.Edits);
             if (result.Traits.Count > 0)

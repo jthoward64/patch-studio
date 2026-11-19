@@ -80,46 +80,46 @@ internal sealed class SessionHistory
     public ReplayResult Start() => Change(() => { });
 
     /// <summary>Records actions as one undo step, the Traits panel's gestures as the rules they come to.</summary>
-    public ReplayResult Do(IReadOnlyList<ProjectAction> step)
+    public ReplayResult Do(IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null)
     {
         var log = Log.For("Project");
         if (log.IsEnabled(LogLevel.Information))
         {
             log.Doing(ActionText.Of(step));
         }
-        return Change(() => _history.Do(TraitGestures.Resolve(step, _history.Actions, Trial)));
+        return Change(() => _history.Do(TraitGestures.Resolve(step, _history.Actions, Trial, ChangeStages.Of(progress, ChangeStage.Resolving))), progress);
     }
 
-    public ReplayResult Undo()
+    public ReplayResult Undo(IProgress<ChangeProgress>? progress = null)
     {
         Log.For("Project").Undoing();
-        return Change(_history.Undo);
+        return Change(_history.Undo, progress);
     }
 
-    public ReplayResult Redo()
+    public ReplayResult Redo(IProgress<ChangeProgress>? progress = null)
     {
         Log.For("Project").Redoing();
-        return Change(_history.Redo);
+        return Change(_history.Redo, progress);
     }
 
-    private ReplayResult Change(Action change)
+    private ReplayResult Change(Action change, IProgress<ChangeProgress>? progress = null)
     {
         lock (_lock)
         {
             change();
-            State = Refresh(State);
+            State = Refresh(State, ChangeStages.Of(progress, ChangeStage.Replaying));
             return State.Replay;
         }
     }
 
     // takes in the files the actions take in, creates the records they create, resolves every record they and their Edits name, then replays
-    private SessionState Refresh(SessionState before)
+    private SessionState Refresh(SessionState before, IProgress<double>? progress)
     {
         var started = Since.Now();
         var frameworks = before.Frameworks.WithIgnored(_history.Actions.OfType<IgnoreRuleFiles>().SelectMany(i => i.Files).ToHashSet(StringComparer.OrdinalIgnoreCase));
         var createProblems = _records.Create(_history.Actions);
         _records.Resolve(_history.Actions.SelectMany(ActionTargets.Of));
-        var replay = ProjectReplay.Replay(_history.Actions, frameworks.Patchers, _records.Known, _modlist, _records.Of);
+        var replay = ProjectReplay.Replay(_history.Actions, frameworks.Patchers, _records.Known, _modlist, _records.Of, progress: progress);
         _records.Resolve(replay.Edits.Select(e => e.Edit.Target));
         var result = createProblems.Count == 0 ? replay : replay with { Problems = [.. replay.Problems, .. createProblems] };
         Log.For("Replay").Replayed(_history.Actions.Count, result.Edits.Count, result.Problems.Count, started);

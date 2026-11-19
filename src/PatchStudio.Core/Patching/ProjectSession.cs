@@ -232,11 +232,13 @@ public sealed class ProjectSession
     public bool CanRedo => _history.CanRedo;
 
     /// <summary>Records actions as one undo step, the Traits panel's gestures as the rules they come to.</summary>
-    public ReplayResult Do(IReadOnlyList<ProjectAction> step) => _history.Do(step);
+    /// <param name="step">The actions, gestures among them.</param>
+    /// <param name="progress">Told how far the change has got.</param>
+    public ReplayResult Do(IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null) => _history.Do(step, progress);
 
-    public ReplayResult Undo() => _history.Undo();
+    public ReplayResult Undo(IProgress<ChangeProgress>? progress = null) => _history.Undo(progress);
 
-    public ReplayResult Redo() => _history.Redo();
+    public ReplayResult Redo(IProgress<ChangeProgress>? progress = null) => _history.Redo(progress);
 
     /// <summary>Every record of a type: the load order's, then those the project creates, named as the project names them.</summary>
     public RecordCatalog Catalog(RecordKind kind) => _records.Catalog(kind);

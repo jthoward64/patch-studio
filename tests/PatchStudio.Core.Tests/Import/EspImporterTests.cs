@@ -74,6 +74,34 @@ public sealed class EspImporterTests
         ]);
     }
 
+    [Fact]
+    public void AFieldTheVersionBeforeHadNoValueForIsStillSet()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var club = master.Weapons.AddNew("Club");
+        Write(tree, master, $"{mods}/Base/Base.esm");
+        var mine = new SkyrimMod(ModKey.FromFileName("Mine.esp"), SkyrimRelease.SkyrimSE);
+        mine.Weapons.GetOrAddAsOverride(club).BasicStats = new WeaponBasicStats { Weight = 4, Value = 10, Damage = 7 };
+        Write(tree, mine, $"{mods}/Mine/Mine.esp");
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Mine.esp\n");
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Mine\n+Base\n"));
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
+        new SkyrimRecordReader().Get(resolver.Resolve([club.FormKey], [])[club.FormKey].Record, RecordField.Weight).ShouldBe(4);
+
+        var result = EspImporter.Import(resolver, mine.ModKey);
+
+        result.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(
+        new Edit[]
+        {
+            new(club.FormKey, new SetField(RecordField.Weight, 4)),
+            new(club.FormKey, new SetField(RecordField.Value, 10)),
+            new(club.FormKey, new SetField(RecordField.Damage, 7)),
+        }.Select(Rule.For), ignoreOrder: true);
+        result.Carried.ShouldBeEmpty();
+    }
+
     private static void Write(TempTree tree, SkyrimMod mod, string path)
     {
         tree.Dir(Path.GetDirectoryName(path)!);

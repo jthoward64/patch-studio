@@ -45,7 +45,7 @@ internal static class RecordDiff
         }
         foreach (var field in Enum.GetValues<RecordField>())
         {
-            if (reader.Get(after, field) is { } value && reader.Get(before, field) is { } old && value != old)
+            if (reader.Get(after, field) is { } value && value != reader.Get(before, field))
             {
                 edits.Add(new Edit(target, new SetField(field, value)));
             }

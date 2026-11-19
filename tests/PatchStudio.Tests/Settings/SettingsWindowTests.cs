@@ -30,7 +30,7 @@ public sealed class SettingsWindowTests
         using var tree = new TempTree();
         var (gui, core) = (tree.Path("gui.xml"), tree.Path("settings.xml"));
         var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(core));
-        using var settings = new SettingsViewModel([new GeneralViewModel(GuiSettings.Load(gui)), patchers]);
+        using var settings = new SettingsViewModel([new GeneralViewModel(GuiSettings.Load(gui), new CachesViewModel(tree.Path("cache"), () => { })), patchers]);
         var window = new SettingsWindow { ViewModel = settings };
         var kid = BuiltPatchers.Get("kid").Manifest;
         var okt = BuiltPatchers.Get("outfit").Manifest;

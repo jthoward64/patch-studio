@@ -13,14 +13,19 @@ internal sealed class GeneralViewModel : ReactiveObject, IDefaultsPage
 {
     private readonly GuiSettings _settings;
 
-    public GeneralViewModel(GuiSettings settings)
+    /// <param name="settings">The settings kept.</param>
+    /// <param name="caches">The cache folder's row, which acts at once rather than on apply.</param>
+    public GeneralViewModel(GuiSettings settings, CachesViewModel caches)
     {
         _settings = settings;
+        Caches = caches;
         ReopenLastProject = settings.ReopenLastProject;
         PreviewSex = PreviewSexes.Single(c => c.Sex == settings.PreviewSex);
     }
 
     public string Title => Strings.SettingsGeneral;
+
+    public CachesViewModel Caches { get; }
 
     public IReadOnlyList<SexChoice> PreviewSexes { get; } = [new(MaleFemaleGender.Male, Strings.SexMale), new(MaleFemaleGender.Female, Strings.SexFemale)];
 

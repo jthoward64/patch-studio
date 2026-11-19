@@ -36,6 +36,8 @@ public sealed class ProjectSession
     private readonly IReadOnlyList<IPatcher> _patchers;
     private readonly IReadOnlySet<string>? _quiet;
     private readonly IProgress<RuntimeWork?>? _working;
+    // null when the session has no coverage
+    private readonly Lazy<SessionCoverage>? _coverage;
     private RuntimeChain _runtime;
 
     // the rule files the project's actions took in, which the runtime chain runs without
@@ -86,8 +88,9 @@ public sealed class ProjectSession
         RecordKind[] carriers = [.. Records.Kinds.Where(k => k.Name is "ObjectEffect" or "Spell" or "MagicEffect")];
         var effects = new EffectKeywords(key => Records.ResolveAmong([key], carriers).GetValueOrDefault(key)?.Record);
         var editorIds = new EditorIdIndex(data, Records.Kinds);
+        _coverage = options.Coverage ? new(() => new SessionCoverage(this, values: caches is null ? null : Path.Combine(caches, "coverage.bin"))) : null;
         Modlist = new ModlistContext(
-            data, Records.Catalog(Records.Kind("Keyword")), options.Coverage ? () => new SessionCoverage(this, values: caches is null ? null : Path.Combine(caches, "coverage.bin")) : null, usage.On, effects, Records.IsRecordType, editorIds.Find,
+            data, Records.Catalog(Records.Kind("Keyword")), _coverage is { } coverage ? () => coverage.Value : null, usage.On, effects, Records.IsRecordType, editorIds.Find,
             LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf, options.OffersMissing);
         // read ahead, off the session's thread
         _ = Task.Run(() =>
@@ -122,6 +125,15 @@ public sealed class ProjectSession
     public RecordResolver Records { get; }
 
     public ModlistContext Modlist { get; }
+
+    /// <summary>Forgets what the session keeps between sessions, in memory and on disk, so none of it is written back once the cache folder is cleared.</summary>
+    public void ForgetKept()
+    {
+        if (_coverage is { IsValueCreated: true } coverage)
+        {
+            coverage.Value.ClearValues();
+        }
+    }
 
     /// <summary>The data folder's skeletons, each read once.</summary>
     public Skeletons Skeletons { get; }

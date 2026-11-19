@@ -10,6 +10,8 @@ namespace PatchStudio.Resources;
 internal static class Formats
 {
     public static readonly CompositeFormat PatcherSummary = CompositeFormat.Parse(Strings.PatcherSummary);
+    public static readonly CompositeFormat SettingsCachesSummary = CompositeFormat.Parse(Strings.SettingsCachesSummary);
+    public static readonly CompositeFormat SettingsCachesLeft = CompositeFormat.Parse(Strings.SettingsCachesLeft);
     public static readonly CompositeFormat ModsSummary = CompositeFormat.Parse(Strings.ModsSummary);
     public static readonly CompositeFormat ModsLoadFailed = CompositeFormat.Parse(Strings.ModsLoadFailed);
     public static readonly CompositeFormat SourceDiscovered = CompositeFormat.Parse(Strings.SourceDiscovered);

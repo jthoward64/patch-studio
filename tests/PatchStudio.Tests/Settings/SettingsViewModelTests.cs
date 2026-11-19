@@ -26,7 +26,7 @@ public sealed class SettingsViewModelTests
     {
         using var tree = new TempTree();
         var path = tree.Path("gui.xml");
-        var general = new GeneralViewModel(GuiSettings.Load(path));
+        var general = new GeneralViewModel(GuiSettings.Load(path), new CachesViewModel(tree.Path("cache"), () => { }));
         using var settings = new SettingsViewModel([general]);
         string? asked = null;
         settings.AskToApply.RegisterHandler(context =>
@@ -49,7 +49,7 @@ public sealed class SettingsViewModelTests
     public Task APageThatCannotApplyIsShownWithWhyAndKeepsTheDialogOpen() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
-        var general = new GeneralViewModel(GuiSettings.Load(tree.Path("gui.xml")));
+        var general = new GeneralViewModel(GuiSettings.Load(tree.Path("gui.xml")), new CachesViewModel(tree.Path("cache"), () => { }));
         var failing = new FailingPage();
         using var settings = new SettingsViewModel([general, failing]);
         general.ReopenLastProject = false;
@@ -74,7 +74,7 @@ public sealed class SettingsViewModelTests
         var core = CoreSettings.Load(corePath);
         core.DisabledPatchers.Add("kid");
         core.Save();
-        var general = new GeneralViewModel(GuiSettings.Load(guiPath));
+        var general = new GeneralViewModel(GuiSettings.Load(guiPath), new CachesViewModel(tree.Path("cache"), () => { }));
         using var modlists = new ModlistsViewModel(tree.Path("modlists.xml"), new StoredModlists([], [], ReadOnly: false), []);
         var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(corePath));
         using var settings = new SettingsViewModel([general, modlists, patchers]);

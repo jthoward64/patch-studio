@@ -153,35 +153,59 @@ public sealed class CoverageValuesTests
         kept.Worked.ShouldBe(1);
     }
 
+    [Fact]
+    public void ASessionForgettingWhatItKeepsDeletesItsValuesAndWorksThemOutAgain()
+    {
+        using var game = new Wearing();
+        var caches = game.Game.Tree.Path("caches");
+        var session = game.Open(caches);
+        var coverage = session.Modlist.Coverage.ShouldNotBeNull();
+        var run = new Run(session, (SessionCoverage)coverage, ListedRecord.Of(session, game.Armor));
+        var measure = new Share("chest", Front);
+        run.Value(measure, Front);
+        run.Coverage.SaveValues();
+        Directory.GetFiles(caches, "coverage.bin", SearchOption.AllDirectories).ShouldHaveSingleItem();
+
+        session.ForgetKept();
+
+        Directory.GetFiles(caches, "coverage.bin", SearchOption.AllDirectories).ShouldBeEmpty();
+        run.Value(measure, Front);
+        run.Worked.ShouldBe(2);
+    }
+
     // a modlist with one armor worn by a body with a skeleton, opened afresh for each run as the app opens a project
     private sealed class Wearing : IDisposable
     {
         private readonly Modlist _modlist;
-        private readonly FormKey _armor;
 
         public Wearing()
         {
             var race = SkyrimWearers.Race(Game, "cbbe", "3ba");
-            _armor = SkyrimWearers.Outfit(Game, Game.Mod("Outfits"), race, "guard/cuirassf_1.nif", BipedObjectFlag.Body).FormKey;
+            Armor = SkyrimWearers.Outfit(Game, Game.Mod("Outfits"), race, "guard/cuirassf_1.nif", BipedObjectFlag.Body).FormKey;
             _modlist = Game.Write();
             File = Game.Tree.Path("cache/coverage.bin");
         }
 
         public SkyrimMo2 Game { get; } = new();
 
+        public FormKey Armor { get; }
+
+        public ProjectSession Open(string caches) =>
+            SkyrimMo2.Open(_modlist, new Project(_modlist.Id, []), SessionOptions.Default with { Coverage = true, Caches = caches });
+
         public string File { get; }
 
         public Run Run()
         {
             var session = SkyrimMo2.Open(_modlist, new Project(_modlist.Id, []));
-            return new Run(session, new SessionCoverage(session, values: File), ListedRecord.Of(session, _armor));
+            return new Run(session, new SessionCoverage(session, values: File), ListedRecord.Of(session, Armor));
         }
 
         // every file a cast of the armor reads, where it is read from and its stamp
         public List<(string Path, string From, Core.Caching.FileStamp? Stamp)> Inputs()
         {
             var session = SkyrimMo2.Open(_modlist, new Project(_modlist.Id, []));
-            var record = ListedRecord.Of(session, _armor);
+            var record = ListedRecord.Of(session, Armor);
             var read = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             CoverageAssets.Check(
                 session, [.. ModelAssets.Worn(session, record).Where(f => f.Sex == Female)],

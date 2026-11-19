@@ -19,5 +19,12 @@ SPDX-License-Identifier: GPL-3.0-only
         </ComboBox.ItemTemplate>
       </ComboBox>
     </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <TextBlock Text="{x:Static res:Strings.SettingsCaches}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding Caches.Summary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Caches.Summary}" />
+      <Button x:Name="ClearCaches" Content="{x:Static res:Strings.SettingsClearCaches}" Command="{Binding Caches.Clear}"
+              ToolTip.Tip="{x:Static res:Strings.SettingsClearCachesTip}" />
+    </StackPanel>
+    <TextBlock Text="{Binding Caches.Left}" IsVisible="{Binding Caches.Left, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
   </StackPanel>
 </UserControl>

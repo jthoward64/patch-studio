@@ -39,7 +39,7 @@ public sealed class DialogScreenshots
         var modlist = game.Write();
         using var modlists = new ModlistsViewModel(game.Tree.Path("modlists.xml"), new StoredModlists([], [], ReadOnly: false), [modlist]);
         var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(game.Tree.Path("settings.xml")));
-        using var settings = new SettingsViewModel([new GeneralViewModel(GuiSettings.Load(game.Tree.Path("gui.xml"))), modlists, patchers]);
+        using var settings = new SettingsViewModel([new GeneralViewModel(GuiSettings.Load(game.Tree.Path("gui.xml")), new CachesViewModel(game.Tree.Path("cache"), () => { })), modlists, patchers]);
         var window = new SettingsWindow { ViewModel = settings, RequestedThemeVariant = Shots.Theme(theme) };
         window.Show();
 

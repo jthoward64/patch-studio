@@ -19,15 +19,6 @@ public static class BipedSlotMask
         getter == typeof(Skyrim.IArmorGetter) || getter == typeof(Skyrim.IArmorAddonGetter)
         || getter == typeof(Fallout4.IArmorGetter) || getter == typeof(Fallout4.IArmorAddonGetter);
 
-    /// <summary>Whether two versions of an armor differ in their body template only by its biped slots.</summary>
-    public static bool OnlySlotsDiffer(IMajorRecordGetter before, IMajorRecordGetter after) => (before, after) switch
-    {
-        (Skyrim.IArmorGetter a, Skyrim.IArmorGetter b) => (a.BodyTemplate is null) == (b.BodyTemplate is null)
-            && (a.BodyTemplate is null || (a.BodyTemplate.Flags, a.BodyTemplate.ArmorType, a.BodyTemplate.ActsLike44) == (b.BodyTemplate!.Flags, b.BodyTemplate.ArmorType, b.BodyTemplate.ActsLike44)),
-        (Fallout4.IArmorGetter, Fallout4.IArmorGetter) => true,
-        _ => false,
-    };
-
     private static uint? Flags(IMajorRecordGetter record) => record switch
     {
         Skyrim.IArmorGetter armor => (uint)(armor.BodyTemplate?.FirstPersonFlags ?? 0),

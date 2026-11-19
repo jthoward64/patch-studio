@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists.Reading;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -22,6 +23,7 @@ public static class EspImporter
     {
         var reader = new PluginReader(records.Data);
         var fields = RecordReaders.For(records.Data.Source.Release);
+        var mutator = RecordMutators.For(records.Data.Source.Release);
         var actions = new List<ProjectAction>();
         var carried = new Dictionary<(string? RecordType, CarriedChange Change), int>();
         void Carry(string? recordType, CarriedChange change) => carried[(recordType, change)] = carried.GetValueOrDefault((recordType, change)) + 1;
@@ -59,7 +61,7 @@ public static class EspImporter
                 var wanted = kindGroup.ToDictionary(o => o.After.FormKey, o => o.After);
                 foreach (var before in kindGroup.Key.In(earlier).Where(r => wanted.ContainsKey(r.FormKey)))
                 {
-                    var edits = RecordDiff.Of(before, wanted[before.FormKey], fields, out var notCovered);
+                    var edits = RecordDiff.Of(before, wanted[before.FormKey], fields, mutator, out var notCovered);
                     actions.AddRange(edits.Select(e => new AddRule(e)));
                     foreach (var field in notCovered)
                     {

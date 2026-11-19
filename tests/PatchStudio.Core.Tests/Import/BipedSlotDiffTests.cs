@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
 using Shouldly;
 
@@ -18,7 +19,7 @@ public sealed class BipedSlotDiffTests
     {
         var (before, after) = Versions(ArmorType.HeavyArmor);
 
-        var edits = RecordDiff.Of(before, after, RecordReaders.For(GameRelease.SkyrimSE), out var carried);
+        var edits = RecordDiff.Of(before, after, RecordReaders.For(GameRelease.SkyrimSE), RecordMutators.For(GameRelease.SkyrimSE), out var carried);
 
         edits.ShouldBe([new Edit(after.FormKey, new AddBipedSlot(52)), new Edit(after.FormKey, new RemoveBipedSlot(32))]);
         carried.ShouldBeEmpty();
@@ -29,7 +30,7 @@ public sealed class BipedSlotDiffTests
     {
         var (before, after) = Versions(ArmorType.LightArmor);
 
-        RecordDiff.Of(before, after, RecordReaders.For(GameRelease.SkyrimSE), out var carried);
+        RecordDiff.Of(before, after, RecordReaders.For(GameRelease.SkyrimSE), RecordMutators.For(GameRelease.SkyrimSE), out var carried);
 
         carried.ShouldContain(new CarriedChange(CarriedKind.Field, "BodyTemplate"));
     }

@@ -639,8 +639,41 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>僅 plugin：不讀取已安裝的 patcher 設定檔，但它們在遊戲中仍會生效</value>
   </data>
+  <data name="TakingInRules" xml:space="preserve">
+    <value>正在帶入已安裝的規則…</value>
+  </data>
+  <data name="RuleGroupsTitle" xml:space="preserve">
+    <value>選擇要帶入的內容</value>
+  </data>
+  <data name="RuleGroupsHint" xml:space="preserve">
+    <value>勾選要帶入專案的變更。所有變更都已帶入的檔案不會再於編輯器中執行。仍有未勾選變更的檔案會繼續執行，因此在您改為「僅 plugin」載入之前，從中帶入的內容會生效兩次。</value>
+  </data>
+  <data name="RuleGroupsChanges" xml:space="preserve">
+    <value>變更</value>
+  </data>
+  <data name="RuleGroupsRules" xml:space="preserve">
+    <value>規則</value>
+  </data>
+  <data name="RuleGroupsCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="ImportGroupKeywords" xml:space="preserve">
+    <value>其他 keyword</value>
+  </data>
+  <data name="ImportGroupOther" xml:space="preserve">
+    <value>其他變更</value>
+  </data>
+  <data name="ImportRuleFolder" xml:space="preserve">
+    <value>來自資料夾的規則…</value>
+  </data>
+  <data name="ReadingRuleFolder" xml:space="preserve">
+    <value>正在讀取 {0} 中的規則…</value>
+  </data>
+  <data name="FolderTookIn" xml:space="preserve">
+    <value>已從 {2} 中的 {1} 個檔案帶入 {0} 條規則。有 {3} 個檔案未完整帶入。</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>已從 {1} 個檔案帶入 {0} 條規則。在您關閉它們再匯出，或停用這些 mod 之前，它們在遊戲中仍會生效：{2}。有 {3} 個檔案無法帶入，在遊戲中仍會生效。</value>
+    <value>已從 {1} 個檔案帶入 {0} 條規則。在您關閉它們再匯出，或停用這些 mod 之前，它們在遊戲中仍會生效：{2}。有 {3} 個檔案未完整帶入，在遊戲中仍會生效。</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>針對 {0} 筆記錄的新規則</value>

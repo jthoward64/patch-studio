@@ -630,8 +630,41 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>Только plugin: установленные конфигурации патчеров не читаются, хотя в игре они всё равно действуют</value>
   </data>
+  <data name="TakingInRules" xml:space="preserve">
+    <value>Принимаются установленные правила…</value>
+  </data>
+  <data name="RuleGroupsTitle" xml:space="preserve">
+    <value>Выбор того, что принять</value>
+  </data>
+  <data name="RuleGroupsHint" xml:space="preserve">
+    <value>Отметьте изменения, которые нужно взять в проект. Файл, все изменения которого приняты, больше не работает в редакторе. Файл с неотмеченными изменениями продолжает работать, поэтому принятое из него применяется дважды, пока вы не загрузите «Только plugin».</value>
+  </data>
+  <data name="RuleGroupsChanges" xml:space="preserve">
+    <value>Изменения</value>
+  </data>
+  <data name="RuleGroupsRules" xml:space="preserve">
+    <value>Правила</value>
+  </data>
+  <data name="RuleGroupsCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ImportGroupKeywords" xml:space="preserve">
+    <value>Другие keyword</value>
+  </data>
+  <data name="ImportGroupOther" xml:space="preserve">
+    <value>Другие изменения</value>
+  </data>
+  <data name="ImportRuleFolder" xml:space="preserve">
+    <value>Правила из папки…</value>
+  </data>
+  <data name="ReadingRuleFolder" xml:space="preserve">
+    <value>Чтение правил в {0}…</value>
+  </data>
+  <data name="FolderTookIn" xml:space="preserve">
+    <value>Принято правил: {0} из файлов: {1} в {2}. Файлов, принятых не целиком: {3}.</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>Принято правил: {0} из файлов: {1}. Они продолжают действовать в игре, пока вы не экспортируете с ними отключёнными или не отключите эти mod: {2}. Файлов, которые принять не удалось: {3}; они продолжают действовать в игре.</value>
+    <value>Принято правил: {0} из файлов: {1}. Они продолжают действовать в игре, пока вы не экспортируете с ними отключёнными или не отключите эти mod: {2}. Файлов, принятых не целиком: {3}; они продолжают действовать в игре.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>Новое правило для записей: {0}</value>

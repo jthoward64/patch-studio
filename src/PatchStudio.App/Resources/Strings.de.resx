@@ -606,8 +606,41 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>Nur Plugins: Installierte Patcher-Konfigurationen bleiben ungelesen, gelten im Spiel aber weiterhin</value>
   </data>
+  <data name="TakingInRules" xml:space="preserve">
+    <value>Installierte Regeln werden übernommen…</value>
+  </data>
+  <data name="RuleGroupsTitle" xml:space="preserve">
+    <value>Auswählen, was übernommen wird</value>
+  </data>
+  <data name="RuleGroupsHint" xml:space="preserve">
+    <value>Haken Sie die Änderungen an, die ins Projekt übernommen werden sollen. Eine Datei, deren Änderungen alle übernommen werden, läuft im Editor nicht mehr. Eine Datei mit nicht angehakten Änderungen läuft weiter, sodass das daraus Übernommene doppelt gilt, bis Sie „Nur Plugins“ laden.</value>
+  </data>
+  <data name="RuleGroupsChanges" xml:space="preserve">
+    <value>Änderungen</value>
+  </data>
+  <data name="RuleGroupsRules" xml:space="preserve">
+    <value>Regeln</value>
+  </data>
+  <data name="RuleGroupsCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="ImportGroupKeywords" xml:space="preserve">
+    <value>Andere keywords</value>
+  </data>
+  <data name="ImportGroupOther" xml:space="preserve">
+    <value>Andere Änderungen</value>
+  </data>
+  <data name="ImportRuleFolder" xml:space="preserve">
+    <value>Regeln aus einem Ordner…</value>
+  </data>
+  <data name="ReadingRuleFolder" xml:space="preserve">
+    <value>Regeln in {0} werden gelesen…</value>
+  </data>
+  <data name="FolderTookIn" xml:space="preserve">
+    <value>{0} Regeln aus {1} Dateien in {2} übernommen. {3} Dateien wurden nicht vollständig übernommen.</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>{0} Regeln aus {1} Dateien übernommen. Sie gelten im Spiel weiter, bis Sie mit ihnen ausgeschaltet exportieren oder diese Mods deaktivieren: {2}. {3} Dateien konnten nicht übernommen werden und gelten im Spiel weiter.</value>
+    <value>{0} Regeln aus {1} Dateien übernommen. Sie gelten im Spiel weiter, bis Sie mit ihnen ausgeschaltet exportieren oder diese Mods deaktivieren: {2}. {3} Dateien wurden nicht vollständig übernommen und gelten im Spiel weiter.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>Neue Regel über {0} Records</value>

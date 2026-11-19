@@ -630,8 +630,41 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>仅 plugin：不读取已安装的补丁器配置，但它们在游戏中仍会生效</value>
   </data>
+  <data name="TakingInRules" xml:space="preserve">
+    <value>正在纳入已安装的规则…</value>
+  </data>
+  <data name="RuleGroupsTitle" xml:space="preserve">
+    <value>选择要纳入的内容</value>
+  </data>
+  <data name="RuleGroupsHint" xml:space="preserve">
+    <value>勾选要纳入项目的更改。所有更改都已纳入的文件不再在编辑器中运行。仍有未勾选更改的文件会继续运行，因此在你改为“仅 plugin”加载之前，从中纳入的内容会生效两次。</value>
+  </data>
+  <data name="RuleGroupsChanges" xml:space="preserve">
+    <value>更改</value>
+  </data>
+  <data name="RuleGroupsRules" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="RuleGroupsCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="ImportGroupKeywords" xml:space="preserve">
+    <value>其他 keyword</value>
+  </data>
+  <data name="ImportGroupOther" xml:space="preserve">
+    <value>其他更改</value>
+  </data>
+  <data name="ImportRuleFolder" xml:space="preserve">
+    <value>来自文件夹的规则…</value>
+  </data>
+  <data name="ReadingRuleFolder" xml:space="preserve">
+    <value>正在读取 {0} 中的规则…</value>
+  </data>
+  <data name="FolderTookIn" xml:space="preserve">
+    <value>已从 {2} 中的 {1} 个文件纳入 {0} 条规则。有 {3} 个文件未被完整纳入。</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>已从 {1} 个文件纳入 {0} 条规则。在你关闭它们再导出，或禁用这些模组之前，它们在游戏中仍会生效：{2}。有 {3} 个文件无法纳入，仍会在游戏中生效。</value>
+    <value>已从 {1} 个文件纳入 {0} 条规则。在你关闭它们再导出，或禁用这些模组之前，它们在游戏中仍会生效：{2}。有 {3} 个文件未被完整纳入，仍会在游戏中生效。</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>针对 {0} 条记录的新规则</value>

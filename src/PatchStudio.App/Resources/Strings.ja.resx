@@ -651,8 +651,41 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>pluginのみ：インストール済みのパッチャー設定は読み込まれませんが、ゲーム内では引き続き適用されます</value>
   </data>
+  <data name="TakingInRules" xml:space="preserve">
+    <value>インストール済みのルールを取り込んでいます…</value>
+  </data>
+  <data name="RuleGroupsTitle" xml:space="preserve">
+    <value>取り込む内容を選択</value>
+  </data>
+  <data name="RuleGroupsHint" xml:space="preserve">
+    <value>プロジェクトに取り込む変更にチェックを付けます。すべての変更を取り込んだファイルは、エディターで実行されなくなります。チェックを外した変更が残るファイルは引き続き実行されるため、「pluginのみ」で読み込むまで、そこから取り込んだ内容が二重に適用されます。</value>
+  </data>
+  <data name="RuleGroupsChanges" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="RuleGroupsRules" xml:space="preserve">
+    <value>ルール</value>
+  </data>
+  <data name="RuleGroupsCancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="ImportGroupKeywords" xml:space="preserve">
+    <value>その他のkeyword</value>
+  </data>
+  <data name="ImportGroupOther" xml:space="preserve">
+    <value>その他の変更</value>
+  </data>
+  <data name="ImportRuleFolder" xml:space="preserve">
+    <value>フォルダーからのルール…</value>
+  </data>
+  <data name="ReadingRuleFolder" xml:space="preserve">
+    <value>{0}のルールを読み込んでいます…</value>
+  </data>
+  <data name="FolderTookIn" xml:space="preserve">
+    <value>{2}の{1}個のファイルから{0}件のルールを取り込みました。{3}個のファイルは全体が取り込まれていません。</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>{1}個のファイルから{0}件のルールを取り込みました。エクスポート時にそれらをオフにするか、次のmodを無効にするまで、ゲーム内では引き続き適用されます：{2}。{3}個のファイルは取り込めず、ゲーム内では引き続き適用されます。</value>
+    <value>{1}個のファイルから{0}件のルールを取り込みました。エクスポート時にそれらをオフにするか、次のmodを無効にするまで、ゲーム内では引き続き適用されます：{2}。{3}個のファイルは全体が取り込まれておらず、ゲーム内では引き続き適用されます。</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>{0}件のレコードに対する新しいルール</value>

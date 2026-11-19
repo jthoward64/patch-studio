@@ -633,8 +633,41 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>Solo plugins: las configuraciones de patchers instaladas no se leen, aunque siguen aplicándose en el juego</value>
   </data>
+  <data name="TakingInRules" xml:space="preserve">
+    <value>Incorporando las reglas instaladas…</value>
+  </data>
+  <data name="RuleGroupsTitle" xml:space="preserve">
+    <value>Elegir qué incorporar</value>
+  </data>
+  <data name="RuleGroupsHint" xml:space="preserve">
+    <value>Marcar los cambios que se incorporan al proyecto. Un archivo con todos sus cambios incorporados deja de ejecutarse en el editor. Un archivo con cambios sin marcar sigue ejecutándose, así que lo incorporado de él se aplica dos veces hasta que se cargue Solo plugins.</value>
+  </data>
+  <data name="RuleGroupsChanges" xml:space="preserve">
+    <value>Cambios</value>
+  </data>
+  <data name="RuleGroupsRules" xml:space="preserve">
+    <value>Reglas</value>
+  </data>
+  <data name="RuleGroupsCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="ImportGroupKeywords" xml:space="preserve">
+    <value>Otros keywords</value>
+  </data>
+  <data name="ImportGroupOther" xml:space="preserve">
+    <value>Otros cambios</value>
+  </data>
+  <data name="ImportRuleFolder" xml:space="preserve">
+    <value>Reglas de una carpeta…</value>
+  </data>
+  <data name="ReadingRuleFolder" xml:space="preserve">
+    <value>Leyendo las reglas de {0}…</value>
+  </data>
+  <data name="FolderTookIn" xml:space="preserve">
+    <value>Se incorporaron {0} reglas de {1} archivos de {2}. {3} archivos no se incorporaron enteros.</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>Se incorporaron {0} reglas de {1} archivos. Siguen aplicándose en el juego hasta que se exporte con ellas desactivadas o se desactiven estos mods: {2}. No se pudieron incorporar {3} archivos, que siguen aplicándose en el juego.</value>
+    <value>Se incorporaron {0} reglas de {1} archivos. Siguen aplicándose en el juego hasta que se exporte con ellas desactivadas o se desactiven estos mods: {2}. {3} archivos no se incorporaron enteros y siguen aplicándose en el juego.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>Nueva regla sobre {0} registros</value>

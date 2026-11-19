@@ -624,8 +624,41 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>Plugins uniquement : les configurations de patchers installées ne sont pas lues, mais s'appliquent toujours en jeu</value>
   </data>
+  <data name="TakingInRules" xml:space="preserve">
+    <value>Reprise des règles installées…</value>
+  </data>
+  <data name="RuleGroupsTitle" xml:space="preserve">
+    <value>Choisir ce qui est repris</value>
+  </data>
+  <data name="RuleGroupsHint" xml:space="preserve">
+    <value>Cochez les modifications à reprendre dans le projet. Un fichier dont toutes les modifications sont reprises ne s'exécute plus dans l'éditeur. Un fichier avec des modifications non cochées continue de s'exécuter, donc ce qui en a été repris s'applique deux fois tant que vous ne chargez pas « Plugins uniquement ».</value>
+  </data>
+  <data name="RuleGroupsChanges" xml:space="preserve">
+    <value>Modifications</value>
+  </data>
+  <data name="RuleGroupsRules" xml:space="preserve">
+    <value>Règles</value>
+  </data>
+  <data name="RuleGroupsCancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="ImportGroupKeywords" xml:space="preserve">
+    <value>Autres keywords</value>
+  </data>
+  <data name="ImportGroupOther" xml:space="preserve">
+    <value>Autres modifications</value>
+  </data>
+  <data name="ImportRuleFolder" xml:space="preserve">
+    <value>Règles depuis un dossier…</value>
+  </data>
+  <data name="ReadingRuleFolder" xml:space="preserve">
+    <value>Lecture des règles de {0}…</value>
+  </data>
+  <data name="FolderTookIn" xml:space="preserve">
+    <value>{0} règles reprises depuis {1} fichiers de {2}. {3} fichiers n'ont pas été repris en entier.</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>{0} règles reprises depuis {1} fichiers. Elles s'appliquent toujours en jeu tant que vous n'exportez pas avec elles désactivées, ou que vous ne désactivez pas ces mods : {2}. {3} fichiers n'ont pas pu être repris et s'appliquent toujours en jeu.</value>
+    <value>{0} règles reprises depuis {1} fichiers. Elles s'appliquent toujours en jeu tant que vous n'exportez pas avec elles désactivées, ou que vous ne désactivez pas ces mods : {2}. {3} fichiers n'ont pas été repris en entier et s'appliquent toujours en jeu.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>Nouvelle règle sur {0} enregistrements</value>

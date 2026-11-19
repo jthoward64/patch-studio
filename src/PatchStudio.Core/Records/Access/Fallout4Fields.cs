@@ -49,6 +49,8 @@ internal static class Fallout4Fields
         table.Of<IGlobalFloatGetter, IGlobalFloat>().Add(RecordField.GlobalValue, g => g.Data ?? 0, (g, v) => g.Data = v);
         table.Of<IGlobalIntGetter, IGlobalInt>().Whole<int>(RecordField.GlobalValue, g => g.Data ?? 0, (g, v) => g.Data = v);
         table.Of<IGlobalShortGetter, IGlobalShort>().Whole<short>(RecordField.GlobalValue, g => g.Data ?? 0, (g, v) => g.Data = v);
+        // none for an NPC whose level follows the player's; setting one fixes it in place of that
+        table.Of<INpcGetter, INpc>().Whole<short>(RecordField.Level, n => n.Level is INpcLevelGetter level ? level.Level : null, (n, v) => n.Level = new NpcLevel { Level = v });
         PlacedFields.Add(table.Of<IPlacedObjectGetter, IPlacedObject>(), p => p.Position, (p, v) => p.Position = v, p => p.Rotation, (p, v) => p.Rotation = v, p => p.Scale, (p, v) => p.Scale = v);
         PlacedFields.Add(table.Of<IPlacedNpcGetter, IPlacedNpc>(), p => p.Position, (p, v) => p.Position = v, p => p.Rotation, (p, v) => p.Rotation = v, p => p.Scale, (p, v) => p.Scale = v);
         return table;

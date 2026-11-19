@@ -54,7 +54,7 @@ public enum RecordField
     /// <summary>A global variable's value; a whole number for a short or long one.</summary>
     GlobalValue,
 
-    /// <summary>An NPC's level; none for one whose level follows the player's.</summary>
+    /// <summary>An NPC's level; none for one whose level follows the player's, which setting it replaces with this fixed level.</summary>
     Level,
 
     /// <summary>A placed reference's position along the X axis.</summary>

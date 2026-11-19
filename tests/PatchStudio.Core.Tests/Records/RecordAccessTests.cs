@@ -17,8 +17,8 @@ public sealed class RecordAccessTests
 
     public static TheoryData<GameRelease, int, int> Games => new()
     {
-        { GameRelease.SkyrimSE, 47, 20 },
-        { GameRelease.Fallout4, 42, 21 },
+        { GameRelease.SkyrimSE, 48, 20 },
+        { GameRelease.Fallout4, 43, 21 },
     };
 
     [Theory]
@@ -112,16 +112,31 @@ public sealed class RecordAccessTests
     }
 
     [Fact]
-    public void ASkyrimNpcsLevelIsReadButNotSetAndNoneWhenItFollowsThePlayers()
+    public void SettingANpcsLevelFixesItInPlaceOfOneFollowingThePlayersAndItIsWrittenSo()
     {
-        var (reader, mutator) = (RecordReaders.For(GameRelease.SkyrimSE), RecordMutators.For(GameRelease.SkyrimSE));
-        var npc = new Mutagen.Bethesda.Skyrim.Npc(new FormKey(Plugin, 0x800), Mutagen.Bethesda.Skyrim.SkyrimRelease.SkyrimSE);
+        using var tree = new TempTree();
+        var skyrim = new Mutagen.Bethesda.Skyrim.SkyrimMod(Plugin, Mutagen.Bethesda.Skyrim.SkyrimRelease.SkyrimSE);
+        var bandit = skyrim.Npcs.AddNew("Bandit");
+        bandit.Configuration.Level = new Mutagen.Bethesda.Skyrim.PcLevelMult { LevelMult = 1 };
+        var fallout = new Mutagen.Bethesda.Fallout4.Fallout4Mod(Plugin, Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        var raider = fallout.Npcs.AddNew("Raider");
+        raider.Level = new Mutagen.Bethesda.Fallout4.PcLevelMult { LevelMult = 1 };
+        var (skyrimReader, skyrimMutator) = (RecordReaders.For(GameRelease.SkyrimSE), RecordMutators.For(GameRelease.SkyrimSE));
+        var (falloutReader, falloutMutator) = (RecordReaders.For(GameRelease.Fallout4), RecordMutators.For(GameRelease.Fallout4));
+        skyrimReader.Get(bandit, RecordField.Level).ShouldBeNull();
+        falloutReader.Get(raider, RecordField.Level).ShouldBeNull();
 
-        npc.Configuration.Level = new Mutagen.Bethesda.Skyrim.NpcLevel { Level = 12 };
-        reader.Get(npc, RecordField.Level).ShouldBe(12);
-        mutator.CanSet(npc, RecordField.Level).ShouldBeFalse();
-        npc.Configuration.Level = new Mutagen.Bethesda.Skyrim.PcLevelMult { LevelMult = 1 };
-        reader.Get(npc, RecordField.Level).ShouldBeNull();
+        tree.Dir("Skyrim");
+        tree.Dir("Fallout4");
+        skyrimMutator.Set(bandit, RecordField.Level, 12.5);
+        falloutMutator.Set(raider, RecordField.Level, 30);
+        Mutagen.Bethesda.Skyrim.SkyrimModBinaryTranslationMixIn.WriteToBinary(skyrim, tree.Path("Skyrim/Base.esm"));
+        Mutagen.Bethesda.Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(fallout, tree.Path("Fallout4/Base.esm"));
+
+        using var skyrimRead = Mutagen.Bethesda.Skyrim.SkyrimMod.CreateFromBinaryOverlay(tree.Path("Skyrim/Base.esm"), Mutagen.Bethesda.Skyrim.SkyrimRelease.SkyrimSE);
+        skyrimReader.Get(skyrimRead.Npcs.Single(), RecordField.Level).ShouldBe(13);
+        using var falloutRead = Mutagen.Bethesda.Fallout4.Fallout4Mod.CreateFromBinaryOverlay(tree.Path("Fallout4/Base.esm"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        falloutReader.Get(falloutRead.Npcs.Single(), RecordField.Level).ShouldBe(30);
     }
 
     [Fact]

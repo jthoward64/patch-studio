@@ -205,6 +205,60 @@ public sealed class ProjectReplayTests
     }
 
     [Fact]
+    public void RemovingAndReplacingRulesAmongManyRepeatsTakesTheFirstOfEachInPlace()
+    {
+        var forms = Enumerable.Range(0, 4).Select(i => new FormKey(ModKey.FromFileName("Base.esm"), (uint)(0x800 + i))).ToList();
+        // few distinct rules, so most are repeats; a Recipe's step has the same rule as a bare one but is never taken out by it
+        Rule Bare(int i) => new(new FormIs(forms[i % forms.Count]), []);
+        Rule Named(int i) => new(new FormIs(forms[i % forms.Count]), [new SetName($"n{i % 3}")]);
+        // the same sequence every run
+        var seed = 7u;
+        int Next(int below)
+        {
+            seed = (seed * 1664525) + 1013904223;
+            return (int)((seed >> 8) % (uint)below);
+        }
+        Rule Some() => Next(2) == 0 ? Bare(Next(4)) : Named(Next(12));
+        var actions = new List<ProjectAction>();
+        var model = new List<(Rule Rule, bool Recipe)>();
+        for (var n = 0; n < 2000; n++)
+        {
+            var rule = Some();
+            var first = model.FindIndex(s => !s.Recipe && s.Rule.Equals(rule));
+            switch (Next(5))
+            {
+                case 0:
+                    actions.Add(new ApplyRecipe("vanilla:byName", [((FormIs)rule.Filter).Form]));
+                    model.Add((new Rule(rule.Filter, []), true));
+                    break;
+                case 1:
+                    actions.Add(new RemoveRule(rule));
+                    if (first >= 0)
+                    {
+                        model.RemoveAt(first);
+                    }
+                    break;
+                case 2:
+                    List<Rule> instead = [.. Enumerable.Range(0, 1 + Next(3)).Select(_ => Some())];
+                    actions.Add(new ReplaceRule(rule, instead));
+                    if (first >= 0)
+                    {
+                        model.RemoveAt(first);
+                        model.InsertRange(first, instead.Select(r => (r, false)));
+                    }
+                    break;
+                default:
+                    actions.Add(new AddRule(rule));
+                    model.Add((rule, false));
+                    break;
+            }
+        }
+
+        ProjectReplay.Rules(actions).ShouldBe([.. model.Where(s => !s.Recipe).Select(s => s.Rule)]);
+        actions.OfType<ReplaceRule>().Count(r => r.New.Count > 1).ShouldBeGreaterThan(100);
+    }
+
+    [Fact]
     public void TakingATraitOffOneRecordOverridesTheRuleThatAppliedItToMany()
     {
         var every = new Rule(new RecordTypeIs("Armor"), [new HasTrait("vanilla:heavy")]);

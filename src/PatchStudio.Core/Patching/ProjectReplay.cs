@@ -42,10 +42,13 @@ public static class ProjectReplay
         }
 
         var compiled = steps.Select(s => new ReplayStep(s.Rule, FormSets.Of(s.Rule.Filter) is not null ? null : s.Rule.Filter.Compile(modlist!), s.Recipe)).ToList();
+        // each type's records are listed once, however many rules are limited to it
+        var typed = new Dictionary<string, IReadOnlyList<IRecordContext>>(StringComparer.Ordinal);
+        Func<string, IEnumerable<IRecordContext>>? ofTypeOnce = ofType is null ? null : type => typed.TryGetValue(type, out var listed) ? listed : typed[type] = [.. ofType(type)];
         var candidates = new Dictionary<FormKey, (IRecordContext Record, List<int> Steps)>();
         for (var position = 0; position < compiled.Count; position++)
         {
-            foreach (var record in Candidates(compiled[position].Rule, records, ofType, problems))
+            foreach (var record in Candidates(compiled[position].Rule, records, ofTypeOnce, problems))
             {
                 if (only is not null && !only.Contains(record.FormKey))
                 {
@@ -95,31 +98,24 @@ public static class ProjectReplay
     public static IReadOnlyList<Rule> Rules(IEnumerable<ProjectAction> actions) => [.. Steps(actions, []).Where(s => s.Recipe is null).Select(s => s.Rule)];
 
     // the ordered steps the actions leave, each a rule or a Recipe over records, and each record's last flag
-    private static List<(Rule Rule, string? Recipe)> Steps(IEnumerable<ProjectAction> actions, Dictionary<FormKey, FlagKind> flags)
+    private static IEnumerable<(Rule Rule, string? Recipe)> Steps(IEnumerable<ProjectAction> actions, Dictionary<FormKey, FlagKind> flags)
     {
-        var steps = new List<(Rule Rule, string? Recipe)>();
+        var steps = new ReplaySteps();
         foreach (var action in actions)
         {
             switch (action)
             {
                 case ApplyRecipe recipe:
-                    steps.Add((new Rule(FormSets.Filter(recipe.Records), []), recipe.Recipe));
+                    steps.Add(new Rule(FormSets.Filter(recipe.Records), []), recipe.Recipe);
                     break;
                 case AddRule add:
-                    steps.Add((add.Rule, null));
+                    steps.Add(add.Rule, null);
                     break;
                 case RemoveRule remove:
-                    if (Find(steps, remove.Rule) is var removed and >= 0)
-                    {
-                        steps.RemoveAt(removed);
-                    }
+                    steps.Remove(remove.Rule);
                     break;
                 case ReplaceRule replace:
-                    if (Find(steps, replace.Old) is var replaced and >= 0)
-                    {
-                        steps.RemoveAt(replaced);
-                        steps.InsertRange(replaced, replace.New.Select(r => (r, (string?)null)));
-                    }
+                    steps.Replace(replace.Old, replace.New);
                     break;
                 case CreateRecord or IgnoreRuleFiles:
                     break;
@@ -142,16 +138,14 @@ public static class ProjectReplay
                     throw new UnreachableException();
             }
         }
-        return steps;
+        return steps.All;
     }
-
-    private static int Find(List<(Rule Rule, string? Recipe)> steps, Rule rule) => steps.FindIndex(s => s.Recipe is null && s.Rule.Equals(rule));
 
     // the records a rule is limited to, by form, else by record type
     private static IEnumerable<IRecordContext> Candidates(
         Rule rule, Func<FormKey, IRecordContext?> records, Func<string, IEnumerable<IRecordContext>>? ofType, List<Problem> problems)
     {
-        if (RuleScope.Forms(rule.Filter) is { } forms)
+        if (RuleForms.Of(rule.Filter) is { } forms)
         {
             var found = new List<IRecordContext>();
             foreach (var form in forms)

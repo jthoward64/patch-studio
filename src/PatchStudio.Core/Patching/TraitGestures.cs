@@ -23,6 +23,8 @@ public static class TraitGestures
         IReadOnlyList<ProjectAction> step, IReadOnlyList<ProjectAction> done, Func<IReadOnlyList<ProjectAction>, IReadOnlySet<FormKey>, ReplayResult> replay)
     {
         var resolved = new List<ProjectAction>();
+        // the project's actions and those resolved so far, handed to each replay without a copy
+        var actions = new List<ProjectAction>(done);
         foreach (var action in step)
         {
             switch (action)
@@ -34,10 +36,10 @@ public static class TraitGestures
                     Set(remove.Trait, remove.Records, on: false, null);
                     break;
                 case DismissSuggestion dismiss:
-                    resolved.Add(new AddRule(new Rule(FormSets.Filter(dismiss.Records), [new SuppressSuggestion(dismiss.Trait)])));
+                    Resolved(new AddRule(new Rule(FormSets.Filter(dismiss.Records), [new SuppressSuggestion(dismiss.Trait)])));
                     break;
                 default:
-                    resolved.Add(action);
+                    Resolved(action);
                     break;
             }
         }
@@ -49,14 +51,22 @@ public static class TraitGestures
             {
                 return;
             }
-            var actions = new List<ProjectAction>([.. done, .. resolved]);
-            resolved.AddRange(TakeBack(ProjectReplay.Rules(actions), records, c => on ? c is NotTrait not && not.Trait == trait : c is HasTrait has && has.Trait == trait));
-            var after = replay([.. done, .. resolved], records.ToHashSet());
+            foreach (var taken in TakeBack(ProjectReplay.Rules(actions), records, c => on ? c is NotTrait not && not.Trait == trait : c is HasTrait has && has.Trait == trait).ToList())
+            {
+                Resolved(taken);
+            }
+            var after = replay(actions, records.ToHashSet());
             var left = records.Where(r => (after.Traits.GetValueOrDefault(r)?.ContainsKey(trait) ?? false) != on).ToList();
             if (left.Count > 0)
             {
-                resolved.Add(new AddRule(new Rule(FormSets.Filter(left), [on ? new HasTrait(trait, recipe) : new NotTrait(trait)])));
+                Resolved(new AddRule(new Rule(FormSets.Filter(left), [on ? new HasTrait(trait, recipe) : new NotTrait(trait)])));
             }
+        }
+
+        void Resolved(ProjectAction action)
+        {
+            resolved.Add(action);
+            actions.Add(action);
         }
     }
 

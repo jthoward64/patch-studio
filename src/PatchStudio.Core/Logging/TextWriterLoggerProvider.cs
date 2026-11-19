@@ -6,14 +6,13 @@ using Microsoft.Extensions.Logging;
 namespace PatchStudio.Core.Logging;
 
 /// <summary>Logs to a writer, one line per entry.</summary>
-public sealed class TextWriterLoggerProvider(TextWriter output) : ILoggerProvider
+/// <param name="output">Where the entries go.</param>
+/// <param name="owned">Whether disposing the provider disposes the writer.</param>
+public sealed class TextWriterLoggerProvider(TextWriter output, bool owned = false) : ILoggerProvider
 {
-    // lines from different threads never interleave
-    private readonly Lock _writing = new();
+    private readonly LogSink _sink = new(output, owned);
 
-    public ILogger CreateLogger(string categoryName) => new TextWriterLogger(categoryName, output, _writing);
+    public ILogger CreateLogger(string categoryName) => new TextWriterLogger(categoryName, _sink);
 
-    public void Dispose()
-    {
-    }
+    public void Dispose() => _sink.Dispose();
 }

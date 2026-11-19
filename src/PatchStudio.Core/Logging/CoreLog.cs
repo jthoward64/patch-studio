@@ -40,4 +40,10 @@ internal static partial class CoreLog
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not load the patcher in {Folder}")]
     public static partial void PatcherLoadFailed(this ILogger logger, string folder);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Logging to {Path}")]
+    public static partial void LoggingTo(this ILogger logger, string path);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not open a log file in {Folder}")]
+    public static partial void LogFileFailed(this ILogger logger, string folder, Exception exception);
 }

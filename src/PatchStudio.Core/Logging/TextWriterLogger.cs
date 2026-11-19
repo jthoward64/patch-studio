@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace PatchStudio.Core.Logging;
 
 /// <summary>Writes each entry as one line: time, level, category and message, then the exception if any.</summary>
-internal sealed class TextWriterLogger(string category, TextWriter output, Lock writing) : ILogger
+internal sealed class TextWriterLogger(string category, LogSink sink) : ILogger
 {
     public IDisposable? BeginScope<TState>(TState state)
         where TState : notnull => null;
@@ -21,11 +21,7 @@ internal sealed class TextWriterLogger(string category, TextWriter output, Lock 
             return;
         }
         var line = string.Create(CultureInfo.InvariantCulture, $"{DateTime.Now:HH:mm:ss.fff} {Short(logLevel)} {category}: {formatter(state, exception)}");
-        lock (writing)
-        {
-            output.WriteLine(exception is null ? line : $"{line}{Environment.NewLine}{exception}");
-            output.Flush();
-        }
+        sink.WriteLine(exception is null ? line : $"{line}{Environment.NewLine}{exception}");
     }
 
     private static string Short(LogLevel level) => level switch

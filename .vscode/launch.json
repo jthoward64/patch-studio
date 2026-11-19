@@ -10,7 +10,8 @@
             "args": ["${workspaceFolder}/src/PatchStudio.App/bin/Debug/net11.0/PatchStudio.dll"],
             "cwd": "${workspaceFolder}",
             "env": {
-                "DOTNET_ROOT": "${userHome}/.local/share/mise/dotnet-root"
+                "DOTNET_ROOT": "${userHome}/.local/share/mise/dotnet-root",
+                "PATCHSTUDIO_LOG_FILE": "1"
             },
             "console": "internalConsole",
             "stopAtEntry": false,

@@ -1,15 +1,17 @@
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
   <!-- patchers load into their own context; the host supplies the contract and Mutagen -->
+  <!-- PatchStudio.Patchers.* projects are libraries patchers share, copied beside each patcher that references one -->
   <PropertyGroup>
+    <PatcherLibrary>$(MSBuildProjectName.StartsWith('PatchStudio.Patchers.'))</PatcherLibrary>
     <RootNamespace>PatchStudio.Patchers.$(MSBuildProjectName)</RootNamespace>
     <PatcherOutput>$(MSBuildThisFileDirectory)../../artifacts/patchers/</PatcherOutput>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'PatchStudio.Patchers.Kit'">
+  <PropertyGroup Condition="'$(PatcherLibrary)' != 'true'">
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <OutDir>$(PatcherOutput)$(MSBuildProjectName)/</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'PatchStudio.Patchers.Kit'">
+  <PropertyGroup Condition="'$(PatcherLibrary)' == 'true'">
     <RootNamespace>$(MSBuildProjectName)</RootNamespace>
   </PropertyGroup>
   <!-- each patcher words its own text from its own Strings.resx -->
@@ -23,7 +25,7 @@
     <ProjectReference Include="$(MSBuildThisFileDirectory)../PatchStudio.Contract/PatchStudio.Contract.csproj" Private="false" ExcludeAssets="runtime" />
     <PackageReference Include="Mutagen.Bethesda.Core" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'PatchStudio.Patchers.Kit'">
+  <ItemGroup Condition="'$(PatcherLibrary)' != 'true'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)Kit/PatchStudio.Patchers.Kit.csproj" />
   </ItemGroup>
 </Project>

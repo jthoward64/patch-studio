@@ -3,7 +3,7 @@
 
 using Mutagen.Bethesda.Skyrim;
 
-namespace PatchStudio.Patchers.SkyUI;
+namespace PatchStudio.Patchers.SkyUIEntry;
 
 /// <summary>Fills an armor's entry as <c>processArmorClass</c>, <c>processArmorPartMask</c>, <c>processMaterialKeywords</c>, <c>processArmorOther</c> and <c>processArmorBaseId</c> do, in that order.</summary>
 internal static class ArmorEntry
@@ -38,44 +38,44 @@ internal static class ArmorEntry
     public static void Fill(InventoryEntry entry, IArmorGetter armor, uint baseId, uint mask)
     {
         entry.Set("formType", InventoryEntry.ArmorForm, "Armor");
-        entry.Set("partMask", (double)mask, $"Slots 0x{mask:X}");
+        entry.Set("partMask", (double)mask, Strings.FormatSlotMask($"0x{mask:X}"));
 
         // the game's weight class: 0 light, 1 heavy, 2 none, which SkyUI turns into null
         _ = armor.BodyTemplate?.ArmorType switch
         {
-            ArmorType.LightArmor => Weight(entry, Light, "Light", "Armor type Light"),
-            ArmorType.HeavyArmor => Weight(entry, Heavy, "Heavy", "Armor type Heavy"),
+            ArmorType.LightArmor => Weight(entry, Light, "Light", Strings.FormatArmorType("Light")),
+            ArmorType.HeavyArmor => Weight(entry, Heavy, "Heavy", Strings.FormatArmorType("Heavy")),
             _ when entry.Keywords.Contains("VendorItemClothing") => Weight(entry, Clothing, "Clothing", "VendorItemClothing"),
             _ when entry.Keywords.Contains("VendorItemJewelry") => Weight(entry, Jewelry, "Jewelry", "VendorItemJewelry"),
-            _ => Weight(entry, null, "Other", "No weight class or vendor keyword SkyUI reads"),
+            _ => Weight(entry, null, "Other", Strings.NoWeightKeyword),
         };
 
         var main = Precedence.FirstOrDefault(p => (mask & p.Bit) != 0);
-        var slot = main.Bit == 0 ? null : $"Slot {30 + uint.TrailingZeroCount(main.Bit)}";
+        var slot = main.Bit == 0 ? null : Strings.FormatSlotNumber(30 + uint.TrailingZeroCount(main.Bit));
         if (main.Display is { } display)
         {
-            entry.Set("subType", main.Equip, $"{slot}, the first in SkyUI's order");
-            entry.Set("subTypeDisplay", display, $"{slot}, the first in SkyUI's order");
+            entry.Set("subType", main.Equip, Strings.FormatFirstInOrder(slot));
+            entry.Set("subTypeDisplay", display, Strings.FormatFirstInOrder(slot));
         }
         else if (main.Bit != 0)
         {
-            entry.Set("subType", (double)main.Bit, $"{slot}, which SkyUI does not name");
+            entry.Set("subType", (double)main.Bit, Strings.FormatUnnamedSlot(slot));
         }
 
         Materials.Fill(entry);
 
         if (entry.Members["weightClass"] is null && main.Class is { } other)
         {
-            Weight(entry, other, other == Clothing ? "Clothing" : "Jewelry", $"No weight class or vendor keyword; {slot} is {main.Display}");
+            Weight(entry, other, other == Clothing ? "Clothing" : "Jewelry", Strings.FormatNoWeightKeywordSlot(slot, main.Display));
         }
         if (baseId == ClothesWeddingWreath)
         {
-            Weight(entry, Jewelry, "Jewelry", "Base form ID 0x08895A (wedding wreath)");
+            Weight(entry, Jewelry, "Jewelry", Strings.FormatWeddingWreath("0x08895A"));
         }
         if (baseId == DlcClothesVampireLordArmor)
         {
-            entry.Set("subType", 3d, "Base form ID 0x011A84 (vampire lord armor)");
-            entry.Set("subTypeDisplay", "Body", "Base form ID 0x011A84 (vampire lord armor)");
+            entry.Set("subType", 3d, Strings.FormatVampireLordArmor("0x011A84"));
+            entry.Set("subTypeDisplay", "Body", Strings.FormatVampireLordArmor("0x011A84"));
         }
     }
 

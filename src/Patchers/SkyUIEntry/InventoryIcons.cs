@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace PatchStudio.Patchers.SkyUI;
+namespace PatchStudio.Patchers.SkyUIEntry;
 
 /// <summary>Sets an entry's icon as <c>InventoryIconSetter.as</c> does for armor and weapons.</summary>
 internal static class InventoryIcons
@@ -21,10 +21,10 @@ internal static class InventoryIcons
     {
         var (prefix, color, kind) = weightClass switch
         {
-            0 => ("lightarmor", 0x756000, "light armor"),
-            1 => ("armor", 0x6B7585, "heavy armor"),
-            4 => (null, 0xEDDA87, "jewelry"),
-            _ => ("clothing", 0xEDDA87, "clothing"),
+            0 => ("lightarmor", 0x756000, Strings.KindLightArmor),
+            1 => ("armor", 0x6B7585, Strings.KindHeavyArmor),
+            4 => (null, 0xEDDA87, Strings.KindJewelry),
+            _ => ("clothing", 0xEDDA87, Strings.KindClothing),
         };
         var part = subType switch
         {
@@ -46,7 +46,7 @@ internal static class InventoryIcons
             _ => null,
         };
         var label = prefix is null || (prefix != "clothing" && part is null) ? jewelry : part is null ? null : $"{prefix}_{part}";
-        return (label ?? "default_armor", color, $"SkyUI's icon for {kind}");
+        return (label ?? "default_armor", color, Strings.FormatIconFor(kind));
     }
 
     // Weapon.TYPE_ values
@@ -65,5 +65,5 @@ internal static class InventoryIcons
         11 => "weapon_pickaxe",
         12 => "weapon_woodaxe",
         _ => "default_weapon",
-    }, 0xA4A5BF, "SkyUI's icon for its weapon type");
+    }, 0xA4A5BF, Strings.IconForWeaponType);
 }

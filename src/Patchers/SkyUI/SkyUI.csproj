@@ -2,4 +2,7 @@
   <ItemGroup>
     <PackageReference Include="Mutagen.Bethesda.Skyrim" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SkyUIEntry/PatchStudio.Patchers.SkyUIEntry.csproj" />
+  </ItemGroup>
 </Project>

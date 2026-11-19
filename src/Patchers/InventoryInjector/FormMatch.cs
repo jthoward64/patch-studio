@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using PatchStudio.Patchers.SkyUI;
+using PatchStudio.Patchers.SkyUIEntry;
 
 namespace PatchStudio.Patchers.InventoryInjector;
 

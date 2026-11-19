@@ -3,7 +3,7 @@
 
 using Mutagen.Bethesda.Skyrim;
 
-namespace PatchStudio.Patchers.SkyUI;
+namespace PatchStudio.Patchers.SkyUIEntry;
 
 /// <summary>Fills a weapon's entry as <c>processWeaponType</c>, <c>processMaterialKeywords</c> and <c>processWeaponBaseId</c> do, in that order.</summary>
 internal static class WeaponEntry
@@ -14,7 +14,7 @@ internal static class WeaponEntry
     public static void Fill(InventoryEntry entry, IWeaponGetter weapon, uint baseId)
     {
         var animation = weapon.Data?.AnimationType;
-        var source = $"Animation type {animation}";
+        var source = Strings.FormatAnimationType(animation);
         entry.Set("formType", InventoryEntry.WeaponForm, "Weapon");
         if (animation is { } known)
         {
@@ -37,7 +37,7 @@ internal static class WeaponEntry
         };
         if (type == 7)
         {
-            source += " and WeapTypeWarhammer";
+            source = Strings.FormatAndWarhammer(source);
         }
         entry.Set("subType", type, source);
         entry.Set("subTypeDisplay", display, source);
@@ -46,13 +46,15 @@ internal static class WeaponEntry
 
         if (Pickaxes.Contains(baseId))
         {
-            entry.Set("subType", 11d, $"Base form ID 0x{baseId:X6}");
-            entry.Set("subTypeDisplay", "Pickaxe", $"Base form ID 0x{baseId:X6}");
+            entry.Set("subType", 11d, BaseForm(baseId));
+            entry.Set("subTypeDisplay", "Pickaxe", BaseForm(baseId));
         }
         if (WoodAxes.Contains(baseId))
         {
-            entry.Set("subType", 12d, $"Base form ID 0x{baseId:X6}");
-            entry.Set("subTypeDisplay", "Wood Axe", $"Base form ID 0x{baseId:X6}");
+            entry.Set("subType", 12d, BaseForm(baseId));
+            entry.Set("subTypeDisplay", "Wood Axe", BaseForm(baseId));
         }
     }
+
+    private static string BaseForm(uint id) => Strings.FormatBaseFormId($"0x{id:X6}");
 }

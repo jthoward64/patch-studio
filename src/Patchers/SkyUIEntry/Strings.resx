@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AndWarhammer" xml:space="preserve">
+    <value>{0} and WeapTypeWarhammer</value>
+  </data>
+  <data name="AnimationType" xml:space="preserve">
+    <value>Animation type {0}</value>
+  </data>
+  <data name="ArmorType" xml:space="preserve">
+    <value>Armor type {0}</value>
+  </data>
+  <data name="BaseFormId" xml:space="preserve">
+    <value>Base form ID {0}</value>
+  </data>
+  <data name="ColumnIcon" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="ColumnMaterial" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="ColumnSlot" xml:space="preserve">
+    <value>Slot</value>
+  </data>
+  <data name="ColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="ColumnWeightClass" xml:space="preserve">
+    <value>Weight class</value>
+  </data>
+  <data name="FirstInOrder" xml:space="preserve">
+    <value>{0}, the first in SkyUI's order</value>
+  </data>
+  <data name="IconFor" xml:space="preserve">
+    <value>SkyUI's icon for {0}</value>
+  </data>
+  <data name="IconForWeaponType" xml:space="preserve">
+    <value>SkyUI's icon for its weapon type</value>
+  </data>
+  <data name="IconSource" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ItemIcons" xml:space="preserve">
+    <value>SkyUI's item icons</value>
+  </data>
+  <data name="KindClothing" xml:space="preserve">
+    <value>clothing</value>
+  </data>
+  <data name="KindHeavyArmor" xml:space="preserve">
+    <value>heavy armor</value>
+  </data>
+  <data name="KindJewelry" xml:space="preserve">
+    <value>jewelry</value>
+  </data>
+  <data name="KindLightArmor" xml:space="preserve">
+    <value>light armor</value>
+  </data>
+  <data name="NoLabel" xml:space="preserve">
+    <value>no label set</value>
+  </data>
+  <data name="NoMaterialKeyword" xml:space="preserve">
+    <value>No material keyword SkyUI reads</value>
+  </data>
+  <data name="NoWeightKeyword" xml:space="preserve">
+    <value>No weight class or vendor keyword SkyUI reads</value>
+  </data>
+  <data name="NoWeightKeywordSlot" xml:space="preserve">
+    <value>No weight class or vendor keyword; {0} is {1}</value>
+  </data>
+  <data name="SlotMask" xml:space="preserve">
+    <value>Slots {0}</value>
+  </data>
+  <data name="SlotNumber" xml:space="preserve">
+    <value>Slot {0}</value>
+  </data>
+  <data name="UnnamedSlot" xml:space="preserve">
+    <value>{0}, which SkyUI does not name</value>
+  </data>
+  <data name="VampireLordArmor" xml:space="preserve">
+    <value>Base form ID {0} (vampire lord armor)</value>
+  </data>
+  <data name="WeddingWreath" xml:space="preserve">
+    <value>Base form ID {0} (wedding wreath)</value>
+  </data>
+</root>

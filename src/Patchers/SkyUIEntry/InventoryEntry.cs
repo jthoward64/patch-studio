@@ -7,11 +7,11 @@ using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
-namespace PatchStudio.Patchers.SkyUI;
+namespace PatchStudio.Patchers.SkyUIEntry;
 
 /// <summary>SkyUI's inventory entry object for an item: the members its data setter fills, and what decided each.</summary>
 /// <remarks>Members hold what the Scaleform object holds: a double, a string, a bool, or null; an absent member is undefined.</remarks>
-internal sealed class InventoryEntry
+public sealed class InventoryEntry
 {
     public const double ArmorForm = 26;
     public const double WeaponForm = 41;
@@ -67,8 +67,8 @@ internal sealed class InventoryEntry
     public IReadOnlyList<PreviewRow> Rows(IReadOnlySet<string>? members = null)
     {
         (string Label, string Member)[] columns = IsArmor
-            ? [("Weight class", "weightClassDisplay"), ("Slot", "subTypeDisplay"), ("Material", "materialDisplay")]
-            : [("Type", "subTypeDisplay"), ("Material", "materialDisplay")];
+            ? [(Strings.ColumnWeightClass, "weightClassDisplay"), (Strings.ColumnSlot, "subTypeDisplay"), (Strings.ColumnMaterial, "materialDisplay")]
+            : [(Strings.ColumnType, "subTypeDisplay"), (Strings.ColumnMaterial, "materialDisplay")];
         return [.. columns.Where(c => members?.Contains(c.Member) ?? true).Select(c => new PreviewRow(c.Label, Text(c.Member), Sources.GetValueOrDefault(c.Member)))];
     }
 
@@ -79,7 +79,7 @@ internal sealed class InventoryEntry
         var label = Members.GetValueOrDefault("iconLabel") as string ?? "default_misc";
         // SkyUI's changeIconColor draws an icon white when it has no colour
         var color = Members.GetValueOrDefault("iconColor") is double rgb ? (int)rgb : 0xFFFFFF;
-        return new PreviewRow("Icon", label, $"{swf ?? "SkyUI's item icons"}, {Sources.GetValueOrDefault("iconLabel", "no label set")}")
+        return new PreviewRow(Strings.ColumnIcon, label, Strings.FormatIconSource(swf ?? Strings.ItemIcons, Sources.GetValueOrDefault("iconLabel", Strings.NoLabel)))
         {
             Icon = new PreviewIcon("Interface/" + (swf ?? "skyui/icons_item_psychosteve.swf"), label, color),
         };

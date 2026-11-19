@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace PatchStudio.Patchers.SkyUI;
+namespace PatchStudio.Patchers.SkyUIEntry;
 
 internal static class Materials
 {
@@ -58,6 +58,6 @@ internal static class Materials
                 return;
             }
         }
-        entry.Set("materialDisplay", "Other", "No material keyword SkyUI reads");
+        entry.Set("materialDisplay", "Other", Strings.NoMaterialKeyword);
     }
 }

@@ -5,7 +5,7 @@ using System.Globalization;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
-using PatchStudio.Patchers.SkyUI;
+using PatchStudio.Patchers.SkyUIEntry;
 
 namespace PatchStudio.Patchers.InventoryInjector;
 

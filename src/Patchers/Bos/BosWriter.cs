@@ -37,6 +37,7 @@ public sealed class BosWriter : IWriter
             }
             lines.Add(line);
         }
+        var problems = new List<Problem>();
         foreach (var edits in request.Edits.GroupBy(e => e.Target))
         {
             foreach (var action in edits.Select(e => e.Change).OfType<FrameworkAction>())
@@ -45,6 +46,10 @@ public sealed class BosWriter : IWriter
             }
             if (!request.Records.TryGetValue(edits.Key, out var target))
             {
+                if (edits.Any(e => e.Change is not FrameworkAction))
+                {
+                    problems.Add(new NotWritable(edits.Key));
+                }
                 continue;
             }
             var effective = EffectiveContext.Of(target, [.. edits.Where(e => e.Change is not FrameworkAction)], request.Modlist);
@@ -58,7 +63,7 @@ public sealed class BosWriter : IWriter
                 Add("Transforms", $"{key}|{properties}");
             }
         }
-        return WrittenConfigs.WriteRoot(request, BosFiles.Tag, sections.SelectMany(s => (IEnumerable<string>)[$"[{s.Key}]", .. s.Value]));
+        return WrittenConfigs.WriteRoot(request, BosFiles.Tag, sections.SelectMany(s => (IEnumerable<string>)[$"[{s.Key}]", .. s.Value]), problems);
     }
 
     // pos and rot set all three axes, so axes not changed keep the reference's own; rotation in degrees, scale in percent

@@ -136,6 +136,8 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
         // one line per distributed form and count, listing the NPCs
         var lines = new Dictionary<(string Head, string Tail), SortedSet<string>>();
         var carried = new SortedSet<string>(StringComparer.Ordinal);
+        var missing = new HashSet<Mutagen.Bethesda.Plugins.FormKey>();
+        var problems = new List<Problem>();
         foreach (var edit in request.Edits)
         {
             if (edit.Change is FrameworkAction action)
@@ -143,7 +145,15 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
                 carried.Add($"{action.Key} = {action.Value}");
                 continue;
             }
-            if (request.Records.GetValueOrDefault(edit.Target) is not { } target || Given(edit.Change, target) is not { } given)
+            if (request.Records.GetValueOrDefault(edit.Target) is not { } target)
+            {
+                if (missing.Add(edit.Target))
+                {
+                    problems.Add(new NotWritable(edit.Target));
+                }
+                continue;
+            }
+            if (Given(edit.Change, target) is not { } given)
             {
                 continue;
             }
@@ -162,6 +172,7 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
                     .Select(chunk => $"{l.Key.Head}|NONE|{string.Join(',', chunk)}{(l.Key.Tail.Length > 0 ? "|NONE" + l.Key.Tail : "")}")),
                 .. (request.Rules ?? []).SelectMany(rule => rule.Changes.Select(c => Line(rule, c)!)),
                 .. carried,
-            ]);
+            ],
+            problems);
     }
 }

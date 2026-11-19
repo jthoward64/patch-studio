@@ -125,6 +125,25 @@ public sealed class SpidWriterTests
         layer.Problems.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void AnEditWhoseNpcIsNotGivenIsReportedNotWritable()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var undead = master.Keywords.AddNew("ActorTypeUndead");
+        var kept = master.Npcs.AddNew("Kept");
+        var lost = master.Npcs.AddNew("Lost");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var writer = BuiltPatchers.Open("spid", modlist).Writers.ShouldHaveSingleItem();
+        var adds = new AddKeyword(new KeywordForm(undead.FormKey));
+        Edit[] edits = [new(kept.FormKey, adds), new(lost.FormKey, adds), new(lost.FormKey, new AddKeyword(new RuntimeKeyword("PS_Cursed")))];
+        using var output = new TempTree();
+
+        var result = writer.Write(new WriteRequest(edits, new IRecordContext[] { modlist.Context(kept) }.ToDictionary(r => r.FormKey), modlist, output.Root, "Out"));
+
+        result.Problems.ShouldBe([new NotWritable(lost.FormKey)]);
+        output.Lines("Out_DISTR.ini").ShouldBe(["; Written by PatchStudio", $"Keyword = ActorTypeUndead|NONE|0x{kept.FormKey.ID:X}~Skyrim.esm"]);
+    }
+
     // races as the plugins leave them
     private sealed class Races(TestModlist modlist, params Race[] races) : IRuntimeRecords
     {

@@ -136,6 +136,31 @@ public sealed class BosRuntimeLayerTests
             [.. changes, new SetField(RecordField.PositionY, 0), new SetField(RecordField.PositionZ, 0)], ignoreOrder: true);
     }
 
+    [Fact]
+    public void AnEditWhoseReferenceIsNotGivenIsReportedNotWritableWhileACarriedLineIsStillWritten()
+    {
+        var chair = _master.Furniture.AddNew("Chair");
+        var stool = _master.Furniture.AddNew("Stool");
+        var inn = Cell("InnCell", _master.Locations.AddNew("TownLocation"));
+        var kept = Place(inn, chair);
+        var lost = Place(inn, chair);
+        var carried = Place(inn, chair);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        var writer = BuiltPatchers.Open("bos", modlist).Writers.ShouldHaveSingleItem();
+        Edit[] edits =
+        [
+            new(kept.FormKey, new SetLink(RecordLink.BaseObject, stool.FormKey)),
+            new(lost.FormKey, new SetLink(RecordLink.BaseObject, stool.FormKey)),
+            new(carried.FormKey, new FrameworkAction("bos", "Forms", "Chair|Stool")),
+        ];
+        using var output = new TempTree();
+
+        var result = writer.Write(new WriteRequest(edits, new[] { kept }.ToDictionary(r => r.FormKey, modlist.Context), modlist, output.Root, "Out"));
+
+        result.Problems.ShouldBe([new NotWritable(lost.FormKey)]);
+        output.Lines("Out_SWAP.ini").ShouldBe(["; Written by PatchStudio", "[Forms]", "Chair|Stool", "[References]", $"0x{kept.FormKey.ID:X}~Skyrim.esm|0x{stool.FormKey.ID:X}~Skyrim.esm"]);
+    }
+
     private static RuleSource Line(int line) => new("A_SWAP.ini", line);
 
     private static Change[] Moved(Furniture to) =>

@@ -25,6 +25,7 @@ public sealed class SlaCoverageRulesTests
 
     [Theory]
     [InlineData(0.5, true)]
+    [InlineData(0.25, true)]
     [InlineData(0.1, false)]
     [InlineData(1, false)]
     public void ABraIsTransparentByItsOwnClothThoughItCoversLittleOfTheBody(double sheer, bool transparent) =>

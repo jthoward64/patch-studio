@@ -76,8 +76,8 @@ internal static class SlaRules
         .. Both("SLA_ArmorSpendex", _ => [Covered(Regions.Body, Body, 0.6, Any), OffSkin(Regions.Body, Body, 0, 0.6)], BodyPieces),
         .. Both("SLA_ArmorTransparent", _ => [Covered(Regions.Body, Body, 0.3, Any), SeeThrough(Regions.Body, Body, 0.3, 1)], BodyPieces),
         // or a sheer top or bottom, however little else it covers; cloth all cut away is not there to see through
-        .. Both("SLA_ArmorTransparent", sex => [.. Front(sex, Any), BreastsSeeThrough(sex, 0.3, Sheerest)], BodyPieces),
-        .. Both("SLA_ArmorTransparent", sex => [Covered(Regions.Genitals, Genitals(sex), 0.6, Any), SeeThrough(Regions.Genitals, Genitals(sex), 0.3, Sheerest)], BodyPieces),
+        .. Both("SLA_ArmorTransparent", sex => [.. Front(sex, Any), BreastsSeeThrough(sex, 0.2, Sheerest)], BodyPieces),
+        .. Both("SLA_ArmorTransparent", sex => [Covered(Regions.Genitals, Genitals(sex), 0.6, Any), SeeThrough(Regions.Genitals, Genitals(sex), 0.2, Sheerest)], BodyPieces),
         .. Both("SLA_ArmorCurtain", sex => [.. Hangs(Regions.Genitals, Genitals(sex)), Open(Regions.BetweenThighs, BetweenThighs, 0.3, Any)], BodyPieces),
     ];
 }

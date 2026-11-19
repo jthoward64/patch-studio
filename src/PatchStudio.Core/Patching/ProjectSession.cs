@@ -79,7 +79,9 @@ public sealed class ProjectSession
         options ??= SessionOptions.Default;
         progress?.Report(OpenStage.ReadingRecordTypes);
         _modlistId = project.ModlistId;
-        Records = new RecordResolver(data, RecordKinds.For(data.Source.Release));
+        // kept for the modlist the project patches, which a project without one has not
+        var caches = options.Caches is { } root && project.ModlistId != Guid.Empty ? Path.Combine(root, project.ModlistId.ToString("N")) : null;
+        Records = new RecordResolver(data, RecordKinds.For(data.Source.Release), caches is null ? null : Path.Combine(caches, "references.bin"));
         var usage = new KeywordUsage(Records);
         RecordKind[] carriers = [.. Records.Kinds.Where(k => k.Name is "ObjectEffect" or "Spell" or "MagicEffect")];
         var effects = new EffectKeywords(key => Records.ResolveAmong([key], carriers).GetValueOrDefault(key)?.Record);
@@ -109,6 +111,11 @@ public sealed class ProjectSession
         _keywordIds = new Dictionary<string, uint>(project.KeywordIds, StringComparer.OrdinalIgnoreCase);
         progress?.Report(OpenStage.Replaying);
         Replay = Refresh();
+        if (caches is not null)
+        {
+            // read or built in the background, so placed references are ready before they are asked for
+            _ = Records.ReferencesAsync();
+        }
     }
 
     public RecordResolver Records { get; }

@@ -12,13 +12,13 @@ namespace PatchStudio.Core.Records;
 
 /// <summary>Finds any record's winner by FormKey, cataloguing record types only as far as needed.</summary>
 /// <remarks>Placed references are found through a <see cref="ReferenceIndex"/>, never catalogued.</remarks>
-public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kinds)
+public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kinds, string? referencesCache = null)
 {
     private readonly ConcurrentDictionary<RecordKind, Lazy<RecordCatalog>> _catalogs = [];
     private readonly RecordStore _store = new(data);
     private readonly ConcurrentDictionary<(string, RecordLink), Lazy<IReadOnlySet<FormKey>>> _linkValues = [];
     private readonly ConcurrentDictionary<(string, string), Lazy<ObjectModPropertyUse>> _propertyUses = [];
-    private readonly Lazy<Task<ReferenceIndex>> _references = new(() => Task.Run(() => ReferenceIndex.Build(data)));
+    private readonly Lazy<Task<ReferenceIndex>> _references = new(() => Task.Run(() => ReferenceIndexCache.Get(data, referencesCache)));
 
     // a record exists only while the plugin that creates it is active
     private readonly Lazy<HashSet<ModKey>> _active = new(() => [.. data.LoadOrder.Active.Select(p => p.ModKey)]);

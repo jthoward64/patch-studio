@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Xml.Linq;
+using PatchStudio.Core.Caching;
 using PatchStudio.Core.Documents;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
@@ -61,7 +62,7 @@ public sealed class CoreSettings
     public IEnumerable<LoadedPatcher> EnabledPatchers(PatcherLoadResult loaded) => loaded.Loaded.Where(p => !DisabledPatchers.Contains(p.Patcher.Manifest.Id));
 
     /// <summary>How to open a project as the settings stand now.</summary>
-    public SessionOptions SessionOptions() => new(Coverage, new HashSet<string>(QuietPatchers, StringComparer.Ordinal), OffersMissing);
+    public SessionOptions SessionOptions() => new(Coverage, new HashSet<string>(QuietPatchers, StringComparer.Ordinal), OffersMissing, CacheFolder.Root);
 
     private static HashSet<string> Ids(XElement? patchers, string name) =>
         [with(StringComparer.Ordinal), .. (patchers?.Elements(Namespace + name) ?? []).Select(e => (string?)e.Attribute("id")).OfType<string>()];

@@ -7,7 +7,8 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Coverage">Whether patchers may measure what armor covers from its meshes.</param>
 /// <param name="QuietPatchers">IDs of the patchers whose Recipes suggest nothing; still replayed where the project applied them.</param>
 /// <param name="OffersMissing">Whether patchers offer Traits for mods the load order lacks, where they can.</param>
-public sealed record SessionOptions(bool Coverage, IReadOnlySet<string> QuietPatchers, bool OffersMissing = false)
+/// <param name="Caches">The folder what is built from a modlist is kept in between sessions, a folder per modlist; null keeps nothing.</param>
+public sealed record SessionOptions(bool Coverage, IReadOnlySet<string> QuietPatchers, bool OffersMissing = false, string? Caches = null)
 {
     /// <summary>No coverage, every patcher suggesting and no missing mods' Traits, as the settings start out.</summary>
     public static SessionOptions Default { get; } = new(false, new HashSet<string>());

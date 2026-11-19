@@ -40,6 +40,34 @@ public sealed class ReferenceIndexTests
     }
 
     [Fact]
+    public void AKeptIndexIsReadWhileThePluginsAreAsTheyWereAndBuiltAgainOnceOneChanges()
+    {
+        using var tree = new TempTree();
+        var ids = Modlist(tree, out var data);
+        var cache = tree.Path("cache/references.bin");
+        var plugin = tree.Path($"{TestAmethyst.Skyrim}/profiles/P/mods/Patch/Patch.esp");
+
+        var built = ReferenceIndexCache.Get(data, cache);
+        File.Exists(cache).ShouldBeTrue();
+        // the same size and time: the kept index is read, which reading the plugin now could not give
+        var time = File.GetLastWriteTimeUtc(plugin);
+        File.WriteAllBytes(plugin, new byte[new FileInfo(plugin).Length]);
+        File.SetLastWriteTimeUtc(plugin, time);
+        var kept = ReferenceIndexCache.Get(data, cache);
+        File.SetLastWriteTimeUtc(plugin, time.AddSeconds(1));
+        var rebuilt = ReferenceIndexCache.Get(data, cache);
+
+        kept.Count.ShouldBe(built.Count);
+        kept.Unreadable.ShouldBeEmpty();
+        var moved = kept.Find(ids.MovedChair).ShouldNotBeNull();
+        (moved.Base, moved.Cell, moved.Kind).ShouldBe((ids.Bench, ids.Inn, PlacedKinds.ObjectReference));
+        moved.Overrides.ShouldBe([Base, Patch]);
+        kept.Of(ids.Bench).Select(r => (r.Reference, r.Cell)).ShouldBe(built.Of(ids.Bench).Select(r => (r.Reference, r.Cell)), ignoreOrder: true);
+        kept.WorldspaceOf(ids.Field).ShouldBe(built.WorldspaceOf(ids.Field));
+        rebuilt.Unreadable.ShouldHaveSingleItem().Plugin.ShouldBe(Patch);
+    }
+
+    [Fact]
     public async Task AProjectSwapsAReferencesBaseAndDisablesAnotherFoundThroughTheIndexAndExportsBoth()
     {
         using var tree = new TempTree();

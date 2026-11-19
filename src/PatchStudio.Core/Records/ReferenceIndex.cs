@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Runtime.InteropServices;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
@@ -110,6 +111,77 @@ public sealed class ReferenceIndex
         }
         return new ReferenceIndex(mods, plugins, entries, byBase, overridden, worldspaces,
             [.. plugins.Zip(errors).Where(p => p.Second is not null).Select(p => new UnreadablePlugin(p.First, p.Second!))]);
+    }
+
+    /// <summary>Writes the index for <see cref="ReadFrom"/>; an index with plugins it could not read is not written.</summary>
+    internal void WriteTo(BinaryWriter writer)
+    {
+        if (Unreadable.Count > 0)
+        {
+            throw new InvalidOperationException("An index missing plugins it could not read is not kept");
+        }
+        WriteMods(writer, _mods);
+        WriteMods(writer, _plugins);
+        writer.Write(_entries.Length);
+        writer.Write(MemoryMarshal.AsBytes(_entries.AsSpan()));
+        writer.Write(_overridden.Count);
+        foreach (var (entry, plugins) in _overridden)
+        {
+            writer.Write(entry);
+            writer.Write(plugins.Length);
+            writer.Write(MemoryMarshal.AsBytes(plugins.AsSpan()));
+        }
+        writer.Write(_worldspaces.Count);
+        foreach (var (cell, worldspace) in _worldspaces)
+        {
+            writer.Write(MemoryMarshal.AsBytes(new[] { cell, worldspace }.AsSpan()));
+        }
+    }
+
+    /// <summary>An index as <see cref="WriteTo"/> wrote it.</summary>
+    /// <exception cref="EndOfStreamException">The file is cut short.</exception>
+    internal static ReferenceIndex ReadFrom(BinaryReader reader)
+    {
+        var mods = ReadMods(reader);
+        var plugins = ReadMods(reader);
+        var entries = new Entry[reader.ReadInt32()];
+        reader.BaseStream.ReadExactly(MemoryMarshal.AsBytes(entries.AsSpan()));
+        var overridden = new Dictionary<int, short[]>();
+        for (var count = reader.ReadInt32(); count > 0; count--)
+        {
+            var entry = reader.ReadInt32();
+            var winners = new short[reader.ReadInt32()];
+            reader.BaseStream.ReadExactly(MemoryMarshal.AsBytes(winners.AsSpan()));
+            overridden[entry] = winners;
+        }
+        var worldspaces = new Dictionary<Key, Key>();
+        var pair = new Key[2];
+        for (var count = reader.ReadInt32(); count > 0; count--)
+        {
+            reader.BaseStream.ReadExactly(MemoryMarshal.AsBytes(pair.AsSpan()));
+            worldspaces[pair[0]] = pair[1];
+        }
+        var byBase = entries.Index().GroupBy(e => e.Item.Base, e => e.Index).ToDictionary(g => g.Key, g => g.ToArray());
+        return new ReferenceIndex(mods, plugins, entries, byBase, overridden, worldspaces, []);
+    }
+
+    private static void WriteMods(BinaryWriter writer, ModKey[] mods)
+    {
+        writer.Write(mods.Length);
+        foreach (var mod in mods)
+        {
+            writer.Write(mod.FileName.String);
+        }
+    }
+
+    private static ModKey[] ReadMods(BinaryReader reader)
+    {
+        var mods = new ModKey[reader.ReadInt32()];
+        for (var i = 0; i < mods.Length; i++)
+        {
+            mods[i] = ModKey.FromFileName(reader.ReadString());
+        }
+        return mods;
     }
 
     private static Placements Read(PluginReader reader, IRecordReader records, ModKey plugin)

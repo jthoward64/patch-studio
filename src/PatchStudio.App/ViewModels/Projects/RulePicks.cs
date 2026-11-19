@@ -12,6 +12,8 @@ internal sealed class RulePicks<T> : ReactiveObject
     where T : notnull
 {
     private readonly IReadOnlyList<(T Item, string Label)> _choices;
+    // the label of each item, the first given for it
+    private readonly Dictionary<T, string> _labels = [];
 
     /// <param name="name">What the list is called.</param>
     /// <param name="choices">What can be picked, in order, with what it is listed as.</param>
@@ -19,6 +21,10 @@ internal sealed class RulePicks<T> : ReactiveObject
     public RulePicks(string name, IEnumerable<(T Item, string Label)> choices, IEnumerable<T> chosen)
     {
         _choices = [.. choices];
+        foreach (var (item, label) in _choices)
+        {
+            _labels.TryAdd(item, label);
+        }
         Chosen = [.. chosen];
         Chips = new RecordChips<T>(name, Strings.RuleEditorTakeOut, Strings.RuleEditorTakeOut, Change);
         Show();
@@ -57,8 +63,9 @@ internal sealed class RulePicks<T> : ReactiveObject
         return Task.CompletedTask;
     }
 
-    private void Show() => Chips.Show(
-        true,
-        Chosen.Select(c => (c, _choices.FirstOrDefault(o => EqualityComparer<T>.Default.Equals(o.Item, c)).Label ?? c.ToString()!, false)),
-        _choices.Where(o => !Chosen.Contains(o.Item)));
+    private void Show()
+    {
+        var chosen = Chosen.ToHashSet();
+        Chips.Show(true, Chosen.Select(c => (c, _labels.GetValueOrDefault(c) ?? c.ToString()!, false)), _choices.Where(o => !chosen.Contains(o.Item)));
+    }
 }

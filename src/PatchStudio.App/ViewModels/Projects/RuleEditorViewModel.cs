@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
-using Mutagen.Bethesda;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -22,33 +20,27 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
     /// <param name="session">The project.</param>
     /// <param name="recordType">The type the rule is over.</param>
     /// <param name="editing">The rule it replaces; null for a new one.</param>
+    /// <param name="choices">What the rule can pick from, read for the type.</param>
     /// <param name="matching">How many records a rule matches; the session's count when null.</param>
-    public RuleEditorViewModel(ProjectSession session, string recordType, Rule? editing, Func<Rule, int>? matching = null)
+    private RuleEditorViewModel(ProjectSession session, string recordType, Rule? editing, RuleChoices choices, Func<Rule, int>? matching)
     {
         matching ??= session.Matching;
         (_session, RecordType, Editing) = (session, recordType, editing);
         Title = Formats.Format(editing is null ? Formats.RuleEditorNew : Formats.RuleEditorEdit, recordType);
         var form = editing is null ? null : RuleForm.Of(editing, session.Modlist);
-        var used = Labelled(session.KeywordsUsedOn(recordType));
-        All = new(Strings.RuleEditorAll, used, form?.All ?? []);
-        Any = new(Strings.RuleEditorAny, used, form?.Any ?? []);
-        None = new(Strings.RuleEditorNone, used, form?.None ?? []);
+        All = new(Strings.RuleEditorAll, choices.Used, form?.All ?? []);
+        Any = new(Strings.RuleEditorAny, choices.Used, form?.Any ?? []);
+        None = new(Strings.RuleEditorNone, choices.Used, form?.None ?? []);
         NameContains = form?.NameContains ?? "";
-        var (fields, slots) = session.TestsOn(recordType);
-        if (slots)
+        if (choices.Slots is { } slots)
         {
-            var game = session.Modlist.Release.ToCategory();
-            Slots = new(Strings.RuleEditorSlots, Core.Records.BipedSlots.All.Select(s => (s, $"{s.ToString(CultureInfo.CurrentCulture)} {SlotNames.Of(game, s)}")), form?.Slots ?? []);
+            Slots = new(Strings.RuleEditorSlots, slots, form?.Slots ?? []);
         }
-        Plugins = new(Strings.RuleEditorPlugins, Labelled(session.Modlist.LoadOrder.Select(p => p.FileName.String)), form?.Plugins ?? []);
-        Ranges = [.. fields.Select(f => new RuleRangeViewModel(f, form?.Ranges.FirstOrDefault(r => r.Field == f)))];
-        Add = new(Strings.RuleEditorAdd, Labelled(session.Modlist.Keywords.Select(session.Modlist.KeywordEditorId).OfType<string>().Order(StringComparer.OrdinalIgnoreCase)), form?.Add ?? []);
-        Remove = new(Strings.RuleEditorRemove, used, form?.Remove ?? []);
-        Traits = new(
-            Strings.RuleEditorTraits,
-            session.Patchers.Traits.Select(t => (t.QualifiedName, Label: Formats.Format(Formats.RuleEditorTraitChoice, t.Trait.Info.DisplayName, t.Group)))
-                .OrderBy(t => t.Label, StringComparer.CurrentCultureIgnoreCase),
-            form?.Traits ?? []);
+        Plugins = new(Strings.RuleEditorPlugins, choices.Plugins, form?.Plugins ?? []);
+        Ranges = [.. choices.Fields.Select(f => new RuleRangeViewModel(f, form?.Ranges.FirstOrDefault(r => r.Field == f)))];
+        Add = new(Strings.RuleEditorAdd, choices.Keywords, form?.Add ?? []);
+        Remove = new(Strings.RuleEditorRemove, choices.Used, form?.Remove ?? []);
+        Traits = new(Strings.RuleEditorTraits, choices.Traits, form?.Traits ?? []);
         var built = Observable.Merge(
             [
                 // Chosen is the only property picks raise
@@ -71,6 +63,14 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
             },
             this.WhenAnyValue(e => e.NewKeyword).Select(k => k.Trim().Length > 0));
     }
+
+    /// <summary>An editor for a rule over the type, its choices read off the UI thread.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="recordType">The type the rule is over.</param>
+    /// <param name="editing">The rule it replaces; null for a new one.</param>
+    /// <param name="matching">How many records a rule matches; the session's count when null.</param>
+    public static async Task<RuleEditorViewModel> OpenAsync(ProjectSession session, string recordType, Rule? editing, Func<Rule, int>? matching = null) =>
+        new(session, recordType, editing, await Task.Run(() => RuleChoices.Of(session, recordType)).ConfigureAwait(true), matching);
 
     public string RecordType { get; }
 
@@ -151,5 +151,4 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
         return built.TryGet(out var rule, out var error) ? (rule, null) : (null, ProblemText.Of(error));
     }
 
-    private static List<(string, string)> Labelled(IEnumerable<string> items) => [.. items.Select(i => (i, i))];
 }

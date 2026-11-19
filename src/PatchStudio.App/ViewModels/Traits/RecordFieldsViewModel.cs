@@ -153,7 +153,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     /// <param name="selected">Whether any are selected.</param>
     /// <param name="targets">The records each link the records have can hold.</param>
     /// <param name="attachPoints">The load order's attach point keywords.</param>
-    public void Show(ManualState state, bool selected, IReadOnlyDictionary<RecordLink, IReadOnlyList<RecordSummary>> targets, IReadOnlyList<RecordSummary> attachPoints)
+    public void Show(ManualState state, bool selected, IReadOnlyDictionary<RecordLink, IReadOnlyList<LinkChoice>> targets, IReadOnlyList<RecordSummary> attachPoints)
     {
         HasSelection = selected;
         HasManualEdits = state.HasManualEdits;

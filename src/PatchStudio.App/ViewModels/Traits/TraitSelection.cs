@@ -23,11 +23,11 @@ internal sealed record TraitSelection(
     IReadOnlyList<(PatcherManifest Patcher, TraitNode Layout)> Layouts,
     IReadOnlyList<IRecordContext> Records,
     ManualState Manual,
-    IReadOnlyDictionary<RecordLink, IReadOnlyList<RecordSummary>> LinkTargets,
+    IReadOnlyDictionary<RecordLink, IReadOnlyList<LinkChoice>> LinkTargets,
     IReadOnlyList<RecordSummary> AttachPoints,
     Func<Mutagen.Bethesda.Plugins.FormKey, string> PropertyForms,
     IReadOnlyList<RecordKind> FormKinds)
 {
     public static TraitSelection None { get; } =
-        new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<RecordSummary>>(), [], form => form.ToString(), []);
+        new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<LinkChoice>>(), [], form => form.ToString(), []);
 }

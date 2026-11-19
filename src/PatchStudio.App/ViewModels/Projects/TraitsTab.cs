@@ -125,7 +125,7 @@ internal sealed class TraitsTab : IDisposable
             var manual = ManualEdits.State(records, replay, session.Modlist, session.Writers);
             return new TraitSelection(
                 TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records, manual,
-                manual.Links.Keys.ToDictionary(l => l, l => LinkTargets.Of(session, l, records)),
+                manual.Links.Keys.ToDictionary(l => l, l => LinkChoices.Of(LinkTargets.Of(session, l, records))),
                 manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kind("Keyword")).Records.Where(k => k.Type == "AttachPoint")],
                 PropertyForms(session, manual),
                 manual.ObjectModRecords == 0 ? [] : session.Records.Kinds);

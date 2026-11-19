@@ -17,9 +17,9 @@ public sealed class RuleEditorViewModelTests
         game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var modlist = game.Write();
         var counts = 0;
-        using var editor = new RuleEditorViewModel(
+        using var editor = await RuleEditorViewModel.OpenAsync(
             SkyrimMo2.Open(modlist, new Project(modlist.Id, [])), "Armor", null,
-            _ => ++counts == 1 ? throw new InvalidOperationException("the count failed") : 7);
+            _ => ++counts == 1 ? throw new InvalidOperationException("the count failed") : 7).ConfigureAwait(true);
 
         editor.Add.Chips.Adding = editor.Add.Chips.Choices.Single(c => c.Label == "ArmorHeavy");
         await Ui.Until(() => editor.Said == "the count failed", "the failed count to say why", () => $"{editor.Said}").ConfigureAwait(true);

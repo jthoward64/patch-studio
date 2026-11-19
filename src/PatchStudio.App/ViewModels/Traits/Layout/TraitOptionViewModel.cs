@@ -23,9 +23,6 @@ internal sealed class TraitOptionViewModel(string? key, string label, Func<IconV
 
     public IReadOnlySet<string>? UsedOn => usedOn;
 
-    /// <summary>Whether another entry stands for the same thing, so this one can stay in its place.</summary>
-    public bool Same(TraitOptionViewModel other) => other.Key == Key && other.Label == Label && other.IsEnabled == IsEnabled && ReferenceEquals(other.UsedOn, UsedOn);
-
     public IconViewModel? Icon
     {
         get

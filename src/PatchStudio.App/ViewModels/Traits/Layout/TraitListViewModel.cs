@@ -46,7 +46,7 @@ internal sealed class TraitListViewModel(string? name) : TraitNodeViewModel(name
     {
         Warning = warning;
         CollectionSync.To(Chips, chips);
-        CollectionSync.To(Choices, [.. choices.Select(c => Choices.FirstOrDefault(e => e.Same(c)) ?? c)]);
+        CollectionSync.To(Choices, TraitOptionSameness.Kept(Choices, choices));
         _add = add;
         return this;
     }

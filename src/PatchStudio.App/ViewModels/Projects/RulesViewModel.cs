@@ -37,7 +37,7 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
 
         async Task WriteAsync(Contract.Rules.Rule? editing)
         {
-            using var editor = new RuleEditorViewModel(await session.ConfigureAwait(true), Kind!.Name, editing);
+            using var editor = await RuleEditorViewModel.OpenAsync(await session.ConfigureAwait(true), Kind!.Name, editing).ConfigureAwait(true);
             if (await AskRule.Handle(editor).ConfigureAwait(true) && editor.Action is { } action)
             {
                 await act.Execute([action]);

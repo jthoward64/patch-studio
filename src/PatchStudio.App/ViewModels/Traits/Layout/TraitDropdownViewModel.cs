@@ -52,7 +52,7 @@ internal sealed class TraitDropdownViewModel : ReactiveObject
     public TraitDropdownViewModel Update(
         IReadOnlyList<TraitOptionViewModel> options, TraitOptionViewModel? value, Action<TraitOptionViewModel> pick, bool enabled = true, TraitSidecarViewModel? sidecar = null)
     {
-        var kept = options.Select(o => Options.FirstOrDefault(e => e.Same(o)) ?? o).ToList();
+        var kept = TraitOptionSameness.Kept(Options, options);
         CollectionSync.To(Options, kept);
         (_pick, IsEnabled, Sidecar) = (pick, enabled, sidecar);
         Show(value is null ? null : kept[IndexOf(options, value)]);

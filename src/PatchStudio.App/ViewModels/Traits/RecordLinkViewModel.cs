@@ -5,7 +5,6 @@ using System.Collections.ObjectModel;
 using System.Reactive;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
@@ -19,6 +18,7 @@ internal sealed class RecordLinkViewModel(RecordLink link, string label, Func<Fo
 {
     private static readonly LinkChoice None = new(null, Strings.EditLinkNone);
     private LinkChoice? _selected;
+    private IReadOnlyList<LinkChoice>? _shown;
 
     public RecordLink Link { get; } = link;
 
@@ -45,13 +45,17 @@ internal sealed class RecordLinkViewModel(RecordLink link, string label, Func<Fo
     public ReactiveCommand<FormKey?, Unit> Set { get; } = ReactiveCommand.CreateFromTask(set);
 
     /// <param name="values">The forms the selected records hold, null for empty; null when none of them has the link.</param>
-    /// <param name="targets">The records the link can hold.</param>
-    public void Show(IReadOnlySet<FormKey?>? values, IReadOnlyList<RecordSummary> targets)
+    /// <param name="choices">The records the link can hold, from <see cref="LinkChoices.Of"/>.</param>
+    public void Show(IReadOnlySet<FormKey?>? values, IReadOnlyList<LinkChoice> choices)
     {
         Applies = values is not null;
         Mixed = values is { Count: > 1 };
-        var known = Choices.Where(c => c.Form is not null).ToDictionary(c => c.Form!.Value);
-        CollectionSync.To(Choices, [None, .. targets.Select(t => known.GetValueOrDefault(t.FormKey) is { } same && same.Label == LinkChoice.Of(t) ? same : new LinkChoice(t.FormKey, LinkChoice.Of(t))).OrderBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)]);
+        if (!ReferenceEquals(choices, _shown))
+        {
+            _shown = choices;
+            var known = Choices.Where(c => c.Form is not null).ToDictionary(c => c.Form!.Value);
+            CollectionSync.To(Choices, [None, .. choices.Select(c => known.GetValueOrDefault(c.Form!.Value) is { } same && same.Label == c.Label ? same : c)]);
+        }
         _selected = values is { Count: 1 } ? Choices.FirstOrDefault(c => c.Form == values.Single()) : null;
         this.RaisePropertyChanged(nameof(Selected));
     }

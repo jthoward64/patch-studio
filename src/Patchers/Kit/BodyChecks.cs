@@ -9,6 +9,9 @@ namespace PatchStudio.Patchers.Kit;
 /// <summary>Checks coverage rules share, by what they look at. First guesses, to be tuned against real outfits.</summary>
 public static class BodyChecks
 {
+    // a nipple and its areola, as a share of the way across a breast's front from its tip
+    private const float NippleReach = 0.25f;
+
     /// <summary>Straight out from the naked body's skin, all of it: the share of it an armor covers.</summary>
     public static CoverageCheck Body { get; } = Skin(new SkinArea(null));
 
@@ -90,10 +93,10 @@ public static class BodyChecks
 
     public static CoverageCheck ChestRightSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(-75), new Cone(12, 20));
 
-    /// <summary>Straight out from each breast's front, the middle of its height, where the nipple is.</summary>
-    public static CoverageCheck LeftNipple { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Front, BodySide.Left, 0.3f, 0.7f));
+    /// <summary>Straight out from each breast's front round the point standing furthest out, where the nipple is.</summary>
+    public static CoverageCheck LeftNipple { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Front, BodySide.Left, Tip: NippleReach));
 
-    public static CoverageCheck RightNipple { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Front, BodySide.Right, 0.3f, 0.7f));
+    public static CoverageCheck RightNipple { get; } = Skin(new SkinArea(BodyPart.Breast, SkinFacing.Front, BodySide.Right, Tip: NippleReach));
 
     /// <summary>Straight out from the belly's front.</summary>
     public static CoverageCheck BellyFront { get; } = Skin(new SkinArea(BodyPart.Belly, SkinFacing.Front, To: 0.4f));

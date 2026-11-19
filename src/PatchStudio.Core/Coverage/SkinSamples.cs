@@ -85,6 +85,10 @@ public sealed class SkinSamples
             (part, facing) = part == BodyPart.Butt ? (BodyPart.Pelvis, facing & SkinFacing.Back) : (BodyPart.Pelvis, facing & (SkinFacing.Down | SkinFacing.In));
         }
         var inPart = _samples.Where(s => (part is null || s.Part == part) && (facing & s.Facing) != 0 && s.Height >= area.From && s.Height <= area.To);
+        if (area.Tip is { } tip)
+        {
+            inPart = Tips([.. inPart], tip);
+        }
         if (area.Side != BodySide.Middle)
         {
             return inPart.Where(s => area.Side == BodySide.Both || s.Side == area.Side);
@@ -94,6 +98,17 @@ public sealed class SkinSamples
         var middle = widths.Count == 0 ? 0 : widths[widths.Count * 95 / 100] / 4;
         return inPart.Where(s => MathF.Abs(s.Point.X) <= middle);
     }
+
+    // on each side, the points round the one standing furthest out along the side's mean normal, as a breast points a little
+    // outward and up, within that share of the way to the furthest point from it
+    private static IEnumerable<Sample> Tips(List<Sample> samples, float share) =>
+        samples.GroupBy(s => s.Side).SelectMany(side =>
+        {
+            var outward = Vector3.Normalize(side.Aggregate(Vector3.Zero, (sum, s) => sum + s.Normal));
+            var apex = side.MaxBy(s => Vector3.Dot(s.Point, outward)).Point;
+            var reach = side.Max(s => Vector3.Distance(apex, s.Point)) * share;
+            return side.Where(s => Vector3.Distance(apex, s.Point) <= reach);
+        });
 
     private static IEnumerable<(Vector3 Centre, Vector3 Normal, float Area, BodyPart? Part)> Triangles(MeshPart shape)
     {

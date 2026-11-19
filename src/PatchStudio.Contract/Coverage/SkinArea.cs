@@ -12,4 +12,8 @@ namespace PatchStudio.Contract.Coverage;
 /// <param name="Side">Which side of the body.</param>
 /// <param name="From">How far down the part the area starts: 0 its top, 1 its bottom.</param>
 /// <param name="To">How far down the part it ends.</param>
-public sealed record SkinArea(BodyPart? Part, SkinFacing Facing = SkinFacing.Any, BodySide Side = BodySide.Both, float From = 0, float To = 1) : CoverageOrigin;
+/// <param name="Tip">
+/// When given, only the area's skin round its point standing furthest out on each side, within this share of the way to
+/// its furthest point from there: a nipple, on a breast's front.
+/// </param>
+public sealed record SkinArea(BodyPart? Part, SkinFacing Facing = SkinFacing.Any, BodySide Side = BodySide.Both, float From = 0, float To = 1, float? Tip = null) : CoverageOrigin;

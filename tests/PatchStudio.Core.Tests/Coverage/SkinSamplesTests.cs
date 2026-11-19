@@ -102,6 +102,21 @@ public sealed class SkinSamplesTests
     }
 
     [Fact]
+    public void ATipIsTheSkinRoundThePointStandingFurthestOut()
+    {
+        // a breast's front, and a nub standing out of it to one side, as a nipple does
+        var samples = SkinSamples.Of(
+        [
+            Square("Front", "L Breast01", new Vector3(-5, 3, 0), Vector3.UnitY, 4),
+            Square("Nub", "L Breast01", new Vector3(-7, 5, 1), Vector3.UnitY, 0.5f),
+        ], 800);
+
+        var tip = samples.In(new SkinArea(BodyPart.Breast, SkinFacing.Front, BodySide.Left, Tip: 0.25f))!.Starts;
+        tip.ShouldNotBeEmpty();
+        tip.ShouldAllBe(s => s.Point.Y == 5);
+    }
+
+    [Fact]
     public void TheMiddleIsWithinAQuarterOfThePartsHalfWidthOfIt()
     {
         // buttocks 16 units wide, a strip of them 2 units wide down the middle

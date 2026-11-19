@@ -55,9 +55,13 @@ public sealed class RuntimeChain
     public IReadOnlyList<AppliedEdit> Effects(IRecordContext record, int count, ILookup<FormKey, AppliedEdit> all)
     {
         var run = RunOf(record, all);
+        var outputs = Bring(run, record, all, count);
         lock (run)
         {
-            Bring(run, record, all, count);
+            if (!Keeps(run, all, count))
+            {
+                return [.. outputs.SelectMany(o => o)];
+            }
             if (!run.Effects.TryGetValue(count, out var effects))
             {
                 run.Effects[count] = effects = [.. run.Outputs.Take(count).SelectMany(o => o)];
@@ -100,12 +104,23 @@ public sealed class RuntimeChain
     private EffectiveContext Handed(IRecordContext record, int count, ILookup<FormKey, AppliedEdit> all)
     {
         var run = RunOf(record, all);
+        var outputs = Bring(run, record, all, count);
         lock (run)
         {
-            Bring(run, record, all, count);
-            return HandedTo(run, record, count);
+            if (!Keeps(run, all, count))
+            {
+                return Leaving(run.Project, record, outputs);
+            }
+            if (!run.Handed.TryGetValue(count, out var handed))
+            {
+                run.Handed[count] = handed = Leaving(run.Project, record, run.Outputs.Take(count));
+            }
+            return handed;
         }
     }
+
+    // whether the run holds the first count layers' Edits for these Edits of every record; the caller holds the run
+    private static bool Keeps(Run run, ILookup<FormKey, AppliedEdit> all, int count) => ReferenceEquals(run.Edits, all) && run.Outputs.Count >= count;
 
     // the record's run, kept while its Edits are the same
     private Run RunOf(IRecordContext record, ILookup<FormKey, AppliedEdit> all)
@@ -129,23 +144,49 @@ public sealed class RuntimeChain
         }
     }
 
-    // the record as its Edits and the first count layers, already run, leave it; the caller holds the run
-    private EffectiveContext HandedTo(Run run, IRecordContext record, int count)
+    private EffectiveContext Leaving(IReadOnlyList<Edit> project, IRecordContext record, IEnumerable<IReadOnlyList<AppliedEdit>> outputs) =>
+        EffectiveContext.Of(record, [.. project, .. outputs.SelectMany(o => o).Select(e => e.Edit)], _modlist);
+
+    // what the first count layers do to the record, kept on its run while it is asked with the same Edits of every record
+    // the run is locked only between layers, never while one runs, so a layer reading other records, this one among them, waits on no other's
+    private List<IReadOnlyList<AppliedEdit>> Bring(Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all, int count)
     {
-        if (!run.Handed.TryGetValue(count, out var handed))
+        var outputs = new List<IReadOnlyList<AppliedEdit>>();
+        while (true)
         {
-            run.Handed[count] = handed = Leaving(run, record, count);
+            EffectiveContext handed;
+            lock (run)
+            {
+                Align(run, all);
+                outputs.AddRange(run.Outputs.Skip(outputs.Count).Take(count - outputs.Count));
+                _runs[record.FormKey] = run;
+                if (outputs.Count >= count)
+                {
+                    return outputs;
+                }
+                // kept only when a layer reading across records asks for it, as one for every layer of every record listed adds up
+                handed = (run.Outputs.Count == outputs.Count ? run.Handed.GetValueOrDefault(outputs.Count) : null) ?? Leaving(run.Project, record, outputs);
+            }
+            var layer = Layers[outputs.Count];
+            var output = Untrusted.Try(() => Calling(all, () => layer.Expand(handed)
+                .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
+                .Select(e => new AppliedEdit(e.Edit, new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path))))
+                .ToList())) ?? [];
+            lock (run)
+            {
+                // another asker may have run the layer meanwhile, or asked with other Edits
+                if (ReferenceEquals(run.Edits, all) && run.Outputs.Count == outputs.Count)
+                {
+                    run.Outputs.Add(output);
+                }
+            }
+            outputs.Add(output);
         }
-        return handed;
     }
 
-    private EffectiveContext Leaving(Run run, IRecordContext record, int count) =>
-        EffectiveContext.Of(record, [.. run.Project, .. run.Outputs.Take(count).SelectMany(o => o).Select(e => e.Edit)], _modlist);
-
-    // runs the first count layers on the record, if not already; the caller holds the run
-    private void Bring(Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all, int count)
+    // drops what a layer reading across records did with other Edits of every record; the caller holds the run
+    private void Align(Run run, ILookup<FormKey, AppliedEdit> all)
     {
-        // what a layer reading across records did depends on other records' Edits too
         if (!ReferenceEquals(run.Edits, all))
         {
             if (run.Outputs.Count > _firstReader)
@@ -162,17 +203,6 @@ public sealed class RuntimeChain
             }
             run.Edits = all;
         }
-        while (run.Outputs.Count < count)
-        {
-            var layer = Layers[run.Outputs.Count];
-            // kept only when a layer reading across records asks for it, as one for every layer of every record listed adds up
-            var handed = run.Handed.GetValueOrDefault(run.Outputs.Count) ?? Leaving(run, record, run.Outputs.Count);
-            run.Outputs.Add(Untrusted.Try(() => Calling(all, () => layer.Expand(handed)
-                .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
-                .Select(e => new AppliedEdit(e.Edit, new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path))))
-                .ToList())) ?? []);
-        }
-        _runs[record.FormKey] = run;
     }
 
     // a record's run: the Edits it was handed before any layer, every record's Edits when last run, and each layer's Edits as far as it has gone

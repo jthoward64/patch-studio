@@ -101,8 +101,72 @@ public sealed class RuntimeChainTests
         Should.Throw<ArgumentException>(() => records.All("Armor"));
     }
 
-    private RuntimeChain Chain(params IRuntimeLayer[] layers) =>
-        new(layers, _modlist, path => $"Mod of {path}", type => type == "Weapon" ? [_modlist.Context(_sword)] : [], () => _edits);
+    [Fact]
+    public void ALayerReadingTheTypeItExpandsIsHandedTheRecordItExpandsWithoutRunningItThroughTheLayersBeforeAgain()
+    {
+        var plain = 0;
+        IRuntimeRecords? records = null;
+        var cuirass = _modlist.Context(_cuirass);
+        var chain = Chain(
+            type => type == "Armor" ? [cuirass] : [],
+            new Layer(r =>
+            {
+                plain++;
+                return [new Edit(r.FormKey, new SetName(r.Name + "!"))];
+            }, typeof(SetName)),
+            new Layer(r => [new Edit(r.FormKey, new SetName(string.Join(',', records!.All("Armor").Select(a => a.Name)) + "?"))], typeof(SetName))
+            {
+                Reads = new HashSet<string> { "Armor" },
+                Connected = r => records = r,
+            });
+
+        chain.Effects(cuirass, 2, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Cuirass!"), new SetName("Cuirass!?")]);
+        plain.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task TwoRecordsExpandedAtOnceByALayerReadingEachOtherNeitherWaitsOnTheOther()
+    {
+        var helmet = _master.Armors.AddNew("Helmet");
+        helmet.Name = "Helmet";
+        var armors = new[] { _modlist.Context(_cuirass), _modlist.Context(helmet) };
+        using var both = new Barrier(2);
+        IRuntimeRecords? records = null;
+        var meeting = 0;
+        var chain = Chain(
+            type => type == "Armor" ? armors : [],
+            new Layer(r => [new Edit(r.FormKey, new SetName(r.Name + "!"))], typeof(SetName)),
+            new Layer(
+                r =>
+                {
+                    // each waits inside the layer until the other is there too, then reads the other
+                    if (Volatile.Read(ref meeting) == 1)
+                    {
+                        both.SignalAndWait(TestContext.Current.CancellationToken);
+                    }
+                    return [new Edit(r.FormKey, new SetName(string.Join(',', records!.All("Armor").Select(a => a.Name))))];
+                },
+                typeof(SetName))
+            {
+                Reads = new HashSet<string> { "Armor" },
+                Connected = r => records = r,
+            });
+        foreach (var armor in armors)
+        {
+            chain.Effects(armor, 1, _edits);
+        }
+        meeting = 1;
+
+        var expanded = await Task.WhenAll(armors.Select(a => Task.Run(() => chain.Effects(a, 2, _edits), TestContext.Current.CancellationToken)))
+            .WaitAsync(TimeSpan.FromMinutes(1), TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+        expanded.Select(e => e[^1].Edit.Change).ShouldBe([new SetName("Cuirass!,Helmet!"), new SetName("Cuirass!,Helmet!")]);
+    }
+
+    private RuntimeChain Chain(params IRuntimeLayer[] layers) => Chain(type => type == "Weapon" ? [_modlist.Context(_sword)] : [], layers);
+
+    private RuntimeChain Chain(Func<string, IReadOnlyList<IRecordContext>> recordsOf, params IRuntimeLayer[] layers) =>
+        new(layers, _modlist, path => $"Mod of {path}", recordsOf, () => _edits);
 
     private sealed class Layer(Func<IRecordContext, IEnumerable<Edit>> expand, params Type[] changes) : IRuntimeLayer
     {

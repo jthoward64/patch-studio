@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Caching;
+using PatchStudio.Core.Tests.Logging;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Caching;
 
+[Collection(GlobalLog.Name)]
 public sealed class CacheFileTests : IDisposable
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("patchstudio-");
@@ -40,6 +42,24 @@ public sealed class CacheFileTests : IDisposable
 
         System.IO.File.WriteAllBytes(path, whole[..^10]);
         CacheFile.Read(path, "v1", r => r.ReadString()).ShouldBeNull();
+    }
+
+    [Fact]
+    public void AFileWithItsHeaderButAPayloadLengthPastItsEndIsNotRead()
+    {
+        var path = File("a.bin");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using (var writer = new BinaryWriter(System.IO.File.Create(path)))
+        {
+            writer.Write("v1");
+            writer.Write(new byte[32]);
+            writer.Write(long.MaxValue);
+            writer.Write(new byte[16]);
+        }
+
+        var (read, logged) = GlobalLog.Capture(() => CacheFile.Read(path, "v1", r => r.ReadString()));
+        read.ShouldBeNull();
+        logged.ShouldBeEmpty();
     }
 
     [Fact]

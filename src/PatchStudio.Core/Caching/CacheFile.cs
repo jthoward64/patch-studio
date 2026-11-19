@@ -26,7 +26,12 @@ public static class CacheFile
             return null;
         }
         var hash = reader.ReadBytes(SHA256.HashSizeInBytes);
-        var payload = reader.ReadBytes(checked((int)reader.ReadInt64()));
+        var length = reader.ReadInt64();
+        if (length < 0 || length > reader.BaseStream.Length - reader.BaseStream.Position)
+        {
+            return null;
+        }
+        var payload = reader.ReadBytes((int)length);
         if (!SHA256.HashData(payload).AsSpan().SequenceEqual(hash))
         {
             return null;

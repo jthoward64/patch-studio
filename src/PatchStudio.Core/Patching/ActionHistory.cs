@@ -12,8 +12,9 @@ public sealed class ActionHistory(IEnumerable<ProjectAction> actions)
     private readonly List<IReadOnlyList<ProjectAction>> _done = [.. actions.Select(a => (IReadOnlyList<ProjectAction>)[a])];
     private readonly Stack<IReadOnlyList<ProjectAction>> _undone = [];
 
-    /// <summary>The actions in effect, oldest first.</summary>
-    public IReadOnlyList<ProjectAction> Actions => [.. _done.SelectMany(s => s)];
+    /// <summary>The actions in effect, oldest first; one list until the steps change.</summary>
+    [System.Diagnostics.CodeAnalysis.AllowNull]
+    public IReadOnlyList<ProjectAction> Actions { get => field ??= [.. _done.SelectMany(s => s)]; private set; }
 
     public bool CanUndo => _done.Count > 0;
 
@@ -28,13 +29,19 @@ public sealed class ActionHistory(IEnumerable<ProjectAction> actions)
         }
         _done.Add(step);
         _undone.Clear();
+        Actions = null;
     }
 
     public void Undo()
     {
         _undone.Push(_done[^1]);
         _done.RemoveAt(_done.Count - 1);
+        Actions = null;
     }
 
-    public void Redo() => _done.Add(_undone.Pop());
+    public void Redo()
+    {
+        _done.Add(_undone.Pop());
+        Actions = null;
+    }
 }

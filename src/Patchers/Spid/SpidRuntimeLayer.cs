@@ -73,9 +73,9 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
             }
         }
         // each type's lines see the NPC as the types before leave it, and its results apply after them all
-        foreach (var lines in plan.Resolved.Where(r => r.Change is not (AddKeyword or FrameworkAction)).GroupBy(r => r.Type).OrderBy(g => g.Key))
+        foreach (var (type, lines) in plan.ByType)
         {
-            foreach (var line in Passing(lines.Key, [.. lines], npc, plan))
+            foreach (var line in Passing(type, lines, npc, plan))
             {
                 run.Apply([line.Change], line.Entry.Source);
             }
@@ -86,7 +86,7 @@ public sealed class SpidRuntimeLayer : IRuntimeLayer
 
     // items and packages: every passing line; skin and outfits: the first passing line that changes it, an outfit only on an NPC with
     // one; the rest: the first passing line for each form the NPC lacks (Distribute.h:50-161)
-    private static List<SpidResolved> Passing(SpidType type, List<SpidResolved> lines, SpidNpc npc, SpidPlan plan)
+    private static List<SpidResolved> Passing(SpidType type, IReadOnlyList<SpidResolved> lines, SpidNpc npc, SpidPlan plan)
     {
         List<SpidResolved> passing = [];
         var decided = new HashSet<Change>();

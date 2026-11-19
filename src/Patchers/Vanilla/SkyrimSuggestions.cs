@@ -13,6 +13,8 @@ namespace PatchStudio.Patchers.Vanilla;
 internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> traits) : IRecipe
 {
     private readonly Dictionary<string, KeywordTrait> _byName = traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+    private readonly IReadOnlyList<(KeywordTrait Trait, Regex Named)> _armorMaterials = Materials(traits, "ArmorMaterial");
+    private readonly IReadOnlyList<(KeywordTrait Trait, Regex Named)> _weaponMaterials = Materials(traits, "WeapMaterial");
 
     public RecipeInfo Info { get; } = new("suggest", Strings.RecipeName, Strings.RecipeSkyrimDescription);
 
@@ -67,7 +69,7 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
         {
             yield return (piece.Keyword, Strings.FormatReasonCoversSlot(piece.Slot));
         }
-        if (Material("ArmorMaterial", name, type) is { } material)
+        if (Material(_armorMaterials, name, type) is { } material)
         {
             yield return material;
         }
@@ -93,7 +95,7 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
         {
             yield return (kind, Strings.FormatReasonAnimationType(animation));
         }
-        if (Material("WeapMaterial", name, null) is { } material)
+        if (Material(_weaponMaterials, name, null) is { } material)
         {
             yield return material;
         }
@@ -101,21 +103,31 @@ internal sealed partial class SkyrimSuggestions(IReadOnlyList<KeywordTrait> trai
     }
 
     // the longest material named in the name, as a whole phrase; a DLC material's light or heavy variant must match the armor type
-    private (string EditorId, string Reason)? Material(string family, string? name, ArmorType? type)
+    private static (string EditorId, string Reason)? Material(IReadOnlyList<(KeywordTrait Trait, Regex Named)> materials, string? name, ArmorType? type)
     {
         if (name is null)
         {
             return null;
         }
-        var lowered = name.ToUpperInvariant();
-        return traits
-            .Where(t => t.Info.Name.Contains(family, StringComparison.Ordinal))
-            .Select(t => (Trait: t, Phrase: Phrase(t.Info.DisplayName)))
-            .Where(t => Variant(t.Trait.Info.Name, type) && Patterns.Of($@"\b{Regex.Escape(t.Phrase)}\b", RegexOptions.CultureInvariant).IsMatch(lowered))
-            .OrderByDescending(t => t.Phrase.Length)
-            .Select(t => ((string EditorId, string Reason)?)(t.Trait.Info.Name, Strings.FormatReasonNameContains(t.Trait.Info.DisplayName)))
-            .FirstOrDefault();
+        var upper = name.ToUpperInvariant();
+        foreach (var (trait, named) in materials)
+        {
+            if (Variant(trait.Info.Name, type) && named.IsMatch(upper))
+            {
+                return (trait.Info.Name, Strings.FormatReasonNameContains(trait.Info.DisplayName));
+            }
+        }
+        return null;
     }
+
+    // a family's materials with what finds each in an upper-case name, the longest phrase first
+    private static List<(KeywordTrait Trait, Regex Named)> Materials(IReadOnlyList<KeywordTrait> traits, string family) =>
+    [
+        .. traits.Where(t => t.Info.Name.Contains(family, StringComparison.Ordinal))
+            .Select(t => (Trait: t, Phrase: Phrase(t.Info.DisplayName)))
+            .OrderByDescending(t => t.Phrase.Length)
+            .Select(t => (t.Trait, Patterns.Of($@"\b{Regex.Escape(t.Phrase)}\b", RegexOptions.CultureInvariant))),
+    ];
 
     private static string Phrase(string displayName) =>
         displayName.ToUpperInvariant().Replace(" LIGHT", "", StringComparison.Ordinal).Replace(" HEAVY", "", StringComparison.Ordinal);

@@ -63,7 +63,7 @@ public static class CNumbers
         var value = 0.0;
         while (IsDigit(i))
         {
-            value = (value * radix) + Convert.ToInt32(text[i].ToString(), radix);
+            value = (value * radix) + (char.IsAsciiDigit(text[i]) ? text[i] - '0' : (text[i] | 0x20) - 'a' + 10);
             i++;
         }
         if (i == digits)

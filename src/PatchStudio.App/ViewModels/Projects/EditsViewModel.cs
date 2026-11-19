@@ -4,6 +4,7 @@
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -20,6 +21,9 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     private readonly CompositeDisposable _subscriptions = [];
     private readonly Task<ProjectSession> _session;
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
+    private readonly ReactiveCommand<(EditRowViewModel Row, string Text), Unit> _type;
+    private readonly ReactiveCommand<EditRowViewModel, Unit> _flip;
+    private readonly ReactiveCommand<EditRowViewModel, Unit> _editRow;
     private readonly System.Reactive.Subjects.Subject<string> _traitAsked = new();
 
     /// <param name="session">The project, once open.</param>
@@ -44,7 +48,11 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         var manual = this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.IsManual));
         Remove = ReactiveCommand.CreateFromObservable(() => act.Execute(ManualEdits.TakeBack(SelectedRows.Where(r => r.IsManual).Select(r => r.Made))), manual);
         Edit = ReactiveCommand.CreateFromTask(() => EditAsync(SelectedRows), this.WhenAnyValue(e => e.SelectedRows).Select(rows => Shared(rows) is not null));
-        _subscriptions.Add(Remove.ThrownExceptions.Merge(Edit.ThrownExceptions).Subscribe(e => problems([ProblemText.Of(e)])));
+        _type = ReactiveCommand.CreateFromTask<(EditRowViewModel Row, string Text)>(typed => TypeAsync([typed.Row], typed.Text));
+        _flip = ReactiveCommand.CreateFromTask<EditRowViewModel>(row => ChangeAsync([row], InlineEdits.Flipping((SetRecordFlag)row.Made.Edit.Change)));
+        _editRow = ReactiveCommand.CreateFromTask<EditRowViewModel>(row => EditAsync([row]));
+        _subscriptions.Add(Observable.Merge(Remove.ThrownExceptions, Edit.ThrownExceptions, _type.ThrownExceptions, _flip.ThrownExceptions, _editRow.ThrownExceptions)
+            .Subscribe(e => problems([ProblemText.Of(e)])));
         ShowTrait = ReactiveCommand.Create(
             () => ShowTraitOf(SelectedRows.First(r => r.Trait is not null)),
             this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.Trait is not null)));
@@ -100,14 +108,17 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     /// <summary>Asks the new value; true once given.</summary>
     public Interaction<EditValueViewModel, bool> AskValue { get; } = new();
 
-    /// <summary>Gives a row's typed value the text, on its record only.</summary>
-    public Task TypeAsync(EditRowViewModel row, string text) => TypeAsync([row], text);
+    /// <summary>Gives a row's typed value the text, on its record only; nothing when it is the value the row has.</summary>
+    public Task TypeAsync(EditRowViewModel row, string text) => text.Trim() == row.Value ? Task.CompletedTask : Shown(_type.Execute((row, text)));
 
     /// <summary>Sets a row's flag the other way, on its record only.</summary>
-    public Task FlipAsync(EditRowViewModel row) => ChangeAsync([row], InlineEdits.Flipping((SetRecordFlag)row.Made.Edit.Change));
+    public Task FlipAsync(EditRowViewModel row) => Shown(_flip.Execute(row));
 
     /// <summary>Asks a new value for one row's Edit, for a value not edited in place.</summary>
-    public Task EditRowAsync(EditRowViewModel row) => EditAsync([row]);
+    public Task EditRowAsync(EditRowViewModel row) => Shown(_editRow.Execute(row));
+
+    // ends when the change does; a failure is shown as a problem, as the commands' are, so the view awaits none
+    private static Task<Unit> Shown(IObservable<Unit> change) => change.Catch(Observable.Empty<Unit>()).DefaultIfEmpty().ToTask();
 
     // the one change the rows' hand-made Edits make, when they all change the same part and it takes a value
     private static Change? Shared(IReadOnlyList<EditRowViewModel> rows)
@@ -189,6 +200,9 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         _subscriptions.Dispose();
         Remove.Dispose();
         Edit.Dispose();
+        _type.Dispose();
+        _flip.Dispose();
+        _editRow.Dispose();
     }
 
     private static async Task<IReadOnlyList<EditRowViewModel>> RowsAsync(Task<ProjectSession> sessionTask, TraitsTarget target, CancellationToken cancel)

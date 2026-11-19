@@ -154,4 +154,59 @@ public sealed class EditsViewTests
             (helmet.FormKey, new SetField(RecordField.Weight, 25)),
         ], ignoreOrder: true);
     });
+
+    [Fact]
+    public Task AChangeMadeInPlaceThatFailsIsShownAsAProblemWhicheverWayItWasMade() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.Weight) = ("Plate Cuirass", 30);
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the plate to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        var weight = project.Traits!.Record.Numbers.Single(n => n.Label == Strings.EditWeight);
+        await Ui.Until(() => weight.Text == "30", "the plate's weight").ConfigureAwait(true);
+        weight.Text = "40";
+        await weight.Commit.Execute().ToTask().ConfigureAwait(true);
+        project.Document!.ShowsEdits = true;
+        await Ui.Until(() => project.Document.Edits.Rows is [{ Value: "40", IsTyped: true }], "the hand-made weight").ConfigureAwait(true);
+        var typed = project.Document.Edits.Rows[0];
+        var flipped = typed with { Made = typed.Made with { Edit = typed.Made.Edit with { Change = new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true) } } };
+        List<string[]> shown = [];
+        using var edits = new ViewModels.Projects.EditsViewModel(
+            Task.FromException<Core.Patching.ProjectSession>(new InvalidOperationException("the project would not open")),
+            Observable.Never<ViewModels.Projects.TraitsTarget>(), Observable.Return(false), project.Act, shown.Add);
+
+        await edits.TypeAsync(typed, "35").ConfigureAwait(true);
+        await edits.FlipAsync(flipped).ConfigureAwait(true);
+        await edits.EditRowAsync(typed).ConfigureAwait(true);
+
+        await Ui.Until(() => shown.Count == 3, "each failure to be shown", () => $"{shown.Count} shown").ConfigureAwait(true);
+        shown.ShouldAllBe(lines => lines.Length == 1 && lines[0].Contains("the project would not open"));
+        project.Session!.Replay.Edits.Select(e => e.Edit.Change).ShouldBe([new SetField(RecordField.Weight, 40)]);
+    });
+
+    [Fact]
+    public Task TypingTheValueAnEditAlreadyHasRecordsNoUndoStep() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.Weight) = ("Plate Cuirass", 30);
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the plate to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        var weight = project.Traits!.Record.Numbers.Single(n => n.Label == Strings.EditWeight);
+        await Ui.Until(() => weight.Text == "30", "the plate's weight").ConfigureAwait(true);
+        weight.Text = "40";
+        await weight.Commit.Execute().ToTask().ConfigureAwait(true);
+        var edits = project.Document!.Edits;
+        project.Document.ShowsEdits = true;
+        await Ui.Until(() => edits.Rows is [{ Value: "40", IsTyped: true }], "the hand-made weight", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        var before = project.Project.Actions;
+
+        await edits.TypeAsync(edits.Rows[0], "40").ConfigureAwait(true);
+        await edits.TypeAsync(edits.Rows[0], " 40 ").ConfigureAwait(true);
+
+        project.Project.Actions.ShouldBe(before);
+    });
 }

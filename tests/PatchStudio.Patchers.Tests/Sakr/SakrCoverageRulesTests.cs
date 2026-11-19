@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Patchers.Kit;
 using Shouldly;
 using static PatchStudio.Patchers.Kit.BodyChecks;
 
@@ -15,7 +16,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -66,6 +67,18 @@ public sealed class SakrCoverageRulesTests
     [Fact]
     public void ASleevelessPlateCarrierIsArmorNotATankTop() =>
         Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } }).ShouldNotContain("sakr:sakr_kwd_topTagTankTop");
+
+    [Fact]
+    public void ASleevedCoatStandingSolidOffTheChestIsStillATop()
+    {
+        var coat = new FakeCoverage { [Breasts] = 1, [Chest] = 1, [Belly] = 1, [LeftUpperArm] = 1, [RightUpperArm] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } };
+        foreach (var neckline in Garments.Cleavage.Checks)
+        {
+            coat[neckline] = 1;
+        }
+
+        Suggested(coat).ShouldContain("sakr:sakr_kwd_topFull");
+    }
 
     [Theory]
     [InlineData(0.3, "sakr:sakr_kwd_armorTopBreast")]

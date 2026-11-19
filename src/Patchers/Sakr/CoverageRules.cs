@@ -41,6 +41,11 @@ internal static class CoverageRules
     // is not
     private static readonly CoverageTerm[] ArmorShape = [Covered(Regions.Chest, Chest, 0.3, Worn), OffSkin(Regions.Chest, Chest, 1, double.PositiveInfinity), Solid(Regions.Chest, Chest, 0.25)];
 
+    // short of the armor shape in any one way, or sleeved, as a coat or jacket is and an armor chest piece, its arms worn
+    // apart, is not
+    private static readonly CoverageTerm[][] NotArmor =
+        [.. ArmorShape.Select(t => new[] { Short(t) }), [Covered(Regions.LeftUpperArm, LeftUpperArm, 0.3), Covered(Regions.RightUpperArm, RightUpperArm, 0.3)]];
+
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         // sleeveless, or a tube top
@@ -123,8 +128,8 @@ internal static class CoverageRules
     // SAKR's tops are its clothing layer, worn under armor: a piece shaped as armor is not one
     private static IEnumerable<CoverageRule> Clothing(params IEnumerable<CoverageRule> rules) =>
         from rule in rules
-        from armor in ArmorShape
-        select rule with { Terms = [.. rule.Terms, Short(armor)] };
+        from clothing in NotArmor
+        select rule with { Terms = [.. rule.Terms, .. clothing] };
 
     private static CoverageTerm Short(CoverageTerm term) => term with { AtLeast = 0, AtMost = Math.BitDecrement(term.AtLeast), HoldsUnknown = true };
 

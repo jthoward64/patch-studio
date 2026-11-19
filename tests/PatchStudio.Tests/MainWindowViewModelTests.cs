@@ -6,6 +6,7 @@ using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
@@ -315,6 +316,28 @@ public sealed class MainWindowViewModelTests
         await main.ImportSources.Single(s => s.Label.StartsWith("SkyPatcher", StringComparison.Ordinal)).Open.Execute().ToTask().ConfigureAwait(true);
 
         shown.ShouldNotBeNull().Files.ShouldHaveSingleItem().Mod.ShouldBe("Tweaks");
+    });
+
+    [Fact]
+    public Task ANewProjectTakingTheInstalledRulesInHasThemAsOneUndoStepAndSaysWhichModsToDisable() => Headless.Run(async () =>
+    {
+        using var game = Import.RuleImportViewModelTests.Game();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context =>
+        {
+            context.Input.TakeInRules = true;
+            context.SetOutput(context.Input.Choices.Single().Modlist);
+        });
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+
+        var actions = main.Project!.Project.Actions;
+        actions.OfType<AddRule>().ShouldHaveSingleItem().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
+        actions.OfType<IgnoreRuleFiles>().ShouldHaveSingleItem().Files.ShouldHaveSingleItem().ShouldEndWith("vendor.ini");
+        main.Status.ShouldBe(Formats.Format(Formats.NewProjectTookIn, 1, 1, "Tweaks", 1));
+        main.Project.Session!.RuleFiles().ShouldHaveSingleItem().Path.ShouldEndWith("Chance_KID.ini");
+        await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
+        main.Project.Project.Actions.ShouldBeEmpty();
     });
 
     private static UserData Data(SkyrimMo2 game, Modlist modlist)

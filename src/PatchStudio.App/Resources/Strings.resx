@@ -651,6 +651,18 @@
   <data name="ImportRules" xml:space="preserve">
     <value>{0} rules…</value>
   </data>
+  <data name="NewProjectRules" xml:space="preserve">
+    <value>Rule files installed frameworks read (KID, SPID, SkyPatcher, RobCo and the like)</value>
+  </data>
+  <data name="NewProjectKeepRules" xml:space="preserve">
+    <value>Leave them to run as installed, beside the project's own changes</value>
+  </data>
+  <data name="NewProjectTakeInRules" xml:space="preserve">
+    <value>Take them into the project, to change and export as you choose</value>
+  </data>
+  <data name="NewProjectTookIn" xml:space="preserve">
+    <value>Took in {0} rules from {1} files. They still apply in game until you disable them once you export: {2}. {3} files could not be taken in and still run as installed.</value>
+  </data>
   <data name="PatcherImportTitle" xml:space="preserve">
     <value>Import from {0}</value>
   </data>

@@ -58,6 +58,24 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Whether the new project takes the installed frameworks' rule files in rather than leaving them to run as installed.</summary>
+    public bool TakeInRules
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(KeepRules));
+        }
+    }
+
+    /// <summary>The other choice of <see cref="TakeInRules"/>, for its own radio button.</summary>
+    public bool KeepRules
+    {
+        get => !TakeInRules;
+        set => TakeInRules = !value;
+    }
+
     /// <summary>The chosen modlist, so the dialog can close with it.</summary>
     public ReactiveCommand<Unit, Modlist?> Choose { get; }
 

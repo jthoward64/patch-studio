@@ -232,9 +232,14 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var library = await LoadLibraryAsync().ConfigureAwait(true);
-        if (await ChooseModlist.Handle(new ModlistPickerViewModel(library, _data.Modlists)).ConfigureAwait(true) is { } modlist)
+        var picker = new ModlistPickerViewModel(library, _data.Modlists);
+        if (await ChooseModlist.Handle(picker).ConfigureAwait(true) is { } modlist)
         {
-            Project = ProjectFor(null, new Project(modlist.Id, []), readOnly: false, library);
+            var project = Project = ProjectFor(null, new Project(modlist.Id, []), readOnly: false, library);
+            if (picker.TakeInRules)
+            {
+                await TakeInRulesAsync(project).ConfigureAwait(true);
+            }
         }
     }
 
@@ -288,6 +293,17 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         var project = Project!;
         await ShowRuleImport.Handle(new RuleImportViewModel(project.Session!, framework, async step => await project.Act.Execute(step))).ConfigureAwait(true);
+    }
+
+    // every installed rule file the project can take in, as one undo step once the project opens
+    private async Task TakeInRulesAsync(ProjectViewModel project)
+    {
+        var session = await project.WhenAnyValue(p => p.Session).Where(s => s is not null).FirstAsync();
+        var files = await Task.Run(session.RuleFiles).ConfigureAwait(true);
+        var taken = files.Where(f => f.Unimportable is null).ToList();
+        await project.Act.Execute(await Task.Run(() => session.ImportActions(taken)).ConfigureAwait(true));
+        var mods = taken.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
+        Status = Formats.Format(Formats.NewProjectTookIn, taken.Sum(f => f.Rules.Count), taken.Count, string.Join(", ", mods), files.Count - taken.Count);
     }
 
     private async Task ImportFromAsync(IImporter importer)

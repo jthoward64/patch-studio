@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CategoryEquip" xml:space="preserve">
+    <value>Qui peut l'équiper</value>
+  </data>
+  <data name="CategoryPickUp" xml:space="preserve">
+    <value>Qui peut le ramasser</value>
+  </data>
+  <data name="CategoryCast" xml:space="preserve">
+    <value>Qui peut le lancer</value>
+  </data>
+  <data name="EquipDescription" xml:space="preserve">
+    <value>Item Equip Restrictor ne laisse l'équiper qu'à un acteur qui est {0}</value>
+  </data>
+  <data name="PickUpDescription" xml:space="preserve">
+    <value>Item Equip Restrictor ne laisse le ramasser qu'à un acteur qui est {0}</value>
+  </data>
+  <data name="CastDescription" xml:space="preserve">
+    <value>Item Equip Restrictor ne laisse le lancer qu'à un acteur qui est {0}</value>
+  </data>
+  <data name="Debuff" xml:space="preserve">
+    <value>{0} ; le joueur le peut quand même, et reçoit {1}</value>
+  </data>
+  <data name="Or" xml:space="preserve">
+    <value> ou </value>
+  </data>
+  <data name="And" xml:space="preserve">
+    <value> et </value>
+  </data>
+  <data name="Not" xml:space="preserve">
+    <value>pas {0}</value>
+  </data>
+  <data name="FilterMale" xml:space="preserve">
+    <value>masculin</value>
+  </data>
+  <data name="FilterFemale" xml:space="preserve">
+    <value>féminin</value>
+  </data>
+  <data name="FilterPlayer" xml:space="preserve">
+    <value>le joueur</value>
+  </data>
+  <data name="FilterNpc" xml:space="preserve">
+    <value>un PNJ</value>
+  </data>
+  <data name="FilterCombat" xml:space="preserve">
+    <value>en combat</value>
+  </data>
+  <data name="FilterLevel" xml:space="preserve">
+    <value>de niveau {0} ou plus</value>
+  </data>
+  <data name="FilterAtLeast" xml:space="preserve">
+    <value>à {1} ou plus en {0}</value>
+  </data>
+  <data name="FilterHas" xml:space="preserve">
+    <value>avec {0}</value>
+  </data>
+</root>

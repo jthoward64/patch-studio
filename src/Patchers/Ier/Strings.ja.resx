@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CategoryEquip" xml:space="preserve">
+    <value>装備できる者</value>
+  </data>
+  <data name="CategoryPickUp" xml:space="preserve">
+    <value>拾える者</value>
+  </data>
+  <data name="CategoryCast" xml:space="preserve">
+    <value>詠唱できる者</value>
+  </data>
+  <data name="EquipDescription" xml:space="preserve">
+    <value>Item Equip Restrictor は {0} であるアクターにのみ装備を許します</value>
+  </data>
+  <data name="PickUpDescription" xml:space="preserve">
+    <value>Item Equip Restrictor は {0} であるアクターにのみ拾うことを許します</value>
+  </data>
+  <data name="CastDescription" xml:space="preserve">
+    <value>Item Equip Restrictor は {0} であるアクターにのみ詠唱を許します</value>
+  </data>
+  <data name="Debuff" xml:space="preserve">
+    <value>{0}。プレイヤーは可能ですが、{1} を受けます</value>
+  </data>
+  <data name="Or" xml:space="preserve">
+    <value>または</value>
+  </data>
+  <data name="And" xml:space="preserve">
+    <value>かつ</value>
+  </data>
+  <data name="Not" xml:space="preserve">
+    <value>{0}でない</value>
+  </data>
+  <data name="FilterMale" xml:space="preserve">
+    <value>男性</value>
+  </data>
+  <data name="FilterFemale" xml:space="preserve">
+    <value>女性</value>
+  </data>
+  <data name="FilterPlayer" xml:space="preserve">
+    <value>プレイヤー</value>
+  </data>
+  <data name="FilterNpc" xml:space="preserve">
+    <value>NPC</value>
+  </data>
+  <data name="FilterCombat" xml:space="preserve">
+    <value>戦闘中</value>
+  </data>
+  <data name="FilterLevel" xml:space="preserve">
+    <value>レベル {0} 以上</value>
+  </data>
+  <data name="FilterAtLeast" xml:space="preserve">
+    <value>{0} が {1} 以上</value>
+  </data>
+  <data name="FilterHas" xml:space="preserve">
+    <value>{0} を持つ</value>
+  </data>
+</root>

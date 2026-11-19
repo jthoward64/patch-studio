@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Games;
 using PatchStudio.Core.Import;
-using Fallout4 = Mutagen.Bethesda.Fallout4;
-using Skyrim = Mutagen.Bethesda.Skyrim;
 
 namespace PatchStudio.Core.Records;
 
@@ -18,9 +17,7 @@ public static class ArmorRaces
     private static readonly IReadOnlySet<FormKey> NoRaces = new HashSet<FormKey>();
 
     /// <summary>Whether records with this Mutagen getter interface are built for races through armor addons.</summary>
-    public static bool On(Type getter) =>
-        getter == typeof(Skyrim.IArmorGetter) || getter == typeof(Skyrim.IArmorAddonGetter)
-        || getter == typeof(Fallout4.IArmorGetter) || getter == typeof(Fallout4.IArmorAddonGetter);
+    public static bool On(Type getter) => KnownGames.All.Any(g => g.Raced.Contains(getter));
 
     /// <summary>An armor's races are those of its addons; an addon's are its own.</summary>
     /// <param name="records">The modlist's records.</param>

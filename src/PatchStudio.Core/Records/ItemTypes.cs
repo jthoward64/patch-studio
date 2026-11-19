@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Fallout4 = Mutagen.Bethesda.Fallout4;
-using Skyrim = Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Games;
 
 namespace PatchStudio.Core.Records;
 
@@ -10,6 +9,5 @@ namespace PatchStudio.Core.Records;
 public static class ItemTypes
 {
     /// <summary>Whether records with this Mutagen getter interface have a type.</summary>
-    public static bool On(Type getter) =>
-        getter == typeof(Skyrim.IArmorGetter) || getter == typeof(Skyrim.IWeaponGetter) || getter == typeof(Fallout4.IWeaponGetter);
+    public static bool On(Type getter) => KnownGames.All.Any(g => g.Typed.Contains(getter));
 }

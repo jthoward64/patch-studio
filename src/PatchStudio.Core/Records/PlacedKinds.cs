@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using PatchStudio.Core.Games;
 
 namespace PatchStudio.Core.Records;
 
@@ -12,10 +13,5 @@ public static class PlacedKinds
 
     public const string Npc = "PlacedNpc";
 
-    public static IReadOnlyList<RecordKind> For(GameRelease release) => release.ToCategory() switch
-    {
-        GameCategory.Skyrim => [new(typeof(Mutagen.Bethesda.Skyrim.IPlacedObjectGetter), ObjectReference, null), new(typeof(Mutagen.Bethesda.Skyrim.IPlacedNpcGetter), Npc, null)],
-        GameCategory.Fallout4 => [new(typeof(Mutagen.Bethesda.Fallout4.IPlacedObjectGetter), ObjectReference, null), new(typeof(Mutagen.Bethesda.Fallout4.IPlacedNpcGetter), Npc, null)],
-        _ => throw new NotSupportedException($"Unsupported game: {release}"),
-    };
+    public static IReadOnlyList<RecordKind> For(GameRelease release) => KnownGames.For(release).PlacedReferenceKinds;
 }

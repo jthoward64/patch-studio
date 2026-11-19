@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Games;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Inspection.Filters;
 using PatchStudio.Core.Records;
@@ -42,7 +43,7 @@ internal static class RecordDiff
             named.Name = name;
         }
         if (BipedSlotMask.Of(before) is { } slotsWere && BipedSlotMask.Of(after) is { } slots && !slots.SetEquals(slotsWere)
-            && after is Mutagen.Bethesda.Skyrim.IArmorGetter or Mutagen.Bethesda.Fallout4.IArmorGetter)
+            && KnownGames.Of(after).Armor.IsInstanceOfType(after))
         {
             edits.AddRange(slots.Except(slotsWere).Order().Select(s => new Edit(target, new AddBipedSlot(s))));
             edits.AddRange(slotsWere.Except(slots).Order().Select(s => new Edit(target, new RemoveBipedSlot(s))));

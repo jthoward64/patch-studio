@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Games.Skyrim;
 
@@ -17,5 +18,35 @@ internal sealed class SkyrimGame : IGame
 
     public IRecordMutator Mutator { get; } = new SkyrimRecordMutator();
 
+    public Type Armor => typeof(IArmorGetter);
+
+    public IReadOnlySet<Type> Slotted { get; } = new HashSet<Type> { typeof(IArmorGetter), typeof(IArmorAddonGetter) };
+
+    public IReadOnlySet<Type> Raced => Slotted;
+
+    public IReadOnlySet<Type> Typed { get; } = new HashSet<Type> { typeof(IArmorGetter), typeof(IWeaponGetter) };
+
+    public IReadOnlyList<Type> PlacedRoots { get; } = [typeof(IPlacedGetter), typeof(IPlacedSimpleGetter)];
+
+    public IReadOnlyList<RecordKind> PlacedReferenceKinds { get; } =
+        [new(typeof(IPlacedObjectGetter), PlacedKinds.ObjectReference, null), new(typeof(IPlacedNpcGetter), PlacedKinds.Npc, null)];
+
+    public IReadOnlyList<BipedSlotGroup> SlotGroups { get; } = BipedSlotGroups.Of(
+        head: [30, 31, 41, 42, 43, 44, 55],
+        torso: [32, 46, 56, 57],
+        arms: [33, 34, 58, 59],
+        legs: [37, 38, 53, 54],
+        pelvis: [49, 52],
+        accessories: [35, 36, 45, 47, 48, 60, 61]);
+
     public bool Owns(IMajorRecordGetter record) => record is ISkyrimMajorRecordGetter;
+
+    public uint? BipedSlotFlags(IMajorRecordGetter record) => record switch
+    {
+        IArmorGetter armor => (uint)(armor.BodyTemplate?.FirstPersonFlags ?? 0),
+        IArmorAddonGetter addon => (uint)(addon.BodyTemplate?.FirstPersonFlags ?? 0),
+        _ => null,
+    };
+
+    public IMajorRecordGetter WithoutChildren(IMajorRecordGetter record) => SkyrimRecordCopy.WithoutChildren(record);
 }

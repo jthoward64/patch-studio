@@ -7,6 +7,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Plugins.Records.Mapping;
+using PatchStudio.Core.Games;
 
 namespace PatchStudio.Core.Records;
 
@@ -19,7 +20,7 @@ public static class RecordKinds
 
     private static IReadOnlyList<RecordKind> List(GameRelease release)
     {
-        var placed = Placed(release.ToCategory());
+        var placed = KnownGames.For(release).PlacedRoots;
         var empty = ModFactory.Activator(ModKey.FromFileName("Empty.esp"), release);
         var registered = MajorRecordTypeEnumerator.GetMajorRecordTypesFor(release.ToCategory()).ToList();
         var getters = registered.ToDictionary(t => t.ClassType, t => t.GetterType);
@@ -42,14 +43,6 @@ public static class RecordKinds
         }
         return top == recordClass ? null : getters[top];
     }
-
-    // placed objects and actors in cells: far more numerous than anything else
-    private static Type[] Placed(GameCategory category) => category switch
-    {
-        GameCategory.Skyrim => [typeof(Mutagen.Bethesda.Skyrim.IPlacedGetter), typeof(Mutagen.Bethesda.Skyrim.IPlacedSimpleGetter)],
-        GameCategory.Fallout4 => [typeof(Mutagen.Bethesda.Fallout4.IPlacedGetter), typeof(Mutagen.Bethesda.Fallout4.IPlacedSimpleGetter)],
-        _ => throw new NotSupportedException($"Unsupported game: {category}"),
-    };
 
     // some registered types live only inside other records, and Mutagen cannot list them from a plugin
     private static bool Listable(IModGetter mod, Type getter)

@@ -18,6 +18,9 @@
   <data name="Needs" xml:space="preserve">
     <value>Benötigt {0}</value>
   </data>
+  <data name="Malformed" xml:space="preserve">
+    <value>{0} kann nicht gelesen werden: fehlerhaft in Zeile {1}, Spalte {2}</value>
+  </data>
   <data name="ListAnd" xml:space="preserve">
     <value> und </value>
   </data>

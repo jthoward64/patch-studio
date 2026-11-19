@@ -18,6 +18,9 @@
   <data name="Needs" xml:space="preserve">
     <value>Nécessite {0}</value>
   </data>
+  <data name="Malformed" xml:space="preserve">
+    <value>Impossible de lire {0} : fichier mal formé à la ligne {1}, colonne {2}</value>
+  </data>
   <data name="ListAnd" xml:space="preserve">
     <value> et </value>
   </data>

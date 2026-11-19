@@ -18,6 +18,9 @@
   <data name="Needs" xml:space="preserve">
     <value>Требуется {0}</value>
   </data>
+  <data name="Malformed" xml:space="preserve">
+    <value>Не удаётся прочитать {0}: ошибка формата в строке {1}, столбце {2}</value>
+  </data>
   <data name="ListAnd" xml:space="preserve">
     <value> и </value>
   </data>

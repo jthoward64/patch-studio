@@ -18,6 +18,9 @@
   <data name="Needs" xml:space="preserve">
     <value>需要 {0}</value>
   </data>
+  <data name="Malformed" xml:space="preserve">
+    <value>无法读取 {0}：第 {1} 行第 {2} 列格式错误</value>
+  </data>
   <data name="ListAnd" xml:space="preserve">
     <value>和</value>
   </data>

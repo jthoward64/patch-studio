@@ -3,6 +3,7 @@
 
 using System.Xml;
 using System.Xml.Linq;
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Fis;
@@ -12,20 +13,27 @@ internal static class FisXml
 {
     /// <param name="modlist">Holds the file.</param>
     /// <param name="path">Relative to the data folder.</param>
-    /// <returns>The root element; null when the file is missing or not XML.</returns>
-    public static XElement? Read(IModlistContext modlist, string path)
+    /// <returns>The root element; null when the file is missing.</returns>
+    /// <exception cref="XmlException">The file is not XML.</exception>
+    public static XElement? Load(IModlistContext modlist, string path)
     {
         using var stream = modlist.OpenFile(path);
-        if (stream is null)
-        {
-            return null;
-        }
+        return stream is null ? null : XDocument.Load(stream).Root;
+    }
+
+    /// <param name="modlist">Holds the file.</param>
+    /// <param name="path">Relative to the data folder.</param>
+    /// <param name="log">Where a file that is not XML is logged.</param>
+    /// <returns>The root element; null when the file is missing or not XML.</returns>
+    public static XElement? Read(IModlistContext modlist, string path, ILogger log)
+    {
         try
         {
-            return XDocument.Load(stream).Root;
+            return Load(modlist, path);
         }
-        catch (XmlException)
+        catch (XmlException e)
         {
+            log.NotXml(path, e);
             return null;
         }
     }

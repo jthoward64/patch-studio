@@ -35,10 +35,10 @@ internal sealed partial class FisMcm(IModlistContext modlist)
             return false;
         }
         return int.TryParse(Get(match.Groups[1].Value, match.Groups[2].Value, match.Groups[3].Value), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
-            && value == int.Parse(match.Groups[4].Value, CultureInfo.InvariantCulture);
+            && int.TryParse(match.Groups[4].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var expected) && value == expected;
     }
 
-    // FallUI's own pattern, from XmlParserBase
-    [GeneratedRegex(@"^mcmini:([a-zA-Z0-9_\-.]+):([a-zA-Z0-9_\-.]+):((?:[bsfi])[a-zA-Z0-9_\-.]+)==(\d+)$")]
+    // FallUI's own pattern, from XmlParserBase, where AS3 reads \d as [0-9]
+    [GeneratedRegex(@"^mcmini:([a-zA-Z0-9_\-.]+):([a-zA-Z0-9_\-.]+):((?:[bsfi])[a-zA-Z0-9_\-.]+)==([0-9]+)$")]
     private static partial Regex Condition();
 }

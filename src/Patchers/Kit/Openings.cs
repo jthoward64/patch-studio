@@ -17,6 +17,12 @@ public static class Openings
     /// <param name="mods">The mods, by name.</param>
     public static PatcherOpening Needs(params IEnumerable<string> mods) => PatcherOpening.NotOpened(Strings.FormatNeeds(Listed(mods)));
 
+    /// <summary>A patcher whose own file does not parse.</summary>
+    /// <param name="file">The file, relative to the data folder.</param>
+    /// <param name="line">Where it stops parsing, from 1.</param>
+    /// <param name="column">Where on the line, from 1.</param>
+    public static PatcherOpening Malformed(string file, int line, int column) => PatcherOpening.NotOpened(Strings.FormatMalformed(file, line, column));
+
     /// <summary>The mods a patcher needs that the modlist lacks, by name.</summary>
     /// <param name="mods">Each mod's name and whether the modlist has it.</param>
     public static IReadOnlyList<string> Missing(params IEnumerable<(string Name, bool Present)> mods) => [.. mods.Where(m => !m.Present).Select(m => m.Name)];

@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Text.RegularExpressions;
-
 namespace PatchStudio.Patchers.Fis;
 
 /// <summary>An item name split as FallUI's <c>findMatchIcon</c> splits it: up to two leading tags and what follows.</summary>
@@ -11,7 +9,7 @@ namespace PatchStudio.Patchers.Fis;
 /// <param name="Rest">The name after the tags read.</param>
 internal sealed record FisName(string? First, string? Second, string Rest)
 {
-    public static FisName Parse(string name, Regex pattern, FisTags tags)
+    public static FisName Parse(string name, FisTagPattern pattern, FisTags tags)
     {
         if (Take(name, pattern, tags) is not var (first, afterFirst))
         {
@@ -24,8 +22,8 @@ internal sealed record FisName(string? First, string? Second, string Rest)
         return new FisName(first, null, afterFirst);
     }
 
-    private static (string Keyword, string After)? Take(string name, Regex pattern, FisTags tags) =>
-        pattern.Match(name) is { Success: true } match && tags.Get(match.Groups[1].Value) is not null
+    private static (string Keyword, string After)? Take(string name, FisTagPattern pattern, FisTags tags) =>
+        pattern.Match(name) is { } match && tags.Get(match.Groups[1].Value) is not null
             ? (match.Groups[1].Value, name[(match.Index + match.Length)..])
             : null;
 }

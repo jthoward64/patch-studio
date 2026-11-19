@@ -18,6 +18,9 @@
   <data name="Needs" xml:space="preserve">
     <value>Needs {0}</value>
   </data>
+  <data name="Malformed" xml:space="preserve">
+    <value>Cannot read {0}: it is malformed at line {1}, column {2}</value>
+  </data>
   <data name="ListAnd" xml:space="preserve">
     <value> and </value>
   </data>

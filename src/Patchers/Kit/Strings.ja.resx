@@ -18,6 +18,9 @@
   <data name="Needs" xml:space="preserve">
     <value>{0}が必要</value>
   </data>
+  <data name="Malformed" xml:space="preserve">
+    <value>{0}を読み取れません: {1}行目、{2}列目の形式が正しくありません</value>
+  </data>
   <data name="ListAnd" xml:space="preserve">
     <value>と</value>
   </data>

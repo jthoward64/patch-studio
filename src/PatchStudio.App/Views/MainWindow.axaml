@@ -31,12 +31,12 @@ SPDX-License-Identifier: GPL-3.0-only
         <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" Command="{Binding SaveProjectAs}" />
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuImport}" ItemsSource="{Binding ImportSources}">
-          <MenuItem.Styles>
-            <Style Selector="MenuItem > MenuItem" x:DataType="import:ImportSource">
+          <MenuItem.ItemContainerTheme>
+            <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="import:ImportSource">
               <Setter Property="Header" Value="{Binding Label}" />
               <Setter Property="Command" Value="{Binding Open}" />
-            </Style>
-          </MenuItem.Styles>
+            </ControlTheme>
+          </MenuItem.ItemContainerTheme>
         </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuExport}" Command="{Binding Export}" InputGesture="Ctrl+E" />
       </MenuItem>

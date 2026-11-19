@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
-using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>A field the user sets by hand on the selected records, showing what they hold.</summary>
-internal sealed class RecordFieldViewModel : ReactiveObject, ISkippable
+internal sealed class RecordFieldViewModel : HandEditField
 {
     private readonly Func<string?, Task<bool>> _commit;
     private string? _shown;
@@ -16,39 +15,11 @@ internal sealed class RecordFieldViewModel : ReactiveObject, ISkippable
     /// <param name="label">What it is.</param>
     /// <param name="commit">Sets the text on the records, null taking back what was set by hand; false when none took it; throws to keep text it refuses for correcting.</param>
     public RecordFieldViewModel(string label, Func<string?, Task<bool>> commit)
+        : base(label)
     {
-        (Label, _commit) = (label, commit);
+        _commit = commit;
         Commit = ReactiveCommand.CreateFromTask(CommitAsync);
     }
-
-    public string Label { get; }
-
-    /// <inheritdoc />
-    public string? Skipped
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>Whether any selected record has it.</summary>
-    public bool Applies
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>Whether the records hold different values.</summary>
-    public bool Mixed
-    {
-        get;
-        private set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(Placeholder));
-        }
-    }
-
-    public string? Placeholder => Mixed ? Strings.TraitsMixed : null;
 
     public string Text
     {

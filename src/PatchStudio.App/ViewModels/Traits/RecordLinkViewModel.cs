@@ -12,50 +12,15 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>A link the user sets by hand on the selected records, picked from the records it can hold.</summary>
-internal sealed class RecordLinkViewModel : ReactiveObject, ISkippable
+/// <param name="link">Which link.</param>
+/// <param name="label">What it is.</param>
+/// <param name="set">Sets the form on the records, null emptying the link.</param>
+internal sealed class RecordLinkViewModel(RecordLink link, string label, Func<FormKey?, Task> set) : HandEditField(label)
 {
     private static readonly LinkChoice None = new(null, Strings.EditLinkNone);
     private LinkChoice? _selected;
 
-    /// <param name="link">Which link.</param>
-    /// <param name="label">What it is.</param>
-    /// <param name="set">Sets the form on the records, null emptying the link.</param>
-    public RecordLinkViewModel(RecordLink link, string label, Func<FormKey?, Task> set)
-    {
-        (Link, Label) = (link, label);
-        Set = ReactiveCommand.CreateFromTask(set);
-    }
-
-    public RecordLink Link { get; }
-
-    public string Label { get; }
-
-    /// <inheritdoc />
-    public string? Skipped
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>Whether any selected record has it.</summary>
-    public bool Applies
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>Whether the records hold different forms.</summary>
-    public bool Mixed
-    {
-        get;
-        private set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(Placeholder));
-        }
-    }
-
-    public string? Placeholder => Mixed ? Strings.TraitsMixed : null;
+    public RecordLink Link { get; } = link;
 
     /// <summary>None, then every record it can hold.</summary>
     public ObservableCollection<LinkChoice> Choices { get; } = [];
@@ -77,7 +42,7 @@ internal sealed class RecordLinkViewModel : ReactiveObject, ISkippable
         }
     }
 
-    public ReactiveCommand<FormKey?, Unit> Set { get; }
+    public ReactiveCommand<FormKey?, Unit> Set { get; } = ReactiveCommand.CreateFromTask(set);
 
     /// <param name="values">The forms the selected records hold, null for empty; null when none of them has the link.</param>
     /// <param name="targets">The records the link can hold.</param>

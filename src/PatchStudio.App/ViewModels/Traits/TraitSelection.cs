@@ -25,9 +25,9 @@ internal sealed record TraitSelection(
     ManualState Manual,
     IReadOnlyDictionary<RecordLink, IReadOnlyList<RecordSummary>> LinkTargets,
     IReadOnlyList<RecordSummary> AttachPoints,
-    IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, string> PropertyForms,
+    Func<Mutagen.Bethesda.Plugins.FormKey, string> PropertyForms,
     IReadOnlyList<RecordKind> FormKinds)
 {
     public static TraitSelection None { get; } =
-        new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<RecordSummary>>(), [], new Dictionary<Mutagen.Bethesda.Plugins.FormKey, string>(), []);
+        new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<RecordSummary>>(), [], form => form.ToString(), []);
 }

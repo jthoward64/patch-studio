@@ -135,9 +135,8 @@ internal sealed class TraitsTab : IDisposable
         }, cancel).ConfigureAwait(false);
     }
 
-    private static Dictionary<FormKey, string> PropertyForms(ProjectSession session, ManualState manual) =>
-        session.Records.ResolveAmong(manual.ObjectModProperties.Keys.Select(p => p.Form).OfType<FormKey>().Distinct(), session.Records.Kinds)
-            .ToDictionary(r => r.Key, r => session.Catalog(r.Value.Kind).Find(r.Key) is { } summary ? LinkChoice.Of(summary) : r.Key.ToString());
+    private static Func<FormKey, string> PropertyForms(ProjectSession session, ManualState manual) =>
+        FormNames.Of(session, manual.ObjectModProperties.Keys.Select(p => p.Form).OfType<FormKey>().Distinct());
 
     // the tab lists one record type, so its mods are all of that type
     private async Task<ObjectModPropertyUse> PropertyUseAsync(string name)

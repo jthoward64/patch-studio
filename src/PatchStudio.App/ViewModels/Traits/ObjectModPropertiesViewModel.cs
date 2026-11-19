@@ -21,7 +21,7 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, ISkippable,
 {
     private readonly Subject<Exception> _errors = new();
     private readonly System.Reactive.Disposables.CompositeDisposable _subscriptions;
-    private IReadOnlyDictionary<FormKey, string> _formLabels = new Dictionary<FormKey, string>();
+    private Func<FormKey, string> _formLabels = form => form.ToString();
     // a row loaded into the editor keeps its own type and form kind rather than the name's usual ones
     private bool _loading;
 
@@ -202,7 +202,7 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, ISkippable,
     /// <param name="state">What the selected records hold.</param>
     /// <param name="formLabels">The labels of the forms their properties name.</param>
     /// <param name="formKinds">The record types a form can be.</param>
-    public void Show(ManualState state, IReadOnlyDictionary<FormKey, string> formLabels, IReadOnlyList<RecordKind> formKinds)
+    public void Show(ManualState state, Func<FormKey, string> formLabels, IReadOnlyList<RecordKind> formKinds)
     {
         Applies = state.ObjectModRecords > 0;
         _formLabels = formLabels;
@@ -248,7 +248,7 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, ISkippable,
         ValueText = RecordLabels.Number(property.Value);
         Value2Text = RecordLabels.Number(property.Value2);
         IsOn = property.Value != 0;
-        Form = property.Form is { } form ? new LinkChoice(form, _formLabels.GetValueOrDefault(form) ?? form.ToString()) : null;
+        Form = property.Form is { } form ? new LinkChoice(form, _formLabels(form)) : null;
         Editing = row;
     }
 
@@ -339,7 +339,7 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, ISkippable,
         return answer.Result;
     }
 
-    private string ValueLabel(ObjectModProperty property) => RecordLabels.PropertyValue(property, form => _formLabels.GetValueOrDefault(form) ?? form.ToString());
+    private string ValueLabel(ObjectModProperty property) => RecordLabels.PropertyValue(property, _formLabels);
 
     private static string TypeLabel(ObjectModValueType type) => type switch
     {

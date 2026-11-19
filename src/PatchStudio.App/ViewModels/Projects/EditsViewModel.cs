@@ -189,9 +189,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
                 edits.Add((row.Record, row.Name, [.. made[record.FormKey], .. session.Baseline(record)]));
             }
             var forms = edits.SelectMany(e => e.Item3).Select(e => e.Edit.Change).ToList();
-            var names = session.Records.ResolveAmong(ChangeText.Forms(forms), session.Records.Kinds)
-                .ToDictionary(r => r.Key, r => session.Catalog(r.Value.Kind).Find(r.Key) is { } summary ? LinkChoice.Of(summary) : r.Key.ToString());
-            return EditRows.Of(kind, edits, form => names.GetValueOrDefault(form) ?? form.ToString(), session.Patchers.TraitName);
+            return EditRows.Of(kind, edits, FormNames.Of(session, ChangeText.Forms(forms)), session.Patchers.TraitName);
         }, cancel).ConfigureAwait(false);
     }
 }

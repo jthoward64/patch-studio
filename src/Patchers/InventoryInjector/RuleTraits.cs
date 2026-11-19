@@ -49,7 +49,7 @@ internal static class RuleTraits
                 $"Adds {keyword.Keyword}, which {rule.Name} matches.",
                 category,
                 Missing: missing);
-            traits[keyword.Keyword] = new KeywordTrait(info, new KeywordForm(form), types, []);
+            traits[keyword.Keyword] = new KeywordTrait(info, new KeywordForm(form), types, [], modlist);
         }
         return [.. traits.Values];
     }

@@ -111,6 +111,21 @@ public sealed class InjectorPreviewTests
     }
 
     [Fact]
+    public void ATraitForArmorAndWeaponsKnowsWhichTheLoadOrderUsesItsKeywordOn()
+    {
+        var iron = _first.Keywords.AddNew("WeapMaterialIron");
+        _first.Weapons.AddNew("IronSword").Keywords = [iron.ToLink()];
+        var modlist = Modlist();
+        modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = /*lang=json*/ """
+            { "rules": [ { "match": { "keywords": "WeapMaterialIron" }, "assign": { "materialDisplay": "Iron" } } ] }
+            """;
+
+        var trait = BuiltPatchers.Open("inventoryinjector", modlist).Traits.ShouldHaveSingleItem();
+
+        trait.UsedOn.ShouldBe(["Weapon"]);
+    }
+
+    [Fact]
     public void LaysOutTraitsBySubsectionOfWhatTheirRulesShowWithLongOnesAsLists()
     {
         var types = Enumerable.Range(0, 9).Select(i => _first.Keywords.AddNew($"Type{i}").EditorID!).ToList();

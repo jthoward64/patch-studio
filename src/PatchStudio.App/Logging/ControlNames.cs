@@ -21,9 +21,9 @@ internal static class ControlNames
         return CommandOf(control) is { } command ? $"{name} ({command})" : name;
     }
 
-    /// <summary>The nearest of PatchStudio's own views or windows holding the control, by type.</summary>
+    /// <summary>The nearest of PatchStudio's own views or windows holding the control, by type; else the window it is in.</summary>
     public static string ViewOf(Control control) =>
-        (control.GetSelfAndLogicalAncestors().FirstOrDefault(Own) ?? control.GetSelfAndVisualAncestors().FirstOrDefault(Own))?.GetType().Name ?? "?";
+        (control.GetSelfAndLogicalAncestors().FirstOrDefault(Own) ?? control.GetSelfAndVisualAncestors().FirstOrDefault(Own) ?? TopLevel.GetTopLevel(control))?.GetType().Name ?? "?";
 
     private static bool Own(object o) => o is UserControl or Window && o.GetType().Namespace?.StartsWith("PatchStudio", StringComparison.Ordinal) == true;
 

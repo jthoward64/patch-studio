@@ -16,11 +16,11 @@ public sealed class AvaloniaLogSinkTests
     [Theory]
     [InlineData(LogEventLevel.Verbose, LogLevel.Trace)]
     [InlineData(LogEventLevel.Debug, LogLevel.Trace)]
-    [InlineData(LogEventLevel.Information, LogLevel.Debug)]
+    [InlineData(LogEventLevel.Information, LogLevel.Trace)]
     [InlineData(LogEventLevel.Warning, LogLevel.Warning)]
     [InlineData(LogEventLevel.Error, LogLevel.Error)]
     [InlineData(LogEventLevel.Fatal, LogLevel.Critical)]
-    public void AvaloniaLevelsBelowWarningsAreLoggedALevelLower(LogEventLevel avalonia, LogLevel expected) =>
+    public void AvaloniaLevelsBelowWarningsAreLoggedAtTrace(LogEventLevel avalonia, LogLevel expected) =>
         AvaloniaLogSink.Level(avalonia).ShouldBe(expected);
 
     [Theory]

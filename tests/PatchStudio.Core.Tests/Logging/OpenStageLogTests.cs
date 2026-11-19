@@ -13,7 +13,8 @@ public sealed class OpenStageLogTests
     public void EachStepIsPassedOnAndLoggedWithHowLongItTookOnceTheNextStartsThenTheWholeOpen()
     {
         using var output = new StringWriter();
-        using var factory = LoggerFactory.Create(b => b.SetMinimumLevel(LogLevel.Debug).AddProvider(new TextWriterLoggerProvider(output)));
+        using var provider = new TextWriterLoggerProvider(output);
+        using var factory = LoggerFactory.Create(b => b.SetMinimumLevel(LogLevel.Debug).AddProvider(provider));
         var told = new List<OpenStage>();
         var stages = new OpenStageLog(new Progress(told), factory.CreateLogger("Opening"));
 
@@ -22,6 +23,7 @@ public sealed class OpenStageLogTests
         stages.Done();
 
         told.ShouldBe([OpenStage.ScanningFiles, OpenStage.Replaying]);
+        provider.Flush();
         var lines = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
         lines.Length.ShouldBe(3);
         lines[0].ShouldMatch(@" dbug Opening: ScanningFiles took \d+ ms$");

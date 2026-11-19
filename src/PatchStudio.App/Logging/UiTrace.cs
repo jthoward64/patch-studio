@@ -46,7 +46,8 @@ internal static class UiTrace
     private static void SelectionChanged(Control control, SelectionChangedEventArgs e)
     {
         var log = Log.For(Category);
-        if (!ReferenceEquals(e.Source, control) || !log.IsEnabled(LogLevel.Debug))
+        // a menu's selection follows the pointer
+        if (!ReferenceEquals(e.Source, control) || control is Menu or MenuItem || !log.IsEnabled(LogLevel.Debug))
         {
             return;
         }

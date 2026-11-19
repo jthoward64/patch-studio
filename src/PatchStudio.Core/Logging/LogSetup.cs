@@ -8,11 +8,11 @@ namespace PatchStudio.Core.Logging;
 public static class LogSetup
 {
     /// <summary>
-    /// Points <see cref="Log"/> at the writer, any attached debugger and, when <see cref="LogFiles.Variable"/> turns it on, a file in <see cref="LogFolder"/>,
+    /// Points <see cref="Log"/> at the writer and, when <see cref="LogFiles.Variable"/> turns it on, a file in <see cref="LogFolder"/>,
     /// at the level <see cref="LogLevels.Variable"/> names; nothing for <see cref="LogLevel.None"/>.
     /// </summary>
-    /// <returns>The factory, which the caller disposes on exit; null when nothing logs.</returns>
-    public static ILoggerFactory? Start(TextWriter output, bool debugBuild)
+    /// <returns>The logging, which the caller disposes on exit to write out what is queued; null when nothing logs.</returns>
+    public static IDisposable? Start(TextWriter output, bool debugBuild)
     {
         var level = LogLevels.From(Environment.GetEnvironmentVariable(LogLevels.Variable), debugBuild);
         if (level == LogLevel.None)
@@ -32,18 +32,13 @@ public static class LogSetup
                 fileError = e;
             }
         }
-        var factory = LoggerFactory.Create(builder =>
+        List<(TextWriter, bool)> outputs = [(output, false)];
+        if (file is { } f)
         {
-            builder
-                .SetMinimumLevel(level)
-                .AddProvider(new TextWriterLoggerProvider(output))
-                .AddProvider(new TextWriterLoggerProvider(new DebuggerWriter()));
-            if (file is { } f)
-            {
-                builder.AddProvider(new TextWriterLoggerProvider(f.Writer, owned: true));
-            }
-        });
-        Log.Factory = factory;
+            outputs.Add((f.Writer, true));
+        }
+        var session = new LogSession(level, outputs);
+        Log.Factory = session.Factory;
         var log = Log.For("Logging");
         if (file is { } opened)
         {
@@ -53,6 +48,6 @@ public static class LogSetup
         {
             log.LogFileFailed(LogFolder.Root, fileError);
         }
-        return factory;
+        return session;
     }
 }

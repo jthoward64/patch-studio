@@ -25,12 +25,14 @@ public sealed partial class LoggingTests
     public void EachEntryIsOneLineOfTimeLevelCategoryAndMessageWithItsExceptionAfter()
     {
         using var output = new StringWriter();
-        using var factory = LoggerFactory.Create(b => b.SetMinimumLevel(LogLevel.Information).AddProvider(new TextWriterLoggerProvider(output)));
-        var log = factory.CreateLogger("Patching.Replay");
-
-        Hidden(log);
-        Replayed(log, 3);
-        Failed(log, new InvalidOperationException("broken"));
+        using (var provider = new TextWriterLoggerProvider(output))
+        using (var factory = LoggerFactory.Create(b => b.SetMinimumLevel(LogLevel.Information).AddProvider(provider)))
+        {
+            var log = factory.CreateLogger("Patching.Replay");
+            Hidden(log);
+            Replayed(log, 3);
+            Failed(log, new InvalidOperationException("broken"));
+        }
 
         var lines = output.ToString().Split(Environment.NewLine);
         lines[0].ShouldMatch(@"^\d\d:\d\d:\d\d\.\d{3} info Patching\.Replay: Replayed 3 actions$");

@@ -24,13 +24,14 @@ public sealed class UiTraceTests
         var wrap = new ToggleButton { Content = "Wrap" };
         var icon = new Button { Content = new Avalonia.Controls.Shapes.Rectangle { Width = 10, Height = 10 } };
         ToolTip.SetTip(icon, "Expand");
+        var menu = new Menu { ItemsSource = new[] { new MenuItem { Header = "File" } } };
         var list = new ListBox { ItemsSource = new object[] { new Row("Iron Sword", "000ABC:Skyrim.esm"), new Row("Steel", null), new Unnamed() } };
         var window = new Window
         {
             Title = "Test",
             Width = 400,
             Height = 400,
-            Content = new TestView { DataContext = commands, Content = new StackPanel { Children = { go, wrap, icon, list } } },
+            Content = new TestView { DataContext = commands, Content = new StackPanel { Children = { menu, go, wrap, icon, list } } },
         };
         window.Show();
         await Ui.Until(() => go.IsVisible && go.Bounds.Width > 0, "the buttons laid out").ConfigureAwait(true);
@@ -38,6 +39,7 @@ public sealed class UiTraceTests
         Click(window, go);
         Click(window, wrap);
         Click(window, icon);
+        menu.SelectedIndex = 0;
         list.SelectedIndex = 0;
         list.SelectedIndex = 2;
         list.SelectedItem = null;

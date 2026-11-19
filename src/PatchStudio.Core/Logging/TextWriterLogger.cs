@@ -21,7 +21,7 @@ internal sealed class TextWriterLogger(string category, LogSink sink) : ILogger
             return;
         }
         var line = string.Create(CultureInfo.InvariantCulture, $"{DateTime.Now:HH:mm:ss.fff} {Short(logLevel)} {category}: {formatter(state, exception)}");
-        sink.WriteLine(exception is null ? line : $"{line}{Environment.NewLine}{exception}");
+        sink.WriteLine(exception is null ? line : $"{line}{Environment.NewLine}{exception}", now: logLevel >= LogLevel.Error);
     }
 
     private static string Short(LogLevel level) => level switch

@@ -14,5 +14,8 @@ public sealed class TextWriterLoggerProvider(TextWriter output, bool owned = fal
 
     public ILogger CreateLogger(string categoryName) => new TextWriterLogger(categoryName, _sink);
 
+    /// <summary>Writes every entry logged so far.</summary>
+    public void Flush() => _sink.Flush();
+
     public void Dispose() => _sink.Dispose();
 }

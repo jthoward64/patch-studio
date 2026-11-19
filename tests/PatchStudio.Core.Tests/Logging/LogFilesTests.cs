@@ -29,7 +29,8 @@ public sealed partial class LogFilesTests
         var folder = tree.Path("logs");
 
         var (writer, path) = LogFiles.Open(folder, Noon, 42);
-        using (var factory = LoggerFactory.Create(b => b.AddProvider(new TextWriterLoggerProvider(writer, owned: true))))
+        using (var provider = new TextWriterLoggerProvider(writer, owned: true))
+        using (var factory = LoggerFactory.Create(b => b.AddProvider(provider)))
         {
             var log = factory.CreateLogger("Test");
             Opened(log, "Diaries");

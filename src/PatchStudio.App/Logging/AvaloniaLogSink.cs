@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace PatchStudio.Logging;
 
-/// <summary>Passes what Avalonia logs on to PatchStudio's log, as <c>Avalonia.</c> and its area, a level lower below warnings.</summary>
+/// <summary>Passes what Avalonia logs on to PatchStudio's log, as <c>Avalonia.</c> and its area, at trace below warnings.</summary>
 internal sealed partial class AvaloniaLogSink : ILogSink
 {
     public bool IsEnabled(LogEventLevel level, string area) => Logger(area).IsEnabled(Level(level));
@@ -29,8 +29,7 @@ internal sealed partial class AvaloniaLogSink : ILogSink
 
     public static LogLevel Level(LogEventLevel level) => level switch
     {
-        LogEventLevel.Verbose or LogEventLevel.Debug => LogLevel.Trace,
-        LogEventLevel.Information => LogLevel.Debug,
+        LogEventLevel.Verbose or LogEventLevel.Debug or LogEventLevel.Information => LogLevel.Trace,
         LogEventLevel.Warning => LogLevel.Warning,
         LogEventLevel.Error => LogLevel.Error,
         _ => LogLevel.Critical,

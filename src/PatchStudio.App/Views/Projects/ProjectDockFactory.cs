@@ -132,7 +132,10 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             default:
                 break;
         }
-        Log.For(UiTrace.Category).PanelShown(dockable?.Title);
+        if (dockable is { Title.Length: > 0 })
+        {
+            Log.For(UiTrace.Category).PanelShown(dockable.Title);
+        }
         Shown(dockable);
     }
 
@@ -143,7 +146,10 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         {
             project.Release(kept.Tab);
         }
-        Log.For(UiTrace.Category).PanelClosed(dockable?.Title);
+        if (dockable is { Title.Length: > 0 })
+        {
+            Log.For(UiTrace.Category).PanelClosed(dockable.Title);
+        }
         Shown(dockable);
     }
 

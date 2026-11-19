@@ -11,6 +11,8 @@ namespace PatchStudio.ViewModels.Settings;
 internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
 {
     private readonly ProjectViewModel _project;
+    // the value asked of the project while it reads its files again; null otherwise
+    private bool? _requested;
 
     public ProjectSettingsViewModel(ProjectViewModel project)
     {
@@ -23,12 +25,21 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
 
     public LoadChoiceViewModel Load { get; }
 
-    public bool IsDirty => Load.PluginsOnly != _project.PluginsOnly;
+    /// <remarks>Clean once a change is asked of the project, and dirty again if the project ends without it.</remarks>
+    public bool IsDirty => Load.PluginsOnly != (_requested ?? _project.PluginsOnly);
 
     public string? Apply()
     {
-        // dirty until the project has read its files again; a failure is the project's to show
-        _project.SetPluginsOnly.Execute(Load.PluginsOnly).Subscribe(_ => this.RaisePropertyChanged(nameof(IsDirty)), _ => this.RaisePropertyChanged(nameof(IsDirty)));
+        _requested = Load.PluginsOnly;
+        this.RaisePropertyChanged(nameof(IsDirty));
+        // a failure is the project's to show
+        _project.SetPluginsOnly.Execute(Load.PluginsOnly).Subscribe(_ => { }, _ => Settled(), Settled);
         return null;
+    }
+
+    private void Settled()
+    {
+        _requested = null;
+        this.RaisePropertyChanged(nameof(IsDirty));
     }
 }

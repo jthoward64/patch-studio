@@ -10,14 +10,14 @@ internal static class FisOverlay
     public static readonly IReadOnlyDictionary<string, FisPair> Pairs = new Dictionary<string, FisPair>(StringComparer.Ordinal)
     {
         ["armors"] = new(
-            "Sets",
+            Strings.OverlaySets,
             ["SetRaider", "SetLeather", "SetMetal", "SetMarine", "SetDCGuard", "SetSynth", "SetCombat", "SetCustom", "SetRobot"],
-            "Parts",
+            Strings.OverlayParts,
             ["FullHelm", "Helm", "ArmL", "ArmR", "Torso", "LegL", "LegR", "Jetpack", "Holster", "Pack"]),
         ["powerarmors"] = new(
-            "Type",
+            Strings.OverlayType,
             ["PA_Raider", "T45", "T51", "T60", "X01"],
-            "Parts",
+            Strings.OverlayParts,
             ["PowerHelm", "PowerArmL", "PowerArmR", "PowerTorso", "PowerLegL", "PowerLegR"]),
     };
 
@@ -34,9 +34,9 @@ internal static class FisOverlay
     /// <summary>Lists for tags no container tab reaches.</summary>
     public static readonly IReadOnlyList<(string Name, IReadOnlyList<string> Tags)> Ungrouped =
     [
-        ("Quests", ["Brotherhood", "Minutemen", "Institute", "Railroad", "VaultTec", "Companion", "Quest", "MainQuest", "DiamondCity", "Goodneighbor",
+        (Strings.OverlayQuests, ["Brotherhood", "Minutemen", "Institute", "Railroad", "VaultTec", "Companion", "Quest", "MainQuest", "DiamondCity", "Goodneighbor",
             "Cabot", "Robot", "FarHarbor", "Acadia", "Atom", "Harbor", "NukaWorld", "Raid"]),
-        ("Radio", ["Radio", "SilverShroud", "Warning", "Military", "Distress", "Skylane"]),
-        ("Extra", ["Fire", "SkullCowboy", "Atom2", "Anarchy", "Energy", "StarOutline", "Defense2", "Biohazard", "Water", "Water2"]),
+        (Strings.OverlayRadio, ["Radio", "SilverShroud", "Warning", "Military", "Distress", "Skylane"]),
+        (Strings.OverlayExtra, ["Fire", "SkullCowboy", "Atom2", "Anarchy", "Energy", "StarOutline", "Defense2", "Biohazard", "Water", "Water2"]),
     ];
 }

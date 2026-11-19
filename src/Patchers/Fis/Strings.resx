@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="FirstDescription" xml:space="preserve">
+    <value>Names the item "{0} ..." so FallUI files and draws it as {1}.</value>
+  </data>
+  <data name="GuessDescription" xml:space="preserve">
+    <value>Picks the container tab FallUI shows the item under</value>
+  </data>
+  <data name="GuessLabel" xml:space="preserve">
+    <value>Guess</value>
+  </data>
+  <data name="NodeGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="NodeOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="NodePair" xml:space="preserve">
+    <value>{0} &amp; {1}</value>
+  </data>
+  <data name="NodeSpecific" xml:space="preserve">
+    <value>Specific</value>
+  </data>
+  <data name="NodeSubgroup" xml:space="preserve">
+    <value>Subgroup</value>
+  </data>
+  <data name="NodeTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="NodeTag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="NodeUnlisted" xml:space="preserve">
+    <value>Unlisted</value>
+  </data>
+  <data name="OverlayExtra" xml:space="preserve">
+    <value>Extra</value>
+  </data>
+  <data name="OverlayParts" xml:space="preserve">
+    <value>Parts</value>
+  </data>
+  <data name="OverlayQuests" xml:space="preserve">
+    <value>Quests</value>
+  </data>
+  <data name="OverlayRadio" xml:space="preserve">
+    <value>Radio</value>
+  </data>
+  <data name="OverlaySets" xml:space="preserve">
+    <value>Sets</value>
+  </data>
+  <data name="OverlayType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="SecondDescription" xml:space="preserve">
+    <value>Names the item "[...] {0} ..." so FallUI draws {1} small over its first tag's icon.</value>
+  </data>
+  <data name="SecondName" xml:space="preserve">
+    <value>{0} second</value>
+  </data>
+</root>

@@ -29,7 +29,7 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
         Info = new(
             "FormList Manipulator (FLM)", new HashSet<Type> { typeof(AddToFormList) },
             new RuntimeStage(ExtenderMessage.SkseDataLoaded, "FormListManipulator.dll", "po3_KeywordItemDistributor.dll"),
-            "Forms FormList Manipulator adds to form lists from the _FLM.ini files installed",
+            Strings.LayerDescription,
             config.Collections.Select(c => FlmFormTypes.RecordType(c.FormType)!).ToHashSet(StringComparer.Ordinal));
     }
 

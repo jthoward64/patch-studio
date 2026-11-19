@@ -21,9 +21,9 @@ internal sealed class FisSlotTrait : ITrait
         (Keyword, Second, _config) = (keyword, second, config);
         var text = $"[{keyword}]";
         Info = second
-            ? new(NameOf(keyword, true), $"{text} second", $"Names the item \"[...] {text} ...\" so FallUI draws {keyword} small over its first tag's icon.", category ?? "FIS",
+            ? new(NameOf(keyword, true), Strings.FormatSecondName(text), Strings.FormatSecondDescription(text, keyword), category ?? "FIS",
                 "second", FisIcons.For(keyword, config), "FIS")
-            : new(keyword, text, $"Names the item \"{text} ...\" so FallUI files and draws it as {keyword}.", category ?? "FIS", "first", FisIcons.For(keyword, config), "FIS");
+            : new(keyword, text, Strings.FormatFirstDescription(text, keyword), category ?? "FIS", "first", FisIcons.For(keyword, config), "FIS");
     }
 
     public string Keyword { get; }

@@ -18,11 +18,11 @@ internal static class CategoryFiles
     {
         var manager = new CategoryManager();
         var problems = new List<string>();
-        var unread = PluginJson.Each(modlist, Folder, (_, root) => Read(root, manager), (file, error) => problems.Add($"{file} does not parse ({error}); CraftingCategories skips it too."));
+        var unread = PluginJson.Each(modlist, Folder, (_, root) => Read(root, manager), (file, error) => problems.Add(Strings.FormatDoesNotParse(file, error)));
         // the data handler lists every plugin file in the data folder, active or not, in an order not reproduced here
         if (unread.Count > 0)
         {
-            problems.Add($"Not applied, since no active plugin has their names: {string.Join(", ", unread)}; CraftingCategories reads them if such a plugin is in the data folder.");
+            problems.Add(Strings.FormatNotApplied(string.Join(", ", unread)));
         }
         return (manager, problems);
     }

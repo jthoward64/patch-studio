@@ -15,7 +15,7 @@ internal sealed class CraftingPreview(IModlistContext modlist, CategoryManager m
     public PreviewInfo Info { get; } = new(
         "CraftingCategories",
         ItemTypes.Inventory,
-        string.Join(' ', ["Where SkyUI's crafting menu lists the item when a recipe creates it.", .. problems]));
+        string.Join(' ', [Strings.PreviewDescription, .. problems]));
 
     public IReadOnlyList<PreviewRow> Show(EffectiveContext effective)
     {
@@ -29,9 +29,9 @@ internal sealed class CraftingPreview(IModlistContext modlist, CategoryManager m
         var (categoryText, categorySource) = Text(category?.Label ?? CategoryManager.OtherLabel);
         return
         [
-            new PreviewRow("Section", sectionText, Join(sectionKeyword ?? "No section keyword", sectionSource)),
-            new PreviewRow("Category", categoryText, Join(categoryKeyword ?? "No category keyword in this section", categorySource)),
-            new PreviewRow("Priority", section.Priority.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            new PreviewRow(Strings.RowSection, sectionText, Join(sectionKeyword ?? Strings.NoSectionKeyword, sectionSource)),
+            new PreviewRow(Strings.RowCategory, categoryText, Join(categoryKeyword ?? Strings.NoCategoryKeyword, categorySource)),
+            new PreviewRow(Strings.RowPriority, section.Priority.ToString(System.Globalization.CultureInfo.CurrentCulture)),
         ];
     }
 

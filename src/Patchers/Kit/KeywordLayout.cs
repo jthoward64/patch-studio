@@ -26,7 +26,7 @@ public static class KeywordLayout
         var folded = categories.Where(c => advanced?.Contains(c.Name) ?? false).Select(c => c.Node).ToList();
         if (folded.Count > 0)
         {
-            shown.Add(new TraitSection("Advanced", folded, Collapsed: true));
+            shown.Add(new TraitSection(Strings.SectionAdvanced, folded, Collapsed: true));
         }
         return new TraitSection(null, shown);
     }

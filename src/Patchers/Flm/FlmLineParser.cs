@@ -54,7 +54,7 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
         {
             return false;
         }
-        problems.Add("an ID FLM cannot read, which throws out of FLM, and what the game does then is unknown, so the line is left out", source.ToString());
+        problems.Add(Strings.UnreadableId, source.ToString());
         return true;
     }
 
@@ -120,15 +120,15 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
         var where = entry.Source.ToString();
         if (lists.Any(Unresolvable))
         {
-            problems.Add("a form list or pair member by a runtime form ID past the game's own masters, which depends on the load order, left out", where);
+            problems.Add(Strings.RuntimeMember, where);
         }
         if (entry is FlmEntry.ModEvent)
         {
-            problems.Add("additions made only when another mod sends the mod event, carried as written and not simulated", where);
+            problems.Add(Strings.ModEvent, where);
         }
         if (items.OfType<FlmItem.Form>().Any(i => Unresolvable(i.Reference)))
         {
-            problems.Add("a form by a runtime form ID past the game's own masters, which depends on the load order, carried as written and not simulated", where);
+            problems.Add(Strings.RuntimeForm, where);
         }
         return entry;
     }

@@ -10,7 +10,7 @@ namespace PatchStudio.Patchers.Wheeler;
 /// <summary>The icon Wheeler draws for an item, as <c>Texture::GetIconImage</c> picks it: its form's icon, then the first keyword icon it has.</summary>
 internal sealed class WheelerPreview(CustomIcons icons) : IRecordPreview
 {
-    public PreviewInfo Info { get; } = new("Wheeler", ItemTypes.Inventory, $"The icon Wheeler's wheel shows for the item, from loose files in {CustomIcons.Folder}.");
+    public PreviewInfo Info { get; } = new("Wheeler", ItemTypes.Inventory, Strings.FormatPreviewDescription(CustomIcons.Folder));
 
     public IReadOnlyList<PreviewRow> Show(EffectiveContext effective)
     {
@@ -20,7 +20,7 @@ internal sealed class WheelerPreview(CustomIcons icons) : IRecordPreview
         }
         if (icons.Forms.TryGetValue(effective.FormKey, out var file))
         {
-            return [new PreviewRow("Icon", file, "Its form ID") { Icon = Icon(file) }];
+            return [new PreviewRow(Strings.RowIcon, file, Strings.ByFormId) { Icon = Icon(file) }];
         }
         // BGSKeywordForm::HasKeywordString compares editor IDs without case
         var keywords = effective.KeywordEditorIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -28,10 +28,10 @@ internal sealed class WheelerPreview(CustomIcons icons) : IRecordPreview
         {
             if (keywords.Contains(keyword))
             {
-                return [new PreviewRow("Icon", icon, $"{keyword}, the first keyword with an icon in Wheeler's order") { Icon = Icon(icon) }];
+                return [new PreviewRow(Strings.RowIcon, icon, Strings.FormatByKeyword(keyword)) { Icon = Icon(icon) }];
             }
         }
-        return [new PreviewRow("Icon", "Wheeler's own icon for its type", "No custom icon matches")];
+        return [new PreviewRow(Strings.RowIcon, Strings.OwnIcon, Strings.NoCustomIcon)];
     }
 
     private static PreviewIcon Icon(string file) => new($"{CustomIcons.Folder}/{file}");

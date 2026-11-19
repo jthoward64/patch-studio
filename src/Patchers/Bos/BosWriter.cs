@@ -15,7 +15,7 @@ public sealed class BosWriter : IWriter
     private static readonly RecordField[] Position = [RecordField.PositionX, RecordField.PositionY, RecordField.PositionZ];
     private static readonly RecordField[] Rotation = [RecordField.RotationX, RecordField.RotationY, RecordField.RotationZ];
 
-    public WriterInfo Info { get; } = new(BosConfig.Framework, "Base Object Swapper", "A _SWAP.ini swapping placed references' bases and moving them at runtime.");
+    public WriterInfo Info { get; } = new(BosConfig.Framework, "Base Object Swapper", Strings.WriterDescription);
 
     public bool CanExpress(Edit edit, IRecordContext target) => target.RecordType is "PlacedObject" or "PlacedNpc" && edit.Change switch
     {

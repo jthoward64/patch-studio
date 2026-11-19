@@ -31,7 +31,7 @@ public sealed class BosRuntimeLayer : IRuntimeLayer
         Info = new(
             "Base Object Swapper (BOS)", new HashSet<Type> { typeof(SetLink), typeof(SetField), typeof(SetRecordFlag) },
             _fallout4 ? new RuntimeStage(ExtenderMessage.F4seReferenceInit, "po3_BaseObjectSwapperF4.dll") : new RuntimeStage(ExtenderMessage.SkseReferenceInit, "po3_BaseObjectSwapper.dll"),
-            "Base swaps, transforms and flags Base Object Swapper gives placed references from the _SWAP.ini files installed");
+            Strings.LayerDescription);
     }
 
     public RuntimeLayerInfo Info { get; }

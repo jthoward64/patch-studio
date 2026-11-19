@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Forms FormList Manipulator adds to form lists from the _FLM.ini files installed</value>
+  </data>
+  <data name="ModEvent" xml:space="preserve">
+    <value>additions made only when another mod sends the mod event, carried as written and not simulated</value>
+  </data>
+  <data name="RuntimeForm" xml:space="preserve">
+    <value>a form by a runtime form ID past the game's own masters, which depends on the load order, carried as written and not simulated</value>
+  </data>
+  <data name="RuntimeMember" xml:space="preserve">
+    <value>a form list or pair member by a runtime form ID past the game's own masters, which depends on the load order, left out</value>
+  </data>
+  <data name="UnreadableId" xml:space="preserve">
+    <value>an ID FLM cannot read, which throws out of FLM, and what the game does then is unknown, so the line is left out</value>
+  </data>
+  <data name="WorkingOutCollections" xml:space="preserve">
+    <value>Working out FormList Manipulator collections</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>A _FLM.ini adding forms to form lists at runtime.</value>
+  </data>
+</root>

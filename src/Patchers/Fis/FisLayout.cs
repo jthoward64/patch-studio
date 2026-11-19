@@ -25,7 +25,7 @@ internal sealed partial class FisLayout
         var byTab = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var tab in _config.Categories.Tabs)
         {
-            if (Choice("Group", [.. tab.Groups.Select(id => Group(id, [])).OfType<TraitBranch>()]) is { } content)
+            if (Choice(Strings.NodeGroup, [.. tab.Groups.Select(id => Group(id, [])).OfType<TraitBranch>()]) is { } content)
             {
                 var name = Unique(_config.Names.Text(tab.Name ?? tab.Id), branches);
                 byTab[tab.Id] = name;
@@ -34,13 +34,13 @@ internal sealed partial class FisLayout
         }
         if (Other() is { } other)
         {
-            branches.Add(new TraitBranch("Other", other));
+            branches.Add(new TraitBranch(Strings.NodeOther, other));
         }
         var guess = new TraitSidecar(
-            "Guess",
-            "Picks the container tab FallUI shows the item under",
+            Strings.GuessLabel,
+            Strings.GuessDescription,
             r => FisGuess.Tab(r, _config.Categories.Tabs) is { } tab ? byTab.GetValueOrDefault(tab.Id) : null);
-        return new TraitChoice("Tab", branches, guess);
+        return new TraitChoice(Strings.NodeTab, branches, guess);
     }
 
     // a taggroup as a branch: its generic tag as the default, its other tags, a pair, and its subgroups under it
@@ -63,25 +63,25 @@ internal sealed partial class FisLayout
             own = new TraitPair(null, pair.FirstName, Options(pair.First), pair.SecondName, Options(pair.Second));
             if (rest.Count > 0)
             {
-                subgroups.Add(new TraitBranch("Other", new TraitSelect("Tag", rest)));
+                subgroups.Add(new TraitBranch(Strings.NodeOther, new TraitSelect(Strings.NodeTag, rest)));
             }
             if (subgroups.Count > 0)
             {
-                subgroups.Insert(0, new TraitBranch($"{pair.FirstName} & {pair.SecondName}", own));
+                subgroups.Insert(0, new TraitBranch(Strings.FormatNodePair(pair.FirstName, pair.SecondName), own));
                 own = null;
             }
         }
         else
         {
-            own = rest.Count > 0 ? new TraitSelect("Tag", rest) : null;
+            own = rest.Count > 0 ? new TraitSelect(Strings.NodeTag, rest) : null;
             if (own is not null && subgroups.Count > 0)
             {
-                subgroups.Insert(0, new TraitBranch("Specific", own));
+                subgroups.Insert(0, new TraitBranch(Strings.NodeSpecific, own));
                 own = null;
             }
         }
         subgroups.AddRange(group.Groups.Select(g => Group(g, seen)).OfType<TraitBranch>());
-        var content = Content([.. own is null ? [] : new[] { own }, .. Choice("Subgroup", subgroups) is { } choice ? [choice] : Array.Empty<TraitNode>()]);
+        var content = Content([.. own is null ? [] : new[] { own }, .. Choice(Strings.NodeSubgroup, subgroups) is { } choice ? [choice] : Array.Empty<TraitNode>()]);
         var preset = generic.FirstOrDefault();
         if (content is null && preset is null)
         {
@@ -124,15 +124,15 @@ internal sealed partial class FisLayout
         var branches = FisOverlay.Ungrouped
             .Select(u => (u.Name, Tags: Unreached(u.Tags).ToList()))
             .Where(u => u.Tags.Count > 0)
-            .Select(u => new TraitBranch(u.Name, new TraitSelect("Tag", u.Tags)))
+            .Select(u => new TraitBranch(u.Name, new TraitSelect(Strings.NodeTag, u.Tags)))
             .ToList();
         var listed = FisOverlay.Ungrouped.SelectMany(u => u.Tags).ToHashSet(StringComparer.Ordinal);
         var unlisted = Unreached(_config.Tags.All.Select(t => t.Keyword).Where(t => !listed.Contains(t))).ToList();
         if (unlisted.Count > 0)
         {
-            branches.Add(new TraitBranch("Unlisted", new TraitSelect("Tag", unlisted)));
+            branches.Add(new TraitBranch(Strings.NodeUnlisted, new TraitSelect(Strings.NodeTag, unlisted)));
         }
-        return Choice("Group", branches);
+        return Choice(Strings.NodeGroup, branches);
     }
 
     private Contract.PreviewIcon? Icon(string? tag) => tag is null ? null : FisIcons.For(tag, _config);

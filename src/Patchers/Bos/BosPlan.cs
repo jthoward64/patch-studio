@@ -64,7 +64,7 @@ internal sealed class BosPlan
             // a material swap key matches any base carrying that swap in game, which records here do not say (F:src/Hooks.cpp:10-15)
             if (fallout4 && keys.Any(k => modlist.IsRecordType(k, "MaterialSwap") == true))
             {
-                plan.Problems.Add("a key naming a material swap, which bases carry in game, so not simulated", line.Source.ToString());
+                plan.Problems.Add(Strings.MaterialSwap, line.Source.ToString());
                 continue;
             }
             if (line.Swaps)

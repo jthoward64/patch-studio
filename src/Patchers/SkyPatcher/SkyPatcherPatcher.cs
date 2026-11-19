@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.SkyPatcher;
 /// <summary>SkyPatcher: changes records at runtime from INI files under <c>SKSE/Plugins/SkyPatcher</c>.</summary>
 public sealed class SkyPatcherPatcher : IPatcher
 {
-    private static readonly WriterInfo Writer = new("skypatcher", "SkyPatcher", "INI files SkyPatcher applies at runtime, one folder per record type.");
+    private static readonly WriterInfo Writer = new("skypatcher", "SkyPatcher", Strings.WriterDescription);
 
     public PatcherManifest Manifest { get; } = new("skypatcher", "SkyPatcher", new Version(1, 0), HostContract.Version);
 
@@ -29,5 +29,5 @@ public sealed class SkyPatcherPatcher : IPatcher
             "SkyPatcher",
             new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(SetRecordFlag), typeof(AddEntry), typeof(RemoveEntry) },
             new RuntimeStage(ExtenderMessage.SkseDataLoaded, "SkyPatcher.dll"),
-            "Changes SkyPatcher makes from the INI files installed"));
+            Strings.LayerDescription));
 }

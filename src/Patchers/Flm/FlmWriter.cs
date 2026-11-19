@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.Flm;
 public sealed class FlmWriter : IWriter
 {
 
-    public WriterInfo Info { get; } = new("flm", "FormList Manipulator", "A _FLM.ini adding forms to form lists at runtime.");
+    public WriterInfo Info { get; } = new("flm", "FormList Manipulator", Strings.WriterDescription);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
         edit.Change is AddToFormList or FrameworkAction { Framework: FlmRules.Framework } && target.RecordType == "FormList";

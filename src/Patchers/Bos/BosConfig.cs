@@ -55,8 +55,8 @@ internal sealed class BosConfig
             var line = new BosLine(source, kind, group, conditions, section.Name, text);
             if (Problem(line) is { } problem)
             {
-                _problems.Add(problem, source.ToString());
-                if (problem.EndsWith("left out", StringComparison.Ordinal))
+                _problems.Add(problem.Text, source.ToString());
+                if (problem.LeftOut)
                 {
                     continue;
                 }
@@ -65,25 +65,26 @@ internal sealed class BosConfig
         }
     }
 
-    private static string? Problem(BosLine line)
+    // why the line is not reproduced as BOS applies it, and whether it is left out rather than kept unsimulated
+    private static (string Text, bool LeftOut)? Problem(BosLine line)
     {
         if (line.Fields.Length < 2)
         {
-            return "a line without a second field, which BOS reads past, so it is left out";
+            return (Strings.NoSecondField, true);
         }
         var properties = BosProperties.Parse(line.Properties);
         if (properties.Throws || BosChance.Of(line.Chance) is null)
         {
-            return "a value BOS cannot read, which throws out of BOS, and what the game does then is unknown, so the line is left out";
+            return (Strings.UnreadableValue, true);
         }
         if (BosChance.Of(line.Chance) < 100)
         {
-            return "a chance roll, made per reference in game, so not simulated";
+            return (Strings.ChanceRoll, false);
         }
         if (line.Swaps && line.Fields[1].Contains(',', StringComparison.Ordinal))
         {
-            return "a pick among several forms, made per reference or session in game, so not simulated";
+            return (Strings.SeveralForms, false);
         }
-        return properties.Undecided ? "a value drawn from a range per reference in game, so not simulated" : null;
+        return properties.Undecided ? (Strings.RangeValue, false) : null;
     }
 }

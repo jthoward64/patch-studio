@@ -327,4 +327,7 @@
   <data name="CategoryOther" xml:space="preserve">
     <value>{0}: Other</value>
   </data>
+  <data name="SectionAdvanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
 </root>

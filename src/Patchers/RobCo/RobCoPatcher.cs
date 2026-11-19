@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.RobCo;
 /// <summary>RobCo Patcher: changes records at runtime from INI files under <c>F4SE/Plugins/RobCo_Patcher</c>.</summary>
 public sealed class RobCoPatcher : IPatcher
 {
-    private static readonly WriterInfo Writer = new("robco", "RobCo Patcher", "INI files RobCo Patcher applies at runtime, one folder per record type.");
+    private static readonly WriterInfo Writer = new("robco", "RobCo Patcher", Strings.WriterDescription);
 
     public PatcherManifest Manifest { get; } = new("robco", "RobCo Patcher", new Version(1, 0), HostContract.Version);
 
@@ -29,5 +29,5 @@ public sealed class RobCoPatcher : IPatcher
             "RobCo Patcher",
             new HashSet<Type>(RuleLayerChanges.Of(slots)) { typeof(DistributeItem), typeof(AddToFormList), typeof(SetLink), typeof(AddAttachParentSlot), typeof(RemoveAttachParentSlot), typeof(AddObjectModProperty) },
             new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"),
-            "Changes RobCo Patcher makes from the INI files installed"));
+            Strings.LayerDescription));
 }

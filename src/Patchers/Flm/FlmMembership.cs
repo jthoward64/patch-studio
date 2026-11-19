@@ -11,7 +11,7 @@ namespace PatchStudio.Patchers.Flm;
 /// <param name="collections">The collections.</param>
 internal sealed class FlmMembership(FlmCollections collections)
 {
-    private const string Work = "Working out FormList Manipulator collections";
+    private static readonly string Work = Strings.WorkingOutCollections;
     private const int ReportEvery = 2000;
 
     private Dictionary<IRecordContext, int[]> _matched = [with(ReferenceEqualityComparer.Instance)];

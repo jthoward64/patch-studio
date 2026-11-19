@@ -15,7 +15,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_shoesHighHeels" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_shoesHighHeels" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -58,6 +58,14 @@ public sealed class SakrCoverageRulesTests
     [Fact]
     public void ATopStandingOffTheChestIsNotTightThoughItHugsTheBreasts() =>
         Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, [ChestBack] = 1, Gaps = { [Breasts] = 0.5f, [Chest] = 1.2f } }).ShouldNotContain("sakr:sakr_kwd_topTagTight");
+
+    [Fact]
+    public void ASleevelessTopIsATankTop() =>
+        Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 } }).ShouldContain("sakr:sakr_kwd_topTagTankTop");
+
+    [Fact]
+    public void ASleevelessPlateCarrierIsArmorNotATankTop() =>
+        Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } }).ShouldNotContain("sakr:sakr_kwd_topTagTankTop");
 
     [Fact]
     public void AFrameworkHeightGivesNoHeelsToShoesMeasuredFlat()

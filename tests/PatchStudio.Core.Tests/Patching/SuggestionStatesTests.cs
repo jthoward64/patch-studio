@@ -13,7 +13,7 @@ namespace PatchStudio.Core.Tests.Patching;
 
 public sealed class SuggestionStatesTests
 {
-    private static readonly TestModlist Modlist = new(GameRelease.SkyrimSE, FakeRecords.Mod);
+    private static readonly TestModlist Modlist = new(GameRelease.SkyrimSE);
 
     [Fact]
     public void FollowsOnFromWhatIsSuggestedUntilNothingNewComes()

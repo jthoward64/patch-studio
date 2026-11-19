@@ -26,6 +26,15 @@ public static class FakeRecords
         }
     }
 
+    /// <summary>Makes something in <see cref="Mod"/>, one test at a time, as making records draws on its shared next form ID.</summary>
+    public static T Add<T>(Func<SkyrimMod, T> make)
+    {
+        lock (Writing)
+        {
+            return make(Mod);
+        }
+    }
+
     public static FormKey Keyword(string editorId)
     {
         lock (Writing)

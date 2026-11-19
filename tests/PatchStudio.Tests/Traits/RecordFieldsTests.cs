@@ -65,6 +65,8 @@ public sealed class RecordFieldsTests
         weight.Text = "heavy";
         await Should.ThrowAsync<FormatException>(weight.Commit.Execute().ToTask()).ConfigureAwait(true);
 
+        // a command's error reaches the message on the UI thread's queue, after the command has thrown
+        await Ui.Until(() => record.Message is not null, "the refusal's message").ConfigureAwait(true);
         record.Message.ShouldNotBeNull().ShouldContain(Resources.Strings.EditWeight);
         weight.Text.ShouldBe("heavy");
         project.Project.Actions.ShouldBeEmpty();

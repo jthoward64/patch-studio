@@ -115,7 +115,7 @@ public sealed class ManualEditsTests
     public void TheSelectionTakesANameOnlyWhereAWriterCanExpressOne()
     {
         var armor = FakeRecords.Armor("ManualNameableArmor", "Cuirass");
-        var tent = new PatchStudio.Core.Records.RecordContext(FakeRecords.Mod.Statics.AddNew("ManualNameableTent"), "Static", FakeRecords.Mod.ModKey, _ => null);
+        var tent = new PatchStudio.Core.Records.RecordContext(FakeRecords.Add(m => m.Statics.AddNew("ManualNameableTent")), "Static", FakeRecords.Mod.ModKey, _ => null);
         var replay = ProjectReplay.Replay([], PatcherSessions.Open([], null!), r => r == armor.FormKey ? armor : tent);
 
         ManualEdits.State([tent], replay, Skyrim, [Writer]).Nameable.ShouldBeFalse();
@@ -141,7 +141,7 @@ public sealed class ManualEditsTests
     {
         var plate = Slotted("ManualSlotsPlate", 32, 33);
         var helmet = Slotted("ManualSlotsHelmet", 30);
-        var sword = new PatchStudio.Core.Records.RecordContext(FakeRecords.Mod.Weapons.AddNew("ManualSlotsSword"), "Weapon", FakeRecords.Mod.ModKey, _ => null);
+        var sword = new PatchStudio.Core.Records.RecordContext(FakeRecords.Add(m => m.Weapons.AddNew("ManualSlotsSword")), "Weapon", FakeRecords.Mod.ModKey, _ => null);
         var replay = ProjectReplay.Replay([new AddRule(new Edit(helmet.FormKey, new AddBipedSlot(32)))], PatcherSessions.Open([], null!), r => r == plate.FormKey ? plate : helmet);
 
         var state = ManualEdits.State([plate, helmet, sword], replay, Skyrim, [Writer]);
@@ -154,11 +154,11 @@ public sealed class ManualEditsTests
     [Fact]
     public void KnowsTheSelectionsLinksAndSetsEmptiesOrTakesBackALink()
     {
-        var town = FakeRecords.Mod.Locations.AddNew("ManualLinkTown");
-        var hold = FakeRecords.Mod.Locations.AddNew("ManualLinkHold");
-        var inn = new Cell(FakeRecords.Mod) { EditorID = "ManualLinkInn" };
+        var town = FakeRecords.Add(m => m.Locations.AddNew("ManualLinkTown"));
+        var hold = FakeRecords.Add(m => m.Locations.AddNew("ManualLinkHold"));
+        var inn = FakeRecords.Add(m => new Cell(m) { EditorID = "ManualLinkInn" });
         inn.Location.SetTo(town);
-        var shack = new Cell(FakeRecords.Mod) { EditorID = "ManualLinkShack" };
+        var shack = FakeRecords.Add(m => new Cell(m) { EditorID = "ManualLinkShack" });
         town.ParentLocation.SetTo(hold);
         var cells = new[] { inn, shack }.Select(c => new PatchStudio.Core.Records.RecordContext(c, "Cell", c.FormKey.ModKey, _ => null)).ToArray();
         var place = new PatchStudio.Core.Records.RecordContext(town, "Location", town.FormKey.ModKey, _ => null);
@@ -190,8 +190,8 @@ public sealed class ManualEditsTests
     [Fact]
     public void KnowsWhichFlagsTheCellsHoldAndTurningOneTheWayThePluginHasItTakesBackOnlyTheManualChange()
     {
-        var hall = new Cell(FakeRecords.Mod) { EditorID = "ManualFlagHall", Flags = Cell.Flag.IsInteriorCell | Cell.Flag.PublicArea };
-        var cellar = new Cell(FakeRecords.Mod) { EditorID = "ManualFlagCellar", Flags = Cell.Flag.IsInteriorCell };
+        var hall = FakeRecords.Add(m => new Cell(m) { EditorID = "ManualFlagHall", Flags = Cell.Flag.IsInteriorCell | Cell.Flag.PublicArea });
+        var cellar = FakeRecords.Add(m => new Cell(m) { EditorID = "ManualFlagCellar", Flags = Cell.Flag.IsInteriorCell });
         var cells = new[] { hall, cellar }.Select(c => new PatchStudio.Core.Records.RecordContext(c, "Cell", c.FormKey.ModKey, _ => null)).ToArray();
         var armor = FakeRecords.Armor("ManualFlagArmor", "Cuirass");
         var closed = new Edit(hall.FormKey, new SetRecordFlag(RecordFlagKind.PublicArea, false));

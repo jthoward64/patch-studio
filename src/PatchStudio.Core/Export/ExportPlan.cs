@@ -31,7 +31,7 @@ public sealed record ExportPlan(
     public IReadOnlyList<RuleAssignment> Rules { get; init; } = [];
 
     /// <summary>Why each of the project's filtered rules not in <see cref="Rules"/> is written record by record.</summary>
-    public IReadOnlyList<string> Notes { get; init; } = [];
+    public IReadOnlyList<Problem> Notes { get; init; } = [];
 
     /// <summary>Plugins the load order lacks that a plugin written from the plan needs as masters, for keywords of mods not installed.</summary>
     /// <remarks>Config files name such keywords harmlessly; a plugin missing a master does not load at all.</remarks>

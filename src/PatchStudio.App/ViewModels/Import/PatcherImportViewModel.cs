@@ -24,7 +24,7 @@ internal sealed class PatcherImportViewModel : ReactiveObject
             var result = await Task.Run(() => PatcherImport.Run(importer)).ConfigureAwait(true);
             await act(result.Actions).ConfigureAwait(true);
             Result = Formats.Format(Formats.PatcherImportDone, result.Actions.Count);
-            Skipped = result.Carried;
+            Skipped = [.. result.Carried.Select(c => ProblemText.Of(c))];
         });
         Import.IsExecuting.Subscribe(on => Working = on);
         Import.ThrownExceptions.Subscribe(e => (Result, Skipped) = (e.Message, []));

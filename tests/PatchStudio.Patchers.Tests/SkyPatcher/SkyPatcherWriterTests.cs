@@ -45,9 +45,9 @@ public sealed class SkyPatcherWriterTests
 
         const string Root = "SKSE/Plugins/SkyPatcher";
         result.Files.ShouldBe([$"{Root}/armor/SLA/Skyrim.esm.ini", $"{Root}/leveledList/SLA/Skyrim.esm.ini", $"{Root}/outfit/SLA/Skyrim.esm.ini"]);
-        result.Problems.ShouldHaveSingleItem().ShouldStartWith("outfit: iEnableOutfitPatching");
+        result.Problems.ShouldHaveSingleItem().ShouldBeOfType<PatcherText>().Text.ShouldStartWith("outfit: iEnableOutfitPatching");
         ungrouped.Files.ShouldBeEmpty();
-        ungrouped.Problems.ShouldBe(["SkyPatcher writes a file per group and patched plugin"]);
+        ungrouped.Problems.ShouldBe([new PatcherText("SkyPatcher writes a file per group and patched plugin")]);
         output.Lines($"{Root}/armor/SLA/Skyrim.esm.ini").ShouldBe(
         [
             "; Written by PatchStudio",
@@ -147,7 +147,7 @@ public sealed class SkyPatcherWriterTests
         writer.CanExpress(new Edit(seat.FormKey, new SetLink(RecordLink.BaseObject, guard.FormKey)), records[seat.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(seat.FormKey, new SetRecordFlag(RecordFlagKind.InitiallyDisabled, false)), records[seat.FormKey]).ShouldBeFalse();
         writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Refs", "Refs", master.ModKey)).Problems
-            .ShouldBe(["reference: [Features] iUpdateRefs is not on in SKSE/Plugins/SkyPatcher.ini, so SkyPatcher does not apply this folder"]);
+            .ShouldBe([new PatcherText("reference: [Features] iUpdateRefs is not on in SKSE/Plugins/SkyPatcher.ini, so SkyPatcher does not apply this folder")]);
 
         const string File = "SKSE/Plugins/SkyPatcher/reference/Refs/Skyrim.esm.ini";
         output.Lines(File).Skip(1).ShouldBe(

@@ -1,0 +1,62 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Import;
+using PatchStudio.Core.Patching;
+using PatchStudio.Resources;
+using Shouldly;
+
+namespace PatchStudio.Tests.Traits;
+
+public sealed class ProblemTextTests
+{
+    private static readonly FormKey Sword = FormKey.Factory("000800:Skyrim.esm");
+    private static readonly FormKey Guild = FormKey.Factory("000801:Skyrim.esm");
+    private static readonly WriterInfo Kid = new("kid", "KID");
+
+    private static readonly Problem[] Every =
+    [
+        new PatcherText("as the patcher says"), new NotWritable(Sword), new RecordNotFound(Sword), new CannotOverride(Sword, "Cell"), new LinkCleared(Sword),
+        new NotOurs("Out.esp"), new SpriggitMissing(), new SpriggitFailed("serialize", 3, "bad"), new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1))),
+        new NeedsPlugin(new Edit(Sword, new SetName("Blade"))), new FromWriter(Kid, new NotWritable(Sword)), new WriterFailed(Kid, "disk full"),
+        new RuleAcrossWriters(3, [Kid, new WriterInfo("esp", "Plugin")]), new RuleAsMatchedNow(3, Kid),
+        .. Enum.GetValues<RuleSplitReason>().Select(r => new RuleRecordByRecord(3, Kid, r, 2)),
+        new RecipeMissing("sakr:Armor"), new TraitMissing("sakr:Heavy"), new RecordGone(Sword), new RuleWithoutTargets(), new CannotCreate(Sword, "PS_Den", "Location"),
+        .. Enum.GetValues<CarriedKind>().Select(k => new Carried("Armor", new CarriedChange(k, "Weight"), 2)),
+    ];
+
+    [Fact]
+    public void WordsEveryKindOfProblem()
+    {
+        Type[] assemblies = [typeof(Problem), typeof(Exporter)];
+        var kinds = assemblies.SelectMany(a => a.Assembly.GetTypes()).Where(t => t.IsSubclassOf(typeof(Problem)) && !t.IsAbstract).ToHashSet();
+        Every.Select(p => p.GetType()).ToHashSet().ShouldBe(kinds, ignoreOrder: true);
+
+        foreach (var problem in Every)
+        {
+            var text = ProblemText.Of(problem, form => form == Sword ? "Iron Sword" : "Thieves Guild");
+            text.ShouldNotBeNullOrWhiteSpace();
+            text.ShouldNotContain(problem.GetType().Name, Case.Sensitive);
+        }
+    }
+
+    [Fact]
+    public void NamesTheRecordAndChangeAndTheWriterThatReportedIt()
+    {
+        static string Name(FormKey form) => form == Sword ? "Iron Sword" : "Thieves Guild";
+
+        ProblemText.Of(new FromWriter(Kid, new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)))), Name)
+            .ShouldBe($"KID: Iron Sword: {ChangeText.Of(new AddEntry(RecordList.Factions, Guild, 1), Name)}: no format can express this, or not the one chosen for its kind");
+        ProblemText.Of(new RecordGone(Sword)).ShouldBe($"Record {Sword} is no longer in the modlist");
+        ProblemText.Of(new CannotCreate(Sword, "PS_Den", "Location")).ShouldBe("Record PS_Den is a Location, which cannot be created in a plugin of its own");
+    }
+
+    [Fact]
+    public void FindsEveryFormTheProblemsName() =>
+        ProblemText.Forms([new FromWriter(Kid, new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)))), new NotOurs("Out.esp")])
+            .ShouldBe([Sword, Guild], ignoreOrder: true);
+}

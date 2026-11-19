@@ -54,6 +54,6 @@ internal sealed class EditsWriter(IModlistContext modlist) : IWriter
         var full = Path.Combine(request.OutputDirectory, EditsFile.Path);
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
         File.WriteAllText(full, root.ToJsonString(Indented) + "\n");
-        return new WriteResult([EditsFile.Path], existing > 0 ? [$"Merged with the {existing} armors in the installed Edits.json; installing this file replaces it."] : []);
+        return new WriteResult([EditsFile.Path], existing > 0 ? [new PatcherText($"Merged with the {existing} armors in the installed Edits.json; installing this file replaces it.")] : []);
     }
 }

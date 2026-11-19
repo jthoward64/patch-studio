@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -53,7 +54,7 @@ public static class ProjectRecords
     /// <param name="created">The records to create.</param>
     /// <param name="problems">Told of a record whose type the game lacks or that cannot stand on its own in a plugin.</param>
     public static IReadOnlyDictionary<FormKey, ResolvedRecord> Build(
-        GameRelease release, IReadOnlyList<RecordKind> kinds, IEnumerable<CreateRecord> created, ICollection<string> problems)
+        GameRelease release, IReadOnlyList<RecordKind> kinds, IEnumerable<CreateRecord> created, ICollection<Problem> problems)
     {
         var mod = ModFactory.Activator(Plugin, release);
         var records = new Dictionary<FormKey, ResolvedRecord>();
@@ -62,7 +63,7 @@ public static class ProjectRecords
             if (kinds.FirstOrDefault(k => k.Name == create.RecordType) is not { } kind
                 || Untrusted.Try(() => mod.TryGetTopLevelGroup(kind.Getter), out _) is not { } group)
             {
-                problems.Add($"Record {create.EditorId} is a {create.RecordType}, which cannot be created in a plugin of its own");
+                problems.Add(new CannotCreate(create.Record, create.EditorId, create.RecordType));
                 continue;
             }
             var record = group.AddNew(create.Record);

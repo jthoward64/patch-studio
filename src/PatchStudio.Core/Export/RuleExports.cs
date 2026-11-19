@@ -38,7 +38,7 @@ public static class RuleExports
         var inPlugins = writerOf.Where(w => IsPlugin(w.Value)).Select(w => w.Key.Edit).ToLookup(e => e.Target);
         var lifted = new HashSet<AppliedEdit>(ReferenceEqualityComparer.Instance);
         var rules = new List<RuleAssignment>();
-        var notes = new List<string>();
+        var notes = new List<Problem>();
         foreach (var (rule, records) in matched)
         {
             var edits = byRule[rule].ToList();
@@ -46,21 +46,20 @@ public static class RuleExports
             {
                 continue;
             }
-            var label = $"A rule over {records.Count} records";
             var writers = edits.Select(e => writerOf[e]).Distinct().ToList();
             if (writers is not [var writer])
             {
-                notes.Add($"{label} is written record by record, as its Edits go to {string.Join(" and ", writers.Select(w => w.Info.DisplayName))}");
+                notes.Add(new RuleAcrossWriters(records.Count, [.. writers.Select(w => w.Info)]));
                 continue;
             }
             if (IsPlugin(writer))
             {
-                notes.Add($"{label} is written to {writer.Info.DisplayName} as the records it matches now, so a record a mod adds later does not get it");
+                notes.Add(new RuleAsMatchedNow(records.Count, writer.Info));
                 continue;
             }
-            if (Reason(rule, records, edits, writer, ofType, modlist, inPlugins) is { } reason)
+            if (Split(rule, records, edits, writer, ofType, modlist, inPlugins) is { } split)
             {
-                notes.Add($"{label} is written to {writer.Info.DisplayName} record by record, as {reason}");
+                notes.Add(split);
                 continue;
             }
             var type = RuleScope.RecordTypes(rule.Filter)!.Single();
@@ -76,28 +75,28 @@ public static class RuleExports
     }
 
     // why the rule cannot be written as one; null when it can
-    private static string? Reason(
+    private static RuleRecordByRecord? Split(
         Rule rule, IReadOnlyList<FormKey> records, List<AppliedEdit> edits, IWriter writer, Func<string, IEnumerable<IRecordContext>> ofType, IModlistContext modlist,
         ILookup<FormKey, Edit> inPlugins)
     {
         if (RuleScope.RecordTypes(rule.Filter) is not { Count: 1 } types)
         {
-            return "its filter is not limited to one record type";
+            return new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.NotOneRecordType);
         }
         var first = Changes(edits, records[0]);
         if (records.Any(r => !Changes(edits, r).SequenceEqual(first)))
         {
-            return "what it does differs from record to record";
+            return new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.DiffersByRecord);
         }
         if (Untrusted.Try(() => writer.AsRead(new WrittenRule(rule.Filter, types.Single(), first))) is not { } asRead)
         {
-            return $"{writer.Info.DisplayName} cannot write its filter or what it does";
+            return new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.WriterCannotWrite);
         }
         var match = asRead.Compile(modlist);
         var inGame = ofType(types.Single()).Where(r => match(EffectiveContext.Of(r, inPlugins[r.FormKey], modlist)) == true).Select(r => r.FormKey).ToHashSet();
         return inGame.SetEquals(records)
             ? null
-            : $"in game it would find {inGame.Count} records rather than {records.Count}, as {writer.Info.DisplayName} reads its filter differently or changes it tests are not in a plugin, which alone loads before every framework";
+            : new RuleRecordByRecord(records.Count, writer.Info, RuleSplitReason.FindsDifferently, inGame.Count);
     }
 
     private static List<Change> Changes(List<AppliedEdit> edits, FormKey record) => [.. edits.Where(e => e.Edit.Target == record).Select(e => e.Edit.Change)];

@@ -45,7 +45,7 @@ public sealed class ProjectSession
     // the records the actions create, rebuilt when those actions change
     private IReadOnlyList<CreateRecord> _creates = [];
     private IReadOnlyDictionary<FormKey, ResolvedRecord> _created = new Dictionary<FormKey, ResolvedRecord>();
-    private List<string> _createProblems = [];
+    private List<Problem> _createProblems = [];
 
     /// <summary>Loads the modlist's data and opens the project on it.</summary>
     /// <param name="source">The modlist's data folder.</param>
@@ -558,7 +558,7 @@ public sealed class ProjectSession
         {
             _contexts.Remove(gone);
         }
-        var problems = new List<string>();
+        var problems = new List<Problem>();
         _created = ProjectRecords.Build(Records.Data.Source.Release, Records.Kinds, creates, problems);
         foreach (var (key, record) in _created)
         {

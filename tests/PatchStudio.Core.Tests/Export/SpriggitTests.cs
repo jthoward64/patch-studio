@@ -49,10 +49,10 @@ public sealed class SpriggitTests
         File.Exists(tree.Path("out/Mine.esp/records/Dropped.yaml")).ShouldBeFalse();
         tree.File("theirs/Mine.esp/notes.txt", "");
         writer.Write(new WriteRequest([.. session.Replay.Edits.Select(e => e.Edit)], records, session.Modlist, tree.Path("theirs"), "Mine"))
-            .Problems.ShouldHaveSingleItem().ShouldContain("did not write");
+            .Problems.ShouldBe([new NotOurs("Mine.esp")]);
         File.ReadAllText(tree.Path("bin/args.log")).ShouldEndWith("/text/Mine.esp --GameRelease SkyrimSE --PackageName Spriggit.Yaml\n");
         new SpriggitWriter(session.Writers.OfType<EspWriter>().Single(), GameRelease.SkyrimSE, () => null)
-            .Write(new WriteRequest([], records, session.Modlist, tree.Path("none"), "Mine")).Problems.ShouldHaveSingleItem().ShouldContain("not installed");
+            .Write(new WriteRequest([], records, session.Modlist, tree.Path("none"), "Mine")).Problems.ShouldBe([new SpriggitMissing()]);
     }
 
     private static (SkyrimMod Master, Armor Cuirass) Master()

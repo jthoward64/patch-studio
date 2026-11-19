@@ -99,7 +99,7 @@ public sealed class ExportPlanTests
         var result = Exporter.Export(plan, records, null!, "out", "Studio", groupOf: null);
 
         result.Files.ShouldBe(["y.txt"]);
-        result.Problems.ShouldHaveSingleItem().ShouldBe("x failed: disk full");
+        result.Problems.ShouldBe([new WriterFailed(throwing.Info, "disk full")]);
     }
 
     [Fact]

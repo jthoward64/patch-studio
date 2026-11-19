@@ -66,7 +66,12 @@ public sealed class EspImporterTests
             new(forms.FormKey, new AddToFormList(cuirass.FormKey)),
             new(list.FormKey, new DistributeItem(cuirass.FormKey, 4, 1)),
         }.Select(Rule.For), ignoreOrder: true);
-        result.Carried.ShouldBe(["Armor EnchantmentAmount: 1 records", "Container changed entries: 1 records", "new records: 1 records"]);
+        result.Carried.ShouldBe(
+        [
+            new Carried(null, new CarriedChange(CarriedKind.NewRecords), 1),
+            new Carried("Armor", new CarriedChange(CarriedKind.Field, "EnchantmentAmount"), 1),
+            new Carried("Container", new CarriedChange(CarriedKind.ChangedEntries), 1),
+        ]);
     }
 
     private static void Write(TempTree tree, SkyrimMod mod, string path)

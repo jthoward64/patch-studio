@@ -518,7 +518,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         [
             .. session.Patchers.Failures.Select(f => Formats.Format(Formats.PatchersFailed, f.Patcher.Name, f.Error.Message)),
             .. session.BaselineProblems.SelectMany(p => p.Problems.Select(line => Formats.Format(Formats.BaselineProblems, p.Layer, line))),
-            .. replay.Problems,
+            .. replay.Problems.Select(p => ProblemText.Of(p)),
         ];
         ShowProblems(problems);
         var manual = replay.Edits.Where(e => e.Origin is ProjectOrigin { ByHand: true }).Select(e => e.Edit.Target).ToHashSet();

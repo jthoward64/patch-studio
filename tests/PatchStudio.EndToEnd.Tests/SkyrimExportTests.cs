@@ -298,7 +298,7 @@ public sealed class SkyrimExportTests
         written.ShouldNotContain(ProjectRecords.Plugin.FileName.String, Case.Insensitive);
         written.ShouldNotContain($"{inn.FormKey.ID:X}:");
         config.Problems.Count.ShouldBe(3);
-        config.Problems.ShouldAllBe(p => p.EndsWith("on or naming a record the project creates, which only a plugin export writes", StringComparison.Ordinal));
+        config.Problems.ShouldAllBe(p => p is NeedsPlugin);
         plugin.Problems.ShouldBeEmpty();
         using var esp = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("plugin/Out.esp"), SkyrimRelease.SkyrimSE);
         var location = esp.Locations.ShouldHaveSingleItem();

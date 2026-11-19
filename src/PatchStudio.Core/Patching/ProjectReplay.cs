@@ -22,7 +22,7 @@ public static class ProjectReplay
         IEnumerable<ProjectAction> actions, PatcherSessions sessions, Func<FormKey, IRecordContext?> records, IModlistContext? modlist = null,
         Func<string, IEnumerable<IRecordContext>>? ofType = null, IReadOnlySet<FormKey>? only = null)
     {
-        var problems = new List<string>();
+        var problems = new List<Problem>();
         var flags = new Dictionary<FormKey, FlagKind>();
         var steps = new List<(Rule Rule, SessionRecipe? Recipe)>();
         foreach (var (rule, recipe) in Steps(actions, flags))
@@ -37,7 +37,7 @@ public static class ProjectReplay
             }
             else
             {
-                problems.Add($"Recipe {recipe} is not installed");
+                problems.Add(new RecipeMissing(recipe));
             }
         }
 
@@ -84,7 +84,7 @@ public static class ProjectReplay
                 dismissed[key] = result.Suppressed;
             }
         }
-        return new ReplayResult(edits, traits, [.. problems.Distinct(StringComparer.Ordinal)], dismissed, flags)
+        return new ReplayResult(edits, traits, [.. problems.Distinct()], dismissed, flags)
         {
             Matched = matched.ToDictionary(m => m.Key, m => (IReadOnlyList<FormKey>)m.Value),
         };
@@ -149,7 +149,7 @@ public static class ProjectReplay
 
     // the records a rule is limited to, by form, else by record type
     private static IEnumerable<IRecordContext> Candidates(
-        Rule rule, Func<FormKey, IRecordContext?> records, Func<string, IEnumerable<IRecordContext>>? ofType, List<string> problems)
+        Rule rule, Func<FormKey, IRecordContext?> records, Func<string, IEnumerable<IRecordContext>>? ofType, List<Problem> problems)
     {
         if (RuleScope.Forms(rule.Filter) is { } forms)
         {
@@ -162,7 +162,7 @@ public static class ProjectReplay
                 }
                 else
                 {
-                    problems.Add($"Record {form} is no longer in the modlist");
+                    problems.Add(new RecordGone(form));
                 }
             }
             return found;
@@ -171,7 +171,7 @@ public static class ProjectReplay
         {
             return types.SelectMany(ofType);
         }
-        problems.Add("A rule names no records or record types to apply to, so it is left out");
+        problems.Add(new RuleWithoutTargets());
         return [];
     }
 }

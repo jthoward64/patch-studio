@@ -133,7 +133,7 @@ public sealed class ProjectReplayTests
         result.Edits.ShouldBeEmpty();
         result.Traits[_cuirass.FormKey].Keys.ShouldBe(["removed:trait"]);
         result.Problems.ShouldBe(
-            ["Recipe removed:recipe is not installed", "Trait removed:trait is not installed", $"Record {gone} is no longer in the modlist"],
+            [new RecipeMissing("removed:recipe"), new TraitMissing("removed:trait"), new RecordGone(gone)],
             ignoreOrder: true);
     }
 
@@ -182,7 +182,7 @@ public sealed class ProjectReplayTests
             [new AddRule(new Rule(new HasKeyword(new KeywordForm(Heavy)), [new SetName("X")]))], Sessions, _ => _cuirass, null, _ => [_cuirass]);
 
         result.Edits.ShouldBeEmpty();
-        result.Problems.ShouldHaveSingleItem().ShouldContain("names no records", Case.Sensitive);
+        result.Problems.ShouldBe([new RuleWithoutTargets()]);
     }
 
     [Fact]

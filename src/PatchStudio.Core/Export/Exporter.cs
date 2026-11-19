@@ -12,7 +12,7 @@ namespace PatchStudio.Core.Export;
 /// <param name="Files">Paths written, relative to the output folder.</param>
 /// <param name="Problems">What was not written and why.</param>
 /// <param name="Complete">Every writer with Edits to write wrote something.</param>
-public sealed record ExportResult(IReadOnlyList<string> Files, IReadOnlyList<string> Problems, bool Complete = true);
+public sealed record ExportResult(IReadOnlyList<string> Files, IReadOnlyList<Problem> Problems, bool Complete = true);
 
 public static class Exporter
 {
@@ -30,9 +30,7 @@ public static class Exporter
         Func<EditOrigin, string>? groupOf)
     {
         var files = new List<string>();
-        var problems = plan.Unexpressed.Select(e => ProjectRecords.Names(e.Edit)
-            ? $"{e.Edit}: on or naming a record the project creates, which only a plugin export writes"
-            : $"{e.Edit}: no format can express this, or not the one chosen for its kind").Concat(plan.Notes).ToList();
+        var problems = plan.Unexpressed.Select(e => ProjectRecords.Names(e.Edit) ? (Problem)new NeedsPlugin(e.Edit) : new Unexpressible(e.Edit)).Concat(plan.Notes).ToList();
         var complete = true;
         var log = Log.For("Export");
         var started = Since.Now();
@@ -49,17 +47,17 @@ public static class Exporter
                 {
                     log.Wrote(writer.Info.DisplayName, result.Files.Count, result.Problems.Count, writing);
                     files.AddRange(result.Files);
-                    problems.AddRange(result.Problems.Select(p => $"{writer.Info.DisplayName}: {p}"));
+                    problems.AddRange(result.Problems.Select(p => new FromWriter(writer.Info, p)));
                     complete &= result.Files.Count > 0;
                 }
                 else
                 {
-                    problems.Add($"{writer.Info.DisplayName} failed: {error?.Message}");
+                    problems.Add(new WriterFailed(writer.Info, error?.Message ?? ""));
                     complete = false;
                 }
             }
         }
-        var exported = new ExportResult([.. files.Distinct(StringComparer.OrdinalIgnoreCase)], [.. problems.Distinct(StringComparer.Ordinal)], complete);
+        var exported = new ExportResult([.. files.Distinct(StringComparer.OrdinalIgnoreCase)], [.. problems.Distinct()], complete);
         log.Exported(exported.Files.Count, exported.Problems.Count, started);
         return exported;
     }

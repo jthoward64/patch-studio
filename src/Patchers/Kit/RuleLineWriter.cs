@@ -60,9 +60,9 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
     {
         if (request.Group is not { } group || (request.Edits.Count > 0 && request.Plugin is null))
         {
-            return new WriteResult([], [$"{info.DisplayName} writes a file per group and patched plugin"]);
+            return new WriteResult([], [new PatcherText($"{info.DisplayName} writes a file per group and patched plugin")]);
         }
-        var problems = new List<string>();
+        var problems = new List<Problem>();
         var paths = new SortedDictionary<string, (RuleType Type, List<string> Lines)>(StringComparer.Ordinal);
         void Add(RuleType type, string file, string line)
         {
@@ -77,7 +77,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         {
             if (!request.Records.TryGetValue(edits.Key, out var target) || format.Types.GetValueOrDefault(target.RecordType) is not { } type)
             {
-                problems.Add($"{edits.Key}: not a record {info.DisplayName} patches");
+                problems.Add(new NotWritable(edits.Key));
                 continue;
             }
             // named for the plugin, so the patcher skips it while that plugin is not loaded
@@ -99,11 +99,11 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
             files.Add(path);
             if (!RuleFormat.Enabled(settings, type.Switch))
             {
-                problems.Add($"{folder}: {type.Switch} is not on in {format.Settings}, so {info.DisplayName} skips this folder");
+                problems.Add(new PatcherText($"{folder}: {type.Switch} is not on in {format.Settings}, so {info.DisplayName} skips this folder"));
             }
             if (type.Feature is { } feature && !RuleFormat.Enabled(settings, feature, "Features"))
             {
-                problems.Add($"{folder}: [Features] {feature} is not on in {format.Settings}, so {info.DisplayName} does not apply this folder");
+                problems.Add(new PatcherText($"{folder}: [Features] {feature} is not on in {format.Settings}, so {info.DisplayName} does not apply this folder"));
             }
         }
         return new WriteResult(files, problems);

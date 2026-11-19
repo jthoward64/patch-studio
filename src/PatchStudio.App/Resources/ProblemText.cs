@@ -1,0 +1,80 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Import;
+using PatchStudio.Core.Patching;
+
+namespace PatchStudio.Resources;
+
+/// <summary>A problem as the user reads it.</summary>
+internal static class ProblemText
+{
+    /// <param name="problem">The problem.</param>
+    /// <param name="formName">A form's name or editor ID; its FormKey when null.</param>
+    public static string Of(Problem problem, Func<FormKey, string>? formName = null)
+    {
+        formName ??= form => form.ToString();
+        return problem switch
+        {
+            PatcherText text => text.Text,
+            NotWritable p => Formats.Format(Formats.ProblemNotWritable, formName(p.Record)),
+            RecordNotFound p => Formats.Format(Formats.ProblemRecordNotFound, formName(p.Record)),
+            CannotOverride p => Formats.Format(Formats.ProblemCannotOverride, formName(p.Record), p.RecordType),
+            LinkCleared p => Formats.Format(Formats.ProblemLinkCleared, formName(p.Record)),
+            NotOurs p => Formats.Format(Formats.ProblemNotOurs, p.Path),
+            SpriggitMissing => Strings.ProblemSpriggitMissing,
+            SpriggitFailed p => Formats.Format(Formats.ProblemSpriggitFailed, p.Command, p.ExitCode, p.Output),
+            Unexpressible p => Formats.Format(Formats.ProblemUnexpressible, formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
+            NeedsPlugin p => Formats.Format(Formats.ProblemNeedsPlugin, formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
+            FromWriter p => Formats.Format(Formats.ProblemFromWriter, p.Writer.DisplayName, Of(p.Problem, formName)),
+            WriterFailed p => Formats.Format(Formats.ProblemWriterFailed, p.Writer.DisplayName, p.Message),
+            RuleAcrossWriters p => Formats.Format(Formats.ProblemRuleAcrossWriters, p.Records, string.Join(", ", p.Writers.Select(w => w.DisplayName))),
+            RuleAsMatchedNow p => Formats.Format(Formats.ProblemRuleAsMatchedNow, p.Records, p.Writer.DisplayName),
+            RuleRecordByRecord p => Formats.Format(Formats.ProblemRuleRecordByRecord, p.Records, p.Writer.DisplayName, Split(p)),
+            RecipeMissing p => Formats.Format(Formats.ProblemRecipeMissing, p.Recipe),
+            TraitMissing p => Formats.Format(Formats.ProblemTraitMissing, p.Trait),
+            RecordGone p => Formats.Format(Formats.ProblemRecordGone, formName(p.Record)),
+            RuleWithoutTargets => Strings.ProblemRuleWithoutTargets,
+            CannotCreate p => Formats.Format(Formats.ProblemCannotCreate, p.EditorId ?? formName(p.Record), p.RecordType),
+            Carried p => Carried(p),
+            _ => problem.ToString(),
+        };
+    }
+
+    /// <summary>Every form the problems name, to look their names up at once.</summary>
+    public static IReadOnlySet<FormKey> Forms(IEnumerable<Problem> problems)
+    {
+        HashSet<FormKey> forms = [];
+        foreach (var problem in problems)
+        {
+            Of(problem, form =>
+            {
+                forms.Add(form);
+                return "";
+            });
+        }
+        return forms;
+    }
+
+    private static string Split(RuleRecordByRecord rule) => rule.Reason switch
+    {
+        RuleSplitReason.NotOneRecordType => Strings.ProblemSplitNotOneType,
+        RuleSplitReason.DiffersByRecord => Strings.ProblemSplitDiffers,
+        RuleSplitReason.WriterCannotWrite => Formats.Format(Formats.ProblemSplitCannotWrite, rule.Writer.DisplayName),
+        RuleSplitReason.FindsDifferently => Formats.Format(Formats.ProblemSplitFindsDifferently, rule.FoundInGame, rule.Records, rule.Writer.DisplayName),
+        _ => rule.Reason.ToString(),
+    };
+
+    private static string Carried(Carried carried) => carried.Change.Kind switch
+    {
+        CarriedKind.NewRecords => Formats.Format(Formats.CarriedNewRecords, carried.Count),
+        CarriedKind.Field => Formats.Format(Formats.CarriedField, carried.RecordType, carried.Change.Field, carried.Count),
+        CarriedKind.ChangedEntries => Formats.Format(Formats.CarriedChangedEntries, carried.RecordType, carried.Count),
+        CarriedKind.RemovedEntries => Formats.Format(Formats.CarriedRemovedEntries, carried.RecordType, carried.Count),
+        CarriedKind.RemovedFormListEntries => Formats.Format(Formats.CarriedRemovedFormListEntries, carried.RecordType, carried.Count),
+        _ => carried.ToString(),
+    };
+}

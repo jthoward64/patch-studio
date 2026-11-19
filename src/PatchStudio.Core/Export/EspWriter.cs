@@ -47,7 +47,7 @@ public sealed class EspWriter(
         // created records keep their project IDs, so records the export defines start past them
         patch.NextFormID = request.Records.Keys.Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID + 1).Append(patch.NextFormID).Max();
         var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => _mutator.DefineKeyword(patch, editorId, keywordIds?.Invoke(editorId))), request.Modlist);
-        var problems = new List<string>();
+        var problems = new List<Problem>();
         var winners = new HashSet<ModKey>();
         var addons = new Dictionary<FormKey, IMajorRecord>();
         // each record the project created, with the FormKey it takes in this plugin
@@ -56,7 +56,7 @@ public sealed class EspWriter(
         {
             if (!request.Records.TryGetValue(edits.Key, out var target))
             {
-                problems.Add($"{edits.Key}: record not found");
+                problems.Add(new RecordNotFound(edits.Key));
                 continue;
             }
             if (target.Plugin == ProjectRecords.Plugin)
@@ -76,7 +76,7 @@ public sealed class EspWriter(
             }
             else
             {
-                problems.Add($"{edits.Key}: {target.RecordType} records cannot be overridden from a plugin");
+                problems.Add(new CannotOverride(edits.Key, target.RecordType));
                 continue;
             }
             winners.Add(target.Plugin);
@@ -95,7 +95,7 @@ public sealed class EspWriter(
                 if (!created.ContainsKey(key))
                 {
                     unwritten.Add(key);
-                    problems.Add($"{key}: a record the project created, linked to but not found, so the link is cleared");
+                    problems.Add(new LinkCleared(key));
                 }
             }
         }
@@ -105,7 +105,7 @@ public sealed class EspWriter(
         Directory.CreateDirectory(request.OutputDirectory);
         if (Directory.Exists(Path.Combine(request.OutputDirectory, fileName)) && !ExportedMods.ClearWay(request.OutputDirectory, fileName))
         {
-            return new WriteResult([], [$"{fileName} is a folder PatchStudio did not write; the plugin was not written."]);
+            return new WriteResult([], [new NotOurs(fileName)]);
         }
         patch.WriteToBinary(Path.Combine(request.OutputDirectory, fileName), new BinaryWriteParameters
         {
@@ -117,11 +117,11 @@ public sealed class EspWriter(
     }
 
     // a created record keeps its ID in the plugin it is written to
-    private static void Create(IMod patch, IRecordContext target, IMajorRecord record, Dictionary<FormKey, FormKey> created, List<string> problems)
+    private static void Create(IMod patch, IRecordContext target, IMajorRecord record, Dictionary<FormKey, FormKey> created, List<Problem> problems)
     {
         if (patch.TryGetTopLevelGroup(record.GetType()) is not { } group)
         {
-            problems.Add($"{target.FormKey}: {target.RecordType} records cannot be created in a plugin of their own");
+            problems.Add(new CannotCreate(target.FormKey, target.EditorId, target.RecordType));
             return;
         }
         created[target.FormKey] = group.DuplicateInAsNewUntypedRecord(record, new FormKey(patch.ModKey, target.FormKey.ID)).FormKey;

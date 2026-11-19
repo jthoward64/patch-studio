@@ -275,7 +275,7 @@ public sealed class ProjectSessionTests
         (context.RecordType, context.EditorId, context.Plugin).ShouldBe(("Location", "PS_Den", ProjectRecords.Plugin));
         session.Undo().Edits.ShouldBeEmpty();
         session.Catalog(location).Records.ShouldBeEmpty();
-        session.Do([new CreateRecord("Cell", key, "PS_Cell")]).Problems.ShouldHaveSingleItem().ShouldContain("cannot be created", Case.Sensitive);
+        session.Do([new CreateRecord("Cell", key, "PS_Cell")]).Problems.ShouldBe([new CannotCreate(key, "PS_Cell", "Cell")]);
     }
 
     [Fact]
@@ -474,7 +474,7 @@ public sealed class ProjectSessionTests
 
         var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
-        result.Problems.ShouldHaveSingleItem().ShouldContain("link is cleared", Case.Sensitive);
+        result.Problems.ShouldHaveSingleItem().ShouldBeOfType<FromWriter>().Problem.ShouldBeOfType<LinkCleared>();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
         patch.FormLists.ShouldHaveSingleItem().Items.Select(i => i.FormKey).ShouldBe([FormKey.Null, master.Armors.Single().FormKey]);
     }

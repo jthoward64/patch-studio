@@ -180,7 +180,7 @@ public sealed class CellLinkExportTests
         var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
 
         Exporter.Export(plan, records, modlist, tree.Path("out"), "Homes", groupOf: null).Problems
-            .ShouldBe([$"Plugin: {ids.Interior}: Cell records cannot be overridden from a plugin"]);
+            .ShouldBe([new FromWriter(writer.Info, new CannotOverride(ids.Interior, "Cell"))]);
     }
 
     [Fact]

@@ -31,7 +31,7 @@ public sealed class BipedSlotDiffTests
 
         RecordDiff.Of(before, after, RecordReaders.For(GameRelease.SkyrimSE), out var carried);
 
-        carried.ShouldContain("BodyTemplate");
+        carried.ShouldContain(new CarriedChange(CarriedKind.Field, "BodyTemplate"));
     }
 
     private static (Armor Before, Armor After) Versions(ArmorType afterType)

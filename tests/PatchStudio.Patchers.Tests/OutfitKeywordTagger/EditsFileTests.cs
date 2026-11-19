@@ -45,7 +45,7 @@ public sealed class EditsFileTests
         var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
 
         result.Files.ShouldBe([Path]);
-        result.Problems.ShouldHaveSingleItem().ShouldContain("2 armors");
+        result.Problems.ShouldHaveSingleItem().ShouldBeOfType<PatcherText>().Text.ShouldContain("2 armors");
         var written = JsonNode.Parse(string.Join('\n', output.Lines(Path)))!;
         written["extra"]!.GetValue<string>().ShouldBe("kept");
         written["armors"]!["Other.esp|0x900"].ShouldNotBeNull();

@@ -36,7 +36,7 @@ internal sealed class ImportViewModel : ReactiveObject
         {
             await act(result.Actions).ConfigureAwait(true);
             Result = Formats.Format(Formats.ImportDone, result.Actions.Count);
-            Carried = result.Carried;
+            Carried = [.. result.Carried.Select(c => ProblemText.Of(c))];
         }
         Close = ReactiveCommand.Create(() => { });
     }

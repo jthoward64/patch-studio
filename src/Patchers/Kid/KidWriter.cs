@@ -52,7 +52,7 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
 
     public WriteResult Write(WriteRequest request)
     {
-        var problems = new List<string>();
+        var problems = new List<Problem>();
         var rules = new SortedDictionary<(string Type, string Keyword), SortedSet<string>>();
         foreach (var edit in request.Edits)
         {
@@ -62,7 +62,7 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
             }
             if (!request.Records.TryGetValue(edit.Target, out var target) || KidTypes.Of(target.RecordType) is not { } type)
             {
-                problems.Add($"{edit.Target}: not a record KID can distribute to");
+                problems.Add(new NotWritable(edit.Target));
                 continue;
             }
             var key = (type, Keyword(add.Keyword));

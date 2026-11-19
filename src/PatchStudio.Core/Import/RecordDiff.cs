@@ -23,8 +23,8 @@ internal static class RecordDiff
     /// <param name="before">The version the plugin overrides.</param>
     /// <param name="after">The plugin's version.</param>
     /// <param name="reader">Reads fields and lists.</param>
-    /// <param name="carried">Names of fields that changed but no Edit kind covers.</param>
-    public static IReadOnlyList<Edit> Of(IMajorRecordGetter before, IMajorRecordGetter after, IRecordReader reader, out IReadOnlyList<string> carried)
+    /// <param name="carried">What changed that no Edit kind covers.</param>
+    public static IReadOnlyList<Edit> Of(IMajorRecordGetter before, IMajorRecordGetter after, IRecordReader reader, out IReadOnlyList<CarriedChange> carried)
     {
         var target = after.FormKey;
         var edits = new List<Edit>();
@@ -50,7 +50,7 @@ internal static class RecordDiff
                 edits.Add(new Edit(target, new SetField(field, value)));
             }
         }
-        var removed = new List<string>();
+        var removed = new List<CarriedKind>();
         var entries = reader.Contents(before).ToList();
         var added = new List<(FormKey Item, short Level, short Count)>();
         foreach (var entry in reader.Contents(after))
@@ -66,7 +66,7 @@ internal static class RecordDiff
             if (changed >= 0)
             {
                 entries.RemoveAt(changed);
-                removed.Add("changed entries");
+                removed.Add(CarriedKind.ChangedEntries);
             }
             else
             {
@@ -75,7 +75,7 @@ internal static class RecordDiff
         }
         if (entries.Count > 0)
         {
-            removed.Add("removed entries");
+            removed.Add(CarriedKind.RemovedEntries);
         }
         var forms = reader.FormListItems(before).ToList();
         foreach (var form in reader.FormListItems(after))
@@ -87,14 +87,14 @@ internal static class RecordDiff
         }
         if (forms.Count > 0)
         {
-            removed.Add("removed form list entries");
+            removed.Add(CarriedKind.RemovedFormListEntries);
         }
         carried =
         [
             .. RecordInspection.Compare([RecordFields.Read(before), RecordFields.Read(after)])
                 .Where(f => f.Changed && !Covered.Contains(f.Name) && !(slotsOnly && f.Name is "BodyTemplate" or "BipedBodyTemplate") && !Housekeeping.Matches(f))
-                .Select(f => f.Name),
-            .. removed.Distinct(StringComparer.Ordinal),
+                .Select(f => new CarriedChange(CarriedKind.Field, f.Name)),
+            .. removed.Distinct().Select(k => new CarriedChange(k)),
         ];
         return edits;
     }

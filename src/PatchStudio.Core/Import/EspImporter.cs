@@ -10,8 +10,8 @@ using PatchStudio.Core.Records;
 namespace PatchStudio.Core.Import;
 
 /// <param name="Actions">A manual Edit per change the plugin makes that an Edit kind covers.</param>
-/// <param name="Carried">What the plugin changes that no Edit covers, with how many records, kept as written and not editable.</param>
-public sealed record ImportResult(IReadOnlyList<ProjectAction> Actions, IReadOnlyList<string> Carried);
+/// <param name="Carried">What it found but could not bring in, such as changes no Edit covers, kept as written and not editable.</param>
+public sealed record ImportResult(IReadOnlyList<ProjectAction> Actions, IReadOnlyList<Contract.Problem> Carried);
 
 public static class EspImporter
 {
@@ -23,8 +23,8 @@ public static class EspImporter
         var reader = new PluginReader(records.Data);
         var fields = RecordReaders.For(records.Data.Source.Release);
         var actions = new List<ProjectAction>();
-        var carried = new Dictionary<string, int>(StringComparer.Ordinal);
-        void Carry(string what) => carried[what] = carried.GetValueOrDefault(what) + 1;
+        var carried = new Dictionary<(string? RecordType, CarriedChange Change), int>();
+        void Carry(string? recordType, CarriedChange change) => carried[(recordType, change)] = carried.GetValueOrDefault((recordType, change)) + 1;
 
         using var mod = reader.Open(plugin);
         var overrides = new List<(RecordKind Kind, IMajorRecordGetter After, ModKey Before)>();
@@ -43,7 +43,7 @@ public static class EspImporter
                 var before = at > 0 ? chain[at - 1] : (ModKey?)null;
                 if (record.FormKey.ModKey == plugin || before is not { } earlier)
                 {
-                    Carry("new records");
+                    Carry(null, new CarriedChange(CarriedKind.NewRecords));
                     continue;
                 }
                 overrides.Add((kind, record, earlier));
@@ -63,11 +63,15 @@ public static class EspImporter
                     actions.AddRange(edits.Select(e => new AddRule(e)));
                     foreach (var field in notCovered)
                     {
-                        Carry($"{kindGroup.Key.Name} {field}");
+                        Carry(kindGroup.Key.Name, field);
                     }
                 }
             }
         }
-        return new ImportResult(actions, [.. carried.OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => $"{c.Key}: {c.Value} records")]);
+        return new ImportResult(actions,
+        [
+            .. carried.OrderBy(c => c.Key.RecordType, StringComparer.Ordinal).ThenBy(c => c.Key.Change.Kind).ThenBy(c => c.Key.Change.Field, StringComparer.Ordinal)
+                .Select(c => new Carried(c.Key.RecordType, c.Key.Change, c.Value)),
+        ]);
     }
 }

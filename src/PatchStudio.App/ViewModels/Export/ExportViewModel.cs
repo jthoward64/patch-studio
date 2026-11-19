@@ -291,10 +291,14 @@ internal sealed class ExportViewModel : ReactiveObject
     private async Task PreviewAsync()
     {
         var (format, name) = (Format, Name);
-        var (files, result) = await Task.Run(() => ExportPreview.Of(_session, format, name)).ConfigureAwait(true);
+        var (files, problems) = await Task.Run(() =>
+        {
+            var (files, result) = ExportPreview.Of(_session, format, name);
+            return (files, Words(_session, result.Problems));
+        }).ConfigureAwait(true);
         Output = files;
         SelectedOutput = files.Count > 0 ? files[0] : null;
-        Problems = result.Problems;
+        Problems = problems;
     }
 
     private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name) =>
@@ -305,9 +309,19 @@ internal sealed class ExportViewModel : ReactiveObject
     private async Task ExportAsync()
     {
         var (format, folder, name, zip) = (Format, Folder, Name, Zip);
-        var result = await Task.Run(() => ExportRun.Write(_session, format, folder, name, zip)).ConfigureAwait(true);
+        var (result, problems) = await Task.Run(() =>
+        {
+            var result = ExportRun.Write(_session, format, folder, name, zip);
+            return (result, Words(_session, result.Problems));
+        }).ConfigureAwait(true);
         Result = Formats.Format(Formats.ExportDone, string.Join(", ", result.Files.Select(f => Path.Combine(folder, f))));
-        Problems = result.Problems;
+        Problems = problems;
+    }
+
+    private static IReadOnlyList<string> Words(ProjectSession session, IReadOnlyList<Contract.Problem> problems)
+    {
+        var names = FormNames.Of(session, ProblemText.Forms(problems));
+        return [.. problems.Select(p => ProblemText.Of(p, names))];
     }
 }
 

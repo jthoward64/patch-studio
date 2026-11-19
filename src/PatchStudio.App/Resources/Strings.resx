@@ -1632,4 +1632,88 @@
   <data name="PropertyGiveNamed" xml:space="preserve">
     <value>Give property {0} to every selected mod</value>
   </data>
+  <data name="ProblemNotWritable" xml:space="preserve">
+    <value>{0}: not a record this format can write</value>
+  </data>
+  <data name="ProblemRecordNotFound" xml:space="preserve">
+    <value>{0}: record not found</value>
+  </data>
+  <data name="ProblemCannotOverride" xml:space="preserve">
+    <value>{0}: {1} records cannot be overridden from a plugin</value>
+  </data>
+  <data name="ProblemLinkCleared" xml:space="preserve">
+    <value>{0}: a record the project created, linked to but not found, so the link is cleared</value>
+  </data>
+  <data name="ProblemNotOurs" xml:space="preserve">
+    <value>{0} holds files PatchStudio did not write, so it was not written</value>
+  </data>
+  <data name="ProblemSpriggitMissing" xml:space="preserve">
+    <value>Spriggit is not installed: neither spriggit nor Spriggit.CLI is on the PATH.</value>
+  </data>
+  <data name="ProblemSpriggitFailed" xml:space="preserve">
+    <value>spriggit {0} exited with {1}: {2}</value>
+  </data>
+  <data name="ProblemUnexpressible" xml:space="preserve">
+    <value>{0}: {1}: no format can express this, or not the one chosen for its kind</value>
+  </data>
+  <data name="ProblemNeedsPlugin" xml:space="preserve">
+    <value>{0}: {1}: on or naming a record the project creates, which only a plugin export writes</value>
+  </data>
+  <data name="ProblemFromWriter" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ProblemWriterFailed" xml:space="preserve">
+    <value>{0} failed: {1}</value>
+  </data>
+  <data name="ProblemRuleAcrossWriters" xml:space="preserve">
+    <value>A rule over {0} records is written record by record, as its Edits go to {1}</value>
+  </data>
+  <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
+    <value>A rule over {0} records is written to {1} as the records it matches now, so a record a mod adds later does not get it</value>
+  </data>
+  <data name="ProblemRuleRecordByRecord" xml:space="preserve">
+    <value>A rule over {0} records is written to {1} record by record, as {2}</value>
+  </data>
+  <data name="ProblemSplitNotOneType" xml:space="preserve">
+    <value>its filter is not limited to one record type</value>
+  </data>
+  <data name="ProblemSplitDiffers" xml:space="preserve">
+    <value>what it does differs from record to record</value>
+  </data>
+  <data name="ProblemSplitCannotWrite" xml:space="preserve">
+    <value>{0} cannot write its filter or what it does</value>
+  </data>
+  <data name="ProblemSplitFindsDifferently" xml:space="preserve">
+    <value>in game it would find {0} records rather than {1}, as {2} reads its filter differently or changes it tests are not in a plugin, which alone loads before every framework</value>
+  </data>
+  <data name="ProblemRecipeMissing" xml:space="preserve">
+    <value>Recipe {0} is not installed</value>
+  </data>
+  <data name="ProblemTraitMissing" xml:space="preserve">
+    <value>Trait {0} is not installed</value>
+  </data>
+  <data name="ProblemRecordGone" xml:space="preserve">
+    <value>Record {0} is no longer in the modlist</value>
+  </data>
+  <data name="ProblemRuleWithoutTargets" xml:space="preserve">
+    <value>A rule names no records or record types to apply to, so it is left out</value>
+  </data>
+  <data name="ProblemCannotCreate" xml:space="preserve">
+    <value>Record {0} is a {1}, which cannot be created in a plugin of its own</value>
+  </data>
+  <data name="CarriedNewRecords" xml:space="preserve">
+    <value>New records: {0} records</value>
+  </data>
+  <data name="CarriedField" xml:space="preserve">
+    <value>{0} {1}: {2} records</value>
+  </data>
+  <data name="CarriedChangedEntries" xml:space="preserve">
+    <value>{0} changed entries: {1} records</value>
+  </data>
+  <data name="CarriedRemovedEntries" xml:space="preserve">
+    <value>{0} removed entries: {1} records</value>
+  </data>
+  <data name="CarriedRemovedFormListEntries" xml:space="preserve">
+    <value>{0} removed form list entries: {1} records</value>
+  </data>
 </root>

@@ -20,7 +20,7 @@ internal sealed record ReplayStep(Rule Rule, RecordMatch? Match, SessionRecipe? 
 internal sealed record RecordReplayResult(IReadOnlyList<AppliedEdit> Edits, IReadOnlyDictionary<string, string?> Traits, IReadOnlySet<string> Suppressed, IReadOnlyList<int> Filtered);
 
 /// <summary>Runs the steps that may apply to one record in order, each filter seeing the record as the steps before it leave it.</summary>
-internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessions, IModlistContext modlist, ICollection<string> problems)
+internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessions, IModlistContext modlist, ICollection<Problem> problems)
 {
     private readonly List<(int Position, AppliedEdit Edit)> _changes = [];
     // a Trait whose patcher is not installed stays in force by name, expanding to nothing
@@ -77,7 +77,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
                 var trait = sessions.FindTrait(has.Trait);
                 if (trait is null)
                 {
-                    problems.Add($"Trait {has.Trait} is not installed");
+                    problems.Add(new TraitMissing(has.Trait));
                 }
                 Assert(has.Trait, trait, has.Recipe, rule, position);
                 break;

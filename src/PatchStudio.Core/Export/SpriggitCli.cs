@@ -22,10 +22,10 @@ public sealed class SpriggitCli(string executable)
 
     /// <summary>Writes the plugin as text into the folder.</summary>
     /// <returns>Why it failed; null when it succeeded.</returns>
-    public string? Serialize(string plugin, string folder, GameRelease release) =>
+    public SpriggitFailed? Serialize(string plugin, string folder, GameRelease release) =>
         Run("serialize", "--InputPath", plugin, "--OutputPath", folder, "--GameRelease", release.ToString(), "--PackageName", "Spriggit.Yaml");
 
-    private string? Run(params string[] arguments)
+    private SpriggitFailed? Run(params string[] arguments)
     {
         var start = new ProcessStartInfo(executable) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         foreach (var argument in arguments)
@@ -36,6 +36,6 @@ public sealed class SpriggitCli(string executable)
         var error = process.StandardError.ReadToEndAsync();
         var output = process.StandardOutput.ReadToEnd();
         process.WaitForExit();
-        return process.ExitCode == 0 ? null : $"spriggit {arguments[0]} exited with {process.ExitCode}: {(error.Result + output).Trim()}";
+        return process.ExitCode == 0 ? null : new SpriggitFailed(arguments[0], process.ExitCode, (error.Result + output).Trim());
     }
 }

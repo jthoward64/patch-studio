@@ -24,14 +24,14 @@ public sealed class SpriggitWriter(EspWriter plugin, GameRelease release, Func<S
     {
         if (cli() is not { } spriggit)
         {
-            return new WriteResult([], ["Spriggit is not installed: neither spriggit nor Spriggit.CLI is on the PATH."]);
+            return new WriteResult([], [new SpriggitMissing()]);
         }
         var staging = Directory.CreateTempSubdirectory("patchstudio-spriggit-").FullName;
         try
         {
             var written = plugin.Write(request with { OutputDirectory = staging });
             var files = new List<string>();
-            var problems = new List<string>(written.Problems);
+            var problems = new List<Problem>(written.Problems);
             // serialize into a fresh folder, then replace the earlier one, so text for records the project dropped goes too
             foreach (var file in written.Files)
             {
@@ -42,7 +42,7 @@ public sealed class SpriggitWriter(EspWriter plugin, GameRelease release, Func<S
                 }
                 else if (!ExportedMods.ClearWay(request.OutputDirectory, file))
                 {
-                    problems.Add($"{file} holds files PatchStudio did not write; the Spriggit text was not written.");
+                    problems.Add(new NotOurs(file));
                 }
                 else
                 {

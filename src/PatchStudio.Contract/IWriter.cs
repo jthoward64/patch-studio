@@ -57,4 +57,4 @@ public sealed record WrittenRule(Rules.RuleFilter Filter, string RecordType, IRe
 
 /// <param name="Files">Paths written, relative to the output folder.</param>
 /// <param name="Problems">Edits not written and why.</param>
-public sealed record WriteResult(IReadOnlyList<string> Files, IReadOnlyList<string> Problems);
+public sealed record WriteResult(IReadOnlyList<string> Files, IReadOnlyList<Problem> Problems);

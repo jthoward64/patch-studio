@@ -53,7 +53,7 @@ public sealed class RobCoWriterTests
         const string Root = "F4SE/Plugins/RobCo_Patcher";
         result.Files.ShouldBe([$"{Root}/armor/SAKR/Fallout4.esm.ini", $"{Root}/formList/SAKR/Fallout4.esm.ini", $"{Root}/leveledList/SAKR/Fallout4.esm.ini", $"{Root}/npc/SAKR/Fallout4.esm.ini"]);
         result.Problems.Count.ShouldBe(2);
-        result.Problems.ShouldContain(p => p.StartsWith("npc: iEnableNPCPatching", StringComparison.Ordinal));
+        result.Problems.ShouldContain(p => p is PatcherText && ((PatcherText)p).Text.StartsWith("npc: iEnableNPCPatching", StringComparison.Ordinal));
         output.Lines($"{Root}/armor/SAKR/Fallout4.esm.ini").ShouldBe(
         [
             "// Written by PatchStudio",

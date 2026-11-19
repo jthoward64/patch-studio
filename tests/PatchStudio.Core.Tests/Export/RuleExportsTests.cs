@@ -53,7 +53,7 @@ public sealed class RuleExportsTests
 
         plan.Rules.ShouldBeEmpty();
         plan.Assignments.ShouldHaveSingleItem().Edits.Select(e => e.Edit.Target).ShouldBe([_cuirass.FormKey, _boots.FormKey], ignoreOrder: true);
-        plan.Notes.ShouldHaveSingleItem().ShouldContain("cannot write its filter", Case.Sensitive);
+        plan.Notes.ShouldHaveSingleItem().ShouldBeOfType<RuleRecordByRecord>().Reason.ShouldBe(RuleSplitReason.WriterCannotWrite);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class RuleExportsTests
         var plan = Lift([new AddRule(HeavyGets(new HasTrait("t:named")))], new RuleWriter("kid"));
 
         plan.Rules.ShouldBeEmpty();
-        plan.Notes.ShouldHaveSingleItem().ShouldContain("differs from record to record", Case.Sensitive);
+        plan.Notes.ShouldHaveSingleItem().ShouldBeOfType<RuleRecordByRecord>().Reason.ShouldBe(RuleSplitReason.DiffersByRecord);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class RuleExportsTests
         var plugin = Lift([robeHeavy, sturdy], new RuleWriter(EspWriter.Id, rules: false, edit: e => e == robeHeavy.Rule.Changes.Select(c => new Edit(_robe.FormKey, c)).Single()), kid);
 
         framework.Rules.ShouldBeEmpty();
-        framework.Notes.ShouldHaveSingleItem().ShouldContain("find 2 records rather than 3", Case.Sensitive);
+        framework.Notes.ShouldBe([new RuleRecordByRecord(3, kid.Info, RuleSplitReason.FindsDifferently, 2)]);
         plugin.Rules.ShouldHaveSingleItem().Writer.ShouldBe(kid);
         plugin.Notes.ShouldBeEmpty();
     }
@@ -87,7 +87,8 @@ public sealed class RuleExportsTests
         var plan = Lift([new AddRule(HeavyGets(new HasTrait("t:sturdy")))], new RuleWriter("kid", reads: _ => new RecordTypeIs("Armor")));
 
         plan.Rules.ShouldBeEmpty();
-        plan.Notes.ShouldHaveSingleItem().ShouldContain("find 3 records rather than 2, as kid reads its filter differently", Case.Sensitive);
+        plan.Notes.ShouldHaveSingleItem().ShouldBeOfType<RuleRecordByRecord>().ShouldSatisfyAllConditions(
+            n => n.Writer.Id.ShouldBe("kid"), n => n.Reason.ShouldBe(RuleSplitReason.FindsDifferently), n => (n.Records, n.FoundInGame).ShouldBe((2, 3)));
     }
 
     [Fact]
@@ -97,7 +98,7 @@ public sealed class RuleExportsTests
 
         plan.Rules.ShouldBeEmpty();
         plan.Assignments.ShouldHaveSingleItem().Edits.Count.ShouldBe(2);
-        plan.Notes.ShouldHaveSingleItem().ShouldContain("a record a mod adds later does not get it", Case.Sensitive);
+        plan.Notes.ShouldHaveSingleItem().ShouldBeOfType<RuleAsMatchedNow>();
     }
 
     [Fact]

@@ -14,7 +14,7 @@ namespace PatchStudio.Core.Patching;
 public sealed record ReplayResult(
     IReadOnlyList<AppliedEdit> Edits,
     IReadOnlyDictionary<FormKey, IReadOnlyDictionary<string, string?>> Traits,
-    IReadOnlyList<string> Problems,
+    IReadOnlyList<Contract.Problem> Problems,
     IReadOnlyDictionary<FormKey, IReadOnlySet<string>> Dismissed,
     IReadOnlyDictionary<FormKey, FlagKind> Flags)
 {

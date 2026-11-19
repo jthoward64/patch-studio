@@ -50,7 +50,7 @@ public sealed class ImportViewModelTests
             new(plate.FormKey, new SetField(RecordField.Weight, 45)),
         }.Select(Rule.For), ignoreOrder: true);
         import.Result.ShouldNotBeNull();
-        import.Carried.ShouldBe(["new records: 1 records"]);
+        import.Carried.ShouldBe(["New records: 1 records"]);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the import to be undone").ConfigureAwait(true);
         project.Project.Actions.ShouldBeEmpty();

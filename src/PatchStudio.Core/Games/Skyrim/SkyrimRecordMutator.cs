@@ -31,10 +31,18 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     public void ChangeObjectModProperties(IMajorRecord record, IReadOnlyList<ObjectModProperty> removed, IReadOnlyList<ObjectModProperty> added) =>
         throw new ArgumentException($"{record.GetType().Name} has no object mod properties", nameof(record));
 
-    public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) => record is INpcGetter && list != Contract.RecordList.Regions;
+    public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) =>
+        (record is INpcGetter && list != Contract.RecordList.Regions) || (record is IRaceGetter && list == Contract.RecordList.Spells);
 
     public void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed)
     {
+        if (record is IRace race && list == Contract.RecordList.Spells)
+        {
+            race.ActorEffect ??= [];
+            race.ActorEffect.RemoveAll(s => removed.Contains(s.FormKey));
+            race.ActorEffect.AddRange(added.Select(a => new FormLink<ISpellRecordGetter>(a.Form)));
+            return;
+        }
         if (record is not INpc npc)
         {
             throw new ArgumentException($"{record.GetType().Name} has no {list}", nameof(record));

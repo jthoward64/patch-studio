@@ -71,27 +71,22 @@ internal sealed class Npc : RobCoFolder
             .. line.UnmodelledActions("setAutoCalcStats", "setPcLevelMult", "setEssential", "setProtected", "levelRange", "changeAVIFS"),
             .. line.AddKeywords("keywordsToAdd"),
             .. line.RemoveKeywords("keywordsToRemove"),
-            .. Entries(line, "factionsToRemove", RecordList.Factions, "Faction", add: false),
+            // object_npcs.cpp:729-903
+            .. line.Entries("factionsToRemove", RecordList.Factions, "Faction", add: false),
             .. Factions(line),
-            .. Entries(line, "perksToAdd", RecordList.Perks, "Perk", add: true),
+            .. line.Entries("perksToAdd", RecordList.Perks, "Perk", add: true),
             .. RobCoLinks.Read(line, "outfitDefault", RecordLink.DefaultOutfit, empties: false),
             .. RobCoLinks.Read(line, "outfitSleep", RecordLink.SleepOutfit, empties: false),
             .. RobCoLinks.Read(line, "skin", RecordLink.Skin),
             .. RobCoLinks.Read(line, "race", RecordLink.Race, empties: false),
             .. RobCoLinks.Read(line, "class", RecordLink.Class, empties: false),
-            .. Entries(line, "spellsToAdd", RecordList.Spells, "Spell", add: true),
+            .. line.Entries("spellsToAdd", RecordList.Spells, "Spell", add: true),
             .. line.UnmodelledActions("deathItem", "powerArmorStand", "xpValueOffset", "level", "calcLevelMin", "calcLevelMax"),
             .. line.Name(caseSensitive: true),
             .. Objects(line),
             .. line.UnmodelledActions("ObjectsToRemove"),
         ]);
     }
-
-    // forms of one type put in or taken out of a list of the NPC; a perk joins at rank 1 and a form of another type does nothing
-    // (object_npcs.cpp:729-903)
-    private static IEnumerable<Change> Entries(RobCoLineReader line, string key, RecordList list, string recordType, bool add) =>
-        line.Forms(key).Where(f => line.Modlist.IsRecordType(f, recordType) == true)
-            .Select(f => add ? (Change)new AddEntry(list, f, list == RecordList.Perks ? (short)1 : (short)0) : new RemoveEntry(list, f));
 
     // factionsToAdd=Plugin|ID=rank[~rank], rolled as floor(rand / RAND_MAX * (hi - lo + 1) + lo) into an int8 (object_npcs.cpp:153-193,
     // 741-760); a whole rank of int8's range taken as is, though a roll of RAND_MAX gives one more; any other carries the key as written

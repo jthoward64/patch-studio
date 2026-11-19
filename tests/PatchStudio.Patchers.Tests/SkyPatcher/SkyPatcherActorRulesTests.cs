@@ -228,6 +228,28 @@ public sealed class SkyPatcherActorRulesTests
     }
 
     [Fact]
+    public void RacesTakeAndLoseSpellsLeveledSpellsAndShoutsOfTheTypeEachKeyNames()
+    {
+        var flames = _master.Spells.AddNew("Flames");
+        var old = _master.Spells.AddNew("OldSpell");
+        var levelled = _master.LeveledSpells.AddNew("LeveledFlames");
+        var shout = _master.Shouts.AddNew("Unrelenting");
+        var nord = _master.Races.AddNew("NordRace");
+        nord.ActorEffect = [old.ToLink<ISpellRecordGetter>()];
+        _modlist.Files[$"{Root}/race/a.ini"] =
+            $"filterByRaces={Pipe(nord)}:spellsToAdd={Pipe(flames)},{Pipe(shout)}:spellsToRemove={Pipe(old)}:levSpellsToAdd={Pipe(levelled)}:shoutsToAdd={Pipe(shout)}";
+
+        Changes(nord).ShouldBe(
+        [
+            new AddEntry(RecordList.Spells, flames.FormKey),
+            new RemoveEntry(RecordList.Spells, old.FormKey),
+            new AddEntry(RecordList.Spells, levelled.FormKey),
+            new AddEntry(RecordList.Spells, shout.FormKey),
+        ], ignoreOrder: true);
+        Layer().Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ReferencesTakeABoundBaseOfAnAllowedTypeAndADisableSwitchOnlyWithUpdateRefsOn()
     {
         var chair = _master.Furniture.AddNew("Chair");

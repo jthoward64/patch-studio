@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
 
@@ -29,7 +30,8 @@ internal sealed class Race : RobCoFolder
             .. line.UnmodelledActions("changeAVIFS"),
             .. line.AddKeywords("keywordsToAdd"),
             .. line.RemoveKeywords("keywordsToRemove"),
-            .. line.UnmodelledActions("spellsToAdd"),
+            // object_races.cpp:294-306
+            .. line.Entries("spellsToAdd", RecordList.Spells, "Spell", add: true),
         ]);
     }
 

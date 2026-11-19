@@ -9,7 +9,7 @@ public enum RecordList
     /// <summary>The factions an NPC is in.</summary>
     Factions,
 
-    /// <summary>The spells, leveled spells and shouts an NPC has.</summary>
+    /// <summary>The spells, leveled spells and shouts an NPC or race has.</summary>
     Spells,
 
     /// <summary>The perks an NPC has.</summary>

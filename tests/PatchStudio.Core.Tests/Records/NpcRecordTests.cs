@@ -175,6 +175,52 @@ public sealed class NpcRecordTests
         written.Class.FormKey.ShouldBe(settler.FormKey);
     }
 
+    [Fact]
+    public void ReadsAndExportsARacesSpellsInBothGames()
+    {
+        using (var tree = new TempTree())
+        {
+            var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+            var old = master.Spells.AddNew("Old");
+            var added = master.Spells.AddNew("Added");
+            var race = master.Races.AddNew("NordRace");
+            race.ActorEffect = [old.ToLink<ISpellRecordGetter>()];
+            var session = Open(tree, master);
+            var races = session.Records.Kind("Race");
+            session.Contexts(races, session.Records.Catalog(races).Records).Single().Entries(RecordList.Spells).ShouldBe([old.FormKey]);
+
+            session.Do(
+            [
+                new AddRule(new Edit(race.FormKey, new AddEntry(RecordList.Spells, added.FormKey))),
+                new AddRule(new Edit(race.FormKey, new RemoveEntry(RecordList.Spells, old.FormKey))),
+            ]).Problems.ShouldBeEmpty();
+            ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
+
+            using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
+            patch.Races.ShouldHaveSingleItem().ActorEffect!.Select(s => s.FormKey).ShouldBe([added.FormKey]);
+        }
+        using (var tree = new TempTree())
+        {
+            var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
+            var old = master.Spells.AddNew("Old");
+            var added = master.Spells.AddNew("Added");
+            var race = master.Races.AddNew("Human");
+            race.ActorEffect = [old.ToLink<Fallout4.ISpellRecordGetter>()];
+            tree.Dir("game/Data");
+            Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+            tree.File("plugins.txt", "*Base.esm\n");
+            var session = new ProjectSession(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))), new Project(Guid.Empty, []), []);
+            var races = session.Records.Kind("Race");
+            session.Contexts(races, session.Records.Catalog(races).Records).Single().Entries(RecordList.Spells).ShouldBe([old.FormKey]);
+
+            session.Do([new AddRule(new Edit(race.FormKey, new AddEntry(RecordList.Spells, added.FormKey)))]).Problems.ShouldBeEmpty();
+            ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
+
+            using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4.Fallout4Release.Fallout4);
+            patch.Races.ShouldHaveSingleItem().ActorEffect!.Select(s => s.FormKey).ShouldBe([old.FormKey, added.FormKey]);
+        }
+    }
+
     private static (Npc Npc, FormKey Race, FormKey Class, FormKey Outfit, FormKey Skin, FormKey Faction, FormKey Spell, FormKey Perk, FormKey Package) Npc(SkyrimMod master)
     {
         var race = master.Races.AddNew("NordRace");

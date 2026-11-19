@@ -437,6 +437,18 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void RacesTakeTheSpellsTheirLineNamesAndNotOtherForms()
+    {
+        var regen = _master.Spells.AddNew("Regen");
+        var perk = _master.Perks.AddNew("Armsman");
+        var human = _master.Races.AddNew("Human");
+        _modlist.Files[$"{Root}/race/a.ini"] = $"filterByRaces={Pipe(human)}:spellsToAdd={Pipe(regen)},{Pipe(perk)}";
+
+        Changes(human).ShouldBe([new AddEntry(RecordList.Spells, regen.FormKey)]);
+        Layer().Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ARollOrAFilterLeftUndecidedAppliesToNothingAndSaysSo()
     {
         var human = _master.Races.AddNew("Human");

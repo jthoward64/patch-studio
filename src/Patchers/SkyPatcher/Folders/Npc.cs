@@ -75,11 +75,12 @@ internal sealed partial class Npc : ScanFolder
         .. line.ListActions("aggressionRadiusRanges", "setRandomVisualStyle", "addRandomVisualStyle"),
         .. line.AddKeywords(),
         .. line.RemoveKeywords(),
-        .. Entries(line, "factionsToRemove", RecordList.Factions, "Faction", add: false),
+        .. line.Entries("factionsToRemove", RecordList.Factions, "Faction", add: false),
         .. Factions(line),
         .. line.ListActions("changeStats"),
         .. line.ValueActions("levelRange", "healthBonus", "staminaBonus", "magickaBonus"),
-        .. Entries(line, "perksToAdd", RecordList.Perks, "Perk", add: true),
+        // npc.cpp:1075-1092
+        .. line.Entries("perksToAdd", RecordList.Perks, "Perk", add: true),
         .. SkyPatcherLinks.Read(line, "outfitDefault", RecordLink.DefaultOutfit, empties: false),
         .. SkyPatcherLinks.Read(line, "outfitSleep", RecordLink.SleepOutfit, empties: false),
         .. line.ValueActions("deathItem"),
@@ -89,12 +90,12 @@ internal sealed partial class Npc : ScanFolder
         .. line.ValueActions("haircolor"),
         .. SkyPatcherLinks.Read(line, "voiceType", RecordLink.VoiceType, empties: false),
         .. line.ValueActions("weight", "height", "level", "calcLevelMin", "calcLevelMax"),
-        .. Entries(line, "spellsToAdd", RecordList.Spells, "Spell", add: true),
-        .. Entries(line, "spellsToRemove", RecordList.Spells, "Spell", add: false),
-        .. Entries(line, "levSpellsToAdd", RecordList.Spells, "LeveledSpell", add: true),
-        .. Entries(line, "levSpellsToRemove", RecordList.Spells, "LeveledSpell", add: false),
-        .. Entries(line, "shoutsToAdd", RecordList.Spells, "Shout", add: true),
-        .. Entries(line, "shoutsToRemove", RecordList.Spells, "Shout", add: false),
+        .. line.Entries("spellsToAdd", RecordList.Spells, "Spell", add: true),
+        .. line.Entries("spellsToRemove", RecordList.Spells, "Spell", add: false),
+        .. line.Entries("levSpellsToAdd", RecordList.Spells, "LeveledSpell", add: true),
+        .. line.Entries("levSpellsToRemove", RecordList.Spells, "LeveledSpell", add: false),
+        .. line.Entries("shoutsToAdd", RecordList.Spells, "Shout", add: true),
+        .. line.Entries("shoutsToRemove", RecordList.Spells, "Shout", add: false),
         .. line.ValueActions("clearInventory"),
         .. line.ListActions("objectsToRemove", "removeInventoryObjectsByCount", "removeInventoryObjectsByKeywords"),
         .. Objects(line),
@@ -114,11 +115,6 @@ internal sealed partial class Npc : ScanFolder
     private static AnyOf? Has(SkyPatcherLineReader line, string reference) =>
         line.HasKeyword(reference) is { } has ? new AnyOf([has, new FrameworkFilter(SkyPatcherFramework.Id, "raceKeyword", reference)]) : null;
 
-    // forms of one type put in or taken out of a list of the NPC; a perk joins at rank 1 (npc.cpp:1075-1092); a form of another type
-    // does nothing
-    private static IEnumerable<Change> Entries(SkyPatcherLineReader line, string key, RecordList list, string recordType, bool add) =>
-        line.Forms(key).Where(f => line.Modlist.IsRecordType(f, recordType) == true)
-            .Select(f => add ? (Change)new AddEntry(list, f, list == RecordList.Perks ? (short)1 : (short)0) : new RemoveEntry(list, f));
 
     // factionsToAdd=Plugin|ID=rank[~rank], rank clamped to 0-127 (npc.cpp:844-872); an entry without Plugin|ID is skipped by the regex
     // (parsetable.h:461-489); a rank range, rolled in game, carries the key as written

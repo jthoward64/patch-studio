@@ -11,6 +11,10 @@ public sealed partial class TranslationTests
 {
     private static readonly string[] Cultures = ["es", "fr", "de", "ru", "ja", "zh-Hans", "zh-Hant"];
 
+    private static readonly string[] LatinCultures = ["es", "fr", "de"];
+
+    private static readonly string[] OtherScripts = ["ru", "ja", "zh-Hans", "zh-Hant"];
+
     private static string Root()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -28,6 +32,26 @@ public sealed partial class TranslationTests
 
     private static string[] Placeholders(string value) =>
         [.. PlaceholderRegex().Matches(value).Select(m => m.Groups[1].Value).Distinct().Order()];
+
+    [Theory]
+    [MemberData(nameof(Pairs))]
+    public void TranslationIsNotACopyOfAnotherLanguage(string neutralRelative, string culture)
+    {
+        if (!OtherScripts.Contains(culture))
+        {
+            return;
+        }
+
+        var neutralPath = Path.Combine(Root(), neutralRelative);
+        var neutral = Read(neutralPath);
+        var translated = Read(Path.ChangeExtension(neutralPath, $"{culture}.resx"));
+        foreach (var latin in LatinCultures)
+        {
+            var other = Read(Path.ChangeExtension(neutralPath, $"{latin}.resx"));
+            translated.Where(t => other.TryGetValue(t.Key, out var o) && o == t.Value && t.Value != neutral[t.Key] && t.Value.Contains(' ', StringComparison.Ordinal))
+                .Select(t => t.Key).ShouldBeEmpty($"{culture} copies {latin}");
+        }
+    }
 
     public static IEnumerable<object[]> Pairs() =>
         Directory.EnumerateFiles(Path.Combine(Root(), "src"), "Strings.resx", SearchOption.AllDirectories)

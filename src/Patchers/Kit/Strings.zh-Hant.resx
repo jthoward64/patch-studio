@@ -13,309 +13,309 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="OnlyFor" xml:space="preserve">
-    <value>Uniquement pour {0}</value>
+    <value>僅限 {0}</value>
   </data>
   <data name="Needs" xml:space="preserve">
-    <value>Nécessite {0}</value>
+    <value>需要 {0}</value>
   </data>
   <data name="ListAnd" xml:space="preserve">
-    <value> et </value>
+    <value>和</value>
   </data>
   <data name="ListOr" xml:space="preserve">
-    <value> ou </value>
+    <value>或</value>
   </data>
   <data name="TranslationNone" xml:space="preserve">
-    <value>aucune traduction</value>
+    <value>無翻譯</value>
   </data>
   <data name="TranslationFirst" xml:space="preserve">
-    <value>traduit par {0}, le fichier du premier plugin à le définir</value>
+    <value>由 {0} 翻譯,它是第一個定義該項目的外掛檔案</value>
   </data>
   <data name="TranslationSksePlugin" xml:space="preserve">
-    <value>traduit par {0}, qu'un plugin SKSE lit lui-même</value>
+    <value>由 {0} 翻譯,該翻譯由 SKSE plugin 自行讀取</value>
   </data>
   <data name="TranslationConflicting" xml:space="preserve">
-    <value>traduit différemment par {0}, que des plugins SKSE lisent eux-mêmes dans un ordre inconnu ici</value>
+    <value>{0} 的翻譯內容不同,而 SKSE plugin 會自行讀取,此處不知其順序</value>
   </data>
   <data name="ProblemLogLine" xml:space="preserve">
-    <value>{0} : {1} lignes, par exemple {2}</value>
+    <value>{0}:{1} 行,例如 {2}</value>
   </data>
   <data name="RuleChance" xml:space="preserve">
-    <value>un tirage aléatoire que cette reproduction ne peut pas effectuer, donc la ligne ne s'applique à aucun enregistrement dont la correspondance en dépend</value>
+    <value>此重現無法進行的機率判定,因此該行不會套用於任何比對取決於此判定的紀錄</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>des filtres que cette reproduction ne tranche pas, donc la ligne ne s'applique à aucun enregistrement dont la correspondance en dépend ({0})</value>
+    <value>此重現無法判定的篩選條件,因此該行不會套用於任何比對取決於這些條件的紀錄({0})</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
-    <value>des actions que cette reproduction n'applique pas ({0})</value>
+    <value>此重現不會套用的動作({0})</value>
   </data>
   <data name="WriterPerGroup" xml:space="preserve">
-    <value>{0} écrit un fichier par groupe et par plugin modifié</value>
+    <value>{0} 會為每個群組和每個已修補的 plugin 寫入一個檔案</value>
   </data>
   <data name="WriterSwitchOff" xml:space="preserve">
-    <value>{0} : {1} n'est pas activé dans {2}, donc {3} ignore ce dossier</value>
+    <value>{0}:{2} 中未啟用 {1},因此 {3} 會略過此資料夾</value>
   </data>
   <data name="WriterFeatureOff" xml:space="preserve">
-    <value>{0} : [Features] {1} n'est pas activé dans {2}, donc {3} n'applique pas ce dossier</value>
+    <value>{0}:{2} 中未啟用 [Features] {1},因此 {3} 不會套用此資料夾</value>
   </data>
   <data name="ReasonAlso" xml:space="preserve">
-    <value>{0} (aussi : {1})</value>
+    <value>{0}(另外:{1})</value>
   </data>
   <data name="CoverageUnits" xml:space="preserve">
-    <value>{0} unités</value>
+    <value>{0} 個單位</value>
   </data>
   <data name="CoverageUnknown" xml:space="preserve">
-    <value>inconnu</value>
+    <value>未知</value>
   </data>
   <data name="CoverageNone" xml:space="preserve">
-    <value>aucune</value>
+    <value>無</value>
   </data>
   <data name="CoverageCovered" xml:space="preserve">
-    <value>{0} {1} couvert</value>
+    <value>{0} {1} 已遮蓋</value>
   </data>
   <data name="CoverageOffSkin" xml:space="preserve">
-    <value>{0} {1} au-dessus de la peau</value>
+    <value>{0} {1} 離開肌膚</value>
   </data>
   <data name="CoverageDownBare" xml:space="preserve">
-    <value>{0} {1} de la descente à nu</value>
+    <value>{0} {1} 向下的部分裸露</value>
   </data>
   <data name="CoverageDownCovered" xml:space="preserve">
-    <value>{0} {1} de la descente couverte</value>
+    <value>{0} {1} 向下的部分已遮蓋</value>
   </data>
   <data name="CoverageSolid" xml:space="preserve">
-    <value>{0} {1} opaque</value>
+    <value>{0} {1} 不透明</value>
   </data>
   <data name="CoverageSeeThrough" xml:space="preserve">
-    <value>{0} {1} transparent</value>
+    <value>{0} {1} 透視</value>
   </data>
   <data name="CoverageHigh" xml:space="preserve">
-    <value>{0} {1} de haut</value>
+    <value>{0} {1} 高</value>
   </data>
   <data name="RegionAnkle" xml:space="preserve">
-    <value>cheville</value>
+    <value>腳踝</value>
   </data>
   <data name="RegionBack" xml:space="preserve">
-    <value>dos</value>
+    <value>背部</value>
   </data>
   <data name="RegionBehindTheCalf" xml:space="preserve">
-    <value>derrière le mollet</value>
+    <value>小腿後側</value>
   </data>
   <data name="RegionBelly" xml:space="preserve">
-    <value>ventre</value>
+    <value>腹部</value>
   </data>
   <data name="RegionBellyFront" xml:space="preserve">
-    <value>devant du ventre</value>
+    <value>腹部前側</value>
   </data>
   <data name="RegionBetweenThighs" xml:space="preserve">
-    <value>entre les cuisses</value>
+    <value>大腿之間</value>
   </data>
   <data name="RegionBody" xml:space="preserve">
-    <value>corps</value>
+    <value>身體</value>
   </data>
   <data name="RegionBreasts" xml:space="preserve">
-    <value>poitrine</value>
+    <value>胸部</value>
   </data>
   <data name="RegionBreastsFronts" xml:space="preserve">
-    <value>devant de la poitrine</value>
+    <value>胸部前側</value>
   </data>
   <data name="RegionBreastsOuterSides" xml:space="preserve">
-    <value>côtés extérieurs de la poitrine</value>
+    <value>胸部外側</value>
   </data>
   <data name="RegionBreastsSides" xml:space="preserve">
-    <value>côtés de la poitrine</value>
+    <value>胸部側面</value>
   </data>
   <data name="RegionButtocks" xml:space="preserve">
-    <value>fesses</value>
+    <value>臀部</value>
   </data>
   <data name="RegionButtocksBottom" xml:space="preserve">
-    <value>bas des fesses</value>
+    <value>臀部下緣</value>
   </data>
   <data name="RegionBySwingingCloth" xml:space="preserve">
-    <value>{0} par tissu qui balance</value>
+    <value>{0}(隨擺動布料)</value>
   </data>
   <data name="RegionChest" xml:space="preserve">
-    <value>torse</value>
+    <value>胸口</value>
   </data>
   <data name="RegionChestBack" xml:space="preserve">
-    <value>dos du torse</value>
+    <value>胸口後側</value>
   </data>
   <data name="RegionChestBackClose" xml:space="preserve">
-    <value>dos du torse, près du corps</value>
+    <value>胸口後側,貼身</value>
   </data>
   <data name="RegionChestFront" xml:space="preserve">
-    <value>devant du torse</value>
+    <value>胸口前側</value>
   </data>
   <data name="RegionChestHanging" xml:space="preserve">
-    <value>torse, pendant</value>
+    <value>胸口,垂墜</value>
   </data>
   <data name="RegionChestOrBelly" xml:space="preserve">
-    <value>torse ou ventre</value>
+    <value>胸口或腹部</value>
   </data>
   <data name="RegionCleft" xml:space="preserve">
-    <value>sillon</value>
+    <value>乳溝</value>
   </data>
   <data name="RegionCloth" xml:space="preserve">
-    <value>tissu</value>
+    <value>布料</value>
   </data>
   <data name="RegionCrotch" xml:space="preserve">
-    <value>entrejambe</value>
+    <value>胯部</value>
   </data>
   <data name="RegionDegrees" xml:space="preserve">
-    <value>{0} degrés</value>
+    <value>{0} 度</value>
   </data>
   <data name="RegionDegreesUnder" xml:space="preserve">
-    <value>{0} degrés en dessous</value>
+    <value>下方 {0} 度</value>
   </data>
   <data name="RegionFront" xml:space="preserve">
-    <value>devant</value>
+    <value>前側</value>
   </data>
   <data name="RegionFrontHanging" xml:space="preserve">
-    <value>devant, pendant</value>
+    <value>前側,垂墜</value>
   </data>
   <data name="RegionGenitals" xml:space="preserve">
-    <value>parties génitales</value>
+    <value>生殖器</value>
   </data>
   <data name="RegionHeelsFrameworkHeight" xml:space="preserve">
-    <value>hauteur du framework de talons</value>
+    <value>高跟鞋框架高度</value>
   </data>
   <data name="RegionInnerThighsTop" xml:space="preserve">
-    <value>haut de l'intérieur des cuisses</value>
+    <value>大腿內側上緣</value>
   </data>
   <data name="RegionLeftCalf" xml:space="preserve">
-    <value>mollet gauche</value>
+    <value>左小腿</value>
   </data>
   <data name="RegionLeftCalfStocking" xml:space="preserve">
-    <value>bas du mollet gauche</value>
+    <value>左小腿長襪</value>
   </data>
   <data name="RegionLeftHeel" xml:space="preserve">
-    <value>talon gauche</value>
+    <value>左腳跟</value>
   </data>
   <data name="RegionLeftHighThigh" xml:space="preserve">
-    <value>haut de la cuisse gauche</value>
+    <value>左大腿上段</value>
   </data>
   <data name="RegionLeftHip" xml:space="preserve">
-    <value>hanche gauche</value>
+    <value>左髖</value>
   </data>
   <data name="RegionLeftInnerThigh" xml:space="preserve">
-    <value>intérieur de la cuisse gauche</value>
+    <value>左大腿內側</value>
   </data>
   <data name="RegionLeftLeg" xml:space="preserve">
-    <value>jambe gauche</value>
+    <value>左腿</value>
   </data>
   <data name="RegionLeftLowThigh" xml:space="preserve">
-    <value>bas de la cuisse gauche</value>
+    <value>左大腿下段</value>
   </data>
   <data name="RegionLeftLowThighStocking" xml:space="preserve">
-    <value>bas de la cuisse gauche, bas</value>
+    <value>左大腿下段長襪</value>
   </data>
   <data name="RegionLeftMidThigh" xml:space="preserve">
-    <value>milieu de la cuisse gauche</value>
+    <value>左大腿中段</value>
   </data>
   <data name="RegionLeftNipple" xml:space="preserve">
-    <value>mamelon gauche</value>
+    <value>左乳頭</value>
   </data>
   <data name="RegionLeftOuterThigh" xml:space="preserve">
-    <value>extérieur de la cuisse gauche</value>
+    <value>左大腿外側</value>
   </data>
   <data name="RegionLeftSide" xml:space="preserve">
-    <value>côté gauche</value>
+    <value>左側</value>
   </data>
   <data name="RegionLeftUpperArm" xml:space="preserve">
-    <value>haut du bras gauche</value>
+    <value>左上臂</value>
   </data>
   <data name="RegionNavel" xml:space="preserve">
-    <value>nombril</value>
+    <value>肚臍</value>
   </data>
   <data name="RegionOverTheHead" xml:space="preserve">
-    <value>au-dessus de la tête</value>
+    <value>頭頂上方</value>
   </data>
   <data name="RegionPelvisBack" xml:space="preserve">
-    <value>arrière du bassin</value>
+    <value>骨盆後側</value>
   </data>
   <data name="RegionPelvisBelow" xml:space="preserve">
-    <value>sous le bassin</value>
+    <value>骨盆下方</value>
   </data>
   <data name="RegionPelvisFront" xml:space="preserve">
-    <value>devant du bassin</value>
+    <value>骨盆前側</value>
   </data>
   <data name="RegionRear" xml:space="preserve">
-    <value>arrière</value>
+    <value>後側</value>
   </data>
   <data name="RegionRearHanging" xml:space="preserve">
-    <value>arrière, pendant</value>
+    <value>後側,垂墜</value>
   </data>
   <data name="RegionRightCalf" xml:space="preserve">
-    <value>mollet droit</value>
+    <value>右小腿</value>
   </data>
   <data name="RegionRightCalfStocking" xml:space="preserve">
-    <value>bas du mollet droit</value>
+    <value>右小腿長襪</value>
   </data>
   <data name="RegionRightHeel" xml:space="preserve">
-    <value>talon droit</value>
+    <value>右腳跟</value>
   </data>
   <data name="RegionRightHighThigh" xml:space="preserve">
-    <value>haut de la cuisse droite</value>
+    <value>右大腿上段</value>
   </data>
   <data name="RegionRightHip" xml:space="preserve">
-    <value>hanche droite</value>
+    <value>右髖</value>
   </data>
   <data name="RegionRightInnerThigh" xml:space="preserve">
-    <value>intérieur de la cuisse droite</value>
+    <value>右大腿內側</value>
   </data>
   <data name="RegionRightLeg" xml:space="preserve">
-    <value>jambe droite</value>
+    <value>右腿</value>
   </data>
   <data name="RegionRightLowThigh" xml:space="preserve">
-    <value>bas de la cuisse droite</value>
+    <value>右大腿下段</value>
   </data>
   <data name="RegionRightLowThighStocking" xml:space="preserve">
-    <value>bas de la cuisse droite, bas</value>
+    <value>右大腿下段長襪</value>
   </data>
   <data name="RegionRightMidThigh" xml:space="preserve">
-    <value>milieu de la cuisse droite</value>
+    <value>右大腿中段</value>
   </data>
   <data name="RegionRightNipple" xml:space="preserve">
-    <value>mamelon droit</value>
+    <value>右乳頭</value>
   </data>
   <data name="RegionRightOuterThigh" xml:space="preserve">
-    <value>extérieur de la cuisse droite</value>
+    <value>右大腿外側</value>
   </data>
   <data name="RegionRightSide" xml:space="preserve">
-    <value>côté droit</value>
+    <value>右側</value>
   </data>
   <data name="RegionRightUpperArm" xml:space="preserve">
-    <value>haut du bras droit</value>
+    <value>右上臂</value>
   </data>
   <data name="RegionSeat" xml:space="preserve">
-    <value>séant</value>
+    <value>臀底</value>
   </data>
   <data name="RegionShoulders" xml:space="preserve">
-    <value>épaules</value>
+    <value>肩膀</value>
   </data>
   <data name="RegionTorso" xml:space="preserve">
-    <value>buste</value>
+    <value>軀幹</value>
   </data>
   <data name="RegionUnderTheBreasts" xml:space="preserve">
-    <value>sous la poitrine</value>
+    <value>胸部下方</value>
   </data>
   <data name="RegionUnderTheBreastsHanging" xml:space="preserve">
-    <value>sous la poitrine, pendant</value>
+    <value>胸部下方,垂墜</value>
   </data>
   <data name="RegionUnderTheLeftFoot" xml:space="preserve">
-    <value>sous le pied gauche</value>
+    <value>左腳下方</value>
   </data>
   <data name="RegionUnderTheRightFoot" xml:space="preserve">
-    <value>sous le pied droit</value>
+    <value>右腳下方</value>
   </data>
   <data name="RegionUpperBackHanging" xml:space="preserve">
-    <value>haut du dos, pendant</value>
+    <value>上背部,垂墜</value>
   </data>
   <data name="RegionWaist" xml:space="preserve">
-    <value>taille</value>
+    <value>腰部</value>
   </data>
   <data name="CategoryOther" xml:space="preserve">
-    <value>{0} : Autre</value>
+    <value>{0}:其他</value>
   </data>
   <data name="SectionAdvanced" xml:space="preserve">
-    <value>Avancé</value>
+    <value>進階</value>
   </data>
 </root>

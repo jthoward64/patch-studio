@@ -315,6 +315,28 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void APatcherWhoseTraitOrRecipeThrowsChangesNothingAndLeavesTheProjectWorking()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("IronCuirass");
+        var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
+        var broken = new FakePatcher(
+            "bad",
+            [new FakeTrait("boom", _ => throw new InvalidOperationException("trait"))],
+            [new FakeRecipe("boom", _ => throw new InvalidOperationException("recipe"))]);
+        var session = Open(tree, master, new Project(Guid.Empty, []), new FakePatcher("t", [tag]), broken);
+        Edit tagged = new(cuirass.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"));
+
+        var replay = session.Do([new ApplyTrait("bad:boom", [cuirass.FormKey]), new ApplyTrait("t:tag", [cuirass.FormKey])]);
+        replay.Edits.Select(e => e.Edit).ShouldBe([tagged]);
+        session.Do([new ApplyRecipe("bad:boom", [cuirass.FormKey])]).Edits.Select(e => e.Edit).ShouldBe([tagged]);
+
+        session.Undo().Edits.Select(e => e.Edit).ShouldBe([tagged]);
+        session.Project.Actions.Count.ShouldBe(2);
+    }
+
+    [Fact]
     public void ATraitARuleAppliesToEveryArmorShowsAmongEachOnesRulesAndUntickingItOnOneIsOneUndoStep()
     {
         using var tree = new TempTree();

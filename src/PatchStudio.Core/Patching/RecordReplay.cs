@@ -48,7 +48,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
             }
             if (step.Recipe is { } recipe)
             {
-                foreach (var suggestion in recipe.Recipe.Suggest(record, _suppressed))
+                foreach (var suggestion in Untrusted.Try(() => recipe.Recipe.Suggest(record, _suppressed).ToList()) ?? [])
                 {
                     // a Recipe may suggest Traits of patchers that are not installed
                     if (sessions.FindTrait(suggestion.Trait) is { } trait)

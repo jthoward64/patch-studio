@@ -143,7 +143,7 @@ public sealed class PatcherSessions
         {
             var session = Sessions.First(s => s.Patcher.Id == group.Key).Session;
             var traits = group.ToDictionary<SessionTrait, ITrait>(t => t.Trait, ReferenceEqualityComparer.Instance);
-            foreach (var edit in session.Expand(record, [.. traits.Keys]))
+            foreach (var edit in Untrusted.Try(() => session.Expand(record, [.. traits.Keys]).ToList()) ?? [])
             {
                 if (traits.TryGetValue(edit.Trait, out var trait))
                 {

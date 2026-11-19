@@ -47,9 +47,8 @@ internal sealed class Npc : RobCoFolder
         // the race's keywords are not read here, so a keyword the NPC lacks leaves the match undecided
         static RuleFilter Has(FormKey keyword) => new AnyOf([new HasKeyword(new KeywordForm(keyword)), new FrameworkFilter(RobCoFramework.Id, "raceKeyword", FormRefs.Pipe(keyword))]);
         var everything = !Positive.Any(line.Listed);
-        var factions = line.Listed("filterByFactions") || line.Listed("filterByFactionsOr")
-            ? RuleFilters.All(line.UnmodelledFilter("filterByFactions"), line.UnmodelledFilter("filterByFactionsOr"))
-            : null;
+        // membership at any rank (object_npcs.cpp:424-482, 536-552; CommonLibF4 TESActorBaseData::HasFaction)
+        var factions = line.Group("filterByFactions", "filterByFactionsOr", k => line.Forms(k, "Faction"), f => new InList(RecordList.Factions, f));
         var positive = new[]
         {
             line.Listed(Filter) ? line.Named(Filter) : null,
@@ -62,7 +61,7 @@ internal sealed class Npc : RobCoFolder
         var excluded = new[]
         {
             RuleFilters.All(NotPlayer, line.AnyKeyword("filterByKeywordsExcluded", Has)),
-            line.UnmodelledFilter("filterByFactionsExcluded") is { } factionsOut ? RuleFilters.All(NotPlayer, factionsOut) : null,
+            line.Listed("filterByFactionsExcluded") ? RuleFilters.All(NotPlayer, new AnyOf([.. line.InLists("filterByFactionsExcluded", RecordList.Factions, "Faction")])) : null,
             line.Named("filterByNpcsExcluded"),
         };
         var filter = RuleFilters.All(line.Scan(RecordTypes, positive, false, excluded), line.UnmodelledFilter("filterByGender"), Race.Roll(text));

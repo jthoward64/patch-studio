@@ -25,13 +25,19 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
     /// <summary>The forms a list key resolves to.</summary>
     public IReadOnlyList<FormKey> Forms(string key) => [.. text.List(key).Select(r => RobCoForms.Resolve(r, modlist)).OfType<FormKey>()];
 
+    /// <summary>The forms a list key names that are of a type.</summary>
+    public IReadOnlyList<FormKey> Forms(string key, string recordType) => [.. Forms(key).Where(f => modlist.IsRecordType(f, recordType) == true)];
+
+    /// <summary>A list of the record holds one of the forms of a type the list key names, as an <see cref="InList"/> per form.</summary>
+    public IEnumerable<RuleFilter> InLists(string key, RecordList list, string recordType) => Forms(key, recordType).Select(f => (RuleFilter)new InList(list, f));
+
     /// <summary>Forms of one type a list key names, put in or taken out of a list of the record; a perk joins at rank 1, a form of another type does nothing.</summary>
     /// <param name="key">The list key.</param>
     /// <param name="list">The record's list.</param>
     /// <param name="recordType">The type of form the key takes.</param>
     /// <param name="add">Whether the forms are put in rather than taken out.</param>
     public IEnumerable<Change> Entries(string key, RecordList list, string recordType, bool add) =>
-        Forms(key).Where(f => modlist.IsRecordType(f, recordType) == true)
+        Forms(key, recordType)
             .Select(f => add ? (Change)new AddEntry(list, f, list == RecordList.Perks ? (short)1 : (short)0) : new RemoveEntry(list, f));
 
     /// <summary>The keywords a list key resolves to.</summary>

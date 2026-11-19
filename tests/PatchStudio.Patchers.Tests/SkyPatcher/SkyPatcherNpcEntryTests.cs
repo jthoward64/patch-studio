@@ -136,6 +136,28 @@ public sealed class SkyPatcherNpcEntryTests
         layer.ExpandDeclared(modlist.Context(npc.Guard)).ShouldBeEmpty();
     }
 
+    [Fact]
+    public void FiltersNpcsByTheFactionsTheyAreInEveryOneAnyOrNoneSkippingTheOnesThatResolveToNoFaction()
+    {
+        var npc = Npcs();
+        npc.Guard.Factions.Add(new RankPlacement { Faction = npc.Guild.ToLink(), Rank = 3 });
+        npc.Hermit.Factions.Add(new RankPlacement { Faction = npc.Watch.ToLink() });
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files[$"{Root}.ini"] = Settings;
+        modlist.Files[$"{Root}/npc/a.ini"] = $"""
+            filterByFactions={Pipe(npc.Town)},{Pipe(npc.Guild)},Missing.esp|800:outfitDefault={Pipe(npc.Outfit)}
+            filterByFactionsOr={Pipe(npc.Watch)},{Pipe(npc.Perk)}:perksToAdd={Pipe(npc.Perk)}
+            filterByFactions=Missing.esp|800:spellsToAdd={Pipe(npc.Flames)}
+            filterByFactionsOr={Pipe(npc.Town)},{Pipe(npc.Watch)}:filterByFactionsExcluded={Pipe(npc.Guild)}:shoutsToAdd={Pipe(npc.Shout)}
+            """;
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(npc.Guard)).Select(e => e.Change).ShouldBe([new SetLink(RecordLink.DefaultOutfit, npc.Outfit.FormKey)]);
+        layer.ExpandDeclared(modlist.Context(npc.Hermit)).Select(e => e.Change).ShouldBe(
+            [new AddEntry(RecordList.Perks, npc.Perk.FormKey, 1), new AddEntry(RecordList.Spells, npc.Shout.FormKey)], ignoreOrder: true);
+        layer.Problems.ShouldBeEmpty();
+    }
+
     private static string Pipe(IMajorRecordGetter record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";
 
     private (Npc Guard, Npc Hermit, Faction Guild, Faction Watch, Faction Town, Perk Perk, Spell Flames, Spell Old, Shout Shout, Outfit Outfit, Race Race) Npcs()

@@ -49,13 +49,14 @@ internal sealed partial class Npc : ScanFolder
         Given(line.ListFilter("filterByCombatStyle")),
         Given(line.ListFilter("filterByTemplate")),
         Guarded(line.Group("filterByEditorIdContains", "filterByEditorIdContainsOr", line.EditorIdContains)),
-        Guarded(line.Listed("filterByFactions") || line.Listed("filterByFactionsOr") ? RuleFilters.All(line.ListFilter("filterByFactions"), line.ListFilter("filterByFactionsOr")) : null),
+        // membership at any rank (npc.cpp:2205-2210; NGCompat.h HasFaction)
+        Guarded(line.Group("filterByFactions", "filterByFactionsOr", f => line.InList(f, RecordList.Factions, "Faction"))),
     ];
 
     protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) =>
     [
         RuleFilters.All(NotPlayer, line.AnyOf("filterByKeywordsExcluded", k => Has(line, k))),
-        line.ListFilter("filterByFactionsExcluded") is { } factions ? RuleFilters.All(NotPlayer, factions) : null,
+        line.Listed("filterByFactionsExcluded") ? RuleFilters.All(NotPlayer, new AnyOf([.. line.InLists("filterByFactionsExcluded", RecordList.Factions, "Faction")])) : null,
         RuleFilters.All(NotPlayer, line.AnyOf("filterByEditorIdContainsExcluded", line.EditorIdContains)),
         line.ListFilter("filterByTemplateFlagExclude"),
     ];

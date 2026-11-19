@@ -478,6 +478,28 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void NpcsAreFilteredByTheFactionsTheyAreInEveryOneAnyOrNone()
+    {
+        var town = _master.Factions.AddNew("Town");
+        var guild = _master.Factions.AddNew("Guild");
+        var gun = _master.Weapons.AddNew("Gun");
+        var guard = _master.Npcs.AddNew("Guard");
+        guard.Factions.Add(new RankPlacement { Faction = town.ToLink() });
+        guard.Factions.Add(new RankPlacement { Faction = guild.ToLink() });
+        var hermit = _master.Npcs.AddNew("Hermit");
+        hermit.Factions.Add(new RankPlacement { Faction = town.ToLink() });
+        _modlist.Files[$"{Root}/npc/a.ini"] = string.Join('\n',
+            $"filterByFactions={Pipe(town)},{Pipe(guild)},{Pipe(gun)}:keywordsToAdd={Pipe(_a)}",
+            $"filterByFactionsOr={Pipe(guild)}:filterByFactionsExcluded={Pipe(town)}:keywordsToAdd={Pipe(_b)}",
+            $"filterByFactions={Pipe(gun)}:objectsToAdd={Pipe(gun)}=1",
+            $"filterByFactionsOr={Pipe(town)}:filterByFactionsExcluded={Pipe(guild)}:objectsToAdd={Pipe(gun)}=2");
+
+        Changes(guard).ShouldBe([Adds(_a)]);
+        Changes(hermit).ShouldBe([new DistributeItem(gun.FormKey, Count: 2)]);
+        Layer().Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ARollOrAFilterLeftUndecidedAppliesToNothingAndSaysSo()
     {
         var human = _master.Races.AddNew("Human");

@@ -164,6 +164,7 @@ internal static class Formats
     public static readonly CompositeFormat FilterAtLeast = CompositeFormat.Parse(Strings.FilterAtLeast);
     public static readonly CompositeFormat FilterAtMost = CompositeFormat.Parse(Strings.FilterAtMost);
     public static readonly CompositeFormat FilterHasSlot = CompositeFormat.Parse(Strings.FilterHasSlot);
+    public static readonly CompositeFormat FilterInList = CompositeFormat.Parse(Strings.FilterInList);
     public static readonly CompositeFormat FilterTraitIs = CompositeFormat.Parse(Strings.FilterTraitIs);
     public static readonly CompositeFormat FilterFormIs = CompositeFormat.Parse(Strings.FilterFormIs);
     public static readonly CompositeFormat FilterChance = CompositeFormat.Parse(Strings.FilterChance);

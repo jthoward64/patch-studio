@@ -176,6 +176,19 @@ public sealed class RuleFilterTests
     }
 
     [Fact]
+    public void ListFiltersReadAnNpcsFactionsAndARecordWithoutTheListNeverMatches()
+    {
+        var town = _base.Factions.AddNew("TownFaction");
+        var guild = _base.Factions.AddNew("GuildFaction");
+        var guard = _base.Npcs.AddNew("Guard");
+        guard.Factions.Add(new RankPlacement { Faction = town.ToLink(), Rank = -1 });
+
+        new InList(RecordList.Factions, town.FormKey).Matches(_modlist.Context(guard), _modlist).ShouldBe(true);
+        new InList(RecordList.Factions, guild.FormKey).Matches(_modlist.Context(guard), _modlist).ShouldBe(false);
+        On(new InList(RecordList.Factions, town.FormKey)).ShouldBe(false);
+    }
+
+    [Fact]
     public void RulesThatAreEqualHashAlikeAndOnesOfTheSameSizeThatDifferDoNot()
     {
         Rule Make(string type, string name) => new(new AllOf([new RecordTypeIs(type), new AnyOf([new FormIs(_cuirass.FormKey), Unknown])]), [new SetName(name), new SetField(RecordField.Weight, 1)]);

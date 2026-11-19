@@ -3,6 +3,7 @@
 
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
@@ -31,18 +32,62 @@ public sealed class ApplySuggestionsTests
     });
 
     [Fact]
-    public Task LeavesTraitsOfOneExclusiveGroupAndSaysWhichRecordsHaveThem() => Headless.Run(async () =>
+    public Task LeavesTraitsOfOneExclusiveGroupAndFlagsTheirRecordsSuspectAsAStepOfItsOwn() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Top").Name = "Top";
+        armory.Armors.AddNew("Plain").Name = "Plain";
+        using var project = await Opened(game, 2, Clashing()).ConfigureAwait(true);
+        IReadOnlyList<string>? shown = null;
+        using var asked = project.AskFlagClashes.RegisterHandler(context =>
+        {
+            shown = context.Input;
+            context.SetOutput(true);
+        });
+        var top = project.Records!.Rows.Single(r => r.Name == "Top");
+        var plain = project.Records.Rows.Single(r => r.Name == "Plain");
+
+        await project.ApplySuggestionsFor.Execute([top, plain]).ToTask().ConfigureAwait(true);
+
+        shown.ShouldBe([Formats.Format(Formats.SuggestionsLeftClashing, "Top", "covered", "exposed")]);
+        project.Session!.Replay.Traits[top.Record.FormKey].Keys.ShouldBe(["p:tag"]);
+        await Ui.Until(() => top.Flag == FlagKind.Suspect, "Top flagged Suspect").ConfigureAwait(true);
+        plain.Flag.ShouldBe(FlagKind.None);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => top.Flag == FlagKind.None, "the flag taken back").ConfigureAwait(true);
+        project.Session!.Replay.Traits[top.Record.FormKey].Keys.ShouldBe(["p:tag"]);
+    });
+
+    [Fact]
+    public Task OverwritesAFlagTheClashingRecordHad() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Top").Name = "Top";
-        var patcher = new FakePatcher("p", [new FakeTrait("covered", _ => [], "chest"), new FakeTrait("exposed", _ => [], "chest"), new FakeTrait("tag", _ => [])],
-            [new FakeRecipe("suggest", _ => ["p:covered", "p:exposed", "p:tag"])]);
-        using var project = await Opened(game, 1, patcher).ConfigureAwait(true);
+        using var project = await Opened(game, 1, Clashing()).ConfigureAwait(true);
+        using var asked = project.AskFlagClashes.RegisterHandler(context => context.SetOutput(true));
+        var top = project.Records!.Rows.Single();
+        project.Records.Flag(FlagKind.Done, [top]);
+        await Ui.Until(() => top.Flag == FlagKind.Done, "Top flagged Done").ConfigureAwait(true);
+
+        await project.ApplySuggestionsFor.Execute([top]).ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => top.Flag == FlagKind.Suspect, "Top flagged Suspect over Done").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task ClosingTheClashListFlagsNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Top").Name = "Top";
+        using var project = await Opened(game, 1, Clashing()).ConfigureAwait(true);
+        using var asked = project.AskFlagClashes.RegisterHandler(context => context.SetOutput(false));
 
         await project.ApplySuggestionsFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
 
-        project.Session!.Replay.Traits.Values.ShouldHaveSingleItem().Keys.ShouldBe(["p:tag"]);
-        project.Problems.ShouldBe([Formats.Format(Formats.SuggestionsLeftClashing, "Top", "covered", "exposed")]);
+        project.Project.Actions.ShouldNotContain(a => a is SetFlag);
+        project.Records.Rows.Single().Flag.ShouldBe(FlagKind.None);
+        project.Problems.ShouldBeEmpty();
     });
 
     [Fact]
@@ -70,6 +115,10 @@ public sealed class ApplySuggestionsTests
         project.Project.Actions.ShouldBeEmpty();
         await Ui.Until(() => project.Busy!.Shown is null, "the work to stop showing").ConfigureAwait(true);
     });
+
+    private static FakePatcher Clashing() =>
+        new("p", [new FakeTrait("covered", _ => [], "chest"), new FakeTrait("exposed", _ => [], "chest"), new FakeTrait("tag", _ => [])],
+            [new FakeRecipe("suggest", r => r.EditorId == "Top" ? ["p:covered", "p:exposed", "p:tag"] : [])]);
 
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, int armors, FakePatcher? patcher = null)
     {

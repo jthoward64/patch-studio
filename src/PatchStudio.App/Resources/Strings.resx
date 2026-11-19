@@ -1092,6 +1092,12 @@
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} and {2} clash, so neither was applied</value>
   </data>
+  <data name="SuggestionClashesTitle" xml:space="preserve">
+    <value>Suggestions left out</value>
+  </data>
+  <data name="SuggestionClashesFlag" xml:space="preserve">
+    <value>Flag these records as Suspect</value>
+  </data>
   <data name="EditSkippedOn" xml:space="preserve">
     <value>Not changed on {0}: no installed framework can write this change there</value>
   </data>

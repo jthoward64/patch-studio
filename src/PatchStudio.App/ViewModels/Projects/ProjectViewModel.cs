@@ -281,11 +281,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     /// <summary>Asks for a location of the project's own and creates it with the cells in it.</summary>
     public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> NewLocationFor { get; }
 
-    /// <summary>Applies every suggestion for the records, and what follows from them, as one undo step; clashing ones are left and listed as problems.</summary>
+    /// <summary>Applies every suggestion for the records, and what follows from them, as one undo step; clashing ones are left, with an offer to flag their records.</summary>
     public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> ApplySuggestionsFor { get; }
 
     /// <summary>Asks the user what a new location is called and where it sits: true to create it.</summary>
     public Interaction<NewLocationViewModel, bool> AskNewLocation { get; } = new();
+
+    /// <summary>Shows what the wand left out for clashing; true to flag those records Suspect.</summary>
+    public Interaction<IReadOnlyList<string>, bool> AskFlagClashes { get; } = new();
 
     public ReactiveCommand<Unit, Unit> Redo { get; }
 
@@ -560,13 +563,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
             await ChangeAsync(s => s.Do(accepting)).ConfigureAwait(true);
         }
         var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
-        var clashes = states.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
-            .SelectMany(s => s.Records.Select(r => Formats.Format(Formats.SuggestionsLeftClashing, names[r], s.Trait.Trait.Info.DisplayName,
-                session.Patchers.FindTrait(s.Clash!)?.Trait.Info.DisplayName ?? s.Clash)))
+        var clashing = states.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
+            .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, names[r], s.Trait.Trait.Info.DisplayName,
+                session.Patchers.FindTrait(s.Clash!)?.Trait.Info.DisplayName ?? s.Clash))))
             .ToArray();
-        if (clashes.Length > 0)
+        if (clashing.Length > 0 && await AskFlagClashes.Handle([.. clashing.Select(c => c.Line)]).ConfigureAwait(true))
         {
-            ShowProblems(clashes);
+            await ChangeAsync(s => s.Do([new SetFlag(FlagKind.Suspect, [.. clashing.Select(c => c.Record).Distinct()])])).ConfigureAwait(true);
         }
     }
 

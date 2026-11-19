@@ -106,6 +106,8 @@ public sealed class DialogScreenshots
             new ConflictGroup("Armory Rebalance: 2 changes", [new ConflictRule("SkyPatcher: armor/rebalance.ini, line 4", ["Steel Plate Armor: weight 38", "Steel Plate Helmet: weight 5"])]),
             new ConflictGroup("Not applied: 1 change", [new ConflictRule(null, ["Leather Boots: keyword ArmorHeavy"])]),
         ]), $"conflicts-{theme}", theme).ConfigureAwait(true);
+        await Show(new SuggestionClashesWindow(["Steel Plate Fur Bikini: Warm and Cold clash, so neither was applied", "Noble Rags: Rich and Poor clash, so neither was applied"]),
+            $"suggestion-clashes-{theme}", theme).ConfigureAwait(true);
         await Show(new SaveChangesWindow("Save the changes to Armory Patch before closing it?"), $"save-changes-{theme}", theme).ConfigureAwait(true);
     });
 

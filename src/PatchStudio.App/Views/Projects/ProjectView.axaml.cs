@@ -111,6 +111,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new PickRecordWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))) ?? Disposable.Empty,
             project.AskNewLocation.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new NewLocationWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskFlagClashes.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new SuggestionClashesWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.SaveLayout.RegisterHandler(context =>
             {
                 if (project.Layouts.PathOf(context.Input) is { } path && Panels.Layout is IRootDock current)

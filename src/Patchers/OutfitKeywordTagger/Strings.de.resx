@@ -24,6 +24,12 @@
   <data name="NoKeyword" xml:space="preserve">
     <value>{0}: {1} ist kein geladenes keyword</value>
   </data>
+  <data name="Unreadable" xml:space="preserve">
+    <value>Weder die installierte Edits.json noch ihre Sicherung kann gelesen werden</value>
+  </data>
+  <data name="UnreadableNotWritten" xml:space="preserve">
+    <value>Weder die installierte Edits.json noch ihre Sicherung kann gelesen werden, daher wird nichts geschrieben, das sie ersetzen würde</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Edits.json, mit der installierten zusammengeführt; beim Installieren ersetzt sie jene Datei.</value>
   </data>

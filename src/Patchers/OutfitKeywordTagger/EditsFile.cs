@@ -17,8 +17,28 @@ internal static class EditsFile
     private const string Backup = Path + ".bak";
     private const string RuntimePrefix = "*|";
 
-    /// <summary>The installed file's root, or its backup when the file cannot be read, as OKT loads it; null when neither is.</summary>
-    public static JsonObject? Read(IModlistContext modlist) => Parse(modlist, Path) ?? Parse(modlist, Backup);
+    /// <summary>The installed file's root, or its backup when the file cannot be read, as OKT loads it.</summary>
+    /// <returns>Null when neither is installed.</returns>
+    /// <exception cref="JsonException">One is installed and neither parses.</exception>
+    public static JsonObject? Read(IModlistContext modlist)
+    {
+        JsonException? failed = null;
+        foreach (var path in (string[])[Path, Backup])
+        {
+            try
+            {
+                if (Parse(modlist, path) is { } root)
+                {
+                    return root;
+                }
+            }
+            catch (JsonException e)
+            {
+                failed ??= e;
+            }
+        }
+        return failed is null ? null : throw failed;
+    }
 
     /// <summary>An armor or keyword key as OKT spells it: <c>Plugin|0xID</c>.</summary>
     public static string Key(FormKey form) => $"{form.ModKey.FileName}|0x{form.ID.ToString("X", CultureInfo.InvariantCulture)}";
@@ -52,20 +72,10 @@ internal static class EditsFile
     public static IEnumerable<string> Strings(JsonNode? list) =>
         list is JsonArray array ? array.Select(n => n?.GetValueKind() == JsonValueKind.String ? n.GetValue<string>() : null).OfType<string>() : [];
 
+    // null when the file is missing
     private static JsonObject? Parse(IModlistContext modlist, string path)
     {
         using var stream = modlist.OpenFile(path);
-        if (stream is null)
-        {
-            return null;
-        }
-        try
-        {
-            return JsonNode.Parse(stream) as JsonObject;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
+        return stream is null ? null : JsonNode.Parse(stream) as JsonObject ?? throw new JsonException();
     }
 }

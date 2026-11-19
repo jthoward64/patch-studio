@@ -24,6 +24,12 @@
   <data name="NoKeyword" xml:space="preserve">
     <value>{0}：{1}は読み込まれたkeywordではありません</value>
   </data>
+  <data name="Unreadable" xml:space="preserve">
+    <value>インストール済みのEdits.jsonもそのバックアップも読み取れません</value>
+  </data>
+  <data name="UnreadableNotWritten" xml:space="preserve">
+    <value>インストール済みのEdits.jsonもそのバックアップも読み取れないため、それらを置き換えるものは何も書き出しません</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>インストール済みのものとマージしたEdits.json。インストールするとそのファイルを置き換えます。</value>
   </data>

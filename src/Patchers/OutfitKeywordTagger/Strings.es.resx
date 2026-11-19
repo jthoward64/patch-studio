@@ -24,6 +24,12 @@
   <data name="NoKeyword" xml:space="preserve">
     <value>{0}: {1} no es ningún keyword cargado</value>
   </data>
+  <data name="Unreadable" xml:space="preserve">
+    <value>No se puede leer ni el Edits.json instalado ni su copia de seguridad</value>
+  </data>
+  <data name="UnreadableNotWritten" xml:space="preserve">
+    <value>No se puede leer ni el Edits.json instalado ni su copia de seguridad, así que no se escribe nada que los reemplace</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Edits.json, combinado con el instalado; reemplaza ese archivo al instalarse.</value>
   </data>

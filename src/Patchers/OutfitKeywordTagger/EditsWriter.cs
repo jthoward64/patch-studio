@@ -20,7 +20,15 @@ internal sealed class EditsWriter(IModlistContext modlist) : IWriter
 
     public WriteResult Write(WriteRequest request)
     {
-        var root = EditsFile.Read(modlist) ?? [];
+        JsonObject root;
+        try
+        {
+            root = EditsFile.Read(modlist) ?? [];
+        }
+        catch (JsonException)
+        {
+            return new WriteResult([], [new PatcherText(Strings.UnreadableNotWritten)]);
+        }
         var existing = (root["armors"] as JsonObject)?.Count ?? 0;
         var armors = root["armors"] as JsonObject ?? [];
         root["version"] = 1;

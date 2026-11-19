@@ -24,6 +24,12 @@
   <data name="NoKeyword" xml:space="preserve">
     <value>{0}：{1} 不是已加载的 keyword</value>
   </data>
+  <data name="Unreadable" xml:space="preserve">
+    <value>已安装的 Edits.json 及其备份均无法读取</value>
+  </data>
+  <data name="UnreadableNotWritten" xml:space="preserve">
+    <value>已安装的 Edits.json 及其备份均无法读取，因此不会写入任何会替换它们的内容</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Edits.json，与已安装的合并；安装时会替换该文件。</value>
   </data>

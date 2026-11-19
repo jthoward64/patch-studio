@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -14,7 +15,16 @@ internal sealed class EditsImporter(IModlistContext modlist) : IImporter
 
     public ImportedEdits Import()
     {
-        if (EditsFile.Read(modlist)?["armors"] is not JsonObject armors)
+        JsonObject? root;
+        try
+        {
+            root = EditsFile.Read(modlist);
+        }
+        catch (JsonException)
+        {
+            return new ImportedEdits([], [Strings.Unreadable]);
+        }
+        if (root?["armors"] is not JsonObject armors)
         {
             return new ImportedEdits([], []);
         }

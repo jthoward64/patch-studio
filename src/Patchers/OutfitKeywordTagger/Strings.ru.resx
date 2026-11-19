@@ -24,6 +24,12 @@
   <data name="NoKeyword" xml:space="preserve">
     <value>{0}: {1} не является загруженным keyword</value>
   </data>
+  <data name="Unreadable" xml:space="preserve">
+    <value>Не удаётся прочитать ни установленный Edits.json, ни его резервную копию</value>
+  </data>
+  <data name="UnreadableNotWritten" xml:space="preserve">
+    <value>Не удаётся прочитать ни установленный Edits.json, ни его резервную копию, поэтому ничего, что заменило бы их, не записывается</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Edits.json, объединённый с установленным; при установке он заменяет тот файл.</value>
   </data>

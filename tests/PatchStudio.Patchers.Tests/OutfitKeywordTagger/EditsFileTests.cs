@@ -79,4 +79,50 @@ public sealed class EditsFileTests
         ]);
         imported.Skipped.ShouldBe([$"{Key(top.FormKey)}: Armors.esp|0xFFF is no keyword loaded", "Other.esp|0x900: an armor in no plugin loaded"]);
     }
+
+    [Theory]
+    [InlineData("{\"armors\": {", "[]")]
+    [InlineData("[1, 2]", null)]
+    public void AnInstalledFileAndBackupThatDoNotParseAreNotWrittenOverButSaidToBeUnreadable(string file, string? backup)
+    {
+        var top = _armors.Armors.AddNew("Top");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _andd, _armors);
+        modlist.Files[Path] = file;
+        if (backup is not null)
+        {
+            modlist.Files[Path + ".bak"] = backup;
+        }
+        var session = BuiltPatchers.Open("okt", modlist);
+        using var output = new TempTree();
+        var records = new Dictionary<FormKey, IRecordContext> { [top.FormKey] = modlist.Context(top) };
+
+        var result = session.Writers.ShouldHaveSingleItem().Write(new WriteRequest([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("PS_X")))], records, modlist, output.Root, "Out"));
+
+        result.Files.ShouldBeEmpty();
+        result.Problems.ShouldBe([new PatcherText("Neither the installed Edits.json nor its backup can be read, so nothing is written that would replace them")]);
+        File.Exists(output.Path(Path)).ShouldBeFalse();
+        var imported = session.Importers.ShouldHaveSingleItem().Import();
+        imported.Edits.ShouldBeEmpty();
+        imported.Skipped.ShouldBe(["Neither the installed Edits.json nor its backup can be read"]);
+    }
+
+    [Fact]
+    public void WithNoInstalledFileTheWriterWritesAFreshOneAndTheImporterFindsNothing()
+    {
+        var top = _armors.Armors.AddNew("Top");
+        top.Name = "Top";
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _andd, _armors);
+        var session = BuiltPatchers.Open("okt", modlist);
+        using var output = new TempTree();
+        var records = new Dictionary<FormKey, IRecordContext> { [top.FormKey] = modlist.Context(top) };
+
+        var result = session.Writers.ShouldHaveSingleItem().Write(new WriteRequest([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("PS_X")))], records, modlist, output.Root, "Out"));
+
+        result.Files.ShouldBe([Path]);
+        result.Problems.ShouldBeEmpty();
+        JsonNode.Parse(string.Join('\n', output.Lines(Path)))!["armors"]!.AsObject().Count.ShouldBe(1);
+        var imported = session.Importers.ShouldHaveSingleItem().Import();
+        imported.Edits.ShouldBeEmpty();
+        imported.Skipped.ShouldBeEmpty();
+    }
 }

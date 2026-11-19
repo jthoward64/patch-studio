@@ -46,6 +46,11 @@ internal abstract class ScanFolder : SkyPatcherFolder
     /// <summary>The line's actions in the order <c>patch()</c> applies them.</summary>
     protected abstract IEnumerable<Change> Actions(SkyPatcherLineReader line);
 
+    /// <summary>The line's actions as steps applied in order, each held to its own condition on the record as the steps before leave it.</summary>
+    /// <param name="line">The line.</param>
+    /// <param name="filter">Which records the line patches.</param>
+    protected virtual IEnumerable<(RuleFilter? Condition, IEnumerable<Change> Changes)> Steps(SkyPatcherLineReader line, RuleFilter filter) => [(null, Actions(line))];
+
     public override IEnumerable<Rule> Read(SkyPatcherLineReader line)
     {
         if (HasPlugins && line.Gated())
@@ -98,7 +103,7 @@ internal abstract class ScanFolder : SkyPatcherFolder
             ]);
         }
         var filter = RuleFilters.All(RuleFilters.Types(RecordTypes), new AnyOf([line.Named(Filter), .. scan is null ? [] : new[] { scan }]));
-        return One(filter, Actions(line));
+        return Steps(line, filter).SelectMany(s => One(s.Condition is null ? filter : RuleFilters.All(filter, s.Condition), s.Changes));
     }
 
     protected static (bool Given, RuleFilter? Group) Given(RuleFilter? group) => (group is not null, group);

@@ -19,4 +19,14 @@ public static class RuleFilters
 
     /// <summary>Every filter given holds.</summary>
     public static RuleFilter All(params RuleFilter?[] filters) => new AllOf([.. filters.OfType<RuleFilter>()]);
+
+    /// <summary>The filter's leaves, through groups, negations and the filters links look through.</summary>
+    public static IEnumerable<RuleFilter> Leaves(RuleFilter filter) => filter switch
+    {
+        AllOf all => all.Filters.SelectMany(Leaves),
+        AnyOf any => any.Filters.SelectMany(Leaves),
+        Negated negated => Leaves(negated.Filter),
+        LinkedRecord linked => [linked, .. Leaves(linked.Filter)],
+        _ => [filter],
+    };
 }

@@ -19,7 +19,7 @@ internal sealed partial class Npc : ScanFolder
     private static readonly RuleFilter NotPlayer = new Negated(new FormIs(FormKey.Factory("000007:Skyrim.esm")));
 
     private static readonly string[] Restricting =
-        ["restrictToSkill", "restrictToMaleModelContains", "restrictToTemplateFlags", "restrictToFlags", "restrictToCombatStyle"];
+        ["restrictToSkill", "restrictToMaleModelContains", "restrictToTemplateFlags", "restrictToFlags"];
 
     private static readonly string[] Switches = ["filterByPCLevelMult", "filterByAutoCalc", "filterByEssential", "filterByProtected"];
 
@@ -68,6 +68,7 @@ internal sealed partial class Npc : ScanFolder
         .. Restricting.Select(line.ListFilter),
         line.Linked("restrictToRaces", RecordLink.Race, "Race"),
         line.Linked("restrictToVoiceType", RecordLink.VoiceType, "VoiceType"),
+        line.Linked("restrictToCombatStyle", RecordLink.CombatStyle, "CombatStyle"),
         line.Listed("restrictToKeywords") ? line.AnyOf("restrictToKeywords", k => Has(line, k)) : null,
     ];
 

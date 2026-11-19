@@ -4,6 +4,7 @@
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.SkyPatcher.Folders;
 
@@ -33,10 +34,31 @@ internal sealed class Race : ScanFolder
         line.Listed(key) ? new AnyOf([.. line.Text.List(key).Select(n => new TextMatches(source, TextMatch.Contains, n, TextCase.Path))]) : null;
 
     protected override IEnumerable<Change> Actions(SkyPatcherLineReader line) =>
+        [.. Before(line), .. line.ListActions("keywordToAddIfKeywordsEIDDoesNotContain"), .. After(line)];
+
+    // each part~keyword adds the keyword unless a keyword the race carries by then has the part in its editor ID, in any case (race.cpp:709-731);
+    // checked step by step as the race stands, which holds only while the line's own filter reads no keyword
+    protected override IEnumerable<(RuleFilter? Condition, IEnumerable<Change> Changes)> Steps(SkyPatcherLineReader line, RuleFilter filter)
+    {
+        var entries = line.Text.Entries("keywordToAddIfKeywordsEIDDoesNotContain");
+        if (entries.Count == 0 || RuleFilters.Leaves(filter).Any(f => f is HasKeyword or TextMatches { Source: TextSource.KeywordEditorIds }))
+        {
+            return base.Steps(line, filter);
+        }
+        return
+        [
+            (null, Before(line)),
+            .. entries.Where(e => e.Length >= 2).Select(e => (Part: e[0], Keyword: SkyPatcherForms.Keyword(e[1], line.Modlist))).Where(e => e.Keyword is not null).Select(e =>
+                ((RuleFilter?)new Negated(new TextMatches(TextSource.KeywordEditorIds, TextMatch.Contains, e.Part, TextCase.AsciiInsensitive)),
+                (IEnumerable<Change>)[new AddKeyword(new KeywordForm(e.Keyword!.Value))])),
+            (null, After(line)),
+        ];
+    }
+
+    private static IEnumerable<Change> Before(SkyPatcherLineReader line) => [.. line.ListActions("changeStats"), .. line.AddKeywords()];
+
+    private static IEnumerable<Change> After(SkyPatcherLineReader line) =>
     [
-        .. line.ListActions("changeStats"),
-        .. line.AddKeywords(),
-        .. line.ListActions("keywordToAddIfKeywordsEIDDoesNotContain"),
         .. line.RemoveKeywords(),
         // race.cpp:748-820
         .. line.Entries("spellsToAdd", RecordList.Spells, "Spell", add: true),

@@ -101,12 +101,5 @@ public sealed class FolderRuleLayer : RuleRunLayer
         return run.Current;
     }
 
-    private static IEnumerable<string> LinkedTypes(RuleFilter filter) => filter switch
-    {
-        AllOf all => all.Filters.SelectMany(LinkedTypes),
-        AnyOf any => any.Filters.SelectMany(LinkedTypes),
-        Negated negated => LinkedTypes(negated.Filter),
-        LinkedRecord linked => [linked.RecordType, .. LinkedTypes(linked.Filter)],
-        _ => [],
-    };
+    private static IEnumerable<string> LinkedTypes(RuleFilter filter) => RuleFilters.Leaves(filter).OfType<LinkedRecord>().Select(l => l.RecordType);
 }

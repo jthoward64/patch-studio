@@ -125,6 +125,36 @@ public sealed class SkyPatcherActorRulesTests
     }
 
     [Fact]
+    public void ARaceTakesAKeywordOnlyWhileNoKeywordItCarriesByThenHasThePartInItsEditorId()
+    {
+        var human = _master.Keywords.AddNew("SkyValor_NPC_Stats_Human");
+        var other = _master.Keywords.AddNew("SkyValor_NPC_Stats_Other");
+        var elf = _master.Keywords.AddNew("SKYVALOR_NPC_STATS_ELF");
+        var nord = _master.Races.AddNew("NordRace");
+        nord.SkeletalModel = new GenderedItem<SimpleModel?>(new SimpleModel { File = "Actors\\Character\\Character Assets\\skeleton.nif" }, null);
+        var altmer = _master.Races.AddNew("HighElfRace");
+        altmer.SkeletalModel = nord.SkeletalModel;
+        altmer.Keywords = [elf.ToLink()];
+        var keyed = _master.Races.AddNew("KeyedRace");
+        keyed.Keywords = [_a.ToLink()];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        foreach (var (path, text) in _modlist.Files)
+        {
+            modlist.Files[path] = text;
+        }
+        modlist.Files[$"{Root}/race/a.ini"] = string.Join('\n',
+            $"filterByMaleModelContains=character assets:keywordToAddIfKeywordsEIDDoesNotContain=SkyValor_NPC_Stats~{Pipe(human)}, npc_stats ~ {Pipe(other)}",
+            $"filterByKeywords={Pipe(_a)}:keywordToAddIfKeywordsEIDDoesNotContain=Nothing~{Pipe(human)}");
+        var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        IEnumerable<Change> Of(IMajorRecordGetter race) => layer.ExpandDeclared(modlist.Context(race)).Select(e => e.Change);
+
+        Of(nord).ShouldBe([Adds(human)]);
+        Of(altmer).ShouldBeEmpty();
+        Of(keyed).ShouldBeEmpty();
+        layer.Problems.ShouldHaveSingleItem().ShouldContain("keywordToAddIfKeywordsEIDDoesNotContain");
+    }
+
+    [Fact]
     public void RacesKeepTheirEditorIdsWithoutPo3Tweaks()
     {
         var nord = _master.Races.AddNew("NordRace");

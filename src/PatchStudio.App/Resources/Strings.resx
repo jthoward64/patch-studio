@@ -2253,4 +2253,7 @@
   <data name="FilterChance" xml:space="preserve">
     <value>a {0}% chance</value>
   </data>
+  <data name="FilterLinked" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
 </root>

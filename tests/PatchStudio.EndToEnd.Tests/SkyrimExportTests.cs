@@ -234,6 +234,55 @@ public sealed class SkyrimExportTests
         given[robe.FormKey].ShouldBeEmpty();
     }
 
+    [Fact]
+    public void AFilteredNpcRuleExportedToSpidAsARuleReachesAnNpcAModAddsLaterNotingWhatSpidAlsoReads()
+    {
+        using var game = new SkyrimMo2("GuardKw", "ActorTypeUndead", "Marked");
+        var (guardKw, undead, marked) = (game.Keyword("GuardKw"), game.Keyword("ActorTypeUndead"), game.Keyword("Marked"));
+        var town = game.Mod("Town");
+        var guard = town.Npcs.AddNew("Guard");
+        guard.Keywords = [new FormLink<IKeywordGetter>(guardKw)];
+        var draugr = town.Npcs.AddNew("DraugrGuard");
+        draugr.Keywords = [new FormLink<IKeywordGetter>(guardKw), new FormLink<IKeywordGetter>(undead)];
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var (hasGuard, hasUndead) = (new HasKeyword(new KeywordForm(guardKw)), new HasKeyword(new KeywordForm(undead)));
+        session.Do([new AddRule(new Rule(new AllOf([new RecordTypeIs("Npc"), hasGuard, new Negated(hasUndead)]), [new AddKeyword(new KeywordForm(marked))]))]);
+        session.ChooseFormat(new EditType(nameof(AddKeyword), "Npc"), "spid");
+        const string Path = "Manual_DISTR.ini";
+
+        var plan = session.Plan(ExportFormat.PatcherConfig);
+        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
+
+        // SPID's string filters also match the race's keywords and an NPC named as the keyword
+        var note = plan.Notes.ShouldHaveSingleItem().ShouldBeOfType<RuleReadsDifferently>();
+        note.OnlyInGame.ShouldBe(
+            [
+                new LinkedRecord(RecordLink.Race, "Race", hasGuard), new TextMatches(TextSource.Name, TextMatch.Equals, "GuardKw", TextCase.AsciiInsensitive),
+                new LinkedRecord(RecordLink.Race, "Race", hasUndead), new TextMatches(TextSource.Name, TextMatch.Equals, "ActorTypeUndead", TextCase.AsciiInsensitive),
+            ],
+            ignoreOrder: true);
+        note.OnlyInRule.ShouldBeEmpty();
+        plan.Rules.ShouldHaveSingleItem();
+        result.Problems.ShouldBe(plan.Notes);
+        result.Files.ShouldBe([Path]);
+        game.Tree.Lines($"out/{Path}").ShouldContain("Keyword = Marked|GuardKw,-ActorTypeUndead|NONE|NONE");
+        game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
+        var later = game.Mod("Later");
+        var recruit = later.Npcs.AddNew("Recruit");
+        recruit.Keywords = [new FormLink<IKeywordGetter>(guardKw)];
+        var hermit = later.Npcs.AddNew("Hermit");
+        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+        var npc = installed.Records.Kind("Npc");
+        var given = installed.Contexts(npc, installed.Records.Catalog(npc).Records)
+            .ToDictionary(c => c.FormKey, c => installed.Baseline(c).Select(e => e.Edit.Change).ToList());
+
+        given[guard.FormKey].ShouldBe([new AddKeyword(new KeywordForm(marked))]);
+        given[recruit.FormKey].ShouldBe([new AddKeyword(new KeywordForm(marked))]);
+        given[draugr.FormKey].ShouldBeEmpty();
+        given[hermit.FormKey].ShouldBeEmpty();
+    }
+
     [Theory]
     [InlineData("skypatcher", "SKSE/Plugins/SkyPatcher/armor/Manual/Rules.ini")]
     [InlineData("kid", "Manual_KID.ini")]

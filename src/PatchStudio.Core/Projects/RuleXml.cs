@@ -56,6 +56,8 @@ internal static class RuleXml
         TraitIs trait => Element("trait", ("trait", trait.Trait.ToString()), ("value", trait.Value)),
         Chance chance => Element("chance", ("percent", chance.Percent.ToString("R", CultureInfo.InvariantCulture))),
         FrameworkFilter framework => Element("frameworkFilter", ("framework", framework.Framework), ("key", framework.Key), ("value", framework.Value)),
+        LinkedRecord linked => new XElement(
+            Name("linked"), new XAttribute("link", linked.Link.ToString()), new XAttribute("type", linked.RecordType), Filter(linked.Filter)),
     };
 
     private static RuleFilter? FilterOf(XElement e) => e.Name.LocalName switch
@@ -78,6 +80,8 @@ internal static class RuleXml
         "chance" when double.TryParse(Text(e, "percent"), NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) => new Chance(percent),
         "frameworkFilter" when Text(e, "framework") is { } framework && Text(e, "key") is { } key && Text(e, "value") is { } value =>
             new FrameworkFilter(framework, key, value),
+        "linked" when Enum.TryParse<RecordLink>(Text(e, "link"), out var link) && Text(e, "type") is { Length: > 0 } type && Children(e) is [var filter] =>
+            new LinkedRecord(link, type, filter),
         _ => null,
     };
 

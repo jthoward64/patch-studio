@@ -133,6 +133,7 @@ public sealed class ProjectFileTests
                 new TraitIs(RecordTrait.ArmorType, "HeavyArmor"),
                 new Chance(12.5),
                 new FrameworkFilter("skypatcher", "filterByModels", "a\\b.nif"),
+                new LinkedRecord(RecordLink.Race, "Race", new HasKeyword(new KeywordForm(Heavy))),
                 new AllOf([]),
                 new AnyOf([]),
             ]),

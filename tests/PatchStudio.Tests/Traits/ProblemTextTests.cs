@@ -81,6 +81,11 @@ public sealed class ProblemTextTests
                 + "may be treated otherwise; in game it also tests: has keyword GuildKeyword, name is \"Guard\"; in game it does not test: defined in Dawnguard.esm, matching case");
 
     [Fact]
+    public void ATestOnALinkedRecordNamesTheLink() =>
+        FilterText.Of(new LinkedRecord(RecordLink.Race, "Race", new HasKeyword(new KeywordForm(Guild))), _ => "GuildKeyword")
+            .ShouldBe($"{RecordLabels.Link(RecordLink.Race)}: has keyword GuildKeyword");
+
+    [Fact]
     public void FindsEveryFormTheProblemsName() =>
         ProblemText.Forms([new FromWriter(Kid, new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)))), new NotOurs("Out.esp")])
             .ShouldBe([Sword, Guild], ignoreOrder: true);

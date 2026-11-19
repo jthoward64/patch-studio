@@ -55,6 +55,23 @@ public sealed class RuleFilterTests
     }
 
     [Fact]
+    public void ALinkedRecordFilterMatchesTheRecordTheLinkNamesWhenItIsOfTheType()
+    {
+        var race = _base.Races.AddNew("NordRace");
+        race.Keywords = [_heavy.ToLink()];
+        var nord = _base.Npcs.AddNew("Nord");
+        nord.Race.SetTo(race);
+        var raceless = _base.Npcs.AddNew("Raceless");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _base);
+        var heavy = new HasKeyword(new KeywordForm(_heavy.FormKey));
+
+        new LinkedRecord(RecordLink.Race, "Race", heavy).Matches(modlist.Context(nord), modlist).ShouldBe(true);
+        new LinkedRecord(RecordLink.Race, "Race", new Negated(heavy)).Matches(modlist.Context(nord), modlist).ShouldBe(false);
+        new LinkedRecord(RecordLink.Race, "Npc", heavy).Matches(modlist.Context(nord), modlist).ShouldBe(false);
+        new LinkedRecord(RecordLink.Race, "Race", heavy).Matches(modlist.Context(raceless), modlist).ShouldBe(false);
+    }
+
+    [Fact]
     public void SetsOfFormsAndKeywordsInAnAnyOfMatchAsTheirFiltersWouldOneByOne()
     {
         RuleFilter heavy = new HasKeyword(new KeywordForm(_heavy.FormKey));

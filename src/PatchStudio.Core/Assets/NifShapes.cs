@@ -29,6 +29,6 @@ public static class NifShapes
             : null;
         // bit 0 of an object's flags hides it; newer files keep the flags in 32 bits, older in 16
         var hidden = ((shape.Flags_ui | shape.Flags_us) & 1) != 0;
-        return new NifShape(shape.Name?.String ?? "", textures, material, alpha, shader?.ShaderType_SK_FO4 == BSLightingShaderType.SkinTint, Drawn: shader is not null && !hidden);
+        return new NifShape(shape.Name?.String ?? "", textures, material, alpha, shader?.ShaderType_SK_FO4 == BSLightingShaderType.SkinTint, Drawn: shader is not null && !hidden, Hair: shader?.ShaderType_SK_FO4 == BSLightingShaderType.HairTint);
     }
 }

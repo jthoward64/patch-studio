@@ -9,4 +9,5 @@ namespace PatchStudio.Core.Assets;
 /// <param name="Alpha">Its alpha property, if it has one.</param>
 /// <param name="Skin">Drawn with the skin tint shader: the wearer's body, as outfits carry under their cloth.</param>
 /// <param name="Drawn">Whether the game draws it: not when it has no shader, as physics proxies have, or is flagged hidden.</param>
-public sealed record NifShape(string Name, IReadOnlyList<string> Textures, string? Material, ShapeAlpha? Alpha = null, bool Skin = false, bool Drawn = true);
+/// <param name="Hair">Drawn with the hair tint shader: hair, as wigs and hooded hairstyles carry.</param>
+public sealed record NifShape(string Name, IReadOnlyList<string> Textures, string? Material, ShapeAlpha? Alpha = null, bool Skin = false, bool Drawn = true, bool Hair = false);

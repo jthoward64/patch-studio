@@ -23,7 +23,8 @@ public static class CoverageAssets
         // the bones the armor is placed on: a power armor piece stands on the frame's, not the wearer race's
         var skeleton = session.Skeletons.For([.. parts.SelectMany(p => p.Bones).Distinct()], files.Select(f => f.Skeleton).FirstOrDefault(s => s is not null));
         AlphaMap? Diffuse(MeshPart part) => part.Shape.Textures is [{ Length: > 0 } path, ..] ? textures.Of(path) : null;
-        var caster = new CoverageCaster(parts, Diffuse, body, SwingingBones.Of(skeleton));
+        var swings = SwingingBones.Of(skeleton);
+        var caster = new CoverageCaster([.. parts.Where(p => !HairShapes.Of(p, swings))], Diffuse, body, swings);
         var wearer = new Wearer(b => skeleton is not null && skeleton.TryGet(b, out var t) ? t.Translation : null, body.Skin);
         var game = session.Records.Data.Source.Release.ToCategory();
         // every check's rays cast together, then handed back to each check

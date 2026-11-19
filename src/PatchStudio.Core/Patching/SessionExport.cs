@@ -22,8 +22,7 @@ internal sealed class SessionExport
     private readonly ModlistContext _modlist;
     private readonly SessionRecords _records;
     private readonly IReadOnlyList<IPatcher> _installed;
-    private readonly Func<ReplayResult> _replay;
-    private readonly Func<PatcherSessions> _patchers;
+    private readonly Func<SessionState> _state;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="resolver">Finds the load order's records.</param>
@@ -31,13 +30,12 @@ internal sealed class SessionExport
     /// <param name="modlist">The modlist.</param>
     /// <param name="records">The session's records.</param>
     /// <param name="installed">The installed patchers, opened again over an export to find what runtime frameworks change back.</param>
-    /// <param name="replay">The project's Edits now.</param>
-    /// <param name="patchers">The patchers opened now.</param>
+    /// <param name="state">The project's Edits and patchers now.</param>
     public SessionExport(
         GameData data, RecordResolver resolver, Project project, ModlistContext modlist, SessionRecords records, IReadOnlyList<IPatcher> installed,
-        Func<ReplayResult> replay, Func<PatcherSessions> patchers)
+        Func<SessionState> state)
     {
-        (_modlist, _records, _installed, _replay, _patchers) = (modlist, records, installed, replay, patchers);
+        (_modlist, _records, _installed, _state) = (modlist, records, installed, state);
         _formats = [with(project.Formats)];
         _keywordIds = new Dictionary<string, uint>(project.KeywordIds, StringComparer.OrdinalIgnoreCase);
         var addons = resolver.Kind("ArmorAddon");
@@ -46,7 +44,7 @@ internal sealed class SessionExport
     }
 
     /// <summary>The built-in plugin writer, then those the patchers contribute.</summary>
-    public IReadOnlyList<IWriter> Writers => [.. BuiltIn, .. _patchers().Writers];
+    public IReadOnlyList<IWriter> Writers => WritersOf(_state().Frameworks.Patchers);
 
     private IReadOnlyList<IWriter> BuiltIn { get; }
 
@@ -75,11 +73,13 @@ internal sealed class SessionExport
     }
 
     /// <summary>The writers an export in the format writes with, most preferred first.</summary>
-    public IReadOnlyList<IWriter> WritersFor(ExportFormat format) => format switch
+    public IReadOnlyList<IWriter> WritersFor(ExportFormat format) => WritersFor(format, _state().Frameworks.Patchers);
+
+    private IReadOnlyList<IWriter> WritersFor(ExportFormat format, PatcherSessions patchers) => format switch
     {
-        ExportFormat.Plugin => [Writers.First(w => w.Info.Id == EspWriter.Id)],
-        ExportFormat.Spriggit => [Writers.First(w => w.Info.Id == SpriggitWriter.Id)],
-        ExportFormat.PatcherConfig => [.. _patchers().Writers.OrderBy(w => Array.IndexOf(PreferredConfigWriters, w.Info.Id) is var i and >= 0 ? i : int.MaxValue)],
+        ExportFormat.Plugin => [WritersOf(patchers).First(w => w.Info.Id == EspWriter.Id)],
+        ExportFormat.Spriggit => [WritersOf(patchers).First(w => w.Info.Id == SpriggitWriter.Id)],
+        ExportFormat.PatcherConfig => [.. patchers.Writers.OrderBy(w => Array.IndexOf(PreferredConfigWriters, w.Info.Id) is var i and >= 0 ? i : int.MaxValue)],
         _ => throw new System.Diagnostics.UnreachableException(),
     };
 
@@ -100,21 +100,33 @@ internal sealed class SessionExport
         }
     }
 
-    public ExportPlan Plan(ExportFormat format) =>
-        RuleExports.Lift(
-            ExportPlan.Make(_replay().Edits, WritersFor(format), _records.KnownRecords(), format == ExportFormat.PatcherConfig ? Formats : null), _replay().Matched, _records.Of, _modlist);
+    public ExportPlan Plan(ExportFormat format) => Plan(format, _state());
 
     /// <summary>What an export would change that runtime frameworks change back in game.</summary>
     /// <param name="format">What to write.</param>
     /// <param name="name">Base name for the plugin, as the export will use it.</param>
-    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name) =>
-        Core.Export.RuntimeConflicts.Find(Plan(format), folder => Export(format, folder, name), _records.KnownRecords(), _modlist, _modlist.ModOf, _installed, _records.Of);
+    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name)
+    {
+        var state = _state();
+        return Core.Export.RuntimeConflicts.Find(
+            Plan(format, state), folder => Export(format, folder, name, state), _records.KnownRecords(), _modlist, _modlist.ModOf, _installed, _records.Of);
+    }
 
     /// <param name="format">What to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="name">Base name for the plugin.</param>
-    public ExportResult Export(ExportFormat format, string outputDirectory, string name) =>
-        Exporter.Export(Plan(format), _records.KnownRecords(), _modlist, outputDirectory, name, format == ExportFormat.PatcherConfig ? _patchers().GroupOf : null);
+    public ExportResult Export(ExportFormat format, string outputDirectory, string name) => Export(format, outputDirectory, name, _state());
+
+    private ExportResult Export(ExportFormat format, string outputDirectory, string name, SessionState state) =>
+        Exporter.Export(
+            Plan(format, state), _records.KnownRecords(), _modlist, outputDirectory, name, format == ExportFormat.PatcherConfig ? state.Frameworks.Patchers.GroupOf : null);
+
+    private ExportPlan Plan(ExportFormat format, SessionState state) =>
+        RuleExports.Lift(
+            ExportPlan.Make(state.Replay.Edits, WritersFor(format, state.Frameworks.Patchers), _records.KnownRecords(), format == ExportFormat.PatcherConfig ? Formats : null),
+            state.Replay.Matched, _records.Of, _modlist);
+
+    private IReadOnlyList<IWriter> WritersOf(PatcherSessions patchers) => [.. BuiltIn, .. patchers.Writers];
 
     // a keyword no plugin defines keeps the ID its first export gave it; created records count up from 0x800, these down from the top
     private uint KeywordId(string editorId)

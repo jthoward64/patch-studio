@@ -43,15 +43,15 @@ public sealed class RuntimeChainTests
         _edits = new[] { new Edit(_cuirass.FormKey, new SetName("Plate")) }.ToLookup(e => e.Target);
         var record = _modlist.Context(_cuirass);
 
-        chain.Effects(record, 0).ShouldBeEmpty();
+        chain.Effects(record, 0, _edits).ShouldBeEmpty();
         seen.ShouldBeEmpty();
-        chain.Effects(record, 1).Select(e => e.Edit.Change).ShouldBe([new SetName("Plate+a")]);
-        var both = chain.Effects(record, 2);
+        chain.Effects(record, 1, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Plate+a")]);
+        var both = chain.Effects(record, 2, _edits);
 
         both.Select(e => e.Edit.Change).ShouldBe([new SetName("Plate+a"), new SetName("Plate+a+b")]);
         both.Select(e => e.Origin).ShouldAllBe(o => o == new RuntimeOrigin("layer", Line, "Mod of a_KID.ini"));
         seen.ShouldBe(["Plate", "Plate+a"]);
-        chain.Effects(record, 2).ShouldBeSameAs(both);
+        chain.Effects(record, 2, _edits).ShouldBeSameAs(both);
         seen.Count.ShouldBe(2);
     }
 
@@ -63,8 +63,8 @@ public sealed class RuntimeChainTests
             new Layer(_ => throw new InvalidOperationException("broken"), typeof(SetName)),
             new Layer(r => [new Edit(r.FormKey, new SetField(RecordField.Value, r.Field(RecordField.Weight) ?? -1))], typeof(SetField)));
 
-        chain.Effects(_modlist.Context(_cuirass), 3).Select(e => e.Edit.Change).ShouldBe([new SetField(RecordField.Weight, 1), new SetField(RecordField.Value, 1)]);
-        chain.Matches(_modlist.Context(_cuirass)).ShouldBeEmpty();
+        chain.Effects(_modlist.Context(_cuirass), 3, _edits).Select(e => e.Edit.Change).ShouldBe([new SetField(RecordField.Weight, 1), new SetField(RecordField.Value, 1)]);
+        chain.Matches(_modlist.Context(_cuirass), _edits).ShouldBeEmpty();
     }
 
     [Fact]
@@ -88,15 +88,15 @@ public sealed class RuntimeChainTests
             reader);
         var cuirass = _modlist.Context(_cuirass);
 
-        chain.Effects(cuirass, 2).Select(e => e.Edit.Change).Last().ShouldBe(new SetName("Sword!"));
-        chain.Effects(cuirass, 2);
+        chain.Effects(cuirass, 2, _edits).Select(e => e.Edit.Change).Last().ShouldBe(new SetName("Sword!"));
+        chain.Effects(cuirass, 2, _edits);
         (plain, reading).ShouldBe((2, 1));
         var version = records!.Version;
 
         _edits = new[] { new Edit(_sword.FormKey, new SetName("Blade")) }.ToLookup(e => e.Target);
 
         records.Version.ShouldBeGreaterThan(version);
-        chain.Effects(cuirass, 2).Select(e => e.Edit.Change).Last().ShouldBe(new SetName("Blade!"));
+        chain.Effects(cuirass, 2, _edits).Select(e => e.Edit.Change).Last().ShouldBe(new SetName("Blade!"));
         (plain, reading).ShouldBe((3, 2));
         Should.Throw<ArgumentException>(() => records.All("Armor"));
     }

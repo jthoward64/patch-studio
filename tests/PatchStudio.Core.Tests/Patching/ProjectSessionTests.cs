@@ -615,6 +615,46 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public async Task ARecordListedWhileTheProjectChangesIsListedAsTheProjectWasWhenAskedEvenWhereALayerReadsOtherRecords()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        var sword = master.Weapons.AddNew("Sword");
+        sword.Name = "Sword";
+        using var reading = new ManualResetEventSlim();
+        using var changed = new ManualResetEventSlim();
+        var hold = 0;
+        FakeLayer? layer = null;
+        IEnumerable<Edit> Named(IRecordContext r)
+        {
+            if (r.RecordType != "Armor")
+            {
+                return [];
+            }
+            if (Interlocked.Exchange(ref hold, 0) == 1)
+            {
+                reading.Set();
+                changed.Wait(TestContext.Current.CancellationToken);
+            }
+            return [new Edit(r.FormKey, new SetName(string.Join(',', layer!.Records!.All("Weapon").Select(w => w.Name))))];
+        }
+        layer = new FakeLayer(Named, typeof(SetName)) { Reads = new HashSet<string> { "Weapon" } };
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
+        var armor = session.Records.Kind("Armor");
+        var records = session.Catalog(armor).Records;
+        hold = 1;
+
+        var listing = Task.Run(() => session.Listed(armor, records), TestContext.Current.CancellationToken);
+        reading.Wait(TestContext.Current.CancellationToken);
+        session.Do([new AddRule(new Edit(sword.FormKey, new SetName("Blade")))]);
+        changed.Set();
+
+        (await listing.ConfigureAwait(true)).Single().Name.ShouldBe("Sword");
+        session.Listed(armor, records).Single().Name.ShouldBe("Blade");
+    }
+
+    [Fact]
     public void APluginsOnlyProjectReadsNoFrameworkFileUntilSwitchedWhenOneThatCannotBeReadFailsItsPatcherAsAtOpen()
     {
         using var tree = new TempTree();

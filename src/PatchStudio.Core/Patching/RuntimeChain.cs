@@ -19,13 +19,16 @@ public sealed class RuntimeChain
     private ILookup<FormKey, Edit>? _versioned;
     private readonly ConcurrentDictionary<FormKey, Run> _runs = [];
 
+    // the Edits the call in progress on this flow was handed, which a layer reading across records reads the other records with
+    private readonly AsyncLocal<ILookup<FormKey, Edit>?> _calling = new();
+
     /// <param name="layers">The layers in the order their frameworks patch in game.</param>
     /// <param name="modlist">Resolves keywords named by editor ID.</param>
     /// <param name="modOf">The mod that installs a data file, null for none.</param>
     /// <param name="recordsOf">Every record of a type as the load order leaves it, for layers that read across records.</param>
     /// <param name="working">Told the work a layer reading across records does; null to tell nothing.</param>
-    /// <param name="edits">Every record's Edits the game has from plugins before any layer runs, such as the project's; a new lookup when
-    /// any of them changes, which is how a layer reading across records is run again.</param>
+    /// <param name="edits">Every record's Edits the game has from plugins before any layer runs, such as the project's, as they are now; for a
+    /// layer reading across records outside <see cref="Effects"/> and <see cref="Matches"/>.</param>
     public RuntimeChain(
         IReadOnlyList<IRuntimeLayer> layers, IModlistContext modlist, Func<string, string?> modOf, Func<string, IReadOnlyList<IRecordContext>> recordsOf,
         Func<ILookup<FormKey, Edit>> edits, IProgress<RuntimeWork?>? working = null)
@@ -47,9 +50,11 @@ public sealed class RuntimeChain
     /// <summary>What the first <paramref name="count"/> layers do to the record.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
     /// <param name="count">How many layers to run, from the first.</param>
-    public IReadOnlyList<AppliedEdit> Effects(IRecordContext record, int count)
+    /// <param name="all">Every record's Edits before any layer runs, which a layer reading across records reads the others with; a new lookup
+    /// when any of them changes, which is how such a layer is run again.</param>
+    public IReadOnlyList<AppliedEdit> Effects(IRecordContext record, int count, ILookup<FormKey, Edit> all)
     {
-        var (run, all) = RunOf(record);
+        var run = RunOf(record, all);
         lock (run)
         {
             Bring(run, record, all, count);
@@ -63,18 +68,22 @@ public sealed class RuntimeChain
 
     /// <summary>Every rule each layer matches on the record, in the order the layers patch, each handed the record as the layers before leave it.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
-    public IReadOnlyList<RecordRule> Matches(IRecordContext record) =>
+    /// <param name="all">As for <see cref="Effects"/>.</param>
+    public IReadOnlyList<RecordRule> Matches(IRecordContext record, ILookup<FormKey, Edit> all) =>
     [
-        .. Layers.SelectMany((layer, i) => (Untrusted.Try(() => layer.Matches(Handed(record, i)).ToList()) ?? [])
+        .. Layers.SelectMany((layer, i) => (Untrusted.Try(() => Calling(all, () => layer.Matches(Handed(record, i, all)).ToList())) ?? [])
             .Select(m => new RecordRule(layer.Info.Name, _modOf(m.Source.Path), m.Source, m.Changes, m.Decided))),
     ];
+
+    // the Edits a layer reading across records reads the others with: those of the call in progress, else the latest
+    private ILookup<FormKey, Edit> Current => _calling.Value ?? _edits();
 
     // a new Edits lookup is a new version
     private long Version
     {
         get
         {
-            var all = _edits();
+            var all = Current;
             lock (_versionLock)
             {
                 if (!ReferenceEquals(all, _versioned))
@@ -88,9 +97,9 @@ public sealed class RuntimeChain
     }
 
     // the record as its Edits and the first count layers leave it; the same object while none of that changes
-    private EffectiveContext Handed(IRecordContext record, int count)
+    private EffectiveContext Handed(IRecordContext record, int count, ILookup<FormKey, Edit> all)
     {
-        var (run, all) = RunOf(record);
+        var run = RunOf(record, all);
         lock (run)
         {
             Bring(run, record, all, count);
@@ -99,11 +108,25 @@ public sealed class RuntimeChain
     }
 
     // the record's run, kept while its Edits are the same
-    private (Run Run, ILookup<FormKey, Edit> All) RunOf(IRecordContext record)
+    private Run RunOf(IRecordContext record, ILookup<FormKey, Edit> all)
     {
-        var all = _edits();
         var project = all[record.FormKey];
-        return (_runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project) ? cached : new Run([.. project]), all);
+        return _runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project) ? cached : new Run([.. project]);
+    }
+
+    // runs work handed the Edits, restoring those of any call it is part of
+    private T Calling<T>(ILookup<FormKey, Edit> all, Func<T> work)
+    {
+        var outer = _calling.Value;
+        _calling.Value = all;
+        try
+        {
+            return work();
+        }
+        finally
+        {
+            _calling.Value = outer;
+        }
     }
 
     // the record as its Edits and the first count layers, already run, leave it; the caller holds the run
@@ -144,10 +167,10 @@ public sealed class RuntimeChain
             var layer = Layers[run.Outputs.Count];
             // kept only when a layer reading across records asks for it, as one for every layer of every record listed adds up
             var handed = run.Handed.GetValueOrDefault(run.Outputs.Count) ?? Leaving(run, record, run.Outputs.Count);
-            run.Outputs.Add(Untrusted.Try(() => layer.Expand(handed)
+            run.Outputs.Add(Untrusted.Try(() => Calling(all, () => layer.Expand(handed)
                 .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
                 .Select(e => new AppliedEdit(e.Edit, new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path))))
-                .ToList()) ?? []);
+                .ToList())) ?? []);
         }
         _runs[record.FormKey] = run;
     }
@@ -185,11 +208,13 @@ public sealed class RuntimeChain
     // runs each record through the layers before as it is read
     private sealed class Handing(RuntimeChain chain, int layer, IReadOnlyList<IRecordContext> records) : IReadOnlyList<IRecordContext>
     {
+        private readonly ILookup<FormKey, Edit> _all = chain.Current;
+
         public int Count => records.Count;
 
-        public IRecordContext this[int index] => chain.Handed(records[index], layer);
+        public IRecordContext this[int index] => chain.Handed(records[index], layer, _all);
 
-        public IEnumerator<IRecordContext> GetEnumerator() => records.Select(r => (IRecordContext)chain.Handed(r, layer)).GetEnumerator();
+        public IEnumerator<IRecordContext> GetEnumerator() => records.Select(r => (IRecordContext)chain.Handed(r, layer, _all)).GetEnumerator();
 
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }

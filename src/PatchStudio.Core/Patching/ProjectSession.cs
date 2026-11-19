@@ -83,7 +83,7 @@ public sealed class ProjectSession
         progress?.Report(OpenStage.OpeningPatchers);
         _history = new SessionHistory(
             project.Actions, _records, Modlist, edits => SessionFrameworks.Open(installed, Modlist, project.PluginsOnly, options.QuietPatchers, working, _records.Of, edits));
-        _export = new SessionExport(data, Records, project, Modlist, _records, installed, () => Replay, () => Patchers);
+        _export = new SessionExport(data, Records, project, Modlist, _records, installed, () => _history.State);
         _intake = new RuleIntake(_records, Modlist, () => Patchers);
         progress?.Report(OpenStage.Replaying);
         _history.Start();
@@ -110,7 +110,7 @@ public sealed class ProjectSession
     /// <summary>The data folder's skeletons, each read once.</summary>
     public Skeletons Skeletons { get; }
 
-    public PatcherSessions Patchers => _history.Frameworks.Patchers;
+    public PatcherSessions Patchers => _history.State.Frameworks.Patchers;
 
     /// <summary>The built-in plugin writer, then those the patchers contribute.</summary>
     public IReadOnlyList<IWriter> Writers => _export.Writers;
@@ -121,18 +121,18 @@ public sealed class ProjectSession
     /// </summary>
     public bool PluginsOnly
     {
-        get => _history.Frameworks.PluginsOnly;
+        get => _history.State.Frameworks.PluginsOnly;
         set => _history.PluginsOnly(value);
     }
 
     /// <summary>The patchers offering runtime layers, found without reading their files, to take rule files in from.</summary>
-    public IReadOnlyList<PatcherManifest> RuleSources => _history.Frameworks.RuleSources;
+    public IReadOnlyList<PatcherManifest> RuleSources => _history.State.Frameworks.RuleSources;
 
     /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
-    public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems => _history.Frameworks.BaselineProblems;
+    public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems => _history.State.Frameworks.BaselineProblems;
 
     /// <summary>The runtime frameworks the editor runs, by name, in the order they patch; none with <see cref="PluginsOnly"/>.</summary>
-    public IReadOnlyList<string> Frameworks => _history.Frameworks.Names;
+    public IReadOnlyList<string> Frameworks => _history.State.Frameworks.Names;
 
     /// <summary>Those of the records a runtime framework changes; none with <see cref="PluginsOnly"/>.</summary>
     /// <param name="kind">The records' type.</param>
@@ -140,22 +140,23 @@ public sealed class ProjectSession
     /// <param name="framework">The framework, as <see cref="Frameworks"/> names it.</param>
     public IReadOnlySet<FormKey> ChangedBy(RecordKind kind, IReadOnlyList<RecordSummary> records, string framework)
     {
-        HashSet<FormKey> changed = [.. Contexts(kind, records).Where(r => RuntimeEffects(r).Any(e => e.Origin is RuntimeOrigin { } origin && origin.Framework == framework)).Select(r => r.FormKey)];
+        var state = _history.State;
+        HashSet<FormKey> changed = [.. Contexts(kind, records).Where(r => RuntimeEffects(state, r).Any(e => e.Origin is RuntimeOrigin { } origin && origin.Framework == framework)).Select(r => r.FormKey)];
         return changed;
     }
 
     /// <summary>What runtime frameworks do to the record; nothing with <see cref="PluginsOnly"/>.</summary>
-    public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => RuntimeEffects(record);
+    public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => RuntimeEffects(_history.State, record);
 
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
-    public IReadOnlyList<RecordRule> InstalledRules() => _history.Frameworks.InstalledRules();
+    public IReadOnlyList<RecordRule> InstalledRules() => _history.State.Frameworks.InstalledRules();
 
     /// <summary>The installed rule files the project has taken in, by path in the data folder, which its frameworks no longer read in the editor.</summary>
-    public IReadOnlySet<string> TakenIn => _history.Frameworks.Ignored;
+    public IReadOnlySet<string> TakenIn => _history.State.Frameworks.Ignored;
 
     /// <summary>Every installed rule file the project has not taken in, in the order the frameworks patch; files a patcher cannot read are left out.</summary>
     /// <param name="patcher">The ID of the one patcher whose files to read; every patcher's when null.</param>
-    public IReadOnlyList<Import.RuleFile> RuleFiles(string? patcher = null) => _history.Frameworks.RuleFiles(patcher);
+    public IReadOnlyList<Import.RuleFile> RuleFiles(string? patcher = null) => _history.State.Frameworks.RuleFiles(patcher);
 
     /// <summary>The actions taking the files in, an added keyword that a Trait adds alone on every record its rule matches becoming that Trait.</summary>
     /// <param name="files">Files <see cref="RuleFiles"/> listed, in its order.</param>
@@ -184,19 +185,23 @@ public sealed class ProjectSession
 
     /// <summary>The rules touching the record: the project's own, then those runtime frameworks match unless <see cref="PluginsOnly"/>.</summary>
     /// <remarks>A change a later rule's change to the same part overrides names that rule; frameworks apply after the project's own.</remarks>
-    public IReadOnlyList<RecordRule> Rules(IRecordContext record) => RuleOverrides.Mark<RecordRule>(
-        [
-            .. Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
-                .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))], Own: r)),
-            .. _history.Frameworks.Runtime.Matches(record),
-        ],
-        r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });
+    public IReadOnlyList<RecordRule> Rules(IRecordContext record)
+    {
+        var state = _history.State;
+        return RuleOverrides.Mark<RecordRule>(
+            [
+                .. state.Replay.Edits.Where(e => e.Edit.Target == record.FormKey).Select(e => e.Origin).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
+                    .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))], Own: r)),
+                .. state.Frameworks.Runtime.Matches(record, state.EditsOn),
+            ],
+            r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });
+    }
 
     /// <summary>The project's Edits as the current actions produce them.</summary>
-    public ReplayResult Replay => _history.Replay;
+    public ReplayResult Replay => _history.State.Replay;
 
     /// <summary>Counts each change to <see cref="Replay"/>, for what is worked out from the project's Edits to know it is out of date.</summary>
-    public long EditVersion => _history.EditVersion;
+    public long EditVersion => _history.State.EditVersion;
 
     public Project Project
     {
@@ -242,10 +247,11 @@ public sealed class ProjectSession
     /// <returns>Only records whose name or slots something could change; for a type without slots, those an Edit or a runtime framework renames.</returns>
     public IReadOnlyList<IRecordContext> Listed(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
-        var layers = _history.Frameworks.ListedLayers(kind.Slotted);
-        var edited = Replay.Edits.Select(e => e.Edit.Target).ToHashSet();
+        var state = _history.State;
+        var layers = state.Frameworks.ListedLayers(kind.Slotted);
+        var edited = state.Replay.Edits.Select(e => e.Edit.Target).ToHashSet();
         List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || layers > 0 || edited.Contains(r.FormKey))];
-        return wanted.Count == 0 ? [] : TraitStates.Effective(Replay, Contexts(kind, wanted), Modlist, r => RuntimeEffects(r, layers));
+        return wanted.Count == 0 ? [] : TraitStates.Effective(state.Replay, Contexts(kind, wanted), Modlist, r => state.Frameworks.Runtime.Effects(r, layers, state.EditsOn));
     }
 
     /// <summary>The record after the plugins: with each runtime framework that changes it in turn, then with the project's Edits.</summary>
@@ -258,15 +264,16 @@ public sealed class ProjectSession
         {
             return [];
         }
+        var state = _history.State;
         var applied = new List<Edit>();
         var layers = new List<(string, IMajorRecordGetter)>();
         // the chain runs frameworks in order, so grouping keeps it
-        foreach (var stage in Baseline(context).GroupBy(e => e.Origin is RuntimeOrigin runtime ? runtime.Framework : ""))
+        foreach (var stage in RuntimeEffects(state, context).GroupBy(e => e.Origin is RuntimeOrigin runtime ? runtime.Framework : ""))
         {
             applied.AddRange(stage.Select(e => e.Edit));
             layers.Add((stage.Key, EditPreview.Of(context, [.. applied], Modlist)));
         }
-        var edits = Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit).ToList();
+        var edits = state.Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit).ToList();
         if (edits.Count > 0)
         {
             layers.Add((editsName, EditPreview.Of(context, [.. applied, .. edits], Modlist)));
@@ -282,10 +289,11 @@ public sealed class ProjectSession
         {
             return [];
         }
+        var state = _history.State;
         // what the game shows, whether or not the panels show the baseline
-        List<Edit> edits = [.. RuntimeEffects(context).Select(e => e.Edit), .. Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit)];
+        List<Edit> edits = [.. RuntimeEffects(state, context).Select(e => e.Edit), .. state.Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit)];
         var shown = new List<ShownPreview>();
-        foreach (var preview in Patchers.Previews)
+        foreach (var preview in state.Frameworks.Patchers.Previews)
         {
             // each preview its own, as one could apply changes to what it is handed
             var shows = Untrusted.Run(() => preview.Show(EffectiveContext.Of(context, edits, Modlist)));
@@ -319,13 +327,8 @@ public sealed class ProjectSession
     /// <param name="name">Base name for the plugin.</param>
     public ExportResult Export(ExportFormat format, string outputDirectory, string name) => _export.Export(format, outputDirectory, name);
 
-    private IReadOnlyList<AppliedEdit> RuntimeEffects(IRecordContext record)
-    {
-        var runtime = _history.Frameworks.Runtime;
-        return runtime.Effects(record, runtime.Layers.Count);
-    }
-
-    private IReadOnlyList<AppliedEdit> RuntimeEffects(IRecordContext record, int layers) => _history.Frameworks.Runtime.Effects(record, layers);
+    private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
+        state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.EditsOn);
 
     private ReferencePlacement? Placement(FormKey reference) =>
         Records.ReferencesAsync().Result is var index && index.Find(reference) is { } found ? new ReferencePlacement(found.Cell, index.WorldspaceOf(found.Cell)) : null;

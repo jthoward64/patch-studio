@@ -52,7 +52,7 @@ public static class RuntimeConflicts
                 {
                     continue;
                 }
-                var runtime = chain.Effects(record, chain.Layers.Count);
+                var runtime = chain.Effects(record, chain.Layers.Count, plugin);
                 var game = EffectiveContext.Of(record, [.. plugin[edits.Key], .. runtime.Select(e => e.Edit)], modlist);
                 var intended = EffectiveContext.Of(record, edits.Select(e => e.Edit), modlist);
                 foreach (var change in edits.Select(e => ConflictAspect.Of(e.Edit)).OfType<ConflictAspect>().Distinct())

@@ -87,6 +87,28 @@ public sealed class ProjectViewModelTests
         await running.ConfigureAwait(true);
     });
 
+    [Fact]
+    public Task ReadingFrameworkFilesAgainShadesTheWindowWhileTheyAreReadThenShowsWhatTheirRulesCannotReproduce() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        using var gated = new GatedLayersPatcher();
+        using var project = ProjectSetup.Open(game.Write(), patchers: [gated], pluginsOnly: true);
+        await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
+        project.Problems.ShouldBeEmpty();
+
+        var reading = project.SetPluginsOnly.Execute(false).ToTask();
+        await Ui.Until(() => project.Busy!.Shown?.Text == Resources.Strings.UpdatingProject, "the window to be shaded").ConfigureAwait(true);
+        project.Problems.ShouldBeEmpty();
+        gated.Release();
+        await reading.ConfigureAwait(true);
+
+        project.PluginsOnly.ShouldBeFalse();
+        await Ui.Until(() => project.Busy!.Shown is null, "the shade to lift").ConfigureAwait(true);
+        project.Problems.ShouldHaveSingleItem().ShouldContain(GatedLayersPatcher.Problem);
+        project.IsDirty.ShouldBeTrue();
+    });
+
     // as a user checks it, by searching the Traits panel for its name
     private static Task Shows(ProjectViewModel project, string name, bool ticked)
     {

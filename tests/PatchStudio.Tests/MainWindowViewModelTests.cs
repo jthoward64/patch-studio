@@ -426,7 +426,8 @@ public sealed class MainWindowViewModelTests
         await main.OpenSettings.Execute().ToTask().ConfigureAwait(true);
 
         pages.ShouldContain(typeof(ProjectSettingsViewModel));
-        (project.PluginsOnly, project.Project.PluginsOnly, project.IsDirty).ShouldBe((false, false, true));
+        await Ui.Until(() => !project.PluginsOnly && project.IsDirty, "the project to read the frameworks' files").ConfigureAwait(true);
+        project.Project.PluginsOnly.ShouldBeFalse();
         project.Session.InstalledRules().ShouldNotBeEmpty();
         project.Session.Rules(context).ShouldNotBeEmpty();
         project.Dispose();

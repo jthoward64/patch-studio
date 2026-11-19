@@ -27,8 +27,8 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
 
     public string? Apply()
     {
-        _project.PluginsOnly = Load.PluginsOnly;
-        this.RaisePropertyChanged(nameof(IsDirty));
+        // dirty until the project has read its files again; a failure is the project's to show
+        _project.SetPluginsOnly.Execute(Load.PluginsOnly).Subscribe(_ => this.RaisePropertyChanged(nameof(IsDirty)), _ => this.RaisePropertyChanged(nameof(IsDirty)));
         return null;
     }
 }

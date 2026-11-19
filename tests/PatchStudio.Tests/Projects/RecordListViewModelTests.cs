@@ -56,7 +56,7 @@ public sealed class RecordListViewModelTests
         records.Framework = records.Frameworks[0];
         await Ui.Until(() => ProjectSetup.Listed(project).Count == 3, "every armor again").ConfigureAwait(true);
 
-        project.PluginsOnly = true;
+        await project.SetPluginsOnly.Execute(true).ToTask().ConfigureAwait(true);
         (records.HasFrameworks, records.Framework).ShouldBe((false, null));
     });
 

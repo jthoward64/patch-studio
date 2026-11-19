@@ -70,8 +70,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         NewLocation = ReactiveCommand.CreateFromTask(() => CreateLocationAsync([]), canAct);
         NewLocationFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(CreateLocationAsync, canAct);
         ApplySuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ApplySuggestionsAsync, canAct);
+        SetPluginsOnly = ReactiveCommand.CreateFromTask<bool>(SetPluginsOnlyAsync, this.WhenAnyValue(p => p.Session).Select(s => s is not null));
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, NewLocation.ThrownExceptions, NewLocationFor.ThrownExceptions,
-                ApplySuggestionsFor.ThrownExceptions)
+                ApplySuggestionsFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         if (modlist?.Source.ReadGame() is { } game)
@@ -209,21 +210,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     }
 
     /// <summary>Whether the editor reads only plugins, leaving installed framework configs unread; saved with the project.</summary>
-    public bool PluginsOnly
-    {
-        get => Session?.PluginsOnly ?? false;
-        set
-        {
-            if (Session is { } session && session.PluginsOnly != value)
-            {
-                session.PluginsOnly = value;
-                IsDirty = !session.Project.SameAs(_saved);
-                Records?.OfferFrameworks(session.Frameworks);
-                this.RaisePropertyChanged();
-                _changed.OnNext(Unit.Default);
-            }
-        }
-    }
+    public bool PluginsOnly => Session?.PluginsOnly ?? false;
+
+    /// <summary>Sets <see cref="PluginsOnly"/>, reading the frameworks' files when turned off.</summary>
+    public ReactiveCommand<bool, Unit> SetPluginsOnly { get; }
 
     public bool CanUndo
     {
@@ -391,18 +381,44 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
     }
 
     // Execute runs a command whatever its canExecute says
-    private async Task ChangeAsync(Func<ProjectSession, ReplayResult> change)
+    private Task ChangeAsync(Func<ProjectSession, ReplayResult> change)
     {
         if (_disposed)
         {
-            return;
+            return Task.CompletedTask;
         }
         if (ReadOnly)
         {
             ShowProblems([Strings.ProjectReadOnly]);
+            return Task.CompletedTask;
+        }
+        return ApplyAsync(Session!, change);
+    }
+
+    // a read-only project still chooses what it reads
+    private async Task SetPluginsOnlyAsync(bool pluginsOnly)
+    {
+        if (_disposed || Session is not { } session || session.PluginsOnly == pluginsOnly)
+        {
             return;
         }
-        var session = Session!;
+        await ApplyAsync(
+            session,
+            s =>
+            {
+                s.PluginsOnly = pluginsOnly;
+                return s.Replay;
+            },
+            () =>
+            {
+                Records?.OfferFrameworks(session.Frameworks);
+                this.RaisePropertyChanged(nameof(PluginsOnly));
+            }).ConfigureAwait(true);
+    }
+
+    // runs a change off the UI thread under the overlay, then shows what it left; applied runs before the panels hear of it
+    private async Task ApplyAsync(ProjectSession session, Func<ProjectSession, ReplayResult> change, Action? applied = null)
+    {
         var created = Created(session);
         ReplayResult replay;
         _changing.OnNext(true);
@@ -426,6 +442,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IDisposable
         {
             Records?.Reload();
         }
+        applied?.Invoke();
         _changed.OnNext(Unit.Default);
     }
 

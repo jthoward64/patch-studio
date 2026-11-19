@@ -47,7 +47,7 @@ public sealed class ProblemsWindowTests
         Buttons(window).ShouldBe([Strings.ProblemsOpenFile, Strings.ProblemsRemoveRule, Strings.ExportClose], ignoreOrder: true);
         var remove = Pressable(window, Strings.ProblemsRemoveRule);
         remove.Command.ShouldBeSameAs(problems.Act);
-        remove.Command.Execute(remove.CommandParameter);
+        remove.Command.ShouldNotBeNull().Execute(remove.CommandParameter);
         await Ui.Until(() => problems.Steps.Count > 0, "the rule taken back").ConfigureAwait(true);
         problems.Steps.ShouldBe([[new RemoveRule(Installed)]]);
         window.Close();

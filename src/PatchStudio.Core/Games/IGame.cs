@@ -36,6 +36,9 @@ internal interface IGame
     /// <summary>The getters of the records with a type, as <see cref="IRecordReader.Type"/> gives it.</summary>
     IReadOnlySet<Type> Typed { get; }
 
+    /// <summary>The getter of what each record type items are distributed to holds, by the type's name, such as <c>Outfit</c>.</summary>
+    IReadOnlyDictionary<string, Type> Holds { get; }
+
     /// <summary>The getters of its placed references and placed simple records, which record lists leave out.</summary>
     IReadOnlyList<Type> PlacedRoots { get; }
 

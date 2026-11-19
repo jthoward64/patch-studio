@@ -27,6 +27,16 @@ internal sealed class SkyrimGame : IGame
 
     public IReadOnlySet<Type> Typed { get; } = new HashSet<Type> { typeof(IArmorGetter), typeof(IWeaponGetter) };
 
+    public IReadOnlyDictionary<string, Type> Holds { get; } = new Dictionary<string, Type>(StringComparer.Ordinal)
+    {
+        ["Npc"] = typeof(IItemGetter),
+        ["LeveledItem"] = typeof(IItemGetter),
+        ["LeveledNpc"] = typeof(INpcSpawnGetter),
+        ["LeveledSpell"] = typeof(ISpellRecordGetter),
+        ["Outfit"] = typeof(IOutfitTargetGetter),
+        ["Container"] = typeof(IItemGetter),
+    };
+
     public IReadOnlyList<Type> PlacedRoots { get; } = [typeof(IPlacedGetter), typeof(IPlacedSimpleGetter)];
 
     public IReadOnlyList<RecordKind> PlacedReferenceKinds { get; } =

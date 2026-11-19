@@ -11,6 +11,12 @@ namespace PatchStudio.Core.Records;
 
 public static class Outfits
 {
+    /// <summary>The leveled item lists outfits list directly, each with the labels of the outfits listing it.</summary>
+    public static IReadOnlyDictionary<FormKey, IReadOnlyList<string>> Lists(ProjectSession session) =>
+        Of(session).SelectMany(o => o.Items.Where(i => session.Modlist.IsRecordType(i, "LeveledItem") == true).Select(i => (List: i, o.Label)))
+            .GroupBy(p => p.List)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(p => p.Label)]);
+
     /// <summary>Every outfit with items, as the load order and then runtime frameworks and the project's Edits leave it, in label order.</summary>
     public static IReadOnlyList<OutfitGroup> Of(ProjectSession session)
     {

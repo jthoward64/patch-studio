@@ -27,6 +27,15 @@ internal sealed class Fallout4Game : IGame
 
     public IReadOnlySet<Type> Typed { get; } = new HashSet<Type> { typeof(IWeaponGetter) };
 
+    public IReadOnlyDictionary<string, Type> Holds { get; } = new Dictionary<string, Type>(StringComparer.Ordinal)
+    {
+        ["Npc"] = typeof(IItemGetter),
+        ["LeveledItem"] = typeof(IItemGetter),
+        ["LeveledNpc"] = typeof(INpcSpawnGetter),
+        ["Outfit"] = typeof(IOutfitTargetGetter),
+        ["Container"] = typeof(IItemGetter),
+    };
+
     public IReadOnlyList<Type> PlacedRoots { get; } = [typeof(IPlacedGetter), typeof(IPlacedSimpleGetter)];
 
     public IReadOnlyList<RecordKind> PlacedReferenceKinds { get; } =

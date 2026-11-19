@@ -51,6 +51,7 @@ public sealed class ImportViewModelTests
         }.Select(Rule.For), ignoreOrder: true);
         import.Result.ShouldNotBeNull();
         import.Carried.ShouldBe(["New records: 1 records"]);
+        import.HasCarried.ShouldBeTrue();
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the import to be undone").ConfigureAwait(true);
         project.Project.Actions.ShouldBeEmpty();

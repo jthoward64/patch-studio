@@ -2,18 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Globalization;
-using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
-using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Import;
 
 /// <summary>Picks a framework's installed rule files, whole, and takes their rules into the project.</summary>
-internal sealed class RuleImportViewModel : ReactiveObject, IDisposable
+internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
 {
     private readonly CancellationTokenSource _closed = new();
 
@@ -29,7 +27,7 @@ internal sealed class RuleImportViewModel : ReactiveObject, IDisposable
             .Select(f => new RuleFileRowViewModel(f))];
         Counted = CountAsync(session);
         var picked = Observable.Merge(Files.Select(r => r.WhenAnyValue(f => f.Picked))).Select(_ => Files.Any(f => f.Picked)).StartWith(false);
-        Import = ReactiveCommand.CreateFromTask(async () =>
+        Imports(async () =>
         {
             var files = Files.Where(f => f.Picked).Select(f => f.File).ToList();
             await act(await Task.Run(() => session.ImportActions(files)).ConfigureAwait(true)).ConfigureAwait(true);
@@ -39,9 +37,6 @@ internal sealed class RuleImportViewModel : ReactiveObject, IDisposable
                 row.Picked = false;
             }
         }, picked);
-        Import.IsExecuting.Subscribe(on => Working = on);
-        Import.ThrownExceptions.Subscribe(e => Result = ProblemText.Of(e));
-        Close = ReactiveCommand.Create(() => { });
     }
 
     /// <summary>Says the framework has no files to take in; null when it has some.</summary>
@@ -54,22 +49,6 @@ internal sealed class RuleImportViewModel : ReactiveObject, IDisposable
 
     /// <summary>Finishes once every file's Edits are counted, or the dialog has closed.</summary>
     public Task Counted { get; }
-
-    public bool Working
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    public string? Result
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    public ReactiveCommand<Unit, Unit> Import { get; }
-
-    public ReactiveCommand<Unit, Unit> Close { get; }
 
     /// <summary>Stops counting the files' Edits.</summary>
     public void Dispose()

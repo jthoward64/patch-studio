@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Import;
@@ -13,7 +12,7 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Import;
 
 /// <summary>Picks an active plugin and loads its overrides into the project as Edits.</summary>
-internal sealed class ImportViewModel : ReactiveObject
+internal sealed class ImportViewModel : ImportDialogViewModel
 {
     private readonly IReadOnlyList<ModKey> _all;
 
@@ -24,13 +23,11 @@ internal sealed class ImportViewModel : ReactiveObject
         _all = [.. session.Records.Data.LoadOrder.Active.Select(p => p.ModKey)];
         Plugins = _all;
         this.WhenAnyValue(i => i.Search).Subscribe(s => Plugins = [.. _all.Where(p => p.FileName.String.Contains(s.Trim(), StringComparison.OrdinalIgnoreCase))]);
-        Import = ReactiveCommand.CreateFromTask(async () =>
+        Imports(async () =>
         {
             var plugin = Selected!.Value;
             await ApplyAsync(await Task.Run(() => EspImporter.Import(session.Records, plugin)).ConfigureAwait(true)).ConfigureAwait(true);
         }, this.WhenAnyValue(i => i.Selected).Select(s => s is not null));
-        Import.IsExecuting.Subscribe(on => Working = on);
-        Import.ThrownExceptions.Subscribe(e => (Result, Carried) = (ProblemText.Of(e), []));
 
         async Task ApplyAsync(ImportResult result)
         {
@@ -38,14 +35,6 @@ internal sealed class ImportViewModel : ReactiveObject
             Result = Formats.Format(Formats.ImportDone, result.Actions.Count);
             Carried = [.. result.Carried.Select(c => ProblemText.Of(c))];
         }
-        Close = ReactiveCommand.Create(() => { });
-    }
-
-    /// <summary>Whether the plugin is being read and its Edits applied.</summary>
-    public bool Working
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
     public IReadOnlyList<ModKey> Plugins
@@ -66,12 +55,6 @@ internal sealed class ImportViewModel : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
 
-    public string? Result
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
     /// <summary>What the plugin changes that no Edit covers.</summary>
     public IReadOnlyList<string> Carried
     {
@@ -79,17 +62,15 @@ internal sealed class ImportViewModel : ReactiveObject
         private set
         {
             this.RaiseAndSetIfChanged(ref field, value);
-            HasCarried = value.Count > 0;
+            this.RaisePropertyChanged(nameof(HasCarried));
         }
     } = [];
 
-    public bool HasCarried
+    public bool HasCarried => Carried.Count > 0;
+
+    protected override void Failed(Exception error)
     {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        base.Failed(error);
+        Carried = [];
     }
-
-    public ReactiveCommand<Unit, Unit> Import { get; }
-
-    public ReactiveCommand<Unit, Unit> Close { get; }
 }

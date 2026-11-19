@@ -22,7 +22,10 @@ internal sealed record SpidFilterForm(string Type, FormKey Form, string? Plugin 
     public static IReadOnlyList<string> Matched { get; } = ["Faction", "Class", "CombatStyle", "Race", "Outfit", "Npc", "VoiceType", "FormList", "Spell", "Armor", "Perk"];
 
     /// <summary>The form's type among those SPID matches; a keyword is never matched, a location is per actor, as is a form of no type found.</summary>
-    public static SpidFilterForm Classify(FormKey form, IModlistContext modlist)
+    /// <param name="form">The form.</param>
+    /// <param name="modlist">Finds its type.</param>
+    /// <param name="game">Names the types the build never matches.</param>
+    public static SpidFilterForm Classify(FormKey form, IModlistContext modlist, SpidGame game)
     {
         if (Matched.FirstOrDefault(t => modlist.IsRecordType(form, t) == true) is { } type)
         {
@@ -30,10 +33,7 @@ internal sealed record SpidFilterForm(string Type, FormKey Form, string? Plugin 
         }
         return modlist.IsRecordType(form, "Keyword") == true ? new("Keyword", form)
             : modlist.IsRecordType(form, "Location") == true ? new(PerActor, form)
-            : Enumerable.Any(KnownOther, t => modlist.IsRecordType(form, t) == true) ? new("Other", form)
+            : game.Unmatched.Any(t => modlist.IsRecordType(form, t) == true) ? new("Other", form)
             : new(PerActor, form);
     }
-
-    // types an NPC filter may name that SPID never matches
-    private static readonly string[] KnownOther = ["Weapon", "Ammunition", "MiscItem", "Book", "Ingestible", "Ingredient", "LeveledItem", "LeveledNpc", "Shout", "Package"];
 }

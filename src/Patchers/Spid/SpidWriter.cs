@@ -13,9 +13,18 @@ namespace PatchStudio.Patchers.Spid;
 /// shouts, packages, outfits and skins; the project's NPC rules as lines with string, plugin and level filters; lines carried as written are written
 /// back as they were.</summary>
 /// <remarks>Lines are already in SPID's sanitized form, which it would otherwise write back into the file.</remarks>
-public sealed class SpidWriter(IModlistContext modlist) : IWriter
+public sealed class SpidWriter : IWriter
 {
-    private readonly Lazy<bool> _editorIds = new(() => modlist.FileExists(Po3Tweaks.Path));
+    private readonly IModlistContext _modlist;
+    private readonly SpidGame _game;
+    private readonly Lazy<bool> _editorIds;
+
+    internal SpidWriter(IModlistContext modlist, SpidGame game)
+    {
+        _modlist = modlist;
+        _game = game;
+        _editorIds = new(() => game.NpcEditorIds(modlist));
+    }
 
     public WriterInfo Info { get; } = SpidFramework.Identity.Writer(Strings.WriterDescription);
 
@@ -35,13 +44,13 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
         }
         var line = Line(rule, rule.Changes[0])!;
         var equals = line.IndexOf(" = ", StringComparison.Ordinal);
-        return SpidLineParser.Parse(line[..equals], line[(equals + 3)..], new RuleSource("", 0)) is { } entry ? SpidReading.Of(entry, modlist, _editorIds.Value) : null;
+        return SpidLineParser.Parse(line[..equals], line[(equals + 3)..], new RuleSource("", 0), _game) is { } entry ? SpidReading.Of(entry, _modlist, _editorIds.Value) : null;
     }
 
     // the key and form a change gives, and the sections after the filters; null for one SPID cannot give
     private (string Head, string Tail)? Given(Change change, IRecordContext? target) => change switch
     {
-        AddKeyword add when Writable(add.Keyword) => ($"Keyword = {FormRefs.KeywordText(modlist, add.Keyword, ReadsAsWritten)}", ""),
+        AddKeyword add when Writable(add.Keyword) => ($"Keyword = {FormRefs.KeywordText(_modlist, add.Keyword, ReadsAsWritten)}", ""),
         DistributeItem item => ($"Item = {FormRefs.Tilde(item.Item)}", string.Create(CultureInfo.InvariantCulture, $"|NONE|{item.Count}")),
         AddEntry add when Key(add, target) is { } type => ($"{type} = {FormRefs.Tilde(add.Form)}", ""),
         SetLink set when Key(set, target) is { } type => ($"{type} = {FormRefs.Tilde(set.Value!.Value)}", ""),
@@ -50,7 +59,7 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
 
     // a keyword the load order lacks SPID creates from its editor ID (FormData.h, find_or_create_keyword), so it must survive SPID's line parsing
     private bool Writable(KeywordRef keyword) =>
-        FormRefs.Resolve(modlist, keyword) is not null || (keyword is RuntimeKeyword { EditorId: var id } && ReadsAsWritten(id));
+        FormRefs.Resolve(_modlist, keyword) is not null || (keyword is RuntimeKeyword { EditorId: var id } && ReadsAsWritten(id));
 
     // an editor ID SPID's sanitizing leaves alone and its get_record takes for one, not a plugin or a form ID
     private static bool ReadsAsWritten(string editorId) =>
@@ -64,14 +73,14 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
         AddEntry { List: RecordList.Spells } add when Is(add.Form, "Spell") || Is(add.Form, "LeveledSpell") => "Spell",
         AddEntry { List: RecordList.Spells } add when Is(add.Form, "Shout") => "Shout",
         AddEntry { List: RecordList.Packages } add when Is(add.Form, "Package") => "Package",
-        // an outfit is given only to an NPC with a default outfit (OutfitManager.cpp:106-150), so never by a rule
-        SetLink { Link: RecordLink.DefaultOutfit, Value: { } outfit } when Is(outfit, "Outfit") && target?.Link(RecordLink.DefaultOutfit) is not null => "Outfit",
+        // where the build gives an outfit only to an NPC with a default outfit, never by a rule
+        SetLink { Link: RecordLink.DefaultOutfit, Value: { } outfit } when Is(outfit, "Outfit") && (!_game.OutfitNeedsDefault || target?.Link(RecordLink.DefaultOutfit) is not null) => "Outfit",
         SetLink { Link: RecordLink.SleepOutfit, Value: { } outfit } when Is(outfit, "Outfit") => "SleepOutfit",
         SetLink { Link: RecordLink.Skin, Value: { } skin } when Is(skin, "Armor") => "Skin",
         _ => null,
     };
 
-    private bool Is(Mutagen.Bethesda.Plugins.FormKey form, string recordType) => modlist.IsActive(form.ModKey) && modlist.IsRecordType(form, recordType) == true;
+    private bool Is(Mutagen.Bethesda.Plugins.FormKey form, string recordType) => _modlist.IsActive(form.ModKey) && _modlist.IsRecordType(form, recordType) == true;
 
     // the rule's line for one change; null when SPID cannot say it as written
     private string? Line(WrittenRule rule, Change change)
@@ -110,7 +119,7 @@ public sealed class SpidWriter(IModlistContext modlist) : IWriter
 
     // the editor ID SPID's string filters find the keyword by
     private string? Text(Mutagen.Bethesda.Plugins.FormKey keyword) =>
-        FormRefs.UniqueEditorId(modlist, keyword) is { } id && FormRefs.IsPlainEditorId(id) && !id.Contains('+', StringComparison.Ordinal) && id[0] is not ('-' or '*') ? id : null;
+        FormRefs.UniqueEditorId(_modlist, keyword) is { } id && FormRefs.IsPlainEditorId(id) && !id.Contains('+', StringComparison.Ordinal) && id[0] is not ('-' or '*') ? id : null;
 
     // actor level only, in whole levels as SPID reads them (LookupConfigs.h:436-485)
     private static string? Levels(IReadOnlyList<InRange> ranges)

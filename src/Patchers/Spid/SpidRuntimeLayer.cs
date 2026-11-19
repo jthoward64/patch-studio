@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
@@ -11,14 +10,11 @@ namespace PatchStudio.Patchers.Spid;
 
 /// <summary>The keywords and items Spell Perk Item Distributor gives NPCs from the _DISTR.ini files installed.</summary>
 /// <remarks>SPID patches an actor's base when the actor loads, so what is decided per actor (chance, actor and location filters, count
-/// ranges, skills, the leveled and dead traits) is not simulated; the other types it distributes are carried as written.</remarks>
+/// ranges, skills and actor values, the leveled and dead traits) is not simulated; the other types it distributes are carried as written.</remarks>
 public sealed class SpidRuntimeLayer : RuleRunLayer
 {
-    private static readonly FormKey Player = new(ModKey.FromFileName("Skyrim.esm"), 0x000007);
-
     private readonly SpidConfig _config;
     private readonly IModlistContext _modlist;
-    private readonly bool _editorIds;
     private readonly Lazy<SpidPlan> _plan;
     // races as the frameworks before SPID leave them
     private readonly RuntimeRead<SpidMatcher> _matcher;
@@ -27,15 +23,14 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
     {
         _config = config;
         _modlist = modlist;
-        _editorIds = modlist.FileExists(Po3Tweaks.Path);
         _plan = new(() => SpidPlan.Make(config, modlist));
-        _matcher = new(records => new SpidMatcher(modlist, records?.All("Race").ToDictionary(r => r.FormKey) ?? [], _editorIds));
+        _matcher = new(records => new SpidMatcher(modlist, records?.All("Race").ToDictionary(r => r.FormKey) ?? [], config.Game));
+        Info = SpidFramework.Identity.Layer(
+            new HashSet<Type> { typeof(AddKeyword), typeof(DistributeItem), typeof(AddEntry), typeof(SetLink) },
+            config.Game.Stage, Strings.LayerDescription, new HashSet<string>(StringComparer.Ordinal) { "Race" });
     }
 
-    public override RuntimeLayerInfo Info { get; } = SpidFramework.Identity.Layer(
-        new HashSet<Type> { typeof(AddKeyword), typeof(DistributeItem), typeof(AddEntry), typeof(SetLink) },
-        new RuntimeStage(ExtenderMessage.SkseActorLoad, "po3_SpellPerkItemDistributor.dll"),
-        Strings.LayerDescription, new HashSet<string>(StringComparer.Ordinal) { "Race" });
+    public override RuntimeLayerInfo Info { get; }
 
     public override IReadOnlyList<string> Problems => _config.Problems;
 
@@ -48,7 +43,7 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
 
     protected override RuleRun? Run(IRecordContext record)
     {
-        if (record.RecordType != "Npc" || _config.Entries.Count == 0 || record.FormKey == Player || record.Record.IsDeleted)
+        if (record.RecordType != "Npc" || _config.Entries.Count == 0 || record.FormKey == _config.Game.Player || record.Record.IsDeleted)
         {
             return null;
         }
@@ -71,7 +66,7 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
         // each type's lines see the NPC as the types before leave it, and its results apply after them all
         foreach (var (type, lines) in plan.ByType)
         {
-            foreach (var line in Passing(type, lines, npc, plan))
+            foreach (var line in Passing(type, lines, npc, plan, _config.Game))
             {
                 run.Apply([line.Change], line.Entry.Source);
             }
@@ -80,9 +75,9 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
         return run;
     }
 
-    // items and packages: every passing line; skin and outfits: the first passing line that changes it, an outfit only on an NPC with
-    // one; the rest: the first passing line for each form the NPC lacks (Distribute.h:50-161)
-    private static List<SpidResolved> Passing(SpidType type, IReadOnlyList<SpidResolved> lines, SpidNpc npc, SpidPlan plan)
+    // items and packages: every passing line; skin and outfits: the first passing line that changes it, an outfit only on an NPC with one
+    // where the build asks that; the rest: the first passing line for each form the NPC lacks (Distribute.h:50-161)
+    private static List<SpidResolved> Passing(SpidType type, IReadOnlyList<SpidResolved> lines, SpidNpc npc, SpidPlan plan, SpidGame game)
     {
         List<SpidResolved> passing = [];
         var decided = new HashSet<Change>();
@@ -90,7 +85,7 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
         {
             if (type is SpidType.Skin or SpidType.SleepOutfit or SpidType.Outfit)
             {
-                if (type == SpidType.Outfit && npc.Holds(new SetLink(RecordLink.DefaultOutfit, null)))
+                if (type == SpidType.Outfit && game.OutfitNeedsDefault && npc.Holds(new SetLink(RecordLink.DefaultOutfit, null)))
                 {
                     return [];
                 }

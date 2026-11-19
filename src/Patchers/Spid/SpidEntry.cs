@@ -5,7 +5,7 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Spid;
 
-/// <summary>What an entry distributes, in the order SPID distributes the types (Distribute.cpp:10-132); <see cref="Form"/> is inferred.</summary>
+/// <summary>What an entry distributes; <see cref="Form"/> is inferred, and <see cref="SpidGame.Order"/> orders the rest.</summary>
 internal enum SpidType
 {
     Keyword,
@@ -37,8 +37,8 @@ internal sealed record SpidForms(IReadOnlyList<SpidReference> All, IReadOnlyList
 /// <summary>Level filters (LookupConfigs.h:436-485).</summary>
 /// <param name="Min">The least actor level.</param>
 /// <param name="Max">The greatest actor level.</param>
-/// <param name="Skills">Whether skill or skill weight ranges are given, which come from class and level at runtime.</param>
-internal sealed record SpidLevels(int Min, int Max, bool Skills)
+/// <param name="Values">Whether skill, skill weight or actor value ranges are given, which the game works out.</param>
+internal sealed record SpidLevels(int Min, int Max, bool Values)
 {
     public static SpidLevels None { get; } = new(0, ushort.MaxValue, false);
 }

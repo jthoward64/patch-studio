@@ -15,6 +15,9 @@ public enum ExtenderMessage
     /// <summary>A Skyrim actor loading into the world, long after <see cref="SkseDataLoaded"/>; frameworks patch the actor's base then.</summary>
     SkseActorLoad,
 
+    /// <summary>A Fallout 4 actor loading into the world, long after <see cref="F4seGameDataReady"/>; frameworks patch the actor's base then.</summary>
+    F4seActorLoad,
+
     /// <summary>A Skyrim placed reference initialising in game; frameworks patch the reference then.</summary>
     SkseReferenceInit,
 

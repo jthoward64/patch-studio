@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ActorValueFilters" xml:space="preserve">
+    <value>фильтры значений актёра, которые игра читает у NPC во время игры, поэтому не имитируются</value>
+  </data>
   <data name="ChanceRoll" xml:space="preserve">
     <value>бросок шанса, делаемый для каждого персонажа в игре, поэтому не имитируется</value>
   </data>

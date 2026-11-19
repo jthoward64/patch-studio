@@ -37,6 +37,9 @@ internal static partial class SpidText
     /// <summary>Whether a section says nothing: empty, or <c>NONE</c> in any case.</summary>
     public static bool IsNone(string section) => section.Length == 0 || section.Equals("NONE", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>A piece as <c>remove_non_alphanumeric</c> leaves it: other characters as spaces, trimmed.</summary>
+    public static string Alphanumeric(string piece) => CText.Trim(new string([.. piece.Select(c => char.IsAsciiLetterOrDigit(c) ? c : ' ')]));
+
     /// <summary>A list's pieces, empty ones kept.</summary>
     public static string[] List(string section, char separator) => section.Split(separator);
 

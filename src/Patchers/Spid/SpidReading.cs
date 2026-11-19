@@ -18,7 +18,7 @@ internal static class SpidReading
     {
         var (strings, forms, levels) = (entry.Strings, entry.Forms, entry.Levels);
         if (strings.Any.Count > 0 || forms.All.Count > 0 || forms.Not.Count > 0 || !forms.Match.All(f => f is SpidReference.PluginFile)
-            || levels.Skills || entry.Traits != SpidTraits.None || entry.Chance < 1)
+            || levels.Values || entry.Traits != SpidTraits.None || entry.Chance < 1)
         {
             return null;
         }

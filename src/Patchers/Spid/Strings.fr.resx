@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ActorValueFilters" xml:space="preserve">
+    <value>des filtres de valeurs d'acteur, que le jeu lit sur le PNJ en jeu, donc non simulés</value>
+  </data>
   <data name="ChanceRoll" xml:space="preserve">
     <value>un tirage aléatoire, effectué pour chaque acteur en jeu, donc non simulé</value>
   </data>

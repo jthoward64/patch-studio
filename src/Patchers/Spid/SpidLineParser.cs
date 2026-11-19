@@ -14,21 +14,22 @@ internal static class SpidLineParser
     /// <param name="key">The key as written.</param>
     /// <param name="value">The value as <see cref="SpidText.Sanitize"/> leaves it.</param>
     /// <param name="source">The line.</param>
-    public static SpidEntry? Parse(string key, string value, RuleSource source)
+    /// <param name="game">The build reading it.</param>
+    public static SpidEntry? Parse(string key, string value, RuleSource source, SpidGame game)
     {
-        var name = key.StartsWith("Final", StringComparison.Ordinal) ? key[5..] : key;
+        var name = game.Unmodified(key);
         if (!Types.Contains(name, StringComparer.Ordinal) || SpidText.Split(value) is not { } sections || sections[0].Length == 0
             || SpidReference.Parse(sections[0]) is not { } form)
         {
             return null;
         }
         var type = Enum.Parse<SpidType>(name);
-        if (Strings(sections[1]) is not { } strings || Forms(sections[2]) is not { } forms || Levels(sections[3]) is not { } levels
-            || Count(sections[5], type) is not { } count || Chance(sections[6]) is not { } chance)
+        if (Strings(sections[1]) is not { } strings || Forms(sections[2]) is not { } forms || Levels(sections[3], game) is not { } levels
+            || Count(sections[5], type) is not { } count || Chance(sections[6], game) is not { } chance)
         {
             return null;
         }
-        return new SpidEntry(source, key, type, form, value, strings, forms, levels, Traits(sections[4]), count, chance);
+        return new SpidEntry(source, key, type, form, value, strings, forms, levels, Traits(sections[4], game), count, chance);
     }
 
     // an empty piece outside a + group throws
@@ -92,8 +93,8 @@ internal static class SpidLineParser
         return new SpidForms(all, not, match);
     }
 
-    // the last actor level piece wins; a skill piece is marked, its numbers checked as SPID reads them
-    private static SpidLevels? Levels(string section)
+    // the last actor level piece wins; a value piece is marked, its numbers checked as the build reads them
+    private static SpidLevels? Levels(string section, SpidGame game)
     {
         if (SpidText.IsNone(section))
         {
@@ -104,20 +105,11 @@ internal static class SpidLineParser
         {
             if (piece.Contains('(', StringComparison.Ordinal))
             {
-                var cleaned = CText.Trim(new string([.. piece.Select(c => char.IsAsciiLetterOrDigit(c) ? c : ' ')]));
-                var tokens = (piece[0] == 'w' ? cleaned[1..] : cleaned).Split(' ');
-                if (Number(tokens[0]) is not { } skill)
+                if (game.ValueFilter(piece) is not { } decided)
                 {
                     return null;
                 }
-                if (skill < 18)
-                {
-                    if (tokens.Length < 2 || tokens.Skip(1).Take(2).Any(t => Number(t) is null))
-                    {
-                        return null;
-                    }
-                    levels = levels with { Skills = true };
-                }
+                levels = levels with { Values = levels.Values || decided };
                 continue;
             }
             var bounds = piece.Split('/');
@@ -131,7 +123,7 @@ internal static class SpidLineParser
     }
 
     // unknown tokens are ignored; a later token for a trait overrides
-    private static SpidTraits Traits(string section)
+    private static SpidTraits Traits(string section, SpidGame game)
     {
         var traits = SpidTraits.None;
         if (SpidText.IsNone(section))
@@ -148,8 +140,8 @@ internal static class SpidLineParser
                 "S" or "-S" => traits with { Summonable = token == "S" },
                 "C" or "-C" => traits with { Child = token == "C" },
                 "L" or "-L" => traits with { Leveled = token == "L" },
-                "T" or "-T" => traits with { Teammate = token == "T" },
-                "D" or "-D" => traits with { Dead = token == "D" },
+                "T" or "-T" when game.ActorStateTraits => traits with { Teammate = token == "T" },
+                "D" or "-D" when game.ActorStateTraits => traits with { Dead = token == "D" },
                 _ => traits,
             };
         }
@@ -180,13 +172,13 @@ internal static class SpidLineParser
     }
 
     // a trailing ! makes the roll the same for an actor each time, which is still decided per actor
-    private static double? Chance(string section)
+    private static double? Chance(string section, SpidGame game)
     {
         if (SpidText.IsNone(section))
         {
             return 1;
         }
-        var numeric = section.EndsWith('!', StringComparison.Ordinal) ? section[..^1] : section;
+        var numeric = game.DeterministicChance && section.EndsWith('!', StringComparison.Ordinal) ? section[..^1] : section;
         if (SpidText.IsNone(numeric))
         {
             return 1;

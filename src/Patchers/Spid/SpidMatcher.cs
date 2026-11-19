@@ -3,7 +3,6 @@
 
 using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
@@ -12,25 +11,25 @@ namespace PatchStudio.Patchers.Spid;
 /// <summary>What SPID's filters read beyond one NPC, looked up once for every NPC: races, form types and form lists' members.</summary>
 /// <param name="modlist">The load order.</param>
 /// <param name="races">Each race as the frameworks before SPID leave it.</param>
-/// <param name="editorIds">Whether NPCs' editor IDs exist in game, which takes po3 Tweaks.</param>
-internal sealed class SpidMatcher(IModlistContext modlist, IReadOnlyDictionary<FormKey, IRecordContext> races, bool editorIds)
+/// <param name="game">The build matching.</param>
+internal sealed class SpidMatcher(IModlistContext modlist, IReadOnlyDictionary<FormKey, IRecordContext> races, SpidGame game)
 {
     private readonly ConcurrentDictionary<FormKey, SpidFilterForm> _types = [];
     private readonly ConcurrentDictionary<FormKey, SpidFilterForm[]> _members = [];
 
     public IModlistContext Modlist => modlist;
 
-    public bool EditorIds => editorIds;
+    public bool EditorIds { get; } = game.NpcEditorIds(modlist);
 
     /// <summary>The NPC's race as the frameworks before SPID leave it.</summary>
     public IRecordContext? Race(IRecordContext npc) => npc.Link(RecordLink.Race) is { } key ? races.GetValueOrDefault(key) : null;
 
     /// <summary>A form's type among those SPID matches, worked out once.</summary>
-    public SpidFilterForm Classify(FormKey form) => _types.GetOrAdd(form, f => SpidFilterForm.Classify(f, modlist));
+    public SpidFilterForm Classify(FormKey form) => _types.GetOrAdd(form, f => SpidFilterForm.Classify(f, modlist, game));
 
     /// <summary>A form list's members with their types, read once.</summary>
     public SpidFilterForm[] Members(FormKey list) => _members.GetOrAdd(list, l =>
-        modlist.Record(l, "FormList")?.Record is IFormListGetter found ? [.. found.Items.Select(i => Classify(i.FormKey))] : []);
+        modlist.Record(l, "FormList")?.Record is { } found ? [.. found.EnumerateFormLinks().Select(i => Classify(i.FormKey))] : []);
 
     /// <summary>The state an NPC is matched against while SPID distributes to it.</summary>
     /// <param name="npc">The NPC as Edits, earlier frameworks and SPID's distributions so far leave it.</param>

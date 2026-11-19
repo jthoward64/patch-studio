@@ -16,23 +16,20 @@ namespace PatchStudio.Patchers.Spid;
 internal sealed record SpidResolved(
     SpidEntry Entry, SpidType Type, Change Change, IReadOnlyList<SpidFilterForm> All, IReadOnlyList<SpidFilterForm> Not, IReadOnlyList<SpidFilterForm> Match)
 {
-    private static readonly string[] BoundObjects =
-        ["Armor", "Weapon", "Ammunition", "MiscItem", "Book", "Ingestible", "Ingredient", "Scroll", "SoulGem", "Key", "Light", "LeveledItem"];
-
     /// <returns>Null for an entry SPID drops: its form not found or of a type it cannot take, an ALL filter not found, or every NOT or
     /// every MATCH filter not found.</returns>
-    public static SpidResolved? Resolve(SpidEntry entry, IModlistContext modlist)
+    public static SpidResolved? Resolve(SpidEntry entry, IModlistContext modlist, SpidGame game)
     {
-        if (Distributed(entry, modlist) is not { } distributed || Filters(entry.Forms, modlist) is not { } filters)
+        if (Distributed(entry, modlist, game) is not { } distributed || Filters(entry.Forms, modlist, game) is not { } filters)
         {
             return null;
         }
         return new SpidResolved(entry, distributed.Type, distributed.Change, filters.All, filters.Not, filters.Match);
     }
 
-    private static (SpidType Type, Change Change)? Distributed(SpidEntry entry, IModlistContext modlist)
+    private static (SpidType Type, Change Change)? Distributed(SpidEntry entry, IModlistContext modlist, SpidGame game)
     {
-        var type = entry.Type == SpidType.Form ? Inferred(entry.Form, modlist) : entry.Type;
+        var type = entry.Type == SpidType.Form ? Inferred(entry.Form, modlist, game) : entry.Type;
         if (type is not { } known)
         {
             return null;
@@ -67,7 +64,7 @@ internal sealed record SpidResolved(
     }
 
     // a Form line naming no form found by editor ID creates a keyword (FormData.h:258-259, LookupForms.cpp:34-75)
-    private static SpidType? Inferred(SpidReference reference, IModlistContext modlist)
+    private static SpidType? Inferred(SpidReference reference, IModlistContext modlist, SpidGame game)
     {
         if (reference.Form(modlist) is not { } form)
         {
@@ -81,16 +78,16 @@ internal sealed record SpidResolved(
             : Is("Outfit") ? SpidType.Outfit
             : Is("Faction") ? SpidType.Faction
             : Is("Package") || Is("FormList") ? SpidType.Package
-            : BoundObjects.Any(Is) ? SpidType.Item
+            : game.Items.Any(Is) ? SpidType.Item
             : null;
     }
 
-    private static (List<SpidFilterForm> All, List<SpidFilterForm> Not, List<SpidFilterForm> Match)? Filters(SpidForms forms, IModlistContext modlist)
+    private static (List<SpidFilterForm> All, List<SpidFilterForm> Not, List<SpidFilterForm> Match)? Filters(SpidForms forms, IModlistContext modlist, SpidGame game)
     {
         List<SpidFilterForm> all = [];
         foreach (var reference in forms.All)
         {
-            if (Find(reference, modlist) is not { } found)
+            if (Find(reference, modlist, game) is not { } found)
             {
                 return null;
             }
@@ -98,17 +95,17 @@ internal sealed record SpidResolved(
         }
         // a NOT or MATCH form not found, or of a type SPID does not match, is dropped
         List<SpidFilterForm> Kept(IReadOnlyList<SpidReference> references) =>
-            [.. references.Select(r => Find(r, modlist)).OfType<SpidFilterForm>().Where(f => f.Type is not ("Keyword" or "Other"))];
+            [.. references.Select(r => Find(r, modlist, game)).OfType<SpidFilterForm>().Where(f => f.Type is not ("Keyword" or "Other"))];
         var not = Kept(forms.Not);
         var match = Kept(forms.Match);
         return (forms.Not.Count > 0 && not.Count == 0) || (forms.Match.Count > 0 && match.Count == 0) ? null : (all, not, match);
     }
 
-    private static SpidFilterForm? Find(SpidReference reference, IModlistContext modlist) => reference switch
+    private static SpidFilterForm? Find(SpidReference reference, IModlistContext modlist, SpidGame game) => reference switch
     {
         SpidReference.PluginFile plugin => modlist.LoadOrder.Any(p => p.FileName.String.Equals(plugin.Name, StringComparison.OrdinalIgnoreCase))
             ? new SpidFilterForm(SpidFilterForm.PluginType, default, plugin.Name)
             : null,
-        _ => reference.Form(modlist) is { } form ? SpidFilterForm.Classify(form, modlist) : null,
+        _ => reference.Form(modlist) is { } form ? SpidFilterForm.Classify(form, modlist, game) : null,
     };
 }

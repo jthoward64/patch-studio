@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ActorValueFilters" xml:space="preserve">
+    <value>角色值篩選條件，遊戲於遊戲中從 NPC 讀取，因此不模擬</value>
+  </data>
   <data name="ChanceRoll" xml:space="preserve">
     <value>機率判定，於遊戲中依每個角色進行，因此不模擬</value>
   </data>

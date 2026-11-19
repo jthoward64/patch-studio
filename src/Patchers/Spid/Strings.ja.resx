@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ActorValueFilters" xml:space="preserve">
+    <value>アクターバリューフィルター。ゲーム内でNPCから読み取られるため、シミュレートしません</value>
+  </data>
     <data name="ChanceRoll" xml:space="preserve">
     <value>確率判定のため。ゲーム内でアクターごとに行われるので、シミュレートしません</value>
   </data>

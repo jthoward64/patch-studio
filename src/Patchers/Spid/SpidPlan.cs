@@ -16,7 +16,7 @@ internal sealed class SpidPlan
     private SpidPlan(IReadOnlyList<SpidResolved> resolved, IReadOnlyList<SpidKeywordNode> keywords, IReadOnlyList<IReadOnlyList<FormKey>> groups, IReadOnlyList<SpidCarried> carried)
     {
         (Resolved, Keywords, _carried) = (resolved, keywords, carried);
-        ByType = [.. resolved.Where(r => r.Change is not (AddKeyword or FrameworkAction)).GroupBy(r => r.Type).OrderBy(g => g.Key).Select(g => (g.Key, (IReadOnlyList<SpidResolved>)[.. g]))];
+        ByType = [.. resolved.Where(r => r.Change is not (AddKeyword or FrameworkAction)).GroupBy(r => r.Type).Select(g => (g.Key, (IReadOnlyList<SpidResolved>)[.. g]))];
         Partners = groups.SelectMany(g => g.Select(f => (Form: f, Others: g.Where(o => o != f))))
             .GroupBy(p => p.Form)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<FormKey>)[.. g.SelectMany(p => p.Others).Distinct()]);
@@ -46,10 +46,10 @@ internal sealed class SpidPlan
     public static SpidPlan Make(SpidConfig config, IModlistContext modlist)
     {
         var resolved = config.Entries
-            .Select(e => SpidResolved.Resolve(e, modlist))
+            .Select(e => SpidResolved.Resolve(e, modlist, config.Game))
             .OfType<SpidResolved>()
             .Select((r, i) => (Resolved: r, Index: i))
-            .OrderBy(r => r.Resolved.Type)
+            .OrderBy(r => config.Game.Rank(r.Resolved.Type))
             .ThenBy(r => Rank(r.Resolved.Entry))
             .ThenBy(r => r.Index)
             .Select(r => r.Resolved)

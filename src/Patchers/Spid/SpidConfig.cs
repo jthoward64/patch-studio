@@ -10,7 +10,7 @@ namespace PatchStudio.Patchers.Spid;
 internal sealed record SpidGroupLine(RuleSource Source, string Name, IReadOnlyList<(SpidReference Form, bool Removed)> Forms);
 
 /// <summary>The installed SPID configs, parsed as text (LookupConfigs.cpp:94-159); forms are looked up later.</summary>
-internal sealed class SpidConfig
+internal sealed class SpidConfig(SpidGame game)
 {
     private readonly ProblemLog _problems = new();
     private readonly List<SpidEntry> _entries = [];
@@ -30,9 +30,12 @@ internal sealed class SpidConfig
 
     public IReadOnlySet<string> ProblemFiles => _problems.Files;
 
-    public static SpidConfig Read(IModlistContext modlist)
+    /// <summary>The build it was read for.</summary>
+    public SpidGame Game => game;
+
+    public static SpidConfig Read(IModlistContext modlist, SpidGame game)
     {
-        var config = new SpidConfig();
+        var config = new SpidConfig(game);
         foreach (var (source, key, value) in SpidFiles.List(modlist).SelectMany(p => SimpleIni.Read(modlist, p)))
         {
             config.Add(source, key, SpidText.Sanitize(value));
@@ -51,13 +54,13 @@ internal sealed class SpidConfig
             return;
         }
         var unprefixed = key.StartsWith("Global", StringComparison.Ordinal) ? key[6..] : key;
-        if (unprefixed.StartsWith("Linked", StringComparison.Ordinal) || (key.StartsWith("Final", StringComparison.Ordinal) ? key[5..] : key).StartsWith("Death", StringComparison.Ordinal))
+        if (unprefixed.StartsWith("Linked", StringComparison.Ordinal) || game.Unmodified(key).StartsWith("Death", StringComparison.Ordinal))
         {
             _carried.Add(new SpidCarried(source, key, value));
             _problems.Add(Strings.LinkedOrDeath, where);
             return;
         }
-        if (SpidLineParser.Parse(key, value, source) is not { } entry)
+        if (SpidLineParser.Parse(key, value, source, game) is not { } entry)
         {
             return;
         }
@@ -89,7 +92,7 @@ internal sealed class SpidConfig
         _groups.Add(new SpidGroupLine(source, sections[0], forms));
     }
 
-    private static IEnumerable<string> Undecided(SpidEntry entry)
+    private IEnumerable<string> Undecided(SpidEntry entry)
     {
         if (entry.Chance < 1)
         {
@@ -99,9 +102,9 @@ internal sealed class SpidConfig
         {
             yield return Strings.CountRange;
         }
-        if (entry.Levels.Skills)
+        if (entry.Levels.Values)
         {
-            yield return Strings.SkillFilters;
+            yield return game.ValueFiltersProblem;
         }
         if (entry.Traits.Leveled is not null || entry.Traits.Dead is not null)
         {

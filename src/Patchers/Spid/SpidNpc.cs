@@ -256,10 +256,10 @@ internal sealed class SpidNpc
         return result;
     }
 
-    // a skill range comes from class and level at runtime; a player-level-relative NPC's level follows the player's
+    // a value range is worked out at runtime; a player-level-relative NPC's level follows the player's
     private bool? Levels(SpidLevels levels)
     {
-        if (levels.Skills)
+        if (levels.Values)
         {
             return null;
         }

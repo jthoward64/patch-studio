@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ImporterDescription" xml:space="preserve">
-    <value>Les keywords attribués aux armures en jeu, d'après l'Edits.json installé</value>
+    <value>Les mots-clés attribués aux armures en jeu, d'après l'Edits.json installé</value>
   </data>
   <data name="Merged" xml:space="preserve">
     <value>Fusionné avec les {0} armures de l'Edits.json installé ; l'installation de ce fichier le remplace.</value>
@@ -22,7 +22,7 @@
     <value>{0} : une armure absente de tous les plugins chargés</value>
   </data>
   <data name="NoKeyword" xml:space="preserve">
-    <value>{0} : {1} n'est pas un keyword chargé</value>
+    <value>{0} : {1} n'est pas un mot-clé chargé</value>
   </data>
   <data name="Unreadable" xml:space="preserve">
     <value>Ni le fichier Edits.json installé ni sa sauvegarde ne peuvent être lus</value>

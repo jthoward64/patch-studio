@@ -25,7 +25,7 @@
     <value>un mot-clé par ID de formulaire d'exécution ; il dépend de l'ordre de chargement, la ligne n'est donc pas simulée</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
-    <value>un keyword que KID ne peut ni trouver ni créer, donc il ignore la ligne</value>
+    <value>un mot-clé que KID ne peut ni trouver ni créer, donc il ignore la ligne</value>
   </data>
   <data name="UnparsableValue" xml:space="preserve">
     <value>une valeur que KID ne peut pas analyser, donc il ignore la ligne</value>

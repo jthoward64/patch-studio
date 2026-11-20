@@ -16,7 +16,7 @@
     <value>Seine Form ID</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}, das erste keyword mit Symbol in der Reihenfolge von Wheeler</value>
+    <value>{0}, das erste Schlüsselwort mit Symbol in der Reihenfolge von Wheeler</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>Kein eigenes Symbol passt</value>

@@ -2356,7 +2356,7 @@
     <value>女性、アーマーアドオン{0}</value>
   </data>
   <data name="ConflictKeyword" xml:space="preserve">
-    <value>keyword {0}</value>
+    <value>キーワード{0}</value>
   </data>
   <data name="ConflictName" xml:space="preserve">
     <value>名前</value>
@@ -3011,5 +3011,11 @@
   </data>
   <data name="FilterChance" xml:space="preserve">
     <value>{0}%の確率</value>
+  </data>
+  <data name="DistributeKeyword" xml:space="preserve">
+    <value>キーワード</value>
+  </data>
+  <data name="PreviewRecordKeywords" xml:space="preserve">
+    <value>キーワード</value>
   </data>
 </root>

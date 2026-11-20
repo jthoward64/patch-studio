@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
     <data name="ImporterDescription" xml:space="preserve">
-    <value>游戏中标记在护甲上的 keyword，来自已安装的 Edits.json</value>
+    <value>游戏中标记在护甲上的关键字，来自已安装的 Edits.json</value>
   </data>
   <data name="Merged" xml:space="preserve">
     <value>已与已安装 Edits.json 中的 {0} 件护甲合并；安装此文件会替换它。</value>
@@ -22,7 +22,7 @@
     <value>{0}：没有已加载 plugin 中的护甲</value>
   </data>
   <data name="NoKeyword" xml:space="preserve">
-    <value>{0}：{1} 不是已加载的 keyword</value>
+    <value>{0}：{1} 不是已加载的关键字</value>
   </data>
   <data name="Unreadable" xml:space="preserve">
     <value>已安装的 Edits.json 及其备份均无法读取</value>

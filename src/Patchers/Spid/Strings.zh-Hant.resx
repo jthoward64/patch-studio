@@ -22,7 +22,7 @@
     <value>數量範圍，於遊戲中依每個角色抽取，因此不模擬</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>來自已安裝 _DISTR.ini 檔的 NPC keyword 與物品</value>
+    <value>來自已安裝 _DISTR.ini 檔的 NPC 關鍵字與物品</value>
   </data>
   <data name="LeveledOrDead" xml:space="preserve">
     <value>等級化或死亡特性，屬於角色本身，因此不模擬</value>
@@ -34,6 +34,6 @@
     <value>技能篩選條件，於遊戲中取決於職業與等級，因此不模擬</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>在遊戲中為 NPC 分配 keyword、物品、派系、天賦、法術、行為包與服裝的 _DISTR.ini</value>
+    <value>在遊戲中為 NPC 分配關鍵字、物品、派系、天賦、法術、行為包與服裝的 _DISTR.ini</value>
   </data>
 </root>

@@ -16,7 +16,7 @@
     <value>Его form ID</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}, первый keyword со значком в порядке Wheeler</value>
+    <value>{0}, первое ключевое слово со значком в порядке Wheeler</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>Нет подходящего своего значка</value>

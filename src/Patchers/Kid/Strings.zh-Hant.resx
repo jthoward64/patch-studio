@@ -19,18 +19,18 @@
     <value>篩選條件無效或缺少，因此 KID 會略過該行</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>來自已安裝 _KID.ini 檔的 keyword</value>
+    <value>來自已安裝 _KID.ini 檔的關鍵字</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>按執行時表單 ID 指定的 keyword；它取決於載入順序，因此該行不模擬</value>
+    <value>按執行時表單 ID 指定的關鍵字；它取決於載入順序，因此該行不模擬</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
-    <value>KID 找不到也無法建立的 keyword，因此會略過該行</value>
+    <value>KID 找不到也無法建立的關鍵字，因此會略過該行</value>
   </data>
   <data name="UnparsableValue" xml:space="preserve">
     <value>KID 無法解析的值，因此會略過該行</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>在遊戲中新增 keyword 的 _KID.ini；KID 無法移除 keyword</value>
+    <value>在遊戲中新增關鍵字的 _KID.ini；KID 無法移除關鍵字</value>
   </data>
 </root>

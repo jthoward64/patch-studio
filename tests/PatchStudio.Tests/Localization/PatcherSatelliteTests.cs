@@ -27,7 +27,7 @@ public sealed class PatcherSatelliteTests
     [Fact]
     public void LoadedPatcherWordsItsTextInTheUiCulture()
     {
-        NameUnder("fr").ShouldBe("Packs de keywords");
-        NameUnder("en").ShouldNotBe("Packs de keywords");
+        NameUnder("fr").ShouldBe("Packs de mots-clés");
+        NameUnder("en").ShouldNotBe("Packs de mots-clés");
     }
 }

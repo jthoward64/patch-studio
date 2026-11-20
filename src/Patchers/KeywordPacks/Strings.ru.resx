@@ -58,7 +58,7 @@
     <value>Броня или оружие без зачарования; OCF даёт это каждому незачарованному</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
-    <value>Наборы keyword</value>
+    <value>Наборы ключевых слов</value>
   </data>
   <data name="WordActivator" xml:space="preserve">
     <value>Активатор</value>

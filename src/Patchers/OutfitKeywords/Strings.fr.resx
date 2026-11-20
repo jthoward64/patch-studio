@@ -19,22 +19,22 @@
     <value>une pièce de corps dans l'emplacement de corps</value>
   </data>
   <data name="CoverageDescription" xml:space="preserve">
-    <value>Keywords déduits de ce que les maillages de l'armure recouvrent, mesuré à partir des os du corps</value>
+    <value>Mots-clés déduits de ce que les maillages de l'armure recouvrent, mesuré à partir des os du corps</value>
   </data>
   <data name="CoverageName" xml:space="preserve">
-    <value>Keywords de tenue d'après la couverture</value>
+    <value>Mots-clés de tenue d'après la couverture</value>
   </data>
   <data name="NameContains" xml:space="preserve">
     <value>Le nom contient « {0} »</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
-    <value>Keywords de tenue</value>
+    <value>Mots-clés de tenue</value>
   </data>
   <data name="SuggestDescription" xml:space="preserve">
-    <value>Suggestions d'après le nom, les keywords déjà présents et le type d'armure</value>
+    <value>Suggestions d'après le nom, les mots-clés déjà présents et le type d'armure</value>
   </data>
   <data name="SuggestName" xml:space="preserve">
-    <value>Keywords de tenue suggérés</value>
+    <value>Mots-clés de tenue suggérés</value>
   </data>
   <data name="SectionOther" xml:space="preserve">
     <value>Autre</value>

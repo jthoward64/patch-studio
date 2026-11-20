@@ -19,22 +19,22 @@
     <value>una pieza de cuerpo en la ranura de cuerpo</value>
   </data>
   <data name="CoverageDescription" xml:space="preserve">
-    <value>Keywords que se derivan de lo que cubren las mallas de la armadura, medido desde los huesos del cuerpo</value>
+    <value>Palabras clave que se derivan de lo que cubren las mallas de la armadura, medido desde los huesos del cuerpo</value>
   </data>
   <data name="CoverageName" xml:space="preserve">
-    <value>Keywords de atuendo por cobertura</value>
+    <value>Palabras clave de atuendo por cobertura</value>
   </data>
   <data name="NameContains" xml:space="preserve">
     <value>El nombre contiene "{0}"</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
-    <value>Keywords de atuendo</value>
+    <value>Palabras clave de atuendo</value>
   </data>
   <data name="SuggestDescription" xml:space="preserve">
-    <value>Sugerencias a partir del nombre, los keywords que ya hay y el tipo de armadura</value>
+    <value>Sugerencias a partir del nombre, las palabras clave que ya hay y el tipo de armadura</value>
   </data>
   <data name="SuggestName" xml:space="preserve">
-    <value>Keywords de atuendo sugeridos</value>
+    <value>Palabras clave de atuendo sugeridas</value>
   </data>
   <data name="SectionOther" xml:space="preserve">
     <value>Otro</value>

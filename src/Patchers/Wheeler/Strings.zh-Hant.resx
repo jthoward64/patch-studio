@@ -16,7 +16,7 @@
     <value>其 form ID</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}，Wheeler 順序中第一個有圖示的 keyword</value>
+    <value>{0}，Wheeler 順序中第一個有圖示的關鍵字</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>沒有符合的自訂圖示</value>

@@ -16,7 +16,7 @@
     <value>Su ID de formulario</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}, el primer keyword con icono en el orden de Wheeler</value>
+    <value>{0}, la primera palabra clave con icono en el orden de Wheeler</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>Ningún icono personalizado coincide</value>

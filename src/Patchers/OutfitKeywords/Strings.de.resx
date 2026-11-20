@@ -19,22 +19,22 @@
     <value>ein Körperteil im Körper-Slot</value>
   </data>
   <data name="CoverageDescription" xml:space="preserve">
-    <value>keywords, die sich daraus ergeben, was die Meshes der Rüstung bedecken, gemessen von den Knochen des Körpers aus</value>
+    <value>Schlüsselwörter, die sich daraus ergeben, was die Meshes der Rüstung bedecken, gemessen von den Knochen des Körpers aus</value>
   </data>
   <data name="CoverageName" xml:space="preserve">
-    <value>Outfit-keywords aus der Bedeckung</value>
+    <value>Outfit-Schlüsselwörter aus der Bedeckung</value>
   </data>
   <data name="NameContains" xml:space="preserve">
     <value>Name enthält "{0}"</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
-    <value>Outfit-keywords</value>
+    <value>Outfit-Schlüsselwörter</value>
   </data>
   <data name="SuggestDescription" xml:space="preserve">
-    <value>Vorschläge aus dem Namen, den vorhandenen keywords und dem Rüstungstyp</value>
+    <value>Vorschläge aus dem Namen, den vorhandenen Schlüsselwörtern und dem Rüstungstyp</value>
   </data>
   <data name="SuggestName" xml:space="preserve">
-    <value>Vorgeschlagene Outfit-keywords</value>
+    <value>Vorgeschlagene Outfit-Schlüsselwörter</value>
   </data>
   <data name="SectionOther" xml:space="preserve">
     <value>Sonstiges</value>

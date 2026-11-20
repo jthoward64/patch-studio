@@ -64,13 +64,13 @@
     <value>keine Bezeichnung gesetzt</value>
   </data>
   <data name="NoMaterialKeyword" xml:space="preserve">
-    <value>Kein Material-keyword, das SkyUI liest</value>
+    <value>Kein Material-Schlüsselwort, das SkyUI liest</value>
   </data>
   <data name="NoWeightKeyword" xml:space="preserve">
-    <value>Kein Gewichtsklassen- oder Händler-keyword, das SkyUI liest</value>
+    <value>Kein Gewichtsklassen- oder Händler-Schlüsselwort, das SkyUI liest</value>
   </data>
   <data name="NoWeightKeywordSlot" xml:space="preserve">
-    <value>Kein Gewichtsklassen- oder Händler-keyword; {0} ist {1}</value>
+    <value>Kein Gewichtsklassen- oder Händler-Schlüsselwort; {0} ist {1}</value>
   </data>
   <data name="SlotMask" xml:space="preserve">
     <value>Slots {0}</value>

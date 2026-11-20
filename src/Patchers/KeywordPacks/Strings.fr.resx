@@ -58,7 +58,7 @@
     <value>Armure ou arme sans enchantement ; OCF l'attribue à chaque objet non enchanté</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
-    <value>Packs de keywords</value>
+    <value>Packs de mots-clés</value>
   </data>
   <data name="WordActivator" xml:space="preserve">
     <value>Activateur</value>

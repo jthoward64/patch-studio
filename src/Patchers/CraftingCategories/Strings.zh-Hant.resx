@@ -16,10 +16,10 @@
     <value>{0} 無法解析（{1}）；CraftingCategories 同樣會略過。</value>
   </data>
   <data name="NoCategoryKeyword" xml:space="preserve">
-    <value>此區段沒有分類 keyword</value>
+    <value>此區段沒有分類關鍵字</value>
   </data>
   <data name="NoSectionKeyword" xml:space="preserve">
-    <value>沒有區段 keyword</value>
+    <value>沒有區段關鍵字</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
     <value>未套用，因為沒有任何啟用的 plugin 具有這些名稱：{0}；若資料資料夾中有這類 plugin，CraftingCategories 便會讀取。</value>

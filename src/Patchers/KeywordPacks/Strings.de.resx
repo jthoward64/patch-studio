@@ -58,7 +58,7 @@
     <value>Rüstung oder Waffe ohne Verzauberung; OCF gibt es jeder unverzauberten</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
-    <value>Keyword-Pakete</value>
+    <value>Schlüsselwort-Pakete</value>
   </data>
   <data name="WordActivator" xml:space="preserve">
     <value>Aktivator</value>

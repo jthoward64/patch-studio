@@ -22,7 +22,7 @@
     <value>アーマーのメッシュがカバーする範囲から、ボディのボーンを基準に測定されるkeyword</value>
   </data>
   <data name="CoverageName" xml:space="preserve">
-    <value>カバー範囲によるOutfit keyword</value>
+    <value>カバー範囲によるOutfit キーワード</value>
   </data>
   <data name="GroupAndFemale" xml:space="preserve">
     <value>Advanced Nudity Detection、女性</value>
@@ -34,7 +34,7 @@
     <value>名前に「{0}」を含む</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
-    <value>Outfit keyword</value>
+    <value>Outfit キーワード</value>
   </data>
   <data name="SuggestDescription" xml:space="preserve">
     <value>名前、すでにあるkeyword、アーマーの種類からの提案</value>

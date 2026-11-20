@@ -58,7 +58,7 @@
     <value>没有附魔的护甲或武器；OCF 会把它赋予每一件未附魔的</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
-    <value>Keyword 包</value>
+    <value>关键字包</value>
   </data>
   <data name="WordActivator" xml:space="preserve">
     <value>激活器</value>

@@ -19,10 +19,10 @@
     <value>身體欄位中的身體部件</value>
   </data>
   <data name="CoverageDescription" xml:space="preserve">
-    <value>依護甲網格所遮蓋的範圍推得的 keyword，以身體骨骼量測</value>
+    <value>依護甲網格所遮蓋的範圍推得的關鍵字，以身體骨骼量測</value>
   </data>
   <data name="CoverageName" xml:space="preserve">
-    <value>依遮蓋範圍產生的 outfit keyword</value>
+    <value>依遮蓋範圍產生的 outfit 關鍵字</value>
   </data>
   <data name="GroupAndFemale" xml:space="preserve">
     <value>Advanced Nudity Detection，女性</value>
@@ -34,13 +34,13 @@
     <value>名稱包含「{0}」</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
-    <value>Outfit keyword</value>
+    <value>Outfit 關鍵字</value>
   </data>
   <data name="SuggestDescription" xml:space="preserve">
-    <value>依名稱、既有的 keyword 與護甲類型提出的建議</value>
+    <value>依名稱、既有的關鍵字與護甲類型提出的建議</value>
   </data>
   <data name="SuggestName" xml:space="preserve">
-    <value>建議的 outfit keyword</value>
+    <value>建議的 outfit 關鍵字</value>
   </data>
   <data name="SectionOther" xml:space="preserve">
     <value>其他</value>

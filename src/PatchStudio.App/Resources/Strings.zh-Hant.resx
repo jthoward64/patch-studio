@@ -271,7 +271,7 @@
     <value>正在為封存檔建立索引…</value>
   </data>
   <data name="OpenReadingRecordTypes" xml:space="preserve">
-    <value>正在讀取記錄類型與 keyword…</value>
+    <value>正在讀取記錄類型與關鍵字…</value>
   </data>
   <data name="OpenReplaying" xml:space="preserve">
     <value>正在套用專案的變更…</value>
@@ -370,10 +370,10 @@
     <value>{0}，位於 {1}（{2}）</value>
   </data>
   <data name="ExportKindAddKeyword" xml:space="preserve">
-    <value>新增的 keyword</value>
+    <value>新增的關鍵字</value>
   </data>
   <data name="ExportKindRemoveKeyword" xml:space="preserve">
-    <value>移除的 keyword</value>
+    <value>移除的關鍵字</value>
   </data>
   <data name="ExportKindName" xml:space="preserve">
     <value>名稱</value>
@@ -787,7 +787,7 @@
     <value>取消</value>
   </data>
   <data name="ImportGroupKeywords" xml:space="preserve">
-    <value>其他 keyword</value>
+    <value>其他關鍵字</value>
   </data>
   <data name="ImportGroupOther" xml:space="preserve">
     <value>其他變更</value>
@@ -814,25 +814,25 @@
     <value>依載入順序現況，符合 {0} 筆記錄。</value>
   </data>
   <data name="RuleEditorHint" xml:space="preserve">
-    <value>從每份清單中挑選；× 可將項目移除。要新增但沒有 plugin 定義的 keyword 請放在「新 keyword」下，匯出時會建立它。</value>
+    <value>從每份清單中挑選；× 可將項目移除。要新增但沒有 plugin 定義的關鍵字請放在「新關鍵字」下，匯出時會建立它。</value>
   </data>
   <data name="RuleEditorAll" xml:space="preserve">
-    <value>具有以下所有 keyword</value>
+    <value>具有以下所有關鍵字</value>
   </data>
   <data name="RuleEditorAny" xml:space="preserve">
-    <value>具有以下任一 keyword</value>
+    <value>具有以下任一關鍵字</value>
   </data>
   <data name="RuleEditorNone" xml:space="preserve">
-    <value>不具有以下任何 keyword</value>
+    <value>不具有以下任何關鍵字</value>
   </data>
   <data name="RuleEditorName" xml:space="preserve">
     <value>名稱包含</value>
   </data>
   <data name="RuleEditorAdd" xml:space="preserve">
-    <value>新增 keyword</value>
+    <value>新增關鍵字</value>
   </data>
   <data name="RuleEditorRemove" xml:space="preserve">
-    <value>移除 keyword</value>
+    <value>移除關鍵字</value>
   </data>
   <data name="RuleEditorTraits" xml:space="preserve">
     <value>套用特性</value>
@@ -850,7 +850,7 @@
     <value>至多</value>
   </data>
   <data name="RuleEditorNewKeyword" xml:space="preserve">
-    <value>新 keyword</value>
+    <value>新關鍵字</value>
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
     <value>新增</value>
@@ -1117,7 +1117,7 @@
     <value>未安裝 mod 的特性</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
-    <value>若 patcher 在沒有某個 mod 的情況下仍知道其 keyword，仍會提供它們，讓修補檔也能服務該 mod。在安裝該 mod 之前，它們在遊戲中不會有任何作用。</value>
+    <value>若 patcher 在沒有某個 mod 的情況下仍知道其關鍵字，仍會提供它們，讓修補檔也能服務該 mod。在安裝該 mod 之前，它們在遊戲中不會有任何作用。</value>
   </data>
   <data name="PatchersCoverageHint" xml:space="preserve">
     <value>由網格量測護甲的遮蓋範圍。大型 modlist 需要 5-10 GB 的 RAM 與一些顯示記憶體。</value>
@@ -1240,7 +1240,7 @@
     <value>需要 {0}，但尚未安裝：在安裝之前，它在遊戲中不會有任何作用</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>該 plugin 需要 {0} 作為 master，但它未安裝，因此不會載入。設定檔則會略過這些 keyword。</value>
+    <value>該 plugin 需要 {0} 作為 master，但它未安裝，因此不會載入。設定檔則會略過這些關鍵字。</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>取消</value>
@@ -1603,10 +1603,10 @@
     <value>效果</value>
   </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
-    <value>新增 keyword</value>
+    <value>新增關鍵字</value>
   </data>
   <data name="ChangeRemoveKeyword" xml:space="preserve">
-    <value>移除 keyword</value>
+    <value>移除關鍵字</value>
   </data>
   <data name="ChangeAddProperty" xml:space="preserve">
     <value>新增屬性</value>
@@ -2350,7 +2350,7 @@
     <value>女性，護甲 addon {0}</value>
   </data>
   <data name="ConflictKeyword" xml:space="preserve">
-    <value>keyword {0}</value>
+    <value>關鍵字 {0}</value>
   </data>
   <data name="ConflictName" xml:space="preserve">
     <value>名稱</value>
@@ -2593,10 +2593,10 @@
     <value>還佔用其他欄位，不僅</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>有 keyword</value>
+    <value>有關鍵字</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
-    <value>缺少 keyword</value>
+    <value>缺少關鍵字</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
     <value>有特性，來自</value>
@@ -2758,7 +2758,7 @@
     <value>新物品等級列表</value>
   </data>
   <data name="NewRecordKindKeyword" xml:space="preserve">
-    <value>新 keyword</value>
+    <value>新關鍵字</value>
   </data>
   <data name="NewRecordKindFormList" xml:space="preserve">
     <value>新 Form list</value>
@@ -2950,10 +2950,10 @@
     <value>在遊戲中不會測試：{0}</value>
   </data>
   <data name="FilterHasKeyword" xml:space="preserve">
-    <value>具有 keyword {0}</value>
+    <value>具有關鍵字 {0}</value>
   </data>
   <data name="FilterEffectHasKeyword" xml:space="preserve">
-    <value>其消耗最高的效果具有 keyword {0}</value>
+    <value>其消耗最高的效果具有關鍵字 {0}</value>
   </data>
   <data name="FilterTextEquals" xml:space="preserve">
     <value>{0} 為「{1}」</value>
@@ -2968,7 +2968,7 @@
     <value>名稱</value>
   </data>
   <data name="FilterSourceKeywords" xml:space="preserve">
-    <value>某個 keyword 的 Editor ID</value>
+    <value>某個關鍵字的 Editor ID</value>
   </data>
   <data name="FilterDefinedIn" xml:space="preserve">
     <value>定義於 {0}</value>
@@ -3011,5 +3011,11 @@
   </data>
   <data name="FilterChance" xml:space="preserve">
     <value>{0}% 的機率</value>
+  </data>
+  <data name="DistributeKeyword" xml:space="preserve">
+    <value>關鍵字</value>
+  </data>
+  <data name="PreviewRecordKeywords" xml:space="preserve">
+    <value>關鍵字</value>
   </data>
 </root>

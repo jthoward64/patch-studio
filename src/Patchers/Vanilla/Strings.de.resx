@@ -160,12 +160,12 @@
     <value>Waffe</value>
   </data>
   <data name="RecipeFallout4Description" xml:space="preserve">
-    <value>Objekttyp-keywords für Waffen und Munition</value>
+    <value>Objekttyp-Schlüsselwörter für Waffen und Munition</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
-    <value>Vorgeschlagene Vanilla-keywords</value>
+    <value>Vorgeschlagene Vanilla-Schlüsselwörter</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>Gewichtsklassen-, Slot-, Material-, Waffentyp- und Händler-keywords aus den Daten und dem Namen des Gegenstands</value>
+    <value>Gewichtsklassen-, Slot-, Material-, Waffentyp- und Händler-Schlüsselwörter aus den Daten und dem Namen des Gegenstands</value>
   </data>
 </root>

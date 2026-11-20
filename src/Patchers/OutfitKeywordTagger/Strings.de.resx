@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ImporterDescription" xml:space="preserve">
-    <value>Die im Spiel auf Rüstungen gesetzten keywords, aus der installierten Edits.json</value>
+    <value>Die im Spiel auf Rüstungen gesetzten Schlüsselwörter, aus der installierten Edits.json</value>
   </data>
   <data name="Merged" xml:space="preserve">
     <value>Mit den {0} Rüstungen der installierten Edits.json zusammengeführt; beim Installieren ersetzt diese Datei sie.</value>
@@ -22,7 +22,7 @@
     <value>{0}: eine Rüstung, die in keinem geladenen Plugin vorkommt</value>
   </data>
   <data name="NoKeyword" xml:space="preserve">
-    <value>{0}: {1} ist kein geladenes keyword</value>
+    <value>{0}: {1} ist kein geladenes Schlüsselwort</value>
   </data>
   <data name="Unreadable" xml:space="preserve">
     <value>Weder die installierte Edits.json noch ihre Sicherung kann gelesen werden</value>

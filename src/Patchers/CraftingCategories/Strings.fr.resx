@@ -16,10 +16,10 @@
     <value>{0} ne peut pas être analysé ({1}) ; CraftingCategories l'ignore aussi.</value>
   </data>
   <data name="NoCategoryKeyword" xml:space="preserve">
-    <value>Aucun keyword de catégorie dans cette section</value>
+    <value>Aucun mot-clé de catégorie dans cette section</value>
   </data>
   <data name="NoSectionKeyword" xml:space="preserve">
-    <value>Aucun keyword de section</value>
+    <value>Aucun mot-clé de section</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
     <value>Non appliqué, car aucun plugin actif ne contient leurs noms : {0} ; CraftingCategories les lit si un tel plugin se trouve dans le dossier de données.</value>

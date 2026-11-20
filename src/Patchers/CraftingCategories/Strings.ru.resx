@@ -16,10 +16,10 @@
     <value>{0} не разбирается ({1}); CraftingCategories его тоже пропускает.</value>
   </data>
   <data name="NoCategoryKeyword" xml:space="preserve">
-    <value>В этом разделе нет keyword категории</value>
+    <value>В этом разделе нет ключевого слова категории</value>
   </data>
   <data name="NoSectionKeyword" xml:space="preserve">
-    <value>Нет keyword раздела</value>
+    <value>Нет ключевого слова раздела</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
     <value>Не применено, так как ни у одного активного plugin нет их названий: {0}; CraftingCategories читает их, если такой plugin есть в папке данных.</value>

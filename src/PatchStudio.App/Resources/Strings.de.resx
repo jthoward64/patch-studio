@@ -247,7 +247,7 @@
     <value>Archive werden indiziert…</value>
   </data>
   <data name="OpenReadingRecordTypes" xml:space="preserve">
-    <value>Record-Typen und keywords werden gelesen…</value>
+    <value>Record-Typen und Schlüsselwörter werden gelesen…</value>
   </data>
   <data name="OpenReplaying" xml:space="preserve">
     <value>Änderungen des Projekts werden angewendet…</value>
@@ -343,10 +343,10 @@
     <value>{0} auf {1} ({2})</value>
   </data>
   <data name="ExportKindAddKeyword" xml:space="preserve">
-    <value>Hinzugefügte keywords</value>
+    <value>Hinzugefügte Schlüsselwörter</value>
   </data>
   <data name="ExportKindRemoveKeyword" xml:space="preserve">
-    <value>Entfernte keywords</value>
+    <value>Entfernte Schlüsselwörter</value>
   </data>
   <data name="ExportKindName" xml:space="preserve">
     <value>Namen</value>
@@ -760,7 +760,7 @@
     <value>Abbrechen</value>
   </data>
   <data name="ImportGroupKeywords" xml:space="preserve">
-    <value>Andere keywords</value>
+    <value>Andere Schlüsselwörter</value>
   </data>
   <data name="ImportGroupOther" xml:space="preserve">
     <value>Andere Änderungen</value>
@@ -787,25 +787,25 @@
     <value>Trifft {0} Records, wie die Ladereihenfolge sie hinterlässt.</value>
   </data>
   <data name="RuleEditorHint" xml:space="preserve">
-    <value>Wählen Sie aus jeder Liste; × nimmt einen Eintrag wieder heraus. Ein hinzuzufügendes keyword, das kein Plugin definiert, kommt unter Neues keyword, und der Export legt es an.</value>
+    <value>Wählen Sie aus jeder Liste; × nimmt einen Eintrag wieder heraus. Ein hinzuzufügendes Schlüsselwort, das kein Plugin definiert, kommt unter Neues Schlüsselwort, und der Export legt es an.</value>
   </data>
   <data name="RuleEditorAll" xml:space="preserve">
-    <value>Hat jedes keyword aus</value>
+    <value>Hat jedes Schlüsselwort aus</value>
   </data>
   <data name="RuleEditorAny" xml:space="preserve">
-    <value>Hat ein keyword aus</value>
+    <value>Hat ein Schlüsselwort aus</value>
   </data>
   <data name="RuleEditorNone" xml:space="preserve">
-    <value>Hat kein keyword aus</value>
+    <value>Hat kein Schlüsselwort aus</value>
   </data>
   <data name="RuleEditorName" xml:space="preserve">
     <value>Name enthält</value>
   </data>
   <data name="RuleEditorAdd" xml:space="preserve">
-    <value>keywords hinzufügen</value>
+    <value>Schlüsselwörter hinzufügen</value>
   </data>
   <data name="RuleEditorRemove" xml:space="preserve">
-    <value>keywords entfernen</value>
+    <value>Schlüsselwörter entfernen</value>
   </data>
   <data name="RuleEditorTraits" xml:space="preserve">
     <value>Traits anwenden</value>
@@ -823,7 +823,7 @@
     <value>höchstens</value>
   </data>
   <data name="RuleEditorNewKeyword" xml:space="preserve">
-    <value>Neues keyword</value>
+    <value>Neues Schlüsselwort</value>
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
     <value>Hinzufügen</value>
@@ -1081,7 +1081,7 @@
     <value>Traits für nicht installierte Mods</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
-    <value>Wo ein Patcher die keywords einer Mod auch ohne sie kennt, bietet er sie trotzdem an, sodass ein Patch auch diese Mod bedienen kann. Sie bewirken im Spiel nichts, bis die Mod installiert ist.</value>
+    <value>Wo ein Patcher die Schlüsselwörter einer Mod auch ohne sie kennt, bietet er sie trotzdem an, sodass ein Patch auch diese Mod bedienen kann. Sie bewirken im Spiel nichts, bis die Mod installiert ist.</value>
   </data>
   <data name="PatchersCoverageHint" xml:space="preserve">
     <value>Misst anhand der Meshes, was eine Rüstung bedeckt. Benötigt bei großen Modlisten 5-10 GB RAM und etwas Grafikspeicher.</value>
@@ -1204,7 +1204,7 @@
     <value>Benötigt {0}, das nicht installiert ist: Es bewirkt im Spiel nichts, bis es installiert ist</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>Das Plugin braucht {0} als Master, der nicht installiert ist, daher lädt es nicht. Config-Dateien überspringen diese Keywords stattdessen.</value>
+    <value>Das Plugin braucht {0} als Master, der nicht installiert ist, daher lädt es nicht. Config-Dateien überspringen diese Schlüsselwörter stattdessen.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Abbrechen</value>
@@ -1564,10 +1564,10 @@
     <value>Effekte</value>
   </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
-    <value>keyword hinzufügen</value>
+    <value>Schlüsselwort hinzufügen</value>
   </data>
   <data name="ChangeRemoveKeyword" xml:space="preserve">
-    <value>keyword entfernen</value>
+    <value>Schlüsselwort entfernen</value>
   </data>
   <data name="ChangeAddProperty" xml:space="preserve">
     <value>Eigenschaft hinzufügen</value>
@@ -2305,7 +2305,7 @@
     <value>Weiblich, Rüstungs-Addon {0}</value>
   </data>
   <data name="ConflictKeyword" xml:space="preserve">
-    <value>keyword {0}</value>
+    <value>Schlüsselwort {0}</value>
   </data>
   <data name="ConflictName" xml:space="preserve">
     <value>Name</value>
@@ -2533,10 +2533,10 @@
     <value>Belegt auch andere Slots als</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>Hat Keyword</value>
+    <value>Hat Schlüsselwort</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
-    <value>Ohne Keyword</value>
+    <value>Ohne Schlüsselwort</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
     <value>Hat Traits von</value>
@@ -2698,7 +2698,7 @@
     <value>Neue Gegenstands-Levelliste</value>
   </data>
   <data name="NewRecordKindKeyword" xml:space="preserve">
-    <value>Neues Keyword</value>
+    <value>Neues Schlüsselwort</value>
   </data>
   <data name="NewRecordKindFormList" xml:space="preserve">
     <value>Neue Formliste</value>
@@ -2950,10 +2950,10 @@
     <value>im Spiel prüft sie nicht: {0}</value>
   </data>
   <data name="FilterHasKeyword" xml:space="preserve">
-    <value>hat das Keyword {0}</value>
+    <value>hat das Schlüsselwort {0}</value>
   </data>
   <data name="FilterEffectHasKeyword" xml:space="preserve">
-    <value>sein teuerster Effekt hat das Keyword {0}</value>
+    <value>sein teuerster Effekt hat das Schlüsselwort {0}</value>
   </data>
   <data name="FilterTextEquals" xml:space="preserve">
     <value>{0} ist „{1}“</value>
@@ -2968,7 +2968,7 @@
     <value>Name</value>
   </data>
   <data name="FilterSourceKeywords" xml:space="preserve">
-    <value>die Editor ID eines Keywords</value>
+    <value>die Editor ID eines Schlüsselworts</value>
   </data>
   <data name="FilterDefinedIn" xml:space="preserve">
     <value>definiert in {0}</value>
@@ -3011,5 +3011,11 @@
   </data>
   <data name="FilterChance" xml:space="preserve">
     <value>eine Chance von {0} %</value>
+  </data>
+  <data name="DistributeKeyword" xml:space="preserve">
+    <value>Schlüsselwort</value>
+  </data>
+  <data name="PreviewRecordKeywords" xml:space="preserve">
+    <value>Schlüsselwörter</value>
   </data>
 </root>

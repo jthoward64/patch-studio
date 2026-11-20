@@ -160,12 +160,12 @@
     <value>Оружие</value>
   </data>
   <data name="RecipeFallout4Description" xml:space="preserve">
-    <value>Keyword типа объекта для оружия и боеприпасов</value>
+    <value>Ключевые слова типа объекта для оружия и боеприпасов</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
-    <value>Предлагаемые ванильные keyword</value>
+    <value>Предлагаемые ванильные ключевые слова</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>Keyword весового класса, слота, материала, типа оружия и торговца по данным и названию предмета</value>
+    <value>Ключевые слова весового класса, слота, материала, типа оружия и торговца по данным и названию предмета</value>
   </data>
 </root>

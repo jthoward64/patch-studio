@@ -271,7 +271,7 @@
     <value>正在索引存档…</value>
   </data>
   <data name="OpenReadingRecordTypes" xml:space="preserve">
-    <value>正在读取记录类型和 keyword…</value>
+    <value>正在读取记录类型和关键字…</value>
   </data>
   <data name="OpenReplaying" xml:space="preserve">
     <value>正在应用项目的更改…</value>
@@ -367,10 +367,10 @@
     <value>每种更改的格式</value>
   </data>
   <data name="ExportKindAddKeyword" xml:space="preserve">
-    <value>已添加的 keyword</value>
+    <value>已添加的关键字</value>
   </data>
   <data name="ExportKindRemoveKeyword" xml:space="preserve">
-    <value>已移除的 keyword</value>
+    <value>已移除的关键字</value>
   </data>
   <data name="ExportKindName" xml:space="preserve">
     <value>名称</value>
@@ -784,7 +784,7 @@
     <value>取消</value>
   </data>
   <data name="ImportGroupKeywords" xml:space="preserve">
-    <value>其他 keyword</value>
+    <value>其他关键字</value>
   </data>
   <data name="ImportGroupOther" xml:space="preserve">
     <value>其他更改</value>
@@ -811,25 +811,25 @@
     <value>按加载顺序当前的结果，匹配 {0} 条记录。</value>
   </data>
   <data name="RuleEditorHint" xml:space="preserve">
-    <value>从每个列表中选取；× 可把项目移回。要添加但没有 plugin 定义的 keyword 放在“新 keyword”下，导出时会创建它。</value>
+    <value>从每个列表中选取；× 可把项目移回。要添加但没有 plugin 定义的关键字放在“新关键字”下，导出时会创建它。</value>
   </data>
   <data name="RuleEditorAll" xml:space="preserve">
-    <value>拥有以下全部 keyword</value>
+    <value>拥有以下全部关键字</value>
   </data>
   <data name="RuleEditorAny" xml:space="preserve">
-    <value>拥有以下任一 keyword</value>
+    <value>拥有以下任一关键字</value>
   </data>
   <data name="RuleEditorNone" xml:space="preserve">
-    <value>不含以下任何 keyword</value>
+    <value>不含以下任何关键字</value>
   </data>
   <data name="RuleEditorName" xml:space="preserve">
     <value>名称包含</value>
   </data>
   <data name="RuleEditorAdd" xml:space="preserve">
-    <value>添加 keyword</value>
+    <value>添加关键字</value>
   </data>
   <data name="RuleEditorRemove" xml:space="preserve">
-    <value>移除 keyword</value>
+    <value>移除关键字</value>
   </data>
   <data name="RuleEditorTraits" xml:space="preserve">
     <value>应用特性</value>
@@ -847,7 +847,7 @@
     <value>至多</value>
   </data>
   <data name="RuleEditorNewKeyword" xml:space="preserve">
-    <value>新 keyword</value>
+    <value>新关键字</value>
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
     <value>添加</value>
@@ -1108,7 +1108,7 @@
     <value>未安装模组的特性</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
-    <value>补丁器在没有某个模组的情况下也知道其 keyword 时，仍会提供它们，这样补丁也能适用于该模组。在模组安装之前，它们在游戏中不起作用。</value>
+    <value>补丁器在没有某个模组的情况下也知道其关键字时，仍会提供它们，这样补丁也能适用于该模组。在模组安装之前，它们在游戏中不起作用。</value>
   </data>
   <data name="PatchersCoverageHint" xml:space="preserve">
     <value>根据网格测量护甲的覆盖范围。在大型模组列表上需要 5-10 GB 内存和一些显存。</value>
@@ -1594,10 +1594,10 @@
     <value>效果</value>
   </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
-    <value>添加 keyword</value>
+    <value>添加关键字</value>
   </data>
   <data name="ChangeRemoveKeyword" xml:space="preserve">
-    <value>移除 keyword</value>
+    <value>移除关键字</value>
   </data>
   <data name="ChangeAddProperty" xml:space="preserve">
     <value>添加属性</value>
@@ -2341,7 +2341,7 @@
     <value>女性，护甲附件 {0}</value>
   </data>
   <data name="ConflictKeyword" xml:space="preserve">
-    <value>keyword {0}</value>
+    <value>关键字 {0}</value>
   </data>
   <data name="ConflictName" xml:space="preserve">
     <value>名称</value>
@@ -2578,10 +2578,10 @@
     <value>还占用其他部位，不仅</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>有 keyword</value>
+    <value>有关键字</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
-    <value>缺少 keyword</value>
+    <value>缺少关键字</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
     <value>有特性，来自</value>
@@ -2743,7 +2743,7 @@
     <value>新建物品等级列表</value>
   </data>
   <data name="NewRecordKindKeyword" xml:space="preserve">
-    <value>新建 keyword</value>
+    <value>新建关键字</value>
   </data>
   <data name="NewRecordKindFormList" xml:space="preserve">
     <value>新建表单列表</value>
@@ -3011,5 +3011,11 @@
   </data>
   <data name="FilterChance" xml:space="preserve">
     <value>{0}% 的几率</value>
+  </data>
+  <data name="DistributeKeyword" xml:space="preserve">
+    <value>关键字</value>
+  </data>
+  <data name="PreviewRecordKeywords" xml:space="preserve">
+    <value>关键字</value>
   </data>
 </root>

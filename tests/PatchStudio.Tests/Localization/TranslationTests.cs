@@ -19,9 +19,8 @@ public sealed partial class TranslationTests
     private static readonly string[] SameInEveryLanguage =
     [
         "Resources.SourceMo2", "Resources.SourceAmethyst", "Resources.SourceVortex", "Resources.FieldMo2Instance", "Resources.FieldPluginsFile",
-        "Resources.WindowTitle", "Resources.WriterSpriggit", "Resources.DistributeKeyword", "Resources.PreviewRecordEditorId", "Resources.PreviewRecordFormId",
-        "Resources.PreviewRecordKeywords", "Resources.FilterSourceEditorId", "OutfitKeywords.GroupBare", "OutfitKeywords.GroupCaekd", "OutfitKeywords.GroupOrf",
-        "OutfitKeywords.GroupSla", "Vanilla.CategoryVATS",
+        "Resources.WindowTitle", "Resources.WriterSpriggit", "Resources.PreviewRecordEditorId", "Resources.PreviewRecordFormId", "Resources.FilterSourceEditorId",
+        "OutfitKeywords.GroupBare", "OutfitKeywords.GroupCaekd", "OutfitKeywords.GroupOrf", "OutfitKeywords.GroupSla", "Vanilla.CategoryVATS",
     ];
 
     private static Dictionary<string, string> Read(string path) =>
@@ -70,6 +69,17 @@ public sealed partial class TranslationTests
             .Select(t => $"{t.Key}: {t.Value}")
             .ShouldBeEmpty();
     }
+
+    private static readonly string[] ModsNamedForKeywords = ["Skimpy Armor Keyword Resource", "Outfit Keyword Tagger", "Keyword Item Distributor"];
+
+    // the English word, not a mod named with it nor an editor ID or file name containing it
+    [Theory]
+    [MemberData(nameof(Pairs))]
+    public void KeywordIsTranslatedInEveryLanguage(string neutralRelative, string culture) =>
+        Read(Path.ChangeExtension(Path.Combine(Repo.Root(), neutralRelative), $"{culture}.resx"))
+            .Where(t => KeywordRegex().IsMatch(ModsNamedForKeywords.Aggregate(t.Value, (v, mod) => v.Replace(mod, "", StringComparison.Ordinal))))
+            .Select(t => $"{t.Key}: {t.Value}")
+            .ShouldBeEmpty();
 
     public static TheoryData<string> Neutrals() =>
         [.. Repo.Sources("src", ".resx").Where(p => Path.GetFileName(p) == "Strings.resx").Select(p => Path.GetRelativePath(Repo.Root(), p))];
@@ -139,4 +149,7 @@ public sealed partial class TranslationTests
     // the English word, not a file named for it such as Edits.json
     [GeneratedRegex(@"\b(?:Traits?|Edits?)\b(?!\.json)")]
     private static partial Regex EnglishTermRegex();
+
+    [GeneratedRegex(@"\bkeywords?\b", RegexOptions.IgnoreCase)]
+    private static partial Regex KeywordRegex();
 }

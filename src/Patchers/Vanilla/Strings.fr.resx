@@ -157,13 +157,13 @@
     <value>Arme</value>
   </data>
   <data name="RecipeFallout4Description" xml:space="preserve">
-    <value>Keywords de type d'objet pour les armes et les munitions</value>
+    <value>Mots-clés de type d'objet pour les armes et les munitions</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
-    <value>Keywords vanilla suggérés</value>
+    <value>Mots-clés vanilla suggérés</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>Keywords de catégorie de poids, d'emplacement, de matériau, de type d'arme et de marchand d'après les données et le nom de l'objet</value>
+    <value>Mots-clés de catégorie de poids, d'emplacement, de matériau, de type d'arme et de marchand d'après les données et le nom de l'objet</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
     <value>Vanilla</value>

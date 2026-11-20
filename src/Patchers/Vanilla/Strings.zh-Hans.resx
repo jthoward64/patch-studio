@@ -157,13 +157,13 @@
     <value>武器</value>
   </data>
   <data name="RecipeFallout4Description" xml:space="preserve">
-    <value>武器和弹药的对象类型 keyword</value>
+    <value>武器和弹药的对象类型关键字</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
-    <value>建议的原版 keyword</value>
+    <value>建议的原版关键字</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>根据物品数据和名称得出的重量等级、部位、材质、武器类型和商人 keyword</value>
+    <value>根据物品数据和名称得出的重量等级、部位、材质、武器类型和商人关键字</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
     <value>原版</value>

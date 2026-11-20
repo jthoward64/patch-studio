@@ -268,7 +268,7 @@
     <value>Индексация архивов…</value>
   </data>
   <data name="OpenReadingRecordTypes" xml:space="preserve">
-    <value>Чтение типов записей и keyword…</value>
+    <value>Чтение типов записей и ключевых слов…</value>
   </data>
   <data name="OpenReplaying" xml:space="preserve">
     <value>Применение изменений проекта…</value>
@@ -367,10 +367,10 @@
     <value>{0} в {1} ({2})</value>
   </data>
   <data name="ExportKindAddKeyword" xml:space="preserve">
-    <value>Добавленные keyword</value>
+    <value>Добавленные ключевые слова</value>
   </data>
   <data name="ExportKindRemoveKeyword" xml:space="preserve">
-    <value>Удалённые keyword</value>
+    <value>Удалённые ключевые слова</value>
   </data>
   <data name="ExportKindName" xml:space="preserve">
     <value>Названия</value>
@@ -784,7 +784,7 @@
     <value>Отмена</value>
   </data>
   <data name="ImportGroupKeywords" xml:space="preserve">
-    <value>Другие keyword</value>
+    <value>Другие ключевые слова</value>
   </data>
   <data name="ImportGroupOther" xml:space="preserve">
     <value>Другие изменения</value>
@@ -811,25 +811,25 @@
     <value>Подходит записей при текущем порядке загрузки: {0}.</value>
   </data>
   <data name="RuleEditorHint" xml:space="preserve">
-    <value>Выбирайте из каждого списка; × убирает элемент. Keyword, которого не определяет ни один plugin, добавляется в разделе «Новый keyword», и экспорт создаст его.</value>
+    <value>Выбирайте из каждого списка; × убирает элемент. Ключевое слово, которого не определяет ни один plugin, добавляется в разделе «Новое ключевое слово», и экспорт создаст его.</value>
   </data>
   <data name="RuleEditorAll" xml:space="preserve">
-    <value>Имеет каждый keyword из</value>
+    <value>Имеет все ключевые слова из</value>
   </data>
   <data name="RuleEditorAny" xml:space="preserve">
-    <value>Имеет любой keyword из</value>
+    <value>Имеет любое ключевое слово из</value>
   </data>
   <data name="RuleEditorNone" xml:space="preserve">
-    <value>Не имеет ни одного keyword из</value>
+    <value>Не имеет ни одного ключевого слова из</value>
   </data>
   <data name="RuleEditorName" xml:space="preserve">
     <value>Название содержит</value>
   </data>
   <data name="RuleEditorAdd" xml:space="preserve">
-    <value>Добавить keyword</value>
+    <value>Добавить ключевые слова</value>
   </data>
   <data name="RuleEditorRemove" xml:space="preserve">
-    <value>Убрать keyword</value>
+    <value>Убрать ключевые слова</value>
   </data>
   <data name="RuleEditorTraits" xml:space="preserve">
     <value>Применить особенности</value>
@@ -847,7 +847,7 @@
     <value>не более</value>
   </data>
   <data name="RuleEditorNewKeyword" xml:space="preserve">
-    <value>Новый keyword</value>
+    <value>Новое ключевое слово</value>
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
     <value>Добавить</value>
@@ -1108,7 +1108,7 @@
     <value>Особенности для не установленных modов</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
-    <value>Если патчер знает keyword mod без него самого, он всё равно предлагает их, чтобы патч мог работать и для этого mod. В игре они ничего не делают, пока mod не установлен.</value>
+    <value>Если патчер знает ключевые слова mod без него самого, он всё равно предлагает их, чтобы патч мог работать и для этого mod. В игре они ничего не делают, пока mod не установлен.</value>
   </data>
   <data name="PatchersCoverageHint" xml:space="preserve">
     <value>Измеряет, что броня закрывает, по её мешам. Для больших модлистов нужно 5-10 ГБ ОЗУ и немного видеопамяти.</value>
@@ -1231,7 +1231,7 @@
     <value>Требуется {0}, который не установлен: пока его нет, в игре это ничего не делает</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>Plugin требует {0} как master, который не установлен, поэтому он не загрузится. Файлы конфигурации вместо этого пропускают такие keyword.</value>
+    <value>Plugin требует {0} как master, который не установлен, поэтому он не загрузится. Файлы конфигурации вместо этого пропускают такие ключевые слова.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Отмена</value>
@@ -1591,10 +1591,10 @@
     <value>Эффекты</value>
   </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
-    <value>Добавить keyword</value>
+    <value>Добавить ключевое слово</value>
   </data>
   <data name="ChangeRemoveKeyword" xml:space="preserve">
-    <value>Убрать keyword</value>
+    <value>Убрать ключевое слово</value>
   </data>
   <data name="ChangeAddProperty" xml:space="preserve">
     <value>Добавить свойство</value>
@@ -2335,7 +2335,7 @@
     <value>Женский, дополнение брони {0}</value>
   </data>
   <data name="ConflictKeyword" xml:space="preserve">
-    <value>keyword {0}</value>
+    <value>ключевое слово {0}</value>
   </data>
   <data name="ConflictName" xml:space="preserve">
     <value>название</value>
@@ -2572,10 +2572,10 @@
     <value>Занимает и другие слоты, кроме</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>Есть keyword</value>
+    <value>Есть ключевое слово</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
-    <value>Нет keyword</value>
+    <value>Нет ключевого слова</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
     <value>Есть особенности из</value>
@@ -2737,7 +2737,7 @@
     <value>Новый уровневый список предметов</value>
   </data>
   <data name="NewRecordKindKeyword" xml:space="preserve">
-    <value>Новый keyword</value>
+    <value>Новое ключевое слово</value>
   </data>
   <data name="NewRecordKindFormList" xml:space="preserve">
     <value>Новый список форм</value>
@@ -2950,10 +2950,10 @@
     <value>в игре оно не проверяет: {0}</value>
   </data>
   <data name="FilterHasKeyword" xml:space="preserve">
-    <value>имеет keyword {0}</value>
+    <value>имеет ключевое слово {0}</value>
   </data>
   <data name="FilterEffectHasKeyword" xml:space="preserve">
-    <value>его самый дорогой эффект имеет keyword {0}</value>
+    <value>его самый дорогой эффект имеет ключевое слово {0}</value>
   </data>
   <data name="FilterTextEquals" xml:space="preserve">
     <value>{0} равно «{1}»</value>
@@ -2968,7 +2968,7 @@
     <value>название</value>
   </data>
   <data name="FilterSourceKeywords" xml:space="preserve">
-    <value>Editor ID keyword</value>
+    <value>Editor ID ключевого слова</value>
   </data>
   <data name="FilterDefinedIn" xml:space="preserve">
     <value>определено в {0}</value>
@@ -3011,5 +3011,11 @@
   </data>
   <data name="FilterChance" xml:space="preserve">
     <value>шанс {0}%</value>
+  </data>
+  <data name="DistributeKeyword" xml:space="preserve">
+    <value>ключевое слово</value>
+  </data>
+  <data name="PreviewRecordKeywords" xml:space="preserve">
+    <value>Ключевые слова</value>
   </data>
 </root>

@@ -16,10 +16,10 @@
     <value>{0} lässt sich nicht parsen ({1}); CraftingCategories überspringt es ebenfalls.</value>
   </data>
   <data name="NoCategoryKeyword" xml:space="preserve">
-    <value>Kein Kategorie-keyword in diesem Abschnitt</value>
+    <value>Kein Kategorie-Schlüsselwort in diesem Abschnitt</value>
   </data>
   <data name="NoSectionKeyword" xml:space="preserve">
-    <value>Kein Abschnitts-keyword</value>
+    <value>Kein Abschnitts-Schlüsselwort</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
     <value>Nicht angewendet, da kein aktives Plugin diese Namen hat: {0}; CraftingCategories liest sie, wenn ein solches Plugin im Data-Ordner liegt.</value>

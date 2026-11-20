@@ -70,13 +70,13 @@
     <value>未設定標籤</value>
   </data>
   <data name="NoMaterialKeyword" xml:space="preserve">
-    <value>SkyUI 未讀取任何材質 keyword</value>
+    <value>SkyUI 未讀取任何材質關鍵字</value>
   </data>
   <data name="NoWeightKeyword" xml:space="preserve">
-    <value>SkyUI 未讀取任何重量等級或商人 keyword</value>
+    <value>SkyUI 未讀取任何重量等級或商人關鍵字</value>
   </data>
   <data name="NoWeightKeywordSlot" xml:space="preserve">
-    <value>沒有重量等級或商人 keyword；{0} 為 {1}</value>
+    <value>沒有重量等級或商人關鍵字；{0} 為 {1}</value>
   </data>
   <data name="SlotMask" xml:space="preserve">
     <value>欄位 {0}</value>

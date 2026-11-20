@@ -55,7 +55,7 @@
     <value>Armadura o arma sin encantamiento; OCF se lo da a todas las no encantadas</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
-    <value>Paquetes de keywords</value>
+    <value>Paquetes de palabras clave</value>
   </data>
   <data name="WordActivator" xml:space="preserve">
     <value>Activador</value>

@@ -271,7 +271,7 @@
     <value>Indexando archivos comprimidos…</value>
   </data>
   <data name="OpenReadingRecordTypes" xml:space="preserve">
-    <value>Leyendo tipos de registro y keywords…</value>
+    <value>Leyendo tipos de registro y palabras clave…</value>
   </data>
   <data name="OpenReplaying" xml:space="preserve">
     <value>Aplicando los cambios del proyecto…</value>
@@ -370,10 +370,10 @@
     <value>{0} en {1} ({2})</value>
   </data>
   <data name="ExportKindAddKeyword" xml:space="preserve">
-    <value>Keywords añadidos</value>
+    <value>Palabras clave añadidas</value>
   </data>
   <data name="ExportKindRemoveKeyword" xml:space="preserve">
-    <value>Keywords quitados</value>
+    <value>Palabras clave quitadas</value>
   </data>
   <data name="ExportKindName" xml:space="preserve">
     <value>Nombres</value>
@@ -787,7 +787,7 @@
     <value>Cancelar</value>
   </data>
   <data name="ImportGroupKeywords" xml:space="preserve">
-    <value>Otros keywords</value>
+    <value>Otras palabras clave</value>
   </data>
   <data name="ImportGroupOther" xml:space="preserve">
     <value>Otros cambios</value>
@@ -814,25 +814,25 @@
     <value>Coincide con {0} registros tal como los deja el orden de carga.</value>
   </data>
   <data name="RuleEditorHint" xml:space="preserve">
-    <value>Elegir de cada lista; × quita un elemento. Un keyword que añadir y que ningún plugin define va en Nuevo keyword, y la exportación lo crea.</value>
+    <value>Elegir de cada lista; × quita un elemento. Una palabra clave que añadir y que ningún plugin define va en Nueva palabra clave, y la exportación la crea.</value>
   </data>
   <data name="RuleEditorAll" xml:space="preserve">
-    <value>Tiene todos los keywords de</value>
+    <value>Tiene todas las palabras clave de</value>
   </data>
   <data name="RuleEditorAny" xml:space="preserve">
-    <value>Tiene algún keyword de</value>
+    <value>Tiene alguna palabra clave de</value>
   </data>
   <data name="RuleEditorNone" xml:space="preserve">
-    <value>No tiene ningún keyword de</value>
+    <value>No tiene ninguna palabra clave de</value>
   </data>
   <data name="RuleEditorName" xml:space="preserve">
     <value>El nombre contiene</value>
   </data>
   <data name="RuleEditorAdd" xml:space="preserve">
-    <value>Añadir keywords</value>
+    <value>Añadir palabras clave</value>
   </data>
   <data name="RuleEditorRemove" xml:space="preserve">
-    <value>Quitar keywords</value>
+    <value>Quitar palabras clave</value>
   </data>
   <data name="RuleEditorTraits" xml:space="preserve">
     <value>Aplicar rasgos</value>
@@ -850,7 +850,7 @@
     <value>como máximo</value>
   </data>
   <data name="RuleEditorNewKeyword" xml:space="preserve">
-    <value>Nuevo keyword</value>
+    <value>Nueva palabra clave</value>
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
     <value>Añadir</value>
@@ -1117,7 +1117,7 @@
     <value>Rasgos para mods que no están instalados</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
-    <value>Cuando un patcher conoce los keywords de un mod sin tenerlo, los ofrece de todos modos, para que un parche también sirva a ese mod. No hacen nada en el juego hasta que se instale el mod.</value>
+    <value>Cuando un patcher conoce las palabras clave de un mod sin tenerlo, las ofrece de todos modos, para que un parche también sirva a ese mod. No hacen nada en el juego hasta que se instale el mod.</value>
   </data>
   <data name="PatchersCoverageHint" xml:space="preserve">
     <value>Mide lo que cubre una armadura a partir de sus mallas. Necesita de 5 a 10 GB de RAM y algo de memoria de vídeo en modlists grandes.</value>
@@ -1603,10 +1603,10 @@
     <value>Efectos</value>
   </data>
   <data name="ChangeAddKeyword" xml:space="preserve">
-    <value>Añadir keyword</value>
+    <value>Añadir palabra clave</value>
   </data>
   <data name="ChangeRemoveKeyword" xml:space="preserve">
-    <value>Quitar keyword</value>
+    <value>Quitar palabra clave</value>
   </data>
   <data name="ChangeAddProperty" xml:space="preserve">
     <value>Añadir propiedad</value>
@@ -2347,7 +2347,7 @@
     <value>Femenino, armor addon {0}</value>
   </data>
   <data name="ConflictKeyword" xml:space="preserve">
-    <value>keyword {0}</value>
+    <value>palabra clave {0}</value>
   </data>
   <data name="ConflictName" xml:space="preserve">
     <value>nombre</value>
@@ -2590,10 +2590,10 @@
     <value>También usa otras ranuras que</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>Tiene la keyword</value>
+    <value>Tiene la palabra clave</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
-    <value>Sin la keyword</value>
+    <value>Sin la palabra clave</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
     <value>Tiene rasgos de</value>
@@ -2755,7 +2755,7 @@
     <value>Nueva lista por nivel de objetos</value>
   </data>
   <data name="NewRecordKindKeyword" xml:space="preserve">
-    <value>Nueva keyword</value>
+    <value>Nueva palabra clave</value>
   </data>
   <data name="NewRecordKindFormList" xml:space="preserve">
     <value>Nueva lista de formularios</value>
@@ -3011,5 +3011,11 @@
   </data>
   <data name="FilterChance" xml:space="preserve">
     <value>una probabilidad del {0} %</value>
+  </data>
+  <data name="DistributeKeyword" xml:space="preserve">
+    <value>palabra clave</value>
+  </data>
+  <data name="PreviewRecordKeywords" xml:space="preserve">
+    <value>Palabras clave</value>
   </data>
 </root>

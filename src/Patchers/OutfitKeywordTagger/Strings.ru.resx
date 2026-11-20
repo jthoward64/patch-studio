@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ImporterDescription" xml:space="preserve">
-    <value>Keyword, помеченные на бронях в игре, из установленного Edits.json</value>
+    <value>Ключевые слова, помеченные на бронях в игре, из установленного Edits.json</value>
   </data>
   <data name="Merged" xml:space="preserve">
     <value>Объединено с бронями ({0}) из установленного Edits.json; установка этого файла заменяет его.</value>
@@ -22,7 +22,7 @@
     <value>{0}: броня, которой нет ни в одном загруженном plugin</value>
   </data>
   <data name="NoKeyword" xml:space="preserve">
-    <value>{0}: {1} не является загруженным keyword</value>
+    <value>{0}: {1} не является загруженным ключевым словом</value>
   </data>
   <data name="Unreadable" xml:space="preserve">
     <value>Не удаётся прочитать ни установленный Edits.json, ни его резервную копию</value>

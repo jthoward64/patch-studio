@@ -16,7 +16,7 @@
     <value>它的 FormID</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}，Wheeler 顺序中第一个带图标的 keyword</value>
+    <value>{0}，Wheeler 顺序中第一个带图标的关键字</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>没有匹配的自定义图标</value>

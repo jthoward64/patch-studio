@@ -67,13 +67,13 @@
     <value>метка не задана</value>
   </data>
   <data name="NoMaterialKeyword" xml:space="preserve">
-    <value>Нет keyword материала, который читает SkyUI</value>
+    <value>Нет ключевого слова материала, которое читает SkyUI</value>
   </data>
   <data name="NoWeightKeyword" xml:space="preserve">
-    <value>Нет keyword весового класса или торговца, который читает SkyUI</value>
+    <value>Нет ключевого слова весового класса или торговца, которое читает SkyUI</value>
   </data>
   <data name="NoWeightKeywordSlot" xml:space="preserve">
-    <value>Нет keyword весового класса или торговца; {0}: {1}</value>
+    <value>Нет ключевого слова весового класса или торговца; {0}: {1}</value>
   </data>
   <data name="SlotMask" xml:space="preserve">
     <value>Слоты {0}</value>

@@ -16,7 +16,7 @@
     <value>Son identifiant de forme</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}, le premier keyword avec une icône dans l'ordre de Wheeler</value>
+    <value>{0}, le premier mot-clé avec une icône dans l'ordre de Wheeler</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>Aucune icône personnalisée ne correspond</value>

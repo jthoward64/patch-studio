@@ -25,7 +25,7 @@
     <value>una palabra clave por ID de formulario en tiempo de ejecución; depende del orden de carga, así que la línea no se simula</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
-    <value>un keyword que KID no puede encontrar ni crear, por lo que omite la línea</value>
+    <value>una palabra clave que KID no puede encontrar ni crear, por lo que omite la línea</value>
   </data>
   <data name="UnparsableValue" xml:space="preserve">
     <value>un valor que KID no puede analizar, por lo que omite la línea</value>

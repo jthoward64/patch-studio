@@ -160,12 +160,12 @@
     <value>武器</value>
   </data>
   <data name="RecipeFallout4Description" xml:space="preserve">
-    <value>武器與彈藥的物件類型 keyword</value>
+    <value>武器與彈藥的物件類型關鍵字</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
-    <value>建議的原版 keyword</value>
+    <value>建議的原版關鍵字</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>依據物品資料與名稱產生的重量等級、欄位、材質、武器類型與商人 keyword</value>
+    <value>依據物品資料與名稱產生的重量等級、欄位、材質、武器類型與商人關鍵字</value>
   </data>
 </root>

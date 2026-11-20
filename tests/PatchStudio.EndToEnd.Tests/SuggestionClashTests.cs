@@ -18,6 +18,10 @@ public sealed class SuggestionClashTests
         ("light cuirass", ArmorType.LightArmor, BipedObjectFlag.Body),
         ("clothes", ArmorType.Clothing, BipedObjectFlag.Body),
         ("shoes", ArmorType.Clothing, BipedObjectFlag.Feet),
+        ("ring", ArmorType.Clothing, BipedObjectFlag.Ring),
+        ("amulet", ArmorType.Clothing, BipedObjectFlag.Amulet),
+        ("heavy helmet", ArmorType.HeavyArmor, BipedObjectFlag.Hair | BipedObjectFlag.Circlet),
+        ("light hood", ArmorType.LightArmor, BipedObjectFlag.Head | BipedObjectFlag.Hair | BipedObjectFlag.Circlet),
     ];
 
     [Fact]
@@ -46,8 +50,28 @@ public sealed class SuggestionClashTests
 
         suggested.SelectMany(s => s.Records).Distinct().Count().ShouldBe(armors.Count);
         suggested.Where(s => s.Clash is not null)
-            .SelectMany(s => s.Records.Select(r => $"{armors[r]}: {s.Trait.QualifiedName} against {s.Clash}"))
+            .SelectMany(s => s.Records.Select(r => $"{armors[r]}: {s.Trait.QualifiedName} by {s.Recipe.QualifiedName} guess={s.Guess} against {s.Clash}"))
             .Order(StringComparer.Ordinal).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AHelmetWithTheCircletSlotIsSoldAsArmor()
+    {
+        using var game = new SkyrimMo2();
+        OutfitFrameworks.LoadAll(game);
+        var helmet = game.Mod("Armory").Armors.AddNew();
+        helmet.Name = "Plain Helmet";
+        helmet.ArmorRating = 50;
+        helmet.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.HeavyArmor, FirstPersonFlags = BipedObjectFlag.Hair | BipedObjectFlag.Circlet };
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+
+        var accepted = SuggestionStates.Accepting(SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, helmet.FormKey)], session.Modlist,
+            TestContext.Current.CancellationToken)).Select(a => a.Trait).ToList();
+
+        accepted.ShouldContain("vanilla:VendorItemArmor");
+        accepted.ShouldNotContain("vanilla:VendorItemJewelry");
+        accepted.ShouldNotContain("vanilla:ClothingCirclet");
     }
 
     // each name rule's first English word

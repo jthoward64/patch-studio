@@ -29,8 +29,9 @@ public static class SuggestionStates
     /// from accepting all of it.
     /// </summary>
     /// <remarks>
-    /// A Trait already on a record, or whose exclusive group already has another applied there, is not suggested for it. Two suggested
-    /// Traits of one exclusive group are both flagged and neither is assumed.
+    /// A Trait already on a record, or whose exclusive group already has another applied or present there, is not suggested for it; so a
+    /// later pass does not contradict what an earlier one assumed. Two Traits of one exclusive group suggested in the same pass are both
+    /// flagged and neither is assumed.
     /// </remarks>
     /// <param name="sessions">The installed patchers.</param>
     /// <param name="replay">The Traits applied and suggestions dismissed.</param>
@@ -41,9 +42,10 @@ public static class SuggestionStates
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, CancellationToken cancel = default)
     {
         List<SessionRecipe> recipes = [.. sessions.SuggestingRecipes];
+        var groups = sessions.Traits.Where(t => t.Trait.Info.ExclusiveGroup is not null).ToLookup(t => t.Trait.Info.ExclusiveGroup!, StringComparer.Ordinal);
         // a suggestion from the women's meshes and one from the men's are separate rows
         var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, bool Guess, string? Clash), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
-        foreach (var (record, found) in records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => (r, Suggest(sessions, replay, recipes, r, modlist, cancel))))
+        foreach (var (record, found) in records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => (r, Suggest(sessions, groups, replay, recipes, r, modlist, cancel))))
         {
             foreach (var f in found)
             {
@@ -69,7 +71,8 @@ public static class SuggestionStates
 
     // record by record, so the coverage one record's Recipes share is still cached when the next Recipe asks
     private static List<Found> Suggest(
-        PatcherSessions sessions, ReplayResult replay, List<SessionRecipe> recipes, IRecordContext record, IModlistContext modlist, CancellationToken cancel)
+        PatcherSessions sessions, ILookup<string, SessionTrait> groups, ReplayResult replay, List<SessionRecipe> recipes, IRecordContext record,
+        IModlistContext modlist, CancellationToken cancel)
     {
         var applied = replay.Traits.GetValueOrDefault(record.FormKey) ?? new Dictionary<string, string?>();
         var appliedGroups = applied.Keys.Select(a => sessions.FindTrait(a)?.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
@@ -88,7 +91,7 @@ public static class SuggestionStates
                     if (sessions.FindTrait(suggestion.Trait) is { } trait && !applied.ContainsKey(suggestion.Trait)
                         && !(trait.Trait.Info.ExclusiveGroup is { } group && appliedGroups.Contains(group))
                         && !found.Any(f => f.Suggestion.Trait == suggestion.Trait && (f.Pass < pass || (f.Recipe == i && f.Suggestion.Sex == suggestion.Sex)))
-                        && !Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, context))
+                        && !Held(trait, groups, context))
                     {
                         found.Add(new Found(i, suggestion, trait, pass));
                     }
@@ -106,6 +109,10 @@ public static class SuggestionStates
         }
         return found;
     }
+
+    // the Trait, or another of its exclusive group, is on the record
+    private static bool Held(SessionTrait trait, ILookup<string, SessionTrait> groups, IRecordContext context) =>
+        (trait.Trait.Info.ExclusiveGroup is { } group ? groups[group] : [trait]).Any(t => Untrusted.Holds(static (t, r) => t.IsPresent(r), t.Trait, context));
 
     private static string? ClashOf(Found found, List<Found> all) =>
         found.Trait.Trait.Info.ExclusiveGroup is { } group

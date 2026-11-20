@@ -40,14 +40,16 @@ internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<Ke
             (BipedObjectFlag.Hands, "ArmorGauntlets", "ClothingHands"),
             (BipedObjectFlag.Feet, "ArmorBoots", "ClothingFeet"),
         ];
-        if (bySlot.FirstOrDefault(s => slots.HasFlag(s.Slot)) is { Armor: not null } slot)
+        var slot = bySlot.FirstOrDefault(s => slots.HasFlag(s.Slot));
+        if (slot.Armor is not null)
         {
             yield return (clothing ? slot.Clothing : slot.Armor, Strings.FormatReasonCoversSlot(slot.Slot));
         }
         (BipedObjectFlag Slot, string Keyword)[] jewelry =
             [(BipedObjectFlag.Amulet, "ClothingNecklace"), (BipedObjectFlag.Ring, "ClothingRing"), (BipedObjectFlag.Circlet, "ClothingCirclet")];
-        var piece = jewelry.FirstOrDefault(j => slots.HasFlag(j.Slot));
-        if (piece.Keyword is not null && !slots.HasFlag(BipedObjectFlag.Body))
+        // a jewelry slot beside an armor piece's is part of that piece
+        var piece = slot.Armor is null ? jewelry.FirstOrDefault(j => slots.HasFlag(j.Slot)) : default;
+        if (piece.Keyword is not null)
         {
             yield return (piece.Keyword, Strings.FormatReasonCoversSlot(piece.Slot));
         }

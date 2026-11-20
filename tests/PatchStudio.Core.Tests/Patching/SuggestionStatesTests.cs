@@ -63,6 +63,25 @@ public sealed class SuggestionStatesTests
     }
 
     [Fact]
+    public void ALaterPassDoesNotContradictTheExclusiveGroupAnEarlierOneAssumed()
+    {
+        var cuirass = FakeRecords.Armor("LaterPassCuirass", "Heavy Cuirass");
+        var heavyKeyword = FakeRecords.Keyword("LaterPassHeavy");
+        var heavy = new KeywordTrait("heavy", heavyKeyword, "weight");
+        var light = new KeywordTrait("light", FakeRecords.Keyword("LaterPassLight"), "weight");
+        var byName = new FakeRecipe("byName", r => r.Name!.Contains("Heavy", StringComparison.Ordinal) ? ["p:heavy"] : []);
+        // as outfit:suggest adds a vendor keyword from the weight class without asking whether another vendor keyword is there
+        var byKeyword = new FakeRecipe("byKeyword", r => r.Keywords.Contains(heavyKeyword) ? ["p:light"] : []);
+        var sessions = PatcherSessions.Open([new FakePatcher("p", [heavy, light], [byName, byKeyword])], null!);
+        var replay = GestureReplay.Replay([], sessions, _ => cuirass);
+
+        var states = SuggestionStates.For(sessions, replay, [cuirass], Modlist, TestContext.Current.CancellationToken);
+
+        states.Select(s => (s.Trait.QualifiedName, s.Guess, s.Clash)).ShouldBe([("p:heavy", true, null)]);
+        SuggestionStates.Accepting(states).Select(a => a.Trait).ShouldBe(["p:heavy"]);
+    }
+
+    [Fact]
     public void AcceptingTakesEachTraitOnceForAllItsRecordsAndLeavesClashes()
     {
         var chain = Chain.Open(clash: true);
@@ -177,6 +196,18 @@ public sealed class SuggestionStatesTests
         Should.Throw<OperationCanceledException>(() => SuggestionStates.For(sessions, replay, [record], Modlist, new CancellationToken(true)));
 
         asked.ShouldBeEmpty();
+    }
+
+    // adds its keyword and is present wherever the keyword is
+    private sealed class KeywordTrait(string name, Mutagen.Bethesda.Plugins.FormKey keyword, string? exclusiveGroup) : ITrait
+    {
+        public TraitInfo Info { get; } = new(name, name, ExclusiveGroup: exclusiveGroup);
+
+        public bool AppliesTo(IRecordContext record) => true;
+
+        public IEnumerable<Edit> Expand(IRecordContext record) => [new Edit(record.FormKey, new AddKeyword(new KeywordForm(keyword)))];
+
+        public bool IsPresent(IRecordContext record) => record.Keywords.Contains(keyword);
     }
 
     // suggests p:any for every record and p:iron for iron ones, giving the record's editor ID as the reason

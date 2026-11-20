@@ -453,6 +453,35 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
+    public void SuggestsJewelryOnlyWhenNoArmorPieceSlotIsCovered()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "ArmorHeavy", "ArmorLight", "ArmorClothing", "ArmorHelmet", "ArmorGauntlets", "ClothingBody", "ClothingCirclet", "ClothingRing",
+            "ClothingNecklace", "VendorItemArmor", "VendorItemClothing", "VendorItemJewelry" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        Skyrim.Armor Armor(string id, Skyrim.ArmorType type, Skyrim.BipedObjectFlag slots)
+        {
+            var armor = master.Armors.AddNew(id);
+            armor.BodyTemplate = new Skyrim.BodyTemplate { ArmorType = type, FirstPersonFlags = slots };
+            return armor;
+        }
+        var helmet = Armor("Helmet", Skyrim.ArmorType.HeavyArmor, Skyrim.BipedObjectFlag.Hair | Skyrim.BipedObjectFlag.Circlet);
+        var gloves = Armor("Gloves", Skyrim.ArmorType.LightArmor, Skyrim.BipedObjectFlag.Hands | Skyrim.BipedObjectFlag.Ring);
+        var robes = Armor("Robes", Skyrim.ArmorType.Clothing, Skyrim.BipedObjectFlag.Body | Skyrim.BipedObjectFlag.Amulet);
+        var circlet = Armor("Circlet", Skyrim.ArmorType.Clothing, Skyrim.BipedObjectFlag.Circlet);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
+        IEnumerable<string> Suggested(Skyrim.Armor armor) => recipe.Suggest(modlist.Context(armor), new HashSet<string>()).Select(s => s.Trait);
+
+        Suggested(helmet).ShouldBe(["vanilla:ArmorHeavy", "vanilla:ArmorHelmet", "vanilla:VendorItemArmor"]);
+        Suggested(gloves).ShouldBe(["vanilla:ArmorLight", "vanilla:ArmorGauntlets", "vanilla:VendorItemArmor"]);
+        Suggested(robes).ShouldBe(["vanilla:ArmorClothing", "vanilla:ClothingBody", "vanilla:VendorItemClothing"]);
+        Suggested(circlet).ShouldBe(["vanilla:ArmorClothing", "vanilla:ClothingCirclet", "vanilla:VendorItemJewelry"]);
+    }
+
+    [Fact]
     public void SuggestsFromTheSlotsTheProjectGivesAnArmorNotTheOnesItsPluginGave()
     {
         var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);

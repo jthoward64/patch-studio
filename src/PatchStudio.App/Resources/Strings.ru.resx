@@ -1984,67 +1984,67 @@
     <value>Дать свойство {0} каждому выбранному mod</value>
   </data>
   <data name="ProblemNotWritable" xml:space="preserve">
-    <value>{0}: запись, которую этот формат записать не может</value>
+    <value>{0}: этот формат не может записать эту запись; выберите другой формат для этого вида изменений</value>
   </data>
   <data name="ProblemRecordNotFound" xml:space="preserve">
-    <value>{0}: запись не найдена</value>
+    <value>{0}: больше нет в порядке загрузки, поэтому её правки не экспортируются</value>
   </data>
   <data name="ProblemCannotOverride" xml:space="preserve">
-    <value>{0}: записи {1} нельзя переопределить из plugin</value>
+    <value>{0}: plugin не может переопределять записи {1}, поэтому её правки не экспортируются</value>
   </data>
   <data name="ProblemLinkCleared" xml:space="preserve">
-    <value>{0}: запись, созданная проектом, на которую есть связь, но она не найдена, поэтому связь очищена</value>
+    <value>{0}: эта новая запись не записана, поэтому ссылки на неё очищены</value>
   </data>
   <data name="ProblemNotOurs" xml:space="preserve">
-    <value>{0} содержит файлы, которые PatchStudio не записывал, поэтому он не был записан</value>
+    <value>{0}: не записан, так как на его месте файл, записанный не PatchStudio; выберите другую выходную папку или имя</value>
   </data>
   <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>Spriggit не установлен: ни spriggit, ни Spriggit.CLI нет в PATH.</value>
+    <value>Spriggit не найден: установите его, чтобы spriggit или Spriggit.CLI был в PATH</value>
   </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
-    <value>spriggit {0} завершился с кодом {1}: {2}</value>
+    <value>Spriggit {0} завершился с ошибкой, код выхода {1}: {2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}: {1}: ни один формат не может это выразить, либо не тот, что выбран для этого вида</value>
+    <value>{0}: {1}: выбранный формат не может это записать; попробуйте другой формат для этого вида изменений</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
-    <value>{0}: {1}: относится к записи, которую создаёт проект, или называет её, а такое записывает только экспорт в plugin</value>
+    <value>{0}: {1}: затрагивает запись, которую создаёт проект; экспортируйте в plugin, чтобы включить это</value>
   </data>
   <data name="ProblemWriterFailed" xml:space="preserve">
     <value>{0}: сбой: {1}</value>
   </data>
   <data name="ProblemRuleAcrossWriters" xml:space="preserve">
-    <value>Правило для записей ({0}) записывается запись за записью, так как его правки идут в {1}</value>
+    <value>Правило для записей ({0}): записывается по одной записи, так как его правки идут в {1}; записи, добавленные позже, его не получат</value>
   </data>
   <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
-    <value>Правило для записей ({0}) записывается в {1} как записи, которые подходят сейчас, поэтому запись, добавленная mod позже, его не получит</value>
+    <value>Правило для записей ({0}): записывается в {1} как записи, которые подходят сейчас; записи, добавленные позже, его не получат</value>
   </data>
   <data name="ProblemRuleRecordByRecord" xml:space="preserve">
-    <value>Правило для записей ({0}) записывается в {1} запись за записью, так как {2}</value>
+    <value>Правило для записей ({0}): записывается в {1} по одной записи, так как {2}; записи, добавленные позже, его не получат</value>
   </data>
   <data name="ProblemSplitNotOneType" xml:space="preserve">
-    <value>его фильтр не ограничен одним типом записи</value>
+    <value>его фильтр охватывает больше одного типа записей</value>
   </data>
   <data name="ProblemSplitDiffers" xml:space="preserve">
-    <value>то, что оно делает, различается от записи к записи</value>
+    <value>оно меняет каждую запись по-своему</value>
   </data>
   <data name="ProblemSplitCannotWrite" xml:space="preserve">
-    <value>{0} не может записать его фильтр или то, что оно делает</value>
+    <value>{0} не может записать его фильтр или изменения</value>
   </data>
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
-    <value>в игре оно нашло бы записей: {0} вместо {1}, так как {2} читает его фильтр иначе или проверяет изменения, которых нет в plugin, а только plugin загружается раньше всех framework</value>
+    <value>в игре оно подошло бы к записям: {0}, а не {1}, так как {2} читает его фильтр иначе или оно проверяет изменения, которые вовремя вносит только plugin</value>
   </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
-    <value>Особенность {0} не установлена</value>
+    <value>Особенность {0}: не найдена; возможно, её patcher выключен или больше её не предлагает</value>
   </data>
   <data name="ProblemRecordGone" xml:space="preserve">
-    <value>Записи {0} больше нет в модлисте</value>
+    <value>Запись {0}: больше нет в модлисте, поэтому изменения проекта для неё пропускаются</value>
   </data>
   <data name="ProblemRuleWithoutTargets" xml:space="preserve">
-    <value>Правило не называет ни записей, ни типов записей, к которым оно применяется, поэтому пропущено</value>
+    <value>Правило не называет ни записей, ни типов записей, поэтому пропускается</value>
   </data>
   <data name="ProblemCannotCreate" xml:space="preserve">
-    <value>Запись {0} имеет тип {1}, который нельзя создать в отдельном plugin</value>
+    <value>{0}: записи {1} нельзя создать в plugin, поэтому она не создаётся</value>
   </data>
   <data name="CarriedNewRecords" xml:space="preserve">
     <value>Новые записи: {0}</value>
@@ -2062,55 +2062,55 @@
     <value>{0}, удалённые элементы списков форм: записей {1}</value>
   </data>
   <data name="ProblemNoSession" xml:space="preserve">
-    <value>Открытие не вернуло сеанс</value>
+    <value>не запустился, так как не вернул сеанс</value>
   </data>
   <data name="ProblemNotInDataFolder" xml:space="preserve">
-    <value>Нет в папке данных: {0}</value>
+    <value>{0}: нет в папке Data</value>
   </data>
   <data name="ProblemPatcherAssemblyMissing" xml:space="preserve">
-    <value>Сборка патчера не найдена: {0}</value>
+    <value>{0}: patcher не найден; переустановите PatchStudio</value>
   </data>
   <data name="ProblemNoPatcherExported" xml:space="preserve">
-    <value>{0} не экспортирует патчер</value>
+    <value>{0}: не содержит patcher, поэтому из него ничего не загружается</value>
   </data>
   <data name="ProblemSeveralPatchersExported" xml:space="preserve">
-    <value>{0} экспортирует более одного патчера</value>
+    <value>{0}: содержит больше одного patcher, поэтому ни один не загружается</value>
   </data>
   <data name="ProblemContractMismatch" xml:space="preserve">
-    <value>{0} рассчитан на контракт {1}, эта сборка предоставляет {2}</value>
+    <value>{0}: собран для контракта patcher {1}, а этот PatchStudio предоставляет {2}; обновите patcher или PatchStudio</value>
   </data>
   <data name="ProblemNotWellFormed" xml:space="preserve">
-    <value>{0} не является корректным XML: {1}</value>
+    <value>{0}: не читается как XML: {1}</value>
   </data>
   <data name="ProblemWrongRoot" xml:space="preserve">
-    <value>{0}: ожидалось &lt;{1}&gt;, найдено &lt;{2}&gt;</value>
+    <value>{0}: не файл {1}; его корень &lt;{2}&gt;</value>
   </data>
   <data name="ProblemNoVersion" xml:space="preserve">
-    <value>{0}: нет допустимого атрибута version</value>
+    <value>{0}: нет допустимой версии; возможно, файл повреждён</value>
   </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
-    <value>{0} записан более новой версией PatchStudio</value>
+    <value>{0}: создан более новой версией PatchStudio, поэтому не перезаписывается; обновите PatchStudio или сохраните в другое место</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
-    <value>{0}: нет модлиста</value>
+    <value>{0}: проект не называет модлист; возможно, файл повреждён</value>
   </data>
   <data name="ProblemUnreadableAction" xml:space="preserve">
-    <value>{0}: не удалось прочитать действие</value>
+    <value>{0}: часть проекта не читается; возможно, файл повреждён</value>
   </data>
   <data name="ProblemUnreadableModlist" xml:space="preserve">
-    <value>{0}: не удалось прочитать модлист</value>
+    <value>{0}: модлист не читается; возможно, файл повреждён</value>
   </data>
   <data name="ProblemNoGamePath" xml:space="preserve">
-    <value>Нет пути к игре для профиля Amethyst {0}</value>
+    <value>Профиль Amethyst {0}: папка игры не задана; задайте её в Amethyst</value>
   </data>
   <data name="ProblemIniKeyMissing" xml:space="preserve">
-    <value>В {0} нет {1}</value>
+    <value>{0}: нет {1}; задайте его в Mod Organizer 2</value>
   </data>
   <data name="ProblemDriveNeedsPrefix" xml:space="preserve">
-    <value>Диск {0}: для разрешения нужен префикс Wine</value>
+    <value>Диск {0}: чтобы найти его, нужен префикс Wine</value>
   </data>
   <data name="ProblemUnsupportedGame" xml:space="preserve">
-    <value>Неподдерживаемая игра: {0}</value>
+    <value>{0}: игра не поддерживается</value>
   </data>
   <data name="ProblemNotBa2" xml:space="preserve">
     <value>не архив BA2</value>
@@ -2122,13 +2122,13 @@
     <value>не текстура DDS</value>
   </data>
   <data name="ProblemNifDoesNotParse" xml:space="preserve">
-    <value>меш не разбирается</value>
+    <value>меш не читается</value>
   </data>
   <data name="ProblemBa2NoNameTable" xml:space="preserve">
     <value>в архиве нет таблицы имён</value>
   </data>
   <data name="ProblemSwfLzma" xml:space="preserve">
-    <value>SWF-файлы со сжатием LZMA не читаются</value>
+    <value>SWF-файлы со сжатием LZMA не поддерживаются</value>
   </data>
   <data name="ProblemSwfTagPastEnd" xml:space="preserve">
     <value>тег выходит за конец SWF</value>
@@ -2612,5 +2612,11 @@
   </data>
   <data name="InspectorRemoved" xml:space="preserve">
     <value>{0} (удалено)</value>
+  </data>
+  <data name="ProblemRuleReadsDifferently" xml:space="preserve">
+    <value>Правило для записей ({0}): {1} читает его иначе, поэтому сейчас оно подходит к тем же записям, но может не подойти к добавленным позже</value>
+  </data>
+  <data name="SuggestionProblemsIntro" xml:space="preserve">
+    <value>Покрытие не смогло прочитать эти меши. У записей, которые их используют, покрытие неполное, а если не прочитался их собственный меш, предложений по покрытию нет.</value>
   </data>
 </root>

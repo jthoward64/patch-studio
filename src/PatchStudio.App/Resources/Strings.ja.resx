@@ -2026,67 +2026,67 @@
     <value>選択したすべてのmodにプロパティ{0}を付与</value>
   </data>
   <data name="ProblemNotWritable" xml:space="preserve">
-    <value>{0}：この形式で書き出せないレコードです</value>
+    <value>{0}：この形式ではこのレコードに書き出せません。この種類の変更には別の形式を選択してください</value>
   </data>
   <data name="ProblemRecordNotFound" xml:space="preserve">
-    <value>{0}：レコードが見つかりません</value>
+    <value>{0}：ロード順にもう存在しないため、その編集はエクスポートされません</value>
   </data>
   <data name="ProblemCannotOverride" xml:space="preserve">
-    <value>{0}：{1}レコードはpluginから上書きできません</value>
+    <value>{0}：pluginは{1}レコードを上書きできないため、その編集はエクスポートされません</value>
   </data>
   <data name="ProblemLinkCleared" xml:space="preserve">
-    <value>{0}：プロジェクトが作成したレコードにリンクしていますが見つからないため、リンクを解除しました</value>
+    <value>{0}：この新しいレコードは書き出されなかったため、それへのリンクは解除されました</value>
   </data>
   <data name="ProblemNotOurs" xml:space="preserve">
-    <value>{0}にはPatchStudioが書き込んでいないファイルがあるため、書き込みませんでした</value>
+    <value>{0}：PatchStudioが書き込んでいないファイルがその場所にあるため、書き込みませんでした。別の出力フォルダーまたは名前を選択してください</value>
   </data>
   <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>Spriggitがインストールされていません。PATHにspriggitもSpriggit.CLIもありません。</value>
+    <value>Spriggitが見つかりません。spriggitまたはSpriggit.CLIがPATHに入るようにインストールしてください</value>
   </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
-    <value>spriggit {0}が{1}で終了しました：{2}</value>
+    <value>Spriggit {0}が終了コード{1}で失敗しました：{2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}：{1}：この変更はどの形式でも表現できないか、その種類に選ばれた形式では表現できません</value>
+    <value>{0}：{1}：選択した形式ではこれを書き出せません。この種類の変更には別の形式を試してください</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
-    <value>{0}：{1}：プロジェクトが作成するレコードに対するもの、またはその名前を指定しているため、pluginのエクスポートでのみ書き出せます</value>
+    <value>{0}：{1}：プロジェクトが作成するレコードに関わります。含めるにはpluginとしてエクスポートしてください</value>
   </data>
   <data name="ProblemWriterFailed" xml:space="preserve">
     <value>{0}が失敗しました：{1}</value>
   </data>
   <data name="ProblemRuleAcrossWriters" xml:space="preserve">
-    <value>{0}件のレコードに対するルールは、その編集が{1}に分かれるため、レコードごとに書き出されます</value>
+    <value>{0}件のレコードに対するルール：編集が{1}に分かれるため、レコードごとに書き出されます。後から追加されたレコードには適用されません</value>
   </data>
   <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
-    <value>{0}件のレコードに対するルールは、現在一致しているレコードとして{1}に書き出されるため、後からmodが追加したレコードには適用されません</value>
+    <value>{0}件のレコードに対するルール：現在一致するレコードとして{1}に書き出されます。後から追加されたレコードには適用されません</value>
   </data>
   <data name="ProblemRuleRecordByRecord" xml:space="preserve">
-    <value>{0}件のレコードに対するルールは、{2}ため、{1}にレコードごとに書き出されます</value>
+    <value>{0}件のレコードに対するルール：{2}ため、{1}にレコードごとに書き出されます。後から追加されたレコードには適用されません</value>
   </data>
   <data name="ProblemSplitNotOneType" xml:space="preserve">
-    <value>フィルターが1つのレコードタイプに限定されていません</value>
+    <value>フィルターが複数のレコードタイプにまたがる</value>
   </data>
   <data name="ProblemSplitDiffers" xml:space="preserve">
-    <value>レコードごとに内容が異なります</value>
+    <value>レコードごとに変更内容が異なる</value>
   </data>
   <data name="ProblemSplitCannotWrite" xml:space="preserve">
-    <value>{0}ではそのフィルターや内容を書き出せません</value>
+    <value>{0}がそのフィルターまたは変更を書き出せない</value>
   </data>
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
-    <value>ゲーム内では{1}件ではなく{0}件のレコードが見つかります。{2}がそのフィルターを異なる形で解釈するか、テスト対象の変更がpluginにないためです（pluginだけがすべてのフレームワークより先に読み込まれます）</value>
+    <value>ゲーム内では{1}件ではなく{0}件のレコードに一致する（{2}がフィルターを異なる形で解釈するか、pluginしか間に合わせられない変更をテストしている）</value>
   </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
-    <value>特性{0}はインストールされていません</value>
+    <value>特性{0}：見つかりません。そのpatcherが無効か、もう提供していない可能性があります</value>
   </data>
   <data name="ProblemRecordGone" xml:space="preserve">
-    <value>レコード{0}はモッドリストにありません</value>
+    <value>レコード{0}：モッドリストにもう存在しないため、プロジェクトの変更はスキップされます</value>
   </data>
   <data name="ProblemRuleWithoutTargets" xml:space="preserve">
-    <value>適用先のレコードまたはレコードタイプが指定されていないルールは除外されます</value>
+    <value>レコードもレコードタイプも指定していないルールはスキップされます</value>
   </data>
   <data name="ProblemCannotCreate" xml:space="preserve">
-    <value>レコード{0}は{1}であり、専用のpluginでは作成できません</value>
+    <value>{0}：{1}レコードはpluginでは作成できないため、作成されません</value>
   </data>
   <data name="CarriedNewRecords" xml:space="preserve">
     <value>新規レコード：{0}件</value>
@@ -2104,55 +2104,55 @@
     <value>削除されたフォームリストのエントリー{0}：{1}件のレコード</value>
   </data>
   <data name="ProblemNoSession" xml:space="preserve">
-    <value>Openがセッションを返しませんでした</value>
+    <value>セッションを返さなかったため、開始されませんでした</value>
   </data>
   <data name="ProblemNotInDataFolder" xml:space="preserve">
-    <value>dataフォルダーにありません：{0}</value>
+    <value>{0}：Dataフォルダーにありません</value>
   </data>
   <data name="ProblemPatcherAssemblyMissing" xml:space="preserve">
-    <value>パッチャーのアセンブリが見つかりません：{0}</value>
+    <value>{0}：patcherが見つかりません。PatchStudioを再インストールしてください</value>
   </data>
   <data name="ProblemNoPatcherExported" xml:space="preserve">
-    <value>{0}はパッチャーをエクスポートしていません</value>
+    <value>{0}：patcherを含まないため、何も読み込まれません</value>
   </data>
   <data name="ProblemSeveralPatchersExported" xml:space="preserve">
-    <value>{0}は複数のパッチャーをエクスポートしています</value>
+    <value>{0}：複数のpatcherを含むため、どれも読み込まれません</value>
   </data>
   <data name="ProblemContractMismatch" xml:space="preserve">
-    <value>{0}はコントラクト{1}を対象としていますが、このビルドはコントラクト{2}を提供します</value>
+    <value>{0}：patcherコントラクト{1}向けにビルドされていますが、このPatchStudioは{2}を提供します。patcherまたはPatchStudioを更新してください</value>
   </data>
   <data name="ProblemNotWellFormed" xml:space="preserve">
-    <value>{0}は整形式のXMLではありません：{1}</value>
+    <value>{0}：XMLとして読み取れません：{1}</value>
   </data>
   <data name="ProblemWrongRoot" xml:space="preserve">
-    <value>{0}：&lt;{1}&gt;が必要ですが、&lt;{2}&gt;でした</value>
+    <value>{0}：{1}ファイルではありません。ルートは&lt;{2}&gt;です</value>
   </data>
   <data name="ProblemNoVersion" xml:space="preserve">
-    <value>{0}：有効なversion属性がありません</value>
+    <value>{0}：有効なバージョンがありません。ファイルが破損している可能性があります</value>
   </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
-    <value>{0}は新しいバージョンのPatchStudioで書き込まれました</value>
+    <value>{0}：新しいPatchStudioで作成されたため、上書きしません。PatchStudioを更新するか、別の場所に保存してください</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
-    <value>{0}：モッドリストがありません</value>
+    <value>{0}：プロジェクトがモッドリストを指定していません。ファイルが破損している可能性があります</value>
   </data>
   <data name="ProblemUnreadableAction" xml:space="preserve">
-    <value>{0}：アクションを読み込めませんでした</value>
+    <value>{0}：プロジェクトの一部を読み取れません。ファイルが破損している可能性があります</value>
   </data>
   <data name="ProblemUnreadableModlist" xml:space="preserve">
-    <value>{0}：モッドリストを読み込めませんでした</value>
+    <value>{0}：モッドリストを読み取れません。ファイルが破損している可能性があります</value>
   </data>
   <data name="ProblemNoGamePath" xml:space="preserve">
-    <value>Amethystプロファイル{0}のゲームパスがありません</value>
+    <value>Amethystプロファイル{0}：ゲームフォルダーが設定されていません。Amethystで設定してください</value>
   </data>
   <data name="ProblemIniKeyMissing" xml:space="preserve">
-    <value>{0}に{1}がありません</value>
+    <value>{0}：{1}がありません。Mod Organizer 2で設定してください</value>
   </data>
   <data name="ProblemDriveNeedsPrefix" xml:space="preserve">
-    <value>ドライブ{0}：解決にはWineプレフィックスが必要です</value>
+    <value>ドライブ{0}：見つけるにはWineプレフィックスが必要です</value>
   </data>
   <data name="ProblemUnsupportedGame" xml:space="preserve">
-    <value>サポートされていないゲーム：{0}</value>
+    <value>{0}：サポートされていないゲームです</value>
   </data>
   <data name="ProblemNotBa2" xml:space="preserve">
     <value>BA2アーカイブではありません</value>
@@ -2164,13 +2164,13 @@
     <value>DDSテクスチャではありません</value>
   </data>
   <data name="ProblemNifDoesNotParse" xml:space="preserve">
-    <value>メッシュを解析できません</value>
+    <value>メッシュを読み取れません</value>
   </data>
   <data name="ProblemBa2NoNameTable" xml:space="preserve">
     <value>アーカイブに名前テーブルがありません</value>
   </data>
   <data name="ProblemSwfLzma" xml:space="preserve">
-    <value>LZMA圧縮のSWFファイルは読み込めません</value>
+    <value>LZMA圧縮のSWFファイルはサポートされていません</value>
   </data>
   <data name="ProblemSwfTagPastEnd" xml:space="preserve">
     <value>タグがSWFの末尾を越えています</value>
@@ -2482,7 +2482,7 @@
     <value>スロット{0}</value>
   </data>
   <data name="ProblemUnknownKeywords" xml:space="preserve">
-    <value>{0}を定義しているpluginは読み込まれていません</value>
+    <value>読み込まれたpluginに{0}を定義するものはありません</value>
   </data>
   <data name="ProblemRuleChangesNothing" xml:space="preserve">
     <value>このルールは何も変更しません</value>
@@ -2660,5 +2660,11 @@
   </data>
   <data name="InspectorRemoved" xml:space="preserve">
     <value>{0}（削除済み）</value>
+  </data>
+  <data name="ProblemRuleReadsDifferently" xml:space="preserve">
+    <value>{0}件のレコードに対するルール：{1}の解釈が異なるため、現在は同じレコードに一致しますが、後から追加されたレコードには一致しない場合があります</value>
+  </data>
+  <data name="SuggestionProblemsIntro" xml:space="preserve">
+    <value>カバレッジはこれらのメッシュを読み取れませんでした。これらを使うレコードのカバレッジは不完全です。自身のメッシュが読み取れなかったレコードにはカバレッジの提案がありません。</value>
   </data>
 </root>

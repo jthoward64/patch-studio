@@ -1999,67 +1999,67 @@
     <value>Dar la propiedad {0} a todos los mods seleccionados</value>
   </data>
   <data name="ProblemNotWritable" xml:space="preserve">
-    <value>{0}: no es un registro que este formato pueda escribir</value>
+    <value>{0}: este formato no puede escribir en este registro; elegir otro formato para este tipo de cambio</value>
   </data>
   <data name="ProblemRecordNotFound" xml:space="preserve">
-    <value>{0}: registro no encontrado</value>
+    <value>{0}: ya no está en el orden de carga, así que sus ediciones no se exportan</value>
   </data>
   <data name="ProblemCannotOverride" xml:space="preserve">
-    <value>{0}: los registros {1} no se pueden sobrescribir desde un plugin</value>
+    <value>{0}: un plugin no puede sobrescribir registros {1}, así que sus ediciones no se exportan</value>
   </data>
   <data name="ProblemLinkCleared" xml:space="preserve">
-    <value>{0}: un registro que creó el proyecto, enlazado pero no encontrado, por lo que se borra el enlace</value>
+    <value>{0}: este registro nuevo no se escribió, así que se borran los vínculos a él</value>
   </data>
   <data name="ProblemNotOurs" xml:space="preserve">
-    <value>{0} contiene archivos que PatchStudio no escribió, por lo que no se escribió</value>
+    <value>{0}: no se escribió porque en su lugar hay un archivo que no escribió PatchStudio; elegir otra carpeta de salida u otro nombre</value>
   </data>
   <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>Spriggit no está instalado: ni spriggit ni Spriggit.CLI están en el PATH.</value>
+    <value>No se encuentra Spriggit: instalarlo para que spriggit o Spriggit.CLI esté en el PATH</value>
   </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
-    <value>spriggit {0} terminó con {1}: {2}</value>
+    <value>Spriggit {0} falló con el código de salida {1}: {2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}: {1}: ningún formato puede expresarlo, o no el elegido para su tipo</value>
+    <value>{0}: {1}: el formato elegido no puede escribir esto; probar otro formato para este tipo de cambio</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
-    <value>{0}: {1}: sobre un registro que el proyecto crea, o que lo nombra, y que solo escribe una exportación de plugin</value>
+    <value>{0}: {1}: afecta a un registro que crea el proyecto; exportar como plugin para incluirlo</value>
   </data>
   <data name="ProblemWriterFailed" xml:space="preserve">
     <value>{0} falló: {1}</value>
   </data>
   <data name="ProblemRuleAcrossWriters" xml:space="preserve">
-    <value>Una regla sobre {0} registros se escribe registro por registro, ya que sus ediciones van a {1}</value>
+    <value>Regla sobre {0} registros: se escribe registro a registro, ya que sus ediciones van a {1}; los registros añadidos después no la reciben</value>
   </data>
   <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
-    <value>Una regla sobre {0} registros se escribe en {1} como los registros con los que coincide ahora, por lo que un registro que un mod añada más tarde no la recibe</value>
+    <value>Regla sobre {0} registros: se escribe en {1} como los registros con los que coincide ahora; los registros añadidos después no la reciben</value>
   </data>
   <data name="ProblemRuleRecordByRecord" xml:space="preserve">
-    <value>Una regla sobre {0} registros se escribe en {1} registro por registro, ya que {2}</value>
+    <value>Regla sobre {0} registros: se escribe en {1} registro a registro, ya que {2}; los registros añadidos después no la reciben</value>
   </data>
   <data name="ProblemSplitNotOneType" xml:space="preserve">
-    <value>su filtro no se limita a un solo tipo de registro</value>
+    <value>su filtro abarca más de un tipo de registro</value>
   </data>
   <data name="ProblemSplitDiffers" xml:space="preserve">
-    <value>lo que hace difiere de un registro a otro</value>
+    <value>cambia cada registro de forma distinta</value>
   </data>
   <data name="ProblemSplitCannotWrite" xml:space="preserve">
-    <value>{0} no puede escribir su filtro ni lo que hace</value>
+    <value>{0} no puede escribir su filtro ni sus cambios</value>
   </data>
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
-    <value>en el juego encontraría {0} registros en lugar de {1}, ya que {2} lee su filtro de forma distinta o los cambios que comprueba no están en un plugin, el único que se carga antes que todos los frameworks</value>
+    <value>en el juego coincidiría con {0} registros, no {1}, porque {2} lee su filtro de forma distinta o comprueba cambios que solo un plugin hace a tiempo</value>
   </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
-    <value>El rasgo {0} no está instalado</value>
+    <value>Rasgo {0}: no encontrado; puede que su patcher esté desactivado o ya no lo ofrezca</value>
   </data>
   <data name="ProblemRecordGone" xml:space="preserve">
-    <value>El registro {0} ya no está en la modlist</value>
+    <value>Registro {0}: ya no está en la modlist, así que se omiten los cambios del proyecto en él</value>
   </data>
   <data name="ProblemRuleWithoutTargets" xml:space="preserve">
-    <value>Una regla no nombra registros ni tipos de registro a los que aplicarse, por lo que se omite</value>
+    <value>Una regla no nombra registros ni tipos de registro, así que se omite</value>
   </data>
   <data name="ProblemCannotCreate" xml:space="preserve">
-    <value>El registro {0} es un {1}, que no se puede crear en un plugin propio</value>
+    <value>{0}: los registros {1} no se pueden crear en un plugin, así que no se crea</value>
   </data>
   <data name="CarriedNewRecords" xml:space="preserve">
     <value>Registros nuevos: {0} registros</value>
@@ -2077,55 +2077,55 @@
     <value>{0} entradas de lista de formularios quitadas: {1} registros</value>
   </data>
   <data name="ProblemNoSession" xml:space="preserve">
-    <value>Abrir no devolvió ninguna sesión</value>
+    <value>no se inició, ya que no devolvió ninguna sesión</value>
   </data>
   <data name="ProblemNotInDataFolder" xml:space="preserve">
-    <value>No está en la carpeta de datos: {0}</value>
+    <value>{0}: no está en la carpeta Data</value>
   </data>
   <data name="ProblemPatcherAssemblyMissing" xml:space="preserve">
-    <value>No se encontró el ensamblado del patcher: {0}</value>
+    <value>{0}: no se encuentra el patcher; reinstalar PatchStudio</value>
   </data>
   <data name="ProblemNoPatcherExported" xml:space="preserve">
-    <value>{0} no exporta ningún patcher</value>
+    <value>{0}: no contiene ningún patcher, así que no se carga nada de él</value>
   </data>
   <data name="ProblemSeveralPatchersExported" xml:space="preserve">
-    <value>{0} exporta más de un patcher</value>
+    <value>{0}: contiene más de un patcher, así que no se carga ninguno</value>
   </data>
   <data name="ProblemContractMismatch" xml:space="preserve">
-    <value>{0} usa el contrato {1}, esta compilación ofrece {2}</value>
+    <value>{0}: compilado para el contrato de patcher {1}, pero este PatchStudio ofrece {2}; actualizar el patcher o PatchStudio</value>
   </data>
   <data name="ProblemNotWellFormed" xml:space="preserve">
-    <value>{0} no es XML bien formado: {1}</value>
+    <value>{0}: no se puede leer como XML: {1}</value>
   </data>
   <data name="ProblemWrongRoot" xml:space="preserve">
-    <value>{0}: se esperaba &lt;{1}&gt;, se encontró &lt;{2}&gt;</value>
+    <value>{0}: no es un archivo {1}; su raíz es &lt;{2}&gt;</value>
   </data>
   <data name="ProblemNoVersion" xml:space="preserve">
-    <value>{0}: ningún atributo de versión válido</value>
+    <value>{0}: no tiene una versión válida; puede que el archivo esté dañado</value>
   </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
-    <value>{0} lo escribió una versión más reciente de PatchStudio</value>
+    <value>{0}: lo creó una versión más reciente de PatchStudio, así que no se sobrescribe; actualizar PatchStudio o guardar en otro lugar</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
-    <value>{0}: sin modlist</value>
+    <value>{0}: el proyecto no nombra ninguna modlist; puede que el archivo esté dañado</value>
   </data>
   <data name="ProblemUnreadableAction" xml:space="preserve">
-    <value>{0}: no se pudo leer una acción</value>
+    <value>{0}: una parte del proyecto no se puede leer; puede que el archivo esté dañado</value>
   </data>
   <data name="ProblemUnreadableModlist" xml:space="preserve">
-    <value>{0}: no se pudo leer una modlist</value>
+    <value>{0}: una modlist no se puede leer; puede que el archivo esté dañado</value>
   </data>
   <data name="ProblemNoGamePath" xml:space="preserve">
-    <value>Sin ruta del juego para el perfil de Amethyst {0}</value>
+    <value>Perfil de Amethyst {0}: no tiene carpeta del juego; configurarla en Amethyst</value>
   </data>
   <data name="ProblemIniKeyMissing" xml:space="preserve">
-    <value>{0} no tiene {1}</value>
+    <value>{0}: falta {1}; configurarlo en Mod Organizer 2</value>
   </data>
   <data name="ProblemDriveNeedsPrefix" xml:space="preserve">
-    <value>La unidad {0}: necesita un prefijo de Wine para resolverse</value>
+    <value>Unidad {0}: necesita un prefijo de Wine para encontrarla</value>
   </data>
   <data name="ProblemUnsupportedGame" xml:space="preserve">
-    <value>Juego no compatible: {0}</value>
+    <value>{0}: juego no compatible</value>
   </data>
   <data name="ProblemNotBa2" xml:space="preserve">
     <value>no es un archivo BA2</value>
@@ -2137,13 +2137,13 @@
     <value>no es una textura DDS</value>
   </data>
   <data name="ProblemNifDoesNotParse" xml:space="preserve">
-    <value>la malla no se puede analizar</value>
+    <value>la malla no se puede leer</value>
   </data>
   <data name="ProblemBa2NoNameTable" xml:space="preserve">
     <value>el archivo comprimido no tiene tabla de nombres</value>
   </data>
   <data name="ProblemSwfLzma" xml:space="preserve">
-    <value>No se leen los archivos SWF comprimidos con LZMA</value>
+    <value>los archivos SWF comprimidos con LZMA no son compatibles</value>
   </data>
   <data name="ProblemSwfTagPastEnd" xml:space="preserve">
     <value>una etiqueta se extiende más allá del final del SWF</value>
@@ -2630,5 +2630,11 @@
   </data>
   <data name="InspectorRemoved" xml:space="preserve">
     <value>{0} (quitado)</value>
+  </data>
+  <data name="ProblemRuleReadsDifferently" xml:space="preserve">
+    <value>Regla sobre {0} registros: {1} la lee de forma distinta, así que ahora coincide con los mismos registros pero puede no coincidir con los añadidos después</value>
+  </data>
+  <data name="SuggestionProblemsIntro" xml:space="preserve">
+    <value>La cobertura no pudo leer estas mallas. Los registros que las usan tienen una cobertura incompleta, o ninguna sugerencia de cobertura si falló su propia malla.</value>
   </data>
 </root>

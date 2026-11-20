@@ -1987,67 +1987,67 @@
     <value>将属性 {0} 赋予每个所选模组</value>
   </data>
   <data name="ProblemNotWritable" xml:space="preserve">
-    <value>{0}：此格式无法写入的记录</value>
+    <value>{0}：此格式无法写入该记录；请为这类更改选择其他格式</value>
   </data>
   <data name="ProblemRecordNotFound" xml:space="preserve">
-    <value>{0}：未找到记录</value>
+    <value>{0}：已不在加载顺序中，因此其修改不会导出</value>
   </data>
   <data name="ProblemCannotOverride" xml:space="preserve">
-    <value>{0}：{1} 记录无法由 plugin 覆盖</value>
+    <value>{0}：plugin 无法覆盖 {1} 记录，因此其修改不会导出</value>
   </data>
   <data name="ProblemLinkCleared" xml:space="preserve">
-    <value>{0}：项目创建的记录，有链接指向但找不到，因此已清除该链接</value>
+    <value>{0}：此新记录未写入，因此指向它的链接已清除</value>
   </data>
   <data name="ProblemNotOurs" xml:space="preserve">
-    <value>{0} 含有非 PatchStudio 写入的文件，因此未写入</value>
+    <value>{0}：未写入，因为该位置已有并非 PatchStudio 写入的文件；请选择其他输出文件夹或名称</value>
   </data>
   <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>未安装 Spriggit：PATH 中既没有 spriggit 也没有 Spriggit.CLI。</value>
+    <value>未找到 Spriggit：请安装它，使 spriggit 或 Spriggit.CLI 位于 PATH 中</value>
   </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
-    <value>spriggit {0} 以 {1} 退出：{2}</value>
+    <value>Spriggit {0} 失败，退出代码 {1}：{2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}：{1}：没有格式能表达此项，或不是为其类型所选的格式</value>
+    <value>{0}：{1}：所选格式无法写入此项；请为这类更改尝试其他格式</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
-    <value>{0}：{1}：作用于或指向项目创建的记录，只有 plugin 导出才会写入</value>
+    <value>{0}：{1}：涉及项目创建的记录；请导出为 plugin 以包含它</value>
   </data>
   <data name="ProblemWriterFailed" xml:space="preserve">
     <value>{0} 失败：{1}</value>
   </data>
   <data name="ProblemRuleAcrossWriters" xml:space="preserve">
-    <value>针对 {0} 条记录的规则按记录逐条写入，因为其修改项会分到 {1}</value>
+    <value>针对 {0} 条记录的规则：因其修改分别写入 {1}，按记录逐条写入；之后添加的记录不会获得它</value>
   </data>
   <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
-    <value>针对 {0} 条记录的规则以其当前匹配的记录写入 {1}，因此日后由模组添加的记录不会获得它</value>
+    <value>针对 {0} 条记录的规则：以其当前匹配的记录写入 {1}；之后添加的记录不会获得它</value>
   </data>
   <data name="ProblemRuleRecordByRecord" xml:space="preserve">
-    <value>针对 {0} 条记录的规则按记录逐条写入 {1}，原因是 {2}</value>
+    <value>针对 {0} 条记录的规则：因为{2}，按记录逐条写入 {1}；之后添加的记录不会获得它</value>
   </data>
   <data name="ProblemSplitNotOneType" xml:space="preserve">
-    <value>其筛选未限定为一种记录类型</value>
+    <value>其筛选涵盖多种记录类型</value>
   </data>
   <data name="ProblemSplitDiffers" xml:space="preserve">
-    <value>它的作用因记录而异</value>
+    <value>它对每条记录的更改各不相同</value>
   </data>
   <data name="ProblemSplitCannotWrite" xml:space="preserve">
-    <value>{0} 无法写入其筛选或其作用</value>
+    <value>{0} 无法写入其筛选或更改</value>
   </data>
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
-    <value>在游戏中它会找到 {0} 条记录而不是 {1} 条，因为 {2} 对其筛选的读取方式不同，或其测试的更改不在 plugin 中，只有 plugin 会在所有框架之前加载</value>
+    <value>在游戏中它会匹配 {0} 条记录而非 {1} 条，因为 {2} 对其筛选的解读不同，或它测试的更改只有 plugin 能及时做出</value>
   </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
-    <value>未安装特性 {0}</value>
+    <value>特性 {0}：未找到；其 patcher 可能已关闭或不再提供它</value>
   </data>
   <data name="ProblemRecordGone" xml:space="preserve">
-    <value>记录 {0} 已不在模组列表中</value>
+    <value>记录 {0}：已不在模组列表中，因此项目对它的更改被跳过</value>
   </data>
   <data name="ProblemRuleWithoutTargets" xml:space="preserve">
-    <value>规则没有指明要应用的记录或记录类型，因此被略过</value>
+    <value>某条规则未指定任何记录或记录类型，因此被跳过</value>
   </data>
   <data name="ProblemCannotCreate" xml:space="preserve">
-    <value>记录 {0} 是 {1}，不能在单独的 plugin 中创建</value>
+    <value>{0}：无法在 plugin 中创建 {1} 记录，因此未创建</value>
   </data>
   <data name="CarriedNewRecords" xml:space="preserve">
     <value>新记录：{0} 条记录</value>
@@ -2065,55 +2065,55 @@
     <value>{0} 已移除的表单列表条目：{1} 条记录</value>
   </data>
   <data name="ProblemNoSession" xml:space="preserve">
-    <value>打开未返回会话</value>
+    <value>未启动，因为它未返回会话</value>
   </data>
   <data name="ProblemNotInDataFolder" xml:space="preserve">
-    <value>不在 Data 文件夹中：{0}</value>
+    <value>{0}：不在 Data 文件夹中</value>
   </data>
   <data name="ProblemPatcherAssemblyMissing" xml:space="preserve">
-    <value>未找到补丁器程序集：{0}</value>
+    <value>{0}：未找到 patcher；请重新安装 PatchStudio</value>
   </data>
   <data name="ProblemNoPatcherExported" xml:space="preserve">
-    <value>{0} 未导出补丁器</value>
+    <value>{0}：不包含 patcher，因此未从中加载任何内容</value>
   </data>
   <data name="ProblemSeveralPatchersExported" xml:space="preserve">
-    <value>{0} 导出了多个补丁器</value>
+    <value>{0}：包含多个 patcher，因此均未加载</value>
   </data>
   <data name="ProblemContractMismatch" xml:space="preserve">
-    <value>{0} 面向契约 {1}，而此版本提供的是 {2}</value>
+    <value>{0}：针对 patcher 契约 {1} 构建，但此 PatchStudio 提供的是 {2}；请更新该 patcher 或 PatchStudio</value>
   </data>
   <data name="ProblemNotWellFormed" xml:space="preserve">
-    <value>{0} 不是格式正确的 XML：{1}</value>
+    <value>{0}：无法作为 XML 读取：{1}</value>
   </data>
   <data name="ProblemWrongRoot" xml:space="preserve">
-    <value>{0}：应为 &lt;{1}&gt;，却是 &lt;{2}&gt;</value>
+    <value>{0}：不是 {1} 文件；其根元素为 &lt;{2}&gt;</value>
   </data>
   <data name="ProblemNoVersion" xml:space="preserve">
-    <value>{0}：没有有效的 version 属性</value>
+    <value>{0}：没有有效的版本；文件可能已损坏</value>
   </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
-    <value>{0} 由较新版本的 PatchStudio 写入</value>
+    <value>{0}：由较新版本的 PatchStudio 创建，因此不会覆盖；请更新 PatchStudio 或另存到其他位置</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
-    <value>{0}：没有模组列表</value>
+    <value>{0}：项目未指定模组列表；文件可能已损坏</value>
   </data>
   <data name="ProblemUnreadableAction" xml:space="preserve">
-    <value>{0}：有一个操作无法读取</value>
+    <value>{0}：项目的一部分无法读取；文件可能已损坏</value>
   </data>
   <data name="ProblemUnreadableModlist" xml:space="preserve">
-    <value>{0}：有一个模组列表无法读取</value>
+    <value>{0}：某个模组列表无法读取；文件可能已损坏</value>
   </data>
   <data name="ProblemNoGamePath" xml:space="preserve">
-    <value>Amethyst 配置文件 {0} 没有游戏路径</value>
+    <value>Amethyst 配置文件 {0}：未设置游戏文件夹；请在 Amethyst 中设置</value>
   </data>
   <data name="ProblemIniKeyMissing" xml:space="preserve">
-    <value>{0} 没有 {1}</value>
+    <value>{0}：缺少 {1}；请在 Mod Organizer 2 中设置</value>
   </data>
   <data name="ProblemDriveNeedsPrefix" xml:space="preserve">
-    <value>驱动器 {0}：需要 Wine 前缀才能解析</value>
+    <value>驱动器 {0}：需要 Wine 前缀才能找到</value>
   </data>
   <data name="ProblemUnsupportedGame" xml:space="preserve">
-    <value>不支持的游戏：{0}</value>
+    <value>{0}：不支持该游戏</value>
   </data>
   <data name="ProblemNotBa2" xml:space="preserve">
     <value>不是 BA2 存档</value>
@@ -2125,13 +2125,13 @@
     <value>不是 DDS 纹理</value>
   </data>
   <data name="ProblemNifDoesNotParse" xml:space="preserve">
-    <value>网格无法解析</value>
+    <value>无法读取该网格</value>
   </data>
   <data name="ProblemBa2NoNameTable" xml:space="preserve">
     <value>存档没有名称表</value>
   </data>
   <data name="ProblemSwfLzma" xml:space="preserve">
-    <value>不读取 LZMA 压缩的 SWF 文件</value>
+    <value>不支持 LZMA 压缩的 SWF 文件</value>
   </data>
   <data name="ProblemSwfTagPastEnd" xml:space="preserve">
     <value>有标签超出了 SWF 的末尾</value>
@@ -2618,5 +2618,11 @@
   </data>
   <data name="InspectorRemoved" xml:space="preserve">
     <value>{0}（已移除）</value>
+  </data>
+  <data name="ProblemRuleReadsDifferently" xml:space="preserve">
+    <value>针对 {0} 条记录的规则：{1} 对它的解读不同，因此现在匹配相同的记录，但之后添加的记录可能不匹配</value>
+  </data>
+  <data name="SuggestionProblemsIntro" xml:space="preserve">
+    <value>覆盖检查无法读取这些网格。使用它们的记录覆盖不完整；自身网格读取失败的记录没有覆盖建议。</value>
   </data>
 </root>

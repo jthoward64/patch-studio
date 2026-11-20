@@ -106,7 +106,7 @@ public sealed class DialogScreenshots
         await Show(new ProblemsWindow(new FakeProblems(
             new ProblemRowViewModel("Armory.esp: Steel Plate Armor has no model for women"),
             new ProblemRowViewModel(
-                "Record 00521B:Skyrim.esm is no longer in the modlist", new Rule(new FormIs(default), [], new RuleSource("SKSE/Plugins/SkyPatcher/npc/Armory.ini", 33)),
+                "Record 00521B:Skyrim.esm: no longer in the modlist, so the project's changes to it are skipped", new Rule(new FormIs(default), [], new RuleSource("SKSE/Plugins/SkyPatcher/npc/Armory.ini", 33)),
                 "SKSE/Plugins/SkyPatcher/npc/Armory.ini:33", "filterByNpcs=Skyrim.esm|0300521B:outfitDefault=Armory.esp|009CD", "/data/Armory.ini"))), $"problems-{theme}", theme).ConfigureAwait(true);
         await Show(new ConflictsWindow(
         [

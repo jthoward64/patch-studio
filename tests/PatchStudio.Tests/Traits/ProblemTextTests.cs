@@ -64,9 +64,9 @@ public sealed class ProblemTextTests
         static string Name(FormKey form) => form == Sword ? "Iron Sword" : "Thieves Guild";
 
         ProblemText.Of(new FromWriter(Kid, new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)))), Name)
-            .ShouldBe($"KID: Iron Sword: {ChangeText.Of(new AddEntry(RecordList.Factions, Guild, 1), Name)}: no format can express this, or not the one chosen for its kind");
-        ProblemText.Of(new RecordGone(Sword)).ShouldBe($"Record {Sword} is no longer in the modlist");
-        ProblemText.Of(new CannotCreate(Sword, "PS_Den", "Location")).ShouldBe("Record PS_Den is a Location, which cannot be created in a plugin of its own");
+            .ShouldBe($"KID: Iron Sword: {ChangeText.Of(new AddEntry(RecordList.Factions, Guild, 1), Name)}: the chosen format cannot write this; try another format for this kind of change");
+        ProblemText.Of(new RecordGone(Sword)).ShouldBe($"Record {Sword}: no longer in the modlist, so the project's changes to it are skipped");
+        ProblemText.Of(new CannotCreate(Sword, "PS_Den", "Location")).ShouldBe("PS_Den: Location records cannot be created in a plugin, so it is not created");
     }
 
     [Fact]
@@ -77,8 +77,8 @@ public sealed class ProblemTextTests
                     [new DefinedIn("Dawnguard.esm", TextCase.Exact)]),
                 form => form == Guild ? "GuildKeyword" : "?")
             .ShouldBe(
-                "A rule over 3 records is written to KID as one rule; it finds the same records today, but KID reads its filter differently, so a record a mod adds later "
-                + "may be treated otherwise; in game it also tests: has keyword GuildKeyword, name is \"Guard\"; in game it does not test: defined in Dawnguard.esm, matching case");
+                "Rule over 3 records: KID reads it differently, so it matches the same records now but may not match records added later; "
+                + "in game it also tests: has keyword GuildKeyword, name is \"Guard\"; in game it does not test: defined in Dawnguard.esm, matching case");
 
     [Fact]
     public void ATestOnALinkedRecordNamesTheLink() =>

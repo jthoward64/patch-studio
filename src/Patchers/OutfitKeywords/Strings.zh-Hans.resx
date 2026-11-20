@@ -15,6 +15,9 @@
     <data name="AlreadyHas" xml:space="preserve">
     <value>已有 {0} - {1}</value>
   </data>
+  <data name="InBodySlot" xml:space="preserve">
+    <value>穿在身体部位</value>
+  </data>
   <data name="BodySlot" xml:space="preserve">
     <value>身体部位上的一件身体部件</value>
   </data>

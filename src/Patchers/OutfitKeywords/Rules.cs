@@ -14,8 +14,11 @@ internal static class Rules
     /// <summary>Keywords a body piece carries: Advanced Nudity Detection takes one as covering everything unless told otherwise, and the body outfit keywords go on them alone.</summary>
     public static RecordTest BodyPieces { get; } = RecordTest.AnyKeyword("ArmorCuirass", "ClothingBody");
 
+    /// <summary>Worn in the body slot, which Advanced Nudity Detection takes as covering everything when nothing worn has its keywords.</summary>
+    public static RecordTest InBodySlot { get; } = new(Strings.InBodySlot, r => r.Record is Mutagen.Bethesda.Skyrim.IArmorGetter { BodyTemplate: { } t } && t.FirstPersonFlags.HasFlag(Mutagen.Bethesda.Skyrim.BipedObjectFlag.Body));
+
     /// <summary>A body piece in the body slot, so not a pauldron or a belt its author gave a body keyword.</summary>
-    public static RecordTest BodySlot { get; } = new(Strings.BodySlot, r => BodyPieces.Holds(r) && r.Record is Mutagen.Bethesda.Skyrim.IArmorGetter { BodyTemplate: { } t } && t.FirstPersonFlags.HasFlag(Mutagen.Bethesda.Skyrim.BipedObjectFlag.Body));
+    public static RecordTest BodySlot { get; } = new(Strings.BodySlot, r => BodyPieces.Holds(r) && InBodySlot.Holds(r));
 
     // cloth this far off the skin hangs, as a curtain does
     private const double Hanging = 1.5;
@@ -38,13 +41,13 @@ internal static class Rules
 
     public static IReadOnlyList<MaleFemaleGender> Sexes { get; } = [MaleFemaleGender.Female, MaleFemaleGender.Male];
 
-    public static CoverageRule Female(string keyword, CoverageTerm[] terms, RecordTest? requires = null) => new(keyword, MaleFemaleGender.Female, terms, requires);
+    public static CoverageRule Female(string keyword, CoverageTerm[] terms, RecordTest? requires = null) => new(keyword, MaleFemaleGender.Female, terms, requires ?? TraitGates.Of(keyword));
 
-    public static CoverageRule Male(string keyword, CoverageTerm[] terms, RecordTest? requires = null) => new(keyword, MaleFemaleGender.Male, terms, requires);
+    public static CoverageRule Male(string keyword, CoverageTerm[] terms, RecordTest? requires = null) => new(keyword, MaleFemaleGender.Male, terms, requires ?? TraitGates.Of(keyword));
 
     /// <summary>A keyword set on the whole item whichever sex wears it: measured on the women's meshes.</summary>
     public static IEnumerable<CoverageRule> Both(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms, RecordTest? requires = null) =>
-        [new CoverageRule(keyword, MaleFemaleGender.Female, terms(MaleFemaleGender.Female), requires)];
+        [Female(keyword, terms(MaleFemaleGender.Female), requires)];
 
     /// <summary>As <see cref="Both"/>, decided by both legs at once, each in turn the one named first.</summary>
     public static IEnumerable<CoverageRule> LegPair(string keyword, Func<Leg, Leg, CoverageTerm[]> terms) =>

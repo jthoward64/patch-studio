@@ -15,6 +15,9 @@
   <data name="AlreadyHas" xml:space="preserve">
     <value>Possède déjà {0} - {1}</value>
   </data>
+  <data name="InBodySlot" xml:space="preserve">
+    <value>porté dans l'emplacement de corps</value>
+  </data>
   <data name="BodySlot" xml:space="preserve">
     <value>une pièce de corps dans l'emplacement de corps</value>
   </data>

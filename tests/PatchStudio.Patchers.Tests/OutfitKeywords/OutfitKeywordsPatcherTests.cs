@@ -17,7 +17,8 @@ public sealed class OutfitKeywordsPatcherTests
     private const string Caekd = "CAEKD - Clothing & Armor Exposure Keyword Distribution.esp";
 
     private readonly SkyrimMod _update = Plugin("Update.esm", (0x2ED8, "Survival_ArmorCold"));
-    private readonly SkyrimMod _andd = Plugin("Advanced Nudity Detection.esp", (0x804, "AND_Bra"), (0x81F, "AND_Thong"));
+    private readonly SkyrimMod _andd = Plugin(
+        "Advanced Nudity Detection.esp", (0x804, "AND_Bra"), (0x81F, "AND_Thong"), (0x825, "AND_NearlyNaked"), (0x876, "AND_EffectivelyNaked"), (0x881, "AND_EffectivelyNaked_Male"));
     private readonly SkyrimMod _caekd = Plugin(Caekd, (0x800, "ExposedNavel"), (0x801, "ExposedNipples"), (0x806, "CoveredNavel"), (0x807, "CoveredNipples"));
     private readonly SkyrimMod _armors = new(ModKey.FromFileName("Armors.esp"), SkyrimRelease.SkyrimSE);
 
@@ -50,6 +51,24 @@ public sealed class OutfitKeywordsPatcherTests
         underwear.Info.Missing.ShouldBeNull();
         underwear.Expand(modlist.Context(top)).ShouldBe([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("ClothingUnderwear")))]);
         traits.Single(t => t.Info.Name == "AND_Bra").Info.Missing.ShouldBeNull();
+    }
+
+    [Fact]
+    public void OffersTheNakedKeywordsOnlyOnWhatIsWornInTheBodySlot()
+    {
+        var harness = Worn("Harness", BipedObjectFlag.Body);
+        var corset = Worn("Corset", BipedObjectFlag.Body | BipedObjectFlag.Amulet);
+        var choker = Worn("Choker", BipedObjectFlag.Amulet);
+        var unslotted = _armors.Armors.AddNew("Unslotted");
+        var modlist = Modlist();
+        var traits = BuiltPatchers.Open("outfit", modlist).Traits;
+
+        foreach (var name in new[] { "AND_NearlyNaked", "AND_EffectivelyNaked", "AND_EffectivelyNaked_Male" })
+        {
+            var trait = traits.Single(t => t.Info.Name == name);
+            new[] { harness, corset, choker, unslotted }.Select(a => trait.AppliesTo(modlist.Context(a))).ShouldBe([true, true, false, false], name);
+        }
+        traits.Single(t => t.Info.Name == "AND_Bra").AppliesTo(modlist.Context(choker)).ShouldBeTrue();
     }
 
     [Fact]
@@ -120,6 +139,13 @@ public sealed class OutfitKeywordsPatcherTests
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "suggest");
 
         recipe.Suggest(modlist.Context(item), RecipeAsks.Shown()).Select(s => s.Trait).Contains("outfit:AND_Ignore").ShouldBe(ignored);
+    }
+
+    private Armor Worn(string editorId, BipedObjectFlag slots)
+    {
+        var armor = _armors.Armors.AddNew(editorId);
+        armor.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.Clothing, FirstPersonFlags = slots };
+        return armor;
     }
 
     private TestModlist Modlist() => new(GameRelease.SkyrimSE, _update, _andd, _caekd, _armors);

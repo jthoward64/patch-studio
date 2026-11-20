@@ -15,6 +15,9 @@
     <data name="AlreadyHas" xml:space="preserve">
     <value>{0} - {1}をすでに持っています</value>
   </data>
+  <data name="InBodySlot" xml:space="preserve">
+    <value>ボディスロットに装備</value>
+  </data>
   <data name="BodySlot" xml:space="preserve">
     <value>ボディスロットの身体パーツ</value>
   </data>

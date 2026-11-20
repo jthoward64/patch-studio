@@ -14,9 +14,10 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="othersInGroup">The keywords it replaces.</param>
 /// <param name="usage">Where the load order uses the keyword, for <see cref="UsedOn"/>; null to leave it unknown.</param>
 /// <param name="needs">Keywords a framework reads only alongside it; it is present only with them all.</param>
+/// <param name="only">What a record of those types must also have for it to apply; null for every one.</param>
 public sealed class KeywordTrait(
     TraitInfo info, KeywordRef keyword, IReadOnlySet<string> recordTypes, IReadOnlyCollection<KeywordRef> othersInGroup, IModlistContext? usage = null,
-    IReadOnlyList<KeywordRef>? needs = null)
+    IReadOnlyList<KeywordRef>? needs = null, RecordTest? only = null)
     : ITrait
 {
     private readonly Lazy<IReadOnlySet<string>?> _usedOn = new(() => UsedOnBy(keyword, recordTypes, usage));
@@ -25,7 +26,7 @@ public sealed class KeywordTrait(
 
     public KeywordRef Keyword => keyword;
 
-    public bool AppliesTo(IRecordContext record) => recordTypes.Contains(record.RecordType);
+    public bool AppliesTo(IRecordContext record) => recordTypes.Contains(record.RecordType) && (only?.Holds(record) ?? true);
 
     /// <summary>Going by the keyword's own plugin where it uses the keyword, and by every plugin where it does not.</summary>
     public IReadOnlySet<string>? UsedOn => _usedOn.Value;

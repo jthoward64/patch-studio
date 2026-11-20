@@ -15,6 +15,9 @@
   <data name="AlreadyHas" xml:space="preserve">
     <value>Already has {0} - {1}</value>
   </data>
+  <data name="InBodySlot" xml:space="preserve">
+    <value>worn in the body slot</value>
+  </data>
   <data name="BodySlot" xml:space="preserve">
     <value>a body piece in the body slot</value>
   </data>

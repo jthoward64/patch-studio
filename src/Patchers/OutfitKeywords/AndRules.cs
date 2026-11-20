@@ -54,10 +54,10 @@ internal static class AndRules
         // pasties: a patch over the nipples, or the vulva alone with nothing between the thighs or behind
         .. ForEach("AND_NipplePasties", "AND_NipplePasties_Male", _ => [Within(new CoverageShare(Regions.Breasts, Breasts), 0.02, 0.15), Open(Regions.Body, Body, 0.05)]),
         Female("AND_VaginaPasties", [Covered(Regions.Genitals, Vulva, 0.6), Open(Regions.BetweenThighs, BetweenThighs, 0.1), Open(Regions.Cleft, ButtCleft, 0.05), Open(Regions.LeftHip, LeftHip, 0.05), Open(Regions.RightHip, RightHip, 0.05), Open(Regions.Body, Body, 0.03)]),
-        // how much of the body is covered, and whether what is worn hides anything; the naked ones only on body pieces
+        // how much of the body is covered, and whether what is worn hides anything; the naked ones only in the body slot
         .. ForEach("AND_CoversAll", "AND_CoversAll_Male", _ => [Covered(Regions.Body, Body, 0.95)]),
-        .. ForEach("AND_NearlyNaked", "AND_NearlyNaked_Male", sex => [Covered(Regions.Body, Body, 0.01), Open(Regions.Body, Body, 0.15), .. Bare(sex)], BodyPieces),
-        .. ForEach("AND_EffectivelyNaked", "AND_EffectivelyNaked_Male", sex => [Open(Regions.Body, Body, 0.01), .. Bare(sex)], BodyPieces),
+        .. ForEach("AND_NearlyNaked", "AND_NearlyNaked_Male", sex => [Covered(Regions.Body, Body, 0.01), Open(Regions.Body, Body, 0.15), .. Bare(sex)]),
+        .. ForEach("AND_EffectivelyNaked", "AND_EffectivelyNaked_Male", sex => [Open(Regions.Body, Body, 0.01), .. Bare(sex)]),
         // a curtain flashes when skin shows that close to straight under it: the narrower the gap, the higher the risk
         .. Flash("Pelvic", PelvisUnder, StraightDown, ["AND_PelvicCurtain", "AND_PelvicCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
         .. Flash("Ass", PelvisUnder, new Aim(180, -70), ["AND_AssCurtain", "AND_AssCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),

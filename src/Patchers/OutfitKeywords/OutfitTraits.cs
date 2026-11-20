@@ -45,7 +45,8 @@ internal static class OutfitTraits
                             Group: GroupNames.ShortOf(k.Group.Name), Missing: missing, GroupName: GroupNames.Of(k.Group.Name), Section: sections[k.EditorId].Name),
                         o.Offered!,
                         ItemTypes.Armor,
-                        others);
+                        others,
+                        only: TraitGates.Of(k.EditorId));
                 }),
         ];
     }

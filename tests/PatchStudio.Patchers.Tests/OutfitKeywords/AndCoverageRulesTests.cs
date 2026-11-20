@@ -132,7 +132,7 @@ public sealed class AndCoverageRulesTests
     [Fact]
     public void OpaqueClothBehindASheerLayerIsOnlyItsSeeThroughGrade()
     {
-        CoverageCheck[] bottom = [PelvisFront, Rear, PelvisBelow, BetweenThighs, LeftHip, RightHip];
+        CoverageCheck[] bottom = [PelvisFront, PelvisFrontUnderBelt, Rear, PelvisBelow, BetweenThighs, LeftHipUnderBelt, RightHipUnderBelt];
         var robe = new FakeCoverage { Solid = [.. bottom], Sheer = { [PelvisFront] = 0.3 } };
         foreach (var check in bottom)
         {
@@ -141,6 +141,42 @@ public sealed class AndCoverageRulesTests
 
         Suggested(robe).Where(t => t.StartsWith("outfit:AND_ArmorBottom", StringComparison.Ordinal)).ShouldBe(["outfit:AND_ArmorBottomT_Low"]);
     }
+
+    [Fact]
+    public void TrousersCoveringTheHipsBelowTheBeltAreAnArmorBottomWhateverShowsAboveIt() =>
+        Suggested(new() { [PelvisFront] = 0.6, [LeftHip] = 0.6, [RightHip] = 0.6, [PelvisFrontUnderBelt] = 1, [LeftHipUnderBelt] = 1, [RightHipUnderBelt] = 1, [Rear] = 1, [PelvisBelow] = 1, [BetweenThighs] = 1 })
+            .ShouldContain("outfit:AND_ArmorBottom");
+
+    [Fact]
+    public void ALongSkirtClosedRoundTheThighsIsAnArmorBottomThoughOpenBetweenThem() =>
+        Suggested(LongSkirt(outerThighs: 1)).ShouldContain("outfit:AND_ArmorBottom");
+
+    [Fact]
+    public void ASkirtSplitAtTheSideIsNoArmorBottom() =>
+        Suggested(LongSkirt(outerThighs: 0)).ShouldNotContain("outfit:AND_ArmorBottom");
+
+    [Fact]
+    public void TrouserLegsAreNoSkirtSoTrousersOpenBetweenTheThighsAreNoArmorBottom()
+    {
+        var trousers = LongSkirt(outerThighs: 1);
+        trousers[Leg.Left.InnerThigh] = 1;
+        trousers[Leg.Right.InnerThigh] = 1;
+
+        Suggested(trousers).ShouldNotContain("outfit:AND_ArmorBottom");
+    }
+
+    private static FakeCoverage LongSkirt(double outerThighs) => new()
+    {
+        [PelvisFront] = 1,
+        [PelvisFrontUnderBelt] = 1,
+        [LeftHipUnderBelt] = 1,
+        [RightHipUnderBelt] = 1,
+        [Rear] = 1,
+        [PelvisBelow] = 1,
+        [BetweenThighs] = 0,
+        [LeftOuterThigh] = 1,
+        [RightOuterThigh] = outerThighs,
+    };
 
     private static readonly BodyPoint PelvisUnder = new(BodyRegion.Pelvis, 0);
     private static readonly Aim StraightDown = new(0, -90);

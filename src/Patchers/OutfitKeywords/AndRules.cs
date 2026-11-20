@@ -25,7 +25,7 @@ internal static class AndRules
     [
         .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [BreastsCovered(sex, 0.8, c), Covered(Regions.ChestBack, ChestBack, 0.6, c)], BreastsOrChest, noCover: true),
         .. Layer("AND_Bra", "AND_Bra_Male", (sex, c) => [BreastsCovered(sex, 0.3, c), Open(Regions.ChestBack, ChestBack, 0.5, c), Open(Regions.Navel, Navel, 0.25, c), Open(Regions.Body, Body, UnderwearBody, c)], BreastsOrChest, noCover: true),
-        .. Layer("AND_ArmorBottom", "AND_ArmorBottom_Male", (_, c) => [Covered(Regions.PelvisFront, PelvisFront, 0.8, c), Covered(Regions.PelvisBack, Rear, 0.8, c), Covered(Regions.PelvisBelow, PelvisBelow, 0.8, c), Covered(Regions.BetweenThighs, BetweenThighs, 0.8, c), Covered(Regions.LeftHip, LeftHip, 0.8, c), Covered(Regions.RightHip, RightHip, 0.8, c)], _ => PelvisFront, noCover: true),
+        .. new[] { false, true }.SelectMany(skirt => Layer("AND_ArmorBottom", "AND_ArmorBottom_Male", (_, c) => ArmorBottom(c, skirt), _ => PelvisFront, noCover: true)),
         // thong-like pants: the front and the tops of the thighs, not the rear
         .. Layer("AND_Hotpants", "AND_Hotpants_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), Open(Regions.Buttocks, Buttocks, 0.35, c), Covered(Regions.LeftHighThigh, Leg.Left.AroundThigh(0.1f), 0.5, c), Covered(Regions.RightHighThigh, Leg.Right.AroundThigh(0.1f), 0.5, c)], Genitals),
         // cloth behind, none in front
@@ -62,6 +62,16 @@ internal static class AndRules
         .. Flash("Pelvic", PelvisUnder, StraightDown, ["AND_PelvicCurtain", "AND_PelvicCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
         .. Flash("Ass", PelvisUnder, new Aim(180, -70), ["AND_AssCurtain", "AND_AssCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
         .. Flash("Chest", new BodyPoint(BodyRegion.Belly, 1), new Aim(0, 70), ["AND_ChestCurtain", "AND_ChestCurtainT"]),
+    ];
+
+    // the crotch, rear and hips below the belt, closed under the crotch as pants are, or a long skirt closed round the thighs
+    private static CoverageTerm[] ArmorBottom(ClothFilter c, bool skirt) =>
+    [
+        Covered(Regions.PelvisFront, PelvisFrontUnderBelt, 0.8, c), Covered(Regions.PelvisBack, Rear, 0.8, c), Covered(Regions.PelvisBelow, PelvisBelow, 0.8, c),
+        Covered(Regions.LeftHip, LeftHipUnderBelt, 0.8, c), Covered(Regions.RightHip, RightHipUnderBelt, 0.8, c),
+        .. skirt
+            ? (CoverageTerm[])[.. ClearOfLegs(c, Leg.Left, Leg.Right), Covered(Regions.LeftOuterThigh, LeftOuterThigh, 0.5, c), Covered(Regions.RightOuterThigh, RightOuterThigh, 0.5, c)]
+            : [Covered(Regions.BetweenThighs, BetweenThighs, 0.8, c)],
     ];
 
     // nothing hidden: neither genitals nor nipples

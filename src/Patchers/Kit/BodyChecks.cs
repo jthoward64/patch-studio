@@ -139,6 +139,17 @@ public static class BodyChecks
 
     public static CoverageCheck RightHip { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Out, BodySide.Right));
 
+    /// <summary>Straight out from the pelvis's front below a belt at the waist, as the pelvis's skin reaches above one.</summary>
+    public static CoverageCheck PelvisFrontUnderBelt { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Front, From: BeltLine));
+
+    /// <summary>Straight out from each hip below a belt at the waist.</summary>
+    public static CoverageCheck LeftHipUnderBelt { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Out, BodySide.Left, BeltLine));
+
+    public static CoverageCheck RightHipUnderBelt { get; } = Skin(new SkinArea(BodyPart.Pelvis, SkinFacing.Out, BodySide.Right, BeltLine));
+
+    // how far down the pelvis's skin a belt at the waist sits
+    private const float BeltLine = 0.4f;
+
     /// <summary>From each vulva bone the skeleton has, or the pelvis without them.</summary>
     public static CoverageCheck Vulva { get; } = new(new BodyPoint(BodyRegion.Vulva), new Aim(0, -60), new Cone(15, 36), MaxDistance: 20);
 

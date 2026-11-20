@@ -12,7 +12,9 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 /// <param name="test">Picks the rows with it.</param>
 /// <param name="count">How many listed records have it, where known.</param>
 /// <param name="tip">More about it.</param>
-internal sealed class FilterOffer(FilterKind kind, string name, object key, IRowTest test, int? count = null, string? tip = null) : IEquatable<FilterOffer>
+/// <param name="terms">What a search can name it by, such as a race's name and its editor ID; its name when null.</param>
+internal sealed class FilterOffer(FilterKind kind, string name, object key, IRowTest test, int? count = null, string? tip = null, IReadOnlyList<string>? terms = null)
+    : IEquatable<FilterOffer>
 {
     public FilterKind Kind => kind;
 
@@ -23,6 +25,8 @@ internal sealed class FilterOffer(FilterKind kind, string name, object key, IRow
     public IRowTest Test => test;
 
     public string? Tip => tip;
+
+    public IReadOnlyList<string> Terms { get; } = terms ?? [name];
 
     /// <summary>What it says on its own, such as "Race: Nord".</summary>
     public string Text => ChipText.Of(kind.Name, [name]);

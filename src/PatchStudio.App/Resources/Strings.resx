@@ -2877,9 +2877,6 @@
   <data name="PatcherPart" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
-  <data name="NewRecordTitle" xml:space="preserve">
-    <value>New {0}</value>
-  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Give it an editor ID</value>
   </data>
@@ -2887,7 +2884,7 @@
     <value>Another record of this type has this editor ID</value>
   </data>
   <data name="RecordsNewRecord" xml:space="preserve">
-    <value>New {0}…</value>
+    <value>{0}…</value>
   </data>
   <data name="DistributeFormLists" xml:space="preserve">
     <value>Form lists</value>
@@ -2963,5 +2960,32 @@
   </data>
   <data name="ProblemEditRecordMissing" xml:space="preserve">
     <value>{0}: {1}: its record is not in the load order, so it is not exported</value>
+  </data>
+  <data name="NewRecordKindLocation" xml:space="preserve">
+    <value>New Location</value>
+  </data>
+  <data name="NewRecordKindOutfit" xml:space="preserve">
+    <value>New Outfit</value>
+  </data>
+  <data name="NewRecordKindLeveledItem" xml:space="preserve">
+    <value>New Leveled Item List</value>
+  </data>
+  <data name="NewRecordKindKeyword" xml:space="preserve">
+    <value>New Keyword</value>
+  </data>
+  <data name="NewRecordKindFormList" xml:space="preserve">
+    <value>New Form List</value>
+  </data>
+  <data name="ChipValuesAnd" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ChipTypedNotNegatable" xml:space="preserve">
+    <value>A {0} filter cannot be turned around</value>
+  </data>
+  <data name="ChipTypedNone" xml:space="preserve">
+    <value>No {0} value matches {1}</value>
+  </data>
+  <data name="ChipTypedMany" xml:space="preserve">
+    <value>{0} {1} values match {2}; type more of one, or its whole name</value>
   </data>
 </root>

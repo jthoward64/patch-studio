@@ -2673,9 +2673,6 @@
   <data name="AboutComponents" xml:space="preserve">
     <value>Composants tiers</value>
   </data>
-  <data name="NewRecordTitle" xml:space="preserve">
-    <value>Nouveau : {0}</value>
-  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Donnez un Editor ID</value>
   </data>
@@ -2683,13 +2680,13 @@
     <value>Un autre enregistrement de ce type a cet Editor ID</value>
   </data>
   <data name="RecordsNewRecord" xml:space="preserve">
-    <value>Nouveau : {0}…</value>
+    <value>{0}…</value>
   </data>
   <data name="DistributeFormLists" xml:space="preserve">
-    <value>Listes de formulaires</value>
+    <value>Listes de formes</value>
   </data>
   <data name="DistributeFormList" xml:space="preserve">
-    <value>liste de formulaires</value>
+    <value>liste de formes</value>
   </data>
   <data name="RecordsAcceptSuggestions" xml:space="preserve">
     <value>Accepter les suggestions</value>
@@ -2756,5 +2753,32 @@
   </data>
   <data name="ProblemEditRecordMissing" xml:space="preserve">
     <value>{0} : {1} : son enregistrement n'est pas dans l'ordre de chargement, elle n'est donc pas exportée</value>
+  </data>
+  <data name="NewRecordKindLocation" xml:space="preserve">
+    <value>Nouveau lieu</value>
+  </data>
+  <data name="NewRecordKindOutfit" xml:space="preserve">
+    <value>Nouvelle tenue</value>
+  </data>
+  <data name="NewRecordKindLeveledItem" xml:space="preserve">
+    <value>Nouvelle liste à niveaux d'objets</value>
+  </data>
+  <data name="NewRecordKindKeyword" xml:space="preserve">
+    <value>Nouveau keyword</value>
+  </data>
+  <data name="NewRecordKindFormList" xml:space="preserve">
+    <value>Nouvelle liste de formes</value>
+  </data>
+  <data name="ChipValuesAnd" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ChipTypedNotNegatable" xml:space="preserve">
+    <value>Un filtre « {0} » ne peut pas être inversé</value>
+  </data>
+  <data name="ChipTypedNone" xml:space="preserve">
+    <value>Aucune valeur « {0} » ne correspond à {1}</value>
+  </data>
+  <data name="ChipTypedMany" xml:space="preserve">
+    <value>{0} valeurs « {1} » correspondent à {2} ; tapez davantage de l'une ou son nom entier</value>
   </data>
 </root>

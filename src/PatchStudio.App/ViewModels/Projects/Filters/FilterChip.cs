@@ -59,7 +59,7 @@ internal sealed class FilterChip : ReactiveObject
     }
 
     /// <summary>Such as "Race: Nord or Imperial", or "Not Race: Nord" turned around.</summary>
-    public string Text => ChipText.Of(IsNegated ? Kind.NegatedName! : Kind.Name, [.. Values.Select(v => v.Name)]);
+    public string Text => ChipText.Of(IsNegated ? Kind.NegatedName! : Kind.Name, [.. Values.Select(v => v.Name)], Kind.TakesAll);
 
     /// <summary>What <see cref="Flip"/> does; null when it cannot.</summary>
     public string? FlipName => !Kind.Negatable ? null : IsNegated ? Strings.ChipFlipToWith : Strings.ChipFlipToWithout;
@@ -76,9 +76,9 @@ internal sealed class FilterChip : ReactiveObject
         get => _adding.Value;
         set
         {
-            if (value is not null && value.Kind == Kind && !Values.Contains(value))
+            if (value is not null)
             {
-                Values = [.. Values, value];
+                Include(value);
             }
             _adding.Picked(value);
         }
@@ -91,6 +91,15 @@ internal sealed class FilterChip : ReactiveObject
 
     /// <summary>Takes one value off; the last takes the chip off.</summary>
     public ReactiveCommand<FilterOffer, Unit> RemoveValue { get; }
+
+    /// <summary>Takes the value too, if it is of its kind and not taken already.</summary>
+    public void Include(FilterOffer value)
+    {
+        if (value.Kind == Kind && !Values.Contains(value))
+        {
+            Values = [.. Values, value];
+        }
+    }
 
     /// <summary>Tells it the values on offer changed.</summary>
     public void OffersChanged()

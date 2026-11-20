@@ -2718,9 +2718,6 @@
   <data name="PatcherPart" xml:space="preserve">
     <value>{0}：{1}</value>
   </data>
-  <data name="NewRecordTitle" xml:space="preserve">
-    <value>新規作成：{0}</value>
-  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Editor IDを入力してください</value>
   </data>
@@ -2728,7 +2725,7 @@
     <value>このEditor IDは同じ種類の別のレコードで使用されています</value>
   </data>
   <data name="RecordsNewRecord" xml:space="preserve">
-    <value>新規作成：{0}…</value>
+    <value>{0}…</value>
   </data>
   <data name="DistributeFormLists" xml:space="preserve">
     <value>フォームリスト</value>
@@ -2801,5 +2798,32 @@
   </data>
   <data name="ProblemEditRecordMissing" xml:space="preserve">
     <value>{0}：{1}：レコードがロード順にないため、エクスポートされません</value>
+  </data>
+  <data name="NewRecordKindLocation" xml:space="preserve">
+    <value>新しいロケーション</value>
+  </data>
+  <data name="NewRecordKindOutfit" xml:space="preserve">
+    <value>新しい衣装</value>
+  </data>
+  <data name="NewRecordKindLeveledItem" xml:space="preserve">
+    <value>新しいアイテムのレベルリスト</value>
+  </data>
+  <data name="NewRecordKindKeyword" xml:space="preserve">
+    <value>新しいkeyword</value>
+  </data>
+  <data name="NewRecordKindFormList" xml:space="preserve">
+    <value>新しいフォームリスト</value>
+  </data>
+  <data name="ChipValuesAnd" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="ChipTypedNotNegatable" xml:space="preserve">
+    <value>「{0}」のフィルターは反転できません</value>
+  </data>
+  <data name="ChipTypedNone" xml:space="preserve">
+    <value>「{0}」に{1}と一致する値はありません</value>
+  </data>
+  <data name="ChipTypedMany" xml:space="preserve">
+    <value>「{1}」の値{0}件が{2}に一致します。いずれかをもっと入力するか、名前全体を入力してください</value>
   </data>
 </root>

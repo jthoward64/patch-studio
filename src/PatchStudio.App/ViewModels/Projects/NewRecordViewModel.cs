@@ -21,7 +21,7 @@ internal sealed class NewRecordViewModel(RecordKind kind, IReadOnlyList<RecordSu
 
     public RecordKind Kind => kind;
 
-    public string Title => Formats.Format(Formats.NewRecordTitle, Kind.Label);
+    public string Title => NewRecordText.Of(Kind) ?? Kind.Label;
 
     public string EditorId
     {

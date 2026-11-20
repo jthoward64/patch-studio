@@ -6,13 +6,15 @@ namespace PatchStudio.Resources;
 /// <summary>What a record list filter chip says.</summary>
 internal static class ChipText
 {
-    /// <returns>Such as "Race: Nord or Imperial"; the kind or the values alone when the other is empty.</returns>
+    /// <returns>Such as "Race: Nord or Imperial", or "Uses Only: Body, Hands" for values taken together; the kind or the values alone when the other is empty.</returns>
     /// <param name="kind">What it narrows by, such as "Race".</param>
-    /// <param name="values">The values it takes any of.</param>
-    public static string Of(string kind, IReadOnlyList<string> values)
+    /// <param name="values">Its values.</param>
+    /// <param name="together">Whether it takes its values together rather than any of them.</param>
+    public static string Of(string kind, IReadOnlyList<string> values, bool together = false)
     {
         var shown = values.Where(v => v.Length > 0).ToList();
-        var joined = shown.Count == 0 ? "" : shown.Skip(1).Aggregate(shown[0], (all, next) => Formats.Format(Formats.ChipValuesOr, all, next));
+        var join = together ? Formats.ChipValuesAnd : Formats.ChipValuesOr;
+        var joined = shown.Count == 0 ? "" : shown.Skip(1).Aggregate(shown[0], (all, next) => Formats.Format(join, all, next));
         return kind.Length == 0 ? joined : joined.Length == 0 ? kind : Formats.Format(Formats.ChipKindValues, kind, joined);
     }
 }

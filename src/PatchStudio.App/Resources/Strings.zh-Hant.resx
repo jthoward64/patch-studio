@@ -2706,9 +2706,6 @@
   <data name="PatcherPart" xml:space="preserve">
     <value>{0}：{1}</value>
   </data>
-  <data name="NewRecordTitle" xml:space="preserve">
-    <value>新增{0}</value>
-  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>請提供 editor ID</value>
   </data>
@@ -2716,13 +2713,13 @@
     <value>此類型的另一筆記錄已使用此 editor ID</value>
   </data>
   <data name="RecordsNewRecord" xml:space="preserve">
-    <value>新增{0}…</value>
+    <value>{0}…</value>
   </data>
   <data name="DistributeFormLists" xml:space="preserve">
-    <value>表單列表</value>
+    <value>Form list</value>
   </data>
   <data name="DistributeFormList" xml:space="preserve">
-    <value>表單列表</value>
+    <value>form list</value>
   </data>
   <data name="RecordsAcceptSuggestions" xml:space="preserve">
     <value>接受建議</value>
@@ -2789,5 +2786,32 @@
   </data>
   <data name="ProblemEditRecordMissing" xml:space="preserve">
     <value>{0}：{1}：其記錄不在載入順序中，因此不會匯出</value>
+  </data>
+  <data name="NewRecordKindLocation" xml:space="preserve">
+    <value>新地點</value>
+  </data>
+  <data name="NewRecordKindOutfit" xml:space="preserve">
+    <value>新服裝</value>
+  </data>
+  <data name="NewRecordKindLeveledItem" xml:space="preserve">
+    <value>新物品等級列表</value>
+  </data>
+  <data name="NewRecordKindKeyword" xml:space="preserve">
+    <value>新 keyword</value>
+  </data>
+  <data name="NewRecordKindFormList" xml:space="preserve">
+    <value>新 Form list</value>
+  </data>
+  <data name="ChipValuesAnd" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="ChipTypedNotNegatable" xml:space="preserve">
+    <value>「{0}」篩選條件無法反轉</value>
+  </data>
+  <data name="ChipTypedNone" xml:space="preserve">
+    <value>沒有符合 {1} 的「{0}」值</value>
+  </data>
+  <data name="ChipTypedMany" xml:space="preserve">
+    <value>有 {0} 個「{1}」值符合 {2}；請多輸入其中一個或輸入完整名稱</value>
   </data>
 </root>

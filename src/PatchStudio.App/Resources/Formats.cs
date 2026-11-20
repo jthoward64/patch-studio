@@ -44,7 +44,6 @@ internal static class Formats
     public static readonly CompositeFormat EditPropertyFormValue = CompositeFormat.Parse(Strings.EditPropertyFormValue);
     public static readonly CompositeFormat EditPropertyMultAndAddValue = CompositeFormat.Parse(Strings.EditPropertyMultAndAddValue);
     public static readonly CompositeFormat NewLocationCells = CompositeFormat.Parse(Strings.NewLocationCells);
-    public static readonly CompositeFormat NewRecordTitle = CompositeFormat.Parse(Strings.NewRecordTitle);
     public static readonly CompositeFormat RecordsNewRecord = CompositeFormat.Parse(Strings.RecordsNewRecord);
     public static readonly CompositeFormat BaselineProblems = CompositeFormat.Parse(Strings.BaselineProblems);
     public static readonly CompositeFormat UnsavedMessage = CompositeFormat.Parse(Strings.UnsavedMessage);
@@ -115,6 +114,10 @@ internal static class Formats
     public static readonly CompositeFormat ChipFailed = CompositeFormat.Parse(Strings.ChipFailed);
     public static readonly CompositeFormat ChipOffersFailed = CompositeFormat.Parse(Strings.ChipOffersFailed);
     public static readonly CompositeFormat ChipValuesOr = CompositeFormat.Parse(Strings.ChipValuesOr);
+    public static readonly CompositeFormat ChipValuesAnd = CompositeFormat.Parse(Strings.ChipValuesAnd);
+    public static readonly CompositeFormat ChipTypedNotNegatable = CompositeFormat.Parse(Strings.ChipTypedNotNegatable);
+    public static readonly CompositeFormat ChipTypedNone = CompositeFormat.Parse(Strings.ChipTypedNone);
+    public static readonly CompositeFormat ChipTypedMany = CompositeFormat.Parse(Strings.ChipTypedMany);
     public static readonly CompositeFormat ChipKindValues = CompositeFormat.Parse(Strings.ChipKindValues);
     public static readonly CompositeFormat ExportPreviewBinary = CompositeFormat.Parse(Strings.ExportPreviewBinary);
     public static readonly CompositeFormat TextureSize = CompositeFormat.Parse(Strings.TextureSize);

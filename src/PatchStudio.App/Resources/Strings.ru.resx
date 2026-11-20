@@ -2667,9 +2667,6 @@
   <data name="AboutComponents" xml:space="preserve">
     <value>Сторонние компоненты</value>
   </data>
-  <data name="NewRecordTitle" xml:space="preserve">
-    <value>Создать: {0}</value>
-  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Укажите Editor ID</value>
   </data>
@@ -2677,7 +2674,7 @@
     <value>Другая запись этого типа уже имеет этот Editor ID</value>
   </data>
   <data name="RecordsNewRecord" xml:space="preserve">
-    <value>Создать: {0}…</value>
+    <value>{0}…</value>
   </data>
   <data name="DistributeFormLists" xml:space="preserve">
     <value>Списки форм</value>
@@ -2750,5 +2747,32 @@
   </data>
   <data name="ProblemEditRecordMissing" xml:space="preserve">
     <value>{0}: {1}: её записи нет в порядке загрузки, поэтому она не экспортируется</value>
+  </data>
+  <data name="NewRecordKindLocation" xml:space="preserve">
+    <value>Новая локация</value>
+  </data>
+  <data name="NewRecordKindOutfit" xml:space="preserve">
+    <value>Новый наряд</value>
+  </data>
+  <data name="NewRecordKindLeveledItem" xml:space="preserve">
+    <value>Новый уровневый список предметов</value>
+  </data>
+  <data name="NewRecordKindKeyword" xml:space="preserve">
+    <value>Новый keyword</value>
+  </data>
+  <data name="NewRecordKindFormList" xml:space="preserve">
+    <value>Новый список форм</value>
+  </data>
+  <data name="ChipValuesAnd" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ChipTypedNotNegatable" xml:space="preserve">
+    <value>Фильтр «{0}» нельзя обратить</value>
+  </data>
+  <data name="ChipTypedNone" xml:space="preserve">
+    <value>Ни одно значение «{0}» не подходит под {1}</value>
+  </data>
+  <data name="ChipTypedMany" xml:space="preserve">
+    <value>Под {2} подходят значения «{1}»: {0}; введите больше одного из них или его полное название</value>
   </data>
 </root>

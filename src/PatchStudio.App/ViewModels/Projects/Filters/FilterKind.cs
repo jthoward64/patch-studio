@@ -10,7 +10,8 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 /// <param name="name">What its chip and offers say, such as "Race"; empty when its values say it all.</param>
 /// <param name="negatedName">What its chip says turned around, such as "Not Race"; null when it cannot be.</param>
 /// <param name="appliesTo">Whether a type's records can be narrowed by it.</param>
-internal sealed class FilterKind(string prefix, string name, string? negatedName, Func<RecordKind, bool> appliesTo)
+/// <param name="together">Makes one test of a chip's values taken together; null for a chip taking any of its values.</param>
+internal sealed class FilterKind(string prefix, string name, string? negatedName, Func<RecordKind, bool> appliesTo, Func<IReadOnlyList<IRowTest>, IRowTest>? together = null)
 {
     public string Prefix => prefix;
 
@@ -21,4 +22,10 @@ internal sealed class FilterKind(string prefix, string name, string? negatedName
     public bool Negatable => negatedName is not null;
 
     public bool AppliesTo(RecordKind kind) => appliesTo(kind);
+
+    /// <returns>The one test a chip's values make together; null for a kind whose chip takes any of them.</returns>
+    public IRowTest? Together(IReadOnlyList<IRowTest> values) => together?.Invoke(values);
+
+    /// <summary>Whether a chip's values are taken together rather than any of them.</summary>
+    public bool TakesAll => together is not null;
 }

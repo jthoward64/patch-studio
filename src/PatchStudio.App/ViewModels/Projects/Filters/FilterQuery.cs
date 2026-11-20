@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Resources;
+
 namespace PatchStudio.ViewModels.Projects.Filters;
 
 /// <summary>A filter typed into the search as <c>kind:value</c>, such as <c>race:nord</c>, or <c>-kw:ArmorHeavy</c> turned around.</summary>
@@ -9,24 +11,37 @@ internal static class FilterQuery
     /// <summary>Whether the text starts with a kind's prefix, so it is a filter being typed rather than a search.</summary>
     public static bool Prefixed(string text) => Split(text) is not null;
 
-    /// <returns>The one value on offer the text names, matched by whole name, else by the start of one, else by a part of one; null when none or several do.</returns>
+    /// <returns>
+    /// The values of the kind on offer the text names: every one a name or editor ID equals, else the one whose name starts with it, else the one holding it; a
+    /// problem when it names none or several, or turns around a kind that cannot be. Null for text that is no filter.
+    /// </returns>
     /// <param name="text">What was typed.</param>
     /// <param name="offers">Every value on offer.</param>
-    public static (FilterOffer Offer, bool Negated)? Parse(string text, IReadOnlyList<FilterOffer> offers)
+    public static TypedFilter? Parse(string text, IReadOnlyList<FilterOffer> offers)
     {
         if (Split(text) is not var (kind, value, negated))
         {
             return null;
         }
+        if (negated && !kind.Negatable)
+        {
+            return new TypedFilter([], false, Formats.Format(Formats.ChipTypedNotNegatable, kind.Name));
+        }
         List<FilterOffer> ofKind = [.. offers.Where(o => o.Kind == kind)];
-        Func<FilterOffer, bool>[] matches =
-        [
-            o => string.Equals(o.Name, value, StringComparison.OrdinalIgnoreCase),
-            o => o.Name.StartsWith(value, StringComparison.OrdinalIgnoreCase),
-            o => o.Name.Contains(value, StringComparison.OrdinalIgnoreCase),
-        ];
+        if (ofKind.Where(o => o.Terms.Any(t => string.Equals(t, value, StringComparison.OrdinalIgnoreCase))).ToList() is { Count: > 0 } named)
+        {
+            return new TypedFilter(named, negated);
+        }
         // a looser match is tried only while none is found
-        return matches.Select(m => ofKind.Where(m).ToList()).FirstOrDefault(found => found.Count > 0) is [var only] ? (only, negated && kind.Negatable) : null;
+        var loose = new Func<string, bool>[] { t => t.StartsWith(value, StringComparison.OrdinalIgnoreCase), t => t.Contains(value, StringComparison.OrdinalIgnoreCase) }
+            .Select(m => ofKind.Where(o => o.Terms.Any(m)).ToList())
+            .FirstOrDefault(found => found.Count > 0) ?? [];
+        return loose switch
+        {
+            [var only] => new TypedFilter([only], negated),
+            [] => new TypedFilter([], false, Formats.Format(Formats.ChipTypedNone, kind.Name, value)),
+            _ => new TypedFilter([], false, Formats.Format(Formats.ChipTypedMany, loose.Count, kind.Name, value)),
+        };
     }
 
     private static (FilterKind Kind, string Value, bool Negated)? Split(string text)

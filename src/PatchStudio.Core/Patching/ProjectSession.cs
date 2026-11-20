@@ -152,6 +152,23 @@ public sealed class ProjectSession
         return Effective(_history.State, kind, records).AsParallel().Where(r => match(EffectiveContext.From(r, Modlist)) == true).Select(r => r.FormKey).ToHashSet();
     }
 
+    /// <summary>The editor IDs of the keywords the records carry once runtime frameworks and then the project's Edits apply, those the load order lacks included, in order.</summary>
+    public IReadOnlyList<string> KeywordsOn(RecordKind kind, IReadOnlyList<RecordSummary> records) =>
+    [
+        .. Effective(_history.State, kind, records)
+            .SelectMany(r => EffectiveContext.From(r, Modlist).KeywordRefs)
+            .Distinct()
+            .Select(k => k switch
+            {
+                KeywordForm form => Modlist.KeywordEditorId(form.FormKey),
+                RuntimeKeyword runtime => runtime.EditorId,
+                _ => null,
+            })
+            .OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Order(StringComparer.OrdinalIgnoreCase),
+    ];
+
     /// <summary>The groups of the Traits that apply to any of the records.</summary>
     public IReadOnlyList<TraitGroup> TraitGroupsOn(RecordKind kind, IReadOnlyList<RecordSummary> records) => TraitGroups.On(Patchers, Contexts(kind, records));
 

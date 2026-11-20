@@ -28,7 +28,7 @@ public sealed class NewRecordTests
         var parent = new NewRecordLink(RecordLink.ParentLocation, [town]);
         var asked = new NewRecordViewModel(Location, [town], [parent], cells: 0);
 
-        asked.Title.ShouldBe(Formats.Format(Formats.NewRecordTitle, Location.Label));
+        asked.Title.ShouldBe(Strings.NewRecordKindLocation);
         (asked.Problem, asked.CanCreate, asked.Cells).ShouldBe((Strings.NewRecordEditorIdMissing, false, null));
         asked.EditorId = "My Place";
         asked.Problem.ShouldBe(Strings.NewRecordEditorIdInvalid);
@@ -125,7 +125,7 @@ public sealed class NewRecordTests
             context.SetOutput(true);
         });
 
-        records.NewRecordName.ShouldBe(Formats.Format(Formats.RecordsNewRecord, records.Kind!.Label));
+        records.NewRecordName.ShouldBe(refused ? null : Formats.Format(Formats.RecordsNewRecord, NewRecordText.Of(records.Kind!)));
         ((System.Windows.Input.ICommand)records.NewRecord).CanExecute(null).ShouldBe(!refused);
         if (refused)
         {
@@ -136,7 +136,7 @@ public sealed class NewRecordTests
         await Ui.Until(() => records.Selected?.Record.EditorId == "PS_New", "the new record listed and selected", () => records.Selected?.Record.EditorId ?? "none").ConfigureAwait(true);
         var created = ProjectRecords.Next([]);
         project.Project.Actions[0].ShouldBe(new CreateRecord(type, created, "PS_New"));
-        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe(records.Kind.Named ? [new Edit(created, new SetName("Fresh"))] : []);
+        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe(records.Kind!.Named ? [new Edit(created, new SetName("Fresh"))] : []);
     });
 
     [Fact]
@@ -156,7 +156,7 @@ public sealed class NewRecordTests
         plus.IsEffectivelyEnabled.ShouldBeFalse();
         records.Kind = records.Kinds.Single(k => k.Name == "Outfit");
         await Ui.Until(() => plus.IsEffectivelyEnabled, "the button on for outfits").ConfigureAwait(true);
-        ToolTip.GetTip(plus).ShouldBe(Formats.Format(Formats.RecordsNewRecord, records.Kind.Label));
+        ToolTip.GetTip(plus).ShouldBe(Formats.Format(Formats.RecordsNewRecord, Strings.NewRecordKindOutfit));
         window.Close();
     });
 }

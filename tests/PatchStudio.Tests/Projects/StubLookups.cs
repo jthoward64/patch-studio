@@ -20,7 +20,7 @@ internal static class StubLookups
             outfits ?? (() => Task.FromResult<IReadOnlyList<OutfitGroup>>([])),
             (_, _) => Task.FromResult(new RaceSupport(new Dictionary<FormKey, IReadOnlySet<FormKey>>(), new Dictionary<FormKey, RecordSummary>())),
             (_, _, _) => Task.FromResult(None),
-            _ => Task.FromResult<IReadOnlyList<string>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<string>>([]),
             (_, _, _) => Task.FromResult(None),
             (_, _) => Task.FromResult<IReadOnlyList<TraitGroup>>([]),
             (_, _, _) => Task.FromResult(None));

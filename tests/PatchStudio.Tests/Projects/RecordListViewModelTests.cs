@@ -260,6 +260,69 @@ public sealed class RecordListViewModelTests
     });
 
     [Fact]
+    public Task ATypedRaceNamesEveryRaceOfThatNameOrTheOneOfThatEditorIdAndATypedFilterNamingNoneSaysSoAndKeepsTheSearch() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _);
+        var vampire = game.Master.Races.AddNew("NordRaceVampire");
+        vampire.Name = "Nord";
+        var vampires = game.Mod("Vampires");
+        var addon = vampires.ArmorAddons.AddNew("CapeAA");
+        addon.Race.SetTo(vampire);
+        var cape = vampires.Armors.AddNew("Cape");
+        cape.Name = "Vampire Cape";
+        cape.Armature.Add(addon);
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 4 && records.Filters.OffersOf(FilterKinds.Race).Count == 3, "the armors and their races").ConfigureAwait(true);
+
+        records.Search = "race:nord";
+        records.SubmitSearch();
+        records.Search.ShouldBeEmpty();
+        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Race: Nord (NordRace) or Nord (NordRaceVampire)");
+        await Chips.Shows(project, "the armors for either Nord", "Plate Cuirass", "Fur Boots", "Vampire Cape").ConfigureAwait(true);
+        records.Filters.Remove(records.Filters.Chips.Single());
+        records.Search = "race:NordRaceVampire";
+        records.SubmitSearch();
+        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Race: Nord (NordRaceVampire)");
+        await Chips.Shows(project, "the vampire's armor", "Vampire Cape").ConfigureAwait(true);
+
+        foreach (var (typed, problem) in new[]
+        {
+            ("race:argonian", Formats.Format(Formats.ChipTypedNone, Resources.Strings.ChipRace, "argonian")),
+            ("race:nordr", Formats.Format(Formats.ChipTypedMany, 2, Resources.Strings.ChipRace, "nordr")),
+            ("-changed:", Formats.Format(Formats.ChipTypedNotNegatable, Resources.Strings.ChipChanged)),
+        })
+        {
+            records.Search = typed;
+            records.SubmitSearch();
+            (records.Search, records.TypedProblem).ShouldBe((typed, problem));
+        }
+        records.Filters.Chips.Count.ShouldBe(1);
+        records.Search = "race:nordr";
+        records.TypedProblem.ShouldBeNull();
+    });
+
+    [Fact]
+    public Task KeywordsAreOfferedAsFrameworksAndTheProjectLeaveTheRecordsAndAgainAfterEachChange() => Headless.Run(async () =>
+    {
+        using var game = Armory(out var plate);
+        game.Files("Rules", "Plate_KID.ini", $"Keyword = ArmorHeavy|Armor|0x{plate.ID:X}~Armory.esp\n");
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors").ConfigureAwait(true);
+        await Ui.Until(() => Chips.Offer(records, FilterKinds.Keyword, "ArmorHeavy") is not null, "the keyword KID gives offered").ConfigureAwait(true);
+
+        var helmet = records.Rows.Single(r => r.Name == "Iron Helmet").Record.FormKey;
+        await project.Act.Execute([new AddRule(new Contract.Edits.Edit(helmet, new Contract.Edits.AddKeyword(new Contract.Edits.RuntimeKeyword("PS_Tagged"))))]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Chips.Offer(records, FilterKinds.Keyword, "PS_Tagged") is not null, "the keyword the project gives offered").ConfigureAwait(true);
+        records.Search = "kw:ps_tagged";
+        records.SubmitSearch();
+        await Chips.Shows(project, "the helmet the project tagged", "Iron Helmet").ConfigureAwait(true);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Chips.Offer(records, FilterKinds.Keyword, "PS_Tagged") is null, "the undone keyword no longer offered").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task RowsWithoutAValueSortLastEitherWay() => Headless.Run(async () =>
     {
         using var game = Armory(out _);

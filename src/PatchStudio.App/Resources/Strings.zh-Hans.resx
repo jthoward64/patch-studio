@@ -2676,9 +2676,6 @@
   <data name="PatcherPart" xml:space="preserve">
     <value>{0}：{1}</value>
   </data>
-  <data name="NewRecordTitle" xml:space="preserve">
-    <value>新建{0}</value>
-  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>请指定 Editor ID</value>
   </data>
@@ -2686,7 +2683,7 @@
     <value>此类型的另一条记录已使用此 Editor ID</value>
   </data>
   <data name="RecordsNewRecord" xml:space="preserve">
-    <value>新建{0}…</value>
+    <value>{0}…</value>
   </data>
   <data name="DistributeFormLists" xml:space="preserve">
     <value>表单列表</value>
@@ -2759,5 +2756,32 @@
   </data>
   <data name="ProblemEditRecordMissing" xml:space="preserve">
     <value>{0}：{1}：其记录不在加载顺序中，因此不会导出</value>
+  </data>
+  <data name="NewRecordKindLocation" xml:space="preserve">
+    <value>新建地点</value>
+  </data>
+  <data name="NewRecordKindOutfit" xml:space="preserve">
+    <value>新建服装</value>
+  </data>
+  <data name="NewRecordKindLeveledItem" xml:space="preserve">
+    <value>新建物品等级列表</value>
+  </data>
+  <data name="NewRecordKindKeyword" xml:space="preserve">
+    <value>新建 keyword</value>
+  </data>
+  <data name="NewRecordKindFormList" xml:space="preserve">
+    <value>新建表单列表</value>
+  </data>
+  <data name="ChipValuesAnd" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="ChipTypedNotNegatable" xml:space="preserve">
+    <value>“{0}”筛选条件不能反转</value>
+  </data>
+  <data name="ChipTypedNone" xml:space="preserve">
+    <value>没有与 {1} 匹配的“{0}”值</value>
+  </data>
+  <data name="ChipTypedMany" xml:space="preserve">
+    <value>有 {0} 个“{1}”值与 {2} 匹配；请多输入其中一个或输入完整名称</value>
   </data>
 </root>

@@ -83,15 +83,20 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         return chip;
     }
 
-    /// <returns>Whether the text names one value on offer as <c>kind:value</c>, which it then adds a chip for.</returns>
-    public bool AddTyped(string text)
+    /// <summary>Adds a chip for the values the text names as <c>kind:value</c>.</summary>
+    /// <returns>What the text names, or why it names nothing; null for text that is no filter.</returns>
+    public TypedFilter? AddTyped(string text)
     {
-        if (FilterQuery.Parse(text, Offers) is not var (offer, negated))
+        var typed = FilterQuery.Parse(text, Offers);
+        if (typed is { Values.Count: > 0, Problem: null })
         {
-            return false;
+            var chip = Add(typed.Values[0], typed.Negated);
+            foreach (var value in typed.Values.Skip(1))
+            {
+                chip.Include(value);
+            }
         }
-        Add(offer, negated);
-        return true;
+        return typed;
     }
 
     public void Remove(FilterChip chip)
@@ -129,9 +134,12 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         _offers[FilterKinds.Keyword] = [];
         _offers[FilterKinds.Traits] = [];
         ShowOffers();
-        Read(FilterKinds.Keyword, async () => FilterOffers.Keywords(await _lookups.Keywords(catalog.Kind).ConfigureAwait(false), _lookups));
+        ReadKeywords();
         Read(FilterKinds.Traits, async () => FilterOffers.Traits(await _lookups.TraitGroups(catalog.Kind, catalog.Records).ConfigureAwait(false), _lookups));
     }
+
+    /// <summary>Reads again what the project's changes can change of the values on offer: the keywords on the records listed.</summary>
+    public void ProjectChanged() => ReadKeywords();
 
     /// <summary>Reads the outfits again as the project now leaves them.</summary>
     public void ReadOutfits()
@@ -176,7 +184,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
 
     /// <returns>Whether a row passes every chip, worked out again for each scope and each change to the chips; every row passes with no scope.</returns>
     public IObservable<Func<RecordRowViewModel, bool>> Tests(IObservable<FilterScope?> scopes) =>
-        scopes.CombineLatest(_changes, (scope, _) => (Scope: scope, Chips: (IReadOnlyList<ChipState>)[.. _chips.Select(c => new ChipState(c.Values, c.IsNegated, c.Text))]))
+        scopes.CombineLatest(_changes, (scope, _) => (Scope: scope, Chips: (IReadOnlyList<ChipState>)[.. _chips.Select(c => new ChipState(c.Kind, c.Values, c.IsNegated, c.Text))]))
             .Do(r => Finding = Unready(r.Scope, r.Chips) is { } chip ? Formats.Format(Formats.ChipFinding, chip.Text) : null)
             .Latest((r, cancel) => Prepare(r.Scope, r.Chips, cancel))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -218,6 +226,14 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
     }
 
+    private void ReadKeywords()
+    {
+        if (_listed is { } listed)
+        {
+            Read(FilterKinds.Keyword, async () => FilterOffers.Keywords(await _lookups.Keywords(listed.Kind, listed.Records).ConfigureAwait(false), _lookups));
+        }
+    }
+
     // a read for the type listed before is dropped
     private void Read(FilterKind kind, Func<Task<IReadOnlyList<FilterOffer>>> read)
     {
@@ -231,7 +247,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     }
 
     private static ChipState? Unready(FilterScope? scope, IReadOnlyList<ChipState> chips) =>
-        scope is null ? null : chips.FirstOrDefault(c => c.Values.Any(v => !v.Test.Ready(scope)));
+        scope is null ? null : chips.FirstOrDefault(c => c.Tests.Any(t => !t.Ready(scope)));
 
     private static async Task<Prepared> Prepare(FilterScope? scope, IReadOnlyList<ChipState> chips, CancellationToken cancel)
     {
@@ -250,7 +266,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     {
         try
         {
-            var values = await Task.WhenAll(chip.Values.Select(v => v.Test.Prepare(scope, cancel))).ConfigureAwait(false);
+            var values = await Task.WhenAll(chip.Tests.Select(t => t.Prepare(scope, cancel))).ConfigureAwait(false);
             return (chip.Negated ? row => !values.Any(v => v(row)) : row => values.Any(v => v(row)), null);
         }
         catch (Exception e) when (e is not OperationCanceledException)
@@ -259,7 +275,11 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
     }
 
-    private sealed record ChipState(IReadOnlyList<FilterOffer> Values, bool Negated, string Text);
+    private sealed record ChipState(FilterKind Kind, IReadOnlyList<FilterOffer> Values, bool Negated, string Text)
+    {
+        // a kind taking its values together makes one test of them
+        public IReadOnlyList<IRowTest> Tests => Kind.Together([.. Values.Select(v => v.Test)]) is { } together ? [together] : [.. Values.Select(v => v.Test)];
+    }
 
     private sealed record Prepared(Func<RecordRowViewModel, bool> Test, IReadOnlyList<string> Errors);
 }

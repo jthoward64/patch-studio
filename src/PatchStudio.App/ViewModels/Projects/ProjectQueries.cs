@@ -192,10 +192,10 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
         return await Task.Run(() => session.ChangedBy(kind, records, framework)).ConfigureAwait(false);
     }
 
-    public async Task<IReadOnlyList<string>> KeywordsAsync(RecordKind kind)
+    public async Task<IReadOnlyList<string>> KeywordsAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
         var session = await opening.ConfigureAwait(false);
-        return await Task.Run(() => session.KeywordsUsedOn(kind.Name)).ConfigureAwait(false);
+        return await Task.Run(() => session.KeywordsOn(kind, records)).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlySet<FormKey>> PassingAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, RuleFilter filter)

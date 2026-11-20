@@ -2628,9 +2628,6 @@
   <data name="AboutComponents" xml:space="preserve">
     <value>Komponenten von Drittanbietern</value>
   </data>
-  <data name="NewRecordTitle" xml:space="preserve">
-    <value>Neu: {0}</value>
-  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Geben Sie eine Editor ID an</value>
   </data>
@@ -2638,7 +2635,7 @@
     <value>Ein anderer Record dieses Typs hat diese Editor ID</value>
   </data>
   <data name="RecordsNewRecord" xml:space="preserve">
-    <value>Neu: {0}…</value>
+    <value>{0}…</value>
   </data>
   <data name="DistributeFormLists" xml:space="preserve">
     <value>Formlisten</value>
@@ -2711,5 +2708,32 @@
   </data>
   <data name="ProblemEditRecordMissing" xml:space="preserve">
     <value>{0}: {1}: Sein Record ist nicht in der Ladereihenfolge, daher wird sie nicht exportiert</value>
+  </data>
+  <data name="NewRecordKindLocation" xml:space="preserve">
+    <value>Neuer Ort</value>
+  </data>
+  <data name="NewRecordKindOutfit" xml:space="preserve">
+    <value>Neues Outfit</value>
+  </data>
+  <data name="NewRecordKindLeveledItem" xml:space="preserve">
+    <value>Neue Gegenstands-Levelliste</value>
+  </data>
+  <data name="NewRecordKindKeyword" xml:space="preserve">
+    <value>Neues Keyword</value>
+  </data>
+  <data name="NewRecordKindFormList" xml:space="preserve">
+    <value>Neue Formliste</value>
+  </data>
+  <data name="ChipValuesAnd" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ChipTypedNotNegatable" xml:space="preserve">
+    <value>Ein Filter „{0}“ lässt sich nicht umkehren</value>
+  </data>
+  <data name="ChipTypedNone" xml:space="preserve">
+    <value>Kein Wert für „{0}“ passt zu {1}</value>
+  </data>
+  <data name="ChipTypedMany" xml:space="preserve">
+    <value>{0} Werte für „{1}“ passen zu {2}; geben Sie mehr von einem oder seinen ganzen Namen ein</value>
   </data>
 </root>

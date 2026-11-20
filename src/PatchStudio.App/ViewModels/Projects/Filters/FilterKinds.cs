@@ -18,7 +18,7 @@ internal static class FilterKinds
 
     public static readonly FilterKind Uses = new("slot", Strings.ChipUses, Strings.ChipNotUses, k => k.Slotted);
 
-    public static readonly FilterKind UsesOnly = new("only", Strings.ChipUsesOnly, Strings.ChipNotUsesOnly, k => k.Slotted);
+    public static readonly FilterKind UsesOnly = new("only", Strings.ChipUsesOnly, Strings.ChipNotUsesOnly, k => k.Slotted, SlotTest.Within);
 
     public static readonly FilterKind Keyword = new("kw", Strings.ChipKeyword, Strings.ChipNotKeyword, _ => true);
 

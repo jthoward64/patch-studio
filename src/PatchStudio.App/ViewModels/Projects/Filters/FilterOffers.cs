@@ -47,19 +47,21 @@ internal static class FilterOffers
     public static IReadOnlyList<FilterOffer> Races(RaceSupport support) =>
     [
         .. support.ByRecord.Values.SelectMany(r => r).GroupBy(r => r)
-            .Select(g => (Name: support.Races.GetValueOrDefault(g.Key) is { } race ? LinkChoice.Of(race) : g.Key.ToString(), Race: g.Key, Count: g.Count()))
+            .Select(g => (Summary: support.Races.GetValueOrDefault(g.Key), Race: g.Key, Count: g.Count()))
+            .Select(r => (Name: r.Summary is { } race ? LinkChoice.Of(race) : r.Race.ToString(), r.Race, r.Count,
+                Terms: (IReadOnlyList<string>)[.. new[] { r.Summary?.Name, r.Summary?.EditorId }.OfType<string>()]))
             .OrderByDescending(r => r.Count)
             .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(r => new FilterOffer(FilterKinds.Race, r.Name, r.Race, new RowTest(row => row.Races?.Contains(r.Race) ?? false), r.Count)),
+            .Select(r => new FilterOffer(FilterKinds.Race, r.Name, r.Race, new RowTest(row => row.Races?.Contains(r.Race) ?? false), r.Count, terms: [r.Name, .. r.Terms])),
     ];
 
     /// <returns>Each slot group then each slot, picking the records that use any of its slots.</returns>
     public static IReadOnlyList<FilterOffer> Uses(IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> groups) =>
-        Slots(FilterKinds.Uses, slotNames, groups, (used, slots) => used.Overlaps(slots));
+        Slots(FilterKinds.Uses, slotNames, groups, only: false);
 
-    /// <returns>Each slot group then each slot, picking the records that use no slot outside it.</returns>
+    /// <returns>Each slot group then each slot, picking the records that use no slot outside a chip's values together.</returns>
     public static IReadOnlyList<FilterOffer> UsesOnly(IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> groups) =>
-        Slots(FilterKinds.UsesOnly, slotNames, groups, (used, slots) => used.Count > 0 && used.IsSubsetOf(slots));
+        Slots(FilterKinds.UsesOnly, slotNames, groups, only: true);
 
     public static IReadOnlyList<FilterOffer> Keywords(IReadOnlyList<string> editorIds, FilterLookups lookups) =>
     [
@@ -101,15 +103,9 @@ internal static class FilterOffers
         static string? Named(RecordRowViewModel row) => row.Name.Length > 0 ? row.Name : row.EditorId;
     }
 
-    private static IReadOnlyList<FilterOffer> Slots(
-        FilterKind kind, IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> groups, Func<IReadOnlySet<int>, IReadOnlySet<int>, bool> holds)
-    {
-        return
-        [
-            .. groups.Select(g => new FilterOffer(kind, SlotNames.Group(g.Kind), g.Kind, Test(g.Slots))),
-            .. slotNames.OrderBy(n => n.Key).Select(n => new FilterOffer(kind, $"{n.Key} {n.Value}", n.Key, Test(new HashSet<int> { n.Key }))),
-        ];
-
-        RowTest Test(IReadOnlySet<int> slots) => new(row => row.BipedSlots is { } used && holds(used, slots));
-    }
+    private static IReadOnlyList<FilterOffer> Slots(FilterKind kind, IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> groups, bool only) =>
+    [
+        .. groups.Select(g => new FilterOffer(kind, SlotNames.Group(g.Kind), g.Kind, new SlotTest(g.Slots, only))),
+        .. slotNames.OrderBy(n => n.Key).Select(n => new FilterOffer(kind, $"{n.Key} {n.Value}", n.Key, new SlotTest(new HashSet<int> { n.Key }, only))),
+    ];
 }

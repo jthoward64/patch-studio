@@ -2685,9 +2685,6 @@
   <data name="AboutComponents" xml:space="preserve">
     <value>Componentes de terceros</value>
   </data>
-  <data name="NewRecordTitle" xml:space="preserve">
-    <value>Nuevo: {0}</value>
-  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Indicar un Editor ID</value>
   </data>
@@ -2695,7 +2692,7 @@
     <value>Otro registro de este tipo tiene este Editor ID</value>
   </data>
   <data name="RecordsNewRecord" xml:space="preserve">
-    <value>Nuevo: {0}…</value>
+    <value>{0}…</value>
   </data>
   <data name="DistributeFormLists" xml:space="preserve">
     <value>Listas de formularios</value>
@@ -2768,5 +2765,32 @@
   </data>
   <data name="ProblemEditRecordMissing" xml:space="preserve">
     <value>{0}: {1}: su registro no está en el orden de carga, así que no se exporta</value>
+  </data>
+  <data name="NewRecordKindLocation" xml:space="preserve">
+    <value>Nueva localización</value>
+  </data>
+  <data name="NewRecordKindOutfit" xml:space="preserve">
+    <value>Nuevo atuendo</value>
+  </data>
+  <data name="NewRecordKindLeveledItem" xml:space="preserve">
+    <value>Nueva lista por nivel de objetos</value>
+  </data>
+  <data name="NewRecordKindKeyword" xml:space="preserve">
+    <value>Nueva keyword</value>
+  </data>
+  <data name="NewRecordKindFormList" xml:space="preserve">
+    <value>Nueva lista de formularios</value>
+  </data>
+  <data name="ChipValuesAnd" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ChipTypedNotNegatable" xml:space="preserve">
+    <value>Un filtro «{0}» no se puede invertir</value>
+  </data>
+  <data name="ChipTypedNone" xml:space="preserve">
+    <value>Ningún valor de «{0}» coincide con {1}</value>
+  </data>
+  <data name="ChipTypedMany" xml:space="preserve">
+    <value>{0} valores de «{1}» coinciden con {2}; escribe más de uno o su nombre completo</value>
   </data>
 </root>

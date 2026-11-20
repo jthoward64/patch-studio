@@ -75,6 +75,40 @@ public sealed class RecordFilterTests
         await Passes("neither race's and more than the neck").ConfigureAwait(true);
     });
 
+    [Fact]
+    public Task AUsesOnlyChipTakesItsSlotsTogetherSoARecordPassesWhenEverySlotItUsesIsAmongThem() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        var catalog = RecordCatalog.Read(GameData.Load(game.Write().Open().Source), Armor);
+        var cuirass = Row("Cuirass", "Cuirass", 1, slots: [32]);
+        var gloves = Row("Gloves", "Gloves", 2, slots: [33]);
+        var gauntleted = Row("Gauntleted", "Gauntleted Cuirass", 3, slots: [32, 33]);
+        var hooded = Row("Hooded", "Hooded Cuirass", 4, slots: [30, 32]);
+        var ring = Row("Ring", "Ring", 5, slots: []);
+        RecordRowViewModel[] rows = [cuirass, gloves, gauntleted, hooded, ring];
+        using var filters = new RecordFilters(StubLookups.With(), new Dictionary<int, string> { [30] = "Head", [32] = "Body", [33] = "Hands" }, [], _ => { });
+        filters.Show(catalog);
+        using var scopes = new BehaviorSubject<FilterScope?>(new FilterScope(catalog, 0, true));
+        Func<RecordRowViewModel, bool>? test = null;
+        using var tests = filters.Tests(scopes).Subscribe(t => test = t);
+        async Task Passes(string what, params RecordRowViewModel[] wanted)
+        {
+            test = null;
+            scopes.OnNext(scopes.Value);
+            await Ui.Until(() => test is not null && rows.Where(test).SequenceEqual(wanted), what, () => string.Join(", ", rows.Where(test ?? (_ => false)).Select(r => r.Name))).ConfigureAwait(true);
+        }
+
+        var only = filters.Add(filters.OffersOf(FilterKinds.UsesOnly).Single(o => o.Name == "32 Body"));
+        await Passes("only the body", cuirass).ConfigureAwait(true);
+        only.Adding = filters.OffersOf(FilterKinds.UsesOnly).Single(o => o.Name == "33 Hands");
+        only.Text.ShouldBe("Uses Only: 32 Body, 33 Hands");
+        await Passes("body and hands together", cuirass, gloves, gauntleted).ConfigureAwait(true);
+        await only.Flip.Execute().ToTask().ConfigureAwait(true);
+        only.Text.ShouldBe("Not Only: 32 Body, 33 Hands");
+        await Passes("a slot outside them, or none", hooded, ring).ConfigureAwait(true);
+    });
+
     private static RecordRowViewModel Row(string editorId, string name, uint id, FormKey[]? races = null, int[]? slots = null) =>
         new(Armor, new RecordSummary(new FormKey(Armory, id), editorId, name, [Armory]), new Dictionary<int, string>())
         {

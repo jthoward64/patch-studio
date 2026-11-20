@@ -307,6 +307,31 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void TheKeywordsOnRecordsAreThoseTheirPluginsFrameworksAndTheProjectLeaveThereNamedByEditorIdEvenWhereTheLoadOrderLacksThem()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var warm = master.Keywords.AddNew("Warm");
+        var rich = master.Keywords.AddNew("Rich");
+        master.Keywords.AddNew("Unused");
+        var fur = master.Armors.AddNew("Fur");
+        fur.Keywords = [warm.ToLink(), rich.ToLink()];
+        var hide = master.Armors.AddNew("Hide");
+        var layer = new FakeLayer(r => r.FormKey == hide.FormKey ? [new Edit(r.FormKey, new AddKeyword(new RuntimeKeyword("sakr_kwd_Distributed")))] : [], typeof(AddKeyword));
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
+        var armor = session.Records.Kind("Armor");
+        session.Do(
+        [
+            new AddRule(new Edit(hide.FormKey, new AddKeyword(new RuntimeKeyword("PS_Made")))),
+            new AddRule(new Edit(fur.FormKey, new RemoveKeyword(new KeywordForm(rich.FormKey)))),
+        ]);
+
+        session.KeywordsOn(armor, session.Catalog(armor).Records).ShouldBe(["PS_Made", "sakr_kwd_Distributed", "Warm"]);
+        session.Undo();
+        session.KeywordsOn(armor, session.Catalog(armor).Records).ShouldBe(["Rich", "sakr_kwd_Distributed", "Warm"]);
+    }
+
+    [Fact]
     public void ARecordHasATraitGroupWhenAnyOfItsTraitsIsPresentFromThePluginAFrameworkOrAppliedAndTheGroupsOfferedAreThoseThatApply()
     {
         using var tree = new TempTree();

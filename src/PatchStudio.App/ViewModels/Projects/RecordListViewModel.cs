@@ -207,13 +207,29 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public string Search
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            TypedProblem = null;
+        }
     } = "";
 
-    /// <summary>Turns a search typed as <c>kind:value</c> into a chip, clearing the search; any other search is left as it is.</summary>
+    /// <summary>Why the filter typed into the search adds no chip; null when there is none.</summary>
+    public string? TypedProblem
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Turns a search typed as <c>kind:value</c> into a chip, clearing the search, or says why it cannot; any other search is left as it is.</summary>
     public void SubmitSearch()
     {
-        if (Filters.AddTyped(Search))
+        var typed = Filters.AddTyped(Search);
+        if (typed?.Problem is { } problem)
+        {
+            TypedProblem = problem;
+        }
+        else if (typed is not null)
         {
             Search = "";
         }
@@ -238,8 +254,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Asks for a new record of the type shown, for a type a project can create.</summary>
     public ReactiveCommand<Unit, RecordKind> NewRecord { get; }
 
-    /// <summary>What <see cref="NewRecord"/> makes, such as "New Outfit…"; null with no type shown.</summary>
-    public string? NewRecordName => Kind is { } kind ? Formats.Format(Formats.RecordsNewRecord, kind.Label) : null;
+    /// <summary>What <see cref="NewRecord"/> does, such as "New Outfit…"; null for no type shown or one a project does not create.</summary>
+    public string? NewRecordName => Kind is { } kind && NewRecordText.Of(kind) is { } making ? Formats.Format(Formats.RecordsNewRecord, making) : null;
 
     /// <summary>Selects the record once it is listed, if the list shows its type.</summary>
     public void Reveal(RecordKind kind, FormKey record)
@@ -278,6 +294,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     {
         (_edited, _flags) = (edited, flags);
         _changes++;
+        Filters.ProjectChanged();
         foreach (var row in _rows.Items.Where(r => records?.Contains(r.Record.FormKey) ?? true))
         {
             row.Edited = edited(row.Record.FormKey);

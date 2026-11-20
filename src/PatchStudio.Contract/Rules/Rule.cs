@@ -11,6 +11,11 @@ namespace PatchStudio.Contract.Rules;
 /// <param name="Source">The installed line it was read from; null for the project's own.</param>
 public sealed record Rule(RuleFilter Filter, IReadOnlyList<Change> Changes, RuleSource? Source = null)
 {
+    // worked out on first use; a copy leaves it behind, as `with` can change what it is worked out from
+    private int _hash;
+
+    private Rule(Rule original) => (Filter, Changes, Source) = (original.Filter, original.Changes, original.Source);
+
     /// <summary>A rule changing one record only.</summary>
     public static Rule For(Edit edit) => new(new FormIs(edit.Target), [edit.Change]);
 
@@ -26,8 +31,10 @@ public sealed record Rule(RuleFilter Filter, IReadOnlyList<Change> Changes, Rule
 
     /// <inheritdoc/>
     public bool Equals(Rule? other) =>
-        other is not null && Filter == other.Filter && Changes.SequenceEqual(other.Changes) && Source == other.Source;
+        ReferenceEquals(this, other)
+        || (other is not null && GetHashCode() == other.GetHashCode() && Filter == other.Filter && Changes.SequenceEqual(other.Changes) && Source == other.Source);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => Changes.Aggregate(HashCode.Combine(Filter, Source), (hash, change) => HashCode.Combine(hash, change));
+    public override int GetHashCode() =>
+        _hash != 0 ? _hash : _hash = Changes.Aggregate(HashCode.Combine(Filter, Source), (hash, change) => HashCode.Combine(hash, change));
 }

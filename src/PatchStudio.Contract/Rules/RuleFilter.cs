@@ -36,6 +36,11 @@ public closed record RuleFilter
 /// <summary>Every filter matches; with none, every record does.</summary>
 public sealed record AllOf(IReadOnlyList<RuleFilter> Filters) : RuleFilter
 {
+    // worked out on first use; a copy leaves it behind, as `with` can change what it is worked out from
+    private int _hash;
+
+    private AllOf(AllOf original) : base(original) => Filters = original.Filters;
+
     /// <inheritdoc/>
     public override RecordMatch Compile(IModlistContext modlist)
     {
@@ -55,10 +60,12 @@ public sealed record AllOf(IReadOnlyList<RuleFilter> Filters) : RuleFilter
         (Filters.All(f => f.Outcomes().True), Filters.Any(f => f.Outcomes().False));
 
     /// <inheritdoc/>
-    public bool Equals(AllOf? other) => other is not null && Filters.SequenceEqual(other.Filters);
+    public bool Equals(AllOf? other) =>
+        ReferenceEquals(this, other) || (other is not null && GetHashCode() == other.GetHashCode() && Filters.SequenceEqual(other.Filters));
 
     /// <inheritdoc/>
-    public override int GetHashCode() => Filters.Aggregate(Filters.Count, (hash, filter) => HashCode.Combine(hash, filter));
+    public override int GetHashCode() =>
+        _hash != 0 ? _hash : _hash = Filters.Aggregate(Filters.Count, (hash, filter) => HashCode.Combine(hash, filter));
 
     // nested ones joined into one, as they mean the same
     private static IEnumerable<RuleFilter> Flat(AllOf all) => all.Filters.SelectMany(f => f is AllOf inner ? Flat(inner) : [f]);
@@ -86,6 +93,11 @@ public sealed record AllOf(IReadOnlyList<RuleFilter> Filters) : RuleFilter
 /// <summary>At least one filter matches; with none, no record does.</summary>
 public sealed record AnyOf(IReadOnlyList<RuleFilter> Filters) : RuleFilter
 {
+    // worked out on first use; a copy leaves it behind, as `with` can change what it is worked out from
+    private int _hash;
+
+    private AnyOf(AnyOf original) : base(original) => Filters = original.Filters;
+
     /// <inheritdoc/>
     public override RecordMatch Compile(IModlistContext modlist)
     {
@@ -126,10 +138,12 @@ public sealed record AnyOf(IReadOnlyList<RuleFilter> Filters) : RuleFilter
         (Filters.Any(f => f.Outcomes().True), Filters.All(f => f.Outcomes().False));
 
     /// <inheritdoc/>
-    public bool Equals(AnyOf? other) => other is not null && Filters.SequenceEqual(other.Filters);
+    public bool Equals(AnyOf? other) =>
+        ReferenceEquals(this, other) || (other is not null && GetHashCode() == other.GetHashCode() && Filters.SequenceEqual(other.Filters));
 
     /// <inheritdoc/>
-    public override int GetHashCode() => Filters.Aggregate(Filters.Count, (hash, filter) => HashCode.Combine(hash, filter));
+    public override int GetHashCode() =>
+        _hash != 0 ? _hash : _hash = Filters.Aggregate(Filters.Count, (hash, filter) => HashCode.Combine(hash, filter));
 
     private static bool Carries(IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey> carried, Mutagen.Bethesda.Plugins.FormKey[] keywords)
     {

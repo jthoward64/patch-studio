@@ -10,7 +10,6 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:res="using:PatchStudio.Resources"
              xmlns:pv="using:PatchStudio.Views.Projects"
              xmlns:c="using:PatchStudio.Views.Controls"
-             xmlns:v="using:PatchStudio.Views"
              x:Class="PatchStudio.Views.Projects.RecordListView"
              x:DataType="vm:RecordListViewModel">
   <UserControl.Resources>
@@ -47,14 +46,14 @@ SPDX-License-Identifier: GPL-3.0-only
             </Style>
           </c:SearchComboBox.Styles>
           <c:SearchComboBox.ItemTemplate>
-            <!-- the label, then the signature in a column of its own at the right; a rule above the first type patches seldom change -->
+            <!-- the label, then the signature in a column of its own at the right; a rule between the shown types patches often change and the rest -->
             <DataTemplate x:DataType="rec:RecordKind">
               <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                 <Separator Grid.ColumnSpan="2" Margin="0,0,0,4">
                   <Separator.IsVisible>
-                    <MultiBinding Converter="{x:Static v:SameObject.Instance}">
+                    <MultiBinding Converter="{x:Static pv:StartsUncommonKinds.Instance}">
                       <Binding />
-                      <Binding Path="$parent[c:SearchComboBox].((vm:RecordListViewModel)DataContext).FirstUncommon" />
+                      <Binding Path="$parent[c:SearchComboBox].Matches" />
                     </MultiBinding>
                   </Separator.IsVisible>
                 </Separator>

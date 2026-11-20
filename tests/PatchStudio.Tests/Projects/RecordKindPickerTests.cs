@@ -50,10 +50,21 @@ public sealed class RecordKindPickerTests
         List(picker)!.ScrollIntoView(uncommon);
         await Ui.Until(() => Items(picker).Any(i => ReferenceEquals(i.DataContext, uncommon)), "the first other type listed").ConfigureAwait(true);
         Items(picker).Where(Ruled).Select(i => i.DataContext).ShouldBe([uncommon]);
+
+        // a search keeps the rule between the common and other types it matches, and draws none when it matches only one sort
+        picker.Search = "ing";
+        await Ui.Until(() => Shown(picker).SequenceEqual(picker.Matches.Cast<RecordKind>()), "the matches listed").ConfigureAwait(true);
+        var matches = picker.Matches.Cast<RecordKind>().ToList();
+        matches.ShouldContain(k => k.Common);
+        matches.ShouldContain(k => !k.Common);
+        Items(picker).Where(Ruled).Select(i => i.DataContext).ShouldBe([matches.First(k => !k.Common)]);
+        picker.Search = "acoustic";
+        await Ui.Until(() => picker.Matches.Count == 1 && Shown(picker).SequenceEqual(picker.Matches.Cast<RecordKind>()), "the one match listed").ConfigureAwait(true);
+        Items(picker).ShouldAllBe(i => !Ruled(i));
         picker.IsDropDownOpen = false;
         window.Close();
         // the project window's own chrome logs some; none may come from the picker
-        errors.Logged.ShouldNotContain(e => e.Contains("FirstUncommon", StringComparison.Ordinal) || e.Contains("Label", StringComparison.Ordinal) || e.Contains("Signature", StringComparison.Ordinal));
+        errors.Logged.ShouldNotContain(e => e.Contains("Matches", StringComparison.Ordinal) || e.Contains("Label", StringComparison.Ordinal) || e.Contains("Signature", StringComparison.Ordinal));
     });
 
     private static ListBox? List(SearchComboBox picker) =>
@@ -62,6 +73,8 @@ public sealed class RecordKindPickerTests
     private static List<ListBoxItem> Items(SearchComboBox picker) => List(picker) is { } list
         ? [.. list.GetRealizedContainers().OfType<ListBoxItem>().Where(i => i.IsEffectivelyVisible).OrderBy(list.IndexFromContainer)]
         : [];
+
+    private static IEnumerable<RecordKind> Shown(SearchComboBox picker) => Items(picker).Select(i => (RecordKind)i.DataContext!);
 
     private static bool Ruled(ListBoxItem item) => item.GetVisualDescendants().OfType<Separator>().Single().IsVisible;
 

@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Avalonia.Automation.Peers;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
@@ -11,6 +14,9 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Traits.Layout;
+using PatchStudio.Views.Controls;
+using PatchStudio.Views.Traits;
 using Shouldly;
 
 namespace PatchStudio.Tests.Traits;
@@ -80,6 +86,28 @@ public sealed class FisLayoutTests
             }).ConfigureAwait(true);
 
         Tags(project).ShouldBe(["[SetLeather]"]);
+    });
+
+    [Fact]
+    public Task EveryDropdownOfTheTraitsIsAComboBoxNamedByItsFieldOrSide() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        using var project = ProjectSetup.Open(FisModlist(tree, "Field Coat"));
+        await HoldBothSlots(project).ConfigureAwait(true);
+        var window = new Window { Width = 800, Height = 900, Content = new TraitsView { DataContext = project.Traits } };
+        window.Show();
+        List<AutomationPeer> Dropdowns() =>
+        [
+            .. window.GetVisualDescendants().OfType<SearchComboBox>().Where(c => c.IsEffectivelyVisible && c.DataContext is TraitDropdownViewModel)
+                .Select(ControlAutomationPeer.CreatePeerForElement),
+        ];
+        await Ui.Until(() => Dropdowns().Count >= 5, "the choices and the pair on screen", () => $"{Dropdowns().Count} shown").ConfigureAwait(true);
+
+        Dropdowns().ShouldAllBe(p => p.GetAutomationControlType() == AutomationControlType.ComboBox);
+        Dropdowns().Select(p => p.GetName()).ShouldBe(["Tab", "Group", "Subgroup", "Parts", "Sets"], ignoreOrder: true);
+        var names = window.GetVisualDescendants().OfType<SearchComboBox>().Where(c => c.IsEffectivelyVisible).Select(c => (c, ControlAutomationPeer.CreatePeerForElement(c).GetName())).ToList();
+        names.Where(n => string.IsNullOrEmpty(n.Item2)).Select(n => n.c.DataContext?.GetType().Name).ShouldBeEmpty();
+        window.Close();
     });
 
     // the armor tagged from both lists, the second list's tag first

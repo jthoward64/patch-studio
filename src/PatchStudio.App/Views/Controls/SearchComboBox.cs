@@ -3,6 +3,7 @@
 
 using System.Collections;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
@@ -96,6 +97,14 @@ internal sealed class SearchComboBox : TemplatedControl
         get;
         private set => SetAndRaise(MatchesProperty, ref field, value);
     } = [];
+
+    /// <summary>The text of the item picked; null when none is.</summary>
+    public string? SelectedText => TextOf(SelectedItem);
+
+    /// <returns>An item's text, as searched; null for no item.</returns>
+    public string? TextOf(object? item) => item is null ? null : _text.Of(item);
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new SearchComboBoxAutomationPeer(this);
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {

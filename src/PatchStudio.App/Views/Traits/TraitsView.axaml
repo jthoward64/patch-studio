@@ -207,11 +207,13 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataTemplate DataType="lvm:TraitSidecarViewModel">
       <Button Content="{Binding Label}" Command="{Binding Pick}" ToolTip.Tip="{Binding Description}" Margin="4,0,0,0" />
     </DataTemplate>
+    <!-- named by the field row or side holding it -->
     <DataTemplate DataType="lvm:TraitDropdownViewModel">
       <DockPanel>
         <ContentControl DockPanel.Dock="Right" Content="{Binding Sidecar}" />
         <c:SearchComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsEnabled}" HorizontalAlignment="Stretch"
-                          MaxDropDownHeight="400" TextSearch.TextBinding="{Binding Label, DataType=lvm:TraitOptionViewModel}">
+                          MaxDropDownHeight="400" TextSearch.TextBinding="{Binding Label, DataType=lvm:TraitOptionViewModel}"
+                          AutomationProperties.Name="{Binding $parent[ContentControl].(AutomationProperties.Name)}">
           <c:SearchComboBox.ItemTemplate>
             <DataTemplate x:DataType="lvm:TraitOptionViewModel">
               <StackPanel Orientation="Horizontal" Spacing="6">
@@ -228,7 +230,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitSelectViewModel">
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
-        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}">
+        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" AutomationProperties.Name="{Binding Name}">
           <c:FieldRow.Note>
             <StackPanel>
               <TextBlock Classes="warning" FontSize="11" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -283,16 +285,16 @@ SPDX-License-Identifier: GPL-3.0-only
         <Grid ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto">
           <TextBlock Classes="subheader" Text="{Binding Left.Name}" />
           <TextBlock Grid.Column="2" Classes="subheader" Text="{Binding Right.Name}" />
-          <ContentControl Grid.Row="1" Content="{Binding Left.Dropdown}" />
+          <ContentControl Grid.Row="1" Content="{Binding Left.Dropdown}" AutomationProperties.Name="{Binding Left.Name}" />
           <Button Grid.Row="1" Grid.Column="1" Content="{x:Static res:Strings.TraitsSwap}" Command="{Binding Swap}" Margin="4,0"
                   ToolTip.Tip="{x:Static res:Strings.TraitsSwapTip}" AutomationProperties.Name="{x:Static res:Strings.TraitsSwapTip}" />
-          <ContentControl Grid.Row="1" Grid.Column="2" Content="{Binding Right.Dropdown}" />
+          <ContentControl Grid.Row="1" Grid.Column="2" Content="{Binding Right.Dropdown}" AutomationProperties.Name="{Binding Right.Name}" />
         </Grid>
       </c:FieldRow>
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitChoiceViewModel">
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
-        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" />
+        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" AutomationProperties.Name="{Binding Name}" />
         <ContentControl Content="{Binding Content}" />
       </StackPanel>
     </DataTemplate>

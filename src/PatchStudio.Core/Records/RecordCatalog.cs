@@ -44,10 +44,12 @@ public sealed class RecordCatalog
     {
         var reader = new PluginReader(data);
         var records = RecordReaders.For(data.Source.Release);
+        var group = TopGroups.Of(data.Source.Release, kind);
         var plugins = data.LoadOrder.Active.Select(p => p.ModKey).ToList();
         var perPlugin = new IReadOnlyList<RecordSummary>?[plugins.Count];
         var errors = new Contract.Problem?[plugins.Count];
-        Parallel.For(0, plugins.Count, i => perPlugin[i] = Untrusted.Run(() => ReadPlugin(reader, records, plugins[i], kind)).TryGet(out var read, out errors[i]) ? read : null);
+        Parallel.For(0, plugins.Count, i => perPlugin[i] = !MayHold(data, plugins[i], group) ? []
+            : Untrusted.Run(() => ReadPlugin(reader, records, plugins[i], kind)).TryGet(out var read, out errors[i]) ? read : null);
 
         var winners = new Dictionary<FormKey, RecordSummary>();
         foreach (var record in perPlugin.OfType<IReadOnlyList<RecordSummary>>().SelectMany(r => r))
@@ -61,6 +63,10 @@ public sealed class RecordCatalog
             [.. winners.Values],
             [.. plugins.Zip(errors).Where(p => p.Second is not null).Select(p => new UnreadablePlugin(p.First, p.Second!))]);
     }
+
+    // one whose groups cannot be told is opened, so it is reported if it cannot be read
+    private static bool MayHold(GameData data, ModKey plugin, Mutagen.Bethesda.Plugins.RecordType? group) =>
+        group is not { } label || data.PluginGroups.Of(plugin)?.Contains(label) != false;
 
     private static List<RecordSummary> ReadPlugin(PluginReader reader, IRecordReader records, ModKey plugin, RecordKind kind)
     {

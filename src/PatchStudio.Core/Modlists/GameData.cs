@@ -19,6 +19,7 @@ public sealed class GameData
     private readonly Lazy<DataFolderTree> _tree;
     private readonly Lazy<DataFileSystem> _fileSystem;
     private readonly Lazy<Mutagen.Bethesda.Strings.Language> _language;
+    private readonly Lazy<Reading.PluginGroups> _pluginGroups;
 
     private GameData(DataSource source, DataFileIndex loose, PluginLoadOrder loadOrder, ArchiveIndex archives)
     {
@@ -29,12 +30,16 @@ public sealed class GameData
         _tree = new(() => new DataFolderTree(this));
         _fileSystem = new(() => new DataFileSystem(this));
         _language = new(() => Games.GameLanguage.Of(source));
+        _pluginGroups = new(() => new Reading.PluginGroups(this));
     }
 
     /// <summary>The language the game plays in, read from its INI files once.</summary>
     public Mutagen.Bethesda.Strings.Language Language => _language.Value;
 
     public DataSource Source { get; }
+
+    /// <summary>The labels of each plugin's top-level groups, each plugin's read on first ask.</summary>
+    public Reading.PluginGroups PluginGroups => _pluginGroups.Value;
 
     public DataFileIndex Loose { get; }
 

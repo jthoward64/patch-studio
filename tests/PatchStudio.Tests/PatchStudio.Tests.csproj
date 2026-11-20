@@ -10,6 +10,7 @@
   <ItemGroup>
     <None Include="..\..\build\flatpak\*.yml;..\..\build\flatpak\*.desktop;..\..\build\flatpak\*.metainfo.xml;..\..\build\flatpak\*.svg"
           LinkBase="flatpak" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
 </Project>

@@ -322,7 +322,7 @@
     <value>{0} modifications exportées ne prennent pas effet en jeu</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>Afficher</value>
+    <value>Afficher les conflits</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>Modifications exportées sans effet en jeu</value>
@@ -1012,7 +1012,7 @@
     <value>Fichiers que l'exportation écrit</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>Dans un dossier de mod</value>
+    <value>Utiliser un dossier de mod</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>Ceci est le dossier des mods du gestionnaire de mods. Choisissez un dossier de mod à l'intérieur.</value>

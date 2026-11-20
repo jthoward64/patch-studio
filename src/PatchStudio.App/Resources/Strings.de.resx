@@ -310,7 +310,7 @@
     <value>{0} exportierte Änderungen wirken im Spiel nicht</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>Anzeigen</value>
+    <value>Konflikte anzeigen</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>Exportierte Änderungen, die im Spiel nicht wirken</value>
@@ -988,7 +988,7 @@
     <value>Dateien, die der Export schreibt</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>In einen Mod-Ordner</value>
+    <value>Mod-Ordner verwenden</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>Dies ist der Mod-Ordner des Mod-Managers. Wählen Sie einen Mod-Ordner darin.</value>

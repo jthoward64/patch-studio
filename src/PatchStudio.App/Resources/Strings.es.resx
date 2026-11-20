@@ -337,7 +337,7 @@
     <value>{0} cambios exportados no tienen efecto en el juego</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>Mostrar</value>
+    <value>Mostrar conflictos</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>Cambios exportados que no tienen efecto en el juego</value>
@@ -907,7 +907,7 @@
     <value>No se puede importar</value>
   </data>
   <data name="ImportTitle" xml:space="preserve">
-    <value>Importar un plugin</value>
+    <value>Importar plugin</value>
   </data>
   <data name="ImportSearch" xml:space="preserve">
     <value>Buscar plugins</value>
@@ -1027,7 +1027,7 @@
     <value>Archivos que escribe la exportación</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>En una carpeta de mod</value>
+    <value>Usar carpeta de mod</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>Esta es la carpeta de mods del gestor de mods. Elegir una carpeta de mod dentro de ella.</value>

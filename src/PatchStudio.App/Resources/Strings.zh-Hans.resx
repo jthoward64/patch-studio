@@ -337,7 +337,7 @@
     <value>{0} 项导出的更改在游戏中不生效</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>显示</value>
+    <value>显示冲突</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>在游戏中不生效的导出更改</value>
@@ -1018,7 +1018,7 @@
     <value>导出将写入的文件</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>到模组文件夹</value>
+    <value>使用模组文件夹</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>这是模组管理器的模组文件夹。请选择其中的某个模组文件夹。</value>

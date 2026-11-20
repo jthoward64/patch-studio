@@ -340,7 +340,7 @@
     <value>エクスポートした変更のうち{0}件はゲーム内で反映されません</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>表示</value>
+    <value>競合を表示</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>ゲーム内で反映されないエクスポート済みの変更</value>
@@ -1045,7 +1045,7 @@
     <value>エクスポートで書き出すファイル</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>modフォルダーへ</value>
+    <value>Modフォルダーを使用</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>これはModマネージャーのmodフォルダーです。その中のmodフォルダーを選択してください。</value>

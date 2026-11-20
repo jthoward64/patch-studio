@@ -136,19 +136,19 @@
     <value>_File</value>
   </data>
   <data name="MenuNewProject" xml:space="preserve">
-    <value>_New project…</value>
+    <value>_New Project…</value>
   </data>
   <data name="MenuOpenProject" xml:space="preserve">
-    <value>_Open project…</value>
+    <value>_Open Project…</value>
   </data>
   <data name="MenuSave" xml:space="preserve">
     <value>_Save</value>
   </data>
   <data name="MenuSaveAs" xml:space="preserve">
-    <value>Save _as…</value>
+    <value>Save _As…</value>
   </data>
   <data name="MenuCloseProject" xml:space="preserve">
-    <value>_Close project</value>
+    <value>_Close Project</value>
   </data>
   <data name="NoProject" xml:space="preserve">
     <value>Create or open a project to start.</value>
@@ -175,7 +175,7 @@
     <value>{0} plugins could not be read, so their records are missing.</value>
   </data>
   <data name="ChooseModlistTitle" xml:space="preserve">
-    <value>Choose a modlist</value>
+    <value>Choose a Modlist</value>
   </data>
   <data name="Choose" xml:space="preserve">
     <value>Choose</value>
@@ -214,7 +214,7 @@
     <value>Field</value>
   </data>
   <data name="ColumnSetBy" xml:space="preserve">
-    <value>Set by</value>
+    <value>Set By</value>
   </data>
   <data name="InspectorChangedOnly" xml:space="preserve">
     <value>Changed only</value>
@@ -268,7 +268,7 @@
     <value>{0} selected</value>
   </data>
   <data name="RecordsKeepTraits" xml:space="preserve">
-    <value>Open in a new Editor tab</value>
+    <value>Open in a New Editor Tab</value>
   </data>
   <data name="EditsLayer" xml:space="preserve">
     <value>Edits</value>
@@ -355,10 +355,10 @@
     <value>{0} exported changes do not take effect in game</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>Show</value>
+    <value>Show Conflicts</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>Exported changes that do not take effect in game</value>
+    <value>Exported Changes That Do Not Take Effect in Game</value>
   </data>
   <data name="ExportConflictsMod" xml:space="preserve">
     <value>{0} ({1})</value>
@@ -709,7 +709,7 @@
     <value>Damage</value>
   </data>
   <data name="EditClear" xml:space="preserve">
-    <value>Remove manual edits</value>
+    <value>Remove Manual Edits</value>
   </data>
   <data name="EditSkipped" xml:space="preserve">
     <value>Skipped {0} of the selected records: no installed format can write that change on them.</value>
@@ -724,7 +724,7 @@
     <value>{0}: {1}</value>
   </data>
   <data name="UnsavedTitle" xml:space="preserve">
-    <value>Unsaved changes</value>
+    <value>Unsaved Changes</value>
   </data>
   <data name="UnsavedMessage" xml:space="preserve">
     <value>{0} has changes that are not saved.</value>
@@ -733,16 +733,16 @@
     <value>Save</value>
   </data>
   <data name="UnsavedDiscard" xml:space="preserve">
-    <value>Don't save</value>
+    <value>Don't Save</value>
   </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Problems</value>
   </data>
   <data name="ProblemsOpenFile" xml:space="preserve">
-    <value>Open file</value>
+    <value>Open File</value>
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
-    <value>Remove rule</value>
+    <value>Remove Rule</value>
   </data>
   <data name="WindowTitle" xml:space="preserve">
     <value>{0}{1} - PatchStudio</value>
@@ -784,7 +784,7 @@
     <value>Plugin…</value>
   </data>
   <data name="ImportRules" xml:space="preserve">
-    <value>{0} rules…</value>
+    <value>{0} Rules…</value>
   </data>
   <data name="NewProjectStart" xml:space="preserve">
     <value>How the project starts</value>
@@ -805,7 +805,7 @@
     <value>Plugins only: installed patcher configs are left unread, though they still apply in game</value>
   </data>
   <data name="RuleGroupsTitle" xml:space="preserve">
-    <value>Choose changes to import</value>
+    <value>Choose Changes to Import</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
     <value>Select the changes to import. A file imported only in part keeps running in the editor, so its imported changes apply twice unless the project loads plugins only.</value>
@@ -826,7 +826,7 @@
     <value>Other changes</value>
   </data>
   <data name="ImportRuleFolder" xml:space="preserve">
-    <value>Rules from a folder…</value>
+    <value>Rules From a Folder…</value>
   </data>
   <data name="ReadingRuleFolder" xml:space="preserve">
     <value>Reading the rules in {0}…</value>
@@ -841,10 +841,10 @@
     <value>Imported {0} rules from {1} files; {3} files were not imported in full. The rules keep applying in game until an export switches them off or these mods are disabled: {2}.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
-    <value>New rule over {0} records</value>
+    <value>New Rule Over {0} Records</value>
   </data>
   <data name="RuleEditorEdit" xml:space="preserve">
-    <value>Edit a rule over {0} records</value>
+    <value>Edit a Rule Over {0} Records</value>
   </data>
   <data name="RuleEditorMatches" xml:space="preserve">
     <value>Matches {0} records as the load order leaves them.</value>
@@ -904,7 +904,7 @@
     <value>Save</value>
   </data>
   <data name="RulesNew" xml:space="preserve">
-    <value>New rule…</value>
+    <value>New Rule…</value>
   </data>
   <data name="RulesEdit" xml:space="preserve">
     <value>Edit…</value>
@@ -913,7 +913,7 @@
     <value>Delete</value>
   </data>
   <data name="PatcherImportTitle" xml:space="preserve">
-    <value>Import from {0}</value>
+    <value>Import From {0}</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
     <value>Imported changes become the project's own Edits, undone in one step. The mod keeps applying its own copy in game until it is turned off.</value>
@@ -925,7 +925,7 @@
     <value>{0} has no installed rule files left to import.</value>
   </data>
   <data name="RuleImportTitle" xml:space="preserve">
-    <value>Import {0} rules</value>
+    <value>Import {0} Rules</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
     <value>Select the files to import. Their rules move into the project, and an export writes them in the format chosen. The files keep applying in game until an export switches them off or they are disabled.</value>
@@ -946,10 +946,10 @@
     <value>Edits</value>
   </data>
   <data name="RuleImportNote" xml:space="preserve">
-    <value>Cannot import</value>
+    <value>Cannot Import</value>
   </data>
   <data name="ImportTitle" xml:space="preserve">
-    <value>Import a plugin</value>
+    <value>Import Plugin</value>
   </data>
   <data name="ImportSearch" xml:space="preserve">
     <value>Search plugins</value>
@@ -976,7 +976,7 @@
     <value>Panel layouts</value>
   </data>
   <data name="LayoutsSave" xml:space="preserve">
-    <value>Save current</value>
+    <value>Save Current</value>
   </data>
   <data name="LayoutsNewName" xml:space="preserve">
     <value>Name for the current layout</value>
@@ -985,7 +985,7 @@
     <value>Delete</value>
   </data>
   <data name="LayoutsMakeDefault" xml:space="preserve">
-    <value>Make default</value>
+    <value>Make Default</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
     <value>Apply Layout</value>
@@ -1045,7 +1045,7 @@
     <value>No installed patcher shows how a mod presents this record.</value>
   </data>
   <data name="MenuResetLayout" xml:space="preserve">
-    <value>Reset panel layout</value>
+    <value>Reset Panel Layout</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>Panels</value>
@@ -1060,7 +1060,7 @@
     <value>As one .zip archive</value>
   </data>
   <data name="ExportPreview" xml:space="preserve">
-    <value>Preview output</value>
+    <value>Preview Output</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
     <value>{0}: binary file, {1:N0} bytes. Open it in xEdit to read it.</value>
@@ -1069,7 +1069,7 @@
     <value>Files the export writes</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>Into a mod folder</value>
+    <value>Use Mod Folder</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>This is the mod manager's mods folder. Choose a mod folder inside it.</value>
@@ -1120,7 +1120,7 @@
     <value>{0:0.0} MB in {1}</value>
   </data>
   <data name="SettingsClearCaches" xml:space="preserve">
-    <value>Clear caches</value>
+    <value>Clear Caches</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
     <value>Delete what PatchStudio built from your modlists, such as coverage and placed references. It is built again when next needed.</value>
@@ -1225,16 +1225,16 @@
     <value>Search</value>
   </data>
   <data name="RecordsCopyName" xml:space="preserve">
-    <value>Copy _name</value>
+    <value>Copy _Name</value>
   </data>
   <data name="RecordsCopyEditorId" xml:space="preserve">
-    <value>Copy _editor ID</value>
+    <value>Copy _Editor ID</value>
   </data>
   <data name="RecordsCopyFormKey" xml:space="preserve">
     <value>Copy _FormKey</value>
   </data>
   <data name="RecordsInvertSelection" xml:space="preserve">
-    <value>_Invert selection</value>
+    <value>_Invert Selection</value>
   </data>
   <data name="IconNoClass" xml:space="preserve">
     <value>{0} exports no class {1}.</value>
@@ -1306,7 +1306,7 @@
     <value>Cancel</value>
   </data>
   <data name="RecordsNewLocation" xml:space="preserve">
-    <value>New location for these cells…</value>
+    <value>New Location for These Cells…</value>
   </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
@@ -1330,10 +1330,10 @@
     <value>Swap</value>
   </data>
   <data name="ReferencesSwapTitle" xml:space="preserve">
-    <value>Swap base object</value>
+    <value>Swap Base Object</value>
   </data>
   <data name="ReferencesSwapMenu" xml:space="preserve">
-    <value>Swap base object…</value>
+    <value>Swap Base Object…</value>
   </data>
   <data name="ReferencesDisable" xml:space="preserve">
     <value>Disable</value>
@@ -1342,7 +1342,7 @@
     <value>Enable</value>
   </data>
   <data name="ReferencesOpenTraits" xml:space="preserve">
-    <value>Open in an Editor tab</value>
+    <value>Open in an Editor Tab</value>
   </data>
   <data name="ReferencesReading" xml:space="preserve">
     <value>Reading placed references…</value>
@@ -1354,10 +1354,10 @@
     <value>Reference</value>
   </data>
   <data name="ReferencesColumnBase" xml:space="preserve">
-    <value>Base object</value>
+    <value>Base Object</value>
   </data>
   <data name="ReferencesColumnRuntimeBase" xml:space="preserve">
-    <value>Base in game</value>
+    <value>Base in Game</value>
   </data>
   <data name="ReferencesColumnCell" xml:space="preserve">
     <value>Cell</value>
@@ -1393,7 +1393,7 @@
     <value>On</value>
   </data>
   <data name="EditPropertyAddButton" xml:space="preserve">
-    <value>Add property</value>
+    <value>Add Property</value>
   </data>
   <data name="EditPropertyReplaceButton" xml:space="preserve">
     <value>Replace</value>

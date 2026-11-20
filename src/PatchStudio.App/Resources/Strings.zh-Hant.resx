@@ -340,7 +340,7 @@
     <value>{0} 項匯出的變更在遊戲中不會生效</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>顯示</value>
+    <value>顯示衝突</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>在遊戲中不會生效的匯出變更</value>
@@ -1033,7 +1033,7 @@
     <value>匯出寫出的檔案</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>至 mod 資料夾</value>
+    <value>使用 mod 資料夾</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>這是 mod 管理器的 mod 資料夾。請選擇其中的某個 mod 資料夾。</value>

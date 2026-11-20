@@ -23,6 +23,7 @@ public sealed class InspectorViewTests
         var cuirass = new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 0x800), "Cuirass", "Cuirass", [ModKey.FromFileName("Armory.esp")]);
         using var inspector = new InspectorViewModel((_, record) => Task.FromResult(new InspectedRecord(
             record.FormKey, ["Armory.esp", "Patch.esp"], [new InspectedField("Weight", ["30", "45"], [null, null], 1, [])])));
+        inspector.IsShown = true;
         var view = new InspectorView { DataContext = inspector };
         var window = new Window { Width = 1000, Height = 400, Content = view };
         window.Show();

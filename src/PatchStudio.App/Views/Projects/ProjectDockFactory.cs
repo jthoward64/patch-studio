@@ -208,6 +208,9 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             var shown = panel.Owner is IDock { ActiveDockable: var active } && ReferenceEquals(active, panel);
             switch (panel)
             {
+                case InspectorPanel when project.Inspector is { } inspector:
+                    inspector.IsShown = shown;
+                    break;
                 case PreviewsPanel when project.Previews is { } previews:
                     previews.IsShown = shown;
                     break;

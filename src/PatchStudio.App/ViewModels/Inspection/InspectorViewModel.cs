@@ -3,7 +3,6 @@
 
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
-using System.Reactive.Subjects;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Inspection.Filters;
 using PatchStudio.Core.Records;
@@ -16,14 +15,14 @@ namespace PatchStudio.ViewModels.Inspection;
 internal sealed class InspectorViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly Subject<(RecordKind Kind, RecordSummary Record)> _requests = new();
+    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
     private readonly HashSet<string> _collapsed = [with(StringComparer.Ordinal)];
     private InspectedRecord? _inspected;
 
     /// <param name="read">Reads a record across its override chain.</param>
     public InspectorViewModel(Func<RecordKind, RecordSummary, Task<InspectedRecord>> read)
     {
-        _subscriptions.Add(_requests
+        _subscriptions.Add(_requests.Requests
             .Do(r => (Status, Error) = (Formats.Format(Formats.Reading, r.Record.Name ?? r.Record.EditorId ?? r.Record.FormKey.ToString()), null))
             .Latest((r, _) => read(r.Kind, r.Record))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -83,10 +82,17 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Whether the panel is in view; records focused while it is not are read once it is.</summary>
+    public bool IsShown
+    {
+        get => _requests.IsShown;
+        set => _requests.IsShown = value;
+    }
+
     public void Show(RecordKind kind, RecordSummary record)
     {
         Title = record.Name is { Length: > 0 } name ? $"{name}  {record.FormKey}" : $"{record.EditorId}  {record.FormKey}";
-        _requests.OnNext((kind, record));
+        _requests.Request((kind, record));
     }
 
     public void Dispose()

@@ -30,6 +30,7 @@ public sealed class DetachedViewTests
         IReadOnlyList<string> chain = ["Armory.esp", "Patch.esp"];
         using var inspector = new InspectorViewModel((_, record) => Task.FromResult(new InspectedRecord(
             record.FormKey, [.. chain], [new InspectedField("Weight", [.. chain.Select(_ => "30")], [.. chain.Select(_ => (Contract.Problem?)null)], 0, [])])));
+        inspector.IsShown = true;
         var view = new InspectorView { DataContext = inspector };
         var window = new Window { Width = 800, Height = 400, Content = view };
         window.Show();

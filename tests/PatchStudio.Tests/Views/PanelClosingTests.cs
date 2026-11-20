@@ -84,6 +84,24 @@ public sealed class PanelClosingTests
     });
 
     [Fact]
+    public Task TheInspectorReadsOnlyWhileItIsTheTabInView() => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var root = factory.Preset(LayoutLibrary.StandardPreset);
+        factory.InitLayout(root);
+        var inspector = project.Inspector.ShouldNotBeNull();
+        factory.Show(root, "Inspector");
+        inspector.IsShown.ShouldBeTrue();
+
+        factory.CloseDockable(Find(root, "Inspector"));
+
+        inspector.IsShown.ShouldBeFalse();
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task APanelWhoseDockIsGoneReopensBesideTheInspector() => Headless.Run(() =>
     {
         using var game = new SkyrimMo2();

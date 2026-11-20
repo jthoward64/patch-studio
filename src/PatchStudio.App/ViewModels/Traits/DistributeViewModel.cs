@@ -34,7 +34,10 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
             .Subscribe(a =>
             {
                 _choices = a.Result ?? [];
-                Message = ProblemText.Optional(a.Error);
+                if (a.Error is { } error)
+                {
+                    Message = ProblemText.Of(error);
+                }
                 ShowChips();
             });
         Given.Change.ThrownExceptions.Subscribe(e => Message = ProblemText.Of(e));
@@ -61,6 +64,7 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
+            Message = null;
             _wanted.OnNext((_state.RecordType, value?.Place));
             TakesLevel = value?.Place is DistributionPlace.LeveledList or DistributionPlace.Worn;
             TakesCount = value is not null && value.Place != DistributionPlace.FormList && !(value.Place == DistributionPlace.Npcs && _state.Joins);

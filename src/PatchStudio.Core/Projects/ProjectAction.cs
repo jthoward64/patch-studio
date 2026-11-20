@@ -21,10 +21,6 @@ public sealed record ApplyTrait(string Trait, IReadOnlyList<FormKey> Records, st
 /// <param name="Records">The records to take it off.</param>
 public sealed record RemoveTrait(string Trait, IReadOnlyList<FormKey> Records) : ProjectAction;
 
-/// <param name="Recipe">The Recipe's qualified name.</param>
-/// <param name="Records">The records it was applied to.</param>
-public sealed record ApplyRecipe(string Recipe, IReadOnlyList<FormKey> Records) : ProjectAction;
-
 /// <param name="Rule">A rule of the project's own, such as an Edit the user made directly on one record.</param>
 public sealed record AddRule(Rule Rule) : ProjectAction
 {

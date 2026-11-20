@@ -187,7 +187,6 @@ internal static class Formats
     public static readonly CompositeFormat FilterFormIs = CompositeFormat.Parse(Strings.FilterFormIs);
     public static readonly CompositeFormat FilterChance = CompositeFormat.Parse(Strings.FilterChance);
     public static readonly CompositeFormat FilterLinked = CompositeFormat.Parse(Strings.FilterLinked);
-    public static readonly CompositeFormat ProblemRecipeMissing = CompositeFormat.Parse(Strings.ProblemRecipeMissing);
     public static readonly CompositeFormat ProblemTraitMissing = CompositeFormat.Parse(Strings.ProblemTraitMissing);
     public static readonly CompositeFormat ProblemRecordGone = CompositeFormat.Parse(Strings.ProblemRecordGone);
     public static readonly CompositeFormat ProblemCannotCreate = CompositeFormat.Parse(Strings.ProblemCannotCreate);

@@ -5,7 +5,6 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
-using PatchStudio.Core.Projects;
 using Shouldly;
 
 namespace PatchStudio.EndToEnd.Tests.Coverage;
@@ -98,7 +97,7 @@ public sealed class SakrCoverageTests
         var leggings = armors[2];
         ListedRecord.Of(session, leggings);
 
-        var replay = session.Do([new ApplyRecipe("sakr:coverage", [leggings])]);
+        var replay = session.Do(SuggestionStates.Accepting(Coverage(session, leggings)));
         var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();

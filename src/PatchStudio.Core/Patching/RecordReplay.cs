@@ -7,11 +7,10 @@ using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>One step of a project's ordered list: a rule, or a Recipe applying what it suggests.</summary>
-/// <param name="Rule">The rule; for a Recipe, its records with no changes.</param>
+/// <summary>One step of a project's ordered list.</summary>
+/// <param name="Rule">The rule.</param>
 /// <param name="Match">Its compiled filter; null when the filter only names forms, which every candidate matches.</param>
-/// <param name="Recipe">The Recipe whose suggestions it applies, if it is one.</param>
-internal sealed record ReplayStep(Rule Rule, RecordMatch? Match, SessionRecipe? Recipe = null);
+internal sealed record ReplayStep(Rule Rule, RecordMatch? Match);
 
 /// <param name="Edits">The record's Edits in the order they apply.</param>
 /// <param name="Traits">The Traits in force on it, each with the Recipe that applied it.</param>
@@ -45,17 +44,6 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
                     continue;
                 }
                 _filtered.Add(position);
-            }
-            if (step.Recipe is { } recipe)
-            {
-                foreach (var suggestion in Untrusted.Try(() => recipe.Recipe.Suggest(record, _suppressed).ToList()) ?? [])
-                {
-                    // a Recipe may suggest Traits of patchers that are not installed
-                    if (sessions.FindTrait(suggestion.Trait) is { } trait)
-                    {
-                        Assert(trait.QualifiedName, trait, recipe.QualifiedName, step.Rule, position);
-                    }
-                }
             }
             foreach (var change in step.Rule.Changes)
             {

@@ -13,7 +13,6 @@ public static class ActionTargets
     {
         ApplyTrait apply => apply.Records,
         RemoveTrait remove => remove.Records,
-        ApplyRecipe recipe => recipe.Records,
         AddRule add => RuleForms.Of(add.Rule.Filter) ?? Enumerable.Empty<FormKey>(),
         RemoveRule remove => RuleForms.Of(remove.Rule.Filter) ?? Enumerable.Empty<FormKey>(),
         ReplaceRule replace => new[] { replace.Old }.Concat(replace.New).SelectMany(r => RuleForms.Of(r.Filter) ?? Enumerable.Empty<FormKey>()),

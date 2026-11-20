@@ -27,7 +27,8 @@ public sealed class SkyrimExportTests
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
 
-        var replay = session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey]), new ApplyRecipe("vanilla:suggest", [plate.FormKey])]);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var replay = session.Do(Accepting(session, plate.FormKey, "vanilla:suggest"));
         var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
@@ -436,6 +437,11 @@ public sealed class SkyrimExportTests
         session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "kid");
         session.ChooseFormat(new EditType(nameof(RemoveKeyword), "Armor"), "skypatcher");
     }
+
+    // accepting what one Recipe suggests for the armor
+    private static IReadOnlyList<ApplyTrait> Accepting(ProjectSession session, FormKey armor, string recipe) =>
+        SuggestionStates.Accepting(SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armor)], session.Modlist, TestContext.Current.CancellationToken)
+            .Where(s => s.Recipe.QualifiedName == recipe));
 
     // a heavy body armor wrongly keyworded light
     private static Armor PlateCuirass(SkyrimMo2 game)

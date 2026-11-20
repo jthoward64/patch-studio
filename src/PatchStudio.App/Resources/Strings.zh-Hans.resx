@@ -2037,9 +2037,6 @@
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
     <value>在游戏中它会找到 {0} 条记录而不是 {1} 条，因为 {2} 对其筛选的读取方式不同，或其测试的更改不在 plugin 中，只有 plugin 会在所有框架之前加载</value>
   </data>
-  <data name="ProblemRecipeMissing" xml:space="preserve">
-    <value>未安装配方 {0}</value>
-  </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>未安装特性 {0}</value>
   </data>

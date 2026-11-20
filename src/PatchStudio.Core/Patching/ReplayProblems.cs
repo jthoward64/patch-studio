@@ -6,9 +6,6 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Core.Patching;
 
-/// <param name="Recipe">Its qualified name.</param>
-public sealed record RecipeMissing(string Recipe) : Problem;
-
 /// <param name="Trait">Its qualified name.</param>
 public sealed record TraitMissing(string Trait) : Problem;
 

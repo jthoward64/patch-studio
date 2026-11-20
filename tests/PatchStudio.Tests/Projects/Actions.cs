@@ -25,7 +25,6 @@ internal static class Actions
     {
         ApplyTrait a => $"apply {a.Trait} {a.Recipe} {string.Join(",", a.Records)}",
         RemoveTrait a => $"remove {a.Trait} {string.Join(",", a.Records)}",
-        ApplyRecipe a => $"recipe {a.Recipe} {string.Join(",", a.Records)}",
         DismissSuggestion a => $"dismiss {a.Recipe} {a.Trait} {string.Join(",", a.Records)}",
         SetFlag a => $"flag {a.Flag} {string.Join(",", a.Records)}",
         _ => action.ToString(),

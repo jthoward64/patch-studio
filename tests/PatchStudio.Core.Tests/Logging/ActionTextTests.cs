@@ -31,8 +31,8 @@ public sealed class ActionTextTests
     [Fact]
     public void AStepListsItsFirstFewActionsThenHowManyMore()
     {
-        IReadOnlyList<ProjectAction> step = [.. Enumerable.Range(0, 7).Select(i => new ApplyRecipe($"r{i}", [Plate]))];
+        IReadOnlyList<ProjectAction> step = [.. Enumerable.Range(0, 7).Select(i => new RemoveTrait($"r{i}", [Plate]))];
 
-        ActionText.Of(step).ShouldBe(string.Join("; ", Enumerable.Range(0, 5).Select(i => $"apply Recipe r{i} to [000800:Armory.esp]")) + "; and 2 more");
+        ActionText.Of(step).ShouldBe(string.Join("; ", Enumerable.Range(0, 5).Select(i => $"remove Trait r{i} from [000800:Armory.esp]")) + "; and 2 more");
     }
 }

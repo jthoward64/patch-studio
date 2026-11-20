@@ -51,7 +51,7 @@ public sealed class OutfitKeywordsCoverageTests
         var outfits = Outfits(game, "3ba");
         var session = Open(game);
 
-        var replay = session.Do([new ApplyRecipe(Recipe, [outfits.Guard])]);
+        var replay = session.Do(SuggestionStates.Accepting(Suggestions(session, outfits.Guard)));
         var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
@@ -77,7 +77,7 @@ public sealed class OutfitKeywordsCoverageTests
     }
 
     [Fact]
-    public void AQuietPatcherSuggestsNothingButItsAcceptedRecipeStillApplies()
+    public void AQuietPatcherSuggestsNothingButItsAcceptedTraitsStillApply()
     {
         using var game = new SkyrimMo2();
         var outfits = Outfits(game, "3ba");
@@ -85,7 +85,7 @@ public sealed class OutfitKeywordsCoverageTests
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []), new SessionOptions(true, new HashSet<string> { "outfit" }));
 
         Suggested(session, outfits.Guard).ShouldBeEmpty();
-        var replay = session.Do([new ApplyRecipe(Recipe, [outfits.Guard])]);
+        var replay = session.Do([new ApplyTrait("outfit:AND_ArmorBottom", [outfits.Guard], Recipe)]);
 
         replay.Problems.ShouldBeEmpty();
         replay.Traits[outfits.Guard].Keys.ShouldContain("outfit:AND_ArmorBottom");
@@ -112,8 +112,10 @@ public sealed class OutfitKeywordsCoverageTests
         return SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
     }
 
-    private static List<string> Suggested(ProjectSession session, FormKey armor) =>
-        [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armor)], session.Modlist, TestContext.Current.CancellationToken).Where(s => s.Recipe.QualifiedName == Recipe).Select(s => s.Trait.QualifiedName)];
+    private static List<SuggestionState> Suggestions(ProjectSession session, FormKey armor) =>
+        [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armor)], session.Modlist, TestContext.Current.CancellationToken).Where(s => s.Recipe.QualifiedName == Recipe)];
+
+    private static List<string> Suggested(ProjectSession session, FormKey armor) => [.. Suggestions(session, armor).Select(s => s.Trait.QualifiedName)];
 
     private static FormKey Keyword(SkyrimMo2 game, string editorId)
     {

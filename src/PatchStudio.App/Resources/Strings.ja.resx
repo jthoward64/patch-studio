@@ -2076,9 +2076,6 @@
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
     <value>ゲーム内では{1}件ではなく{0}件のレコードが見つかります。{2}がそのフィルターを異なる形で解釈するか、テスト対象の変更がpluginにないためです（pluginだけがすべてのフレームワークより先に読み込まれます）</value>
   </data>
-  <data name="ProblemRecipeMissing" xml:space="preserve">
-    <value>レシピ{0}はインストールされていません</value>
-  </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>特性{0}はインストールされていません</value>
   </data>

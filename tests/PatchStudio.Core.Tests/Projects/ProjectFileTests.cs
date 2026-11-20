@@ -32,7 +32,6 @@ public sealed class ProjectFileTests
             new ReplaceRule(
                 new Rule(new AnyOf([new FormIs(Cuirass), new FormIs(Boots)]), [new HasTrait("vanilla:heavy")]),
                 [new Rule(new FormIs(Cuirass), [new HasTrait("vanilla:heavy")]), new Rule(new FormIs(Boots), [new NotTrait("vanilla:heavy")])]),
-            new ApplyRecipe("vanilla:byName", [Cuirass]),
             new AddRule(new Edit(Cuirass, new AddKeyword(new KeywordForm(Heavy)))),
             new AddRule(new Edit(Cuirass, new AddKeyword(new RuntimeKeyword("SLA_Helmet")))),
             new AddRule(new Edit(Boots, new RemoveKeyword(new KeywordForm(Heavy)))),
@@ -118,7 +117,7 @@ public sealed class ProjectFileTests
     [Theory]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="not-a-guid"/><actions/></project>""")]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="0"/>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><applyRecipe recipe="noqualifier"><record>000801:Base.esm</record></applyRecipe></actions></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><addRule><form form="000801:Base.esm"/><changes><hasTrait trait="noqualifier"/></changes></addRule></actions></project>""")]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><addEdit><addKeyword target="000801:Base.esm"/></addEdit></actions></project>""")]
     [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions/><formats><format kind="AddKeyword" recordType="Armor" writer="kid"/><format kind="AddKeyword" recordType="Armor" writer="okt"/></formats></project>""")]
     [InlineData("""<modlists xmlns="urn:patchstudio:modlists" version="0"/>""")]
@@ -213,7 +212,6 @@ public sealed class ProjectFileTests
     // actions hold lists, so compare their contents rather than the records
     private static string Describe(ProjectAction action) => action switch
     {
-        ApplyRecipe a => $"recipe {a.Recipe} {string.Join(',', a.Records)}",
         AddRule a => $"add {Describe(a.Rule)}",
         RemoveRule a => $"undo {Describe(a.Rule)}",
         CreateRecord a => $"create {a.RecordType} {a.Record} {a.EditorId}",

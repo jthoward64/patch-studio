@@ -11,7 +11,6 @@ internal static class ActionXml
 {
     public static XElement ToXml(ProjectAction action) => action switch
     {
-        ApplyRecipe a => Targeted("applyRecipe", "recipe", a.Recipe, a.Records),
         AddRule a => new XElement(Name("addRule"), RuleXml.ToXml(a.Rule)),
         RemoveRule a => new XElement(Name("removeRule"), RuleXml.ToXml(a.Rule)),
         ReplaceRule a => new XElement(Name("replaceRule"), new XElement(Name("old"), RuleXml.ToXml(a.Old)), a.New.Select(r => new XElement(Name("new"), RuleXml.ToXml(r)))),
@@ -24,7 +23,6 @@ internal static class ActionXml
     /// <returns>Null when the element is no action this version knows, or is incomplete.</returns>
     public static ProjectAction? FromXml(XElement e) => e.Name.LocalName switch
     {
-        "applyRecipe" when Records(e) is { } records && (string?)e.Attribute("recipe") is { } recipe => new ApplyRecipe(recipe, records),
         "addRule" when RuleXml.FromXml(e) is { } rule => new AddRule(rule),
         "removeRule" when RuleXml.FromXml(e) is { } rule => new RemoveRule(rule),
         "replaceRule" when ReplaceOf(e) is { } replace => replace,

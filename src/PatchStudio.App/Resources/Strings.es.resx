@@ -2049,9 +2049,6 @@
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
     <value>en el juego encontraría {0} registros en lugar de {1}, ya que {2} lee su filtro de forma distinta o los cambios que comprueba no están en un plugin, el único que se carga antes que todos los frameworks</value>
   </data>
-  <data name="ProblemRecipeMissing" xml:space="preserve">
-    <value>La receta {0} no está instalada</value>
-  </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>El rasgo {0} no está instalado</value>
   </data>

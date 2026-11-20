@@ -18,14 +18,6 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="actions">
           <xs:complexType>
             <xs:choice minOccurs="0" maxOccurs="unbounded">
-              <xs:element name="applyRecipe">
-                <xs:complexType>
-                  <xs:sequence>
-                    <xs:element name="record" type="p:Form" maxOccurs="unbounded"/>
-                  </xs:sequence>
-                  <xs:attribute name="recipe" type="p:QualifiedName" use="required"/>
-                </xs:complexType>
-              </xs:element>
               <xs:element name="addRule" type="p:Rule"/>
               <xs:element name="removeRule" type="p:Rule"/>
               <xs:element name="replaceRule">

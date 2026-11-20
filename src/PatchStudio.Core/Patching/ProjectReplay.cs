@@ -28,24 +28,7 @@ public static class ProjectReplay
     {
         var problems = new List<Problem>();
         var flags = new Dictionary<FormKey, FlagKind>();
-        var steps = new List<(Rule Rule, SessionRecipe? Recipe)>();
-        foreach (var (rule, recipe) in Steps(actions, flags))
-        {
-            if (recipe is null)
-            {
-                steps.Add((rule, null));
-            }
-            else if (sessions.FindRecipe(recipe) is { } found)
-            {
-                steps.Add((rule, found));
-            }
-            else
-            {
-                problems.Add(new RecipeMissing(recipe));
-            }
-        }
-
-        var compiled = steps.Select(s => new ReplayStep(s.Rule, FormSets.Of(s.Rule.Filter) is not null ? null : s.Rule.Filter.Compile(modlist!), s.Recipe)).ToList();
+        var compiled = Steps(actions, flags).Select(rule => new ReplayStep(rule, FormSets.Of(rule.Filter) is not null ? null : rule.Filter.Compile(modlist!))).ToList();
         // each type's records are listed once, however many rules are limited to it
         var typed = new Dictionary<string, IReadOnlyList<IRecordContext>>(StringComparer.Ordinal);
         Func<string, IEnumerable<IRecordContext>>? ofTypeOnce = ofType is null ? null : type => typed.TryGetValue(type, out var listed) ? listed : typed[type] = [.. ofType(type)];
@@ -103,23 +86,20 @@ public static class ProjectReplay
         };
     }
 
-    /// <summary>The project's own rules in order, as its actions leave them; Recipes applied to records are left out.</summary>
+    /// <summary>The project's own rules in order, as its actions leave them.</summary>
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
-    public static IReadOnlyList<Rule> Rules(IEnumerable<ProjectAction> actions) => [.. Steps(actions, []).Where(s => s.Recipe is null).Select(s => s.Rule)];
+    public static IReadOnlyList<Rule> Rules(IEnumerable<ProjectAction> actions) => [.. Steps(actions, [])];
 
-    // the ordered steps the actions leave, each a rule or a Recipe over records, and each record's last flag
-    private static IEnumerable<(Rule Rule, string? Recipe)> Steps(IEnumerable<ProjectAction> actions, Dictionary<FormKey, FlagKind> flags)
+    // the ordered rules the actions leave, and each record's last flag
+    private static IEnumerable<Rule> Steps(IEnumerable<ProjectAction> actions, Dictionary<FormKey, FlagKind> flags)
     {
         var steps = new ReplaySteps();
         foreach (var action in actions)
         {
             switch (action)
             {
-                case ApplyRecipe recipe:
-                    steps.Add(new Rule(FormSets.Filter(recipe.Records), []), recipe.Recipe);
-                    break;
                 case AddRule add:
-                    steps.Add(add.Rule, null);
+                    steps.Add(add.Rule);
                     break;
                 case RemoveRule remove:
                     steps.Remove(remove.Rule);
@@ -151,12 +131,11 @@ public static class ProjectReplay
         return steps.All;
     }
 
-    // the records a step is limited to, by form, else by record type; problems name the step's rule unless it applies a Recipe
+    // the records a step is limited to, by form, else by record type
     private static IEnumerable<IRecordContext> Candidates(
         ReplayStep step, Func<FormKey, IRecordContext?> records, Func<string, IEnumerable<IRecordContext>>? ofType, List<Problem> problems)
     {
         var rule = step.Rule;
-        var own = step.Recipe is null ? rule : null;
         if (RuleForms.Of(rule.Filter) is { } forms)
         {
             var found = new List<IRecordContext>();
@@ -168,7 +147,7 @@ public static class ProjectReplay
                 }
                 else
                 {
-                    problems.Add(new RecordGone(form) { Rule = own });
+                    problems.Add(new RecordGone(form) { Rule = rule });
                 }
             }
             return found;
@@ -177,7 +156,7 @@ public static class ProjectReplay
         {
             return types.SelectMany(ofType);
         }
-        problems.Add(new RuleWithoutTargets { Rule = own });
+        problems.Add(new RuleWithoutTargets { Rule = rule });
         return [];
     }
 }

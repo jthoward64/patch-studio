@@ -76,7 +76,6 @@ internal static class ProblemText
             RuleAsMatchedNow p => Formats.Format(Formats.ProblemRuleAsMatchedNow, p.Records, WriterText.Name(p.Writer)),
             RuleRecordByRecord p => Formats.Format(Formats.ProblemRuleRecordByRecord, p.Records, WriterText.Name(p.Writer), Split(p)),
             RuleReadsDifferently p => ReadsDifferently(p, formName),
-            RecipeMissing p => Formats.Format(Formats.ProblemRecipeMissing, p.Recipe),
             TraitMissing p => Formats.Format(Formats.ProblemTraitMissing, p.Trait),
             RecordGone p => Formats.Format(Formats.ProblemRecordGone, formName(p.Record)),
             RuleWithoutTargets => Strings.ProblemRuleWithoutTargets,

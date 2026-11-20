@@ -2034,9 +2034,6 @@
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
     <value>в игре оно нашло бы записей: {0} вместо {1}, так как {2} читает его фильтр иначе или проверяет изменения, которых нет в plugin, а только plugin загружается раньше всех framework</value>
   </data>
-  <data name="ProblemRecipeMissing" xml:space="preserve">
-    <value>Рецепт {0} не установлен</value>
-  </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>Особенность {0} не установлена</value>
   </data>

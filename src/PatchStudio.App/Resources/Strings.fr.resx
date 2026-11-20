@@ -2034,9 +2034,6 @@
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
     <value>en jeu elle trouverait {0} enregistrements au lieu de {1}, car {2} lit son filtre différemment ou ses tests portent sur des modifications absentes d'un plugin, seul à se charger avant tous les frameworks</value>
   </data>
-  <data name="ProblemRecipeMissing" xml:space="preserve">
-    <value>La recette {0} n'est pas installée</value>
-  </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>Le Trait {0} n'est pas installé</value>
   </data>

@@ -43,9 +43,9 @@ public sealed class ProblemRowsTests
     [Fact]
     public void AProblemWithNoRuleIsItsTextAlone()
     {
-        var row = ProblemRows.Of(new RecipeMissing("removed:recipe"), _ => "", _ => null);
+        var row = ProblemRows.Of(new TraitMissing("removed:trait"), _ => "", _ => null);
 
-        row.ShouldBe(new ProblemRowViewModel(Resources.ProblemText.Of(new RecipeMissing("removed:recipe"))));
+        row.ShouldBe(new ProblemRowViewModel(Resources.ProblemText.Of(new TraitMissing("removed:trait"))));
         row.Removing.ShouldBeNull();
     }
 }

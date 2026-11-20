@@ -366,10 +366,10 @@ public sealed class ProjectSessionTests
 
         var replay = session.Do([new ApplyTrait("bad:boom", [cuirass.FormKey]), new ApplyTrait("t:tag", [cuirass.FormKey])]);
         replay.Edits.Select(e => e.Edit).ShouldBe([tagged]);
-        session.Do([new ApplyRecipe("bad:boom", [cuirass.FormKey])]).Edits.Select(e => e.Edit).ShouldBe([tagged]);
+        SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, cuirass.FormKey)], session.Modlist, TestContext.Current.CancellationToken).ShouldBeEmpty();
 
-        session.Undo().Edits.Select(e => e.Edit).ShouldBe([tagged]);
-        session.Project.Actions.Count.ShouldBe(2);
+        session.Undo().Edits.ShouldBeEmpty();
+        session.Project.Actions.ShouldBeEmpty();
     }
 
     [Fact]

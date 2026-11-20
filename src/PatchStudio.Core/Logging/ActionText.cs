@@ -22,7 +22,6 @@ internal static class ActionText
     {
         ApplyTrait a => $"apply Trait {a.Trait}{(a.Recipe is { } recipe ? $" of {recipe}" : "")} to {Records(a.Records)}",
         RemoveTrait a => $"remove Trait {a.Trait} from {Records(a.Records)}",
-        ApplyRecipe a => $"apply Recipe {a.Recipe} to {Records(a.Records)}",
         AddRule a => $"add {Of(a.Rule)}",
         RemoveRule a => $"remove {Of(a.Rule)}",
         ReplaceRule a => $"replace {Of(a.Old)} with {a.New.Count} rules",

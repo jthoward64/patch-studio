@@ -21,7 +21,7 @@ public sealed class ProjectReplayTests
                 new FakeTrait("heavy", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(Heavy)))], exclusiveGroup: "weight"),
                 new FakeTrait("light", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(Light)))], exclusiveGroup: "weight"),
                 new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Prefix, "[A]"))]),
-            ], [new FakeRecipe("byName", r => r.Name!.Contains("Iron", StringComparison.Ordinal) ? ["vanilla:heavy", "absent:trait", "vanilla:tag"] : [])]),
+            ]),
         ],
         null!);
 
@@ -39,8 +39,8 @@ public sealed class ProjectReplayTests
             new AppliedEdit(new Edit(_robe.FormKey, new AddKeyword(new KeywordForm(Heavy))), new ProjectOrigin(Applying("vanilla:heavy", _cuirass.FormKey, _robe.FormKey), "vanilla:heavy")),
         ]);
         result.Problems.ShouldBeEmpty();
-        Replay(new DismissSuggestion("vanilla:byName", "vanilla:heavy", [_cuirass.FormKey]), new ApplyRecipe("vanilla:byName", [_cuirass.FormKey]))
-            .Edits.Select(e => e.Origin).Distinct().ShouldBe([new ProjectOrigin(new Rule(new FormIs(_cuirass.FormKey), []), "vanilla:tag", "vanilla:byName")]);
+        Replay(new ApplyTrait("vanilla:tag", [_cuirass.FormKey], "vanilla:byName")).Edits.Select(e => e.Origin)
+            .ShouldBe([new ProjectOrigin(new Rule(new FormIs(_cuirass.FormKey), [new HasTrait("vanilla:tag", "vanilla:byName")]), "vanilla:tag", "vanilla:byName")]);
     }
 
     [Fact]
@@ -87,17 +87,6 @@ public sealed class ProjectReplayTests
     }
 
     [Fact]
-    public void RecipesApplyTheTraitsTheyPickAndAreRecorded()
-    {
-        var result = Replay(new ApplyRecipe("vanilla:byName", [_cuirass.FormKey, _robe.FormKey]));
-
-        var recipe = new Rule(new AnyOf([new FormIs(_cuirass.FormKey), new FormIs(_robe.FormKey)]), []);
-        result.Edits.Select(e => e.Origin).Distinct().ShouldBe([new ProjectOrigin(recipe, "vanilla:heavy", "vanilla:byName"), new ProjectOrigin(recipe, "vanilla:tag", "vanilla:byName")]);
-        result.Edits.ShouldAllBe(e => e.Edit.Target == _cuirass.FormKey);
-        result.Problems.ShouldBeEmpty();
-    }
-
-    [Fact]
     public void ARecordKeepsItsLastFlagAndNoneClearsIt()
     {
         var result = Replay(
@@ -121,22 +110,17 @@ public sealed class ProjectReplayTests
     }
 
     [Fact]
-    public void MissingTraitsRecipesAndRecordsAreReportedNotDropped()
+    public void MissingTraitsAndRecordsAreReportedNotDropped()
     {
         var gone = new FormKey(FakeRecords.Mod.ModKey, 0xFFFF);
 
         var result = Replay(
             new ApplyTrait("removed:trait", [_cuirass.FormKey]),
-            new ApplyRecipe("removed:recipe", [_cuirass.FormKey]),
-            new ApplyTrait("vanilla:tag", [gone]),
-            new ApplyRecipe("vanilla:byName", [gone]));
+            new ApplyTrait("vanilla:tag", [gone]));
 
         result.Edits.ShouldBeEmpty();
         result.Traits[_cuirass.FormKey].Keys.ShouldBe(["removed:trait"]);
-        // a Recipe applied to records is no rule of the project's to name
-        result.Problems.ShouldBe(
-            [new RecipeMissing("removed:recipe"), new TraitMissing("removed:trait"), new RecordGone(gone) { Rule = Applying("vanilla:tag", gone) }, new RecordGone(gone)],
-            ignoreOrder: true);
+        result.Problems.ShouldBe([new TraitMissing("removed:trait"), new RecordGone(gone) { Rule = Applying("vanilla:tag", gone) }], ignoreOrder: true);
     }
 
     [Fact]
@@ -224,7 +208,7 @@ public sealed class ProjectReplayTests
     public void RemovingAndReplacingRulesAmongManyRepeatsTakesTheFirstOfEachInPlace()
     {
         var forms = Enumerable.Range(0, 4).Select(i => new FormKey(ModKey.FromFileName("Base.esm"), (uint)(0x800 + i))).ToList();
-        // few distinct rules, so most are repeats; a Recipe's step has the same rule as a bare one but is never taken out by it
+        // few distinct rules, so most are repeats
         Rule Bare(int i) => new(new FormIs(forms[i % forms.Count]), []);
         Rule Named(int i) => new(new FormIs(forms[i % forms.Count]), [new SetName($"n{i % 3}")]);
         // the same sequence every run
@@ -236,41 +220,37 @@ public sealed class ProjectReplayTests
         }
         Rule Some() => Next(2) == 0 ? Bare(Next(4)) : Named(Next(12));
         var actions = new List<ProjectAction>();
-        var model = new List<(Rule Rule, bool Recipe)>();
+        var model = new List<Rule>();
         for (var n = 0; n < 2000; n++)
         {
             var rule = Some();
-            var first = model.FindIndex(s => !s.Recipe && s.Rule.Equals(rule));
-            switch (Next(5))
+            var first = model.IndexOf(rule);
+            switch (Next(4))
             {
                 case 0:
-                    actions.Add(new ApplyRecipe("vanilla:byName", [((FormIs)rule.Filter).Form]));
-                    model.Add((new Rule(rule.Filter, []), true));
-                    break;
-                case 1:
                     actions.Add(new RemoveRule(rule));
                     if (first >= 0)
                     {
                         model.RemoveAt(first);
                     }
                     break;
-                case 2:
+                case 1:
                     List<Rule> instead = [.. Enumerable.Range(0, 1 + Next(3)).Select(_ => Some())];
                     actions.Add(new ReplaceRule(rule, instead));
                     if (first >= 0)
                     {
                         model.RemoveAt(first);
-                        model.InsertRange(first, instead.Select(r => (r, false)));
+                        model.InsertRange(first, instead);
                     }
                     break;
                 default:
                     actions.Add(new AddRule(rule));
-                    model.Add((rule, false));
+                    model.Add(rule);
                     break;
             }
         }
 
-        ProjectReplay.Rules(actions).ShouldBe([.. model.Where(s => !s.Recipe).Select(s => s.Rule)]);
+        ProjectReplay.Rules(actions).ShouldBe(model);
         actions.OfType<ReplaceRule>().Count(r => r.New.Count > 1).ShouldBeGreaterThan(100);
     }
 

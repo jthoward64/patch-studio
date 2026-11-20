@@ -5,29 +5,19 @@ using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>A project's ordered steps as its actions leave them, each a rule or a Recipe over records; a rule of the project's own is found by
-/// its content, not by a scan.</summary>
+/// <summary>A project's ordered rules as its actions leave them; a rule is found by its content, not by a scan.</summary>
 internal sealed class ReplaySteps
 {
     private readonly LinkedList<Step> _steps = new();
 
-    // the project's own rules' steps by rule, in order
+    // the steps by rule, in order
     private readonly Dictionary<Rule, SortedSet<LinkedListNode<Step>>> _byRule = [];
     private int _added;
 
-    /// <summary>The steps in order.</summary>
-    public IEnumerable<(Rule Rule, string? Recipe)> All => _steps.Select(s => (s.Rule, s.Recipe));
+    /// <summary>The rules in order.</summary>
+    public IEnumerable<Rule> All => _steps.Select(s => s.Rule);
 
-    /// <param name="rule">The rule; for a Recipe, its records with no changes.</param>
-    /// <param name="recipe">The Recipe's qualified name, if the step is one.</param>
-    public void Add(Rule rule, string? recipe)
-    {
-        var node = _steps.AddLast(new Step(rule, recipe, [_added++]));
-        if (recipe is null)
-        {
-            Index(node);
-        }
-    }
+    public void Add(Rule rule) => Index(_steps.AddLast(new Step(rule, [_added++])));
 
     /// <summary>Takes out the first step of the rule; nothing when there is none.</summary>
     public void Remove(Rule rule)
@@ -49,7 +39,7 @@ internal sealed class ReplaySteps
         Unindex(node);
         for (var i = 0; i < rules.Count; i++)
         {
-            Index(_steps.AddBefore(node, new Step(rules[i], null, rules.Count == 1 ? node.Value.Place : [.. node.Value.Place, i])));
+            Index(_steps.AddBefore(node, new Step(rules[i], rules.Count == 1 ? node.Value.Place : [.. node.Value.Place, i])));
         }
         _steps.Remove(node);
     }
@@ -77,7 +67,7 @@ internal sealed class ReplaySteps
 
     // a step's place orders it among the others: one added takes the next number, and the rules replacing a step take its place, followed by
     // their index when there are several; no two live steps share a place, nor is one's place the start of another's
-    private sealed record Step(Rule Rule, string? Recipe, int[] Place);
+    private sealed record Step(Rule Rule, int[] Place);
 
     private sealed class PlaceOrder : IComparer<LinkedListNode<Step>>
     {

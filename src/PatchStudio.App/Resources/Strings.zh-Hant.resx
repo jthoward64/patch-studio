@@ -2061,9 +2061,6 @@
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
     <value>在遊戲中會找到 {0} 筆記錄而非 {1} 筆，因為 {2} 讀取其篩選條件的方式不同，或變更了它所測試的項目不在 plugin 中，而只有 plugin 會在所有 framework 之前載入</value>
   </data>
-  <data name="ProblemRecipeMissing" xml:space="preserve">
-    <value>未安裝配方 {0}</value>
-  </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>未安裝 Trait {0}</value>
   </data>

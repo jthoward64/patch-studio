@@ -16,7 +16,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -163,6 +163,27 @@ public sealed class SakrCoverageRulesTests
 
         suggested.ShouldContain("sakr:sakr_kwd_shoesHighHeels");
         suggested.ShouldNotContain("sakr:sakr_kwd_shoesKillerHeels");
+    }
+
+    [Theory]
+    [InlineData(0.5f, true)] // fitted to the knee, flaring below it
+    [InlineData(2f, false)] // wide from the thigh down
+    public void LongPantsAreTightOnlyFittedDownToTheKnee(float lowThigh, bool tight)
+    {
+        var pants = new FakeCoverage { [Vulva] = 1, [Rear] = 1, [BetweenThighs] = 1, [LeftHip] = 1, [RightHip] = 1, [ButtCleftLow] = 1, Gaps = { [ButtCleftLow] = 0.3f } };
+        foreach (var leg in new[] { Leg.Left, Leg.Right })
+        {
+            pants[leg.InnerThigh] = 1;
+            foreach (var (_, step) in leg.Hem().Steps)
+            {
+                pants[step] = 1;
+                pants.Gaps[step] = 2.5f;
+            }
+            pants[leg.AroundThigh(0.85f)] = 1;
+            pants.Gaps[leg.AroundThigh(0.85f)] = lowThigh;
+        }
+
+        Suggested(pants).Contains("sakr:sakr_kwd_pantsTagTight").ShouldBe(tight);
     }
 
     // the heel lifted, falling to the toes on the ground

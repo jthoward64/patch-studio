@@ -25,6 +25,9 @@ internal static class CoverageRules
     private const double Tight = 0.6;
     private const double TightOverChest = 0.8;
 
+    // pants legs this close above the knee are fitted there, flaring below it or not; legs ending above it go by the seat
+    private const double TightLeg = 1.25;
+
     // this much of a top's cloth sheer, the sheer cloth is the top
     private const double MostlySheer = 0.8;
 
@@ -98,7 +101,7 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => HotPants(sex, leg, Worn)),
         // cover in front and none behind, with some of the belly as a panty has not
         .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered(Regions.Crotch, Genitals(sex), 0.8, Worn), Open(Regions.Rear, ButtLowerHalf, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15), Covered(Regions.Belly, BellyFront, 0.2, Worn)]),
-        .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin(Regions.Cleft, ButtCleftLow, 0, 1)]),
+        .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin(Regions.Cleft, ButtCleftLow, 0, 1), OffSkin(Regions.LowThigh(leg), leg.AroundThigh(0.85f), 0, TightLeg) with { HoldsUnknown = true }]),
         .. EitherLeg("sakr_kwd_pantsTagSheer", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), SeeThrough(Regions.MidThigh(leg), leg.AroundThigh(0.5f), Sheer, 1)]),
         // long to the knee or below; short well below the buttocks; mini barely covering them; micro showing their bottom
         .. EitherLeg("sakr_kwd_skirtLong", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.4, 1)]),

@@ -37,10 +37,11 @@ SPDX-License-Identifier: GPL-3.0-only
           </DockPanel>
           <ContentControl x:Name="ExpandedPanel" />
         </DockPanel>
-        <!-- work that holds up the project, opening it included: the panels are shaded and take no input until it is done -->
-        <Grid IsVisible="{Binding Busy.Shown, Converter={x:Static ObjectConverters.IsNotNull}}">
-          <Border Background="{DynamicResource SurfaceGround}" Opacity="0.7" />
-          <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="320" Padding="16">
+        <!-- work that holds up the project, opening it included: the panels take no input until it is done, and are shaded once it goes on a moment -->
+        <Grid x:Name="HeldForWork" IsVisible="{Binding Busy.Working, FallbackValue=False}" Background="Transparent">
+          <Border Background="{DynamicResource SurfaceGround}" Opacity="0.7" IsVisible="{Binding Busy.Shown, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="320" Padding="16"
+                  IsVisible="{Binding Busy.Shown, Converter={x:Static ObjectConverters.IsNotNull}}">
             <StackPanel Spacing="8">
               <TextBlock Text="{Binding Busy.Shown.Text}" TextWrapping="Wrap" />
               <ProgressBar Maximum="1" Value="{Binding Busy.Shown.Done, FallbackValue=0}"

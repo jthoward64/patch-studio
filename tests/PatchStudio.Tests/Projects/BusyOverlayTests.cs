@@ -11,7 +11,7 @@ namespace PatchStudio.Tests.Projects;
 public sealed class BusyOverlayTests
 {
     [Fact]
-    public void ShowsWorkOnlyOnceItHasGoneOnAMomentThenFollowsItUntilItEnds()
+    public void HoldsInputForWorkAtOnceButShowsItOnlyOnceItHasGoneOnAMomentThenFollowsItUntilItEnds()
     {
         var time = new HistoricalScheduler();
         using var work = new Subject<BusyWork?>();
@@ -26,9 +26,12 @@ public sealed class BusyOverlayTests
             time.AdvanceBy(TimeSpan.FromTicks(1));
         }
 
+        overlay.Working.ShouldBeFalse();
         Tell(reading);
+        overlay.Working.ShouldBeTrue();
         time.AdvanceBy(BusyOverlay.Delay / 2);
         Tell(null);
+        overlay.Working.ShouldBeFalse();
         time.AdvanceBy(BusyOverlay.Delay);
         overlay.Shown.ShouldBeNull();
 
@@ -42,5 +45,7 @@ public sealed class BusyOverlayTests
         overlay.Shown.ShouldBe(halfway);
         Tell(null);
         overlay.Shown.ShouldBeNull();
+        overlay.Working.ShouldBeFalse();
+        BusyOverlay.Delay.ShouldBe(TimeSpan.FromMilliseconds(200));
     }
 }

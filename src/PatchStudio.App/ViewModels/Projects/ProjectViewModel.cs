@@ -308,8 +308,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether no work shades the window, so the user can start more.</summary>
-    public IObservable<bool> Idle => this.WhenAnyValue(p => p.Busy!.Shown).Select(s => s is null);
+    /// <summary>Whether no work holds up the window, so the user can start more.</summary>
+    public IObservable<bool> Idle => this.WhenAnyValue(p => p.Busy!.Working).Select(w => !w);
 
     /// <summary>How mods show the selected record; null when the modlist cannot be read.</summary>
     public PreviewsViewModel? Previews { get; }

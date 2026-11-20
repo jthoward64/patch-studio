@@ -10,11 +10,11 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <summary>The work the window is shaded for: shown once it has gone on a moment, so quick work does not flash it.</summary>
+/// <summary>The work that holds up the window: input is held at once, and the work shown once it has gone on a moment, so quick work does not flash it.</summary>
 internal sealed class BusyOverlay : ReactiveObject, IDisposable
 {
     /// <summary>How long work goes on before it is shown.</summary>
-    public static readonly TimeSpan Delay = TimeSpan.FromMilliseconds(300);
+    public static readonly TimeSpan Delay = TimeSpan.FromMilliseconds(200);
 
     private readonly IDisposable _subscription;
     private BusyWork? _current;
@@ -29,6 +29,7 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
         _subscription = work.ObserveOn(ui).Subscribe(w =>
         {
             _current = w;
+            Working = w is not null;
             LogChange(w);
             if (w is null)
             {
@@ -49,6 +50,13 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
                 });
             }
         });
+    }
+
+    /// <summary>Whether work is going on, shown or not yet.</summary>
+    public bool Working
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
     /// <summary>The work shown over the window; null when none is.</summary>

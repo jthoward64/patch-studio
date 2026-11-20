@@ -1,0 +1,83 @@
+# PatchStudio
+
+An interactive studio for hand-authoring patches to armor and weapon records in Skyrim Special Edition and Fallout 4.
+.NET 11, Avalonia 12, ReactiveUI with DynamicData (strict MVVM), Mutagen. GPL-3.0-only.
+
+## Layout
+
+- `src/PatchStudio.Contract`: the patcher API, the only published one (XML docs required, CS1591 on).
+- `src/PatchStudio.Core`: modlists, records, projects, patching, export, coverage.
+- `src/PatchStudio.App`: the Avalonia app.
+- `src/Patchers/<Name>`: one project per patcher, built to `artifacts/patchers/<Name>/` and loaded at runtime in its own
+  context; the host supplies the contract and Mutagen. `Kit` (`PatchStudio.Patchers.Kit`) is the library every patcher
+  shares. Each patcher words its own text from its own `Strings.resx`.
+- `tests/`: see `tests/README.md` for what each test project covers and the env vars that switch on the heavy ones.
+
+## Build and test
+
+```sh
+# Often disabling node reuse helps ram use on iterative compiles
+export MSBUILDDISABLENODEREUSE=1
+dotnet build PatchStudio.slnx
+dotnet test
+```
+
+Warnings are errors, with `AnalysisLevel` `latest-all` and code style enforced in the build. Fix the code rather than
+suppressing; a genuinely inapplicable rule gets a narrowly scoped suppression with a reason.
+
+`Avalonia.Wayland` comes from a fork (xdg-session-management) packed to the local feed in `nuget.config`, from the
+`patchstudio` branch of a local Avalonia checkout. Bump its package version on every repack and in
+`Directory.Packages.props`; NuGet's cache keys by version, so a reused one silently keeps the old build.
+
+Real modlists take gigabytes per session. Run one at a time, named explicitly and capped with `DOTNET_GCHeapHardLimit`.
+Coverage compares pin the profile with `MODLIST_FILE` / `PLUGINS_FILE`; never edit the mod manager's profile files.
+
+Known flaky: `DistributeTests`' leveled-list timeout and `CachesViewModelTests` under load; rerun before blaming a
+change.
+
+## Working
+
+- Never launch the app. Prove behaviour with tests, strong and end to end across layers; anything only visible on
+  screen goes in `docs/review-checks.md` as what to do and what to see.
+- Large scratch data, probes and parallel worktrees live in a scratch directory outside the checkout. Land a worktree's
+  unit by rebasing onto main, running every suite, then `git merge --ff-only` in the main checkout.
+- The Nexus token comes from Amethyst's keyring, held in memory only, never printed or written; refresh it only through
+  Amethyst.
+
+## Conventions
+
+- SPDX header on every new file:
+  `// SPDX-FileCopyrightText: 2026 NAME <EMAIL>` then `// SPDX-License-Identifier: GPL-3.0-only`.
+- File-scoped namespaces, usings outside the namespace (`.editorconfig`).
+- Small single-concern files, one code path rather than parallel ones.
+- Every user-visible string goes through `Strings.resx`, with a `Strings.<culture>.resx` beside it for es, fr, de, ru,
+  ja, zh-Hans and zh-Hant. Rules in `docs/translation-glossary.md`.
+- Comments sparse: only what a reader cannot derive from the code. No history, no rationale.
+- No em-dashes anywhere: code, strings, comments, docs, commits.
+- Commit messages: one subject line describing the behaviour from the user's side, no body, no trailers.
+- UI follows the KDE HIG (https://develop.kde.org/hig/): Title Case for buttons, menu items,
+  window titles and column headers, sentence case elsewhere; help text per its `text_and_labels.md`.
+
+## Project rules
+
+- Nothing persisted is real user data yet: no migrations or old-format handling.
+- The contract may change freely; don't bump its version.
+- Resolve bare runtime FormIDs only within the game's own masters (`FormRefs.Runtime`), never past them.
+- Devious Devices and its frameworks are out of scope.
+- Talk about keyword vocabularies directly; OKT code is only for OKT's own `Edits.json`.
+- A record's name disagreeing with its coverage is a flag, not proof: check the meshes before changing a rule.
+- BodySlide replacers ship sources and their built meshes sit in an output mod, so no loose NIF does not mean no mesh.
+
+## Docs
+
+`docs/` is local only (excluded in `.git/info/exclude`), so it is not in history and git cannot restore it.
+
+- `work.md`: open work by module and unit; `work-archive.md` holds finished units. `review-checks.md`: on-screen checks
+  waiting for the user. `TODO.md`: untriaged ideas.
+- `spec.md`: what the app is and does.
+- `coverage/`: how armor coverage is measured (`design.md`), the compare tools and workflow (`tools.md`), keyword
+  vocabularies (`keywords.md`), and where readings differ from curated lists (`divergences.md`).
+- `patchers/`: writing a patcher (`writing.md`), scope, survey and evaluation of frameworks, Trait controls, mod managers.
+- `rule-syntax/`: each framework's rule syntax; cited from code and tests, so keep the paths.
+- `third-party/`: upstream mod docs (FIS, ORF, SAKR, ANDD, FallUI sorter, ECO, WOP).
+- `archive/`: finished hand-offs, logs and spikes, kept as written.

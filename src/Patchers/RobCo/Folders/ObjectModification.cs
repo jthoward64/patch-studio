@@ -44,7 +44,7 @@ internal sealed partial class ObjectModification : RobCoFolder
             line.UnmodelledFilter("filterByPropertiesAnd"),
             line.UnmodelledFilter("filterByPropertiesOr"),
             line.UnmodelledFilter("filterByForms"),
-            line.UnmodelledFilter("filterByAttachPoint"),
+            line.Listed("filterByAttachPoint") ? line.LinksTo("filterByAttachPoint", RecordLink.AttachPoint) : null,
         }.OfType<RuleFilter>().ToList();
         // the last comma-separated item of filterConnection decides
         var and = text.Value("filterConnection")?.Split(',')[^1].Trim().Equals("and", StringComparison.OrdinalIgnoreCase) == true;

@@ -167,6 +167,51 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void WeaponsAreFoundByTheirAmmunitionAsEarlierLinesLeaveItAndAnAmmoListResolvingNothingFindsNone()
+    {
+        var shells = _master.Ammunitions.AddNew("Shells");
+        var cells = _master.Ammunitions.AddNew("Cells");
+        var shotgun = _master.Weapons.AddNew("Shotgun");
+        shotgun.Ammo.SetTo(shells);
+        var laser = _master.Weapons.AddNew("Laser");
+        laser.Ammo.SetTo(cells);
+        var pipe = _master.Weapons.AddNew("Pipe");
+        pipe.Ammo.SetTo(shells);
+        _modlist.Files[$"{Root}/weapon/a.ini"] = $"""
+            filterByWeapons={Pipe(pipe)}:setNewAmmo={Pipe(cells)}
+            filterByAmmos={Pipe(cells)},{Pipe(_a)}:keywordsToAdd={Pipe(_a)}
+            filterByAmmos=Missing.esp|800:keywordsToAdd={Pipe(_b)}
+            """;
+
+        Changes(shotgun).ShouldBeEmpty();
+        Changes(laser).ShouldBe([Adds(_a)]);
+        Changes(pipe).ShouldBe([new SetLink(RecordLink.Ammo, cells.FormKey), Adds(_a)], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ObjectModsAreFoundByTheirAttachPointAsEarlierLinesLeaveIt()
+    {
+        var muzzle = _master.Keywords.AddNew("ap_gun_Muzzle");
+        muzzle.Type = Keyword.TypeEnum.AttachPoint;
+        var scope = _master.Keywords.AddNew("ap_gun_Scope");
+        scope.Type = Keyword.TypeEnum.AttachPoint;
+        var suppressor = new WeaponModification(_master) { EditorID = "Suppressor" };
+        suppressor.AttachPoint.SetTo(scope);
+        var sight = new WeaponModification(_master) { EditorID = "Sight" };
+        sight.AttachPoint.SetTo(scope);
+        _master.ObjectModifications.Add(suppressor);
+        _master.ObjectModifications.Add(sight);
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] += "\niEnableObjectModificationPatching=1\n";
+        _modlist.Files[$"{Root}/objectModification/a.ini"] = $"""
+            filterByOMod={Pipe(suppressor)}:setAttachPoint={Pipe(muzzle)}
+            filterByAttachPoint={Pipe(muzzle)}:attachParentSlotKeywordsToAdd={Pipe(_a)}
+            """;
+
+        Changes(suppressor).ShouldBe([new SetLink(RecordLink.AttachPoint, muzzle.FormKey), new AddAttachParentSlot(_a.FormKey)], ignoreOrder: true);
+        Changes(sight).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void NamingRulesWorkbenchesAndAttachPointsAreReadWithEachFoldersNullAndAnAttachPointNeedsAnAttachPointKeyword()
     {
         var naming = _master.InstanceNamingRules.AddNew("dn_Gun");

@@ -30,7 +30,7 @@ internal sealed class Weapon : RobCoFolder
             : line.Scan(
                 RecordTypes,
                 [
-                    line.Listed("filterByAmmos") ? line.UnmodelledFilter("filterByAmmos") : null,
+                    line.Listed("filterByAmmos") ? line.LinksTo("filterByAmmos", RecordLink.Ammo) : null,
                     line.KeywordGroup("filterByKeywords", "filterByKeywordsOr"),
                     line.UnmodelledFilter("filterByHasAmmoFromWeaponList"),
                 ],

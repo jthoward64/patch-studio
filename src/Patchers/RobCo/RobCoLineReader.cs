@@ -28,6 +28,10 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
     /// <summary>The forms a list key names that are of a type.</summary>
     public IReadOnlyList<FormKey> Forms(string key, string recordType) => [.. Forms(key).Where(f => modlist.IsRecordType(f, recordType) == true)];
 
+    /// <summary>The record's link is one of the forms of the type it takes that a list key names; none resolving matches nothing.</summary>
+    public RuleFilter LinksTo(string key, RecordLink link) =>
+        new AnyOf([.. (RecordLinks.Takes(link) is { } type ? Forms(key, type) : Forms(key)).Select(f => new LinksTo(link, f))]);
+
     /// <summary>A list of the record holds one of the forms of a type the list key names, as an <see cref="InList"/> per form.</summary>
     public IEnumerable<RuleFilter> InLists(string key, RecordList list, string recordType) => Forms(key, recordType).Select(f => (RuleFilter)new InList(list, f));
 

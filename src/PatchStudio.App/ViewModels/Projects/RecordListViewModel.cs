@@ -141,8 +141,19 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
-    /// <param name="kinds">The types to choose from.</param>
-    public void Offer(IReadOnlyList<RecordKind> kinds) => Kinds = kinds;
+    /// <summary>The first of <see cref="Kinds"/> after those patches often change, which a divider sets apart; null when there is none.</summary>
+    public RecordKind? FirstUncommon
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <param name="kinds">The types to choose from, those patches often change first.</param>
+    public void Offer(IReadOnlyList<RecordKind> kinds)
+    {
+        Kinds = kinds;
+        FirstUncommon = kinds.Any(k => k.Common) ? kinds.FirstOrDefault(k => !k.Common) : null;
+    }
 
     public RecordKind? Kind
     {

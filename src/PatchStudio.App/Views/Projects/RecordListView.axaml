@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:res="using:PatchStudio.Resources"
              xmlns:pv="using:PatchStudio.Views.Projects"
              xmlns:c="using:PatchStudio.Views.Controls"
+             xmlns:v="using:PatchStudio.Views"
              x:Class="PatchStudio.Views.Projects.RecordListView"
              x:DataType="vm:RecordListViewModel">
   <UserControl.Resources>
@@ -32,17 +33,32 @@ SPDX-License-Identifier: GPL-3.0-only
         <c:SearchComboBox DockPanel.Dock="Left" Width="200" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"
                           PlaceholderText="{x:Static res:Strings.RecordKind}" AutomationProperties.Name="{x:Static res:Strings.RecordKind}">
           <TextSearch.TextBinding>
-            <MultiBinding StringFormat="{}{0} {1}">
-              <Binding Path="Name" DataType="rec:RecordKind" />
+            <MultiBinding StringFormat="{}{0} {1} {2}">
+              <Binding Path="Label" DataType="rec:RecordKind" />
               <Binding Path="Signature" DataType="rec:RecordKind" />
+              <Binding Path="Name" DataType="rec:RecordKind" />
             </MultiBinding>
           </TextSearch.TextBinding>
+          <c:SearchComboBox.Styles>
+            <Style Selector="ListBoxItem">
+              <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            </Style>
+          </c:SearchComboBox.Styles>
           <c:SearchComboBox.ItemTemplate>
+            <!-- the label, then the signature in a column of its own at the right; a rule above the first type patches seldom change -->
             <DataTemplate x:DataType="rec:RecordKind">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="{Binding Name}" />
-                <TextBlock Text="{Binding Signature}" Opacity="0.55" />
-              </StackPanel>
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <Separator Grid.ColumnSpan="2" Margin="0,0,0,4">
+                  <Separator.IsVisible>
+                    <MultiBinding Converter="{x:Static v:SameObject.Instance}">
+                      <Binding />
+                      <Binding Path="$parent[c:SearchComboBox].((vm:RecordListViewModel)DataContext).FirstUncommon" />
+                    </MultiBinding>
+                  </Separator.IsVisible>
+                </Separator>
+                <TextBlock Grid.Row="1" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Classes="dim" Text="{Binding Signature}" Margin="12,0,0,0" />
+              </Grid>
             </DataTemplate>
           </c:SearchComboBox.ItemTemplate>
         </c:SearchComboBox>

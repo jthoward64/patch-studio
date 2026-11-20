@@ -15,7 +15,10 @@ public static class RecordKinds
 {
     private static readonly ConcurrentDictionary<GameRelease, Lazy<IReadOnlyList<RecordKind>>> Known = new();
 
-    /// <returns>Every record type a plugin of the game can list, by name, except placed references; worked out once per game.</returns>
+    /// <returns>
+    /// Every record type a plugin of the game can list except placed references, those patches often change first, each part by label; worked
+    /// out once per game.
+    /// </returns>
     public static IReadOnlyList<RecordKind> For(GameRelease release) => Known.GetOrAdd(release, r => new(() => List(r))).Value;
 
     private static IReadOnlyList<RecordKind> List(GameRelease release)
@@ -29,7 +32,7 @@ public static class RecordKinds
             .. registered
                 .Where(t => !t.ClassType.IsAbstract && !placed.Any(p => t.GetterType.IsAssignableTo(p)) && Listable(empty, t.GetterType))
                 .Select(t => new RecordKind(t.GetterType, t.ClassType.Name, Signature(t.ClassType), Group(getters, t.ClassType)))
-                .OrderBy(k => k.Name, StringComparer.Ordinal),
+                .OrderBy(k => !k.Common).ThenBy(k => k.Label, StringComparer.Ordinal),
         ];
     }
 

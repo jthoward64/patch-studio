@@ -8,5 +8,5 @@ namespace PatchStudio.ViewModels.Traits;
 /// <summary>A record type a property's form can be.</summary>
 internal sealed record FormKindChoice(RecordKind Kind)
 {
-    public string Label => Kind.Name;
+    public string Label => Kind.Label;
 }

@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Rendering;
 using Avalonia.Automation;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
@@ -67,6 +69,13 @@ public sealed class TraitLayoutTests
         var glyph = Glyph(window, weapon)!;
         AutomationProperties.GetName(glyph).ShouldBe(UsageIcons.TipOf(new HashSet<string> { "Weapon" }));
         glyph.Foreground.ShouldNotBeNull().ShouldBe(glyph.FindAncestorOfType<CheckBox>()!.Foreground);
+        // the whole square answers the pointer, not only the glyph's strokes
+        var square = glyph.ShouldBeAssignableTo<ICustomHitTest>()!;
+        foreach (var point in new[] { new Point(0.5, 0.5), new Point(13.5, 0.5), new Point(0.5, 13.5), new Point(13.5, 13.5), new Point(7, 7) })
+        {
+            square.HitTest(point).ShouldBeTrue($"at {point}");
+        }
+        square.HitTest(new Point(15, 7)).ShouldBeFalse();
         window.Close();
         errors.Logged.ShouldBeEmpty();
     });

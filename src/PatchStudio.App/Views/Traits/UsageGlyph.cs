@@ -5,13 +5,17 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Rendering;
 using Avalonia.Layout;
 using Avalonia.Media;
 
 namespace PatchStudio.Views.Traits;
 
-/// <summary>The <see cref="UsageIcons"/> glyph for the record types a Trait is used on, 14 pixels square in the text colour; hidden when unknown.</summary>
-internal sealed class UsageGlyph : Control
+/// <summary>
+/// The <see cref="UsageIcons"/> glyph for the record types a Trait is used on, 14 pixels square in the text colour, the whole square
+/// answering the pointer; hidden when unknown.
+/// </summary>
+internal sealed class UsageGlyph : Control, ICustomHitTest
 {
     public static readonly StyledProperty<IReadOnlySet<string>?> UsedOnProperty = AvaloniaProperty.Register<UsageGlyph, IReadOnlySet<string>?>(nameof(UsedOn));
 
@@ -56,6 +60,8 @@ internal sealed class UsageGlyph : Control
     }
 
     protected override Size MeasureOverride(Size availableSize) => new(Size, Size);
+
+    public bool HitTest(Point point) => new Rect(Bounds.Size).Contains(point);
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

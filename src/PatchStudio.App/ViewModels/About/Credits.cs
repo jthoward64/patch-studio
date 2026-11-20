@@ -10,9 +10,7 @@ internal static class Credits
     [
         new("Avalonia", "MIT", ["Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent", "Avalonia.Wayland", "Avalonia.Controls.DataGrid", "Avalonia.AvaloniaEdit"]),
         new("Semi.Avalonia", "MIT", ["Semi.Avalonia", "Semi.Avalonia.DataGrid"]),
-        new("Semi.Avalonia.Dock", "IRIHI Free SDK EULA", ["Semi.Avalonia.Dock"]),
-        new("Semi.Avalonia.AvaloniaEdit", "IRIHI Free SDK EULA", ["Semi.Avalonia.AvaloniaEdit"]),
-        new("Dock", "MIT", ["Dock.Avalonia", "Dock.Model.Inpc"]),
+        new("Dock", "MIT", ["Dock.Avalonia", "Dock.Avalonia.Themes.Fluent", "Dock.Model.Inpc"]),
         new("ReactiveUI", "MIT", ["ReactiveUI.Avalonia.Reactive"]),
         new("DynamicData", "MIT", ["DynamicData"]),
         new("Aura3D", "MIT", ["Aura3D.Avalonia"]),

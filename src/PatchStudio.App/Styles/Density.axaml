@@ -12,6 +12,8 @@ SPDX-License-Identifier: GPL-3.0-only
   <x:Double x:Key="ToggleButtonDefaultFontSize">13</x:Double>
   <x:Double x:Key="CheckBoxFontSize">13</x:Double>
   <x:Double x:Key="MenuFlyoutFontSize">13</x:Double>
+  <x:Double x:Key="DockFontSizeNormal">13</x:Double>
+  <x:Double x:Key="ScrollBarButtonArrowIconFontSize">8</x:Double>
 
   <x:Double x:Key="ButtonDefaultHeight">28</x:Double>
   <x:Double x:Key="ButtonSmallHeight">22</x:Double>

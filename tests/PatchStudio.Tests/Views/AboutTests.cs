@@ -3,6 +3,7 @@
 
 using System.Reactive;
 using System.Reactive.Threading.Tasks;
+using System.Text.Json;
 using System.Xml.Linq;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -36,6 +37,36 @@ public sealed class AboutTests
 
         credited.ShouldBeUnique();
         credited.ShouldBe(shipped, ignoreOrder: true);
+    }
+
+    [Fact]
+    public void EveryPackageTheAppShipsIsUnderAnOpenSourceLicence()
+    {
+        string[] osiApproved = ["MIT", "MIT OR Unlicense", "Apache-2.0", "MS-PL", "NCSA", "GPL-3.0", "GPL-3.0-only"];
+        // their nuspecs point at a licence file instead of an expression; each file was read
+        string[] licenceFileRead = ["ILGPU", "Nifly"];
+        using var assets = JsonDocument.Parse(File.ReadAllText(Path.Combine(Repo.Root(), "src", "PatchStudio.App", "obj", "project.assets.json")));
+        var packages = assets.RootElement.GetProperty("packageFolders").EnumerateObject().First().Name;
+        var libraries = assets.RootElement.GetProperty("libraries").EnumerateObject().ToList();
+
+        foreach (var credit in Credits.All)
+        {
+            osiApproved.ShouldContain(credit.Licence, credit.Name);
+            foreach (var package in credit.Packages)
+            {
+                var library = libraries.Single(l => l.Name.StartsWith($"{package}/", StringComparison.OrdinalIgnoreCase));
+                var nuspec = XDocument.Load(Directory.GetFiles(Path.Combine(packages, library.Value.GetProperty("path").GetString()!), "*.nuspec").Single());
+                var licence = nuspec.Descendants().Single(e => e.Name.LocalName == "license");
+                if ((string?)licence.Attribute("type") == "expression")
+                {
+                    licence.Value.ShouldBe(credit.Licence, package);
+                }
+                else
+                {
+                    licenceFileRead.ShouldContain(package);
+                }
+            }
+        }
     }
 
     [Fact]

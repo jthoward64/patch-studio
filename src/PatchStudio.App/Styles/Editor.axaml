@@ -1,0 +1,55 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<!-- AvaloniaEdit's own control templates, drawn in Semi's colours -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ae="using:AvaloniaEdit"
+        xmlns:editing="using:AvaloniaEdit.Editing">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <StaticResource x:Key="SearchPanelFontSize" ResourceKey="DefaultFontSize" />
+      <StaticResource x:Key="SearchPanelFontFamily" ResourceKey="DefaultFontFamily" />
+      <StaticResource x:Key="CompletionToolTipBorderThickness" ResourceKey="ToolTipBorderThickness" />
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+          <StaticResource x:Key="CompletionToolTipBackground" ResourceKey="ToolTipBackground" />
+          <StaticResource x:Key="CompletionToolTipForeground" ResourceKey="ToolTipForeground" />
+          <StaticResource x:Key="CompletionToolTipBorderBrush" ResourceKey="ToolTipBorderBrush" />
+          <StaticResource x:Key="OverloadViewerBackground" ResourceKey="ToolTipBackground" />
+          <StaticResource x:Key="OverloadViewerForeground" ResourceKey="ToolTipForeground" />
+          <StaticResource x:Key="OverloadViewerBorderBrush" ResourceKey="ToolTipBorderBrush" />
+          <StaticResource x:Key="SearchPanelBackgroundBrush" ResourceKey="SemiColorBackground2" />
+          <StaticResource x:Key="SearchPanelBorderBrush" ResourceKey="SemiColorBorder" />
+          <StaticResource x:Key="TextAreaSelectionBrush" ResourceKey="TextBoxSelectionBackground" />
+          <StaticResource x:Key="TextAreaSelectionForeground" ResourceKey="TextBoxSelectionForeground" />
+          <StaticResource x:Key="TextEditorLineNumbersForeground" ResourceKey="SemiColorText2" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <StaticResource x:Key="CompletionToolTipBackground" ResourceKey="ToolTipBackground" />
+          <StaticResource x:Key="CompletionToolTipForeground" ResourceKey="ToolTipForeground" />
+          <StaticResource x:Key="CompletionToolTipBorderBrush" ResourceKey="ToolTipBorderBrush" />
+          <StaticResource x:Key="OverloadViewerBackground" ResourceKey="ToolTipBackground" />
+          <StaticResource x:Key="OverloadViewerForeground" ResourceKey="ToolTipForeground" />
+          <StaticResource x:Key="OverloadViewerBorderBrush" ResourceKey="ToolTipBorderBrush" />
+          <StaticResource x:Key="SearchPanelBackgroundBrush" ResourceKey="SemiColorBackground2" />
+          <StaticResource x:Key="SearchPanelBorderBrush" ResourceKey="SemiColorBorder" />
+          <StaticResource x:Key="TextAreaSelectionBrush" ResourceKey="TextBoxSelectionBackground" />
+          <StaticResource x:Key="TextAreaSelectionForeground" ResourceKey="TextBoxSelectionForeground" />
+          <StaticResource x:Key="TextEditorLineNumbersForeground" ResourceKey="SemiColorText2" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://AvaloniaEdit/Themes/Base.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector="ae|TextEditor">
+    <Setter Property="LineNumbersForeground" Value="{DynamicResource TextEditorLineNumbersForeground}" />
+  </Style>
+  <Style Selector="editing|TextArea">
+    <Setter Property="SelectionForeground" Value="{DynamicResource TextAreaSelectionForeground}" />
+  </Style>
+</Styles>

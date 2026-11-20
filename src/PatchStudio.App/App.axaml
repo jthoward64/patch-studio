@@ -26,8 +26,8 @@ SPDX-License-Identifier: GPL-3.0-only
   <Application.Styles>
     <semi:SemiTheme Locale="en-US" />
     <semi:DataGridSemiTheme />
-    <semi:DockSemiTheme Locale="en-US" />
-    <semi:AvaloniaEditSemiTheme />
+    <DockFluentTheme />
+    <StyleInclude Source="/Styles/Editor.axaml" />
     <StyleInclude Source="/Styles/Surfaces.axaml" />
     <StyleInclude Source="/Styles/Text.axaml" />
     <StyleInclude Source="/Styles/Headings.axaml" />

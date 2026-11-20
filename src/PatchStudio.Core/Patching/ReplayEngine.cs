@@ -72,23 +72,32 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
         var added = index.Types.ToDictionary(t => t, t => index.OfType(t).Where(p => !before.Contains(index.Steps[p])).ToList(), StringComparer.Ordinal);
         var probed = added.Where(a => a.Value.Count > 0).SelectMany(a => _types.Of(a.Key).Keys).Where(k => !affected.Contains(k)).ToHashSet();
 
-        var changes = new Dictionary<FormKey, RecordOutcome?>();
-        var (total, done) = (probed.Count + affected.Count, 0);
-        foreach (var key in probed)
+        // a record's outcome depends only on it and the steps, so records are replayed side by side once every type is listed
+        List<FormKey> keys = [.. probed, .. affected];
+        if (keys.Count > 0)
         {
-            Report();
-            var listed = ListedUnder(index, key).ToList();
-            var (record, _) = _types.Of(listed[0])[key];
-            var positions = listed.Aggregate((IEnumerable<int>)[], (merged, type) => StepIndex.Merge(merged, added[type]));
-            if (Probe(index, record, sessions, positions, listed, before) is var (changed, outcome) && changed)
+            foreach (var type in index.Types)
             {
-                changes[key] = outcome;
+                _types.Of(type);
             }
         }
-        foreach (var key in affected)
+        var found = new (bool Changed, RecordOutcome? Outcome)[keys.Count];
+        var done = 0;
+        Parallel.For(0, keys.Count, i =>
         {
-            Report();
-            changes[key] = Context(index, key) is { } record ? Run(index, record, sessions) : null;
+            if (Interlocked.Increment(ref done) is var replayed && replayed % ReportEvery == 1)
+            {
+                progress?.Report((double)(replayed - 1) / keys.Count);
+            }
+            found[i] = i < probed.Count ? Probed(keys[i]) : (true, Context(index, keys[i]) is { } record ? Run(index, record, sessions) : null);
+        });
+        var changes = new Dictionary<FormKey, RecordOutcome?>();
+        for (var i = 0; i < keys.Count; i++)
+        {
+            if (found[i].Changed)
+            {
+                changes[keys[i]] = found[i].Outcome;
+            }
         }
         if (recreated.Count > 0)
         {
@@ -116,13 +125,12 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
         var flagged = old.Flags.Keys.Union(index.Flags.Keys).Where(k => old.Flags.GetValueOrDefault(k) != index.Flags.GetValueOrDefault(k));
         return new ReplayResult(_state, index.Rules, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet());
 
-        void Report()
+        (bool Changed, RecordOutcome? Outcome) Probed(FormKey key)
         {
-            if (done % ReportEvery == 0)
-            {
-                progress?.Report((double)done / total);
-            }
-            done++;
+            var listed = ListedUnder(index, key).ToList();
+            var (record, _) = _types.Of(listed[0])[key];
+            var positions = listed.Aggregate((IEnumerable<int>)[], (merged, type) => StepIndex.Merge(merged, added[type]));
+            return Probe(index, record, sessions, positions, listed, before);
         }
     }
 
@@ -152,14 +160,20 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
             }
             else if (replay.Matches(step))
             {
-                foreach (var next in index.StepsFor(record.FormKey, listed).Where(p => p >= position))
-                {
-                    replay.Run(index.Steps[next], next);
-                }
-                return (true, replay.Outcome(s => Order(s, record.FormKey)));
+                return (true, From(index, replay, record.FormKey, listed, position));
             }
         }
         return (false, null);
+    }
+
+    // every step that may apply from a position on, where the record changes first
+    private RecordOutcome? From(StepIndex index, RecordReplay replay, FormKey record, IReadOnlyList<string> listed, int first)
+    {
+        foreach (var next in index.StepsFor(record, listed).Where(p => p >= first))
+        {
+            replay.Run(index.Steps[next], next);
+        }
+        return replay.Outcome(s => Order(s, record));
     }
 
     // a kept record found by type sits where its types now list it, each type's records counted before the next type's

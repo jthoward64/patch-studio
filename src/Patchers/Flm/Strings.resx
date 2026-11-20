@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Forms FormList Manipulator adds to form lists from the _FLM.ini files installed</value>
+    <value>Form list additions from installed _FLM.ini files</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
     <value>additions made only when another mod sends the mod event, carried as written and not simulated</value>
@@ -31,6 +31,6 @@
     <value>Working out FormList Manipulator collections</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>A _FLM.ini adding forms to form lists at runtime.</value>
+    <value>A _FLM.ini that adds forms to form lists in game</value>
   </data>
 </root>

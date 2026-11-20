@@ -13,9 +13,9 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Änderungen, die SkyPatcher aus den installierten INI-Dateien vornimmt</value>
+    <value>Änderungen aus installierten INI-Dateien von SkyPatcher</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>INI-Dateien, die SkyPatcher zur Laufzeit anwendet, ein Ordner pro Record-Typ.</value>
+    <value>INI-Dateien, die SkyPatcher im Spiel anwendet, ein Ordner je Record-Typ</value>
   </data>
 </root>

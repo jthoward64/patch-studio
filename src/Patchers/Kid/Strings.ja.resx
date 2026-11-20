@@ -19,7 +19,7 @@
     <value>フィルターが無効または欠落しているため、KIDはその行をスキップします</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>インストール済みの_KID.iniファイルから、Keyword Item Distributorが追加するkeyword</value>
+    <value>インストール済みの_KID.iniファイルによるキーワード</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
     <value>ランタイムフォームIDによるkeyword。ロード順のインデックスに依存するため、その行は再現されません</value>
@@ -31,6 +31,6 @@
     <value>KIDが解析できない値のため、その行はスキップされます</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>実行時にkeywordを追加する_KID.ini。KIDはkeywordを削除できません。</value>
+    <value>ゲーム内でキーワードを追加する_KID.ini。KIDはキーワードを削除できません</value>
   </data>
 </root>

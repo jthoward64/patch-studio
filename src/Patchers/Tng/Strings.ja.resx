@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>ゲームデータの読み込み後に TNG が行うように、SKSE/Plugins/TNG の ini の [Armor] 行と、設定に保存されたゲーム内で選んだ状態から、防具を覆う・露出に分類します。</value>
+    <value>TNGのiniファイルとゲーム内設定による、覆う防具と露出する防具</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>防具を覆う・露出として SKSE/Plugins/TNG の ini ファイルに書き出します。TNG はゲーム開始時にこれを読みます。</value>
+    <value>防具を覆う・露出として列挙するSKSE/Plugins/TNGのiniファイル。TNGはゲーム開始時にこれを読みます</value>
   </data>
   <data name="Category" xml:space="preserve">
     <value>覆う・露出</value>

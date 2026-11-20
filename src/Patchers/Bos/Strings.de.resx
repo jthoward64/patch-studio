@@ -16,7 +16,7 @@
     <value>ein Zufallswurf, der im Spiel pro Referenz erfolgt und daher nicht simuliert wird</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Basis-Austausche, Transformationen und Flags, die Base Object Swapper platzierten Referenzen aus den installierten _SWAP.ini-Dateien gibt</value>
+    <value>Basistausch, Transformationen und Flags platzierter Referenzen aus installierten _SWAP.ini-Dateien</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
     <value>ein Schlüssel für einen Materialaustausch, den Basisobjekte im Spiel mitbringen und der daher nicht simuliert wird</value>
@@ -34,6 +34,6 @@
     <value>ein Wert, den BOS nicht lesen kann, was in BOS einen Fehler auslöst; was das Spiel dann tut, ist unbekannt, daher wird die Zeile ausgelassen</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Eine _SWAP.ini, die die Basisobjekte platzierter Referenzen austauscht und sie zur Laufzeit verschiebt.</value>
+    <value>Eine _SWAP.ini, die die Basis platzierter Referenzen tauscht und sie im Spiel verschiebt</value>
   </data>
 </root>

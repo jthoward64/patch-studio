@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Kennzeichnet Rüstungen als bedeckend oder freizügig, wie TNG es nach dem Laden der Spieldaten tut, anhand der [Armor]-Zeilen der INI-Dateien in SKSE/Plugins/TNG und der im Spiel gewählten Zustände in seinen Einstellungen.</value>
+    <value>Bedeckende und freizügige Rüstungen aus den INI-Dateien von TNG und seinen Einstellungen im Spiel</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Führt Rüstungen als bedeckend oder freizügig in einer INI-Datei in SKSE/Plugins/TNG auf, die TNG beim Spielstart liest.</value>
+    <value>Eine INI-Datei in SKSE/Plugins/TNG, die Rüstungen als bedeckend oder freizügig führt und die TNG beim Spielstart liest</value>
   </data>
   <data name="Category" xml:space="preserve">
     <value>Bedeckend oder freizügig</value>

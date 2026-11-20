@@ -19,7 +19,7 @@
     <value>неверные или отсутствующие фильтры, поэтому KID пропускает строку</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Keyword, которые Keyword Item Distributor добавляет из установленных файлов _KID.ini</value>
+    <value>Keyword из установленных файлов _KID.ini</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
     <value>keyword по runtime form ID, что зависит от индексов порядка загрузки, поэтому строка не воспроизводится</value>
@@ -31,6 +31,6 @@
     <value>значение, которое KID не может разобрать, поэтому строка пропускается</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>_KID.ini, добавляющий keyword во время выполнения; KID не умеет убирать keyword.</value>
+    <value>_KID.ini, который добавляет keyword в игре; KID не умеет удалять keyword</value>
   </data>
 </root>

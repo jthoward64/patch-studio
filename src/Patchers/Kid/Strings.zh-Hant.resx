@@ -19,7 +19,7 @@
     <value>篩選條件無效或缺少，因此 KID 會略過該行</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Keyword Item Distributor 依已安裝的 _KID.ini 檔案加入的 keyword</value>
+    <value>來自已安裝 _KID.ini 檔的 keyword</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
     <value>以執行階段 form ID 指定的 keyword，取決於載入順序索引，因此該行不予重現</value>
@@ -31,6 +31,6 @@
     <value>KID 無法解析的值，因此會略過該行</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>在執行階段加入 keyword 的 _KID.ini；KID 無法移除 keyword。</value>
+    <value>在遊戲中新增 keyword 的 _KID.ini；KID 無法移除 keyword</value>
   </data>
 </root>

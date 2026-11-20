@@ -16,7 +16,7 @@ internal sealed class FormatChoiceViewModel(FormatChoice choice, Action<EditType
     public string Label { get; } = Formats.Format(Formats.ExportChoice, KindName(choice.Type.Kind), choice.Type.RecordType, choice.Count);
 
     public IReadOnlyList<FormatOption> Options { get; } =
-        [new(null, Strings.ExportNotExported), .. choice.Writers.Select(w => new FormatOption(w.Info.Id, WriterText.Name(w.Info)))];
+        [new(null, Strings.ExportNotExported), .. choice.Writers.Select(w => new FormatOption(w.Info.Id, WriterText.Name(w.Info), w.Info.Description))];
 
     public FormatOption Selected
     {

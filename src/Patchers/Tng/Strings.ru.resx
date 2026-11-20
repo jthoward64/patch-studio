@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Отмечает броню как закрывающую или открытую, как TNG делает после загрузки данных игры, по строкам [Armor] ini-файлов в SKSE/Plugins/TNG и выбранным в игре состояниям из его настроек.</value>
+    <value>Закрывающая и открытая броня по ini-файлам TNG и его настройкам в игре</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Записывает броню как закрывающую или открытую в ini-файл в SKSE/Plugins/TNG, который TNG читает при запуске игры.</value>
+    <value>Ini-файл в SKSE/Plugins/TNG со списком закрывающей и открытой брони, который TNG читает при запуске игры</value>
   </data>
   <data name="Category" xml:space="preserve">
     <value>Закрывающая или открытая</value>

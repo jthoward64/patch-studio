@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
     <data name="LayerDescription" xml:space="preserve">
-    <value>RobCo Patcher 根据已安装的 INI 文件做出的更改</value>
+    <value>来自已安装 RobCo Patcher INI 文件的更改</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>RobCo Patcher 在运行时应用的 INI 文件，每种记录类型一个文件夹。</value>
+    <value>RobCo Patcher 在游戏中应用的 INI 文件，每种记录类型一个文件夹</value>
   </data>
   <data name="UnreadableNumber" xml:space="preserve">
     <value>RobCo Patcher 无法读取的数字，会使其在此停止：之后的行和文件夹均不再应用</value>

@@ -4,6 +4,7 @@
 using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Settings;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Settings;
@@ -18,13 +19,14 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
 
     /// <param name="loaded">The installed patchers.</param>
     /// <param name="settings">Which are on and suggesting.</param>
-    /// <param name="closed">Why patchers do not apply to the open project's modlist, by ID; null when no project is open.</param>
-    public PatchersViewModel(PatcherLoadResult loaded, CoreSettings settings, IReadOnlyDictionary<string, string>? closed = null)
+    /// <param name="open">The open project's patchers, for why some do not apply to its modlist and what the rest read and write; null when no project is open.</param>
+    public PatchersViewModel(PatcherLoadResult loaded, CoreSettings settings, PatcherSessions? open = null)
     {
         _settings = settings;
         Patchers = [.. loaded.Loaded.OrderBy(p => p.Patcher.Manifest.Name, StringComparer.CurrentCulture)
             .Select(p => new PatcherRowViewModel(
-                p, !settings.DisabledPatchers.Contains(p.Patcher.Manifest.Id), !settings.QuietPatchers.Contains(p.Patcher.Manifest.Id), closed?.GetValueOrDefault(p.Patcher.Manifest.Id)))];
+                p, !settings.DisabledPatchers.Contains(p.Patcher.Manifest.Id), !settings.QuietPatchers.Contains(p.Patcher.Manifest.Id),
+                open?.Closed.FirstOrDefault(c => c.Patcher.Id == p.Patcher.Manifest.Id).Reason, open is null ? [] : PatcherParts.Of(open, p.Patcher.Manifest.Id)))];
         Failures = [.. loaded.Failed.Select(f => $"{Path.GetFileName(f.Directory)}: {ProblemText.Of(f.Error)}")];
         (Coverage, OffersMissing) = (settings.Coverage, settings.OffersMissing);
         Patchers.Select(r => r.WhenAnyValue(x => x.Enabled, x => x.Suggests).Select(_ => Unit.Default))

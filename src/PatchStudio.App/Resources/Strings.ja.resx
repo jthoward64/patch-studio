@@ -2733,4 +2733,7 @@
   <data name="AboutComponents" xml:space="preserve">
     <value>サードパーティのコンポーネント</value>
   </data>
+  <data name="PatcherPart" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
 </root>

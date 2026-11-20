@@ -16,7 +16,7 @@
     <value>几率判定，在游戏中按每个引用进行，因此不模拟</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Base Object Swapper 根据已安装的 _SWAP.ini 文件给予已放置引用的基础替换、变换和标志</value>
+    <value>来自已安装 _SWAP.ini 文件的放置引用基础替换、变换和标志</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
     <value>指明材质替换的键，基础对象在游戏中携带它，因此不模拟</value>
@@ -34,6 +34,6 @@
     <value>BOS 无法读取的值，会使 BOS 抛出异常，而游戏此时的行为未知，因此将该行略过</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>一个 _SWAP.ini，在运行时替换已放置引用的基础并移动它们。</value>
+    <value>在游戏中替换放置引用的基础并移动它们的 _SWAP.ini</value>
   </data>
 </root>

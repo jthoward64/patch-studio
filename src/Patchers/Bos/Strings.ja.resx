@@ -16,7 +16,7 @@
     <value>確率判定のため。ゲーム内でリファレンスごとに行われるので、シミュレートしません</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>インストール済みの_SWAP.iniファイルから、Base Object Swapperが配置済みリファレンスに与えるベースの入れ替え、トランスフォーム、フラグ</value>
+    <value>インストール済みの_SWAP.iniファイルによる、配置参照のベース置換・変形・フラグ</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
     <value>マテリアルスワップを指定するキー。ベースがゲーム内で持つため、シミュレートしません</value>
@@ -34,6 +34,6 @@
     <value>BOSが読み取れない値。BOSで例外が発生し、その後のゲームの挙動は不明なため、その行は除外します</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>配置済みリファレンスのベースを入れ替え、実行時に移動させる_SWAP.ini。</value>
+    <value>配置参照のベースを置換し、ゲーム内で移動する_SWAP.ini</value>
   </data>
 </root>

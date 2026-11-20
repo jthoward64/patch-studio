@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>FormList Manipulator 依已安裝的 _FLM.ini 檔案加入 form list 的 form</value>
+    <value>來自已安裝 _FLM.ini 檔的表單清單新增項</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
     <value>僅在其他 mod 傳送 mod event 時才進行的加入，依原文保留，不模擬</value>
@@ -31,6 +31,6 @@
     <value>正在整理 FormList Manipulator 集合</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>在執行階段將 form 加入 form list 的 _FLM.ini。</value>
+    <value>在遊戲中向表單清單新增表單的 _FLM.ini</value>
   </data>
 </root>

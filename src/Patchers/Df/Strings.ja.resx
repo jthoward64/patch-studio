@@ -13,9 +13,9 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>データフォルダの _DESC.ini から、アイテムカードに表示される説明をレコードに与えます。レコード自身の行、なければ持っているキーワードの行です。</value>
+    <value>_DESC.iniファイルによるアイテムカードの説明。レコード自身の行、なければそのキーワードの行</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>説明をデータフォルダの _DESC.ini ファイルに書き出します。Description Framework がアイテムカードに表示します。</value>
+    <value>Description Frameworkがアイテムカードに表示する説明を含む_DESC.ini</value>
   </data>
 </root>

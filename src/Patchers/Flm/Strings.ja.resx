@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
     <data name="LayerDescription" xml:space="preserve">
-    <value>インストール済みの_FLM.iniファイルから、FormList Manipulatorがフォームリストに追加するフォーム</value>
+    <value>インストール済みの_FLM.iniファイルによるフォームリストへの追加</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
     <value>別のmodがmodイベントを送ったときにのみ行われる追加。記述のまま保持し、シミュレートしません</value>
@@ -31,6 +31,6 @@
     <value>FormList Manipulatorのコレクションを算出しています</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>実行時にフォームリストへフォームを追加する_FLM.ini。</value>
+    <value>ゲーム内でフォームリストにフォームを追加する_FLM.ini</value>
   </data>
 </root>

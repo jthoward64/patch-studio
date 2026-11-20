@@ -22,7 +22,7 @@
     <value>диапазон количества, выбираемый для каждого персонажа в игре, поэтому не имитируется</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Keyword и предметы, которые Spell Perk Item Distributor даёт NPC из установленных файлов _DISTR.ini</value>
+    <value>Keyword и предметы для NPC из установленных файлов _DISTR.ini</value>
   </data>
   <data name="LeveledOrDead" xml:space="preserve">
     <value>признак уровня или смерти, относящийся к персонажу, поэтому не имитируется</value>
@@ -34,6 +34,6 @@
     <value>фильтры навыков, которые в игре берутся из класса и уровня, поэтому не имитируются</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>_DISTR.ini, распределяющий keyword, предметы, фракции, умения, заклинания, пакеты и наряды между NPC во время выполнения.</value>
+    <value>_DISTR.ini, который выдаёт NPC в игре keyword, предметы, фракции, перки, заклинания, пакеты и комплекты одежды</value>
   </data>
 </root>

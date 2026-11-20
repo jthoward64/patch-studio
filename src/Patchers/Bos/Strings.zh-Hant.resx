@@ -16,7 +16,7 @@
     <value>機率判定，於遊戲中依每個參照進行，因此不模擬</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Base Object Swapper 依已安裝的 _SWAP.ini 檔案對放置的參照所做的基底替換、變形與旗標</value>
+    <value>來自已安裝 _SWAP.ini 檔的放置參照基礎替換、變換與旗標</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
     <value>指定材質替換的鍵，由遊戲中的基底攜帶，因此不模擬</value>
@@ -34,6 +34,6 @@
     <value>BOS 無法讀取的值，會使 BOS 擲出例外，遊戲之後的行為不明，因此予以排除</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>在執行階段替換放置參照的基底並移動它們的 _SWAP.ini。</value>
+    <value>在遊戲中替換放置參照的基礎並移動它們的 _SWAP.ini</value>
   </data>
 </root>

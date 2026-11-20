@@ -16,7 +16,7 @@
     <value>a chance roll, made per reference in game, so not simulated</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Base swaps, transforms and flags Base Object Swapper gives placed references from the _SWAP.ini files installed</value>
+    <value>Base swaps, transforms and flags for placed references, from installed _SWAP.ini files</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
     <value>a key naming a material swap, which bases carry in game, so not simulated</value>
@@ -34,6 +34,6 @@
     <value>a value BOS cannot read, which throws out of BOS, and what the game does then is unknown, so the line is left out</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>A _SWAP.ini swapping placed references' bases and moving them at runtime.</value>
+    <value>A _SWAP.ini that swaps placed references' bases and moves them in game</value>
   </data>
 </root>

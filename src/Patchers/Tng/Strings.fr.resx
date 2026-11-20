@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Marque les armures couvrantes ou révélatrices comme TNG le fait une fois les données du jeu chargées, d'après les lignes [Armor] des ini de SKSE/Plugins/TNG et les états choisis en jeu que gardent ses réglages.</value>
+    <value>Armures couvrantes et révélatrices d'après les ini de TNG et ses réglages en jeu</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Liste les armures couvrantes ou révélatrices dans un ini de SKSE/Plugins/TNG, que TNG lit au lancement du jeu.</value>
+    <value>Un ini dans SKSE/Plugins/TNG listant les armures couvrantes ou révélatrices, que TNG lit au lancement du jeu</value>
   </data>
   <data name="Category" xml:space="preserve">
     <value>Couvrante ou révélatrice</value>

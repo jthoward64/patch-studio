@@ -12,7 +12,8 @@ namespace PatchStudio.ViewModels.Patchers;
 /// <param name="enabled">Whether it is on as the page opens.</param>
 /// <param name="suggests">Whether its Recipes suggest as the page opens.</param>
 /// <param name="closed">Why it does not apply to the open project's modlist; null when it does, or no project is open.</param>
-internal sealed class PatcherRowViewModel(LoadedPatcher patcher, bool enabled, bool suggests, string? closed = null) : ReactiveObject
+/// <param name="parts">What it reads in game and writes on export, a line each; empty when no project is open.</param>
+internal sealed class PatcherRowViewModel(LoadedPatcher patcher, bool enabled, bool suggests, string? closed = null, IReadOnlyList<string>? parts = null) : ReactiveObject
 {
     public string Id => patcher.Patcher.Manifest.Id;
 
@@ -23,6 +24,9 @@ internal sealed class PatcherRowViewModel(LoadedPatcher patcher, bool enabled, b
 
     /// <summary>Says why it is not active for the open project's modlist; null when it is, or no project is open.</summary>
     public string? Inactive { get; } = closed is null ? null : Formats.Format(Formats.PatcherInactive, closed);
+
+    /// <summary>What it reads in game and writes on export, a line each.</summary>
+    public IReadOnlyList<string> Parts { get; } = parts ?? [];
 
     public string SuggestsName { get; } = Formats.Format(Formats.PatcherSuggestionsName, patcher.Patcher.Manifest.Name);
 

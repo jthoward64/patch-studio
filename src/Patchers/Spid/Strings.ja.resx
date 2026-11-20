@@ -22,7 +22,7 @@
     <value>個数の範囲。ゲーム内でアクターごとに抽選されるため、シミュレートしません</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>インストール済みの_DISTR.iniファイルから、Spell Perk Item DistributorがNPCに与えるkeywordとアイテム</value>
+    <value>インストール済みの_DISTR.iniファイルによるNPCのキーワードとアイテム</value>
   </data>
   <data name="LeveledOrDead" xml:space="preserve">
     <value>レベルまたは死亡の条件。アクターに属するため、シミュレートしません</value>
@@ -34,6 +34,6 @@
     <value>スキルフィルター。ゲーム内ではクラスとレベルから決まるため、シミュレートしません</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>実行時にkeyword、アイテム、ファクション、パーク、呪文、パッケージ、衣装をNPCに配布する_DISTR.ini。</value>
+    <value>ゲーム内でNPCにキーワード、アイテム、勢力、パーク、呪文、パッケージ、服装を与える_DISTR.ini</value>
   </data>
 </root>

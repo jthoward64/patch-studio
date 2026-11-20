@@ -13,9 +13,9 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>根據資料夾中的 _DESC.ini 檔為記錄提供物品卡顯示的描述：記錄自己的行，否則為其所帶關鍵字的行。</value>
+    <value>來自 _DESC.ini 檔的物品卡描述：記錄自己的行，否則為其某個 keyword 的行</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>將描述寫入資料夾中的 _DESC.ini 檔，Description Framework 會在物品卡上顯示。</value>
+    <value>包含 Description Framework 在物品卡上顯示的描述的 _DESC.ini</value>
   </data>
 </root>

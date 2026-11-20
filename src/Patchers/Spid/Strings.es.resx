@@ -22,7 +22,7 @@
     <value>un rango de cantidad, sorteado por actor en el juego, por lo que no se simula</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Keywords y objetos que Spell Perk Item Distributor da a los PNJ desde los archivos _DISTR.ini instalados</value>
+    <value>Palabras clave y objetos para PNJ de los archivos _DISTR.ini instalados</value>
   </data>
   <data name="LeveledOrDead" xml:space="preserve">
     <value>un rasgo de nivelado o de muerto, que es del actor, por lo que no se simula</value>
@@ -34,6 +34,6 @@
     <value>filtros de habilidad, que en el juego provienen de la clase y el nivel, por lo que no se simulan</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Un _DISTR.ini que distribuye keywords, objetos, facciones, ventajas, hechizos, paquetes y atuendos a los PNJ en tiempo de ejecución.</value>
+    <value>Un _DISTR.ini que da a los PNJ palabras clave, objetos, facciones, ventajas, hechizos, paquetes y atuendos en el juego</value>
   </data>
 </root>

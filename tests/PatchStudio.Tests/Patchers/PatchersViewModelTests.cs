@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels.Patchers;
 using Shouldly;
 
@@ -63,6 +65,28 @@ public sealed class PatchersViewModelTests
 
         patchers.IsDirty.ShouldBeFalse();
         CoreSettings.Load(path).OffersMissing.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void WithAProjectOpenEachPatcherSaysWhatItReadsInGameAndWhatItWritesAndNothingOtherwise()
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var modlist = game.Write();
+        var open = SkyrimMo2.Open(modlist, new Project(modlist.Id, [])).Patchers;
+        var (loaded, settings) = (PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(game.Tree.Path("none.xml")));
+
+        var patchers = new PatchersViewModel(loaded, settings, open);
+
+        var kid = open.Writers.Single(w => w.Info.Id == "kid").Info;
+        patchers.Patchers.Single(p => p.Id == "kid").Parts.ShouldContain(Formats.Format(Formats.PatcherPart, WriterText.Name(kid), "A _KID.ini that adds keywords in game; KID cannot remove keywords"));
+        foreach (var (manifest, session) in open.Sessions)
+        {
+            var described = session.RuntimeLayers.Count(l => l.Info.Description is not null) + session.Writers.Count(w => w.Info.Description is not null);
+            patchers.Patchers.Single(p => p.Id == manifest.Id).Parts.Count.ShouldBe(described, manifest.Id);
+        }
+        patchers.Patchers.Where(p => p.Inactive is not null).ShouldAllBe(p => p.Parts.Count == 0);
+        patchers.Patchers.Sum(p => p.Parts.Count).ShouldBeGreaterThan(1);
+        new PatchersViewModel(loaded, settings).Patchers.ShouldAllBe(p => p.Parts.Count == 0 && p.Inactive == null);
     }
 
     [Fact]

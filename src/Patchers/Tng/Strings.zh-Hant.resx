@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>依 TNG 在遊戲資料載入後的做法，根據 SKSE/Plugins/TNG 中 ini 檔的 [Armor] 行及其設定中保存的遊戲內所選狀態，將護甲標記為遮擋或暴露。</value>
+    <value>根據 TNG 的 ini 檔與遊戲內設定確定的遮擋與暴露護甲</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>將護甲作為遮擋或暴露列入 SKSE/Plugins/TNG 中的 ini 檔，TNG 在遊戲啟動時讀取。</value>
+    <value>SKSE/Plugins/TNG 中將護甲列為遮擋或暴露的 ini 檔，TNG 在遊戲啟動時讀取</value>
   </data>
   <data name="Category" xml:space="preserve">
     <value>遮擋或暴露</value>

@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Marks armors covering or revealing as TNG does once the game's data is loaded, from the [Armor] lines of the ini files in SKSE/Plugins/TNG and the statuses chosen in game that its settings keep.</value>
+    <value>Covering and revealing armor from TNG's ini files and in-game settings</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Lists armors as covering or revealing in an ini file in SKSE/Plugins/TNG, which TNG reads as the game starts.</value>
+    <value>An ini file in SKSE/Plugins/TNG listing armor as covering or revealing, read by TNG as the game starts</value>
   </data>
   <data name="Category" xml:space="preserve">
     <value>Covering or revealing</value>

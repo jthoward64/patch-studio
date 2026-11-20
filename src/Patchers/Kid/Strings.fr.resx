@@ -19,7 +19,7 @@
     <value>des filtres invalides ou manquants, donc KID ignore la ligne</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Keywords que Keyword Item Distributor ajoute d'après les fichiers _KID.ini installés</value>
+    <value>Mots-clés depuis les fichiers _KID.ini installés</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
     <value>un keyword désigné par un identifiant de forme d'exécution, qui dépend des index de l'ordre de chargement, donc la ligne n'est pas reproduite</value>
@@ -31,6 +31,6 @@
     <value>une valeur que KID ne peut pas analyser, donc il ignore la ligne</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Un fichier _KID.ini qui ajoute des keywords à l'exécution ; KID ne peut pas en retirer.</value>
+    <value>Un _KID.ini qui ajoute des mots-clés en jeu ; KID ne peut pas retirer de mots-clés</value>
   </data>
 </root>

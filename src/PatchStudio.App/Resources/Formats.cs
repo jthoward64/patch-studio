@@ -70,6 +70,7 @@ internal static class Formats
     public static readonly CompositeFormat ExportChoice = CompositeFormat.Parse(Strings.ExportChoice);
     public static readonly CompositeFormat ExportNotExportedCount = CompositeFormat.Parse(Strings.ExportNotExportedCount);
     public static readonly CompositeFormat PatcherDetails = CompositeFormat.Parse(Strings.PatcherDetails);
+    public static readonly CompositeFormat PatcherPart = CompositeFormat.Parse(Strings.PatcherPart);
     public static readonly CompositeFormat PatcherSuggestionsName = CompositeFormat.Parse(Strings.PatcherSuggestionsName);
     public static readonly CompositeFormat ChangeSet = CompositeFormat.Parse(Strings.ChangeSet);
     public static readonly CompositeFormat ChangeAddTo = CompositeFormat.Parse(Strings.ChangeAddTo);

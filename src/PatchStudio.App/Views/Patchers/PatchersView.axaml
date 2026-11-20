@@ -38,6 +38,11 @@ SPDX-License-Identifier: GPL-3.0-only
                     <TextBlock Text="{Binding Name}" />
                     <TextBlock Classes="hint" Text="{Binding Details}" FontSize="11" />
                     <TextBlock Classes="hint" Text="{Binding Inactive}" FontSize="11" FontStyle="Italic" IsVisible="{Binding Inactive, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ItemsControl ItemsSource="{Binding Parts}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String"><TextBlock Classes="hint" Text="{Binding}" FontSize="11" TextWrapping="Wrap" /></DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                   </StackPanel>
                 </CheckBox>
                 <CheckBox Grid.Column="1" IsChecked="{Binding Suggests}" IsEnabled="{Binding Enabled}"

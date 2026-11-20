@@ -19,7 +19,7 @@
     <value>filtros no válidos o ausentes, por lo que KID omite la línea</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Keywords que Keyword Item Distributor añade desde los archivos _KID.ini instalados</value>
+    <value>Palabras clave de los archivos _KID.ini instalados</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
     <value>un keyword por ID de formulario en tiempo de ejecución, que depende de los índices del orden de carga, por lo que la línea no se reproduce</value>
@@ -31,6 +31,6 @@
     <value>un valor que KID no puede analizar, por lo que omite la línea</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Un _KID.ini que añade keywords en tiempo de ejecución; KID no puede quitar keywords.</value>
+    <value>Un _KID.ini que añade palabras clave en el juego; KID no puede quitar palabras clave</value>
   </data>
 </root>

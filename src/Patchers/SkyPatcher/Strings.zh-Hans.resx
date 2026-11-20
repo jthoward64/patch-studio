@@ -13,9 +13,9 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
     <data name="LayerDescription" xml:space="preserve">
-    <value>SkyPatcher 根据已安装的 INI 文件做出的更改</value>
+    <value>来自已安装 SkyPatcher INI 文件的更改</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>SkyPatcher 在运行时应用的 INI 文件，每种记录类型一个文件夹。</value>
+    <value>SkyPatcher 在游戏中应用的 INI 文件，每种记录类型一个文件夹</value>
   </data>
 </root>

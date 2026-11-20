@@ -22,7 +22,7 @@
     <value>une plage de quantité, tirée pour chaque acteur en jeu, donc non simulée</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Keywords et objets que Spell Perk Item Distributor attribue aux PNJ d'après les fichiers _DISTR.ini installés</value>
+    <value>Mots-clés et objets des PNJ depuis les fichiers _DISTR.ini installés</value>
   </data>
   <data name="LeveledOrDead" xml:space="preserve">
     <value>un trait de niveau ou de mort, propre à l'acteur, donc non simulé</value>
@@ -34,6 +34,6 @@
     <value>des filtres de compétence, qui proviennent de la classe et du niveau en jeu, donc non simulés</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Un fichier _DISTR.ini qui distribue à l'exécution des keywords, objets, factions, atouts, sorts, paquets et tenues aux PNJ.</value>
+    <value>Un _DISTR.ini qui donne en jeu aux PNJ mots-clés, objets, factions, atouts, sorts, paquets et tenues</value>
   </data>
 </root>

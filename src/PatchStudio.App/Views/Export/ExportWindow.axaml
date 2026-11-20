@@ -48,7 +48,7 @@ SPDX-License-Identifier: GPL-3.0-only
               <DockPanel>
                 <ComboBox DockPanel.Dock="Right" MinWidth="240" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding Label}">
                   <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:FormatOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                    <DataTemplate x:DataType="vm:FormatOption"><TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Description}" /></DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
                 <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />

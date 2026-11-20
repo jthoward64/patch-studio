@@ -135,6 +135,8 @@ public sealed class ExportViewModelTests
         var choice = export.Choices.ShouldHaveSingleItem();
         choice.Label.ShouldBe(Formats.Format(Formats.ExportChoice, Strings.ExportKindAddKeyword, "Armor", 1));
         choice.Options.Select(o => o.Writer).ShouldBe([null, "kid", "skypatcher", "okt"]);
+        choice.Options.Select(o => o.Description).ShouldBe([null, .. choice.Options.Skip(1).Select(o => session.Patchers.Writers.Single(w => w.Info.Id == o.Writer).Info.Description)]);
+        choice.Options[1].Description.ShouldBe("A _KID.ini that adds keywords in game; KID cannot remove keywords");
         choice.Selected.ShouldBe(new FormatOption(null, Strings.ExportNotExported));
         export.Plan.Lines.ShouldBe([Formats.Format(Formats.ExportNotExportedCount, 1)]);
         export.Plan.CanWrite.ShouldBeFalse();

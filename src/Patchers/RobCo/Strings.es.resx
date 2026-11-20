@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
     <data name="LayerDescription" xml:space="preserve">
-    <value>Cambios que RobCo Patcher hace desde los archivos INI instalados</value>
+    <value>Cambios de los archivos INI de RobCo Patcher instalados</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Archivos INI que RobCo Patcher aplica en tiempo de ejecución, una carpeta por tipo de registro.</value>
+    <value>Archivos INI que RobCo Patcher aplica en el juego, una carpeta por tipo de registro</value>
   </data>
   <data name="UnreadableNumber" xml:space="preserve">
     <value>un número que RobCo Patcher no puede leer, lo que lo detiene aquí: no se aplica ninguna línea ni carpeta posterior</value>

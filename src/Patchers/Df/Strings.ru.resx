@@ -13,9 +13,9 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Даёт записям описания, которые показывают карточки предметов, по файлам _DESC.ini в папке данных: собственная строка записи, иначе строка её ключевого слова.</value>
+    <value>Описания карточек предметов из файлов _DESC.ini: собственная строка записи, иначе строка её keyword</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Записывает описания в файл _DESC.ini в папке данных, которые Description Framework показывает на карточках предметов.</value>
+    <value>_DESC.ini с описаниями, которые Description Framework показывает на карточках предметов</value>
   </data>
 </root>

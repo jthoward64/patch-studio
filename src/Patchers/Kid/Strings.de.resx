@@ -19,7 +19,7 @@
     <value>ungültige oder fehlende Filter, daher überspringt KID die Zeile</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>keywords, die Keyword Item Distributor aus den installierten _KID.ini-Dateien hinzufügt</value>
+    <value>Keywords aus installierten _KID.ini-Dateien</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
     <value>ein keyword über eine Laufzeit-FormID, die von Ladereihenfolge-Indizes abhängt, daher wird die Zeile nicht nachgebildet</value>
@@ -31,6 +31,6 @@
     <value>ein Wert, den KID nicht parsen kann, daher überspringt es die Zeile</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Eine _KID.ini, die zur Laufzeit keywords hinzufügt; KID kann keine keywords entfernen.</value>
+    <value>Eine _KID.ini, die im Spiel Keywords hinzufügt; KID kann keine Keywords entfernen</value>
   </data>
 </root>

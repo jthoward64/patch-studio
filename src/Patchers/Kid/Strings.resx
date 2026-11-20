@@ -19,7 +19,7 @@
     <value>invalid or missing filters, so KID skips the line</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Keywords Keyword Item Distributor adds from the _KID.ini files installed</value>
+    <value>Keywords from installed _KID.ini files</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
     <value>a keyword by runtime form ID, which depends on load order indexes, so the line is not reproduced</value>
@@ -31,6 +31,6 @@
     <value>a value KID cannot parse, so it skips the line</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>A _KID.ini adding keywords at runtime; KID cannot remove keywords.</value>
+    <value>A _KID.ini that adds keywords in game; KID cannot remove keywords</value>
   </data>
 </root>

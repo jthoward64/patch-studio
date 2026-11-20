@@ -16,7 +16,7 @@
     <value>un tirage aléatoire, effectué pour chaque référence en jeu, donc non simulé</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Échanges de bases, transformations et indicateurs que Base Object Swapper applique aux références placées d'après les fichiers _SWAP.ini installés</value>
+    <value>Échanges de base, transformations et indicateurs des références placées, depuis les fichiers _SWAP.ini installés</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
     <value>une clé désignant un échange de matériau, que les bases portent en jeu, donc non simulé</value>
@@ -34,6 +34,6 @@
     <value>une valeur que BOS ne peut pas lire, ce qui provoque une exception dans BOS, et le comportement du jeu est alors inconnu, donc la ligne est écartée</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Un fichier _SWAP.ini qui échange les bases des références placées et les déplace à l'exécution.</value>
+    <value>Un _SWAP.ini qui échange la base des références placées et les déplace en jeu</value>
   </data>
 </root>

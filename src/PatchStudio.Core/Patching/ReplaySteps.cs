@@ -11,7 +11,7 @@ internal sealed class ReplaySteps
     private readonly LinkedList<Step> _steps = new();
 
     // the steps by rule, in order
-    private readonly Dictionary<Rule, SortedSet<LinkedListNode<Step>>> _byRule = [];
+    private readonly Dictionary<Rule, List<LinkedListNode<Step>>> _byRule = [with(RuleContent.Instance)];
     private int _added;
 
     /// <summary>The rules in order, each with its place: a step keeps its place while it stays, and no two steps share one.</summary>
@@ -44,15 +44,17 @@ internal sealed class ReplaySteps
         _steps.Remove(node);
     }
 
-    private LinkedListNode<Step>? First(Rule rule) => _byRule.TryGetValue(rule, out var steps) ? steps.Min : null;
+    private LinkedListNode<Step>? First(Rule rule) => _byRule.TryGetValue(rule, out var steps) ? steps[0] : null;
 
     private void Index(LinkedListNode<Step> node)
     {
         if (!_byRule.TryGetValue(node.Value.Rule, out var steps))
         {
-            _byRule[node.Value.Rule] = steps = [with(PlaceOrder.Instance)];
+            _byRule[node.Value.Rule] = [node];
+            return;
         }
-        steps.Add(node);
+        var at = steps.BinarySearch(node, PlaceOrder.Instance);
+        steps.Insert(at < 0 ? ~at : at, node);
     }
 
     private void Unindex(LinkedListNode<Step> node)

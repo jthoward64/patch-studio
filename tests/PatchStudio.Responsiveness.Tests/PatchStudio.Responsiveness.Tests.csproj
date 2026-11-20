@@ -1,8 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- as the app runs -->
-  <PropertyGroup>
-    <ServerGarbageCollection>true</ServerGarbageCollection>
-  </PropertyGroup>
+  <Import Project="..\..\build\AppRuntime.props" />
   <ItemGroup>
     <PackageReference Include="Avalonia.Headless" />
   </ItemGroup>

@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\build\AppRuntime.props" />
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName>PatchStudio</AssemblyName>
     <RootNamespace>PatchStudio</RootNamespace>
     <NeutralLanguage>en</NeutralLanguage>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Aura3D.Avalonia" />

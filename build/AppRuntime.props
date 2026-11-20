@@ -1,0 +1,10 @@
+<Project>
+  <!-- how the runtime runs the app, shared by the responsiveness harness so it runs as the app does -->
+  <PropertyGroup>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- optimize hot code as soon as it is hot rather than once startup-like work stops, which opening a project keeps up for seconds -->
+    <RuntimeHostConfigurationOption Include="System.Runtime.TieredCompilation.CallCountingDelayMs" Value="0" />
+  </ItemGroup>
+</Project>

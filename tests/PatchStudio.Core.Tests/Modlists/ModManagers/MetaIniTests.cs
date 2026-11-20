@@ -34,13 +34,7 @@ public sealed class MetaIniTests
         MetaIni.Read("HIMBO", tree.Path("Mod")).ShouldBe(new ModMetadata("HIMBO")
         {
             NexusId = 46311,
-            NexusFileId = 632021,
             Version = "5.6.1.0",
-            NewestVersion = "5.7.0.0",
-            InstallationFile = "HIMBO-46311-5-6-1.7z",
-            Repository = "Nexus",
-            Comments = "keep",
-            Notes = "<p>body</p>",
         });
     }
 

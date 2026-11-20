@@ -29,14 +29,8 @@ internal static class MetaIni
         return new ModMetadata(name)
         {
             NexusId = Id("General/modid"),
-            NexusFileId = Id("installedFiles/1/fileid"),
             Version = Text("version"),
-            NewestVersion = Text("newestVersion"),
-            Repository = Text("repository"),
-            InstallationFile = Text("installationFile"),
             CustomUrl = customUrl,
-            Comments = Text("comments"),
-            Notes = Text("notes"),
         };
     }
 }

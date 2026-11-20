@@ -87,7 +87,7 @@ public sealed class AmethystSourceTests
         var source = AmethystSource.FromProfile(staging, "P", tree.Path("config"));
 
         source.Layers.Single(l => l.Name == "Grouped").Mod.ShouldBe(
-            new ModMetadata("Grouped") { NexusId = 133408, Version = "1.2", Notes = "check textures" });
+            new ModMetadata("Grouped") { NexusId = 133408, Version = "1.2" });
         source.Layers.Single(l => l.Name == "Named").Mod.ShouldBe(new ModMetadata("Named"));
     }
 }

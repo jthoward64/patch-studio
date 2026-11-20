@@ -11,24 +11,10 @@ public sealed record ModMetadata(string Name)
 {
     public int? NexusId { get; init; }
 
-    public int? NexusFileId { get; init; }
-
     public string? Version { get; init; }
-
-    public string? NewestVersion { get; init; }
-
-    /// <summary>Where the mod was downloaded from, such as <c>Nexus</c>.</summary>
-    public string? Repository { get; init; }
-
-    /// <summary>The archive the mod was installed from.</summary>
-    public string? InstallationFile { get; init; }
 
     /// <summary>A URL the user set in place of the Nexus page.</summary>
     public Uri? CustomUrl { get; init; }
-
-    public string? Comments { get; init; }
-
-    public string? Notes { get; init; }
 
     /// <param name="nexusGameDomain">The game's Nexus Mods domain, such as <c>skyrimspecialedition</c>.</param>
     public Uri? Url(string nexusGameDomain) =>

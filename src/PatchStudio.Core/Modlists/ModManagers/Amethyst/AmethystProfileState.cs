@@ -19,8 +19,6 @@ internal sealed class AmethystProfileState
 
     public Dictionary<string, int> NexusIds { get; } = [with(StringComparer.Ordinal)];
 
-    public Dictionary<string, string> Notes { get; } = [with(StringComparer.Ordinal)];
-
     public static AmethystProfileState Load(string path)
     {
         using var document = JsonElements.ParseFile(path);
@@ -44,13 +42,6 @@ internal sealed class AmethystProfileState
             if (NexusId(entry.Value) is { } id)
             {
                 state.NexusIds[entry.Name] = id;
-            }
-        }
-        foreach (var entry in root.Entries("mod_notes"))
-        {
-            if (entry.Value.ValueKind == JsonValueKind.String && entry.Value.GetString() is { } note && !string.IsNullOrWhiteSpace(note))
-            {
-                state.Notes[entry.Name] = note;
             }
         }
         return state;

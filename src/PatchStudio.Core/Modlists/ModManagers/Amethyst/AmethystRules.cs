@@ -18,7 +18,6 @@ internal sealed class AmethystRules(AmethystProfileState state, AmethystRouting 
         return metadata with
         {
             NexusId = metadata.NexusId ?? (state.NexusIds.TryGetValue(modName, out var id) ? id : null),
-            Notes = metadata.Notes ?? state.Notes.GetValueOrDefault(modName),
         };
     }
 

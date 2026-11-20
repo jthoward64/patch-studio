@@ -21,19 +21,31 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
     /// <param name="act">Doing it.</param>
     /// <param name="ready">Its result is on screen.</param>
     /// <param name="state">What there was instead, for a timeout.</param>
-    public async Task Run(string name, Action act, Func<bool> ready, Func<string>? state = null)
+    /// <param name="budget">How long it may take to show; longer fails the run.</param>
+    public async Task Run(string name, Action act, Func<bool> ready, Func<string>? state = null, TimeSpan? budget = null)
     {
         _watch.Step = name;
         Mark();
         var (paused, full, cpu, allocated) = (GC.GetTotalPauseDuration(), GC.CollectionCount(2), ThreadSchedule.Read().Cpu, GC.GetAllocatedBytesForCurrentThread());
         var clock = Stopwatch.StartNew();
         act();
-        await Ui.Until(ready, name, state, patience).ConfigureAwait(true);
+        if (budget is null)
+        {
+            await Ui.Until(ready, name, state, patience).ConfigureAwait(true);
+        }
+        else
+        {
+            await Closely(ready, name, state).ConfigureAwait(true);
+        }
         var shown = clock.Elapsed;
         var settling = Stopwatch.StartNew();
         await Ui.Until(() => settling.Elapsed > settle, "the step to settle").ConfigureAwait(true);
         _done.Add(new StepTime(
             name, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full, ThreadSchedule.Read().Cpu - cpu, GC.GetAllocatedBytesForCurrentThread() - allocated));
+        if (shown > budget)
+        {
+            throw new TimeoutException($"took {shown.TotalMilliseconds:F0} ms to show, over its {budget.Value.TotalMilliseconds:F0} ms");
+        }
     }
 
     /// <param name="modlist">What was worked through.</param>
@@ -45,6 +57,21 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
     }
 
     public void Dispose() => _watch.Dispose();
+
+    // looks a millisecond apart rather than ten, letting the dispatcher idle between so work it runs when idle still runs
+    private async Task Closely(Func<bool> ready, string name, Func<string>? state)
+    {
+        var waited = Stopwatch.StartNew();
+        while (!ready())
+        {
+            if (waited.Elapsed > patience)
+            {
+                throw new TimeoutException($"waiting for {name}{(state is null ? "" : $"; {state()}")}");
+            }
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            await Task.Delay(1).ConfigureAwait(true);
+        }
+    }
 
     // busy long enough for a sampling trace to catch, so it can split the UI thread's time by step
     [MethodImpl(MethodImplOptions.NoInlining)]

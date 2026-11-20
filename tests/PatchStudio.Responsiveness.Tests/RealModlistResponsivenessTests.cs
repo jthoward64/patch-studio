@@ -25,13 +25,17 @@ namespace PatchStudio.Responsiveness.Tests;
 /// A modlist found on this computer opened in the app's main window and worked through as a user would, timing how
 /// long each step takes to show its result and every time the UI thread stops answering for longer than
 /// <see cref="Threshold"/>. Runs only when <c>PATCHSTUDIO_RESPONSIVENESS_MODLIST</c> names the modlist and
-/// <c>PATCHSTUDIO_RESPONSIVENESS</c> a folder for its report. Reads, never writes the modlist.
+/// <c>PATCHSTUDIO_RESPONSIVENESS</c> a folder for its report; <c>PATCHSTUDIO_RESPONSIVENESS_PROJECT</c> names a project
+/// file to open, a copy of it, instead of a new project. Reads, never writes the modlist or the project.
 /// </summary>
 public sealed class RealModlistResponsivenessTests
 {
     private static readonly TimeSpan Threshold = TimeSpan.FromMilliseconds(50);
     private static readonly TimeSpan Patience = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan Settle = TimeSpan.FromSeconds(1);
+
+    // a Trait ticked or unticked on one record, until the project is changed and the window takes input again
+    private static readonly TimeSpan Toggle = TimeSpan.FromMilliseconds(100);
 
     [Fact]
     public Task AModlistIsWorkedThroughWithTheUiThreadWatched() => Headless.Run(async () =>
@@ -40,13 +44,14 @@ public sealed class RealModlistResponsivenessTests
         var folder = Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS");
         Assert.SkipWhen(string.IsNullOrEmpty(name) || string.IsNullOrEmpty(folder), "PATCHSTUDIO_RESPONSIVENESS_MODLIST and PATCHSTUDIO_RESPONSIVENESS name no modlist and report folder");
         var modlist = ModlistDiscovery.Find().Single(m => ModlistNames.Of(m) == name);
+        var project = Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS_PROJECT") is { Length: > 0 } file ? file : null;
         Directory.CreateDirectory(folder!);
 
         using var steps = new Steps(Threshold, Patience, Settle);
         string? failure = null;
         try
         {
-            await WorkThrough(modlist, steps).ConfigureAwait(true);
+            await WorkThrough(modlist, project, steps).ConfigureAwait(true);
         }
         catch (Exception e)
         {
@@ -61,11 +66,17 @@ public sealed class RealModlistResponsivenessTests
         }
     });
 
-    private static async Task WorkThrough(Modlist modlist, Steps steps)
+    private static async Task WorkThrough(Modlist modlist, string? projectFile, Steps steps)
     {
         var config = Directory.CreateTempSubdirectory("patchstudio-responsiveness-").FullName;
         try
         {
+            string? copy = null;
+            if (projectFile is not null)
+            {
+                copy = Path.Combine(config, Path.GetFileName(projectFile));
+                File.Copy(projectFile, copy);
+            }
             var modlists = Path.Combine(config, "modlists.xml");
             ModlistStore.Save(modlists, new StoredModlists([], [], ReadOnly: false));
             var data = new UserData(modlists, Path.Combine(config, "settings.xml"), Path.Combine(config, "gui.xml"), () => [modlist]);
@@ -76,6 +87,7 @@ public sealed class RealModlistResponsivenessTests
             // registered after the window's own, which it registers once loaded, so these answer instead of its dialogs
             main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
             main.AskToSave.RegisterHandler(context => context.SetOutput(false));
+            main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(copy));
             ExportViewModel? export = null;
             ConflictCheck? firstCheck = null;
             var closeExport = new TaskCompletionSource();
@@ -89,11 +101,16 @@ public sealed class RealModlistResponsivenessTests
                 context.SetOutput(Unit.Default);
             });
 
-            await steps.Run("open project", () => main.NewProject.Execute().Subscribe(), () =>
-                main.Project is { Session: not null, Records: { Status: null, Rows.Count: > 0 } }
-                && window.GetVisualDescendants().OfType<DataGridRow>().Any()).ConfigureAwait(true);
+            string? thrown = null;
+            using var failing = main.OpenProject.ThrownExceptions.Merge(main.NewProject.ThrownExceptions).Subscribe(e => thrown = e.ToString());
+            await steps.Run("open project", () => (copy is null ? main.NewProject : main.OpenProject).Execute().Subscribe(), () =>
+                main.Project is { Session: not null, Records.Kinds.Count: > 0 },
+                () => thrown ?? (main.Project is not { } opened ? "no project" : $"error {opened.Error}, session {opened.Session is not null}")).ConfigureAwait(true);
             var project = main.Project!;
             var records = project.Records!;
+            // a project opened from a file lists no type until one is picked
+            await steps.Run("list armor", () => records.Kind ??= records.Kinds.Single(k => k.Name == "Armor"), () =>
+                records is { Status: null, Rows.Count: > 0 } && window.GetVisualDescendants().OfType<DataGridRow>().Any()).ConfigureAwait(true);
             var traits = project.Traits!;
             var armor = records.Kind!;
             var all = records.Rows.Count;
@@ -120,6 +137,15 @@ public sealed class RealModlistResponsivenessTests
             await steps.Run("export conflict check", () => { }, () => !ReferenceEquals(export!.Conflicts, firstCheck)).ConfigureAwait(true);
             closeExport.SetResult();
             await steps.Run("undo", () => project.Undo.Execute().Subscribe(), () => !project.IsDirty).ConfigureAwait(true);
+
+            var untouched = records.Rows.First(r => !r.Edited);
+            await steps.Run("select an unchanged armor", () => Select(records, [untouched]), () => Shows(traits.Summary, 1)).ConfigureAwait(true);
+            await steps.Run(
+                "apply a Trait to 1", () => project.Act.Execute([new ApplyTrait(trait, [untouched.Record.FormKey])]).Subscribe(),
+                () => untouched.Edited && !project.Busy!.Working, budget: Toggle).ConfigureAwait(true);
+            await steps.Run(
+                "take the Trait off 1", () => project.Act.Execute([new RemoveTrait(trait, [untouched.Record.FormKey])]).Subscribe(),
+                () => !untouched.Edited && !project.Busy!.Working, budget: Toggle).ConfigureAwait(true);
 
             var weapon = records.Kinds.Single(k => k.Name == "Weapon");
             await steps.Run("switch to weapons", () => records.Kind = weapon, () => records is { Status: null, Rows.Count: > 0 } && records.Rows[0].Record.FormKey != hundred[0]).ConfigureAwait(true);

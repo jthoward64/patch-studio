@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Records;
+using PatchStudio.Resources;
 
 namespace PatchStudio.ViewModels.Traits;
 
@@ -14,7 +15,7 @@ internal sealed record LinkChoice(FormKey? Form, string Label)
     /// <summary>A record's label: its name and editor ID, or whichever it has.</summary>
     public static string Of(RecordSummary record) => record switch
     {
-        { Name: { } name, EditorId: { } editorId } => $"{name} ({editorId})",
+        { Name: { } name, EditorId: { } editorId } => Punctuation.Qualified(name, editorId),
         _ => record.Name ?? record.EditorId ?? record.FormKey.ToString(),
     };
 }

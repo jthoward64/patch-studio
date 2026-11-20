@@ -231,9 +231,6 @@
   <data name="ModlistsSearch" xml:space="preserve">
     <value>Search modlists</value>
   </data>
-  <data name="ModlistChoiceName" xml:space="preserve">
-    <value>{0}, {1}</value>
-  </data>
   <data name="MenuEdit" xml:space="preserve">
     <value>_Edit</value>
   </data>
@@ -360,20 +357,11 @@
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>Exported Changes That Do Not Take Effect in Game</value>
   </data>
-  <data name="ExportConflictsMod" xml:space="preserve">
-    <value>{0} ({1})</value>
-  </data>
   <data name="ExportConflictsNoMod" xml:space="preserve">
     <value>Not from a mod</value>
   </data>
   <data name="ExportConflictsUnapplied" xml:space="preserve">
     <value>Nothing applies it in game</value>
-  </data>
-  <data name="ExportConflictsRule" xml:space="preserve">
-    <value>{0}, {1}</value>
-  </data>
-  <data name="ExportConflictsChange" xml:space="preserve">
-    <value>{0}: {1}</value>
   </data>
   <data name="ExportConflictsFailed" xml:space="preserve">
     <value>Could not check which changes take effect in game: {0}</value>
@@ -720,9 +708,6 @@
   <data name="MenuView" xml:space="preserve">
     <value>_View</value>
   </data>
-  <data name="BaselineProblems" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
   <data name="UnsavedTitle" xml:space="preserve">
     <value>Unsaved Changes</value>
   </data>
@@ -746,9 +731,6 @@
   </data>
   <data name="WindowTitle" xml:space="preserve">
     <value>{0}{1} - PatchStudio</value>
-  </data>
-  <data name="ProjectOnModlist" xml:space="preserve">
-    <value>{0} ({1})</value>
   </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>Untitled</value>
@@ -890,9 +872,6 @@
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
     <value>Add</value>
-  </data>
-  <data name="RuleEditorTraitChoice" xml:space="preserve">
-    <value>{0} ({1})</value>
   </data>
   <data name="GroupStandsFor" xml:space="preserve">
     <value>{0} stands for {1}</value>
@@ -1185,9 +1164,6 @@
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>In the plugins: {0}</value>
   </data>
-  <data name="RecordsPluginChoice" xml:space="preserve">
-    <value>{0} ({1})</value>
-  </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
     <value>Show Only Records Sharing These Meshes</value>
   </data>
@@ -1286,9 +1262,6 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>Coverage could not read these meshes. Records using them have incomplete coverage, or no coverage suggestions if their own mesh failed.</value>
-  </data>
-  <data name="SuggestionProblem" xml:space="preserve">
-    <value>{0}: {1}</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
     <value>Not changed on {0}: no installed framework can write this change there</value>
@@ -1409,9 +1382,6 @@
   </data>
   <data name="EditPropertyFalse" xml:space="preserve">
     <value>false</value>
-  </data>
-  <data name="EditPropertyFormValue" xml:space="preserve">
-    <value>{0}, {1}</value>
   </data>
   <data name="EditPropertyMultAndAdd" xml:space="preserve">
     <value>Multiply and add</value>
@@ -1722,7 +1692,7 @@
   <data name="ChangeEffectFactor" xml:space="preserve">
     <value>magnitude × {0}</value>
   </data>
-  <data name="ChangeValueSeparator" xml:space="preserve">
+  <data name="ListSeparator" xml:space="preserve">
     <value>, </value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
@@ -1730,9 +1700,6 @@
   </data>
   <data name="ChangeRemoveSlot" xml:space="preserve">
     <value>Remove body slot</value>
-  </data>
-  <data name="ChangeSet" xml:space="preserve">
-    <value>{0}: {1}</value>
   </data>
   <data name="ChangeAddTo" xml:space="preserve">
     <value>add {0}</value>
@@ -1899,9 +1866,6 @@
   <data name="ChangeFirstEntry" xml:space="preserve">
     <value>first entry</value>
   </data>
-  <data name="ChangeItemBounds" xml:space="preserve">
-    <value>{0} ({1})</value>
-  </data>
   <data name="EditsView" xml:space="preserve">
     <value>Edits</value>
   </data>
@@ -2025,9 +1989,6 @@
   <data name="ProblemNeedsPlugin" xml:space="preserve">
     <value>{0}: {1}: involves a record the project creates; export as a plugin to include it</value>
   </data>
-  <data name="ProblemFromWriter" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
   <data name="ProblemWriterFailed" xml:space="preserve">
     <value>{0} failed: {1}</value>
   </data>
@@ -2106,9 +2067,6 @@
   <data name="ProblemNoVersion" xml:space="preserve">
     <value>{0}: has no valid version; the file may be damaged</value>
   </data>
-  <data name="ProblemFailsSchema" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
     <value>{0}: made by a newer PatchStudio, so it is not overwritten; update PatchStudio or save elsewhere</value>
   </data>
@@ -2132,9 +2090,6 @@
   </data>
   <data name="ProblemUnsupportedGame" xml:space="preserve">
     <value>{0}: game not supported</value>
-  </data>
-  <data name="ProblemUnreadableFileAt" xml:space="preserve">
-    <value>{0}: {1}</value>
   </data>
   <data name="ProblemNotBa2" xml:space="preserve">
     <value>not a BA2 archive</value>
@@ -2556,9 +2511,6 @@
   <data name="FilterChance" xml:space="preserve">
     <value>a {0}% chance</value>
   </data>
-  <data name="FilterLinked" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
   <data name="ListArmorAddons" xml:space="preserve">
     <value>Armor addons</value>
   </data>
@@ -2660,9 +2612,6 @@
   </data>
   <data name="DistributeGunners" xml:space="preserve">
     <value>Gunners</value>
-  </data>
-  <data name="DistributeKindLabel" xml:space="preserve">
-    <value>{0} ({1})</value>
   </data>
   <data name="DistributeAtLevel" xml:space="preserve">
     <value>{0}, level {1}</value>
@@ -2820,9 +2769,6 @@
   <data name="ChipValuesOr" xml:space="preserve">
     <value>{0} or {1}</value>
   </data>
-  <data name="ChipKindValues" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
   <data name="ChipRemove" xml:space="preserve">
     <value>Remove this filter</value>
   </data>
@@ -2861,9 +2807,6 @@
   </data>
   <data name="AboutComponents" xml:space="preserve">
     <value>Third-party components</value>
-  </data>
-  <data name="PatcherPart" xml:space="preserve">
-    <value>{0}: {1}</value>
   </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Give it an editor ID</value>
@@ -3075,9 +3018,6 @@
   <data name="RecordsFiltersActive" xml:space="preserve">
     <value>Filters ({0})</value>
   </data>
-  <data name="RecordsFiltersActiveIn" xml:space="preserve">
-    <value>{0} ({1})</value>
-  </data>
   <data name="RecordsFiltersTip" xml:space="preserve">
     <value>Filter the list by what its records are and have</value>
   </data>
@@ -3122,5 +3062,11 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>Has No Name</value>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Labeled" xml:space="preserve">
+    <value>{0}: {1}</value>
   </data>
 </root>

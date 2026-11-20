@@ -1647,7 +1647,7 @@
   <data name="ChangeEffectFactor" xml:space="preserve">
     <value>强度 × {0}</value>
   </data>
-  <data name="ChangeValueSeparator" xml:space="preserve">
+  <data name="ListSeparator" xml:space="preserve">
     <value>，</value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
@@ -1808,9 +1808,6 @@
   </data>
   <data name="ChangeFirstEntry" xml:space="preserve">
     <value>第一项</value>
-  </data>
-  <data name="ChangeItemBounds" xml:space="preserve">
-    <value>{0}（{1}）</value>
   </data>
   <data name="EditsView" xml:space="preserve">
     <value>修改项</value>
@@ -2463,9 +2460,6 @@
   <data name="DistributeGunners" xml:space="preserve">
     <value>枪手</value>
   </data>
-  <data name="DistributeKindLabel" xml:space="preserve">
-    <value>{0}（{1}）</value>
-  </data>
   <data name="DistributeAtLevel" xml:space="preserve">
     <value>{0}，等级 {1}</value>
   </data>
@@ -2619,9 +2613,6 @@
   <data name="ChipValuesOr" xml:space="preserve">
     <value>{0} 或 {1}</value>
   </data>
-  <data name="ChipKindValues" xml:space="preserve">
-    <value>{0}：{1}</value>
-  </data>
   <data name="ChipRemove" xml:space="preserve">
     <value>移除此筛选条件</value>
   </data>
@@ -2660,9 +2651,6 @@
   </data>
   <data name="AboutComponents" xml:space="preserve">
     <value>第三方组件</value>
-  </data>
-  <data name="PatcherPart" xml:space="preserve">
-    <value>{0}：{1}</value>
   </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>请指定 Editor ID</value>
@@ -2871,9 +2859,6 @@
   <data name="RecordsFiltersActive" xml:space="preserve">
     <value>筛选（{0}）</value>
   </data>
-  <data name="RecordsFiltersActiveIn" xml:space="preserve">
-    <value>{0}（{1}）</value>
-  </data>
   <data name="RecordsFiltersTip" xml:space="preserve">
     <value>按记录的属性筛选列表</value>
   </data>
@@ -2918,5 +2903,11 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>无名称</value>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="Labeled" xml:space="preserve">
+    <value>{0}：{1}</value>
   </data>
 </root>

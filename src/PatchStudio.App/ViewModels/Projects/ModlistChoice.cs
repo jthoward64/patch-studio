@@ -14,7 +14,7 @@ internal sealed record ModlistChoice(Modlist Modlist)
     public string Game { get; } = Modlist.Source.ReadGame() is { } game ? SupportedGames.Name(game) : Strings.UnknownGame;
 
     /// <summary>What assistive technology reads for the choice.</summary>
-    public string AccessibleName => Formats.Format(Formats.ModlistChoiceName, Name, Game);
+    public string AccessibleName => Punctuation.List(Name, Game);
 
     public bool Matches(string search) =>
         Name.Contains(search, StringComparison.CurrentCultureIgnoreCase) || Game.Contains(search, StringComparison.CurrentCultureIgnoreCase);

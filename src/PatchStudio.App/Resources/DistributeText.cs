@@ -55,7 +55,7 @@ internal static class DistributeText
     /// <param name="game">The game.</param>
     public static string Group(NpcGroup group, string name, GameCategory game) =>
         NamedNpcGroups.For(game).Where(n => n.Group == group).Select(n => Named(n.Name)).FirstOrDefault()
-            ?? Formats.Format(Formats.DistributeKindLabel, name, Kind(group.Kind));
+            ?? Punctuation.Qualified(name, Kind(group.Kind));
 
     /// <summary>A target given: the group or record, a leveled list's level, and a count above one.</summary>
     /// <param name="target">The target.</param>
@@ -68,8 +68,8 @@ internal static class DistributeText
         {
             { Group: { } group } => Group(group, name(group.Form), game),
             { Into: { } into } when Distributables.PlaceOf(type(into) ?? "") == DistributionPlace.LeveledList =>
-                Formats.Format(Formats.DistributeAtLevel, Formats.Format(Formats.DistributeKindLabel, name(into), Holder(type(into))), target.Level),
-            { Into: { } into } => Formats.Format(Formats.DistributeKindLabel, name(into), Holder(type(into))),
+                Formats.Format(Formats.DistributeAtLevel, Punctuation.Qualified(name(into), Holder(type(into))), target.Level),
+            { Into: { } into } => Punctuation.Qualified(name(into), Holder(type(into))),
             _ => "",
         };
         return target.Count > 1 ? Formats.Format(Formats.DistributeTimes, label, target.Count) : label;

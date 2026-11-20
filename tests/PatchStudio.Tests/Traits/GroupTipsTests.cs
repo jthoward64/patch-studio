@@ -41,7 +41,7 @@ public sealed class GroupTipsTests
         using var game = Game();
         var modlist = game.Write();
         using var editor = await RuleEditorViewModel.OpenAsync(SkyrimMo2.Open(modlist, new Project(modlist.Id, [])), "Armor", null, _ => 0).ConfigureAwait(true);
-        var enchanted = Formats.Format(Formats.RuleEditorTraitChoice, "Enchanted", "OCF");
+        var enchanted = Punctuation.Qualified("Enchanted", "OCF");
 
         editor.Traits.Chips.Choices.Single(c => c.Label == enchanted).Tip.ShouldBe(Ocf);
         editor.Traits.Chips.Adding = editor.Traits.Chips.Choices.Single(c => c.Label == enchanted);

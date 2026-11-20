@@ -38,7 +38,7 @@ internal sealed record RuleChoices(
             Labelled(session.Modlist.LoadOrder.Select(p => p.FileName.String)),
             fields,
             Labelled(session.Modlist.Keywords.Select(session.Modlist.KeywordEditorId).OfType<string>().Order(StringComparer.OrdinalIgnoreCase)),
-            [.. session.Patchers.Traits.Select(t => (t.QualifiedName, Formats.Format(Formats.RuleEditorTraitChoice, t.Trait.Info.DisplayName, t.Group)))
+            [.. session.Patchers.Traits.Select(t => (t.QualifiedName, Punctuation.Qualified(t.Trait.Info.DisplayName, t.Group)))
                 .OrderBy(t => t.Item2, StringComparer.CurrentCultureIgnoreCase)],
             new GroupTips(session.Patchers.Traits));
     }

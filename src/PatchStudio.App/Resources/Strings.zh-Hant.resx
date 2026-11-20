@@ -216,9 +216,6 @@
   <data name="ModlistsSearch" xml:space="preserve">
     <value>搜尋 modlist</value>
   </data>
-  <data name="ModlistChoiceName" xml:space="preserve">
-    <value>{0}，{1}</value>
-  </data>
   <data name="MenuEdit" xml:space="preserve">
     <value>編輯(_E)</value>
   </data>
@@ -696,9 +693,6 @@
   <data name="MenuView" xml:space="preserve">
     <value>檢視(_V)</value>
   </data>
-  <data name="BaselineProblems" xml:space="preserve">
-    <value>{0}：{1}</value>
-  </data>
   <data name="UnsavedTitle" xml:space="preserve">
     <value>未儲存的變更</value>
   </data>
@@ -860,9 +854,6 @@
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
     <value>新增</value>
-  </data>
-  <data name="RuleEditorTraitChoice" xml:space="preserve">
-    <value>{0}（{1}）</value>
   </data>
   <data name="RuleEditorTakeOut" xml:space="preserve">
     <value>將 {0} 從規則中移除</value>
@@ -1359,9 +1350,6 @@
   <data name="EditPropertyFalse" xml:space="preserve">
     <value>假</value>
   </data>
-  <data name="EditPropertyFormValue" xml:space="preserve">
-    <value>{0}，{1}</value>
-  </data>
   <data name="EditPropertyMultAndAdd" xml:space="preserve">
     <value>乘後再加</value>
   </data>
@@ -1668,7 +1656,7 @@
   <data name="ChangeEffectFactor" xml:space="preserve">
     <value>強度 × {0}</value>
   </data>
-  <data name="ChangeValueSeparator" xml:space="preserve">
+  <data name="ListSeparator" xml:space="preserve">
     <value>，</value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
@@ -1676,9 +1664,6 @@
   </data>
   <data name="ChangeRemoveSlot" xml:space="preserve">
     <value>移除身體欄位</value>
-  </data>
-  <data name="ChangeSet" xml:space="preserve">
-    <value>{0}：{1}</value>
   </data>
   <data name="ChangeAddTo" xml:space="preserve">
     <value>加上 {0}</value>
@@ -1832,9 +1817,6 @@
   </data>
   <data name="ChangeFirstEntry" xml:space="preserve">
     <value>第一項</value>
-  </data>
-  <data name="ChangeItemBounds" xml:space="preserve">
-    <value>{0}（{1}）</value>
   </data>
   <data name="EditsView" xml:space="preserve">
     <value>Edits</value>
@@ -2493,9 +2475,6 @@
   <data name="DistributeGunners" xml:space="preserve">
     <value>槍手</value>
   </data>
-  <data name="DistributeKindLabel" xml:space="preserve">
-    <value>{0}（{1}）</value>
-  </data>
   <data name="DistributeAtLevel" xml:space="preserve">
     <value>{0}，等級 {1}</value>
   </data>
@@ -2649,9 +2628,6 @@
   <data name="ChipValuesOr" xml:space="preserve">
     <value>{0} 或 {1}</value>
   </data>
-  <data name="ChipKindValues" xml:space="preserve">
-    <value>{0}：{1}</value>
-  </data>
   <data name="ChipRemove" xml:space="preserve">
     <value>移除此篩選條件</value>
   </data>
@@ -2690,9 +2666,6 @@
   </data>
   <data name="AboutComponents" xml:space="preserve">
     <value>第三方元件</value>
-  </data>
-  <data name="PatcherPart" xml:space="preserve">
-    <value>{0}：{1}</value>
   </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>請提供 editor ID</value>
@@ -2901,9 +2874,6 @@
   <data name="RecordsFiltersActive" xml:space="preserve">
     <value>篩選（{0}）</value>
   </data>
-  <data name="RecordsFiltersActiveIn" xml:space="preserve">
-    <value>{0}（{1}）</value>
-  </data>
   <data name="RecordsFiltersTip" xml:space="preserve">
     <value>依記錄的屬性篩選清單</value>
   </data>
@@ -2948,5 +2918,11 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>無名稱</value>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="Labeled" xml:space="preserve">
+    <value>{0}：{1}</value>
   </data>
 </root>

@@ -48,7 +48,7 @@ internal sealed class RuleFiles
             (file, error) => problems.Add(Strings.FormatDoesNotParse(file, error)));
         if (unread.Count > 0)
         {
-            problems.Add(Strings.FormatNotApplied(string.Join(", ", unread)));
+            problems.Add(Strings.FormatNotApplied(Punctuation.List(unread)));
         }
         return new RuleFiles(rules, problems);
     }

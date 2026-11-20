@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using System.Text.RegularExpressions;
 using PatchStudio.Contract.Layout;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Fis;
 
@@ -154,7 +156,7 @@ internal sealed partial class FisLayout
         var unique = name;
         for (var i = 2; branches.Any(b => b.Name == unique); i++)
         {
-            unique = $"{name} ({i})";
+            unique = Punctuation.Qualified(name, i.ToString(CultureInfo.CurrentCulture));
         }
         return unique;
     }

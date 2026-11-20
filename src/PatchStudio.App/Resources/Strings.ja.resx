@@ -216,9 +216,6 @@
   <data name="ModlistsSearch" xml:space="preserve">
     <value>モッドリストを検索</value>
   </data>
-  <data name="ModlistChoiceName" xml:space="preserve">
-    <value>{0}、{1}</value>
-  </data>
   <data name="MenuEdit" xml:space="preserve">
     <value>編集(_E)</value>
   </data>
@@ -345,20 +342,11 @@
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>ゲーム内で反映されないエクスポート済みの変更</value>
   </data>
-  <data name="ExportConflictsMod" xml:space="preserve">
-    <value>{0}（{1}）</value>
-  </data>
   <data name="ExportConflictsNoMod" xml:space="preserve">
     <value>modに由来しません</value>
   </data>
   <data name="ExportConflictsUnapplied" xml:space="preserve">
     <value>ゲーム内で何も適用しません</value>
-  </data>
-  <data name="ExportConflictsRule" xml:space="preserve">
-    <value>{0}、{1}</value>
-  </data>
-  <data name="ExportConflictsChange" xml:space="preserve">
-    <value>{0}：{1}</value>
   </data>
   <data name="ExportConflictsFailed" xml:space="preserve">
     <value>ゲーム内で反映される変更を確認できませんでした：{0}</value>
@@ -705,9 +693,6 @@
   <data name="MenuView" xml:space="preserve">
     <value>表示(_V)</value>
   </data>
-  <data name="BaselineProblems" xml:space="preserve">
-    <value>{0}：{1}</value>
-  </data>
   <data name="UnsavedTitle" xml:space="preserve">
     <value>未保存の変更</value>
   </data>
@@ -728,9 +713,6 @@
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
     <value>ルールを削除</value>
-  </data>
-  <data name="ProjectOnModlist" xml:space="preserve">
-    <value>{0}（{1}）</value>
   </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>無題</value>
@@ -872,9 +854,6 @@
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
     <value>追加</value>
-  </data>
-  <data name="RuleEditorTraitChoice" xml:space="preserve">
-    <value>{0}（{1}）</value>
   </data>
   <data name="RuleEditorTakeOut" xml:space="preserve">
     <value>ルールから{0}を外す</value>
@@ -1160,9 +1139,6 @@
   </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>pluginでの名前：{0}</value>
-  </data>
-  <data name="RecordsPluginChoice" xml:space="preserve">
-    <value>{0}（{1}）</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
     <value>このメッシュを共有するレコードのみ表示</value>
@@ -1683,7 +1659,7 @@
   <data name="ChangeEffectFactor" xml:space="preserve">
     <value>強さ × {0}</value>
   </data>
-  <data name="ChangeValueSeparator" xml:space="preserve">
+  <data name="ListSeparator" xml:space="preserve">
     <value>、</value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
@@ -1847,9 +1823,6 @@
   </data>
   <data name="ChangeFirstEntry" xml:space="preserve">
     <value>最初の項目</value>
-  </data>
-  <data name="ChangeItemBounds" xml:space="preserve">
-    <value>{0}（{1}）</value>
   </data>
   <data name="EditsView" xml:space="preserve">
     <value>編集</value>
@@ -2505,9 +2478,6 @@
   <data name="DistributeGunners" xml:space="preserve">
     <value>ガンナー</value>
   </data>
-  <data name="DistributeKindLabel" xml:space="preserve">
-    <value>{0}（{1}）</value>
-  </data>
   <data name="DistributeAtLevel" xml:space="preserve">
     <value>{0}、レベル {1}</value>
   </data>
@@ -2661,9 +2631,6 @@
   <data name="ChipValuesOr" xml:space="preserve">
     <value>{0}または{1}</value>
   </data>
-  <data name="ChipKindValues" xml:space="preserve">
-    <value>{0}：{1}</value>
-  </data>
   <data name="ChipRemove" xml:space="preserve">
     <value>このフィルターを削除</value>
   </data>
@@ -2702,9 +2669,6 @@
   </data>
   <data name="AboutComponents" xml:space="preserve">
     <value>サードパーティのコンポーネント</value>
-  </data>
-  <data name="PatcherPart" xml:space="preserve">
-    <value>{0}：{1}</value>
   </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Editor IDを入力してください</value>
@@ -2913,9 +2877,6 @@
   <data name="RecordsFiltersActive" xml:space="preserve">
     <value>フィルター（{0}）</value>
   </data>
-  <data name="RecordsFiltersActiveIn" xml:space="preserve">
-    <value>{0}（{1}）</value>
-  </data>
   <data name="RecordsFiltersTip" xml:space="preserve">
     <value>レコードの内容でリストを絞り込みます</value>
   </data>
@@ -2960,5 +2921,11 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>名前なし</value>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="Labeled" xml:space="preserve">
+    <value>{0}：{1}</value>
   </data>
 </root>

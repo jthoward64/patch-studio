@@ -22,14 +22,14 @@ internal sealed record ConflictGroup(string Header, IReadOnlyList<ConflictRule> 
             .OrderByDescending(g => g.Count())
             .ThenBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase)
             .Select(g => new ConflictGroup(
-                Formats.Format(Formats.ExportConflictsMod, g.Key, g.Count()),
+                Punctuation.Qualified(g.Key, g.Count()),
                 [
                     .. g.GroupBy(c => c.UndoneBy)
                         .OrderBy(r => r.Key?.Rule.Path, StringComparer.OrdinalIgnoreCase)
                         .ThenBy(r => r.Key?.Rule.Line)
                         .Select(r => new ConflictRule(
-                            r.Key is { } rule ? Formats.Format(Formats.ExportConflictsRule, rule.Framework, rule.Rule) : null,
-                            [.. r.Select(c => Formats.Format(Formats.ExportConflictsChange, c.RecordName, ConflictText.Of(c.Change, formName)))])),
+                            r.Key is { } rule ? Punctuation.List(rule.Framework, rule.Rule.ToString()) : null,
+                            [.. r.Select(c => Punctuation.Labeled(c.RecordName, ConflictText.Of(c.Change, formName)))])),
                 ])),
     ];
 }

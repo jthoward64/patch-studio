@@ -194,10 +194,10 @@ public sealed class ExportViewModelTests
 
         export.ConflictSummary.ShouldBe(Formats.Format(Formats.ExportConflictCount, 1));
         var group = listed.ShouldHaveSingleItem();
-        group.Header.ShouldBe(Formats.Format(Formats.ExportConflictsMod, "SkyPatcher", 1));
+        group.Header.ShouldBe(Punctuation.Qualified("SkyPatcher", 1));
         var rule = group.Rules.ShouldHaveSingleItem();
-        rule.Header.ShouldBe(Formats.Format(Formats.ExportConflictsRule, "SkyPatcher", "SKSE/Plugins/SkyPatcher/armor/a.ini:1"));
-        rule.Changes.ShouldBe([Formats.Format(Formats.ExportConflictsChange, "Plate Cuirass", "keyword ArmorHeavy")]);
+        rule.Header.ShouldBe(Punctuation.List("SkyPatcher", "SKSE/Plugins/SkyPatcher/armor/a.ini:1"));
+        rule.Changes.ShouldBe([Punctuation.Labeled("Plate Cuirass", "keyword ArmorHeavy")]);
     });
 
     private static Armor Plate(SkyrimMo2 game)

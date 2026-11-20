@@ -22,7 +22,7 @@ internal static class ChangeText
     /// <param name="traitName">A Trait's name from its qualified name; the qualified name when null.</param>
     public static string Of(Change change, Func<FormKey, string> formName, Func<string, string>? traitName = null) =>
         Words(change, formName, traitName) is var words && words.Sets
-            ? Formats.Format(Formats.ChangeSet, words.What, words.Value)
+            ? Punctuation.Labeled(words.What, words.Value)
             : Formats.Format(Formats.ChangePhrase, words.What, words.Value);
 
     /// <summary>Every form the changes name, to look their names up at once.</summary>
@@ -100,7 +100,7 @@ internal static class ChangeText
     }
 
     // the values given, such as magnitude 5, duration 60
-    private static string EffectValues(float? magnitude, int? area, int? duration, float? factor = null) => string.Join(Strings.ChangeValueSeparator, new[]
+    private static string EffectValues(float? magnitude, int? area, int? duration, float? factor = null) => Punctuation.List(new[]
     {
         magnitude is { } m ? Formats.Format(Formats.ChangeEffectMagnitude, RecordLabels.Number(m)) : null,
         area is { } a ? Formats.Format(Formats.ChangeEffectArea, RecordLabels.Number(a)) : null,
@@ -124,7 +124,7 @@ internal static class ChangeText
             .. Bound(Strings.EditLevel, remove.MinLevel, remove.MaxLevel),
             .. Bound(Strings.EditCount, remove.MinCount, remove.MaxCount),
         ];
-        return bounds.Length == 0 ? item : Formats.Format(Formats.ChangeItemBounds, item, string.Join(Strings.ChangeValueSeparator, bounds));
+        return bounds.Length == 0 ? item : Punctuation.Qualified(item, Punctuation.List(bounds));
     }
 
     private static IEnumerable<string> Bound(string what, int? min, int? max)

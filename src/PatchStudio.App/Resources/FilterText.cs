@@ -28,7 +28,7 @@ internal static class FilterText
         FormIs form => Formats.Format(Formats.FilterFormIs, formName(form.Form)),
         IsDeleted => Strings.FilterIsDeleted,
         Chance chance => Formats.Format(Formats.FilterChance, RecordLabels.Number(chance.Percent)),
-        LinkedRecord linked => Formats.Format(Formats.FilterLinked, RecordLabels.Link(linked.Link), Of(linked.Filter, formName)),
+        LinkedRecord linked => Punctuation.Labeled(RecordLabels.Link(linked.Link), Of(linked.Filter, formName)),
         RecordTypeIs type => type.RecordType,
         FrameworkFilter framework => $"{framework.Key} = {framework.Value}",
         _ => test.ToString(),

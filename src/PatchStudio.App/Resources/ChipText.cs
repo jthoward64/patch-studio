@@ -15,6 +15,6 @@ internal static class ChipText
         var shown = values.Where(v => v.Length > 0).ToList();
         var join = together ? Formats.ChipValuesAnd : Formats.ChipValuesOr;
         var joined = shown.Count == 0 ? "" : shown.Skip(1).Aggregate(shown[0], (all, next) => Formats.Format(join, all, next));
-        return kind.Length == 0 ? joined : joined.Length == 0 ? kind : Formats.Format(Formats.ChipKindValues, kind, joined);
+        return kind.Length == 0 ? joined : joined.Length == 0 ? kind : Punctuation.Labeled(kind, joined);
     }
 }

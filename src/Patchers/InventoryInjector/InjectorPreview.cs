@@ -79,7 +79,7 @@ internal sealed class InjectorPreview(IModlistContext modlist, RuleFiles files) 
             rows.Add(new PreviewRow(
                 Strings.NotReproduced,
                 skipped.Count == 1 ? Strings.OneRule : Strings.FormatRules(skipped.Count.ToString(CultureInfo.CurrentCulture)),
-                string.Join("; ", skipped.Take(3).Select(r => Strings.FormatRuleTests(r.Name, string.Join(", ", r.Unmodelled)))) + (skipped.Count > 3 ? "; ..." : "")));
+                string.Join("; ", skipped.Take(3).Select(r => Strings.FormatRuleTests(r.Name, Punctuation.List(r.Unmodelled)))) + (skipped.Count > 3 ? "; ..." : "")));
         }
         return changed.Count == 0 && skipped.Count == 0 ? [] : rows;
     }

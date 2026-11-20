@@ -339,4 +339,10 @@
   <data name="SectionAdvanced" xml:space="preserve">
     <value>Erweitert</value>
   </data>
+  <data name="ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
 </root>

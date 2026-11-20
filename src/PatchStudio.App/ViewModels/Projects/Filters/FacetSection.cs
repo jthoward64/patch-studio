@@ -109,7 +109,7 @@ internal sealed class FacetSection : ReactiveObject
                 .ThenBy(v => v.Label, StringComparer.CurrentCultureIgnoreCase),
         ];
         var active = values.Count(v => v.State != FacetState.Off);
-        Header = active > 0 ? Formats.Format(Formats.RecordsFiltersActiveIn, Title, active) : Title;
+        Header = active > 0 ? Punctuation.Qualified(Title, active) : Title;
         Searchable = values.Count > Shown;
         List<FacetValue> matching = [.. values.Where(v => Search.Length == 0 || v.Offer.Terms.Any(t => t.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase)))];
         Values = ShowAll ? matching : [.. matching.Take(Shown)];

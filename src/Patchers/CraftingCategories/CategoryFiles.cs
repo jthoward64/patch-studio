@@ -22,7 +22,7 @@ internal static class CategoryFiles
         // the data handler lists every plugin file in the data folder, active or not, in an order not reproduced here
         if (unread.Count > 0)
         {
-            problems.Add(Strings.FormatNotApplied(string.Join(", ", unread)));
+            problems.Add(Strings.FormatNotApplied(Punctuation.List(unread)));
         }
         return (manager, problems);
     }

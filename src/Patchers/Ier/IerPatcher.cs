@@ -39,7 +39,7 @@ public sealed class IerPatcher() : GamePatcher("ier", "Item Equip Restrictor", G
         IReadOnlyList<string> pair = keyword.OnlyFlag is { } flag ? [prefix + flag, $"{prefix}!{flag}"] : [];
         return new KeywordTrait(
             new TraitInfo(
-                editorId, keyword.Who, $"{keyword.Describe()} ({editorId})", keyword.Kind.Category, pair.Count > 0 ? pair[0] : null, Group: Group,
+                editorId, keyword.Who, Punctuation.Qualified(keyword.Describe(), editorId), keyword.Kind.Category, pair.Count > 0 ? pair[0] : null, Group: Group,
                 Section: keyword.OnlyFlag is { } only ? IerKeyword.SectionOf(only) : null),
             Ref(editorId),
             keyword.Kind.RecordTypes,

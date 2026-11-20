@@ -35,7 +35,7 @@ internal static class DistributeChoices
             .. NamedNpcGroups.For(game).Where(n => session.Modlist.IsRecordType(n.Group.Form, "Faction") == true).Select(n => (Pick(n.Group), DistributeText.Named(n.Name))),
             .. common.Select(c => (Pick(c.Group), Formats.Format(Formats.DistributeCommon, names(c.Group.Form), DistributeText.Kind(c.Group.Kind), c.Rules))),
             .. Enum.GetValues<NpcGroupKind>().SelectMany(k => session.Records.FindKind(k.ToString()) is { } found
-                ? LinkChoices.Of(session.Catalog(found).Records).Select(c => (Pick(new NpcGroup(k, c.Form!.Value)), Formats.Format(Formats.DistributeKindLabel, c.Label, DistributeText.Kind(k))))
+                ? LinkChoices.Of(session.Catalog(found).Records).Select(c => (Pick(new NpcGroup(k, c.Form!.Value)), Punctuation.Qualified(c.Label, DistributeText.Kind(k))))
                 : []),
         ];
     }
@@ -52,7 +52,7 @@ internal static class DistributeChoices
         {
             return Outfits.Lists(session)
                 .Select(l => (new DistributePick(null, Into: l.Key, IntoType: type),
-                    Formats.Format(Formats.DistributeWornList, catalog.Find(l.Key) is { } list ? LinkChoice.Of(list) : l.Key.ToString(), string.Join(", ", l.Value))))
+                    Formats.Format(Formats.DistributeWornList, catalog.Find(l.Key) is { } list ? LinkChoice.Of(list) : l.Key.ToString(), Punctuation.List(l.Value))))
                 .OrderBy(c => c.Item2, StringComparer.CurrentCultureIgnoreCase);
         }
         return LinkChoices.Of(catalog.Records).Select(c => (new DistributePick(null, Into: c.Form, IntoType: type), c.Label));

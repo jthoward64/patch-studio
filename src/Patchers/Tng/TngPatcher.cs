@@ -23,7 +23,7 @@ public sealed class TngPatcher() : GamePatcher(TngFramework.Identity, GameCatego
         IReadOnlyList<ITrait> traits =
         [
             .. TngStatus.All.Select(s => new KeywordTrait(
-                new TraitInfo(s.EditorId, s.Name, $"{s.Description} ({s.EditorId})", Strings.Category, Group, Group: Group),
+                new TraitInfo(s.EditorId, s.Name, Punctuation.Qualified(s.Description, s.EditorId), Strings.Category, Group, Group: Group),
                 new KeywordForm(s.Keyword(plugin)),
                 ItemTypes.Armor,
                 [.. TngStatus.All.Where(o => o != s).Select(o => (KeywordRef)new KeywordForm(o.Keyword(plugin)))])),

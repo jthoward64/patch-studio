@@ -56,7 +56,7 @@ internal static class OutfitTraits
             .Where(n => n.Note is not null && modlist.IsActive(ModKey.FromFileName(n.Plugin)))
             .Select(n => n.Note);
         var text = string.Join(' ', new[] { keyword.Entry.Note }.OfType<string>().Concat(notes));
-        return text.Length == 0 ? keyword.EditorId : $"{text} ({keyword.EditorId})";
+        return text.Length == 0 ? keyword.EditorId : Punctuation.Qualified(text, keyword.EditorId);
     }
 
     // "AND_" when most of a group's editor IDs start with it, so names read "Bra" under Advanced Nudity Detection

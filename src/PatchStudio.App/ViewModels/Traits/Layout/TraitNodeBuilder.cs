@@ -135,7 +135,7 @@ internal sealed class TraitNodeBuilder(
     // what the records' plugins gave that the project has taken away
     private static string? Warning(bool warns, IEnumerable<TraitState> options) =>
         warns && options.Where(s => s.Replaced).Select(s => s.Trait.Trait.Info.DisplayName).ToList() is { Count: > 0 } replaced
-            ? Formats.Format(Formats.TraitsReplaces, string.Join(", ", replaced))
+            ? Formats.Format(Formats.TraitsReplaces, Punctuation.List(replaced))
             : null;
 
     // a Trait of the options' exclusive group the records have and the patcher's layout lists nowhere

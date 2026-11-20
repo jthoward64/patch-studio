@@ -381,7 +381,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         if (await project.Opened.ConfigureAwait(true) is { } session)
         {
             await TakeInAsync(project, session, Strings.TakingInRules, () => session.RuleFiles(), running: true, taken => Formats.Format(Formats.NewProjectTookIn,
-                taken.Rules, taken.Files, string.Join(", ", taken.Whole.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)), taken.Left)).ConfigureAwait(true);
+                taken.Rules, taken.Files, Punctuation.List(taken.Whole.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)), taken.Left)).ConfigureAwait(true);
         }
     }
 
@@ -449,7 +449,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     // a project saved under a name of its own also names its modlist
     private static string Named(string project, string? modlist) =>
-        modlist is null || modlist == project ? project : Formats.Format(Formats.ProjectOnModlist, project, modlist);
+        modlist is null || modlist == project ? project : Punctuation.Qualified(project, modlist);
 
     // what taking rules in came to: the rules and files any change was taken from, the files taken whole, and the files left with changes not taken
     private sealed record TakenIn(int Rules, int Files, IReadOnlyList<RuleFile> Whole, int Left);

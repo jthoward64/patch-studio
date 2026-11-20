@@ -22,7 +22,7 @@ internal static class SkippedText
         {
             return (null, null);
         }
-        var named = string.Join(", ", step.Skipped.Take(Named).Select(name));
+        var named = Punctuation.List(step.Skipped.Take(Named).Select(name));
         var on = step.Skipped.Count > Named ? Formats.Format(Formats.EditSkippedMore, named, step.Skipped.Count - Named) : named;
         return (Formats.Format(Formats.EditSkipped, step.Skipped.Count), Formats.Format(Formats.EditSkippedOn, on));
     }

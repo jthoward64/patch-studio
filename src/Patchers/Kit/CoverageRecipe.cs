@@ -37,8 +37,8 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
             }
             var also = outcome.Reported.Select(t => t.Term.Measure.Describe(t.Value)).ToList();
             var reasons = outcome.Terms.Select(t => t.Term.Measure.Describe(t.Value)).Prepend(rule.Requires?.Description).OfType<string>();
-            var reason = string.Join(", ", reasons);
-            yield return new Suggestion(name, also.Count > 0 ? Strings.FormatReasonAlso(reason, string.Join(", ", also)) : reason, rule.Sex);
+            var reason = Punctuation.List(reasons);
+            yield return new Suggestion(name, also.Count > 0 ? Strings.FormatReasonAlso(reason, Punctuation.List(also)) : reason, rule.Sex);
         }
     }
 

@@ -45,7 +45,7 @@ internal static class RuleTraits
             var (category, shows) = Shown.Select(s => (s.Category, Value: rule.Data.GetValueOrDefault(s.Key))).FirstOrDefault(s => s.Value is not null, (Strings.CategoryOther, null));
             var info = new TraitInfo(
                 keyword.Keyword,
-                shows is string text ? $"{text} ({keyword.Keyword})" : keyword.Keyword,
+                shows is string text ? Punctuation.Qualified(text, keyword.Keyword) : keyword.Keyword,
                 Strings.FormatAdds(keyword.Keyword, rule.Name),
                 category,
                 Missing: missing);

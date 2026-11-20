@@ -1617,7 +1617,7 @@
   <data name="ChangeEffectFactor" xml:space="preserve">
     <value>Stärke × {0}</value>
   </data>
-  <data name="ChangeValueSeparator" xml:space="preserve">
+  <data name="ListSeparator" xml:space="preserve">
     <value>, </value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
@@ -1775,9 +1775,6 @@
   </data>
   <data name="ChangeFirstEntry" xml:space="preserve">
     <value>erster Eintrag</value>
-  </data>
-  <data name="ChangeItemBounds" xml:space="preserve">
-    <value>{0} ({1})</value>
   </data>
   <data name="EditsView" xml:space="preserve">
     <value>Edits</value>
@@ -2574,9 +2571,6 @@
   <data name="ChipValuesOr" xml:space="preserve">
     <value>{0} oder {1}</value>
   </data>
-  <data name="ChipKindValues" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
   <data name="ChipRemove" xml:space="preserve">
     <value>Diesen Filter entfernen</value>
   </data>
@@ -2823,9 +2817,6 @@
   <data name="RecordsFiltersActive" xml:space="preserve">
     <value>Filter ({0})</value>
   </data>
-  <data name="RecordsFiltersActiveIn" xml:space="preserve">
-    <value>{0} ({1})</value>
-  </data>
   <data name="RecordsFiltersTip" xml:space="preserve">
     <value>Die Liste danach filtern, was ihre Records sind und haben</value>
   </data>
@@ -2870,5 +2861,11 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>Ohne Namen</value>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Labeled" xml:space="preserve">
+    <value>{0}: {1}</value>
   </data>
 </root>

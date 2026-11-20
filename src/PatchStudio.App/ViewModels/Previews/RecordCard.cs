@@ -48,7 +48,7 @@ internal static class RecordCard
         FieldHighlight field when record.Field(field.Field) is { } value => new(RecordLabels.Field(field.Field), RecordLabels.Number(value)),
         LinkHighlight link when record.Link(link.Link) is { } form => new(RecordLabels.Link(link.Link), formName(form)),
         TraitHighlight trait when ItemTypeText.Of(record.Trait(trait.Trait)) is { } value => new(RecordLabels.Trait(trait.Trait), value),
-        SlotsHighlight when record.BipedSlots is { Count: > 0 } slots => new(Strings.PreviewRecordSlots, string.Join(", ", slots.Order().Select(s => SlotNames.Of(game, s)))),
+        SlotsHighlight when record.BipedSlots is { Count: > 0 } slots => new(Strings.PreviewRecordSlots, Punctuation.List(slots.Order().Select(s => SlotNames.Of(game, s)))),
         _ => null,
     };
 

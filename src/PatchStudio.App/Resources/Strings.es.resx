@@ -855,9 +855,6 @@
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
     <value>Añadir</value>
   </data>
-  <data name="RuleEditorTraitChoice" xml:space="preserve">
-    <value>{0} ({1})</value>
-  </data>
   <data name="RuleEditorTakeOut" xml:space="preserve">
     <value>Quitar {0} de la regla</value>
   </data>
@@ -1659,7 +1656,7 @@
   <data name="ChangeEffectFactor" xml:space="preserve">
     <value>magnitud × {0}</value>
   </data>
-  <data name="ChangeValueSeparator" xml:space="preserve">
+  <data name="ListSeparator" xml:space="preserve">
     <value>, </value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
@@ -1820,9 +1817,6 @@
   </data>
   <data name="ChangeFirstEntry" xml:space="preserve">
     <value>primera entrada</value>
-  </data>
-  <data name="ChangeItemBounds" xml:space="preserve">
-    <value>{0} ({1})</value>
   </data>
   <data name="EditsView" xml:space="preserve">
     <value>Ediciones</value>
@@ -2631,9 +2625,6 @@
   <data name="ChipValuesOr" xml:space="preserve">
     <value>{0} o {1}</value>
   </data>
-  <data name="ChipKindValues" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
   <data name="ChipRemove" xml:space="preserve">
     <value>Quitar este filtro</value>
   </data>
@@ -2880,9 +2871,6 @@
   <data name="RecordsFiltersActive" xml:space="preserve">
     <value>Filtros ({0})</value>
   </data>
-  <data name="RecordsFiltersActiveIn" xml:space="preserve">
-    <value>{0} ({1})</value>
-  </data>
   <data name="RecordsFiltersTip" xml:space="preserve">
     <value>Filtrar la lista por lo que son y tienen sus registros</value>
   </data>
@@ -2927,5 +2915,11 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>Sin nombre</value>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Labeled" xml:space="preserve">
+    <value>{0}: {1}</value>
   </data>
 </root>

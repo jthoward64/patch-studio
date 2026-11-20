@@ -32,7 +32,7 @@ internal static class UsageIcons
     {
         null => null,
         { Count: 0 } => Strings.TraitsUsedOnNone,
-        _ => Formats.Format(Formats.TraitsUsedOn, string.Join(", ", usedOn.Order(StringComparer.Ordinal))),
+        _ => Formats.Format(Formats.TraitsUsedOn, Punctuation.List(usedOn.Order(StringComparer.Ordinal))),
     };
 
     private static Geometry? Find(string? key) =>

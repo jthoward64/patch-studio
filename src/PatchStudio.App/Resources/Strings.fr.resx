@@ -333,9 +333,6 @@
   <data name="ExportConflictsUnapplied" xml:space="preserve">
     <value>Rien ne l'applique en jeu</value>
   </data>
-  <data name="ExportConflictsChange" xml:space="preserve">
-    <value>{0} : {1}</value>
-  </data>
   <data name="ExportConflictsFailed" xml:space="preserve">
     <value>Impossible de vérifier quelles modifications prennent effet en jeu : {0}</value>
   </data>
@@ -680,9 +677,6 @@
   </data>
   <data name="MenuView" xml:space="preserve">
     <value>_Affichage</value>
-  </data>
-  <data name="BaselineProblems" xml:space="preserve">
-    <value>{0} : {1}</value>
   </data>
   <data name="UnsavedTitle" xml:space="preserve">
     <value>Modifications non enregistrées</value>
@@ -1635,7 +1629,7 @@
   <data name="ChangeEffectFactor" xml:space="preserve">
     <value>magnitude × {0}</value>
   </data>
-  <data name="ChangeValueSeparator" xml:space="preserve">
+  <data name="ListSeparator" xml:space="preserve">
     <value>, </value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
@@ -1643,9 +1637,6 @@
   </data>
   <data name="ChangeRemoveSlot" xml:space="preserve">
     <value>Retirer un emplacement de corps</value>
-  </data>
-  <data name="ChangeSet" xml:space="preserve">
-    <value>{0} : {1}</value>
   </data>
   <data name="ChangeAddTo" xml:space="preserve">
     <value>ajouter {0}</value>
@@ -1803,9 +1794,6 @@
   <data name="ChangeFirstEntry" xml:space="preserve">
     <value>première entrée</value>
   </data>
-  <data name="ChangeItemBounds" xml:space="preserve">
-    <value>{0} ({1})</value>
-  </data>
   <data name="EditsView" xml:space="preserve">
     <value>Modifications</value>
   </data>
@@ -1926,9 +1914,6 @@
   <data name="ProblemNeedsPlugin" xml:space="preserve">
     <value>{0} : {1} : concerne un enregistrement créé par le projet ; exportez en plugin pour l'inclure</value>
   </data>
-  <data name="ProblemFromWriter" xml:space="preserve">
-    <value>{0} : {1}</value>
-  </data>
   <data name="ProblemWriterFailed" xml:space="preserve">
     <value>{0} a échoué : {1}</value>
   </data>
@@ -2007,9 +1992,6 @@
   <data name="ProblemNoVersion" xml:space="preserve">
     <value>{0} : n'a pas de version valide ; le fichier est peut-être endommagé</value>
   </data>
-  <data name="ProblemFailsSchema" xml:space="preserve">
-    <value>{0} : {1}</value>
-  </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
     <value>{0} : créé par une version plus récente de PatchStudio, il n'est donc pas écrasé ; mettez à jour PatchStudio ou enregistrez ailleurs</value>
   </data>
@@ -2033,9 +2015,6 @@
   </data>
   <data name="ProblemUnsupportedGame" xml:space="preserve">
     <value>{0} : jeu non pris en charge</value>
-  </data>
-  <data name="ProblemUnreadableFileAt" xml:space="preserve">
-    <value>{0} : {1}</value>
   </data>
   <data name="ProblemNotBa2" xml:space="preserve">
     <value>n'est pas une archive BA2</value>
@@ -2619,9 +2598,6 @@
   <data name="ChipValuesOr" xml:space="preserve">
     <value>{0} ou {1}</value>
   </data>
-  <data name="ChipKindValues" xml:space="preserve">
-    <value>{0} : {1}</value>
-  </data>
   <data name="ChipRemove" xml:space="preserve">
     <value>Retirer ce filtre</value>
   </data>
@@ -2868,9 +2844,6 @@
   <data name="RecordsFiltersActive" xml:space="preserve">
     <value>Filtres ({0})</value>
   </data>
-  <data name="RecordsFiltersActiveIn" xml:space="preserve">
-    <value>{0} ({1})</value>
-  </data>
   <data name="RecordsFiltersTip" xml:space="preserve">
     <value>Filtrer la liste selon ce que sont et ont ses enregistrements</value>
   </data>
@@ -2915,5 +2888,11 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>Sans nom</value>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Labeled" xml:space="preserve">
+    <value>{0} : {1}</value>
   </data>
 </root>

@@ -1338,9 +1338,6 @@
   <data name="EditPropertyFalse" xml:space="preserve">
     <value>ложь</value>
   </data>
-  <data name="EditPropertyFormValue" xml:space="preserve">
-    <value>{0}, {1}</value>
-  </data>
   <data name="EditPropertyMultAndAdd" xml:space="preserve">
     <value>Умножить и прибавить</value>
   </data>
@@ -1647,7 +1644,7 @@
   <data name="ChangeEffectFactor" xml:space="preserve">
     <value>сила × {0}</value>
   </data>
-  <data name="ChangeValueSeparator" xml:space="preserve">
+  <data name="ListSeparator" xml:space="preserve">
     <value>, </value>
   </data>
   <data name="ChangeAddSlot" xml:space="preserve">
@@ -1805,9 +1802,6 @@
   </data>
   <data name="ChangeFirstEntry" xml:space="preserve">
     <value>первая запись</value>
-  </data>
-  <data name="ChangeItemBounds" xml:space="preserve">
-    <value>{0} ({1})</value>
   </data>
   <data name="EditsView" xml:space="preserve">
     <value>Правки</value>
@@ -2613,9 +2607,6 @@
   <data name="ChipValuesOr" xml:space="preserve">
     <value>{0} или {1}</value>
   </data>
-  <data name="ChipKindValues" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
   <data name="ChipRemove" xml:space="preserve">
     <value>Убрать этот фильтр</value>
   </data>
@@ -2862,9 +2853,6 @@
   <data name="RecordsFiltersActive" xml:space="preserve">
     <value>Фильтры ({0})</value>
   </data>
-  <data name="RecordsFiltersActiveIn" xml:space="preserve">
-    <value>{0} ({1})</value>
-  </data>
   <data name="RecordsFiltersTip" xml:space="preserve">
     <value>Фильтровать список по тому, что представляют собой и что имеют его записи</value>
   </data>
@@ -2909,5 +2897,11 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>Без названия</value>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Labeled" xml:space="preserve">
+    <value>{0}: {1}</value>
   </data>
 </root>

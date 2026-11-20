@@ -18,7 +18,7 @@ internal static class PatcherParts
                 .. parts.Layers.Select(l => (l.Name, l.Description))
                     .Concat(parts.Writers.Select(w => (Name: WriterText.Name(w), w.Description)))
                     .Where(p => p.Description is not null)
-                    .Select(p => Formats.Format(Formats.PatcherPart, p.Name, p.Description)),
+                    .Select(p => Punctuation.Labeled(p.Name, p.Description)),
             ]
             : [ProblemText.Of(error)];
 }

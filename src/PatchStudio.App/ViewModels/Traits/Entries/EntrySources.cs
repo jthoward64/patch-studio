@@ -16,7 +16,7 @@ internal static class EntrySources
     public static (string Text, string? Tip) Of(IEnumerable<(IRecordContext Record, EditOrigin? By)> made, Func<string, string> traitName)
     {
         var named = made.Select(m => m.By is { } by ? OriginText.Of(by, traitName) : (From: m.Record.Plugin.FileName.String, Mod: "", File: "")).Distinct().ToList();
-        var rules = named.Where(n => n.File.Length > 0).Select(n => string.Join(", ", new[] { n.From, n.Mod, n.File }.Where(p => p.Length > 0))).ToList();
-        return (string.Join(", ", named.Select(n => n.From).Distinct()), rules.Count > 0 ? string.Join('\n', rules) : null);
+        var rules = named.Where(n => n.File.Length > 0).Select(n => Punctuation.List(new[] { n.From, n.Mod, n.File }.Where(p => p.Length > 0))).ToList();
+        return (Punctuation.List(named.Select(n => n.From).Distinct()), rules.Count > 0 ? string.Join('\n', rules) : null);
     }
 }

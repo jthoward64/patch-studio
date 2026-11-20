@@ -61,6 +61,6 @@ internal static class RuleRows
         }
         var by = rule.Changes.Select(c => c.OverriddenBy).OfType<RuleSource>().Distinct().ToList();
         return by.Count == 0 ? Strings.RulesApplies
-            : Formats.Format(rule.Changes.All(c => c.OverriddenBy is not null) ? Formats.RulesOverridden : Formats.RulesPartlyOverridden, string.Join(", ", by));
+            : Formats.Format(rule.Changes.All(c => c.OverriddenBy is not null) ? Formats.RulesOverridden : Formats.RulesPartlyOverridden, Punctuation.List(by));
     }
 }

@@ -34,7 +34,7 @@ internal sealed class ExportViewModel : ReactiveObject
         SwitchOff = HasTakenIn = takenIn.Count > 0;
         SwitchOffHint = Formats.Format(
             Formats.ExportSwitchOffHint, takenIn.Count,
-            string.Join(", ", takenIn.Select(f => session.Modlist.ModOf(f) ?? f).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)));
+            Punctuation.List(takenIn.Select(f => session.Modlist.ModOf(f) ?? f).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)));
         var format = this.WhenAnyValue(e => e.Format).DistinctUntilChanged();
         this.WhenAnyValue(e => e.ToPatcherConfig).Where(config => !config).Subscribe(_ => Zip = false);
         Choose = ReactiveCommand.Create<(EditType Type, string? Writer)>(choice => choose(choice.Type, choice.Writer));
@@ -304,7 +304,7 @@ internal sealed class ExportViewModel : ReactiveObject
         ];
         var missing = plan.MissingMasters(session.Modlist);
         return new PlanSummary(lines, plan.Assignments.Count > 0 || plan.Rules.Count > 0, plan.Choices,
-            missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, string.Join(", ", missing.Select(m => m.FileName.String))) : null);
+            missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, Punctuation.List(missing.Select(m => m.FileName.String))) : null);
     }
 
     private async Task PreviewAsync()
@@ -338,7 +338,7 @@ internal sealed class ExportViewModel : ReactiveObject
             var result = ExportRun.Write(_session, format, folder, name, zip, switchOff);
             return (result, Words(_session, result.Problems));
         }).ConfigureAwait(true);
-        Result = Formats.Format(Formats.ExportDone, string.Join(", ", result.Files.Select(f => Path.Combine(folder, f))));
+        Result = Formats.Format(Formats.ExportDone, Punctuation.List(result.Files.Select(f => Path.Combine(folder, f))));
         Problems = problems;
     }
 

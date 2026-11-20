@@ -104,7 +104,7 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
 
 
     /// <summary>Its slot numbers in order; every slot has two digits, so these sort as text.</summary>
-    public string? Slots => BipedSlots is { Count: > 0 } slots ? string.Join(", ", slots.Order()) : null;
+    public string? Slots => BipedSlots is { Count: > 0 } slots ? Punctuation.List(slots.Order().Select(s => s.ToString(CultureInfo.CurrentCulture))) : null;
 
     /// <summary>Each slot with what it is for, a line each.</summary>
     public string? SlotNames => BipedSlots is { Count: > 0 } slots

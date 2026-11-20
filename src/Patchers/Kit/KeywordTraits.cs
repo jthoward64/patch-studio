@@ -66,7 +66,7 @@ public static class KeywordTraits
         [
             .. members.OrderBy(m => categoryOrder[m.Family.Category]).ThenBy(Other).ThenBy(m => m.Order).ThenBy(m => m.EditorId, StringComparer.Ordinal).Select(m => new KeywordTrait(
                 m.Family.Notes?.GetValueOrDefault(m.EditorId) is { } note
-                    ? new TraitInfo(m.EditorId, note.Name, $"{note.Description} ({m.EditorId})", m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName, Section: SectionOf(m))
+                    ? new TraitInfo(m.EditorId, note.Name, Punctuation.Qualified(note.Description, m.EditorId), m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName, Section: SectionOf(m))
                     : new TraitInfo(m.EditorId, m.Family.NameOf(m.EditorId), m.EditorId, m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName, Section: SectionOf(m)),
                 m.Keyword,
                 m.Family.RecordTypes,

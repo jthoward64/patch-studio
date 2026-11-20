@@ -50,16 +50,16 @@ internal static class ProblemText
             NotWellFormed p => Formats.Format(Formats.ProblemNotWellFormed, p.Path, p.Message),
             WrongRoot p => Formats.Format(Formats.ProblemWrongRoot, p.Path, p.Expected, p.Found),
             NoVersion p => Formats.Format(Formats.ProblemNoVersion, p.Path),
-            FailsSchema p => Formats.Format(Formats.ProblemFailsSchema, p.Path, p.Message),
+            FailsSchema p => Punctuation.Labeled(p.Path, p.Message),
             WrittenByNewer p => Formats.Format(Formats.ProblemWrittenByNewer, p.Path),
             UnreadablePart p => Part(p),
-            UnknownKeywords p => Formats.Format(Formats.ProblemUnknownKeywords, string.Join(", ", p.EditorIds)),
+            UnknownKeywords p => Formats.Format(Formats.ProblemUnknownKeywords, Punctuation.List(p.EditorIds)),
             RuleChangesNothing => Strings.ProblemRuleChangesNothing,
             NoGamePath p => Formats.Format(Formats.ProblemNoGamePath, p.Profile),
             IniKeyMissing p => Formats.Format(Formats.ProblemIniKeyMissing, p.Ini, p.Key),
             DriveNeedsPrefix p => Formats.Format(Formats.ProblemDriveNeedsPrefix, p.Drive),
             UnsupportedGame p => Formats.Format(Formats.ProblemUnsupportedGame, p.Name),
-            UnreadableFile { Path: { } path } p => Formats.Format(Formats.ProblemUnreadableFileAt, path, Fault(p)),
+            UnreadableFile { Path: { } path } p => Punctuation.Labeled(path, Fault(p)),
             UnreadableFile p => Fault(p),
             NotWritable p => Formats.Format(Formats.ProblemNotWritable, formName(p.Record)),
             RecordNotFound p => Formats.Format(Formats.ProblemRecordNotFound, formName(p.Record)),
@@ -78,9 +78,9 @@ internal static class ProblemText
                 },
                 formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
             NeedsPlugin p => Formats.Format(Formats.ProblemNeedsPlugin, formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
-            FromWriter p => Formats.Format(Formats.ProblemFromWriter, WriterText.Name(p.Writer), Of(p.Problem, formName)),
+            FromWriter p => Punctuation.Labeled(WriterText.Name(p.Writer), Of(p.Problem, formName)),
             WriterFailed p => Formats.Format(Formats.ProblemWriterFailed, WriterText.Name(p.Writer), Of(p.Error, formName)),
-            RuleAcrossWriters p => Formats.Format(Formats.ProblemRuleAcrossWriters, p.Records, string.Join(", ", p.Writers.Select(WriterText.Name))),
+            RuleAcrossWriters p => Formats.Format(Formats.ProblemRuleAcrossWriters, p.Records, Punctuation.List(p.Writers.Select(WriterText.Name))),
             RuleAsMatchedNow p => Formats.Format(Formats.ProblemRuleAsMatchedNow, p.Records, WriterText.Name(p.Writer)),
             RuleRecordByRecord p => Formats.Format(Formats.ProblemRuleRecordByRecord, p.Records, WriterText.Name(p.Writer), Split(p)),
             RuleReadsDifferently p => ReadsDifferently(p, formName),
@@ -119,7 +119,7 @@ internal static class ProblemText
 
     private static string ReadsDifferently(RuleReadsDifferently rule, Func<FormKey, string> formName)
     {
-        string Tests(IReadOnlyList<Contract.Rules.RuleFilter> tests) => string.Join(", ", tests.Select(t => FilterText.Of(t, formName)));
+        string Tests(IReadOnlyList<Contract.Rules.RuleFilter> tests) => Punctuation.List(tests.Select(t => FilterText.Of(t, formName)));
         List<string> parts = [Formats.Format(Formats.ProblemRuleReadsDifferently, rule.Records, WriterText.Name(rule.Writer))];
         if (rule.OnlyInGame.Count > 0)
         {

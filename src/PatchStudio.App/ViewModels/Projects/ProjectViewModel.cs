@@ -640,7 +640,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         ShowProblems(
         [
             .. session.Patchers.Failures.Select(f => new ProblemRowViewModel(Formats.Format(Formats.PatchersFailed, f.Patcher.Name, ProblemText.Of(f.Error)))),
-            .. session.BaselineProblems.SelectMany(p => p.Problems.Select(line => new ProblemRowViewModel(Formats.Format(Formats.BaselineProblems, p.Layer, line)))),
+            .. session.BaselineProblems.SelectMany(p => p.Problems.Select(line => new ProblemRowViewModel(Punctuation.Labeled(p.Layer, line)))),
             .. replay.Problems.Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
         ]);
         Records?.Mark(
@@ -758,13 +758,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         {
             await ShowNotice.Handle(new NoticeList(
                 Strings.SuggestionProblemsTitle, Strings.SuggestionProblemsIntro,
-                [.. problems.Select(p => Formats.Format(Formats.SuggestionProblem, names[p.Record], ProblemText.Of(p.Problem)))])).ConfigureAwait(true);
+                [.. problems.Select(p => Punctuation.Labeled(names[p.Record], ProblemText.Of(p.Problem)))])).ConfigureAwait(true);
         }
         if (run.Kept is { Count: > 0 } kept)
         {
             await ShowNotice.Handle(new NoticeList(
                 Strings.RecipesKeptTitle, Strings.RecipesKeptIntro,
-                [.. kept.Select(k => Formats.Format(Formats.RecipesKept, names[k.Record], k.Trait.Trait.Info.DisplayName, string.Join(", ", k.Frameworks)))])).ConfigureAwait(true);
+                [.. kept.Select(k => Formats.Format(Formats.RecipesKept, names[k.Record], k.Trait.Trait.Info.DisplayName, Punctuation.List(k.Frameworks)))])).ConfigureAwait(true);
         }
     }
 

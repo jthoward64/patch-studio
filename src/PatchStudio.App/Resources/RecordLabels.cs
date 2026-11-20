@@ -200,7 +200,7 @@ internal static class RecordLabels
         {
             { Type: ObjectModValueType.Bool } => property.Value != 0 ? Strings.EditPropertyTrue : Strings.EditPropertyFalse,
             { Type: ObjectModValueType.FormInt } => Form(),
-            { Type: ObjectModValueType.FormFloat } => Formats.Format(Formats.EditPropertyFormValue, Form(), Number(property.Value)),
+            { Type: ObjectModValueType.FormFloat } => Punctuation.List(Form(), Number(property.Value)),
             { Function: ObjectModFunction.MultAndAdd } => Formats.Format(Formats.EditPropertyMultAndAddValue, Number(property.Value), Number(property.Value2)),
             _ => Number(property.Value),
         };

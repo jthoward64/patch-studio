@@ -19,12 +19,12 @@ public static class RuleProblems
         var filters = Leaves(rule.Filter).OfType<FrameworkFilter>().Select(f => f.Key).Distinct(StringComparer.Ordinal).ToList();
         if (filters.Count > 0)
         {
-            yield return Strings.FormatRuleFilters(string.Join(", ", filters));
+            yield return Strings.FormatRuleFilters(Punctuation.List(filters));
         }
         var actions = rule.Changes.OfType<FrameworkAction>().Select(a => a.Key).Distinct(StringComparer.Ordinal).ToList();
         if (actions.Count > 0)
         {
-            yield return Strings.FormatRuleActions(string.Join(", ", actions));
+            yield return Strings.FormatRuleActions(Punctuation.List(actions));
         }
     }
 

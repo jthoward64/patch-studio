@@ -84,7 +84,7 @@ public sealed class PatchersViewModelTests
             () => string.Join(", ", described.Select(d => $"{d.Key} {patchers.Patchers.Single(p => p.Id == d.Key).Parts.Count}/{d.Value}"))).ConfigureAwait(true);
 
         var kid = open.Writers.Single(w => w.Info.Id == "kid").Info;
-        patchers.Patchers.Single(p => p.Id == "kid").Parts.ShouldContain(Formats.Format(Formats.PatcherPart, WriterText.Name(kid), "A _KID.ini that adds keywords in game; KID cannot remove keywords"));
+        patchers.Patchers.Single(p => p.Id == "kid").Parts.ShouldContain(Punctuation.Labeled(WriterText.Name(kid), "A _KID.ini that adds keywords in game; KID cannot remove keywords"));
         patchers.Patchers.Where(p => p.Inactive is not null).ShouldAllBe(p => p.Parts.Count == 0);
         patchers.Patchers.Sum(p => p.Parts.Count).ShouldBeGreaterThan(1);
         new PatchersViewModel(loaded, settings).Patchers.ShouldAllBe(p => p.Parts.Count == 0 && p.Inactive == null);
@@ -107,7 +107,7 @@ public sealed class PatchersViewModelTests
         Parts("slow").ShouldBeEmpty();
         slow.Release();
         await Ui.Until(() => Parts("slow").Count > 0, "the slow layer read").ConfigureAwait(true);
-        Parts("slow").ShouldBe([Formats.Format(Formats.PatcherPart, "Slow", SlowLayersPatcher.Description)]);
+        Parts("slow").ShouldBe([Punctuation.Labeled("Slow", SlowLayersPatcher.Description)]);
     });
 
     [Fact]

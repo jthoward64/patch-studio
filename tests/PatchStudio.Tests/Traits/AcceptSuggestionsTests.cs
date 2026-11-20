@@ -256,7 +256,7 @@ public sealed class AcceptSuggestionsTests
 
         await project.AcceptSuggestionsFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
 
-        shown.ShouldBe([Formats.Format(Formats.SuggestionProblem, "Broken", ProblemText.Of(new UnreadableFile("Meshes/test/broken.nif", FileKind.Nif, FileFault.DoesNotParse)))]);
+        shown.ShouldBe([Punctuation.Labeled("Broken", ProblemText.Of(new UnreadableFile("Meshes/test/broken.nif", FileKind.Nif, FileFault.DoesNotParse)))]);
         project.Project.Actions.ShouldBeEmpty();
     });
 

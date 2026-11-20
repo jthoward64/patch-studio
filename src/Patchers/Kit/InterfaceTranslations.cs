@@ -31,8 +31,8 @@ public sealed class InterfaceTranslations(IModlistContext modlist)
         // files no plugin is named after apply only if an SKSE plugin reads them itself, after every plugin's file
         var texts = found.Select(f => f.Text).Distinct(StringComparer.Ordinal).ToList();
         return texts.Count == 1
-            ? (texts[0], Strings.FormatTranslationSksePlugin(string.Join(", ", found.Select(f => f.File))))
-            : (string.Join(Strings.ListOr, texts), Strings.FormatTranslationConflicting(string.Join(", ", found.Select(f => $"{f.File} ({f.Text})"))));
+            ? (texts[0], Strings.FormatTranslationSksePlugin(Punctuation.List(found.Select(f => f.File))))
+            : (string.Join(Strings.ListOr, texts), Strings.FormatTranslationConflicting(Punctuation.List(found.Select(f => Punctuation.Qualified(f.File, f.Text)))));
     }
 
     private static Dictionary<string, List<(string, string, int)>> Read(IModlistContext modlist)

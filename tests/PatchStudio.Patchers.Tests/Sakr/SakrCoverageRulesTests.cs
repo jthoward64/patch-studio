@@ -230,6 +230,23 @@ public sealed class SakrCoverageRulesTests
         Suggested(worn).Where(t => t.StartsWith("sakr:sakr_kwd_skirt", StringComparison.Ordinal)).ShouldBe([skirt]);
     }
 
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public void LooseShortsAreNoSkirt(double legWalls, bool skirt)
+    {
+        var worn = new FakeCoverage { [LeftHip] = 1, [RightHip] = 1, [PelvisFrontLow] = 1, [Buttocks] = 1, [InnerThighsTop] = legWalls };
+        foreach (var leg in new[] { Leg.Left, Leg.Right })
+        {
+            foreach (var (_, step) in leg.Hem().Steps.Where(s => s.At <= 0.1))
+            {
+                worn[step] = 1;
+            }
+        }
+
+        Suggested(worn).Contains("sakr:sakr_kwd_skirtMini").ShouldBe(skirt);
+    }
+
     // the heel lifted, falling to the toes on the ground
     private static FakeCoverage RaisedBy(float heel, float? framework)
     {

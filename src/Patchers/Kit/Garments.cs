@@ -89,9 +89,18 @@ public static class Garments
         Within(new CoverageShare(Regions.Buttocks, Buttocks, cloth), 0.2, 0.8), Under(Regions.ButtocksBottom, ButtLow, 0.5, cloth), Covered(Regions.Hip(leg), leg.Hip, 0.2, cloth),
     ];
 
-    /// <summary>At the hips, in front of the crotch and hanging clear of the inner thigh; the length is the caller's. A low-slung skirt leaves much of the hips bare.</summary>
+    /// <summary>
+    /// At the hips, in front of the crotch and hanging clear of the inner thigh, without the opaque leg walls shorts have at the
+    /// thighs' top; the length is the caller's. A low-slung skirt leaves much of the hips bare.
+    /// </summary>
     public static CoverageTerm[] Skirt(Leg leg, ClothFilter? cloth = null) =>
-        [Covered(Regions.LeftHip, LeftHip, 0.4, cloth), Covered(Regions.RightHip, RightHip, 0.4, cloth), Covered(Regions.CrotchFront, PelvisFrontLow, 0.15, cloth), Open(Regions.InnerThigh(leg), leg.InnerThigh, 0.3, cloth)];
+    [
+        Covered(Regions.LeftHip, LeftHip, 0.4, cloth), Covered(Regions.RightHip, RightHip, 0.4, cloth), Covered(Regions.CrotchFront, PelvisFrontLow, 0.15, cloth),
+        Open(Regions.InnerThigh(leg), leg.InnerThigh, 0.3, cloth), Under(Regions.InnerThighsTop, InnerThighsTop, ShortsLegWalls),
+    ];
+
+    // this much of the thighs' top inside covered by opaque cloth, the legs are shorts' or pants'
+    private const double ShortsLegWalls = 0.6;
 
     /// <summary>The most of the body underwear covers, garters and stockings of a lingerie set included.</summary>
     public const double UnderwearBody = 0.4;

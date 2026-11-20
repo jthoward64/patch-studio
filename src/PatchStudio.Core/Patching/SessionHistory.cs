@@ -70,12 +70,24 @@ internal sealed class SessionHistory
         return Change(_history.Redo, progress);
     }
 
+    // a change that fails leaves the history, and the records the project creates, as they were
     private ReplayResult Change(Action change, IProgress<ChangeProgress>? progress = null)
     {
         lock (_lock)
         {
-            change();
-            var state = Refresh(State, ChangeStages.Of(progress, ChangeStage.Replaying));
+            var mark = _history.Marked();
+            SessionState state;
+            try
+            {
+                change();
+                state = Refresh(State, ChangeStages.Of(progress, ChangeStage.Replaying));
+            }
+            catch
+            {
+                _history.Restore(mark);
+                _records.Create(_history.Actions);
+                throw;
+            }
             Publishing?.Invoke();
             State = state;
             return state.Replay;

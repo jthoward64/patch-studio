@@ -931,6 +931,42 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void AChangeThatFailsLeavesTheHistoryAsItWasAndTheNextReplaysAsOpeningWould()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var fragile = new FragileTrait();
+        var session = Open(tree, master, new Project(Guid.Empty, []), new FakePatcher("p", [fragile]));
+        var named = new AddRule(new Rule(new FormIs(hood.FormKey), [new SetName("Hood")]));
+        var tagged = new AddRule(new Rule(new FormIs(hood.FormKey), [new HasTrait("p:fragile")]));
+        session.Do([named]);
+
+        fragile.Failing = true;
+        Should.Throw<InvalidOperationException>(() => session.Do([tagged]));
+        fragile.Failing = false;
+        session.Actions.ShouldBe([named]);
+        (session.CanUndo, session.CanRedo).ShouldBe((true, false));
+
+        session.Do([tagged]);
+        session.Undo();
+        fragile.Failing = true;
+        Should.Throw<InvalidOperationException>(() => session.Redo());
+        fragile.Failing = false;
+        (session.CanUndo, session.CanRedo).ShouldBe((true, true));
+        session.Redo();
+
+        session.Actions.ShouldBe([named, tagged]);
+        var reopened = Open(tree, master, new Project(Guid.Empty, [named, tagged]), new FakePatcher("p", [fragile]));
+        session.Replay.Edits.Select(e => e.Edit).ShouldBe(reopened.Replay.Edits.Select(e => e.Edit));
+        session.Replay.Edits.Select(e => e.Edit).ShouldContain(new Edit(hood.FormKey, new AddNameTag(NameTagPosition.Suffix, "[F]")));
+        session.Undo();
+        session.Undo();
+        session.Actions.ShouldBeEmpty();
+        session.CanUndo.ShouldBeFalse();
+    }
+
+    [Fact]
     public void TheSessionIsTheProjectItOpenedUntilAChangeAndAgainOnceItIsUndone()
     {
         using var tree = new TempTree();
@@ -979,6 +1015,18 @@ public sealed class ProjectSessionTests
             session.Replay.Problems.ShouldBe(fresh.Replay.Problems, at);
             session.Replay.Edits.Count.ShouldBe(pluginsOnly ? 1 : 0, at);
         }
+    }
+
+    // a Trait whose description cannot be read while failing, as a patcher's broken Trait would fail a replay
+    private sealed class FragileTrait : ITrait
+    {
+        public bool Failing { get; set; }
+
+        public TraitInfo Info => Failing ? throw new InvalidOperationException("unreadable Trait") : field ??= new("fragile", "fragile");
+
+        public bool AppliesTo(IRecordContext record) => true;
+
+        public IEnumerable<Edit> Expand(IRecordContext record) => [new Edit(record.FormKey, new AddNameTag(NameTagPosition.Suffix, "[F]"))];
     }
 
     private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher) => Open(tree, master, new Project(Guid.Empty, []), patcher);

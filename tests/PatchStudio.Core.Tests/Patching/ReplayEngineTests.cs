@@ -46,6 +46,12 @@ public sealed class ReplayEngineTests
     private readonly Core.Records.RecordContext _late = FakeRecords.Armor("EngineLate", "Iron Late");
     private bool _lateFound;
 
+    // an armor whose keywords cannot be read while a change is to fail
+    private readonly IRecordContext _fragile;
+    private bool _failing;
+
+    public ReplayEngineTests() => _fragile = Throwing.Wrap(FakeRecords.Armor("EngineFragile", "Iron Fragile", Heavy), "get_Keywords", () => _failing ? new InvalidOperationException("unreadable keywords") : null);
+
     [Theory]
     [InlineData(1u)]
     [InlineData(2u)]
@@ -58,10 +64,14 @@ public sealed class ReplayEngineTests
         var history = new ActionHistory([]);
         var engine = new ReplayEngine(Find, null, OfType);
         var previous = engine.Apply([], sessions, []);
-        var (undos, redos, recreations, partial) = (0, 0, 0, 0);
+        var (undos, redos, recreations, partial, failures, recoveries) = (0, 0, 0, 0, 0, 0);
+        var afterFailure = false;
         for (var n = 0; n < 400; n++)
         {
             IReadOnlyCollection<FormKey> recreated = [];
+            // a change that fails is taken back as a session takes it back, with the records the project creates as they were
+            var (mark, made, late) = (history.Marked(), _madeExists, _lateFound);
+            _failing = random.Next(8) == 0;
             switch (random.Next(10))
             {
                 case 0 or 1 when history.CanUndo:
@@ -85,16 +95,32 @@ public sealed class ReplayEngineTests
                     break;
             }
 
-            var result = engine.Apply(history.Actions, sessions, recreated);
+            ReplayResult result;
+            try
+            {
+                result = engine.Apply(history.Actions, sessions, recreated);
+            }
+            catch (InvalidOperationException e) when (e.Message == "unreadable keywords")
+            {
+                history.Restore(mark);
+                (_madeExists, _lateFound, _failing, afterFailure) = (made, late, false, true);
+                failures++;
+                continue;
+            }
+            _failing = false;
             var fresh = new ReplayEngine(Find, null, OfType).Apply(history.Actions, sessions, []);
 
             Same(result, fresh, $"seed {seed} step {n}");
             result.Rules.ShouldBe(ProjectReplay.Rules(history.Actions), $"seed {seed} step {n}");
+            // after a failure the engine replays from nothing
+            (result.Changed is null).ShouldBe(afterFailure, $"seed {seed} step {n}");
+            recoveries += afterFailure ? 1 : 0;
             if (result.Changed is { } changed)
             {
                 Differing(previous, result).ShouldBeSubsetOf(changed, $"seed {seed} step {n}");
                 partial++;
             }
+            afterFailure = false;
             var some = _armors.Concat(_weapons).Where(_ => random.Next(3) == 0).Select(a => a.FormKey).ToHashSet();
             var trial = engine.Trial(history.Actions, sessions, some);
             foreach (var record in some)
@@ -107,7 +133,8 @@ public sealed class ReplayEngineTests
 
         _lateFound.ShouldBeTrue();
         (undos, redos, recreations).ShouldSatisfyAllConditions(() => undos.ShouldBeGreaterThan(40), () => redos.ShouldBeGreaterThan(10), () => recreations.ShouldBeGreaterThan(20));
-        partial.ShouldBe(400);
+        failures.ShouldBeGreaterThan(5);
+        partial.ShouldBe(400 - failures - recoveries);
     }
 
     [Fact]
@@ -119,7 +146,7 @@ public sealed class ReplayEngineTests
 
         var after = engine.Apply([new AddRule(tagged)], PatcherSessions.Open([], null!), []);
 
-        before.Edits.Count.ShouldBe(_armors.Count);
+        before.Edits.Count.ShouldBe(OfType("Armor").Count());
         after.Changed.ShouldBeNull();
         after.Edits.ShouldBeEmpty();
         after.Problems.ShouldBe([new TraitMissing("p:tag")]);
@@ -146,7 +173,7 @@ public sealed class ReplayEngineTests
     public void ARecordFailingToReplayFailsTheChangeWithItsOwnException(bool problem)
     {
         Exception thrown = problem ? new ProblemException(new Failed("the name cannot be read")) : new InvalidOperationException("the name cannot be read");
-        var broken = Throwing.Wrap(_armors[0], "get_Name", thrown);
+        var broken = Throwing.Wrap(_armors[0], "get_Name", () => thrown);
         List<IRecordContext> listed = [broken, .. _armors.Skip(1)];
         var engine = new ReplayEngine(k => listed.FirstOrDefault(r => r.FormKey == k), null, t => t == "Armor" ? listed : []);
         var named = new Rule(new AllOf([new RecordTypeIs("Armor"), new TextMatches(TextSource.Name, TextMatch.Contains, "Iron", TextCase.Exact)]), [new HasTrait("p:tag")]);
@@ -211,8 +238,9 @@ public sealed class ReplayEngineTests
         _ => new RemoveKeyword(new KeywordForm(Heavy)),
     };
 
-    private FormKey Some(Lcg random) => random.Next(8) switch
+    private FormKey Some(Lcg random) => random.Next(9) switch
     {
+        8 => _fragile.FormKey,
         0 => random.Next(3) switch { 0 => _made.FormKey, 1 => _madeWeapon.FormKey, _ => _late.FormKey },
         1 => _weapons[random.Next(_weapons.Count)].FormKey,
         _ => _armors[random.Next(_armors.Count)].FormKey,
@@ -230,15 +258,16 @@ public sealed class ReplayEngineTests
         ],
         null!);
 
-    private Core.Records.RecordContext? Find(FormKey key) =>
+    private IRecordContext? Find(FormKey key) =>
         key == _made.FormKey || key == _madeWeapon.FormKey ? (_madeExists ? (key == _made.FormKey ? _made : _madeWeapon) : null)
         : key == _list.FormKey ? _list
         : key == _late.FormKey ? (_lateFound ? _late : null)
+        : key == _fragile.FormKey ? _fragile
         : _armors.Concat(_weapons).FirstOrDefault(a => a.FormKey == key);
 
     private IEnumerable<IRecordContext> OfType(string type) => type switch
     {
-        "Armor" => [.. _armors, .. _madeExists ? [_made] : Array.Empty<IRecordContext>()],
+        "Armor" => [.. _armors, _fragile, .. _madeExists ? [_made] : Array.Empty<IRecordContext>()],
         "Weapon" => [.. _weapons, .. _madeExists ? [_madeWeapon] : Array.Empty<IRecordContext>()],
         _ => [],
     };
@@ -311,9 +340,10 @@ public sealed class ReplayEngineTests
     {
         private IRecordContext _record = null!;
         private string _member = "";
-        private Exception _thrown = null!;
+        private Func<Exception?> _thrown = null!;
 
-        public static IRecordContext Wrap(IRecordContext record, string member, Exception thrown)
+        // thrown: what the member throws when read, nothing while it gives null
+        public static IRecordContext Wrap(IRecordContext record, string member, Func<Exception?> thrown)
         {
             var proxy = Create<IRecordContext, Throwing>();
             ((Throwing)(object)proxy)._record = record;
@@ -323,6 +353,6 @@ public sealed class ReplayEngineTests
         }
 
         protected override object? Invoke(System.Reflection.MethodInfo? targetMethod, object?[]? args) =>
-            targetMethod!.Name == _member ? throw _thrown : targetMethod.Invoke(_record, args);
+            targetMethod!.Name == _member && _thrown() is { } thrown ? throw thrown : targetMethod.Invoke(_record, args);
     }
 }

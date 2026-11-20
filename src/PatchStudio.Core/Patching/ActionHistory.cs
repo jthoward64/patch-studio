@@ -44,4 +44,20 @@ public sealed class ActionHistory(IEnumerable<ProjectAction> actions)
         _done.Add(_undone.Pop());
         Actions = null;
     }
+
+    /// <summary>The history as it stands, to go back to with <see cref="Restore"/>.</summary>
+    public HistoryMark Marked() => new([.. _done], [.. _undone]);
+
+    /// <summary>Puts the history back as it stood when marked.</summary>
+    public void Restore(HistoryMark mark)
+    {
+        _done.Clear();
+        _done.AddRange(mark.Done);
+        _undone.Clear();
+        foreach (var step in mark.Undone.Reverse())
+        {
+            _undone.Push(step);
+        }
+        Actions = null;
+    }
 }

@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Kid;
 
@@ -19,8 +20,8 @@ internal static class KidOrder
     public static IReadOnlyList<KidNode> Of(IReadOnlyList<KidLine> lines, IReadOnlyList<(string EditorId, KidKeyword Keyword)> editorIds)
     {
         // lines of one keyword sit at its first appearance (KeywordData.h:207-211)
-        var nodes = lines.GroupBy(l => l.Keyword).Select((g, i) => (Node: new KidNode(g.Key, [.. g]), First: i)).ToList();
-        var distributed = nodes.Select(n => n.Node.Keyword).ToHashSet();
+        var nodes = lines.GroupBy(l => l.Keyword).Select(g => new KidNode(g.Key, [.. g])).ToList();
+        var distributed = nodes.Select(n => n.Keyword).ToHashSet();
         var partials = new Dictionary<string, KidKeyword?>(StringComparer.Ordinal);
         KidKeyword? FirstHolding(string needle)
         {
@@ -31,36 +32,12 @@ internal static class KidOrder
             return found;
         }
         var dependencies = nodes.ToDictionary(
-            n => n.Node.Keyword,
-            n => n.Node.Lines.SelectMany(l => l.References.Concat(l.Partials.Select(FirstHolding).OfType<KidKeyword>()))
-                .Where(k => k != n.Node.Keyword && distributed.Contains(k))
+            n => n.Keyword,
+            n => n.Lines.SelectMany(l => l.References.Concat(l.Partials.Select(FirstHolding).OfType<KidKeyword>()))
+                .Where(k => k != n.Keyword && distributed.Contains(k))
                 .ToHashSet());
-        var sorted = nodes.OrderBy(n => dependencies[n.Node.Keyword].Count).ThenBy(n => n.First).Select(n => n.Node).ToList();
-        var byKeyword = sorted.ToDictionary(n => n.Keyword);
-        var rank = sorted.Select((n, i) => (n.Keyword, i)).ToDictionary(n => n.Keyword, n => n.i);
-        var done = new HashSet<KidKeyword>();
-        var visiting = new HashSet<KidKeyword>();
-        var order = new List<KidNode>();
-        // depth first, dependencies first; an edge back into the path is a cycle and dropped
-        void Visit(KidNode node)
-        {
-            if (done.Contains(node.Keyword) || !visiting.Add(node.Keyword))
-            {
-                return;
-            }
-            foreach (var dependency in dependencies[node.Keyword].OrderBy(k => rank[k]))
-            {
-                Visit(byKeyword[dependency]);
-            }
-            visiting.Remove(node.Keyword);
-            done.Add(node.Keyword);
-            order.Add(node);
-        }
-        foreach (var node in sorted)
-        {
-            Visit(node);
-        }
-        return order;
+        var byKeyword = nodes.ToDictionary(n => n.Keyword);
+        return [.. DependencyOrder.Of([.. nodes.Select(n => n.Keyword)], k => dependencies[k]).Select(k => byKeyword[k])];
     }
 
     /// <summary>Every keyword's lowercase editor ID, loaded and created, in ordinal order.</summary>

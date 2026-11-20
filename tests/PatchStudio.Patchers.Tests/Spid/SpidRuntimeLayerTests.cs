@@ -170,6 +170,28 @@ public sealed class SpidRuntimeLayerTests
         layer.NpcGroups.ShouldNotContain(new NpcGroup(NpcGroupKind.Keyword, undead.FormKey));
     }
 
+    [Fact]
+    public void KeywordsWithFewerDependenciesGoFirstSoOneWinsItsExclusiveGroupOverAnEarlierLine()
+    {
+        // SPID's order is C, A, then B, which depends on C; line order would let B take the group first
+        _master.Keywords.AddNew("SPID_A");
+        _master.Keywords.AddNew("SPID_B");
+        var race = _master.Races.AddNew("NordRace");
+        var guard = Npc("Guard", "Whiterun Guard", race, 10, female: false);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_DISTR.ini"] = """
+            ExclusiveGroup = Pick|SPID_A,SPID_B
+            Keyword = SPID_C|NONE
+            Keyword = SPID_B|SPID_C
+            Keyword = SPID_A|NONE
+            """;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, race));
+
+        Keywords(layer, modlist, guard).ShouldBe(["SPID_C", "SPID_A"], ignoreOrder: true);
+    }
+
     private Npc Npc(string editorId, string name, Race race, short level, bool female)
     {
         var npc = _master.Npcs.AddNew(editorId);

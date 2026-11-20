@@ -11,12 +11,13 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Inspection;
 
-/// <summary>Shows one record's fields across its override chain, filtered.</summary>
+/// <summary>Shows one record's fields with their effective values and what set each, and each layer's value on request, filtered.</summary>
 internal sealed class InspectorViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
     private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
-    private readonly HashSet<string> _collapsed = [with(StringComparer.Ordinal)];
+    // fields shown otherwise than by default
+    private readonly HashSet<string> _toggled = [with(StringComparer.Ordinal)];
     private InspectedRecord? _inspected;
 
     /// <param name="read">Reads a record across its override chain.</param>
@@ -38,13 +39,6 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
-
-    /// <summary>The record's override chain, one column each.</summary>
-    public IReadOnlyList<string> Plugins
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = [];
 
     public IReadOnlyList<InspectorRowViewModel> Rows
     {
@@ -69,6 +63,13 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
+
+    /// <summary>Why no field is shown, when none is for a record.</summary>
+    public string? Empty
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     public string? Status
     {
@@ -106,11 +107,6 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         Status = null;
         Error = error;
         _inspected = record;
-        // the view builds a column per plugin on each change
-        if (!Plugins.SequenceEqual(record?.Layers ?? []))
-        {
-            Plugins = [.. record?.Layers ?? []];
-        }
         Rebuild();
     }
 
@@ -127,7 +123,7 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         }
         if (Search.Length > 0)
         {
-            filters.Add(new AnyFilter([new NameFilter(Search), new ValueFilter(Search)]));
+            filters.Add(new AnyFilter([new NameFilter(Search), new ShownNameFilter(Search), new ValueFilter(Search)]));
         }
         return new AllFilter(filters);
     }
@@ -137,30 +133,43 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         var rows = new List<InspectorRowViewModel>();
         if (_inspected is { } inspected)
         {
-            Flatten(FieldFilters.Apply(inspected.Fields, Filter()), "", 0, rows);
+            Flatten(FieldFilters.Apply(inspected.Fields, Filter()), inspected.Layers, "", 0, rows);
         }
         Rows = rows;
+        Empty = _inspected is { } shown && rows.Count == 0 ? Why(shown) : null;
     }
 
-    private void Flatten(IReadOnlyList<InspectedField> fields, string parent, int depth, List<InspectorRowViewModel> rows)
+    private string Why(InspectedRecord record) =>
+        Search.Length > 0 ? Formats.Format(Formats.InspectorNoMatch, Search)
+        : !ChangedOnly ? Strings.InspectorNoFields
+        : record.Layers.Count == 1 ? Formats.Format(Formats.InspectorOnlyOneLayer, record.Layers[0])
+        : Formats.Format(Formats.InspectorNothingChanged, record.Layers[0]);
+
+    // a sub-object's or list's fields shown until hidden, a single value's layers hidden until shown
+    private void Flatten(IReadOnlyList<InspectedField> fields, IReadOnlyList<string> layers, string parent, int depth, List<InspectorRowViewModel> rows)
     {
         foreach (var field in fields)
         {
             var path = parent + "/" + field.Name;
-            var expanded = !_collapsed.Contains(path);
-            rows.Add(new InspectorRowViewModel(field, depth, expanded, Plugins, () => Toggle(path)));
-            if (expanded)
+            var container = field.Children.Count > 0;
+            var expanded = container != _toggled.Contains(path);
+            rows.Add(InspectorRowViewModel.Of(field, depth, layers, expanded, () => Toggle(path)));
+            if (expanded && container)
             {
-                Flatten(field.Children, path, depth + 1, rows);
+                Flatten(field.Children, layers, path, depth + 1, rows);
+            }
+            else if (expanded)
+            {
+                rows.AddRange(Enumerable.Range(0, layers.Count).Select(i => InspectorRowViewModel.Layer(field, i, depth + 1, layers)));
             }
         }
     }
 
     private void Toggle(string path)
     {
-        if (!_collapsed.Remove(path))
+        if (!_toggled.Remove(path))
         {
-            _collapsed.Add(path);
+            _toggled.Add(path);
         }
         Rebuild();
     }

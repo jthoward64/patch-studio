@@ -9,27 +9,58 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Inspection;
 
-/// <summary>One field in the inspector, at its depth in the record's tree.</summary>
-internal sealed class InspectorRowViewModel(InspectedField field, int depth, bool expanded, IReadOnlyList<string> plugins, Action toggle)
+/// <summary>One row of the inspector: a field with its effective value and what set it, or one layer's value of a field opened up.</summary>
+internal sealed class InspectorRowViewModel
 {
-    public string Name { get; } = field.Name;
+    private const double IndentStep = 16;
 
-    public Thickness Indent { get; } = new(depth * 16, 0, 0, 0);
+    private InspectorRowViewModel(string name, int depth, string value, string? setBy, bool changed, bool isLayer, bool expandable, bool expanded, Action? toggle)
+    {
+        (Name, Indent, Value, SetBy, Changed, IsLayer, CanExpand, Expanded) = (name, new Thickness(depth * IndentStep, 0, 0, 0), value, setBy, changed, isLayer, expandable, expanded);
+        Toggle = ReactiveCommand.Create(toggle ?? (() => { }));
+    }
 
-    public bool HasChildren { get; } = field.Children.Count > 0;
+    public string Name { get; }
 
-    public bool Expanded { get; } = expanded;
+    public Thickness Indent { get; }
 
-    public string SetBy { get; } = plugins[field.SetBy];
+    /// <summary>The effective value, or this layer's.</summary>
+    public string Value { get; }
 
-    /// <summary>One per plugin in the record's chain, in load order.</summary>
-    /// <remarks>An array, so the view's per-plugin columns can bind by index.</remarks>
-    public InspectorCell[] Cells { get; } =
-    [
-        .. field.Values.Select((value, i) => new InspectorCell(
-            value ?? (field.Errors[i] is { } error ? Formats.Format(Formats.FieldError, ProblemText.Of(error)) : ""),
-            i > 0 && (value != field.Values[i - 1] || field.Errors[i] != field.Errors[i - 1]))),
-    ];
+    /// <summary>The plugin, runtime framework or Edits that last changed the field; null on a layer's row.</summary>
+    public string? SetBy { get; }
 
-    public ReactiveCommand<Unit, Unit> Toggle { get; } = ReactiveCommand.Create(toggle);
+    /// <summary>Something after the record's own plugin changed the field, or this layer changed it from the one before.</summary>
+    public bool Changed { get; }
+
+    public bool IsLayer { get; }
+
+    public bool CanExpand { get; }
+
+    public bool Expanded { get; }
+
+    public string? ExpandTip { get; private init; }
+
+    public ReactiveCommand<Unit, Unit> Toggle { get; }
+
+    /// <param name="field">The field.</param>
+    /// <param name="depth">How deep in the record it sits.</param>
+    /// <param name="layers">The record's layers: each plugin in its chain, then each runtime framework and the Edits.</param>
+    /// <param name="expanded">Whether its fields, or for a single value each layer's, are shown below it.</param>
+    /// <param name="toggle">Shows or hides them.</param>
+    public static InspectorRowViewModel Of(InspectedField field, int depth, IReadOnlyList<string> layers, bool expanded, Action toggle)
+    {
+        var expandable = field.Children.Count > 0 || layers.Count > 1;
+        return new InspectorRowViewModel(
+            FieldNames.Of(field.Name), depth, Shown(FieldText.At(field, layers.Count - 1)), layers[field.SetBy], field.Changed, isLayer: false, expandable, expanded, toggle)
+        {
+            ExpandTip = field.Children.Count > 0 ? Strings.InspectorToggleFields : expandable ? Strings.InspectorToggleLayers : null,
+        };
+    }
+
+    /// <summary>The field's value in one layer.</summary>
+    public static InspectorRowViewModel Layer(InspectedField field, int layer, int depth, IReadOnlyList<string> layers) =>
+        new(layers[layer], depth, Shown(FieldText.At(field, layer)), null, FieldText.ChangedAt(field, layer), isLayer: true, expandable: false, expanded: false, null);
+
+    private static string Shown(string? value) => value ?? Strings.InspectorNotSet;
 }

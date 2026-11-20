@@ -4,16 +4,10 @@
 using System.Reactive.Linq;
 using Avalonia.Controls;
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
-using PatchStudio.Core.Records;
 using PatchStudio.Tests.Projects;
-using PatchStudio.ViewModels.Inspection;
 using PatchStudio.ViewModels.Projects;
-using PatchStudio.Views.Inspection;
 using PatchStudio.Views.Projects;
 using ReactiveUI.Reactive;
 using Shouldly;
@@ -23,38 +17,6 @@ namespace PatchStudio.Tests.Views;
 /// <summary>Views taken out of their window let go of their view model, and catch up with it when put back.</summary>
 public sealed class DetachedViewTests
 {
-    [Fact]
-    public Task TheInspectorOutOfItsWindowLeavesItsColumnsAloneThenShowsTheLatestPluginsAndKeepsColumnsThatStillFit() => Headless.Run(async () =>
-    {
-        var cuirass = new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 0x800), "Cuirass", "Cuirass", [ModKey.FromFileName("Armory.esp")]);
-        IReadOnlyList<string> chain = ["Armory.esp", "Patch.esp"];
-        using var inspector = new InspectorViewModel((_, record) => Task.FromResult(new InspectedRecord(
-            record.FormKey, [.. chain], [new InspectedField("Weight", [.. chain.Select(_ => "30")], [.. chain.Select(_ => (Contract.Problem?)null)], 0, [])])));
-        inspector.IsShown = true;
-        var view = new InspectorView { DataContext = inspector };
-        var window = new Window { Width = 800, Height = 400, Content = view };
-        window.Show();
-        var columns = view.FindControl<DataGrid>("Fields")!.Columns;
-        var always = columns.Count;
-        inspector.Show(new RecordKind(typeof(IArmorGetter), "Armor", "ARMO"), cuirass);
-        await Ui.Until(() => columns.Count == always + 2, "a column for each plugin").ConfigureAwait(true);
-        var patch = columns[^1];
-
-        window.Content = null;
-        window.Content = view;
-        columns[^1].ShouldBeSameAs(patch);
-
-        window.Content = null;
-        chain = ["Armory.esp"];
-        inspector.Show(new RecordKind(typeof(IArmorGetter), "Armor", "ARMO"), cuirass);
-        await Ui.Until(() => inspector.Plugins.Count == 1, "the shorter chain").ConfigureAwait(true);
-        columns.Count.ShouldBe(always + 2);
-
-        window.Content = view;
-        columns.Count.ShouldBe(always + 1);
-        window.Close();
-    });
-
     [Fact]
     public Task TheRecordListOutOfItsWindowLeavesItsColumnsAloneThenShowsThoseOfTheTypeListed() => Headless.Run(async () =>
     {

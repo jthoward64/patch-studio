@@ -2799,4 +2799,31 @@
   <data name="PreviewRecordKeywords" xml:space="preserve">
     <value>Keywords</value>
   </data>
+  <data name="ColumnValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="InspectorEntries" xml:space="preserve">
+    <value>{0} entries</value>
+  </data>
+  <data name="InspectorNotSet" xml:space="preserve">
+    <value>not set</value>
+  </data>
+  <data name="InspectorNoMatch" xml:space="preserve">
+    <value>No field matches "{0}".</value>
+  </data>
+  <data name="InspectorOnlyOneLayer" xml:space="preserve">
+    <value>Only {0} has this record, so nothing changes it. Clear Changed only to see its fields.</value>
+  </data>
+  <data name="InspectorNothingChanged" xml:space="preserve">
+    <value>Nothing after {0} changes a field of this record. Clear Changed only to see its fields.</value>
+  </data>
+  <data name="InspectorNoFields" xml:space="preserve">
+    <value>This record has no fields to show.</value>
+  </data>
+  <data name="InspectorToggleFields" xml:space="preserve">
+    <value>Show or hide its fields</value>
+  </data>
+  <data name="InspectorToggleLayers" xml:space="preserve">
+    <value>Show or hide its value in each plugin and layer</value>
+  </data>
 </root>

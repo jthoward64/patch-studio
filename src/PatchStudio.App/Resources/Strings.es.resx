@@ -2601,4 +2601,31 @@
   <data name="PreviewRecordWeaponType" xml:space="preserve">
     <value>Tipo de arma</value>
   </data>
+  <data name="ColumnValue" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="InspectorEntries" xml:space="preserve">
+    <value>{0} entradas</value>
+  </data>
+  <data name="InspectorNotSet" xml:space="preserve">
+    <value>sin definir</value>
+  </data>
+  <data name="InspectorNoMatch" xml:space="preserve">
+    <value>Ningún campo coincide con "{0}".</value>
+  </data>
+  <data name="InspectorOnlyOneLayer" xml:space="preserve">
+    <value>Solo {0} tiene este registro, así que nada lo cambia. Desmarca «Solo cambiados» para ver sus campos.</value>
+  </data>
+  <data name="InspectorNothingChanged" xml:space="preserve">
+    <value>Nada después de {0} cambia un campo de este registro. Desmarca «Solo cambiados» para ver sus campos.</value>
+  </data>
+  <data name="InspectorNoFields" xml:space="preserve">
+    <value>Este registro no tiene campos que mostrar.</value>
+  </data>
+  <data name="InspectorToggleFields" xml:space="preserve">
+    <value>Mostrar u ocultar sus campos</value>
+  </data>
+  <data name="InspectorToggleLayers" xml:space="preserve">
+    <value>Mostrar u ocultar su valor en cada plugin y capa</value>
+  </data>
 </root>

@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Core.Inspection;
+using PatchStudio.Resources;
+
+namespace PatchStudio.ViewModels.Inspection;
+
+/// <summary>A field's value in one layer as the inspector shows it.</summary>
+internal static class FieldText
+{
+    private const int Summarized = 3;
+
+    /// <returns>A list's entry count and a sub-object's first few values; null where the layer does not set it.</returns>
+    public static string? At(InspectedField field, int layer)
+    {
+        if (field.Errors[layer] is { } error)
+        {
+            return Formats.Format(Formats.FieldError, ProblemText.Of(error));
+        }
+        if (field.Values[layer] is not null || field.Children.Count == 0)
+        {
+            return field.Values[layer];
+        }
+        List<InspectedField> present = [.. field.Children.Where(c => Has(c, layer))];
+        if (present.Count == 0)
+        {
+            return null;
+        }
+        if (present.All(c => c.Name is ['[', ..]))
+        {
+            return Formats.Format(Formats.InspectorEntries, present.Count);
+        }
+        List<string> values = [.. present.Select(c => At(c, layer)).OfType<string>().Where(t => t.Length > 0)];
+        return string.Join("; ", values.Take(Summarized)) + (values.Count > Summarized ? "; …" : "");
+    }
+
+    /// <summary>Whether the layer differs from the one before it.</summary>
+    public static bool ChangedAt(InspectedField field, int layer) => layer > 0 && At(field, layer) != At(field, layer - 1);
+
+    private static bool Has(InspectedField field, int layer) =>
+        field.Values[layer] is not null || field.Errors[layer] is not null || field.Children.Any(c => Has(c, layer));
+}

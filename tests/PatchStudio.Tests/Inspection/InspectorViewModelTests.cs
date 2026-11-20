@@ -3,8 +3,12 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using Mutagen.Bethesda;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Records;
+using PatchStudio.Resources;
+using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Inspection;
 using Shouldly;
 
@@ -14,37 +18,80 @@ public sealed class InspectorViewModelTests
 {
     private static readonly RecordKind Armor = new(typeof(IArmorGetter), "Armor", "ARMO");
 
+    private static readonly RecordSummary Cuirass = new(new FormKey(ModKey.FromFileName("Armory.esp"), 0x800), "Cuirass", "Cuirass", [ModKey.FromFileName("Armory.esp")]);
+
     [Fact]
-    public Task ARecordReadAgainWithTheSameChainKeepsItsPluginsAndAnotherChainReplacesThem() => Headless.Run(async () =>
+    public Task EachFieldShowsItsEffectiveValueAndWhatSetItAndEachLayersValueOnceOpened() => Headless.Run(async () =>
     {
-        var cuirass = new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 0x800), "Cuirass", "Cuirass", [ModKey.FromFileName("Armory.esp")]);
-        IReadOnlyList<string> chain = ["Armory.esp", "Patch.esp"];
-        var weight = "30";
-        using var inspector = new InspectorViewModel((_, record) => Task.FromResult(new InspectedRecord(
-            record.FormKey, [.. chain], [new InspectedField("Weight", [.. chain.Select(_ => weight)], [.. chain.Select(_ => (Contract.Problem?)null)], 0, [])])))
+        IReadOnlyList<string> layers = ["Armory.esp", "Patch.esp", "Edits"];
+        InspectedField[] fields =
+        [
+            Field("Weight", ["30", "45", "45"], 1),
+            Field("ArmorRating", ["20", "20", "20"], 0),
+            new("Keywords", [null, null, null], [null, null, null], 2,
+            [
+                Field("[ArmorHeavy (06BBD2:Skyrim.esm)]", ["ArmorHeavy (06BBD2:Skyrim.esm)", "ArmorHeavy (06BBD2:Skyrim.esm)", "ArmorHeavy (06BBD2:Skyrim.esm)"], 0),
+                Field("[Shiny (000800:Preview.esp)]", [null, null, "Shiny (000800:Preview.esp)"], 2),
+            ]),
+            new("BodyTemplate", [null, null, null], [null, null, null], 0, [Field("ArmorType", ["HeavyArmor", "HeavyArmor", "HeavyArmor"], 0), Field("FirstPersonFlags", ["Body", "Body", "Body"], 0)]),
+        ];
+        using var inspector = new InspectorViewModel((_, record) => Task.FromResult(new InspectedRecord(record.FormKey, layers, fields))) { ChangedOnly = false, IsShown = true };
+
+        inspector.Show(Armor, Cuirass);
+        await Ui.Until(() => inspector.Rows.Count > 0, "the cuirass's fields").ConfigureAwait(true);
+
+        Shown(inspector).ShouldBe(
+        [
+            (Strings.EditWeight, "45", "Patch.esp", true, false),
+            (Strings.EditArmorRating, "20", "Armory.esp", false, false),
+            ("Keywords", Formats.Format(Formats.InspectorEntries, 2), "Edits", true, false),
+            ("", "ArmorHeavy (06BBD2:Skyrim.esm)", "Armory.esp", false, false),
+            ("", "Shiny (000800:Preview.esp)", "Edits", true, false),
+            ("Body template", "HeavyArmor; Body", "Armory.esp", false, false),
+            ("Armor type", "HeavyArmor", "Armory.esp", false, false),
+            ("First person flags", "Body", "Armory.esp", false, false),
+        ]);
+        inspector.Rows[0].ExpandTip.ShouldBe(Strings.InspectorToggleLayers);
+        inspector.Rows[2].ExpandTip.ShouldBe(Strings.InspectorToggleFields);
+
+        inspector.Rows[0].Toggle.Execute().Subscribe();
+
+        Shown(inspector).Take(4).ShouldBe(
+        [
+            (Strings.EditWeight, "45", "Patch.esp", true, false),
+            ("Armory.esp", "30", null, false, true),
+            ("Patch.esp", "45", null, true, true),
+            ("Edits", "45", null, false, true),
+        ]);
+        inspector.Rows[5].Toggle.Execute().Subscribe();
+        Shown(inspector).Select(r => r.Name).Skip(5).Take(2).ShouldBe(["Keywords", "Body template"]);
+    });
+
+    [Fact]
+    public Task AnEmptyListSaysWhyNothingIsShown() => Headless.Run(async () =>
+    {
+        IReadOnlyList<string> layers = ["Armory.esp"];
+        using var inspector = new InspectorViewModel((_, record) => Task.FromResult(new InspectedRecord(record.FormKey, layers, [Field("ArmorRating", [.. layers.Select(_ => "30")], 0)])))
         {
-            ChangedOnly = false,
             IsShown = true,
         };
-        var changes = 0;
-        inspector.PropertyChanged += (_, e) => changes += e.PropertyName == nameof(InspectorViewModel.Plugins) ? 1 : 0;
 
-        inspector.Show(Armor, cuirass);
-        await Ui.Until(() => inspector.Rows is [{ Cells: [{ Text: "30" }, _] }], "the cuirass's fields").ConfigureAwait(true);
-        var first = inspector.Plugins;
-        weight = "40";
-        inspector.Show(Armor, cuirass);
-        await Ui.Until(() => inspector.Rows is [{ Cells: [{ Text: "40" }, _] }], "the cuirass's fields read again").ConfigureAwait(true);
+        inspector.Show(Armor, Cuirass);
+        await Ui.Until(() => inspector.Empty is not null, "why nothing is shown").ConfigureAwait(true);
+        inspector.Empty.ShouldBe(Formats.Format(Formats.InspectorOnlyOneLayer, "Armory.esp"));
 
-        inspector.Plugins.ShouldBeSameAs(first);
-        changes.ShouldBe(1);
+        layers = ["Armory.esp", "Patch.esp"];
+        inspector.Show(Armor, Cuirass);
+        await Ui.Until(() => inspector.Empty == Formats.Format(Formats.InspectorNothingChanged, "Armory.esp"), "nothing changed after the origin", () => $"{inspector.Empty}").ConfigureAwait(true);
 
-        chain = ["Armory.esp"];
-        inspector.Show(Armor, cuirass);
-        await Ui.Until(() => inspector.Rows is [{ Cells: [_] }], "the shorter chain's fields").ConfigureAwait(true);
+        inspector.ChangedOnly = false;
+        await Ui.Until(() => inspector.Rows.Count == 1, "every field").ConfigureAwait(true);
+        inspector.Empty.ShouldBeNull();
 
-        inspector.Plugins.ShouldBe(["Armory.esp"]);
-        changes.ShouldBe(2);
+        inspector.Search = "nothing like it";
+        await Ui.Until(() => inspector.Empty == Formats.Format(Formats.InspectorNoMatch, "nothing like it"), "no match", () => $"{inspector.Empty}").ConfigureAwait(true);
+        inspector.Search = Strings.EditArmorRating.ToUpperInvariant();
+        await Ui.Until(() => inspector.Rows.Count == 1, "a match by the name shown").ConfigureAwait(true);
     });
 
     [Fact]
@@ -66,4 +113,34 @@ public sealed class InspectorViewModelTests
 
         read.ShouldBe(["Boots"]);
     });
+
+    [Fact]
+    public Task ARealArmorShowsWhatItsPluginsAndARuntimeFrameworkLeaveAndWhoSetEach() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.Weight) = ("Plate Cuirass", 30);
+        plate.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorHeavy"))];
+        game.Mod("Patch").Armors.GetOrAddAsOverride(plate).Weight = 40;
+        game.Files("Rules", "A_KID.ini", "Keyword = Shiny|Armor\n");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the plate to be listed").ConfigureAwait(true);
+        var inspector = project.Inspector!;
+        inspector.IsShown = true;
+
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+
+        await Ui.Until(() => inspector.Rows.Any(r => r.Value.StartsWith("Shiny", StringComparison.Ordinal)), "the plate's fields", () => string.Join(" / ", Shown(inspector))).ConfigureAwait(true);
+        var rows = Shown(inspector);
+        rows.ShouldContain((Strings.EditWeight, "40", "Patch.esp", true, false));
+        rows.ShouldContain(("Keywords", Formats.Format(Formats.InspectorEntries, 2), "Keyword Item Distributor (KID)", true, false));
+        rows.ShouldContain(("", $"ArmorHeavy ({game.Keyword("ArmorHeavy")})", "Armory.esp", false, false));
+        rows.Single(r => r.Value.StartsWith("Shiny (", StringComparison.Ordinal)).SetBy.ShouldBe("Keyword Item Distributor (KID)");
+        rows.ShouldNotContain(r => r.Name == "Major record flags raw");
+    });
+
+    private static InspectedField Field(string name, string?[] values, int setBy) => new(name, values, [.. values.Select(_ => (Problem?)null)], setBy, []);
+
+    private static List<(string Name, string Value, string? SetBy, bool Changed, bool IsLayer)> Shown(InspectorViewModel inspector) =>
+        [.. inspector.Rows.Select(r => (r.Name, r.Value, r.SetBy, r.Changed, r.IsLayer))];
 }

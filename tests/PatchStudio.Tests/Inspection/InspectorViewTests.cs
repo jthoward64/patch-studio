@@ -8,6 +8,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Records;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels.Inspection;
 using PatchStudio.Views.Inspection;
 using Shouldly;
@@ -17,7 +18,7 @@ namespace PatchStudio.Tests.Inspection;
 public sealed class InspectorViewTests
 {
     [Fact]
-    public Task EachPluginsColumnShowsThatPluginsValueAndMarksTheOneThatChangedIt() => Headless.Run(async () =>
+    public Task EachRowShowsTheFieldItsEffectiveValueAndWhatSetItWithAChangedValueBold() => Headless.Run(async () =>
     {
         using var errors = Views.BindingErrors.Capture();
         var cuirass = new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 0x800), "Cuirass", "Cuirass", [ModKey.FromFileName("Armory.esp")]);
@@ -29,13 +30,14 @@ public sealed class InspectorViewTests
         window.Show();
 
         inspector.Show(new RecordKind(typeof(IArmorGetter), "Armor", "ARMO"), cuirass);
-        await Ui.Until(() => Cells(view).Any(c => c.Text == "45"), "the Patch.esp column's value", () => string.Join(" / ", errors.Logged)).ConfigureAwait(true);
+        await Ui.Until(() => Cells(view).Any(c => c.Text == "45"), "the effective weight", () => string.Join(" / ", errors.Logged)).ConfigureAwait(true);
 
-        Cells(view).Select(c => (c.Text, c.FontWeight)).ShouldBe([("Weight", FontWeight.Normal), ("Patch.esp", FontWeight.Normal), ("30", FontWeight.Normal), ("45", FontWeight.Bold)]);
+        Cells(view).Select(c => c.Text).ShouldBe(["▸", Strings.EditWeight, "45", "Patch.esp"]);
+        Cells(view).Skip(1).Select(c => c.FontWeight).ShouldBe([FontWeight.Normal, FontWeight.Bold, FontWeight.Normal]);
         errors.Logged.ShouldBeEmpty();
         window.Close();
     });
 
     private static List<TextBlock> Cells(InspectorView view) =>
-        [.. view.FindControl<DataGrid>("Fields")!.GetVisualDescendants().OfType<DataGridCell>().SelectMany(c => c.GetVisualDescendants().OfType<TextBlock>()).Where(t => t.IsVisible)];
+        [.. view.FindControl<DataGrid>("Fields")!.GetVisualDescendants().OfType<DataGridCell>().SelectMany(c => c.GetVisualDescendants().OfType<TextBlock>()).Where(t => t.IsEffectivelyVisible)];
 }

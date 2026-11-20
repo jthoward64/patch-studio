@@ -2631,4 +2631,31 @@
   <data name="PreviewRecordWeaponType" xml:space="preserve">
     <value>武器の種類</value>
   </data>
+  <data name="ColumnValue" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="InspectorEntries" xml:space="preserve">
+    <value>{0} 件</value>
+  </data>
+  <data name="InspectorNotSet" xml:space="preserve">
+    <value>未設定</value>
+  </data>
+  <data name="InspectorNoMatch" xml:space="preserve">
+    <value>「{0}」に一致するフィールドはありません。</value>
+  </data>
+  <data name="InspectorOnlyOneLayer" xml:space="preserve">
+    <value>このレコードを持つのは {0} だけなので、変更するものはありません。フィールドを見るには「変更のみ」をオフにしてください。</value>
+  </data>
+  <data name="InspectorNothingChanged" xml:space="preserve">
+    <value>{0} の後にこのレコードのフィールドを変更するものはありません。フィールドを見るには「変更のみ」をオフにしてください。</value>
+  </data>
+  <data name="InspectorNoFields" xml:space="preserve">
+    <value>このレコードには表示するフィールドがありません。</value>
+  </data>
+  <data name="InspectorToggleFields" xml:space="preserve">
+    <value>フィールドの表示を切り替え</value>
+  </data>
+  <data name="InspectorToggleLayers" xml:space="preserve">
+    <value>各 plugin とレイヤーでの値の表示を切り替え</value>
+  </data>
 </root>

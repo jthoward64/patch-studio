@@ -2583,4 +2583,31 @@
   <data name="PreviewRecordWeaponType" xml:space="preserve">
     <value>Тип оружия</value>
   </data>
+  <data name="ColumnValue" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="InspectorEntries" xml:space="preserve">
+    <value>Записей: {0}</value>
+  </data>
+  <data name="InspectorNotSet" xml:space="preserve">
+    <value>не задано</value>
+  </data>
+  <data name="InspectorNoMatch" xml:space="preserve">
+    <value>Ни одно поле не подходит под «{0}».</value>
+  </data>
+  <data name="InspectorOnlyOneLayer" xml:space="preserve">
+    <value>Эта запись есть только в {0}, поэтому её ничто не меняет. Снимите «Только изменённые», чтобы увидеть её поля.</value>
+  </data>
+  <data name="InspectorNothingChanged" xml:space="preserve">
+    <value>После {0} ничто не меняет поля этой записи. Снимите «Только изменённые», чтобы увидеть её поля.</value>
+  </data>
+  <data name="InspectorNoFields" xml:space="preserve">
+    <value>У этой записи нет полей для показа.</value>
+  </data>
+  <data name="InspectorToggleFields" xml:space="preserve">
+    <value>Показать или скрыть её поля</value>
+  </data>
+  <data name="InspectorToggleLayers" xml:space="preserve">
+    <value>Показать или скрыть её значение в каждом плагине и слое</value>
+  </data>
 </root>

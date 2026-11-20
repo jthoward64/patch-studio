@@ -112,6 +112,10 @@ internal static class Formats
     public static readonly CompositeFormat TextureSize = CompositeFormat.Parse(Strings.TextureSize);
     public static readonly CompositeFormat IconNoFrame = CompositeFormat.Parse(Strings.IconNoFrame);
     public static readonly CompositeFormat PreviewRecordPlugins = CompositeFormat.Parse(Strings.PreviewRecordPlugins);
+    public static readonly CompositeFormat InspectorEntries = CompositeFormat.Parse(Strings.InspectorEntries);
+    public static readonly CompositeFormat InspectorNoMatch = CompositeFormat.Parse(Strings.InspectorNoMatch);
+    public static readonly CompositeFormat InspectorOnlyOneLayer = CompositeFormat.Parse(Strings.InspectorOnlyOneLayer);
+    public static readonly CompositeFormat InspectorNothingChanged = CompositeFormat.Parse(Strings.InspectorNothingChanged);
     public static readonly CompositeFormat IconNoClass = CompositeFormat.Parse(Strings.IconNoClass);
     public static readonly CompositeFormat TraitsOther = CompositeFormat.Parse(Strings.TraitsOther);
     public static readonly CompositeFormat TraitsReplaces = CompositeFormat.Parse(Strings.TraitsReplaces);

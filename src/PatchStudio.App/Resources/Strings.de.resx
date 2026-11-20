@@ -2544,4 +2544,31 @@
   <data name="PreviewRecordWeaponType" xml:space="preserve">
     <value>Waffentyp</value>
   </data>
+  <data name="ColumnValue" xml:space="preserve">
+    <value>Wert</value>
+  </data>
+  <data name="InspectorEntries" xml:space="preserve">
+    <value>{0} Einträge</value>
+  </data>
+  <data name="InspectorNotSet" xml:space="preserve">
+    <value>nicht gesetzt</value>
+  </data>
+  <data name="InspectorNoMatch" xml:space="preserve">
+    <value>Kein Feld passt zu "{0}".</value>
+  </data>
+  <data name="InspectorOnlyOneLayer" xml:space="preserve">
+    <value>Nur {0} hat diesen Record, also ändert ihn nichts. Deaktiviere „Nur Geändertes“, um seine Felder zu sehen.</value>
+  </data>
+  <data name="InspectorNothingChanged" xml:space="preserve">
+    <value>Nach {0} ändert nichts ein Feld dieses Records. Deaktiviere „Nur Geändertes“, um seine Felder zu sehen.</value>
+  </data>
+  <data name="InspectorNoFields" xml:space="preserve">
+    <value>Dieser Record hat keine Felder zum Anzeigen.</value>
+  </data>
+  <data name="InspectorToggleFields" xml:space="preserve">
+    <value>Seine Felder ein- oder ausblenden</value>
+  </data>
+  <data name="InspectorToggleLayers" xml:space="preserve">
+    <value>Seinen Wert in jedem Plugin und jeder Ebene ein- oder ausblenden</value>
+  </data>
 </root>

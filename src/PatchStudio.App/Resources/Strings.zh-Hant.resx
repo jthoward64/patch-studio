@@ -2619,4 +2619,31 @@
   <data name="PreviewRecordWeaponType" xml:space="preserve">
     <value>武器類型</value>
   </data>
+  <data name="ColumnValue" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="InspectorEntries" xml:space="preserve">
+    <value>{0} 項</value>
+  </data>
+  <data name="InspectorNotSet" xml:space="preserve">
+    <value>未設定</value>
+  </data>
+  <data name="InspectorNoMatch" xml:space="preserve">
+    <value>沒有欄位符合「{0}」。</value>
+  </data>
+  <data name="InspectorOnlyOneLayer" xml:space="preserve">
+    <value>只有 {0} 包含此記錄，因此沒有任何內容變更它。取消勾選「僅顯示已變更」即可查看其欄位。</value>
+  </data>
+  <data name="InspectorNothingChanged" xml:space="preserve">
+    <value>{0} 之後沒有任何內容變更此記錄的欄位。取消勾選「僅顯示已變更」即可查看其欄位。</value>
+  </data>
+  <data name="InspectorNoFields" xml:space="preserve">
+    <value>此記錄沒有可顯示的欄位。</value>
+  </data>
+  <data name="InspectorToggleFields" xml:space="preserve">
+    <value>顯示或隱藏其欄位</value>
+  </data>
+  <data name="InspectorToggleLayers" xml:space="preserve">
+    <value>顯示或隱藏其在每個 plugin 與圖層中的值</value>
+  </data>
 </root>

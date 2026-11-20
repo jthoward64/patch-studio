@@ -11,6 +11,12 @@ namespace PatchStudio.Core.Patching;
 /// <summary>Asks Recipes about records and turns what they say into actions: the always-on suggestions accepted, or a run the user starts.</summary>
 public static class RecipeRuns
 {
+    /// <summary>What the Recipes the ask names suggest, as <see cref="Run(PatcherSessions, ReplayResult, IReadOnlyList{IRecordContext}, IModlistContext, Func{IRecordContext, IEnumerable{AppliedEdit}}, SuggestionAsk, IProgress{int}?, CancellationToken)"/>.</summary>
+    public static RecipeRun Run(
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
+        SuggestionAsk ask, CancellationToken cancel = default) =>
+        Run(sessions, replay, records, modlist, baseline, ask, null, cancel);
+
     /// <summary>What the Recipes the ask names suggest, each record asked as if it lacked the Traits replaced; one it had is suggested for it no more.</summary>
     /// <param name="sessions">The installed patchers.</param>
     /// <param name="replay">The project's Edits, applied Traits and dismissed suggestions.</param>
@@ -18,15 +24,16 @@ public static class RecipeRuns
     /// <param name="modlist">Resolves keywords named by editor ID.</param>
     /// <param name="baseline">What runtime frameworks do to a record, before the project's Edits.</param>
     /// <param name="ask">Which Recipes, and how.</param>
+    /// <param name="done">Told how many records the Recipes are done with each time they are done with one, from the thread that asked them.</param>
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static RecipeRun Run(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
-        SuggestionAsk ask, CancellationToken cancel = default)
+        SuggestionAsk ask, IProgress<int>? done, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(ask);
         List<SessionTrait> replaced = [.. ask.Replaced.Select(sessions.FindTrait).OfType<SessionTrait>()];
-        var stripped = records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => Strip(sessions, r, replaced, replay, modlist, baseline)).ToList();
-        var suggestions = SuggestionStates.For(sessions, replay, [.. stripped.Select(s => s.Context)], modlist, ask, cancel);
+        var stripped = RecordsInParallel.Of(records, cancel).Select(r => Strip(sessions, r, replaced, replay, modlist, baseline)).ToList();
+        var suggestions = SuggestionStates.For(sessions, replay, [.. stripped.Select(s => s.Context)], modlist, ask, done, cancel);
         var again = suggestions.SelectMany(s => s.Records.Select(r => (s.Trait.QualifiedName, r))).ToHashSet();
         // a plugin's Trait counts as had where its keywords are on the record or only the project's own rules for records took them off
         var had = stripped.SelectMany(s => s.Applied.Concat(s.Given.Where(g => g.Off is not null).Select(g => g.Trait)).Select(t => (t, s.Context.FormKey))).ToHashSet();

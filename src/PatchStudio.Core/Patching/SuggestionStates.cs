@@ -29,6 +29,11 @@ public static class SuggestionStates
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, CancellationToken cancel = default) =>
         For(sessions, replay, records, modlist, SuggestionAsk.Shown(sessions), cancel);
 
+    /// <summary>What each Recipe asked suggests for the records, as <see cref="For(PatcherSessions, ReplayResult, IReadOnlyList{IRecordContext}, IModlistContext, SuggestionAsk, IProgress{int}?, CancellationToken)"/>.</summary>
+    public static IReadOnlyList<SuggestionState> For(
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, CancellationToken cancel = default) =>
+        For(sessions, replay, records, modlist, ask, null, cancel);
+
     /// <summary>
     /// What each Recipe asked suggests for the records and the user has neither accepted nor dismissed, together with what follows
     /// from accepting all of it.
@@ -43,9 +48,11 @@ public static class SuggestionStates
     /// <param name="records">The selected records, with runtime frameworks and the project's Edits applied, less any replaced.</param>
     /// <param name="modlist">Resolves the keywords suggested Traits add.</param>
     /// <param name="ask">Which Recipes, and how.</param>
+    /// <param name="done">Told how many records are done each time one is, from the thread that did it.</param>
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static IReadOnlyList<SuggestionState> For(
-        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, CancellationToken cancel = default)
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, IProgress<int>? done,
+        CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(ask);
         var recipes = ask.Recipes;
@@ -53,7 +60,8 @@ public static class SuggestionStates
         var skipped = sessions.Traits.Where(t => ask.Skipped.Contains(t.Group)).ToLookup(t => t.Group, StringComparer.Ordinal);
         // a suggestion from the women's meshes and one from the men's are separate rows
         var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, bool Guess, string? Clash), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
-        foreach (var (record, found) in records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => (r, Suggest(sessions, groups, skipped, replay, ask, r, modlist, cancel))))
+        var finished = 0;
+        foreach (var (record, found) in RecordsInParallel.Of(records, cancel).Select(r => (r, Finished(Suggest(sessions, groups, skipped, replay, ask, r, modlist, cancel)))))
         {
             foreach (var f in found)
             {
@@ -66,6 +74,12 @@ public static class SuggestionStates
             }
         }
         return [.. recipes.SelectMany((recipe, i) => byTrait[i].Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex, e.Key.Guess, e.Key.Clash)))];
+
+        List<Found> Finished(List<Found> found)
+        {
+            done?.Report(Interlocked.Increment(ref finished));
+            return found;
+        }
     }
 
     /// <summary>Accepts the suggestions but those that clash: one action per Recipe and Trait, for every record either is suggested for.</summary>

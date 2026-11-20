@@ -182,14 +182,18 @@ public sealed class ProjectSession
     /// <summary>What runtime frameworks do to the record; nothing with <see cref="PluginsOnly"/>.</summary>
     public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => RuntimeEffects(_history.State, record);
 
+    /// <summary>What Recipes suggest for records and what taking it means, as <see cref="RunRecipes(IReadOnlyList{IRecordContext}, SuggestionAsk, IProgress{int}?, CancellationToken)"/>.</summary>
+    public RecipeRun RunRecipes(IReadOnlyList<IRecordContext> records, SuggestionAsk ask, CancellationToken cancel = default) => RunRecipes(records, ask, null, cancel);
+
     /// <summary>What Recipes suggest for records and what taking it means, on the project as it stands.</summary>
     /// <param name="records">The records, read through <see cref="Contexts"/>.</param>
     /// <param name="ask">Which Recipes, and how.</param>
+    /// <param name="done">Told how many records the Recipes are done with each time they are done with one, from the thread that asked them.</param>
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
-    public RecipeRun RunRecipes(IReadOnlyList<IRecordContext> records, SuggestionAsk ask, CancellationToken cancel = default)
+    public RecipeRun RunRecipes(IReadOnlyList<IRecordContext> records, SuggestionAsk ask, IProgress<int>? done, CancellationToken cancel = default)
     {
         var state = _history.State;
-        return RecipeRuns.Run(state.Frameworks.Patchers, state.Replay, records, Modlist, r => RuntimeEffects(state, r), ask, cancel);
+        return RecipeRuns.Run(state.Frameworks.Patchers, state.Replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, cancel);
     }
 
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>

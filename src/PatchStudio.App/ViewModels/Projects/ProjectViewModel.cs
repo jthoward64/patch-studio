@@ -32,9 +32,6 @@ namespace PatchStudio.ViewModels.Projects;
 /// <summary>An open project: its file, its modlist, the records it shows and the Traits applied to them.</summary>
 internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposable
 {
-    // records worked out between progress updates and chances to cancel
-    private const int SuggestionBatch = 64;
-
     private readonly Task<ProjectSession>? _session;
     private readonly CompositeDisposable _subscriptions = [];
     private Project _saved;
@@ -702,30 +699,30 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var session = Session!;
         using var cancel = new CancellationTokenSource();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
-        List<RecipeRun> runs = [];
-        List<(FormKey Record, Problem Problem)> problems = [];
-        var done = 0;
+        var (shown, finished) = (-1, false);
+        // records finish on many threads, so a count can arrive after a larger one or after the run
+        void Show(int done)
+        {
+            if (!finished && !_disposed && done > shown)
+            {
+                shown = done;
+                _working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
+            }
+        }
+        Show(0);
+        var progress = new Progress<int>(Show);
+        RecipeRun run;
+        List<(FormKey Record, Problem Problem)> problems;
         try
         {
-            foreach (var batch in rows.Chunk(SuggestionBatch))
+            (run, problems) = await Task.Run(() =>
             {
-                if (_disposed)
-                {
-                    return;
-                }
-                _working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
-                var (run, found) = await Task.Run(() =>
-                {
-                    var records = session.Contexts(kind, batch.Select(r => r.Record));
-                    var run = session.RunRecipes(records, ask(session.Patchers), cancel.Token);
-                    // asked before the change, as coverage keeps its problems for the project as it stands
-                    List<(FormKey, Problem)> found = [.. records.SelectMany(r => (session.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
-                    return (run, found);
-                }, cancel.Token).ConfigureAwait(true);
-                runs.Add(run);
-                problems.AddRange(found);
-                done += batch.Length;
-            }
+                var records = session.Contexts(kind, rows.Select(r => r.Record));
+                var run = session.RunRecipes(records, ask(session.Patchers), progress, cancel.Token);
+                // asked before the change, as coverage keeps its problems for the project as it stands
+                List<(FormKey, Problem)> found = [.. records.SelectMany(r => (session.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
+                return (run, found);
+            }, cancel.Token).ConfigureAwait(true);
         }
         catch (OperationCanceledException)
         {
@@ -733,6 +730,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         finally
         {
+            finished = true;
             if (!_disposed)
             {
                 _working.OnNext(null);
@@ -742,12 +740,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         {
             return;
         }
-        if (RecipeRuns.Actions(runs) is { Count: > 0 } accepting)
+        if (RecipeRuns.Actions([run]) is { Count: > 0 } accepting)
         {
             await ChangeAsync((s, p) => s.Do(accepting, p)).ConfigureAwait(true);
         }
         var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
-        var clashing = runs.SelectMany(r => r.Suggestions).Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
+        var clashing = run.Suggestions.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
             .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, names[r], s.Trait.Trait.Info.DisplayName,
                 session.Patchers.FindTrait(s.Clash!)?.Trait.Info.DisplayName ?? s.Clash))))
             .ToArray();
@@ -761,7 +759,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 Strings.SuggestionProblemsTitle, Strings.SuggestionProblemsIntro,
                 [.. problems.Select(p => Formats.Format(Formats.SuggestionProblem, names[p.Record], ProblemText.Of(p.Problem)))])).ConfigureAwait(true);
         }
-        if (runs.SelectMany(r => r.Kept).ToList() is { Count: > 0 } kept)
+        if (run.Kept is { Count: > 0 } kept)
         {
             await ShowNotice.Handle(new NoticeList(
                 Strings.RecipesKeptTitle, Strings.RecipesKeptIntro,

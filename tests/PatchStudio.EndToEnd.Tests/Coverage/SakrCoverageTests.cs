@@ -12,7 +12,7 @@ namespace PatchStudio.EndToEnd.Tests.Coverage;
 public sealed class SakrCoverageTests
 {
     // SAKR's keywords, as its plugin defines them, and the armor layer's
-    private static readonly string[] Keywords =
+    internal static readonly string[] Keywords =
     [
         "ObjectTypeArmor",
         .. "armorBottomButt armorBottomFull armorBottomLewd armorTopBreast armorTopFull armorTopLewd braBikini braMicroBikini braNormal braTagSheer pantsHotPants pantsLong pantsShorts pantsTagSheer pantsTagTight pantsThong pantyGString pantyNormal pantyTagSheer pantyThong shoesHighHeels shoesKillerHeels skirtLong skirtMicro skirtMini skirtShort skirtTagSheer skirtTagTight stockingsLong stockingsTagSheer stockingsTagShiny topCleavage topFull topLowCutCleavage topTagCropTop topTagHalterTop topTagSheer topTagSideBoob topTagTankTop topTagTight"

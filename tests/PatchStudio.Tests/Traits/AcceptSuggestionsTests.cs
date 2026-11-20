@@ -123,6 +123,35 @@ public sealed class AcceptSuggestionsTests
     });
 
     [Fact]
+    public Task CountsEachRecordDoneWhileAnEarlierOneIsStillWorkedOn() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Slow").Name = "Slow";
+        armory.Armors.AddNew("Quick").Name = "Quick";
+        armory.Armors.AddNew("Quicker").Name = "Quicker";
+        using var release = new ManualResetEventSlim();
+        var patcher = new FakePatcher("p", [new FakeTrait("tag", _ => [])], [new FakeRecipe("suggest", r =>
+        {
+            if (r.EditorId == "Slow")
+            {
+                release.Wait(TimeSpan.FromSeconds(20));
+            }
+            return ["p:tag"];
+        })]);
+        using var project = await Opened(game, 3, patcher).ConfigureAwait(true);
+        var slow = project.Records!.Rows.Single(r => r.Name == "Slow");
+
+        var applying = project.AcceptSuggestionsFor.Execute([slow, .. project.Records.Rows.Where(r => r != slow)]).ToTask();
+        await Ui.Until(() => project.Busy!.Shown?.Text == Formats.Format(Formats.ApplyingSuggestions, 2, 3), "the two quick records counted").ConfigureAwait(true);
+        release.Set();
+        await applying.ConfigureAwait(true);
+
+        project.Session!.Replay.Traits.Keys.Count(k => project.Records.Rows.Any(r => r.Record.FormKey == k)).ShouldBe(3);
+        await Ui.Until(() => project.Busy!.Shown is null, "the work to stop showing").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task AProjectClosedWhileSuggestionsAreWorkedOutAppliesNothingAndFailsNothing() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

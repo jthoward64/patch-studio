@@ -11,6 +11,10 @@ internal sealed class AmethystProfileState
 {
     public string? GamePath { get; private init; }
 
+    public string? PrefixPath { get; private init; }
+
+    public bool? PrefixPathCleared { get; private init; }
+
     public bool ProfileSpecificMods { get; private init; }
 
     public bool? ProfileIniFiles { get; private init; }
@@ -31,6 +35,8 @@ internal sealed class AmethystProfileState
         var state = new AmethystProfileState
         {
             GamePath = settings?.Text("game_path"),
+            PrefixPath = settings?.Text("prefix_path"),
+            PrefixPathCleared = settings?.Flag("prefix_path_cleared"),
             ProfileSpecificMods = settings?.Flag("profile_specific_mods") ?? false,
             ProfileIniFiles = settings?.Flag("profile_ini_files"),
         };

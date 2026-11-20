@@ -21,8 +21,39 @@ public sealed class AmethystSourceTests
         var source = AmethystSource.FromProfile(staging, "P", tree.Path("config"));
 
         source.Layers[0].Root.ShouldBe(Path.Combine("/stock", "Data"));
-        source.PluginsFile.ShouldBe(tree.Path($"{Skyrim}/profiles/P/Plugins.txt"));
+        source.PluginsFile.ShouldBe(tree.Path($"{Skyrim}/profiles/P/plugins.txt"));
         source.Layers[^1].Root.ShouldBe(tree.Path($"{Skyrim}/profiles/P/overwrite"));
+    }
+
+    [Fact]
+    public void AProfilesPinnedPrefixWinsOverPathsJsonUnlessItClearedIt()
+    {
+        using var tree = new TempTree();
+        var staging = Staging(tree, Skyrim, /*lang=json*/ """{"profile_settings": {"prefix_path": "/pinned"}}""");
+        Config(tree, Skyrim, /*lang=json*/ """{"game_path": "/steam", "prefix_path": "/pfx"}""");
+
+        AmethystSource.FromProfile(staging, "P", tree.Path("config")).IniFiles[1].ShouldBe(MyGamesIni("/pinned"));
+
+        tree.File($"{Skyrim}/profiles/P/profile_state.json", /*lang=json*/ """{"profile_settings": {"prefix_path_cleared": true}}""");
+        AmethystSource.FromProfile(staging, "P", tree.Path("config")).IniFiles.ShouldNotContain(f => f.StartsWith("/pfx", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void TheDefaultProfileTakesItsPathsFromPathsJsonAlone()
+    {
+        using var tree = new TempTree();
+        var staging = Staging(tree, Skyrim, "{}");
+        tree.File($"{Skyrim}/profiles/default/profile_state.json", /*lang=json*/ """
+            {"profile_settings": {"game_path": "/stock", "prefix_path": "/pinned", "profile_ini_files": true}}
+            """);
+        tree.File($"{Skyrim}/profiles/default/modlist.txt");
+        Config(tree, Skyrim, /*lang=json*/ """{"game_path": "/steam", "prefix_path": "/pfx"}""");
+
+        var source = AmethystSource.FromProfile(staging, "default", tree.Path("config"));
+
+        source.Layers[0].Root.ShouldBe(Path.Combine("/steam", "Data"));
+        source.IniFiles[1].ShouldBe(MyGamesIni("/pfx"));
+        source.PluginsFile.ShouldBe(tree.Path($"{Skyrim}/profiles/default/plugins.txt"));
     }
 
     [Fact]
@@ -90,4 +121,6 @@ public sealed class AmethystSourceTests
             new ModMetadata("Grouped") { NexusId = 133408, Version = "1.2" });
         source.Layers.Single(l => l.Name == "Named").Mod.ShouldBe(new ModMetadata("Named"));
     }
+
+    private static string MyGamesIni(string prefix) => Path.Combine(prefix, "drive_c", "users", "steamuser", "Documents", "My Games", Skyrim, "Skyrim.ini");
 }

@@ -18,11 +18,11 @@ public static class AmethystSource
         var game = GameInfo.FromManagerName(gameName);
         var profile = Path.Combine(stagingDirectory, "profiles", profileName);
         var state = AmethystProfileState.Load(Path.Combine(profile, "profile_state.json"));
-        var config = AmethystConfig.Load(gameName, configDirectory);
+        var config = AmethystConfig.Load(gameName, configDirectory).For(profileName, state);
 
-        var gamePath = state.GamePath ?? config.GamePath ?? throw new ProblemException(new NoGamePath(profileName));
+        var gamePath = config.GamePath ?? throw new ProblemException(new NoGamePath(profileName));
         var mods = state.ProfileSpecificMods ? Path.Combine(profile, "mods") : Path.Combine(stagingDirectory, "mods");
-        var iniDirectory = (state.ProfileIniFiles ?? config.ProfileIniFiles) ? Path.Combine(profile, "ini files")
+        var iniDirectory = config.ProfileIniFiles ? Path.Combine(profile, "ini files")
             : config.PrefixPath is { } prefix ? game.WineMyGames(prefix)
             : null;
         return ModManagerSource.Build(
@@ -32,7 +32,7 @@ public static class AmethystSource
                 mods,
                 Path.Combine(profile, "modlist.txt"),
                 Path.Combine(Path.GetDirectoryName(mods)!, "overwrite"),
-                Path.Combine(profile, config.PluginsFileName ?? "plugins.txt"),
+                Path.Combine(profile, "plugins.txt"),
                 iniDirectory),
             new AmethystRules(state, AmethystRouting.Load(gameName, config.Directory)));
     }

@@ -7,11 +7,10 @@ namespace PatchStudio.Core.Modlists.ModManagers.Amethyst;
 /// <param name="Directory">The game's config folder, when there is one.</param>
 /// <param name="GamePath">The game's install folder.</param>
 /// <param name="PrefixPath">The game's Proton prefix.</param>
-/// <param name="PluginsFileName">The name of the profile's <c>plugins.txt</c>.</param>
-/// <param name="ProfileIniFiles">Whether profiles keep their own INIs by default.</param>
+/// <param name="ProfileIniFiles">Whether the profile keeps its own INIs.</param>
 /// <param name="StagingPath">The game's staging folder, when not the default.</param>
 internal sealed record AmethystConfig(
-    string? Directory, string? GamePath, string? PrefixPath, string? PluginsFileName, bool ProfileIniFiles, string? StagingPath)
+    string? Directory, string? GamePath, string? PrefixPath, bool ProfileIniFiles, string? StagingPath)
 {
     private const string ConfigName = "AmethystModManager";
     private const string FlatpakId = "io.github.Amethyst.ModManager";
@@ -27,10 +26,19 @@ internal sealed record AmethystConfig(
             directory,
             root?.Text("game_path"),
             root?.Text("prefix_path"),
-            root?.Text("plugins_txt_filename"),
             root?.Flag("profile_ini_files") ?? false,
             root?.Text("staging_path"));
     }
+
+    /// <summary>The settings as a profile sees them: one other than <c>default</c> overrides the game, prefix and INI choices.</summary>
+    /// <remarks>As <c>Games/base_game.py</c> <c>_apply_profile_path_overrides</c> and the per-profile <c>profile_ini_files</c> extra.</remarks>
+    public AmethystConfig For(string profileName, AmethystProfileState state) =>
+        profileName == "default" ? this : this with
+        {
+            GamePath = state.GamePath ?? GamePath,
+            PrefixPath = state.PrefixPathCleared == true ? null : state.PrefixPath ?? PrefixPath,
+            ProfileIniFiles = state.ProfileIniFiles ?? ProfileIniFiles,
+        };
 
     /// <summary>The config folders that exist, in Amethyst's order of preference.</summary>
     public static IEnumerable<string> ConfigDirectories()

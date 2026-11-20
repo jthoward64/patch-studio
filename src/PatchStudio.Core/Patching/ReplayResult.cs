@@ -14,15 +14,19 @@ public sealed class ReplayResult
     private readonly Lazy<IReadOnlyList<AppliedEdit>> _edits;
     private readonly Lazy<IReadOnlyDictionary<Rule, IReadOnlyList<FormKey>>> _matched;
 
-    internal ReplayResult(ReplayState state, IReadOnlyList<Problem> problems, IReadOnlyDictionary<FormKey, FlagKind> flags, IReadOnlySet<FormKey>? changed)
+    internal ReplayResult(
+        ReplayState state, IReadOnlyList<Rule> rules, IReadOnlyList<Problem> problems, IReadOnlyDictionary<FormKey, FlagKind> flags, IReadOnlySet<FormKey>? changed)
     {
-        (State, Problems, Flags, Changed) = (state, problems, flags, changed);
+        (State, Rules, Problems, Flags, Changed) = (state, rules, problems, flags, changed);
         _edits = new(() => [.. state.Ordered.SelectMany(o => o.Edits)]);
         _matched = new(() => Matches(state));
     }
 
     /// <summary>No Edits, Traits or problems.</summary>
-    public static ReplayResult None { get; } = new(ReplayState.None, [], new Dictionary<FormKey, FlagKind>(), null);
+    public static ReplayResult None { get; } = new(ReplayState.None, [], [], new Dictionary<FormKey, FlagKind>(), null);
+
+    /// <summary>The project's rules the actions leave, in the order they apply.</summary>
+    public IReadOnlyList<Rule> Rules { get; }
 
     /// <summary>Every Edit, record by record, each record's in the order its steps apply them.</summary>
     public IReadOnlyList<AppliedEdit> Edits => _edits.Value;
@@ -55,10 +59,10 @@ public sealed class ReplayResult
     public IReadOnlySet<string> DismissedFor(FormKey record) => Dismissed.GetValueOrDefault(record) ?? new HashSet<string>();
 
     /// <summary>This result with any record possibly changed.</summary>
-    internal ReplayResult Everywhere() => Changed is null ? this : new(State, Problems, Flags, null);
+    internal ReplayResult Everywhere() => Changed is null ? this : new(State, Rules, Problems, Flags, null);
 
     /// <summary>This result with more problems after its own.</summary>
-    internal ReplayResult With(IReadOnlyList<Problem> problems) => problems.Count == 0 ? this : new(State, [.. Problems, .. problems], Flags, Changed);
+    internal ReplayResult With(IReadOnlyList<Problem> problems) => problems.Count == 0 ? this : new(State, Rules, [.. Problems, .. problems], Flags, Changed);
 
     private static Dictionary<Rule, IReadOnlyList<FormKey>> Matches(ReplayState state)
     {

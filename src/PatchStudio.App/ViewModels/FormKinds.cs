@@ -13,7 +13,7 @@ internal static class FormKinds
     public static Dictionary<FormKey, RecordKind> Of(ProjectSession session, IReadOnlyCollection<FormKey> forms)
     {
         var kinds = session.Records.ResolveAmong(forms, session.Records.Kinds).ToDictionary(r => r.Key, r => r.Value.Kind);
-        foreach (var created in ProjectRecords.Created(session.Project.Actions).Where(c => forms.Contains(c.Record)))
+        foreach (var created in ProjectRecords.Created(session.Actions).Where(c => forms.Contains(c.Record)))
         {
             if (session.Records.FindKind(created.RecordType) is { } kind)
             {

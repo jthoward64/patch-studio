@@ -920,6 +920,29 @@ public sealed class ProjectSessionTests
         session.Replay.Problems.ShouldBe([new TraitMissing("broken:tag")]);
     }
 
+    [Fact]
+    public void TheSessionIsTheProjectItOpenedUntilAChangeAndAgainOnceItIsUndone()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var named = new AddRule(new Rule(new FormIs(hood.FormKey), [new SetName("Hood")]));
+        var opened = new Project(Guid.Empty, [named]);
+        var session = Open(tree, master, opened, new FakePatcher("p", []));
+
+        session.SameAs(opened).ShouldBeTrue();
+        session.Project.RecordTypes.ShouldBe(new Dictionary<FormKey, string> { [hood.FormKey] = "Armor" });
+        session.Do([new SetFlag(FlagKind.Suspect, [hood.FormKey])]);
+        session.SameAs(opened).ShouldBeFalse();
+        session.Actions.Count.ShouldBe(2);
+        session.Replay.Rules.ShouldBe([named.Rule]);
+        session.Undo();
+        session.SameAs(opened).ShouldBeTrue();
+        session.Actions.ShouldBe([named]);
+        (session.PluginsOnly = true).ShouldBeTrue();
+        session.SameAs(opened).ShouldBeFalse();
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

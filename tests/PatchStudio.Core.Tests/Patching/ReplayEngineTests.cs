@@ -82,6 +82,7 @@ public sealed class ReplayEngineTests
             var fresh = new ReplayEngine(Find, null, OfType).Apply(history.Actions, sessions, []);
 
             Same(result, fresh, $"seed {seed} step {n}");
+            result.Rules.ShouldBe(ProjectReplay.Rules(history.Actions), $"seed {seed} step {n}");
             if (result.Changed is { } changed)
             {
                 Differing(previous, result).ShouldBeSubsetOf(changed, $"seed {seed} step {n}");

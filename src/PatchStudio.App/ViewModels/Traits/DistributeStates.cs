@@ -21,7 +21,7 @@ internal static class DistributeStates
             return DistributeState.None;
         }
         var keys = records.Select(r => r.FormKey).ToList();
-        var given = Distributions.Of(ProjectReplay.Rules(session.Project.Actions), keys.ToHashSet());
+        var given = Distributions.Of(session.Replay.Rules, keys.ToHashSet());
         var forms = given.Select(g => g.Target.Group?.Form ?? g.Target.Into!.Value).Distinct().ToList();
         var names = FormNames.Of(session, forms);
         var types = FormKinds.Of(session, forms).ToDictionary(r => r.Key, r => r.Value.Name);

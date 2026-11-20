@@ -180,7 +180,7 @@ internal sealed class TraitsTab : IDisposable
     private async Task DistributeAsync(Func<IReadOnlyList<Contract.Rules.Rule>, IReadOnlyList<ProjectAction>> change)
     {
         var session = await _session.ConfigureAwait(true);
-        var actions = change(ProjectReplay.Rules(session.Project.Actions));
+        var actions = change(session.Replay.Rules);
         if (actions.Count > 0)
         {
             await _act.Execute(actions);

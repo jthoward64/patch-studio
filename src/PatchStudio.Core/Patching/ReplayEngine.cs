@@ -114,7 +114,7 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
         (_state, var touched) = _state.With(changes);
         _index = index;
         var flagged = old.Flags.Keys.Union(index.Flags.Keys).Where(k => old.Flags.GetValueOrDefault(k) != index.Flags.GetValueOrDefault(k));
-        return new ReplayResult(_state, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet());
+        return new ReplayResult(_state, index.Rules, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet());
 
         void Report()
         {
@@ -134,7 +134,7 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
     {
         var index = new StepIndex(actions, _compile, records, _types.Typed);
         var (state, _) = ReplayState.None.With(only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions) : null));
-        return new ReplayResult(state, Problems(index, state), index.Flags, null);
+        return new ReplayResult(state, index.Rules, Problems(index, state), index.Flags, null);
     }
 
     // walks the steps that applied before and those added, until an added one matches; from there every step that may apply runs

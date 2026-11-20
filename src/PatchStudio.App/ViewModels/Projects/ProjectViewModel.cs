@@ -245,7 +245,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     public void ChooseFormat(EditType type, string? writer)
     {
         Session!.ChooseFormat(type, writer);
-        IsDirty = !Session.Project.SameAs(_saved);
+        IsDirty = !Session.SameAs(_saved);
     }
 
     /// <summary>Records that the project as it stands is what the file holds.</summary>
@@ -614,10 +614,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         FormKey created = default;
         await ChangeAsync((s, p) =>
         {
-            created = ProjectRecords.Next(s.Project.Actions);
+            created = ProjectRecords.Next(s.Actions);
             step = request.Cells is [var cell, ..]
-                ? NewLocations.Plan(s.Project.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks, s.Contexts(cell.Kind, request.Cells.Select(r => r.Record)), s.Replay, s.Writers)
-                : new ManualEditStep(NewRecords.Plan(s.Project.Actions, kind.Name, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks).Actions, []);
+                ? NewLocations.Plan(s.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks, s.Contexts(cell.Kind, request.Cells.Select(r => r.Record)), s.Replay, s.Writers)
+                : new ManualEditStep(NewRecords.Plan(s.Actions, kind.Name, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks).Actions, []);
             return s.Do(step.Actions, p);
         }).ConfigureAwait(true);
         if (step?.Skipped.Count > 0)
@@ -630,7 +630,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private void Refresh(ReplayResult replay)
     {
         var session = Session!;
-        IsDirty = !session.Project.SameAs(_saved);
+        IsDirty = !session.SameAs(_saved);
         CanUndo = session.CanUndo;
         CanRedo = session.CanRedo;
         var lines = new RuleLines(session.Modlist);

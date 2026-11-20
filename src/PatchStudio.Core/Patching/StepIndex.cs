@@ -66,6 +66,9 @@ internal sealed class StepIndex
 
     public IReadOnlyList<ReplayStep> Steps { get; }
 
+    /// <summary>The steps' rules, in order.</summary>
+    public IReadOnlyList<Rule> Rules => [.. Steps.Select(s => s.Rule)];
+
     /// <summary>Records the steps name or no longer find, and rules naming nothing, in step order.</summary>
     public IReadOnlyList<Problem> Problems => _problems;
 

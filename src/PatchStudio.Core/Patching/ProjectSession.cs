@@ -262,20 +262,21 @@ public sealed class ProjectSession
     /// <summary>The records the project creates, as its actions last made them.</summary>
     public IReadOnlySet<FormKey> Created => _records.Created;
 
+    /// <summary>The project as it stands, with where each record its actions name was found, as a project file stores it.</summary>
     public Project Project
     {
         get
         {
-            var (actions, pluginsOnly) = _history.Saved;
-            return new Project(_modlistId, actions)
-            {
-                Formats = _export.Formats,
-                KeywordIds = _export.KeywordIds,
-                RecordTypes = _records.TypesOf(actions.SelectMany(ActionTargets.Of)),
-                PluginsOnly = pluginsOnly,
-            };
+            var project = Stored();
+            return project with { RecordTypes = _records.TypesOf(project.Actions.SelectMany(ActionTargets.Of)) };
         }
     }
+
+    /// <summary>The actions in effect, oldest first.</summary>
+    public IReadOnlyList<ProjectAction> Actions => _history.Saved.Actions;
+
+    /// <summary>Whether the project as it stands is the project given, as <see cref="Projects.Project.SameAs"/> tells.</summary>
+    public bool SameAs(Project other) => Stored().SameAs(other);
 
     public bool CanUndo => _history.CanUndo;
 
@@ -425,4 +426,11 @@ public sealed class ProjectSession
         Records.FindKind(recordType) is { } kind && Records.ResolveAmong([form], [kind]).GetValueOrDefault(form) is { } found
             ? Modlist.ContextOf(found.Record, found.Kind, found.Plugin)
             : null;
+
+    // the project without where its records were found, which only opening it again uses
+    private Project Stored()
+    {
+        var (actions, pluginsOnly) = _history.Saved;
+        return new Project(_modlistId, actions) { Formats = _export.Formats, KeywordIds = _export.KeywordIds, PluginsOnly = pluginsOnly };
+    }
 }

@@ -246,11 +246,12 @@ public sealed class SakrCoverageRulesTests
     }
 
     [Theory]
-    [InlineData(0, true)]
-    [InlineData(1, false)]
-    public void LooseShortsAreNoSkirt(double legWalls, bool skirt)
+    [InlineData(0, 0.5f, true)]
+    [InlineData(1, 0.5f, false)] // shorts' leg walls
+    [InlineData(1, 5f, true)] // a skirt's lining hanging between the legs
+    public void LooseShortsAreNoSkirt(double innerThighsTop, float gap, bool skirt)
     {
-        var worn = new FakeCoverage { [LeftHip] = 1, [RightHip] = 1, [PelvisFrontLow] = 1, [Buttocks] = 1, [InnerThighsTop] = legWalls };
+        var worn = new FakeCoverage { [LeftHip] = 1, [RightHip] = 1, [PelvisFrontLow] = 1, [Buttocks] = 1, [InnerThighsTop] = innerThighsTop, Gaps = { [InnerThighsTop] = gap } };
         foreach (var leg in new[] { Leg.Left, Leg.Right })
         {
             foreach (var (_, step) in leg.Hem().Steps.Where(s => s.At <= 0.1))

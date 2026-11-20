@@ -12,8 +12,6 @@ SPDX-License-Identifier: GPL-3.0-only
   <ScrollViewer>
     <StackPanel Spacing="{StaticResource ToolbarSpacing}">
       <c:WorkingBar IsVisible="{Binding Working}" />
-      <TextBlock Text="{Binding Message}" Opacity="0.6" TextWrapping="Wrap"
-                 IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ItemsControl ItemsSource="{Binding Previews}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PreviewViewModel">
@@ -47,6 +45,8 @@ SPDX-License-Identifier: GPL-3.0-only
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+      <TextBlock Text="{Binding Message}" Opacity="0.6" TextWrapping="Wrap"
+                 IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

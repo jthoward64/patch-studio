@@ -7,4 +7,5 @@ namespace PatchStudio.ViewModels.Previews;
 
 /// <param name="Covered">Whether any installed preview shows records of this kind.</param>
 /// <param name="Shown">The previews with something to show for the record.</param>
-internal sealed record RecordPreviews(bool Covered, IReadOnlyList<ShownPreview> Shown);
+/// <param name="Record">The preview every record has, shown first.</param>
+internal sealed record RecordPreviews(bool Covered, IReadOnlyList<ShownPreview> Shown, ShownPreview? Record = null);

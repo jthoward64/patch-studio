@@ -2571,4 +2571,34 @@
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} debe ser un número entero de 1 a {1}</value>
   </data>
+  <data name="PreviewRecord" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="PreviewRecordDescription" xml:space="preserve">
+    <value>El registro tal como lo dejan sus plugins, los frameworks en tiempo de ejecución y las Ediciones del proyecto</value>
+  </data>
+  <data name="PreviewRecordType" xml:space="preserve">
+    <value>Tipo de registro</value>
+  </data>
+  <data name="PreviewRecordName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="PreviewRecordDefinedIn" xml:space="preserve">
+    <value>Definido en</value>
+  </data>
+  <data name="PreviewRecordLastChangedIn" xml:space="preserve">
+    <value>Último cambio en</value>
+  </data>
+  <data name="PreviewRecordPlugins" xml:space="preserve">
+    <value>En {0} plugins</value>
+  </data>
+  <data name="PreviewRecordSlots" xml:space="preserve">
+    <value>Ranuras</value>
+  </data>
+  <data name="PreviewRecordArmorType" xml:space="preserve">
+    <value>Tipo de armadura</value>
+  </data>
+  <data name="PreviewRecordWeaponType" xml:space="preserve">
+    <value>Tipo de arma</value>
+  </data>
 </root>

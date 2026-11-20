@@ -2760,4 +2760,43 @@
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} must be a whole number from 1 to {1}</value>
   </data>
+  <data name="PreviewRecord" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="PreviewRecordDescription" xml:space="preserve">
+    <value>The record as its plugins, runtime frameworks and the project's Edits leave it</value>
+  </data>
+  <data name="PreviewRecordType" xml:space="preserve">
+    <value>Record type</value>
+  </data>
+  <data name="PreviewRecordName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="PreviewRecordEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="PreviewRecordFormId" xml:space="preserve">
+    <value>Form ID</value>
+  </data>
+  <data name="PreviewRecordDefinedIn" xml:space="preserve">
+    <value>Defined in</value>
+  </data>
+  <data name="PreviewRecordLastChangedIn" xml:space="preserve">
+    <value>Last changed in</value>
+  </data>
+  <data name="PreviewRecordPlugins" xml:space="preserve">
+    <value>In {0} plugins</value>
+  </data>
+  <data name="PreviewRecordSlots" xml:space="preserve">
+    <value>Slots</value>
+  </data>
+  <data name="PreviewRecordArmorType" xml:space="preserve">
+    <value>Armor type</value>
+  </data>
+  <data name="PreviewRecordWeaponType" xml:space="preserve">
+    <value>Weapon type</value>
+  </data>
+  <data name="PreviewRecordKeywords" xml:space="preserve">
+    <value>Keywords</value>
+  </data>
 </root>

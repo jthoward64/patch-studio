@@ -9,7 +9,7 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Previews;
 
-/// <summary>How installed mods will show the focused record in game.</summary>
+/// <summary>What the focused record is, then how installed mods will show it in game.</summary>
 internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
@@ -23,7 +23,8 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
         {
             Working = false;
             var shown = a.Result?.Shown ?? [];
-            Previews = [.. shown.Select(s => new PreviewViewModel(s, files))];
+            var cards = a.Result?.Record is { } record ? shown.Prepend(record) : shown;
+            Previews = [.. cards.Select(s => new PreviewViewModel(s, files))];
             Message = ProblemText.Optional(a.Error) ?? (shown.Count > 0 ? null : a.Result!.Covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind);
         }));
     }

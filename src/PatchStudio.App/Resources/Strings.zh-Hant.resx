@@ -2589,4 +2589,34 @@
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} 必須是 1 到 {1} 之間的整數</value>
   </data>
+  <data name="PreviewRecord" xml:space="preserve">
+    <value>記錄</value>
+  </data>
+  <data name="PreviewRecordDescription" xml:space="preserve">
+    <value>plugin、執行時框架和專案的 Edits 生效後的記錄</value>
+  </data>
+  <data name="PreviewRecordType" xml:space="preserve">
+    <value>記錄類型</value>
+  </data>
+  <data name="PreviewRecordName" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="PreviewRecordDefinedIn" xml:space="preserve">
+    <value>定義於</value>
+  </data>
+  <data name="PreviewRecordLastChangedIn" xml:space="preserve">
+    <value>最後修改於</value>
+  </data>
+  <data name="PreviewRecordPlugins" xml:space="preserve">
+    <value>位於 {0} 個 plugin 中</value>
+  </data>
+  <data name="PreviewRecordSlots" xml:space="preserve">
+    <value>欄位</value>
+  </data>
+  <data name="PreviewRecordArmorType" xml:space="preserve">
+    <value>護甲類型</value>
+  </data>
+  <data name="PreviewRecordWeaponType" xml:space="preserve">
+    <value>武器類型</value>
+  </data>
 </root>

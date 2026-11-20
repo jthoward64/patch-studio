@@ -303,8 +303,7 @@ public sealed class ProjectSession
             return [];
         }
         var state = _history.State;
-        // what the game shows, whether or not the panels show the baseline
-        List<Edit> edits = [.. RuntimeEffects(state, context).Select(e => e.Edit), .. state.Replay.EditsOn[record].Select(e => e.Edit)];
+        List<Edit> edits = [.. Applied(state, context).Select(e => e.Edit)];
         var shown = new List<ShownPreview>();
         foreach (var preview in state.Frameworks.Patchers.Previews)
         {
@@ -320,10 +319,19 @@ public sealed class ProjectSession
 
     /// <summary>An NPC's entries and outfits once runtime frameworks and then the project's Edits apply; null for a record that is not an NPC.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
-    public NpcEntries? Entries(IRecordContext record)
+    public NpcEntries? Entries(IRecordContext record) => NpcEntries.Of(record, Applied(_history.State, record));
+
+    /// <summary>The record once runtime frameworks and then the project's Edits apply, with its keywords and what put each there.</summary>
+    /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
+    /// <returns>Null for a record the session has not read.</returns>
+    public RecordOverview? Overview(FormKey record)
     {
-        var state = _history.State;
-        return NpcEntries.Of(record, [.. RuntimeEffects(state, record), .. state.Replay.EditsOn[record.FormKey]]);
+        if (_records.Known(record) is not { } context)
+        {
+            return null;
+        }
+        var applied = Applied(_history.State, context);
+        return new RecordOverview(EffectiveContext.Of(context, [.. applied.Select(e => e.Edit)], Modlist), KeywordSources.Of(context, applied, Modlist));
     }
 
     /// <summary>The writers an export in the format writes with, most preferred first.</summary>
@@ -350,6 +358,9 @@ public sealed class ProjectSession
 
     private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
         state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);
+
+    // what the game does to the record, whether or not the panels show the baseline
+    private static List<AppliedEdit> Applied(SessionState state, IRecordContext record) => [.. RuntimeEffects(state, record), .. state.Replay.EditsOn[record.FormKey]];
 
     private ReferencePlacement? Placement(FormKey reference) =>
         Records.ReferencesAsync().Result is var index && index.Find(reference) is { } found ? new ReferencePlacement(found.Cell, index.WorldspaceOf(found.Cell)) : null;

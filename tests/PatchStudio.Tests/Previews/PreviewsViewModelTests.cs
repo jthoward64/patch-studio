@@ -5,6 +5,8 @@ using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -70,7 +72,66 @@ public sealed class PreviewsViewModelTests
         ProjectSetup.Select(project, project.Records!.Rows.Single());
 
         await Ui.Until(() => project.Previews.Message == Strings.PreviewsNoneForKind, "no patcher to preview armor", () => $"{project.Previews.Message}").ConfigureAwait(true);
-        project.Previews.Previews.ShouldBeEmpty();
+        project.Previews.Previews.Select(p => p.Name).ShouldBe([Strings.PreviewRecord]);
+    });
+
+    [Fact]
+    public Task EveryRecordShowsWhatItIsWhereItComesFromWhatMattersAndEachKeywordWithWhatPutItThereOrTookItOff() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy", "VendorItemArmor");
+        var cuirass = game.Mod("Armory").Armors.AddNew("SteelCuirass");
+        (cuirass.Name, cuirass.Weight, cuirass.Value, cuirass.ArmorRating) = ("Steel Cuirass", 30, 125, 40);
+        cuirass.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.HeavyArmor, FirstPersonFlags = BipedObjectFlag.Body };
+        cuirass.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorHeavy")), new FormLink<IKeywordGetter>(game.Keyword("VendorItemArmor"))];
+        game.Mod("Patch").Armors.GetOrAddAsOverride(cuirass).Value = 200;
+        game.Files("Rules", "A_KID.ini", "Keyword = Shiny|Armor\n");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the cuirass to be listed").ConfigureAwait(true);
+        await project.Act.Execute([new AddRule(new Edit(cuirass.FormKey, new RemoveKeyword(new KeywordForm(game.Keyword("VendorItemArmor")))))]).ToTask().ConfigureAwait(true);
+        project.Previews!.IsShown = true;
+
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+
+        await Ui.Until(() => Card(project).Count > 0 && Card(project)[^1].Value == "Shiny", "the cuirass's card", () => string.Join(" / ", Card(project))).ConfigureAwait(true);
+        project.Previews.Previews[0].Description.ShouldBe(Strings.PreviewRecordDescription);
+        Card(project).ShouldBe(
+        [
+            new(Strings.PreviewRecordType, "Armor"),
+            new(Strings.PreviewRecordName, "Steel Cuirass"),
+            new(Strings.PreviewRecordEditorId, "SteelCuirass"),
+            new(Strings.PreviewRecordFormId, cuirass.FormKey.ToString()),
+            new(Strings.PreviewRecordDefinedIn, "Armory.esp"),
+            new(Strings.PreviewRecordLastChangedIn, "Patch.esp", Formats.Format(Formats.PreviewRecordPlugins, 2)),
+            new(Strings.PreviewRecordSlots, SlotNames.Of(GameCategory.Skyrim, 32)),
+            new(Strings.PreviewRecordArmorType, Strings.ItemTypeHeavyArmor),
+            new(RecordLabels.Field(RecordField.ArmorRating), "40"),
+            new(RecordLabels.Field(RecordField.Weight), "30"),
+            new(RecordLabels.Field(RecordField.Value), "200"),
+            new(Strings.PreviewRecordKeywords, "ArmorHeavy", "Patch.esp"),
+            new("", "VendorItemArmor", Formats.Format(Formats.EntryRemovedBy, Strings.RulesProject)),
+            new("", "Shiny", "Keyword Item Distributor (KID), Rules, A_KID.ini:1"),
+        ]);
+    });
+
+    [Fact]
+    public Task AnNpcNoPatcherPreviewsStillShowsItsRecordWithItsRace() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var nord = game.Master.Races.AddNew("NordRace");
+        nord.Name = "Nord";
+        var lydia = game.Mod("Followers").Npcs.AddNew("Lydia");
+        lydia.Name = "Lydia";
+        lydia.Race.SetTo(nord);
+        using var project = ProjectSetup.Open(game.Write(), kind: "Npc");
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "Lydia to be listed").ConfigureAwait(true);
+        project.Previews!.IsShown = true;
+
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+
+        await Ui.Until(() => project.Previews.Message == Strings.PreviewsNoneForKind && Card(project).Count > 0, "Lydia's card", () => string.Join(" / ", Card(project))).ConfigureAwait(true);
+        Card(project).ShouldContain(new PreviewRow(Strings.PreviewRecordType, "Npc"));
+        Card(project).ShouldContain(new PreviewRow(Strings.PreviewRecordName, "Lydia"));
+        Card(project).Single(r => r.Label == RecordLabels.Link(RecordLink.Race)).Value.ShouldContain("Nord");
     });
 
     [Theory]
@@ -91,6 +152,9 @@ public sealed class PreviewsViewModelTests
     // SkyUI's preview showing that material
     private static Task Shows(ProjectViewModel project, string material) =>
         Ui.Until(() => Rows(project).Contains($"Material={material}"), $"the material to show {material}", () => string.Join("; ", Rows(project)));
+
+    private static List<PreviewRow> Card(ProjectViewModel project) =>
+        [.. project.Previews!.Previews.Take(1).Where(p => p.Name == Strings.PreviewRecord).SelectMany(p => p.Rows).Select(r => r.Row)];
 
     private static List<string> Rows(ProjectViewModel project) =>
         [.. project.Previews!.Previews.Where(p => p.Name == "SkyUI").SelectMany(p => p.Rows).Select(r => $"{r.Row.Label}={r.Row.Value}")];

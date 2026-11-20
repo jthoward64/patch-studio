@@ -103,6 +103,14 @@ internal static class RecordLabels
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 
+    /// <returns>The trait's name; a trait not shown on its own as is.</returns>
+    public static string Trait(RecordTrait value) => value switch
+    {
+        RecordTrait.ArmorType => Strings.PreviewRecordArmorType,
+        RecordTrait.WeaponAnimation => Strings.PreviewRecordWeaponType,
+        _ => value.ToString(),
+    };
+
     public static string Flag(RecordFlagKind value) => value switch
     {
         RecordFlagKind.HasWater => Strings.FlagHasWater,

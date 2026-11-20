@@ -153,6 +153,53 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void OverviewGivesTheRecordAsFrameworksAndTheProjectLeaveItWithWhatPutEachKeywordThereOrTookItOff()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        hood.Name = "Hood";
+        var hooded = master.Keywords.AddNew("Hooded");
+        var warm = master.Keywords.AddNew("Warm");
+        var cloth = master.Keywords.AddNew("Cloth");
+        var rich = master.Keywords.AddNew("Rich");
+        hood.Keywords = [hooded.ToLink(), warm.ToLink()];
+        var layer = new FakeLayer(r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(cloth.FormKey))), new Edit(r.FormKey, new AddKeyword(new RuntimeKeyword("Unlisted")))], typeof(AddKeyword));
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
+        session.Do(
+        [
+            new AddRule(new Edit(hood.FormKey, new SetName("Cowl"))),
+            new AddRule(new Edit(hood.FormKey, new RemoveKeyword(new KeywordForm(hooded.FormKey)))),
+            new AddRule(new Edit(hood.FormKey, new AddKeyword(new KeywordForm(rich.FormKey)))),
+        ]);
+        var keywordKind = session.Records.Kind("Keyword");
+        session.Contexts(keywordKind, session.Records.Catalog(keywordKind).Records.Where(r => r.FormKey == warm.FormKey));
+
+        var overview = session.Overview(hood.FormKey)!;
+        var keyword = session.Overview(warm.FormKey)!;
+
+        (overview.Effective.RecordType, overview.Effective.EditorId, overview.Effective.Name).ShouldBe(("Armor", "Hood", "Cowl"));
+        overview.Keywords.Select(k => (k.Form, k.EditorId, By: Who(k.By), RemovedBy: Who(k.RemovedBy))).ShouldBe(
+        [
+            (hooded.FormKey, "Hooded", null, "project"),
+            (warm.FormKey, "Warm", null, null),
+            (cloth.FormKey, "Cloth", "Fake.dll", null),
+            (null, "Unlisted", "Fake.dll", null),
+            (rich.FormKey, "Rich", "project", null),
+        ]);
+        (keyword.Effective.RecordType, keyword.Effective.EditorId, keyword.Keywords.Count).ShouldBe(("Keyword", "Warm", 0));
+        session.Overview(new FormKey(master.ModKey, 0xFFF)).ShouldBeNull();
+
+        static string? Who(EditOrigin? origin) => origin switch
+        {
+            RuntimeOrigin runtime => runtime.Framework,
+            ProjectOrigin { ByHand: true } => "project",
+            null => null,
+            _ => origin.ToString(),
+        };
+    }
+
+    [Fact]
     public void GroupsItemsByTheOutfitsThatListThemOrAreGivenThemByEdits()
     {
         using var tree = new TempTree();

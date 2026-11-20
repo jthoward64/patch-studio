@@ -2523,4 +2523,25 @@
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} muss eine ganze Zahl von 1 bis {1} sein</value>
   </data>
+  <data name="PreviewRecordDescription" xml:space="preserve">
+    <value>Der Record, wie ihn seine Plugins, Laufzeit-Frameworks und die Edits des Projekts hinterlassen</value>
+  </data>
+  <data name="PreviewRecordType" xml:space="preserve">
+    <value>Record-Typ</value>
+  </data>
+  <data name="PreviewRecordDefinedIn" xml:space="preserve">
+    <value>Definiert in</value>
+  </data>
+  <data name="PreviewRecordLastChangedIn" xml:space="preserve">
+    <value>Zuletzt geändert in</value>
+  </data>
+  <data name="PreviewRecordPlugins" xml:space="preserve">
+    <value>In {0} Plugins</value>
+  </data>
+  <data name="PreviewRecordArmorType" xml:space="preserve">
+    <value>Rüstungstyp</value>
+  </data>
+  <data name="PreviewRecordWeaponType" xml:space="preserve">
+    <value>Waffentyp</value>
+  </data>
 </root>

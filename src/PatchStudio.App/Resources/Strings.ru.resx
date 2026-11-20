@@ -2553,4 +2553,34 @@
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0}: нужно целое число от 1 до {1}</value>
   </data>
+  <data name="PreviewRecord" xml:space="preserve">
+    <value>Запись</value>
+  </data>
+  <data name="PreviewRecordDescription" xml:space="preserve">
+    <value>Запись в том виде, в каком её оставляют плагины, фреймворки времени выполнения и Правки проекта</value>
+  </data>
+  <data name="PreviewRecordType" xml:space="preserve">
+    <value>Тип записи</value>
+  </data>
+  <data name="PreviewRecordName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="PreviewRecordDefinedIn" xml:space="preserve">
+    <value>Определена в</value>
+  </data>
+  <data name="PreviewRecordLastChangedIn" xml:space="preserve">
+    <value>Последнее изменение в</value>
+  </data>
+  <data name="PreviewRecordPlugins" xml:space="preserve">
+    <value>Плагинов: {0}</value>
+  </data>
+  <data name="PreviewRecordSlots" xml:space="preserve">
+    <value>Слоты</value>
+  </data>
+  <data name="PreviewRecordArmorType" xml:space="preserve">
+    <value>Тип брони</value>
+  </data>
+  <data name="PreviewRecordWeaponType" xml:space="preserve">
+    <value>Тип оружия</value>
+  </data>
 </root>

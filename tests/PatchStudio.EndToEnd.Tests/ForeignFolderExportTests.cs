@@ -76,11 +76,60 @@ public sealed class ForeignFolderExportTests
         File.Exists(Path.Combine(folder, "Out.esp")).ShouldBeTrue();
     }
 
+    [Fact]
+    public void AFileAddedByHandToAFolderAnExportMarkedIsNeitherReplacedNorRemoved()
+    {
+        using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
+        var session = Heavy(game);
+        var folder = game.Tree.Path("ours");
+        const string Kid = "Vanilla - Armory.esp_KID.ini";
+        ExportRun.Write(session, ExportFormat.PatcherConfig, folder, "Out", zip: false).Problems.ShouldBeEmpty();
+        game.Tree.File("ours/Out.esp", "their plugin");
+        game.Tree.File("ours/notes.txt", "their notes");
+
+        var plugin = ExportRun.Write(session, ExportFormat.Plugin, folder, "Out", zip: false);
+        var again = ExportRun.Write(session, ExportFormat.PatcherConfig, folder, "Out", zip: false);
+
+        plugin.Problems.ShouldBe([new NotOurs("Out.esp")]);
+        plugin.Files.ShouldNotContain("Out.esp");
+        plugin.Complete.ShouldBeFalse();
+        again.Problems.ShouldBeEmpty();
+        File.ReadAllText(Path.Combine(folder, "Out.esp")).ShouldBe("their plugin");
+        File.ReadAllText(Path.Combine(folder, "notes.txt")).ShouldBe("their notes");
+        File.Exists(Path.Combine(folder, Kid)).ShouldBeTrue();
+        ExportedMods.Listed(folder).ShouldNotContain("Out.esp");
+        ExportedMods.Listed(folder).ShouldNotContain("notes.txt");
+    }
+
+    [Fact]
+    public void AZipNoExportWroteIsLeftAndRefusedWhileOneAnExportWroteIsReplacedBesideTheFolderExportsFiles()
+    {
+        using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
+        var session = Heavy(game);
+        game.Tree.File("theirs/Out.zip", "their archive");
+        var theirs = game.Tree.Path("theirs");
+        var ours = game.Tree.Path("ours");
+
+        var refused = ExportRun.Write(session, ExportFormat.Plugin, theirs, "Out", zip: true);
+        ExportRun.Write(session, ExportFormat.Plugin, ours, "Out", zip: false).Problems.ShouldBeEmpty();
+        var first = ExportRun.Write(session, ExportFormat.Plugin, ours, "Out", zip: true);
+        var second = ExportRun.Write(session, ExportFormat.Plugin, ours, "Out", zip: true);
+
+        refused.Problems.ShouldBe([new NotOurs("Out.zip")]);
+        refused.Files.ShouldBeEmpty();
+        File.ReadAllText(Path.Combine(theirs, "Out.zip")).ShouldBe("their archive");
+        (first.Problems.Count, second.Problems.Count).ShouldBe((0, 0));
+        second.Files.ShouldBe(["Out.zip"]);
+        ExportedMods.Listed(ours).ShouldBe(["Out.esp", "Out.zip"], ignoreOrder: true);
+        File.Exists(Path.Combine(ours, "Out.esp")).ShouldBeTrue();
+    }
+
     // an armor made heavy, which a plugin or KID and SkyPatcher can say
     private static ProjectSession Heavy(SkyrimMo2 game)
     {
         var plate = game.Mod("Armory").Armors.AddNew("Plate");
         plate.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);

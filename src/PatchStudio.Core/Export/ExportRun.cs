@@ -19,14 +19,17 @@ public static class ExportRun
     /// Whether to write an empty file in place of each rule file the project took in, so a mod manager laying the export over the mods they came from leaves
     /// their frameworks nothing to read; a path the export writes itself is left as written.
     /// </param>
-    /// <returns>Paths relative to <paramref name="folder"/>, and what was not written; nothing is written into a folder holding files no export wrote.</returns>
+    /// <returns>
+    /// Paths relative to <paramref name="folder"/>, and what was not written; nothing is written into a folder holding files no export wrote, and
+    /// no file an export did not write is replaced or removed.
+    /// </returns>
     public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip, bool switchOff = false)
     {
         if (!zip && ExportedMods.Foreign(folder))
         {
             return new ExportResult([], [new ForeignFolder(folder)], Complete: false);
         }
-        var staging = zip ? Directory.CreateTempSubdirectory("patchstudio-export-").FullName : folder;
+        var staging = Directory.CreateTempSubdirectory("patchstudio-export-").FullName;
         try
         {
             var result = session.Export(format, staging, name);
@@ -34,24 +37,67 @@ public static class ExportRun
             {
                 result = result with { Files = [.. result.Files, .. Blank(session.TakenIn, staging, result.Files)] };
             }
-            if (!zip)
-            {
-                ExportedMods.Record(folder, result.Files, result.Complete);
-                return result;
-            }
-            Directory.CreateDirectory(folder);
-            var archive = name + ".zip";
-            File.Delete(Path.Combine(folder, archive));
-            ZipFile.CreateFromDirectory(staging, Path.Combine(folder, archive));
-            return result with { Files = [archive] };
+            return zip ? Zipped(result, staging, folder, name) : Placed(result, staging, folder);
         }
         finally
         {
-            if (zip)
+            Directory.Delete(staging, recursive: true);
+        }
+    }
+
+    // the staged files over what earlier exports wrote, the rest refused
+    private static ExportResult Placed(ExportResult result, string staging, string folder)
+    {
+        var refused = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var source in Directory.EnumerateFiles(staging, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        {
+            var relative = Slashed(Path.GetRelativePath(staging, source));
+            if (!Clear(folder, relative))
             {
-                Directory.Delete(staging, recursive: true);
+                refused.Add(relative);
+                continue;
+            }
+            var target = Path.Combine(folder, relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(source, target, overwrite: true);
+        }
+        var placed = result with
+        {
+            Files = [.. result.Files.Where(f => !refused.Contains(Slashed(f)))],
+            Problems = [.. result.Problems, .. refused.Order(StringComparer.OrdinalIgnoreCase).Select(f => new NotOurs(f))],
+            Complete = result.Complete && refused.Count == 0,
+        };
+        ExportedMods.Record(folder, placed.Files, placed.Complete);
+        return placed;
+    }
+
+    // the path, and any file standing where a folder above it goes
+    private static bool Clear(string folder, string relative)
+    {
+        var parts = relative.Split('/');
+        for (var i = 1; i < parts.Length; i++)
+        {
+            var above = string.Join('/', parts[..i]);
+            if (File.Exists(Path.Combine(folder, above)) && !ExportedMods.ClearWay(folder, above))
+            {
+                return false;
             }
         }
+        return ExportedMods.ClearWay(folder, relative);
+    }
+
+    // listed beside what earlier exports to the folder wrote, which stays
+    private static ExportResult Zipped(ExportResult result, string staging, string folder, string name)
+    {
+        var archive = name + ".zip";
+        if (!ExportedMods.ClearWay(folder, archive))
+        {
+            return result with { Files = [], Problems = [.. result.Problems, new NotOurs(archive)], Complete = false };
+        }
+        Directory.CreateDirectory(folder);
+        ZipFile.CreateFromDirectory(staging, Path.Combine(folder, archive));
+        ExportedMods.Record(folder, [archive], complete: false);
+        return result with { Files = [archive] };
     }
 
     private static List<string> Blank(IEnumerable<string> files, string folder, IReadOnlyList<string> written)

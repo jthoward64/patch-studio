@@ -59,7 +59,8 @@ public sealed class ExportRunTests
         var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Mine", zip: true);
 
         result.Files.ShouldBe(["Mine.zip"]);
-        Directory.GetFiles(tree.Path("out")).Select(Path.GetFileName).ShouldBe(["Mine.zip"]);
+        Directory.GetFiles(tree.Path("out")).Select(Path.GetFileName).ShouldBe(["Mine.zip", ExportRun.Manifest], ignoreOrder: true);
+        File.ReadAllLines(tree.Path($"out/{ExportRun.Manifest}")).ShouldBe(["Mine.zip"]);
         using var archive = ZipFile.OpenRead(tree.Path("out/Mine.zip"));
         archive.Entries.Select(e => e.FullName).ShouldBe(["Mine.esp"]);
     }

@@ -8,7 +8,7 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>FIS's tags, colours and categories, with its addons, as FallUI loads them at MCM's shipped settings.</summary>
+/// <summary>FIS's tags, colours and categories, with its addons, as FallUI loads them at the player's MCM settings.</summary>
 /// <param name="Tags">Every tag, merged.</param>
 /// <param name="Colors">Every named colour, merged.</param>
 /// <param name="Categories">The taggroups and container tabs, merged.</param>

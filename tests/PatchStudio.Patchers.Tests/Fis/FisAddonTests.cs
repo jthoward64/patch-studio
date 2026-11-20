@@ -99,6 +99,38 @@ public sealed class FisAddonTests
         Placed(modlist).ShouldBe([("Pistol", "Precious & Collectibles"), ("Rifle", "Precious & Collectibles")]);
     }
 
+    [Fact]
+    public void ThePlayersMcmSettingOverridesTheShippedOne()
+    {
+        var modlist = HiddenUnlessShown();
+        modlist.Files["MCM/Settings/FIS.ini"] = "[Container]\nbShown=1\n";
+
+        Placed(modlist).ShouldBe([("Pistol", "Pistols"), ("Rifle", "Hidden")]);
+    }
+
+    [Fact]
+    public void AKeyThePlayerNeverSetKeepsItsShippedValue()
+    {
+        var modlist = HiddenUnlessShown();
+        modlist.Files["MCM/Settings/FIS.ini"] = "[Container]\nbOther=1\n";
+
+        Placed(modlist).ShouldBe([("Pistol", "Pistols"), ("Rifle", "Precious & Collectibles")]);
+    }
+
+    private static TestModlist HiddenUnlessShown()
+    {
+        var modlist = Modlist();
+        modlist.Files["Interface/ItemSorter/FIS/Categories.Addons/Edit.xml"] = """
+            <TagCategories>
+              <taggroups>
+                <taggroup id="valuables" name="«Hidden»" when="mcmini:FIS:Container:bShown==1" />
+              </taggroups>
+            </TagCategories>
+            """;
+        modlist.Files["MCM/Config/FIS/settings.ini"] = "[Container]\nbShown = 0\n";
+        return modlist;
+    }
+
     private static List<(string Tag, string? Category)> Placed(TestModlist modlist) =>
         [.. BuiltPatchers.Open("fis", modlist).Traits.Select(t => (t.Info.Name, t.Info.Category))];
 

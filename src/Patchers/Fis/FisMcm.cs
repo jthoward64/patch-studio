@@ -8,19 +8,19 @@ using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>MCM settings at the values their mods ship, and FallUI's <c>when</c> conditions over them.</summary>
+/// <summary>MCM settings as the player left them, and FallUI's <c>when</c> conditions over them.</summary>
 internal sealed partial class FisMcm(IModlistContext modlist)
 {
-    private readonly Dictionary<string, IniValues?> _defaults = [with(StringComparer.OrdinalIgnoreCase)];
+    private readonly Dictionary<string, (IniValues? User, IniValues? Shipped)> _files = [with(StringComparer.OrdinalIgnoreCase)];
 
-    /// <summary>The setting's shipped value from <c>MCM/Config/&lt;mod&gt;/settings.ini</c>.</summary>
+    /// <summary>The setting from the player's <c>MCM/Settings/&lt;mod&gt;.ini</c>, else as shipped in <c>MCM/Config/&lt;mod&gt;/settings.ini</c>.</summary>
     public string? Get(string mod, string section, string key)
     {
-        if (!_defaults.TryGetValue(mod, out var ini))
+        if (!_files.TryGetValue(mod, out var files))
         {
-            _defaults[mod] = ini = IniValues.Open(modlist, $"MCM/Config/{mod}/settings.ini");
+            _files[mod] = files = (IniValues.Open(modlist, $"MCM/Settings/{mod}.ini"), IniValues.Open(modlist, $"MCM/Config/{mod}/settings.ini"));
         }
-        return ini?.Get(section, key);
+        return files.User?.Get(section, key) ?? files.Shipped?.Get(section, key);
     }
 
     /// <summary>Whether a <c>when</c> condition holds; an absent one does, and one FallUI cannot match does not.</summary>

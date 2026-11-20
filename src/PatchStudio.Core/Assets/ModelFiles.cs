@@ -36,6 +36,21 @@ public static class ModelFiles
         _ => [],
     };
 
+    /// <summary>Every mesh an item is drawn from, those the game gives the wearer marked <see cref="ModelFile.Worn"/> and listed first.</summary>
+    /// <param name="record">The item.</param>
+    /// <param name="resolve">The winning version of an armor addon, race or object modification, if loaded.</param>
+    /// <param name="wearer">The race wearing it; with none, the meshes in the record's order.</param>
+    public static IReadOnlyList<ModelFile> WornFirst(IMajorRecordGetter record, Func<FormKey, IMajorRecordGetter?> resolve, FormKey? wearer)
+    {
+        var all = Of(record, resolve);
+        if (wearer is null)
+        {
+            return all;
+        }
+        var worn = Of(record, resolve, wearer).Select(f => (f.Addon, f.Sex, f.Path)).ToHashSet();
+        return [.. all.Select(f => worn.Contains((f.Addon, f.Sex, f.Path)) ? f with { Worn = true } : f).OrderBy(f => !f.Worn)];
+    }
+
     /// <summary>A race's male and female skeletons, relative to the data folder.</summary>
     /// <param name="race">The race.</param>
     public static IEnumerable<string> SkeletonsOf(IMajorRecordGetter race) =>

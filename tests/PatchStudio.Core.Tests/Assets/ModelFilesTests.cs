@@ -41,6 +41,21 @@ public sealed class ModelFilesTests
         files.Select(f => f.Path).ShouldBe(["Meshes/male/hands.nif", "Meshes/female/hands.nif"]);
     }
 
+    [Theory]
+    [InlineData(MaleFemaleGender.Male)]
+    [InlineData(MaleFemaleGender.Female)]
+    public void TheWearersMeshesComeFirstForEachSexWithEveryOtherStillListed(MaleFemaleGender sex)
+    {
+        var nord = Race("NordRace", "Actors/Character/skeleton.nif");
+        var orc = Race("OrcRace", "Actors/Character/skeleton.nif");
+        var wig = Armor(Addon("HelmetOrc", orc, BipedObjectFlag.Hair, "helmetorc.nif"), Addon("Wig", nord, BipedObjectFlag.Hair, "wig.nif"));
+
+        var files = ModelFiles.WornFirst(wig, Resolve, nord.FormKey);
+
+        files.First(f => f.Sex == sex).Addon.ShouldBe("Wig");
+        files.Select(f => (f.Addon, f.Worn)).ShouldBe([("Wig", true), ("Wig", true), ("HelmetOrc", false), ("HelmetOrc", false)]);
+    }
+
     [Fact]
     public void WithoutAWearerEveryAddonAndTheGroundModelAreListed()
     {

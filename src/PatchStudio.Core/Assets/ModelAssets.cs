@@ -23,11 +23,11 @@ public static class ModelAssets
     public static IReadOnlyList<ModelInfo> Of(ProjectSession session, Contract.IRecordContext record) =>
         [.. Files(session, record).Select(file => Read(session, file))];
 
-    /// <summary>The meshes an item is drawn from, its armor addons resolved to their winning versions.</summary>
+    /// <summary>The meshes an item is drawn from, its armor addons resolved to their winning versions, those <see cref="Worn"/> lists first.</summary>
     /// <param name="session">The project.</param>
     /// <param name="record">The item, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
     public static IReadOnlyList<ModelFile> Files(ProjectSession session, Contract.IRecordContext record) =>
-        ModelFiles.Of(record.Record, key => Find(session, key));
+        ModelFiles.WornFirst(record.Record, key => Find(session, key), Wearer(session, record));
 
     /// <summary>The meshes an armor puts on whoever wears it, as <see cref="Wearer"/> picks them.</summary>
     /// <param name="session">The project.</param>

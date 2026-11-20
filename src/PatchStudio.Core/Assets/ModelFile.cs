@@ -21,6 +21,9 @@ public sealed record ModelFile(ModelPart Part, string Path, string? Skeleton = n
     /// <summary>For an <see cref="ModelPart.Addon"/>, the armor addon's editor ID.</summary>
     public string? Addon { get; init; }
 
+    /// <summary>Whether the game puts it on the wearer the item is measured on.</summary>
+    public bool Worn { get; init; }
+
     /// <summary>Meshes drawn with it in the same space, relative to the data folder, such as the mods a power armor piece is built from.</summary>
     public IReadOnlyList<string> Attachments { get; init; } = [];
 

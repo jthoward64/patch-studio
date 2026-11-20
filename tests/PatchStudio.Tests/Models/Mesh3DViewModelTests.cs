@@ -45,6 +45,28 @@ public sealed class Mesh3DViewModelTests
     });
 
     [Fact]
+    public Task DrawsTheWornMeshOverAnotherRacesOfTheSexChosenAndTheWornOneOfThatSexWhereThereIsOne() => Headless.Run(async () =>
+    {
+        var wig = new ModelFile(ModelPart.Addon, "wig.nif", Sex: MaleFemaleGender.Female) { Addon = "WigAA", Worn = true };
+        var helmetMale = new ModelFile(ModelPart.Addon, "helmetorc_m.nif", Sex: MaleFemaleGender.Male) { Addon = "HelmetOrcAA" };
+        var helmetFemale = new ModelFile(ModelPart.Addon, "helmetorc_f.nif", Sex: MaleFemaleGender.Female) { Addon = "HelmetOrcAA" };
+        var sex = MaleFemaleGender.Male;
+        using var mesh = new Mesh3DViewModel(
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([wig, helmetMale, helmetFemale]),
+            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
+            (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            () => sex);
+        mesh.IsShown = true;
+
+        mesh.Show(Armor, Record("Wig", 1));
+        await Ui.Until(() => mesh.Selected == wig, "the worn wig though no man's is worn", () => $"{mesh.Selected}").ConfigureAwait(true);
+        sex = MaleFemaleGender.Female;
+        mesh.Show(Armor, Record("Wig", 2));
+        await Ui.Until(() => mesh.Selected == wig, "the worn wig", () => $"{mesh.Selected}").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task ARecordBuiltFromTheSameMeshAsTheOneBeforeIsDrawnAgainWithItsOwnRaysAndTheWorkClears() => Headless.Run(async () =>
     {
         var cast = new List<string>();

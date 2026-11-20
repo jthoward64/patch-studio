@@ -42,7 +42,9 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
             _listError = ProblemText.Optional(a.Error);
             _body = a.Result.Body ?? [];
             Files = a.Result.Files ?? [];
-            var selected = Files.FirstOrDefault(m => m.Sex == previewSex()) ?? (Files.Count > 0 ? Files[0] : null);
+            var sex = previewSex();
+            // what is worn, of the chosen sex if it has one; another race's mesh only when nothing is worn
+            var selected = Files.FirstOrDefault(m => m.Worn && m.Sex == sex) ?? Files.FirstOrDefault(m => m.Worn) ?? Files.FirstOrDefault(m => m.Sex == sex) ?? (Files.Count > 0 ? Files[0] : null);
             // another record built from the same mesh is drawn again, its rays being its own
             if (Equals(selected, Selected))
             {

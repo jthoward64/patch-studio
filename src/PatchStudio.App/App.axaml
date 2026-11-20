@@ -27,6 +27,16 @@ SPDX-License-Identifier: GPL-3.0-only
     <semi:SemiTheme Locale="en-US" />
     <semi:DataGridSemiTheme />
     <DockFluentTheme />
+    <!-- Dock's theme brings its own drawn window title bar; Semi's is the app's -->
+    <Styles>
+      <Styles.Resources>
+        <ResourceDictionary>
+          <ResourceDictionary.MergedDictionaries>
+            <ResourceInclude Source="avares://Semi.Avalonia/Controls/WindowDrawnDecorations.axaml" />
+          </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+      </Styles.Resources>
+    </Styles>
     <StyleInclude Source="/Styles/Editor.axaml" />
     <StyleInclude Source="/Styles/Surfaces.axaml" />
     <StyleInclude Source="/Styles/Text.axaml" />

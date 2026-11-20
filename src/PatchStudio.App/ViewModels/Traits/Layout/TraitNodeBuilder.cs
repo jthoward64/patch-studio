@@ -43,24 +43,24 @@ internal sealed class TraitNodeBuilder(
     {
         var listed = Traits(layout);
         _unlisted = [.. states.Values.Where(s => s.Trait.Patcher.Id == patcher.Id && !s.PresentOnNone && !listed.Contains(s.Trait.QualifiedName))];
-        return Build(layout, patcher.Id, true, null);
+        return Build(layout, patcher.Id, true, null, false);
     }
 
-    // fallback: the nearest enclosing branch default, applied when a dropdown under it is cleared
-    private TraitNodeViewModel? Build(TraitNode node, string path, bool enabled, TraitState? fallback) => node switch
+    // fallback: the nearest enclosing branch default, applied when a dropdown under it is cleared; nested: under a named section or a choice
+    private TraitNodeViewModel? Build(TraitNode node, string path, bool enabled, TraitState? fallback, bool nested) => node switch
     {
-        TraitSection section => Section(section, path, enabled, fallback),
-        TraitCheckboxes checkboxes => Checks(checkboxes.Name, checkboxes.Traits, false, path),
-        TraitRadios radios => Checks(radios.Name, radios.Traits, true, path),
+        TraitSection section => Section(section, path, enabled, fallback, nested),
+        TraitCheckboxes checkboxes => Checks(checkboxes.Name, checkboxes.Traits, false, path, nested),
+        TraitRadios radios => Checks(radios.Name, radios.Traits, true, path, nested),
         TraitList list => List(list, path),
         TraitSelect select => Select(select, path, enabled, fallback),
         TraitPair pair => Pair(pair, path, enabled, fallback),
         TraitChoice choice => Choice(choice, path, enabled, fallback),
     };
 
-    private TraitSectionViewModel? Section(TraitSection section, string path, bool enabled, TraitState? fallback)
+    private TraitSectionViewModel? Section(TraitSection section, string path, bool enabled, TraitState? fallback, bool nested)
     {
-        var children = section.Children.Select((c, i) => Build(c, $"{path}/{i}", enabled, fallback)).OfType<TraitNodeViewModel>().ToList();
+        var children = section.Children.Select((c, i) => Build(c, $"{path}/{i}", enabled, fallback, nested || section.Name is not null)).OfType<TraitNodeViewModel>().ToList();
         if (children.Count == 0)
         {
             return null;
@@ -70,10 +70,10 @@ internal sealed class TraitNodeBuilder(
             : Node(path, () => new TraitSectionViewModel(section.Name)).Update(children);
     }
 
-    private TraitChecksViewModel? Checks(string? name, IReadOnlyList<string> traits, bool radio, string path)
+    private TraitChecksViewModel? Checks(string? name, IReadOnlyList<string> traits, bool radio, string path, bool nested)
     {
         var rows = Fitting(traits).Select(row).ToList();
-        return rows.Count > 0 ? Node(path, () => new TraitChecksViewModel(name, radio)).Update(rows) : null;
+        return rows.Count > 0 ? Node(path, () => new TraitChecksViewModel(name, radio, nested)).Update(rows) : null;
     }
 
     private TraitNodeViewModel? Select(TraitSelect select, string path, bool enabled, TraitState? fallback)
@@ -82,7 +82,7 @@ internal sealed class TraitNodeBuilder(
         var on = options.FirstOrDefault(s => s.PresentOnAll);
         var mixed = on is null && options.Any(s => !s.PresentOnNone);
         var other = on is null && !mixed ? Other(options) : null;
-        var refinement = select.Refinement is { } r ? Build(r, path + "/r", enabled && on is null && !mixed && other is null, fallback) : null;
+        var refinement = select.Refinement is { } r ? Build(r, path + "/r", enabled && on is null && !mixed && other is null, fallback, true) : null;
         if (options.Count == 0)
         {
             return refinement;
@@ -189,7 +189,7 @@ internal sealed class TraitNodeBuilder(
         // a branch with a default and nothing under it still shows, empty
         TraitNodeViewModel? Content(string name) =>
             shown.FirstOrDefault(s => s.Branch.Name == name) is ({ } branch, var preset)
-                ? Build(branch.Content, $"{path}/{name}", enabled, preset ?? fallback)
+                ? Build(branch.Content, $"{path}/{name}", enabled, preset ?? fallback, true)
                     ?? (preset is null ? null : Node($"{path}/{name}#", () => new TraitSectionViewModel(null)))
                 : null;
         // none takes off what the project put under the choice, back to the enclosing default

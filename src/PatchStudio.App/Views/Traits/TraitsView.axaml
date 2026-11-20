@@ -41,11 +41,6 @@ SPDX-License-Identifier: GPL-3.0-only
     </t:RowTemplates>
   </UserControl.Resources>
   <UserControl.Styles>
-    <Style Selector="TextBlock.subheader">
-      <Setter Property="Opacity" Value="0.7" />
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
     <!-- a patcher's section brought into view to show one of its Traits -->
     <Style Selector="StackPanel.revealed">
       <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
@@ -126,8 +121,8 @@ SPDX-License-Identifier: GPL-3.0-only
       </Expander>
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitSectionViewModel">
-      <StackPanel Spacing="4">
-        <TextBlock Classes="subheader" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <StackPanel>
+        <TextBlock Classes="heading" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Children}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
@@ -137,7 +132,8 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitChecksViewModel">
       <StackPanel Spacing="2">
-        <TextBlock Classes="subheader" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes.heading="{Binding !Nested}" Classes.subheader="{Binding Nested}" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}"
+                   IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{Binding Radio, DataType=lvm:TraitChecksViewModel, Converter={StaticResource RowTemplates}}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -303,11 +299,13 @@ SPDX-License-Identifier: GPL-3.0-only
       <StackPanel>
         <StackPanel IsVisible="{Binding !Searching}">
           <StackPanel Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource GroupMargin}" IsVisible="{Binding Record.HasSelection}">
-            <DockPanel>
-              <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.EditClear}" Command="{Binding Record.Clear}"
-                      ToolTip.Tip="{x:Static res:Strings.EditClearTip}" ToolTip.ShowOnDisabled="True" />
-              <TextBlock Text="{x:Static res:Strings.TraitsRecord}" FontWeight="SemiBold" VerticalAlignment="Center" />
-            </DockPanel>
+            <Border Classes="title">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.EditClear}" Command="{Binding Record.Clear}"
+                        ToolTip.Tip="{x:Static res:Strings.EditClearTip}" ToolTip.ShowOnDisabled="True" />
+                <TextBlock Classes="title" Text="{x:Static res:Strings.TraitsRecord}" />
+              </DockPanel>
+            </Border>
             <ContentControl Content="{Binding Record.Name}" />
             <ContentControl Content="{Binding Record.Prefix}" />
             <ContentControl Content="{Binding Record.Suffix}" />
@@ -425,7 +423,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <TextBlock Classes="warning" Text="{Binding Record.Message}" IsVisible="{Binding Record.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
           <StackPanel Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource GroupMargin}" IsVisible="{Binding Distribute.Applies}">
-            <TextBlock Text="{x:Static res:Strings.DistributeTitle}" FontWeight="SemiBold" />
+            <Border Classes="title"><TextBlock Classes="title" Text="{x:Static res:Strings.DistributeTitle}" /></Border>
             <DockPanel>
               <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.DistributePlace}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
               <WrapPanel>
@@ -453,14 +451,14 @@ SPDX-License-Identifier: GPL-3.0-only
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="lvm:TraitLayoutViewModel">
                 <StackPanel Margin="{StaticResource GroupMargin}" Spacing="{StaticResource FormRowSpacing}" Classes.revealed="{Binding Revealed}">
-                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                  <Border Classes="title"><TextBlock Classes="title" Text="{Binding Title}" /></Border>
                   <ContentControl Content="{Binding Root}" />
                 </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <StackPanel Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource GroupMargin}" IsVisible="{Binding Entries.Applies}">
-            <TextBlock Text="{x:Static res:Strings.EntriesTitle}" ToolTip.Tip="{x:Static res:Strings.EntriesTip}" FontWeight="SemiBold" />
+            <Border Classes="title"><TextBlock Classes="title" Text="{x:Static res:Strings.EntriesTitle}" ToolTip.Tip="{x:Static res:Strings.EntriesTip}" /></Border>
             <ItemsControl ItemsSource="{Binding Entries.Outfits}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
@@ -480,7 +478,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:TraitGroupViewModel">
                 <StackPanel Margin="0,0,0,8" Spacing="2">
-                  <TextBlock Classes="subheader" Text="{Binding Title}" ToolTip.Tip="{Binding Tip}" Margin="0,0,0,2" />
+                  <TextBlock Classes="heading" Text="{Binding Title}" ToolTip.Tip="{Binding Tip}" />
                   <ItemsControl ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>

@@ -107,7 +107,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <ItemsControl Name="Facets" ItemsSource="{Binding Filters.Sections}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="f:FacetSection">
-                      <Expander Header="{Binding Header}" IsExpanded="{Binding IsExpanded}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,4">
+                      <Expander Header="{Binding Header}" IsExpanded="{Binding IsExpanded}" IsVisible="{Binding HasValues}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,4">
                         <StackPanel Spacing="2">
                           <TextBox Text="{Binding Search}" IsVisible="{Binding Searchable}" PlaceholderText="{x:Static res:Strings.FacetSearch}"
                                    AutomationProperties.Name="{x:Static res:Strings.FacetSearch}" />

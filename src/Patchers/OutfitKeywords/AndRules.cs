@@ -76,7 +76,7 @@ internal static class AndRules
         let keyword = sex == MaleFemaleGender.Female ? female : male
         from rule in new[]
         {
-            new CoverageRule(keyword, sex, terms(sex, ClothFilter.Opaque)),
+            new CoverageRule(keyword, sex, [.. terms(sex, ClothFilter.Opaque), SeeThrough(Regions.Cloth, key(sex), 0, Math.BitDecrement(0.2))]),
             Graded(keyword, "T_Low", sex, terms(sex, Any), key(sex), 0.2, 0.4),
             Graded(keyword, "T", sex, terms(sex, Any), key(sex), 0.4, 0.65),
             Graded(keyword, "T_High", sex, terms(sex, Any), key(sex), 0.65, 0.85),
@@ -95,13 +95,14 @@ internal static class AndRules
         let keyword = sex == MaleFemaleGender.Female ? female : female + "_Male"
         from rule in new[]
         {
-            new CoverageRule(keyword, sex, [.. terms(sex), SeeThrough(Regions.Cloth, key(sex), 0, 0.2)]),
-            Graded(keyword, "T", sex, terms(sex), key(sex), 0.2, 1),
+            new CoverageRule(keyword, sex, [.. terms(sex), SeeThrough(Regions.Cloth, key(sex), 0, Math.BitDecrement(0.2))]),
+            new CoverageRule(Suffixed(keyword, "T"), sex, [.. terms(sex), SeeThrough(Regions.Cloth, key(sex), 0.2, 1)]),
         }
         select rule;
 
-    private static CoverageRule Graded(string keyword, string grade, MaleFemaleGender sex, CoverageTerm[] terms, CoverageCheck key, double atLeast, double atMost) =>
-        new(Suffixed(keyword, grade), sex, [.. terms, SeeThrough(Regions.Cloth, key, atLeast, atMost)]);
+    // a see-through grade, up to but not including the next one's
+    private static CoverageRule Graded(string keyword, string grade, MaleFemaleGender sex, CoverageTerm[] terms, CoverageCheck key, double atLeast, double below) =>
+        new(Suffixed(keyword, grade), sex, [.. terms, SeeThrough(Regions.Cloth, key, atLeast, Math.BitDecrement(below))]);
 
     // a variant keyword: men's keep _Male at the end
     private static string Suffixed(string keyword, string suffix) =>
@@ -110,18 +111,19 @@ internal static class AndRules
     private static IEnumerable<CoverageRule> ForEach(string female, string male, Func<MaleFemaleGender, CoverageTerm[]> terms, RecordTest? requires = null) =>
         [Female(female, terms(MaleFemaleGender.Female), requires), Male(male, terms(MaleFemaleGender.Male), requires)];
 
-    // risk by how close to straight under the curtain skin shows: rings of 5, 10 and 20 degrees
+    // risk by the narrowest of the rings of 5, 10 and 20 degrees round straight under the curtain where skin shows
     private static IEnumerable<CoverageRule> Flash(string part, BodyPoint origin, Aim aim, string[] curtains) =>
         from sex in Sexes
         let male = sex == MaleFemaleGender.Male ? "_Male" : ""
         let requires = RecordTest.AnyKeyword([.. curtains.Select(c => c + male)])
+        let ring = (Func<float, CoverageShare>)(degrees => new CoverageShare(Regions.Degrees(degrees), FlashRing(origin, aim, degrees)))
         from rule in new (string Level, CoverageTerm[] Terms)[]
         {
-            ("Ultra", new[] { Open(Regions.Degrees(5), FlashRing(origin, aim, 5), 0.2) }),
-            ("Extreme", new[] { Within(new CoverageShare(Regions.Degrees(5), FlashRing(origin, aim, 5)), 0.2, 0.5) }),
-            ("High", new[] { Covered(Regions.Degrees(5), FlashRing(origin, aim, 5), 0.5), Open(Regions.Degrees(10), FlashRing(origin, aim, 10), 0.5) }),
-            ("", new[] { Covered(Regions.Degrees(10), FlashRing(origin, aim, 10), 0.5), Open(Regions.Degrees(20), FlashRing(origin, aim, 20), 0.5) }),
-            ("Low", new[] { Covered(Regions.Degrees(20), FlashRing(origin, aim, 20), 0.5) }),
+            ("Ultra", new[] { Under(ring(5), 0.2) }),
+            ("Extreme", new[] { Within(ring(5), 0.2, Math.BitDecrement(0.5)) }),
+            ("High", new[] { Within(ring(5), 0.5, 1), Under(ring(10), 0.5) }),
+            ("", new[] { Within(ring(5), 0.5, 1), Within(ring(10), 0.5, 1), Under(ring(20), 0.5) }),
+            ("Low", new[] { Within(ring(5), 0.5, 1), Within(ring(10), 0.5, 1), Within(ring(20), 0.5, 1) }),
         }
         select new CoverageRule($"AND_{part}FlashRisk{rule.Level}{male}", sex, rule.Terms, requires);
 }

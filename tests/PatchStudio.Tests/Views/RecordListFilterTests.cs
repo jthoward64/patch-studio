@@ -116,6 +116,35 @@ public sealed class RecordListFilterTests
     });
 
     [Fact]
+    public Task ASectionNoRecordLeftHoldsAValueOfHidesAndComesBackWhenOneDoes() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2(["Mark01"]);
+        var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass");
+        cuirass.Name = "Cuirass";
+        cuirass.Keywords = [game.Keyword("Mark01").ToLink<Mutagen.Bethesda.Skyrim.IKeywordGetter>()];
+        game.Mod("Wardrobe").Armors.AddNew("Boots").Name = "Boots";
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 2, "the armors").ConfigureAwait(true);
+        var view = new RecordListView { DataContext = records };
+        var window = new Window { Width = 1400, Height = 600, Content = view };
+        window.Show();
+        var flyout = Open(view.FindControl<Button>("FiltersButton")!);
+        var keywords = await Section(flyout, Strings.ChipKeyword).ConfigureAwait(true);
+        await Ui.Until(() => keywords.IsEffectivelyVisible, "the keywords shown").ConfigureAwait(true);
+
+        records.Filters.Set(Chips.Offer(records, FilterKinds.Plugin, "Wardrobe.esp")!, FacetState.Include);
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Boots"]), "the plugin included").ConfigureAwait(true);
+        await Ui.Until(() => !keywords.IsVisible, "the keywords hidden").ConfigureAwait(true);
+        ((FacetSection)keywords.DataContext!).Values.ShouldBeEmpty();
+        (await Section(flyout, Strings.ChipPlugin).ConfigureAwait(true)).IsVisible.ShouldBeTrue();
+
+        records.Filters.ClearAll.Execute().Subscribe();
+        await Ui.Until(() => keywords.IsEffectivelyVisible, "the keywords back").ConfigureAwait(true);
+        window.Close();
+    });
+
+    [Fact]
     public Task NarrowingToTheSelectionsMeshesFromTheViewOptionsAddsAChipNamingItThatTheCrossTakesOff() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

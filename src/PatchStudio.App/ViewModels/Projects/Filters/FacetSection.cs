@@ -68,6 +68,13 @@ internal sealed class FacetSection : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
+    /// <summary>Whether some record left holds one of its values or one filters, whatever its search; it shows only then.</summary>
+    public bool HasValues
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Whether it has values enough to search.</summary>
     public bool Searchable
     {
@@ -110,6 +117,7 @@ internal sealed class FacetSection : ReactiveObject
         ];
         var active = values.Count(v => v.State != FacetState.Off);
         Header = active > 0 ? Punctuation.Qualified(Title, active) : Title;
+        HasValues = values.Count > 0;
         Searchable = values.Count > Shown;
         List<FacetValue> matching = [.. values.Where(v => Search.Length == 0 || v.Offer.Terms.Any(t => t.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase)))];
         Values = ShowAll ? matching : [.. matching.Take(Shown)];

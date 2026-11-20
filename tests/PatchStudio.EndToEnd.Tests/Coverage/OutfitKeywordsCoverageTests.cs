@@ -64,6 +64,33 @@ public sealed class OutfitKeywordsCoverageTests
     }
 
     [Fact]
+    public void ReplacingLeavesATraitKidGivesListedUnderKidWithItsKeywordOnAndTakesOffTheProjects()
+    {
+        using var game = new SkyrimMo2();
+        var outfits = Outfits(game, "3ba");
+        game.Files("Tops", "Tops_KID.ini", $"Keyword = AND_ArmorTop|Armor|0x{outfits.Guard.ID:X}~Outfits.esp\n");
+        var session = Open(game);
+        var guard = ListedRecord.Of(session, outfits.Guard);
+        session.Do([new ApplyTrait("outfit:AND_Hotpants", [outfits.Guard])]).Problems.ShouldBeEmpty();
+        SessionRecipe[] recipes = [session.Patchers.FindRecipe(Recipe)!];
+        var replace = RecipeGroups.Of(session.Patchers, recipes).ToDictionary(g => g.Group, _ => GroupChoice.Replace);
+
+        var run = session.RunRecipes([guard], RecipeGroups.Run(session.Patchers, recipes, replace, null, followOns: true), TestContext.Current.CancellationToken);
+
+        var kept = run.Kept.ShouldHaveSingleItem();
+        (kept.Record, kept.Trait.QualifiedName).ShouldBe((outfits.Guard, "outfit:AND_ArmorTop"));
+        kept.Frameworks.ShouldBe(["Keyword Item Distributor (KID)"]);
+        run.Removed.ShouldBe([("outfit:AND_Hotpants", outfits.Guard)]);
+        run.Unkeyworded.ShouldBeEmpty();
+        var replay = session.Do(RecipeRuns.Actions([run]));
+        replay.Problems.ShouldBeEmpty();
+        replay.Traits.GetValueOrDefault(outfits.Guard)?.Keys.ShouldNotContain("outfit:AND_Hotpants");
+        var keywords = TraitStates.Effective(replay, [guard], session.Modlist, session.Baseline, TestContext.Current.CancellationToken).Single().Keywords;
+        keywords.ShouldContain(Keyword(game, "AND_ArmorTop"));
+        keywords.ShouldNotContain(Keyword(game, "AND_Hotpants"));
+    }
+
+    [Fact]
     public void WithoutCoverageThereIsNoCoverageRecipeAndNoRays()
     {
         using var game = new SkyrimMo2();

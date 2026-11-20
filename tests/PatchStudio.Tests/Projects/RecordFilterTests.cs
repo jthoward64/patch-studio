@@ -108,38 +108,34 @@ public sealed class RecordFilterTests
         var sword = new RecordRowViewModel(weapon, weapons.Records.Single(), new Dictionary<int, string>());
         using var counting = new SemaphoreSlim(0);
         using var armorCounted = new ManualResetEventSlim();
-        using var weaponCounted = new ManualResetEventSlim();
-        using var filters = new RecordFilters(StubLookups.With(), new Dictionary<int, string>(), [], _ => { });
+        var failures = new List<string>();
+        using var filters = new RecordFilters(StubLookups.With(), new Dictionary<int, string>(), [], failures.Add);
         filters.Show(armors);
         using var scopes = new BehaviorSubject<FilterScope?>(new FilterScope(armors, 0, 0, true, [cuirass]));
         using var tests = filters.Tests(scopes).Subscribe(_ => { });
         filters.Add(new FilterOffer(FilterKinds.Plugin, "Gated", "Gated", new GatedTest(row =>
         {
-            counting.Release();
             if (row == cuirass)
             {
+                counting.Release();
                 armorCounted.Wait(TestContext.Current.CancellationToken);
                 throw new InvalidOperationException("the armors could not be counted");
             }
-            weaponCounted.Wait(TestContext.Current.CancellationToken);
             return true;
         })));
         await counting.WaitAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
 
-        // the armors' failure waits to be shown until the weapons are listed
-        armorCounted.Set();
-#pragma warning disable CA1849 // the UI thread must not run the failure's answer before the weapons are shown
-        Thread.Sleep(500);
-#pragma warning restore CA1849
+        // the weapons are listed before the armors' count fails and before they are counted
         filters.Show(weapons);
-        scopes.OnNext(new FilterScope(weapons, 0, 0, true, [sword]));
-        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        armorCounted.Set();
+        await Ui.Until(() => failures.Any(f => f.Contains("the armors could not be counted", StringComparison.Ordinal)), "the armors' failure shown").ConfigureAwait(true);
         filters.Reads.ShouldBe(new FilterReads(weapons, filters.Reads.Kinds));
         filters.Reads.Kinds.ShouldBeEmpty();
         var typed = filters.AddTypedAsync("plugin:Armory.esp", TestContext.Current.CancellationToken);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         typed.IsCompleted.ShouldBeFalse();
 
-        weaponCounted.Set();
+        scopes.OnNext(new FilterScope(weapons, 0, 0, true, [sword]));
         (await typed.ConfigureAwait(true)).ShouldNotBeNull().Problem.ShouldBeNull();
         filters.Chips.Count(c => c.Kind == FilterKinds.Plugin).ShouldBe(2);
     });

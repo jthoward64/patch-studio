@@ -41,6 +41,18 @@ public static class Garments
     public static CoverageTerm[] NipplesCovered(double atLeast, ClothFilter? cloth = null) =>
         [Covered(Regions.LeftNipple, LeftNipple, atLeast, cloth), Covered(Regions.RightNipple, RightNipple, atLeast, cloth)];
 
+    // the most of the upper back and the breasts' undersides that pasties, held on by nothing, leave covered
+    private const double PastiesBack = 0.005;
+    private const double PastiesUnder = 0.1;
+
+    /// <summary>Patches over both nipples held on by nothing round the back or under the breasts, whatever else is worn.</summary>
+    public static CoverageTerm[] Pasties(ClothFilter? cloth = null) =>
+        [.. NipplesCovered(0.5, cloth), Open(Regions.UnderTheBreasts, BreastUndersides, PastiesUnder, cloth), Open(Regions.UpperBack, UpperBack, PastiesBack, cloth)];
+
+    /// <summary>What holds a top on that pasties lack, each alone enough: a strap or band round the back, or cloth under the breasts.</summary>
+    public static IReadOnlyList<CoverageTerm> Held(ClothFilter? cloth = null) =>
+        [Covered(Regions.UpperBack, UpperBack, Math.BitIncrement(PastiesBack), cloth), Covered(Regions.UnderTheBreasts, BreastUndersides, Math.BitIncrement(PastiesUnder), cloth)];
+
     /// <summary><see cref="BodyChecks.BreastsOrChest"/> at most this covered.</summary>
     public static CoverageTerm BreastsBare(MaleFemaleGender sex, double atMost, ClothFilter? cloth = null) => Open(BreastsName(sex), BreastsOrChest(sex), atMost, cloth);
 

@@ -27,6 +27,12 @@ public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, dou
     /// <summary>Opaque cloth at any distance.</summary>
     public static ClothFilter Opaque { get; } = new();
 
+    /// <summary>Cloth that shows at all at any distance.</summary>
+    public static ClothFilter Visible { get; } = new(ClothOpacity.Visible);
+
+    // sheer cloth this see-through or more hides nothing
+    private const double Clear = 0.9;
+
     /// <summary>Whether a ray met cloth that counts.</summary>
     /// <param name="hit">The ray's hit.</param>
     public bool Counts(RayHit hit)
@@ -46,6 +52,8 @@ public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, dou
     {
         ClothOpacity.Opaque => hit.Alpha is { Opaque: false } ? null : hit.Distance,
         ClothOpacity.SeeThrough => hit.Passed ?? (hit.Alpha is { Opaque: false } ? hit.Distance : null),
+        ClothOpacity.Visible => hit.Sheer is { } sheer && sheer.Alpha.Transparency < Clear ? sheer.Distance
+            : hit.Alpha is { Transparency: >= Clear } ? null : hit.Distance,
         _ => hit.Passed ?? hit.Distance,
     };
 

@@ -321,6 +321,9 @@
   <data name="RegionUnderTheRightFoot" xml:space="preserve">
     <value>под правой стопой</value>
   </data>
+  <data name="RegionUpperBack" xml:space="preserve">
+    <value>верх спины</value>
+  </data>
   <data name="RegionUpperBackHanging" xml:space="preserve">
     <value>верх спины, свисающий</value>
   </data>

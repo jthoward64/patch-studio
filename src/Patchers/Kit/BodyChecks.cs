@@ -95,6 +95,9 @@ public static class BodyChecks
     /// <summary>Straight out from the upper back's skin.</summary>
     public static CoverageCheck ChestBack { get; } = Skin(new SkinArea(BodyPart.Chest, SkinFacing.Back, From: 0.3f, To: 0.7f));
 
+    /// <summary>Straight out from all the upper back's skin, from the neck to below the shoulder blades, where a strap runs at whatever height.</summary>
+    public static CoverageCheck UpperBack { get; } = Skin(new SkinArea(BodyPart.Chest, SkinFacing.Back));
+
     public static CoverageCheck ChestLeftSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(75), new Cone(12, 20));
 
     public static CoverageCheck ChestRightSide { get; } = new(new BodyPoint(BodyRegion.Chest, 0.3f), new Aim(-75), new Cone(12, 20));

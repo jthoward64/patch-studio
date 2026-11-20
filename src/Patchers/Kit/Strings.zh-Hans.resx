@@ -327,6 +327,9 @@
   <data name="RegionUnderTheRightFoot" xml:space="preserve">
     <value>右脚下方</value>
   </data>
+  <data name="RegionUpperBack" xml:space="preserve">
+    <value>上背部</value>
+  </data>
   <data name="RegionUpperBackHanging" xml:space="preserve">
     <value>上背部，悬垂</value>
   </data>

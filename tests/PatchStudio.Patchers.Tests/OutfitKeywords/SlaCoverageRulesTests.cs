@@ -18,7 +18,7 @@ public sealed class SlaCoverageRulesTests
     public SlaCoverageRulesTests()
     {
         _skyrim.Keywords.Add(new Keyword(new FormKey(_skyrim.ModKey, 0x6C0EC), SkyrimRelease.SkyrimSE) { EditorID = "ArmorCuirass" });
-        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini"), (0x8F40Du, "SLA_FullSkirt"), (0x8F40Eu, "SLA_MiniSkirt"), (0x8F326u, "SLA_KillerHeels") })
+        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini"), (0x8F40Du, "SLA_FullSkirt"), (0x8F40Eu, "SLA_MiniSkirt"), (0x8F326u, "SLA_KillerHeels"), (0x8E856u, "SLA_Brabikini"), (0x8F40Au, "SLA_PastiesNipple") })
         {
             _sla.Keywords.Add(new Keyword(new FormKey(_sla.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -76,6 +76,24 @@ public sealed class SlaCoverageRulesTests
         }
 
         Suggested(flat).ShouldNotContain("outfit:SLA_KillerHeels");
+    }
+
+    [Fact]
+    public void PatchesOverTheNipplesHeldOnByNothingArePastiesNotABikiniTop()
+    {
+        var suggested = Suggested(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.4 });
+
+        suggested.ShouldContain("outfit:SLA_PastiesNipple");
+        suggested.ShouldNotContain("outfit:SLA_Brabikini");
+    }
+
+    [Fact]
+    public void AStringRoundTheBackMakesItABikiniTopNotPasties()
+    {
+        var suggested = Suggested(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.4, [UpperBack] = 0.05 });
+
+        suggested.ShouldContain("outfit:SLA_Brabikini");
+        suggested.ShouldNotContain("outfit:SLA_PastiesNipple");
     }
 
     private List<string> Suggested(FakeCoverage coverage)

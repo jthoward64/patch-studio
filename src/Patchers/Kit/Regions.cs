@@ -124,6 +124,8 @@ public static class Regions
 
     public static string UnderTheRightFoot => Strings.RegionUnderTheRightFoot;
 
+    public static string UpperBack => Strings.RegionUpperBack;
+
     public static string UpperBackHanging => Strings.RegionUpperBackHanging;
 
     public static string Waist => Strings.RegionWaist;

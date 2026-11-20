@@ -32,8 +32,8 @@ internal static class SlaRules
         .. Both("SLA_ArmorPartTop", sex => Front(sex, Any)),
         .. Both("SLA_ArmorPartBottom", sex => [Covered(Regions.Crotch, Genitals(sex), 0.8, Any), Covered(Regions.Rear, Rear, 0.8, Any)]),
         .. Both("SLA_HasSleeves", _ => [Covered(Regions.LeftUpperArm, LeftUpperArm, 0.45, Any), Covered(Regions.RightUpperArm, RightUpperArm, 0.45, Any)]),
-        .. Both("SLA_Brabikini", _ => Bra(0.3, 1, Any)),
-        .. Both("SLA_PastiesNipple", _ => [Within(new CoverageShare(Regions.Breasts, Breasts, Any), 0.02, 0.22), Open(Regions.Body, Body, 0.05, Any)]),
+        .. Held(Any).SelectMany(held => Both("SLA_Brabikini", _ => [.. Bra(0.3, 1, Any), held])),
+        .. Both("SLA_PastiesNipple", _ => Pasties(ClothFilter.Visible)),
         .. EitherLeg("SLA_PantsNormal", (sex, leg) => [.. Pants(sex, leg, Any), Within(leg.Hem(Any), 0.85, 1)]),
         .. EitherLeg("SLA_MicroHotpants", (sex, leg) => [.. Pants(sex, leg, Any), Within(leg.Hem(Any), 0, 0.1)]),
         .. Skirts.Lengths([new("SLA_MicroSkirt", 0, 0.05), new("SLA_MiniSkirt", 0.1, 0.4), new("SLA_FullSkirt", 0.75, 1)], Any)
@@ -47,7 +47,7 @@ internal static class SlaRules
         // a string behind and at the hips, or none at all
         .. EitherLeg("SLA_ThongGstring", (sex, leg) => [.. Panty(sex, leg, Any), .. GStringBack(Any)]),
         .. EitherLeg("SLA_ThongCString", (sex, leg) => [.. Panty(sex, leg, Any), .. CStringBack(Any)]),
-        .. Both("SLA_PastiesCrotch", sex => [Covered(Regions.Genitals, Genitals(sex), 0.6, Any), Open(Regions.BetweenThighs, BetweenThighs, 0.1, Any), Open(Regions.Cleft, ButtCleft, 0.05, Any), Open(Regions.Body, Body, 0.03, Any)]),
+        .. Both("SLA_PastiesCrotch", sex => [Covered(Regions.Genitals, Genitals(sex), 0.6, ClothFilter.Visible), Open(Regions.BetweenThighs, BetweenThighs, 0.1, ClothFilter.Visible), Open(Regions.Cleft, ButtCleft, 0.05, ClothFilter.Visible), Open(Regions.Body, Body, 0.03, ClothFilter.Visible)]),
         // opaque and close round the lower leg, or see-through as stockings are
         // nothing under the foot, as a boot has
         .. EitherLeg("SLA_HasLeggings", (_, leg) => [Covered(Regions.Calf(leg), leg.AroundCalf(0.5f), 0.6), OffSkin(Regions.Calf(leg), leg.AroundCalf(0.5f), 0, 1), Covered(Regions.LowThigh(leg), leg.AroundThigh(0.9f), 0.6), Open(Regions.UnderTheLeftFoot, LeftUnderFoot[2], 0.2, UnderFootCloth), Open(Regions.UnderTheRightFoot, RightUnderFoot[2], 0.2, UnderFootCloth)]),

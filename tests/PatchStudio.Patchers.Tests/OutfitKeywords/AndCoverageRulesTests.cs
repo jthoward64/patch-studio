@@ -19,11 +19,105 @@ public sealed class AndCoverageRulesTests
 
     public AndCoverageRulesTests()
     {
-        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt"), (0x806u, "AND_ChestCurtain"), (0x83Bu, "AND_ArmorTop_NoCover"), (0x817u, "AND_ShowgirlSkirt"), (0x810u, "AND_PelvicFlashRiskLow"), (0x80Du, "AND_PelvicFlashRisk"), (0x80Fu, "AND_PelvicFlashRiskHigh"), (0x80Eu, "AND_PelvicFlashRiskExtreme"), (0x81Au, "AND_PelvicFlashRiskUltra"), (0x82Cu, "AND_ArmorBottom"), (0x83Fu, "AND_ArmorBottomT_Low"), (0x804u, "AND_Bra"), (0x849u, "AND_BraT_Low") })
+        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt"), (0x806u, "AND_ChestCurtain"), (0x83Bu, "AND_ArmorTop_NoCover"), (0x817u, "AND_ShowgirlSkirt"), (0x810u, "AND_PelvicFlashRiskLow"), (0x80Du, "AND_PelvicFlashRisk"), (0x80Fu, "AND_PelvicFlashRiskHigh"), (0x80Eu, "AND_PelvicFlashRiskExtreme"), (0x81Au, "AND_PelvicFlashRiskUltra"), (0x82Cu, "AND_ArmorBottom"), (0x83Fu, "AND_ArmorBottomT_Low"), (0x804u, "AND_Bra"), (0x849u, "AND_BraT_Low"), (0x81Du, "AND_BraT"), (0x826u, "AND_NipplePasties"), (0x825u, "AND_NearlyNaked"), (0x876u, "AND_EffectivelyNaked"), (0x887u, "AND_NearlyNaked_Male") })
         {
             _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
     }
+
+    [Fact]
+    public void PatchesOverTheNipplesHeldOnByNothingArePastiesNotABra()
+    {
+        var suggested = Suggested(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.4 });
+
+        suggested.ShouldContain("outfit:AND_NipplePasties");
+        suggested.ShouldNotContain(t => t.StartsWith("outfit:AND_Bra", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AStrapRoundTheBackMakesItABraNotPasties()
+    {
+        var suggested = Suggested(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.4, [UpperBack] = 0.05 });
+
+        suggested.ShouldContain("outfit:AND_Bra");
+        suggested.ShouldNotContain("outfit:AND_NipplePasties");
+    }
+
+    [Fact]
+    public void CupsUnderTheBreastsMakeItABraNotPasties()
+    {
+        var suggested = Suggested(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.6, [BreastUndersides] = 1 });
+
+        suggested.ShouldContain("outfit:AND_Bra");
+        suggested.ShouldNotContain("outfit:AND_NipplePasties");
+    }
+
+    [Fact]
+    public void PastiesWornWithAHarnessArePastiesStill() =>
+        Suggested(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.2, [Belly] = 0.3, [Body] = 0.3 }).ShouldContain("outfit:AND_NipplePasties");
+
+    [Fact]
+    public void SheerCupsHideTheNipplesSoTheBraIsNeitherPastiesNorNaked()
+    {
+        CoverageCheck[] cups = [LeftNipple, RightNipple, Breasts, BreastUndersides, UpperBack];
+        var bra = new FakeCoverage { Sheer = cups.ToDictionary(c => c, _ => 0.5) };
+        foreach (var check in cups)
+        {
+            bra[check] = 1;
+        }
+
+        var suggested = SuggestedInTheBodySlot(bra);
+
+        suggested.ShouldContain("outfit:AND_BraT");
+        suggested.ShouldNotContain(t => t == "outfit:AND_NipplePasties" || t.EndsWith("Naked", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ClothNearlyClearHidesNothing()
+    {
+        CoverageCheck[] veil = [LeftNipple, RightNipple, Breasts, Vulva];
+        var piece = new FakeCoverage { Sheer = veil.ToDictionary(c => c, _ => 0.95) };
+        foreach (var check in veil)
+        {
+            piece[check] = 1;
+        }
+
+        SuggestedInTheBodySlot(piece).ShouldContain("outfit:AND_EffectivelyNaked");
+    }
+
+    [Fact]
+    public void ABodySlotPieceHidingNothingButCoveringSomeOfTheTorsoIsNearlyNaked()
+    {
+        var suggested = SuggestedInTheBodySlot(new() { [Chest] = 1, [Belly] = 1 });
+
+        suggested.ShouldContain("outfit:AND_NearlyNaked");
+        suggested.ShouldNotContain("outfit:AND_EffectivelyNaked");
+    }
+
+    [Fact]
+    public void ADressCoveringMostOfTheTorsoIsNotNearlyNakedThoughItsNipplesReadBare() =>
+        SuggestedInTheBodySlot(new() { [Chest] = 1, [Belly] = 1, [Pelvis] = 1, [Buttocks] = 1, [Breasts] = 0.6 }).ShouldNotContain(t => t.EndsWith("Naked", StringComparison.Ordinal));
+
+    [Fact]
+    public void AMansHarnessHidingNeitherChestNorGroinIsNearlyNaked() =>
+        SuggestedInTheBodySlot(new() { [Belly] = 0.5, [Chest] = 0.3 }).ShouldContain("outfit:AND_NearlyNaked_Male");
+
+    [Fact]
+    public void AMansShirtHidesHisChestSoIsNotNearlyNaked() =>
+        SuggestedInTheBodySlot(new() { [ChestFront] = 1, [Chest] = 1, [Belly] = 1 }).ShouldNotContain("outfit:AND_NearlyNaked_Male");
+
+    [Fact]
+    public void ABodySlotPieceCoveringOnlyTheLegsIsEffectivelyNaked()
+    {
+        var suggested = SuggestedInTheBodySlot(new() { [Leg.Left.InnerThigh] = 1, [Leg.Right.InnerThigh] = 1, [Body] = 0.3 });
+
+        suggested.ShouldContain("outfit:AND_EffectivelyNaked");
+        suggested.ShouldNotContain("outfit:AND_NearlyNaked");
+    }
+
+    [Fact]
+    public void APieceHidingNothingOutsideTheBodySlotIsNeitherNaked() =>
+        Suggested(new() { [Chest] = 1, [Belly] = 1 }).ShouldNotContain(t => t.EndsWith("Naked", StringComparison.Ordinal));
 
     [Fact]
     public void AMicroskirtCoversTheHipsAndThePelvisFrontAndLeavesTheButtocksBottomBare() =>
@@ -134,7 +228,7 @@ public sealed class AndCoverageRulesTests
     {
         var bra = _andd.Armors.AddNew("SilkBra");
         bra.Name = "Silk Bra";
-        var sheer = new FakeCoverage { [Breasts] = 1, Solid = [Breasts], Sheer = { [Breasts] = 0.3 } };
+        var sheer = new FakeCoverage { [Breasts] = 1, [UpperBack] = 0.2, Solid = [Breasts], Sheer = { [Breasts] = 0.3 } };
         var modlist = new TestModlist(GameRelease.SkyrimSE, _andd) { Coverage = sheer };
         var sessions = PatcherSessions.Open(BuiltPatchers.All, modlist);
         var context = modlist.Context(bra);
@@ -217,8 +311,20 @@ public sealed class AndCoverageRulesTests
     {
         var skirt = _andd.Armors.AddNew("Skirt");
         skirt.Keywords = [.. keywords.Select(k => _andd.Keywords.Single(w => w.EditorID == k).ToLink())];
+        return Suggested(skirt, coverage);
+    }
+
+    private List<string> SuggestedInTheBodySlot(FakeCoverage coverage)
+    {
+        var piece = _andd.Armors.AddNew("Piece");
+        piece.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.Clothing, FirstPersonFlags = BipedObjectFlag.Body };
+        return Suggested(piece, coverage);
+    }
+
+    private List<string> Suggested(Armor item, FakeCoverage coverage)
+    {
         var modlist = new TestModlist(GameRelease.SkyrimSE, _andd) { Coverage = coverage };
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage");
-        return [.. recipe.Suggest(modlist.Context(skirt), RecipeAsks.Run()).Select(s => s.Trait)];
+        return [.. recipe.Suggest(modlist.Context(item), RecipeAsks.Run()).Select(s => s.Trait)];
     }
 }

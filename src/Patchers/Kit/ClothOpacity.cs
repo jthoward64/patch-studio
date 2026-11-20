@@ -14,4 +14,7 @@ public enum ClothOpacity
 
     /// <summary>Either.</summary>
     Any,
+
+    /// <summary>Cloth that shows at all: opaque, or sheer but not nearly clear; a cut-out's holes are not cloth.</summary>
+    Visible,
 }

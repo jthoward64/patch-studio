@@ -7,6 +7,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
 using PatchStudio.Settings;
@@ -116,9 +117,23 @@ public sealed class DialogScreenshots
         ]), $"conflicts-{theme}", theme).ConfigureAwait(true);
         await Show(new SuggestionClashesWindow(["Steel Plate Fur Bikini: Warm and Cold clash, so neither was applied", "Noble Rags: Rich and Poor clash, so neither was applied"]),
             $"suggestion-clashes-{theme}", theme).ConfigureAwait(true);
+        await Show(new RunRecipesWindow(new RunRecipesViewModel(RecipeSessions(), 12)), $"run-recipes-{theme}", theme).ConfigureAwait(true);
+        await Show(new NoticeListWindow(new NoticeList("Traits Left in Place", "A runtime framework gives these in game, so the run left them on the records.",
+            ["Steel Plate Fur Bikini: Bra (KID)", "Noble Rags: Covered nipples (SPID, KID)"])), $"recipes-kept-{theme}", theme).ConfigureAwait(true);
         await Show(new SaveChangesWindow("Save the changes to Armory Patch before closing it?"), $"save-changes-{theme}", theme).ConfigureAwait(true);
         await Show(new AboutWindow(), $"about-{theme}", theme).ConfigureAwait(true);
     });
+
+    // two patchers' Recipes over three Trait groups, as the vanilla, outfit and SAKR patchers give them
+    private static PatcherSessions RecipeSessions()
+    {
+        static FakeTrait Trait(string name, string group) => new(name, _ => [], group: group, groupName: group);
+        return PatcherSessions.Open(
+        [
+            new FakePatcher("outfit", [Trait("bra", "AND"), Trait("aroused", "SLA")], [new FakeRecipe("Outfit keywords from coverage", _ => [], new HashSet<string> { "outfit:bra", "outfit:aroused" })]),
+            new FakePatcher("sakr", [Trait("pantsLong", "SAKR")], [new FakeRecipe("Skimpy Armor Keyword Resource (SAKR) tags from coverage", _ => [], new HashSet<string> { "sakr:pantsLong" })]),
+        ], null!);
+    }
 
     private static async Task Show(Window window, string name, string theme)
     {

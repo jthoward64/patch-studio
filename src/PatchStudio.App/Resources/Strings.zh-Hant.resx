@@ -1227,9 +1227,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>交換由哪份清單填入第一個欄位</value>
   </data>
-  <data name="RecordsApplySuggestions" xml:space="preserve">
-    <value>套用所有建議</value>
-  </data>
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>正在計算建議：{1} 筆記錄中的 {0} 筆</value>
   </data>
@@ -2726,5 +2723,62 @@
   </data>
   <data name="DistributeFormList" xml:space="preserve">
     <value>表單列表</value>
+  </data>
+  <data name="RecordsAcceptSuggestions" xml:space="preserve">
+    <value>接受建議</value>
+  </data>
+  <data name="RecordsRunRecipes" xml:space="preserve">
+    <value>執行配方…</value>
+  </data>
+  <data name="RunRecipesTitle" xml:space="preserve">
+    <value>執行配方</value>
+  </data>
+  <data name="RunRecipesRecords" xml:space="preserve">
+    <value>所選記錄：{0}</value>
+  </data>
+  <data name="RunRecipesRecipes" xml:space="preserve">
+    <value>配方</value>
+  </data>
+  <data name="RunRecipesGroups" xml:space="preserve">
+    <value>Traits 群組</value>
+  </data>
+  <data name="RunRecipesGroupsIntro" xml:space="preserve">
+    <value>對已有某群組 Traits 的記錄：</value>
+  </data>
+  <data name="RunRecipesAdd" xml:space="preserve">
+    <value>一併新增</value>
+  </data>
+  <data name="RunRecipesSkip" xml:space="preserve">
+    <value>略過這些記錄</value>
+  </data>
+  <data name="RunRecipesReplace" xml:space="preserve">
+    <value>取代它們</value>
+  </data>
+  <data name="RunRecipesOptions" xml:space="preserve">
+    <value>選項</value>
+  </data>
+  <data name="RunRecipesMeshes" xml:space="preserve">
+    <value>要測量的網格</value>
+  </data>
+  <data name="RunRecipesBothSexes" xml:space="preserve">
+    <value>女性與男性</value>
+  </data>
+  <data name="RunRecipesWomen" xml:space="preserve">
+    <value>僅女性</value>
+  </data>
+  <data name="RunRecipesMen" xml:space="preserve">
+    <value>僅男性</value>
+  </data>
+  <data name="RunRecipesFollowOns" xml:space="preserve">
+    <value>同時套用由此推出的 Traits</value>
+  </data>
+  <data name="RunRecipesRun" xml:space="preserve">
+    <value>執行</value>
+  </data>
+  <data name="RecipesKeptTitle" xml:space="preserve">
+    <value>保留的 Traits</value>
+  </data>
+  <data name="RecipesKeptIntro" xml:space="preserve">
+    <value>執行階段框架會在遊戲中加入這些，因此執行時將其保留在記錄上。</value>
   </data>
 </root>

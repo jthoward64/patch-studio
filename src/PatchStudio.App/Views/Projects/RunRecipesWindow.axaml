@@ -1,0 +1,69 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Projects"
+        xmlns:c="using:PatchStudio.Views.Controls"
+        x:Class="PatchStudio.Views.Projects.RunRecipesWindow"
+        x:DataType="vm:RunRecipesViewModel"
+        Title="{x:Static res:Strings.RunRecipesTitle}"
+        Width="560" SizeToContent="Height" MaxHeight="720"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.RunRecipesRun}" Click="Run" IsDefault="True"
+              IsEnabled="{Binding CanRun}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="{StaticResource FormRowSpacing}" Grid.IsSharedSizeScope="True">
+        <TextBlock Classes="secondary" Text="{Binding Records}" />
+        <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesRecipes}" />
+        <ItemsControl ItemsSource="{Binding Recipes}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RecipeChoiceViewModel">
+              <CheckBox IsChecked="{Binding IsChecked}" ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Name}" Margin="0,0,0,2">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding Name}" />
+                  <TextBlock Classes="secondary" Text="{Binding Patcher}" />
+                </StackPanel>
+              </CheckBox>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesGroups}" IsVisible="{Binding !!Groups.Count}" />
+        <TextBlock Classes="secondary" Text="{x:Static res:Strings.RunRecipesGroupsIntro}" TextWrapping="Wrap" IsVisible="{Binding !!Groups.Count}" />
+        <ItemsControl ItemsSource="{Binding Groups}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TraitGroupChoiceViewModel">
+              <c:FieldRow Label="{Binding Name}">
+                <ComboBox ItemsSource="{x:Static vm:TraitGroupChoiceViewModel.Options}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{Binding Name}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GroupChoiceOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </c:FieldRow>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesOptions}" />
+        <c:FieldRow Label="{x:Static res:Strings.RunRecipesMeshes}">
+          <ComboBox ItemsSource="{x:Static vm:RunRecipesViewModel.Sexes}" SelectedItem="{Binding Sex}" HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="{x:Static res:Strings.RunRecipesMeshes}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SexOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </c:FieldRow>
+        <CheckBox IsChecked="{Binding FollowOns}" Content="{x:Static res:Strings.RunRecipesFollowOns}" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

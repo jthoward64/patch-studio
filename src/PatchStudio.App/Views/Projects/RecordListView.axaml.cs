@@ -215,7 +215,9 @@ internal sealed partial class RecordListView : UserControl
 
     private void NewLocation(object? sender, RoutedEventArgs e) => _list?.NewLocation.Run(_menuRow);
 
-    private void ApplySuggestions(object? sender, RoutedEventArgs e) => _list?.ApplySuggestions.Run(_menuRow);
+    private void AcceptSuggestions(object? sender, RoutedEventArgs e) => _list?.AcceptSuggestions.Run(_menuRow);
+
+    private void RunRecipes(object? sender, RoutedEventArgs e) => _list?.RunRecipes.Run(_menuRow);
 
     private void Keep(RecordRowViewModel? row) => _list?.KeepTraits.Run(row);
 

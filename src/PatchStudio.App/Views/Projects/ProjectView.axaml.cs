@@ -113,11 +113,13 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new NewRecordWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskFlagClashes.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new SuggestionClashesWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
-            project.ShowSuggestionProblems.RegisterHandler(async context =>
+            project.AskRunRecipes.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new RunRecipesWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.ShowNotice.RegisterHandler(async context =>
             {
                 if (TopLevel.GetTopLevel(this) is Window owner)
                 {
-                    await new SuggestionProblemsWindow(context.Input).ShowDialog(owner).ConfigureAwait(true);
+                    await new NoticeListWindow(context.Input).ShowDialog(owner).ConfigureAwait(true);
                 }
                 context.SetOutput(Unit.Default);
             }),

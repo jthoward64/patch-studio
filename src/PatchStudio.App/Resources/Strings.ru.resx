@@ -1209,9 +1209,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>Поменять, какой список занимает первый слот</value>
   </data>
-  <data name="RecordsApplySuggestions" xml:space="preserve">
-    <value>Применить все предложения</value>
-  </data>
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>Подбор предложений: записей {0} из {1}</value>
   </data>
@@ -2687,5 +2684,62 @@
   </data>
   <data name="DistributeFormList" xml:space="preserve">
     <value>список форм</value>
+  </data>
+  <data name="RecordsAcceptSuggestions" xml:space="preserve">
+    <value>Принять предложения</value>
+  </data>
+  <data name="RecordsRunRecipes" xml:space="preserve">
+    <value>Запустить рецепты…</value>
+  </data>
+  <data name="RunRecipesTitle" xml:space="preserve">
+    <value>Запуск рецептов</value>
+  </data>
+  <data name="RunRecipesRecords" xml:space="preserve">
+    <value>Выбрано записей: {0}</value>
+  </data>
+  <data name="RunRecipesRecipes" xml:space="preserve">
+    <value>Рецепты</value>
+  </data>
+  <data name="RunRecipesGroups" xml:space="preserve">
+    <value>Группы особенностей</value>
+  </data>
+  <data name="RunRecipesGroupsIntro" xml:space="preserve">
+    <value>Для записей, у которых уже есть особенности группы:</value>
+  </data>
+  <data name="RunRecipesAdd" xml:space="preserve">
+    <value>Добавить к ним</value>
+  </data>
+  <data name="RunRecipesSkip" xml:space="preserve">
+    <value>Пропустить эти записи</value>
+  </data>
+  <data name="RunRecipesReplace" xml:space="preserve">
+    <value>Заменить их</value>
+  </data>
+  <data name="RunRecipesOptions" xml:space="preserve">
+    <value>Параметры</value>
+  </data>
+  <data name="RunRecipesMeshes" xml:space="preserve">
+    <value>Измеряемые меши</value>
+  </data>
+  <data name="RunRecipesBothSexes" xml:space="preserve">
+    <value>Женские и мужские</value>
+  </data>
+  <data name="RunRecipesWomen" xml:space="preserve">
+    <value>Только женские</value>
+  </data>
+  <data name="RunRecipesMen" xml:space="preserve">
+    <value>Только мужские</value>
+  </data>
+  <data name="RunRecipesFollowOns" xml:space="preserve">
+    <value>Применять и то, что из них следует</value>
+  </data>
+  <data name="RunRecipesRun" xml:space="preserve">
+    <value>Запустить</value>
+  </data>
+  <data name="RecipesKeptTitle" xml:space="preserve">
+    <value>Оставленные особенности</value>
+  </data>
+  <data name="RecipesKeptIntro" xml:space="preserve">
+    <value>Их выдаёт фреймворк во время игры, поэтому запуск оставил их на записях.</value>
   </data>
 </root>

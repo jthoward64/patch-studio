@@ -1269,9 +1269,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>Swap which list fills the first slot</value>
   </data>
-  <data name="RecordsApplySuggestions" xml:space="preserve">
-    <value>Apply all suggestions</value>
-  </data>
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>Working out suggestions: {0} of {1} records</value>
   </data>
@@ -2897,5 +2894,65 @@
   </data>
   <data name="DistributeFormList" xml:space="preserve">
     <value>form list</value>
+  </data>
+  <data name="RecordsAcceptSuggestions" xml:space="preserve">
+    <value>Accept Suggestions</value>
+  </data>
+  <data name="RecordsRunRecipes" xml:space="preserve">
+    <value>Run Recipes…</value>
+  </data>
+  <data name="RunRecipesTitle" xml:space="preserve">
+    <value>Run Recipes</value>
+  </data>
+  <data name="RunRecipesRecords" xml:space="preserve">
+    <value>Selected records: {0}</value>
+  </data>
+  <data name="RunRecipesRecipes" xml:space="preserve">
+    <value>Recipes</value>
+  </data>
+  <data name="RunRecipesGroups" xml:space="preserve">
+    <value>Trait Groups</value>
+  </data>
+  <data name="RunRecipesGroupsIntro" xml:space="preserve">
+    <value>On records that already have some of a group's Traits:</value>
+  </data>
+  <data name="RunRecipesAdd" xml:space="preserve">
+    <value>Add alongside them</value>
+  </data>
+  <data name="RunRecipesSkip" xml:space="preserve">
+    <value>Skip those records</value>
+  </data>
+  <data name="RunRecipesReplace" xml:space="preserve">
+    <value>Replace them</value>
+  </data>
+  <data name="RunRecipesOptions" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="RunRecipesMeshes" xml:space="preserve">
+    <value>Meshes to measure</value>
+  </data>
+  <data name="RunRecipesBothSexes" xml:space="preserve">
+    <value>Women's and men's</value>
+  </data>
+  <data name="RunRecipesWomen" xml:space="preserve">
+    <value>Women's only</value>
+  </data>
+  <data name="RunRecipesMen" xml:space="preserve">
+    <value>Men's only</value>
+  </data>
+  <data name="RunRecipesFollowOns" xml:space="preserve">
+    <value>Also apply what follows from them</value>
+  </data>
+  <data name="RunRecipesRun" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="RecipesKeptTitle" xml:space="preserve">
+    <value>Traits Left in Place</value>
+  </data>
+  <data name="RecipesKeptIntro" xml:space="preserve">
+    <value>A runtime framework gives these in game, so the run left them on the records.</value>
+  </data>
+  <data name="RecipesKept" xml:space="preserve">
+    <value>{0}: {1} ({2})</value>
   </data>
 </root>

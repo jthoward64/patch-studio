@@ -66,7 +66,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         KeepTraits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         NewLocation = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         NewRecord = ReactiveCommand.Create(() => Kind!, this.WhenAnyValue(l => l.Kind).Select(k => k is not null && CreatableKinds.Names.Contains(k.Name)));
-        ApplySuggestions = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
+        AcceptSuggestions = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
+        RunRecipes = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
         _subscriptions.Add(Filters);
         _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ => this.RaisePropertyChanged(nameof(Status))));
@@ -261,8 +262,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Asks for a new location for the cells acted on.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> NewLocation { get; }
 
-    /// <summary>Asks for every suggestion to be applied to the rows acted on.</summary>
-    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> ApplySuggestions { get; }
+    /// <summary>Asks for the always-on suggestions to be accepted for the rows acted on.</summary>
+    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> AcceptSuggestions { get; }
+
+    /// <summary>Asks for Recipes to be run on the rows acted on.</summary>
+    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> RunRecipes { get; }
 
     /// <returns>A field of each row, a line each in list order; rows without it are left out.</returns>
     public string Lines(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, string?> field)

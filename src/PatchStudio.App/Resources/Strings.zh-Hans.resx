@@ -1209,9 +1209,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>交换由哪个列表填充第一个部位</value>
   </data>
-  <data name="RecordsApplySuggestions" xml:space="preserve">
-    <value>应用所有建议</value>
-  </data>
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>正在生成建议：{0} / {1} 条记录</value>
   </data>
@@ -2696,5 +2693,62 @@
   </data>
   <data name="DistributeFormList" xml:space="preserve">
     <value>表单列表</value>
+  </data>
+  <data name="RecordsAcceptSuggestions" xml:space="preserve">
+    <value>接受建议</value>
+  </data>
+  <data name="RecordsRunRecipes" xml:space="preserve">
+    <value>运行配方…</value>
+  </data>
+  <data name="RunRecipesTitle" xml:space="preserve">
+    <value>运行配方</value>
+  </data>
+  <data name="RunRecipesRecords" xml:space="preserve">
+    <value>所选记录：{0}</value>
+  </data>
+  <data name="RunRecipesRecipes" xml:space="preserve">
+    <value>配方</value>
+  </data>
+  <data name="RunRecipesGroups" xml:space="preserve">
+    <value>特性组</value>
+  </data>
+  <data name="RunRecipesGroupsIntro" xml:space="preserve">
+    <value>对已有某组特性的记录：</value>
+  </data>
+  <data name="RunRecipesAdd" xml:space="preserve">
+    <value>在其旁添加</value>
+  </data>
+  <data name="RunRecipesSkip" xml:space="preserve">
+    <value>跳过这些记录</value>
+  </data>
+  <data name="RunRecipesReplace" xml:space="preserve">
+    <value>替换它们</value>
+  </data>
+  <data name="RunRecipesOptions" xml:space="preserve">
+    <value>选项</value>
+  </data>
+  <data name="RunRecipesMeshes" xml:space="preserve">
+    <value>要测量的网格</value>
+  </data>
+  <data name="RunRecipesBothSexes" xml:space="preserve">
+    <value>女性和男性</value>
+  </data>
+  <data name="RunRecipesWomen" xml:space="preserve">
+    <value>仅女性</value>
+  </data>
+  <data name="RunRecipesMen" xml:space="preserve">
+    <value>仅男性</value>
+  </data>
+  <data name="RunRecipesFollowOns" xml:space="preserve">
+    <value>同时应用由此推出的特性</value>
+  </data>
+  <data name="RunRecipesRun" xml:space="preserve">
+    <value>运行</value>
+  </data>
+  <data name="RecipesKeptTitle" xml:space="preserve">
+    <value>保留的特性</value>
+  </data>
+  <data name="RecipesKeptIntro" xml:space="preserve">
+    <value>运行时框架会在游戏中添加这些，因此运行将其保留在记录上。</value>
   </data>
 </root>

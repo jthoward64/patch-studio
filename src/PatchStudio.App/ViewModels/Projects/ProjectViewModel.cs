@@ -73,10 +73,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
-        ApplySuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ApplySuggestionsAsync, canAct);
+        AcceptSuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(rows => RunAsync(rows, SuggestionAsk.Shown), canAct);
+        RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(RunRecipesAsync, canAct);
         SetPluginsOnly = ReactiveCommand.CreateFromTask<bool>(SetPluginsOnlyAsync, this.WhenAnyValue(p => p.Session).Select(s => s is not null));
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
-                ApplySuggestionsFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions)
+                AcceptSuggestionsFor.ThrownExceptions, RunRecipesFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         if (modlist?.Source.ReadGame() is { } game)
@@ -132,7 +133,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(_changed.Subscribe(Relist));
             _subscriptions.Add(Records.NewRecord.Subscribe(kind => CreateRecord.Run(new NewRecordRequest(kind, []))));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => CreateRecord.Run(new NewRecordRequest(Session!.Records.Kind(RecordLinks.Takes(RecordLink.Location)!), rows))));
-            _subscriptions.Add(Records.ApplySuggestions.Subscribe(rows => ApplySuggestionsFor.Run(rows)));
+            _subscriptions.Add(Records.AcceptSuggestions.Subscribe(rows => AcceptSuggestionsFor.Run(rows)));
+            _subscriptions.Add(Records.RunRecipes.Subscribe(rows => RunRecipesFor.Run(rows)));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
                 .WhereNotNull()
@@ -278,8 +280,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks for a record of the project's own and creates it, with any cells given in it, then selects it where its type is listed.</summary>
     public ReactiveCommand<NewRecordRequest, Unit> CreateRecord { get; }
 
-    /// <summary>Applies every suggestion for the records, and what follows from them, as one undo step; clashing ones are left, with an offer to flag their records.</summary>
-    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> ApplySuggestionsFor { get; }
+    /// <summary>Accepts the always-on suggestions for the records, and what follows from them, as one undo step; clashing ones are left, with an offer to flag their records.</summary>
+    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> AcceptSuggestionsFor { get; }
+
+    /// <summary>Asks which Recipes to run on the records and how, then applies what they pick as <see cref="AcceptSuggestionsFor"/> does.</summary>
+    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> RunRecipesFor { get; }
+
+    /// <summary>Asks which Recipes to run and how: true to run them.</summary>
+    public Interaction<RunRecipesViewModel, bool> AskRunRecipes { get; } = new();
 
     /// <summary>Asks the user what a new record is called and links to: true to create it.</summary>
     public Interaction<NewRecordViewModel, bool> AskNewRecord { get; } = new();
@@ -287,8 +295,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Shows what the wand left out for clashing; true to flag those records Suspect.</summary>
     public Interaction<IReadOnlyList<string>, bool> AskFlagClashes { get; } = new();
 
-    /// <summary>Shows the meshes the wand could not read, record by record.</summary>
-    public Interaction<IReadOnlyList<string>, Unit> ShowSuggestionProblems { get; } = new();
+    /// <summary>Shows what a run left to know about, such as the meshes it could not read or the Traits a framework gives that it left in place.</summary>
+    public Interaction<NoticeList, Unit> ShowNotice { get; } = new();
 
     public ReactiveCommand<Unit, Unit> Redo { get; }
 
@@ -642,7 +650,20 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
     }
 
-    private async Task ApplySuggestionsAsync(IReadOnlyList<RecordRowViewModel> rows)
+    private async Task RunRecipesAsync(IReadOnlyList<RecordRowViewModel> rows)
+    {
+        if (rows.Count == 0 || Session is not { } session)
+        {
+            return;
+        }
+        var asked = new RunRecipesViewModel(session.Patchers, rows.Count);
+        if (await AskRunRecipes.Handle(asked).ConfigureAwait(true))
+        {
+            await RunAsync(rows, asked.Ask).ConfigureAwait(true);
+        }
+    }
+
+    private async Task RunAsync(IReadOnlyList<RecordRowViewModel> rows, Func<PatcherSessions, SuggestionAsk> ask)
     {
         if (rows is not [{ Kind: var kind }, ..])
         {
@@ -666,7 +687,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 var (run, found) = await Task.Run(() =>
                 {
                     var records = session.Contexts(kind, batch.Select(r => r.Record));
-                    var run = session.RunRecipes(records, SuggestionAsk.Shown(session.Patchers), cancel.Token);
+                    var run = session.RunRecipes(records, ask(session.Patchers), cancel.Token);
                     // asked before the change, as coverage keeps its problems for the project as it stands
                     List<(FormKey, Problem)> found = [.. records.SelectMany(r => (session.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
                     return (run, found);
@@ -706,7 +727,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         if (problems.Count > 0)
         {
-            await ShowSuggestionProblems.Handle([.. problems.Select(p => Formats.Format(Formats.SuggestionProblem, names[p.Record], ProblemText.Of(p.Problem)))]).ConfigureAwait(true);
+            await ShowNotice.Handle(new NoticeList(
+                Strings.SuggestionProblemsTitle, Strings.SuggestionProblemsIntro,
+                [.. problems.Select(p => Formats.Format(Formats.SuggestionProblem, names[p.Record], ProblemText.Of(p.Problem)))])).ConfigureAwait(true);
+        }
+        if (runs.SelectMany(r => r.Kept).ToList() is { Count: > 0 } kept)
+        {
+            await ShowNotice.Handle(new NoticeList(
+                Strings.RecipesKeptTitle, Strings.RecipesKeptIntro,
+                [.. kept.Select(k => Formats.Format(Formats.RecipesKept, names[k.Record], k.Trait.Trait.Info.DisplayName, string.Join(", ", k.Frameworks)))])).ConfigureAwait(true);
         }
     }
 

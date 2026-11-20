@@ -14,7 +14,12 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Also">Further terms.</param>
 public sealed record SkirtLength(string Keyword, double From, double To, params IReadOnlyList<CoverageTerm> Also);
 
-/// <summary>Skirt lengths read from both legs at once, so a skirt takes one length.</summary>
+/// <summary>A way a skirt hangs: its terms on a leg, and how far down that leg it reaches.</summary>
+/// <param name="Terms">The shape's terms on the leg.</param>
+/// <param name="Hem">How far down the leg it reaches.</param>
+public sealed record SkirtShape(Func<Leg, CoverageTerm[]> Terms, Func<Leg, CoverageHem> Hem);
+
+/// <summary>Skirt shapes, and lengths read from both legs at once so a skirt takes one length.</summary>
 public static class Skirts
 {
     // a step down the leg: hems this close are one length
@@ -31,11 +36,13 @@ public static class Skirts
         from length in Choices(lengths)
         select (length.Keyword, (Func<Leg, Leg, CoverageTerm[]>)((leg, other) => [.. shape.Terms(leg), .. length.Terms(shape.Hem(leg), shape.Hem(other))]));
 
-    private static IEnumerable<(Func<Leg, CoverageTerm[]> Terms, Func<Leg, CoverageHem> Hem)> Shapes(ClothFilter? cloth) =>
+    /// <summary>A skirt round the hips, or panels before and behind with a hip bared by a slit, each measured by its own hem.</summary>
+    /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
+    public static IReadOnlyList<SkirtShape> Shapes(ClothFilter? cloth = null) =>
     [
-        (leg => Skirt(leg, cloth), leg => leg.Hem(cloth)),
-        (leg => [.. PanelSkirt(leg, cloth), Under(Regions.LeftHip, LeftHip, SkirtHips, cloth)], leg => leg.PanelHem(cloth)),
-        (leg => [.. PanelSkirt(leg, cloth), Under(Regions.RightHip, RightHip, SkirtHips, cloth)], leg => leg.PanelHem(cloth)),
+        new(leg => Skirt(leg, cloth), leg => leg.Hem(cloth)),
+        new(leg => [.. PanelSkirt(leg, cloth), Under(Regions.LeftHip, LeftHip, SkirtHips, cloth)], leg => leg.PanelHem(cloth)),
+        new(leg => [.. PanelSkirt(leg, cloth), Under(Regions.RightHip, RightHip, SkirtHips, cloth)], leg => leg.PanelHem(cloth)),
     ];
 
     private static IEnumerable<(string Keyword, Func<CoverageHem, CoverageHem, CoverageTerm[]> Terms)> Choices(IReadOnlyList<SkirtLength> lengths)

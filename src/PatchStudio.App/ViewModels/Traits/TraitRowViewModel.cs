@@ -31,6 +31,8 @@ internal sealed class TraitRowViewModel : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsChecked));
             this.RaisePropertyChanged(nameof(IsPartial));
+            this.RaisePropertyChanged(nameof(IsSet));
+            this.RaisePropertyChanged(nameof(IsOwn));
             this.RaisePropertyChanged(nameof(UsedOn));
             this.RaisePropertyChanged(nameof(Tip));
         }
@@ -71,6 +73,12 @@ internal sealed class TraitRowViewModel : ReactiveObject
 
     /// <summary>Whether only some of the selected records it applies to have what it gives.</summary>
     public bool IsPartial => IsChecked is null;
+
+    /// <summary>Whether any of the selected records it applies to have what it gives.</summary>
+    public bool IsSet => !State.PresentOnNone;
+
+    /// <summary>Whether the project applied it to any of the selected records.</summary>
+    public bool IsOwn => State.Applied > 0;
 
     public ReactiveCommand<Unit, Unit> Toggle { get; }
 

@@ -40,8 +40,21 @@ internal sealed class TraitDropdownViewModel : ReactiveObject
                 return;
             }
             this.RaiseAndSetIfChanged(ref _selected, value);
+            IsOwn = !value.IsNone;
+            this.RaisePropertyChanged(nameof(IsSet));
+            this.RaisePropertyChanged(nameof(IsOwn));
             _pick(value);
         }
+    }
+
+    /// <summary>Whether the entry shown is something other than none.</summary>
+    public bool IsSet => _selected is { IsNone: false };
+
+    /// <summary>Whether what it shows is something the project set.</summary>
+    public bool IsOwn
+    {
+        get => IsSet && field;
+        private set;
     }
 
     /// <param name="options">Its entries.</param>
@@ -49,12 +62,13 @@ internal sealed class TraitDropdownViewModel : ReactiveObject
     /// <param name="pick">Called when the user picks another entry.</param>
     /// <param name="enabled">Whether it can be changed.</param>
     /// <param name="sidecar">A button beside it.</param>
+    /// <param name="own">Whether the project set <paramref name="value"/>.</param>
     public TraitDropdownViewModel Update(
-        IReadOnlyList<TraitOptionViewModel> options, TraitOptionViewModel? value, Action<TraitOptionViewModel> pick, bool enabled = true, TraitSidecarViewModel? sidecar = null)
+        IReadOnlyList<TraitOptionViewModel> options, TraitOptionViewModel? value, Action<TraitOptionViewModel> pick, bool enabled = true, TraitSidecarViewModel? sidecar = null, bool own = false)
     {
         var kept = TraitOptionSameness.Kept(Options, options);
         CollectionSync.To(Options, kept);
-        (_pick, IsEnabled, Sidecar) = (pick, enabled, sidecar);
+        (_pick, IsEnabled, Sidecar, IsOwn) = (pick, enabled, sidecar, own);
         Show(value is null ? null : kept[IndexOf(options, value)]);
         return this;
     }
@@ -64,6 +78,8 @@ internal sealed class TraitDropdownViewModel : ReactiveObject
     {
         _selected = value;
         this.RaisePropertyChanged(nameof(Selected));
+        this.RaisePropertyChanged(nameof(IsSet));
+        this.RaisePropertyChanged(nameof(IsOwn));
     }
 
     private static int IndexOf(IReadOnlyList<TraitOptionViewModel> options, TraitOptionViewModel value)

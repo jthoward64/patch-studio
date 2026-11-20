@@ -89,7 +89,7 @@ internal sealed class TraitNodeBuilder(
         {
             return refinement;
         }
-        var entries = new List<TraitOptionViewModel> { None() };
+        var entries = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
         entries.AddRange(options.Select(Entry));
         var value = on is not null ? entries.First(e => e.Key == on.Trait.QualifiedName)
             : mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false))
@@ -116,7 +116,8 @@ internal sealed class TraitNodeBuilder(
                 : fallbackName is not null ? Applying(now, fallbackName)
                 : [.. Remove(names.Select(now.GetValueOrDefault))]),
             enabled,
-            sidecar);
+            sidecar,
+            (on ?? other) is { } held ? held.Applied > 0 : options.Any(o => o.Applied > 0));
         node.Suggested.Show([.. options.Select(o => o.Trait.QualifiedName)], suggested);
         return node.Update(refinement, Warning(select.WarnOnReplace, options));
     }
@@ -161,7 +162,7 @@ internal sealed class TraitNodeBuilder(
         // each list shows the tag every record holds from it, in whichever slot
         void Fill(TraitDropdownViewModel dropdown, IReadOnlyList<SlotOption> options, bool secondList)
         {
-            var entries = new List<TraitOptionViewModel> { None() };
+            var entries = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
             entries.AddRange(options.Select(o => Entry(State(o.FirstSlot)!)));
             var value = held.Value(secondList, out var mixed);
             var shown = mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false))
@@ -171,7 +172,7 @@ internal sealed class TraitNodeBuilder(
             {
                 var option = options.FirstOrDefault(o => State(o.FirstSlot)!.Trait.QualifiedName == e.Key);
                 Act(now => now.Pick(secondList, option));
-            }, enabled);
+            }, enabled, own: options.Any(o => State(o.FirstSlot) is { Applied: > 0 } || State(o.SecondSlot) is { Applied: > 0 }));
         }
         var node = Node(path, () => new TraitPairViewModel(pair.Name));
         Fill(node.First, held.First, false);
@@ -183,6 +184,7 @@ internal sealed class TraitNodeBuilder(
     {
         var shown = new List<(TraitBranch Branch, TraitState? Preset)>();
         string? holding = null;
+        var own = false;
         foreach (var branch in choice.Branches)
         {
             var preset = branch.Default is { } name ? State(name) : null;
@@ -195,13 +197,14 @@ internal sealed class TraitNodeBuilder(
             if (holding is null && (preset is { PresentOnNone: false } || traits.Any(t => states.GetValueOrDefault(t) is { PresentOnNone: false })))
             {
                 holding = branch.Name;
+                own = preset is { Applied: > 0 } || traits.Any(t => states.GetValueOrDefault(t) is { Applied: > 0 });
             }
         }
         if (shown.Count == 0)
         {
             return null;
         }
-        var options = new List<TraitOptionViewModel> { None() };
+        var options = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
         options.AddRange(shown.Select(s => new TraitOptionViewModel(
             s.Branch.Name, s.Branch.Name, s.Branch.Icon is { } icon ? () => branchIcon($"{path}/{s.Branch.Name}", icon) : null)));
         // a branch with a default and nothing under it still shows, empty
@@ -242,7 +245,7 @@ internal sealed class TraitNodeBuilder(
             });
         }
         var last = chosen.TryGetValue(path, out var remembered) && shown.Any(s => s.Branch.Name == remembered) ? remembered : null;
-        return Node(path, () => new TraitChoiceViewModel(choice.Name)).Update(options, holding ?? last, Content, Choose, sidecar);
+        return Node(path, () => new TraitChoiceViewModel(choice.Name)).Update(options, holding ?? last, Content, Choose, sidecar, own);
     }
 
     private IReadOnlySet<string> Traits(TraitNode node) =>
@@ -255,8 +258,6 @@ internal sealed class TraitNodeBuilder(
 
     private TraitOptionViewModel Entry(TraitState state) =>
         new(state.Trait.QualifiedName, state.Trait.Trait.Info.DisplayName, state.Trait.Trait.Info.Icon is null ? null : () => traitIcon(state.Trait), usedOn: state.UsedOn);
-
-    private static TraitOptionViewModel None() => new(null, Strings.TraitsNone);
 
     private static TraitOptionViewModel Add(List<TraitOptionViewModel> entries, TraitOptionViewModel entry)
     {

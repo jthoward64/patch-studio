@@ -22,7 +22,7 @@ SPDX-License-Identifier: GPL-3.0-only
               <CheckBox Theme="{StaticResource TraitCheckBox}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                   <t:UsageGlyph UsedOn="{Binding UsedOn}" />
-                  <TextBlock Text="{Binding DisplayName}" />
+                  <TextBlock Text="{Binding DisplayName}" Classes.set="{Binding IsSet}" Classes.own="{Binding IsOwn}" />
                   <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
               </CheckBox>
@@ -39,7 +39,7 @@ SPDX-License-Identifier: GPL-3.0-only
                            GroupName="{x:Null}">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                   <t:UsageGlyph UsedOn="{Binding UsedOn}" />
-                  <TextBlock Text="{Binding DisplayName}" />
+                  <TextBlock Text="{Binding DisplayName}" Classes.set="{Binding IsSet}" Classes.own="{Binding IsOwn}" />
                   <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
               </RadioButton>
@@ -71,6 +71,20 @@ SPDX-License-Identifier: GPL-3.0-only
     </Style>
     <Style Selector="TextBlock.suggested">
       <Setter Property="Foreground" Value="{DynamicResource TextAccent}" />
+    </Style>
+    <!-- a Trait, or a dropdown's label, the records have something other than none for -->
+    <Style Selector="TextBlock.set, c|FieldRow.set /template/ TextBlock#PART_Label">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource TextAccent}" />
+    </Style>
+    <!-- set by the project, tinted as the record rows it edits -->
+    <Style Selector="TextBlock.own, c|FieldRow.own /template/ TextBlock#PART_Label">
+      <Setter Property="Background" Value="{DynamicResource RowEdited}" />
+      <Setter Property="Padding" Value="3,0" />
+      <Setter Property="Margin" Value="-3,0" />
+    </Style>
+    <Style Selector="c|FieldRow.own /template/ TextBlock#PART_Label">
+      <Setter Property="Margin" Value="-3,0,5,0" />
     </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
@@ -230,7 +244,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitSelectViewModel">
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
-        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" AutomationProperties.Name="{Binding Name}">
+        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" Classes.set="{Binding Dropdown.IsSet}" Classes.own="{Binding Dropdown.IsOwn}" AutomationProperties.Name="{Binding Name}">
           <c:FieldRow.Note>
             <StackPanel>
               <TextBlock Classes="warning" FontSize="11" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -283,8 +297,8 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataTemplate DataType="lvm:TraitPairViewModel">
       <c:FieldRow Classes="bottom" Label="{Binding Label}">
         <Grid ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto">
-          <TextBlock Classes="subheader" Text="{Binding Left.Name}" />
-          <TextBlock Grid.Column="2" Classes="subheader" Text="{Binding Right.Name}" />
+          <TextBlock Classes="subheader" Classes.set="{Binding Left.Dropdown.IsSet}" Classes.own="{Binding Left.Dropdown.IsOwn}" Text="{Binding Left.Name}" />
+          <TextBlock Grid.Column="2" Classes="subheader" Classes.set="{Binding Right.Dropdown.IsSet}" Classes.own="{Binding Right.Dropdown.IsOwn}" Text="{Binding Right.Name}" />
           <ContentControl Grid.Row="1" Content="{Binding Left.Dropdown}" AutomationProperties.Name="{Binding Left.Name}" />
           <Button Grid.Row="1" Grid.Column="1" Content="{x:Static res:Strings.TraitsSwap}" Command="{Binding Swap}" Margin="4,0"
                   ToolTip.Tip="{x:Static res:Strings.TraitsSwapTip}" AutomationProperties.Name="{x:Static res:Strings.TraitsSwapTip}" />
@@ -294,7 +308,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitChoiceViewModel">
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
-        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" AutomationProperties.Name="{Binding Name}" />
+        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" Classes.set="{Binding Dropdown.IsSet}" Classes.own="{Binding Dropdown.IsOwn}" AutomationProperties.Name="{Binding Name}" />
         <ContentControl Content="{Binding Content}" />
       </StackPanel>
     </DataTemplate>
@@ -503,8 +517,10 @@ SPDX-License-Identifier: GPL-3.0-only
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:TraitRowViewModel">
-                        <CheckBox Theme="{StaticResource TraitCheckBox}" Content="{Binding DisplayName}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}"
-                                  ToolTip.Tip="{Binding Tip}" MinWidth="150" Margin="0,0,8,0" />
+                        <CheckBox Theme="{StaticResource TraitCheckBox}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}"
+                                  ToolTip.Tip="{Binding Tip}" MinWidth="150" Margin="0,0,8,0">
+                          <TextBlock Text="{Binding DisplayName}" Classes.set="{Binding IsSet}" Classes.own="{Binding IsOwn}" />
+                        </CheckBox>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>

@@ -52,12 +52,18 @@ internal sealed class TraitsWindow : IDisposable
 
     public static Task<TraitsWindow> Show(FakePatcher patcher, double width = 800) => Show([patcher], width: width);
 
-    public static async Task<TraitsWindow> Show(IReadOnlyList<IPatcher> patchers, SessionOptions? options = null, double width = 800, double height = 900, ThemeVariant? theme = null)
+    public static async Task<TraitsWindow> Show(
+        IReadOnlyList<IPatcher> patchers, SessionOptions? options = null, double width = 800, double height = 900, ThemeVariant? theme = null, IReadOnlyList<string>? applied = null)
     {
         var game = new SkyrimMo2();
-        game.Mod("Armory").Armors.AddNew("Cuirass");
+        var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass").FormKey;
         var modlist = game.Write();
-        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), patchers, options: options)).ConfigureAwait(true);
+        var session = await Task.Run(() =>
+        {
+            var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), patchers, options: options);
+            session.Do([.. (applied ?? []).Select(t => new ApplyTrait(t, [cuirass]))]);
+            return session;
+        }).ConfigureAwait(true);
         var armor = session.Records.Kind("Armor");
         var row = new RecordRowViewModel(armor, session.Records.Catalog(armor).Records.Single(), new Dictionary<int, string>());
         List<ProjectAction> acted = [];

@@ -24,12 +24,14 @@ internal sealed class TraitChoiceViewModel(string? name) : TraitNodeViewModel(na
     /// <param name="content">Makes or updates a branch's content, by name.</param>
     /// <param name="choose">Called with the branch the user chooses, or null for none.</param>
     /// <param name="sidecar">Makes a button beside the dropdown from a way to choose a branch.</param>
+    /// <param name="own">Whether the project set what the chosen branch holds.</param>
     public TraitChoiceViewModel Update(
         IReadOnlyList<TraitOptionViewModel> options,
         string? chosen,
         Func<string, TraitNodeViewModel?> content,
         Action<string?> choose,
-        Func<Action<string>, TraitSidecarViewModel>? sidecar)
+        Func<Action<string>, TraitSidecarViewModel>? sidecar,
+        bool own)
     {
         _content = content;
         Dropdown.Update(
@@ -40,7 +42,8 @@ internal sealed class TraitChoiceViewModel(string? name) : TraitNodeViewModel(na
                 choose(o.Key);
                 Content = o.Key is null ? null : _content(o.Key);
             },
-            sidecar: sidecar?.Invoke(Pick));
+            sidecar: sidecar?.Invoke(Pick),
+            own: own);
         Content = chosen is null ? null : content(chosen);
         return this;
     }

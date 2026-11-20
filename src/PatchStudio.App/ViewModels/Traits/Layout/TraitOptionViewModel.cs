@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Resources;
 using PatchStudio.ViewModels.Previews;
 
 namespace PatchStudio.ViewModels.Traits.Layout;
@@ -16,6 +17,9 @@ internal sealed class TraitOptionViewModel(string? key, string label, Func<IconV
     private bool _made;
 
     public string? Key => key;
+
+    /// <summary>Whether it is the entry for none, the only one with no key that can be picked.</summary>
+    public bool IsNone => key is null && enabled;
 
     public string Label => label;
 
@@ -34,4 +38,6 @@ internal sealed class TraitOptionViewModel(string? key, string label, Func<IconV
             return field;
         }
     }
+
+    public static TraitOptionViewModel None() => new(null, Strings.TraitsNone);
 }

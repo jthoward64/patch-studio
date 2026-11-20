@@ -232,19 +232,19 @@
     <value>編輯器</value>
   </data>
   <data name="TraitsTitle" xml:space="preserve">
-    <value>Traits</value>
+    <value>特性</value>
   </data>
   <data name="TraitsFilter" xml:space="preserve">
-    <value>篩選 Traits</value>
+    <value>篩選特性</value>
   </data>
   <data name="TraitsRecord" xml:space="preserve">
     <value>記錄</value>
   </data>
   <data name="TraitsEmpty" xml:space="preserve">
-    <value>選取記錄以查看適用於它們的 Traits。</value>
+    <value>選取記錄以查看適用於它們的特性。</value>
   </data>
   <data name="TraitsNoneApply" xml:space="preserve">
-    <value>沒有適用於所選記錄的 Traits。</value>
+    <value>沒有適用於所選記錄的特性。</value>
   </data>
   <data name="TraitsSelection" xml:space="preserve">
     <value>已選取 {0} 項</value>
@@ -253,7 +253,7 @@
     <value>在新的編輯器分頁中開啟</value>
   </data>
   <data name="EditsLayer" xml:space="preserve">
-    <value>Edits</value>
+    <value>修改項</value>
   </data>
   <data name="ProjectProblems" xml:space="preserve">
     <value>{0} 個問題</value>
@@ -292,7 +292,7 @@
     <value>名稱</value>
   </data>
   <data name="ExportPlanWriter" xml:space="preserve">
-    <value>{0}：{1} 個 Edits</value>
+    <value>{0}：{1} 個修改項</value>
   </data>
   <data name="ExportPlanRules" xml:space="preserve">
     <value>{0}：{1} 條規則，在遊戲中比對</value>
@@ -301,7 +301,7 @@
     <value>{0} 條規則逐筆記錄寫出；預覽會說明原因</value>
   </data>
   <data name="ExportUnexpressed" xml:space="preserve">
-    <value>已略去 {0} 個 Edits：所選格式無法寫出它們</value>
+    <value>已略去 {0} 個修改項：所選格式無法寫出它們</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
     <value>匯出</value>
@@ -313,7 +313,7 @@
     <value>已寫出 {0}</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
-    <value>專案尚無任何 Edits。</value>
+    <value>專案尚無任何修改項。</value>
   </data>
   <data name="ExportFailed" xml:space="preserve">
     <value>匯出失敗：{0}</value>
@@ -331,7 +331,7 @@
     <value>未匯出</value>
   </data>
   <data name="ExportNotExportedCount" xml:space="preserve">
-    <value>有 {0} 個 Edits 未匯出；請為其類型選擇格式以納入</value>
+    <value>有 {0} 個修改項未匯出；請為其類型選擇格式以納入</value>
   </data>
   <data name="ExportConflictCount" xml:space="preserve">
     <value>{0} 項匯出的變更在遊戲中不會生效</value>
@@ -835,7 +835,7 @@
     <value>移除 keyword</value>
   </data>
   <data name="RuleEditorTraits" xml:space="preserve">
-    <value>套用 Traits</value>
+    <value>套用特性</value>
   </data>
   <data name="RuleEditorSlots" xml:space="preserve">
     <value>佔用以下任一欄位</value>
@@ -874,10 +874,10 @@
     <value>從 {0} 匯入</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>匯入的變更會成為專案自己的 Edits，可一步復原。在停用該 mod 之前，它仍會在遊戲中套用自己的副本。</value>
+    <value>匯入的變更會成為專案自己的修改項，可一步復原。在停用該 mod 之前，它仍會在遊戲中套用自己的副本。</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
-    <value>已匯入 {0} 個 Edits。</value>
+    <value>已匯入 {0} 個修改項。</value>
   </data>
   <data name="RuleImportTitle" xml:space="preserve">
     <value>匯入 {0} 規則</value>
@@ -898,7 +898,7 @@
     <value>行數</value>
   </data>
   <data name="RuleImportEdits" xml:space="preserve">
-    <value>Edits</value>
+    <value>修改項</value>
   </data>
   <data name="RuleImportNote" xml:space="preserve">
     <value>無法匯入</value>
@@ -913,13 +913,13 @@
     <value>匯入</value>
   </data>
   <data name="ImportDone" xml:space="preserve">
-    <value>已匯入 {0} 個 Edits。</value>
+    <value>已匯入 {0} 個修改項。</value>
   </data>
   <data name="ImportCarried" xml:space="preserve">
     <value>依原文保留，無法編輯：</value>
   </data>
   <data name="ImportHint" xml:space="preserve">
-    <value>該 plugin 覆寫的每筆記錄，都會成為相對於載入順序中其前一版本的 Edits。</value>
+    <value>該 plugin 覆寫的每筆記錄，都會成為相對於載入順序中其前一版本的修改項。</value>
   </data>
   <data name="PanelRecords" xml:space="preserve">
     <value>記錄</value>
@@ -1114,7 +1114,7 @@
     <value>對此 modlist 未啟用：{0}</value>
   </data>
   <data name="PatchersOffersMissing" xml:space="preserve">
-    <value>未安裝 mod 的 Traits</value>
+    <value>未安裝 mod 的特性</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>若 patcher 在沒有某個 mod 的情況下仍知道其 keyword，仍會提供它們，讓修補檔也能服務該 mod。在安裝該 mod 之前，它們在遊戲中不會有任何作用。</value>
@@ -1693,10 +1693,10 @@
     <value>加入</value>
   </data>
   <data name="ChangeApplyTrait" xml:space="preserve">
-    <value>套用 Trait</value>
+    <value>套用特性</value>
   </data>
   <data name="ChangeRemoveTrait" xml:space="preserve">
-    <value>移除 Trait</value>
+    <value>移除特性</value>
   </data>
   <data name="ChangeSuppressSuggestion" xml:space="preserve">
     <value>不再建議</value>
@@ -1768,7 +1768,7 @@
     <value>未安裝任何規則</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>移除所選記錄上手動做的 Edits；來自 Traits 與 patcher 的變更保留</value>
+    <value>移除所選記錄上手動做的修改項；來自特性與 patcher 的變更保留</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
     <value>接受所選記錄中不衝突的建議，以及由此引出的建議</value>
@@ -1783,7 +1783,7 @@
     <value>保留屬性原樣</value>
   </data>
   <data name="TraitsViewTip" xml:space="preserve">
-    <value>顯示所選記錄的 Traits</value>
+    <value>顯示所選記錄的特性</value>
   </data>
   <data name="RulesViewTip" xml:space="preserve">
     <value>顯示影響所選記錄的規則</value>
@@ -1819,16 +1819,16 @@
     <value>第一項</value>
   </data>
   <data name="EditsView" xml:space="preserve">
-    <value>Edits</value>
+    <value>修改項</value>
   </data>
   <data name="EditsWorking" xml:space="preserve">
-    <value>正在讀取 Edits…</value>
+    <value>正在讀取修改項…</value>
   </data>
   <data name="EditsNoRecords" xml:space="preserve">
-    <value>選取記錄以查看其 Edits</value>
+    <value>選取記錄以查看其修改項</value>
   </data>
   <data name="EditsNone" xml:space="preserve">
-    <value>這些記錄上沒有 Edits</value>
+    <value>這些記錄上沒有修改項</value>
   </data>
   <data name="EditsColumnRecord" xml:space="preserve">
     <value>記錄</value>
@@ -1852,7 +1852,7 @@
     <value>移除</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>所選記錄上的 Edits：您自己的、來自 Traits 的，以及 framework 在遊戲中所做的</value>
+    <value>所選記錄上的修改項：您自己的、來自特性的，以及 framework 在遊戲中所做的</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>套用</value>
@@ -1915,10 +1915,10 @@
     <value>{0}：此格式無法寫入該記錄；請為這類變更選擇其他格式</value>
   </data>
   <data name="ProblemRecordNotFound" xml:space="preserve">
-    <value>{0}：已不在載入順序中，因此其 Edits 不會匯出</value>
+    <value>{0}：已不在載入順序中，因此其修改項不會匯出</value>
   </data>
   <data name="ProblemCannotOverride" xml:space="preserve">
-    <value>{0}：plugin 無法覆寫 {1} 記錄，因此其 Edits 不會匯出</value>
+    <value>{0}：plugin 無法覆寫 {1} 記錄，因此其修改項不會匯出</value>
   </data>
   <data name="ProblemLinkCleared" xml:space="preserve">
     <value>{0}：此新記錄未寫出，因此指向它的連結已清除</value>
@@ -1942,7 +1942,7 @@
     <value>{0} 失敗：{1}</value>
   </data>
   <data name="ProblemRuleAcrossWriters" xml:space="preserve">
-    <value>針對 {0} 筆記錄的規則：因其 Edits 分別寫入 {1}，逐筆寫出；之後新增的記錄不會取得它</value>
+    <value>針對 {0} 筆記錄的規則：因其修改項分別寫入 {1}，逐筆寫出；之後新增的記錄不會取得它</value>
   </data>
   <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
     <value>針對 {0} 筆記錄的規則：以目前符合的記錄寫入 {1}；之後新增的記錄不會取得它</value>
@@ -1963,7 +1963,7 @@
     <value>在遊戲中它會符合 {0} 筆記錄而非 {1} 筆，因為 {2} 對其篩選條件的解讀不同，或它測試的變更只有 plugin 能及時做出</value>
   </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
-    <value>Trait {0}：找不到；其 patcher 可能已關閉或不再提供它</value>
+    <value>特性 {0}：找不到；其 patcher 可能已關閉或不再提供它</value>
   </data>
   <data name="ProblemRecordGone" xml:space="preserve">
     <value>記錄 {0}：已不在 modlist 中，因此專案對它的變更會略過</value>
@@ -2491,7 +2491,7 @@
     <value>記錄</value>
   </data>
   <data name="PreviewRecordDescription" xml:space="preserve">
-    <value>plugin、執行時框架和專案的 Edits 生效後的記錄</value>
+    <value>plugin、執行時框架和專案的修改項生效後的記錄</value>
   </data>
   <data name="PreviewRecordType" xml:space="preserve">
     <value>記錄類型</value>
@@ -2599,10 +2599,10 @@
     <value>缺少 keyword</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
-    <value>有 Traits，來自</value>
+    <value>有特性，來自</value>
   </data>
   <data name="ChipNotTraits" xml:space="preserve">
-    <value>缺少 Traits，來自</value>
+    <value>缺少特性，來自</value>
   </data>
   <data name="ChipFlag" xml:space="preserve">
     <value>旗標</value>
@@ -2698,10 +2698,10 @@
     <value>配方</value>
   </data>
   <data name="RunRecipesGroups" xml:space="preserve">
-    <value>Traits 群組</value>
+    <value>特性群組</value>
   </data>
   <data name="RunRecipesGroupsIntro" xml:space="preserve">
-    <value>對已有某群組 Traits 的記錄：</value>
+    <value>對已有某群組特性的記錄：</value>
   </data>
   <data name="RunRecipesAdd" xml:space="preserve">
     <value>一併新增</value>
@@ -2728,13 +2728,13 @@
     <value>僅男性</value>
   </data>
   <data name="RunRecipesFollowOns" xml:space="preserve">
-    <value>同時套用由此推出的 Traits</value>
+    <value>同時套用由此推出的特性</value>
   </data>
   <data name="RunRecipesRun" xml:space="preserve">
     <value>執行</value>
   </data>
   <data name="RecipesKeptTitle" xml:space="preserve">
-    <value>保留的 Traits</value>
+    <value>保留的特性</value>
   </data>
   <data name="RecipesKeptIntro" xml:space="preserve">
     <value>執行階段框架會在遊戲中加入這些，因此執行時將其保留在記錄上。</value>
@@ -2902,13 +2902,13 @@
     <value>按一下保留具有它的記錄，再按一下停止</value>
   </data>
   <data name="FacetTraitsOf" xml:space="preserve">
-    <value>{0} Traits</value>
+    <value>{0} 特性</value>
   </data>
   <data name="ChipTrait" xml:space="preserve">
-    <value>有 Trait</value>
+    <value>有特性</value>
   </data>
   <data name="ChipNotTrait" xml:space="preserve">
-    <value>缺少 Trait</value>
+    <value>缺少特性</value>
   </data>
   <data name="FacetName" xml:space="preserve">
     <value>名稱</value>

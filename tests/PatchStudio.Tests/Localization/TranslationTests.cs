@@ -46,6 +46,22 @@ public sealed partial class TranslationTests
         Repo.Sources("src", ".resx").Where(p => Path.GetFileName(p) == "Strings.resx")
             .SelectMany(p => Cultures.Select(c => new object[] { Path.GetRelativePath(Repo.Root(), p), c }));
 
+    // Trait and Edit are words of the app, translated like any other, unlike the terms the glossary keeps in English
+    [Theory]
+    [MemberData(nameof(Pairs))]
+    public void TraitAndEditAreTranslatedInOtherScripts(string neutralRelative, string culture)
+    {
+        if (!OtherScripts.Contains(culture))
+        {
+            return;
+        }
+
+        Read(Path.ChangeExtension(Path.Combine(Repo.Root(), neutralRelative), $"{culture}.resx"))
+            .Where(t => EnglishTermRegex().IsMatch(t.Value))
+            .Select(t => $"{t.Key}: {t.Value}")
+            .ShouldBeEmpty();
+    }
+
     public static TheoryData<string> Neutrals() =>
         [.. Repo.Sources("src", ".resx").Where(p => Path.GetFileName(p) == "Strings.resx").Select(p => Path.GetRelativePath(Repo.Root(), p))];
 
@@ -105,4 +121,8 @@ public sealed partial class TranslationTests
 
     [GeneratedRegex(@"\{(\d+)(?:[:,][^}]*)?\}")]
     private static partial Regex PlaceholderRegex();
+
+    // the English word, not a file named for it such as Edits.json
+    [GeneratedRegex(@"\b(?:Traits?|Edits?)\b(?!\.json)")]
+    private static partial Regex EnglishTermRegex();
 }

@@ -34,10 +34,10 @@ public sealed class FilterExampleTests
 
         records.Filters.Chips.Select(c => (c.Text, c.IsNegated)).ShouldBe(
         [
-            ("Missing Traits: SAKR", true),
-            ("Race: Human (HumanRace)", false),
-            ($"Not Only: {Strings.SlotGroupAccessories}", true),
-            ("Traits: FIS", false),
+            ("Lacks Traits from: SAKR", true),
+            ("Fits Race: Human (HumanRace)", false),
+            ($"Also Uses Other Slots: {Strings.SlotGroupAccessories}", true),
+            ("Has Traits from: FIS", false),
         ]);
         await Chips.Shows(project, "the human armors, not only accessories, tagged for FIS and without SAKR", "[Armor] Field Coat", "[Armor] Belted Coat").ConfigureAwait(true);
 
@@ -56,7 +56,7 @@ public sealed class FilterExampleTests
             records.SubmitSearch();
             records.Search.ShouldBeEmpty();
         }
-        records.Filters.Chips.Select(c => c.Text).ShouldBe(["Missing Traits: SAKR", "Race: Human (HumanRace)", $"Not Only: {Strings.SlotGroupAccessories}", "Traits: FIS"]);
+        records.Filters.Chips.Select(c => c.Text).ShouldBe(["Lacks Traits from: SAKR", "Fits Race: Human (HumanRace)", $"Also Uses Other Slots: {Strings.SlotGroupAccessories}", "Has Traits from: FIS"]);
         await Chips.Shows(project, "the same armors from the typed filters", "[Armor] Field Coat", "[Armor] Belted Coat").ConfigureAwait(true);
 
         await project.Act.Execute([new ApplyTrait("sakr:sakr_kwd_armorTopFull", [belted])]).ToTask().ConfigureAwait(true);

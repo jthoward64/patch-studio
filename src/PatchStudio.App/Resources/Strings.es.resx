@@ -1126,13 +1126,13 @@
     <value>Mide lo que cubre una armadura a partir de sus mallas. Necesita de 5 a 10 GB de RAM y algo de memoria de vídeo en modlists grandes.</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
-    <value>Agrupar por malla</value>
+    <value>Agrupar registros que comparten mallas</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
     <value>Mostrar como una sola fila los registros construidos con las mismas mallas, encabezada por aquel cuyo plugin se carga primero; al seleccionarla se seleccionan todos</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
-    <value>Coincidir texturas</value>
+    <value>Exigir texturas iguales</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>Contar registros como construidos con las mismas mallas solo cuando sus sobrescrituras de textura también coinciden</value>
@@ -1141,7 +1141,7 @@
     <value>En los plugins: {0}</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>Limitar a las mismas mallas</value>
+    <value>Mostrar solo registros con estas mallas</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Solo registros construidos con las mismas mallas que la selección; seleccionarlos todos con Ctrl+A</value>
@@ -1879,10 +1879,10 @@
     <value>Devolver este panel al diseño (Esc)</value>
   </data>
   <data name="RecordsSameMeshesAs" xml:space="preserve">
-    <value>Mismas mallas que {0}</value>
+    <value>Comparte mallas con {0}</value>
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
-    <value>Mismas mallas que {0} y {1} más</value>
+    <value>Comparte mallas con {0} y {1} más</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>Quitar {0}</value>
@@ -2560,58 +2560,58 @@
     <value>{0} no tiene archivos de reglas instalados pendientes de importar.</value>
   </data>
   <data name="ChipPlugin" xml:space="preserve">
-    <value>Plugin base</value>
+    <value>Definido en</value>
   </data>
   <data name="ChipNotPlugin" xml:space="preserve">
-    <value>Plugin base distinto de</value>
+    <value>No definido en</value>
   </data>
   <data name="ChipFramework" xml:space="preserve">
-    <value>Cambiado por</value>
+    <value>Cambiado en el juego por</value>
   </data>
   <data name="ChipNotFramework" xml:space="preserve">
-    <value>No cambiado por</value>
+    <value>No cambiado en el juego por</value>
   </data>
   <data name="ChipOutfit" xml:space="preserve">
-    <value>En el atuendo</value>
+    <value>Parte del atuendo</value>
   </data>
   <data name="ChipNotOutfit" xml:space="preserve">
-    <value>No en el atuendo</value>
+    <value>No es parte del atuendo</value>
   </data>
   <data name="ChipRace" xml:space="preserve">
-    <value>Raza</value>
+    <value>Sirve a la raza</value>
   </data>
   <data name="ChipNotRace" xml:space="preserve">
-    <value>No para la raza</value>
+    <value>No sirve a la raza</value>
   </data>
   <data name="ChipUses" xml:space="preserve">
-    <value>Usa</value>
+    <value>Usa la ranura</value>
   </data>
   <data name="ChipNotUses" xml:space="preserve">
-    <value>No usa</value>
+    <value>No usa la ranura</value>
   </data>
   <data name="ChipUsesOnly" xml:space="preserve">
-    <value>Usa solo</value>
+    <value>Solo usa las ranuras</value>
   </data>
   <data name="ChipNotUsesOnly" xml:space="preserve">
-    <value>No solo</value>
+    <value>También usa otras ranuras que</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>Keyword</value>
+    <value>Tiene la keyword</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
-    <value>Sin keyword</value>
+    <value>Sin la keyword</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
-    <value>Rasgos</value>
+    <value>Tiene rasgos de</value>
   </data>
   <data name="ChipNotTraits" xml:space="preserve">
-    <value>Sin rasgos</value>
+    <value>Sin rasgos de</value>
   </data>
   <data name="ChipFlag" xml:space="preserve">
     <value>Marca</value>
   </data>
   <data name="ChipChanged" xml:space="preserve">
-    <value>Cambiado en el proyecto</value>
+    <value>Editado en el proyecto</value>
   </data>
   <data name="ChipFlipToWith" xml:space="preserve">
     <value>Mostrar en su lugar los registros que lo tienen</value>
@@ -2641,7 +2641,7 @@
     <value>Añadir o quitar valores</value>
   </data>
   <data name="ChipAddValue" xml:space="preserve">
-    <value>O también…</value>
+    <value>Añadir un valor…</value>
   </data>
   <data name="ChipRemoveValue" xml:space="preserve">
     <value>Quitar este valor</value>
@@ -2653,7 +2653,7 @@
     <value>Opciones de vista</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Escribe tipo:valor y pulsa Intro para añadir un filtro: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: o changed:, como race:nord o slot:32; empieza con - para los registros sin él, como -trait:sakr</value>
+    <value>Escribe un filtro y pulsa Intro para añadirlo: in:Skyrim.esm (definido en), game:KID (cambiado en el juego por), outfit:, race:nord (sirve a la raza), slot:32 o slot:limbs (usa la ranura), only:body (solo usa esas ranuras), kw:ArmorHeavy (tiene la keyword), trait:SAKR (tiene rasgos de), flag:done o edited:. Empieza con - para los registros sin ello, como -kw:ArmorHeavy</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Cubierto</value>
@@ -2785,12 +2785,12 @@
     <value>{0}, {1}</value>
   </data>
   <data name="ChipTypedNotNegatable" xml:space="preserve">
-    <value>Un filtro «{0}» no se puede invertir</value>
+    <value>{0} no se puede invertir; quita el -</value>
   </data>
   <data name="ChipTypedNone" xml:space="preserve">
-    <value>Ningún valor de «{0}» coincide con {1}</value>
+    <value>{0} no coincide con nada disponible</value>
   </data>
   <data name="ChipTypedMany" xml:space="preserve">
-    <value>{0} valores de «{1}» coinciden con {2}; escribe más de uno o su nombre completo</value>
+    <value>{0} coincide con {1} valores; escribe más de uno o su nombre completo</value>
   </data>
 </root>

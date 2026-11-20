@@ -1087,13 +1087,13 @@
     <value>Misst anhand der Meshes, was eine Rüstung bedeckt. Benötigt bei großen Modlisten 5-10 GB RAM und etwas Grafikspeicher.</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
-    <value>Nach Mesh bündeln</value>
+    <value>Records mit gleichen Meshes zusammenfassen</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
     <value>Records aus denselben Meshes als eine Zeile zeigen, angeführt von dem, dessen Plugin zuerst lädt; seine Auswahl wählt alle aus</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
-    <value>Texturen abgleichen</value>
+    <value>Gleiche Texturen verlangen</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>Records nur dann als aus denselben Meshes gebaut zählen, wenn auch ihre Textur-Überschreibungen übereinstimmen</value>
@@ -1102,7 +1102,7 @@
     <value>In den Plugins: {0}</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>Auf gleiche Meshes einschränken</value>
+    <value>Nur Records mit diesen Meshes zeigen</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Nur Records aus denselben Meshes wie die Auswahl; wählen Sie alle mit Strg+A aus</value>
@@ -1831,10 +1831,10 @@
     <value>Dieses Panel zurück ins Layout setzen (Esc)</value>
   </data>
   <data name="RecordsSameMeshesAs" xml:space="preserve">
-    <value>Gleiche Meshes wie {0}</value>
+    <value>Teilt Meshes mit {0}</value>
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
-    <value>Gleiche Meshes wie {0} und {1} weitere</value>
+    <value>Teilt Meshes mit {0} und {1} weiteren</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>{0} entfernen</value>
@@ -2503,58 +2503,58 @@
     <value>{0} hat keine installierten Regeldateien mehr zu importieren.</value>
   </data>
   <data name="ChipPlugin" xml:space="preserve">
-    <value>Basis-Plugin</value>
+    <value>Definiert in</value>
   </data>
   <data name="ChipNotPlugin" xml:space="preserve">
-    <value>Nicht Basis-Plugin</value>
+    <value>Nicht definiert in</value>
   </data>
   <data name="ChipFramework" xml:space="preserve">
-    <value>Geändert durch</value>
+    <value>Im Spiel geändert durch</value>
   </data>
   <data name="ChipNotFramework" xml:space="preserve">
-    <value>Nicht geändert durch</value>
+    <value>Im Spiel nicht geändert durch</value>
   </data>
   <data name="ChipOutfit" xml:space="preserve">
-    <value>Im Outfit</value>
+    <value>Teil des Outfits</value>
   </data>
   <data name="ChipNotOutfit" xml:space="preserve">
-    <value>Nicht im Outfit</value>
+    <value>Nicht Teil des Outfits</value>
   </data>
   <data name="ChipRace" xml:space="preserve">
-    <value>Rasse</value>
+    <value>Passt zu Rasse</value>
   </data>
   <data name="ChipNotRace" xml:space="preserve">
-    <value>Nicht Rasse</value>
+    <value>Passt nicht zu Rasse</value>
   </data>
   <data name="ChipUses" xml:space="preserve">
-    <value>Belegt</value>
+    <value>Belegt Slot</value>
   </data>
   <data name="ChipNotUses" xml:space="preserve">
-    <value>Belegt nicht</value>
+    <value>Belegt Slot nicht</value>
   </data>
   <data name="ChipUsesOnly" xml:space="preserve">
-    <value>Belegt nur</value>
+    <value>Belegt nur Slots</value>
   </data>
   <data name="ChipNotUsesOnly" xml:space="preserve">
-    <value>Nicht nur</value>
+    <value>Belegt auch andere Slots als</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>Keyword</value>
+    <value>Hat Keyword</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
     <value>Ohne Keyword</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
-    <value>Traits</value>
+    <value>Hat Traits von</value>
   </data>
   <data name="ChipNotTraits" xml:space="preserve">
-    <value>Ohne Traits</value>
+    <value>Ohne Traits von</value>
   </data>
   <data name="ChipFlag" xml:space="preserve">
     <value>Flag</value>
   </data>
   <data name="ChipChanged" xml:space="preserve">
-    <value>Im Projekt geändert</value>
+    <value>Im Projekt bearbeitet</value>
   </data>
   <data name="ChipFlipToWith" xml:space="preserve">
     <value>Stattdessen die Records damit zeigen</value>
@@ -2584,7 +2584,7 @@
     <value>Werte hinzufügen oder entfernen</value>
   </data>
   <data name="ChipAddValue" xml:space="preserve">
-    <value>Oder auch…</value>
+    <value>Wert hinzufügen…</value>
   </data>
   <data name="ChipRemoveValue" xml:space="preserve">
     <value>Diesen Wert entfernen</value>
@@ -2596,7 +2596,7 @@
     <value>Ansichtsoptionen</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Geben Sie Art:Wert ein und drücken Sie Eingabe, um einen Filter hinzuzufügen: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: oder changed:, etwa race:nord oder slot:32; beginnen Sie mit - für die Records ohne es, etwa -trait:sakr</value>
+    <value>Geben Sie einen Filter ein und drücken Sie Eingabe: in:Skyrim.esm (definiert in), game:KID (im Spiel geändert durch), outfit:, race:nord (passt zu Rasse), slot:32 oder slot:limbs (belegt Slot), only:body (belegt nur diese Slots), kw:ArmorHeavy (hat Keyword), trait:SAKR (hat Traits von), flag:done oder edited:. Beginnen Sie mit - für die Records ohne es, etwa -kw:ArmorHeavy</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Bedeckt</value>
@@ -2728,12 +2728,12 @@
     <value>{0}, {1}</value>
   </data>
   <data name="ChipTypedNotNegatable" xml:space="preserve">
-    <value>Ein Filter „{0}“ lässt sich nicht umkehren</value>
+    <value>{0} lässt sich nicht umkehren; lassen Sie das - weg</value>
   </data>
   <data name="ChipTypedNone" xml:space="preserve">
-    <value>Kein Wert für „{0}“ passt zu {1}</value>
+    <value>{0} passt zu nichts Angebotenem</value>
   </data>
   <data name="ChipTypedMany" xml:space="preserve">
-    <value>{0} Werte für „{1}“ passen zu {2}; geben Sie mehr von einem oder seinen ganzen Namen ein</value>
+    <value>{0} passt zu {1} Werten; geben Sie mehr von einem oder seinen ganzen Namen ein</value>
   </data>
 </root>

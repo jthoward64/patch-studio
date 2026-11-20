@@ -65,13 +65,13 @@ public sealed class RecordFilterTests
         race.Adding = Offer(FilterKinds.Race, Khajiit.ToString());
         await Passes("the Nord's or the Khajiit's", nordBody, catBody).ConfigureAwait(true);
         var neck = filters.Add(Offer(FilterKinds.Uses, "50 Neck"), negated: true);
-        neck.Text.ShouldBe("Doesn't Use: 50 Neck");
+        neck.Text.ShouldBe("Doesn't Use Slot: 50 Neck");
         await Passes("a race's and not on the neck", nordBody).ConfigureAwait(true);
         await race.Flip.Execute().ToTask().ConfigureAwait(true);
         await Passes("neither race's and not on the neck").ConfigureAwait(true);
         filters.Remove(neck);
         await Passes("neither race's", ring).ConfigureAwait(true);
-        filters.Add(Offer(FilterKinds.UsesOnly, "50 Neck"), negated: true).Text.ShouldBe("Not Only: 50 Neck");
+        filters.Add(Offer(FilterKinds.UsesOnly, "50 Neck"), negated: true).Text.ShouldBe("Also Uses Other Slots: 50 Neck");
         await Passes("neither race's and more than the neck").ConfigureAwait(true);
     });
 
@@ -102,10 +102,10 @@ public sealed class RecordFilterTests
         var only = filters.Add(filters.OffersOf(FilterKinds.UsesOnly).Single(o => o.Name == "32 Body"));
         await Passes("only the body", cuirass).ConfigureAwait(true);
         only.Adding = filters.OffersOf(FilterKinds.UsesOnly).Single(o => o.Name == "33 Hands");
-        only.Text.ShouldBe("Uses Only: 32 Body, 33 Hands");
+        only.Text.ShouldBe("Uses Only Slots: 32 Body, 33 Hands");
         await Passes("body and hands together", cuirass, gloves, gauntleted).ConfigureAwait(true);
         await only.Flip.Execute().ToTask().ConfigureAwait(true);
-        only.Text.ShouldBe("Not Only: 32 Body, 33 Hands");
+        only.Text.ShouldBe("Also Uses Other Slots: 32 Body, 33 Hands");
         await Passes("a slot outside them, or none", hooded, ring).ConfigureAwait(true);
     });
 

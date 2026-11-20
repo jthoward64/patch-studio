@@ -30,6 +30,8 @@ public sealed class FilterQueryTests
     [InlineData("kw:armorheavy", false, "ArmorHeavy")]
     [InlineData("-kw:helmet", true, "ArmorHeavyHelmet")]
     [InlineData("changed:", false, "")]
+    [InlineData("edited:", false, "")]
+    [InlineData("keyword:ArmorHeavy", false, "ArmorHeavy")]
     public void ATypedFilterNamesEveryValueAWholeNameOrEditorIdEqualsElseTheOneItStartsOrIsPartOfAndAMinusTurnsItAround(string text, bool negated, params string[] names)
     {
         FilterQuery.Prefixed(text).ShouldBeTrue();
@@ -43,19 +45,17 @@ public sealed class FilterQueryTests
     [InlineData("kw:armor", "Many", 2)]
     [InlineData("race:argonian", "None", 0)]
     [InlineData("slot:32", "None", 0)]
-    [InlineData("-changed:", "NotNegatable", 0)]
+    [InlineData("-edited:", "NotNegatable", 0)]
     [InlineData("-flag:done", "NotNegatable", 0)]
     public void TextNamingNoValueOrSeveralOrTurningAroundAKindThatCannotBeSaysWhyAndAddsNothing(string text, string why, int count)
     {
         var typed = FilterQuery.Parse(text, Offers).ShouldNotBeNull();
         typed.Values.ShouldBeEmpty();
-        var (kind, value) = (text.TrimStart('-').Split(':')[0], text.Split(':')[1]);
-        var name = FilterKinds.All.Single(k => k.Prefix == kind).Name;
         typed.Problem.ShouldBe(why switch
         {
-            "Many" => Formats.Format(Formats.ChipTypedMany, count, name, value),
-            "None" => Formats.Format(Formats.ChipTypedNone, name, value),
-            _ => Formats.Format(Formats.ChipTypedNotNegatable, name),
+            "Many" => Formats.Format(Formats.ChipTypedMany, text, count),
+            "None" => Formats.Format(Formats.ChipTypedNone, text),
+            _ => Formats.Format(Formats.ChipTypedNotNegatable, text),
         });
     }
 

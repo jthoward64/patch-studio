@@ -32,10 +32,10 @@ public sealed class RecordListViewModelTests
         await Chips.Shows(project, "the search to match", "Iron Helmet").ConfigureAwait(true);
         records.Search = "";
         var wardrobe = await Chips.Add(records, FilterKinds.Plugin, "Wardrobe.esp").ConfigureAwait(true);
-        wardrobe.Values.Single().Label.ShouldBe("Base Plugin: Wardrobe.esp (1)");
+        wardrobe.Values.Single().Label.ShouldBe("Defined in: Wardrobe.esp (1)");
         await Chips.Shows(project, "the plugin chip", "Fur Boots").ConfigureAwait(true);
         await wardrobe.Flip.Execute().ToTask().ConfigureAwait(true);
-        wardrobe.Text.ShouldBe("Not Base Plugin: Wardrobe.esp");
+        wardrobe.Text.ShouldBe("Not Defined in: Wardrobe.esp");
         await Chips.Shows(project, "the plugin chip turned around", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
         await wardrobe.Remove.Execute().ToTask().ConfigureAwait(true);
         records.Filters.Chips.ShouldBeEmpty();
@@ -43,7 +43,7 @@ public sealed class RecordListViewModelTests
         var changed = await Chips.Add(records, FilterKinds.Changed, "").ConfigureAwait(true);
 
         await Chips.Shows(project, "only the changed armor", "Plate Cuirass").ConfigureAwait(true);
-        changed.Text.ShouldBe("Changed in Project");
+        changed.Text.ShouldBe("Edited in Project");
         changed.FlipName.ShouldBeNull();
         records.Rows.Single().Edited.ShouldBeTrue();
         records.Rows.Single().Shade.ShouldBe(RowShade.Edited);
@@ -180,10 +180,10 @@ public sealed class RecordListViewModelTests
         await Chips.Shows(project, "slot 32", "Plate Cuirass").ConfigureAwait(true);
         await Chips.Or(uses, "37 Feet").ConfigureAwait(true);
         await Chips.Shows(project, "slot 32 or 37", "Plate Cuirass", "Fur Boots").ConfigureAwait(true);
-        uses.Text.ShouldBe("Uses: 32 Body or 37 Feet");
+        uses.Text.ShouldBe("Uses Slot: 32 Body or 37 Feet");
         await uses.RemoveValue.Execute(uses.Values[0]).ToTask().ConfigureAwait(true);
         await uses.Flip.Execute().ToTask().ConfigureAwait(true);
-        uses.Text.ShouldBe("Doesn't Use: 37 Feet");
+        uses.Text.ShouldBe("Doesn't Use Slot: 37 Feet");
         await Chips.Shows(project, "slot 37 unused", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
 
         await project.Act.Execute([new AddRule(new Contract.Edits.Edit(plate, new Contract.Edits.AddBipedSlot(37)))]).ToTask().ConfigureAwait(true);
@@ -212,7 +212,7 @@ public sealed class RecordListViewModelTests
         var only = await Chips.Add(records, FilterKinds.UsesOnly, "Limbs").ConfigureAwait(true);
         await Chips.Shows(project, "only the limbs used", "Fur Boots").ConfigureAwait(true);
         await only.Flip.Execute().ToTask().ConfigureAwait(true);
-        only.Text.ShouldBe("Not Only: Limbs");
+        only.Text.ShouldBe("Also Uses Other Slots: Limbs");
         await Chips.Shows(project, "more than the limbs, or nothing", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
     });
 
@@ -224,11 +224,11 @@ public sealed class RecordListViewModelTests
         var records = project.Records!;
         await Ui.Until(() => project.Session is not null && records.Rows.Count == 3 && records.Filters.OffersOf(FilterKinds.Race).Count == 2, "the armors and their races").ConfigureAwait(true);
 
-        records.Filters.OffersOf(FilterKinds.Race).Select(r => r.Label).ShouldBe(["Race: Nord (NordRace) (2)", "Race: Khajiit (KhajiitRace) (1)"]);
+        records.Filters.OffersOf(FilterKinds.Race).Select(r => r.Label).ShouldBe(["Fits Race: Nord (NordRace) (2)", "Fits Race: Khajiit (KhajiitRace) (1)"]);
         var race = await Chips.Add(records, FilterKinds.Race, "Khajiit (KhajiitRace)").ConfigureAwait(true);
         await Chips.Shows(project, "armors for Khajiit", "Plate Cuirass").ConfigureAwait(true);
         await race.Flip.Execute().ToTask().ConfigureAwait(true);
-        race.Text.ShouldBe("Not Race: Khajiit (KhajiitRace)");
+        race.Text.ShouldBe("Doesn't Fit Race: Khajiit (KhajiitRace)");
         await Chips.Shows(project, "armors not for Khajiit", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
         await Chips.Or(race, "Nord (NordRace)").ConfigureAwait(true);
         await Chips.Shows(project, "armors for neither", "Iron Helmet").ConfigureAwait(true);
@@ -253,7 +253,7 @@ public sealed class RecordListViewModelTests
         await project.Act.Execute([new AddRule(new Contract.Edits.Edit(helmet, new Contract.Edits.AddKeyword(new Contract.Edits.KeywordForm(game.Keyword("ArmorHeavy")))))]).ToTask().ConfigureAwait(true);
         await Chips.Shows(project, "the helmet given the keyword", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
         await heavy.Flip.Execute().ToTask().ConfigureAwait(true);
-        heavy.Text.ShouldBe("Missing Keyword: ArmorHeavy");
+        heavy.Text.ShouldBe("Lacks Keyword: ArmorHeavy");
         await Chips.Shows(project, "the armor missing it", "Fur Boots").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Chips.Shows(project, "the helmet missing it again", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
@@ -278,19 +278,19 @@ public sealed class RecordListViewModelTests
         records.Search = "race:nord";
         records.SubmitSearch();
         records.Search.ShouldBeEmpty();
-        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Race: Nord (NordRace) or Nord (NordRaceVampire)");
+        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Fits Race: Nord (NordRace) or Nord (NordRaceVampire)");
         await Chips.Shows(project, "the armors for either Nord", "Plate Cuirass", "Fur Boots", "Vampire Cape").ConfigureAwait(true);
         records.Filters.Remove(records.Filters.Chips.Single());
         records.Search = "race:NordRaceVampire";
         records.SubmitSearch();
-        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Race: Nord (NordRaceVampire)");
+        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Fits Race: Nord (NordRaceVampire)");
         await Chips.Shows(project, "the vampire's armor", "Vampire Cape").ConfigureAwait(true);
 
         foreach (var (typed, problem) in new[]
         {
-            ("race:argonian", Formats.Format(Formats.ChipTypedNone, Resources.Strings.ChipRace, "argonian")),
-            ("race:nordr", Formats.Format(Formats.ChipTypedMany, 2, Resources.Strings.ChipRace, "nordr")),
-            ("-changed:", Formats.Format(Formats.ChipTypedNotNegatable, Resources.Strings.ChipChanged)),
+            ("race:argonian", Formats.Format(Formats.ChipTypedNone, "race:argonian")),
+            ("race:nordr", Formats.Format(Formats.ChipTypedMany, "race:nordr", 2)),
+            ("-edited:", Formats.Format(Formats.ChipTypedNotNegatable, "-edited:")),
         })
         {
             records.Search = typed;

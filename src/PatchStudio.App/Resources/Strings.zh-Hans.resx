@@ -1114,13 +1114,13 @@
     <value>根据网格测量护甲的覆盖范围。在大型模组列表上需要 5-10 GB 内存和一些显存。</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
-    <value>按网格堆叠</value>
+    <value>合并共用网格的记录</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
     <value>将由相同网格构建的记录显示为一行，以 plugin 加载最早的一条为首；选中它会选中全部</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
-    <value>匹配纹理</value>
+    <value>要求纹理一致</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>仅当纹理覆盖也相同时，才将记录视为由相同网格构建</value>
@@ -1129,7 +1129,7 @@
     <value>在 plugin 中：{0}</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>限定为相同网格</value>
+    <value>仅显示共用这些网格的记录</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>仅显示与所选内容由相同网格构建的记录；按 Ctrl+A 全选它们</value>
@@ -1867,10 +1867,10 @@
     <value>把此面板放回布局中（Esc）</value>
   </data>
   <data name="RecordsSameMeshesAs" xml:space="preserve">
-    <value>与 {0} 相同的网格</value>
+    <value>与 {0} 共用网格</value>
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
-    <value>与 {0} 及另外 {1} 项相同的网格</value>
+    <value>与 {0} 及另外 {1} 个共用网格</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>移除 {0}</value>
@@ -2548,58 +2548,58 @@
     <value>{0} 没有剩余可导入的已安装规则文件。</value>
   </data>
   <data name="ChipPlugin" xml:space="preserve">
-    <value>基础 plugin</value>
+    <value>定义于</value>
   </data>
   <data name="ChipNotPlugin" xml:space="preserve">
-    <value>基础 plugin 不是</value>
+    <value>未定义于</value>
   </data>
   <data name="ChipFramework" xml:space="preserve">
-    <value>更改者</value>
+    <value>游戏中更改者</value>
   </data>
   <data name="ChipNotFramework" xml:space="preserve">
-    <value>未被更改</value>
+    <value>游戏中未被更改</value>
   </data>
   <data name="ChipOutfit" xml:space="preserve">
-    <value>在服装中</value>
+    <value>属于服装</value>
   </data>
   <data name="ChipNotOutfit" xml:space="preserve">
-    <value>不在服装中</value>
+    <value>不属于服装</value>
   </data>
   <data name="ChipRace" xml:space="preserve">
-    <value>种族</value>
+    <value>适合种族</value>
   </data>
   <data name="ChipNotRace" xml:space="preserve">
-    <value>不适用种族</value>
+    <value>不适合种族</value>
   </data>
   <data name="ChipUses" xml:space="preserve">
-    <value>使用</value>
+    <value>占用部位</value>
   </data>
   <data name="ChipNotUses" xml:space="preserve">
-    <value>不使用</value>
+    <value>不占用部位</value>
   </data>
   <data name="ChipUsesOnly" xml:space="preserve">
-    <value>仅使用</value>
+    <value>仅占用部位</value>
   </data>
   <data name="ChipNotUsesOnly" xml:space="preserve">
-    <value>不仅使用</value>
+    <value>还占用其他部位，不仅</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>Keyword</value>
+    <value>有 keyword</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
     <value>缺少 keyword</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
-    <value>特性</value>
+    <value>有特性，来自</value>
   </data>
   <data name="ChipNotTraits" xml:space="preserve">
-    <value>缺少特性</value>
+    <value>缺少特性，来自</value>
   </data>
   <data name="ChipFlag" xml:space="preserve">
     <value>标志</value>
   </data>
   <data name="ChipChanged" xml:space="preserve">
-    <value>在项目中更改</value>
+    <value>在项目中编辑</value>
   </data>
   <data name="ChipFlipToWith" xml:space="preserve">
     <value>改为显示具有它的记录</value>
@@ -2629,7 +2629,7 @@
     <value>添加或移除值</value>
   </data>
   <data name="ChipAddValue" xml:space="preserve">
-    <value>或者…</value>
+    <value>添加值…</value>
   </data>
   <data name="ChipRemoveValue" xml:space="preserve">
     <value>移除此值</value>
@@ -2641,7 +2641,7 @@
     <value>视图选项</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>输入 类型:值 并按 Enter 添加筛选条件：plugin:、fw:、outfit:、race:、slot:、only:、kw:、trait:、flag: 或 changed:，例如 race:nord 或 slot:32；以 - 开头则显示不具有它的记录，例如 -trait:sakr</value>
+    <value>输入筛选条件并按 Enter 添加：in:Skyrim.esm（定义于）、game:KID（游戏中更改者）、outfit:、race:nord（适合种族）、slot:32 或 slot:limbs（占用部位）、only:body（仅占用这些部位）、kw:ArmorHeavy（有 keyword）、trait:SAKR（有特性）、flag:done 或 edited:。以 - 开头则显示不具有它的记录，例如 -kw:ArmorHeavy</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>已覆盖</value>
@@ -2776,12 +2776,12 @@
     <value>{0}、{1}</value>
   </data>
   <data name="ChipTypedNotNegatable" xml:space="preserve">
-    <value>“{0}”筛选条件不能反转</value>
+    <value>{0} 不能反转；请去掉 -</value>
   </data>
   <data name="ChipTypedNone" xml:space="preserve">
-    <value>没有与 {1} 匹配的“{0}”值</value>
+    <value>{0} 没有匹配项</value>
   </data>
   <data name="ChipTypedMany" xml:space="preserve">
-    <value>有 {0} 个“{1}”值与 {2} 匹配；请多输入其中一个或输入完整名称</value>
+    <value>{0} 匹配 {1} 个值；请多输入一些或输入完整名称</value>
   </data>
 </root>

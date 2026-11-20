@@ -1168,13 +1168,13 @@
     <value>Measures what armor covers from its meshes. Needs 5-10 GB of RAM and some video memory on large modlists.</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
-    <value>Stack by Mesh</value>
+    <value>Group Records Sharing Meshes</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
     <value>Show records built from the same meshes as one row, led by the one whose plugin loads first; selecting it selects them all</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
-    <value>Match Textures</value>
+    <value>Require Matching Textures</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>Count records as built from the same meshes only when their texture overrides match too</value>
@@ -1189,7 +1189,7 @@
     <value>{0} ({1})</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>Narrow to Same Meshes</value>
+    <value>Show Only Records Sharing These Meshes</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Only records built from the same meshes as the selection; select them all with Ctrl+A</value>
@@ -1960,10 +1960,10 @@
     <value>Put this panel back in the layout (Esc)</value>
   </data>
   <data name="RecordsSameMeshesAs" xml:space="preserve">
-    <value>Same meshes as {0}</value>
+    <value>Sharing Meshes with {0}</value>
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
-    <value>Same meshes as {0} and {1} more</value>
+    <value>Sharing Meshes with {0} and {1} More</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>Remove {0}</value>
@@ -2749,58 +2749,58 @@
     <value>{0} (removed)</value>
   </data>
   <data name="ChipPlugin" xml:space="preserve">
-    <value>Base Plugin</value>
+    <value>Defined in</value>
   </data>
   <data name="ChipNotPlugin" xml:space="preserve">
-    <value>Not Base Plugin</value>
+    <value>Not Defined in</value>
   </data>
   <data name="ChipFramework" xml:space="preserve">
-    <value>Changed By</value>
+    <value>Changed in Game by</value>
   </data>
   <data name="ChipNotFramework" xml:space="preserve">
-    <value>Not Changed By</value>
+    <value>Not Changed in Game by</value>
   </data>
   <data name="ChipOutfit" xml:space="preserve">
-    <value>In Outfit</value>
+    <value>Part of Outfit</value>
   </data>
   <data name="ChipNotOutfit" xml:space="preserve">
-    <value>Not in Outfit</value>
+    <value>Not Part of Outfit</value>
   </data>
   <data name="ChipRace" xml:space="preserve">
-    <value>Race</value>
+    <value>Fits Race</value>
   </data>
   <data name="ChipNotRace" xml:space="preserve">
-    <value>Not Race</value>
+    <value>Doesn't Fit Race</value>
   </data>
   <data name="ChipUses" xml:space="preserve">
-    <value>Uses</value>
+    <value>Uses Slot</value>
   </data>
   <data name="ChipNotUses" xml:space="preserve">
-    <value>Doesn't Use</value>
+    <value>Doesn't Use Slot</value>
   </data>
   <data name="ChipUsesOnly" xml:space="preserve">
-    <value>Uses Only</value>
+    <value>Uses Only Slots</value>
   </data>
   <data name="ChipNotUsesOnly" xml:space="preserve">
-    <value>Not Only</value>
+    <value>Also Uses Other Slots</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>Keyword</value>
+    <value>Has Keyword</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
-    <value>Missing Keyword</value>
+    <value>Lacks Keyword</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
-    <value>Traits</value>
+    <value>Has Traits from</value>
   </data>
   <data name="ChipNotTraits" xml:space="preserve">
-    <value>Missing Traits</value>
+    <value>Lacks Traits from</value>
   </data>
   <data name="ChipFlag" xml:space="preserve">
     <value>Flag</value>
   </data>
   <data name="ChipChanged" xml:space="preserve">
-    <value>Changed in Project</value>
+    <value>Edited in Project</value>
   </data>
   <data name="ChipFlipToWith" xml:space="preserve">
     <value>Show the records with it instead</value>
@@ -2830,7 +2830,7 @@
     <value>Add or remove values</value>
   </data>
   <data name="ChipAddValue" xml:space="preserve">
-    <value>Or also…</value>
+    <value>Add a value…</value>
   </data>
   <data name="ChipRemoveValue" xml:space="preserve">
     <value>Remove this value</value>
@@ -2842,7 +2842,7 @@
     <value>View Options</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Type kind:value and press Enter to add a filter: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: or changed:, such as race:nord or slot:32; start with - for the records without it, such as -trait:sakr</value>
+    <value>Type a filter and press Enter to add it: in:Skyrim.esm (defined in), game:KID (changed in game by), outfit:, race:nord (fits race), slot:32 or slot:limbs (uses slot), only:body (uses only those slots), kw:ArmorHeavy (has keyword), trait:SAKR (has Traits from), flag:done or edited:. Start with - for the records without it, such as -kw:ArmorHeavy</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Covered</value>
@@ -2980,12 +2980,12 @@
     <value>{0}, {1}</value>
   </data>
   <data name="ChipTypedNotNegatable" xml:space="preserve">
-    <value>A {0} filter cannot be turned around</value>
+    <value>{0} cannot be turned around; leave out the -</value>
   </data>
   <data name="ChipTypedNone" xml:space="preserve">
-    <value>No {0} value matches {1}</value>
+    <value>{0} matches nothing on offer</value>
   </data>
   <data name="ChipTypedMany" xml:space="preserve">
-    <value>{0} {1} values match {2}; type more of one, or its whole name</value>
+    <value>{0} matches {1} values; type more of one, or its whole name</value>
   </data>
 </root>

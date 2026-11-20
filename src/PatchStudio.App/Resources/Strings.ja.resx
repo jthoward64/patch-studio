@@ -1144,13 +1144,13 @@
     <value>メッシュからアーマーのカバー範囲を測定します。大規模なモッドリストでは5～10 GBのRAMとある程度のビデオメモリが必要です。</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
-    <value>メッシュでまとめる</value>
+    <value>メッシュを共有するレコードをまとめる</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
     <value>同じメッシュから作られたレコードを1行にまとめ、pluginが最初に読み込まれるものを先頭に表示します。それを選択するとすべて選択されます</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
-    <value>テクスチャも一致させる</value>
+    <value>テクスチャの一致も必要</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>テクスチャの上書きも一致する場合に限り、同じメッシュから作られたレコードとして数えます</value>
@@ -1165,7 +1165,7 @@
     <value>{0}（{1}）</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>同じメッシュに絞り込む</value>
+    <value>このメッシュを共有するレコードのみ表示</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>選択中のレコードと同じメッシュから作られたレコードのみ。Ctrl+Aですべて選択できます</value>
@@ -1906,10 +1906,10 @@
     <value>このパネルをレイアウトに戻す（Esc）</value>
   </data>
   <data name="RecordsSameMeshesAs" xml:space="preserve">
-    <value>{0}と同じメッシュ</value>
+    <value>{0}とメッシュを共有</value>
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
-    <value>{0}ほか{1}件と同じメッシュ</value>
+    <value>{0}ほか{1}件とメッシュを共有</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>{0}を削除</value>
@@ -2590,16 +2590,16 @@
     <value>{0}にはインポートしていないインストール済みのルールファイルがありません。</value>
   </data>
   <data name="ChipPlugin" xml:space="preserve">
-    <value>ベースplugin</value>
+    <value>定義元</value>
   </data>
   <data name="ChipNotPlugin" xml:space="preserve">
-    <value>ベースplugin以外</value>
+    <value>定義元以外</value>
   </data>
   <data name="ChipFramework" xml:space="preserve">
-    <value>変更元</value>
+    <value>ゲーム内の変更元</value>
   </data>
   <data name="ChipNotFramework" xml:space="preserve">
-    <value>変更元でない</value>
+    <value>ゲーム内の変更元以外</value>
   </data>
   <data name="ChipOutfit" xml:space="preserve">
     <value>衣装に含まれる</value>
@@ -2608,31 +2608,31 @@
     <value>衣装に含まれない</value>
   </data>
   <data name="ChipRace" xml:space="preserve">
-    <value>種族</value>
+    <value>対応種族</value>
   </data>
   <data name="ChipNotRace" xml:space="preserve">
-    <value>種族に非対応</value>
+    <value>非対応種族</value>
   </data>
   <data name="ChipUses" xml:space="preserve">
-    <value>使用</value>
+    <value>使用スロット</value>
   </data>
   <data name="ChipNotUses" xml:space="preserve">
-    <value>使用しない</value>
+    <value>使用しないスロット</value>
   </data>
   <data name="ChipUsesOnly" xml:space="preserve">
-    <value>のみ使用</value>
+    <value>これらのスロットのみ使用</value>
   </data>
   <data name="ChipNotUsesOnly" xml:space="preserve">
-    <value>以外も使用</value>
+    <value>これら以外のスロットも使用</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>Keyword</value>
+    <value>keywordあり</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
     <value>keywordなし</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
-    <value>特性</value>
+    <value>特性あり</value>
   </data>
   <data name="ChipNotTraits" xml:space="preserve">
     <value>特性なし</value>
@@ -2641,7 +2641,7 @@
     <value>フラグ</value>
   </data>
   <data name="ChipChanged" xml:space="preserve">
-    <value>プロジェクトで変更</value>
+    <value>プロジェクトで編集</value>
   </data>
   <data name="ChipFlipToWith" xml:space="preserve">
     <value>代わりにこれを持つレコードを表示</value>
@@ -2671,7 +2671,7 @@
     <value>値を追加または削除</value>
   </data>
   <data name="ChipAddValue" xml:space="preserve">
-    <value>または…</value>
+    <value>値を追加…</value>
   </data>
   <data name="ChipRemoveValue" xml:space="preserve">
     <value>この値を削除</value>
@@ -2683,7 +2683,7 @@
     <value>表示オプション</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>種類:値と入力してEnterを押すとフィルターを追加します：plugin:、fw:、outfit:、race:、slot:、only:、kw:、trait:、flag:、changed:（例：race:nord、slot:32）。先頭に-を付けるとそれを持たないレコードになります（例：-trait:sakr）</value>
+    <value>フィルターを入力してEnterを押すと追加します：in:Skyrim.esm（定義元）、game:KID（ゲーム内の変更元）、outfit:、race:nord（対応種族）、slot:32やslot:limbs（使用スロット）、only:body（これらのスロットのみ使用）、kw:ArmorHeavy（keywordあり）、trait:SAKR（特性あり）、flag:done、edited:。先頭に-を付けるとそれを持たないレコードになります（例：-kw:ArmorHeavy）</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>覆われている</value>
@@ -2818,12 +2818,12 @@
     <value>{0}、{1}</value>
   </data>
   <data name="ChipTypedNotNegatable" xml:space="preserve">
-    <value>「{0}」のフィルターは反転できません</value>
+    <value>{0}は反転できません。-を外してください</value>
   </data>
   <data name="ChipTypedNone" xml:space="preserve">
-    <value>「{0}」に{1}と一致する値はありません</value>
+    <value>{0}に一致するものはありません</value>
   </data>
   <data name="ChipTypedMany" xml:space="preserve">
-    <value>「{1}」の値{0}件が{2}に一致します。いずれかをもっと入力するか、名前全体を入力してください</value>
+    <value>{0}は{1}件の値に一致します。もっと入力するか、名前全体を入力してください</value>
   </data>
 </root>

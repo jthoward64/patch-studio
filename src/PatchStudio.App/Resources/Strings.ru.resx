@@ -1114,13 +1114,13 @@
     <value>Измеряет, что броня закрывает, по её мешам. Для больших модлистов нужно 5-10 ГБ ОЗУ и немного видеопамяти.</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
-    <value>Группировать по мешам</value>
+    <value>Группировать записи с общими мешами</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
     <value>Показывать записи из одних и тех же мешей одной строкой, первой идёт запись с plugin, загружаемым раньше; выбор строки выбирает их все</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
-    <value>Совпадение текстур</value>
+    <value>Требовать совпадения текстур</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>Считать записи построенными из одних мешей, только если совпадают и переопределения текстур</value>
@@ -1129,7 +1129,7 @@
     <value>В plugin: {0}</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>Сузить до тех же мешей</value>
+    <value>Показать только записи с этими мешами</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Только записи из тех же мешей, что и выбранная; выберите их все с помощью Ctrl+A</value>
@@ -1864,10 +1864,10 @@
     <value>Вернуть эту панель в раскладку (Esc)</value>
   </data>
   <data name="RecordsSameMeshesAs" xml:space="preserve">
-    <value>Те же меши, что у {0}</value>
+    <value>Общие меши с {0}</value>
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
-    <value>Те же меши, что у {0} и ещё {1}</value>
+    <value>Общие меши с {0} и ещё {1}</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>Убрать {0}</value>
@@ -2542,52 +2542,52 @@
     <value>У {0} не осталось установленных файлов правил для импорта.</value>
   </data>
   <data name="ChipPlugin" xml:space="preserve">
-    <value>Базовый plugin</value>
+    <value>Определено в</value>
   </data>
   <data name="ChipNotPlugin" xml:space="preserve">
-    <value>Базовый plugin не</value>
+    <value>Не определено в</value>
   </data>
   <data name="ChipFramework" xml:space="preserve">
-    <value>Изменено</value>
+    <value>Изменено в игре через</value>
   </data>
   <data name="ChipNotFramework" xml:space="preserve">
-    <value>Не изменено</value>
+    <value>Не изменено в игре через</value>
   </data>
   <data name="ChipOutfit" xml:space="preserve">
-    <value>В наряде</value>
+    <value>Входит в наряд</value>
   </data>
   <data name="ChipNotOutfit" xml:space="preserve">
-    <value>Не в наряде</value>
+    <value>Не входит в наряд</value>
   </data>
   <data name="ChipRace" xml:space="preserve">
-    <value>Раса</value>
+    <value>Подходит расе</value>
   </data>
   <data name="ChipNotRace" xml:space="preserve">
-    <value>Не для расы</value>
+    <value>Не подходит расе</value>
   </data>
   <data name="ChipUses" xml:space="preserve">
-    <value>Занимает</value>
+    <value>Занимает слот</value>
   </data>
   <data name="ChipNotUses" xml:space="preserve">
-    <value>Не занимает</value>
+    <value>Не занимает слот</value>
   </data>
   <data name="ChipUsesOnly" xml:space="preserve">
-    <value>Занимает только</value>
+    <value>Занимает только слоты</value>
   </data>
   <data name="ChipNotUsesOnly" xml:space="preserve">
-    <value>Не только</value>
+    <value>Занимает и другие слоты, кроме</value>
   </data>
   <data name="ChipKeyword" xml:space="preserve">
-    <value>Keyword</value>
+    <value>Есть keyword</value>
   </data>
   <data name="ChipNotKeyword" xml:space="preserve">
-    <value>Без keyword</value>
+    <value>Нет keyword</value>
   </data>
   <data name="ChipTraits" xml:space="preserve">
-    <value>Особенности</value>
+    <value>Есть особенности из</value>
   </data>
   <data name="ChipNotTraits" xml:space="preserve">
-    <value>Без особенностей</value>
+    <value>Нет особенностей из</value>
   </data>
   <data name="ChipFlag" xml:space="preserve">
     <value>Флаг</value>
@@ -2623,7 +2623,7 @@
     <value>Добавить или убрать значения</value>
   </data>
   <data name="ChipAddValue" xml:space="preserve">
-    <value>Или также…</value>
+    <value>Добавить значение…</value>
   </data>
   <data name="ChipRemoveValue" xml:space="preserve">
     <value>Убрать это значение</value>
@@ -2635,7 +2635,7 @@
     <value>Параметры вида</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Введите вид:значение и нажмите Enter, чтобы добавить фильтр: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: или changed:, например race:nord или slot:32; начните с -, чтобы показать записи без него, например -trait:sakr</value>
+    <value>Введите фильтр и нажмите Enter, чтобы добавить его: in:Skyrim.esm (определено в), game:KID (изменено в игре через), outfit:, race:nord (подходит расе), slot:32 или slot:limbs (занимает слот), only:body (занимает только эти слоты), kw:ArmorHeavy (есть keyword), trait:SAKR (есть особенности из), flag:done или edited:. Начните с -, чтобы показать записи без него, например -kw:ArmorHeavy</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Закрыто</value>
@@ -2767,12 +2767,12 @@
     <value>{0}, {1}</value>
   </data>
   <data name="ChipTypedNotNegatable" xml:space="preserve">
-    <value>Фильтр «{0}» нельзя обратить</value>
+    <value>{0} нельзя обратить; уберите -</value>
   </data>
   <data name="ChipTypedNone" xml:space="preserve">
-    <value>Ни одно значение «{0}» не подходит под {1}</value>
+    <value>{0} ни с чем не совпадает</value>
   </data>
   <data name="ChipTypedMany" xml:space="preserve">
-    <value>Под {2} подходят значения «{1}»: {0}; введите больше одного из них или его полное название</value>
+    <value>{0} совпадает со значениями: {1}; введите больше или полное название</value>
   </data>
 </root>

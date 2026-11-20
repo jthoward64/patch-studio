@@ -25,7 +25,7 @@ internal static class FilterQuery
         }
         if (negated && !kind.Negatable)
         {
-            return new TypedFilter([], false, Formats.Format(Formats.ChipTypedNotNegatable, kind.Name));
+            return new TypedFilter([], false, Formats.Format(Formats.ChipTypedNotNegatable, text.Trim()));
         }
         List<FilterOffer> ofKind = [.. offers.Where(o => o.Kind == kind)];
         if (ofKind.Where(o => o.Terms.Any(t => string.Equals(t, value, StringComparison.OrdinalIgnoreCase))).ToList() is { Count: > 0 } named)
@@ -39,8 +39,8 @@ internal static class FilterQuery
         return loose switch
         {
             [var only] => new TypedFilter([only], negated),
-            [] => new TypedFilter([], false, Formats.Format(Formats.ChipTypedNone, kind.Name, value)),
-            _ => new TypedFilter([], false, Formats.Format(Formats.ChipTypedMany, loose.Count, kind.Name, value)),
+            [] => new TypedFilter([], false, Formats.Format(Formats.ChipTypedNone, text.Trim())),
+            _ => new TypedFilter([], false, Formats.Format(Formats.ChipTypedMany, text.Trim(), loose.Count)),
         };
     }
 
@@ -55,7 +55,7 @@ internal static class FilterQuery
             return null;
         }
         var prefix = body[..colon];
-        return FilterKinds.All.FirstOrDefault(k => k.Prefix.Length > 0 && k.Prefix.Equals(prefix, StringComparison.OrdinalIgnoreCase)) is { } kind
+        return FilterKinds.All.FirstOrDefault(k => k.Prefixes.Contains(prefix, StringComparer.OrdinalIgnoreCase)) is { } kind
             ? (kind, body[(colon + 1)..].Trim(), negated)
             : null;
     }

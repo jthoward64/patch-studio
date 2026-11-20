@@ -42,11 +42,11 @@ public sealed class RecordListFilterTests
         await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Boots"]), "the chip to narrow the list").ConfigureAwait(true);
         var chip = Chip(view)!;
         var flip = chip.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Flip");
-        flip.Content.ShouldBe("Base Plugin: Wardrobe.esp");
+        flip.Content.ShouldBe("Defined in: Wardrobe.esp");
         chip.IsNegated.ShouldBeFalse();
 
         Press(flip);
-        await Ui.Until(() => chip.IsNegated && Equals(flip.Content, "Not Base Plugin: Wardrobe.esp"), "the chip turned around").ConfigureAwait(true);
+        await Ui.Until(() => chip.IsNegated && Equals(flip.Content, "Not Defined in: Wardrobe.esp"), "the chip turned around").ConfigureAwait(true);
         chip.Classes.Contains(":negated").ShouldBeTrue();
         chip.GetVisualDescendants().OfType<Viewbox>().Single(v => v.Name == "PART_Negated").IsVisible.ShouldBeTrue();
         ToolTip.GetTip(flip).ShouldBe(Strings.ChipFlipToWith);
@@ -111,7 +111,7 @@ public sealed class RecordListFilterTests
         search.Text = "-plugin:wardrobe";
         search.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
 
-        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Not Base Plugin: Wardrobe.esp");
+        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Not Defined in: Wardrobe.esp");
         await Ui.Until(() => string.IsNullOrEmpty(search.Text), "the search cleared").ConfigureAwait(true);
         await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Cuirass"]), "the chip to narrow the list").ConfigureAwait(true);
         search.Text = "boots";

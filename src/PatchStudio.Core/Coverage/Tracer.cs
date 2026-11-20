@@ -86,24 +86,19 @@ internal static class Tracer
             }
             Accelerator.Bind();
             var worker = _workers.Value!;
-            if (!ReferenceEquals(worker.Geometry, geometry))
-            {
-                if (!ReferenceEquals(worker.BodyMesh, geometry.Body))
+            var scene = worker.Held.For(
+                geometry,
+                body => worker.BodyBuffers.Upload(worker.Stream, body),
+                (held, body) => new TraceScene
                 {
-                    (worker.Body, worker.BodyMesh) = (worker.BodyBuffers.Upload(worker.Stream, geometry.Body), geometry.Body);
-                }
-                worker.Scene = new TraceScene
-                {
-                    Own = worker.OwnBuffers.Upload(worker.Stream, geometry.Own),
-                    Body = worker.Body,
-                    BodyBase = geometry.BodyBase,
-                    Shapes = worker.Shapes.Upload(worker.Stream, geometry.Shapes),
-                    Masks = worker.Masks.Upload(worker.Stream, geometry.Masks),
-                };
-                worker.Geometry = geometry;
-            }
+                    Own = worker.OwnBuffers.Upload(worker.Stream, held.Own),
+                    Body = body,
+                    BodyBase = held.BodyBase,
+                    Shapes = worker.Shapes.Upload(worker.Stream, held.Shapes),
+                    Masks = worker.Masks.Upload(worker.Stream, held.Masks),
+                });
             var hits = worker.Hits.Room(rays.Length);
-            _kernel(worker.Stream, rays.Length, worker.Scene, worker.Rays.Upload(worker.Stream, rays), hits);
+            _kernel(worker.Stream, rays.Length, scene, worker.Rays.Upload(worker.Stream, rays), hits);
             var result = new TraceHit[rays.Length];
             hits.CopyToCPU(worker.Stream, result);
             worker.Stream.Synchronize();
@@ -116,15 +111,7 @@ internal static class Tracer
     {
         public AcceleratorStream Stream { get; } = accelerator.CreateStream();
 
-        // the geometry last uploaded, cast against again without uploading it
-        public TraceGeometry? Geometry { get; set; }
-
-        public TraceScene Scene { get; set; }
-
-        // the body last uploaded, kept on the device while armors worn over it are cast
-        public FlatMesh? BodyMesh { get; set; }
-
-        public TraceMesh Body { get; set; }
+        public HeldScene Held { get; } = new();
 
         public MeshBuffers OwnBuffers { get; } = new(accelerator);
 

@@ -274,6 +274,74 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void AKeywordFilterPassesRecordsWithTheKeywordFromTheirPluginAFrameworkOrTheProjectAndNotThoseTheProjectTakesItFrom()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var warm = master.Keywords.AddNew("Warm");
+        var fur = master.Armors.AddNew("Fur");
+        fur.Keywords = [warm.ToLink()];
+        var wool = master.Armors.AddNew("Wool");
+        wool.Keywords = [warm.ToLink()];
+        var hide = master.Armors.AddNew("Hide");
+        var silk = master.Armors.AddNew("Silk");
+        var plain = master.Armors.AddNew("Plain");
+        var mittens = master.Weapons.AddNew("Mittens");
+        var layer = new FakeLayer(r => r.FormKey == hide.FormKey ? [new Edit(r.FormKey, new AddKeyword(new KeywordForm(warm.FormKey)))] : [], typeof(AddKeyword));
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
+        var armor = session.Records.Kind("Armor");
+        var weapon = session.Records.Kind("Weapon");
+        var isWarm = new HasKeyword(new RuntimeKeyword("Warm"));
+        session.Do(
+        [
+            new AddRule(new Edit(silk.FormKey, new AddKeyword(new KeywordForm(warm.FormKey)))),
+            new AddRule(new Edit(wool.FormKey, new RemoveKeyword(new KeywordForm(warm.FormKey)))),
+            new AddRule(new Edit(mittens.FormKey, new AddKeyword(new KeywordForm(warm.FormKey)))),
+        ]);
+
+        session.Passing(armor, session.Catalog(armor).Records, isWarm).ShouldBe([fur.FormKey, hide.FormKey, silk.FormKey], ignoreOrder: true);
+        session.Passing(weapon, session.Catalog(weapon).Records, isWarm).ShouldBe([mittens.FormKey]);
+        session.Passing(armor, session.Catalog(armor).Records, new Negated(isWarm)).ShouldBe([wool.FormKey, plain.FormKey], ignoreOrder: true);
+        session.Undo();
+        session.Passing(armor, session.Catalog(armor).Records, isWarm).ShouldBe([fur.FormKey, wool.FormKey, hide.FormKey], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ARecordHasATraitGroupWhenAnyOfItsTraitsIsPresentFromThePluginAFrameworkOrAppliedAndTheGroupsOfferedAreThoseThatApply()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var sheer = master.Keywords.AddNew("Sheer");
+        var veil = master.Armors.AddNew("Veil");
+        veil.Keywords = [sheer.ToLink()];
+        var gown = master.Armors.AddNew("Gown");
+        var robe = master.Armors.AddNew("Robe");
+        master.Armors.AddNew("Plain");
+        master.Weapons.AddNew("Sword");
+        var sheerTrait = new FakeTrait("sheer", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(sheer.FormKey)))], group: "Cloth",
+            present: r => r.Keywords.Contains(sheer.FormKey), applies: r => r.RecordType == "Armor");
+        // a Trait that cannot tell it is there counts where it is applied
+        var tagTrait = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[T]"))], group: "Cloth", applies: r => r.RecordType == "Armor");
+        var edge = new FakeTrait("edge", _ => [], group: "Blades", applies: r => r.RecordType == "Weapon");
+        var layer = new FakeLayer(r => r.FormKey == gown.FormKey ? [new Edit(r.FormKey, new AddKeyword(new KeywordForm(sheer.FormKey)))] : [], typeof(AddKeyword));
+        var session = Open(tree, master, new FakePatcher("t", [sheerTrait, tagTrait, edge], layers: [layer]));
+        var armor = session.Records.Kind("Armor");
+        var weapon = session.Records.Kind("Weapon");
+        var armors = session.Catalog(armor).Records;
+        session.Do([new ApplyTrait("t:tag", [robe.FormKey])]);
+
+        session.TraitGroupsOn(armor, armors).ShouldBe([new TraitGroup("Cloth", "Cloth")]);
+        session.TraitGroupsOn(weapon, session.Catalog(weapon).Records).Select(g => g.Group).ShouldBe(["Blades"]);
+        session.WithTraitOf(armor, armors, "Cloth").ShouldBe([veil.FormKey, gown.FormKey, robe.FormKey], ignoreOrder: true);
+        session.Do([new AddRule(new Edit(veil.FormKey, new RemoveKeyword(new KeywordForm(sheer.FormKey))))]);
+        session.WithTraitOf(armor, armors, "Cloth").ShouldBe([gown.FormKey, robe.FormKey], ignoreOrder: true);
+        session.Undo();
+        session.Undo();
+        session.WithTraitOf(armor, armors, "Cloth").ShouldBe([veil.FormKey, gown.FormKey], ignoreOrder: true);
+        session.WithTraitOf(armor, armors, "Blades").ShouldBeEmpty();
+    }
+
+    [Fact]
     public void LayersRunInGameOrderEachHandedTheProjectsEditsAndWhatEarlierLayersDid()
     {
         using var tree = new TempTree();

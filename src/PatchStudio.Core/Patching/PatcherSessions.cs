@@ -154,7 +154,8 @@ public sealed class PatcherSessions
     private static Problem? LayersOf(string id, IPatcherSession session, ILogger log)
     {
         var started = Since.Now();
-        if (Untrusted.Run(() => session.RuntimeLayers).TryGet(out var layers, out var error))
+        // a layer's problems are read with its files, failing its patcher when they cannot be
+        if (Untrusted.Run(() => session.RuntimeLayers.Select(l => (Layer: l, l.Problems)).ToList()).TryGet(out var layers, out var error))
         {
             if (layers.Count > 0)
             {

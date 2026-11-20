@@ -76,7 +76,7 @@ internal sealed class SessionFrameworks
 
     /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
     public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems =>
-        [.. Runtime.Layers.Select(l => (l.Info.Name, l.Problems)).Where(p => p.Problems.Count > 0)];
+        [.. Runtime.Layers.Select(l => (Layer: l.Info.Name, Problems: ProblemsOf(l))).Where(p => p.Problems.Count > 0)];
 
     /// <summary>The runtime frameworks run, by name, in the order they patch.</summary>
     public IReadOnlyList<string> Names => [.. Runtime.Layers.Select(l => l.Info.Name)];
@@ -153,7 +153,7 @@ internal sealed class SessionFrameworks
         }
         foreach (var layer in Runtime.Layers)
         {
-            var problems = Untrusted.Try(() => layer.Problems) ?? [];
+            var problems = ProblemsOf(layer);
             log.LayerRead(layer.Info.Name, (Untrusted.Try(() => layer.Rules) ?? []).Count, problems.Count);
             foreach (var problem in problems)
             {
@@ -161,6 +161,8 @@ internal sealed class SessionFrameworks
             }
         }
     }
+
+    private static IReadOnlyList<string> ProblemsOf(IRuntimeLayer layer) => Untrusted.Try(() => layer.Problems) ?? [];
 
     // Opened: the patchers as opened, their frameworks' files unread
     private sealed record Sources(

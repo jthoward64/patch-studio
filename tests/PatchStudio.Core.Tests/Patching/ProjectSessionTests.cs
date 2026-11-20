@@ -850,6 +850,27 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void ALayerThatCannotSayWhatItCannotReproduceFailsItsPatcherOnceAndTheOthersRunOn()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var asked = 0;
+        var unreadable = new FakeLayer(_ => []) { Dll = "Unreadable.dll", Reported = () => throw new InvalidOperationException($"unreadable {++asked}") };
+        var fine = new FakeLayer(_ => []) { Dll = "Fine.dll", Reported = () => ["a line it cannot reproduce"] };
+
+        var session = Open(tree, master, new Project(Guid.Empty, []), new FakePatcher("bad", [], layers: [unreadable]), new FakePatcher("good", [], layers: [fine]));
+        session.Do([new AddRule(new Edit(hood.FormKey, new SetName("Cowl")))]);
+
+        var failure = session.Patchers.Failures.ShouldHaveSingleItem();
+        failure.Patcher.Id.ShouldBe("bad");
+        failure.Error.ShouldBe(new Failed("unreadable 1"));
+        session.Frameworks.ShouldBe(["Fine.dll"]);
+        session.BaselineProblems.Select(p => (p.Layer, string.Join("|", p.Problems))).ShouldBe([("Fine.dll", "a line it cannot reproduce")]);
+        asked.ShouldBe(1);
+    }
+
+    [Fact]
     public void AChangeListsAgainOnlyTheRecordsItChangedUnlessAListedLayerReadsOthersOrTheFrameworksChange()
     {
         using var tree = new TempTree();
@@ -1005,7 +1026,9 @@ public sealed class ProjectSessionTests
 
         public void Connect(IRuntimeRecords records) => Records = records;
 
-        public IReadOnlyList<string> Problems => [];
+        public Func<IReadOnlyList<string>> Reported { get; init; } = () => [];
+
+        public IReadOnlyList<string> Problems => Reported();
 
         public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => expand(record).Select(e => new RuntimeEdit(e, new RuleSource(Dll, 1)));
     }

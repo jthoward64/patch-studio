@@ -15,7 +15,6 @@
     <PackageReference Include="Svg.Controls.Skia.Avalonia" />
     <PackageReference Include="Avalonia.Controls.DataGrid" />
     <PackageReference Include="Avalonia.Desktop" />
-    <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Wayland" />
     <PackageReference Include="DynamicData" />
     <PackageReference Include="ReactiveUI.Avalonia.Reactive" />

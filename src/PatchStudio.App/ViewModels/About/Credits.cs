@@ -14,7 +14,7 @@ internal static class Credits
         new("Avalonia", "MIT",
         [
             "Avalonia", "Avalonia.Desktop", "Avalonia.FreeDesktop", "Avalonia.FreeDesktop.AtSpi", "Avalonia.HarfBuzz", "Avalonia.Native", "Avalonia.Remote.Protocol",
-            "Avalonia.Skia", "Avalonia.Themes.Fluent", "Avalonia.Wayland", "Avalonia.Win32", "Avalonia.X11", "Avalonia.Controls.DataGrid", "Avalonia.AvaloniaEdit",
+            "Avalonia.Skia", "Avalonia.Wayland", "Avalonia.Win32", "Avalonia.X11", "Avalonia.Controls.DataGrid", "Avalonia.AvaloniaEdit",
         ]),
         new("ANGLE", "BSD-3-Clause", ["Avalonia.Angle.Windows.Natives"]),
         new("MicroCom", "MIT", ["MicroCom.Runtime"]),

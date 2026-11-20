@@ -52,8 +52,8 @@ internal sealed class CustomIcons
     }
 
     // the plugin runs to the first "_0x" (or "_0X"), the form ID from its "0x" to the first ".svg", or to the end where that ".svg" comes
-    // earlier, as substr takes a wrapped length (TextureManager.cpp:143-155); its hex is read up to the first other character; LookupForm
-    // needs the plugin loaded
+    // earlier, as substr takes a wrapped length (TextureManager.cpp:143-155); its hex is read up to the first other character and given to
+    // LookupForm unmasked
     private static FormKey? Form(string name, IModlistContext modlist)
     {
         var end = name.IndexOf("_0x", 4, StringComparison.Ordinal);
@@ -64,11 +64,6 @@ internal sealed class CustomIcons
         }
         var svg = name.IndexOf(".svg", StringComparison.Ordinal);
         var digits = svg > end ? name[(end + 1)..svg] : name[(end + 1)..];
-        if (!ModKey.TryFromFileName(name[4..end], out var plugin) || !modlist.IsActive(plugin)
-            || CNumbers.Stoul(digits, 16).Value is not { } id)
-        {
-            return null;
-        }
-        return new FormKey(plugin, (uint)id & 0xFFFFFF);
+        return CNumbers.Stoul(digits, 16).Value is { } id ? FormRefs.Local(name[4..end], (uint)id, modlist) : null;
     }
 }

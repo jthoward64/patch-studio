@@ -48,6 +48,24 @@ public sealed class WheelerPreviewTests
     }
 
     [Fact]
+    public void AFormIconWhoseIdIsTooLargeForItsPluginNamesNoRecordOfItAsWheelerLooksItUpUnmasked()
+    {
+        var sword = _items.Weapons.AddNew("Sword");
+        var light = new SkyrimMod(ModKey.FromFileName("Light.esl"), SkyrimRelease.SkyrimSE);
+        var dagger = new Weapon(new FormKey(light.ModKey, 0x1800), SkyrimRelease.SkyrimSE) { EditorID = "Dagger" };
+        light.Weapons.Add(dagger);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _items, light);
+        modlist.Files["SKSE/Plugins/wheeler.dll"] = "";
+        modlist.Files[$"{Folder}/FID_Items.esp_0x2A{sword.FormKey.ID:X6}.svg"] = "<svg/>";
+        modlist.Files[$"{Folder}/FID_Light.esl_0x1800.svg"] = "<svg/>";
+
+        var preview = BuiltPatchers.Open("wheeler", modlist).Previews.ShouldHaveSingleItem();
+
+        preview.Show(Effective(modlist, modlist.Context(sword))).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's own icon for its type");
+        preview.Show(Effective(modlist, modlist.Context(dagger))).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's own icon for its type");
+    }
+
+    [Fact]
     public void AFormIconNameWithSvgBeforeItsIdTakesTheRestOfTheNameAsTheIdAsWheelerDoes()
     {
         var odd = new SkyrimMod(ModKey.FromFileName("Odd.svg.esp"), SkyrimRelease.SkyrimSE);

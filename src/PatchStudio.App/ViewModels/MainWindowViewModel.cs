@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Contract;
@@ -195,6 +196,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     /// <summary>Saves or discards unsaved changes as the user chooses.</summary>
     /// <returns>False when the user cancels.</returns>
+    [SuppressMessage("Design", "CA1031", Justification = "Closing the window waits on this and nothing would show a failure it threw; any failure to save is shown and the window stays open")]
     public async Task<bool> ResolveUnsavedAsync()
     {
         if (Project is not { IsDirty: true } project)
@@ -212,7 +214,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
                 {
                     await SaveAsync(saveAs: false).ConfigureAwait(true);
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                catch (Exception e)
                 {
                     Status = new(ProblemText.Of(e), StatusTone.Error);
                     return false;

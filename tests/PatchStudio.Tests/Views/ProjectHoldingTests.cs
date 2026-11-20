@@ -18,6 +18,7 @@ public sealed class ProjectHoldingTests
     [Fact]
     public Task ThePanelsTakeNoInputFromTheStartOfWorkAndAreShadedOnlyOnceItIsShown() => Headless.Run(async () =>
     {
+        using var errors = BindingErrors.Capture();
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
         using var gated = new GatedLayersPatcher();
@@ -28,6 +29,8 @@ public sealed class ProjectHoldingTests
         window.Show();
         var holding = view.FindControl<Grid>("HeldForWork")!;
         var shades = holding.GetVisualChildren().OfType<Border>().ToList();
+        var card = view.FindControl<ContentControl>("ShownWork")!;
+        string? CardText() => card.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault()?.Text;
         var busy = project.Busy!;
         await Ui.Until(() => !busy.Working, "the project to settle").ConfigureAwait(true);
         holding.IsVisible.ShouldBeFalse();
@@ -47,6 +50,7 @@ public sealed class ProjectHoldingTests
         Type(window, box);
         await Ui.Until(() => busy.Shown is not null, "the work to be shown").ConfigureAwait(true);
         Look();
+        await Ui.Until(() => CardText() == busy.Shown?.Text, "the card to show the work").ConfigureAwait(true);
         (box.Text ?? "", keys).ShouldBe((typed, 0));
         gated.Release();
         await reading.ConfigureAwait(true);
@@ -56,6 +60,8 @@ public sealed class ProjectHoldingTests
         seen.ShouldContain(s => s.Working && !s.Shown);
         seen.ShouldAllBe(s => s.Held == s.Working && s.Shaded == s.Shown);
         holding.Background.ShouldNotBeNull();
+        CardText().ShouldBeNull();
+        errors.Logged.ShouldNotContain(e => e.Contains("Shown", StringComparison.Ordinal));
         Type(window, box);
         (box.Text, keys).ShouldBe((typed + "z", 1));
         window.Close();

@@ -44,6 +44,14 @@ SPDX-License-Identifier: GPL-3.0-only
             <Style Selector="ListBoxItem">
               <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             </Style>
+            <!-- every type laid out, so the list is as wide as the widest whatever is scrolled to -->
+            <Style Selector="ListBox">
+              <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                  <StackPanel />
+                </ItemsPanelTemplate>
+              </Setter>
+            </Style>
           </c:SearchComboBox.Styles>
           <c:SearchComboBox.ItemTemplate>
             <!-- the label, then the signature in a column of its own at the right; a rule between the shown types patches often change and the rest -->

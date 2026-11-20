@@ -434,36 +434,15 @@ public sealed class RecordListViewModelTests
     [Fact]
     public Task AFilterTypedBeforeItsKindsValuesAreReadWaitsForThemUnlessTheSearchChangesFirst() => Headless.Run(async () =>
     {
-        using var game = new SkyrimMo2();
-        game.Mod("Armory").Armors.AddNew("PlateCuirass");
-        var data = GameData.Load(game.Write().Open().Source);
-        var armor = RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == "Armor");
         var read = new TaskCompletionSource();
-        IReadOnlySet<string> gated = new HashSet<string> { "Gated" };
-        static IReadOnlyDictionary<FormKey, IReadOnlySet<string>> None(IReadOnlyList<RecordSummary> listed) => listed.ToDictionary(r => r.FormKey, _ => (IReadOnlySet<string>)new HashSet<string>());
-        using var records = new RecordListViewModel(
-            kind => Task.FromResult(RecordCatalog.Read(data, kind)),
-            (_, _) => Task.FromResult<IReadOnlyList<IRecordContext>>([]),
-            new Dictionary<int, string>(), [],
-            (_, _, _) => Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([]),
-            _ => { },
-            StubLookups.With(facts: async (_, listed) =>
-            {
-                await read.Task.ConfigureAwait(false);
-                return new RecordFacts(listed.ToDictionary(r => r.FormKey, _ => gated), None(listed), None(listed), []);
-            }),
-            System.Reactive.Linq.Observable.Return(true));
-        records.Offer([armor]);
-        records.Kind = armor;
-        await Ui.Until(() => records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
-        var problems = new List<string>();
-        records.PropertyChanged += (_, e) =>
+        using var game = Gated(out var data);
+        using var records = GatedList(data, StubLookups.With(facts: async (_, listed) =>
         {
-            if (e.PropertyName == nameof(RecordListViewModel.TypedProblem) && records.TypedProblem is { } problem)
-            {
-                problems.Add(problem);
-            }
-        };
+            await read.Task.ConfigureAwait(false);
+            return Tagged(listed);
+        }));
+        await Listed(records, "Armor").ConfigureAwait(true);
+        var problems = Problems(records);
 
         records.Search = "kw:gated";
         var stopped = records.SubmitSearch();
@@ -483,6 +462,132 @@ public sealed class RecordListViewModelTests
         await Ui.Until(() => records.Rows.Count == 1, "the gated armor kept").ConfigureAwait(true);
         problems.ShouldBeEmpty();
     });
+
+    [Fact]
+    public Task AFilterTypedWhileItsValuesAreReadIsWorkedOutAgainstTheTypeListedInstead() => Headless.Run(async () =>
+    {
+        var outfits = new TaskCompletionSource();
+        var keywords = new TaskCompletionSource();
+        using var game = Gated(out var data);
+        using var records = GatedList(data, StubLookups.With(
+            outfits: async () =>
+            {
+                await outfits.Task.ConfigureAwait(false);
+                return [];
+            },
+            facts: async (_, listed) =>
+            {
+                await keywords.Task.ConfigureAwait(false);
+                return Tagged(listed);
+            }));
+        await Listed(records, "Armor").ConfigureAwait(true);
+
+        records.Search = "outfit:guard";
+        var outfit = records.SubmitSearch();
+        await Ui.Until(() => records.Resolving, "the typed outfit waiting for the outfits").ConfigureAwait(true);
+        records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
+        await outfit.ConfigureAwait(true);
+        (records.Resolving, records.TypedProblem).ShouldBe((false, Formats.Format(Formats.ChipTypedNone, "outfit:guard")));
+
+        await Listed(records, "Armor").ConfigureAwait(true);
+        records.Search = "kw:gated";
+        var keyword = records.SubmitSearch();
+        await Ui.Until(() => records.Resolving, "the typed keyword waiting for the armors' keywords").ConfigureAwait(true);
+        records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
+        await Ui.Until(() => records.Rows.Count == 1 && records.Filters.Reads.Listed?.Kind.Name == "Weapon", "the weapon listed").ConfigureAwait(true);
+        (keyword.IsCompleted, records.Resolving).ShouldBe((false, true));
+        keywords.SetResult();
+        await keyword.ConfigureAwait(true);
+        records.Filters.Chips.ShouldHaveSingleItem().Kind.ShouldBe(FilterKinds.Keyword);
+        (records.Search, records.Resolving, records.TypedProblem).ShouldBe(("", false, null));
+        await Ui.Until(() => records.Rows.SingleOrDefault()?.EditorId == "Sword", "the gated weapon kept").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AFilterTypedWhileItsValuesAreReadSaysWhyWhenTheyCannotBeReadAndStopsWhenTheRecordsCannotBe() => Headless.Run(async () =>
+    {
+        var read = new TaskCompletionSource();
+        using var game = Gated(out var data);
+        using var records = GatedList(
+            data,
+            StubLookups.With(facts: async (_, _) =>
+            {
+                await read.Task.ConfigureAwait(false);
+                throw new InvalidOperationException("no keywords here");
+            }),
+            kind => kind.Name == "Weapon" ? Task.FromException<RecordCatalog>(new InvalidOperationException("no weapons here")) : Task.FromResult(RecordCatalog.Read(data, kind)));
+        await Listed(records, "Armor").ConfigureAwait(true);
+
+        records.Search = "kw:gated";
+        var unread = records.SubmitSearch();
+        await Ui.Until(() => records.Resolving, "the typed keyword waiting for the keywords").ConfigureAwait(true);
+        records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
+        await unread.ConfigureAwait(true);
+        (records.Search, records.Resolving, records.TypedProblem, records.Filters.Chips.Count).ShouldBe(("kw:gated", false, null, 0));
+        records.Error.ShouldNotBeNull().ShouldContain("no weapons here");
+
+        await Listed(records, "Armor").ConfigureAwait(true);
+        var failed = records.SubmitSearch();
+        await Ui.Until(() => records.Resolving, "the typed keyword waiting for the keywords again").ConfigureAwait(true);
+        read.SetResult();
+        await failed.ConfigureAwait(true);
+        records.Resolving.ShouldBeFalse();
+        records.TypedProblem.ShouldNotBeNull().ShouldStartWith(Formats.Format(Formats.ChipOffersFailed, FilterKinds.Keyword.Name, ""));
+        records.TypedProblem.ShouldContain("no keywords here");
+        records.Filters.Chips.ShouldBeEmpty();
+    });
+
+    // an armor and a weapon
+    private static SkyrimMo2 Gated(out GameData data)
+    {
+        var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("PlateCuirass");
+        armory.Weapons.AddNew("Sword");
+        data = GameData.Load(game.Write().Open().Source);
+        return game;
+    }
+
+    private static RecordListViewModel GatedList(GameData data, FilterLookups lookups, Func<RecordKind, Task<RecordCatalog>>? read = null)
+    {
+        var records = new RecordListViewModel(
+            read ?? (kind => Task.FromResult(RecordCatalog.Read(data, kind))),
+            (_, _) => Task.FromResult<IReadOnlyList<IRecordContext>>([]),
+            new Dictionary<int, string>(), [],
+            (_, _, _) => Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([]),
+            _ => { },
+            lookups, System.Reactive.Linq.Observable.Return(true));
+        records.Offer([.. RecordKinds.For(GameRelease.SkyrimSE).Where(k => k.Name is "Armor" or "Weapon")]);
+        return records;
+    }
+
+    private static async Task Listed(RecordListViewModel records, string kind)
+    {
+        records.Kind = records.Kinds.Single(k => k.Name == kind);
+        await Ui.Until(() => records.Rows.Count == 1 && records.Filters.Reads.Listed?.Kind.Name == kind, $"the {kind} listed").ConfigureAwait(true);
+    }
+
+    // every record keyworded Gated
+    private static RecordFacts Tagged(IReadOnlyList<RecordSummary> listed)
+    {
+        IReadOnlySet<string> gated = new HashSet<string> { "Gated" };
+        IReadOnlyDictionary<FormKey, IReadOnlySet<string>> none = listed.ToDictionary(r => r.FormKey, _ => (IReadOnlySet<string>)new HashSet<string>());
+        return new RecordFacts(listed.ToDictionary(r => r.FormKey, _ => gated), none, none, []);
+    }
+
+    // every problem the search shows from here on
+    private static List<string> Problems(RecordListViewModel records)
+    {
+        var problems = new List<string>();
+        records.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(RecordListViewModel.TypedProblem) && records.TypedProblem is { } problem)
+            {
+                problems.Add(problem);
+            }
+        };
+        return problems;
+    }
 
     // a cuirass and a helmet, and a later plugin's cuirass built from the same addon
     [Fact]

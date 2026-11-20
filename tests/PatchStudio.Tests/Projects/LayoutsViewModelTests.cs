@@ -4,11 +4,12 @@
 using System.Reactive;
 using System.Reactive.Threading.Tasks;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Settings;
 using Shouldly;
 
 namespace PatchStudio.Tests.Projects;
 
-/// <summary>The layouts dialog over a project whose layouts are kept in the test's own folder.</summary>
+/// <summary>The layouts settings page over a project whose layouts are kept in the test's own folder.</summary>
 public sealed class LayoutsViewModelTests
 {
     private static readonly LayoutChoice Standard = new(true, LayoutLibrary.StandardPreset);
@@ -90,7 +91,7 @@ public sealed class LayoutsViewModelTests
         var dialog = new LayoutsViewModel(project);
         dialog.Selected = dialog.Layouts.Single(l => l.Choice == new LayoutChoice(true, LayoutLibrary.StackedPreset));
 
-        await dialog.Apply.Execute().ToTask().ConfigureAwait(true);
+        await dialog.ApplyLayout.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => applied is not null, "the project to be handed the layout").ConfigureAwait(true);
 
         applied.ShouldBe(new LayoutChoice(true, LayoutLibrary.StackedPreset));

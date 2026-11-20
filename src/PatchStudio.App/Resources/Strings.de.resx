@@ -897,9 +897,6 @@
   <data name="LayoutsTitle" xml:space="preserve">
     <value>Panel-Layouts</value>
   </data>
-  <data name="MenuLayouts" xml:space="preserve">
-    <value>Panel-Layouts…</value>
-  </data>
   <data name="LayoutsSave" xml:space="preserve">
     <value>Aktuelles speichern</value>
   </data>
@@ -913,7 +910,7 @@
     <value>Zum Standard machen</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
-    <value>Anwenden</value>
+    <value>Layout anwenden</value>
   </data>
   <data name="LayoutsDefault" xml:space="preserve">
     <value>Standard</value>

@@ -939,9 +939,6 @@
   <data name="LayoutsTitle" xml:space="preserve">
     <value>面板版面配置</value>
   </data>
-  <data name="MenuLayouts" xml:space="preserve">
-    <value>面板版面配置…</value>
-  </data>
   <data name="LayoutsSave" xml:space="preserve">
     <value>儲存目前配置</value>
   </data>
@@ -955,7 +952,7 @@
     <value>設為預設</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
-    <value>套用</value>
+    <value>套用版面配置</value>
   </data>
   <data name="LayoutsDefault" xml:space="preserve">
     <value>預設</value>

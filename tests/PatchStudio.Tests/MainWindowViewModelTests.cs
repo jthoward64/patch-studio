@@ -32,6 +32,37 @@ public sealed class MainWindowViewModelTests
     private static readonly string[] RuleReaders = ["Base Object Swapper (BOS)", "FormList Manipulator (FLM)", "Keyword Item Distributor (KID)", "SkyPatcher", "Spell Perk Item Distributor (SPID)"];
 
     [Fact]
+    public Task TheSettingsListThePanelLayoutsAfterTheProjectWhileOneIsOpenAndTheyNeverHoldChanges() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        IReadOnlyList<ISettingsPage> pages = [];
+        main.ShowSettings.RegisterHandler(context =>
+        {
+            pages = context.Input.Pages;
+            context.SetOutput(Unit.Default);
+        });
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+
+        await main.OpenSettings.Execute().ToTask().ConfigureAwait(true);
+        pages.OfType<LayoutsViewModel>().ShouldBeEmpty();
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        await main.OpenSettings.Execute().ToTask().ConfigureAwait(true);
+
+        var layouts = pages.OfType<LayoutsViewModel>().Single();
+        pages.SkipWhile(p => p is not ProjectSettingsViewModel).Skip(1).First().ShouldBe(layouts);
+        layouts.Title.ShouldBe(Strings.LayoutsTitle);
+        layouts.Selected = layouts.Layouts.First(l => !l.IsDefault);
+        await layouts.MakeDefault.Execute().ToTask().ConfigureAwait(true);
+        layouts.IsDirty.ShouldBeFalse();
+        layouts.Apply().ShouldBeNull();
+        main.Project!.Layouts.Default.ShouldBe(layouts.Selected!.Choice);
+        main.Project.Dispose();
+    });
+
+    [Fact]
     public Task ThePatchersPageSaysWhyAPatcherIsNotActiveForTheOpenProjectsModlist() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
@@ -523,7 +554,7 @@ public sealed class MainWindowViewModelTests
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         var project = main.Project!;
         await Ui.Until(() => project.Session is not null && main.ImportSources.Count > 1, "the project to open").ConfigureAwait(true);
-        ICommand[] gated = [main.SaveProject, main.SaveProjectAs, main.Export, main.Import, main.ManageLayouts, main.OpenSettings, project.NewLocation, .. main.ImportSources.Select(s => s.Open)];
+        ICommand[] gated = [main.SaveProject, main.SaveProjectAs, main.Export, main.Import, main.OpenSettings, project.NewLocation, .. main.ImportSources.Select(s => s.Open)];
         ICommand[] escapes = [main.NewProject, main.OpenProject, main.CloseProject];
         var release = new TaskCompletionSource();
 

@@ -93,7 +93,8 @@ public sealed class DialogScreenshots
         await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
 
         await Show(new ImportWindow { ViewModel = new ImportViewModel(project.Session!, _ => Task.CompletedTask) }, $"import-{theme}", theme).ConfigureAwait(true);
-        await Show(new LayoutsWindow { ViewModel = new LayoutsViewModel(project) }, $"layouts-{theme}", theme).ConfigureAwait(true);
+        using var layouts = new SettingsViewModel([new LayoutsViewModel(project)]);
+        await Show(new SettingsWindow { ViewModel = layouts }, $"layouts-{theme}", theme).ConfigureAwait(true);
         var library = new Core.Modlists.Discovery.ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]);
         await Show(new ModlistPickerWindow { ViewModel = new ModlistPickerViewModel(library, game.Tree.Path("modlists.xml")) }, $"modlist-picker-{theme}", theme).ConfigureAwait(true);
     });

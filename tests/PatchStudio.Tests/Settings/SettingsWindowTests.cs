@@ -106,6 +106,36 @@ public sealed class SettingsWindowTests
         window.Close();
     });
 
+    [Fact]
+    public Task TheLayoutsPageActsAtOnceOnTheProjectBehindTheDialogAndLeavesNothingToApply() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var game = new SkyrimMo2();
+        using var project = Projects.ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        ViewModels.Projects.LayoutChoice? applied = null;
+        using var watch = project.ApplyLayout.Subscribe(c => applied = c);
+        var layouts = new LayoutsViewModel(project);
+        using var settings = new SettingsViewModel([layouts]);
+        var window = new SettingsWindow { ViewModel = settings };
+        bool? canApply = null;
+        using var watchApply = settings.Apply.CanExecute.Subscribe(c => canApply = c);
+
+        window.Show();
+        await Ui.Until(() => Controls<ListBox>(window).Any(l => l.Name == "Layouts" && l.ItemCount == layouts.Layouts.Count), "the layouts on screen").ConfigureAwait(true);
+        Texts(window).ShouldContain(Strings.LayoutsDefault);
+        layouts.Selected = layouts.Layouts.Single(l => l.Choice == new ViewModels.Projects.LayoutChoice(true, ViewModels.Projects.LayoutLibrary.StackedPreset));
+        var use = Controls<Button>(window).Single(b => Equals(b.Content, Strings.LayoutsApply));
+        await Ui.Until(() => use.IsEffectivelyEnabled, "a layout to apply").ConfigureAwait(true);
+        use.Command!.Execute(null);
+
+        await Ui.Until(() => applied is not null, "the project to be handed the layout").ConfigureAwait(true);
+        applied.ShouldBe(new ViewModels.Projects.LayoutChoice(true, ViewModels.Projects.LayoutLibrary.StackedPreset));
+        canApply.ShouldBe(false);
+        settings.IsDirty.ShouldBeFalse();
+        window.Close();
+        errors.Logged.ShouldBeEmpty();
+    });
+
     private static List<string?> Texts(Window window) => [.. Controls<TextBlock>(window).Select(t => t.Text)];
 
     private static IEnumerable<T> Controls<T>(Window window) => window.GetVisualDescendants().OfType<T>();

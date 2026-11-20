@@ -4,12 +4,13 @@
 using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
 using ReactiveUI.Reactive;
 
-namespace PatchStudio.ViewModels.Projects;
+namespace PatchStudio.ViewModels.Settings;
 
-/// <summary>Applies, saves, deletes and picks the default of the panel layouts.</summary>
-internal sealed class LayoutsViewModel : ReactiveObject
+/// <summary>The settings page that applies, saves, deletes and picks the default of the panel layouts, each at once, so it never holds changes.</summary>
+internal sealed class LayoutsViewModel : ReactiveObject, ISettingsPage
 {
     private readonly LayoutLibrary _layouts;
 
@@ -19,7 +20,7 @@ internal sealed class LayoutsViewModel : ReactiveObject
         _layouts = project.Layouts;
         Layouts = Read();
         var selected = this.WhenAnyValue(l => l.Selected);
-        Apply = ReactiveCommand.CreateFromTask(async () => await project.ApplyLayout.Execute(Selected!.Choice), selected.Select(s => s is not null));
+        ApplyLayout = ReactiveCommand.CreateFromTask(async () => await project.ApplyLayout.Execute(Selected!.Choice), selected.Select(s => s is not null));
         MakeDefault = ReactiveCommand.Create(
             () =>
             {
@@ -43,10 +44,13 @@ internal sealed class LayoutsViewModel : ReactiveObject
                 NewName = "";
             },
             this.WhenAnyValue(l => l.NewName, n => _layouts.PathOf(n) is not null));
-        Close = ReactiveCommand.Create(() => { });
-        Observable.Merge(Apply.ThrownExceptions, MakeDefault.ThrownExceptions, Delete.ThrownExceptions, Save.ThrownExceptions)
+        Observable.Merge(ApplyLayout.ThrownExceptions, MakeDefault.ThrownExceptions, Delete.ThrownExceptions, Save.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
     }
+
+    public string Title => Strings.LayoutsTitle;
+
+    public bool IsDirty => false;
 
     /// <summary>Why the last action failed.</summary>
     public string? Error
@@ -75,7 +79,8 @@ internal sealed class LayoutsViewModel : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
 
-    public ReactiveCommand<Unit, LayoutChoice> Apply { get; }
+    /// <summary>Lays the project's panels out as the layout selected.</summary>
+    public ReactiveCommand<Unit, LayoutChoice> ApplyLayout { get; }
 
     public ReactiveCommand<Unit, Unit> MakeDefault { get; }
 
@@ -83,7 +88,7 @@ internal sealed class LayoutsViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Save { get; }
 
-    public ReactiveCommand<Unit, Unit> Close { get; }
+    public string? Apply() => null;
 
     private List<LayoutEntry> Read()
     {

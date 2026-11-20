@@ -61,7 +61,6 @@ internal sealed class MainWindowViewModel : ReactiveObject
         Export = ReactiveCommand.CreateFromTask(ExportAsync, canWork);
         Import = ReactiveCommand.CreateFromTask(ImportAsync, canWork);
         ImportRuleFolder = ReactiveCommand.CreateFromTask(ImportRuleFolderAsync, canWork);
-        ManageLayouts = ReactiveCommand.CreateFromTask(async () => await ShowLayouts.Handle(new LayoutsViewModel(Project!)).ConfigureAwait(true), canWork);
         ReviewProblems = ReactiveCommand.CreateFromTask(async () =>
         {
             if (Project is { Problems.Count: > 0 } project)
@@ -71,7 +70,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         });
         Observable.Merge(
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions, About.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions, About.ThrownExceptions)
             .Subscribe(e => Status = new(ProblemText.Of(e), StatusTone.Error));
         // a finished job's tone lasts until it reads as plain or another status replaces it
         Observable.Switch(this.WhenAnyValue(m => m.Status)
@@ -234,11 +233,6 @@ internal sealed class MainWindowViewModel : ReactiveObject
     /// <summary>Asks the view to show the import dialog until it closes.</summary>
     public Interaction<ImportViewModel, Unit> ShowImport { get; } = new();
 
-    /// <summary>Asks the view to show the panel layouts dialog until it closes.</summary>
-    public Interaction<LayoutsViewModel, Unit> ShowLayouts { get; } = new();
-
-    public ReactiveCommand<Unit, Unit> ManageLayouts { get; }
-
     /// <summary>Asks the view to list the project's problems until the list is closed.</summary>
     public Interaction<IProblemList, Unit> ShowProblems { get; } = new();
 
@@ -282,7 +276,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         using var modlists = new ModlistsViewModel(_data.Modlists, library.Stored, library.Discovered);
-        using var settings = new SettingsViewModel([new GeneralViewModel(_gui, new CachesViewModel(CacheFolder.Root, () => Project?.Session?.ForgetKept())), .. Project is { Session: not null } open ? [new ProjectSettingsViewModel(open)] : Array.Empty<ISettingsPage>(), modlists, new PatchersViewModel(_loaded, _settings, Project?.Session?.Patchers)]);
+        using var settings = new SettingsViewModel([new GeneralViewModel(_gui, new CachesViewModel(CacheFolder.Root, () => Project?.Session?.ForgetKept())), .. Project is { Session: not null } open ? [new ProjectSettingsViewModel(open), new LayoutsViewModel(open)] : Array.Empty<ISettingsPage>(), modlists, new PatchersViewModel(_loaded, _settings, Project?.Session?.Patchers)]);
         await ShowSettings.Handle(settings).ConfigureAwait(true);
     }
 

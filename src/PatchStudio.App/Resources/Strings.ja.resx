@@ -951,9 +951,6 @@
   <data name="LayoutsTitle" xml:space="preserve">
     <value>パネルレイアウト</value>
   </data>
-  <data name="MenuLayouts" xml:space="preserve">
-    <value>パネルレイアウト…</value>
-  </data>
   <data name="LayoutsSave" xml:space="preserve">
     <value>現在の状態を保存</value>
   </data>
@@ -967,7 +964,7 @@
     <value>既定にする</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
-    <value>適用</value>
+    <value>レイアウトを適用</value>
   </data>
   <data name="LayoutsDefault" xml:space="preserve">
     <value>既定</value>

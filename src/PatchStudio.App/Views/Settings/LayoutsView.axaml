@@ -1,0 +1,39 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PatchStudio.ViewModels.Settings"
+             xmlns:pvm="using:PatchStudio.ViewModels.Projects"
+             xmlns:res="using:PatchStudio.Resources"
+             x:Class="PatchStudio.Views.Settings.LayoutsView"
+             x:DataType="vm:LayoutsViewModel">
+  <!-- each button acts at once, so the dialog's own Apply has nothing to keep -->
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Spacing="{StaticResource FormRowSpacing}" Margin="0,8,0,0">
+      <TextBlock Classes="warning" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
+        <Button Content="{x:Static res:Strings.LayoutsDelete}" Command="{Binding Delete}" />
+        <Button Content="{x:Static res:Strings.LayoutsMakeDefault}" Command="{Binding MakeDefault}" />
+        <Button Content="{x:Static res:Strings.LayoutsApply}" Command="{Binding ApplyLayout}" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.LayoutsSave}" Command="{Binding Save}" Margin="8,0,0,0" />
+        <TextBox Text="{Binding NewName}" PlaceholderText="{x:Static res:Strings.LayoutsNewName}" AutomationProperties.Name="{x:Static res:Strings.LayoutsNewName}" />
+      </DockPanel>
+    </StackPanel>
+    <Border Classes="card" Padding="6">
+      <ListBox Name="Layouts" ItemsSource="{Binding Layouts}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{x:Static res:Strings.LayoutsTitle}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="pvm:LayoutEntry">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{x:Static res:Strings.LayoutsDefault}" IsVisible="{Binding IsDefault}" />
+              <TextBlock Text="{Binding Name}" />
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </DockPanel>
+</UserControl>

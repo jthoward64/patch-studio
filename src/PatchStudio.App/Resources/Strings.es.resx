@@ -933,9 +933,6 @@
   <data name="LayoutsTitle" xml:space="preserve">
     <value>Diseños de paneles</value>
   </data>
-  <data name="MenuLayouts" xml:space="preserve">
-    <value>Diseños de paneles…</value>
-  </data>
   <data name="LayoutsSave" xml:space="preserve">
     <value>Guardar el actual</value>
   </data>
@@ -949,7 +946,7 @@
     <value>Establecer como predeterminado</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
-    <value>Aplicar</value>
+    <value>Aplicar diseño</value>
   </data>
   <data name="LayoutsDefault" xml:space="preserve">
     <value>predeterminado</value>

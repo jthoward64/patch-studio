@@ -921,9 +921,6 @@
   <data name="LayoutsTitle" xml:space="preserve">
     <value>Dispositions des panneaux</value>
   </data>
-  <data name="MenuLayouts" xml:space="preserve">
-    <value>Dispositions des panneaux…</value>
-  </data>
   <data name="LayoutsSave" xml:space="preserve">
     <value>Enregistrer l'actuelle</value>
   </data>
@@ -937,7 +934,7 @@
     <value>Définir par défaut</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
-    <value>Appliquer</value>
+    <value>Appliquer la disposition</value>
   </data>
   <data name="LayoutsDefault" xml:space="preserve">
     <value>par défaut</value>

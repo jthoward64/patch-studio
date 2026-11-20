@@ -245,7 +245,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         _subscriptions.Add(asked
             .Latest(Count)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(a => ShowCounts(a.Result, ProblemText.Optional(a.Error))));
+            .Subscribe(a => ShowCounts(a.Request.Scope?.Listed, a.Result, ProblemText.Optional(a.Error))));
         return asked
             .Do(a => Finding = Unready(a) is { } chip ? Formats.Format(Formats.ChipFinding, chip.Text) : null)
             .Latest<Ask, Prepared>(Prepare)
@@ -279,16 +279,20 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         _changes.OnNext(_changes.Value + 1);
     }
 
-    private void ShowCounts(Counted? counted, string? error)
+    private void ShowCounts(RecordCatalog? listed, Counted? counted, string? error)
     {
         if (error is not null)
         {
             _fail(error);
-            Reads = Reads with { Failure = error };
         }
         // a count of records listed before is late
-        if (counted is null || counted.Listed != Reads.Listed)
+        if (listed is null || listed != Reads.Listed)
         {
+            return;
+        }
+        if (counted is null)
+        {
+            Reads = Reads with { Failure = error };
             return;
         }
         foreach (var failed in counted.Errors)

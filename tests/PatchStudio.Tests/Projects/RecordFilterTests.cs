@@ -94,6 +94,64 @@ public sealed class RecordFilterTests
         bench.Filters.Chips.ShouldBeEmpty();
     });
 
+    [Fact]
+    public Task ACountFailingForTheTypeListedBeforeLeavesTheTypeListedNowAndTheFiltersTypedForIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Cuirass");
+        armory.Weapons.AddNew("Sword");
+        var data = GameData.Load(game.Write().Open().Source);
+        var weapon = RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == "Weapon");
+        var (armors, weapons) = (RecordCatalog.Read(data, Armor), RecordCatalog.Read(data, weapon));
+        var cuirass = Row("Cuirass", "Cuirass", 1);
+        var sword = new RecordRowViewModel(weapon, weapons.Records.Single(), new Dictionary<int, string>());
+        using var counting = new SemaphoreSlim(0);
+        using var armorCounted = new ManualResetEventSlim();
+        using var weaponCounted = new ManualResetEventSlim();
+        using var filters = new RecordFilters(StubLookups.With(), new Dictionary<int, string>(), [], _ => { });
+        filters.Show(armors);
+        using var scopes = new BehaviorSubject<FilterScope?>(new FilterScope(armors, 0, 0, true, [cuirass]));
+        using var tests = filters.Tests(scopes).Subscribe(_ => { });
+        filters.Add(new FilterOffer(FilterKinds.Plugin, "Gated", "Gated", new GatedTest(row =>
+        {
+            counting.Release();
+            if (row == cuirass)
+            {
+                armorCounted.Wait(TestContext.Current.CancellationToken);
+                throw new InvalidOperationException("the armors could not be counted");
+            }
+            weaponCounted.Wait(TestContext.Current.CancellationToken);
+            return true;
+        })));
+        await counting.WaitAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+        // the armors' failure waits to be shown until the weapons are listed
+        armorCounted.Set();
+#pragma warning disable CA1849 // the UI thread must not run the failure's answer before the weapons are shown
+        Thread.Sleep(500);
+#pragma warning restore CA1849
+        filters.Show(weapons);
+        scopes.OnNext(new FilterScope(weapons, 0, 0, true, [sword]));
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        filters.Reads.ShouldBe(new FilterReads(weapons, filters.Reads.Kinds));
+        filters.Reads.Kinds.ShouldBeEmpty();
+        var typed = filters.AddTypedAsync("plugin:Armory.esp", TestContext.Current.CancellationToken);
+        typed.IsCompleted.ShouldBeFalse();
+
+        weaponCounted.Set();
+        (await typed.ConfigureAwait(true)).ShouldNotBeNull().Problem.ShouldBeNull();
+        filters.Chips.Count(c => c.Kind == FilterKinds.Plugin).ShouldBe(2);
+    });
+
+    // a value whose test is the one given
+    private sealed class GatedTest(Func<RecordRowViewModel, bool> test) : IRowTest
+    {
+        public bool Ready(FilterScope scope) => true;
+
+        public Task<Func<RecordRowViewModel, bool>> Prepare(FilterScope scope, CancellationToken cancel) => Task.FromResult(test);
+    }
+
     private static RecordRowViewModel Row(string editorId, string name, uint id, int[]? slots = null) =>
         new(Armor, new RecordSummary(new FormKey(Armory, id), editorId, name, [Armory]), new Dictionary<int, string>()) { BipedSlots = slots?.ToHashSet() };
 

@@ -868,13 +868,13 @@ public sealed class ProjectSessionTests
         var read = Open(other, master, new FakePatcher("t", [tag], layers: [reading]));
 
         session.Relisted(armor, session.Do([new ApplyTrait("t:tag", [cuirass.FormKey])])).ShouldBe([cuirass.FormKey]);
-        session.Relisted(armor, session.Do([new SetFlag(FlagKind.Done, [cuirass.FormKey])])).ShouldBeEmpty();
+        session.Relisted(armor, session.Do([new SetFlag(FlagKind.Done, [cuirass.FormKey])])).ShouldBe([cuirass.FormKey]);
         read.Relisted(armor, read.Do([new ApplyTrait("t:tag", [cuirass.FormKey])])).ShouldBeNull();
         session.Relisted(armor, session.Do([new IgnoreRuleFiles(["Data/a_KID.ini"])])).ShouldBeNull();
         session.PluginsOnly = true;
         session.Relisted(armor, session.Replay).ShouldBeNull();
         session.Relisted(armor, session.Undo()).ShouldBeNull();
-        session.Relisted(armor, session.Undo()).ShouldBeEmpty();
+        session.Relisted(armor, session.Undo()).ShouldBe([cuirass.FormKey]);
     }
 
     [Fact]

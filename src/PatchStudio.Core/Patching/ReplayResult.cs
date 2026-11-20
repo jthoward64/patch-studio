@@ -45,8 +45,8 @@ public sealed class ReplayResult
     /// <summary>The records each of the project's rules that tests more than which record it is matched; one naming records is left out.</summary>
     public IReadOnlyDictionary<Rule, IReadOnlyList<FormKey>> Matched => _matched.Value;
 
-    /// <summary>The records whose Edits, Traits or dismissed suggestions, or what runtime frameworks make of them, may differ from the result before; null when
-    /// any may.</summary>
+    /// <summary>The records whose Edits, Traits, dismissed suggestions or flag, or what runtime frameworks make of them, may differ from the result before;
+    /// null when any may.</summary>
     public IReadOnlySet<FormKey>? Changed { get; }
 
     internal ReplayState State { get; }

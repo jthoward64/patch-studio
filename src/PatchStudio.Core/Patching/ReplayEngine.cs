@@ -109,7 +109,8 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
         var fresh = _index is null;
         (_state, var touched) = _state.With(changes);
         _index = index;
-        return new ReplayResult(_state, Problems(index, _state), index.Flags, fresh ? null : touched);
+        var flagged = old.Flags.Keys.Union(index.Flags.Keys).Where(k => old.Flags.GetValueOrDefault(k) != index.Flags.GetValueOrDefault(k));
+        return new ReplayResult(_state, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet());
 
         void Report()
         {

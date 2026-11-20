@@ -600,7 +600,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         ]);
         Records?.Mark(
             record => (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0) || replay.EditsOn[record].Any(e => e.Origin is ProjectOrigin { ByHand: true }),
-            record => replay.Flags.GetValueOrDefault(record));
+            record => replay.Flags.GetValueOrDefault(record),
+            replay.Changed);
     }
 
     /// <summary>Does work with the project shaded until it ends, saying what it does and how much of it is done.</summary>

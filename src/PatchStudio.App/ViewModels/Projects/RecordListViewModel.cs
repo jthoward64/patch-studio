@@ -263,11 +263,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <param name="edited">Whether the project changes a record.</param>
     /// <param name="flags">A record's flag.</param>
-    public void Mark(Func<FormKey, bool> edited, Func<FormKey, FlagKind> flags)
+    /// <param name="records">The records whose marks may have changed; every one when null.</param>
+    public void Mark(Func<FormKey, bool> edited, Func<FormKey, FlagKind> flags, IReadOnlySet<FormKey>? records = null)
     {
         (_edited, _flags) = (edited, flags);
         _changes++;
-        foreach (var row in _rows.Items)
+        foreach (var row in _rows.Items.Where(r => records?.Contains(r.Record.FormKey) ?? true))
         {
             row.Edited = edited(row.Record.FormKey);
             row.Flag = flags(row.Record.FormKey);

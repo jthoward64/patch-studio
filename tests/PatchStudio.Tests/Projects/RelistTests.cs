@@ -20,16 +20,20 @@ public sealed class RelistTests
     private static readonly string[] Names = ["Plate", "Hood", "Boots"];
 
     [Fact]
-    public Task AChangeReadsAgainOnlyTheListedRecordsItChanged() => Headless.Run(async () =>
+    public Task AChangeReadsAgainAndMarksOnlyTheListedRecordsItChanged() => Headless.Run(async () =>
     {
         var (project, plate, hood) = await Opened([]).ConfigureAwait(true);
         using var _ = project;
+        hood.Flag = FlagKind.Suspect;
 
         await Rename(project, plate, "Second").ConfigureAwait(true);
 
         hood.Name.ShouldBe("stale");
+        hood.Flag.ShouldBe(FlagKind.Suspect);
         hood.Edited.ShouldBeFalse();
         plate.Edited.ShouldBeTrue();
+        await project.Act.Execute([new SetFlag(FlagKind.Done, [hood.Record.FormKey])]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => hood.Flag == FlagKind.Done, "the hood's flag to be marked").ConfigureAwait(true);
     });
 
     [Fact]

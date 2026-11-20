@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Inspection.Filters;
 using Shouldly;
@@ -29,6 +31,30 @@ public sealed class FieldFiltersTests
     public void FiltersCompose() =>
         Names(FieldFilters.Apply(Fields, new AllFilter([new NotFilter(new ChangedFilter()), new NameFilter("armor")])))
             .ShouldBe(["BodyTemplate", "BodyTemplate/ArmorType"]);
+
+    [Fact]
+    public void AnOverrideThatOnlyRestampsACellsGroupsShowsNoChangeOnceHousekeepingIsHidden()
+    {
+        var key = new FormKey(ModKey.FromFileName("Base.esm"), 0x800);
+        var origin = new Cell(key, SkyrimRelease.SkyrimSE) { EditorID = "Hall", WaterHeight = 0 };
+        var restamped = new Cell(key, SkyrimRelease.SkyrimSE)
+        {
+            EditorID = "Hall",
+            WaterHeight = 0,
+            Timestamp = 11550,
+            UnknownGroupData = 1,
+            PersistentTimestamp = 12621,
+            PersistentUnknownGroupData = 1,
+            TemporaryTimestamp = 10307,
+            TemporaryUnknownGroupData = 1,
+        };
+        var flooded = new Cell(key, SkyrimRelease.SkyrimSE) { EditorID = "Hall", WaterHeight = 12, Timestamp = 9589 };
+        var shown = new AllFilter([new NotFilter(new HousekeepingFilter()), new ChangedFilter()]);
+
+        FieldFilters.Apply(RecordInspection.Compare([RecordFields.Read(origin), RecordFields.Read(restamped)]), shown).ShouldBeEmpty();
+        Names(FieldFilters.Apply(RecordInspection.Compare([RecordFields.Read(origin), RecordFields.Read(restamped), RecordFields.Read(flooded)]), shown))
+            .ShouldBe(["WaterHeight"]);
+    }
 
     private static InspectedField Field(string name, int setBy, params InspectedField[] children) => Field(name, setBy, null, children);
 

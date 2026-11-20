@@ -3,10 +3,15 @@
 
 namespace PatchStudio.Core.Inspection.Filters;
 
-/// <summary>A record header's bookkeeping fields, which nearly every plugin changes.</summary>
+/// <summary>Record and group headers' bookkeeping fields, which nearly every plugin changes.</summary>
 public sealed class HousekeepingFilter : IFieldFilter
 {
-    private static readonly HashSet<string> Names = ["MajorRecordFlagsRaw", "VersionControl", "FormVersion", "Version2"];
+    private static readonly HashSet<string> Names =
+    [
+        "MajorRecordFlagsRaw", "VersionControl", "FormVersion", "Version2",
+        "Timestamp", "UnknownGroupData", "PersistentTimestamp", "PersistentUnknownGroupData", "TemporaryTimestamp", "TemporaryUnknownGroupData",
+        "SubCellsTimestamp",
+    ];
 
     public bool Matches(InspectedField field) => Names.Contains(field.Name);
 }

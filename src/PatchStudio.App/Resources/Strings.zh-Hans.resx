@@ -2658,4 +2658,7 @@
   <data name="RecordsViewOptions" xml:space="preserve">
     <value>视图选项</value>
   </data>
+  <data name="RecordsSearchTip" xml:space="preserve">
+    <value>输入 类型:值 并按 Enter 添加筛选条件：plugin:、fw:、outfit:、race:、slot:、only:、kw:、trait:、flag: 或 changed:，例如 race:nord 或 slot:32；以 - 开头则显示不具有它的记录，例如 -trait:sakr</value>
+  </data>
 </root>

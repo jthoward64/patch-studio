@@ -2859,4 +2859,7 @@
   <data name="RecordsViewOptions" xml:space="preserve">
     <value>View Options</value>
   </data>
+  <data name="RecordsSearchTip" xml:space="preserve">
+    <value>Type kind:value and press Enter to add a filter: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: or changed:, such as race:nord or slot:32; start with - for the records without it, such as -trait:sakr</value>
+  </data>
 </root>

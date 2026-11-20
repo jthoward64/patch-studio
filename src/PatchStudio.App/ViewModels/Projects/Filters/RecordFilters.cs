@@ -83,6 +83,17 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         return chip;
     }
 
+    /// <returns>Whether the text names one value on offer as <c>kind:value</c>, which it then adds a chip for.</returns>
+    public bool AddTyped(string text)
+    {
+        if (FilterQuery.Parse(text, Offers) is not var (offer, negated))
+        {
+            return false;
+        }
+        Add(offer, negated);
+        return true;
+    }
+
     public void Remove(FilterChip chip)
     {
         if (_following.Remove(chip, out var following))

@@ -2700,4 +2700,7 @@
   <data name="RecordsViewOptions" xml:space="preserve">
     <value>表示オプション</value>
   </data>
+  <data name="RecordsSearchTip" xml:space="preserve">
+    <value>種類:値と入力してEnterを押すとフィルターを追加します：plugin:、fw:、outfit:、race:、slot:、only:、kw:、trait:、flag:、changed:（例：race:nord、slot:32）。先頭に-を付けるとそれを持たないレコードになります（例：-trait:sakr）</value>
+  </data>
 </root>

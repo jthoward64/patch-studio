@@ -2658,4 +2658,7 @@
   <data name="RecordsViewOptions" xml:space="preserve">
     <value>Options d'affichage</value>
   </data>
+  <data name="RecordsSearchTip" xml:space="preserve">
+    <value>Tapez type:valeur puis Entrée pour ajouter un filtre : plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: ou changed:, par exemple race:nord ou slot:32 ; commencez par - pour les enregistrements qui ne l'ont pas, par exemple -trait:sakr</value>
+  </data>
 </root>

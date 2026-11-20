@@ -83,7 +83,8 @@ SPDX-License-Identifier: GPL-3.0-only
             </MenuFlyout>
           </DropDownButton.Flyout>
         </DropDownButton>
-        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}" />
+        <TextBox Name="Search" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}"
+                 ToolTip.Tip="{x:Static res:Strings.RecordsSearchTip}" KeyDown="SearchKeyDown" />
       </DockPanel>
       <!-- every row shown passes every chip -->
       <ItemsControl Name="FilterChips" ItemsSource="{Binding Filters.Chips}" IsVisible="{Binding Filters.HasChips}">

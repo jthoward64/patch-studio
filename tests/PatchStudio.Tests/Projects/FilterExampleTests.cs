@@ -17,8 +17,10 @@ namespace PatchStudio.Tests.Projects;
 
 public sealed class FilterExampleTests
 {
+    private static readonly string[] Typed = ["-trait:sakr", "race:human", "-only:acc", "trait:fis"];
+
     [Fact]
-    public Task ArmorsMissingSakrTraitsThatFitHumansAndAreNotOnlyAccessoriesWithFisTraitsAreFoundByFourChipsAsTheProjectLeavesThem() => Headless.Run(async () =>
+    public Task ArmorsMissingSakrTraitsThatFitHumansAndAreNotOnlyAccessoriesWithFisTraitsAreFoundByFourChipsPickedOrTypedAsTheProjectLeavesThem() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
         using var project = ProjectSetup.Open(Wardrobe(tree, out var belted));
@@ -38,6 +40,24 @@ public sealed class FilterExampleTests
             ("Traits: FIS", false),
         ]);
         await Chips.Shows(project, "the human armors, not only accessories, tagged for FIS and without SAKR", "[Armor] Field Coat", "[Armor] Belted Coat").ConfigureAwait(true);
+
+        foreach (var chip in records.Filters.Chips.ToList())
+        {
+            records.Filters.Remove(chip);
+        }
+        await Chips.Shows(project, "every armor with no chips", "[Armor] Field Coat", "[Armor] Sakr Coat", "Plain Coat", "[Armor] Mutant Coat", "[Armor] Ring", "[Armor] Belted Coat")
+            .ConfigureAwait(true);
+        records.Search = "-only:acc";
+        await Task.Delay(400, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        await Ui.Until(() => records.Rows.Count == 6, "a filter being typed to leave the list as it is").ConfigureAwait(true);
+        foreach (var typed in Typed)
+        {
+            records.Search = typed;
+            records.SubmitSearch();
+            records.Search.ShouldBeEmpty();
+        }
+        records.Filters.Chips.Select(c => c.Text).ShouldBe(["Missing Traits: SAKR", "Race: Human (HumanRace)", $"Not Only: {Strings.SlotGroupAccessories}", "Traits: FIS"]);
+        await Chips.Shows(project, "the same armors from the typed filters", "[Armor] Field Coat", "[Armor] Belted Coat").ConfigureAwait(true);
 
         await project.Act.Execute([new ApplyTrait("sakr:sakr_kwd_armorTopFull", [belted])]).ToTask().ConfigureAwait(true);
         await Chips.Shows(project, "the belted coat given a SAKR keyword by the project", "[Armor] Field Coat").ConfigureAwait(true);

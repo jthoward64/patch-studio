@@ -2652,4 +2652,7 @@
   <data name="RecordsViewOptions" xml:space="preserve">
     <value>Параметры вида</value>
   </data>
+  <data name="RecordsSearchTip" xml:space="preserve">
+    <value>Введите вид:значение и нажмите Enter, чтобы добавить фильтр: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: или changed:, например race:nord или slot:32; начните с -, чтобы показать записи без него, например -trait:sakr</value>
+  </data>
 </root>

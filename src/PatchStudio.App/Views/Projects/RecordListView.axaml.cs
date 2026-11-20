@@ -102,6 +102,15 @@ internal sealed partial class RecordListView : UserControl
 
     private void NarrowToSameMeshes(object? sender, RoutedEventArgs e) => _list?.NarrowToSameMeshes();
 
+    private void SearchKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            _list?.SubmitSearch();
+            e.Handled = true;
+        }
+    }
+
     private void PanelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(RecordsPanel.HiddenColumns))

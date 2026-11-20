@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
@@ -89,6 +90,34 @@ public sealed class RecordListFilterTests
         Press(Chip(view)!.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "PART_Remove"));
         records.Filters.Chips.ShouldBeEmpty();
         await Ui.Until(() => Chip(view) is null, "the chip gone").ConfigureAwait(true);
+        window.Close();
+    });
+
+    [Fact]
+    public Task TypingAKindAndValueIntoTheSearchAndPressingEnterAddsItsChipAndClearsTheSearch() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
+        game.Mod("Wardrobe").Armors.AddNew("Boots").Name = "Boots";
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        var records = project.Records!;
+        var view = new RecordListView { DataContext = records };
+        var window = new Window { Width = 1400, Height = 600, Content = view };
+        var search = view.FindControl<TextBox>("Search")!;
+        window.Show();
+        await Ui.Until(() => Chips.Offer(records, FilterKinds.Plugin, "Wardrobe.esp") is not null, "the plugins offered").ConfigureAwait(true);
+
+        search.Text = "-plugin:wardrobe";
+        search.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+
+        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Not Base Plugin: Wardrobe.esp");
+        await Ui.Until(() => string.IsNullOrEmpty(search.Text), "the search cleared").ConfigureAwait(true);
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Cuirass"]), "the chip to narrow the list").ConfigureAwait(true);
+        search.Text = "boots";
+        search.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+        search.Text.ShouldBe("boots");
+        records.Filters.Chips.Count.ShouldBe(1);
         window.Close();
     });
 

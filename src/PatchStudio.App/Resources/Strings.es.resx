@@ -2670,4 +2670,7 @@
   <data name="RecordsViewOptions" xml:space="preserve">
     <value>Opciones de vista</value>
   </data>
+  <data name="RecordsSearchTip" xml:space="preserve">
+    <value>Escribe tipo:valor y pulsa Intro para añadir un filtro: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: o changed:, como race:nord o slot:32; empieza con - para los registros sin él, como -trait:sakr</value>
+  </data>
 </root>

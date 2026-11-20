@@ -39,7 +39,7 @@ public sealed class RecordKindPickerTests
         ((RecordKind)items[0].DataContext!).Common.ShouldBeTrue();
         // each signature ends at its row's right edge, rows being one width
         items.Select(i => i.Bounds.Width).Distinct().ShouldHaveSingleItem();
-        items.Select(i => (Item: i, Signature: i.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("dim"))))
+        items.Select(i => (Item: i, Signature: i.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("secondary"))))
             .Select(p => Math.Round(p.Signature.TranslatePoint(new Point(p.Signature.Bounds.Width, 0), p.Item)!.Value.X))
             .Distinct().ShouldHaveSingleItem();
         items.ShouldAllBe(i => !Ruled(i));

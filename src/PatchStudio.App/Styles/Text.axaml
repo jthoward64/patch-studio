@@ -14,12 +14,14 @@ SPDX-License-Identifier: GPL-3.0-only
           <StaticResource x:Key="TextDanger" ResourceKey="SemiColorDangerActive" />
           <StaticResource x:Key="TextSuccess" ResourceKey="SemiColorSuccessActive" />
           <StaticResource x:Key="TextWarning" ResourceKey="SemiColorWarningActive" />
+          <StaticResource x:Key="TextAccent" ResourceKey="SemiColorPrimaryActive" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <StaticResource x:Key="TextHint" ResourceKey="SemiColorText2" />
           <StaticResource x:Key="TextDanger" ResourceKey="SemiColorDanger" />
           <StaticResource x:Key="TextSuccess" ResourceKey="SemiColorSuccess" />
           <StaticResource x:Key="TextWarning" ResourceKey="SemiColorWarning" />
+          <StaticResource x:Key="TextAccent" ResourceKey="SemiColorPrimary" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>

@@ -32,7 +32,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:LayoutEntry">
             <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Text="{x:Static res:Strings.LayoutsDefault}" Opacity="0.6" IsVisible="{Binding IsDefault}" />
+              <TextBlock DockPanel.Dock="Right" Text="{x:Static res:Strings.LayoutsDefault}" Classes="secondary" IsVisible="{Binding IsDefault}" />
               <TextBlock Text="{Binding Name}" />
             </DockPanel>
           </DataTemplate>

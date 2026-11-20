@@ -58,7 +58,7 @@ SPDX-License-Identifier: GPL-3.0-only
                   </Separator.IsVisible>
                 </Separator>
                 <TextBlock Grid.Row="1" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Row="1" Grid.Column="1" Classes="dim" Text="{Binding Signature}" Margin="12,0,0,0" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Classes="secondary" Text="{Binding Signature}" Margin="12,0,0,0" />
               </Grid>
             </DataTemplate>
           </c:SearchComboBox.ItemTemplate>
@@ -70,7 +70,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <DataTemplate x:DataType="f:FilterOffer"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Tip}" /></DataTemplate>
           </c:SearchComboBox.ItemTemplate>
         </c:SearchComboBox>
-        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" />
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" />
         <!-- what changes how rows show rather than which -->
         <DropDownButton Name="ViewOptions" DockPanel.Dock="Right" Content="⋯" ToolTip.Tip="{x:Static res:Strings.RecordsViewOptions}" AutomationProperties.Name="{x:Static res:Strings.RecordsViewOptions}">
           <DropDownButton.Flyout>
@@ -131,7 +131,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Text="{x:Static res:Strings.RecordsPickType}" Opacity="0.6"
+      <TextBlock Text="{x:Static res:Strings.RecordsPickType}" Classes="hint"
                  IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.IsNull}}" />
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Unreadable}" TextWrapping="Wrap" IsVisible="{Binding Unreadable, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -170,7 +170,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <DataTemplate x:DataType="vm:RecordRowViewModel">
               <StackPanel Orientation="Horizontal">
                 <TextBlock Theme="{DynamicResource DataGridCellTextBlockTheme}" Text="{Binding Name}" ToolTip.Tip="{Binding NameBefore}" />
-                <TextBlock Text="{Binding StackCount}" ToolTip.Tip="{Binding StackNames}" Opacity="0.65" VerticalAlignment="Center"
+                <TextBlock Text="{Binding StackCount}" ToolTip.Tip="{Binding StackNames}" Classes="secondary" VerticalAlignment="Center"
                            IsVisible="{Binding StackCount, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
             </DataTemplate>

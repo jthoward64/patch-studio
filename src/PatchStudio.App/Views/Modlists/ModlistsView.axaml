@@ -59,7 +59,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </TreeView.Resources>
             <TreeView.DataTemplates>
               <TreeDataTemplate DataType="vm:ModlistGroupViewModel" ItemsSource="{Binding Modlists}">
-                <TextBlock Text="{Binding Game}" FontWeight="SemiBold" Opacity="0.85" />
+                <TextBlock Text="{Binding Game}" FontWeight="SemiBold" Classes="secondary" />
               </TreeDataTemplate>
               <DataTemplate DataType="vm:ModlistItemViewModel">
                 <DockPanel>

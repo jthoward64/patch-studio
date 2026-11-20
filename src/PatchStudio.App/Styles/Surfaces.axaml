@@ -81,11 +81,6 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="Fill" Value="{DynamicResource TextWarning}" />
   </Style>
 
-  <!-- secondary text beside what it qualifies, such as a record type's signature -->
-  <Style Selector="TextBlock.dim">
-    <Setter Property="Foreground" Value="{DynamicResource SemiColorText2}" />
-  </Style>
-
   <!-- a form field's label, beside its field -->
   <Style Selector="TextBlock.label">
     <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />

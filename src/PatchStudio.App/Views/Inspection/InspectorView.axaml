@@ -21,7 +21,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
       <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                  IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <TextBlock Text="{x:Static res:Strings.InspectorEmpty}" Opacity="0.6"
+      <TextBlock Text="{x:Static res:Strings.InspectorEmpty}" Classes="hint"
                  IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNull}}" />
       <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
@@ -32,7 +32,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </DockPanel>
       <c:WorkingBar Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <TextBlock Text="{Binding Empty}" Opacity="0.6" TextWrapping="Wrap" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Text="{Binding Empty}" Classes="hint" TextWrapping="Wrap" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
     <DataGrid Name="Fields" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"
               GridLinesVisibility="None" HeadersVisibility="Column" CanUserResizeColumns="True" CanUserSortColumns="False">

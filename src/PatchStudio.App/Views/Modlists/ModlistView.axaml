@@ -24,7 +24,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource FormRowSpacing}" Grid.IsSharedSizeScope="True">
       <StackPanel Spacing="2">
         <TextBox Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Classes="plain" AutomationProperties.Name="{x:Static res:Strings.ModlistName}" />
-        <TextBlock Text="{Binding SourceLabel}" Opacity="0.65" Margin="6,0,0,0" />
+        <TextBlock Text="{Binding SourceLabel}" Classes="secondary" Margin="6,0,0,0" />
       </StackPanel>
       <ContentControl Content="{Binding Source}" />
       <c:WorkingBar Text="{x:Static res:Strings.ModsLoading}" IsVisible="{Binding IsLoading}" />
@@ -33,7 +33,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock Text="{x:Static res:Strings.PluginsFileMissing}" TextWrapping="Wrap" />
       </Border>
       <DockPanel>
-        <TextBlock DockPanel.Dock="Right" Text="{Binding ModsSummary}" Opacity="0.65" VerticalAlignment="Center" Margin="8,0,0,0" />
+        <TextBlock DockPanel.Dock="Right" Text="{Binding ModsSummary}" Classes="secondary" VerticalAlignment="Center" Margin="8,0,0,0" />
         <TextBox Text="{Binding Filter}" PlaceholderText="{x:Static res:Strings.ModsFilter}" AutomationProperties.Name="{x:Static res:Strings.ModsFilter}" />
       </DockPanel>
     </StackPanel>

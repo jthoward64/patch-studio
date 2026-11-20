@@ -73,7 +73,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <StackPanel Spacing="2">
         <ContentControl Content="{Binding Link}" />
         <c:FieldRow IsVisible="{Binding Source, Converter={x:Static ObjectConverters.IsNotNull}}">
-          <TextBlock Text="{Binding Source}" ToolTip.Tip="{Binding SourceTip}" Opacity="0.6" FontSize="11" />
+          <TextBlock Text="{Binding Source}" ToolTip.Tip="{Binding SourceTip}" Classes="hint" FontSize="11" />
         </c:FieldRow>
       </StackPanel>
     </DataTemplate>
@@ -248,7 +248,7 @@ SPDX-License-Identifier: GPL-3.0-only
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Margin="{StaticResource SectionMargin}">
       <DockPanel>
-        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" Margin="4,0,0,0" />
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" Margin="4,0,0,0" />
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.TraitsFilter}" AutomationProperties.Name="{x:Static res:Strings.TraitsFilter}" />
       </DockPanel>
       <c:WorkingBar Margin="0,4,0,0" IsVisible="{Binding Working}" />
@@ -269,12 +269,12 @@ SPDX-License-Identifier: GPL-3.0-only
                                   AutomationProperties.Name="{Binding DisplayName, StringFormat={x:Static res:Strings.SuggestionDismissNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
                           <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionAccept}" Command="{Binding Accept}" Margin="8,0,0,0"
                                   AutomationProperties.Name="{Binding DisplayName, StringFormat={x:Static res:Strings.SuggestionAcceptNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
-                          <TextBlock DockPanel.Dock="Right" Text="{Binding Records}" Opacity="0.6" VerticalAlignment="Center" Margin="8,0,0,0" />
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Records}" Classes="secondary" VerticalAlignment="Center" Margin="8,0,0,0" />
                           <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding DisplayName}" />
-                            <TextBlock Text="{Binding Sex}" Opacity="0.6" FontSize="11" IsVisible="{Binding Sex, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <TextBlock Text="{Binding Reason}" Opacity="0.6" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reason}" />
-                            <TextBlock Text="{Binding FollowsOn}" Opacity="0.6" FontSize="11" IsVisible="{Binding FollowsOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Text="{Binding Sex}" Classes="hint" FontSize="11" IsVisible="{Binding Sex, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Text="{Binding Reason}" Classes="hint" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reason}" />
+                            <TextBlock Text="{Binding FollowsOn}" Classes="hint" FontSize="11" IsVisible="{Binding FollowsOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Classes="warning" FontSize="11" Text="{Binding ClashWarning, StringFormat='⚠ {0}'}"
                                        IsVisible="{Binding ClashWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
                           </StackPanel>
@@ -470,7 +470,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <TextBlock Classes="warning" Text="{Binding Entries.Message}" IsVisible="{Binding Entries.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
         </StackPanel>
-        <TextBlock Text="{Binding EmptyText}" Opacity="0.6" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"
+        <TextBlock Text="{Binding EmptyText}" Classes="hint" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"
                    Margin="0,24,0,0" IsVisible="{Binding Empty}" />
         <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding Searching}">
             <ItemsControl.ItemTemplate>

@@ -13,18 +13,7 @@ public sealed partial class TextHierarchyTests
 {
     private static readonly string[] Surfaces = ["SurfaceGround", "SurfaceRaised", "SurfaceHeader"];
 
-    private static readonly string[] TextClasses = ["secondary", "hint", "label", "subheader", "warning", "caution", "danger", "success"];
-
-    // views not yet moved onto the text tiers
-    private static readonly string[] Unstyled =
-    [
-        "Inspection/InspectorView.axaml",
-        "Modlists/ModlistView.axaml",
-        "Modlists/ModlistsView.axaml",
-        "Projects/LayoutsWindow.axaml",
-        "Projects/RecordListView.axaml",
-        "Traits/TraitsView.axaml",
-    ];
+    private static readonly string[] TextClasses = ["secondary", "hint", "label", "title", "subheader", "warning", "caution", "danger", "success"];
 
     public static TheoryData<string> Variants() => ["Light", "Dark"];
 
@@ -71,21 +60,11 @@ public sealed partial class TextHierarchyTests
     [Fact]
     public void ViewsDimTextByItsTierNotByOpacityAndTakeColoursFromTheTheme()
     {
-        var views = Path.Combine(Repo.Root(), "src", "PatchStudio.App", "Views");
         var found = Repo.Sources(Path.Combine("src", "PatchStudio.App", "Views"), ".axaml")
-            .Where(p => !Unstyled.Contains(Path.GetRelativePath(views, p).Replace(Path.DirectorySeparatorChar, '/')))
             .SelectMany(p => DimmedTextRegex().Matches(File.ReadAllText(p)).Concat(HexColourRegex().Matches(File.ReadAllText(p)))
                 .Select(m => $"{Path.GetFileName(p)}: {m.Value}"));
 
         found.ShouldBeEmpty();
-    }
-
-    [Fact]
-    public void EveryViewLeftToRestyleStillHasSomethingToRestyle()
-    {
-        var views = Path.Combine(Repo.Root(), "src", "PatchStudio.App", "Views");
-        Unstyled.Where(v => File.ReadAllText(Path.Combine(views, v)) is var text && !DimmedTextRegex().IsMatch(text) && !HexColourRegex().IsMatch(text))
-            .ShouldBeEmpty("done; take it off the list");
     }
 
     private static ISolidColorBrush Brush(Window window, string key, ThemeVariant theme)

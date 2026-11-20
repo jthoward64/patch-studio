@@ -14,7 +14,7 @@ SPDX-License-Identifier: GPL-3.0-only
   <Style Selector="TextBlock.title">
     <Setter Property="FontSize" Value="{StaticResource TitleFontSize}" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextAccent}" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 

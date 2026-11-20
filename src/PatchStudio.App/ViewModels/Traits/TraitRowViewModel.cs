@@ -35,6 +35,13 @@ internal sealed class TraitRowViewModel : ReactiveObject
         }
     }
 
+    /// <summary>What suggests it for the selected records; null when nothing does.</summary>
+    public SuggestionViewModel? Suggestion
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>The record types the load order uses it on, when that is worth showing.</summary>
     public IReadOnlySet<string>? UsedOn => State.UsedOn;
 

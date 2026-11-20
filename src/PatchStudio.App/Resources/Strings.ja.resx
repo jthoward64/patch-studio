@@ -745,10 +745,10 @@
     <value>すべて承認</value>
   </data>
   <data name="SuggestionFollowsOn" xml:space="preserve">
-    <value>上の提案から導かれます</value>
+    <value>他の提案から導かれます</value>
   </data>
   <data name="SuggestionClash" xml:space="preserve">
-    <value>{0}と競合します。使用する方を承認してください</value>
+    <value>{0}と競合します。どちらかを承認します</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>女性モデル</value>
@@ -757,7 +757,7 @@
     <value>男性モデル</value>
   </data>
   <data name="SuggestionRecords" xml:space="preserve">
-    <value>{0}件</value>
+    <value>レコード: {0}</value>
   </data>
   <data name="MenuImport" xml:space="preserve">
     <value>インポート(_I)</value>
@@ -2792,5 +2792,8 @@
   </data>
   <data name="RecipesKeptIntro" xml:space="preserve">
     <value>ランタイムフレームワークがゲーム内で付与するため、実行ではレコードに残しました。</value>
+  </data>
+  <data name="SuggestedTrait" xml:space="preserve">
+    <value>提案: {0}</value>
   </data>
 </root>

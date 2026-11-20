@@ -48,7 +48,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         _shownLayouts = new(Layouts);
         AcceptAll = ReactiveCommand.Create(
             () => act(SuggestionStates.Accepting(_suggestionStates)),
-            this.WhenAnyValue(t => t.Suggestions, groups => groups.SelectMany(g => g.Rows).Any(r => !r.Clashes)));
+            this.WhenAnyValue(t => t.Suggested, suggested => suggested.Values.Any(s => !s.Clashes)));
         _search = this.WhenAnyValue(t => t.Search).Throttle(TimeSpan.FromMilliseconds(200))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ => Rebuild());
@@ -93,11 +93,12 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <summary>The search's matches, grouped; updated in place.</summary>
     public ObservableCollection<TraitGroupViewModel> Groups { get; } = [];
 
-    public IReadOnlyList<SuggestionGroupViewModel> Suggestions
+    /// <summary>What is suggested for the selected records, by the qualified name of the Trait; shown by each Trait.</summary>
+    public IReadOnlyDictionary<string, SuggestionViewModel> Suggested
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = [];
+    } = new Dictionary<string, SuggestionViewModel>();
 
     /// <summary>Accepts every suggestion but those that clash, as one undo step.</summary>
     public ReactiveCommand<Unit, Unit> AcceptAll { get; }
@@ -135,7 +136,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         _records = records;
         if (!_records.SequenceEqual(_suggested))
         {
-            (Suggestions, _suggestionStates) = ([], []);
+            _suggestionStates = [];
+            Mark([]);
         }
         _rows = [.. selection.Traits.Select(Row)];
         var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
@@ -147,7 +149,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             {
                 _layouts[patcher.Id] = cache = new TraitLayoutCache(patcher.Name);
             }
-            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _act, Row, TraitIcon, BranchIcon, _chosen, tips).Build(layout);
+            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _act, Row, TraitIcon, BranchIcon, _chosen, tips, Suggested).Build(layout);
             if (cache.Layout.Root is not null)
             {
                 layouts.Add(cache.Layout);
@@ -162,12 +164,29 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     public void ShowSuggestions(IReadOnlyList<FormKey> records, IReadOnlyList<SuggestionState> suggestions)
     {
         (_suggested, _suggestionStates) = (records, suggestions);
-        Suggestions =
-        [
-            .. suggestions.GroupBy(s => s.Recipe.QualifiedName).Select(g => new SuggestionGroupViewModel(
-                g.First().Recipe.Recipe.Info.DisplayName,
-                [.. g.Select(s => new SuggestionRowViewModel(s, s.Clash is { } other ? suggestions.First(c => c.Trait.QualifiedName == other).Trait.Trait.Info.DisplayName : null, _act))])),
-        ];
+        var names = suggestions.DistinctBy(s => s.Trait.QualifiedName).ToDictionary(s => s.Trait.QualifiedName, s => s.Trait.Trait.Info.DisplayName);
+        Mark(suggestions.GroupBy(s => s.Trait.QualifiedName).ToDictionary(
+            g => g.Key,
+            g => new SuggestionViewModel([.. g], g.Select(s => s.Clash).OfType<string>().Select(c => names.GetValueOrDefault(c, c)).FirstOrDefault(), _act)));
+    }
+
+    // on every row, select and list kept, as the next selection may reuse them
+    private void Mark(Dictionary<string, SuggestionViewModel> suggested)
+    {
+        Suggested = suggested;
+        foreach (var (name, row) in _knownRows)
+        {
+            row.Suggestion = suggested.GetValueOrDefault(name);
+        }
+        foreach (var node in _layouts.Values.SelectMany(l => l.Nodes))
+        {
+            (node switch
+            {
+                TraitSelectViewModel select => select.Suggested,
+                TraitListViewModel list => list.Suggested,
+                _ => null,
+            })?.Show(suggested);
+        }
     }
 
     /// <summary>Patcher sections to bring into view, as <see cref="Reveal"/> asks.</summary>
@@ -234,7 +253,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             row.State = state;
             return row;
         }
-        return _knownRows[state.Trait.QualifiedName] = new TraitRowViewModel(state, a => _act([a]));
+        return _knownRows[state.Trait.QualifiedName] = new TraitRowViewModel(state, a => _act([a])) { Suggestion = Suggested.GetValueOrDefault(state.Trait.QualifiedName) };
     }
 
     private IconViewModel? TraitIcon(SessionTrait trait)

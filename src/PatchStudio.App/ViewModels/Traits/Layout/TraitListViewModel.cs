@@ -17,6 +17,9 @@ internal sealed class TraitListViewModel(string? name) : TraitNodeViewModel(name
     /// <summary>The Traits none of them have, to add; updated in place.</summary>
     public ObservableCollection<TraitOptionViewModel> Choices { get; } = [];
 
+    /// <summary>What is suggested of its Traits.</summary>
+    public SuggestedLine Suggested { get; } = new();
+
     /// <summary>What the records' plugins gave that has been taken off, when it warns of that.</summary>
     public string? Warning
     {

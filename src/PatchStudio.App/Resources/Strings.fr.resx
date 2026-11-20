@@ -718,10 +718,10 @@
     <value>Tout accepter</value>
   </data>
   <data name="SuggestionFollowsOn" xml:space="preserve">
-    <value>Découle des suggestions ci-dessus</value>
+    <value>Découle d'autres suggestions</value>
   </data>
   <data name="SuggestionClash" xml:space="preserve">
-    <value>Entre en conflit avec {0} ; acceptez celle que vous voulez</value>
+    <value>Entre en conflit avec {0} ; accepter l'un des deux</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>Modèle féminin</value>
@@ -730,7 +730,7 @@
     <value>Modèle masculin</value>
   </data>
   <data name="SuggestionRecords" xml:space="preserve">
-    <value>sur {0}</value>
+    <value>Enregistrements : {0}</value>
   </data>
   <data name="MenuImport" xml:space="preserve">
     <value>_Importer</value>
@@ -2747,5 +2747,8 @@
   </data>
   <data name="RecipesKeptIntro" xml:space="preserve">
     <value>Un framework d'exécution les donne en jeu, donc l'exécution les a laissés sur les enregistrements.</value>
+  </data>
+  <data name="SuggestedTrait" xml:space="preserve">
+    <value>Suggéré : {0}</value>
   </data>
 </root>

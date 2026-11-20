@@ -724,10 +724,10 @@
     <value>Принять все</value>
   </data>
   <data name="SuggestionFollowsOn" xml:space="preserve">
-    <value>Следует из предложений выше</value>
+    <value>Следует из других предложений</value>
   </data>
   <data name="SuggestionClash" xml:space="preserve">
-    <value>Конфликтует с {0}; примите то, что нужно</value>
+    <value>Конфликтует с {0}; примите одно из них</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>Женская модель</value>
@@ -736,7 +736,7 @@
     <value>Мужская модель</value>
   </data>
   <data name="SuggestionRecords" xml:space="preserve">
-    <value>на {0}</value>
+    <value>Записей: {0}</value>
   </data>
   <data name="MenuImport" xml:space="preserve">
     <value>_Импорт</value>
@@ -2741,5 +2741,8 @@
   </data>
   <data name="RecipesKeptIntro" xml:space="preserve">
     <value>Их выдаёт фреймворк во время игры, поэтому запуск оставил их на записях.</value>
+  </data>
+  <data name="SuggestedTrait" xml:space="preserve">
+    <value>Предложено: {0}</value>
   </data>
 </root>

@@ -733,10 +733,10 @@
     <value>全部接受</value>
   </data>
   <data name="SuggestionFollowsOn" xml:space="preserve">
-    <value>承接自上方的建議</value>
+    <value>承接自其他建議</value>
   </data>
   <data name="SuggestionClash" xml:space="preserve">
-    <value>與 {0} 衝突；請接受您想要的一項</value>
+    <value>與 {0} 衝突；接受其中之一</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>女性模型</value>
@@ -745,7 +745,7 @@
     <value>男性模型</value>
   </data>
   <data name="SuggestionRecords" xml:space="preserve">
-    <value>於 {0}</value>
+    <value>記錄：{0}</value>
   </data>
   <data name="MenuImport" xml:space="preserve">
     <value>匯入(_I)</value>
@@ -2780,5 +2780,8 @@
   </data>
   <data name="RecipesKeptIntro" xml:space="preserve">
     <value>執行階段框架會在遊戲中加入這些，因此執行時將其保留在記錄上。</value>
+  </data>
+  <data name="SuggestedTrait" xml:space="preserve">
+    <value>建議：{0}</value>
   </data>
 </root>

@@ -7,6 +7,8 @@ using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Traits;
+using PatchStudio.ViewModels.Traits.Layout;
 using Shouldly;
 
 namespace PatchStudio.Tests.Traits;
@@ -25,6 +27,7 @@ public sealed class SuggestionTests
         ProjectSetup.Select(project, project.Records!.Rows.Single());
         await Ui.Until(() => Suggested(project).Order().SequenceEqual(["Armor", "Armor Cuirass", "Heavy"]), "vanilla's always-on suggestions, not the material its name guesses", () => string.Join(", ", Suggested(project))).ConfigureAwait(true);
 
+        ShownByTrait(project).Select(s => s.DisplayName).Order().ShouldBe(["Armor", "Armor Cuirass", "Heavy"]);
         await Row(project, "Armor Cuirass").Accept.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !Suggested(project).Contains("Armor Cuirass"), "the accepted suggestion to leave").ConfigureAwait(true);
         await Row(project, "Armor").Dismiss.Execute().ToTask().ConfigureAwait(true);
@@ -51,7 +54,7 @@ public sealed class SuggestionTests
         gated.Show("Second");
         await Ui.Until(() => gated.Asked.Contains("Second"), "the second selection's suggestions to start").ConfigureAwait(true);
         gated.Release();
-        await Ui.Until(() => gated.Tab.Traits.Suggestions.SelectMany(g => g.Rows).Any(r => r.Records == Formats.Format(Formats.SuggestionRecords, 1)), "the second selection's suggestion").ConfigureAwait(true);
+        await Ui.Until(() => gated.Tab.Traits.Suggested.Values.Any(s => s.Tip.Contains(Formats.Format(Formats.SuggestionRecords, 1), StringComparison.Ordinal)), "the second selection's suggestion").ConfigureAwait(true);
 
         await Ui.Until(() => gated.AskedAfter.Contains("Second"), "the second selection's suggestions to finish").ConfigureAwait(true);
         (await gated.Returned().ConfigureAwait(true)).ShouldBeTrue("the held armor's Recipe to return");
@@ -64,7 +67,7 @@ public sealed class SuggestionTests
     {
         using var gated = await GatedTraitsTab.Open("None", ["Kept"], ["Kept"]).ConfigureAwait(true);
 
-        await Ui.Until(() => gated.Tab.Traits.Suggestions.Count > 0 && !gated.Tab.Traits.Working, "the kept armor's suggestions").ConfigureAwait(true);
+        await Ui.Until(() => gated.Tab.Traits.Suggested.Count > 0 && !gated.Tab.Traits.Working, "the kept armor's suggestions").ConfigureAwait(true);
 
         gated.Asked.Distinct().ShouldBe(["Kept"]);
     });
@@ -83,7 +86,7 @@ public sealed class SuggestionTests
         gated.Release();
         await Ui.Until(() => !gated.Tab.Traits.Working, "the Traits to finish working").ConfigureAwait(true);
 
-        gated.Tab.Traits.Suggestions.ShouldNotBeEmpty();
+        gated.Tab.Traits.Suggested.ShouldNotBeEmpty();
     });
 
     [Fact]
@@ -95,8 +98,8 @@ public sealed class SuggestionTests
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, project.Records!.Rows.Single());
         await Ui.Until(() => Suggested(project).Contains("Sturdy") && !project.Traits!.Working, "the sturdy suggestion", () => string.Join(", ", Suggested(project))).ConfigureAwait(true);
-        Row(project, "Heavy").FollowsOn.ShouldBeNull();
-        Row(project, "Sturdy").FollowsOn.ShouldBe(Strings.SuggestionFollowsOn);
+        Row(project, "Heavy").Tip.ShouldNotContain(Strings.SuggestionFollowsOn);
+        Row(project, "Sturdy").Tip.ShouldContain(Strings.SuggestionFollowsOn);
 
         await project.Traits!.AcceptAll.Execute().ToTask().ConfigureAwait(true);
 
@@ -128,8 +131,54 @@ public sealed class SuggestionTests
         await Ui.Until(() => Suggested(project).Count == 0, "the other of the pair to go once one is chosen", () => string.Join(", ", Suggested(project))).ConfigureAwait(true);
     });
 
-    private static List<string> Suggested(ProjectViewModel project) => [.. project.Traits!.Suggestions.SelectMany(g => g.Rows).Select(r => r.DisplayName)];
+    [Fact]
+    public Task ACheckRowsMarkAcceptsItsSuggestionAndMarksClearForAnotherSelection() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Top").Name = "Top";
+        armory.Armors.AddNew("Plain").Name = "Plain";
+        var patcher = new FakePatcher("p", [new FakeTrait("tag", _ => []), new FakeTrait("other", _ => [])], [new FakeRecipe("suggest", r => r.Name == "Top" ? ["p:tag"] : [])]);
+        using var project = ProjectSetup.Open(game.Write(), patchers: [patcher]);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        var top = project.Records!.Rows.Single(r => r.Name == "Top");
+        ProjectSetup.Select(project, top);
+        await Ui.Until(() => ShownByTrait(project).Count == 1 && !project.Traits!.Working, "the tag marked on its row").ConfigureAwait(true);
+        var row = project.Traits!.Layouts.Select(l => l.Root).OfType<TraitNodeViewModel>().SelectMany(Rows).Single(r => r.Suggestion is not null);
+        row.DisplayName.ShouldBe("tag");
 
-    private static ViewModels.Traits.SuggestionRowViewModel Row(ProjectViewModel project, string name) =>
-        project.Traits!.Suggestions.SelectMany(g => g.Rows).Single(r => r.DisplayName == name);
+        ProjectSetup.Select(project, project.Records.Rows.Single(r => r.Name == "Plain"));
+        await Ui.Until(() => ShownByTrait(project).Count == 0 && !project.Traits.Working, "no marks for the plain armor").ConfigureAwait(true);
+        ProjectSetup.Select(project, top);
+        await Ui.Until(() => row.Suggestion is not null && !project.Traits.Working, "the tag marked again").ConfigureAwait(true);
+        await row.Suggestion!.Accept.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => row.Suggestion is null, "the mark to go once accepted").ConfigureAwait(true);
+        project.Session!.Replay.Traits[top.Record.FormKey].ShouldBe(new Dictionary<string, string?> { ["p:tag"] = "p:suggest" });
+    });
+
+    private static IEnumerable<TraitRowViewModel> Rows(TraitNodeViewModel node) => node switch
+    {
+        TraitSectionViewModel section => section.Children.SelectMany(Rows),
+        TraitChecksViewModel checks => checks.Rows,
+        _ => [],
+    };
+
+    private static List<string> Suggested(ProjectViewModel project) => [.. project.Traits!.Suggested.Values.Select(r => r.DisplayName)];
+
+    private static SuggestionViewModel Row(ProjectViewModel project, string name) => project.Traits!.Suggested.Values.Single(r => r.DisplayName == name);
+
+    // every suggestion the panel shows by a Trait: on a check or radio row, or on a line under a select or list
+    private static List<SuggestionViewModel> ShownByTrait(ProjectViewModel project) =>
+        [.. project.Traits!.Layouts.Select(l => l.Root).OfType<TraitNodeViewModel>().SelectMany(Shown).Distinct()];
+
+    private static IEnumerable<SuggestionViewModel> Shown(TraitNodeViewModel node) => node switch
+    {
+        TraitSectionViewModel section => section.Children.SelectMany(Shown),
+        TraitChecksViewModel checks => checks.Rows.Select(r => r.Suggestion).OfType<SuggestionViewModel>(),
+        TraitSelectViewModel select => [.. select.Suggested.Suggestions, .. select.Refinement is { } refinement ? Shown(refinement) : []],
+        TraitListViewModel list => list.Suggested.Suggestions,
+        TraitChoiceViewModel choice => choice.Content is { } content ? Shown(content) : [],
+        _ => [],
+    };
 }

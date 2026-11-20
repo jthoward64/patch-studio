@@ -16,6 +16,9 @@ internal sealed class TraitSelectViewModel(string? name) : TraitNodeViewModel(na
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>What is suggested of its Traits.</summary>
+    public SuggestedLine Suggested { get; } = new();
+
     /// <summary>What its value replaced that the records' plugins gave, when it warns of that.</summary>
     public string? Warning
     {

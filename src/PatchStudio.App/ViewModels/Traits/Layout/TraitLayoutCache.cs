@@ -25,6 +25,9 @@ internal sealed class TraitLayoutCache(string title) : IDisposable
         return (T)(_nodes[path] = make());
     }
 
+    /// <summary>Every node made so far.</summary>
+    public IEnumerable<TraitNodeViewModel> Nodes => _nodes.Values;
+
     /// <summary>The Traits a layout node names, qualified.</summary>
     public IReadOnlySet<string> Traits(TraitNode node, Func<TraitNode, IReadOnlySet<string>> find)
     {

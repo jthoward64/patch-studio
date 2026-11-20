@@ -727,10 +727,10 @@
     <value>Aceptar todo</value>
   </data>
   <data name="SuggestionFollowsOn" xml:space="preserve">
-    <value>Se deriva de las sugerencias anteriores</value>
+    <value>Se deriva de otras sugerencias</value>
   </data>
   <data name="SuggestionClash" xml:space="preserve">
-    <value>Entra en conflicto con {0}; aceptar la que se prefiera</value>
+    <value>Entra en conflicto con {0}; aceptar uno de ellos</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>Modelo femenino</value>
@@ -739,7 +739,7 @@
     <value>Modelo masculino</value>
   </data>
   <data name="SuggestionRecords" xml:space="preserve">
-    <value>en {0}</value>
+    <value>Registros: {0}</value>
   </data>
   <data name="MenuImport" xml:space="preserve">
     <value>_Importar</value>
@@ -2759,5 +2759,8 @@
   </data>
   <data name="RecipesKeptIntro" xml:space="preserve">
     <value>Un framework en tiempo de ejecución los da en el juego, así que la ejecución los dejó en los registros.</value>
+  </data>
+  <data name="SuggestedTrait" xml:space="preserve">
+    <value>Sugerido: {0}</value>
   </data>
 </root>

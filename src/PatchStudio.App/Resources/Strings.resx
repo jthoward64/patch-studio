@@ -760,13 +760,13 @@
     <value>Dismiss</value>
   </data>
   <data name="SuggestionAcceptAll" xml:space="preserve">
-    <value>Accept all</value>
+    <value>Accept All</value>
   </data>
   <data name="SuggestionFollowsOn" xml:space="preserve">
-    <value>Follows from the suggestions above</value>
+    <value>Follows from other suggestions</value>
   </data>
   <data name="SuggestionClash" xml:space="preserve">
-    <value>Clashes with {0}; accept the one you want</value>
+    <value>Clashes with {0}; accept one of them</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>Women's model</value>
@@ -775,7 +775,7 @@
     <value>Men's model</value>
   </data>
   <data name="SuggestionRecords" xml:space="preserve">
-    <value>on {0}</value>
+    <value>Records: {0}</value>
   </data>
   <data name="MenuImport" xml:space="preserve">
     <value>_Import</value>
@@ -2954,5 +2954,8 @@
   </data>
   <data name="RecipesKept" xml:space="preserve">
     <value>{0}: {1} ({2})</value>
+  </data>
+  <data name="SuggestedTrait" xml:space="preserve">
+    <value>Suggested: {0}</value>
   </data>
 </root>

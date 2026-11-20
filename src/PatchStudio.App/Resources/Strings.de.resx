@@ -700,10 +700,10 @@
     <value>Alle annehmen</value>
   </data>
   <data name="SuggestionFollowsOn" xml:space="preserve">
-    <value>Ergibt sich aus den Vorschlägen darüber</value>
+    <value>Ergibt sich aus anderen Vorschlägen</value>
   </data>
   <data name="SuggestionClash" xml:space="preserve">
-    <value>Widerspricht {0}; nehmen Sie den gewünschten an</value>
+    <value>Widerspricht {0}; einen davon annehmen</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>Frauenmodell</value>
@@ -712,7 +712,7 @@
     <value>Männermodell</value>
   </data>
   <data name="SuggestionRecords" xml:space="preserve">
-    <value>auf {0}</value>
+    <value>Records: {0}</value>
   </data>
   <data name="MenuImport" xml:space="preserve">
     <value>_Importieren</value>
@@ -2702,5 +2702,8 @@
   </data>
   <data name="RecipesKeptIntro" xml:space="preserve">
     <value>Ein Laufzeit-Framework vergibt diese im Spiel, daher hat der Lauf sie an den Records belassen.</value>
+  </data>
+  <data name="SuggestedTrait" xml:space="preserve">
+    <value>Vorgeschlagen: {0}</value>
   </data>
 </root>

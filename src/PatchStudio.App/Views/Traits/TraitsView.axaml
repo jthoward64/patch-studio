@@ -17,25 +17,35 @@ SPDX-License-Identifier: GPL-3.0-only
     <t:RowTemplates x:Key="RowTemplates">
       <t:RowTemplates.Check>
         <DataTemplate x:DataType="vm:TraitRowViewModel">
-          <CheckBox Theme="{StaticResource TraitCheckBox}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150" Margin="0,0,8,0">
-            <StackPanel Orientation="Horizontal" Spacing="4">
-              <t:UsageGlyph UsedOn="{Binding UsedOn}" />
-              <TextBlock Text="{Binding DisplayName}" />
-              <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Border Classes.suggested="{Binding Suggestion, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,8,0">
+            <StackPanel Orientation="Horizontal">
+              <CheckBox Theme="{StaticResource TraitCheckBox}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <t:UsageGlyph UsedOn="{Binding UsedOn}" />
+                  <TextBlock Text="{Binding DisplayName}" />
+                  <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+              </CheckBox>
+              <ContentControl Content="{Binding Suggestion}" />
             </StackPanel>
-          </CheckBox>
+          </Border>
         </DataTemplate>
       </t:RowTemplates.Check>
       <t:RowTemplates.Radio>
         <DataTemplate x:DataType="vm:TraitRowViewModel">
-          <RadioButton IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150" Margin="0,0,8,0"
-                       GroupName="{x:Null}">
-            <StackPanel Orientation="Horizontal" Spacing="4">
-              <t:UsageGlyph UsedOn="{Binding UsedOn}" />
-              <TextBlock Text="{Binding DisplayName}" />
-              <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Border Classes.suggested="{Binding Suggestion, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,8,0">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150"
+                           GroupName="{x:Null}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <t:UsageGlyph UsedOn="{Binding UsedOn}" />
+                  <TextBlock Text="{Binding DisplayName}" />
+                  <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+              </RadioButton>
+              <ContentControl Content="{Binding Suggestion}" />
             </StackPanel>
-          </RadioButton>
+          </Border>
         </DataTemplate>
       </t:RowTemplates.Radio>
     </t:RowTemplates>
@@ -49,8 +59,42 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="StackPanel.revealed">
       <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
     </Style>
+    <!-- a Trait suggested for the selected records -->
+    <Style Selector="Border.suggested">
+      <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="4,0,0,0" />
+    </Style>
+    <Style Selector="TextBlock.suggested">
+      <Setter Property="Foreground" Value="{DynamicResource TextAccent}" />
+    </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
+    <!-- a suggested Trait's own buttons, beside its row -->
+    <DataTemplate DataType="vm:SuggestionViewModel">
+      <StackPanel Orientation="Horizontal" Margin="2,0,2,0" ToolTip.Tip="{Binding Tip}">
+        <Button Theme="{DynamicResource BorderlessButton}" Content="✓" Command="{Binding Accept}" Padding="4,0"
+                AutomationProperties.Name="{Binding DisplayName, StringFormat={x:Static res:Strings.SuggestionAcceptNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
+        <Button Theme="{DynamicResource BorderlessButton}" Content="✕" Command="{Binding Dismiss}" Padding="4,0"
+                AutomationProperties.Name="{Binding DisplayName, StringFormat={x:Static res:Strings.SuggestionDismissNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
+      </StackPanel>
+    </DataTemplate>
+    <!-- what is suggested of a select's or list's Traits, a line each -->
+    <DataTemplate DataType="lvm:SuggestedLine">
+      <ItemsControl ItemsSource="{Binding Suggestions}" IsVisible="{Binding !!Suggestions.Count}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SuggestionViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Classes="suggested" Text="{Binding Line}" ToolTip.Tip="{Binding Tip}" VerticalAlignment="Center" />
+              <Button Theme="{DynamicResource BorderlessButton}" Content="{x:Static res:Strings.SuggestionAccept}" Command="{Binding Accept}" Padding="4,0"
+                      AutomationProperties.Name="{Binding DisplayName, StringFormat={x:Static res:Strings.SuggestionAcceptNamed}}" />
+              <Button Theme="{DynamicResource BorderlessButton}" Content="{x:Static res:Strings.SuggestionDismiss}" Command="{Binding Dismiss}" Padding="4,0"
+                      AutomationProperties.Name="{Binding DisplayName, StringFormat={x:Static res:Strings.SuggestionDismissNamed}}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
     <DataTemplate DataType="vm:RecordChips">
       <c:ChipSection />
     </DataTemplate>
@@ -182,7 +226,10 @@ SPDX-License-Identifier: GPL-3.0-only
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
         <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}">
           <c:FieldRow.Note>
-            <TextBlock Classes="warning" FontSize="11" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel>
+              <TextBlock Classes="warning" FontSize="11" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <ContentControl Content="{Binding Suggested}" />
+            </StackPanel>
           </c:FieldRow.Note>
         </c:FieldRow>
         <ContentControl Content="{Binding Refinement}" IsVisible="{Binding Refinement, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -223,6 +270,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </ItemsControl>
           </DockPanel>
           <TextBlock Classes="warning" FontSize="11" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <ContentControl Content="{Binding Suggested}" />
         </StackPanel>
       </c:FieldRow>
     </DataTemplate>
@@ -253,41 +301,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </DockPanel>
       <c:WorkingBar Margin="0,4,0,0" IsVisible="{Binding Working}" />
       <Button Content="{x:Static res:Strings.SuggestionAcceptAll}" Command="{Binding AcceptAll}" ToolTip.Tip="{x:Static res:Strings.SuggestionAcceptAllTip}"
-              HorizontalAlignment="Right" Margin="0,4,0,0" IsVisible="{Binding !!Suggestions.Count}" />
-      <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled" Margin="0,4,0,0" IsVisible="{Binding !!Suggestions.Count}">
-        <ItemsControl ItemsSource="{Binding Suggestions}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:SuggestionGroupViewModel">
-              <Border Classes="card" Padding="8,6" Margin="0,0,0,6">
-                <StackPanel Spacing="4">
-                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                  <ItemsControl ItemsSource="{Binding Rows}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:SuggestionRowViewModel">
-                        <DockPanel Margin="0,2">
-                          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionDismiss}" Command="{Binding Dismiss}" Margin="4,0,0,0"
-                                  AutomationProperties.Name="{Binding DisplayName, StringFormat={x:Static res:Strings.SuggestionDismissNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
-                          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SuggestionAccept}" Command="{Binding Accept}" Margin="8,0,0,0"
-                                  AutomationProperties.Name="{Binding DisplayName, StringFormat={x:Static res:Strings.SuggestionAcceptNamed}}" ToolTip.Tip="{Binding $self.(AutomationProperties.Name)}" />
-                          <TextBlock DockPanel.Dock="Right" Text="{Binding Records}" Classes="secondary" VerticalAlignment="Center" Margin="8,0,0,0" />
-                          <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding DisplayName}" />
-                            <TextBlock Text="{Binding Sex}" Classes="hint" FontSize="11" IsVisible="{Binding Sex, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <TextBlock Text="{Binding Reason}" Classes="hint" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reason}" />
-                            <TextBlock Text="{Binding FollowsOn}" Classes="hint" FontSize="11" IsVisible="{Binding FollowsOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <TextBlock Classes="warning" FontSize="11" Text="{Binding ClashWarning, StringFormat='⚠ {0}'}"
-                                       IsVisible="{Binding ClashWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                          </StackPanel>
-                        </DockPanel>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </StackPanel>
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
+              HorizontalAlignment="Right" Margin="0,4,0,0" IsVisible="{Binding !!Suggested.Count}" />
     </StackPanel>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
       <!-- every field row in the panel shares one label column -->

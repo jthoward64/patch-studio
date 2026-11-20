@@ -24,6 +24,7 @@ namespace PatchStudio.ViewModels.Traits.Layout;
 /// <param name="branchIcon">A choice branch's icon, by its path.</param>
 /// <param name="chosen">The branch the user last chose for each choice, by its path; kept across selections.</param>
 /// <param name="tips">Spells out the short group names in node names.</param>
+/// <param name="suggested">What is suggested for the records, by qualified name, shown under selects and lists.</param>
 internal sealed class TraitNodeBuilder(
     PatcherManifest patcher,
     TraitLayoutCache cache,
@@ -34,7 +35,8 @@ internal sealed class TraitNodeBuilder(
     Func<SessionTrait, IconViewModel?> traitIcon,
     Func<string, PreviewIcon, IconViewModel> branchIcon,
     IDictionary<string, string> chosen,
-    GroupTips tips)
+    GroupTips tips,
+    IReadOnlyDictionary<string, SuggestionViewModel> suggested)
 {
     private List<TraitState> _unlisted = [];
 
@@ -107,6 +109,7 @@ internal sealed class TraitNodeBuilder(
         var node = Node(path, () => new TraitSelectViewModel(select.Name));
         node.Dropdown.Update(
             entries, value, e => act(e.Key is { } key ? [Apply(states[key])] : fallback is not null ? [Apply(fallback)] : [.. Remove(options)]), enabled, sidecar);
+        node.Suggested.Show([.. options.Select(o => o.Trait.QualifiedName)], suggested);
         return node.Update(refinement, Warning(select.WarnOnReplace, options));
     }
 
@@ -118,7 +121,9 @@ internal sealed class TraitNodeBuilder(
         {
             return null;
         }
-        return Node(path, () => new TraitListViewModel(list.Name)).Update(
+        var node = Node(path, () => new TraitListViewModel(list.Name));
+        node.Suggested.Show([.. options.Select(o => o.Trait.QualifiedName)], suggested);
+        return node.Update(
             [.. options.Where(s => !s.PresentOnNone).Select(row)],
             [.. options.Where(s => s.PresentOnNone).Select(Entry)],
             key => act([Apply(states[key])]),

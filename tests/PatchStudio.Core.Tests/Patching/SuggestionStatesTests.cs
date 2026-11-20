@@ -85,23 +85,27 @@ public sealed class SuggestionStatesTests
     [Theory]
     [InlineData("Short Curtain", "p:curtain,p:low")] // both follow from the curtain, in one pass
     [InlineData("Short Tabard", "p:curtain,p:low")] // the fallback guessed with the curtain, the other a pass later
-    [InlineData("Long Curtain", "p:curtain,p:risk")] // nothing else of its group, and nothing following from it
-    public void AFallbackGivesWayToAnotherOfItsExclusiveGroupAndIsNotBuiltOn(string name, string suggested)
+    [InlineData("Long Curtain", "p:after,p:curtain,p:risk")] // nothing else of its group, so built on once nothing else follows
+    [InlineData("Long Drape", "p:after,p:drape,p:risk")] // both fallbacks stand and are built on
+    [InlineData("Short Drape", "p:drape,p:low")] // the other comes once the guessed drape is assumed; what followed from the fallback goes with it
+    public void AFallbackGivesWayToAnotherOfItsExclusiveGroupAndIsBuiltOnOnlyWhileItStands(string name, string suggested)
     {
         var record = FakeRecords.Armor("Fallback" + name.Replace(" ", "", StringComparison.Ordinal), name);
-        var (curtainKeyword, riskKeyword) = (FakeRecords.Keyword("FallbackCurtain"), FakeRecords.Keyword("FallbackRisk"));
+        var (curtainKeyword, drapeKeyword, riskKeyword) = (FakeRecords.Keyword("FallbackCurtain"), FakeRecords.Keyword("FallbackDrape"), FakeRecords.Keyword("FallbackRisk"));
         ITrait[] traits =
         [
             new FakeKeywordTrait("curtain", curtainKeyword),
+            new FakeKeywordTrait("drape", drapeKeyword),
             new FakeKeywordTrait("risk", riskKeyword, "risk"),
             new FakeKeywordTrait("low", FakeRecords.Keyword("FallbackLow"), "risk"),
             new FakeTrait("after", _ => []),
         ];
-        var fallbacks = new HashSet<string> { "p:risk" };
-        var byName = new FakeRecipe("byName", r => r.Name!.Contains("Tabard", StringComparison.Ordinal) ? ["p:curtain", "p:risk"] : ["p:curtain"], fallbacks: fallbacks);
+        var fallbacks = new HashSet<string> { "p:risk", "p:drape" };
+        var byName = new FakeRecipe("byName", r => r.Name!.Contains("Tabard", StringComparison.Ordinal) ? ["p:curtain", "p:risk"]
+            : r.Name!.Contains("Drape", StringComparison.Ordinal) ? ["p:drape", "p:risk"] : ["p:curtain"], fallbacks: fallbacks);
         var byLink = new FakeRecipe("byLink", r => [.. r.Keywords.Contains(curtainKeyword) ? ["p:risk"] : Array.Empty<string>(),
             .. r.Keywords.Contains(riskKeyword) ? ["p:after"] : Array.Empty<string>()], fallbacks: fallbacks);
-        var measured = new FakeRecipe("measured", r => r.Keywords.Contains(curtainKeyword) && r.Name!.Contains("Short", StringComparison.Ordinal) ? ["p:low"] : []);
+        var measured = new FakeRecipe("measured", r => (r.Keywords.Contains(curtainKeyword) || r.Keywords.Contains(drapeKeyword)) && r.Name!.Contains("Short", StringComparison.Ordinal) ? ["p:low"] : []);
         var sessions = PatcherSessions.Open([new FakePatcher("p", traits, [byName, byLink, measured])], null!);
         var replay = GestureReplay.Replay([], sessions, _ => record);
 

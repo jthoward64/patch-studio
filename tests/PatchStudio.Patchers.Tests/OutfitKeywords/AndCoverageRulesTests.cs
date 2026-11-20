@@ -19,7 +19,7 @@ public sealed class AndCoverageRulesTests
 
     public AndCoverageRulesTests()
     {
-        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt"), (0x806u, "AND_ChestCurtain"), (0x83Bu, "AND_ArmorTop_NoCover"), (0x817u, "AND_ShowgirlSkirt"), (0x810u, "AND_PelvicFlashRiskLow"), (0x80Du, "AND_PelvicFlashRisk"), (0x80Fu, "AND_PelvicFlashRiskHigh"), (0x80Eu, "AND_PelvicFlashRiskExtreme"), (0x81Au, "AND_PelvicFlashRiskUltra"), (0x82Cu, "AND_ArmorBottom"), (0x83Fu, "AND_ArmorBottomT_Low") })
+        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt"), (0x806u, "AND_ChestCurtain"), (0x83Bu, "AND_ArmorTop_NoCover"), (0x817u, "AND_ShowgirlSkirt"), (0x810u, "AND_PelvicFlashRiskLow"), (0x80Du, "AND_PelvicFlashRisk"), (0x80Fu, "AND_PelvicFlashRiskHigh"), (0x80Eu, "AND_PelvicFlashRiskExtreme"), (0x81Au, "AND_PelvicFlashRiskUltra"), (0x82Cu, "AND_ArmorBottom"), (0x83Fu, "AND_ArmorBottomT_Low"), (0x804u, "AND_Bra"), (0x849u, "AND_BraT_Low") })
         {
             _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -127,6 +127,38 @@ public sealed class AndCoverageRulesTests
         states.Select(s => s.Trait.QualifiedName).ShouldContain("outfit:AND_PelvicCurtain");
         states.Where(s => s.Trait.QualifiedName.Contains("FlashRisk", StringComparison.Ordinal)).Select(s => (s.Trait.QualifiedName, s.Clash))
             .ShouldBe([("outfit:AND_PelvicFlashRiskLow", null)]);
+    }
+
+    [Fact]
+    public void ABrasMeasuredSeeThroughGradeTakesThePlaceOfThePlainOneItsNameSuggests()
+    {
+        var bra = _andd.Armors.AddNew("SilkBra");
+        bra.Name = "Silk Bra";
+        var sheer = new FakeCoverage { [Breasts] = 1, Solid = [Breasts], Sheer = { [Breasts] = 0.3 } };
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _andd) { Coverage = sheer };
+        var sessions = PatcherSessions.Open(BuiltPatchers.All, modlist);
+        var context = modlist.Context(bra);
+
+        var states = SuggestionStates.For(sessions, GestureReplay.Replay([], sessions, _ => context), [context], modlist,
+            new SuggestionAsk([.. sessions.Recipes], Running: true, Sex: MaleFemaleGender.Female), TestContext.Current.CancellationToken);
+
+        states.Where(s => s.Trait.Trait.Info.ExclusiveGroup == "AND/Bra").Select(s => (s.Trait.QualifiedName, s.Recipe.QualifiedName, s.Clash))
+            .ShouldBe([("outfit:AND_BraT_Low", "outfit:coverage", null)]);
+    }
+
+    [Fact]
+    public void ABraWithNoMeshReadingKeepsThePlainOneItsNameSuggests()
+    {
+        var bra = _andd.Armors.AddNew("PlainBra");
+        bra.Name = "Plain Bra";
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _andd) { Coverage = new FakeCoverage() };
+        var sessions = PatcherSessions.Open(BuiltPatchers.All, modlist);
+        var context = modlist.Context(bra);
+
+        var states = SuggestionStates.For(sessions, GestureReplay.Replay([], sessions, _ => context), [context], modlist,
+            new SuggestionAsk([.. sessions.Recipes], Running: true, Sex: MaleFemaleGender.Female), TestContext.Current.CancellationToken);
+
+        states.Where(s => s.Trait.Trait.Info.ExclusiveGroup == "AND/Bra").Select(s => (s.Trait.QualifiedName, s.Clash)).ShouldBe([("outfit:AND_Bra", null)]);
     }
 
     [Fact]

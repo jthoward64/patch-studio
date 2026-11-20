@@ -41,8 +41,10 @@ public static class SuggestionStates
     /// <remarks>
     /// A Trait already on a record, or whose exclusive group already has another applied or present there, is not suggested for it; so a
     /// later pass does not contradict what an earlier one assumed. Two Traits of one exclusive group suggested in the same pass are both
-    /// flagged and neither is assumed. A fallback is never assumed, and is left out where another of its exclusive group that is not one
-    /// is suggested.
+    /// flagged and neither is assumed. A fallback is left out where another of its exclusive group that is not one is suggested, or a
+    /// fallback of its group was suggested a pass earlier, and is
+    /// assumed only once nothing else follows and while it still stands; what followed from one that then gives way is worked out again
+    /// without it.
     /// </remarks>
     /// <param name="sessions">The installed patchers.</param>
     /// <param name="replay">The Traits applied and suggestions dismissed.</param>
@@ -105,9 +107,13 @@ public static class SuggestionStates
         var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), ask.Running, ask.Sex);
         List<Found> found = [];
         var context = record;
+        // once nothing else follows: what was found then, the fallbacks then assumed, and those that gave way after being assumed
+        List<Found>? settled = null;
+        HashSet<string> assumed = [with(StringComparer.Ordinal)], spent = [with(StringComparer.Ordinal)];
         for (var pass = 0; pass < ask.Passes; pass++)
         {
             var before = found.Count;
+            var guessed = found.Where(f => assumed.Contains(f.Trait.QualifiedName) && !Yields(f, found)).Select(f => f.Trait.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
             for (var i = 0; i < recipes.Count; i++)
             {
                 cancel.ThrowIfCancellationRequested();
@@ -119,25 +125,42 @@ public static class SuggestionStates
                         && !had.Contains(trait.Group)
                         && !(trait.Trait.Info.ExclusiveGroup is { } group && appliedGroups.Contains(group))
                         && !found.Any(f => f.Suggestion.Trait == suggestion.Trait && (f.Pass < pass || (f.Recipe == i && f.Suggestion.Sex == suggestion.Sex)))
-                        && !Held(trait, groups, context))
+                        && !(suggestion.Fallback && found.Any(f => f.Suggestion.Fallback && f.Pass < pass && f.Trait.Trait.Info.ExclusiveGroup is { } earlier && earlier == trait.Trait.Info.ExclusiveGroup))
+                        && ((trait.Trait.Info.ExclusiveGroup is { } held && guessed.Contains(held)) || !Held(trait, groups, context)))
                     {
                         found.Add(new Found(i, suggestion, trait, pass));
                     }
                 }
             }
-            if (found.Count == before)
-            {
-                break;
-            }
             var standing = found.Where(f => !Yields(f, found)).ToList();
             found = [.. found.Select(f => f with { Clash = ClashOf(f, standing) })];
+            var gaveWay = found.Where(f => assumed.Contains(f.Trait.QualifiedName) && Yields(f, found)).Select(f => f.Trait).ToList();
+            if (settled is not null && gaveWay.Count > 0 && found.Skip(settled.Count).Any(f => !gaveWay.Any(g => g.Trait.Info.ExclusiveGroup == f.Trait.Trait.Info.ExclusiveGroup)))
+            {
+                spent.UnionWith(gaveWay.Select(g => g.QualifiedName));
+                found = [.. settled];
+                assumed = Standing(found, spent);
+            }
+            else if (found.Count == before)
+            {
+                if (settled is not null || Standing(found, spent) is not { Count: > 0 } fallbacks)
+                {
+                    break;
+                }
+                settled = [.. found];
+                assumed = fallbacks;
+            }
             if (pass + 1 < ask.Passes)
             {
-                context = Assuming(sessions, record, found.Where(f => f.Clash is null && !f.Suggestion.Fallback).Select(f => f.Trait).DistinctBy(t => t.QualifiedName), modlist);
+                context = Assuming(sessions, record, found.Where(f => f.Clash is null && (!f.Suggestion.Fallback || assumed.Contains(f.Trait.QualifiedName)) && !Yields(f, found)).Select(f => f.Trait).DistinctBy(t => t.QualifiedName), modlist);
             }
         }
         return [.. found.Where(f => !Yields(f, found))];
     }
+
+    // fallbacks that stand and do not clash, less those that gave way once assumed
+    private static HashSet<string> Standing(List<Found> found, HashSet<string> spent) =>
+        found.Where(f => f.Suggestion.Fallback && f.Clash is null && !Yields(f, found) && !spent.Contains(f.Trait.QualifiedName)).Select(f => f.Trait.QualifiedName).ToHashSet(StringComparer.Ordinal);
 
     // a fallback gives way to a suggestion of its exclusive group that is not one
     private static bool Yields(Found found, List<Found> all) =>

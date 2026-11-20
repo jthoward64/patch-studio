@@ -42,5 +42,5 @@ public sealed record RecipeAsk(IReadOnlySet<string> Dismissed, bool Running = fa
 /// <param name="Trait">The suggested Trait's qualified name.</param>
 /// <param name="Reason">Why, such as the word in the name or the keyword already there.</param>
 /// <param name="Sex">Whose meshes it was measured on; null when it does not depend on them.</param>
-/// <param name="Fallback">Whether it is a default: left out where another of its exclusive group is suggested, and nothing follows from it.</param>
+/// <param name="Fallback">Whether it is a default: left out where another of its exclusive group is suggested, and built on only once nothing else would replace it.</param>
 public sealed record Suggestion(string Trait, string Reason, MaleFemaleGender? Sex = null, bool Fallback = false);

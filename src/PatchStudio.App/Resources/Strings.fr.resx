@@ -2937,4 +2937,79 @@
   <data name="ModlistVortex" xml:space="preserve">
     <value>{0} (Vortex)</value>
   </data>
+  <data name="SuggestionProblemsTitle" xml:space="preserve">
+    <value>Maillages non lus</value>
+  </data>
+  <data name="EditsShowTrait" xml:space="preserve">
+    <value>Afficher le Trait</value>
+  </data>
+  <data name="ProblemReadAlsoTests" xml:space="preserve">
+    <value>en jeu elle teste aussi : {0}</value>
+  </data>
+  <data name="ProblemReadDoesNotTest" xml:space="preserve">
+    <value>en jeu elle ne teste pas : {0}</value>
+  </data>
+  <data name="FilterHasKeyword" xml:space="preserve">
+    <value>a le mot-clé {0}</value>
+  </data>
+  <data name="FilterEffectHasKeyword" xml:space="preserve">
+    <value>son effet le plus coûteux a le mot-clé {0}</value>
+  </data>
+  <data name="FilterTextEquals" xml:space="preserve">
+    <value>{0} est « {1} »</value>
+  </data>
+  <data name="FilterTextContains" xml:space="preserve">
+    <value>{0} contient « {1} »</value>
+  </data>
+  <data name="FilterMatchingCase" xml:space="preserve">
+    <value>{0}, en respectant la casse</value>
+  </data>
+  <data name="FilterSourceName" xml:space="preserve">
+    <value>nom</value>
+  </data>
+  <data name="FilterSourceKeywords" xml:space="preserve">
+    <value>l'Editor ID d'un mot-clé</value>
+  </data>
+  <data name="FilterDefinedIn" xml:space="preserve">
+    <value>défini dans {0}</value>
+  </data>
+  <data name="FilterFromTo" xml:space="preserve">
+    <value>{0} de {1} à {2}</value>
+  </data>
+  <data name="FilterAtLeast" xml:space="preserve">
+    <value>{0} d'au moins {1}</value>
+  </data>
+  <data name="FilterAtMost" xml:space="preserve">
+    <value>{0} d'au plus {1}</value>
+  </data>
+  <data name="FilterLinksTo" xml:space="preserve">
+    <value>{0} est {1}</value>
+  </data>
+  <data name="FilterSourceMaleSkeleton" xml:space="preserve">
+    <value>squelette masculin</value>
+  </data>
+  <data name="FilterSourceFemaleSkeleton" xml:space="preserve">
+    <value>squelette féminin</value>
+  </data>
+  <data name="FilterSourceModel" xml:space="preserve">
+    <value>modèle</value>
+  </data>
+  <data name="FilterInList" xml:space="preserve">
+    <value>{0} inclut {1}</value>
+  </data>
+  <data name="FilterHasSlot" xml:space="preserve">
+    <value>occupe l'emplacement {0}</value>
+  </data>
+  <data name="FilterTraitIs" xml:space="preserve">
+    <value>{0} est {1}</value>
+  </data>
+  <data name="FilterFormIs" xml:space="preserve">
+    <value>est {0}</value>
+  </data>
+  <data name="FilterIsDeleted" xml:space="preserve">
+    <value>est supprimé</value>
+  </data>
+  <data name="FilterChance" xml:space="preserve">
+    <value>une chance de {0} %</value>
+  </data>
 </root>

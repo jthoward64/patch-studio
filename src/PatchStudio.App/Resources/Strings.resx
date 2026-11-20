@@ -2880,9 +2880,6 @@
   <data name="RecipesKeptIntro" xml:space="preserve">
     <value>A runtime framework gives these in game, so the run left them on the records.</value>
   </data>
-  <data name="RecipesKept" xml:space="preserve">
-    <value>{0}: {1} ({2})</value>
-  </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>Suggested: {0}</value>
   </data>

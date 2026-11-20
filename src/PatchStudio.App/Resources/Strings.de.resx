@@ -2937,4 +2937,79 @@
   <data name="DistributeNpc" xml:space="preserve">
     <value>NPC</value>
   </data>
+  <data name="SuggestionProblemsTitle" xml:space="preserve">
+    <value>Nicht gelesene Meshes</value>
+  </data>
+  <data name="EditsShowTrait" xml:space="preserve">
+    <value>Trait anzeigen</value>
+  </data>
+  <data name="ProblemReadAlsoTests" xml:space="preserve">
+    <value>im Spiel prüft sie auch: {0}</value>
+  </data>
+  <data name="ProblemReadDoesNotTest" xml:space="preserve">
+    <value>im Spiel prüft sie nicht: {0}</value>
+  </data>
+  <data name="FilterHasKeyword" xml:space="preserve">
+    <value>hat das Keyword {0}</value>
+  </data>
+  <data name="FilterEffectHasKeyword" xml:space="preserve">
+    <value>sein teuerster Effekt hat das Keyword {0}</value>
+  </data>
+  <data name="FilterTextEquals" xml:space="preserve">
+    <value>{0} ist „{1}“</value>
+  </data>
+  <data name="FilterTextContains" xml:space="preserve">
+    <value>{0} enthält „{1}“</value>
+  </data>
+  <data name="FilterMatchingCase" xml:space="preserve">
+    <value>{0}, Groß-/Kleinschreibung beachtet</value>
+  </data>
+  <data name="FilterSourceName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="FilterSourceKeywords" xml:space="preserve">
+    <value>die Editor ID eines Keywords</value>
+  </data>
+  <data name="FilterDefinedIn" xml:space="preserve">
+    <value>definiert in {0}</value>
+  </data>
+  <data name="FilterFromTo" xml:space="preserve">
+    <value>{0} von {1} bis {2}</value>
+  </data>
+  <data name="FilterAtLeast" xml:space="preserve">
+    <value>{0} mindestens {1}</value>
+  </data>
+  <data name="FilterAtMost" xml:space="preserve">
+    <value>{0} höchstens {1}</value>
+  </data>
+  <data name="FilterLinksTo" xml:space="preserve">
+    <value>{0} ist {1}</value>
+  </data>
+  <data name="FilterSourceMaleSkeleton" xml:space="preserve">
+    <value>männliches Skelett</value>
+  </data>
+  <data name="FilterSourceFemaleSkeleton" xml:space="preserve">
+    <value>weibliches Skelett</value>
+  </data>
+  <data name="FilterSourceModel" xml:space="preserve">
+    <value>Modell</value>
+  </data>
+  <data name="FilterInList" xml:space="preserve">
+    <value>{0} enthält {1}</value>
+  </data>
+  <data name="FilterHasSlot" xml:space="preserve">
+    <value>belegt Slot {0}</value>
+  </data>
+  <data name="FilterTraitIs" xml:space="preserve">
+    <value>{0} ist {1}</value>
+  </data>
+  <data name="FilterFormIs" xml:space="preserve">
+    <value>ist {0}</value>
+  </data>
+  <data name="FilterIsDeleted" xml:space="preserve">
+    <value>ist gelöscht</value>
+  </data>
+  <data name="FilterChance" xml:space="preserve">
+    <value>eine Chance von {0} %</value>
+  </data>
 </root>

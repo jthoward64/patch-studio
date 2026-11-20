@@ -2937,4 +2937,79 @@
   <data name="DistributeNpc" xml:space="preserve">
     <value>NPC</value>
   </data>
+  <data name="SuggestionProblemsTitle" xml:space="preserve">
+    <value>未读取的网格</value>
+  </data>
+  <data name="EditsShowTrait" xml:space="preserve">
+    <value>显示特性</value>
+  </data>
+  <data name="ProblemReadAlsoTests" xml:space="preserve">
+    <value>在游戏中还会测试：{0}</value>
+  </data>
+  <data name="ProblemReadDoesNotTest" xml:space="preserve">
+    <value>在游戏中不会测试：{0}</value>
+  </data>
+  <data name="FilterHasKeyword" xml:space="preserve">
+    <value>具有关键字 {0}</value>
+  </data>
+  <data name="FilterEffectHasKeyword" xml:space="preserve">
+    <value>其消耗最高的效果具有关键字 {0}</value>
+  </data>
+  <data name="FilterTextEquals" xml:space="preserve">
+    <value>{0} 为“{1}”</value>
+  </data>
+  <data name="FilterTextContains" xml:space="preserve">
+    <value>{0} 包含“{1}”</value>
+  </data>
+  <data name="FilterMatchingCase" xml:space="preserve">
+    <value>{0}，区分大小写</value>
+  </data>
+  <data name="FilterSourceName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="FilterSourceKeywords" xml:space="preserve">
+    <value>某个关键字的 Editor ID</value>
+  </data>
+  <data name="FilterDefinedIn" xml:space="preserve">
+    <value>定义于 {0}</value>
+  </data>
+  <data name="FilterFromTo" xml:space="preserve">
+    <value>{0} 介于 {1} 至 {2}</value>
+  </data>
+  <data name="FilterAtLeast" xml:space="preserve">
+    <value>{0} 至少 {1}</value>
+  </data>
+  <data name="FilterAtMost" xml:space="preserve">
+    <value>{0} 至多 {1}</value>
+  </data>
+  <data name="FilterLinksTo" xml:space="preserve">
+    <value>{0} 为 {1}</value>
+  </data>
+  <data name="FilterSourceMaleSkeleton" xml:space="preserve">
+    <value>男性骨架</value>
+  </data>
+  <data name="FilterSourceFemaleSkeleton" xml:space="preserve">
+    <value>女性骨架</value>
+  </data>
+  <data name="FilterSourceModel" xml:space="preserve">
+    <value>模型</value>
+  </data>
+  <data name="FilterInList" xml:space="preserve">
+    <value>{0} 包含 {1}</value>
+  </data>
+  <data name="FilterHasSlot" xml:space="preserve">
+    <value>占用部位 {0}</value>
+  </data>
+  <data name="FilterTraitIs" xml:space="preserve">
+    <value>{0} 为 {1}</value>
+  </data>
+  <data name="FilterFormIs" xml:space="preserve">
+    <value>为 {0}</value>
+  </data>
+  <data name="FilterIsDeleted" xml:space="preserve">
+    <value>已删除</value>
+  </data>
+  <data name="FilterChance" xml:space="preserve">
+    <value>{0}% 的几率</value>
+  </data>
 </root>

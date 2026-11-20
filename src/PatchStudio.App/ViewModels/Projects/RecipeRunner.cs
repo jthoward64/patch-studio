@@ -122,7 +122,7 @@ internal sealed class RecipeRunner(
         {
             await showNotice.Handle(new NoticeList(
                 Strings.RecipesKeptTitle, Strings.RecipesKeptIntro,
-                [.. kept.Select(k => Formats.Format(Formats.RecipesKept, names[k.Record], k.Trait.Trait.Info.DisplayName, Punctuation.List(k.Frameworks)))])).ConfigureAwait(true);
+                [.. kept.Select(k => Punctuation.Labeled(names[k.Record], Punctuation.Qualified(k.Trait.Trait.Info.DisplayName, Punctuation.List(k.Frameworks))))])).ConfigureAwait(true);
         }
     }
 }

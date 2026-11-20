@@ -2937,4 +2937,79 @@
   <data name="DistributeNpc" xml:space="preserve">
     <value>NPC</value>
   </data>
+  <data name="SuggestionProblemsTitle" xml:space="preserve">
+    <value>Непрочитанные меши</value>
+  </data>
+  <data name="EditsShowTrait" xml:space="preserve">
+    <value>Показать особенность</value>
+  </data>
+  <data name="ProblemReadAlsoTests" xml:space="preserve">
+    <value>в игре оно также проверяет: {0}</value>
+  </data>
+  <data name="ProblemReadDoesNotTest" xml:space="preserve">
+    <value>в игре оно не проверяет: {0}</value>
+  </data>
+  <data name="FilterHasKeyword" xml:space="preserve">
+    <value>имеет keyword {0}</value>
+  </data>
+  <data name="FilterEffectHasKeyword" xml:space="preserve">
+    <value>его самый дорогой эффект имеет keyword {0}</value>
+  </data>
+  <data name="FilterTextEquals" xml:space="preserve">
+    <value>{0} равно «{1}»</value>
+  </data>
+  <data name="FilterTextContains" xml:space="preserve">
+    <value>{0} содержит «{1}»</value>
+  </data>
+  <data name="FilterMatchingCase" xml:space="preserve">
+    <value>{0}, с учётом регистра</value>
+  </data>
+  <data name="FilterSourceName" xml:space="preserve">
+    <value>название</value>
+  </data>
+  <data name="FilterSourceKeywords" xml:space="preserve">
+    <value>Editor ID keyword</value>
+  </data>
+  <data name="FilterDefinedIn" xml:space="preserve">
+    <value>определено в {0}</value>
+  </data>
+  <data name="FilterFromTo" xml:space="preserve">
+    <value>{0} от {1} до {2}</value>
+  </data>
+  <data name="FilterAtLeast" xml:space="preserve">
+    <value>{0} не менее {1}</value>
+  </data>
+  <data name="FilterAtMost" xml:space="preserve">
+    <value>{0} не более {1}</value>
+  </data>
+  <data name="FilterLinksTo" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="FilterSourceMaleSkeleton" xml:space="preserve">
+    <value>мужской скелет</value>
+  </data>
+  <data name="FilterSourceFemaleSkeleton" xml:space="preserve">
+    <value>женский скелет</value>
+  </data>
+  <data name="FilterSourceModel" xml:space="preserve">
+    <value>модель</value>
+  </data>
+  <data name="FilterInList" xml:space="preserve">
+    <value>{0} включает {1}</value>
+  </data>
+  <data name="FilterHasSlot" xml:space="preserve">
+    <value>занимает слот {0}</value>
+  </data>
+  <data name="FilterTraitIs" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="FilterFormIs" xml:space="preserve">
+    <value>это {0}</value>
+  </data>
+  <data name="FilterIsDeleted" xml:space="preserve">
+    <value>удалено</value>
+  </data>
+  <data name="FilterChance" xml:space="preserve">
+    <value>шанс {0}%</value>
+  </data>
 </root>

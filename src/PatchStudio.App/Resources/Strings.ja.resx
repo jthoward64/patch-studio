@@ -2937,4 +2937,79 @@
   <data name="DistributeNpc" xml:space="preserve">
     <value>NPC</value>
   </data>
+  <data name="SuggestionProblemsTitle" xml:space="preserve">
+    <value>読み取れなかったメッシュ</value>
+  </data>
+  <data name="EditsShowTrait" xml:space="preserve">
+    <value>特性を表示</value>
+  </data>
+  <data name="ProblemReadAlsoTests" xml:space="preserve">
+    <value>ゲーム内では次も判定します：{0}</value>
+  </data>
+  <data name="ProblemReadDoesNotTest" xml:space="preserve">
+    <value>ゲーム内では次を判定しません：{0}</value>
+  </data>
+  <data name="FilterHasKeyword" xml:space="preserve">
+    <value>キーワード{0}を持つ</value>
+  </data>
+  <data name="FilterEffectHasKeyword" xml:space="preserve">
+    <value>最もコストの高い効果がキーワード{0}を持つ</value>
+  </data>
+  <data name="FilterTextEquals" xml:space="preserve">
+    <value>{0}が「{1}」</value>
+  </data>
+  <data name="FilterTextContains" xml:space="preserve">
+    <value>{0}に「{1}」を含む</value>
+  </data>
+  <data name="FilterMatchingCase" xml:space="preserve">
+    <value>{0}（大文字と小文字を区別）</value>
+  </data>
+  <data name="FilterSourceName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="FilterSourceKeywords" xml:space="preserve">
+    <value>キーワードのEditor ID</value>
+  </data>
+  <data name="FilterDefinedIn" xml:space="preserve">
+    <value>{0}で定義</value>
+  </data>
+  <data name="FilterFromTo" xml:space="preserve">
+    <value>{0}が{1}～{2}</value>
+  </data>
+  <data name="FilterAtLeast" xml:space="preserve">
+    <value>{0}が{1}以上</value>
+  </data>
+  <data name="FilterAtMost" xml:space="preserve">
+    <value>{0}が{1}以下</value>
+  </data>
+  <data name="FilterLinksTo" xml:space="preserve">
+    <value>{0}が{1}</value>
+  </data>
+  <data name="FilterSourceMaleSkeleton" xml:space="preserve">
+    <value>男性スケルトン</value>
+  </data>
+  <data name="FilterSourceFemaleSkeleton" xml:space="preserve">
+    <value>女性スケルトン</value>
+  </data>
+  <data name="FilterSourceModel" xml:space="preserve">
+    <value>モデル</value>
+  </data>
+  <data name="FilterInList" xml:space="preserve">
+    <value>{0}に{1}を含む</value>
+  </data>
+  <data name="FilterHasSlot" xml:space="preserve">
+    <value>スロット{0}を使う</value>
+  </data>
+  <data name="FilterTraitIs" xml:space="preserve">
+    <value>{0}が{1}</value>
+  </data>
+  <data name="FilterFormIs" xml:space="preserve">
+    <value>{0}である</value>
+  </data>
+  <data name="FilterIsDeleted" xml:space="preserve">
+    <value>削除済み</value>
+  </data>
+  <data name="FilterChance" xml:space="preserve">
+    <value>{0}%の確率</value>
+  </data>
 </root>

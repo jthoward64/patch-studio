@@ -15,6 +15,15 @@ public sealed partial class TranslationTests
 
     private static readonly string[] OtherScripts = ["ru", "ja", "zh-Hans", "zh-Hant"];
 
+    // text with words the glossary leaves in English everywhere: names of products, files and mods, and its keep-in-English terms
+    private static readonly string[] SameInEveryLanguage =
+    [
+        "Resources.SourceMo2", "Resources.SourceAmethyst", "Resources.SourceVortex", "Resources.FieldMo2Instance", "Resources.FieldPluginsFile",
+        "Resources.WindowTitle", "Resources.WriterSpriggit", "Resources.DistributeKeyword", "Resources.PreviewRecordEditorId", "Resources.PreviewRecordFormId",
+        "Resources.PreviewRecordKeywords", "Resources.FilterSourceEditorId", "OutfitKeywords.GroupBare", "OutfitKeywords.GroupCaekd", "OutfitKeywords.GroupOrf",
+        "OutfitKeywords.GroupSla", "Vanilla.CategoryVATS",
+    ];
+
     private static Dictionary<string, string> Read(string path) =>
         XDocument.Load(path).Root!.Elements("data")
             .ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "");
@@ -71,12 +80,14 @@ public sealed partial class TranslationTests
     public void AKeyIsInEveryLanguageOrInNone(string neutralRelative)
     {
         var neutralPath = Path.Combine(Repo.Root(), neutralRelative);
+        var assembly = Path.GetFileName(Path.GetDirectoryName(neutralPath))!;
         var cultures = Cultures.ToDictionary(c => c, c => Read(Path.ChangeExtension(neutralPath, $"{c}.resx")).Keys.ToHashSet());
+        var neutral = Read(neutralPath);
+        var missing = neutral.Keys.Select(k => (Key: k, Missing: Cultures.Where(c => !cultures[c].Contains(k)).ToList())).ToList();
 
-        Read(neutralPath).Keys
-            .Select(k => (Key: k, Missing: Cultures.Where(c => !cultures[c].Contains(k)).ToList()))
-            .Where(k => k.Missing.Count is > 0 and < 7)
-            .Select(k => $"{k.Key}: missing from {string.Join(' ', k.Missing)}")
+        missing.Where(k => k.Missing.Count is > 0 and < 7).Select(k => $"{k.Key}: missing from {string.Join(' ', k.Missing)}").ShouldBeEmpty();
+        missing.Where(k => k.Missing.Count == 7 && WordsRegex().IsMatch(PlaceholderRegex().Replace(neutral[k.Key], "")) && !SameInEveryLanguage.Contains($"{assembly}.{k.Key}"))
+            .Select(k => $"{k.Key}: \"{neutral[k.Key]}\" is in no language but English")
             .ShouldBeEmpty();
     }
 
@@ -121,6 +132,9 @@ public sealed partial class TranslationTests
 
     [GeneratedRegex(@"\{(\d+)(?:[:,][^}]*)?\}")]
     private static partial Regex PlaceholderRegex();
+
+    [GeneratedRegex("[A-Za-z]")]
+    private static partial Regex WordsRegex();
 
     // the English word, not a file named for it such as Edits.json
     [GeneratedRegex(@"\b(?:Traits?|Edits?)\b(?!\.json)")]

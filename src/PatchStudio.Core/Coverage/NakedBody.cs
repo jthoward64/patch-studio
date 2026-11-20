@@ -12,6 +12,10 @@ public sealed class NakedBody
 {
     private readonly Lazy<SkinSamples> _samples;
     private readonly ConcurrentDictionary<CoverageCheck, Lazy<CastRays?>> _skinRays = new();
+    private readonly ShapeBox? _box;
+
+    // of a shape under the soles, the share of its ground extent within the body's footprint for it to be worn
+    private const double UnderFootShare = 0.75;
 
     /// <param name="parts">The body's shapes, placed.</param>
     public NakedBody(IReadOnlyList<MeshPart> parts)
@@ -20,6 +24,7 @@ public sealed class NakedBody
         Skin = [.. parts.Where(p => p.Shape.Skin)];
         Trees = CoverageCaster.Trees(parts);
         Flat = FlatShapes.Of(Trees);
+        _box = ShapeBox.Of(parts);
         _samples = new(() => SkinSamples.Of(Skin));
     }
 
@@ -34,6 +39,14 @@ public sealed class NakedBody
 
     /// <summary>The skin, sampled over its area.</summary>
     public SkinSamples Samples => _samples.Value;
+
+    /// <summary>
+    /// Whether a shape is worn on the body: one lying mostly under the soles stays mostly within the body's footprint, as a heel
+    /// does and a shield resting on the ground does not; any other reaches into the box the body fills. Any shape is when
+    /// the body has none.
+    /// </summary>
+    /// <param name="part">The armor's shape, placed.</param>
+    public bool Reaches(MeshPart part) => _box is not { } box || ShapeBox.Of([part]) is not { } shape || (shape.Middle.Z < box.Min.Z ? box.GroundShare(shape) >= UnderFootShare : box.Overlaps(shape));
 
     internal IReadOnlyList<(MeshPart Part, TriangleTree Tree)> Trees { get; }
 

@@ -37,7 +37,7 @@ public static class CoverageAssets
             }
         }
         var swings = SwingingBones.Of(skeleton);
-        var caster = new CoverageCaster([.. parts.Where(p => !HairShapes.Of(p, swings))], Diffuse, body, swings);
+        var caster = new CoverageCaster([.. parts.Where(p => !HairShapes.Of(p, swings) && body.Reaches(p))], Diffuse, body, swings);
         var wearer = new Wearer(b => skeleton is not null && skeleton.TryGet(b, out var t) ? t.Translation : null, body.Skin);
         var game = session.Records.Data.Source.Release.ToCategory();
         // every check's rays cast together, then handed back to each check

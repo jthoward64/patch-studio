@@ -89,10 +89,6 @@ public sealed class RecordKindPickerTests
 
         list.Bounds.Width.ShouldBe(width);
         var barLeft = bar.TranslatePoint(default, list)!.Value.X;
-        var sig0 = Items(picker)[^1].GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("secondary"));
-        var sv = list.GetVisualDescendants().OfType<ScrollViewer>().First();
-        var pres = list.GetVisualDescendants().OfType<ItemsPresenter>().First();
-        true.ShouldBeFalse($"list {list.Bounds} bar {bar.Bounds} barLeft {barLeft} barVis {bar.IsVisible} sigRight {sig0.TranslatePoint(new Point(sig0.Bounds.Width, 0), list)} sv {sv.Bounds} pres {pres.Bounds} presInList {pres.TranslatePoint(default, list)} autoHide {sv.AllowAutoHide} padding {list.Padding} item {Items(picker)[^1].Bounds} itemPad {Items(picker)[^1].Padding}");
         foreach (var item in Items(picker))
         {
             var label = item.GetVisualDescendants().OfType<TextBlock>().Single(t => !t.Classes.Contains("secondary"));

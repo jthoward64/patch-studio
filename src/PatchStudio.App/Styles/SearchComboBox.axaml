@@ -47,7 +47,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <TextBox Name="PART_Search" DockPanel.Dock="Top" Margin="0,0,0,4" Text="{TemplateBinding Search, Mode=TwoWay}"
                          PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" AutomationProperties.Name="{x:Static res:Strings.SearchPlaceholder}" />
                 <ListBox Name="PART_List" ItemsSource="{TemplateBinding Matches}" ItemTemplate="{TemplateBinding ItemTemplate}"
-                         Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                         Background="Transparent" Padding="0,0,4,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
               </DockPanel>
             </Border>
           </Popup>

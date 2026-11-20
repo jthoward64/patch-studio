@@ -60,6 +60,9 @@
   <data name="OverlayType" xml:space="preserve">
     <value>类型</value>
   </data>
+  <data name="ReasonComplexSorter" xml:space="preserve">
+    <value>{0} 中的 Complex Sorter 规则</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>带有关键字 {0}</value>
   </data>
@@ -70,7 +73,7 @@
     <value>占用部位 {0}，护甲等级 {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>根据关键字、部位和护甲等级，为没有标签的护甲和武器建议标签</value>
+    <value>根据模组附带的 Complex Sorter 规则，否则根据关键字、部位和护甲等级，为没有标签的护甲和武器建议标签</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>建议的 FIS 标签</value>

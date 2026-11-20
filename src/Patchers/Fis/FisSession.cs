@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Layout;
 
@@ -12,10 +13,10 @@ internal sealed class FisSession : IPatcherSession
     private readonly FisConfig _config;
     private readonly Lazy<TraitNode> _layout;
 
-    public FisSession(FisConfig config, IModlistContext modlist)
+    public FisSession(FisConfig config, IModlistContext modlist, ILogger log)
     {
         _config = config;
-        Recipes = [new FisRecipe(config, modlist)];
+        Recipes = [new FisRecipe(config, modlist, log)];
         _layout = new(() => FisLayout.Build(config));
         var paired = FisOverlay.Pairs.Values.SelectMany(p => p.Tags).ToHashSet(StringComparer.Ordinal);
         var tags = config.Tags.All.Select(t => t.Keyword).ToList();

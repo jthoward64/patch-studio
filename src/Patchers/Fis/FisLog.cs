@@ -15,6 +15,11 @@ internal static class FisLog
     private static readonly Action<ILogger, string, Exception?> NoTags = LoggerMessage.Define<string>(
         LogLevel.Warning, new EventId(2, nameof(UnusablePattern)), "Reading no FIS tags in names, as the tag pattern {Pattern} cannot be used");
 
+    private static readonly Action<ILogger, int, Exception?> Skipped = LoggerMessage.Define<int>(
+        LogLevel.Information, new EventId(3, nameof(SkippedRules)), "Left out {Count} Complex Sorter rules that test what PatchStudio does not read");
+
+    public static void SkippedRules(this ILogger log, int count) => Skipped(log, count, null);
+
     public static void NotXml(this ILogger log, string file, XmlException e) => LeftOut(log, file, e.LineNumber, e.LinePosition, e);
 
     public static void UnusablePattern(this ILogger log, string pattern, Exception e) => NoTags(log, pattern, e);

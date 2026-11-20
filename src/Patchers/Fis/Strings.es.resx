@@ -60,6 +60,9 @@
   <data name="OverlayType" xml:space="preserve">
     <value>Tipo</value>
   </data>
+  <data name="ReasonComplexSorter" xml:space="preserve">
+    <value>Regla de Complex Sorter en {0}</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Tiene la palabra clave {0}</value>
   </data>
@@ -70,7 +73,7 @@
     <value>Ocupa las ranuras {0}, valor de armadura {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Una etiqueta para armaduras y armas sin etiqueta, según sus palabras clave, ranuras y valor de armadura</value>
+    <value>Una etiqueta para armaduras y armas sin etiqueta, según las reglas de Complex Sorter que incluyen los mods o, si no, según sus palabras clave, ranuras y valor de armadura</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Etiquetas de FIS sugeridas</value>

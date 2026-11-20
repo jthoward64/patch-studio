@@ -60,6 +60,9 @@
   <data name="OverlayType" xml:space="preserve">
     <value>タイプ</value>
   </data>
+  <data name="ReasonComplexSorter" xml:space="preserve">
+    <value>{0}のComplex Sorterルール</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>キーワード{0}があります</value>
   </data>
@@ -70,7 +73,7 @@
     <value>スロット{0}を使用、防御力{1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>タグのない防具と武器に、キーワード、スロット、防御力からタグを提案します</value>
+    <value>タグのない防具と武器に、Modに含まれるComplex Sorterのルール、なければキーワード、スロット、防御力からタグを提案します</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>FISタグの提案</value>

@@ -1,0 +1,82 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Patchers.Fis.ComplexSorter;
+
+/// <summary>A Complex Sorter plugin file: its header, its rule sections and its tag sets.</summary>
+internal sealed class CsPlugin
+{
+    private readonly Dictionary<CsSectionKey, CsRuleSet> _sets = [];
+    private readonly List<(string Set, IReadOnlyList<(string Key, string Value)> Lines)> _tagSets = [];
+
+    private CsPlugin(string file, CsIni ini)
+    {
+        File = file;
+        string Header(string key) => ini.Get("Plugin", key) ?? "";
+        Id = Header("id");
+        Type = Header("type");
+        ActiveDefault = Header("activeDefault").Equals("true", StringComparison.OrdinalIgnoreCase);
+        RequiredPlugins = Header("requiredPlugins");
+        RequiredFiles = Header("requiredFiles");
+        RequiredDataFiles = Header("requiredDataFiles");
+        UseTagSet = Header("useTagSet") is { Length: > 0 } set ? CsNames.TagSet(set) : null;
+    }
+
+    public string File { get; }
+
+    public string Id { get; }
+
+    /// <summary><c>special</c> and <c>addon</c> plugins are registered before the others.</summary>
+    public string Type { get; }
+
+    public bool ActiveDefault { get; }
+
+    public string RequiredPlugins { get; }
+
+    public string RequiredFiles { get; }
+
+    public string RequiredDataFiles { get; }
+
+    /// <summary>The tag set it asks for, by its canonical name; null when it names none.</summary>
+    public string? UseTagSet { get; }
+
+    /// <summary>Rules left out because PatchStudio cannot apply them.</summary>
+    public int Skipped { get; private set; }
+
+    public CsRuleSet? Set(CsSectionKey key) => _sets.GetValueOrDefault(key);
+
+    /// <summary>Its sections for a tag set, by canonical name, in file order.</summary>
+    public IEnumerable<IReadOnlyList<(string Key, string Value)>> TagSet(string set) => _tagSets.Where(t => t.Set == set).Select(t => t.Lines);
+
+    /// <returns>Null for a file without a plugin ID.</returns>
+    public static CsPlugin? Read(string file, CsIni ini)
+    {
+        var plugin = new CsPlugin(file, ini);
+        if (plugin.Id.Length == 0)
+        {
+            return null;
+        }
+        var task = (ini.Get("Plugin", "task") ?? "ItemSorterTags").Split(':')[0].Trim();
+        var priority = (ini.Get("Plugin", "defaultRulesPriority") ?? "") switch
+        {
+            "beforeAll" => CsPriority.BeforeAll,
+            "beforeMain" => CsPriority.BeforeMain,
+            "afterMatch" => CsPriority.AfterMatch,
+            _ => CsPriority.Main,
+        };
+        var skipped = 0;
+        foreach (var (name, lines) in ini.Sections)
+        {
+            if (name.StartsWith("TagSet.", StringComparison.OrdinalIgnoreCase) || name.StartsWith("TagSet:", StringComparison.OrdinalIgnoreCase))
+            {
+                plugin._tagSets.Add((CsNames.TagSet(name[7..]), lines));
+            }
+            else if (CsSectionKey.Of(name, task, priority) is { } key)
+            {
+                plugin._sets.TryAdd(key, CsRuleSet.Read(file, lines, ref skipped));
+            }
+        }
+        plugin.Skipped = skipped;
+        return plugin;
+    }
+}

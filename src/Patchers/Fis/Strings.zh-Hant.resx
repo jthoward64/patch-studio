@@ -60,6 +60,9 @@
   <data name="OverlayType" xml:space="preserve">
     <value>類型</value>
   </data>
+  <data name="ReasonComplexSorter" xml:space="preserve">
+    <value>{0} 中的 Complex Sorter 規則</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>帶有關鍵字 {0}</value>
   </data>
@@ -70,7 +73,7 @@
     <value>佔用欄位 {0}，護甲值 {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>依據關鍵字、欄位和護甲值，為沒有標籤的護甲和武器建議標籤</value>
+    <value>依據模組附帶的 Complex Sorter 規則，否則依據關鍵字、欄位和護甲值，為沒有標籤的護甲和武器建議標籤</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>建議的 FIS 標籤</value>

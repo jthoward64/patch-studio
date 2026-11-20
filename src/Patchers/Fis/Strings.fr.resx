@@ -60,6 +60,9 @@
   <data name="OverlayType" xml:space="preserve">
     <value>Type</value>
   </data>
+  <data name="ReasonComplexSorter" xml:space="preserve">
+    <value>Règle de Complex Sorter dans {0}</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>A le mot-clé {0}</value>
   </data>
@@ -70,7 +73,7 @@
     <value>Occupe les emplacements {0}, indice d'armure {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Une étiquette pour les armures et armes sans étiquette, d'après leurs mots-clés, emplacements et indice d'armure</value>
+    <value>Une étiquette pour les armures et armes sans étiquette, d'après les règles Complex Sorter fournies par les mods, sinon d'après leurs mots-clés, emplacements et indice d'armure</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Étiquettes FIS suggérées</value>

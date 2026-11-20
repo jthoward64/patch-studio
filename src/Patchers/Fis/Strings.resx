@@ -63,6 +63,9 @@
   <data name="OverlayType" xml:space="preserve">
     <value>Type</value>
   </data>
+  <data name="ReasonComplexSorter" xml:space="preserve">
+    <value>Complex Sorter rule in {0}</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Has the {0} keyword</value>
   </data>
@@ -73,7 +76,7 @@
     <value>Takes slots {0}, armor rating {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>A tag for untagged armor and weapons, from their keywords, biped slots and armor rating</value>
+    <value>A tag for untagged armor and weapons, from the Complex Sorter rules mods ship, else from their keywords, biped slots and armor rating</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Suggested FIS tags</value>

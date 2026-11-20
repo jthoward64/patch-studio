@@ -60,6 +60,9 @@
   <data name="OverlayType" xml:space="preserve">
     <value>Тип</value>
   </data>
+  <data name="ReasonComplexSorter" xml:space="preserve">
+    <value>Правило Complex Sorter в {0}</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Есть ключевое слово {0}</value>
   </data>
@@ -70,7 +73,7 @@
     <value>Занимает слоты {0}, показатель брони {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Тег для брони и оружия без тега по их ключевым словам, слотам и показателю брони</value>
+    <value>Тег для брони и оружия без тега по правилам Complex Sorter из модов, а иначе по их ключевым словам, слотам и показателю брони</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Предлагаемые теги FIS</value>

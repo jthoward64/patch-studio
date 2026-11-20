@@ -51,6 +51,9 @@
   <data name="OverlayType" xml:space="preserve">
     <value>Typ</value>
   </data>
+  <data name="ReasonComplexSorter" xml:space="preserve">
+    <value>Complex-Sorter-Regel in {0}</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Hat das Schlüsselwort {0}</value>
   </data>
@@ -61,7 +64,7 @@
     <value>Belegt die Slots {0}, Rüstungswert {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Ein Tag für Rüstungen und Waffen ohne Tag, nach ihren Schlüsselwörtern, Slots und ihrem Rüstungswert</value>
+    <value>Ein Tag für Rüstungen und Waffen ohne Tag, nach den Complex-Sorter-Regeln der Mods, sonst nach ihren Schlüsselwörtern, Slots und ihrem Rüstungswert</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Vorgeschlagene FIS-Tags</value>

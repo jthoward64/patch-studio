@@ -44,7 +44,9 @@ internal sealed class DfRules
             var lines = reader.ReadToEnd().Split('\n');
             for (var i = 0; i < lines.Length; i++)
             {
-                if (Parse(lines[i], new RuleSource(file, i + 1), modlist, editorIds) is { } entry)
+                // without the CR of a CRLF line, as DF's getline in text mode (Configuration.cpp:89-104)
+                var line = lines[i] is [.., '\r'] ? lines[i][..^1] : lines[i];
+                if (Parse(line, new RuleSource(file, i + 1), modlist, editorIds) is { } entry)
                 {
                     rules._lines.Add(entry);
                     if (!rules._standing.TryGetValue(entry.Form, out var standing) || standing.Priority < entry.Priority)

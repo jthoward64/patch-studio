@@ -62,6 +62,23 @@ public sealed class DfPatcherTests
     }
 
     [Fact]
+    public void ACrlfFilesLinesGiveTheirTextWithoutTheCarriageReturnAsDescriptionFrameworkReadsThemOnWindows()
+    {
+        var gem = _master.MiscItems.AddNew("Gem");
+        var cup = _master.MiscItems.AddNew("Cup");
+        var rock = _master.MiscItems.AddNew("Rock");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Dll] = [];
+        static string Id(MiscItem item) => $"0x{item.FormKey.ID:X}~Skyrim.esm";
+        modlist.Files["A_DESC.ini"] = $"{Id(gem)}|Gold\r\n{Id(cup)}|Silver|3\r\n{Id(rock)}|\r\n";
+        var layer = BuiltPatchers.Open("df", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(gem)).Select(e => e.Change).ShouldBe([new SetDescription("Gold")]);
+        layer.ExpandDeclared(modlist.Context(cup)).Select(e => e.Change).ShouldBe([new SetDescription("Silver")]);
+        layer.ExpandDeclared(modlist.Context(rock)).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void WritesDescriptionsAboveThePriorityOfTheLineStandingForTheirFormAndTheLayerReadsThemBack()
     {
         var plate = _master.Armors.AddNew("Plate");

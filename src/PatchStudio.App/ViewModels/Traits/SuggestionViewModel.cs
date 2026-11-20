@@ -35,9 +35,6 @@ internal sealed class SuggestionViewModel(IReadOnlyList<SuggestionState> states,
         Formats.Format(Formats.SuggestionRecords, states.SelectMany(s => s.Records).Distinct().Count()),
     ]).OfType<string>().Where(t => t.Length > 0));
 
-    /// <summary>Whether another suggestion is of its exclusive group, so accepting all leaves both for the user to choose.</summary>
-    public bool Clashes => clash is not null;
-
     public string? ClashWarning => clash is null ? null : Formats.Format(Formats.SuggestionClash, clash);
 
     public ReactiveCommand<Unit, Unit> Accept { get; } = ReactiveCommand.Create(() => act(

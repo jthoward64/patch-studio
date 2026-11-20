@@ -116,10 +116,6 @@ public static class ManualEdits
         return new ManualEditStep(actions, skipped);
     }
 
-    /// <summary>Takes back the records' manual Edits of a link.</summary>
-    public static ManualEditStep TakeBackLink(IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordLink link, IReadOnlyList<IWriter> writers) =>
-        Replace(records, replay, e => ChangeParts.Decides(e.Change, new(ChangePartKind.Link, link)), _ => null, writers);
-
     /// <summary>Turns a flag on or off on the records, in place of their manual change to it; records without the flag are left out.</summary>
     public static ManualEditStep SetRecordFlag(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, RecordFlagKind flag, bool on, IModlistContext modlist, IReadOnlyList<IWriter> writers) =>

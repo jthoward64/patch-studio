@@ -182,7 +182,6 @@ public sealed class ManualEditsTests
 
         var state = ManualEdits.State([.. cells, place, armor], replay, Skyrim, [Writer]);
         var set = ManualEdits.SetLink(cells, replay, RecordLink.Location, hold.FormKey, [Writer]);
-        var back = ManualEdits.TakeBackLink(cells, replay, RecordLink.Location, [Writer]);
 
         state.Links.Keys.ShouldBe(
         [
@@ -197,7 +196,6 @@ public sealed class ManualEditsTests
             new AddRule(new Edit(inn.FormKey, new SetLink(RecordLink.Location, hold.FormKey))),
             new AddRule(new Edit(shack.FormKey, new SetLink(RecordLink.Location, hold.FormKey))),
         ]);
-        back.Actions.ShouldBe([new RemoveRule(emptied)]);
         ManualEdits.SetLink([armor], replay, RecordLink.Location, hold.FormKey, [Writer]).Skipped.ShouldBe([armor.FormKey]);
     }
 

@@ -210,9 +210,10 @@ public sealed class RuleFilterTests
         var other = _base.Armors.AddNew("IronCuirass");
         var rule = Rule.For(edit);
 
-        rule.EditsFor(Cuirass, _modlist).ShouldBe([edit]);
-        rule.EditsFor(_modlist.Context(other), _modlist).ShouldBeEmpty();
-        new Rule(new AllOf([new FormIs(_cuirass.FormKey), Unknown]), [edit.Change]).EditsFor(Cuirass, _modlist).ShouldBeNull();
+        rule.Changes.ShouldBe([edit.Change]);
+        rule.Filter.Matches(Cuirass, _modlist).ShouldBe(true);
+        rule.Filter.Matches(_modlist.Context(other), _modlist).ShouldBe(false);
+        new AllOf([new FormIs(_cuirass.FormKey), Unknown]).Matches(Cuirass, _modlist).ShouldBeNull();
     }
 
     [Fact]

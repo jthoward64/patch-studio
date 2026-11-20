@@ -171,7 +171,7 @@ public sealed class SuggestionTests
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, [.. project.Records!.Rows]);
         await Ui.Until(() => Suggested(project).Count == 2 && !project.Traits!.Working, "the suggestions").ConfigureAwait(true);
-        Row(project, "covered").Clashes.ShouldBeTrue();
+        Row(project, "covered").ClashWarning.ShouldNotBeNull();
 
         await project.Traits!.AcceptAll.Execute().ToTask().ConfigureAwait(true);
 

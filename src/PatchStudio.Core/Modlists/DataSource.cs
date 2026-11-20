@@ -3,7 +3,6 @@
 
 using Mutagen.Bethesda;
 using PatchStudio.Core.Modlists.Games;
-using PatchStudio.Core.Modlists.Scanning;
 
 namespace PatchStudio.Core.Modlists;
 
@@ -44,13 +43,6 @@ public sealed record DataSource(
         return Without(l => excluded.Contains(l.Name));
     }
 
-    /// <summary>The same data without the mods in the given folders; files they deployed stay ignored.</summary>
-    public DataSource ExcludingFolders(IEnumerable<string> folders)
-    {
-        var excluded = folders.Select(FullFolder).ToHashSet(SymbolicLinks.PathComparer);
-        return Without(l => excluded.Contains(FullFolder(l.Root)));
-    }
-
     /// <summary>The game's own <c>Data</c> folder, including whatever a mod manager deployed into it.</summary>
     /// <param name="release">The game.</param>
     /// <param name="gameDirectory">The game's install folder.</param>
@@ -61,8 +53,6 @@ public sealed record DataSource(
 
     private DataSource Without(Func<DataLayer, bool> excluded) =>
         this with { Layers = [.. Layers.Where(l => l.Kind != DataLayerKind.Mod || !excluded(l))] };
-
-    private static string FullFolder(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
 
     internal static DataLayer GameLayer(string gameDirectory, IDataPathMap map) =>
         new(DataLayerKind.Game, Path.Combine(gameDirectory, "Data"), null, map);

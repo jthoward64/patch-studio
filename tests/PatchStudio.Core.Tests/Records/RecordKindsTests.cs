@@ -19,7 +19,6 @@ public sealed class RecordKindsTests
         var armor = kinds["Armor"];
         armor.Signature.ShouldBe("ARMO");
         armor.Named.ShouldBeTrue();
-        armor.Keyworded.ShouldBeTrue();
         kinds.ShouldContainKey("Cell");
         kinds.ShouldContainKey("Npc");
         kinds.ShouldNotContainKey("PlacedObject");

@@ -27,7 +27,6 @@ public sealed class TraitStatesTests
         state.Trait.QualifiedName.ShouldBe("p:everywhere");
         state.Records.ShouldBe([a.FormKey, b.FormKey]);
         state.Applied.ShouldBe(1);
-        state.AppliedToAll.ShouldBeFalse();
         state.Present.ShouldBe(1);
     }
 

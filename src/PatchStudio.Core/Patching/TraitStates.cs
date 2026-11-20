@@ -40,8 +40,6 @@ public sealed record TraitState(
     /// <summary>How many of the records have what it gives.</summary>
     public int Present => PresentOn.Count;
 
-    public bool AppliedToAll => Applied == Records.Count;
-
     public bool PresentOnAll => Present == Records.Count;
 
     public bool PresentOnNone => Present == 0;

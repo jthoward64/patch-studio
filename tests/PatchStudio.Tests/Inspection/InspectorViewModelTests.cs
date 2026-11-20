@@ -68,6 +68,39 @@ public sealed class InspectorViewModelTests
     });
 
     [Fact]
+    public Task ASearchPicksRowsButSummariesCountTheWholeFieldAndARemovedEntrySaysWhatItWas() => Headless.Run(async () =>
+    {
+        IReadOnlyList<string> layers = ["Armory.esp", "Edits"];
+        InspectedField[] fields =
+        [
+            new("Keywords", [null, null], [null, null], 1,
+            [
+                Field("[ArmorHeavy (06BBD2:Skyrim.esm)]", ["ArmorHeavy (06BBD2:Skyrim.esm)", null], 1),
+                Field("[Shiny (000800:Preview.esp)]", ["Shiny (000800:Preview.esp)", "Shiny (000800:Preview.esp)"], 0),
+                Field("[Warm (000801:Preview.esp)]", ["Warm (000801:Preview.esp)", "Warm (000801:Preview.esp)"], 0),
+            ]),
+            new("BodyTemplate", [null, null], [null, null], 0, [Field("ArmorType", ["HeavyArmor", "HeavyArmor"], 0), Field("FirstPersonFlags", ["Body", "Body"], 0)]),
+        ];
+        using var inspector = new InspectorViewModel((_, record) => Task.FromResult(new InspectedRecord(record.FormKey, layers, fields))) { ChangedOnly = false, IsShown = true };
+
+        inspector.Show(Armor, Cuirass);
+        await Ui.Until(() => inspector.Rows.Count > 0, "the cuirass's fields").ConfigureAwait(true);
+        Shown(inspector)[1].ShouldBe(("", Formats.Format(Formats.InspectorRemoved, "ArmorHeavy (06BBD2:Skyrim.esm)"), "Edits", true, false));
+
+        inspector.Search = "Shiny";
+        await Ui.Until(() => inspector.Rows.Count == 2, "only the matching keyword", () => string.Join(" / ", Shown(inspector))).ConfigureAwait(true);
+        Shown(inspector).ShouldBe(
+        [
+            ("Keywords", Formats.Format(Formats.InspectorEntries, 2), "Edits", true, false),
+            ("", "Shiny (000800:Preview.esp)", "Armory.esp", false, false),
+        ]);
+
+        inspector.Search = "first person";
+        await Ui.Until(() => inspector.Rows.Count > 0 && inspector.Rows[0].Name == "Body template", "only the matching flag", () => string.Join(" / ", Shown(inspector))).ConfigureAwait(true);
+        Shown(inspector).Select(r => (r.Name, r.Value)).ShouldBe([("Body template", "HeavyArmor; Body"), ("First person flags", "Body")]);
+    });
+
+    [Fact]
     public Task AnEmptyListSaysWhyNothingIsShown() => Headless.Run(async () =>
     {
         IReadOnlyList<string> layers = ["Armory.esp"];

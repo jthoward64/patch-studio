@@ -133,7 +133,7 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         var rows = new List<InspectorRowViewModel>();
         if (_inspected is { } inspected)
         {
-            Flatten(FieldFilters.Apply(inspected.Fields, Filter()), inspected.Layers, "", 0, rows);
+            Flatten(FieldFilters.Apply(inspected.Fields, Filter()), inspected.Fields, inspected.Layers, "", 0, rows);
         }
         Rows = rows;
         Empty = _inspected is { } shown && rows.Count == 0 ? Why(shown) : null;
@@ -146,17 +146,20 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         : Formats.Format(Formats.InspectorNothingChanged, record.Layers[0]);
 
     // a sub-object's or list's fields shown until hidden, a single value's layers hidden until shown
-    private void Flatten(IReadOnlyList<InspectedField> fields, IReadOnlyList<string> layers, string parent, int depth, List<InspectorRowViewModel> rows)
+    // the filter picks the rows; each row's value and layers come from the whole field
+    private void Flatten(
+        IReadOnlyList<InspectedField> shown, IReadOnlyList<InspectedField> whole, IReadOnlyList<string> layers, string parent, int depth, List<InspectorRowViewModel> rows)
     {
-        foreach (var field in fields)
+        foreach (var picked in shown)
         {
+            var field = whole.First(f => f.Name == picked.Name);
             var path = parent + "/" + field.Name;
             var container = field.Children.Count > 0;
             var expanded = container != _toggled.Contains(path);
             rows.Add(InspectorRowViewModel.Of(field, depth, layers, expanded, () => Toggle(path)));
             if (expanded && container)
             {
-                Flatten(field.Children, layers, path, depth + 1, rows);
+                Flatten(picked.Children, field.Children, layers, path, depth + 1, rows);
             }
             else if (expanded)
             {

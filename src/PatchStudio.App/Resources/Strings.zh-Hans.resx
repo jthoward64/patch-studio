@@ -2616,4 +2616,7 @@
   <data name="InspectorToggleLayers" xml:space="preserve">
     <value>显示或隐藏其在每个 plugin 和层中的值</value>
   </data>
+  <data name="InspectorRemoved" xml:space="preserve">
+    <value>{0}（已移除）</value>
+  </data>
 </root>

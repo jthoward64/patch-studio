@@ -2658,4 +2658,7 @@
   <data name="InspectorToggleLayers" xml:space="preserve">
     <value>各 plugin とレイヤーでの値の表示を切り替え</value>
   </data>
+  <data name="InspectorRemoved" xml:space="preserve">
+    <value>{0}（削除済み）</value>
+  </data>
 </root>

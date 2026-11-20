@@ -113,6 +113,7 @@ internal static class Formats
     public static readonly CompositeFormat IconNoFrame = CompositeFormat.Parse(Strings.IconNoFrame);
     public static readonly CompositeFormat PreviewRecordPlugins = CompositeFormat.Parse(Strings.PreviewRecordPlugins);
     public static readonly CompositeFormat InspectorEntries = CompositeFormat.Parse(Strings.InspectorEntries);
+    public static readonly CompositeFormat InspectorRemoved = CompositeFormat.Parse(Strings.InspectorRemoved);
     public static readonly CompositeFormat InspectorNoMatch = CompositeFormat.Parse(Strings.InspectorNoMatch);
     public static readonly CompositeFormat InspectorOnlyOneLayer = CompositeFormat.Parse(Strings.InspectorOnlyOneLayer);
     public static readonly CompositeFormat InspectorNothingChanged = CompositeFormat.Parse(Strings.InspectorNothingChanged);

@@ -52,7 +52,7 @@ internal sealed class InspectorRowViewModel
     {
         var expandable = field.Children.Count > 0 || layers.Count > 1;
         return new InspectorRowViewModel(
-            FieldNames.Of(field.Name), depth, Shown(FieldText.At(field, layers.Count - 1)), layers[field.SetBy], field.Changed, isLayer: false, expandable, expanded, toggle)
+            FieldNames.Of(field.Name), depth, Shown(FieldText.Effective(field)), layers[field.SetBy], field.Changed, isLayer: false, expandable, expanded, toggle)
         {
             ExpandTip = field.Children.Count > 0 ? Strings.InspectorToggleFields : expandable ? Strings.InspectorToggleLayers : null,
         };

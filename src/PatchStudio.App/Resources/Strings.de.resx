@@ -2571,4 +2571,7 @@
   <data name="InspectorToggleLayers" xml:space="preserve">
     <value>Seinen Wert in jedem Plugin und jeder Ebene ein- oder ausblenden</value>
   </data>
+  <data name="InspectorRemoved" xml:space="preserve">
+    <value>{0} (entfernt)</value>
+  </data>
 </root>

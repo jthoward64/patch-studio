@@ -2628,4 +2628,7 @@
   <data name="InspectorToggleLayers" xml:space="preserve">
     <value>Mostrar u ocultar su valor en cada plugin y capa</value>
   </data>
+  <data name="InspectorRemoved" xml:space="preserve">
+    <value>{0} (quitado)</value>
+  </data>
 </root>

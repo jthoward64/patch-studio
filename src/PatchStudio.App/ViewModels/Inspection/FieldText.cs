@@ -35,6 +35,19 @@ internal static class FieldText
         return string.Join("; ", values.Take(Summarized)) + (values.Count > Summarized ? "; …" : "");
     }
 
+    /// <summary>The field's value once every layer applies; a list entry a later layer took out as the last value it had, marked so.</summary>
+    public static string? Effective(InspectedField field)
+    {
+        var last = field.Values.Count - 1;
+        var value = At(field, last);
+        if (value is not null || field.Name is not ['[', ..])
+        {
+            return value;
+        }
+        var had = Enumerable.Range(0, last).Reverse().Select(i => At(field, i)).OfType<string>().FirstOrDefault();
+        return had is null ? null : Formats.Format(Formats.InspectorRemoved, had);
+    }
+
     /// <summary>Whether the layer differs from the one before it.</summary>
     public static bool ChangedAt(InspectedField field, int layer) => layer > 0 && At(field, layer) != At(field, layer - 1);
 

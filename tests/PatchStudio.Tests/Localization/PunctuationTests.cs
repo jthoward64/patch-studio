@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using PatchStudio.Resources;
 using Shouldly;
 
@@ -24,7 +23,7 @@ public sealed partial class PunctuationTests
     {
         foreach (var culture in Cultures)
         {
-            var values = Read(Path.Combine(Repo.Root(), folder, $"Strings.{culture}.resx"));
+            var values = ResxFile.Read(Path.Combine(Repo.Root(), folder, $"Strings.{culture}.resx"));
             keys.Where(k => !values.ContainsKey(k)).ShouldBeEmpty(culture);
             if (FullWidth.Contains(culture))
             {
@@ -55,8 +54,6 @@ public sealed partial class PunctuationTests
             .Select(l => $"{Path.GetFileName(l.p)}:{l.i + 1}")
             .ShouldBeEmpty();
 
-    private static Dictionary<string, string> Read(string path) =>
-        XDocument.Load(path).Root!.Elements("data").ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "");
 
     // a comma-joined list or a qualifier in ASCII brackets written into the code
     [GeneratedRegex("""string\.Join\(", "|\$"\{[^}]+\} \(\{""")]

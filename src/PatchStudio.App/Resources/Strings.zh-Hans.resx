@@ -19,16 +19,16 @@
     <value>模组列表</value>
   </data>
   <data name="ModlistsNew" xml:space="preserve">
-    <value>新建</value>
+    <value>新建(_N)</value>
   </data>
   <data name="ModlistsDelete" xml:space="preserve">
-    <value>删除</value>
+    <value>删除(_L)</value>
   </data>
   <data name="ModlistsOk" xml:space="preserve">
-    <value>确定</value>
+    <value>确定(_O)</value>
   </data>
   <data name="ModlistsCancel" xml:space="preserve">
-    <value>取消</value>
+    <value>取消(_C)</value>
   </data>
   <data name="ModlistsReadOnly" xml:space="preserve">
     <value>此模组列表文件由较新版本的 PatchStudio 写入，无法保存更改。</value>
@@ -163,7 +163,7 @@
     <value>选择模组列表</value>
   </data>
   <data name="Choose" xml:space="preserve">
-    <value>选择</value>
+    <value>选择(_H)</value>
   </data>
   <data name="RecordsFilter" xml:space="preserve">
     <value>按名称、FormID 或 plugin 搜索</value>
@@ -304,10 +304,10 @@
     <value>已略去 {0} 项修改：所选格式无法写入它们</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
-    <value>导出</value>
+    <value>导出(_E)</value>
   </data>
   <data name="ExportClose" xml:space="preserve">
-    <value>关闭</value>
+    <value>关闭(_C)</value>
   </data>
   <data name="ExportDone" xml:space="preserve">
     <value>已写入 {0}</value>
@@ -319,13 +319,13 @@
     <value>导出失败：{0}</value>
   </data>
   <data name="ExportToPlugin" xml:space="preserve">
-    <value>plugin</value>
+    <value>plugin(_P)</value>
   </data>
   <data name="ExportToConfig" xml:space="preserve">
-    <value>补丁器配置文件</value>
+    <value>补丁器配置文件(_T)</value>
   </data>
   <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>Spriggit 文本</value>
+    <value>Spriggit 文本(_S)</value>
   </data>
   <data name="ExportNotExported" xml:space="preserve">
     <value>未导出</value>
@@ -337,7 +337,7 @@
     <value>{0} 项导出的更改在游戏中不生效</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>显示冲突</value>
+    <value>显示冲突(_N)</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>在游戏中不生效的导出更改</value>
@@ -697,19 +697,19 @@
     <value>{0} 有未保存的更改。</value>
   </data>
   <data name="UnsavedSave" xml:space="preserve">
-    <value>保存</value>
+    <value>保存(_S)</value>
   </data>
   <data name="UnsavedDiscard" xml:space="preserve">
-    <value>不保存</value>
+    <value>不保存(_D)</value>
   </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>问题</value>
   </data>
   <data name="ProblemsOpenFile" xml:space="preserve">
-    <value>打开文件</value>
+    <value>打开文件(_O)</value>
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
-    <value>移除规则</value>
+    <value>移除规则(_R)</value>
   </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>未命名</value>
@@ -751,19 +751,19 @@
     <value>项目的起点</value>
   </data>
   <data name="NewProjectFromScratch" xml:space="preserve">
-    <value>从零开始</value>
+    <value>从零开始(_F)</value>
   </data>
   <data name="NewProjectImport" xml:space="preserve">
-    <value>从游戏导入：把所有能读取的已安装补丁器配置纳入项目，供你更改并按需导出</value>
+    <value>从游戏导入：把所有能读取的已安装补丁器配置纳入项目，供你更改并按需导出(_I)</value>
   </data>
   <data name="ProjectLoad" xml:space="preserve">
     <value>编辑器读取的内容</value>
   </data>
   <data name="ProjectLoadConfigs" xml:space="preserve">
-    <value>Plugin 和已安装的补丁器配置（KID、SPID、SkyPatcher、RobCo 等）</value>
+    <value>Plugin 和已安装的补丁器配置（KID、SPID、SkyPatcher、RobCo 等）(_P)</value>
   </data>
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
-    <value>仅 plugin：不读取已安装的补丁器配置，但它们在游戏中仍会生效</value>
+    <value>仅 plugin：不读取已安装的补丁器配置，但它们在游戏中仍会生效(_L)</value>
   </data>
   <data name="TakingInRules" xml:space="preserve">
     <value>正在导入已安装的规则…</value>
@@ -781,7 +781,7 @@
     <value>规则</value>
   </data>
   <data name="RuleGroupsCancel" xml:space="preserve">
-    <value>取消</value>
+    <value>取消(_C)</value>
   </data>
   <data name="ImportGroupKeywords" xml:space="preserve">
     <value>其他关键字</value>
@@ -850,13 +850,13 @@
     <value>新关键字</value>
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
-    <value>添加</value>
+    <value>添加(_A)</value>
   </data>
   <data name="RuleEditorTakeOut" xml:space="preserve">
     <value>将 {0} 从规则中移除</value>
   </data>
   <data name="RuleEditorSave" xml:space="preserve">
-    <value>保存</value>
+    <value>保存(_S)</value>
   </data>
   <data name="RulesNew" xml:space="preserve">
     <value>新规则…</value>
@@ -907,7 +907,7 @@
     <value>搜索 plugin</value>
   </data>
   <data name="ImportRun" xml:space="preserve">
-    <value>导入</value>
+    <value>导入(_I)</value>
   </data>
   <data name="ImportDone" xml:space="preserve">
     <value>已导入 {0} 项修改。</value>
@@ -928,19 +928,19 @@
     <value>面板布局</value>
   </data>
   <data name="LayoutsSave" xml:space="preserve">
-    <value>保存当前布局</value>
+    <value>保存当前布局(_S)</value>
   </data>
   <data name="LayoutsNewName" xml:space="preserve">
     <value>当前布局的名称</value>
   </data>
   <data name="LayoutsDelete" xml:space="preserve">
-    <value>删除</value>
+    <value>删除(_L)</value>
   </data>
   <data name="LayoutsMakeDefault" xml:space="preserve">
-    <value>设为默认</value>
+    <value>设为默认(_M)</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
-    <value>应用布局</value>
+    <value>应用布局(_Y)</value>
   </data>
   <data name="LayoutsDefault" xml:space="preserve">
     <value>默认</value>
@@ -994,22 +994,22 @@
     <value>没有已安装的补丁器显示模组如何呈现此记录。</value>
   </data>
   <data name="MenuResetLayout" xml:space="preserve">
-    <value>重置面板布局</value>
+    <value>重置面板布局(_R)</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
-    <value>面板</value>
+    <value>面板(_P)</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>停用已导入的规则文件</value>
+    <value>停用已导入的规则文件(_I)</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
     <value>写入这 {0} 个文件的空副本，使它们在游戏中不起作用。请在模组管理器中将此模组放在 {1} 之后。</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
-    <value>单个 .zip 压缩包</value>
+    <value>单个 .zip 压缩包(_Z)</value>
   </data>
   <data name="ExportPreview" xml:space="preserve">
-    <value>预览输出</value>
+    <value>预览输出(_R)</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
     <value>{0}：二进制文件，{1:N0} 字节。请在 xEdit 中打开以查看。</value>
@@ -1018,7 +1018,7 @@
     <value>导出将写入的文件</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>使用模组文件夹</value>
+    <value>使用模组文件夹(_M)</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>这是模组管理器的模组文件夹。请选择其中的某个模组文件夹。</value>
@@ -1048,7 +1048,7 @@
     <value>项目</value>
   </data>
   <data name="SettingsReopenLastProject" xml:space="preserve">
-    <value>启动时重新打开上次的项目</value>
+    <value>启动时重新打开上次的项目(_R)</value>
   </data>
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>默认 3D 预览</value>
@@ -1069,7 +1069,7 @@
     <value>{1} 中 {0:0.0} MB</value>
   </data>
   <data name="SettingsClearCaches" xml:space="preserve">
-    <value>清除缓存</value>
+    <value>清除缓存(_L)</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
     <value>删除 PatchStudio 根据你的模组列表建立的内容，例如覆盖信息和已放置的引用。下次需要时会重新建立。</value>
@@ -1099,13 +1099,13 @@
     <value>{0} 建议</value>
   </data>
   <data name="PatchersCoverage" xml:space="preserve">
-    <value>覆盖检查</value>
+    <value>覆盖检查(_V)</value>
   </data>
   <data name="PatcherInactive" xml:space="preserve">
     <value>对此模组列表未启用：{0}</value>
   </data>
   <data name="PatchersOffersMissing" xml:space="preserve">
-    <value>未安装模组的特性</value>
+    <value>未安装模组的特性(_T)</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>补丁器在没有某个模组的情况下也知道其关键字时，仍会提供它们，这样补丁也能适用于该模组。在模组安装之前，它们在游戏中不起作用。</value>
@@ -1219,7 +1219,7 @@
     <value>被略过的建议</value>
   </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
-    <value>将这些记录标记为可疑</value>
+    <value>将这些记录标记为可疑(_F)</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
     <value>未在 {0} 上更改：没有已安装的框架能在那里写入此更改</value>
@@ -1246,7 +1246,7 @@
     <value>名称</value>
   </data>
   <data name="NewRecordCreate" xml:space="preserve">
-    <value>创建</value>
+    <value>创建(_R)</value>
   </data>
   <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>Editor ID 只能包含字母、数字和下划线</value>
@@ -1258,7 +1258,7 @@
     <value>引用</value>
   </data>
   <data name="ReferencesSwap" xml:space="preserve">
-    <value>交换</value>
+    <value>交换(_S)</value>
   </data>
   <data name="ReferencesSwapTitle" xml:space="preserve">
     <value>交换基础对象</value>
@@ -1852,7 +1852,7 @@
     <value>所选记录上的修改：你自己的、来自特性的，以及框架在游戏中做出的</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
-    <value>应用</value>
+    <value>应用(_A)</value>
   </data>
   <data name="EditsEdit" xml:space="preserve">
     <value>编辑…</value>
@@ -2719,10 +2719,10 @@
     <value>仅男性</value>
   </data>
   <data name="RunRecipesFollowOns" xml:space="preserve">
-    <value>同时应用由此推出的特性</value>
+    <value>同时应用由此推出的特性(_A)</value>
   </data>
   <data name="RunRecipesRun" xml:space="preserve">
-    <value>运行</value>
+    <value>运行(_R)</value>
   </data>
   <data name="RecipesKeptTitle" xml:space="preserve">
     <value>保留的特性</value>
@@ -2770,7 +2770,7 @@
     <value>此项目以只读方式打开，因此无法在其中创建记录</value>
   </data>
   <data name="AboutNotices" xml:space="preserve">
-    <value>显示第三方声明</value>
+    <value>显示第三方声明(_N)</value>
   </data>
   <data name="DockPreviewDock" xml:space="preserve">
     <value>停靠</value>
@@ -3023,5 +3023,29 @@
   </data>
   <data name="PreviewRecordKeywords" xml:space="preserve">
     <value>关键字</value>
+  </data>
+  <data name="ExportBrowse" xml:space="preserve">
+    <value>浏览(_B)…</value>
+  </data>
+  <data name="MenuPanelRecords" xml:space="preserve">
+    <value>记录(_R)</value>
+  </data>
+  <data name="MenuPanelInspector" xml:space="preserve">
+    <value>检查器(_I)</value>
+  </data>
+  <data name="MenuPanelPreviews" xml:space="preserve">
+    <value>预览(_P)</value>
+  </data>
+  <data name="MenuPanelModel" xml:space="preserve">
+    <value>模型(_M)</value>
+  </data>
+  <data name="MenuPanelMesh3D" xml:space="preserve">
+    <value>_3D</value>
+  </data>
+  <data name="MenuPanelTexture" xml:space="preserve">
+    <value>纹理(_T)</value>
+  </data>
+  <data name="MenuPanelReferences" xml:space="preserve">
+    <value>引用(_F)</value>
   </data>
 </root>

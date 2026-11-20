@@ -19,13 +19,13 @@
     <value>Modlisten</value>
   </data>
   <data name="ModlistsNew" xml:space="preserve">
-    <value>Neu</value>
+    <value>_Neu</value>
   </data>
   <data name="ModlistsDelete" xml:space="preserve">
-    <value>Löschen</value>
+    <value>_Löschen</value>
   </data>
   <data name="ModlistsCancel" xml:space="preserve">
-    <value>Abbrechen</value>
+    <value>Abbre_chen</value>
   </data>
   <data name="ModlistsReadOnly" xml:space="preserve">
     <value>Diese Modlisten-Datei wurde von einer neueren PatchStudio-Version geschrieben. Änderungen können nicht gespeichert werden.</value>
@@ -154,7 +154,7 @@
     <value>Modliste auswählen</value>
   </data>
   <data name="Choose" xml:space="preserve">
-    <value>Auswählen</value>
+    <value>_Auswählen</value>
   </data>
   <data name="RecordsFilter" xml:space="preserve">
     <value>Nach Name, Form ID oder Plugin suchen</value>
@@ -277,10 +277,10 @@
     <value>{0} Edits ausgelassen: Die gewählten Formate können sie nicht schreiben</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
-    <value>Exportieren</value>
+    <value>_Exportieren</value>
   </data>
   <data name="ExportClose" xml:space="preserve">
-    <value>Schließen</value>
+    <value>_Schließen</value>
   </data>
   <data name="ExportDone" xml:space="preserve">
     <value>{0} geschrieben</value>
@@ -292,13 +292,13 @@
     <value>Export fehlgeschlagen: {0}</value>
   </data>
   <data name="ExportToPlugin" xml:space="preserve">
-    <value>Ein Plugin</value>
+    <value>Ein _Plugin</value>
   </data>
   <data name="ExportToConfig" xml:space="preserve">
-    <value>Patcher-Konfigurationsdateien</value>
+    <value>Patcher-_Konfigurationsdateien</value>
   </data>
   <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>Als Spriggit-Text</value>
+    <value>Als Spriggit-_Text</value>
   </data>
   <data name="ExportNotExported" xml:space="preserve">
     <value>Nicht exportiert</value>
@@ -310,7 +310,7 @@
     <value>{0} exportierte Änderungen wirken im Spiel nicht</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>Konflikte anzeigen</value>
+    <value>Konflikte a_nzeigen</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>Exportierte Änderungen, die im Spiel nicht wirken</value>
@@ -673,19 +673,19 @@
     <value>{0} hat Änderungen, die nicht gespeichert sind.</value>
   </data>
   <data name="UnsavedSave" xml:space="preserve">
-    <value>Speichern</value>
+    <value>_Speichern</value>
   </data>
   <data name="UnsavedDiscard" xml:space="preserve">
-    <value>Nicht speichern</value>
+    <value>_Nicht speichern</value>
   </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Probleme</value>
   </data>
   <data name="ProblemsOpenFile" xml:space="preserve">
-    <value>Datei öffnen</value>
+    <value>_Datei öffnen</value>
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
-    <value>Regel entfernen</value>
+    <value>_Regel entfernen</value>
   </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>Unbenannt</value>
@@ -727,19 +727,19 @@
     <value>Wie das Projekt beginnt</value>
   </data>
   <data name="NewProjectFromScratch" xml:space="preserve">
-    <value>Von Grund auf</value>
+    <value>_Von Grund auf</value>
   </data>
   <data name="NewProjectImport" xml:space="preserve">
-    <value>Aus dem Spiel importieren: Jede installierte Patcher-Konfiguration, die möglich ist, ins Projekt übernehmen, um sie zu ändern und nach Belieben zu exportieren</value>
+    <value>Aus dem Spiel _importieren: Jede installierte Patcher-Konfiguration, die möglich ist, ins Projekt übernehmen, um sie zu ändern und nach Belieben zu exportieren</value>
   </data>
   <data name="ProjectLoad" xml:space="preserve">
     <value>Was der Editor liest</value>
   </data>
   <data name="ProjectLoadConfigs" xml:space="preserve">
-    <value>Plugins und installierte Patcher-Konfigurationen (KID, SPID, SkyPatcher, RobCo und dergleichen)</value>
+    <value>_Plugins und installierte Patcher-Konfigurationen (KID, SPID, SkyPatcher, RobCo und dergleichen)</value>
   </data>
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
-    <value>Nur Plugins: Installierte Patcher-Konfigurationen bleiben ungelesen, gelten im Spiel aber weiterhin</value>
+    <value>_Nur Plugins: Installierte Patcher-Konfigurationen bleiben ungelesen, gelten im Spiel aber weiterhin</value>
   </data>
   <data name="TakingInRules" xml:space="preserve">
     <value>Installierte Regeln werden importiert…</value>
@@ -757,7 +757,7 @@
     <value>Regeln</value>
   </data>
   <data name="RuleGroupsCancel" xml:space="preserve">
-    <value>Abbrechen</value>
+    <value>Abbre_chen</value>
   </data>
   <data name="ImportGroupKeywords" xml:space="preserve">
     <value>Andere Schlüsselwörter</value>
@@ -826,13 +826,13 @@
     <value>Neues Schlüsselwort</value>
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
-    <value>Hinzufügen</value>
+    <value>_Hinzufügen</value>
   </data>
   <data name="RuleEditorTakeOut" xml:space="preserve">
     <value>{0} aus der Regel nehmen</value>
   </data>
   <data name="RuleEditorSave" xml:space="preserve">
-    <value>Speichern</value>
+    <value>_Speichern</value>
   </data>
   <data name="RulesNew" xml:space="preserve">
     <value>Neue Regel…</value>
@@ -877,7 +877,7 @@
     <value>Plugins durchsuchen</value>
   </data>
   <data name="ImportRun" xml:space="preserve">
-    <value>Importieren</value>
+    <value>_Importieren</value>
   </data>
   <data name="ImportDone" xml:space="preserve">
     <value>{0} Edits importiert.</value>
@@ -898,19 +898,19 @@
     <value>Panel-Layouts</value>
   </data>
   <data name="LayoutsSave" xml:space="preserve">
-    <value>Aktuelles speichern</value>
+    <value>Aktuelles s_peichern</value>
   </data>
   <data name="LayoutsNewName" xml:space="preserve">
     <value>Name für das aktuelle Layout</value>
   </data>
   <data name="LayoutsDelete" xml:space="preserve">
-    <value>Löschen</value>
+    <value>_Löschen</value>
   </data>
   <data name="LayoutsMakeDefault" xml:space="preserve">
-    <value>Zum Standard machen</value>
+    <value>Zum Standard _machen</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
-    <value>Layout anwenden</value>
+    <value>Layout an_wenden</value>
   </data>
   <data name="LayoutsDefault" xml:space="preserve">
     <value>Standard</value>
@@ -964,22 +964,22 @@
     <value>Kein installierter Patcher zeigt, wie eine Mod diesen Record darstellt.</value>
   </data>
   <data name="MenuResetLayout" xml:space="preserve">
-    <value>Panel-Layout zurücksetzen</value>
+    <value>Panel-Layout _zurücksetzen</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
-    <value>Panels</value>
+    <value>_Panels</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>Importierte Regeldateien abschalten</value>
+    <value>_Importierte Regeldateien abschalten</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
     <value>Schreibt leere Kopien der {0} Dateien, damit sie im Spiel nichts tun. Ordnen Sie diese Mod im Mod-Manager nach {1} an.</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
-    <value>Als ein .zip-Archiv</value>
+    <value>Als ein ._zip-Archiv</value>
   </data>
   <data name="ExportPreview" xml:space="preserve">
-    <value>Ausgabe-Vorschau</value>
+    <value>Ausgabe-_Vorschau</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
     <value>{0}: Binärdatei, {1:N0} Bytes. Öffnen Sie sie in xEdit, um sie zu lesen.</value>
@@ -988,7 +988,7 @@
     <value>Dateien, die der Export schreibt</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>Mod-Ordner verwenden</value>
+    <value>_Mod-Ordner verwenden</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>Dies ist der Mod-Ordner des Mod-Managers. Wählen Sie einen Mod-Ordner darin.</value>
@@ -1018,7 +1018,7 @@
     <value>Projekt</value>
   </data>
   <data name="SettingsReopenLastProject" xml:space="preserve">
-    <value>Beim Start das letzte Projekt wieder öffnen</value>
+    <value>Beim Start das letzte Projekt _wieder öffnen</value>
   </data>
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>Standard-3D-Vorschau</value>
@@ -1039,7 +1039,7 @@
     <value>{0:0.0} MB in {1}</value>
   </data>
   <data name="SettingsClearCaches" xml:space="preserve">
-    <value>Caches leeren</value>
+    <value>Caches _leeren</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
     <value>Löscht, was PatchStudio aus Ihren Modlisten aufgebaut hat, etwa Abdeckung und platzierte Referenzen. Es wird bei Bedarf neu aufgebaut.</value>
@@ -1072,13 +1072,13 @@
     <value>{0} Vorschläge</value>
   </data>
   <data name="PatchersCoverage" xml:space="preserve">
-    <value>Abdeckungsprüfungen</value>
+    <value>Abdeckungs_prüfungen</value>
   </data>
   <data name="PatcherInactive" xml:space="preserve">
     <value>Für diese Modliste nicht aktiv: {0}</value>
   </data>
   <data name="PatchersOffersMissing" xml:space="preserve">
-    <value>Traits für nicht installierte Mods</value>
+    <value>_Traits für nicht installierte Mods</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>Wo ein Patcher die Schlüsselwörter einer Mod auch ohne sie kennt, bietet er sie trotzdem an, sodass ein Patch auch diese Mod bedienen kann. Sie bewirken im Spiel nichts, bis die Mod installiert ist.</value>
@@ -1192,7 +1192,7 @@
     <value>Ausgelassene Vorschläge</value>
   </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
-    <value>Diese Records als Verdächtig markieren</value>
+    <value>Diese Records als Verdächtig _markieren</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
     <value>Nicht geändert auf {0}: Kein installiertes Framework kann diese Änderung dort schreiben</value>
@@ -1219,7 +1219,7 @@
     <value>Name</value>
   </data>
   <data name="NewRecordCreate" xml:space="preserve">
-    <value>Erstellen</value>
+    <value>_Erstellen</value>
   </data>
   <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>Eine Editor ID darf nur Buchstaben, Ziffern und Unterstriche enthalten</value>
@@ -1231,7 +1231,7 @@
     <value>Referenzen</value>
   </data>
   <data name="ReferencesSwap" xml:space="preserve">
-    <value>Tauschen</value>
+    <value>_Tauschen</value>
   </data>
   <data name="ReferencesSwapTitle" xml:space="preserve">
     <value>Basisobjekt tauschen</value>
@@ -1816,7 +1816,7 @@
     <value>Edits an den ausgewählten Records: Ihre eigenen, die aus Traits und die, die Frameworks im Spiel vornehmen</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
-    <value>Anwenden</value>
+    <value>_Anwenden</value>
   </data>
   <data name="EditsEdit" xml:space="preserve">
     <value>Bearbeiten…</value>
@@ -2674,10 +2674,10 @@
     <value>Nur Männer</value>
   </data>
   <data name="RunRecipesFollowOns" xml:space="preserve">
-    <value>Auch anwenden, was daraus folgt</value>
+    <value>Auch an_wenden, was daraus folgt</value>
   </data>
   <data name="RunRecipesRun" xml:space="preserve">
-    <value>Ausführen</value>
+    <value>_Ausführen</value>
   </data>
   <data name="RecipesKeptTitle" xml:space="preserve">
     <value>Belassene Traits</value>
@@ -2725,7 +2725,7 @@
     <value>Dieses Projekt ist schreibgeschützt geöffnet, daher lassen sich darin keine Records erstellen</value>
   </data>
   <data name="AboutNotices" xml:space="preserve">
-    <value>Hinweise von Drittanbietern anzeigen</value>
+    <value>_Hinweise von Drittanbietern anzeigen</value>
   </data>
   <data name="DockPreviewDock" xml:space="preserve">
     <value>Andocken</value>
@@ -2872,7 +2872,7 @@
     <value>{0}: {1}</value>
   </data>
   <data name="ModlistsOk" xml:space="preserve">
-    <value>OK</value>
+    <value>_OK</value>
   </data>
   <data name="ModlistName" xml:space="preserve">
     <value>Name</value>
@@ -3023,5 +3023,29 @@
   </data>
   <data name="PreviewRecordKeywords" xml:space="preserve">
     <value>Schlüsselwörter</value>
+  </data>
+  <data name="ExportBrowse" xml:space="preserve">
+    <value>_Durchsuchen…</value>
+  </data>
+  <data name="MenuPanelRecords" xml:space="preserve">
+    <value>_Records</value>
+  </data>
+  <data name="MenuPanelInspector" xml:space="preserve">
+    <value>_Inspektor</value>
+  </data>
+  <data name="MenuPanelPreviews" xml:space="preserve">
+    <value>_Vorschauen</value>
+  </data>
+  <data name="MenuPanelModel" xml:space="preserve">
+    <value>_Modell</value>
+  </data>
+  <data name="MenuPanelMesh3D" xml:space="preserve">
+    <value>_3D</value>
+  </data>
+  <data name="MenuPanelTexture" xml:space="preserve">
+    <value>_Textur</value>
+  </data>
+  <data name="MenuPanelReferences" xml:space="preserve">
+    <value>R_eferenzen</value>
   </data>
 </root>

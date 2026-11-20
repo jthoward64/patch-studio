@@ -174,7 +174,8 @@ public sealed class PanelClosingTests
 
         var items = panels.Items.OfType<MenuItem>().ToList();
         items.Select(m => m.CommandParameter).ShouldBe(ToolIds);
-        items.Select(m => m.Header).ShouldBe(ToolIds.Select(id => (object?)ProjectDockFactory.Panel(id)!.Title));
+        // read past each item's access key
+        items.Select(m => ((string)m.Header!).Replace("_", "", StringComparison.Ordinal)).ShouldBe(ToolIds.Select(id => ProjectDockFactory.Panel(id)!.Title));
         return Task.CompletedTask;
     });
 

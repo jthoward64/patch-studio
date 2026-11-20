@@ -19,16 +19,16 @@
     <value>モッドリスト</value>
   </data>
   <data name="ModlistsNew" xml:space="preserve">
-    <value>新規</value>
+    <value>新規(_N)</value>
   </data>
   <data name="ModlistsDelete" xml:space="preserve">
-    <value>削除</value>
+    <value>削除(_L)</value>
   </data>
   <data name="ModlistsOk" xml:space="preserve">
-    <value>OK</value>
+    <value>OK(_O)</value>
   </data>
   <data name="ModlistsCancel" xml:space="preserve">
-    <value>キャンセル</value>
+    <value>キャンセル(_C)</value>
   </data>
   <data name="ModlistsReadOnly" xml:space="preserve">
     <value>このモッドリストファイルは新しいバージョンのPatchStudioで書き込まれたため、変更は保存できません。</value>
@@ -163,7 +163,7 @@
     <value>モッドリストを選択</value>
   </data>
   <data name="Choose" xml:space="preserve">
-    <value>選択</value>
+    <value>選択(_H)</value>
   </data>
   <data name="RecordsFilter" xml:space="preserve">
     <value>名前、Form ID、pluginで検索</value>
@@ -304,10 +304,10 @@
     <value>編集{0}件を除外：選択した形式では書き出せません</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
-    <value>エクスポート</value>
+    <value>エクスポート(_E)</value>
   </data>
   <data name="ExportClose" xml:space="preserve">
-    <value>閉じる</value>
+    <value>閉じる(_C)</value>
   </data>
   <data name="ExportDone" xml:space="preserve">
     <value>{0}を書き出しました</value>
@@ -319,13 +319,13 @@
     <value>エクスポートに失敗しました：{0}</value>
   </data>
   <data name="ExportToPlugin" xml:space="preserve">
-    <value>plugin</value>
+    <value>plugin(_P)</value>
   </data>
   <data name="ExportToConfig" xml:space="preserve">
-    <value>パッチャー設定ファイル</value>
+    <value>パッチャー設定ファイル(_T)</value>
   </data>
   <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>Spriggitテキスト</value>
+    <value>Spriggitテキスト(_S)</value>
   </data>
   <data name="ExportNotExported" xml:space="preserve">
     <value>エクスポートされません</value>
@@ -337,7 +337,7 @@
     <value>エクスポートした変更のうち{0}件はゲーム内で反映されません</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>競合を表示</value>
+    <value>競合を表示(_N)</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>ゲーム内で反映されないエクスポート済みの変更</value>
@@ -700,19 +700,19 @@
     <value>{0}に保存されていない変更があります。</value>
   </data>
   <data name="UnsavedSave" xml:space="preserve">
-    <value>保存</value>
+    <value>保存(_S)</value>
   </data>
   <data name="UnsavedDiscard" xml:space="preserve">
-    <value>保存しない</value>
+    <value>保存しない(_D)</value>
   </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>問題</value>
   </data>
   <data name="ProblemsOpenFile" xml:space="preserve">
-    <value>ファイルを開く</value>
+    <value>ファイルを開く(_O)</value>
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
-    <value>ルールを削除</value>
+    <value>ルールを削除(_R)</value>
   </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>無題</value>
@@ -754,19 +754,19 @@
     <value>プロジェクトの開始方法</value>
   </data>
   <data name="NewProjectFromScratch" xml:space="preserve">
-    <value>新規作成</value>
+    <value>新規作成(_F)</value>
   </data>
   <data name="NewProjectImport" xml:space="preserve">
-    <value>ゲームからインポート：インストール済みのすべてのパッチャー設定を可能な限りプロジェクトに取り込み、自由に変更してエクスポートします</value>
+    <value>ゲームからインポート：インストール済みのすべてのパッチャー設定を可能な限りプロジェクトに取り込み、自由に変更してエクスポートします(_I)</value>
   </data>
   <data name="ProjectLoad" xml:space="preserve">
     <value>エディターが読み込む内容</value>
   </data>
   <data name="ProjectLoadConfigs" xml:space="preserve">
-    <value>pluginとインストール済みのパッチャー設定（KID、SPID、SkyPatcher、RobCoなど）</value>
+    <value>pluginとインストール済みのパッチャー設定（KID、SPID、SkyPatcher、RobCoなど）(_P)</value>
   </data>
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
-    <value>pluginのみ：インストール済みのパッチャー設定は読み込まれませんが、ゲーム内では引き続き適用されます</value>
+    <value>pluginのみ：インストール済みのパッチャー設定は読み込まれませんが、ゲーム内では引き続き適用されます(_L)</value>
   </data>
   <data name="TakingInRules" xml:space="preserve">
     <value>インストール済みのルールをインポート中…</value>
@@ -784,7 +784,7 @@
     <value>ルール</value>
   </data>
   <data name="RuleGroupsCancel" xml:space="preserve">
-    <value>キャンセル</value>
+    <value>キャンセル(_C)</value>
   </data>
   <data name="ImportGroupKeywords" xml:space="preserve">
     <value>その他のkeyword</value>
@@ -853,13 +853,13 @@
     <value>新しいkeyword</value>
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
-    <value>追加</value>
+    <value>追加(_A)</value>
   </data>
   <data name="RuleEditorTakeOut" xml:space="preserve">
     <value>ルールから{0}を外す</value>
   </data>
   <data name="RuleEditorSave" xml:space="preserve">
-    <value>保存</value>
+    <value>保存(_S)</value>
   </data>
   <data name="RulesNew" xml:space="preserve">
     <value>新しいルール…</value>
@@ -910,7 +910,7 @@
     <value>pluginを検索</value>
   </data>
   <data name="ImportRun" xml:space="preserve">
-    <value>インポート</value>
+    <value>インポート(_I)</value>
   </data>
   <data name="ImportDone" xml:space="preserve">
     <value>{0}件の編集をインポートしました。</value>
@@ -931,19 +931,19 @@
     <value>パネルレイアウト</value>
   </data>
   <data name="LayoutsSave" xml:space="preserve">
-    <value>現在の状態を保存</value>
+    <value>現在の状態を保存(_S)</value>
   </data>
   <data name="LayoutsNewName" xml:space="preserve">
     <value>現在のレイアウトの名前</value>
   </data>
   <data name="LayoutsDelete" xml:space="preserve">
-    <value>削除</value>
+    <value>削除(_L)</value>
   </data>
   <data name="LayoutsMakeDefault" xml:space="preserve">
-    <value>既定にする</value>
+    <value>既定にする(_M)</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
-    <value>レイアウトを適用</value>
+    <value>レイアウトを適用(_Y)</value>
   </data>
   <data name="LayoutsDefault" xml:space="preserve">
     <value>既定</value>
@@ -1000,22 +1000,22 @@
     <value>このレコードがmodでどう表示されるかを示すパッチャーはインストールされていません。</value>
   </data>
   <data name="MenuResetLayout" xml:space="preserve">
-    <value>パネルレイアウトをリセット</value>
+    <value>パネルレイアウトをリセット(_R)</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
-    <value>パネル</value>
+    <value>パネル(_P)</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>インポートしたルールファイルを無効にする</value>
+    <value>インポートしたルールファイルを無効にする(_I)</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
     <value>{0}個のファイルの空のコピーを書き出し、ゲーム内で何もしないようにします。Modマネージャーでこのmodを{1}より後に配置してください。</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
-    <value>1つの.zipアーカイブ</value>
+    <value>1つの.zipアーカイブ(_Z)</value>
   </data>
   <data name="ExportPreview" xml:space="preserve">
-    <value>出力のプレビュー</value>
+    <value>出力のプレビュー(_R)</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
     <value>{0}：バイナリファイル（{1:N0}バイト）。読むにはxEditで開いてください。</value>
@@ -1024,7 +1024,7 @@
     <value>エクスポートで書き出すファイル</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>Modフォルダーを使用</value>
+    <value>Modフォルダーを使用(_M)</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>これはModマネージャーのmodフォルダーです。その中のmodフォルダーを選択してください。</value>
@@ -1054,7 +1054,7 @@
     <value>プロジェクト</value>
   </data>
   <data name="SettingsReopenLastProject" xml:space="preserve">
-    <value>起動時に前回のプロジェクトを開く</value>
+    <value>起動時に前回のプロジェクトを開く(_R)</value>
   </data>
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>既定の3Dプレビュー</value>
@@ -1075,7 +1075,7 @@
     <value>{1}内に{0:0.0} MB</value>
   </data>
   <data name="SettingsClearCaches" xml:space="preserve">
-    <value>キャッシュを消去</value>
+    <value>キャッシュを消去(_L)</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
     <value>モッドリストからPatchStudioが作成したデータ（カバー範囲や配置済みリファレンスなど）を削除します。次に必要になったときに再作成されます。</value>
@@ -1108,13 +1108,13 @@
     <value>{0}の提案</value>
   </data>
   <data name="PatchersCoverage" xml:space="preserve">
-    <value>カバー範囲のチェック</value>
+    <value>カバー範囲のチェック(_V)</value>
   </data>
   <data name="PatcherInactive" xml:space="preserve">
     <value>このモッドリストでは無効です：{0}</value>
   </data>
   <data name="PatchersOffersMissing" xml:space="preserve">
-    <value>未インストールのmod向けの特性</value>
+    <value>未インストールのmod向けの特性(_T)</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>パッチャーがmodなしでそのkeywordを把握している場合でも提示するため、1つのパッチでそのmodにも対応できます。modがインストールされるまで、ゲーム内では何も起こりません。</value>
@@ -1231,7 +1231,7 @@
     <value>除外された提案</value>
   </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
-    <value>これらのレコードに「要確認」フラグを付ける</value>
+    <value>これらのレコードに「要確認」フラグを付ける(_F)</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
     <value>{0}では変更されません：インストール済みのどのフレームワークでも、そこにこの変更は書き出せません</value>
@@ -1258,7 +1258,7 @@
     <value>名前</value>
   </data>
   <data name="NewRecordCreate" xml:space="preserve">
-    <value>作成</value>
+    <value>作成(_R)</value>
   </data>
   <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>Editor IDには英字、数字、アンダースコアのみ使用できます</value>
@@ -1270,7 +1270,7 @@
     <value>リファレンス</value>
   </data>
   <data name="ReferencesSwap" xml:space="preserve">
-    <value>入れ替え</value>
+    <value>入れ替え(_S)</value>
   </data>
   <data name="ReferencesSwapTitle" xml:space="preserve">
     <value>ベースオブジェクトを入れ替え</value>
@@ -1867,7 +1867,7 @@
     <value>選択したレコードの編集：自分のもの、特性によるもの、フレームワークがゲーム内で行うもの</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
-    <value>適用</value>
+    <value>適用(_A)</value>
   </data>
   <data name="EditsEdit" xml:space="preserve">
     <value>編集…</value>
@@ -2737,10 +2737,10 @@
     <value>男性用のみ</value>
   </data>
   <data name="RunRecipesFollowOns" xml:space="preserve">
-    <value>そこから導かれるものも適用</value>
+    <value>そこから導かれるものも適用(_A)</value>
   </data>
   <data name="RunRecipesRun" xml:space="preserve">
-    <value>実行</value>
+    <value>実行(_R)</value>
   </data>
   <data name="RecipesKeptTitle" xml:space="preserve">
     <value>残した特性</value>
@@ -2788,7 +2788,7 @@
     <value>このプロジェクトは読み取り専用で開かれているため、レコードを作成できません</value>
   </data>
   <data name="AboutNotices" xml:space="preserve">
-    <value>サードパーティの通知を表示</value>
+    <value>サードパーティの通知を表示(_N)</value>
   </data>
   <data name="DockPreviewDock" xml:space="preserve">
     <value>ドッキング</value>
@@ -3023,5 +3023,29 @@
   </data>
   <data name="PreviewRecordKeywords" xml:space="preserve">
     <value>キーワード</value>
+  </data>
+  <data name="ExportBrowse" xml:space="preserve">
+    <value>参照(_B)…</value>
+  </data>
+  <data name="MenuPanelRecords" xml:space="preserve">
+    <value>レコード(_R)</value>
+  </data>
+  <data name="MenuPanelInspector" xml:space="preserve">
+    <value>インスペクター(_I)</value>
+  </data>
+  <data name="MenuPanelPreviews" xml:space="preserve">
+    <value>プレビュー(_P)</value>
+  </data>
+  <data name="MenuPanelModel" xml:space="preserve">
+    <value>モデル(_M)</value>
+  </data>
+  <data name="MenuPanelMesh3D" xml:space="preserve">
+    <value>_3D</value>
+  </data>
+  <data name="MenuPanelTexture" xml:space="preserve">
+    <value>テクスチャ(_T)</value>
+  </data>
+  <data name="MenuPanelReferences" xml:space="preserve">
+    <value>リファレンス(_F)</value>
   </data>
 </root>

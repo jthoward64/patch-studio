@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using PatchStudio.Resources;
 using Shouldly;
 
@@ -39,7 +38,7 @@ public sealed partial class StringStyleTests
     [Fact]
     public void EveryButtonMenuItemWindowTitleAndHeaderIsInTitleCase()
     {
-        var neutral = Read(Path.Combine(Repo.Root(), "src", "PatchStudio.App", "Resources", "Strings.resx"));
+        var neutral = ResxFile.Read(Path.Combine(Repo.Root(), "src", "PatchStudio.App", "Resources", "Strings.resx"));
         var titled = Repo.Sources(Path.Combine("src", "PatchStudio.App"), ".axaml")
             .SelectMany(p => TitledKeyRegex().Matches(File.ReadAllText(p)).Select(m => m.Groups["key"].Value))
             .Concat(TitledInCode)
@@ -53,7 +52,7 @@ public sealed partial class StringStyleTests
     [Fact]
     public void NoStringInAnyLanguageHasAnEmDash() =>
         Repo.Sources("src", ".resx")
-            .SelectMany(p => Read(p).Where(e => e.Value.Contains('—', StringComparison.Ordinal)).Select(e => $"{Path.GetFileName(p)} {e.Key}"))
+            .SelectMany(p => ResxFile.Read(p).Where(e => e.Value.Contains('—', StringComparison.Ordinal)).Select(e => $"{Path.GetFileName(p)} {e.Key}"))
             .ShouldBeEmpty();
 
     // the words that break APA title case: the first and last capitalized, a minor word lower case, every other word capitalized
@@ -77,8 +76,6 @@ public sealed partial class StringStyleTests
         return minorAllowed && Minor.Contains(word, StringComparer.OrdinalIgnoreCase) ? char.IsLower(word[0]) : char.IsUpper(word[0]);
     }
 
-    private static Dictionary<string, string> Read(string path) =>
-        XDocument.Load(path).Root!.Elements("data").ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "");
 
     // a button's content, a menu item's or tab's or column's header, or a window's title, taken from the strings
     [GeneratedRegex("""<(?:\w+:)?(?:(?:Button|ToggleButton|SplitButton|DropDownButton)\b[^>]*\sContent|(?:MenuItem|TabItem|\w*Column)\b[^>]*\sHeader|(?:\w*Window)\b[^>]*\sTitle)="\{x:Static res:Strings\.(?<key>\w+)\}""")]

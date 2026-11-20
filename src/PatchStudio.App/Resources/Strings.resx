@@ -19,16 +19,16 @@
     <value>Modlists</value>
   </data>
   <data name="ModlistsNew" xml:space="preserve">
-    <value>New</value>
+    <value>_New</value>
   </data>
   <data name="ModlistsDelete" xml:space="preserve">
-    <value>Delete</value>
+    <value>De_lete</value>
   </data>
   <data name="ModlistsOk" xml:space="preserve">
-    <value>OK</value>
+    <value>_OK</value>
   </data>
   <data name="ModlistsCancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>_Cancel</value>
   </data>
   <data name="ModlistsReadOnly" xml:space="preserve">
     <value>This modlists file was written by a newer PatchStudio. Changes cannot be saved.</value>
@@ -178,7 +178,7 @@
     <value>Choose a Modlist</value>
   </data>
   <data name="Choose" xml:space="preserve">
-    <value>Choose</value>
+    <value>C_hoose</value>
   </data>
   <data name="RecordsFilter" xml:space="preserve">
     <value>Search by name, form ID or plugin</value>
@@ -319,10 +319,10 @@
     <value>{0} Edits left out: the chosen formats cannot write them</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
-    <value>Export</value>
+    <value>_Export</value>
   </data>
   <data name="ExportClose" xml:space="preserve">
-    <value>Close</value>
+    <value>_Close</value>
   </data>
   <data name="ExportDone" xml:space="preserve">
     <value>Wrote {0}</value>
@@ -334,13 +334,13 @@
     <value>Export failed: {0}</value>
   </data>
   <data name="ExportToPlugin" xml:space="preserve">
-    <value>A plugin</value>
+    <value>A _plugin</value>
   </data>
   <data name="ExportToConfig" xml:space="preserve">
-    <value>Patcher config files</value>
+    <value>Pa_tcher config files</value>
   </data>
   <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>As Spriggit text</value>
+    <value>As _Spriggit text</value>
   </data>
   <data name="ExportNotExported" xml:space="preserve">
     <value>Not exported</value>
@@ -352,7 +352,7 @@
     <value>{0} exported changes do not take effect in game</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>Show Conflicts</value>
+    <value>Show Co_nflicts</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>Exported Changes That Do Not Take Effect in Game</value>
@@ -715,19 +715,19 @@
     <value>{0} has changes that are not saved.</value>
   </data>
   <data name="UnsavedSave" xml:space="preserve">
-    <value>Save</value>
+    <value>_Save</value>
   </data>
   <data name="UnsavedDiscard" xml:space="preserve">
-    <value>Don't Save</value>
+    <value>_Don't Save</value>
   </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Problems</value>
   </data>
   <data name="ProblemsOpenFile" xml:space="preserve">
-    <value>Open File</value>
+    <value>_Open File</value>
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
-    <value>Remove Rule</value>
+    <value>_Remove Rule</value>
   </data>
   <data name="WindowTitle" xml:space="preserve">
     <value>{0}{1} - PatchStudio</value>
@@ -772,19 +772,19 @@
     <value>How the project starts</value>
   </data>
   <data name="NewProjectFromScratch" xml:space="preserve">
-    <value>From scratch</value>
+    <value>_From scratch</value>
   </data>
   <data name="NewProjectImport" xml:space="preserve">
-    <value>Import from game: take every installed patcher config it can into the project, to change and export as you choose</value>
+    <value>_Import from game: take every installed patcher config it can into the project, to change and export as you choose</value>
   </data>
   <data name="ProjectLoad" xml:space="preserve">
     <value>What the editor reads</value>
   </data>
   <data name="ProjectLoadConfigs" xml:space="preserve">
-    <value>Plugins and installed patcher configs (KID, SPID, SkyPatcher, RobCo and the like)</value>
+    <value>_Plugins and installed patcher configs (KID, SPID, SkyPatcher, RobCo and the like)</value>
   </data>
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
-    <value>Plugins only: installed patcher configs are left unread, though they still apply in game</value>
+    <value>Plugins on_ly: installed patcher configs are left unread, though they still apply in game</value>
   </data>
   <data name="RuleGroupsTitle" xml:space="preserve">
     <value>Choose Changes to Import</value>
@@ -799,7 +799,7 @@
     <value>Rules</value>
   </data>
   <data name="RuleGroupsCancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>_Cancel</value>
   </data>
   <data name="ImportGroupKeywords" xml:space="preserve">
     <value>Other keywords</value>
@@ -871,7 +871,7 @@
     <value>New keyword</value>
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
-    <value>Add</value>
+    <value>_Add</value>
   </data>
   <data name="GroupStandsFor" xml:space="preserve">
     <value>{0} stands for {1}</value>
@@ -880,7 +880,7 @@
     <value>Take {0} out of the rule</value>
   </data>
   <data name="RuleEditorSave" xml:space="preserve">
-    <value>Save</value>
+    <value>_Save</value>
   </data>
   <data name="RulesNew" xml:space="preserve">
     <value>New Rule…</value>
@@ -934,7 +934,7 @@
     <value>Search plugins</value>
   </data>
   <data name="ImportRun" xml:space="preserve">
-    <value>Import</value>
+    <value>_Import</value>
   </data>
   <data name="ImportDone" xml:space="preserve">
     <value>Imported {0} Edits.</value>
@@ -955,19 +955,19 @@
     <value>Panel layouts</value>
   </data>
   <data name="LayoutsSave" xml:space="preserve">
-    <value>Save Current</value>
+    <value>_Save Current</value>
   </data>
   <data name="LayoutsNewName" xml:space="preserve">
     <value>Name for the current layout</value>
   </data>
   <data name="LayoutsDelete" xml:space="preserve">
-    <value>Delete</value>
+    <value>De_lete</value>
   </data>
   <data name="LayoutsMakeDefault" xml:space="preserve">
-    <value>Make Default</value>
+    <value>_Make Default</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
-    <value>Apply Layout</value>
+    <value>Apply La_yout</value>
   </data>
   <data name="LayoutsDefault" xml:space="preserve">
     <value>default</value>
@@ -1024,22 +1024,22 @@
     <value>No installed patcher shows how a mod presents this record.</value>
   </data>
   <data name="MenuResetLayout" xml:space="preserve">
-    <value>Reset Panel Layout</value>
+    <value>_Reset Panel Layout</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
-    <value>Panels</value>
+    <value>_Panels</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>Switch off the imported rule files</value>
+    <value>Switch off the _imported rule files</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
     <value>Writes empty copies of the {0} files so they do nothing in game. Place this mod after {1} in the mod manager.</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
-    <value>As one .zip archive</value>
+    <value>As one ._zip archive</value>
   </data>
   <data name="ExportPreview" xml:space="preserve">
-    <value>Preview Output</value>
+    <value>P_review Output</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
     <value>{0}: binary file, {1:N0} bytes. Open it in xEdit to read it.</value>
@@ -1048,7 +1048,7 @@
     <value>Files the export writes</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>Use Mod Folder</value>
+    <value>Use _Mod Folder</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>This is the mod manager's mods folder. Choose a mod folder inside it.</value>
@@ -1078,7 +1078,7 @@
     <value>Project</value>
   </data>
   <data name="SettingsReopenLastProject" xml:space="preserve">
-    <value>Reopen the last project at startup</value>
+    <value>_Reopen the last project at startup</value>
   </data>
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>Default 3D preview</value>
@@ -1099,7 +1099,7 @@
     <value>{0:0.0} MB in {1}</value>
   </data>
   <data name="SettingsClearCaches" xml:space="preserve">
-    <value>Clear Caches</value>
+    <value>C_lear Caches</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
     <value>Delete what PatchStudio built from your modlists, such as coverage and placed references. It is built again when next needed.</value>
@@ -1132,13 +1132,13 @@
     <value>{0} suggestions</value>
   </data>
   <data name="PatchersCoverage" xml:space="preserve">
-    <value>Coverage checks</value>
+    <value>Co_verage checks</value>
   </data>
   <data name="PatcherInactive" xml:space="preserve">
     <value>Not active for this modlist: {0}</value>
   </data>
   <data name="PatchersOffersMissing" xml:space="preserve">
-    <value>Traits for mods that aren't installed</value>
+    <value>_Traits for mods that aren't installed</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>Where a patcher knows a mod's keywords without it, offers them anyway, so a patch can serve that mod too. They do nothing in game until the mod is installed.</value>
@@ -1255,7 +1255,7 @@
     <value>Suggestions Left Out</value>
   </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
-    <value>Flag These Records as Suspect</value>
+    <value>_Flag These Records as Suspect</value>
   </data>
   <data name="SuggestionProblemsTitle" xml:space="preserve">
     <value>Meshes not read</value>
@@ -1288,7 +1288,7 @@
     <value>Name</value>
   </data>
   <data name="NewRecordCreate" xml:space="preserve">
-    <value>Create</value>
+    <value>C_reate</value>
   </data>
   <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>An editor ID takes letters, digits and underscores only</value>
@@ -1300,7 +1300,7 @@
     <value>References</value>
   </data>
   <data name="ReferencesSwap" xml:space="preserve">
-    <value>Swap</value>
+    <value>_Swap</value>
   </data>
   <data name="ReferencesSwapTitle" xml:space="preserve">
     <value>Swap Base Object</value>
@@ -1912,7 +1912,7 @@
     <value>Edits on the selected records: yours, those from Traits, and those frameworks make in game</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
-    <value>Apply</value>
+    <value>_Apply</value>
   </data>
   <data name="EditsEdit" xml:space="preserve">
     <value>Edit…</value>
@@ -2875,10 +2875,10 @@
     <value>Men's only</value>
   </data>
   <data name="RunRecipesFollowOns" xml:space="preserve">
-    <value>Also apply what follows from them</value>
+    <value>Also _apply what follows from them</value>
   </data>
   <data name="RunRecipesRun" xml:space="preserve">
-    <value>Run</value>
+    <value>_Run</value>
   </data>
   <data name="RecipesKeptTitle" xml:space="preserve">
     <value>Traits Left in Place</value>
@@ -2926,7 +2926,7 @@
     <value>This project is open read-only, so no record can be created in it</value>
   </data>
   <data name="AboutNotices" xml:space="preserve">
-    <value>Show Third-Party Notices</value>
+    <value>Show Third-Party _Notices</value>
   </data>
   <data name="DockPreviewDock" xml:space="preserve">
     <value>Dock</value>
@@ -3071,5 +3071,29 @@
   </data>
   <data name="Labeled" xml:space="preserve">
     <value>{0}: {1}</value>
+  </data>
+  <data name="ExportBrowse" xml:space="preserve">
+    <value>_Browse…</value>
+  </data>
+  <data name="MenuPanelRecords" xml:space="preserve">
+    <value>_Records</value>
+  </data>
+  <data name="MenuPanelInspector" xml:space="preserve">
+    <value>_Inspector</value>
+  </data>
+  <data name="MenuPanelPreviews" xml:space="preserve">
+    <value>_Previews</value>
+  </data>
+  <data name="MenuPanelModel" xml:space="preserve">
+    <value>_Model</value>
+  </data>
+  <data name="MenuPanelMesh3D" xml:space="preserve">
+    <value>_3D</value>
+  </data>
+  <data name="MenuPanelTexture" xml:space="preserve">
+    <value>_Texture</value>
+  </data>
+  <data name="MenuPanelReferences" xml:space="preserve">
+    <value>Re_ferences</value>
   </data>
 </root>

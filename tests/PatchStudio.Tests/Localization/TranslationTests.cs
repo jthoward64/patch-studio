@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using Shouldly;
 
 namespace PatchStudio.Tests.Localization;
@@ -23,9 +22,6 @@ public sealed partial class TranslationTests
         "OutfitKeywords.GroupBare", "OutfitKeywords.GroupCaekd", "OutfitKeywords.GroupOrf", "OutfitKeywords.GroupSla", "Vanilla.CategoryVATS",
     ];
 
-    private static Dictionary<string, string> Read(string path) =>
-        XDocument.Load(path).Root!.Elements("data")
-            .ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "");
 
     private static string[] Placeholders(string value) =>
         [.. PlaceholderRegex().Matches(value).Select(m => m.Groups[1].Value).Distinct().Order()];
@@ -40,11 +36,11 @@ public sealed partial class TranslationTests
         }
 
         var neutralPath = Path.Combine(Repo.Root(), neutralRelative);
-        var neutral = Read(neutralPath);
-        var translated = Read(Path.ChangeExtension(neutralPath, $"{culture}.resx"));
+        var neutral = ResxFile.Read(neutralPath);
+        var translated = ResxFile.Read(Path.ChangeExtension(neutralPath, $"{culture}.resx"));
         foreach (var latin in LatinCultures)
         {
-            var other = Read(Path.ChangeExtension(neutralPath, $"{latin}.resx"));
+            var other = ResxFile.Read(Path.ChangeExtension(neutralPath, $"{latin}.resx"));
             translated.Where(t => other.TryGetValue(t.Key, out var o) && o == t.Value && t.Value != neutral[t.Key] && t.Value.Contains(' ', StringComparison.Ordinal))
                 .Select(t => t.Key).ShouldBeEmpty($"{culture} copies {latin}");
         }
@@ -64,7 +60,7 @@ public sealed partial class TranslationTests
             return;
         }
 
-        Read(Path.ChangeExtension(Path.Combine(Repo.Root(), neutralRelative), $"{culture}.resx"))
+        ResxFile.Read(Path.ChangeExtension(Path.Combine(Repo.Root(), neutralRelative), $"{culture}.resx"))
             .Where(t => EnglishTermRegex().IsMatch(t.Value))
             .Select(t => $"{t.Key}: {t.Value}")
             .ShouldBeEmpty();
@@ -76,7 +72,7 @@ public sealed partial class TranslationTests
     [Theory]
     [MemberData(nameof(Pairs))]
     public void KeywordIsTranslatedInEveryLanguage(string neutralRelative, string culture) =>
-        Read(Path.ChangeExtension(Path.Combine(Repo.Root(), neutralRelative), $"{culture}.resx"))
+        ResxFile.Read(Path.ChangeExtension(Path.Combine(Repo.Root(), neutralRelative), $"{culture}.resx"))
             .Where(t => KeywordRegex().IsMatch(ModsNamedForKeywords.Aggregate(t.Value, (v, mod) => v.Replace(mod, "", StringComparison.Ordinal))))
             .Select(t => $"{t.Key}: {t.Value}")
             .ShouldBeEmpty();
@@ -91,8 +87,8 @@ public sealed partial class TranslationTests
     {
         var neutralPath = Path.Combine(Repo.Root(), neutralRelative);
         var assembly = Path.GetFileName(Path.GetDirectoryName(neutralPath))!;
-        var cultures = Cultures.ToDictionary(c => c, c => Read(Path.ChangeExtension(neutralPath, $"{c}.resx")).Keys.ToHashSet());
-        var neutral = Read(neutralPath);
+        var cultures = Cultures.ToDictionary(c => c, c => ResxFile.Read(Path.ChangeExtension(neutralPath, $"{c}.resx")).Keys.ToHashSet());
+        var neutral = ResxFile.Read(neutralPath);
         var missing = neutral.Keys.Select(k => (Key: k, Missing: Cultures.Where(c => !cultures[c].Contains(k)).ToList())).ToList();
 
         missing.Where(k => k.Missing.Count is > 0 and < 7).Select(k => $"{k.Key}: missing from {string.Join(' ', k.Missing)}").ShouldBeEmpty();
@@ -109,8 +105,8 @@ public sealed partial class TranslationTests
         var path = Path.ChangeExtension(neutralPath, $"{culture}.resx");
         File.Exists(path).ShouldBeTrue($"{path} is missing");
 
-        var neutral = Read(neutralPath);
-        var translated = Read(path);
+        var neutral = ResxFile.Read(neutralPath);
+        var translated = ResxFile.Read(path);
 
         translated.Keys.Except(neutral.Keys).ShouldBeEmpty("keys not in the neutral file");
         foreach (var (key, value) in translated)
@@ -129,7 +125,7 @@ public sealed partial class TranslationTests
             .ToHashSet(StringComparer.Ordinal);
 
         // slot names are read by a key made from the game and the slot
-        Read(Path.Combine(app, "Resources", "Strings.resx")).Keys
+        ResxFile.Read(Path.Combine(app, "Resources", "Strings.resx")).Keys
             .Where(k => !used.Contains(k) && !SlotKeyRegex().IsMatch(k))
             .ShouldBeEmpty("strings nothing shows");
     }

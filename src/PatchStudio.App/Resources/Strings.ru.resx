@@ -19,16 +19,16 @@
     <value>Модлисты</value>
   </data>
   <data name="ModlistsNew" xml:space="preserve">
-    <value>Создать</value>
+    <value>_Создать</value>
   </data>
   <data name="ModlistsDelete" xml:space="preserve">
-    <value>Удалить</value>
+    <value>Уда_лить</value>
   </data>
   <data name="ModlistsOk" xml:space="preserve">
-    <value>ОК</value>
+    <value>_ОК</value>
   </data>
   <data name="ModlistsCancel" xml:space="preserve">
-    <value>Отмена</value>
+    <value>От_мена</value>
   </data>
   <data name="ModlistsReadOnly" xml:space="preserve">
     <value>Этот файл модлистов записан более новой версией PatchStudio. Изменения сохранить нельзя.</value>
@@ -163,7 +163,7 @@
     <value>Выбор модлиста</value>
   </data>
   <data name="Choose" xml:space="preserve">
-    <value>Выбрать</value>
+    <value>_Выбрать</value>
   </data>
   <data name="RecordsFilter" xml:space="preserve">
     <value>Поиск по названию, Form ID или plugin</value>
@@ -301,10 +301,10 @@
     <value>Правок пропущено: {0}; выбранные форматы не могут их записать</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
-    <value>Экспортировать</value>
+    <value>_Экспортировать</value>
   </data>
   <data name="ExportClose" xml:space="preserve">
-    <value>Закрыть</value>
+    <value>_Закрыть</value>
   </data>
   <data name="ExportDone" xml:space="preserve">
     <value>Записано: {0}</value>
@@ -316,13 +316,13 @@
     <value>Не удалось экспортировать: {0}</value>
   </data>
   <data name="ExportToPlugin" xml:space="preserve">
-    <value>Plugin</value>
+    <value>_Plugin</value>
   </data>
   <data name="ExportToConfig" xml:space="preserve">
-    <value>Файлы конфигурации патчеров</value>
+    <value>_Файлы конфигурации патчеров</value>
   </data>
   <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>Как текст Spriggit</value>
+    <value>_Как текст Spriggit</value>
   </data>
   <data name="ExportNotExported" xml:space="preserve">
     <value>Не экспортируется</value>
@@ -334,7 +334,7 @@
     <value>Экспортированных изменений, не действующих в игре: {0}</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
-    <value>Показать конфликты</value>
+    <value>Показать ко_нфликты</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
     <value>Экспортированные изменения, не действующие в игре</value>
@@ -697,19 +697,19 @@
     <value>В {0} есть несохранённые изменения.</value>
   </data>
   <data name="UnsavedSave" xml:space="preserve">
-    <value>Сохранить</value>
+    <value>_Сохранить</value>
   </data>
   <data name="UnsavedDiscard" xml:space="preserve">
-    <value>Не сохранять</value>
+    <value>_Не сохранять</value>
   </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Проблемы</value>
   </data>
   <data name="ProblemsOpenFile" xml:space="preserve">
-    <value>Открыть файл</value>
+    <value>_Открыть файл</value>
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
-    <value>Удалить правило</value>
+    <value>_Удалить правило</value>
   </data>
   <data name="UntitledProject" xml:space="preserve">
     <value>Без названия</value>
@@ -751,19 +751,19 @@
     <value>С чего начинается проект</value>
   </data>
   <data name="NewProjectFromScratch" xml:space="preserve">
-    <value>С нуля</value>
+    <value>С _нуля</value>
   </data>
   <data name="NewProjectImport" xml:space="preserve">
-    <value>Импорт из игры: взять в проект все установленные конфигурации патчеров, какие возможно, чтобы изменять и экспортировать по выбору</value>
+    <value>_Импорт из игры: взять в проект все установленные конфигурации патчеров, какие возможно, чтобы изменять и экспортировать по выбору</value>
   </data>
   <data name="ProjectLoad" xml:space="preserve">
     <value>Что читает редактор</value>
   </data>
   <data name="ProjectLoadConfigs" xml:space="preserve">
-    <value>Plugin и установленные конфигурации патчеров (KID, SPID, SkyPatcher, RobCo и подобные)</value>
+    <value>Plugin и установленные _конфигурации патчеров (KID, SPID, SkyPatcher, RobCo и подобные)</value>
   </data>
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
-    <value>Только plugin: установленные конфигурации патчеров не читаются, хотя в игре они всё равно действуют</value>
+    <value>_Только plugin: установленные конфигурации патчеров не читаются, хотя в игре они всё равно действуют</value>
   </data>
   <data name="TakingInRules" xml:space="preserve">
     <value>Импорт установленных правил…</value>
@@ -781,7 +781,7 @@
     <value>Правила</value>
   </data>
   <data name="RuleGroupsCancel" xml:space="preserve">
-    <value>Отмена</value>
+    <value>От_мена</value>
   </data>
   <data name="ImportGroupKeywords" xml:space="preserve">
     <value>Другие ключевые слова</value>
@@ -850,13 +850,13 @@
     <value>Новое ключевое слово</value>
   </data>
   <data name="RuleEditorNewKeywordAdd" xml:space="preserve">
-    <value>Добавить</value>
+    <value>_Добавить</value>
   </data>
   <data name="RuleEditorTakeOut" xml:space="preserve">
     <value>Убрать {0} из правила</value>
   </data>
   <data name="RuleEditorSave" xml:space="preserve">
-    <value>Сохранить</value>
+    <value>_Сохранить</value>
   </data>
   <data name="RulesNew" xml:space="preserve">
     <value>Новое правило…</value>
@@ -907,7 +907,7 @@
     <value>Поиск plugin</value>
   </data>
   <data name="ImportRun" xml:space="preserve">
-    <value>Импортировать</value>
+    <value>_Импортировать</value>
   </data>
   <data name="ImportDone" xml:space="preserve">
     <value>Импортировано правок: {0}.</value>
@@ -928,19 +928,19 @@
     <value>Раскладки панелей</value>
   </data>
   <data name="LayoutsSave" xml:space="preserve">
-    <value>Сохранить текущую</value>
+    <value>Сохранить _текущую</value>
   </data>
   <data name="LayoutsNewName" xml:space="preserve">
     <value>Название текущей раскладки</value>
   </data>
   <data name="LayoutsDelete" xml:space="preserve">
-    <value>Удалить</value>
+    <value>Уда_лить</value>
   </data>
   <data name="LayoutsMakeDefault" xml:space="preserve">
-    <value>Сделать основной</value>
+    <value>_Сделать основной</value>
   </data>
   <data name="LayoutsApply" xml:space="preserve">
-    <value>Применить раскладку</value>
+    <value>Применить _раскладку</value>
   </data>
   <data name="LayoutsDefault" xml:space="preserve">
     <value>основная</value>
@@ -994,22 +994,22 @@
     <value>Ни один установленный патчер не показывает, как mod представляет эту запись.</value>
   </data>
   <data name="MenuResetLayout" xml:space="preserve">
-    <value>Сбросить раскладку панелей</value>
+    <value>_Сбросить раскладку панелей</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
-    <value>Панели</value>
+    <value>_Панели</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>Отключить импортированные файлы правил</value>
+    <value>_Отключить импортированные файлы правил</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
     <value>Записывает пустые копии файлов ({0}), чтобы они ничего не делали в игре. Поставьте этот mod после {1} в менеджере модов.</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
-    <value>Одним архивом .zip</value>
+    <value>Одним _архивом .zip</value>
   </data>
   <data name="ExportPreview" xml:space="preserve">
-    <value>Предпросмотр вывода</value>
+    <value>Предпросмотр _вывода</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
     <value>{0}: двоичный файл, {1:N0} байт. Откройте его в xEdit, чтобы прочитать.</value>
@@ -1018,7 +1018,7 @@
     <value>Файлы, которые запишет экспорт</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
-    <value>Использовать папку мода</value>
+    <value>Использовать _папку мода</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>Это папка модов менеджера модов. Выберите папку мода внутри неё.</value>
@@ -1036,7 +1036,7 @@
     <value>_Применить</value>
   </data>
   <data name="SettingsDefaults" xml:space="preserve">
-    <value>_По умолчанию</value>
+    <value>По _умолчанию</value>
   </data>
   <data name="SettingsUnapplied" xml:space="preserve">
     <value>В настройках есть неприменённые изменения.</value>
@@ -1048,7 +1048,7 @@
     <value>Проект</value>
   </data>
   <data name="SettingsReopenLastProject" xml:space="preserve">
-    <value>Открывать последний проект при запуске</value>
+    <value>Открывать последний проект при _запуске</value>
   </data>
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>3D-предпросмотр по умолчанию</value>
@@ -1069,7 +1069,7 @@
     <value>{0:0.0} МБ в {1}</value>
   </data>
   <data name="SettingsClearCaches" xml:space="preserve">
-    <value>Очистить кэш</value>
+    <value>Очистить _кэш</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
     <value>Удалить то, что PatchStudio построил из ваших модлистов, например покрытие и размещённые ссылки. При необходимости это строится заново.</value>
@@ -1099,13 +1099,13 @@
     <value>Предложения: {0}</value>
   </data>
   <data name="PatchersCoverage" xml:space="preserve">
-    <value>Проверки покрытия</value>
+    <value>Проверки по_крытия</value>
   </data>
   <data name="PatcherInactive" xml:space="preserve">
     <value>Не активен для этого модлиста: {0}</value>
   </data>
   <data name="PatchersOffersMissing" xml:space="preserve">
-    <value>Особенности для не установленных modов</value>
+    <value>Особенности для _не установленных modов</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>Если патчер знает ключевые слова mod без него самого, он всё равно предлагает их, чтобы патч мог работать и для этого mod. В игре они ничего не делают, пока mod не установлен.</value>
@@ -1219,7 +1219,7 @@
     <value>Пропущенные предложения</value>
   </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
-    <value>Пометить эти записи как подозрительные</value>
+    <value>_Пометить эти записи как подозрительные</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
     <value>Не изменено в {0}: ни один установленный framework не может записать там это изменение</value>
@@ -1246,7 +1246,7 @@
     <value>Название</value>
   </data>
   <data name="NewRecordCreate" xml:space="preserve">
-    <value>Создать</value>
+    <value>_Создать</value>
   </data>
   <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>Editor ID может содержать только буквы, цифры и знаки подчёркивания</value>
@@ -1258,7 +1258,7 @@
     <value>Ссылки</value>
   </data>
   <data name="ReferencesSwap" xml:space="preserve">
-    <value>Поменять</value>
+    <value>_Поменять</value>
   </data>
   <data name="ReferencesSwapTitle" xml:space="preserve">
     <value>Замена базового объекта</value>
@@ -1846,7 +1846,7 @@
     <value>Правки выбранных записей: ваши, из особенностей и те, что framework вносят в игре</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
-    <value>Применить</value>
+    <value>_Применить</value>
   </data>
   <data name="EditsEdit" xml:space="preserve">
     <value>Изменить…</value>
@@ -2713,10 +2713,10 @@
     <value>Только мужские</value>
   </data>
   <data name="RunRecipesFollowOns" xml:space="preserve">
-    <value>Применять и то, что из них следует</value>
+    <value>_Применять и то, что из них следует</value>
   </data>
   <data name="RunRecipesRun" xml:space="preserve">
-    <value>Запустить</value>
+    <value>_Запустить</value>
   </data>
   <data name="RecipesKeptTitle" xml:space="preserve">
     <value>Оставленные особенности</value>
@@ -2764,7 +2764,7 @@
     <value>Этот проект открыт только для чтения, поэтому в нём нельзя создавать записи</value>
   </data>
   <data name="AboutNotices" xml:space="preserve">
-    <value>Показать сторонние уведомления</value>
+    <value>Показать сторонние _уведомления</value>
   </data>
   <data name="DockPreviewDock" xml:space="preserve">
     <value>Закрепить</value>
@@ -3023,5 +3023,29 @@
   </data>
   <data name="PreviewRecordKeywords" xml:space="preserve">
     <value>Ключевые слова</value>
+  </data>
+  <data name="ExportBrowse" xml:space="preserve">
+    <value>О_бзор…</value>
+  </data>
+  <data name="MenuPanelRecords" xml:space="preserve">
+    <value>_Записи</value>
+  </data>
+  <data name="MenuPanelInspector" xml:space="preserve">
+    <value>_Инспектор</value>
+  </data>
+  <data name="MenuPanelPreviews" xml:space="preserve">
+    <value>П_редпросмотр</value>
+  </data>
+  <data name="MenuPanelModel" xml:space="preserve">
+    <value>_Модель</value>
+  </data>
+  <data name="MenuPanelMesh3D" xml:space="preserve">
+    <value>_3D</value>
+  </data>
+  <data name="MenuPanelTexture" xml:space="preserve">
+    <value>_Текстура</value>
+  </data>
+  <data name="MenuPanelReferences" xml:space="preserve">
+    <value>_Ссылки</value>
   </data>
 </root>

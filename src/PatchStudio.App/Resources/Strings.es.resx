@@ -2799,4 +2799,79 @@
   <data name="AboutNotices" xml:space="preserve">
     <value>Mostrar avisos de terceros</value>
   </data>
+  <data name="DockPreviewDock" xml:space="preserve">
+    <value>Acoplar</value>
+  </data>
+  <data name="DockPreviewFloat" xml:space="preserve">
+    <value>Flotar</value>
+  </data>
+  <data name="DockPreviewNone" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>_Flotar</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>Flotar todas</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>_Cerrar</value>
+  </data>
+  <data name="DockCloseOtherTabs" xml:space="preserve">
+    <value>Cerrar las demás pestañas</value>
+  </data>
+  <data name="DockCloseAllTabs" xml:space="preserve">
+    <value>Cerrar todas las pestañas</value>
+  </data>
+  <data name="DockCloseTabsLeft" xml:space="preserve">
+    <value>Cerrar pestañas a la _izquierda</value>
+  </data>
+  <data name="DockCloseTabsRight" xml:space="preserve">
+    <value>Cerrar pestañas a la _derecha</value>
+  </data>
+  <data name="DockCloseTabsAbove" xml:space="preserve">
+    <value>Cerrar todas las pestañas de _arriba</value>
+  </data>
+  <data name="DockCloseTabsBelow" xml:space="preserve">
+    <value>Cerrar todas las pestañas de a_bajo</value>
+  </data>
+  <data name="DockNewHorizontal" xml:space="preserve">
+    <value>Nuevo panel de documentos horizontal</value>
+  </data>
+  <data name="DockNewVertical" xml:space="preserve">
+    <value>Nuevo panel de documentos vertical</value>
+  </data>
+  <data name="DockTabLayout" xml:space="preserve">
+    <value>Disposición de pestañas</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>Colocar pestañas a la _izquierda</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>Colocar pestañas _arriba</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>Colocar pestañas a la _derecha</value>
+  </data>
+  <data name="DockLayoutMode" xml:space="preserve">
+    <value>Modo de disposición</value>
+  </data>
+  <data name="DockLayoutTabbed" xml:space="preserve">
+    <value>En pestañas</value>
+  </data>
+  <data name="DockLayoutWindows" xml:space="preserve">
+    <value>Ventanas</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>_Mostrar</value>
+  </data>
+  <data name="DockAsDocument" xml:space="preserve">
+    <value>Acoplar como documento en pestaña</value>
+  </data>
+  <data name="DockDock" xml:space="preserve">
+    <value>_Acoplar</value>
+  </data>
+  <data name="DockAutoHide" xml:space="preserve">
+    <value>_Ocultar automáticamente</value>
+  </data>
 </root>

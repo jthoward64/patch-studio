@@ -3,6 +3,7 @@
 
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using PatchStudio.Resources;
 using Shouldly;
 
 namespace PatchStudio.Tests.Localization;
@@ -15,9 +16,6 @@ public sealed partial class StringStyleTests
         "EditorTitle", "ModlistsTitle", "PatchersTitle", "SettingsGeneral", "SettingsProject",
         "ImportPlugin", "ImportRules", "ImportRuleFolder", "RuleEditorNew", "RuleEditorEdit", "RuleImportTitle", "PatcherImportTitle", "ReferencesSwapTitle",
     ];
-
-    // suggestions and Recipes, still being reworded elsewhere
-    private static readonly string[] NotYetTitled = ["Suggestion", "Recipe", "RecordsApplySuggestions", "RecordsAcceptSuggestions", "RecordsRunRecipes"];
 
     // words of three letters or fewer that stay lower case inside a title: articles, conjunctions and short prepositions
     private static readonly string[] Minor =
@@ -45,7 +43,7 @@ public sealed partial class StringStyleTests
         var titled = Repo.Sources(Path.Combine("src", "PatchStudio.App"), ".axaml")
             .SelectMany(p => TitledKeyRegex().Matches(File.ReadAllText(p)).Select(m => m.Groups["key"].Value))
             .Concat(TitledInCode)
-            .Where(k => !NotYetTitled.Any(n => k.StartsWith(n, StringComparison.Ordinal)))
+            .Concat(DockStrings.Keys.Values)
             .ToHashSet();
 
         titled.Count.ShouldBeGreaterThan(100);

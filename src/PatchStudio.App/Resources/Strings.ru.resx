@@ -2781,4 +2781,79 @@
   <data name="AboutNotices" xml:space="preserve">
     <value>Показать сторонние уведомления</value>
   </data>
+  <data name="DockPreviewDock" xml:space="preserve">
+    <value>Закрепить</value>
+  </data>
+  <data name="DockPreviewFloat" xml:space="preserve">
+    <value>Открепить</value>
+  </data>
+  <data name="DockPreviewNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>_Открепить</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>Открепить все</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>_Закрыть</value>
+  </data>
+  <data name="DockCloseOtherTabs" xml:space="preserve">
+    <value>Закрыть другие вкладки</value>
+  </data>
+  <data name="DockCloseAllTabs" xml:space="preserve">
+    <value>Закрыть все вкладки</value>
+  </data>
+  <data name="DockCloseTabsLeft" xml:space="preserve">
+    <value>Закрыть вкладки _слева</value>
+  </data>
+  <data name="DockCloseTabsRight" xml:space="preserve">
+    <value>Закрыть вкладки с_права</value>
+  </data>
+  <data name="DockCloseTabsAbove" xml:space="preserve">
+    <value>Закрыть все вкладки с_верху</value>
+  </data>
+  <data name="DockCloseTabsBelow" xml:space="preserve">
+    <value>Закрыть все вкладки с_низу</value>
+  </data>
+  <data name="DockNewHorizontal" xml:space="preserve">
+    <value>Новая горизонтальная панель документов</value>
+  </data>
+  <data name="DockNewVertical" xml:space="preserve">
+    <value>Новая вертикальная панель документов</value>
+  </data>
+  <data name="DockTabLayout" xml:space="preserve">
+    <value>Расположение вкладок</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>Вкладки _слева</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>Вкладки с_верху</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>Вкладки с_права</value>
+  </data>
+  <data name="DockLayoutMode" xml:space="preserve">
+    <value>Режим расположения</value>
+  </data>
+  <data name="DockLayoutTabbed" xml:space="preserve">
+    <value>Вкладками</value>
+  </data>
+  <data name="DockLayoutWindows" xml:space="preserve">
+    <value>Окнами</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>_Показать</value>
+  </data>
+  <data name="DockAsDocument" xml:space="preserve">
+    <value>Закрепить как вкладку документа</value>
+  </data>
+  <data name="DockDock" xml:space="preserve">
+    <value>_Закрепить</value>
+  </data>
+  <data name="DockAutoHide" xml:space="preserve">
+    <value>_Автоматически скрывать</value>
+  </data>
 </root>

@@ -2787,4 +2787,79 @@
   <data name="AboutNotices" xml:space="preserve">
     <value>Afficher les mentions tierces</value>
   </data>
+  <data name="DockPreviewDock" xml:space="preserve">
+    <value>Ancrer</value>
+  </data>
+  <data name="DockPreviewFloat" xml:space="preserve">
+    <value>Détacher</value>
+  </data>
+  <data name="DockPreviewNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>_Détacher</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>Détacher tout</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>_Fermer</value>
+  </data>
+  <data name="DockCloseOtherTabs" xml:space="preserve">
+    <value>Fermer les autres onglets</value>
+  </data>
+  <data name="DockCloseAllTabs" xml:space="preserve">
+    <value>Fermer tous les onglets</value>
+  </data>
+  <data name="DockCloseTabsLeft" xml:space="preserve">
+    <value>Fermer les onglets à _gauche</value>
+  </data>
+  <data name="DockCloseTabsRight" xml:space="preserve">
+    <value>Fermer les onglets à _droite</value>
+  </data>
+  <data name="DockCloseTabsAbove" xml:space="preserve">
+    <value>Fermer tous les onglets au-_dessus</value>
+  </data>
+  <data name="DockCloseTabsBelow" xml:space="preserve">
+    <value>Fermer tous les onglets en-de_ssous</value>
+  </data>
+  <data name="DockNewHorizontal" xml:space="preserve">
+    <value>Nouveau dock de documents horizontal</value>
+  </data>
+  <data name="DockNewVertical" xml:space="preserve">
+    <value>Nouveau dock de documents vertical</value>
+  </data>
+  <data name="DockTabLayout" xml:space="preserve">
+    <value>Disposition des onglets</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>Placer les onglets à _gauche</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>Placer les onglets en _haut</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>Placer les onglets à _droite</value>
+  </data>
+  <data name="DockLayoutMode" xml:space="preserve">
+    <value>Mode de disposition</value>
+  </data>
+  <data name="DockLayoutTabbed" xml:space="preserve">
+    <value>En onglets</value>
+  </data>
+  <data name="DockLayoutWindows" xml:space="preserve">
+    <value>Fenêtres</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>_Afficher</value>
+  </data>
+  <data name="DockAsDocument" xml:space="preserve">
+    <value>Ancrer comme document en onglet</value>
+  </data>
+  <data name="DockDock" xml:space="preserve">
+    <value>A_ncrer</value>
+  </data>
+  <data name="DockAutoHide" xml:space="preserve">
+    <value>_Masquer automatiquement</value>
+  </data>
 </root>

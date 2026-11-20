@@ -1276,10 +1276,10 @@
     <value>{0}: {1} and {2} clash, so neither was applied</value>
   </data>
   <data name="SuggestionClashesTitle" xml:space="preserve">
-    <value>Suggestions left out</value>
+    <value>Suggestions Left Out</value>
   </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
-    <value>Flag these records as Suspect</value>
+    <value>Flag These Records as Suspect</value>
   </data>
   <data name="SuggestionProblemsTitle" xml:space="preserve">
     <value>Meshes not read</value>
@@ -2993,5 +2993,80 @@
   </data>
   <data name="AboutNotices" xml:space="preserve">
     <value>Show Third-Party Notices</value>
+  </data>
+  <data name="DockPreviewDock" xml:space="preserve">
+    <value>Dock</value>
+  </data>
+  <data name="DockPreviewFloat" xml:space="preserve">
+    <value>Float</value>
+  </data>
+  <data name="DockPreviewNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>_Float</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>Float All</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>_Close</value>
+  </data>
+  <data name="DockCloseOtherTabs" xml:space="preserve">
+    <value>Close Other Tabs</value>
+  </data>
+  <data name="DockCloseAllTabs" xml:space="preserve">
+    <value>Close All Tabs</value>
+  </data>
+  <data name="DockCloseTabsLeft" xml:space="preserve">
+    <value>Close Tabs to the _Left</value>
+  </data>
+  <data name="DockCloseTabsRight" xml:space="preserve">
+    <value>Close Tabs to the _Right</value>
+  </data>
+  <data name="DockCloseTabsAbove" xml:space="preserve">
+    <value>Close All Tabs _Above</value>
+  </data>
+  <data name="DockCloseTabsBelow" xml:space="preserve">
+    <value>Close All Tabs _Below</value>
+  </data>
+  <data name="DockNewHorizontal" xml:space="preserve">
+    <value>New Horizontal Document Dock</value>
+  </data>
+  <data name="DockNewVertical" xml:space="preserve">
+    <value>New Vertical Document Dock</value>
+  </data>
+  <data name="DockTabLayout" xml:space="preserve">
+    <value>Tab Layout</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>Place Tabs on the _Left</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>Place Tabs on the _Top</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>Place Tabs on the _Right</value>
+  </data>
+  <data name="DockLayoutMode" xml:space="preserve">
+    <value>Layout Mode</value>
+  </data>
+  <data name="DockLayoutTabbed" xml:space="preserve">
+    <value>Tabbed</value>
+  </data>
+  <data name="DockLayoutWindows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>_Show</value>
+  </data>
+  <data name="DockAsDocument" xml:space="preserve">
+    <value>Dock as Tabbed Document</value>
+  </data>
+  <data name="DockDock" xml:space="preserve">
+    <value>_Dock</value>
+  </data>
+  <data name="DockAutoHide" xml:space="preserve">
+    <value>_Auto Hide</value>
   </data>
 </root>

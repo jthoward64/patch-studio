@@ -2742,4 +2742,79 @@
   <data name="AboutNotices" xml:space="preserve">
     <value>Hinweise von Drittanbietern anzeigen</value>
   </data>
+  <data name="DockPreviewDock" xml:space="preserve">
+    <value>Andocken</value>
+  </data>
+  <data name="DockPreviewFloat" xml:space="preserve">
+    <value>Lösen</value>
+  </data>
+  <data name="DockPreviewNone" xml:space="preserve">
+    <value>Keine</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>_Lösen</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>Alle lösen</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>_Schließen</value>
+  </data>
+  <data name="DockCloseOtherTabs" xml:space="preserve">
+    <value>Andere Tabs schließen</value>
+  </data>
+  <data name="DockCloseAllTabs" xml:space="preserve">
+    <value>Alle Tabs schließen</value>
+  </data>
+  <data name="DockCloseTabsLeft" xml:space="preserve">
+    <value>Tabs _links schließen</value>
+  </data>
+  <data name="DockCloseTabsRight" xml:space="preserve">
+    <value>Tabs _rechts schließen</value>
+  </data>
+  <data name="DockCloseTabsAbove" xml:space="preserve">
+    <value>Alle Tabs _oberhalb schließen</value>
+  </data>
+  <data name="DockCloseTabsBelow" xml:space="preserve">
+    <value>Alle Tabs _unterhalb schließen</value>
+  </data>
+  <data name="DockNewHorizontal" xml:space="preserve">
+    <value>Neues horizontales Dokument-Dock</value>
+  </data>
+  <data name="DockNewVertical" xml:space="preserve">
+    <value>Neues vertikales Dokument-Dock</value>
+  </data>
+  <data name="DockTabLayout" xml:space="preserve">
+    <value>Tab-Anordnung</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>Tabs _links anordnen</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>Tabs _oben anordnen</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>Tabs _rechts anordnen</value>
+  </data>
+  <data name="DockLayoutMode" xml:space="preserve">
+    <value>Anordnungsmodus</value>
+  </data>
+  <data name="DockLayoutTabbed" xml:space="preserve">
+    <value>Als Tabs</value>
+  </data>
+  <data name="DockLayoutWindows" xml:space="preserve">
+    <value>Fenster</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>_Anzeigen</value>
+  </data>
+  <data name="DockAsDocument" xml:space="preserve">
+    <value>Als Dokument-Tab andocken</value>
+  </data>
+  <data name="DockDock" xml:space="preserve">
+    <value>_Andocken</value>
+  </data>
+  <data name="DockAutoHide" xml:space="preserve">
+    <value>Automatisch _ausblenden</value>
+  </data>
 </root>

@@ -2832,4 +2832,79 @@
   <data name="AboutNotices" xml:space="preserve">
     <value>サードパーティの通知を表示</value>
   </data>
+  <data name="DockPreviewDock" xml:space="preserve">
+    <value>ドッキング</value>
+  </data>
+  <data name="DockPreviewFloat" xml:space="preserve">
+    <value>フローティング</value>
+  </data>
+  <data name="DockPreviewNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>フローティング(_F)</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>すべてフローティング</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>閉じる(_C)</value>
+  </data>
+  <data name="DockCloseOtherTabs" xml:space="preserve">
+    <value>他のタブを閉じる</value>
+  </data>
+  <data name="DockCloseAllTabs" xml:space="preserve">
+    <value>すべてのタブを閉じる</value>
+  </data>
+  <data name="DockCloseTabsLeft" xml:space="preserve">
+    <value>左側のタブを閉じる(_L)</value>
+  </data>
+  <data name="DockCloseTabsRight" xml:space="preserve">
+    <value>右側のタブを閉じる(_R)</value>
+  </data>
+  <data name="DockCloseTabsAbove" xml:space="preserve">
+    <value>上のタブをすべて閉じる(_A)</value>
+  </data>
+  <data name="DockCloseTabsBelow" xml:space="preserve">
+    <value>下のタブをすべて閉じる(_B)</value>
+  </data>
+  <data name="DockNewHorizontal" xml:space="preserve">
+    <value>新しい水平ドキュメントドック</value>
+  </data>
+  <data name="DockNewVertical" xml:space="preserve">
+    <value>新しい垂直ドキュメントドック</value>
+  </data>
+  <data name="DockTabLayout" xml:space="preserve">
+    <value>タブの配置</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>タブを左に配置(_L)</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>タブを上に配置(_T)</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>タブを右に配置(_R)</value>
+  </data>
+  <data name="DockLayoutMode" xml:space="preserve">
+    <value>レイアウトモード</value>
+  </data>
+  <data name="DockLayoutTabbed" xml:space="preserve">
+    <value>タブ</value>
+  </data>
+  <data name="DockLayoutWindows" xml:space="preserve">
+    <value>ウィンドウ</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>表示(_S)</value>
+  </data>
+  <data name="DockAsDocument" xml:space="preserve">
+    <value>タブ付きドキュメントとしてドッキング</value>
+  </data>
+  <data name="DockDock" xml:space="preserve">
+    <value>ドッキング(_D)</value>
+  </data>
+  <data name="DockAutoHide" xml:space="preserve">
+    <value>自動的に隠す(_A)</value>
+  </data>
 </root>

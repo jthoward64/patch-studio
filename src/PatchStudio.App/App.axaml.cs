@@ -6,6 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Logging;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels;
 using PatchStudio.Views;
 
@@ -13,7 +14,11 @@ namespace PatchStudio;
 
 internal sealed partial class App : Application
 {
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        DockStrings.AddTo(Resources);
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {

@@ -2820,4 +2820,79 @@
   <data name="AboutNotices" xml:space="preserve">
     <value>顯示第三方聲明</value>
   </data>
+  <data name="DockPreviewDock" xml:space="preserve">
+    <value>停駐</value>
+  </data>
+  <data name="DockPreviewFloat" xml:space="preserve">
+    <value>浮動</value>
+  </data>
+  <data name="DockPreviewNone" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>浮動(_F)</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>全部浮動</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>關閉(_C)</value>
+  </data>
+  <data name="DockCloseOtherTabs" xml:space="preserve">
+    <value>關閉其他分頁</value>
+  </data>
+  <data name="DockCloseAllTabs" xml:space="preserve">
+    <value>關閉所有分頁</value>
+  </data>
+  <data name="DockCloseTabsLeft" xml:space="preserve">
+    <value>關閉左側分頁(_L)</value>
+  </data>
+  <data name="DockCloseTabsRight" xml:space="preserve">
+    <value>關閉右側分頁(_R)</value>
+  </data>
+  <data name="DockCloseTabsAbove" xml:space="preserve">
+    <value>關閉上方所有分頁(_A)</value>
+  </data>
+  <data name="DockCloseTabsBelow" xml:space="preserve">
+    <value>關閉下方所有分頁(_B)</value>
+  </data>
+  <data name="DockNewHorizontal" xml:space="preserve">
+    <value>新增水平文件停駐區</value>
+  </data>
+  <data name="DockNewVertical" xml:space="preserve">
+    <value>新增垂直文件停駐區</value>
+  </data>
+  <data name="DockTabLayout" xml:space="preserve">
+    <value>分頁配置</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>分頁放在左側(_L)</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>分頁放在頂端(_T)</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>分頁放在右側(_R)</value>
+  </data>
+  <data name="DockLayoutMode" xml:space="preserve">
+    <value>配置模式</value>
+  </data>
+  <data name="DockLayoutTabbed" xml:space="preserve">
+    <value>分頁</value>
+  </data>
+  <data name="DockLayoutWindows" xml:space="preserve">
+    <value>視窗</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>顯示(_S)</value>
+  </data>
+  <data name="DockAsDocument" xml:space="preserve">
+    <value>作為分頁文件停駐</value>
+  </data>
+  <data name="DockDock" xml:space="preserve">
+    <value>停駐(_D)</value>
+  </data>
+  <data name="DockAutoHide" xml:space="preserve">
+    <value>自動隱藏(_A)</value>
+  </data>
 </root>

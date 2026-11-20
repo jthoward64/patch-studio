@@ -895,6 +895,34 @@ public sealed class ProjectSessionTests
         session.Replay.Problems.ShouldBe([new TraitMissing("broken:tag")]);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SwitchingPluginsOnlyEitherWayLeavesThePatchersAndReplayAsOpeningWithTheSettingWould(bool opened)
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
+        var applied = new AddRule(new Rule(new FormIs(hood.FormKey), [new HasTrait("broken:tag")]));
+        ProjectSession OpenWith(bool pluginsOnly) =>
+            Open(tree, master, new Project(Guid.Empty, [applied]) { PluginsOnly = pluginsOnly }, new ReadingPatcher("broken", fails: true, [tag]));
+        var session = OpenWith(opened);
+
+        foreach (var pluginsOnly in new[] { !opened, opened, !opened })
+        {
+            session.PluginsOnly = pluginsOnly;
+
+            var fresh = OpenWith(pluginsOnly);
+            var at = $"opened {opened}, now {pluginsOnly}";
+            session.Patchers.Failures.Select(f => f.Patcher.Id).ShouldBe(fresh.Patchers.Failures.Select(f => f.Patcher.Id), at);
+            session.Patchers.Traits.Select(t => t.QualifiedName).ShouldBe(fresh.Patchers.Traits.Select(t => t.QualifiedName), at);
+            session.Replay.Edits.Select(e => e.Edit).ShouldBe(fresh.Replay.Edits.Select(e => e.Edit), at);
+            session.Replay.Problems.ShouldBe(fresh.Replay.Problems, at);
+            session.Replay.Edits.Count.ShouldBe(pluginsOnly ? 1 : 0, at);
+        }
+    }
+
     private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher) => Open(tree, master, new Project(Guid.Empty, []), patcher);
 
     private static ProjectSession Open(TempTree tree, SkyrimMod master, Project project, params IPatcher[] patchers)

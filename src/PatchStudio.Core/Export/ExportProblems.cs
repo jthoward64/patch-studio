@@ -22,6 +22,10 @@ public sealed record LinkCleared(FormKey Record) : Problem;
 /// <param name="Path">Relative to the output folder.</param>
 public sealed record NotOurs(string Path) : Problem;
 
+/// <summary>A folder export refused because the folder holds files no export wrote, as <see cref="Modlists.ExportedMods.Foreign"/> tells.</summary>
+/// <param name="Folder">The folder.</param>
+public sealed record ForeignFolder(string Folder) : Problem;
+
 /// <summary>Neither <c>spriggit</c> nor <c>Spriggit.CLI</c> is on the PATH.</summary>
 public sealed record SpriggitMissing : Problem;
 

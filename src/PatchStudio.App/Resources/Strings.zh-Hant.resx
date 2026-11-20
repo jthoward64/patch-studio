@@ -2901,4 +2901,10 @@
   <data name="ConfigureTitle" xml:space="preserve">
     <value>設定 PatchStudio</value>
   </data>
+  <data name="ExportFolderForeign" xml:space="preserve">
+    <value>此資料夾中有並非 PatchStudio 寫出的檔案。請選擇一個空資料夾，或 PatchStudio 先前匯出過的資料夾。</value>
+  </data>
+  <data name="ProblemForeignFolder" xml:space="preserve">
+    <value>{0}：未匯出任何內容，因為該資料夾中有並非 PatchStudio 寫出的檔案；請選擇一個空資料夾，或 PatchStudio 先前匯出過的資料夾</value>
+  </data>
 </root>

@@ -175,6 +175,7 @@ internal static class Formats
     public static readonly CompositeFormat ProblemCannotOverride = CompositeFormat.Parse(Strings.ProblemCannotOverride);
     public static readonly CompositeFormat ProblemLinkCleared = CompositeFormat.Parse(Strings.ProblemLinkCleared);
     public static readonly CompositeFormat ProblemNotOurs = CompositeFormat.Parse(Strings.ProblemNotOurs);
+    public static readonly CompositeFormat ProblemForeignFolder = CompositeFormat.Parse(Strings.ProblemForeignFolder);
     public static readonly CompositeFormat ProblemSpriggitFailed = CompositeFormat.Parse(Strings.ProblemSpriggitFailed);
     public static readonly CompositeFormat ProblemUnexpressible = CompositeFormat.Parse(Strings.ProblemUnexpressible);
     public static readonly CompositeFormat ProblemNoFormat = CompositeFormat.Parse(Strings.ProblemNoFormat);

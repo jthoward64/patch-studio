@@ -2862,4 +2862,10 @@
   <data name="ConfigureTitle" xml:space="preserve">
     <value>Настроить PatchStudio</value>
   </data>
+  <data name="ExportFolderForeign" xml:space="preserve">
+    <value>В этой папке есть файлы, записанные не PatchStudio. Выберите пустую папку или папку, в которую PatchStudio уже экспортировал.</value>
+  </data>
+  <data name="ProblemForeignFolder" xml:space="preserve">
+    <value>{0}: ничего не экспортировано, так как в папке есть файлы, записанные не PatchStudio; выберите пустую папку или папку, в которую PatchStudio уже экспортировал</value>
+  </data>
 </root>

@@ -2823,4 +2823,10 @@
   <data name="ConfigureTitle" xml:space="preserve">
     <value>PatchStudio einrichten</value>
   </data>
+  <data name="ExportFolderForeign" xml:space="preserve">
+    <value>Dieser Ordner enthält Dateien, die PatchStudio nicht geschrieben hat. Wählen Sie einen leeren Ordner oder einen, in den PatchStudio schon exportiert hat.</value>
+  </data>
+  <data name="ProblemForeignFolder" xml:space="preserve">
+    <value>{0}: nichts exportiert, da der Ordner Dateien enthält, die PatchStudio nicht geschrieben hat; wählen Sie einen leeren Ordner oder einen, in den PatchStudio schon exportiert hat</value>
+  </data>
 </root>

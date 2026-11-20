@@ -2871,4 +2871,10 @@
   <data name="ConfigureTitle" xml:space="preserve">
     <value>配置 PatchStudio</value>
   </data>
+  <data name="ExportFolderForeign" xml:space="preserve">
+    <value>此文件夹中有并非 PatchStudio 写入的文件。请选择一个空文件夹，或 PatchStudio 之前导出过的文件夹。</value>
+  </data>
+  <data name="ProblemForeignFolder" xml:space="preserve">
+    <value>{0}：未导出任何内容，因为该文件夹中有并非 PatchStudio 写入的文件；请选择一个空文件夹，或 PatchStudio 之前导出过的文件夹</value>
+  </data>
 </root>

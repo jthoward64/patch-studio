@@ -2913,4 +2913,10 @@
   <data name="ConfigureTitle" xml:space="preserve">
     <value>PatchStudioを設定</value>
   </data>
+  <data name="ExportFolderForeign" xml:space="preserve">
+    <value>このフォルダーにはPatchStudioが書き込んでいないファイルがあります。空のフォルダー、またはPatchStudioが以前エクスポートしたフォルダーを選択してください。</value>
+  </data>
+  <data name="ProblemForeignFolder" xml:space="preserve">
+    <value>{0}：PatchStudioが書き込んでいないファイルがフォルダーにあるため、何もエクスポートしませんでした。空のフォルダー、またはPatchStudioが以前エクスポートしたフォルダーを選択してください</value>
+  </data>
 </root>

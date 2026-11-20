@@ -5,6 +5,7 @@ using System.Reactive;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
@@ -271,20 +272,19 @@ internal sealed class ExportViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(Working));
     }
 
-    // a mod manager reads a mod's files from its folder, not from an archive inside it
+    // a mod manager reads a mod's files from its folder, not from an archive inside it; a folder of someone else's files is never written into
     private string? ModFolderWarning(string folder, bool zip)
     {
-        if (ModsDirectory is null || folder.Trim().Length == 0)
+        if (folder.Trim().Length == 0)
         {
             return null;
         }
         var target = Path.GetFullPath(Path.TrimEndingDirectorySeparator(folder));
-        var mods = Path.GetFullPath(Path.TrimEndingDirectorySeparator(ModsDirectory));
-        if (string.Equals(target, mods, StringComparison.Ordinal))
-        {
-            return Strings.ExportModsRoot;
-        }
-        return zip && string.Equals(Path.GetDirectoryName(target), mods, StringComparison.Ordinal) ? Strings.ExportModFolderZip : null;
+        var mods = ModsDirectory is null ? null : Path.GetFullPath(Path.TrimEndingDirectorySeparator(ModsDirectory));
+        return string.Equals(target, mods, StringComparison.Ordinal) ? Strings.ExportModsRoot
+            : zip && mods is not null && string.Equals(Path.GetDirectoryName(target), mods, StringComparison.Ordinal) ? Strings.ExportModFolderZip
+            : !zip && ExportedMods.Foreign(target) ? Strings.ExportFolderForeign
+            : null;
     }
 
     private static PlanSummary Summarize(ProjectSession session, ExportFormat format)

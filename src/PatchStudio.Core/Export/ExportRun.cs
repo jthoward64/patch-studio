@@ -19,9 +19,13 @@ public static class ExportRun
     /// Whether to write an empty file in place of each rule file the project took in, so a mod manager laying the export over the mods they came from leaves
     /// their frameworks nothing to read; a path the export writes itself is left as written.
     /// </param>
-    /// <returns>Paths relative to <paramref name="folder"/>, and what was not written.</returns>
+    /// <returns>Paths relative to <paramref name="folder"/>, and what was not written; nothing is written into a folder holding files no export wrote.</returns>
     public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip, bool switchOff = false)
     {
+        if (!zip && ExportedMods.Foreign(folder))
+        {
+            return new ExportResult([], [new ForeignFolder(folder)], Complete: false);
+        }
         var staging = zip ? Directory.CreateTempSubdirectory("patchstudio-export-").FullName : folder;
         try
         {

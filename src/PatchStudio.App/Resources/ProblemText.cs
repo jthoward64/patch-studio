@@ -66,6 +66,7 @@ internal static class ProblemText
             CannotOverride p => Formats.Format(Formats.ProblemCannotOverride, formName(p.Record), p.RecordType),
             LinkCleared p => Formats.Format(Formats.ProblemLinkCleared, formName(p.Record)),
             NotOurs p => Formats.Format(Formats.ProblemNotOurs, p.Path),
+            ForeignFolder p => Formats.Format(Formats.ProblemForeignFolder, p.Folder),
             SpriggitMissing => Strings.ProblemSpriggitMissing,
             SpriggitFailed p => Formats.Format(Formats.ProblemSpriggitFailed, p.Command, p.ExitCode, p.Output),
             Unexpressible p => Formats.Format(

@@ -3075,4 +3075,10 @@
   <data name="ConfigureTitle" xml:space="preserve">
     <value>Configure PatchStudio</value>
   </data>
+  <data name="ExportFolderForeign" xml:space="preserve">
+    <value>This folder holds files PatchStudio did not write. Choose an empty folder, or one PatchStudio exported to before.</value>
+  </data>
+  <data name="ProblemForeignFolder" xml:space="preserve">
+    <value>{0}: nothing exported, as the folder holds files PatchStudio did not write; choose an empty folder or one PatchStudio exported to before</value>
+  </data>
 </root>

@@ -35,6 +35,26 @@ public sealed class ExportViewModelTests
     });
 
     [Fact]
+    public Task AFolderHoldingFilesNoExportWroteWarnsAndKeepsExportOffUntilAZipIsChosen() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        game.Tree.File("theirs/Theirs.esp", "their plugin");
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("theirs"), "Out");
+        var canExport = true;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+        await Ui.Until(() => export.Plan.CanWrite, "the plan").ConfigureAwait(true);
+
+        export.Warning.ShouldBe(Strings.ExportFolderForeign);
+        canExport.ShouldBeFalse();
+        export.Zip = true;
+        await Ui.Until(() => canExport, "export to come on for a zip").ConfigureAwait(true);
+        export.Warning.ShouldBeNull();
+    });
+
+    [Fact]
     public Task TheDialogShowsItIsWorkingWhileThePlanTheConflictCheckAndAnExportRun() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

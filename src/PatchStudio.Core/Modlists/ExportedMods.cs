@@ -11,6 +11,9 @@ public static class ExportedMods
 
     public static bool IsExport(string folder) => File.Exists(Path.Combine(folder, Marker));
 
+    /// <summary>Whether the folder holds anything and no export marker, so its files are someone else's.</summary>
+    public static bool Foreign(string folder) => Directory.Exists(folder) && !IsExport(folder) && Directory.EnumerateFileSystemEntries(folder).Any();
+
     /// <summary>The files the last export to the folder wrote, relative to it.</summary>
     public static IReadOnlySet<string> Listed(string folder)
     {

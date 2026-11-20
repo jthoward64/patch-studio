@@ -2880,4 +2880,10 @@
   <data name="ConfigureTitle" xml:space="preserve">
     <value>Configurar PatchStudio</value>
   </data>
+  <data name="ExportFolderForeign" xml:space="preserve">
+    <value>Esta carpeta contiene archivos que no escribió PatchStudio. Elegir una carpeta vacía o una a la que PatchStudio ya exportó.</value>
+  </data>
+  <data name="ProblemForeignFolder" xml:space="preserve">
+    <value>{0}: no se exportó nada porque la carpeta contiene archivos que no escribió PatchStudio; elegir una carpeta vacía o una a la que PatchStudio ya exportó</value>
+  </data>
 </root>

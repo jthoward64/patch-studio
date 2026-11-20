@@ -56,11 +56,8 @@ internal sealed partial class RecordListView : UserControl
         menu.Opening += (_, _) => FillColumnMenu();
         var rowMenu = (MenuFlyout)Resources["RowMenu"]!;
         var newLocation = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "NewLocationMenu");
-        rowMenu.Opening += (_, _) =>
-        {
-            _menuRow = rowMenu.Target?.DataContext as RecordRowViewModel;
-            newLocation.IsVisible = _list?.ShowsCells ?? false;
-        };
+        rowMenu.Opening += (_, _) => newLocation.IsVisible = _list?.ShowsCells ?? false;
+        GridRowMenu.OnEnter(Records, () => Keep(null));
         FillFlagMenu(rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "FlagMenu"));
         AttachedToVisualTree += (_, _) =>
         {
@@ -206,6 +203,8 @@ internal sealed partial class RecordListView : UserControl
             Keep(e.Row.DataContext as RecordRowViewModel);
         }
     }
+
+    private void RowMenuRequested(object? sender, ContextRequestedEventArgs e) => _menuRow = GridRowMenu.RowOf<RecordRowViewModel>(e);
 
     private void RowDoubleTapped(object? sender, TappedEventArgs e)
     {

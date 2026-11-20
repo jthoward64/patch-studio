@@ -1,10 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
+using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Projects;
 using Shouldly;
 
@@ -36,6 +43,67 @@ public sealed class RecordListMenuTests
 
         presenter.GetRealizedContainers().OfType<MenuItem>().Single(i => i.Header is "Editor ID").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
         await Ui.Until(() => !columns.Single(c => c.Header is "Editor ID").IsVisible, "the Editor ID column hidden").ConfigureAwait(true);
+        window.Close();
+    });
+
+    [Fact]
+    public Task TheMenuKeyOpensTheRowMenuOnTheSelectionEnterKeepsItsTraitsAndARightClickActsOnItsRowButNotOffTheRows() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Cuirass").Name = "Cuirass";
+        armory.Armors.AddNew("Helmet").Name = "Helmet";
+        armory.Armors.AddNew("Boots").Name = "Boots";
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors to be listed").ConfigureAwait(true);
+        var kept = new List<IReadOnlyList<RecordRowViewModel>>();
+        using var keeping = records.KeepTraits.Subscribe(kept.Add);
+        var window = new Window { Width = 1400, Height = 600, Content = new RecordListView { DataContext = records } };
+        window.Show();
+        await Ui.Until(() => window.GetVisualDescendants().OfType<DataGridRow>().Count() == 3, "the rows").ConfigureAwait(true);
+        var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
+        var menu = grid.ContextFlyout.ShouldBeOfType<MenuFlyout>();
+        var keep = menu.Items.OfType<MenuItem>().Single(i => Equals(i.Header, Strings.RecordsKeepTraits));
+        var (cuirass, helmet) = (records.Rows.Single(r => r.Name == "Cuirass"), records.Rows.Single(r => r.Name == "Helmet"));
+        IReadOnlyList<RecordRowViewModel> Keep()
+        {
+            kept.Clear();
+            keep.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            menu.Hide();
+            Dispatcher.UIThread.RunJobs();
+            return kept.ShouldHaveSingleItem();
+        }
+        void RightClick(Point at)
+        {
+            window.MouseDown(at, MouseButton.Right);
+            window.MouseUp(at, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        grid.SelectedItem = cuirass;
+        grid.Focus();
+        window.KeyPress(Key.Apps, RawInputModifiers.None, PhysicalKey.ContextMenu, null);
+        window.KeyRelease(Key.Apps, RawInputModifiers.None, PhysicalKey.ContextMenu, null);
+        await Ui.Until(() => menu.IsOpen, "the row menu from the Menu key").ConfigureAwait(true);
+        Keep().ShouldBe([cuirass]);
+
+        grid.Focus();
+        kept.Clear();
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        Dispatcher.UIThread.RunJobs();
+        kept.ShouldHaveSingleItem().ShouldBe([cuirass]);
+        grid.SelectedItem.ShouldBe(cuirass);
+
+        var row = window.GetVisualDescendants().OfType<DataGridRow>().Single(r => ReferenceEquals(r.DataContext, helmet));
+        RightClick(row.TranslatePoint(new Point(row.Bounds.Width / 4, row.Bounds.Height / 2), window)!.Value);
+        await Ui.Until(() => menu.IsOpen, "the row menu from a right-click").ConfigureAwait(true);
+        Keep().ShouldBe([helmet]);
+        grid.SelectedItem.ShouldBe(cuirass);
+
+        RightClick(new Point(700, window.Bounds.Height - 10));
+        menu.IsOpen.ShouldBeFalse();
         window.Close();
     });
 

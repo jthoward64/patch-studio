@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.VisualTree;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
 
@@ -12,7 +10,15 @@ namespace PatchStudio.Views.Projects;
 
 internal sealed partial class ReferencesView : UserControl
 {
-    public ReferencesView() => InitializeComponent();
+    public ReferencesView()
+    {
+        InitializeComponent();
+        GridRowMenu.OnEnter(Rows, () =>
+        {
+            List?.MenuRow = null;
+            List?.Open.Run();
+        });
+    }
 
     private ReferencesViewModel? List => DataContext as ReferencesViewModel;
 
@@ -29,16 +35,8 @@ internal sealed partial class ReferencesView : UserControl
         }
     }
 
-    // the menu acts on the row it opens on, or the selection that row is in; off the rows it does not open
-    private void MenuRequested(object? sender, ContextRequestedEventArgs e)
-    {
-        var row = (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true)?.DataContext as ReferenceRowViewModel;
-        if (row is null)
-        {
-            e.Handled = true;
-        }
-        List?.MenuRow = row;
-    }
+    // the menu acts on the row it opens on, or the selection that row is in
+    private void MenuRequested(object? sender, ContextRequestedEventArgs e) => List?.MenuRow = GridRowMenu.RowOf<ReferenceRowViewModel>(e);
 
     private void RowDoubleTapped(object? sender, TappedEventArgs e)
     {

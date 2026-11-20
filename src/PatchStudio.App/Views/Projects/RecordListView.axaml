@@ -184,14 +184,14 @@ SPDX-License-Identifier: GPL-3.0-only
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Unreadable}" TextWrapping="Wrap" IsVisible="{Binding Unreadable, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
-    <DataGrid Name="Records" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="SelectionChanged" CellPointerPressed="CellPressed" DoubleTapped="RowDoubleTapped" AutoGenerateColumns="False" IsReadOnly="True"
+    <DataGrid Name="Records" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="SelectionChanged" CellPointerPressed="CellPressed" DoubleTapped="RowDoubleTapped" ContextRequested="RowMenuRequested"
+              ContextFlyout="{StaticResource RowMenu}" AutoGenerateColumns="False" IsReadOnly="True"
               GridLinesVisibility="None" HeadersVisibility="Column" CanUserSortColumns="True" CanUserResizeColumns="True">
       <DataGrid.Styles>
         <Style Selector="DataGridColumnHeader">
           <Setter Property="ContextFlyout" Value="{StaticResource ColumnMenu}" />
         </Style>
         <Style Selector="DataGridRow" x:DataType="vm:RecordRowViewModel">
-          <Setter Property="ContextFlyout" Value="{StaticResource RowMenu}" />
           <Setter Property="Background" Value="{Binding Shade, Converter={x:Static pv:RowShades.Brush}}" />
         </Style>
       </DataGrid.Styles>

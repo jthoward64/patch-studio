@@ -18,7 +18,7 @@ namespace PatchStudio.Tests.Views;
 public sealed class ReferencesViewTests
 {
     [Fact]
-    public Task RightClickingARowActsOnItAloneWithoutSelectingItAndOnTheWholeSelectionWhenItIsInIt() => Headless.Run(async () =>
+    public Task TheMenuKeyAndEnterActOnTheSelectionAndRightClickingARowActsOnItAloneWithoutSelectingItAndOnTheWholeSelectionWhenItIsInIt() => Headless.Run(async () =>
     {
         using var errors = BindingErrors.Capture();
         var plugin = ModKey.FromFileName("Camp.esp");
@@ -60,6 +60,23 @@ public sealed class ReferencesViewTests
         }
 
         grid.SelectedItem = rows[0];
+        grid.Focus();
+        window.KeyPress(Key.Apps, RawInputModifiers.None, PhysicalKey.ContextMenu, null);
+        window.KeyRelease(Key.Apps, RawInputModifiers.None, PhysicalKey.ContextMenu, null);
+        await Ui.Until(() => menu.IsOpen && open.IsEffectivelyEnabled, "the menu from the Menu key").ConfigureAwait(true);
+        kept = null;
+        open.Command!.Execute(null);
+        menu.Hide();
+        Dispatcher.UIThread.RunJobs();
+        var keyed = kept;
+        grid.Focus();
+        kept = null;
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        Dispatcher.UIThread.RunJobs();
+        var entered = kept;
+        var selectedOnEnter = grid.SelectedItem;
+
         var lone = await RightClick(rows[1]).ConfigureAwait(true);
         var selectedAfter = grid.SelectedItems.Cast<object>().ToList();
         grid.SelectAll();
@@ -68,6 +85,9 @@ public sealed class ReferencesViewTests
         var openedOffRows = menu.IsOpen;
         window.Close();
 
+        keyed.ShouldBe([rows[0].Reference]);
+        entered.ShouldBe([rows[0].Reference]);
+        selectedOnEnter.ShouldBe(rows[0]);
         lone.ShouldBe([rows[1].Reference]);
         selectedAfter.ShouldBe([rows[0]]);
         both.ShouldBe([rows[0].Reference, rows[1].Reference], ignoreOrder: true);

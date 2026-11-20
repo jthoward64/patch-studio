@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
@@ -73,7 +72,7 @@ public sealed class DialogScreenshots
         window.Show();
 
         await Ui.Until(() => export.Plan.CanWrite, "the plan").ConfigureAwait(true);
-        await export.Preview.Execute().ToTask().ConfigureAwait(true);
+        export.ShowPreview = true;
         await Ui.Until(() => export.HasOutput, "the previewed files").ConfigureAwait(true);
         Shots.Save(window, $"export-plugin-{theme}");
         export.ToPatcherConfig = true;

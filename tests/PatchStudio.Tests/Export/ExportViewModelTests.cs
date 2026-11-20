@@ -89,8 +89,8 @@ public sealed class ExportViewModelTests
 
         export.Format.ShouldBe(ExportFormat.Plugin);
         await Ui.Until(() => canExport, "export to be ready", () => $"plan [{string.Join(" | ", export.Plan.Lines)}], warning {export.Warning}").ConfigureAwait(true);
-        await export.Preview.Execute().ToTask().ConfigureAwait(true);
-        export.Output.Select(o => o.Path).ShouldBe(["Out.esp"]);
+        export.ShowPreview = true;
+        await Previewed(export, ["Out.esp"]).ConfigureAwait(true);
         await export.Export.Execute().ToTask().ConfigureAwait(true);
 
         export.Problems.ShouldBeEmpty();
@@ -118,15 +118,41 @@ public sealed class ExportViewModelTests
         (export.HasTakenIn, export.SwitchOff).ShouldBe((true, true));
         export.SwitchOffHint.ShouldBe(Formats.Format(Formats.ExportSwitchOffHint, 1, "Tweaks"));
         await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
-        await export.Preview.Execute().ToTask().ConfigureAwait(true);
-        export.Output.Select(o => o.Path).ShouldBe(["Out.esp", Tweaks], ignoreOrder: true);
+        export.ShowPreview = true;
+        await Previewed(export, ["Out.esp", Tweaks]).ConfigureAwait(true);
         await export.Export.Execute().ToTask().ConfigureAwait(true);
 
         new FileInfo(game.Tree.Path($"out/{Tweaks}")).Length.ShouldBe(0);
         export.SwitchOff = false;
-        await export.Preview.Execute().ToTask().ConfigureAwait(true);
-        export.Output.Select(o => o.Path).ShouldBe(["Out.esp"]);
+        await Previewed(export, ["Out.esp"]).ConfigureAwait(true);
     });
+
+    [Fact]
+    public Task AShownPreviewFollowsTheNameKeepingTheFileShownAndTogglingItOffHidesIt() => Headless.Run(async () =>
+    {
+        const string Tweaks = "SKSE/Plugins/SkyPatcher/armor/Tweaks/vendor.ini";
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("Tweaks", Tweaks, $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("ArmorHeavy").ID:X}\n");
+        var session = Open(game);
+        session.Do(session.ImportActions([.. session.RuleFiles()]));
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ShowPreview = true };
+
+        await Previewed(export, ["Out.esp", Tweaks]).ConfigureAwait(true);
+        export.SelectedOutput = export.Output.Single(o => o.Path == Tweaks);
+        export.Name = "Renamed";
+        await Previewed(export, ["Renamed.esp", Tweaks]).ConfigureAwait(true);
+        export.SelectedOutput!.Path.ShouldBe(Tweaks);
+
+        export.ShowPreview = false;
+        await Ui.Until(() => !export.HasOutput, "the preview to close").ConfigureAwait(true);
+        export.SelectedOutput.ShouldBeNull();
+    });
+
+    private static Task Previewed(ExportViewModel export, string[] paths) =>
+        Ui.Until(() => export.Output.Select(o => o.Path).Order(StringComparer.Ordinal).SequenceEqual(paths.Order(StringComparer.Ordinal)), "the preview",
+            () => string.Join(" | ", export.Output.Select(o => o.Path)));
 
     [Fact]
     public Task UsingTheModFolderExportsUnzippedIntoAModOfTheExportsName() => Headless.Run(async () =>
@@ -163,10 +189,10 @@ public sealed class ExportViewModelTests
         choice.Selected = choice.Options.Single(o => o.Writer == "skypatcher");
         await Ui.Until(() => export.Plan.Lines.Contains(Formats.Format(Formats.ExportPlanWriter, "SkyPatcher", 1)), "the plan to follow the choice",
             () => string.Join(" | ", export.Plan.Lines)).ConfigureAwait(true);
-        await export.Preview.Execute().ToTask().ConfigureAwait(true);
+        export.ShowPreview = true;
+        await Previewed(export, ["SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini"]).ConfigureAwait(true);
 
         session.Formats.ShouldBe(new Dictionary<EditType, string> { [new EditType(nameof(AddKeyword), "Armor")] = "skypatcher" });
-        export.Output.Select(o => o.Path).ShouldBe(["SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini"]);
         var reopened = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ToPatcherConfig = true };
         await Ui.Until(() => reopened.HasChoices, "the format choices again").ConfigureAwait(true);
         reopened.Choices.ShouldHaveSingleItem().Selected.Writer.ShouldBe("skypatcher");

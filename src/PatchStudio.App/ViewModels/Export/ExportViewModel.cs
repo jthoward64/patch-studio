@@ -18,6 +18,7 @@ internal sealed class ExportViewModel : ReactiveObject
     private readonly ProjectSession _session;
     private bool _planning;
     private bool _checking;
+    private bool _previewing;
     private bool _running;
 
     /// <param name="session">The project.</param>
@@ -55,8 +56,9 @@ internal sealed class ExportViewModel : ReactiveObject
                     Choices = [.. p.Choices.Select(c => new FormatChoiceViewModel(c, (type, writer) => Choose.Run((type, writer))))];
                 }
             });
+        var names = this.WhenAnyValue(e => e.Name).Throttle(TimeSpan.FromMilliseconds(250));
         // the name decides which files the export writes, and so where its rules fall among the installed ones
-        var checks = format.CombineLatest(Choose.StartWith(Unit.Default), this.WhenAnyValue(e => e.Name).Throttle(TimeSpan.FromMilliseconds(250)), (f, _, n) => (Format: f, Name: n))
+        var checks = format.CombineLatest(Choose.StartWith(Unit.Default), names, (f, _, n) => (Format: f, Name: n))
             .Select(c => Observable.FromAsync(() => Task.Run(() => Check(session, c.Format, c.Name)))
                 .Catch((Exception e) => Observable.Return(new ConflictCheck([], Formats.Format(Formats.ExportConflictsFailed, ProblemText.Of(e)))))
                 .Select(c => (ConflictCheck?)c)
@@ -71,13 +73,29 @@ internal sealed class ExportViewModel : ReactiveObject
                     Conflicts = c;
                 }
             });
+        var previews = this.WhenAnyValue(e => e.ShowPreview, e => e.SwitchOff, (show, off) => (Show: show, Off: off))
+            .CombineLatest(format, Choose.StartWith(Unit.Default), names, (s, f, _, n) => (s.Show, s.Off, Format: f, Name: n))
+            .Select(p => p.Show
+                ? Observable.FromAsync(() => Task.Run(() => PreviewOf(session, p.Format, p.Name, p.Off)))
+                    .Catch((Exception e) => Observable.Return(new PreviewResult([], [], Formats.Format(Formats.ExportFailed, ProblemText.Of(e)))))
+                    .Select(r => (PreviewResult?)r)
+                    .StartWith((PreviewResult?)null)
+                : Observable.Return((PreviewResult?)PreviewResult.None));
+        Observable.Switch(previews)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(r =>
+            {
+                SetWorking(ref _previewing, r is null);
+                if (r is not null)
+                {
+                    Show(r);
+                }
+            });
         ShowConflictList = ReactiveCommand.CreateFromTask(() => ShowConflicts.Handle(ConflictGroup.Of(Conflicts.Found, Conflicts.Names ?? (form => form.ToString()))));
         this.WhenAnyValue(e => e.Folder, e => e.Zip, ModFolderWarning).Subscribe(w => Warning = w);
         var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, (f, n, p, w) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
-        Preview = ReactiveCommand.CreateFromTask(PreviewAsync, ready);
-        Export.IsExecuting.CombineLatest(Preview.IsExecuting, (exporting, previewing) => exporting || previewing).Subscribe(r => SetWorking(ref _running, r));
-        Preview.ThrownExceptions.Subscribe(e => (Output, Result) = ([], Formats.Format(Formats.ExportFailed, ProblemText.Of(e))));
+        Export.IsExecuting.Subscribe(r => SetWorking(ref _running, r));
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, ProblemText.Of(e)), []));
         Choose.ThrownExceptions.Subscribe(e => Result = Formats.Format(Formats.ExportFailed, ProblemText.Of(e)));
         Browse = ReactiveCommand.CreateFromTask(async () =>
@@ -101,7 +119,7 @@ internal sealed class ExportViewModel : ReactiveObject
     public string? ModsDirectory { get; }
 
     /// <summary>The plan, the conflict check, a preview or an export is still running.</summary>
-    public bool Working => _planning || _checking || _running;
+    public bool Working => _planning || _checking || _previewing || _running;
 
     public bool HasModsDirectory => ModsDirectory is not null;
 
@@ -232,8 +250,12 @@ internal sealed class ExportViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Export { get; }
 
-    /// <summary>Writes into a temporary folder and shows what was written.</summary>
-    public ReactiveCommand<Unit, Unit> Preview { get; }
+    /// <summary>Shows what the export would write, kept current as its options change.</summary>
+    public bool ShowPreview
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>What the last preview wrote.</summary>
     public IReadOnlyList<OutputFile> Output
@@ -307,17 +329,27 @@ internal sealed class ExportViewModel : ReactiveObject
             missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, Punctuation.List(missing.Select(m => m.FileName.String))) : null);
     }
 
-    private async Task PreviewAsync()
+    private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, string name, bool switchOff)
     {
-        var (format, name, switchOff) = (Format, Name, SwitchOff);
-        var (files, problems) = await Task.Run(() =>
+        if (name.Trim().Length == 0)
         {
-            var (files, result) = ExportPreview.Of(_session, format, name, switchOff);
-            return (files, Words(_session, result.Problems));
-        }).ConfigureAwait(true);
-        Output = files;
-        SelectedOutput = files.Count > 0 ? files[0] : null;
-        Problems = problems;
+            return PreviewResult.None;
+        }
+        var (files, result) = ExportPreview.Of(session, format, name, switchOff);
+        return new PreviewResult(files, Words(session, result.Problems), null);
+    }
+
+    // the file shown stays shown while the preview still writes it
+    private void Show(PreviewResult preview)
+    {
+        var shown = SelectedOutput?.Path;
+        Output = preview.Files;
+        SelectedOutput = preview.Files.FirstOrDefault(f => string.Equals(f.Path, shown, StringComparison.Ordinal)) ?? (preview.Files.Count > 0 ? preview.Files[0] : null);
+        Problems = preview.Problems;
+        if (preview.Failure is not null)
+        {
+            Result = preview.Failure;
+        }
     }
 
     private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name)
@@ -359,3 +391,11 @@ internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, I
 /// <param name="Failure">Why the check could not run; null when it ran.</param>
 /// <param name="Names">The names of the forms the conflicts name; null when there are none.</param>
 internal sealed record ConflictCheck(IReadOnlyList<RuntimeConflict> Found, string? Failure, Func<FormKey, string>? Names = null);
+
+/// <param name="Files">What the export would write.</param>
+/// <param name="Problems">What it would not write, worded.</param>
+/// <param name="Failure">Why the preview could not run; null when it ran.</param>
+internal sealed record PreviewResult(IReadOnlyList<OutputFile> Files, IReadOnlyList<string> Problems, string? Failure)
+{
+    public static PreviewResult None { get; } = new([], [], null);
+}

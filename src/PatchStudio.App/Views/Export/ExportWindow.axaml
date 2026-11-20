@@ -89,7 +89,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 IsVisible="{Binding HasConflicts}" Margin="8,0,0,0" />
         <TextBlock Classes="warning" Text="{Binding ConflictSummary}" VerticalAlignment="Center" />
       </DockPanel>
-      <Button Content="{x:Static res:Strings.ExportPreview}" Command="{Binding Preview}" HorizontalAlignment="Left" />
+      <ToggleButton Content="{x:Static res:Strings.ExportPreview}" IsChecked="{Binding ShowPreview}" IsEnabled="{Binding Plan.CanWrite}" HorizontalAlignment="Left" />
     </StackPanel>
     <Grid ColumnDefinitions="260,8,*" MinHeight="200" Margin="0,4,0,0" IsVisible="{Binding HasOutput}">
       <ListBox ItemsSource="{Binding Output}" SelectedItem="{Binding SelectedOutput}" AutomationProperties.Name="{x:Static res:Strings.ExportPreviewFiles}">

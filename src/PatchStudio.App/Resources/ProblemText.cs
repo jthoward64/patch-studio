@@ -50,7 +50,7 @@ internal static class ProblemText
             NotWellFormed p => Formats.Format(Formats.ProblemNotWellFormed, p.Path, p.Message),
             WrongRoot p => Formats.Format(Formats.ProblemWrongRoot, p.Path, p.Expected, p.Found),
             NoVersion p => Formats.Format(Formats.ProblemNoVersion, p.Path),
-            FailsSchema p => Punctuation.Labeled(p.Path, p.Message),
+            FailsSchema p => Punctuation.Labeled(Punctuation.Located(p.Path, p.Line, p.Column), p.Message),
             WrittenByNewer p => Formats.Format(Formats.ProblemWrittenByNewer, p.Path),
             UnreadablePart p => Part(p),
             UnknownKeywords p => Formats.Format(Formats.ProblemUnknownKeywords, Punctuation.List(p.EditorIds)),

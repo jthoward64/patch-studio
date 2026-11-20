@@ -18,8 +18,10 @@ public sealed record WrongRoot(string Path, string Expected, string Found) : Pro
 public sealed record NoVersion(string Path) : Problem;
 
 /// <param name="Path">The file.</param>
+/// <param name="Line">The line of the first part that is wrong, from 1; 0 when not known.</param>
+/// <param name="Column">Where on that line it starts, from 1.</param>
 /// <param name="Message">What the schema validator says is wrong.</param>
-public sealed record FailsSchema(string Path, string Message) : Problem;
+public sealed record FailsSchema(string Path, int Line, int Column, string Message) : Problem;
 
 /// <summary>A file a newer PatchStudio wrote, which this one does not overwrite.</summary>
 /// <param name="Path">The file.</param>

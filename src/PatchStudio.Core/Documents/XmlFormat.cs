@@ -40,15 +40,16 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema)
 
     private Result<LoadedXml> Read(string path)
     {
-        XElement element;
+        XDocument document;
         try
         {
-            element = XDocument.Load(path).Root!;
+            document = XDocument.Load(path, LoadOptions.SetLineInfo);
         }
         catch (XmlException e)
         {
             return new NotWellFormed(path, e.Message);
         }
+        var element = document.Root!;
         if (element.Name != root)
         {
             return new WrongRoot(path, root.LocalName, element.Name.LocalName);
@@ -61,15 +62,15 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema)
         {
             return Result.Ok(new LoadedXml(element, FromNewerVersion: true));
         }
-        string? invalid = null;
-        new XDocument(element).Validate(schema, (_, e) =>
+        FailsSchema? invalid = null;
+        document.Validate(schema, (_, e) =>
         {
             if (e.Severity == XmlSeverityType.Error)
             {
-                invalid ??= e.Message;
+                invalid ??= new FailsSchema(path, e.Exception.LineNumber, e.Exception.LinePosition, e.Message);
             }
         });
-        return invalid is null ? Result.Ok(new LoadedXml(element, FromNewerVersion: false)) : new FailsSchema(path, invalid);
+        return invalid is null ? Result.Ok(new LoadedXml(element, FromNewerVersion: false)) : invalid;
     }
 
     /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: the file on disk was written by a newer version.</exception>

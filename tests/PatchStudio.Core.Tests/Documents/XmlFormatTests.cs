@@ -42,6 +42,23 @@ public sealed class XmlFormatTests
     }
 
     [Fact]
+    public void AFileFailingItsSchemaSaysWhereInTheFile()
+    {
+        using var tree = new TempTree();
+        var path = tree.File("item.xml", $"""
+            <item xmlns="{Ns}" version="0" new="x">
+
+              <bogus/>
+            </item>
+            """);
+
+        var problem = Format.Load(path).Problem.ShouldBeOfType<FailsSchema>();
+
+        (problem.Path, problem.Line, problem.Column).ShouldBe((path, 3, 4));
+        problem.Message.ShouldContain("bogus");
+    }
+
+    [Fact]
     public void NewerFilesLoadAsWrittenAndAreNotSavedOver()
     {
         using var tree = new TempTree();

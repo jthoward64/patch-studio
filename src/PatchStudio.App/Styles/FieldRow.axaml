@@ -13,18 +13,22 @@ SPDX-License-Identifier: GPL-3.0-only
             <ColumnDefinition Width="Auto" SharedSizeGroup="FieldLabel" />
             <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
-          <TextBlock Name="PART_Label" Classes="label" Text="{TemplateBinding Label}" ToolTip.Tip="{TemplateBinding LabelTip}" MinWidth="{DynamicResource FieldLabelWidth}" />
+          <DockPanel Name="PART_LabelArea" MinWidth="{DynamicResource FieldLabelWidth}" Margin="0,0,8,0" VerticalAlignment="Center">
+            <!-- marks a field that refines the one above it -->
+            <TextBlock Name="PART_Marker" DockPanel.Dock="Left" Classes="label" Text="↳" Margin="0,0,4,0" IsVisible="False" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock Name="PART_Label" Classes="label" Margin="0" Text="{TemplateBinding Label}" ToolTip.Tip="{TemplateBinding LabelTip}" />
+          </DockPanel>
           <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
           <ContentPresenter Grid.Row="1" Grid.Column="1" Content="{TemplateBinding Note}" IsVisible="{TemplateBinding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </Grid>
       </ControlTemplate>
     </Setter>
     <!-- beside a field taller than one line, such as chips that wrap -->
-    <Style Selector="^.top /template/ TextBlock#PART_Label">
+    <Style Selector="^.top /template/ DockPanel#PART_LabelArea">
       <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="Margin" Value="{StaticResource FieldLabelTopMargin}" />
     </Style>
-    <Style Selector="^.bottom /template/ TextBlock#PART_Label">
+    <Style Selector="^.bottom /template/ DockPanel#PART_LabelArea">
       <Setter Property="VerticalAlignment" Value="Bottom" />
       <Setter Property="Margin" Value="{StaticResource FieldLabelBottomMargin}" />
     </Style>

@@ -51,6 +51,10 @@ SPDX-License-Identifier: GPL-3.0-only
     </t:RowTemplates>
   </UserControl.Resources>
   <UserControl.Styles>
+    <!-- the fields refining a select, marked beside their labels -->
+    <Style Selector="ContentControl.refinement c|FieldRow /template/ TextBlock#PART_Marker">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
     <!-- a list of fields set by hand, each row taking room only while it applies -->
     <Style Selector="ItemsControl.fields > ContentPresenter" x:DataType="vm:HandEditField">
       <Setter Property="IsVisible" Value="{Binding Applies}" />
@@ -232,7 +236,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </StackPanel>
           </c:FieldRow.Note>
         </c:FieldRow>
-        <ContentControl Content="{Binding Refinement}" IsVisible="{Binding Refinement, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <ContentControl Classes="refinement" Content="{Binding Refinement}" IsVisible="{Binding Refinement, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitListViewModel">

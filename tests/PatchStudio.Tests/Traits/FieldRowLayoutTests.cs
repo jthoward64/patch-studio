@@ -3,6 +3,8 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using PatchStudio.Contract.Layout;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -86,10 +88,34 @@ public sealed class FieldRowLayoutTests
         await Ui.Until(() => window.GetVisualDescendants().OfType<FieldRow>().Any(r => r.IsEffectivelyVisible), "the chip rows on screen").ConfigureAwait(true);
 
         window.GetVisualDescendants().OfType<FieldRow>().Where(r => r.IsEffectivelyVisible)
-            .Select(r => r.GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "PART_Label").Bounds.Width).ShouldAllBe(w => w >= 170);
+            .Select(r => r.GetVisualDescendants().OfType<DockPanel>().First(t => t.Name == "PART_LabelArea").Bounds.Width).ShouldAllBe(w => w >= 170);
         window.Close();
         errors.Logged.ShouldBeEmpty();
     });
+
+    [Fact]
+    public Task AFieldRefiningASelectIsMarkedBesideItsLabelAndStillStartsInTheSharedColumn() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        var patcher = new FakePatcher(
+            "Cuts",
+            [new FakeTrait("long", _ => [], exclusiveGroup: "length"), new FakeTrait("short", _ => [], exclusiveGroup: "length"),
+             new FakeTrait("split", _ => [], exclusiveGroup: "hem"), new FakeTrait("plain", _ => [], exclusiveGroup: "hem")],
+            layout: new TraitSection(null, [new TraitSelect("Length", ["long", "short"], Refinement: new TraitSelect("Hem", ["split", "plain"]))]));
+        using var panel = await TraitsWindow.Show(patcher).ConfigureAwait(true);
+        FieldRow? Row(string label) => panel.Window.GetVisualDescendants().OfType<FieldRow>().FirstOrDefault(r => r.Label == label && r.IsEffectivelyVisible);
+        await Ui.Until(() => Row("Length") is not null && Row("Hem") is not null, "both selects on screen").ConfigureAwait(true);
+
+        TextBlock Marker(FieldRow row) => row.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PART_Marker");
+        (Marker(Row("Hem")!).IsEffectivelyVisible, Marker(Row("Hem")!).Text).ShouldBe((true, "↳"));
+        Marker(Row("Length")!).IsEffectivelyVisible.ShouldBeFalse();
+        Marker(Row("Hem")!).Foreground.ShouldBe(Row("Hem")!.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PART_Label").Foreground);
+        Avalonia.Automation.AutomationProperties.GetAccessibilityView(Marker(Row("Hem")!)).ShouldBe(Avalonia.Automation.AccessibilityView.Raw);
+        Left(panel.Window, Field(Row("Hem")!)).ShouldBe(Left(panel.Window, Field(Row("Length")!)), 0.5);
+        errors.Logged.ShouldBeEmpty();
+    });
+
+    private static ContentPresenter Field(FieldRow row) => row.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == "PART_ContentPresenter");
 
     private static Window Show(ProjectViewModel project)
     {

@@ -9,7 +9,7 @@ namespace PatchStudio.Core.Coverage;
 public sealed class TriangleTree
 {
     private const int LeafSize = 8;
-    private readonly List<Node> _nodes = [];
+    private readonly List<Node> _nodes;
     private readonly int[] _triangles;
 
     /// <param name="positions">The shape's vertex positions, three floats each.</param>
@@ -17,6 +17,8 @@ public sealed class TriangleTree
     public TriangleTree(ReadOnlySpan<float> positions, ReadOnlySpan<uint> indices)
     {
         var count = indices.Length / 3;
+        // leaves hold at least four triangles, so this many nodes at most
+        _nodes = [with((count / 2) + 1)];
         _triangles = [.. Enumerable.Range(0, count)];
         var (mins, maxes, centres) = (new Vector3[count], new Vector3[count], new Vector3[count]);
         for (var t = 0; t < count; t++)

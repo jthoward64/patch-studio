@@ -42,8 +42,14 @@ public sealed class RecordStore
     }
 
     /// <summary>Reads the records not read before, each plugin involved once.</summary>
-    internal void Read(RecordKind kind, IEnumerable<RecordSummary> records) =>
-        Parallel.ForEach(records.Where(r => !Tried(r.FormKey)).GroupBy(r => r.Plugin), group =>
+    internal void Read(RecordKind kind, IEnumerable<RecordSummary> records)
+    {
+        List<RecordSummary> untried = [.. records.Where(r => !Tried(r.FormKey))];
+        if (untried.Count == 0)
+        {
+            return;
+        }
+        Parallel.ForEach(untried.GroupBy(r => r.Plugin), group =>
         {
             lock (_plugins.GetOrAdd(group.Key, _ => new Lock()))
             {
@@ -70,6 +76,7 @@ public sealed class RecordStore
                 }
             }
         });
+    }
 
     /// <summary>A record read before, if it was kept.</summary>
     internal IMajorRecordGetter? Find(FormKey key) => _records.GetValueOrDefault(key);

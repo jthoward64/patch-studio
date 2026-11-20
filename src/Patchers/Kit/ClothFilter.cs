@@ -51,5 +51,20 @@ public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, dou
 
     /// <summary>The share of a result's rays that met cloth that counts; null when the skeleton lacks the region's bones.</summary>
     /// <param name="result">The check's result.</param>
-    public double? Share(CoverageResult result) => result.Hits is { Count: > 0 } hits ? hits.Count(Counts) / (double)hits.Count : null;
+    public double? Share(CoverageResult result)
+    {
+        if (result.Hits is not { Count: > 0 } hits)
+        {
+            return null;
+        }
+        var met = 0;
+        for (var i = 0; i < hits.Count; i++)
+        {
+            if (Counts(hits[i]))
+            {
+                met++;
+            }
+        }
+        return met / (double)hits.Count;
+    }
 }

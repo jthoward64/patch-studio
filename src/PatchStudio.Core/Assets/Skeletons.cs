@@ -14,6 +14,7 @@ public sealed class Skeletons(Func<string, Stream?> open, GameRelease release, F
 {
     private readonly ConcurrentDictionary<string, Lazy<Skeleton?>> _read = new(StringComparer.OrdinalIgnoreCase);
     private readonly string _root = release.ToCategory() == GameCategory.Fallout4 ? "Root" : "NPC Root [Root]";
+    private readonly Lazy<IReadOnlyList<string>> _races = new(() => [.. races().Distinct(StringComparer.OrdinalIgnoreCase)]);
 
     /// <param name="path">Relative to the data folder.</param>
     /// <returns>Null when the file is absent, does not parse, or lacks the root bone.</returns>
@@ -51,7 +52,7 @@ public sealed class Skeletons(Func<string, Stream?> open, GameRelease release, F
     }
 
     /// <summary>The skeletons a shape the preferred one lacks bones for is tried on, in order.</summary>
-    public IEnumerable<string> Races => races().Distinct(StringComparer.OrdinalIgnoreCase);
+    public IEnumerable<string> Races => _races.Value;
 
     private static bool Has(Skeleton? skeleton, IEnumerable<string> bones) => skeleton is not null && bones.All(b => skeleton.TryGet(b, out _));
 }

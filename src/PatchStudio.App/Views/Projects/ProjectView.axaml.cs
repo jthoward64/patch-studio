@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.Specialized;
-using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
@@ -18,7 +17,6 @@ using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects;
 
-[SuppressMessage("Performance", "CA1812", Justification = "Created by the data template in MainWindow.axaml")]
 internal sealed partial class ProjectView : UserControl
 {
     private IDisposable? _requests;

@@ -325,7 +325,6 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     }
 
     // a chip that cannot be worked out narrows nothing and says why
-    [SuppressMessage("Design", "CA1031", Justification = "A lookup can fail in any way; the other chips still filter")]
     private static async Task<(Func<RecordRowViewModel, bool>? Test, string? Error)> Prepare(FilterScope scope, ChipState chip, CancellationToken cancel)
     {
         try

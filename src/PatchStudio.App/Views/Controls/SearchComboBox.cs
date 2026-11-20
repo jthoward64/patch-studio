@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -18,7 +17,6 @@ namespace PatchStudio.Views.Controls;
 [TemplatePart("PART_Search", typeof(TextBox))]
 [TemplatePart("PART_List", typeof(ListBox))]
 [PseudoClasses(":dropdownopen", ":pressed")]
-[SuppressMessage("Performance", "CA1812", Justification = "Created by RecordListView.axaml")]
 internal sealed class SearchComboBox : TemplatedControl
 {
     public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =

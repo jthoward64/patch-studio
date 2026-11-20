@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using PatchStudio.ViewModels.Modlists;
@@ -10,7 +9,6 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.Views.Modlists;
 
-[SuppressMessage("Performance", "CA1812", Justification = "Created by the data templates in SettingsWindow.axaml")]
 internal sealed partial class ModlistsView : ReactiveUserControl<ModlistsViewModel>
 {
     public ModlistsView()

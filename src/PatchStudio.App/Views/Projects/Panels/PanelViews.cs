@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
@@ -17,7 +16,6 @@ namespace PatchStudio.Views.Projects.Panels;
 /// The view's DataContext is set once rather than bound: Dock hands a tab's new panel to the old view before
 /// replacing it, and a bound DataContext would give that view another panel's view model.
 /// </remarks>
-[SuppressMessage("Performance", "CA1812", Justification = "Created by ProjectView.axaml")]
 internal sealed class PanelViews : IDataTemplate
 {
     public bool Match(object? data) => data is RecordsPanel or TraitsPanel or KeptTraitsPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel or ReferencesPanel;

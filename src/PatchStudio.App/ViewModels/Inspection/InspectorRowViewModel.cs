@@ -23,7 +23,8 @@ internal sealed class InspectorRowViewModel(InspectedField field, int depth, boo
     public string SetBy { get; } = plugins[field.SetBy];
 
     /// <summary>One per plugin in the record's chain, in load order.</summary>
-    public IReadOnlyList<InspectorCell> Cells { get; } =
+    /// <remarks>An array, so the view's per-plugin columns can bind by index.</remarks>
+    public InspectorCell[] Cells { get; } =
     [
         .. field.Values.Select((value, i) => new InspectorCell(
             value ?? (field.Errors[i] is { } error ? Formats.Format(Formats.FieldError, ProblemText.Of(error)) : ""),

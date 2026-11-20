@@ -20,7 +20,7 @@ public sealed record WriterAssignment(IWriter Writer, IReadOnlyList<AppliedEdit>
 public sealed record FormatChoice(EditType Type, IReadOnlyList<IWriter> Writers, IWriter? Chosen, int Count);
 
 /// <summary>Which writer writes each Edit.</summary>
-/// <param name="Assignments">Writers with Edits, in preference order.</param>
+/// <param name="Assignments">Writers with Edits, and the first that creates records when the project creates any, in preference order.</param>
 /// <param name="Unexpressed">Edits no writer can express, or not the one chosen for their kind, or whose record is missing.</param>
 /// <param name="NotExported">Edits of kinds the user chose no format for.</param>
 /// <param name="Choices">The kinds of Edit some format can write, by record type; empty when writing without choices.</param>
@@ -96,8 +96,10 @@ public sealed record ExportPlan(
         {
             (writerOf.GetValueOrDefault(edit) is { } writer ? assigned[writer] : unexpressed).Add(edit);
         }
+        // every record the project creates is written, Edits on it or not
+        var creator = records.Values.Any(r => r.Plugin == ProjectRecords.Plugin) ? writers.FirstOrDefault(w => w.Info.CreatesRecords) : null;
         return new ExportPlan(
-            [.. writers.Where(w => assigned[w].Count > 0).Select(w => new WriterAssignment(w, assigned[w]))],
+            [.. writers.Where(w => assigned[w].Count > 0 || w == creator).Select(w => new WriterAssignment(w, assigned[w]))],
             unexpressed,
             [.. all.Where(notExported.Contains)],
             [.. choices.OrderBy(c => c.Type.RecordType, StringComparer.Ordinal).ThenBy(c => c.Type.Kind, StringComparer.Ordinal)])

@@ -476,6 +476,28 @@ public sealed class SkyrimExportTests
         types.ShouldAllBe(t => session.Catalog(session.Records.Kind(t)).Find(created[t]) == null);
     }
 
+    [Fact]
+    public void EveryRecordTheProjectCreatesComesOutInThePluginThoughNothingFillsOrLinksToIt()
+    {
+        using var game = new SkyrimMo2(Keywords);
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        foreach (var type in CreatableKinds.Names)
+        {
+            session.Do(NewRecords.Plan(session.Project.Actions, type, "PS_Empty" + type, null, new Dictionary<RecordLink, FormKey>()).Actions).Problems.ShouldBeEmpty();
+        }
+
+        var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("plugin"), "Out", zip: false);
+
+        result.Problems.ShouldBeEmpty();
+        result.Files.ShouldBe(["Out.esp"]);
+        using var esp = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("plugin/Out.esp"), SkyrimRelease.SkyrimSE);
+        esp.EnumerateMajorRecords().Select(r => r.EditorID).Where(e => e?.StartsWith("PS_Empty", StringComparison.Ordinal) ?? false).Order()
+            .ShouldBe(CreatableKinds.Names.Select(t => "PS_Empty" + t).Order());
+        esp.EnumerateMajorRecords().ShouldAllBe(r => r.FormKey.ModKey == esp.ModKey);
+    }
+
     private static void ChooseKidAndSkyPatcher(ProjectSession session)
     {
         session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "kid");

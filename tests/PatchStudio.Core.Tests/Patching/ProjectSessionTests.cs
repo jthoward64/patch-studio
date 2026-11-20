@@ -677,7 +677,7 @@ public sealed class ProjectSessionTests
 
         result.Problems.ShouldBeEmpty();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
-        patch.Locations.ShouldHaveSingleItem().FormKey.ShouldBe(new FormKey(patch.ModKey, hall.ID));
+        patch.Locations.Select(l => (l.EditorID, l.FormKey)).ShouldBe([("PS_Den", new FormKey(patch.ModKey, den.ID)), ("PS_Hall", new FormKey(patch.ModKey, hall.ID))], ignoreOrder: true);
         patch.Keywords.ShouldHaveSingleItem().FormKey.ID.ShouldBeGreaterThan(hall.ID);
     }
 

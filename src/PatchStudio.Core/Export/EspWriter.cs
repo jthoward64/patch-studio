@@ -82,23 +82,13 @@ public sealed class EspWriter(
             winners.Add(target.Plugin);
             Follow(patcher, target, [.. edits], patch, addons, winners);
         }
-        // a created record a written one links to is written too, Edits of its own or not
-        var unwritten = new HashSet<FormKey>();
-        while (Links(patch).Where(k => k.ModKey == ProjectRecords.Plugin && !created.ContainsKey(k) && !unwritten.Contains(k)).ToList() is { Count: > 0 } linked)
+        foreach (var target in request.Records.Values.Where(r => r.Plugin == ProjectRecords.Plugin && !created.ContainsKey(r.FormKey)).ToList())
         {
-            foreach (var key in linked)
-            {
-                if (request.Records.TryGetValue(key, out var target))
-                {
-                    Create(patch, target, patcher.Patch(target, []), created, problems);
-                }
-                if (!created.ContainsKey(key))
-                {
-                    unwritten.Add(key);
-                    problems.Add(new LinkCleared(key));
-                }
-            }
+            Create(patch, target, patcher.Patch(target, []), created, problems);
         }
+        // a created record a written one links to that the request lacks cannot be written
+        HashSet<FormKey> unwritten = [.. Links(patch).Where(k => k.ModKey == ProjectRecords.Plugin && !created.ContainsKey(k))];
+        problems.AddRange(unwritten.Select(k => new LinkCleared(k)));
         patch.RemapLinks(created.Concat(unwritten.Select(k => KeyValuePair.Create(k, FormKey.Null))).ToDictionary());
         _mutator.SetMasters(patch, Masters(patch, winners));
 

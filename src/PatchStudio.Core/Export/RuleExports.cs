@@ -73,7 +73,8 @@ public static class RuleExports
         }
         return plan with
         {
-            Assignments = [.. plan.Assignments.Select(a => a with { Edits = [.. a.Edits.Where(e => !lifted.Contains(e))] }).Where(a => a.Edits.Count > 0)],
+            // a writer left only the project's records to create keeps them
+            Assignments = [.. plan.Assignments.Where(a => a.Edits.Count == 0 || a.Edits.Any(e => !lifted.Contains(e))).Select(a => a with { Edits = [.. a.Edits.Where(e => !lifted.Contains(e))] })],
             Rules = rules,
             Notes = notes,
         };

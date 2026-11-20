@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace PatchStudio.Core.Modlists.VirtualFiles;
 
 /// <summary>The data folder as folders and files, case-insensitive, without the archives whose contents it already holds.</summary>
@@ -47,10 +49,10 @@ internal sealed class DataFolderTree
 
     /// <param name="path">A file relative to the data folder.</param>
     /// <param name="file">The file, when it exists.</param>
-    public bool TryGetFile(string path, out GameFile file)
+    public bool TryGetFile(string path, [MaybeNullWhen(false)] out GameFile file)
     {
-        file = null!;
-        return _folders.TryGetValue(DataPath.Parent(path), out var folder) && folder.Files.TryGetValue(DataPath.FileName(path), out file!);
+        file = null;
+        return _folders.TryGetValue(DataPath.Parent(path), out var folder) && folder.Files.TryGetValue(DataPath.FileName(path), out file);
     }
 
     private DataFolder GetOrAdd(string path)

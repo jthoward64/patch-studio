@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-3.0-only
                      x:Class="PatchStudio.Views.Settings.SettingsWindow"
                      x:TypeArguments="vm:SettingsViewModel"
                      x:DataType="vm:SettingsViewModel"
-                     Title="{x:Static res:Strings.SettingsTitle}"
+                     Title="{x:Static res:Strings.ConfigureTitle}"
                      Width="1180" Height="780"
                      WindowStartupLocation="CenterOwner">
   <Window.DataTemplates>

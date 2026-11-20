@@ -1021,7 +1021,7 @@
     <value>Les gestionnaires de mods ne lisent pas un mod depuis un .zip dans son dossier. Exportez plutôt des fichiers séparés.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>_Paramètres…</value>
+    <value>_Paramètres</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>Paramètres</value>
@@ -2861,5 +2861,11 @@
   </data>
   <data name="DockAutoHide" xml:space="preserve">
     <value>_Masquer automatiquement</value>
+  </data>
+  <data name="MenuConfigure" xml:space="preserve">
+    <value>_Configurer PatchStudio…</value>
+  </data>
+  <data name="ConfigureTitle" xml:space="preserve">
+    <value>Configurer PatchStudio</value>
   </data>
 </root>

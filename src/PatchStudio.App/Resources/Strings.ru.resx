@@ -1027,7 +1027,7 @@
     <value>Менеджеры модов не читают mod из .zip в его папке. Экспортируйте отдельные файлы.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>_Настройки…</value>
+    <value>_Настройки</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>Настройки</value>
@@ -2855,5 +2855,11 @@
   </data>
   <data name="DockAutoHide" xml:space="preserve">
     <value>_Автоматически скрывать</value>
+  </data>
+  <data name="MenuConfigure" xml:space="preserve">
+    <value>_Настроить PatchStudio…</value>
+  </data>
+  <data name="ConfigureTitle" xml:space="preserve">
+    <value>Настроить PatchStudio</value>
   </data>
 </root>

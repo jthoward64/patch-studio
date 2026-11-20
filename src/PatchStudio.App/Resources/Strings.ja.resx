@@ -1054,7 +1054,7 @@
     <value>Modマネージャーはフォルダー内の.zipからmodを読み込みません。代わりにばらのファイルとしてエクスポートしてください。</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>設定(_S)…</value>
+    <value>設定(_S)</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>設定</value>
@@ -2906,5 +2906,11 @@
   </data>
   <data name="DockAutoHide" xml:space="preserve">
     <value>自動的に隠す(_A)</value>
+  </data>
+  <data name="MenuConfigure" xml:space="preserve">
+    <value>PatchStudioを設定(_C)…</value>
+  </data>
+  <data name="ConfigureTitle" xml:space="preserve">
+    <value>PatchStudioを設定</value>
   </data>
 </root>

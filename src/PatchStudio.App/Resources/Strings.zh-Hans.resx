@@ -1027,7 +1027,7 @@
     <value>模组管理器不会从模组文件夹中的 .zip 读取模组。请改为导出散装文件。</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>设置(_S)…</value>
+    <value>设置(_S)</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>设置</value>
@@ -2864,5 +2864,11 @@
   </data>
   <data name="DockAutoHide" xml:space="preserve">
     <value>自动隐藏(_A)</value>
+  </data>
+  <data name="MenuConfigure" xml:space="preserve">
+    <value>配置 PatchStudio(_C)…</value>
+  </data>
+  <data name="ConfigureTitle" xml:space="preserve">
+    <value>配置 PatchStudio</value>
   </data>
 </root>

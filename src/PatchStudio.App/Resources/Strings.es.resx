@@ -1036,7 +1036,7 @@
     <value>Los gestores de mods no leen un mod desde un .zip en su carpeta. Exportar archivos sueltos en su lugar.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>_Configuración…</value>
+    <value>_Configuración</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>Configuración</value>
@@ -2873,5 +2873,11 @@
   </data>
   <data name="DockAutoHide" xml:space="preserve">
     <value>_Ocultar automáticamente</value>
+  </data>
+  <data name="MenuConfigure" xml:space="preserve">
+    <value>_Configurar PatchStudio…</value>
+  </data>
+  <data name="ConfigureTitle" xml:space="preserve">
+    <value>Configurar PatchStudio</value>
   </data>
 </root>

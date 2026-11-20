@@ -27,7 +27,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <MenuItem Header="{x:Static res:Strings.MenuFile}">
         <MenuItem Header="{x:Static res:Strings.MenuNewProject}" Command="{Binding NewProject}" />
         <MenuItem Header="{x:Static res:Strings.MenuOpenProject}" Command="{Binding OpenProject}" />
-        <MenuItem Header="{x:Static res:Strings.MenuSave}" Command="{Binding SaveProject}" />
+        <MenuItem Header="{x:Static res:Strings.MenuSave}" Command="{Binding SaveProject}" InputGesture="Ctrl+S" />
         <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" Command="{Binding SaveProjectAs}" />
         <MenuItem Header="{x:Static res:Strings.MenuCloseProject}" Command="{Binding CloseProject}" />
         <Separator />
@@ -57,7 +57,9 @@ SPDX-License-Identifier: GPL-3.0-only
           <MenuItem Header="{x:Static res:Strings.PanelReferences}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="References" />
         </MenuItem>
       </MenuItem>
-      <MenuItem Header="{x:Static res:Strings.MenuSettings}" Command="{Binding OpenSettings}" />
+      <MenuItem Header="{x:Static res:Strings.MenuSettings}">
+        <MenuItem Header="{x:Static res:Strings.MenuConfigure}" Command="{Binding OpenSettings}" />
+      </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuHelp}">
         <MenuItem Header="{x:Static res:Strings.MenuAbout}" Command="{Binding About}" />
       </MenuItem>

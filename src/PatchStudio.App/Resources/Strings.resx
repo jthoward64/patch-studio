@@ -1078,7 +1078,7 @@
     <value>Mod managers do not read a mod from a .zip in its folder. Export loose files instead.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>_Settings…</value>
+    <value>_Settings</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>Settings</value>
@@ -3068,5 +3068,11 @@
   </data>
   <data name="DockAutoHide" xml:space="preserve">
     <value>_Auto Hide</value>
+  </data>
+  <data name="MenuConfigure" xml:space="preserve">
+    <value>_Configure PatchStudio…</value>
+  </data>
+  <data name="ConfigureTitle" xml:space="preserve">
+    <value>Configure PatchStudio</value>
   </data>
 </root>

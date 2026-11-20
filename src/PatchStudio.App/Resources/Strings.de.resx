@@ -997,7 +997,7 @@
     <value>Mod-Manager lesen eine Mod nicht aus einer .zip in ihrem Ordner. Exportieren Sie stattdessen lose Dateien.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
-    <value>_Einstellungen…</value>
+    <value>_Einstellungen</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>Einstellungen</value>
@@ -2816,5 +2816,11 @@
   </data>
   <data name="DockAutoHide" xml:space="preserve">
     <value>Automatisch _ausblenden</value>
+  </data>
+  <data name="MenuConfigure" xml:space="preserve">
+    <value>PatchStudio _einrichten…</value>
+  </data>
+  <data name="ConfigureTitle" xml:space="preserve">
+    <value>PatchStudio einrichten</value>
   </data>
 </root>

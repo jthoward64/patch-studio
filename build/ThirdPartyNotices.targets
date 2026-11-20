@@ -3,7 +3,8 @@
   <!-- SPDX-License-Identifier: GPL-3.0-only -->
   <!--
     writes THIRD-PARTY-NOTICES.txt beside the app: the licence and notice files of every package whose files run with it or its patchers,
-    each taken from the package itself, else from notices/<package or its leading name>.txt; a package with neither fails the build
+    its licence taken from the package itself, else from notices/<package or its leading name>.txt, followed by any notice files the package carries;
+    a package with no licence either way fails the build
   -->
   <UsingTask TaskName="WriteThirdPartyNotices" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
@@ -65,13 +66,19 @@
                 upstream = File.Exists(candidate) ? candidate : null;
                 name = name.Contains('.') ? name.Substring(0, name.LastIndexOf('.')) : "";
             }
-            var files = own.Count > 0 ? own : upstream == null ? new List<string>() : new List<string> { upstream };
-            if (files.Count == 0)
+            // a notice file alone does not license the package itself, so its licence then comes from notices/
+            var licences = own.Where(f => Regex.IsMatch(Path.GetFileName(f), "licen[cs]e|copying", RegexOptions.IgnoreCase)).ToList();
+            if (licences.Count == 0 && upstream != null)
+            {
+                licences.Add(upstream);
+            }
+            if (licences.Count == 0)
             {
                 missing.Add(package.Key);
                 continue;
             }
-            var text = string.Join("\n\n", files.Select(f => File.ReadAllText(f).Trim()));
+            var files = licences.Concat(own.Except(licences)).ToList();
+            var text = string.Join("\n\n", files.Select(f => File.ReadAllText(f, Encoding.UTF8).Trim()));
             if (!texts.ContainsKey(text))
             {
                 texts[text] = new List<string>();

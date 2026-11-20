@@ -2,7 +2,7 @@ From https://github.com/sn4k3/UVtools at 86c7c3cd24b03c2a431b86d32e5df353b94458e
 
 The MIT License (MIT)
 
-Copyright © 2020-2023 UVtools
+Copyright Â© 2020-2023 UVtools
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
 this software and associated documentation files (the "Software"), to deal in

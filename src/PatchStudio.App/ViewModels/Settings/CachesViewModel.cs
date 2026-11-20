@@ -13,14 +13,16 @@ namespace PatchStudio.ViewModels.Settings;
 internal sealed class CachesViewModel : ReactiveObject
 {
     private readonly string _root;
+    private readonly Func<string, long> _size;
     // only the measure asked for last is shown, as one begun before a clear can end after the one that follows it
     private int _measures;
 
     /// <param name="root">The cache folder.</param>
     /// <param name="forgetOpen">Makes the open project forget what it keeps, so it writes none of it back.</param>
-    public CachesViewModel(string root, Action forgetOpen)
+    /// <param name="size">Measures the folder, off the calling thread; <see cref="CacheFolder.Size"/> when null.</param>
+    public CachesViewModel(string root, Action forgetOpen, Func<string, long>? size = null)
     {
-        _root = root;
+        (_root, _size) = (root, size ?? CacheFolder.Size);
         Measured = MeasureAsync();
         Clear = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -55,7 +57,7 @@ internal sealed class CachesViewModel : ReactiveObject
         var asked = ++_measures;
         try
         {
-            var size = await Task.Run(() => CacheFolder.Size(_root)).ConfigureAwait(true);
+            var size = await Task.Run(() => _size(_root)).ConfigureAwait(true);
             if (asked != _measures)
             {
                 return;

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using PatchStudio.Core.Caching;
 using PatchStudio.ViewModels.Settings;
 using Shouldly;
 
@@ -59,19 +60,37 @@ public sealed class CachesViewModelTests
     });
 
     [Fact]
-    public Task TheFolderIsMeasuredOffTheCallingThreadAndOneThatCannotBeReadShowsNoSize() => Headless.Run(async () =>
+    public Task TheFolderIsMeasuredOffTheCallingThreadAndShownOnceMeasured() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        tree.File("cache/a/coverage.bin", new string('x', 2_500_000));
+        using var release = new ManualResetEventSlim();
+        var measuring = 0;
+        var caches = new CachesViewModel(tree.Path("cache"), () => { }, root =>
+        {
+            Volatile.Write(ref measuring, Environment.CurrentManagedThreadId);
+            release.Wait(TimeSpan.FromSeconds(20));
+            return CacheFolder.Size(root);
+        });
+
+        caches.Summary.ShouldBeEmpty();
+        await Ui.Until(() => Volatile.Read(ref measuring) != 0, "the folder to be measured").ConfigureAwait(true);
+        measuring.ShouldNotBe(Environment.CurrentManagedThreadId);
+        caches.Summary.ShouldBeEmpty();
+        release.Set();
+        await caches.Measured.ConfigureAwait(true);
+
+        caches.Summary.ShouldStartWith(2.5.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " MB");
+    });
+
+    [Fact]
+    public Task AFolderThatCannotBeReadShowsNoSize() => Headless.Run(async () =>
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "a folder's mode keeps it from being read");
         using var tree = new TempTree();
         var root = tree.Path("cache");
-        tree.File("cache/a/coverage.bin", new string('x', 2_500_000));
         tree.File("cache/locked/coverage.bin", "x");
         var locked = tree.Path("cache/locked");
-
-        var readable = new CachesViewModel(tree.Path("cache/a"), () => { });
-        readable.Summary.ShouldBeEmpty();
-        await readable.Measured.ConfigureAwait(true);
-        readable.Summary.ShouldStartWith(2.5.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " MB");
 
         Mode(locked, UnixFileMode.None);
         try

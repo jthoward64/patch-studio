@@ -33,7 +33,16 @@ public static class AmethystSource
                 Path.Combine(profile, "modlist.txt"),
                 Path.Combine(Path.GetDirectoryName(mods)!, "overwrite"),
                 Path.Combine(profile, "plugins.txt"),
-                iniDirectory),
+                iniDirectory,
+                DeploymentFolders(stagingDirectory)),
             new AmethystRules(state, AmethystRouting.Load(gameName, config.Directory)));
+    }
+
+    // any profile may be the one deployed, from the shared folders or its own
+    private static string[] DeploymentFolders(string stagingDirectory)
+    {
+        var profiles = Path.Combine(stagingDirectory, "profiles");
+        var roots = Directory.Exists(profiles) ? Directory.EnumerateDirectories(profiles).Prepend(stagingDirectory) : [stagingDirectory];
+        return [.. roots.SelectMany(r => new[] { Path.Combine(r, "mods"), Path.Combine(r, "overwrite") }).Where(Directory.Exists)];
     }
 }

@@ -28,6 +28,7 @@ internal static class ModManagerSource
             .. DeploymentRoots.Of(profile.ModsDirectory),
             .. DeploymentRoots.Of(profile.OverwriteDirectory),
             .. folders.Values.Select(DeploymentRoots.LinkTarget).OfType<string>(),
+            .. (profile.OtherDeploymentFolders ?? []).SelectMany(DeploymentRoots.Of),
         ];
         return new DataSource(
             profile.Release,

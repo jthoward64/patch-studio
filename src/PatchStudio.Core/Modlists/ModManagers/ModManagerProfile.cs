@@ -13,6 +13,7 @@ namespace PatchStudio.Core.Modlists.ModManagers;
 /// <param name="OverwriteDirectory">Where tools' output goes, above every mod.</param>
 /// <param name="PluginsFile">The profile's <c>plugins.txt</c>.</param>
 /// <param name="IniDirectory">Folder holding the user's INIs, when known.</param>
+/// <param name="OtherDeploymentFolders">Mod and overwrite folders of the manager's other profiles, which it may have deployed from instead.</param>
 internal sealed record ModManagerProfile(
     GameRelease Release,
     string GameDirectory,
@@ -20,4 +21,5 @@ internal sealed record ModManagerProfile(
     string ModListFile,
     string OverwriteDirectory,
     string PluginsFile,
-    string? IniDirectory);
+    string? IniDirectory,
+    IReadOnlyList<string>? OtherDeploymentFolders = null);

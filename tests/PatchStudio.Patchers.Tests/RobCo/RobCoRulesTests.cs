@@ -273,7 +273,7 @@ public sealed class RobCoRulesTests
         Changes(npcMod).ShouldBeEmpty();
         var problems = Layer().Problems;
         problems.ShouldContain(p => p.Contains("oModPropertiesToAdd", StringComparison.Ordinal));
-        problems.ShouldContain(p => p.Contains("removeOModPropertiesForm", StringComparison.Ordinal));
+        problems.ShouldNotContain(p => p.Contains("removeOModPropertiesForm", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -304,6 +304,75 @@ public sealed class RobCoRulesTests
         Changes(mod).ShouldBe([new RemoveObjectModProperty(ammo), new AddObjectModProperty(ammo with { Form = replacement.FormKey })], ignoreOrder: true);
         Layer().Problems.ShouldBeEmpty();
     }
+
+    [Fact]
+    public void ObjectModPropertiesAreTakenOffByFormByPairAndByTheNameEachModsTargetGivesBeforeAnyAreAdded()
+    {
+        var fire = _master.Keywords.AddNew("Fire");
+        var shells = _master.Ammunitions.AddNew("Shells");
+        var mod = new WeaponModification(_master) { EditorID = "Receiver" };
+        mod.Properties.AddRange(
+        [
+            new ObjectModFormLinkIntProperty<Weapon.Property>
+            {
+                Property = Weapon.Property.Keywords,
+                Record = Link(_a),
+                FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Remove,
+            },
+            new ObjectModFormLinkIntProperty<Weapon.Property>
+            {
+                Property = Weapon.Property.Keywords,
+                Record = Link(_b),
+                FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Add,
+            },
+            new ObjectModFormLinkFloatProperty<Weapon.Property>
+            {
+                Property = Weapon.Property.DamageTypeValues,
+                Record = Link(fire),
+                Value = 5,
+                FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FloatFunctionType.Add,
+            },
+            new ObjectModFormLinkIntProperty<Weapon.Property>
+            {
+                Property = Weapon.Property.Ammo,
+                Record = Link(fire),
+                FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Set,
+            },
+            new ObjectModFloatProperty<Weapon.Property>
+            {
+                Property = Weapon.Property.Weight,
+                Value = 2,
+                FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FloatFunctionType.Set,
+            },
+        ]);
+        var lining = new ArmorModification(_master) { EditorID = "Lining" };
+        lining.Properties.Add(new ObjectModFloatProperty<Armor.Property>
+        {
+            Property = Armor.Property.Weight,
+            Value = 3,
+            FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FloatFunctionType.Set,
+        });
+        _master.ObjectModifications.Add(mod);
+        _master.ObjectModifications.Add(lining);
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] += "\niEnableObjectModificationPatching=1\n";
+        // fire is held as a pair and, by the ammo property, as a form: only the pair goes
+        _modlist.Files[$"{Root}/objectModification/a.ini"] =
+            $"filterByOMod={Pipe(mod)},{Pipe(lining)}:removeOModPropertiesForm={Pipe(_a)},{Pipe(_b)},Missing.esp|800:removeOModPropertiesVP={Pipe(fire)}:removeOModProperties=weight"
+            + $":oModPropertiesToAdd=ammo~form~set~{Pipe(shells)}";
+        var held = _modlist.Context(mod).ObjectModProperties!;
+        var ammo = held.Single(p => p.Name == "Ammo");
+
+        Changes(mod).ShouldBe(
+        [
+            new RemoveKeyword(new KeywordForm(_b.FormKey)),
+            .. held.Where(p => p != ammo).Select(p => (Change)new RemoveObjectModProperty(p)),
+            new AddObjectModProperty(ammo with { Form = shells.FormKey }),
+        ], ignoreOrder: true);
+        Changes(lining).ShouldBe([new RemoveObjectModProperty(_modlist.Context(lining).ObjectModProperties!.ShouldHaveSingleItem())]);
+        Layer().Problems.ShouldBeEmpty();
+    }
+
+    private static Mutagen.Bethesda.Plugins.FormLink<IFallout4MajorRecordGetter> Link(Keyword keyword) => new(keyword.FormKey);
 
     [Fact]
     public void AttachParentSlotsAreAddedThenRemovedOnWeaponsArmorAndObjectMods()

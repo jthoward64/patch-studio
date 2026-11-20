@@ -50,6 +50,10 @@ internal static class ChangeXml
         AddObjectModProperty c => Property("addObjectModProperty", c.Property),
         RemoveObjectModProperty c => Property("removeObjectModProperty", c.Property),
         SwapObjectModPropertyForm c => Element("swapObjectModPropertyForm", ("from", c.From.ToString()), ("to", c.To.ToString())),
+        DropObjectModProperties c => Element("dropObjectModProperties", [
+            .. c.Name is { } name ? [("name", name)] : Array.Empty<(string, string)>(),
+            .. c.Form is { } form ? [("form", form.ToString())] : Array.Empty<(string, string)>(),
+            .. c.Pair ? [("pair", "true")] : Array.Empty<(string, string)>()]),
         AddEntry c => Element("addEntry", ("list", c.List.ToString()), ("form", c.Form.ToString()), ("rank", c.Rank.ToString(CultureInfo.InvariantCulture))),
         RemoveEntry c => Element("removeEntry", ("list", c.List.ToString()), ("form", c.Form.ToString())),
         AddEffect c => Element("addEffect", [("effect", c.Effect.ToString()), ("magnitude", Real(c.Magnitude)), ("area", Whole(c.Area)), ("duration", Whole(c.Duration)), .. c.First ? [("first", "true")] : Array.Empty<(string, string)>()]),
@@ -101,6 +105,8 @@ internal static class ChangeXml
         "addObjectModProperty" when PropertyOf(e) is { } property => new AddObjectModProperty(property),
         "removeObjectModProperty" when PropertyOf(e) is { } property => new RemoveObjectModProperty(property),
         "swapObjectModPropertyForm" when Form(e, "from") is { } from && Form(e, "to") is { } to => new SwapObjectModPropertyForm(from, to),
+        "dropObjectModProperties" when Text(e, "name") is { } name => new DropObjectModProperties(name),
+        "dropObjectModProperties" when Form(e, "form") is { } form => new DropObjectModProperties(null, form, Text(e, "pair") == "true"),
         "addEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form
             && short.TryParse(Text(e, "rank"), CultureInfo.InvariantCulture, out var rank) => new AddEntry(list, form, rank),
         "removeEntry" when Enum.TryParse<RecordList>(Text(e, "list"), out var list) && Form(e, "form") is { } form => new RemoveEntry(list, form),

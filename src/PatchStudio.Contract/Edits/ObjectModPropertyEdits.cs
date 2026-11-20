@@ -72,3 +72,20 @@ public sealed record SwapObjectModPropertyForm(FormKey From, FormKey To) : Chang
     /// <summary>Whether the swap points the property at <see cref="To"/>.</summary>
     public bool Swaps(ObjectModProperty property) => property.Type == ObjectModValueType.FormInt && property.Form == From;
 }
+
+/// <summary>
+/// Takes off a Fallout 4 object mod every property of a name, every <see cref="ObjectModValueType.FormInt"/> property holding a form, keywords
+/// among them, or every <see cref="ObjectModValueType.FormFloat"/> pair naming a form.
+/// </summary>
+/// <param name="Name">The name whose properties go whatever they hold; null to take them off by <paramref name="Form"/>.</param>
+/// <param name="Form">The form whose properties go; null when <paramref name="Name"/> names them.</param>
+/// <param name="Pair">Whether the form's pairs go rather than the properties holding it.</param>
+public sealed record DropObjectModProperties(string? Name, FormKey? Form = null, bool Pair = false) : Change
+{
+    /// <summary>Whether the property goes.</summary>
+    public bool Drops(ObjectModProperty property) =>
+        Name is not null ? property.Name == Name : property.Form == Form && property.Type == (Pair ? ObjectModValueType.FormFloat : ObjectModValueType.FormInt);
+
+    /// <summary>Whether the keyword, as an object mod's <c>Keywords</c> property adding it, goes.</summary>
+    public bool DropsKeyword(KeywordRef keyword) => Name == "Keywords" || (Name is null && !Pair && keyword is KeywordForm form && form.FormKey == Form);
+}

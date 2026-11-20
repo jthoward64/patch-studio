@@ -261,7 +261,7 @@ public sealed class RobCoWriterTests
         ]);
         modlist.Files[File] = string.Join('\n', output.Lines(File));
         BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(records[conversion.FormKey]).Select(e => e.Change)
-            .ShouldBe(edits.Select(e => e.Change).OfType<AddObjectModProperty>(), ignoreOrder: true);
+            .ShouldBe(edits.Select(e => e.Change), ignoreOrder: true);
     }
 
     [Fact]

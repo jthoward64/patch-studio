@@ -125,6 +125,8 @@ internal sealed class RecordEdits(IRecordContext record)
         AddObjectModProperty => RecordPart.None,
         RemoveObjectModProperty remove => ObjectModProperties?.Remove(remove.Property) == true ? RecordPart.ObjectModProperties : RecordPart.None,
         SwapObjectModPropertyForm swap => ObjectModProperties is { } swapped && Swap(swapped, swap) ? RecordPart.ObjectModProperties : RecordPart.None,
+        DropObjectModProperties drop when ObjectModProperties is { } held => Drop(held, drop),
+        DropObjectModProperties => RecordPart.None,
         AddEntry add => Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None,
         RemoveEntry remove => Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None,
         AddEffect add => ChangeEffects(e => e.Insert(add.First ? 0 : e.Count, new RecordEffect(add.Effect, add.Magnitude, add.Area, add.Duration, null))),
@@ -195,6 +197,14 @@ internal sealed class RecordEdits(IRecordContext record)
             }
         }
         return any;
+    }
+
+    // an object mod's keywords are its Keywords properties adding them
+    private RecordPart Drop(List<ObjectModProperty> properties, DropObjectModProperties drop)
+    {
+        var dropped = properties.RemoveAll(drop.Drops) > 0;
+        var unkeyworded = Keywords.RemoveWhere(drop.DropsKeyword) > 0;
+        return dropped ? RecordPart.ObjectModProperties : unkeyworded ? RecordPart.Keywords : RecordPart.None;
     }
 
     private static bool Swap(List<ObjectModProperty> properties, SwapObjectModPropertyForm swap)

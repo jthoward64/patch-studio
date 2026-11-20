@@ -64,6 +64,7 @@ internal static class ChangeText
             AddObjectModProperty add => Act(Strings.ChangeAddProperty, Property(add.Property)),
             RemoveObjectModProperty remove => Act(Strings.ChangeRemoveProperty, Property(remove.Property)),
             SwapObjectModPropertyForm swap => Act(Strings.ChangeSwapPropertyForm, Formats.Format(Formats.ChangeSwapForm, formName(swap.From), formName(swap.To))),
+            DropObjectModProperties drop => Act(Strings.ChangeDropProperties, drop.Name ?? formName(drop.Form!.Value)),
             SetName set => Set(Strings.EditName, set.Name),
             SetDescription set => Set(Strings.EditDescription, set.Text),
             AddNameTag tag => Set(tag.Position == NameTagPosition.Prefix ? Strings.EditPrefix : Strings.EditSuffix, tag.Text),

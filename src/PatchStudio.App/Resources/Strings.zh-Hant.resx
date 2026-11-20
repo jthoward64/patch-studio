@@ -1395,6 +1395,9 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>替換的 object mod 屬性 form</value>
   </data>
+  <data name="ExportKindDropObjectModProperties" xml:space="preserve">
+    <value>依名稱或 form 移除的 object mod 屬性</value>
+  </data>
   <data name="ExportKindAddEffect" xml:space="preserve">
     <value>新增的效果</value>
   </data>
@@ -1616,6 +1619,9 @@
   </data>
   <data name="ChangeSwapPropertyForm" xml:space="preserve">
     <value>替換屬性的 form</value>
+  </data>
+  <data name="ChangeDropProperties" xml:space="preserve">
+    <value>批次移除屬性</value>
   </data>
   <data name="ChangeSwapForm" xml:space="preserve">
     <value>{0} → {1}</value>

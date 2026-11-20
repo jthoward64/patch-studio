@@ -63,7 +63,6 @@ internal sealed partial class ObjectModification : RobCoFolder
             [
                 .. line.UnmodelledActions("changeOModPropertiesFloat", "changeOModPropertiesVP"),
                 .. Swaps(line),
-                .. line.UnmodelledActions("removeOModPropertiesVP", "removeOModProperties"),
                 .. others,
                 .. line.Name(caseSensitive: true),
                 .. line.UnmodelledActions("changeOModFunctionType"),

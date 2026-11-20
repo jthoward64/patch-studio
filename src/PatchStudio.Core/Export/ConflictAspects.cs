@@ -21,6 +21,7 @@ public abstract record ConflictAspect
         { Kind: ChangePartKind.Flag, Key: RecordFlagKind flag } => new FlagAspect(flag),
         { Kind: ChangePartKind.AttachParentSlot, Key: FormKey slot } => new AttachParentSlotAspect(slot),
         { Kind: ChangePartKind.ObjectModProperty, Key: ObjectModProperty property } => new ObjectModPropertyAspect(property.Name),
+        { Kind: ChangePartKind.ObjectModProperty, Key: DropObjectModProperties { Name: { } name } } => new ObjectModPropertyAspect(name),
         { Kind: ChangePartKind.Entry, Key: (RecordList list, FormKey form) } => new EntryAspect(list, form),
         { Kind: ChangePartKind.BipedSlot, Key: int slot } => new SlotAspect(slot),
         _ => null,
@@ -39,6 +40,7 @@ public sealed record KeywordAspect(KeywordRef Keyword) : ConflictAspect
     {
         AddKeyword add => add.Keyword == Keyword,
         RemoveKeyword remove => remove.Keyword == Keyword,
+        DropObjectModProperties drop => drop.DropsKeyword(Keyword),
         _ => false,
     };
 }
@@ -118,7 +120,14 @@ public sealed record ObjectModPropertyAspect(string Name) : ConflictAspect
     }
 
     internal override bool Touches(Edit edit) =>
-        (edit.Change is AddObjectModProperty add && add.Property.Name == Name) || (edit.Change is RemoveObjectModProperty remove && remove.Property.Name == Name);
+        edit.Change switch
+        {
+            AddObjectModProperty add => add.Property.Name == Name,
+            RemoveObjectModProperty remove => remove.Property.Name == Name,
+            // a drop by form may take off a property of this name
+            DropObjectModProperties drop => drop.Name is null || drop.Name == Name,
+            _ => false,
+        };
 }
 
 public sealed record SlotAspect(int Slot) : ConflictAspect

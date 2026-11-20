@@ -1383,6 +1383,9 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>Заменённые формы в свойствах модификаций объектов</value>
   </data>
+  <data name="ExportKindDropObjectModProperties" xml:space="preserve">
+    <value>Свойства модификаций объектов, удалённые по имени или форме</value>
+  </data>
   <data name="ExportKindAddEffect" xml:space="preserve">
     <value>Добавленные эффекты</value>
   </data>
@@ -1604,6 +1607,9 @@
   </data>
   <data name="ChangeSwapPropertyForm" xml:space="preserve">
     <value>Заменить форму в свойстве</value>
+  </data>
+  <data name="ChangeDropProperties" xml:space="preserve">
+    <value>Убрать свойства</value>
   </data>
   <data name="ChangeSwapForm" xml:space="preserve">
     <value>{0} → {1}</value>

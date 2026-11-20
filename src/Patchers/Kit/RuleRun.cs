@@ -79,6 +79,17 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                     _decided[new ChangePart(ChangePartKind.ObjectModProperty, swapped with { Form = swap.To })] = source;
                 }
             }
+            if (change is DropObjectModProperties drop && Current.ObjectModProperties is { } held)
+            {
+                foreach (var dropped in held.Where(drop.Drops))
+                {
+                    _decided[new ChangePart(ChangePartKind.ObjectModProperty, dropped)] = source;
+                }
+                foreach (var keyword in Current.KeywordRefs.Where(drop.DropsKeyword))
+                {
+                    _decided[new ChangePart(ChangePartKind.Keyword, keyword)] = source;
+                }
+            }
             var touched = Current.Apply(change);
             if (ChangeParts.Of(change) is { } part)
             {

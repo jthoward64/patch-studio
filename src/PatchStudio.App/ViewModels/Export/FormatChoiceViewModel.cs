@@ -44,6 +44,7 @@ internal sealed class FormatChoiceViewModel(FormatChoice choice, Action<EditType
         nameof(AddObjectModProperty) => Strings.ExportKindAddObjectModProperty,
         nameof(RemoveObjectModProperty) => Strings.ExportKindRemoveObjectModProperty,
         nameof(SwapObjectModPropertyForm) => Strings.ExportKindSwapObjectModPropertyForm,
+        nameof(DropObjectModProperties) => Strings.ExportKindDropObjectModProperties,
         nameof(AddEffect) => Strings.ExportKindAddEffect,
         nameof(RemoveEffect) => Strings.ExportKindRemoveEffect,
         nameof(ClearEffects) => Strings.ExportKindClearEffects,

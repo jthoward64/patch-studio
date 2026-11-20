@@ -28,33 +28,22 @@ internal static partial class RobCoObjectModProperties
     /// <summary>A line's changes for each target type, and its entries that change anything else, kept as written.</summary>
     public static (IReadOnlyDictionary<string, IReadOnlyList<Change>> ByTarget, IReadOnlyList<Change> Others) Read(RobCoLineReader line)
     {
-        var removed = new List<Change>();
-        var removedOthers = new List<string>();
-        foreach (var entry in line.Text.List("removeOModPropertiesForm"))
-        {
-            if (RobCoForms.Keyword(entry, line.Modlist) is { } keyword)
-            {
-                removed.Add(new RemoveKeyword(new KeywordForm(keyword)));
-            }
-            else
-            {
-                removedOthers.Add(entry);
-            }
-        }
+        // a form that does not resolve is skipped (1484-1497)
+        List<Change> byForm =
+        [
+            .. line.Forms("removeOModPropertiesForm").Select(f => new DropObjectModProperties(null, f)),
+            .. line.Forms("removeOModPropertiesVP").Select(f => new DropObjectModProperties(null, f, Pair: true)),
+        ];
         var entries = Entries(line.Text.Raw(Add)).ToList();
-        var byTarget = Targets.ToDictionary(t => t, t => (IReadOnlyList<Change>)[.. removed, .. entries.Select(e => Change(e, t, line.Modlist)).OfType<Change>()]);
+        var byTarget = Targets.ToDictionary(t => t, t => (IReadOnlyList<Change>)[.. byForm, .. Named(line, t), .. entries.Select(e => Change(e, t, line.Modlist)).OfType<Change>()]);
         var unread = entries.Where(e => Targets.All(t => Change(e, t, line.Modlist) is null)).ToList();
-        List<Change> others = [];
-        if (removedOthers.Count > 0)
-        {
-            others.Add(new FrameworkAction(RobCoFramework.Id, "removeOModPropertiesForm", string.Join(',', removedOthers)));
-        }
-        if (unread.Count > 0)
-        {
-            others.Add(new FrameworkAction(RobCoFramework.Id, Add, string.Join(',', unread)));
-        }
-        return (byTarget, others);
+        return (byTarget, unread.Count > 0 ? [new FrameworkAction(RobCoFramework.Id, Add, string.Join(',', unread))] : []);
     }
+
+    // a name the target does not take is skipped (1498-1505)
+    private static IEnumerable<Change> Named(RobCoLineReader line, string target) =>
+        line.Text.List("removeOModProperties").Select(n => Ids(target).TryGetValue(n, out var id) ? line.Modlist.ObjectModPropertyName(target, id) : null)
+            .OfType<string>().Distinct(StringComparer.Ordinal).Select(n => new DropObjectModProperties(n));
 
     // a keyword added is the mod's keyword; anything this cannot read is null
     private static Change? Change(string entry, string target, IModlistContext modlist)

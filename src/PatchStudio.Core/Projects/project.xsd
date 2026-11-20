@@ -367,6 +367,13 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="to" type="p:Form" use="required"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="dropObjectModProperties">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:NCName"/>
+          <xs:attribute name="form" type="p:Form"/>
+          <xs:attribute name="pair" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="addEffect">
         <xs:complexType>
           <xs:attribute name="effect" type="p:Form" use="required"/>

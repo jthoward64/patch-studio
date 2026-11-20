@@ -30,6 +30,7 @@ public static class ChangeParts
         AddObjectModProperty add => new(ChangePartKind.ObjectModProperty, add.Property),
         RemoveObjectModProperty remove => new(ChangePartKind.ObjectModProperty, remove.Property),
         SwapObjectModPropertyForm swap => new(ChangePartKind.ObjectModProperty, swap.From),
+        DropObjectModProperties drop => new(ChangePartKind.ObjectModProperty, drop),
         AddBipedSlot add => new(ChangePartKind.BipedSlot, add.Slot),
         RemoveBipedSlot remove => new(ChangePartKind.BipedSlot, remove.Slot),
         HasTrait has => new(ChangePartKind.Trait, has.Trait),

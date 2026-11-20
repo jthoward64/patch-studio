@@ -34,6 +34,8 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         RemoveEntry remove => EntryKey(type, remove.List, remove.Form)?.Remove is not null,
         AddObjectModProperty add => type.Properties?.AddEntry(modlist, target, add.Property) is not null && (add.Property.Form is not { } added || modlist.IsActive(added.ModKey)),
         RemoveObjectModProperty remove => type.Properties?.Remove(modlist, target, remove.Property) is not null,
+        DropObjectModProperties drop => type.Properties is { } properties && (!target.Keywords.Any(k => drop.DropsKeyword(new KeywordForm(k))) || type.RemovesKeywords)
+            && (target.ObjectModProperties ?? []).Where(drop.Drops).All(p => properties.Remove(modlist, target, p) is not null),
         _ => false,
     };
 

@@ -1356,6 +1356,9 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>Getauschte Formen von Objektmod-Eigenschaften</value>
   </data>
+  <data name="ExportKindDropObjectModProperties" xml:space="preserve">
+    <value>Nach Name oder Form entfernte Objektmod-Eigenschaften</value>
+  </data>
   <data name="ExportKindAddEffect" xml:space="preserve">
     <value>Hinzugefügte Effekte</value>
   </data>
@@ -1577,6 +1580,9 @@
   </data>
   <data name="ChangeSwapPropertyForm" xml:space="preserve">
     <value>Form der Eigenschaft tauschen</value>
+  </data>
+  <data name="ChangeDropProperties" xml:space="preserve">
+    <value>Eigenschaften entfernen</value>
   </data>
   <data name="ChangeSwapForm" xml:space="preserve">
     <value>{0} → {1}</value>

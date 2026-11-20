@@ -12,9 +12,10 @@ internal sealed class FisSession : IPatcherSession
     private readonly FisConfig _config;
     private readonly Lazy<TraitNode> _layout;
 
-    public FisSession(FisConfig config)
+    public FisSession(FisConfig config, IModlistContext modlist)
     {
         _config = config;
+        Recipes = [new FisRecipe(config, modlist)];
         _layout = new(() => FisLayout.Build(config));
         var paired = FisOverlay.Pairs.Values.SelectMany(p => p.Tags).ToHashSet(StringComparer.Ordinal);
         var tags = config.Tags.All.Select(t => t.Keyword).ToList();
@@ -26,6 +27,8 @@ internal sealed class FisSession : IPatcherSession
     }
 
     public IReadOnlyList<ITrait> Traits { get; }
+
+    public IReadOnlyList<IRecipe> Recipes { get; }
 
     public TraitNode Layout => _layout.Value;
 

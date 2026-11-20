@@ -51,6 +51,21 @@
   <data name="OverlayType" xml:space="preserve">
     <value>Typ</value>
   </data>
+  <data name="ReasonKeyword" xml:space="preserve">
+    <value>Hat das Schlüsselwort {0}</value>
+  </data>
+  <data name="ReasonSlots" xml:space="preserve">
+    <value>Belegt die Slots {0}</value>
+  </data>
+  <data name="ReasonSlotsRating" xml:space="preserve">
+    <value>Belegt die Slots {0}, Rüstungswert {1}</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Ein Tag für Rüstungen und Waffen ohne Tag, nach ihren Schlüsselwörtern, Slots und ihrem Rüstungswert</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Vorgeschlagene FIS-Tags</value>
+  </data>
   <data name="SecondDescription" xml:space="preserve">
     <value>Benennt den Gegenstand "[...] {0} ...", sodass FallUI {1} klein über dem Symbol seines ersten Tags zeichnet.</value>
   </data>

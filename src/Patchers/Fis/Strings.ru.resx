@@ -60,6 +60,21 @@
   <data name="OverlayType" xml:space="preserve">
     <value>Тип</value>
   </data>
+  <data name="ReasonKeyword" xml:space="preserve">
+    <value>Есть ключевое слово {0}</value>
+  </data>
+  <data name="ReasonSlots" xml:space="preserve">
+    <value>Занимает слоты {0}</value>
+  </data>
+  <data name="ReasonSlotsRating" xml:space="preserve">
+    <value>Занимает слоты {0}, показатель брони {1}</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Тег для брони и оружия без тега по их ключевым словам, слотам и показателю брони</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Предлагаемые теги FIS</value>
+  </data>
   <data name="SecondDescription" xml:space="preserve">
     <value>Называет предмет «[...] {0} ...», чтобы FallUI нарисовал {1} мелко поверх значка его первого тега.</value>
   </data>

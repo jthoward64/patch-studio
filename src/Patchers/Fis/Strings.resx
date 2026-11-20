@@ -63,6 +63,21 @@
   <data name="OverlayType" xml:space="preserve">
     <value>Type</value>
   </data>
+  <data name="ReasonKeyword" xml:space="preserve">
+    <value>Has the {0} keyword</value>
+  </data>
+  <data name="ReasonSlots" xml:space="preserve">
+    <value>Takes slots {0}</value>
+  </data>
+  <data name="ReasonSlotsRating" xml:space="preserve">
+    <value>Takes slots {0}, armor rating {1}</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>A tag for untagged armor and weapons, from their keywords, biped slots and armor rating</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Suggested FIS tags</value>
+  </data>
   <data name="SecondDescription" xml:space="preserve">
     <value>Names the item "[...] {0} ..." so FallUI draws {1} small over its first tag's icon.</value>
   </data>

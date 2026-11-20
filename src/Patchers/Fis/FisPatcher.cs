@@ -16,7 +16,7 @@ public sealed class FisPatcher() : GamePatcher("fis", "FallUI Item Sorter (FIS)"
     {
         try
         {
-            return FisConfig.Load(modlist, log) is { } config ? PatcherOpening.Opened(new FisSession(config)) : Openings.Needs("FIS (Fallout 4 Item Sorting)");
+            return FisConfig.Load(modlist, log) is { } config ? PatcherOpening.Opened(new FisSession(config, modlist)) : Openings.Needs("FIS (Fallout 4 Item Sorting)");
         }
         catch (XmlException e)
         {

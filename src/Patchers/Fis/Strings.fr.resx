@@ -60,6 +60,21 @@
   <data name="OverlayType" xml:space="preserve">
     <value>Type</value>
   </data>
+  <data name="ReasonKeyword" xml:space="preserve">
+    <value>A le mot-clé {0}</value>
+  </data>
+  <data name="ReasonSlots" xml:space="preserve">
+    <value>Occupe les emplacements {0}</value>
+  </data>
+  <data name="ReasonSlotsRating" xml:space="preserve">
+    <value>Occupe les emplacements {0}, indice d'armure {1}</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Une étiquette pour les armures et armes sans étiquette, d'après leurs mots-clés, emplacements et indice d'armure</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Étiquettes FIS suggérées</value>
+  </data>
   <data name="SecondDescription" xml:space="preserve">
     <value>Nomme l'objet « [...] {0} ... » pour que FallUI affiche {1} en petit sur l'icône de sa première étiquette.</value>
   </data>

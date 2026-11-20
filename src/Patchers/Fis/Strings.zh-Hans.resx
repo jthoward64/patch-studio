@@ -60,6 +60,21 @@
   <data name="OverlayType" xml:space="preserve">
     <value>类型</value>
   </data>
+  <data name="ReasonKeyword" xml:space="preserve">
+    <value>带有关键字 {0}</value>
+  </data>
+  <data name="ReasonSlots" xml:space="preserve">
+    <value>占用部位 {0}</value>
+  </data>
+  <data name="ReasonSlotsRating" xml:space="preserve">
+    <value>占用部位 {0}，护甲等级 {1}</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>根据关键字、部位和护甲等级，为没有标签的护甲和武器建议标签</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>建议的 FIS 标签</value>
+  </data>
   <data name="SecondDescription" xml:space="preserve">
     <value>将物品命名为“[...] {0} ...”，使 FallUI 把 {1} 小小地绘制在其第一个标签的图标上。</value>
   </data>

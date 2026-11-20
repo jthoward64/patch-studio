@@ -64,6 +64,14 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="Fill" Value="{Binding $parent[TemplatedControl].Foreground}" />
   </Style>
 
+  <!-- a legend's colour key, beside its label -->
+  <Style Selector="Border.swatch">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
   <!-- a star glyph, faint until starred -->
   <Style Selector="Path.star">
     <Setter Property="Opacity" Value="0.3" />

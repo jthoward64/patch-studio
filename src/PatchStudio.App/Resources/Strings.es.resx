@@ -970,7 +970,7 @@
     <value>Mostrar cuerpo</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>Mostrar rayos de cobertura: verde si dio con tela, amarillo si con tela transparente, rojo si con nada</value>
+    <value>Mostrar rayos de cobertura</value>
   </data>
   <data name="PanelMesh3D" xml:space="preserve">
     <value>3D</value>
@@ -2672,5 +2672,14 @@
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
     <value>Escribe tipo:valor y pulsa Intro para añadir un filtro: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: o changed:, como race:nord o slot:32; empieza con - para los registros sin él, como -trait:sakr</value>
+  </data>
+  <data name="Mesh3DRaysCovered" xml:space="preserve">
+    <value>Cubierto</value>
+  </data>
+  <data name="Mesh3DRaysSeeThrough" xml:space="preserve">
+    <value>Transparente</value>
+  </data>
+  <data name="Mesh3DRaysOpen" xml:space="preserve">
+    <value>Al descubierto</value>
   </data>
 </root>

@@ -85,16 +85,12 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
         }).ConfigureAwait(false);
     }
 
-    // one pixel, blue green red alpha; past the cloth at half alpha, so it shows through
+    // one pixel, blue green red alpha; a hit past the cloth at half alpha, so it shows through
     private static RgbaImage RayColour(RayKind kind, bool beyond)
     {
-        var alpha = beyond ? (byte)128 : (byte)255;
-        byte[] bgra = kind switch
-        {
-            RayKind.Blocked => [110, 200, 80, alpha],
-            RayKind.SeeThrough => [60, 200, 230, alpha],
-            _ => [70, 70, 220, 255],
-        };
+        var colour = RayColours.Of(kind);
+        var alpha = beyond && kind != RayKind.Open ? (byte)128 : (byte)255;
+        byte[] bgra = [colour.B, colour.G, colour.R, alpha];
         return RgbaImage.Of(new DdsImage(1, 1, bgra));
     }
 

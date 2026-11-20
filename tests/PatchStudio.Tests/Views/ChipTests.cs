@@ -3,6 +3,7 @@
 
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using PatchStudio.Views.Controls;
 using ReactiveUI.Reactive;
@@ -43,6 +44,33 @@ public sealed class ChipTests
         Shown(part).Command!.Execute(Shown(part).CommandParameter);
 
         ran.ShouldBe([("remove", (object?)1), ("give", (object?)2)]);
+        window.Close();
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task TintsWhatTheProjectPutThereOutlinesWhatSomeRecordsLackAndMarksWhatWasTakenOutInDanger() => Headless.Run(() =>
+    {
+        Chip Chip(bool partial, params string[] tones)
+        {
+            var chip = new Chip { Content = "Body", IsPartial = partial };
+            chip.Classes.AddRange(tones);
+            return chip;
+        }
+        var (plain, own, partial, removed) = (Chip(false), Chip(false, "own"), Chip(true), Chip(true, "removed"));
+        var window = new Window { Content = new StackPanel { Children = { plain, own, partial, removed } } };
+        window.Show();
+        object Resource(string key) => window.TryFindResource(key, window.ActualThemeVariant, out var found) ? found! : throw new KeyNotFoundException(key);
+        static Border Frame(Chip chip) => chip.GetVisualDescendants().OfType<Border>().First();
+
+        Frame(own).Background.ShouldBeSameAs(Resource("RowEdited"));
+        Frame(own).BorderBrush.ShouldBe(Brushes.Transparent);
+        Frame(partial).BorderBrush.ShouldBeSameAs(Resource("TextWarning"));
+        Frame(removed).Background.ShouldBeSameAs(Resource("SemiColorDangerLight"));
+        Frame(removed).BorderBrush.ShouldBeSameAs(Resource("TextDanger"));
+        Frame(plain).Background.ShouldBeSameAs(Resource("SemiColorFill2"));
+        // the outline is there, unseen, on every chip, so one gaining it does not grow
+        Frame(plain).BorderThickness.ShouldBe(Frame(partial).BorderThickness);
         window.Close();
         return Task.CompletedTask;
     });

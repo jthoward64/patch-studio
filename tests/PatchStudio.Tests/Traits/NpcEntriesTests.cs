@@ -46,10 +46,10 @@ public sealed class NpcEntriesTests
         await Ui.Until(() => entries.Applies && factions.Rows.Count == 2, "the guard's factions").ConfigureAwait(true);
 
         var line = $"SkyPatcher, SkyPatcher, {Rules}:1";
-        Shown(factions).ShouldBe([("Town Faction (TownFaction)", Rank(2), "Guards.esp", false), ("Watch Faction (WatchFaction)", Rank(1), "SkyPatcher", false)]);
+        Shown(factions).ShouldBe([("Town Faction (TownFaction)", Rank(2), "Guards.esp", false, false), ("Watch Faction (WatchFaction)", Rank(1), "SkyPatcher", false, false)]);
         factions.Rows[1].SourceTip.ShouldBe(line);
-        Shown(spells).ShouldBe([("Fire (Flames)", null, "Guards.esp", false)]);
-        Shown(inventory).ShouldBe([("Gold (Gold001)", Count(5), "Guards.esp", false), ("Bread (BreadLoaf)", Count(2), "SkyPatcher", false)]);
+        Shown(spells).ShouldBe([("Fire (Flames)", null, "Guards.esp", false, false)]);
+        Shown(inventory).ShouldBe([("Gold (Gold001)", Count(5), "Guards.esp", false, false), ("Bread (BreadLoaf)", Count(2), "SkyPatcher", false, false)]);
         perks.Rows.ShouldBeEmpty();
         var (outfit, sleep) = (entries.Outfits[0], entries.Outfits[1]);
         outfit.Link.Selected.ShouldNotBeNull().Form.ShouldBe(npc.Plate);
@@ -64,9 +64,9 @@ public sealed class NpcEntriesTests
         await Ui.Until(() => sleep.Source == Strings.RulesProject && inventory.Rows[0].IsRemoved, "the project's changes shown").ConfigureAwait(true);
 
         var removed = Formats.Format(Formats.EntryRemovedBy, Strings.RulesProject);
-        Shown(factions).ShouldBe([("Town Faction (TownFaction)", Rank(2), "Guards.esp", false), ("Watch Faction (WatchFaction)", null, removed, true)]);
-        Shown(spells).ShouldBe([("Fire (Flames)", null, "Guards.esp", false), ("Ward (WardSpell)", null, Strings.RulesProject, false)]);
-        Shown(inventory).ShouldBe([("Gold (Gold001)", null, removed, true), ("Bread (BreadLoaf)", Count(2), "SkyPatcher", false)]);
+        Shown(factions).ShouldBe([("Town Faction (TownFaction)", Rank(2), "Guards.esp", false, false), ("Watch Faction (WatchFaction)", null, removed, true, false)]);
+        Shown(spells).ShouldBe([("Fire (Flames)", null, "Guards.esp", false, false), ("Ward (WardSpell)", null, Strings.RulesProject, false, true)]);
+        Shown(inventory).ShouldBe([("Gold (Gold001)", null, removed, true, false), ("Bread (BreadLoaf)", Count(2), "SkyPatcher", false, false)]);
         Edits(project.Session!).ShouldBe(
         [
             new RemoveEntry(RecordList.Factions, npc.Watch),
@@ -137,7 +137,8 @@ public sealed class NpcEntriesTests
 
     private static EntryListViewModel List(NpcEntriesViewModel entries, NpcEntryKind kind) => entries.Lists.Single(l => l.Kind == kind);
 
-    private static List<(string, string?, string, bool)> Shown(EntryListViewModel list) => [.. list.Rows.Select(r => (r.Label, r.Detail, r.Source, r.IsRemoved))];
+    // label, detail, source, removed, the project's own
+    private static List<(string, string?, string, bool, bool)> Shown(EntryListViewModel list) => [.. list.Rows.Select(r => (r.Label, r.Detail, r.Source, r.IsRemoved, r.IsOwn))];
 
     private static string Rank(int rank) => Formats.Format(Formats.EntryRank, rank.ToString(System.Globalization.CultureInfo.CurrentCulture));
 

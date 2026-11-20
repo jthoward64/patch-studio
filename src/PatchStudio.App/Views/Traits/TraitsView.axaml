@@ -49,10 +49,6 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="StackPanel.revealed">
       <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
     </Style>
-    <!-- an entry an Edit took out of every selected NPC -->
-    <Style Selector="c|Chip.removed">
-      <Setter Property="Opacity" Value="0.6" />
-    </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="vm:RecordChips">
@@ -101,13 +97,13 @@ SPDX-License-Identifier: GPL-3.0-only
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="evm:EntryRow">
-                  <c:Chip IsPartial="{Binding Gives}" Classes.removed="{Binding IsRemoved}" ToolTip.Tip="{Binding SourceTip}"
+                  <c:Chip IsPartial="{Binding Gives}" Classes.removed="{Binding IsRemoved}" Classes.own="{Binding IsOwn}" ToolTip.Tip="{Binding SourceTip}"
                           RemoveCommand="{Binding $parent[ItemsControl].((evm:EntryListViewModel)DataContext).Change}" RemoveParameter="{Binding Remove}" RemoveName="{Binding RemoveName}"
                           GiveCommand="{Binding $parent[ItemsControl].((evm:EntryListViewModel)DataContext).Change}" GiveParameter="{Binding Fill}" GiveName="{Binding GiveName}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                       <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                      <TextBlock Text="{Binding Detail}" Opacity="0.75" VerticalAlignment="Center" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                      <TextBlock Text="{Binding Source}" Opacity="0.6" FontSize="11" VerticalAlignment="Center" />
+                      <TextBlock Classes="secondary" Text="{Binding Detail}" VerticalAlignment="Center" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <TextBlock Classes="hint" Text="{Binding Source}" FontSize="11" VerticalAlignment="Center" />
                     </StackPanel>
                   </c:Chip>
                 </DataTemplate>

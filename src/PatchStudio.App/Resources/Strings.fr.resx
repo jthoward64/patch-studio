@@ -958,7 +958,7 @@
     <value>Afficher le corps</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>Afficher les rayons de couverture : vert pour tissu rencontré, jaune pour tissu transparent, rouge pour ouvert</value>
+    <value>Afficher les rayons de couverture</value>
   </data>
   <data name="PanelModel" xml:space="preserve">
     <value>Modèle</value>
@@ -2660,5 +2660,14 @@
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
     <value>Tapez type:valeur puis Entrée pour ajouter un filtre : plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: ou changed:, par exemple race:nord ou slot:32 ; commencez par - pour les enregistrements qui ne l'ont pas, par exemple -trait:sakr</value>
+  </data>
+  <data name="Mesh3DRaysCovered" xml:space="preserve">
+    <value>Couvert</value>
+  </data>
+  <data name="Mesh3DRaysSeeThrough" xml:space="preserve">
+    <value>Transparent</value>
+  </data>
+  <data name="Mesh3DRaysOpen" xml:space="preserve">
+    <value>À découvert</value>
   </data>
 </root>

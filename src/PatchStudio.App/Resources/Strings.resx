@@ -1012,7 +1012,7 @@
     <value>Show body</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>Show coverage rays: green met cloth, yellow see-through cloth, red open</value>
+    <value>Show coverage rays</value>
   </data>
   <data name="PanelMesh3D" xml:space="preserve">
     <value>3D</value>
@@ -2861,5 +2861,14 @@
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
     <value>Type kind:value and press Enter to add a filter: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: or changed:, such as race:nord or slot:32; start with - for the records without it, such as -trait:sakr</value>
+  </data>
+  <data name="Mesh3DRaysCovered" xml:space="preserve">
+    <value>Covered</value>
+  </data>
+  <data name="Mesh3DRaysSeeThrough" xml:space="preserve">
+    <value>See-through</value>
+  </data>
+  <data name="Mesh3DRaysOpen" xml:space="preserve">
+    <value>Open</value>
   </data>
 </root>

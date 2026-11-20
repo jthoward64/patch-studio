@@ -38,6 +38,7 @@ internal static class EntryRows
             tip,
             holding.Count > 0 && holding.Count < selection.Npcs.Count,
             holding.Count == 0,
+            holding.Any(n => n.Held.Any(e => e.By is ProjectOrigin)),
             Formats.Format(Formats.EntryRemoveNamed, label),
             Formats.Format(Formats.EntryGiveNamed, label),
             new EntryChange(kind, form, false, count),

@@ -964,7 +964,7 @@
     <value>Показать тело</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>Показать лучи покрытия: зелёный упёрся в ткань, жёлтый прошёл сквозь прозрачную ткань, красный открыт</value>
+    <value>Показать лучи покрытия</value>
   </data>
   <data name="PanelModel" xml:space="preserve">
     <value>Модель</value>
@@ -2654,5 +2654,14 @@
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
     <value>Введите вид:значение и нажмите Enter, чтобы добавить фильтр: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: или changed:, например race:nord или slot:32; начните с -, чтобы показать записи без него, например -trait:sakr</value>
+  </data>
+  <data name="Mesh3DRaysCovered" xml:space="preserve">
+    <value>Закрыто</value>
+  </data>
+  <data name="Mesh3DRaysSeeThrough" xml:space="preserve">
+    <value>Просвечивает</value>
+  </data>
+  <data name="Mesh3DRaysOpen" xml:space="preserve">
+    <value>Открыто</value>
   </data>
 </root>

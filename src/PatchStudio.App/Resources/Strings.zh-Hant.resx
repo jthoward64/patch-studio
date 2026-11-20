@@ -976,7 +976,7 @@
     <value>顯示身體</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>顯示遮蓋射線：綠色表示碰到布料，黃色表示穿過透視布料，紅色表示開放</value>
+    <value>顯示覆蓋射線</value>
   </data>
   <data name="PanelMesh3D" xml:space="preserve">
     <value>3D</value>
@@ -2690,5 +2690,14 @@
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
     <value>輸入 類型:值 並按 Enter 新增篩選條件：plugin:、fw:、outfit:、race:、slot:、only:、kw:、trait:、flag: 或 changed:，例如 race:nord 或 slot:32；以 - 開頭則顯示不具有它的記錄，例如 -trait:sakr</value>
+  </data>
+  <data name="Mesh3DRaysCovered" xml:space="preserve">
+    <value>已覆蓋</value>
+  </data>
+  <data name="Mesh3DRaysSeeThrough" xml:space="preserve">
+    <value>透明</value>
+  </data>
+  <data name="Mesh3DRaysOpen" xml:space="preserve">
+    <value>裸露</value>
   </data>
 </root>

@@ -7,12 +7,15 @@ SPDX-License-Identifier: GPL-3.0-only
                     xmlns:c="using:PatchStudio.Views.Controls">
   <ControlTheme x:Key="{x:Type c:Chip}" TargetType="c:Chip">
     <Setter Property="Background" Value="{DynamicResource SemiColorFill2}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="10" />
-    <Setter Property="Padding" Value="8,1,2,1" />
+    <Setter Property="Padding" Value="7,0,1,0" />
     <Setter Property="Margin" Value="0,0,4,4" />
     <Setter Property="Template">
       <ControlTemplate TargetType="c:Chip">
-        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
           <StackPanel Orientation="Horizontal" Spacing="4">
             <Viewbox Name="PART_Negated" Width="12" Height="12" VerticalAlignment="Center" IsVisible="{TemplateBinding IsNegated}">
               <Path Width="24" Height="24" Stretch="None" Data="{DynamicResource NegatedIcon}" Fill="{DynamicResource SemiColorDanger}" />
@@ -34,6 +37,20 @@ SPDX-License-Identifier: GPL-3.0-only
     </Style>
     <Style Selector="^.filter:negated">
       <Setter Property="Background" Value="{DynamicResource SemiColorDangerLight}" />
+    </Style>
+
+    <!-- what the project put there, tinted as the record rows it edits -->
+    <Style Selector="^.own">
+      <Setter Property="Background" Value="{DynamicResource RowEdited}" />
+    </Style>
+    <!-- held by only some of the selected records -->
+    <Style Selector="^[IsPartial=True]">
+      <Setter Property="BorderBrush" Value="{DynamicResource TextWarning}" />
+    </Style>
+    <!-- taken out of every selected record -->
+    <Style Selector="^.removed">
+      <Setter Property="Background" Value="{DynamicResource SemiColorDangerLight}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TextDanger}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

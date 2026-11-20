@@ -934,7 +934,7 @@
     <value>Körper anzeigen</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>Abdeckungsstrahlen anzeigen: grün traf Stoff, gelb durchsichtigen Stoff, rot offen</value>
+    <value>Abdeckungsstrahlen anzeigen</value>
   </data>
   <data name="PanelModel" xml:space="preserve">
     <value>Modell</value>
@@ -2615,5 +2615,14 @@
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
     <value>Geben Sie Art:Wert ein und drücken Sie Eingabe, um einen Filter hinzuzufügen: plugin:, fw:, outfit:, race:, slot:, only:, kw:, trait:, flag: oder changed:, etwa race:nord oder slot:32; beginnen Sie mit - für die Records ohne es, etwa -trait:sakr</value>
+  </data>
+  <data name="Mesh3DRaysCovered" xml:space="preserve">
+    <value>Bedeckt</value>
+  </data>
+  <data name="Mesh3DRaysSeeThrough" xml:space="preserve">
+    <value>Durchsichtig</value>
+  </data>
+  <data name="Mesh3DRaysOpen" xml:space="preserve">
+    <value>Offen</value>
   </data>
 </root>

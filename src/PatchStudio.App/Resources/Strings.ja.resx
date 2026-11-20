@@ -988,7 +988,7 @@
     <value>ボディを表示</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>カバー範囲のレイを表示：緑は布に当たったもの、黄は透ける布、赤は開いている部分</value>
+    <value>カバレッジレイを表示</value>
   </data>
   <data name="PanelMesh3D" xml:space="preserve">
     <value>3D</value>
@@ -2702,5 +2702,14 @@
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
     <value>種類:値と入力してEnterを押すとフィルターを追加します：plugin:、fw:、outfit:、race:、slot:、only:、kw:、trait:、flag:、changed:（例：race:nord、slot:32）。先頭に-を付けるとそれを持たないレコードになります（例：-trait:sakr）</value>
+  </data>
+  <data name="Mesh3DRaysCovered" xml:space="preserve">
+    <value>覆われている</value>
+  </data>
+  <data name="Mesh3DRaysSeeThrough" xml:space="preserve">
+    <value>透けている</value>
+  </data>
+  <data name="Mesh3DRaysOpen" xml:space="preserve">
+    <value>露出</value>
   </data>
 </root>

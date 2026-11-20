@@ -77,15 +77,14 @@ public sealed class PatchersViewModelTests
         var (loaded, settings) = (PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(game.Tree.Path("none.xml")));
 
         var patchers = new PatchersViewModel(loaded, settings, open);
-        await Ui.Until(() => patchers.Patchers.Any(p => p.Parts.Count > 0), "what the patchers read and write").ConfigureAwait(true);
+        // each patcher is read on its own, so every row is waited for
+        var described = open.Sessions.ToDictionary(
+            s => s.Patcher.Id, s => s.Session.RuntimeLayers.Count(l => l.Info.Description is not null) + s.Session.Writers.Count(w => w.Info.Description is not null));
+        await Ui.Until(() => described.All(d => patchers.Patchers.Single(p => p.Id == d.Key).Parts.Count == d.Value), "what the patchers read and write",
+            () => string.Join(", ", described.Select(d => $"{d.Key} {patchers.Patchers.Single(p => p.Id == d.Key).Parts.Count}/{d.Value}"))).ConfigureAwait(true);
 
         var kid = open.Writers.Single(w => w.Info.Id == "kid").Info;
         patchers.Patchers.Single(p => p.Id == "kid").Parts.ShouldContain(Formats.Format(Formats.PatcherPart, WriterText.Name(kid), "A _KID.ini that adds keywords in game; KID cannot remove keywords"));
-        foreach (var (manifest, session) in open.Sessions)
-        {
-            var described = session.RuntimeLayers.Count(l => l.Info.Description is not null) + session.Writers.Count(w => w.Info.Description is not null);
-            patchers.Patchers.Single(p => p.Id == manifest.Id).Parts.Count.ShouldBe(described, manifest.Id);
-        }
         patchers.Patchers.Where(p => p.Inactive is not null).ShouldAllBe(p => p.Parts.Count == 0);
         patchers.Patchers.Sum(p => p.Parts.Count).ShouldBeGreaterThan(1);
         new PatchersViewModel(loaded, settings).Patchers.ShouldAllBe(p => p.Parts.Count == 0 && p.Inactive == null);

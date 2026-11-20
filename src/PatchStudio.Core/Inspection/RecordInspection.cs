@@ -19,11 +19,22 @@ public static class RecordInspection
         {
             var nodes = byName.Select(d => d is not null && d.TryGetValue(name, out var node) ? node : null).ToList();
             var (children, childSignatures) = Merge([.. nodes.Select(n => n?.Children)]);
-            var signature = nodes.Select((n, i) => n is null ? 0 : HashCode.Combine(n.Value, n.Error, Combine(childSignatures, i))).ToArray();
+            var signature = nodes.Select((n, i) => n is null ? 0 : HashCode.Combine(n.Value, n.Error, Combine(childSignatures, i), Order(n))).ToArray();
             fields.Add(new InspectedField(name, [.. nodes.Select(n => n?.Value)], [.. nodes.Select(n => n?.Error)], LastChange(signature), children));
             signatures.Add(signature);
         }
         return (fields, [.. signatures]);
+    }
+
+    // entries matched by value still change their list when a layer reorders them, as the game reads some lists in order
+    private static int Order(FieldNode node)
+    {
+        var hash = new HashCode();
+        foreach (var child in node.Children)
+        {
+            hash.Add(child.Name, StringComparer.Ordinal);
+        }
+        return hash.ToHashCode();
     }
 
     private static int Combine(int[][] childSignatures, int layer)

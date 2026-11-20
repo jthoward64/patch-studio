@@ -59,6 +59,23 @@ public sealed class RecordInspectionTests
     }
 
     [Fact]
+    public void AnOverrideThatOnlyReordersAListChangesTheListButNoEntry()
+    {
+        var key = new FormKey(ModKey.FromFileName("Base.esm"), 0x800);
+        FormKey Addon(uint id) => new(ModKey.FromFileName("Base.esm"), id);
+        Armor With(params uint[] addons) => new(key, SkyrimRelease.SkyrimSE) { EditorID = "Cuirass", Armature = [.. addons.Select(a => new FormLink<IArmorAddonGetter>(Addon(a)))] };
+        FormList Items(params uint[] items) => new(key, SkyrimRelease.SkyrimSE) { EditorID = "List", Items = [.. items.Select(i => new FormLink<IItemGetter>(Addon(i)))] };
+
+        var armature = RecordInspection.Compare([RecordFields.Read(With(1, 2)), RecordFields.Read(With(2, 1))]).Single(f => f.Name == "Armature");
+        var items = RecordInspection.Compare([RecordFields.Read(Items(1, 2, 1)), RecordFields.Read(Items(1, 1, 2)), RecordFields.Read(Items(1, 1, 2))]).Single(f => f.Name == "Items");
+
+        armature.SetBy.ShouldBe(1);
+        armature.Children.Select(c => c.SetBy).ShouldBe([0, 0]);
+        items.SetBy.ShouldBe(1);
+        items.Children.Select(c => c.SetBy).ShouldBe([0, 0, 0]);
+    }
+
+    [Fact]
     public void ARepeatedValueInAListIsKeptApart()
     {
         var key = new FormKey(ModKey.FromFileName("Base.esm"), 0x800);

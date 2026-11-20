@@ -42,4 +42,64 @@
   <data name="SuggestName" xml:space="preserve">
     <value>建议的 Outfit keyword</value>
   </data>
+  <data name="SectionOther" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="SectionFemaleArea" xml:space="preserve">
+    <value>{0}（女性）</value>
+  </data>
+  <data name="SectionMaleArea" xml:space="preserve">
+    <value>{0}（男性）</value>
+  </data>
+  <data name="SectionBodyOutfit" xml:space="preserve">
+    <value>身体服装</value>
+  </data>
+  <data name="SectionParts" xml:space="preserve">
+    <value>部件</value>
+  </data>
+  <data name="SectionChest" xml:space="preserve">
+    <value>胸部</value>
+  </data>
+  <data name="SectionBottom" xml:space="preserve">
+    <value>下装</value>
+  </data>
+  <data name="SectionSkirt" xml:space="preserve">
+    <value>裙子</value>
+  </data>
+  <data name="SectionPanties" xml:space="preserve">
+    <value>内裤</value>
+  </data>
+  <data name="SectionLegs" xml:space="preserve">
+    <value>腿部</value>
+  </data>
+  <data name="SectionShoes" xml:space="preserve">
+    <value>鞋子</value>
+  </data>
+  <data name="SectionCape" xml:space="preserve">
+    <value>披风</value>
+  </data>
+  <data name="SectionJewelry" xml:space="preserve">
+    <value>首饰和穿孔</value>
+  </data>
+  <data name="SectionToys" xml:space="preserve">
+    <value>玩具</value>
+  </data>
+  <data name="SectionColor" xml:space="preserve">
+    <value>颜色</value>
+  </data>
+  <data name="SectionGarment" xml:space="preserve">
+    <value>服装类型</value>
+  </data>
+  <data name="SectionVisibleUnderwear" xml:space="preserve">
+    <value>可见内衣</value>
+  </data>
+  <data name="SectionMake" xml:space="preserve">
+    <value>做工</value>
+  </data>
+  <data name="SectionExposure" xml:space="preserve">
+    <value>暴露</value>
+  </data>
+  <data name="SectionStyle" xml:space="preserve">
+    <value>风格</value>
+  </data>
 </root>

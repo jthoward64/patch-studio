@@ -24,7 +24,7 @@ public sealed class GroupTipsTests
             "Packs",
             [new FakeTrait("Enchanted", _ => [], category: "XYZ parts", group: "XYZ", groupName: "Ex Why Zed"), new FakeTrait("Plain", _ => [], category: "Other parts")]);
         var xyz = Formats.Format(Formats.GroupStandsFor, "XYZ", "Ex Why Zed");
-        using var panel = await FakeTraitsPanel.Show(patcher).ConfigureAwait(true);
+        using var panel = await TraitsWindow.Show(patcher).ConfigureAwait(true);
         await Ui.Until(() => Header(panel.Window, "XYZ parts") is not null && Header(panel.Window, "Other parts") is not null, "both headers on screen").ConfigureAwait(true);
 
         ToolTip.GetTip(Header(panel.Window, "XYZ parts")!).ShouldBe(xyz);

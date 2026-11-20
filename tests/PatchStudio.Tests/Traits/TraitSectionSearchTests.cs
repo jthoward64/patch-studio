@@ -13,7 +13,7 @@ public sealed class TraitSectionSearchTests
         var patcher = new FakePatcher(
             "Straps",
             [new FakeTrait("Opaque", _ => [], category: "Female", section: "Bra"), new FakeTrait("Full", _ => [], category: "Female", section: "Top")]);
-        using var panel = await FakeTraitsPanel.Show(patcher).ConfigureAwait(true);
+        using var panel = await TraitsWindow.Show(patcher).ConfigureAwait(true);
         await Ui.Until(() => !panel.Traits.Empty, "the Traits to show").ConfigureAwait(true);
 
         panel.Traits.Search = "bra";

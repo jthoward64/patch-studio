@@ -36,4 +36,61 @@
   <data name="SuggestName" xml:space="preserve">
     <value>Keywords de tenue suggérés</value>
   </data>
+  <data name="SectionOther" xml:space="preserve">
+    <value>Autre</value>
+  </data>
+  <data name="SectionFemaleArea" xml:space="preserve">
+    <value>{0} (femme)</value>
+  </data>
+  <data name="SectionMaleArea" xml:space="preserve">
+    <value>{0} (homme)</value>
+  </data>
+  <data name="SectionBodyOutfit" xml:space="preserve">
+    <value>Tenue du corps</value>
+  </data>
+  <data name="SectionParts" xml:space="preserve">
+    <value>Parties</value>
+  </data>
+  <data name="SectionChest" xml:space="preserve">
+    <value>Poitrine</value>
+  </data>
+  <data name="SectionBottom" xml:space="preserve">
+    <value>Bas</value>
+  </data>
+  <data name="SectionSkirt" xml:space="preserve">
+    <value>Jupe</value>
+  </data>
+  <data name="SectionPanties" xml:space="preserve">
+    <value>Culottes</value>
+  </data>
+  <data name="SectionLegs" xml:space="preserve">
+    <value>Jambes</value>
+  </data>
+  <data name="SectionShoes" xml:space="preserve">
+    <value>Chaussures</value>
+  </data>
+  <data name="SectionCape" xml:space="preserve">
+    <value>Cape</value>
+  </data>
+  <data name="SectionJewelry" xml:space="preserve">
+    <value>Bijoux et piercings</value>
+  </data>
+  <data name="SectionToys" xml:space="preserve">
+    <value>Jouets</value>
+  </data>
+  <data name="SectionColor" xml:space="preserve">
+    <value>Couleur</value>
+  </data>
+  <data name="SectionGarment" xml:space="preserve">
+    <value>Vêtement</value>
+  </data>
+  <data name="SectionVisibleUnderwear" xml:space="preserve">
+    <value>Sous-vêtements visibles</value>
+  </data>
+  <data name="SectionMake" xml:space="preserve">
+    <value>Confection</value>
+  </data>
+  <data name="SectionExposure" xml:space="preserve">
+    <value>Exposition</value>
+  </data>
 </root>

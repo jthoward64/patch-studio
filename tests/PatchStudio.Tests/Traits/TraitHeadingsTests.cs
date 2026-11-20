@@ -20,7 +20,7 @@ public sealed class TraitHeadingsTests
             "Straps",
             [new FakeTrait("a", _ => []), new FakeTrait("b", _ => []), new FakeTrait("c", _ => [])],
             layout: new TraitSection(null, [new TraitSection("Body", [new TraitCheckboxes("Harness", ["a"]), new TraitCheckboxes(null, ["b"])]), new TraitCheckboxes("Extras", ["c"])]));
-        using var panel = await FakeTraitsPanel.Show(patcher).ConfigureAwait(true);
+        using var panel = await TraitsWindow.Show(patcher).ConfigureAwait(true);
         await Ui.Until(() => Text(panel.Window, "Extras") is { IsEffectivelyVisible: true }, "the layout on screen").ConfigureAwait(true);
 
         var title = Text(panel.Window, "Straps")!;

@@ -42,4 +42,64 @@
   <data name="SuggestName" xml:space="preserve">
     <value>Outfit keywordの提案</value>
   </data>
+  <data name="SectionOther" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="SectionFemaleArea" xml:space="preserve">
+    <value>{0}（女性）</value>
+  </data>
+  <data name="SectionMaleArea" xml:space="preserve">
+    <value>{0}（男性）</value>
+  </data>
+  <data name="SectionBodyOutfit" xml:space="preserve">
+    <value>胴体の衣装</value>
+  </data>
+  <data name="SectionParts" xml:space="preserve">
+    <value>パーツ</value>
+  </data>
+  <data name="SectionChest" xml:space="preserve">
+    <value>胸</value>
+  </data>
+  <data name="SectionBottom" xml:space="preserve">
+    <value>ボトム</value>
+  </data>
+  <data name="SectionSkirt" xml:space="preserve">
+    <value>スカート</value>
+  </data>
+  <data name="SectionPanties" xml:space="preserve">
+    <value>ショーツ</value>
+  </data>
+  <data name="SectionLegs" xml:space="preserve">
+    <value>脚</value>
+  </data>
+  <data name="SectionShoes" xml:space="preserve">
+    <value>靴</value>
+  </data>
+  <data name="SectionCape" xml:space="preserve">
+    <value>ケープ</value>
+  </data>
+  <data name="SectionJewelry" xml:space="preserve">
+    <value>アクセサリーとピアス</value>
+  </data>
+  <data name="SectionToys" xml:space="preserve">
+    <value>おもちゃ</value>
+  </data>
+  <data name="SectionColor" xml:space="preserve">
+    <value>色</value>
+  </data>
+  <data name="SectionGarment" xml:space="preserve">
+    <value>衣類の種類</value>
+  </data>
+  <data name="SectionVisibleUnderwear" xml:space="preserve">
+    <value>見える下着</value>
+  </data>
+  <data name="SectionMake" xml:space="preserve">
+    <value>作り</value>
+  </data>
+  <data name="SectionExposure" xml:space="preserve">
+    <value>露出</value>
+  </data>
+  <data name="SectionStyle" xml:space="preserve">
+    <value>スタイル</value>
+  </data>
 </root>

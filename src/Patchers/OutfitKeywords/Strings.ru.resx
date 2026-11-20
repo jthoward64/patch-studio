@@ -42,4 +42,64 @@
   <data name="SuggestName" xml:space="preserve">
     <value>Предлагаемые keyword нарядов</value>
   </data>
+  <data name="SectionOther" xml:space="preserve">
+    <value>Прочее</value>
+  </data>
+  <data name="SectionFemaleArea" xml:space="preserve">
+    <value>{0} (женщины)</value>
+  </data>
+  <data name="SectionMaleArea" xml:space="preserve">
+    <value>{0} (мужчины)</value>
+  </data>
+  <data name="SectionBodyOutfit" xml:space="preserve">
+    <value>Одежда на тело</value>
+  </data>
+  <data name="SectionParts" xml:space="preserve">
+    <value>Части</value>
+  </data>
+  <data name="SectionChest" xml:space="preserve">
+    <value>Грудь</value>
+  </data>
+  <data name="SectionBottom" xml:space="preserve">
+    <value>Низ</value>
+  </data>
+  <data name="SectionSkirt" xml:space="preserve">
+    <value>Юбка</value>
+  </data>
+  <data name="SectionPanties" xml:space="preserve">
+    <value>Трусики</value>
+  </data>
+  <data name="SectionLegs" xml:space="preserve">
+    <value>Ноги</value>
+  </data>
+  <data name="SectionShoes" xml:space="preserve">
+    <value>Обувь</value>
+  </data>
+  <data name="SectionCape" xml:space="preserve">
+    <value>Плащ</value>
+  </data>
+  <data name="SectionJewelry" xml:space="preserve">
+    <value>Украшения и пирсинг</value>
+  </data>
+  <data name="SectionToys" xml:space="preserve">
+    <value>Игрушки</value>
+  </data>
+  <data name="SectionColor" xml:space="preserve">
+    <value>Цвет</value>
+  </data>
+  <data name="SectionGarment" xml:space="preserve">
+    <value>Тип одежды</value>
+  </data>
+  <data name="SectionVisibleUnderwear" xml:space="preserve">
+    <value>Видимое бельё</value>
+  </data>
+  <data name="SectionMake" xml:space="preserve">
+    <value>Пошив</value>
+  </data>
+  <data name="SectionExposure" xml:space="preserve">
+    <value>Открытость</value>
+  </data>
+  <data name="SectionStyle" xml:space="preserve">
+    <value>Стиль</value>
+  </data>
 </root>

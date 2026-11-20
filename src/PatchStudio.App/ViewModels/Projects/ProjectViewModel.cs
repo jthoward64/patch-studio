@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Disposables;
@@ -38,10 +37,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private bool _disposed;
     private readonly Subject<ReplayResult> _changed = new();
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
-    private readonly BehaviorSubject<BusyWork?> _changing = new(null);
-    private Task _lastChange = Task.CompletedTask;
-    private int _changesAsked;
+    private readonly ChangeQueue _changes = new();
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
+    private readonly RecipeRunner _recipes;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
 
@@ -72,8 +70,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
-        AcceptSuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(rows => RunAsync(rows, SuggestionAsk.Shown), canAct);
-        RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(RunRecipesAsync, canAct);
+        _recipes = new RecipeRunner(() => Session, ChangeAsync, _working, () => _disposed, AskRunRecipes, AskFlagClashes, ShowNotice);
+        AcceptSuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(rows => _recipes.RunAsync(rows, SuggestionAsk.Shown), canAct);
+        RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         SetPluginsOnly = ReactiveCommand.CreateFromTask<bool>(SetPluginsOnlyAsync, this.WhenAnyValue(p => p.Session).Select(s => s is not null));
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
                 AcceptSuggestionsFor.ThrownExceptions, RunRecipesFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions)
@@ -103,7 +102,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             Inspector = new InspectorViewModel(queries.InspectAsync);
             // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then the record list reading its records
             Busy = new BusyOverlay(Observable.CombineLatest(
-                this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _working, _changing, Records.WhenAnyValue(r => r.Status),
+                this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _working, _changes.Changing, Records.WhenAnyValue(r => r.Status),
                 (opening, runtime, suggesting, changing, reading) =>
                     opening ?? runtime ?? suggesting ?? changing ?? (reading is null ? null : new BusyWork(reading, null))));
             _subscriptions.Add(Busy);
@@ -122,7 +121,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 .Select(rows => new TraitsTarget(rows)), Act, Plan, icons, ShowProblems);
             _icons = icons;
             CurrentTraits = SelectionTraits;
-            References = new ReferencesViewModel(ReferenceRowsAsync, ChangeReferencesAsync, BasesAsync, KeepReferences);
+            var references = new ReferenceQueries(_session);
+            References = new ReferencesViewModel(references.RowsAsync, ChangeReferencesAsync, references.BasesAsync, KeepReferences);
             _subscriptions.Add(References);
             _subscriptions.Add(Observable.Switch(this.WhenAnyValue(p => p.CurrentTraits).Select(tab => tab?.ShownTargets ?? Observable.Return(new TraitsTarget([]))))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -371,7 +371,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _subscriptions.Dispose();
         _changed.Dispose();
         _runtimeWork.Dispose();
-        _changing.Dispose();
+        _changes.Dispose();
         _working.Dispose();
         SelectionTraits?.Dispose();
         foreach (var tab in _kept)
@@ -449,66 +449,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             }).ConfigureAwait(true);
     }
 
-    // changes run one at a time in the order asked, the project held from the first asked until the last is shown
-    private Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null)
-    {
-        _changesAsked++;
-        _changing.OnNext(new BusyWork(Strings.UpdatingProject, null));
-        return _lastChange = AfterAsync(_lastChange);
-
-        async Task AfterAsync(Task previous)
+    // what a change left is shown before the panels hear of it, applied between
+    private Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null) =>
+        _changes.ApplyAsync(session, change, (replay, createdChanged) =>
         {
-            try
+            Refresh(replay);
+            if (createdChanged)
             {
-                await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
-                if (!_disposed)
-                {
-                    await RunChangeAsync(session, change, applied).ConfigureAwait(true);
-                }
+                Records?.Reload();
             }
-            finally
-            {
-                if (--_changesAsked == 0 && !_disposed)
-                {
-                    _changing.OnNext(null);
-                }
-            }
-        }
-    }
-
-    // runs a change off the UI thread, then shows what it left; applied runs before the panels hear of it
-    private async Task RunChangeAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied)
-    {
-        var created = session.Created;
-        ReplayResult replay;
-        var running = true;
-        var progress = new Progress<ChangeProgress>(p =>
-        {
-            if (running && !_disposed)
-            {
-                _changing.OnNext(ChangeWork(p));
-            }
+            applied?.Invoke();
+            _changed.OnNext(replay);
         });
-        try
-        {
-            replay = await Task.Run(() => change(session, progress)).ConfigureAwait(true);
-        }
-        finally
-        {
-            running = false;
-        }
-        if (_disposed)
-        {
-            return;
-        }
-        Refresh(replay);
-        if (!created.SetEquals(session.Created))
-        {
-            Records?.Reload();
-        }
-        applied?.Invoke();
-        _changed.OnNext(replay);
-    }
 
     // a change reads again only the listed records it may show otherwise, and the outfits only when it may have changed one
     private void Relist(ReplayResult replay)
@@ -519,43 +471,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         var changed = records.Kind is { } kind ? session.Relisted(kind, replay) : null;
         records.RefreshListed(changed, changed is null || changed.Any(k => session.Modlist.IsRecordType(k, "Outfit") == true));
-    }
-
-    private static BusyWork ChangeWork(ChangeProgress progress) => new(
-        progress.Stage switch
-        {
-            ChangeStage.Resolving => Strings.WorkingOutRules,
-            ChangeStage.Replaying => Strings.UpdatingProject,
-            _ => throw new UnreachableException(),
-        },
-        progress.Done);
-
-    // the references of a tab's base objects; a tab of references or of nothing has none
-    private async Task<IReadOnlyList<ReferenceRowViewModel>> ReferenceRowsAsync(TraitsTarget target)
-    {
-        var session = await _session!.ConfigureAwait(false);
-        if (target is not { Kind: { } kind, Rows.Count: > 0 } || session.Records.PlacedKinds.Contains(kind))
-        {
-            return [];
-        }
-        var bases = target.Rows.ToDictionary(r => r.Record.FormKey, r => r.Record.Name ?? r.Record.EditorId ?? r.Record.FormKey.ToString());
-        var references = await session.ReferencesOf(bases.Keys).ConfigureAwait(false);
-        return await Task.Run(() =>
-        {
-            var cells = session.Records.Catalog(session.Records.Kind("Cell"));
-            // the base the last runtime framework to swap it gives each reference, such as Base Object Swapper
-            var swapped = references.GroupBy(r => r.Kind)
-                .SelectMany(g => session.Contexts(session.Records.PlacedKind(g.Key), g.Select(r => r.Summary)))
-                .Select(c => (c.FormKey, Base: session.Baseline(c).Select(e => e.Edit.Change).OfType<Contract.Edits.SetLink>()
-                    .LastOrDefault(s => s.Link == Contract.Edits.RecordLink.BaseObject)?.Value))
-                .Where(c => c.Base is not null)
-                .ToDictionary(c => c.FormKey, c => c.Base!.Value);
-            var names = session.Records.Resolve(swapped.Values.Distinct(), [])
-                .ToDictionary(r => r.Key, r => (r.Value.Record as Mutagen.Bethesda.Plugins.Aspects.INamedGetter)?.Name ?? r.Value.Record.EditorID ?? r.Key.ToString());
-            return (IReadOnlyList<ReferenceRowViewModel>)[.. references.Select(r => new ReferenceRowViewModel(
-                r, bases.GetValueOrDefault(r.Base) ?? r.Base.ToString(), cells.Find(r.Cell)?.EditorId ?? r.Cell.ToString(),
-                swapped.TryGetValue(r.Reference, out var runtime) ? names.GetValueOrDefault(runtime) ?? runtime.ToString() : ""))];
-        }).ConfigureAwait(false);
     }
 
     private async Task<int> ChangeReferencesAsync(IReadOnlyList<IndexedReference> references, ManualChange change)
@@ -572,15 +487,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             await Act.Execute(step.Actions);
         }
         return step.Skipped.Count;
-    }
-
-    // the records of the types the references' base objects are, so a chair is swapped for furniture
-    private async Task<IReadOnlyList<LinkChoice>> BasesAsync(IReadOnlyList<IndexedReference> references)
-    {
-        var session = Session!;
-        return await Task.Run(() => (IReadOnlyList<LinkChoice>)[.. session.Records.Resolve([.. references.Select(r => r.Base).Distinct()], []).Values
-            .Select(r => r.Kind).Distinct().SelectMany(k => session.Catalog(k).Records)
-            .Select(r => new LinkChoice(r.FormKey, LinkChoice.Of(r))).OrderBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)]).ConfigureAwait(true);
     }
 
     private void KeepReferences(IReadOnlyList<IndexedReference> references)
@@ -674,97 +580,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             {
                 _working.OnNext(null);
             }
-        }
-    }
-
-    private async Task RunRecipesAsync(IReadOnlyList<RecordRowViewModel> rows)
-    {
-        if (rows.Count == 0 || Session is not { } session)
-        {
-            return;
-        }
-        var asked = new RunRecipesViewModel(session.Patchers, rows.Count);
-        if (await AskRunRecipes.Handle(asked).ConfigureAwait(true))
-        {
-            await RunAsync(rows, asked.Ask).ConfigureAwait(true);
-        }
-    }
-
-    private async Task RunAsync(IReadOnlyList<RecordRowViewModel> rows, Func<PatcherSessions, SuggestionAsk> ask)
-    {
-        if (rows is not [{ Kind: var kind }, ..])
-        {
-            return;
-        }
-        var session = Session!;
-        using var cancel = new CancellationTokenSource();
-        using var stop = ReactiveCommand.Create(cancel.Cancel);
-        var (shown, finished) = (-1, false);
-        // shown about once a percent; records finish on many threads, so a count can arrive after a larger one or after the run
-        var step = Math.Max(1, rows.Count / 100);
-        void Show(int done)
-        {
-            if (!finished && !_disposed && (shown < 0 || done >= shown + step || (done == rows.Count && done > shown)))
-            {
-                shown = done;
-                _working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
-            }
-        }
-        Show(0);
-        var progress = new Progress<int>(Show);
-        RecipeRun run;
-        List<(FormKey Record, Problem Problem)> problems;
-        try
-        {
-            (run, problems) = await Task.Run(() =>
-            {
-                var records = session.Contexts(kind, rows.Select(r => r.Record));
-                var run = session.RunRecipes(records, ask(session.Patchers), progress, cancel.Token);
-                // asked before the change, as coverage keeps its problems for the project as it stands
-                List<(FormKey, Problem)> found = [.. records.SelectMany(r => (session.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
-                return (run, found);
-            }, cancel.Token).ConfigureAwait(true);
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
-        finally
-        {
-            finished = true;
-            if (!_disposed)
-            {
-                _working.OnNext(null);
-            }
-        }
-        if (_disposed)
-        {
-            return;
-        }
-        if (RecipeRuns.Actions([run]) is { Count: > 0 } accepting)
-        {
-            await ChangeAsync((s, p) => s.Do(accepting, p)).ConfigureAwait(true);
-        }
-        var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
-        var clashing = run.Suggestions.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
-            .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, names[r], s.Trait.Trait.Info.DisplayName,
-                session.Patchers.FindTrait(s.Clash!)?.Trait.Info.DisplayName ?? s.Clash))))
-            .ToArray();
-        if (clashing.Length > 0 && await AskFlagClashes.Handle([.. clashing.Select(c => c.Line)]).ConfigureAwait(true))
-        {
-            await ChangeAsync((s, p) => s.Do([new SetFlag(FlagKind.Suspect, [.. clashing.Select(c => c.Record).Distinct()])], p)).ConfigureAwait(true);
-        }
-        if (problems.Count > 0)
-        {
-            await ShowNotice.Handle(new NoticeList(
-                Strings.SuggestionProblemsTitle, Strings.SuggestionProblemsIntro,
-                [.. problems.Select(p => Punctuation.Labeled(names[p.Record], ProblemText.Of(p.Problem)))])).ConfigureAwait(true);
-        }
-        if (run.Kept is { Count: > 0 } kept)
-        {
-            await ShowNotice.Handle(new NoticeList(
-                Strings.RecipesKeptTitle, Strings.RecipesKeptIntro,
-                [.. kept.Select(k => Formats.Format(Formats.RecipesKept, names[k.Record], k.Trait.Trait.Info.DisplayName, Punctuation.List(k.Frameworks)))])).ConfigureAwait(true);
         }
     }
 

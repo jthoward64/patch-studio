@@ -1,0 +1,95 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Diagnostics;
+using System.Reactive.Subjects;
+using PatchStudio.Core.Patching;
+using PatchStudio.Resources;
+
+namespace PatchStudio.ViewModels.Projects;
+
+/// <summary>A project's changes, run one at a time in the order asked off the UI thread, the project held from the first asked until the last is shown.</summary>
+internal sealed class ChangeQueue : IDisposable
+{
+    private readonly BehaviorSubject<BusyWork?> _changing = new(null);
+    private Task _last = Task.CompletedTask;
+    private int _asked;
+    private bool _disposed;
+
+    /// <summary>What the change running is doing; null while none is asked.</summary>
+    public IObservable<BusyWork?> Changing => _changing;
+
+    /// <param name="session">The project.</param>
+    /// <param name="change">The change.</param>
+    /// <param name="shown">
+    /// Shows what the change left, told whether it changed the records the project created; runs on the UI thread before the next change
+    /// starts, and not once the queue is disposed.
+    /// </param>
+    public Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action<ReplayResult, bool> shown)
+    {
+        _asked++;
+        _changing.OnNext(new BusyWork(Strings.UpdatingProject, null));
+        return _last = AfterAsync(_last);
+
+        async Task AfterAsync(Task previous)
+        {
+            try
+            {
+                await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+                if (!_disposed)
+                {
+                    await RunAsync(session, change, shown).ConfigureAwait(true);
+                }
+            }
+            finally
+            {
+                if (--_asked == 0 && !_disposed)
+                {
+                    _changing.OnNext(null);
+                }
+            }
+        }
+    }
+
+    private async Task RunAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action<ReplayResult, bool> shown)
+    {
+        var created = session.Created;
+        ReplayResult replay;
+        var running = true;
+        var progress = new Progress<ChangeProgress>(p =>
+        {
+            if (running && !_disposed)
+            {
+                _changing.OnNext(Work(p));
+            }
+        });
+        try
+        {
+            replay = await Task.Run(() => change(session, progress)).ConfigureAwait(true);
+        }
+        finally
+        {
+            running = false;
+        }
+        if (_disposed)
+        {
+            return;
+        }
+        shown(replay, !created.SetEquals(session.Created));
+    }
+
+    private static BusyWork Work(ChangeProgress progress) => new(
+        progress.Stage switch
+        {
+            ChangeStage.Resolving => Strings.WorkingOutRules,
+            ChangeStage.Replaying => Strings.UpdatingProject,
+            _ => throw new UnreachableException(),
+        },
+        progress.Done);
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _changing.Dispose();
+    }
+}

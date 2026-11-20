@@ -1,0 +1,128 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Projects;
+
+/// <summary>Runs a project's Recipes on records, with the dialogs that ask how and tell what the run left.</summary>
+/// <param name="session">The open project; null while it opens.</param>
+/// <param name="change">Applies a change to the project after those asked before it.</param>
+/// <param name="working">Where the run reports how far it is, and null once it ends.</param>
+/// <param name="disposed">Whether the project has closed, so nothing more is shown.</param>
+/// <param name="askRunRecipes">Asks which Recipes to run and how.</param>
+/// <param name="askFlagClashes">Shows what was left out for clashing; true to flag those records.</param>
+/// <param name="showNotice">Shows what a run left to know about.</param>
+internal sealed class RecipeRunner(
+    Func<ProjectSession?> session,
+    Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
+    IObserver<BusyWork?> working,
+    Func<bool> disposed,
+    Interaction<RunRecipesViewModel, bool> askRunRecipes,
+    Interaction<IReadOnlyList<string>, bool> askFlagClashes,
+    Interaction<NoticeList, Unit> showNotice)
+{
+    /// <summary>Asks which Recipes to run on the records and how, then runs them.</summary>
+    public async Task AskAndRunAsync(IReadOnlyList<RecordRowViewModel> rows)
+    {
+        if (rows.Count == 0 || session() is not { } open)
+        {
+            return;
+        }
+        var asked = new RunRecipesViewModel(open.Patchers, rows.Count);
+        if (await askRunRecipes.Handle(asked).ConfigureAwait(true))
+        {
+            await RunAsync(rows, asked.Ask).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>
+    /// Runs Recipes on the records and applies what they pick as one change, then offers to flag the records whose picks clashed and shows what
+    /// the run left to know about.
+    /// </summary>
+    /// <param name="rows">The records, all of one type.</param>
+    /// <param name="ask">What to ask the patchers' Recipes for.</param>
+    public async Task RunAsync(IReadOnlyList<RecordRowViewModel> rows, Func<PatcherSessions, SuggestionAsk> ask)
+    {
+        if (rows is not [{ Kind: var kind }, ..])
+        {
+            return;
+        }
+        var open = session()!;
+        using var cancel = new CancellationTokenSource();
+        using var stop = ReactiveCommand.Create(cancel.Cancel);
+        var (shown, finished) = (-1, false);
+        // shown about once a percent; records finish on many threads, so a count can arrive after a larger one or after the run
+        var step = Math.Max(1, rows.Count / 100);
+        void Show(int done)
+        {
+            if (!finished && !disposed() && (shown < 0 || done >= shown + step || (done == rows.Count && done > shown)))
+            {
+                shown = done;
+                working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
+            }
+        }
+        Show(0);
+        var progress = new Progress<int>(Show);
+        RecipeRun run;
+        List<(FormKey Record, Problem Problem)> problems;
+        try
+        {
+            (run, problems) = await Task.Run(() =>
+            {
+                var records = open.Contexts(kind, rows.Select(r => r.Record));
+                var run = open.RunRecipes(records, ask(open.Patchers), progress, cancel.Token);
+                // asked before the change, as coverage keeps its problems for the project as it stands
+                List<(FormKey, Problem)> found = [.. records.SelectMany(r => (open.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
+                return (run, found);
+            }, cancel.Token).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        finally
+        {
+            finished = true;
+            if (!disposed())
+            {
+                working.OnNext(null);
+            }
+        }
+        if (disposed())
+        {
+            return;
+        }
+        if (RecipeRuns.Actions([run]) is { Count: > 0 } accepting)
+        {
+            await change((s, p) => s.Do(accepting, p)).ConfigureAwait(true);
+        }
+        var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
+        var clashing = run.Suggestions.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
+            .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, names[r], s.Trait.Trait.Info.DisplayName,
+                open.Patchers.FindTrait(s.Clash!)?.Trait.Info.DisplayName ?? s.Clash))))
+            .ToArray();
+        if (clashing.Length > 0 && await askFlagClashes.Handle([.. clashing.Select(c => c.Line)]).ConfigureAwait(true))
+        {
+            await change((s, p) => s.Do([new SetFlag(FlagKind.Suspect, [.. clashing.Select(c => c.Record).Distinct()])], p)).ConfigureAwait(true);
+        }
+        if (problems.Count > 0)
+        {
+            await showNotice.Handle(new NoticeList(
+                Strings.SuggestionProblemsTitle, Strings.SuggestionProblemsIntro,
+                [.. problems.Select(p => Punctuation.Labeled(names[p.Record], ProblemText.Of(p.Problem)))])).ConfigureAwait(true);
+        }
+        if (run.Kept is { Count: > 0 } kept)
+        {
+            await showNotice.Handle(new NoticeList(
+                Strings.RecipesKeptTitle, Strings.RecipesKeptIntro,
+                [.. kept.Select(k => Formats.Format(Formats.RecipesKept, names[k.Record], k.Trait.Trait.Info.DisplayName, Punctuation.List(k.Frameworks)))])).ConfigureAwait(true);
+        }
+    }
+}

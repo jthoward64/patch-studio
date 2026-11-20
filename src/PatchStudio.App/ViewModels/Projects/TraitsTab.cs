@@ -48,7 +48,7 @@ internal sealed class TraitsTab : IDisposable
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), PlanOnStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute);
+        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute);
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems));
         var shared = _requests.Requests.Select((target, index) => (Target: target, Number: index + 1)).Publish();
@@ -150,7 +150,7 @@ internal sealed class TraitsTab : IDisposable
     }
 
     // from the Traits of the records shown as the change finds them, which the Traits shown may not show yet
-    private void PlanOnStates(Func<IReadOnlyDictionary<string, TraitState>, IReadOnlyList<ProjectAction>> plan)
+    private void PlanFromStates(Func<IReadOnlyDictionary<string, TraitState>, IReadOnlyList<ProjectAction>> plan)
     {
         if (_shown is not { Kind: { } kind } shown)
         {

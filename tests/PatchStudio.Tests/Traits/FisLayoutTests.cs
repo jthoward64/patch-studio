@@ -4,10 +4,8 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
-using System.ComponentModel;
 using System.Reactive.Threading.Tasks;
 using System.Windows.Input;
-using Avalonia.Threading;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
@@ -70,25 +68,16 @@ public sealed class FisLayoutTests
         Tags(project).ShouldBe(["[LegL]", "[SetLeather]"]);
         var pair = Pair(project);
 
-        // the moment the project is let go after the pick, the pair still shows both tags
-        var pressed = false;
-        void Released(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(project.Busy.Working) && !project.Busy!.Working && !pressed)
+        await AtRelease.Run(
+            project,
+            () => pair.Second.Selected = pair.Second.Options.Single(o => o.Label == "None"),
+            () =>
             {
-                pressed = true;
                 if (((ICommand)pair.Swap).CanExecute(null))
                 {
                     ((ICommand)pair.Swap).Execute(null);
                 }
-            }
-        }
-        project.Busy!.PropertyChanged += Released;
-        pair.Second.Selected = pair.Second.Options.Single(o => o.Label == "None");
-        await Ui.Until(() => pressed, "the project to be let go after the pick").ConfigureAwait(true);
-        project.Busy.PropertyChanged -= Released;
-        Dispatcher.UIThread.RunJobs();
-        await Ui.Until(() => !project.Busy.Working && !project.Traits!.Working && Pair(project).Second.Selected?.Label == "None", "the pick to show").ConfigureAwait(true);
+            }).ConfigureAwait(true);
 
         Tags(project).ShouldBe(["[SetLeather]"]);
     });

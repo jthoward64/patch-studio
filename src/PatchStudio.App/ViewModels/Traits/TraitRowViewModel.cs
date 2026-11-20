@@ -4,7 +4,6 @@
 using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Core.Patching;
-using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
@@ -14,11 +13,13 @@ namespace PatchStudio.ViewModels.Traits;
 internal sealed class TraitRowViewModel : ReactiveObject
 {
     /// <param name="state">The Trait and where it is applied.</param>
-    /// <param name="act">Records a project action.</param>
-    public TraitRowViewModel(TraitState state, Action<ProjectAction> act)
+    /// <param name="plan">Records the toggle as the change finds the Trait.</param>
+    public TraitRowViewModel(TraitState state, PlanOnStates plan)
     {
         State = state;
-        Toggle = ReactiveCommand.Create(() => act(State.Toggle()!), this.WhenAnyValue(r => r.State).Select(s => s.Toggle() is not null));
+        var name = state.Trait.QualifiedName;
+        Toggle = ReactiveCommand.Create(
+            () => plan(now => now.GetValueOrDefault(name)?.Toggle() is { } toggle ? [toggle] : []), this.WhenAnyValue(r => r.State).Select(s => s.Toggle() is not null));
     }
 
     /// <summary>The Trait and where it is applied; updated in place while the selection shows the same Traits.</summary>

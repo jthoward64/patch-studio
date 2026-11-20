@@ -20,7 +20,7 @@ namespace PatchStudio.ViewModels.Traits;
 internal sealed class TraitsViewModel : ReactiveObject, IDisposable
 {
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
-    private readonly Action<Func<IReadOnlyDictionary<string, TraitState>, IReadOnlyList<ProjectAction>>> _plan;
+    private readonly PlanOnStates _plan;
     private readonly IconFiles _files;
     private readonly IDisposable _search;
     private readonly System.Reactive.Subjects.Subject<TraitLayoutViewModel> _revealing = new();
@@ -47,7 +47,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="distribute">Where the records are given, shown below their fields.</param>
     public TraitsViewModel(
         Action<IReadOnlyList<ProjectAction>> act,
-        Action<Func<IReadOnlyDictionary<string, TraitState>, IReadOnlyList<ProjectAction>>> plan,
+        PlanOnStates plan,
         IconFiles files,
         RecordFieldsViewModel record,
         NpcEntriesViewModel entries,
@@ -154,7 +154,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             {
                 _layouts[patcher.Id] = cache = new TraitLayoutCache(patcher.Name);
             }
-            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _act, _plan, Row, TraitIcon, BranchIcon, _chosen, tips, Suggested).Build(layout);
+            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _plan, Row, TraitIcon, BranchIcon, _chosen, tips, Suggested).Build(layout);
             if (cache.Layout.Root is not null)
             {
                 layouts.Add(cache.Layout);
@@ -265,7 +265,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             row.State = state;
             return row;
         }
-        return _knownRows[state.Trait.QualifiedName] = new TraitRowViewModel(state, a => _act([a])) { Suggestion = Suggested.GetValueOrDefault(state.Trait.QualifiedName) };
+        return _knownRows[state.Trait.QualifiedName] = new TraitRowViewModel(state, _plan) { Suggestion = Suggested.GetValueOrDefault(state.Trait.QualifiedName) };
     }
 
     private IconViewModel? TraitIcon(SessionTrait trait)

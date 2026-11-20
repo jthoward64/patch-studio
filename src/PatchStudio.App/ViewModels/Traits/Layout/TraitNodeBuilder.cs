@@ -18,7 +18,6 @@ namespace PatchStudio.ViewModels.Traits.Layout;
 /// <param name="cache">The patcher's nodes, kept across selections.</param>
 /// <param name="states">The selection's Trait states, by qualified name; a Trait without one applies to none of the records.</param>
 /// <param name="records">The selected records, for sidecars.</param>
-/// <param name="act">Records project actions as one undo step.</param>
 /// <param name="plan">Records as one undo step the actions worked out from the records' Trait states, by qualified name, as the change finds them.</param>
 /// <param name="row">A Trait's row, kept across selections.</param>
 /// <param name="traitIcon">A Trait's icon.</param>
@@ -31,8 +30,7 @@ internal sealed class TraitNodeBuilder(
     TraitLayoutCache cache,
     IReadOnlyDictionary<string, TraitState> states,
     IReadOnlyList<IRecordContext> records,
-    Action<IReadOnlyList<ProjectAction>> act,
-    Action<Func<IReadOnlyDictionary<string, TraitState>, IReadOnlyList<ProjectAction>>> plan,
+    PlanOnStates plan,
     Func<TraitState, TraitRowViewModel> row,
     Func<SessionTrait, IconViewModel?> traitIcon,
     Func<string, PreviewIcon, IconViewModel> branchIcon,
@@ -102,15 +100,23 @@ internal sealed class TraitNodeBuilder(
         {
             sidecar = new(side.Label, side.Description, () =>
             {
-                if (TraitSidecars.Pick(side, records) is { } pick && State(pick) is { } picked)
+                if (TraitSidecars.Pick(side, records) is { } pick)
                 {
-                    act([Apply(picked)]);
+                    ApplyNow(QualifiedNames.Of(patcher.Id, pick));
                 }
             });
         }
         var node = Node(path, () => new TraitSelectViewModel(select.Name));
+        string[] names = [.. options.Select(o => o.Trait.QualifiedName)];
+        var fallbackName = fallback?.Trait.QualifiedName;
         node.Dropdown.Update(
-            entries, value, e => act(e.Key is { } key ? [Apply(states[key])] : fallback is not null ? [Apply(fallback)] : [.. Remove(options)]), enabled, sidecar);
+            entries,
+            value,
+            e => plan(now => e.Key is { } key ? Applying(now, key)
+                : fallbackName is not null ? Applying(now, fallbackName)
+                : [.. Remove(names.Select(now.GetValueOrDefault))]),
+            enabled,
+            sidecar);
         node.Suggested.Show([.. options.Select(o => o.Trait.QualifiedName)], suggested);
         return node.Update(refinement, Warning(select.WarnOnReplace, options));
     }
@@ -128,7 +134,7 @@ internal sealed class TraitNodeBuilder(
         return node.Update(
             [.. options.Where(s => !s.PresentOnNone).Select(row)],
             [.. options.Where(s => s.PresentOnNone).Select(Entry)],
-            key => act([Apply(states[key])]),
+            ApplyNow,
             Warning(list.WarnOnReplace, options));
     }
 
@@ -210,18 +216,16 @@ internal sealed class TraitNodeBuilder(
             if (name is null)
             {
                 chosen.Remove(path);
-                List<ProjectAction> clear = [.. Remove(Traits(choice).Select(states.GetValueOrDefault)), .. fallback is null ? [] : new[] { Apply(fallback) }];
-                if (clear.Count > 0)
-                {
-                    act(clear);
-                }
+                var under = Traits(choice);
+                var fallbackName = fallback?.Trait.QualifiedName;
+                plan(now => [.. Remove(under.Select(now.GetValueOrDefault)), .. fallbackName is null ? [] : Applying(now, fallbackName)]);
                 return;
             }
             // a branch whose default is applied shows by holding it; only a branch picked to browse is remembered
             if (shown.FirstOrDefault(s => s.Branch.Name == name).Preset is { } preset)
             {
                 chosen.Remove(path);
-                act([Apply(preset)]);
+                ApplyNow(preset.Trait.QualifiedName);
                 return;
             }
             chosen[path] = name;
@@ -261,6 +265,11 @@ internal sealed class TraitNodeBuilder(
     }
 
     private static ApplyTrait Apply(TraitState state) => new(state.Trait.QualifiedName, state.Records);
+
+    // nothing when the Trait no longer applies to any of the records
+    private static IReadOnlyList<ProjectAction> Applying(IReadOnlyDictionary<string, TraitState> now, string name) => now.TryGetValue(name, out var state) ? [Apply(state)] : [];
+
+    private void ApplyNow(string name) => plan(now => Applying(now, name));
 
     private static IEnumerable<ProjectAction> Remove(IEnumerable<TraitState?> options) =>
         options.OfType<TraitState>().Where(s => s.Applied > 0).Select(s => new RemoveTrait(s.Trait.QualifiedName, s.Records));

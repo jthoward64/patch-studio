@@ -247,6 +247,16 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:choice>
       <xs:element name="addKeyword" type="p:Keyword"/>
       <xs:element name="removeKeyword" type="p:Keyword"/>
+      <xs:element name="addNamingRuleEntry">
+        <xs:complexType>
+          <xs:complexContent>
+            <xs:extension base="p:Keyword">
+              <xs:attribute name="set" type="xs:nonNegativeInteger" use="required"/>
+              <xs:attribute name="text" type="xs:string" use="required"/>
+            </xs:extension>
+          </xs:complexContent>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="addBipedSlot" type="p:BipedSlotChange"/>
       <xs:element name="removeBipedSlot" type="p:BipedSlotChange"/>
       <xs:element name="setName">

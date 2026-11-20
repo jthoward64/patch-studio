@@ -33,6 +33,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         RemoveItem or ClearItems => mutator.CanDistributeTo(target.Record),
         AddToFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
+        AddNamingRuleEntry => mutator.HasNamingRules(target.Record),
         AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => mutator.HasEffects(target.Record),
         FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => false,
     };
@@ -138,6 +139,10 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         {
             var addedSlots = edits.Select(e => e.Change).OfType<AddAttachParentSlot>().Select(a => a.Slot).Where(s => wantedSlots.Contains(s) && !slotsBefore.Contains(s)).Distinct().ToList();
             mutator.ChangeAttachParentSlots(record, addedSlots, [.. slotsBefore.Where(s => !wantedSlots.Contains(s))]);
+        }
+        if (edits.Select(e => e.Change).OfType<AddNamingRuleEntry>().Select(a => (a.Set, a.Text, keywords.Resolve(a.Keyword))).Distinct().ToList() is { Count: > 0 } entries)
+        {
+            mutator.AddNamingRuleEntries(record, entries);
         }
         foreach (var edit in edits)
         {

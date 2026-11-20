@@ -46,7 +46,7 @@ public sealed class ChangeTextTests
                 new AddEffect(Sword, 2.5f, 0, 60, First: true), new RemoveEffect(Sword), new ClearEffects(), new SetEffectValues(null, null, 10, null, 1.5f),
                 new AddToEffectValues(Sword, 1, null, null),
                 new RemoveItem(Sword, 5, null, 2, 2), new RemoveItem(Sword, First: true), new ClearItems(), new SetDescription("Sharp"),
-                new DropObjectModProperties("Ammo"), new DropObjectModProperties(null, Sword),
+                new DropObjectModProperties("Ammo"), new DropObjectModProperties(null, Sword), new AddNamingRuleEntry(0, "[Pistol]", new RuntimeKeyword("FIS_Tag_Pistol")),
             ];
             typeof(Change).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Change)) && !t.IsAbstract).ShouldBe(every.Select(c => c.GetType()).Distinct(), ignoreOrder: true);
             var words = every.ToDictionary(c => c, c => ChangeText.Of(c, form => form == Sword ? "Iron Sword" : "Guild"));
@@ -71,6 +71,7 @@ public sealed class ChangeTextTests
             words[new DropObjectModProperties("Ammo")].ShouldBe("Remove properties Ammo");
             words[new DropObjectModProperties(null, Sword)].ShouldBe("Remove properties Iron Sword");
             words[new ClearEffects()].ShouldBe("Remove every effect");
+            words[new AddNamingRuleEntry(0, "[Pistol]", new RuntimeKeyword("FIS_Tag_Pistol"))].ShouldBe("Add naming entry [Pistol] for items with FIS_Tag_Pistol, in added rule set 1");
             words[new SetEffectValues(null, null, 10, null, 1.5f)].ShouldBe("First effect: area 10, magnitude × 1.5");
             words[new AddToEffectValues(Sword, 1, null, null)].ShouldBe("Add to effect Iron Sword: magnitude 1");
             words[new HasTrait("sakr:Heavy", "sakr:Armor")].ShouldBe($"{Strings.ChangeApplyTrait} sakr:Heavy");

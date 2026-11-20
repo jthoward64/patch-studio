@@ -52,7 +52,7 @@ public static class ProjectRecords
         SetEffectValues { Effect: { } effect } => [effect],
         AddToEffectValues effect => [effect.Effect],
         AddKeyword or RemoveKeyword or SetLink or SetRecordFlag or AddObjectModProperty or RemoveObjectModProperty or DropObjectModProperties or SetName or AddNameTag or SetDescription or SetField or AddToField or MultiplyField or AddBipedSlot or RemoveBipedSlot
-            or ClearItems or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or ClearEffects or SetEffectValues => [],
+            or ClearItems or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or ClearEffects or SetEffectValues or AddNamingRuleEntry => [],
     };
 
     /// <summary>The created records as records of the game, with the types they name.</summary>

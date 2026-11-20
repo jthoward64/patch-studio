@@ -12,7 +12,13 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-    <data name="PatcherSummary" xml:space="preserve">
+    <data name="ChangeAddNamingEntry" xml:space="preserve">
+    <value>添加命名条目</value>
+  </data>
+  <data name="ChangeNamingEntry" xml:space="preserve">
+    <value>带有 {1} 的物品为 {0}，位于添加的规则集 {2}</value>
+  </data>
+  <data name="PatcherSummary" xml:space="preserve">
     <value>已加载补丁器：{0}，失败：{1}</value>
   </data>
   <data name="ModlistsTitle" xml:space="preserve">

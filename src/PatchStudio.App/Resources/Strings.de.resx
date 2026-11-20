@@ -12,6 +12,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ChangeAddNamingEntry" xml:space="preserve">
+    <value>Namenseintrag hinzufügen</value>
+  </data>
+  <data name="ChangeNamingEntry" xml:space="preserve">
+    <value>{0} für Gegenstände mit {1}, im hinzugefügten Regelsatz {2}</value>
+  </data>
   <data name="PatcherSummary" xml:space="preserve">
     <value>Patcher geladen: {0}, fehlgeschlagen: {1}</value>
   </data>

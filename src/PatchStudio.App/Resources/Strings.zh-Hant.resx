@@ -12,6 +12,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ChangeAddNamingEntry" xml:space="preserve">
+    <value>新增命名條目</value>
+  </data>
+  <data name="ChangeNamingEntry" xml:space="preserve">
+    <value>帶有 {1} 的物品為 {0}，位於新增的規則集 {2}</value>
+  </data>
   <data name="PatcherSummary" xml:space="preserve">
     <value>已載入的 patcher：{0}，失敗：{1}</value>
   </data>

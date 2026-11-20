@@ -56,6 +56,45 @@ public sealed class AttachExportTests
     }
 
     [Fact]
+    public void WritesNamingRuleEntriesInRuleSetsBeforeTheRulesOwnWithTheKeywordTheItemIsGiven()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
+        var scope = master.Keywords.AddNew("dn_HasScope");
+        var naming = master.InstanceNamingRules.AddNew("dn_CommonGun");
+        naming.RuleSets.Add(new Fallout4.InstanceNamingRuleSet { Names = [new Fallout4.InstanceNamingRule { Name = "Scoped", Keywords = [scope.ToLink()] }] });
+        var pistol = master.Weapons.AddNew("Pistol");
+        pistol.InstanceNaming.SetTo(naming);
+        tree.Dir("game/Data");
+        Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+        var tag = new RuntimeKeyword("FIS_Tag_Pistol");
+        Edit[] edits =
+        [
+            new Edit(pistol.FormKey, new AddKeyword(tag)),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Pistol]", tag)),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(1, "[Mod]", new KeywordForm(scope.FormKey))),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Pistol]", tag)),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Rifle]", new RuntimeKeyword("FIS_Tag_Rifle"))),
+        ];
+
+        var (_, path) = Export(tree, GameRelease.Fallout4, edits);
+
+        using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(path, Fallout4.Fallout4Release.Fallout4);
+        var defined = patch.Keywords.ToDictionary(k => k.EditorID!, k => k.FormKey);
+        defined.Keys.ShouldBe(["FIS_Tag_Pistol", "FIS_Tag_Rifle"], ignoreOrder: true);
+        patch.Weapons.ShouldHaveSingleItem().Keywords.ShouldNotBeNull().Select(k => k.FormKey).ShouldBe([defined["FIS_Tag_Pistol"]]);
+        var sets = patch.InstanceNamingRules.ShouldHaveSingleItem().RuleSets
+            .Select(s => s.Names!.Select(n => (n.Name?.String, Keywords: string.Join(',', n.Keywords!.Select(k => k.FormKey)), n.Index)).ToList())
+            .ToList();
+        sets.ShouldBe(
+        [
+            [("[Pistol]", defined["FIS_Tag_Pistol"].ToString(), 10000), ("[Rifle]", defined["FIS_Tag_Rifle"].ToString(), 10000)],
+            [("[Mod]", scope.FormKey.ToString(), 10000)],
+            [("Scoped", scope.FormKey.ToString(), null)],
+        ]);
+    }
+
+    [Fact]
     public void ReadsAnObjectModsKeywordsFromItsAddPropertiesAndWritesThemThere()
     {
         using var tree = new TempTree();

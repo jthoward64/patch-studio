@@ -83,6 +83,50 @@ public sealed class FisSessionTests
     }
 
     [Fact]
+    public void ANamedItemTakesBothSlotsThroughItsNamingRuleInPlaceOfAnotherTagsKeyword()
+    {
+        var rule = _mod.InstanceNamingRules.AddNew("dn_PowerArmor");
+        var old = _mod.Keywords.AddNew("FIS_Tag_PowerArmor");
+        var leg = Leg("[Pistol] Leg");
+        leg.InstanceNaming.SetTo(rule);
+        leg.Keywords = [old.ToLink()];
+        var (modlist, session) = Open();
+
+        var edits = session.Expand(modlist.Context(leg), [Trait(session, "T45#2"), Trait(session, "PowerLegL")]).ToList();
+
+        edits.Select(e => e.Edit).ShouldBe(
+        [
+            new Edit(leg.FormKey, new SetName("Leg")),
+            new Edit(leg.FormKey, new RemoveKeyword(new KeywordForm(old.FormKey))),
+            new Edit(leg.FormKey, new AddKeyword(new RuntimeKeyword("FIS_Tag_PowerLegL"))),
+            new Edit(rule.FormKey, new AddNamingRuleEntry(0, "[PowerLegL]", new RuntimeKeyword("FIS_Tag_PowerLegL"))),
+            new Edit(leg.FormKey, new AddKeyword(new RuntimeKeyword("FIS_Tag2_T45"))),
+            new Edit(rule.FormKey, new AddNamingRuleEntry(1, "[T45]", new RuntimeKeyword("FIS_Tag2_T45"))),
+        ]);
+        edits.Select(e => e.Trait.Info.Name).ShouldBe(["PowerLegL", "PowerLegL", "PowerLegL", "PowerLegL", "T45#2", "T45#2"]);
+    }
+
+    [Fact]
+    public void ANamedItemShowsTheTagItsSlotKeywordGivesElseTheOneItsNamingRuleGives()
+    {
+        var rule = _mod.InstanceNamingRules.AddNew("dn_PowerArmor");
+        var leftLeg = _mod.Keywords.AddNew("ma_LeftLeg");
+        var tagged = _mod.Keywords.AddNew("FIS_Tag_T45");
+        rule.RuleSets.Add(new InstanceNamingRuleSet { Names = [new InstanceNamingRule { Name = "[PowerLegL]", Keywords = [leftLeg.ToLink()] }, new InstanceNamingRule { Name = "[PowerArmor]" }] });
+        rule.RuleSets.Add(new InstanceNamingRuleSet { Names = [new InstanceNamingRule { Name = "Rusty" }] });
+        var byRule = Named(rule, leftLeg);
+        var fallback = Named(rule);
+        var byKeyword = Named(rule, leftLeg, tagged);
+        var (modlist, session) = Open();
+
+        Trait(session, "PowerLegL").IsPresent(modlist.Context(byRule)).ShouldBeTrue();
+        Trait(session, "PowerArmor").IsPresent(modlist.Context(fallback)).ShouldBeTrue();
+        Trait(session, "PowerLegL").IsPresent(modlist.Context(fallback)).ShouldBeFalse();
+        Trait(session, "T45").IsPresent(modlist.Context(byKeyword)).ShouldBeTrue();
+        Trait(session, "PowerLegL").IsPresent(modlist.Context(byKeyword)).ShouldBeFalse();
+    }
+
+    [Fact]
     public void ASlotLeftUnappliedKeepsTheNamesTagUnlessTheFirstReplacesBoth()
     {
         var leg = Leg("[PowerLegL] [PowerArmor] Leg");
@@ -182,6 +226,14 @@ public sealed class FisSessionTests
     {
         var leg = _mod.Armors.AddNew("Leg" + _mod.Armors.Count);
         leg.Name = name;
+        return leg;
+    }
+
+    private Armor Named(InstanceNamingRules rule, params Keyword[] keywords)
+    {
+        var leg = Leg("Leg");
+        leg.InstanceNaming.SetTo(rule);
+        leg.Keywords = [.. keywords.Select(k => k.ToLink())];
         return leg;
     }
 

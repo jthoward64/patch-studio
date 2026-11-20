@@ -26,6 +26,11 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
 
     public bool HasAttachParentSlots(IMajorRecordGetter record) => false;
 
+    public bool HasNamingRules(IMajorRecordGetter record) => false;
+
+    public void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, string Text, FormKey Keyword)> entries) =>
+        throw new ArgumentException($"{record.GetType().Name} has no naming rules", nameof(record));
+
     public bool CanCarry(IMajorRecordGetter record, ObjectModProperty property) => false;
 
     public void ChangeObjectModProperties(IMajorRecord record, IReadOnlyList<ObjectModProperty> removed, IReadOnlyList<ObjectModProperty> added) =>

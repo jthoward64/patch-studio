@@ -12,7 +12,13 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-    <data name="PatcherSummary" xml:space="preserve">
+    <data name="ChangeAddNamingEntry" xml:space="preserve">
+    <value>Añadir entrada de nombre</value>
+  </data>
+  <data name="ChangeNamingEntry" xml:space="preserve">
+    <value>{0} para objetos con {1}, en el conjunto de reglas añadido {2}</value>
+  </data>
+  <data name="PatcherSummary" xml:space="preserve">
     <value>Patchers cargados: {0}, con error: {1}</value>
   </data>
   <data name="ModlistsTitle" xml:space="preserve">

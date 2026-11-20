@@ -17,6 +17,7 @@ internal static class ChangeXml
     {
         AddKeyword c => Keyword("addKeyword", c.Keyword),
         RemoveKeyword c => Keyword("removeKeyword", c.Keyword),
+        AddNamingRuleEntry c => NamingRuleEntry(c),
         SetName c => Element("setName", ("name", c.Name)),
         SetDescription c => Element("setDescription", ("text", c.Text)),
         AddNameTag c => Element("addNameTag", ("position", c.Position.ToString()), ("text", c.Text)),
@@ -72,6 +73,8 @@ internal static class ChangeXml
     {
         "addKeyword" when KeywordOf(e) is { } keyword => new AddKeyword(keyword),
         "removeKeyword" when KeywordOf(e) is { } keyword => new RemoveKeyword(keyword),
+        "addNamingRuleEntry" when KeywordOf(e) is { } keyword && int.TryParse(Text(e, "set"), NumberStyles.None, CultureInfo.InvariantCulture, out var set)
+            && Text(e, "text") is { } text => new AddNamingRuleEntry(set, text, keyword),
         "setName" when Text(e, "name") is { } name => new SetName(name),
         "setDescription" when Text(e, "text") is { } description => new SetDescription(description),
         "addNameTag" when Enum.TryParse<NameTagPosition>(Text(e, "position"), out var position) && Text(e, "text") is { } text =>
@@ -129,6 +132,13 @@ internal static class ChangeXml
         KeywordForm form => Element(name, ("keyword", form.FormKey.ToString())),
         RuntimeKeyword runtime => Element(name, ("runtimeKeyword", runtime.EditorId)),
     };
+
+    private static XElement NamingRuleEntry(AddNamingRuleEntry entry)
+    {
+        var element = Keyword("addNamingRuleEntry", entry.Keyword);
+        element.Add(new XAttribute("set", entry.Set.ToString(CultureInfo.InvariantCulture)), new XAttribute("text", entry.Text));
+        return element;
+    }
 
     internal static KeywordRef? KeywordOf(XElement e) =>
         Form(e, "keyword") is { } form ? new KeywordForm(form)

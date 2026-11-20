@@ -37,6 +37,8 @@ public sealed class ProjectFileTests
             new AddRule(new Edit(Boots, new RemoveKeyword(new KeywordForm(Heavy)))),
             new AddRule(new Edit(Cuirass, new SetName("Rusty <Cuirass> & \"more\""))),
             new AddRule(new Edit(Cuirass, new AddNameTag(NameTagPosition.Suffix, "[H]"))),
+            new AddRule(new Edit(List, new AddNamingRuleEntry(1, "[Pistol] & <x>", new RuntimeKeyword("FIS_Tag2_Pistol")))),
+            new AddRule(new Edit(List, new AddNamingRuleEntry(0, "[Heavy]", new KeywordForm(Heavy)))),
             new AddRule(new Edit(Cuirass, new SetField(RecordField.Weight, 12.25))),
             new AddRule(new Edit(List, new DistributeItem(Cuirass, 5, 2))),
             new AddRule(new Edit(List, new AddToFormList(Boots))),

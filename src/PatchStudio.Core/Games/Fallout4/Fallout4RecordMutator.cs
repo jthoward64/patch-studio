@@ -87,6 +87,11 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
 
     public bool HasAttachParentSlots(IMajorRecordGetter record) => record is IWeaponGetter or IArmorGetter or IAObjectModificationGetter;
 
+    public bool HasNamingRules(IMajorRecordGetter record) => record is IInstanceNamingRulesGetter;
+
+    public void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, string Text, FormKey Keyword)> entries) =>
+        Fallout4NamingRules.Prepend((IInstanceNamingRules)record, entries);
+
     public void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed)
     {
         var slots = record switch

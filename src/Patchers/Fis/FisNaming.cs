@@ -7,6 +7,10 @@ using PatchStudio.Contract.Edits;
 namespace PatchStudio.Patchers.Fis;
 
 /// <summary>Writes an item's FIS tags: the applied ones, and the name's own where a slot has none applied.</summary>
+/// <remarks>
+/// An item with an instance naming rule takes its tags through the rule, as FIS Sorter and Complex Sorter write them: a keyword per
+/// tag and slot on the item, and an entry for that keyword in a rule set placed before the rule's own.
+/// </remarks>
 internal static class FisNaming
 {
     /// <summary>
@@ -15,9 +19,10 @@ internal static class FisNaming
     /// </summary>
     /// <param name="record">The record as the load order leaves it.</param>
     /// <param name="config">FIS as installed.</param>
+    /// <param name="names">Reads the tags a naming rule gives.</param>
     /// <param name="first">The Trait applied to the first slot.</param>
     /// <param name="second">The Trait applied to the second slot.</param>
-    public static IEnumerable<TraitEdit> Write(IRecordContext record, FisConfig config, FisSlotTrait? first, FisSlotTrait? second)
+    public static IEnumerable<TraitEdit> Write(IRecordContext record, FisConfig config, FisInstanceNames names, FisSlotTrait? first, FisSlotTrait? second)
     {
         var owner = (ITrait?)first ?? second;
         if (owner is null || record.Name is not { } name)
@@ -26,13 +31,39 @@ internal static class FisNaming
         }
         var parsed = config.Parse(name);
         yield return new TraitEdit(owner, new Edit(record.FormKey, new SetName(parsed.Rest)));
-        if ((first?.Keyword ?? parsed.First) is { } firstTag)
+        var firstTag = first?.Keyword ?? parsed.First;
+        var secondTag = second?.Keyword ?? (first is null ? parsed.Second : null);
+        if (record.Link(RecordLink.InstanceNamingRule) is { } rule)
+        {
+            foreach (var edit in Rule(record, rule, names, firstTag, false, (ITrait?)first ?? owner).Concat(Rule(record, rule, names, secondTag, true, (ITrait?)second ?? owner)))
+            {
+                yield return edit;
+            }
+            yield break;
+        }
+        if (firstTag is not null)
         {
             yield return new TraitEdit(owner, new Edit(record.FormKey, new AddNameTag(NameTagPosition.Prefix, $"[{firstTag}]")));
         }
-        if ((second?.Keyword ?? (first is null ? parsed.Second : null)) is { } secondTag)
+        if (secondTag is not null)
         {
             yield return new TraitEdit((ITrait?)second ?? owner, new Edit(record.FormKey, new AddNameTag(NameTagPosition.Prefix, $"[{secondTag}]")));
         }
+    }
+
+    // the slot's keyword on the item in place of another tag's, and the rule's entry for it; a slot given no tag is left as it is
+    private static IEnumerable<TraitEdit> Rule(IRecordContext record, Mutagen.Bethesda.Plugins.FormKey rule, FisInstanceNames names, string? tag, bool second, ITrait owner)
+    {
+        if (tag is null)
+        {
+            yield break;
+        }
+        var keyword = FisKeywords.For(tag, second);
+        foreach (var (form, _) in names.SlotKeywords(record, second).Where(k => k.EditorId != keyword))
+        {
+            yield return new TraitEdit(owner, new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(form))));
+        }
+        yield return new TraitEdit(owner, new Edit(record.FormKey, new AddKeyword(new RuntimeKeyword(keyword))));
+        yield return new TraitEdit(owner, new Edit(rule, new AddNamingRuleEntry(second ? 1 : 0, $"[{tag}]", new RuntimeKeyword(keyword))));
     }
 }

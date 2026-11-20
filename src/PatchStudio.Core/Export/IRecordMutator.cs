@@ -46,6 +46,12 @@ internal interface IRecordMutator
     /// <summary>Puts forms in a list of the record, with the ranks given where the list has ranks, and takes others out.</summary>
     void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed);
 
+    /// <summary>Whether the record is an instance naming rule.</summary>
+    bool HasNamingRules(IMajorRecordGetter record);
+
+    /// <summary>Adds rule sets before the naming rule's own, one per set number in order, each holding its entries in order.</summary>
+    void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, string Text, FormKey Keyword)> entries);
+
     /// <summary>Adds slots after the record's own, in order, and takes others off.</summary>
     void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed);
 

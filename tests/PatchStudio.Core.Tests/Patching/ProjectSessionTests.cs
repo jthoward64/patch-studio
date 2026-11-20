@@ -758,6 +758,24 @@ public sealed class ProjectSessionTests
         Open(other, master, new Project(Guid.Empty, []), new ReadingPatcher("broken", fails: true)).Patchers.Failures.Select(f => f.Patcher.Id).ShouldBe(["broken"]);
     }
 
+    [Fact]
+    public void SwitchingPluginsOnlyOffReplaysAtOnceWithoutTheTraitsOfAPatcherWhoseFilesCannotBeRead()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
+        var applied = new AddRule(new Rule(new FormIs(hood.FormKey), [new HasTrait("broken:tag")]));
+        var session = Open(tree, master, new Project(Guid.Empty, [applied]) { PluginsOnly = true }, new ReadingPatcher("broken", fails: true, [tag]));
+        session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(hood.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
+
+        session.PluginsOnly = false;
+
+        session.Replay.Edits.ShouldBeEmpty();
+        session.Replay.Traits[hood.FormKey].Keys.ShouldBe(["broken:tag"]);
+        session.Replay.Problems.ShouldBe([new TraitMissing("broken:tag")]);
+    }
+
     private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher) => Open(tree, master, new Project(Guid.Empty, []), patcher);
 
     private static ProjectSession Open(TempTree tree, SkyrimMod master, Project project, params IPatcher[] patchers)
@@ -809,7 +827,7 @@ public sealed class ProjectSessionTests
     }
 
     // counts how often its runtime layer's files are read, keeping what it read as the Kit's sessions do, and offers a writer named for it
-    private sealed class ReadingPatcher(string id, bool fails) : IPatcher, IPatcherSession, IWriter
+    private sealed class ReadingPatcher(string id, bool fails, IReadOnlyList<ITrait>? traits = null) : IPatcher, IPatcherSession, IWriter
     {
         public int Read { get; private set; }
 
@@ -817,7 +835,7 @@ public sealed class ProjectSessionTests
 
         public WriterInfo Info { get; } = new(id, id);
 
-        public IReadOnlyList<ITrait> Traits => [];
+        public IReadOnlyList<ITrait> Traits => traits ?? [];
 
         public IReadOnlyList<IWriter> Writers => [this];
 

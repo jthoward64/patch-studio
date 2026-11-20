@@ -65,13 +65,13 @@ internal sealed class SessionHistory
         }
     }
 
-    /// <summary>Changes whether the editor reads only plugins.</summary>
+    /// <summary>Changes whether the editor reads only plugins, replaying with the patchers that leaves.</summary>
     public void PluginsOnly(bool value)
     {
         Log.For("Project").ReadingPluginsOnly(value);
         lock (_lock)
         {
-            State = State with { Frameworks = State.Frameworks.WithPluginsOnly(value) };
+            State = Refresh(State with { Frameworks = State.Frameworks.WithPluginsOnly(value) }, null);
         }
     }
 

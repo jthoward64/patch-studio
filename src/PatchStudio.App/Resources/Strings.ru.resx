@@ -292,13 +292,13 @@
     <value>{0}: правок {1}</value>
   </data>
   <data name="ExportPlanRules" xml:space="preserve">
-    <value>{0}: правил {1}, записи ищутся в игре</value>
+    <value>{0}: правил: {1}, сопоставляются в игре</value>
   </data>
   <data name="ExportPlanNotes" xml:space="preserve">
     <value>Правил, записанных запись за записью: {0}; причина указана в предпросмотре</value>
   </data>
   <data name="ExportUnexpressed" xml:space="preserve">
-    <value>Правок, которые выбранные форматы записать не могут, пропущено: {0}</value>
+    <value>Правок пропущено: {0}; выбранные форматы не могут их записать</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
     <value>Экспортировать</value>
@@ -331,22 +331,22 @@
     <value>Правок не экспортируется: {0}; выберите формат для их вида, чтобы включить их</value>
   </data>
   <data name="ExportConflictCount" xml:space="preserve">
-    <value>Экспортированных изменений, которые не действуют в игре: {0}</value>
+    <value>Экспортированных изменений, не действующих в игре: {0}</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
     <value>Показать</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>Экспортированные изменения, которые не действуют в игре</value>
+    <value>Экспортированные изменения, не действующие в игре</value>
   </data>
   <data name="ExportConflictsNoMod" xml:space="preserve">
     <value>Не из mod</value>
   </data>
   <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>Ничем не применяется в игре</value>
+    <value>В игре его ничто не применяет</value>
   </data>
   <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>Не удалось проверить, что действует в игре: {0}</value>
+    <value>Не удалось проверить, какие изменения действуют в игре: {0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Даётся в игре: {0}, {1}</value>
@@ -766,13 +766,13 @@
     <value>Только plugin: установленные конфигурации патчеров не читаются, хотя в игре они всё равно действуют</value>
   </data>
   <data name="TakingInRules" xml:space="preserve">
-    <value>Принимаются установленные правила…</value>
+    <value>Импорт установленных правил…</value>
   </data>
   <data name="RuleGroupsTitle" xml:space="preserve">
-    <value>Выбор того, что принять</value>
+    <value>Выберите изменения для импорта</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>Отметьте изменения, которые нужно взять в проект. Файл, все изменения которого приняты, больше не работает в редакторе. Файл с неотмеченными изменениями продолжает работать, поэтому принятое из него применяется дважды, пока вы не загрузите «Только plugin».</value>
+    <value>Выберите изменения для импорта. Файл, импортированный частично, продолжает работать в редакторе, поэтому его импортированные изменения применяются дважды, если проект не загружает только plugin.</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>Изменения</value>
@@ -796,10 +796,10 @@
     <value>Чтение правил в {0}…</value>
   </data>
   <data name="FolderTookIn" xml:space="preserve">
-    <value>Принято правил: {0} из файлов: {1} в {2}. Файлов, принятых не целиком: {3}.</value>
+    <value>Импортировано правил: {0} из файлов ({1}) в {2}; не полностью импортировано файлов: {3}.</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>Принято правил: {0} из файлов: {1}. Они продолжают действовать в игре, пока вы не экспортируете с ними отключёнными или не отключите эти mod: {2}. Файлов, принятых не целиком: {3}; они продолжают действовать в игре.</value>
+    <value>Импортировано правил: {0} из файлов ({1}); не полностью импортировано файлов: {3}. Правила продолжают действовать в игре, пока экспорт их не отключит или не будут отключены эти моды: {2}.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>Новое правило для записей: {0}</value>
@@ -871,19 +871,19 @@
     <value>Импорт из {0}</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>Принесённое становится собственными правками проекта, одним шагом отмены. Mod по-прежнему применяет свою копию в игре, пока вы это не отключите.</value>
+    <value>Импортированные изменения становятся собственными правками проекта и отменяются одним шагом. Mod продолжает применять свою копию в игре, пока его не отключат.</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
-    <value>Принято правок: {0}.</value>
+    <value>Импортировано правок: {0}.</value>
   </data>
   <data name="RuleImportTitle" xml:space="preserve">
     <value>Импорт правил: {0}</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>Отметьте файлы целиком, чтобы взять их правила в проект. Редактор тогда работает с framework без них, а экспорт записывает их правила куда вы выберете. Файлы продолжают действовать в игре, пока вы не экспортируете с ними отключёнными или не отключите их.</value>
+    <value>Выберите файлы для импорта. Их правила переходят в проект, а экспорт записывает их в выбранном формате. Файлы продолжают действовать в игре, пока экспорт их не отключит или их не отключат.</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>Принято правил: {0} из файлов: {1}. Эти файлы продолжают действовать в игре, пока вы не экспортируете с ними отключёнными или не отключите их.</value>
+    <value>Импортировано правил: {0} из файлов ({1}). Файлы продолжают действовать в игре, пока экспорт их не отключит или их не отключат.</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>Файл</value>
@@ -1003,10 +1003,10 @@
     <value>Панели</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>Отключить файлы правил, принятые проектом</value>
+    <value>Отключить импортированные файлы правил</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>Записывает пустую копию каждого из файлов ({0}), чтобы они ничего не делали в игре, когда этот mod переопределяет mod, из которых они пришли: {1}.</value>
+    <value>Записывает пустые копии файлов ({0}), чтобы они ничего не делали в игре. Поставьте этот mod после {1} в менеджере модов.</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>Одним архивом .zip</value>
@@ -1015,7 +1015,7 @@
     <value>Предпросмотр вывода</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
-    <value>{0} - двоичный файл размером {1:N0} байт; откройте его в xEdit, чтобы прочитать.</value>
+    <value>{0}: двоичный файл, {1:N0} байт. Откройте его в xEdit, чтобы прочитать.</value>
   </data>
   <data name="ExportPreviewFiles" xml:space="preserve">
     <value>Файлы, которые запишет экспорт</value>
@@ -1024,10 +1024,10 @@
     <value>В папку mod</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
-    <value>Это сама папка модов менеджера модов; экспортируйте в папку mod внутри неё.</value>
+    <value>Это папка модов менеджера модов. Выберите папку мода внутри неё.</value>
   </data>
   <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Менеджер модов не читает файлы mod из архива в своей папке. Экспортируйте обычные файлы в папку mod.</value>
+    <value>Менеджеры модов не читают mod из .zip в его папке. Экспортируйте отдельные файлы.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>_Настройки…</value>
@@ -1294,7 +1294,7 @@
     <value>Требуется {0}, который не установлен: пока его нет, в игре это ничего не делает</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>Plugin потребуется master {0}, который не установлен, поэтому без него plugin не загрузится. Файлы конфигурации пропускают такие keyword.</value>
+    <value>Plugin требует {0} как master, который не установлен, поэтому он не загрузится. Файлы конфигурации вместо этого пропускают такие keyword.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Отмена</value>
@@ -2618,5 +2618,8 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>Покрытие не смогло прочитать эти меши. У записей, которые их используют, покрытие неполное, а если не прочитался их собственный меш, предложений по покрытию нет.</value>
+  </data>
+  <data name="RuleImportNone" xml:space="preserve">
+    <value>У {0} не осталось установленных файлов правил для импорта.</value>
   </data>
 </root>

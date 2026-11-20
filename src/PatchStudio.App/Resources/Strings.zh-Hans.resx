@@ -295,13 +295,13 @@
     <value>{0}：{1} 项修改</value>
   </data>
   <data name="ExportPlanRules" xml:space="preserve">
-    <value>{0}：{1} 条规则，在游戏中查找其记录</value>
+    <value>{0}：{1} 条规则，在游戏中匹配</value>
   </data>
   <data name="ExportPlanNotes" xml:space="preserve">
     <value>{0} 条规则逐条记录写入；预览会说明原因</value>
   </data>
   <data name="ExportUnexpressed" xml:space="preserve">
-    <value>所选格式无法写入的 {0} 项修改将被略过</value>
+    <value>已略去 {0} 项修改：所选格式无法写入它们</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
     <value>导出</value>
@@ -334,22 +334,22 @@
     <value>{0} 项修改未导出；请为其类型选择格式以包含它们</value>
   </data>
   <data name="ExportConflictCount" xml:space="preserve">
-    <value>{0} 项导出的更改在游戏中不会保留</value>
+    <value>{0} 项导出的更改在游戏中不生效</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
     <value>显示</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>在游戏中不会保留的导出更改</value>
+    <value>在游戏中不生效的导出更改</value>
   </data>
   <data name="ExportConflictsNoMod" xml:space="preserve">
     <value>不来自任何模组</value>
   </data>
   <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>游戏中无任何内容应用</value>
+    <value>游戏中没有任何东西应用它</value>
   </data>
   <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>无法检查游戏中保留的内容：{0}</value>
+    <value>无法检查哪些更改在游戏中生效：{0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>游戏中由 {0}，{1} 赋予</value>
@@ -766,13 +766,13 @@
     <value>仅 plugin：不读取已安装的补丁器配置，但它们在游戏中仍会生效</value>
   </data>
   <data name="TakingInRules" xml:space="preserve">
-    <value>正在纳入已安装的规则…</value>
+    <value>正在导入已安装的规则…</value>
   </data>
   <data name="RuleGroupsTitle" xml:space="preserve">
-    <value>选择要纳入的内容</value>
+    <value>选择要导入的更改</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>勾选要纳入项目的更改。所有更改都已纳入的文件不再在编辑器中运行。仍有未勾选更改的文件会继续运行，因此在你改为“仅 plugin”加载之前，从中纳入的内容会生效两次。</value>
+    <value>选择要导入的更改。仅部分导入的文件会继续在编辑器中运行，因此除非项目仅加载 plugin，否则其已导入的更改会应用两次。</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>更改</value>
@@ -796,10 +796,10 @@
     <value>正在读取 {0} 中的规则…</value>
   </data>
   <data name="FolderTookIn" xml:space="preserve">
-    <value>已从 {2} 中的 {1} 个文件纳入 {0} 条规则。有 {3} 个文件未被完整纳入。</value>
+    <value>已从 {2} 中的 {1} 个文件导入 {0} 条规则；{3} 个文件未完整导入。</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>已从 {1} 个文件纳入 {0} 条规则。在你关闭它们再导出，或禁用这些模组之前，它们在游戏中仍会生效：{2}。有 {3} 个文件未被完整纳入，仍会在游戏中生效。</value>
+    <value>已从 {1} 个文件导入 {0} 条规则；{3} 个文件未完整导入。在导出将其停用或停用以下模组之前，这些规则仍会在游戏中生效：{2}。</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>针对 {0} 条记录的新规则</value>
@@ -871,7 +871,7 @@
     <value>从 {0} 导入</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>导入的内容会成为项目自己的修改项，作为一次撤销步骤。在你将其关闭之前，模组在游戏中仍会应用它自己的副本。</value>
+    <value>导入的更改会成为项目自己的修改，可一步撤销。在停用该模组之前，它仍会在游戏中应用自己的副本。</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
     <value>已导入 {0} 项修改。</value>
@@ -880,10 +880,10 @@
     <value>导入 {0} 规则</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>勾选整个文件，把其中的规则纳入项目。编辑器随后会在没有它们的情况下运行该框架，导出时会把这些规则写到你选择的位置。在你关闭它们再导出，或禁用它们之前，这些文件在游戏中仍会生效。</value>
+    <value>选择要导入的文件。其规则会移入项目，导出时以所选格式写入。在导出将其停用或停用这些文件之前，它们仍会在游戏中生效。</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>已从 {1} 个文件纳入 {0} 条规则。在你关闭它们再导出，或禁用它们之前，这些文件在游戏中仍会生效。</value>
+    <value>已从 {1} 个文件导入 {0} 条规则。在导出将其停用或停用这些文件之前，它们仍会在游戏中生效。</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>文件</value>
@@ -1003,10 +1003,10 @@
     <value>面板</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>关闭项目已纳入的规则文件</value>
+    <value>停用已导入的规则文件</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>为这 {0} 个文件各写入一份空副本，这样一旦此模组覆盖它们来源的模组，它们在游戏中就不再起作用：{1}。</value>
+    <value>写入这 {0} 个文件的空副本，使它们在游戏中不起作用。请在模组管理器中将此模组放在 {1} 之后。</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>单个 .zip 压缩包</value>
@@ -1015,7 +1015,7 @@
     <value>预览输出</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
-    <value>{0} 是 {1:N0} 字节的二进制文件；请在 xEdit 中打开以阅读。</value>
+    <value>{0}：二进制文件，{1:N0} 字节。请在 xEdit 中打开以查看。</value>
   </data>
   <data name="ExportPreviewFiles" xml:space="preserve">
     <value>导出将写入的文件</value>
@@ -1024,10 +1024,10 @@
     <value>到模组文件夹</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
-    <value>这是模组管理器本身的模组文件夹；请导出到其中的某个模组文件夹。</value>
+    <value>这是模组管理器的模组文件夹。请选择其中的某个模组文件夹。</value>
   </data>
   <data name="ExportModFolderZip" xml:space="preserve">
-    <value>模组管理器不会从其文件夹内的压缩包中读取模组文件。请将松散文件导出到模组文件夹。</value>
+    <value>模组管理器不会从模组文件夹中的 .zip 读取模组。请改为导出散装文件。</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>设置(_S)…</value>
@@ -1294,7 +1294,7 @@
     <value>需要 {0}，但它未安装：在安装之前它在游戏中不起作用</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>该 plugin 需要将 {0} 作为 master，但它未安装，因此没有它就无法加载。配置文件则会略过这类 keyword。</value>
+    <value>该 plugin 需要 {0} 作为 master，但它未安装，因此不会加载。配置文件则会跳过这些关键字。</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>取消</value>
@@ -2624,5 +2624,8 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>覆盖检查无法读取这些网格。使用它们的记录覆盖不完整；自身网格读取失败的记录没有覆盖建议。</value>
+  </data>
+  <data name="RuleImportNone" xml:space="preserve">
+    <value>{0} 没有剩余可导入的已安装规则文件。</value>
   </data>
 </root>

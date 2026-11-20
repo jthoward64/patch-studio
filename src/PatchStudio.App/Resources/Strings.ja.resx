@@ -298,13 +298,13 @@
     <value>{0}：編集 {1}件</value>
   </data>
   <data name="ExportPlanRules" xml:space="preserve">
-    <value>{0}：ルール {1}件（対象レコードはゲーム内で検索）</value>
+    <value>{0}：ルール{1}件（ゲーム内で照合）</value>
   </data>
   <data name="ExportPlanNotes" xml:space="preserve">
     <value>{0}件のルールをレコードごとに書き出します。理由はプレビューで確認できます</value>
   </data>
   <data name="ExportUnexpressed" xml:space="preserve">
-    <value>選択した形式で書き出せない編集 {0}件は除外されます</value>
+    <value>編集{0}件を除外：選択した形式では書き出せません</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
     <value>エクスポート</value>
@@ -337,13 +337,13 @@
     <value>編集 {0}件がエクスポートされません。含めるには、その種類の形式を選択してください</value>
   </data>
   <data name="ExportConflictCount" xml:space="preserve">
-    <value>エクスポートした変更 {0}件はゲーム内で維持されません</value>
+    <value>エクスポートした変更のうち{0}件はゲーム内で反映されません</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
     <value>表示</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>ゲーム内で維持されないエクスポート済みの変更</value>
+    <value>ゲーム内で反映されないエクスポート済みの変更</value>
   </data>
   <data name="ExportConflictsMod" xml:space="preserve">
     <value>{0}（{1}）</value>
@@ -352,7 +352,7 @@
     <value>modに由来しません</value>
   </data>
   <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>ゲーム内では何も適用しません</value>
+    <value>ゲーム内で何も適用しません</value>
   </data>
   <data name="ExportConflictsRule" xml:space="preserve">
     <value>{0}、{1}</value>
@@ -361,7 +361,7 @@
     <value>{0}：{1}</value>
   </data>
   <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>ゲーム内で維持される内容を確認できませんでした：{0}</value>
+    <value>ゲーム内で反映される変更を確認できませんでした：{0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>ゲーム内で{0}、{1}により付与</value>
@@ -787,13 +787,13 @@
     <value>pluginのみ：インストール済みのパッチャー設定は読み込まれませんが、ゲーム内では引き続き適用されます</value>
   </data>
   <data name="TakingInRules" xml:space="preserve">
-    <value>インストール済みのルールを取り込んでいます…</value>
+    <value>インストール済みのルールをインポート中…</value>
   </data>
   <data name="RuleGroupsTitle" xml:space="preserve">
-    <value>取り込む内容を選択</value>
+    <value>インポートする変更を選択</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>プロジェクトに取り込む変更にチェックを付けます。すべての変更を取り込んだファイルは、エディターで実行されなくなります。チェックを外した変更が残るファイルは引き続き実行されるため、「pluginのみ」で読み込むまで、そこから取り込んだ内容が二重に適用されます。</value>
+    <value>インポートする変更を選択してください。一部だけインポートしたファイルはエディターで動作し続けるため、プロジェクトがpluginのみを読み込む設定でない限り、インポートした変更が二重に適用されます。</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>変更</value>
@@ -817,10 +817,10 @@
     <value>{0}のルールを読み込んでいます…</value>
   </data>
   <data name="FolderTookIn" xml:space="preserve">
-    <value>{2}の{1}個のファイルから{0}件のルールを取り込みました。{3}個のファイルは全体が取り込まれていません。</value>
+    <value>{2}内の{1}個のファイルから{0}件のルールをインポートしました。{3}個のファイルは一部のみインポートされました。</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>{1}個のファイルから{0}件のルールを取り込みました。エクスポート時にそれらをオフにするか、次のmodを無効にするまで、ゲーム内では引き続き適用されます：{2}。{3}個のファイルは全体が取り込まれておらず、ゲーム内では引き続き適用されます。</value>
+    <value>{1}個のファイルから{0}件のルールをインポートしました。{3}個のファイルは一部のみインポートされました。エクスポートで無効にするか、次のmodを無効にするまで、ルールはゲーム内で適用され続けます：{2}。</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>{0}件のレコードに対する新しいルール</value>
@@ -895,19 +895,19 @@
     <value>{0}からインポート</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>取り込んだ内容はプロジェクト自身の編集になり、元に戻す操作は1回で済みます。そのmodは、オフにするまでゲーム内で自身のコピーを引き続き適用します。</value>
+    <value>インポートした変更はプロジェクト自身の編集になり、1ステップで元に戻せます。modは無効にするまでゲーム内で自身のコピーを適用し続けます。</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
-    <value>{0}件の編集を取り込みました。</value>
+    <value>編集を{0}件インポートしました。</value>
   </data>
   <data name="RuleImportTitle" xml:space="preserve">
     <value>{0}ルールをインポート</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>ファイル全体にチェックを付けると、そのルールがプロジェクトに取り込まれます。以後エディターはそれらを除いてフレームワークを実行し、エクスポートでは選んだ場所にそのルールを書き出します。ファイルは、エクスポート時にオフにするか無効にするまで、ゲーム内で引き続き適用されます。</value>
+    <value>インポートするファイルを選択してください。ルールはプロジェクトに移り、エクスポートで選択した形式に書き出されます。エクスポートで無効にするか、ファイルを無効にするまで、ゲーム内では適用され続けます。</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>{1}個のファイルから{0}件のルールを取り込みました。これらのファイルは、エクスポート時にオフにするか無効にするまで、ゲーム内で引き続き適用されます。</value>
+    <value>{1}個のファイルから{0}件のルールをインポートしました。エクスポートで無効にするか、ファイルを無効にするまで、ゲーム内では適用され続けます。</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>ファイル</value>
@@ -1030,10 +1030,10 @@
     <value>パネル</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>取り込んだルールファイルをオフにする</value>
+    <value>インポートしたルールファイルを無効にする</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>{0}個のファイルそれぞれの空のコピーを書き出すため、このmodが元のmodより優先されるとゲーム内では何も行われません：{1}。</value>
+    <value>{0}個のファイルの空のコピーを書き出し、ゲーム内で何もしないようにします。Modマネージャーでこのmodを{1}より後に配置してください。</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>1つの.zipアーカイブ</value>
@@ -1042,7 +1042,7 @@
     <value>出力のプレビュー</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
-    <value>{0}は{1:N0}バイトのバイナリファイルです。内容を確認するにはxEditで開いてください。</value>
+    <value>{0}：バイナリファイル（{1:N0}バイト）。読むにはxEditで開いてください。</value>
   </data>
   <data name="ExportPreviewFiles" xml:space="preserve">
     <value>エクスポートで書き出すファイル</value>
@@ -1051,10 +1051,10 @@
     <value>modフォルダーへ</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
-    <value>ここはmod管理ツールのmodフォルダーそのものです。この中のmodフォルダーにエクスポートしてください。</value>
+    <value>これはModマネージャーのmodフォルダーです。その中のmodフォルダーを選択してください。</value>
   </data>
   <data name="ExportModFolderZip" xml:space="preserve">
-    <value>mod管理ツールは、フォルダー内のアーカイブからmodのファイルを読み込みません。modフォルダーにルーズファイルとしてエクスポートしてください。</value>
+    <value>Modマネージャーはフォルダー内の.zipからmodを読み込みません。代わりにばらのファイルとしてエクスポートしてください。</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>設定(_S)…</value>
@@ -1330,7 +1330,7 @@
     <value>{0}が必要ですが、インストールされていません。インストールされるまでゲーム内では何も起こりません</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>このpluginは、インストールされていない{0}をmasterとして必要とするため、それがないと読み込まれません。設定ファイルでは、そのようなkeywordはスキップされます。</value>
+    <value>pluginはmasterとして{0}を必要としますが、インストールされていないため読み込まれません。設定ファイルではこれらのキーワードはスキップされます。</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>キャンセル</value>
@@ -2666,5 +2666,8 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>カバレッジはこれらのメッシュを読み取れませんでした。これらを使うレコードのカバレッジは不完全です。自身のメッシュが読み取れなかったレコードにはカバレッジの提案がありません。</value>
+  </data>
+  <data name="RuleImportNone" xml:space="preserve">
+    <value>{0}にはインポートしていないインストール済みのルールファイルがありません。</value>
   </data>
 </root>

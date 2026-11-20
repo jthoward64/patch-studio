@@ -298,13 +298,13 @@
     <value>{0}：{1} 個 Edits</value>
   </data>
   <data name="ExportPlanRules" xml:space="preserve">
-    <value>{0}：{1} 條規則，於遊戲中尋找其記錄</value>
+    <value>{0}：{1} 條規則，在遊戲中比對</value>
   </data>
   <data name="ExportPlanNotes" xml:space="preserve">
     <value>{0} 條規則逐筆記錄寫出；預覽會說明原因</value>
   </data>
   <data name="ExportUnexpressed" xml:space="preserve">
-    <value>所選格式無法寫出的 {0} 個 Edits 已排除</value>
+    <value>已略去 {0} 個 Edits：所選格式無法寫出它們</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
     <value>匯出</value>
@@ -337,22 +337,22 @@
     <value>有 {0} 個 Edits 未匯出；請為其類型選擇格式以納入</value>
   </data>
   <data name="ExportConflictCount" xml:space="preserve">
-    <value>有 {0} 項匯出的變更在遊戲中不會持續</value>
+    <value>{0} 項匯出的變更在遊戲中不會生效</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
     <value>顯示</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>在遊戲中不會持續的匯出變更</value>
+    <value>在遊戲中不會生效的匯出變更</value>
   </data>
   <data name="ExportConflictsNoMod" xml:space="preserve">
     <value>並非來自 mod</value>
   </data>
   <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>遊戲中沒有任何項目套用</value>
+    <value>遊戲中沒有任何東西套用它</value>
   </data>
   <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>無法檢查遊戲中哪些會持續：{0}</value>
+    <value>無法檢查哪些變更在遊戲中生效：{0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>遊戲中由 {0}、{1} 賦予</value>
@@ -775,13 +775,13 @@
     <value>僅 plugin：不讀取已安裝的 patcher 設定檔，但它們在遊戲中仍會生效</value>
   </data>
   <data name="TakingInRules" xml:space="preserve">
-    <value>正在帶入已安裝的規則…</value>
+    <value>正在匯入已安裝的規則…</value>
   </data>
   <data name="RuleGroupsTitle" xml:space="preserve">
-    <value>選擇要帶入的內容</value>
+    <value>選擇要匯入的變更</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>勾選要帶入專案的變更。所有變更都已帶入的檔案不會再於編輯器中執行。仍有未勾選變更的檔案會繼續執行，因此在您改為「僅 plugin」載入之前，從中帶入的內容會生效兩次。</value>
+    <value>選擇要匯入的變更。僅部分匯入的檔案會繼續在編輯器中執行，因此除非專案僅載入 plugin，否則其已匯入的變更會套用兩次。</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>變更</value>
@@ -805,10 +805,10 @@
     <value>正在讀取 {0} 中的規則…</value>
   </data>
   <data name="FolderTookIn" xml:space="preserve">
-    <value>已從 {2} 中的 {1} 個檔案帶入 {0} 條規則。有 {3} 個檔案未完整帶入。</value>
+    <value>已從 {2} 中的 {1} 個檔案匯入 {0} 條規則；{3} 個檔案未完整匯入。</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>已從 {1} 個檔案帶入 {0} 條規則。在您關閉它們再匯出，或停用這些 mod 之前，它們在遊戲中仍會生效：{2}。有 {3} 個檔案未完整帶入，在遊戲中仍會生效。</value>
+    <value>已從 {1} 個檔案匯入 {0} 條規則；{3} 個檔案未完整匯入。在匯出將其停用或停用以下 mod 之前，這些規則仍會在遊戲中生效：{2}。</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>針對 {0} 筆記錄的新規則</value>
@@ -883,19 +883,19 @@
     <value>從 {0} 匯入</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>帶入的內容會成為專案自己的 Edits，視為一個復原步驟。在您關閉之前，該 mod 在遊戲中仍會套用它自己的副本。</value>
+    <value>匯入的變更會成為專案自己的 Edits，可一步復原。在停用該 mod 之前，它仍會在遊戲中套用自己的副本。</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
-    <value>已帶入 {0} 個 Edits。</value>
+    <value>已匯入 {0} 個 Edits。</value>
   </data>
   <data name="RuleImportTitle" xml:space="preserve">
     <value>匯入 {0} 規則</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>勾選整個檔案即可將其規則帶入專案。編輯器之後會在沒有它們的情況下執行該 framework，匯出時則會把其規則寫到您指定的位置。在您關閉它們再匯出，或停用它們之前，這些檔案在遊戲中仍會生效。</value>
+    <value>選擇要匯入的檔案。其規則會移入專案，匯出時以所選格式寫出。在匯出將其停用或停用這些檔案之前，它們仍會在遊戲中生效。</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>已從 {1} 個檔案帶入 {0} 條規則。在您關閉它們再匯出，或停用它們之前，這些檔案在遊戲中仍會生效。</value>
+    <value>已從 {1} 個檔案匯入 {0} 條規則。在匯出將其停用或停用這些檔案之前，它們仍會在遊戲中生效。</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>檔案</value>
@@ -1018,10 +1018,10 @@
     <value>面板</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>關閉專案帶入的規則檔案</value>
+    <value>停用已匯入的規則檔案</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>為這 {0} 個檔案各寫出一份空白副本，因此當此 mod 優先於它們來源的 mod 時，它們在遊戲中不會有任何作用：{1}。</value>
+    <value>寫出這 {0} 個檔案的空白副本，讓它們在遊戲中不起作用。請在 mod 管理器中將此 mod 放在 {1} 之後。</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>單一 .zip 封存檔</value>
@@ -1030,7 +1030,7 @@
     <value>預覽輸出</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
-    <value>{0} 是 {1:N0} 位元組的二進位檔案；請用 xEdit 開啟閱讀。</value>
+    <value>{0}：二進位檔案，{1:N0} 位元組。請在 xEdit 中開啟以檢視。</value>
   </data>
   <data name="ExportPreviewFiles" xml:space="preserve">
     <value>匯出寫出的檔案</value>
@@ -1039,10 +1039,10 @@
     <value>至 mod 資料夾</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
-    <value>這是 mod 管理器本身的 mod 資料夾；請匯出到其中的 mod 資料夾內。</value>
+    <value>這是 mod 管理器的 mod 資料夾。請選擇其中的某個 mod 資料夾。</value>
   </data>
   <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Mod 管理器不會從其資料夾中的封存檔讀取 mod 的檔案。請將鬆散檔案匯出到 mod 資料夾。</value>
+    <value>mod 管理器不會從 mod 資料夾中的 .zip 讀取 mod。請改為匯出散裝檔案。</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>設定(_S)…</value>
@@ -1312,7 +1312,7 @@
     <value>需要 {0}，但尚未安裝：在安裝之前，它在遊戲中不會有任何作用</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>此 plugin 需要 {0} 作為 master，但它尚未安裝，因此缺少它時無法載入。設定檔則會略過這類 keyword。</value>
+    <value>該 plugin 需要 {0} 作為 master，但它未安裝，因此不會載入。設定檔則會略過這些 keyword。</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>取消</value>
@@ -2654,5 +2654,8 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>覆蓋檢查無法讀取這些網格。使用它們的記錄覆蓋不完整；自身網格讀取失敗的記錄沒有覆蓋建議。</value>
+  </data>
+  <data name="RuleImportNone" xml:space="preserve">
+    <value>{0} 沒有剩餘可匯入的已安裝規則檔案。</value>
   </data>
 </root>

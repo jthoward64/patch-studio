@@ -295,13 +295,13 @@
     <value>{0}: {1} ediciones</value>
   </data>
   <data name="ExportPlanRules" xml:space="preserve">
-    <value>{0}: {1} reglas, que encuentran sus registros en el juego</value>
+    <value>{0}: {1} reglas, que se aplican en el juego</value>
   </data>
   <data name="ExportPlanNotes" xml:space="preserve">
     <value>{0} reglas escritas registro por registro; la vista previa explica por qué</value>
   </data>
   <data name="ExportUnexpressed" xml:space="preserve">
-    <value>Se omiten {0} ediciones que los formatos elegidos no pueden escribir</value>
+    <value>{0} ediciones omitidas: los formatos elegidos no pueden escribirlas</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
     <value>Exportar</value>
@@ -334,22 +334,22 @@
     <value>{0} ediciones sin exportar; elegir un formato para su tipo para incluirlas</value>
   </data>
   <data name="ExportConflictCount" xml:space="preserve">
-    <value>{0} cambios exportados no persisten en el juego</value>
+    <value>{0} cambios exportados no tienen efecto en el juego</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
     <value>Mostrar</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>Cambios exportados que no persisten en el juego</value>
+    <value>Cambios exportados que no tienen efecto en el juego</value>
   </data>
   <data name="ExportConflictsNoMod" xml:space="preserve">
     <value>No proviene de un mod</value>
   </data>
   <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>No lo aplica nada en el juego</value>
+    <value>Nada lo aplica en el juego</value>
   </data>
   <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>No se pudo comprobar qué persiste en el juego: {0}</value>
+    <value>No se pudo comprobar qué cambios tienen efecto en el juego: {0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Dado en el juego por {0}, {1}</value>
@@ -769,13 +769,13 @@
     <value>Solo plugins: las configuraciones de patchers instaladas no se leen, aunque siguen aplicándose en el juego</value>
   </data>
   <data name="TakingInRules" xml:space="preserve">
-    <value>Incorporando las reglas instaladas…</value>
+    <value>Importando las reglas instaladas…</value>
   </data>
   <data name="RuleGroupsTitle" xml:space="preserve">
-    <value>Elegir qué incorporar</value>
+    <value>Elegir los cambios que importar</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>Marcar los cambios que se incorporan al proyecto. Un archivo con todos sus cambios incorporados deja de ejecutarse en el editor. Un archivo con cambios sin marcar sigue ejecutándose, así que lo incorporado de él se aplica dos veces hasta que se cargue Solo plugins.</value>
+    <value>Seleccionar los cambios que importar. Un archivo importado solo en parte sigue ejecutándose en el editor, así que sus cambios importados se aplican dos veces salvo que el proyecto cargue solo plugins.</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>Cambios</value>
@@ -799,10 +799,10 @@
     <value>Leyendo las reglas de {0}…</value>
   </data>
   <data name="FolderTookIn" xml:space="preserve">
-    <value>Se incorporaron {0} reglas de {1} archivos de {2}. {3} archivos no se incorporaron enteros.</value>
+    <value>Se importaron {0} reglas de {1} archivos en {2}; {3} archivos no se importaron por completo.</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>Se incorporaron {0} reglas de {1} archivos. Siguen aplicándose en el juego hasta que se exporte con ellas desactivadas o se desactiven estos mods: {2}. {3} archivos no se incorporaron enteros y siguen aplicándose en el juego.</value>
+    <value>Se importaron {0} reglas de {1} archivos; {3} archivos no se importaron por completo. Las reglas siguen aplicándose en el juego hasta que una exportación las desactive o se desactiven estos mods: {2}.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>Nueva regla sobre {0} registros</value>
@@ -877,19 +877,19 @@
     <value>Importar de {0}</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>Lo que incorpora pasa a ser ediciones propias del proyecto, en un solo paso de deshacer. El mod sigue aplicando su propia copia en el juego hasta que se desactive.</value>
+    <value>Los cambios importados pasan a ser ediciones propias del proyecto, que se deshacen en un paso. El mod sigue aplicando su propia copia en el juego hasta que se desactive.</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
-    <value>Se incorporaron {0} ediciones.</value>
+    <value>Se importaron {0} ediciones.</value>
   </data>
   <data name="RuleImportTitle" xml:space="preserve">
     <value>Importar {0} reglas</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>Marcar archivos enteros para incorporar sus reglas al proyecto. El editor entonces ejecuta el framework sin ellas, y la exportación escribe sus reglas donde se elija. Los archivos siguen aplicándose en el juego hasta que se exporte con ellos desactivados o se desactiven.</value>
+    <value>Seleccionar los archivos que importar. Sus reglas pasan al proyecto y una exportación las escribe en el formato elegido. Los archivos siguen aplicándose en el juego hasta que una exportación los desactive o se desactiven.</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>Se incorporaron {0} reglas de {1} archivos. Esos archivos siguen aplicándose en el juego hasta que se exporte con ellos desactivados o se desactiven.</value>
+    <value>Se importaron {0} reglas de {1} archivos. Los archivos siguen aplicándose en el juego hasta que una exportación los desactive o se desactiven.</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>Archivo</value>
@@ -1012,10 +1012,10 @@
     <value>Paneles</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>Desactivar los archivos de reglas que el proyecto incorporó</value>
+    <value>Desactivar los archivos de reglas importados</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>Escribe una copia vacía de cada uno de los {0} archivos, para que no hagan nada en el juego cuando este mod gane a los mods de los que provienen: {1}.</value>
+    <value>Escribe copias vacías de los {0} archivos para que no hagan nada en el juego. Colocar este mod después de {1} en el gestor de mods.</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>Como un único archivo .zip</value>
@@ -1024,7 +1024,7 @@
     <value>Vista previa de la salida</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
-    <value>{0} es un archivo binario de {1:N0} bytes; abrirlo en xEdit para leerlo.</value>
+    <value>{0}: archivo binario, {1:N0} bytes. Abrirlo en xEdit para leerlo.</value>
   </data>
   <data name="ExportPreviewFiles" xml:space="preserve">
     <value>Archivos que escribe la exportación</value>
@@ -1033,10 +1033,10 @@
     <value>En una carpeta de mod</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
-    <value>Esta es la propia carpeta de mods del gestor de mods; exportar a una carpeta de mod dentro de ella.</value>
+    <value>Esta es la carpeta de mods del gestor de mods. Elegir una carpeta de mod dentro de ella.</value>
   </data>
   <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Un gestor de mods no lee los archivos de un mod desde un archivo comprimido en su carpeta. Exportar archivos sueltos a una carpeta de mod.</value>
+    <value>Los gestores de mods no leen un mod desde un .zip en su carpeta. Exportar archivos sueltos en su lugar.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>_Configuración…</value>
@@ -1306,7 +1306,7 @@
     <value>Necesita {0}, que no está instalado: no hace nada en el juego hasta que lo esté</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>El plugin necesitará {0} como master, que no está instalado, por lo que no cargará sin él. Los archivos de configuración omiten esos keywords en su lugar.</value>
+    <value>El plugin necesita {0} como máster, que no está instalado, así que no se cargará. Los archivos de configuración omiten estas palabras clave.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Cancelar</value>
@@ -2636,5 +2636,8 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>La cobertura no pudo leer estas mallas. Los registros que las usan tienen una cobertura incompleta, o ninguna sugerencia de cobertura si falló su propia malla.</value>
+  </data>
+  <data name="RuleImportNone" xml:space="preserve">
+    <value>{0} no tiene archivos de reglas instalados pendientes de importar.</value>
   </data>
 </root>

@@ -313,13 +313,13 @@
     <value>{0}: {1} Edits</value>
   </data>
   <data name="ExportPlanRules" xml:space="preserve">
-    <value>{0}: {1} rules, finding their records in game</value>
+    <value>{0}: {1} rules, matched in game</value>
   </data>
   <data name="ExportPlanNotes" xml:space="preserve">
     <value>{0} rules written record by record; the preview says why</value>
   </data>
   <data name="ExportUnexpressed" xml:space="preserve">
-    <value>{0} Edits the chosen formats cannot write are left out</value>
+    <value>{0} Edits left out: the chosen formats cannot write them</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
     <value>Export</value>
@@ -352,13 +352,13 @@
     <value>{0} Edits not exported; choose a format for their kind to include them</value>
   </data>
   <data name="ExportConflictCount" xml:space="preserve">
-    <value>{0} exported changes do not last in game</value>
+    <value>{0} exported changes do not take effect in game</value>
   </data>
   <data name="ExportConflictsShow" xml:space="preserve">
     <value>Show</value>
   </data>
   <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>Exported changes that do not last in game</value>
+    <value>Exported changes that do not take effect in game</value>
   </data>
   <data name="ExportConflictsMod" xml:space="preserve">
     <value>{0} ({1})</value>
@@ -367,7 +367,7 @@
     <value>Not from a mod</value>
   </data>
   <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>Applied by nothing in game</value>
+    <value>Nothing applies it in game</value>
   </data>
   <data name="ExportConflictsRule" xml:space="preserve">
     <value>{0}, {1}</value>
@@ -376,7 +376,7 @@
     <value>{0}: {1}</value>
   </data>
   <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>Could not check what lasts in game: {0}</value>
+    <value>Could not check which changes take effect in game: {0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Given in game by {0}, {1}</value>
@@ -805,10 +805,10 @@
     <value>Plugins only: installed patcher configs are left unread, though they still apply in game</value>
   </data>
   <data name="RuleGroupsTitle" xml:space="preserve">
-    <value>Choose what to take in</value>
+    <value>Choose changes to import</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>Tick the changes to take into the project. A file with every change taken in stops running in the editor. A file with changes left unticked keeps running, so what was taken in from it applies twice until you load plugins only.</value>
+    <value>Select the changes to import. A file imported only in part keeps running in the editor, so its imported changes apply twice unless the project loads plugins only.</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>Changes</value>
@@ -832,13 +832,13 @@
     <value>Reading the rules in {0}…</value>
   </data>
   <data name="FolderTookIn" xml:space="preserve">
-    <value>Took in {0} rules from {1} files in {2}. {3} files were not taken in whole.</value>
+    <value>Imported {0} rules from {1} files in {2}; {3} files were not imported in full.</value>
   </data>
   <data name="TakingInRules" xml:space="preserve">
-    <value>Taking in installed rules…</value>
+    <value>Importing installed rules…</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>Took in {0} rules from {1} files. They still apply in game until you export with them switched off, or disable these mods: {2}. {3} files were not taken in whole, and still apply in game.</value>
+    <value>Imported {0} rules from {1} files; {3} files were not imported in full. The rules keep applying in game until an export switches them off or these mods are disabled: {2}.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>New rule over {0} records</value>
@@ -916,22 +916,22 @@
     <value>Import from {0}</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>What it brings in becomes the project's own Edits, one undo step. The mod still applies its own copy in game until you turn that off.</value>
+    <value>Imported changes become the project's own Edits, undone in one step. The mod keeps applying its own copy in game until it is turned off.</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
-    <value>Brought in {0} Edits.</value>
+    <value>Imported {0} Edits.</value>
   </data>
   <data name="RuleImportNone" xml:space="preserve">
-    <value>{0} has no installed rule files the project has not taken in.</value>
+    <value>{0} has no installed rule files left to import.</value>
   </data>
   <data name="RuleImportTitle" xml:space="preserve">
     <value>Import {0} rules</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>Tick whole files to take their rules into the project. The editor then runs the framework without them, and an export writes their rules wherever you choose. The files still apply in game until you export with them switched off, or disable them.</value>
+    <value>Select the files to import. Their rules move into the project, and an export writes them in the format chosen. The files keep applying in game until an export switches them off or they are disabled.</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>Took in {0} rules from {1} files. Those files still apply in game until you export with them switched off, or disable them.</value>
+    <value>Imported {0} rules from {1} files. The files keep applying in game until an export switches them off or they are disabled.</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>File</value>
@@ -1054,10 +1054,10 @@
     <value>Panels</value>
   </data>
   <data name="ExportSwitchOff" xml:space="preserve">
-    <value>Switch off the rule files the project took in</value>
+    <value>Switch off the imported rule files</value>
   </data>
   <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>Writes an empty copy of each of the {0} files, so they do nothing in game once this mod wins over the mods they came from: {1}.</value>
+    <value>Writes empty copies of the {0} files so they do nothing in game. Place this mod after {1} in the mod manager.</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>As one .zip archive</value>
@@ -1066,7 +1066,7 @@
     <value>Preview output</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
-    <value>{0} is a binary file of {1:N0} bytes; open it in xEdit to read it.</value>
+    <value>{0}: binary file, {1:N0} bytes. Open it in xEdit to read it.</value>
   </data>
   <data name="ExportPreviewFiles" xml:space="preserve">
     <value>Files the export writes</value>
@@ -1075,10 +1075,10 @@
     <value>Into a mod folder</value>
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
-    <value>This is the mod manager's folder of mods itself; export into a mod folder inside it.</value>
+    <value>This is the mod manager's mods folder. Choose a mod folder inside it.</value>
   </data>
   <data name="ExportModFolderZip" xml:space="preserve">
-    <value>A mod manager does not read a mod's files from an archive in its folder. Export loose files into a mod folder.</value>
+    <value>Mod managers do not read a mod from a .zip in its folder. Export loose files instead.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>_Settings…</value>
@@ -1363,7 +1363,7 @@
     <value>Needs {0}, which isn't installed: it does nothing in game until it is</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>The plugin will need {0} as a master, which isn't installed, so it won't load without it. Config files skip such keywords instead.</value>
+    <value>The plugin needs {0} as a master, which is not installed, so it will not load. Config files skip these keywords instead.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Cancel</value>

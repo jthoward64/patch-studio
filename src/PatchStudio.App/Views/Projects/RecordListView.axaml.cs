@@ -82,9 +82,10 @@ internal sealed partial class RecordListView : UserControl
     {
         _list?.PropertyChanged -= ListChanged;
         _list = DataContext as RecordListViewModel;
-        if (this.IsAttachedToVisualTree())
+        if (this.IsAttachedToVisualTree() && _list is not null)
         {
-            _list?.PropertyChanged += ListChanged;
+            _list.PropertyChanged += ListChanged;
+            ShowSelected(_list.Selected);
         }
         ShowColumns();
     }
@@ -95,9 +96,30 @@ internal sealed partial class RecordListView : UserControl
         {
             ShowColumns();
         }
-        if (e.PropertyName is nameof(RecordListViewModel.Selected) && _list?.Selected is { } selected)
+        if (e.PropertyName is nameof(RecordListViewModel.Selected) && _list is not null)
         {
-            Records.ScrollIntoView(selected, null);
+            ShowSelected(_list.Selected);
+            if (_list.Selected is { } selected)
+            {
+                Records.ScrollIntoView(selected, null);
+            }
+        }
+    }
+
+    private void ShowSelected(RecordRowViewModel? selected)
+    {
+        if (ReferenceEquals(Records.SelectedItem, selected))
+        {
+            return;
+        }
+        _replacingSelection = true;
+        try
+        {
+            Records.SelectedItem = selected;
+        }
+        finally
+        {
+            _replacingSelection = false;
         }
     }
 
@@ -290,15 +312,21 @@ internal sealed partial class RecordListView : UserControl
         {
             _replacingSelection = false;
         }
-        list.SelectedRows = [.. rows];
+        Picked(list);
     }
 
-    // DataGrid.SelectedItems cannot be bound
+    // DataGrid.SelectedItems cannot be bound; only a view in a window writes the pick
     private void SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (!_replacingSelection && DataContext is RecordListViewModel list && sender is DataGrid grid)
+        if (!_replacingSelection && this.IsAttachedToVisualTree() && DataContext is RecordListViewModel list)
         {
-            list.SelectedRows = [.. grid.SelectedItems.OfType<RecordRowViewModel>()];
+            Picked(list);
         }
+    }
+
+    private void Picked(RecordListViewModel list)
+    {
+        list.SelectedRows = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
+        list.Selected = Records.SelectedItem as RecordRowViewModel;
     }
 }

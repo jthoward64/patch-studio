@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
@@ -27,8 +29,16 @@ public sealed class ReplayEngineTests
         FakeRecords.Armor("EngineCirclet", "Iron Circlet"),
     ];
 
-    // made or taken away as a record the project creates would be
+    private readonly List<Core.Records.RecordContext> _weapons =
+    [
+        Weapon("EngineIronSword", "Iron Sword", Heavy),
+        Weapon("EngineSteelPlateAxe", "Steel Plate Axe"),
+        Weapon("EngineBow", "Hunting Bow", Light),
+    ];
+
+    // made or taken away as records the project creates would be, one of each type so a step over both types finds the other type's records elsewhere
     private readonly Core.Records.RecordContext _made = FakeRecords.Armor("EngineMade", "Iron Made");
+    private readonly Core.Records.RecordContext _madeWeapon = Weapon("EngineMadeSword", "Iron Made Sword");
     private readonly Core.Records.RecordContext _list = FakeRecords.Armor("EngineList", "List");
     private bool _madeExists;
 
@@ -60,7 +70,7 @@ public sealed class ReplayEngineTests
                     break;
                 case 4:
                     _madeExists = !_madeExists;
-                    recreated = [_made.FormKey];
+                    recreated = [_made.FormKey, _madeWeapon.FormKey];
                     recreations++;
                     break;
                 default:
@@ -77,7 +87,7 @@ public sealed class ReplayEngineTests
                 Differing(previous, result).ShouldBeSubsetOf(changed, $"seed {seed} step {n}");
                 partial++;
             }
-            var some = _armors.Where(_ => random.Next(3) == 0).Select(a => a.FormKey).ToHashSet();
+            var some = _armors.Concat(_weapons).Where(_ => random.Next(3) == 0).Select(a => a.FormKey).ToHashSet();
             var trial = engine.Trial(history.Actions, sessions, some);
             foreach (var record in some)
             {
@@ -137,8 +147,10 @@ public sealed class ReplayEngineTests
     private Rule Rule(Lcg random)
     {
         IReadOnlyList<Change> changes = [.. Enumerable.Range(0, 1 + random.Next(2)).Select(_ => Change(random))];
-        RuleFilter filter = random.Next(9) switch
+        RuleFilter filter = random.Next(11) switch
         {
+            9 => new AnyOf([new RecordTypeIs("Armor"), new RecordTypeIs("Weapon")]),
+            10 => new AllOf([new AnyOf([new RecordTypeIs("Weapon"), new RecordTypeIs("Armor")]), Condition(random)]),
             0 or 1 => new FormIs(Some(random)),
             2 => new AnyOf([new FormIs(Some(random)), new FormIs(Some(random)), new FormIs(Gone)]),
             3 => new AllOf([new AnyOf([new FormIs(Some(random)), new FormIs(Some(random))]), Condition(random)]),
@@ -173,7 +185,12 @@ public sealed class ReplayEngineTests
         _ => new RemoveKeyword(new KeywordForm(Heavy)),
     };
 
-    private FormKey Some(Lcg random) => random.Next(8) == 0 ? _made.FormKey : _armors[random.Next(_armors.Count)].FormKey;
+    private FormKey Some(Lcg random) => random.Next(8) switch
+    {
+        0 => random.Next(2) == 0 ? _made.FormKey : _madeWeapon.FormKey,
+        1 => _weapons[random.Next(_weapons.Count)].FormKey,
+        _ => _armors[random.Next(_armors.Count)].FormKey,
+    };
 
     // the weight Traits share a group, and the list Trait puts each record it applies to on another record
     private PatcherSessions Sessions() => PatcherSessions.Open(
@@ -188,9 +205,24 @@ public sealed class ReplayEngineTests
         null!);
 
     private Core.Records.RecordContext? Find(FormKey key) =>
-        key == _made.FormKey ? (_madeExists ? _made : null) : key == _list.FormKey ? _list : _armors.FirstOrDefault(a => a.FormKey == key);
+        key == _made.FormKey || key == _madeWeapon.FormKey ? (_madeExists ? (key == _made.FormKey ? _made : _madeWeapon) : null)
+        : key == _list.FormKey ? _list
+        : _armors.Concat(_weapons).FirstOrDefault(a => a.FormKey == key);
 
-    private IEnumerable<IRecordContext> OfType(string type) => type == "Armor" ? [.. _armors, .. _madeExists ? [_made] : Array.Empty<IRecordContext>()] : [];
+    private IEnumerable<IRecordContext> OfType(string type) => type switch
+    {
+        "Armor" => [.. _armors, .. _madeExists ? [_made] : Array.Empty<IRecordContext>()],
+        "Weapon" => [.. _weapons, .. _madeExists ? [_madeWeapon] : Array.Empty<IRecordContext>()],
+        _ => [],
+    };
+
+    private static Core.Records.RecordContext Weapon(string editorId, string name, params FormKey[] keywords) => FakeRecords.Add(mod =>
+    {
+        var weapon = mod.Weapons.AddNew(editorId);
+        weapon.Name = name;
+        weapon.Keywords = [.. keywords.Select(k => new FormLink<IKeywordGetter>(k))];
+        return new Core.Records.RecordContext(weapon, "Weapon", weapon.FormKey.ModKey, _ => null);
+    });
 
     private static void Same(ReplayResult kept, ReplayResult fresh, string at)
     {

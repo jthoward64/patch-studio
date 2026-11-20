@@ -90,6 +90,10 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
             Report();
             changes[key] = Context(index, key) is { } record ? Run(index, record, sessions) : null;
         }
+        if (recreated.Count > 0)
+        {
+            Reorder(changes);
+        }
 
         foreach (var (key, outcome) in changes)
         {
@@ -156,6 +160,18 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
             }
         }
         return (false, null);
+    }
+
+    // a kept record found by type sits where its types now list it, each type's records counted before the next type's
+    private void Reorder(Dictionary<FormKey, RecordOutcome?> changes)
+    {
+        foreach (var (key, kept) in _state.Outcomes)
+        {
+            if (kept.Applied[0].Types is not null && !changes.ContainsKey(key) && Order(kept.Applied[0], key) is var order && order.CompareTo(kept.Order) != 0)
+            {
+                changes[key] = kept with { Order = order };
+            }
+        }
     }
 
     private RecordOutcome? Run(StepIndex index, IRecordContext record, PatcherSessions sessions)

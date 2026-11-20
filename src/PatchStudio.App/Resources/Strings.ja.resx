@@ -2826,4 +2826,7 @@
   <data name="ChipTypedMany" xml:space="preserve">
     <value>{0}は{1}件の値に一致します。もっと入力するか、名前全体を入力してください</value>
   </data>
+  <data name="RecordsNewRecordReadOnly" xml:space="preserve">
+    <value>このプロジェクトは読み取り専用で開かれているため、レコードを作成できません</value>
+  </data>
 </root>

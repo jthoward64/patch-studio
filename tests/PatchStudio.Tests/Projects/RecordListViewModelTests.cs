@@ -416,7 +416,7 @@ public sealed class RecordListViewModelTests
             new Dictionary<int, string>(), [],
             (_, _, _) => Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([]),
             _ => { },
-            StubLookups.With(sameMeshes: (_, _, _) => Task.FromResult(same)));
+            StubLookups.With(sameMeshes: (_, _, _) => Task.FromResult(same)), System.Reactive.Linq.Observable.Return(true));
         records.Offer([armor]);
         records.Kind = armor;
         await Ui.Until(() => records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
@@ -544,7 +544,7 @@ public sealed class RecordListViewModelTests
                 }
                 return session.Catalog(kind);
             },
-            listed, new Dictionary<int, string>(), [], queries.StacksAsync, _ => { }, queries.Filters with { ChangedBy = changedBy });
+            listed, new Dictionary<int, string>(), [], queries.StacksAsync, _ => { }, queries.Filters with { ChangedBy = changedBy }, System.Reactive.Linq.Observable.Return(true));
     }
 
     private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate, bool heavy = false)

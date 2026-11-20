@@ -2784,4 +2784,7 @@
   <data name="ChipTypedMany" xml:space="preserve">
     <value>{0} 匹配 {1} 个值；请多输入一些或输入完整名称</value>
   </data>
+  <data name="RecordsNewRecordReadOnly" xml:space="preserve">
+    <value>此项目以只读方式打开，因此无法在其中创建记录</value>
+  </data>
 </root>

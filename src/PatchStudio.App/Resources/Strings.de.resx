@@ -2736,4 +2736,7 @@
   <data name="ChipTypedMany" xml:space="preserve">
     <value>{0} passt zu {1} Werten; geben Sie mehr von einem oder seinen ganzen Namen ein</value>
   </data>
+  <data name="RecordsNewRecordReadOnly" xml:space="preserve">
+    <value>Dieses Projekt ist schreibgeschützt geöffnet, daher lassen sich darin keine Records erstellen</value>
+  </data>
 </root>

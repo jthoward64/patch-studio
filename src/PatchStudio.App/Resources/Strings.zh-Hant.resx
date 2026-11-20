@@ -2814,4 +2814,7 @@
   <data name="ChipTypedMany" xml:space="preserve">
     <value>{0} 符合 {1} 個值；請多輸入一些或輸入完整名稱</value>
   </data>
+  <data name="RecordsNewRecordReadOnly" xml:space="preserve">
+    <value>此專案以唯讀方式開啟，因此無法在其中建立記錄</value>
+  </data>
 </root>

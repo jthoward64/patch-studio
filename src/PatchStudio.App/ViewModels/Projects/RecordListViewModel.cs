@@ -53,19 +53,21 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="stacks">The records built from the same meshes as another, texture overrides too when asked, a group each, led by the one to show.</param>
     /// <param name="act">Records actions as one undo step.</param>
     /// <param name="lookups">What the filters ask of the session.</param>
+    /// <param name="changeable">Whether the project can be changed, as it says each time that changes.</param>
     public RecordListViewModel(
         Func<RecordKind, Task<RecordCatalog>> read,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed,
         IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups,
         Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks, Action<IReadOnlyList<ProjectAction>> act,
-        FilterLookups lookups)
+        FilterLookups lookups, IObservable<bool> changeable)
     {
         _lookups = lookups;
         _slotNames = slotNames;
         _act = act;
         KeepTraits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         NewLocation = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
-        NewRecord = ReactiveCommand.Create(() => Kind!, this.WhenAnyValue(l => l.Kind).Select(k => k is not null && CreatableKinds.Names.Contains(k.Name)));
+        _subscriptions.Add(changeable.Subscribe(c => Changeable = c));
+        NewRecord = ReactiveCommand.Create(() => Kind!, this.WhenAnyValue(l => l.Kind, l => l.Changeable, (k, c) => c && k is not null && CreatableKinds.Names.Contains(k.Name)));
         AcceptSuggestions = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         RunRecipes = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
@@ -254,8 +256,21 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Asks for a new record of the type shown, for a type a project can create.</summary>
     public ReactiveCommand<Unit, RecordKind> NewRecord { get; }
 
-    /// <summary>What <see cref="NewRecord"/> does, such as "New Outfit…"; null for no type shown or one a project does not create.</summary>
-    public string? NewRecordName => Kind is { } kind && NewRecordText.Of(kind) is { } making ? Formats.Format(Formats.RecordsNewRecord, making) : null;
+    /// <summary>What <see cref="NewRecord"/> does, such as "New Outfit…", or why it cannot in a project that cannot be changed; null for no type shown or one a project does not create.</summary>
+    public string? NewRecordName => Kind is { } kind && NewRecordText.Of(kind) is { } making
+        ? Changeable ? Formats.Format(Formats.RecordsNewRecord, making) : Strings.RecordsNewRecordReadOnly
+        : null;
+
+    /// <summary>Whether the project can be changed, as it last said.</summary>
+    public bool Changeable
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(NewRecordName));
+        }
+    }
 
     /// <summary>Selects the record once it is listed, if the list shows its type.</summary>
     public void Reveal(RecordKind kind, FormKey record)

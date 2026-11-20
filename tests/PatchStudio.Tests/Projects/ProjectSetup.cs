@@ -22,10 +22,12 @@ internal static class ProjectSetup
     /// <param name="kind">The record type picked once the project offers its types, as a user picks one; null to pick none.</param>
     /// <param name="patchers">The patchers; every built one when null.</param>
     /// <param name="pluginsOnly">Whether the project leaves framework files unread.</param>
-    public static ProjectViewModel Open(Modlist modlist, string? layouts = null, SessionOptions? options = null, string? kind = "Armor", IReadOnlyList<IPatcher>? patchers = null, bool pluginsOnly = false)
+    /// <param name="readOnly">Whether the project is open read-only.</param>
+    public static ProjectViewModel Open(
+        Modlist modlist, string? layouts = null, SessionOptions? options = null, string? kind = "Armor", IReadOnlyList<IPatcher>? patchers = null, bool pluginsOnly = false, bool readOnly = false)
     {
         var project = new ProjectViewModel(
-            null, new Project(modlist.Id, []) { PluginsOnly = pluginsOnly }, readOnly: false, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), patchers ?? BuiltPatchers.All,
+            null, new Project(modlist.Id, []) { PluginsOnly = pluginsOnly }, readOnly, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), patchers ?? BuiltPatchers.All,
             options ?? SessionOptions.Default,
             new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
             () => MaleFemaleGender.Male);

@@ -2775,4 +2775,7 @@
   <data name="ChipTypedMany" xml:space="preserve">
     <value>{0} совпадает со значениями: {1}; введите больше или полное название</value>
   </data>
+  <data name="RecordsNewRecordReadOnly" xml:space="preserve">
+    <value>Этот проект открыт только для чтения, поэтому в нём нельзя создавать записи</value>
+  </data>
 </root>

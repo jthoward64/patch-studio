@@ -2988,4 +2988,7 @@
   <data name="ChipTypedMany" xml:space="preserve">
     <value>{0} matches {1} values; type more of one, or its whole name</value>
   </data>
+  <data name="RecordsNewRecordReadOnly" xml:space="preserve">
+    <value>This project is open read-only, so no record can be created in it</value>
+  </data>
 </root>

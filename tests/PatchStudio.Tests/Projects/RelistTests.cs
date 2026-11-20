@@ -76,7 +76,8 @@ public sealed class RelistTests
             {
                 outfits++;
                 return Task.FromResult<IReadOnlyList<OutfitGroup>>([]);
-            }));
+            }),
+            System.Reactive.Linq.Observable.Return(true));
         records.Offer([armor]);
         records.Kind = armor;
         await Ui.Until(() => records.Rows.Count == 3 && asked.Count == 1, "the armors to be listed", () => $"rows {records.Rows.Count} asked {asked.Count} status {records.Status} error {records.Error}").ConfigureAwait(true);

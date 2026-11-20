@@ -159,4 +159,24 @@ public sealed class NewRecordTests
         ToolTip.GetTip(plus).ShouldBe(Formats.Format(Formats.RecordsNewRecord, Strings.NewRecordKindOutfit));
         window.Close();
     });
+
+    [Fact]
+    public Task InAReadOnlyProjectThePlusButtonIsOffAndSaysWhy() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Filler");
+        using var project = ProjectSetup.Open(game.Write(), kind: "Outfit", readOnly: true);
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Kind?.Name == "Outfit", "the outfits listed").ConfigureAwait(true);
+        var view = new global::PatchStudio.Views.Projects.RecordListView { DataContext = records };
+        var window = new Window { Width = 1400, Height = 600, Content = view };
+        var plus = view.FindControl<Button>("NewRecord")!;
+        window.Show();
+        await Ui.Until(() => view.Bounds.Width > 0, "the list laid out").ConfigureAwait(true);
+
+        ((System.Windows.Input.ICommand)records.NewRecord).CanExecute(null).ShouldBeFalse();
+        plus.IsEffectivelyEnabled.ShouldBeFalse();
+        ToolTip.GetTip(plus).ShouldBe(Strings.RecordsNewRecordReadOnly);
+        window.Close();
+    });
 }

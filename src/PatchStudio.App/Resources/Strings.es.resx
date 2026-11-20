@@ -2793,4 +2793,7 @@
   <data name="ChipTypedMany" xml:space="preserve">
     <value>{0} coincide con {1} valores; escribe más de uno o su nombre completo</value>
   </data>
+  <data name="RecordsNewRecordReadOnly" xml:space="preserve">
+    <value>Este proyecto está abierto en solo lectura, así que no se pueden crear registros en él</value>
+  </data>
 </root>

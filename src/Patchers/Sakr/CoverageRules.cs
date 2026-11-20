@@ -165,10 +165,10 @@ internal static class CoverageRules
     private static CoverageTerm[] KneeHigh(Leg leg) =>
         [Covered(Regions.Calf(leg), leg.AroundCalf(0.5f), 0.6, Stocking), Open(Regions.InnerThighsTop, InnerThighsTop, 0.3, Worn)];
 
-    // how high a heel is by its shape, and how far a framework raises the wearer unless the shoe is measured flat
+    // how far a framework raises the wearer unless the shoe is measured flat; with no framework, how high a heel is by its shape
     private static IEnumerable<CoverageRule> Heels(string keyword, (double From, double To) lift, (double From, double To) raised)
     {
-        var shape = HeelsByShape(lift.From, lift.To);
+        CoverageTerm[] shape = [.. HeelsByShape(lift.From, lift.To), NoFrameworkHeel()];
         CoverageTerm[] framework = [HeelsByFramework(raised.From, raised.To), .. HeelsNotFlat(HighHeel)];
         return
             from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }

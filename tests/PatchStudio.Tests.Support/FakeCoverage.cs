@@ -23,6 +23,9 @@ public sealed class FakeCoverage : Dictionary<CoverageCheck, double>, ICoverage
     /// <summary>How see-through each check's cloth is, blended and passed through; others meet opaque cloth.</summary>
     public Dictionary<CoverageCheck, double> Sheer { get; init; } = [];
 
+    /// <summary>How high above the ground each check's rays, cast up from below, meet a sole; these checks are not read from the table.</summary>
+    public Dictionary<CoverageCheck, float> Soles { get; init; } = [];
+
     /// <summary>How far a heels framework raises the wearer; none by default.</summary>
     public float? Heel { get; init; }
 
@@ -39,8 +42,13 @@ public sealed class FakeCoverage : Dictionary<CoverageCheck, double>, ICoverage
         {
             _measured.Add(sex);
         }
-        return Count == 0 ? null : [.. checks.Select(c => Result(c, this.GetValueOrDefault(c), Gaps.TryGetValue(c, out var gap) ? gap : null, Solid.Contains(c), Sheer.GetValueOrDefault(c)))];
+        return Count == 0
+            ? null
+            : [.. checks.Select(c => Soles.TryGetValue(c, out var sole) ? Sole(c, sole) : Result(c, this.GetValueOrDefault(c), Gaps.TryGetValue(c, out var gap) ? gap : null, Solid.Contains(c), Sheer.GetValueOrDefault(c)))];
     }
+
+    private static CoverageResult Sole(CoverageCheck check, float height) =>
+        new(check, [.. Enumerable.Range(0, Rays).Select(_ => new RayHit(new CoverageRay(new Vector3(0, 0, -25), Vector3.UnitZ, 0, 50), 25 + height, "Sole", new HitAlpha(false, false, 0, null)))]);
 
     /// <summary>
     /// A check's result with that share of its rays meeting cloth half a unit out, or that gap beyond the skin: opaque, leaving it

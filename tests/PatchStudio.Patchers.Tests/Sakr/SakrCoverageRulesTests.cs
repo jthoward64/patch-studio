@@ -16,7 +16,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -146,6 +146,38 @@ public sealed class SakrCoverageRulesTests
     [Fact]
     public void AFrameworkHeightGivesHeelsWhereNothingUnderTheFootIsMeasured() =>
         Suggested(new() { [Body] = 0.5, Heel = 5 }).ShouldContain("sakr:sakr_kwd_shoesHighHeels");
+
+    [Fact]
+    public void AFrameworkHeightDecidesTheHeelsOverTheShoesShape()
+    {
+        var suggested = Suggested(RaisedBy(5, framework: 9));
+
+        suggested.ShouldContain("sakr:sakr_kwd_shoesKillerHeels");
+        suggested.ShouldNotContain("sakr:sakr_kwd_shoesHighHeels");
+    }
+
+    [Fact]
+    public void TheShoesShapeDecidesTheHeelsWithNoFramework()
+    {
+        var suggested = Suggested(RaisedBy(5, framework: null));
+
+        suggested.ShouldContain("sakr:sakr_kwd_shoesHighHeels");
+        suggested.ShouldNotContain("sakr:sakr_kwd_shoesKillerHeels");
+    }
+
+    // the heel lifted, falling to the toes on the ground
+    private static FakeCoverage RaisedBy(float heel, float? framework)
+    {
+        var shoes = new FakeCoverage { [Body] = 0.5, Heel = framework };
+        foreach (var steps in new[] { LeftUnderFoot, RightUnderFoot })
+        {
+            for (var i = 0; i < steps.Count; i++)
+            {
+                shoes.Soles[steps[i]] = heel * (1 - ((float)i / (steps.Count - 1)));
+            }
+        }
+        return shoes;
+    }
 
     [Theory]
     [InlineData(BipedObjectFlag.TorsoArmor, true)]

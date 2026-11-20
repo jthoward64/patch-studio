@@ -47,4 +47,7 @@ public static class Terms
 
     /// <summary>How far a heels framework raises the wearer.</summary>
     public static CoverageTerm HeelsByFramework(double atLeast, double atMost) => new(new FrameworkHeel(Regions.HeelsFrameworkHeight), atLeast, atMost);
+
+    /// <summary>No heels framework raising the wearer: an empty range, so only an unknown height holds.</summary>
+    public static CoverageTerm NoFrameworkHeel() => HeelsByFramework(double.PositiveInfinity, double.NegativeInfinity) with { HoldsUnknown = true };
 }

@@ -13,9 +13,12 @@ namespace PatchStudio.Patchers.Fis;
 /// Suggests a first-slot FIS tag for armor and weapons that have none: the Complex Sorter rules mods ship first, else the first
 /// candidate of PatchStudio's own rules that FIS defines.
 /// </summary>
-internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, ILogger log) : IRecipe
+internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisInstanceNames names, ILogger log) : IRecipe
 {
     private const string Patcher = "fis";
+
+    // how deep leveled lists inside leveled lists are followed
+    private const int ListDepth = 6;
 
     private readonly Lazy<CsRuleBook?> _book = new(() => Loaded(CsRuleBook.Load(modlist), log));
 
@@ -32,7 +35,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, ILogg
         {
             return [];
         }
-        return (Packed(record) ?? Guessed(record)) is var (keyword, reason) && !ask.Dismissed.Contains(Qualified(keyword)) ? [new Suggestion(Qualified(keyword), reason)] : [];
+        return (Packed(record) ?? Guessed(record) ?? Listed(record, 0)) is var (keyword, reason) && !ask.Dismissed.Contains(Qualified(keyword)) ? [new Suggestion(Qualified(keyword), reason)] : [];
     }
 
     private (string Tag, string Reason)? Packed(IRecordContext record) =>
@@ -42,6 +45,37 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, ILogg
 
     private (string Tag, string Reason)? Guessed(IRecordContext record) =>
         Guess(record) is { } hit && hit.Tags.FirstOrDefault(t => config.Tags.Get(t) is not null) is { } tag ? (tag, hit.Reason) : null;
+
+    // a named leveled list names what it hands out: the tag of the first entry that shows one or would be suggested one
+    private (string Tag, string Reason)? Listed(IRecordContext record, int depth)
+    {
+        if (record.Record is not ILeveledItemGetter list || depth > ListDepth)
+        {
+            return null;
+        }
+        foreach (var entry in list.Entries ?? [])
+        {
+            if (entry.Data?.Reference.FormKey is not { } form
+                || (modlist.Record(form, "Weapon") ?? modlist.Record(form, "Armor") ?? modlist.Record(form, "LeveledItem")) is not { } item)
+            {
+                continue;
+            }
+            if (item.RecordType == "LeveledItem")
+            {
+                if (Listed(item, depth + 1) is { } nested)
+                {
+                    return nested;
+                }
+                continue;
+            }
+            var tag = names.Visible(item) is { } shown && config.Parse(shown).First is { } own ? own : (Packed(item) ?? Guessed(item))?.Tag;
+            if (tag is not null)
+            {
+                return (tag, Strings.FormatReasonHandsOut(item.Name ?? item.EditorId ?? form.ToString()));
+            }
+        }
+        return null;
+    }
 
     private static CsRuleBook? Loaded(CsRuleBook? book, ILogger log)
     {

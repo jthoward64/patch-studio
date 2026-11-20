@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -28,7 +27,7 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public string? EditorId => record.EditorID;
 
-    public string? Name => (record as INamedGetter)?.Name;
+    public string? Name => RecordReaders.Of(record).Name(record);
 
     public IReadOnlySet<FormKey> Keywords { get; } = RecordKeywords.Of(record) ?? new HashSet<FormKey>();
 

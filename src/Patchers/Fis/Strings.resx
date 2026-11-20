@@ -66,6 +66,9 @@
   <data name="ReasonComplexSorter" xml:space="preserve">
     <value>Complex Sorter rule in {0}</value>
   </data>
+  <data name="ReasonHandsOut" xml:space="preserve">
+    <value>Hands out {0}</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Has the {0} keyword</value>
   </data>

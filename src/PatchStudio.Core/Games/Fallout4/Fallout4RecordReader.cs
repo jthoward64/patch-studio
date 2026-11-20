@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Import;
@@ -13,6 +14,8 @@ namespace PatchStudio.Core.Games.Fallout4;
 
 internal sealed class Fallout4RecordReader : IRecordReader
 {
+    public string? Name(IMajorRecordGetter record) => record is ILeveledItemGetter list ? list.OverrideName?.String : (record as INamedGetter)?.Name;
+
     public double? Get(IMajorRecordGetter record, RecordField field) => Fallout4Fields.Table.Get(record, field);
 
     public double Stored(IMajorRecordGetter record, RecordField field, double value) => Fallout4Fields.Table.Stored(record, field, value);

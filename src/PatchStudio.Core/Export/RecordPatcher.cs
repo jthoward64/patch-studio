@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -16,7 +15,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
     public static bool CanCarry(IRecordMutator mutator, Edit edit, IRecordContext target) => edit.Change switch
     {
         AddKeyword or RemoveKeyword => RecordKeywords.Of(target.Record) is not null,
-        SetName or AddNameTag => target.Record is INamedGetter,
+        SetName or AddNameTag => mutator.CanName(target.Record),
         SetDescription => mutator.HasDescription(target.Record),
         SetField set => mutator.CanSet(target.Record, set.Field),
         AddToField add => mutator.CanSet(target.Record, add.Field),
@@ -86,9 +85,9 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
                 KeywordLists.Add(record, keyword);
             }
         }
-        if (record is INamed named && effective.Name != target.Name)
+        if (mutator.CanName(record) && effective.Name != target.Name)
         {
-            named.Name = effective.Name;
+            mutator.SetName(record, effective.Name);
         }
         if (effective.Trait(RecordTrait.Description) is { } description && description != target.Trait(RecordTrait.Description))
         {

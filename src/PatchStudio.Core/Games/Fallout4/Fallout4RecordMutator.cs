@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
@@ -88,6 +89,18 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     public bool HasAttachParentSlots(IMajorRecordGetter record) => record is IWeaponGetter or IArmorGetter or IAObjectModificationGetter;
 
     public bool HasNamingRules(IMajorRecordGetter record) => record is IInstanceNamingRulesGetter;
+
+    public bool CanName(IMajorRecordGetter record) => record is ILeveledItemGetter or INamedGetter;
+
+    public void SetName(IMajorRecord record, string? name)
+    {
+        if (record is ILeveledItem list)
+        {
+            list.OverrideName = name;
+            return;
+        }
+        ((INamed)record).Name = name;
+    }
 
     public bool HasObjectTemplates(IMajorRecordGetter record) => record is IWeaponGetter or IArmorGetter;
 

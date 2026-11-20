@@ -63,6 +63,9 @@
   <data name="ReasonComplexSorter" xml:space="preserve">
     <value>{0} 中的 Complex Sorter 規則</value>
   </data>
+  <data name="ReasonHandsOut" xml:space="preserve">
+    <value>給出 {0}</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>帶有關鍵字 {0}</value>
   </data>

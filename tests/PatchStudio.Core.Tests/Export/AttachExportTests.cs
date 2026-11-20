@@ -95,6 +95,30 @@ public sealed class AttachExportTests
     }
 
     [Fact]
+    public void ReadsAndWritesALeveledListsOwnNameAsItsName()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
+        var named = master.LeveledItems.AddNew("LL_Kellogg");
+        named.OverrideName = "Kellogg's Pistol";
+        var plain = master.LeveledItems.AddNew("LL_Guns");
+        tree.Dir("game/Data");
+        Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+        Edit[] edits = [new Edit(named.FormKey, new SetName("Kellogg's Pistol")), new Edit(named.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Pistol]"))];
+
+        var (records, path) = Export(tree, GameRelease.Fallout4, edits);
+
+        records[named.FormKey].Name.ShouldBe("Kellogg's Pistol");
+        using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(path, Fallout4.Fallout4Release.Fallout4);
+        patch.LeveledItems.ShouldHaveSingleItem().OverrideName?.String.ShouldBe("[Pistol] Kellogg's Pistol");
+        var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
+        var found = resolver.Resolve([plain.FormKey], []).Single().Value;
+        modlist.ContextOf(found.Record, found.Kind, found.Plugin).Name.ShouldBeNull();
+    }
+
+    [Fact]
     public void RenamesTheObjectTemplatesOfOneNameAndLeavesTheRest()
     {
         using var tree = new TempTree();

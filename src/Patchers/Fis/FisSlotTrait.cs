@@ -37,7 +37,8 @@ internal sealed class FisSlotTrait : ITrait
     /// <summary>The Trait name for a tag in a slot.</summary>
     public static string NameOf(string keyword, bool second) => second ? keyword + "#2" : keyword;
 
-    public bool AppliesTo(IRecordContext record) => ItemTypes.Inventory.Contains(record.RecordType) && record.Name is not null;
+    /// <summary>Items with a name, and leveled lists with a name of their own, which the items they hand out take.</summary>
+    public bool AppliesTo(IRecordContext record) => (ItemTypes.Inventory.Contains(record.RecordType) || record.RecordType == "LeveledItem") && record.Name is not null;
 
     /// <summary>Whether the item shows the tag in the slot: by its name, or for an item with a naming rule, by the slot's keyword or the rule's words.</summary>
     public bool IsPresent(IRecordContext record)

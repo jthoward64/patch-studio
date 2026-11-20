@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Aspects;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Reading;
@@ -71,6 +70,6 @@ public sealed class RecordCatalog
     private static List<RecordSummary> ReadPlugin(PluginReader reader, IRecordReader records, ModKey plugin, RecordKind kind)
     {
         using var mod = reader.Open(plugin);
-        return [.. kind.In(mod).Select(r => new RecordSummary(r.FormKey, r.EditorID, (r as INamedGetter)?.Name, [plugin], records.Type(r)))];
+        return [.. kind.In(mod).Select(r => new RecordSummary(r.FormKey, r.EditorID, records.Name(r), [plugin], records.Type(r)))];
     }
 }

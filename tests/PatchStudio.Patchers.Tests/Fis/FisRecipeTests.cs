@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using Shouldly;
@@ -87,6 +88,29 @@ public sealed class FisRecipeTests
     }
 
     [Fact]
+    public void ANamedLeveledListTakesTheTagOfTheFirstItemItHandsOutThatHasOne()
+    {
+        var plain = Weapon("Plain Gun");
+        var shotgun = Weapon("Double-Barrel Shotgun", "ma_DoubleBarrelShotgun");
+        var inner = _mod.LeveledItems.AddNew("LL_Inner");
+        inner.Entries = [Entry(shotgun)];
+        var outer = _mod.LeveledItems.AddNew("LL_Unique");
+        outer.OverrideName = "Kellogg's Shotgun";
+        outer.Entries = [Entry(plain), Entry(inner)];
+        var modlist = Modlist();
+        var session = BuiltPatchers.Open("fis", modlist);
+        var trait = session.Traits.Single(t => t.Info.Name == "Shotgun");
+
+        session.Recipes.Single().Suggest(modlist.Context(outer), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:Shotgun", "Hands out Double-Barrel Shotgun")]);
+        trait.AppliesTo(modlist.Context(inner)).ShouldBeFalse();
+        trait.Expand(modlist.Context(outer)).ShouldBe(
+        [
+            new Edit(outer.FormKey, new SetName("Kellogg's Shotgun")),
+            new Edit(outer.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Shotgun]")),
+        ]);
+    }
+
+    [Fact]
     public void TheRecipeDeclaresOnlyTagsFisDefines() =>
         BuiltPatchers.Open("fis", Modlist()).Recipes.Single().Traits.ShouldBe(Defined.Select(t => "fis:" + t), ignoreOrder: true);
 
@@ -103,6 +127,9 @@ public sealed class FisRecipeTests
         weapon.Keywords = [.. keywords.Select(Keyword)];
         return weapon;
     }
+
+    private static LeveledItemEntry Entry(IMajorRecordGetter item) =>
+        new() { Data = new LeveledItemEntryData { Reference = new FormLink<IItemGetter>(item.FormKey), Level = 1, Count = 1 } };
 
     private Armor Armor(int[] slots, int rating, params string[] keywords)
     {

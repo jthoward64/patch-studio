@@ -18,7 +18,7 @@ internal sealed class FisSession : IPatcherSession
     {
         _config = config;
         _names = new FisInstanceNames(modlist);
-        Recipes = [new FisRecipe(config, modlist, log)];
+        Recipes = [new FisRecipe(config, modlist, _names, log)];
         _layout = new(() => FisLayout.Build(config));
         var paired = FisOverlay.Pairs.Values.SelectMany(p => p.Tags).ToHashSet(StringComparer.Ordinal);
         var tags = config.Tags.All.Select(t => t.Keyword).ToList();

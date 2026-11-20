@@ -63,6 +63,9 @@
   <data name="ReasonComplexSorter" xml:space="preserve">
     <value>Regla de Complex Sorter en {0}</value>
   </data>
+  <data name="ReasonHandsOut" xml:space="preserve">
+    <value>Entrega {0}</value>
+  </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Tiene la palabra clave {0}</value>
   </data>

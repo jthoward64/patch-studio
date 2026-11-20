@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -37,10 +36,10 @@ internal static class RecordDiff
         var now = RecordKeywords.Of(after) ?? new HashSet<FormKey>();
         edits.AddRange(now.Except(was).Select(k => new Edit(target, new AddKeyword(new KeywordForm(k)))));
         edits.AddRange(was.Except(now).Select(k => new Edit(target, new RemoveKeyword(new KeywordForm(k)))));
-        if (after is INamedGetter { Name: { } name } && name != (before as INamedGetter)?.Name && edited is INamed named)
+        if (reader.Name(after) is { } name && name != reader.Name(before) && mutator.CanName(edited))
         {
             edits.Add(new Edit(target, new SetName(name)));
-            named.Name = name;
+            mutator.SetName(edited, name);
         }
         if (mutator.HasDescription(after) && reader.Trait(after, RecordTrait.Description) is { } description && description != reader.Trait(before, RecordTrait.Description))
         {

@@ -7,18 +7,19 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Fis.ComplexSorter;
 
-/// <summary>An armor or weapon as Complex Sorter's rules read it.</summary>
+/// <summary>An armor, weapon or leveled list as Complex Sorter's rules read it.</summary>
 internal static class CsItems
 {
     private const int ArmorResistance = 2;
 
-    /// <returns>Null for anything but armor and weapons.</returns>
+    /// <returns>Null for anything but armor, weapons and leveled lists.</returns>
     public static CsItem? For(IRecordContext record, IModlistContext modlist)
     {
         var (type, nonPlayable, animation) = record.Record switch
         {
             IArmorGetter armor => ("ARMO", armor.MajorFlags.HasFlag(Armor.MajorFlag.NonPlayable), ""),
             IWeaponGetter weapon => ("WEAP", weapon.MajorFlags.HasFlag(Weapon.MajorFlag.NonPlayable), weapon.AnimationType.ToString()),
+            ILeveledItemGetter => ("LVLI", false, ""),
             _ => (null, false, ""),
         };
         if (type is null)

@@ -453,10 +453,10 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
-    public void SuggestsJewelryOnlyWhenNoArmorPieceSlotIsCovered()
+    public void SuggestsJewelryAndItsWeightClassOnlyWhenNoArmorPieceSlotIsCovered()
     {
         var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
-        foreach (var id in new[] { "ArmorHeavy", "ArmorLight", "ArmorClothing", "ArmorHelmet", "ArmorGauntlets", "ClothingBody", "ClothingCirclet", "ClothingRing",
+        foreach (var id in new[] { "ArmorHeavy", "ArmorLight", "ArmorClothing", "ArmorJewelry", "ArmorHelmet", "ArmorGauntlets", "ClothingBody", "ClothingCirclet", "ClothingRing",
             "ClothingNecklace", "VendorItemArmor", "VendorItemClothing", "VendorItemJewelry" })
         {
             master.Keywords.AddNew(id);
@@ -478,7 +478,7 @@ public sealed class VanillaPatcherTests
         Suggested(helmet).ShouldBe(["vanilla:ArmorHeavy", "vanilla:ArmorHelmet", "vanilla:VendorItemArmor"]);
         Suggested(gloves).ShouldBe(["vanilla:ArmorLight", "vanilla:ArmorGauntlets", "vanilla:VendorItemArmor"]);
         Suggested(robes).ShouldBe(["vanilla:ArmorClothing", "vanilla:ClothingBody", "vanilla:VendorItemClothing"]);
-        Suggested(circlet).ShouldBe(["vanilla:ArmorClothing", "vanilla:ClothingCirclet", "vanilla:VendorItemJewelry"]);
+        Suggested(circlet).ShouldBe(["vanilla:ArmorJewelry", "vanilla:ClothingCirclet", "vanilla:VendorItemJewelry"]);
     }
 
     [Fact]

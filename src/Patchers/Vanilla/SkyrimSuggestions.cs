@@ -27,10 +27,6 @@ internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<Ke
     {
         var type = armor.BodyTemplate?.ArmorType;
         var clothing = type == ArmorType.Clothing;
-        if (type is { } weight)
-        {
-            yield return (weight switch { ArmorType.HeavyArmor => "ArmorHeavy", ArmorType.LightArmor => "ArmorLight", _ => "ArmorClothing" }, Strings.FormatReasonArmorType(weight));
-        }
         (BipedObjectFlag Slot, string Armor, string Clothing)[] bySlot =
         [
             (BipedObjectFlag.Shield, "ArmorShield", "ArmorShield"),
@@ -41,14 +37,22 @@ internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<Ke
             (BipedObjectFlag.Feet, "ArmorBoots", "ClothingFeet"),
         ];
         var slot = bySlot.FirstOrDefault(s => slots.HasFlag(s.Slot));
-        if (slot.Armor is not null)
-        {
-            yield return (clothing ? slot.Clothing : slot.Armor, Strings.FormatReasonCoversSlot(slot.Slot));
-        }
         (BipedObjectFlag Slot, string Keyword)[] jewelry =
             [(BipedObjectFlag.Amulet, "ClothingNecklace"), (BipedObjectFlag.Ring, "ClothingRing"), (BipedObjectFlag.Circlet, "ClothingCirclet")];
         // a jewelry slot beside an armor piece's is part of that piece
         var piece = slot.Armor is null ? jewelry.FirstOrDefault(j => slots.HasFlag(j.Slot)) : default;
+        if (clothing && piece.Keyword is not null)
+        {
+            yield return ("ArmorJewelry", Strings.FormatReasonCoversSlot(piece.Slot));
+        }
+        else if (type is { } weight)
+        {
+            yield return (weight switch { ArmorType.HeavyArmor => "ArmorHeavy", ArmorType.LightArmor => "ArmorLight", _ => "ArmorClothing" }, Strings.FormatReasonArmorType(weight));
+        }
+        if (slot.Armor is not null)
+        {
+            yield return (clothing ? slot.Clothing : slot.Armor, Strings.FormatReasonCoversSlot(slot.Slot));
+        }
         if (piece.Keyword is not null)
         {
             yield return (piece.Keyword, Strings.FormatReasonCoversSlot(piece.Slot));

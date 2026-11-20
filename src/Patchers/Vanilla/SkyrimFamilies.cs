@@ -13,7 +13,7 @@ internal static class SkyrimFamilies
 
     public static readonly IReadOnlyList<KeywordFamily> All =
     [
-        new(Strings.CategoryWeightClass, "Armor", ItemTypes.Armor, "WeightClass", new HashSet<string> { "ArmorHeavy", "ArmorLight", "ArmorClothing" }),
+        new(Strings.CategoryWeightClass, "Armor", ItemTypes.Armor, "WeightClass", new HashSet<string> { "ArmorHeavy", "ArmorLight", "ArmorClothing", "ArmorJewelry" }),
         new(Strings.CategorySlot, "", ItemTypes.Armor, "Slot", new HashSet<string>
         {
             "ArmorCuirass", "ArmorHelmet", "ArmorGauntlets", "ArmorBoots", "ArmorShield",
@@ -23,7 +23,7 @@ internal static class SkyrimFamilies
         new(Strings.CategoryArmorMaterial, "DLC1ArmorMaterial", ItemTypes.Armor, "ArmorMaterial"),
         new(Strings.CategoryArmorMaterial, "DLC2ArmorMaterial", ItemTypes.Armor, "ArmorMaterial"),
         new(Strings.CategoryClothingQuality, "Clothing", ItemTypes.Armor, "ClothingQuality", new HashSet<string> { "ClothingRich", "ClothingPoor" }),
-        new(Strings.CategoryJewelryAndAccessories, "", ItemTypes.Armor, Only: new HashSet<string> { "ArmorJewelry", "JewelryExpensive" }),
+        new(Strings.CategoryJewelryAndAccessories, "", ItemTypes.Armor, Only: new HashSet<string> { "JewelryExpensive" }),
         new(Strings.CategoryJewelryAndAccessories, "Clothing", ItemTypes.Armor),
         new(Strings.CategoryWeaponMaterial, "WeapMaterial", WeaponAndAmmunition, "WeaponMaterial", OfficialTag: true),
         new(Strings.CategoryWeaponMaterial, "DLC1WeapMaterial", WeaponAndAmmunition, "WeaponMaterial"),

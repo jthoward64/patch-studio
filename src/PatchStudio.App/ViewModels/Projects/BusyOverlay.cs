@@ -20,14 +20,19 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
     /// <summary>How often the time left counts down between reports.</summary>
     public static readonly TimeSpan Tick = TimeSpan.FromSeconds(1);
 
-    /// <summary>How many of timed work's latest reports its rate is read from.</summary>
+    /// <summary>How many reports timed work makes before how long it has left is told.</summary>
     public const int Reports = 3;
+
+    /// <summary>How far back timed work's pace is averaged; older pace counts for less the further back it is.</summary>
+    public static readonly TimeSpan Smoothing = TimeSpan.FromSeconds(10);
 
     private static readonly TimeSpan Longest = TimeSpan.FromDays(1);
 
     private readonly IScheduler _ui;
     private readonly IDisposable _subscription;
-    private readonly List<(DateTimeOffset At, double Done)> _reports = [];
+    private (DateTimeOffset At, double Done)? _last;
+    private double _rate;
+    private int _count;
     private (DateTimeOffset At, TimeSpan Left)? _estimate;
     private IDisposable? _ticking;
     private BusyWork? _current;
@@ -80,7 +85,7 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>How long timed work has left, by its rate over its latest reports; null until it has made enough of them.</summary>
+    /// <summary>How long timed work has left, by its pace averaged over time; null until it has made enough reports.</summary>
     public TimeSpan? Remaining
     {
         get;
@@ -101,23 +106,32 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
             StopEstimating();
             return;
         }
-        if (_reports is [.., var last] && done < last.Done)
+        if (_last is { } previous && done < previous.Done)
         {
             StopEstimating();
         }
         var now = _ui.Now;
-        _reports.Add((now, done));
-        if (_reports.Count > Reports)
+        if (_last is not { } last)
         {
-            _reports.RemoveAt(0);
+            _last = (now, done);
+            _count = 1;
+            return;
         }
-        if (_reports.Count < Reports || _reports[^1].At - _reports[0].At is not { Ticks: > 0 } elapsed)
+        // a report at the same moment as the last is read as part of the next interval
+        if (now - last.At is not { Ticks: > 0 } elapsed)
         {
             return;
         }
-        var rate = (done - _reports[0].Done) / elapsed.TotalSeconds;
-        var seconds = (1 - done) / rate;
-        _estimate = rate > 0 && seconds < Longest.TotalSeconds ? (now, TimeSpan.FromSeconds(seconds)) : null;
+        var pace = (done - last.Done) / elapsed.TotalSeconds;
+        _rate = _count == 1 ? pace : _rate + ((1 - Math.Exp(-(elapsed / Smoothing))) * (pace - _rate));
+        _last = (now, done);
+        _count++;
+        if (_count < Reports)
+        {
+            return;
+        }
+        var seconds = (1 - done) / _rate;
+        _estimate = _rate > 0 && seconds < Longest.TotalSeconds ? (now, TimeSpan.FromSeconds(seconds)) : null;
         Remaining = _estimate?.Left;
         _ticking ??= _ui.SchedulePeriodic(Tick, () =>
             Remaining = _estimate is { } estimate ? TimeSpan.FromTicks(Math.Max(0, (estimate.Left - (_ui.Now - estimate.At)).Ticks)) : null);
@@ -125,7 +139,9 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
 
     private void StopEstimating()
     {
-        _reports.Clear();
+        _last = null;
+        _rate = 0;
+        _count = 0;
         _estimate = null;
         _ticking?.Dispose();
         _ticking = null;

@@ -51,7 +51,7 @@ public sealed class BusyOverlayTests
     }
 
     [Fact]
-    public void TellsTimedWorkHowLongItHasLeftFromHowFastItsLatestThreeReportsRoseAndCountsThatDownBetweenReports()
+    public void TellsTimedWorkHowLongItHasLeftFromItsPaceAveragedOverTimeAndCountsThatDownBetweenReports()
     {
         var time = new HistoricalScheduler();
         using var work = new Subject<BusyWork?>();
@@ -64,22 +64,51 @@ public sealed class BusyOverlayTests
             time.AdvanceBy(TimeSpan.FromTicks(1));
         }
 
-        Report(0, 0.25);
-        Report(2, 0.375);
+        Report(0, 0);
+        Report(2, 0.125);
         (overlay.Remaining, overlay.Left).ShouldBe((null, null));
-        Report(4, 0.5);
-        overlay.Remaining.ShouldBe(TimeSpan.FromSeconds(8));
-        overlay.Left.ShouldBe(Formats.Format(Formats.TimeLeft, "0:08"));
-        // the first report no longer counts: 0.375 to 0.75 over 3 seconds, where all four would give 2.5 seconds
-        Report(5, 0.75);
-        overlay.Remaining.ShouldBe(TimeSpan.FromSeconds(2));
-        time.AdvanceTo(start + TimeSpan.FromSeconds(6) + TimeSpan.FromTicks(1));
-        overlay.Remaining.ShouldBe(TimeSpan.FromSeconds(1));
-        time.AdvanceBy(TimeSpan.FromSeconds(10));
+        Report(4, 0.25);
+        overlay.Remaining.ShouldBe(TimeSpan.FromSeconds(12));
+        overlay.Left.ShouldBe(Formats.Format(Formats.TimeLeft, "0:12"));
+        time.AdvanceTo(start + TimeSpan.FromSeconds(5) + TimeSpan.FromTicks(1));
+        overlay.Remaining.ShouldBe(TimeSpan.FromSeconds(11));
+
+        // a stalled step slows the pace by its share of the last ten seconds, where the latest three reports alone would double the time left
+        Report(6, 0.25);
+        var slowed = 0.0625 * Math.Exp(-0.2);
+        overlay.Remaining.ShouldNotBeNull().TotalSeconds.ShouldBe(0.75 / slowed, 0.001);
+        overlay.Remaining.Value.ShouldBeLessThan(TimeSpan.FromSeconds(15));
+        // back on pace, it climbs back towards the steady pace
+        Report(8, 0.375);
+        var recovered = slowed + ((1 - Math.Exp(-0.2)) * (0.0625 - slowed));
+        overlay.Remaining.ShouldNotBeNull().TotalSeconds.ShouldBe(0.625 / recovered, 0.001);
+
+        time.AdvanceBy(TimeSpan.FromSeconds(30));
         overlay.Remaining.ShouldBe(TimeSpan.Zero);
         overlay.Left.ShouldBe(Formats.Format(Formats.TimeLeft, "0:00"));
         BusyOverlay.Tick.ShouldBe(TimeSpan.FromSeconds(1));
         BusyOverlay.Reports.ShouldBe(3);
+        BusyOverlay.Smoothing.ShouldBe(TimeSpan.FromSeconds(10));
+    }
+
+    [Fact]
+    public void ReadsTimedReportsMadeAtTheSameMomentAsPartOfTheNextInterval()
+    {
+        var time = new HistoricalScheduler();
+        using var work = new Subject<BusyWork?>();
+        using var overlay = new BusyOverlay(work, time);
+        void Report(double done) => work.OnNext(new BusyWork("Scanning", done, Timed: true));
+
+        Report(0);
+        time.AdvanceBy(TimeSpan.FromSeconds(2));
+        Report(0.125);
+        Report(0.1875);
+        time.AdvanceBy(TimeSpan.FromSeconds(2));
+        overlay.Remaining.ShouldBeNull();
+        Report(0.25);
+        time.AdvanceBy(TimeSpan.FromTicks(1));
+
+        overlay.Remaining.ShouldBe(TimeSpan.FromSeconds(12));
     }
 
     [Fact]

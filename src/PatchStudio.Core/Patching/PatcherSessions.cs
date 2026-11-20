@@ -69,6 +69,13 @@ public sealed class PatcherSessions
 
     public IEnumerable<IRecordPreview> Previews => Sessions.SelectMany(s => s.Session.Previews);
 
+    /// <summary>What one open patcher reads in game and writes on export, read through its own code; empty when it is not open.</summary>
+    /// <remarks>Reading the layers can read the patcher's rule files.</remarks>
+    public Result<(IReadOnlyList<RuntimeLayerInfo> Layers, IReadOnlyList<WriterInfo> Writers)> Parts(string patcher) =>
+        Sessions.FirstOrDefault(s => s.Patcher.Id == patcher).Session is { } session
+            ? Untrusted.Run(() => ((IReadOnlyList<RuntimeLayerInfo>)[.. session.RuntimeLayers.Select(l => l.Info)], (IReadOnlyList<WriterInfo>)[.. session.Writers.Select(w => w.Info)]))
+            : Result.Ok<(IReadOnlyList<RuntimeLayerInfo>, IReadOnlyList<WriterInfo>)>(([], []));
+
     public IEnumerable<IImporter> Importers => Sessions.SelectMany(s => s.Session.Importers);
 
     /// <param name="patchers">The patchers to open.</param>

@@ -26,7 +26,14 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
         Patchers = [.. loaded.Loaded.OrderBy(p => p.Patcher.Manifest.Name, StringComparer.CurrentCulture)
             .Select(p => new PatcherRowViewModel(
                 p, !settings.DisabledPatchers.Contains(p.Patcher.Manifest.Id), !settings.QuietPatchers.Contains(p.Patcher.Manifest.Id),
-                open?.Closed.FirstOrDefault(c => c.Patcher.Id == p.Patcher.Manifest.Id).Reason, open is null ? [] : PatcherParts.Of(open, p.Patcher.Manifest.Id)))];
+                open?.Closed.FirstOrDefault(c => c.Patcher.Id == p.Patcher.Manifest.Id).Reason))];
+        // each patcher read on its own, so a slow one holds back only its row
+        foreach (var row in open is null ? [] : Patchers)
+        {
+            Observable.FromAsync(() => Task.Run(() => PatcherParts.Of(open!, row.Id)))
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(lines => row.Parts = lines);
+        }
         Failures = [.. loaded.Failed.Select(f => $"{Path.GetFileName(f.Directory)}: {ProblemText.Of(f.Error)}")];
         (Coverage, OffersMissing) = (settings.Coverage, settings.OffersMissing);
         Patchers.Select(r => r.WhenAnyValue(x => x.Enabled, x => x.Suggests).Select(_ => Unit.Default))

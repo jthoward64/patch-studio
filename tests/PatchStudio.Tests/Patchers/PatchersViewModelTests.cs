@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
 using PatchStudio.Resources;
@@ -68,7 +69,7 @@ public sealed class PatchersViewModelTests
     }
 
     [Fact]
-    public void WithAProjectOpenEachPatcherSaysWhatItReadsInGameAndWhatItWritesAndNothingOtherwise()
+    public Task WithAProjectOpenEachPatcherSaysWhatItReadsInGameAndWhatItWritesAndNothingOtherwise() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var modlist = game.Write();
@@ -76,6 +77,7 @@ public sealed class PatchersViewModelTests
         var (loaded, settings) = (PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(game.Tree.Path("none.xml")));
 
         var patchers = new PatchersViewModel(loaded, settings, open);
+        await Ui.Until(() => patchers.Patchers.Any(p => p.Parts.Count > 0), "what the patchers read and write").ConfigureAwait(true);
 
         var kid = open.Writers.Single(w => w.Info.Id == "kid").Info;
         patchers.Patchers.Single(p => p.Id == "kid").Parts.ShouldContain(Formats.Format(Formats.PatcherPart, WriterText.Name(kid), "A _KID.ini that adds keywords in game; KID cannot remove keywords"));
@@ -87,7 +89,27 @@ public sealed class PatchersViewModelTests
         patchers.Patchers.Where(p => p.Inactive is not null).ShouldAllBe(p => p.Parts.Count == 0);
         patchers.Patchers.Sum(p => p.Parts.Count).ShouldBeGreaterThan(1);
         new PatchersViewModel(loaded, settings).Patchers.ShouldAllBe(p => p.Parts.Count == 0 && p.Inactive == null);
-    }
+    });
+
+    [Fact]
+    public Task APatchersLayersAreReadOffTheUiThreadAndOneThatFailsToReadSaysWhyInItsOwnRow() => Headless.Run(async () =>
+    {
+        using var slow = new SlowLayersPatcher("slow", throws: false);
+        using var broken = new SlowLayersPatcher("broken", throws: true);
+        var open = PatcherSessions.Open([slow, broken], null!);
+        using var tree = new TempTree();
+
+        // the gate is shut, so a read on this thread would block until the test failed
+        var patchers = new PatchersViewModel(new PatcherLoadResult([new LoadedPatcher(slow, "slow"), new LoadedPatcher(broken, "broken")], []), CoreSettings.Load(tree.Path("none.xml")), open);
+        IReadOnlyList<string> Parts(string id) => patchers.Patchers.Single(p => p.Id == id).Parts;
+
+        await Ui.Until(() => Parts("broken").Count > 0, "the failure to read").ConfigureAwait(true);
+        Parts("broken").ShouldHaveSingleItem().ShouldContain(SlowLayersPatcher.Failure);
+        Parts("slow").ShouldBeEmpty();
+        slow.Release();
+        await Ui.Until(() => Parts("slow").Count > 0, "the slow layer read").ConfigureAwait(true);
+        Parts("slow").ShouldBe([Formats.Format(Formats.PatcherPart, "Slow", SlowLayersPatcher.Description)]);
+    });
 
     [Fact]
     public void APatcherFolderThatFailsToLoadIsListedAsAFailure()

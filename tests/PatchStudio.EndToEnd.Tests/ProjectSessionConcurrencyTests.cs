@@ -49,11 +49,12 @@ public sealed class ProjectSessionConcurrencyTests
         var catalog = session.Records.Catalog(kind).Records;
         var clock = Stopwatch.StartNew();
 
-        // each worker steps through the records by its own stride on a thread of its own, so it runs however busy the pool is; one that throws faults and fails the test
+        // each worker steps through the records by its own stride on a thread of its own, so it runs however busy the pool is; one that throws faults and fails the test;
+        // four steps at least, so the writer's do, undo, do, do leaves actions however slow the machine
         Task Worker(int stride, Action<int> step) => Task.Factory.StartNew(
             () =>
             {
-                for (var n = stride; clock.Elapsed < TimeSpan.FromSeconds(2); n += stride)
+                for (var n = stride; n <= stride * 4 || clock.Elapsed < TimeSpan.FromSeconds(2); n += stride)
                 {
                     step(n);
                 }

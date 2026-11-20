@@ -40,7 +40,7 @@ public sealed class RecordFieldsTests
         fields["Name"].Value.ShouldBe("Iron Cuirass");
         fields["Value"].Value.ShouldBe("125");
         fields["Weight"].Value.ShouldBe("30");
-        fields["Keywords"].Children.Select(k => (k.Name, k.Value)).ShouldBe([("[0]", heavy.FormKey.ToString()), ("[1]", cuirass.FormKey.ToString())]);
+        fields["Keywords"].Children.Select(k => (k.Name, k.Value)).ShouldBe([($"[{heavy.FormKey}]", heavy.FormKey.ToString()), ($"[{cuirass.FormKey}]", cuirass.FormKey.ToString())]);
         fields["BodyTemplate"].Children.Single(c => c.Name == "FirstPersonFlags").Value.ShouldBe("Body");
         var male = fields["WorldModel"].Children.Single(c => c.Name == "Male");
         male.Children.Single(c => c.Name == "Model").Children.Single(c => c.Name == "File").Value.ShouldBe(@"Armor\Iron\Cuirass.nif");

@@ -39,9 +39,25 @@ public static class RecordFields
         IEnumerable when Records(value) => [],
         ILoquiObject loqui => Fields(loqui),
         _ when Gendered(value) is { } gendered => [Node("Male", gendered.Male), Node("Female", gendered.Female)],
-        IEnumerable entries => [.. entries.Cast<object?>().Select((entry, i) => Node($"[{i}]", entry))],
+        IEnumerable entries => Entries([.. entries.Cast<object?>().Select((entry, i) => Node($"[{i}]", entry))]),
         _ => [],
     };
+
+    // a list of simple values, such as keywords, is matched across plugins by value; one of sub-objects by position
+    private static List<FieldNode> Entries(List<FieldNode> entries)
+    {
+        if (entries.Any(e => e.Children.Count > 0 || e.Error is not null))
+        {
+            return entries;
+        }
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        return [.. entries.Select(e =>
+        {
+            var value = e.Value ?? "";
+            var occurrence = seen[value] = seen.GetValueOrDefault(value) + 1;
+            return e with { Name = occurrence == 1 ? $"[{value}]" : $"[{value}]#{occurrence}" };
+        })];
+    }
 
     private static string? Format(object? value) => value switch
     {

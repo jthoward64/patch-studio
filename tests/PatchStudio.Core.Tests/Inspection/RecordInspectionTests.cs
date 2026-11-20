@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Inspection;
 using Shouldly;
 
@@ -32,6 +34,38 @@ public sealed class RecordInspectionTests
         fields["Keywords"].SetBy.ShouldBe(1);
         fields["Keywords"].Children.Select(c => (c.Name, c.SetBy)).ShouldBe([("[0]", 0), ("[1]", 1)]);
         fields["Keywords"].Children[1].Values.ShouldBe([null, "Cuirass", "Cuirass"]);
+    }
+
+    [Fact]
+    public void KeywordsAreMatchedByValueSoOneInsertedOrTakenOutMarksOnlyItself()
+    {
+        var key = new FormKey(ModKey.FromFileName("Base.esm"), 0x800);
+        FormKey Keyword(uint id) => new(ModKey.FromFileName("Base.esm"), id);
+        Armor With(params uint[] keywords) => new(key, SkyrimRelease.SkyrimSE) { EditorID = "Cuirass", Keywords = [.. keywords.Select(k => new FormLink<IKeywordGetter>(Keyword(k)))] };
+
+        var keywords = RecordInspection.Compare([RecordFields.Read(With(1, 2, 3, 4)), RecordFields.Read(With(1, 2, 9, 3, 4)), RecordFields.Read(With(1, 3, 4, 9))])
+            .Single(f => f.Name == "Keywords").Children;
+
+        keywords.Select(k => (k.Name, k.SetBy)).ShouldBe(
+        [
+            ($"[{Keyword(1)}]", 0),
+            ($"[{Keyword(2)}]", 2),
+            ($"[{Keyword(3)}]", 0),
+            ($"[{Keyword(4)}]", 0),
+            ($"[{Keyword(9)}]", 1),
+        ]);
+        keywords[1].Values.ShouldBe([Keyword(2).ToString(), Keyword(2).ToString(), null]);
+        keywords[2].Values.ShouldBe([.. Enumerable.Repeat(Keyword(3).ToString(), 3)]);
+    }
+
+    [Fact]
+    public void ARepeatedValueInAListIsKeptApart()
+    {
+        var key = new FormKey(ModKey.FromFileName("Base.esm"), 0x800);
+        var item = new FormLink<IItemGetter>(new FormKey(ModKey.FromFileName("Base.esm"), 0x900));
+        var list = new FormList(key, SkyrimRelease.SkyrimSE) { Items = [item, item] };
+
+        RecordFields.Read(list).Single(f => f.Name == "Items").Children.Select(c => c.Name).ShouldBe([$"[{item.FormKey}]", $"[{item.FormKey}]#2"]);
     }
 
     [Fact]

@@ -355,7 +355,7 @@
     <value>Dado en el juego por {0}, {1}</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>Los registros ya lo tienen por el orden de carga, por lo que el proyecto no puede quitarlo</value>
+    <value>Viene del orden de carga, así que el proyecto no puede quitarlo</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>Dado en el juego por {0}, {1}, desde {2}</value>
@@ -1129,13 +1129,13 @@
     <value>Agrupar registros que comparten mallas</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
-    <value>Mostrar como una sola fila los registros construidos con las mismas mallas, encabezada por aquel cuyo plugin se carga primero; al seleccionarla se seleccionan todos</value>
+    <value>Mostrar en una fila los registros hechos con las mismas mallas; seleccionar la fila los selecciona todos</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
     <value>Exigir texturas iguales</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>Contar registros como construidos con las mismas mallas solo cuando sus sobrescrituras de textura también coinciden</value>
+    <value>Considerar que los registros usan las mismas mallas solo si también coinciden sus sustituciones de textura</value>
   </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>En los plugins: {0}</value>
@@ -1144,7 +1144,7 @@
     <value>Mostrar solo registros con estas mallas</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
-    <value>Solo registros construidos con las mismas mallas que la selección; seleccionarlos todos con Ctrl+A</value>
+    <value>Mostrar solo los registros hechos con las mismas mallas que la selección; Ctrl+A los selecciona todos</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Marca</value>
@@ -1771,19 +1771,19 @@
     <value>No hay reglas instaladas</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>Quitar todas las ediciones hechas a mano en los registros seleccionados, dejando lo que les dan sus rasgos y patchers</value>
+    <value>Quitar las ediciones hechas a mano de los registros seleccionados; los cambios de rasgos y patchers se mantienen</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
-    <value>Aceptar todas las sugerencias para los registros seleccionados, y lo que se deriva de ellas, salvo las que entran en conflicto</value>
+    <value>Aceptar las sugerencias de los registros seleccionados que no entran en conflicto y las que se derivan de ellas</value>
   </data>
   <data name="EditPropertyAddTip" xml:space="preserve">
     <value>Añadir esta propiedad a los object mods seleccionados</value>
   </data>
   <data name="EditPropertyReplaceTip" xml:space="preserve">
-    <value>Reemplazar la propiedad que se está editando en los object mods seleccionados por esta</value>
+    <value>Usar esta propiedad en lugar de la que se edita, en los mods de objeto seleccionados</value>
   </data>
   <data name="EditPropertyCancelTip" xml:space="preserve">
-    <value>Dejar de editar la propiedad, dejándola como estaba</value>
+    <value>Dejar la propiedad como estaba</value>
   </data>
   <data name="TraitsViewTip" xml:space="preserve">
     <value>Mostrar los rasgos de los registros seleccionados</value>
@@ -1858,7 +1858,7 @@
     <value>Quitar</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>Mostrar las ediciones de los registros seleccionados: las propias, las de los rasgos y las que los frameworks hacen en el juego</value>
+    <value>Ediciones de los registros seleccionados: las tuyas, las de los rasgos y las que hacen los frameworks en el juego</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>Aplicar</value>
@@ -2392,7 +2392,7 @@
     <value>Entradas</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>Lo que tienen los NPC una vez aplicados sus plugins, los frameworks en tiempo de ejecución y el proyecto, y qué puso cada cosa ahí. Los cambios hechos aquí son del proyecto</value>
+    <value>Lo que los PNJ acaban teniendo en el juego y qué se lo dio. Los cambios hechos aquí van al proyecto.</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>Inventario</value>

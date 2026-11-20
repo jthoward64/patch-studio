@@ -328,7 +328,7 @@
     <value>Im Spiel gegeben von {0}, {1}</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>Die Records haben dies bereits durch die Ladereihenfolge, daher kann das Projekt es nicht entfernen</value>
+    <value>Kommt aus der Ladereihenfolge, daher kann das Projekt es nicht entfernen</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>Im Spiel gegeben von {0}, {1}, aus {2}</value>
@@ -1090,13 +1090,13 @@
     <value>Records mit gleichen Meshes zusammenfassen</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
-    <value>Records aus denselben Meshes als eine Zeile zeigen, angeführt von dem, dessen Plugin zuerst lädt; seine Auswahl wählt alle aus</value>
+    <value>Records aus denselben Meshes als eine Zeile zeigen; die Zeile auszuwählen wählt alle aus</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
     <value>Gleiche Texturen verlangen</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>Records nur dann als aus denselben Meshes gebaut zählen, wenn auch ihre Textur-Überschreibungen übereinstimmen</value>
+    <value>Records nur dann als aus denselben Meshes gebaut werten, wenn auch ihre Textur-Overrides übereinstimmen</value>
   </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>In den Plugins: {0}</value>
@@ -1105,7 +1105,7 @@
     <value>Nur Records mit diesen Meshes zeigen</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
-    <value>Nur Records aus denselben Meshes wie die Auswahl; wählen Sie alle mit Strg+A aus</value>
+    <value>Nur Records aus denselben Meshes wie die Auswahl zeigen; Strg+A wählt sie alle aus</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Flag</value>
@@ -1726,19 +1726,19 @@
     <value>Keine Regeln installiert</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>Entfernt jede von Hand vorgenommene Änderung an den ausgewählten Records und lässt, was ihre Traits und Patcher ihnen geben</value>
+    <value>Von Hand gemachte Edits von den ausgewählten Records entfernen; Änderungen aus Traits und Patchern bleiben</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
-    <value>Nimmt jeden Vorschlag für die ausgewählten Records und was sich daraus ergibt an, außer denen, die sich widersprechen</value>
+    <value>Die nicht kollidierenden Vorschläge der ausgewählten Records annehmen, samt den daraus folgenden</value>
   </data>
   <data name="EditPropertyAddTip" xml:space="preserve">
     <value>Diese Eigenschaft zu den ausgewählten Objektmods hinzufügen</value>
   </data>
   <data name="EditPropertyReplaceTip" xml:space="preserve">
-    <value>Die bearbeitete Eigenschaft der ausgewählten Objektmods durch diese ersetzen</value>
+    <value>Diese Eigenschaft statt der bearbeiteten auf den ausgewählten Objekt-Mods verwenden</value>
   </data>
   <data name="EditPropertyCancelTip" xml:space="preserve">
-    <value>Das Bearbeiten der Eigenschaft beenden und sie unverändert lassen</value>
+    <value>Die Eigenschaft unverändert lassen</value>
   </data>
   <data name="TraitsViewTip" xml:space="preserve">
     <value>Die Traits der ausgewählten Records anzeigen</value>
@@ -1810,7 +1810,7 @@
     <value>Entfernen</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>Die Edits auf den ausgewählten Records anzeigen: Ihre eigenen, aus Traits und die, die Frameworks im Spiel vornehmen</value>
+    <value>Edits an den ausgewählten Records: Ihre eigenen, die aus Traits und die, die Frameworks im Spiel vornehmen</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>Anwenden</value>
@@ -2347,7 +2347,7 @@
     <value>Einträge</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>Was die NPCs halten, sobald ihre Plugins, Laufzeit-Frameworks und das Projekt greifen, und was jeden Eintrag dorthin gebracht hat. Änderungen hier gehören dem Projekt</value>
+    <value>Was die NPCs im Spiel am Ende haben und was es ihnen gab. Änderungen hier gehen ins Projekt.</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>Inventar</value>

@@ -352,7 +352,7 @@
     <value>Даётся в игре: {0}, {1}</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>Эти записи уже получают это из порядка загрузки, поэтому проект не может это убрать</value>
+    <value>Задано порядком загрузки, поэтому проект не может это убрать</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>Даётся в игре: {0}, {1}, из {2}</value>
@@ -1117,13 +1117,13 @@
     <value>Группировать записи с общими мешами</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
-    <value>Показывать записи из одних и тех же мешей одной строкой, первой идёт запись с plugin, загружаемым раньше; выбор строки выбирает их все</value>
+    <value>Показывать записи из одних мешей одной строкой; выделение строки выделяет их все</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
     <value>Требовать совпадения текстур</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>Считать записи построенными из одних мешей, только если совпадают и переопределения текстур</value>
+    <value>Считать записи построенными из одних мешей, только если совпадают и их замены текстур</value>
   </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>В plugin: {0}</value>
@@ -1132,7 +1132,7 @@
     <value>Показать только записи с этими мешами</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
-    <value>Только записи из тех же мешей, что и выбранная; выберите их все с помощью Ctrl+A</value>
+    <value>Показать только записи из тех же мешей, что и выбранные; Ctrl+A выделяет их все</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Флаг</value>
@@ -1759,19 +1759,19 @@
     <value>Правила не установлены</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>Убрать все правки, сделанные вручную для выбранных записей, оставив то, что им дают особенности и патчеры</value>
+    <value>Убрать правки, сделанные вручную, у выбранных записей; изменения от особенностей и patcher остаются</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
-    <value>Принять все предложения для выбранных записей и всё, что из них следует, кроме конфликтующих</value>
+    <value>Принять неконфликтующие предложения для выбранных записей и те, что из них следуют</value>
   </data>
   <data name="EditPropertyAddTip" xml:space="preserve">
     <value>Добавить это свойство выбранным модификациям объектов</value>
   </data>
   <data name="EditPropertyReplaceTip" xml:space="preserve">
-    <value>Заменить редактируемое свойство выбранных модификаций объектов этим</value>
+    <value>Использовать это свойство вместо редактируемого в выбранных модификациях объектов</value>
   </data>
   <data name="EditPropertyCancelTip" xml:space="preserve">
-    <value>Прекратить правку свойства, оставив его как было</value>
+    <value>Оставить свойство как было</value>
   </data>
   <data name="TraitsViewTip" xml:space="preserve">
     <value>Показать особенности выбранных записей</value>
@@ -1843,7 +1843,7 @@
     <value>Убрать</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>Показать правки выбранных записей: ваши, из особенностей и те, что framework вносят в игре</value>
+    <value>Правки выбранных записей: ваши, из особенностей и те, что framework вносят в игре</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>Применить</value>
@@ -2377,7 +2377,7 @@
     <value>Записи</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>Что есть у NPC после их плагинов, фреймворков времени выполнения и проекта, и что добавило каждую запись. Изменения здесь принадлежат проекту</value>
+    <value>Что в итоге есть у NPC в игре и что им это дало. Изменения здесь попадают в проект.</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>Инвентарь</value>

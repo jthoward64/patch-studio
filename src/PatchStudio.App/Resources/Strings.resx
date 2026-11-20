@@ -382,7 +382,7 @@
     <value>Given in game by {0}, {1}</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>The records already have this from the load order, so the project can't remove it</value>
+    <value>Comes from the load order, so the project can't remove it</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>Given in game by {0}, {1}, from {2}</value>
@@ -1171,13 +1171,13 @@
     <value>Group Records Sharing Meshes</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
-    <value>Show records built from the same meshes as one row, led by the one whose plugin loads first; selecting it selects them all</value>
+    <value>Show records built from the same meshes as one row; selecting the row selects them all</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
     <value>Require Matching Textures</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>Count records as built from the same meshes only when their texture overrides match too</value>
+    <value>Treat records as built from the same meshes only when their texture overrides match too</value>
   </data>
   <data name="RecordsStackCount" xml:space="preserve">
     <value>(+{0})</value>
@@ -1192,7 +1192,7 @@
     <value>Show Only Records Sharing These Meshes</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
-    <value>Only records built from the same meshes as the selection; select them all with Ctrl+A</value>
+    <value>Show only records built from the same meshes as the selection; Ctrl+A selects them all</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Flag</value>
@@ -1843,19 +1843,19 @@
     <value>No rules are installed</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>Remove every edit made by hand on the selected records, leaving what their Traits and patchers give them</value>
+    <value>Remove the hand-made edits from the selected records; changes from Traits and patchers stay</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
-    <value>Accept every suggestion for the selected records, and what follows from them, but those that clash</value>
+    <value>Accept the selected records' suggestions that don't clash, and those they lead to</value>
   </data>
   <data name="EditPropertyAddTip" xml:space="preserve">
     <value>Add this property to the selected object mods</value>
   </data>
   <data name="EditPropertyReplaceTip" xml:space="preserve">
-    <value>Replace the property being edited on the selected object mods with this one</value>
+    <value>Use this property instead of the one being edited, on the selected object mods</value>
   </data>
   <data name="EditPropertyCancelTip" xml:space="preserve">
-    <value>Stop editing the property, leaving it as it was</value>
+    <value>Keep the property as it was</value>
   </data>
   <data name="TraitsViewTip" xml:space="preserve">
     <value>Show the Traits of the selected records</value>
@@ -1939,7 +1939,7 @@
     <value>Remove</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>Show the Edits on the selected records: your own, from Traits, and those frameworks make in game</value>
+    <value>Edits on the selected records: yours, those from Traits, and those frameworks make in game</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>Apply</value>
@@ -2572,7 +2572,7 @@
     <value>Entries</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>What the NPCs hold once their plugins, runtime frameworks and the project apply, and what put each there. Changes made here are the project's own</value>
+    <value>What the NPCs end up with in game, and what gave it to them. Changes here go into the project.</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>Inventory</value>

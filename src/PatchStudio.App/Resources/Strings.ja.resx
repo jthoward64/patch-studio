@@ -367,7 +367,7 @@
     <value>ゲーム内で{0}、{1}により付与</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>ロード順により、レコードにはすでにこれが付いているため、プロジェクトから削除できません</value>
+    <value>ロード順によるものなので、プロジェクトでは削除できません</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>ゲーム内で{0}、{1}により付与（{2}より）</value>
@@ -1147,13 +1147,13 @@
     <value>メッシュを共有するレコードをまとめる</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
-    <value>同じメッシュから作られたレコードを1行にまとめ、pluginが最初に読み込まれるものを先頭に表示します。それを選択するとすべて選択されます</value>
+    <value>同じメッシュから作られたレコードを1行で表示します。その行を選ぶとすべて選択されます</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
     <value>テクスチャの一致も必要</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>テクスチャの上書きも一致する場合に限り、同じメッシュから作られたレコードとして数えます</value>
+    <value>テクスチャの上書きも一致する場合にのみ、同じメッシュから作られたレコードとみなします</value>
   </data>
   <data name="RecordsStackCount" xml:space="preserve">
     <value>（+{0}）</value>
@@ -1168,7 +1168,7 @@
     <value>このメッシュを共有するレコードのみ表示</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
-    <value>選択中のレコードと同じメッシュから作られたレコードのみ。Ctrl+Aですべて選択できます</value>
+    <value>選択と同じメッシュから作られたレコードだけを表示します。Ctrl+Aですべて選択できます</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>フラグ</value>
@@ -1795,19 +1795,19 @@
     <value>インストール済みのルールはありません</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>選択したレコードへの手動の編集をすべて削除します。特性とパッチャーによる内容は残ります</value>
+    <value>選択したレコードから手作業の編集を削除します。特性とpatcherによる変更は残ります</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
-    <value>競合するものを除き、選択したレコードへのすべての提案と、それに続く内容を承認します</value>
+    <value>選択したレコードの競合しない提案と、それに続く提案を受け入れます</value>
   </data>
   <data name="EditPropertyAddTip" xml:space="preserve">
     <value>このプロパティを、選択したオブジェクトmodに追加します</value>
   </data>
   <data name="EditPropertyReplaceTip" xml:space="preserve">
-    <value>選択したオブジェクトmodで編集中のプロパティを、これに置き換えます</value>
+    <value>選択したオブジェクトMODで、編集中のプロパティの代わりにこのプロパティを使います</value>
   </data>
   <data name="EditPropertyCancelTip" xml:space="preserve">
-    <value>プロパティの編集を中止し、元のままにします</value>
+    <value>プロパティを元のままにします</value>
   </data>
   <data name="TraitsViewTip" xml:space="preserve">
     <value>選択したレコードの特性を表示</value>
@@ -1885,7 +1885,7 @@
     <value>削除</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>選択したレコードの編集（手動のもの、特性によるもの、フレームワークがゲーム内で行うもの）を表示</value>
+    <value>選択したレコードの編集：自分のもの、特性によるもの、フレームワークがゲーム内で行うもの</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>適用</value>
@@ -2422,7 +2422,7 @@
     <value>エントリー</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>plugin、ランタイムフレームワーク、プロジェクトが適用された後に NPC が持つもの、およびそれぞれを加えたもの。ここでの変更はプロジェクト自身のものです</value>
+    <value>NPCが最終的にゲーム内で持つものと、それを与えたもの。ここでの変更はプロジェクトに入ります。</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>所持品</value>

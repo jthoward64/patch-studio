@@ -358,7 +358,7 @@
     <value>遊戲中由 {0}、{1} 賦予</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>這些記錄已從載入順序取得此項目，因此專案無法移除</value>
+    <value>來自載入順序，因此專案無法移除</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>遊戲中由 {0}、{1} 賦予，來自 {2}</value>
@@ -1135,13 +1135,13 @@
     <value>合併共用網格的記錄</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
-    <value>將由相同網格建構的記錄顯示為一列，由其 plugin 最先載入者領頭；選取它即選取全部</value>
+    <value>將使用相同網格的記錄顯示為一列；選取該列即選取全部</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
     <value>要求貼圖一致</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>僅當貼圖覆寫也相符時，才將記錄視為由相同網格建構</value>
+    <value>僅當紋理覆寫也一致時，才視為由相同網格構成的記錄</value>
   </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>於 plugin 中：{0}</value>
@@ -1150,7 +1150,7 @@
     <value>僅顯示共用這些網格的記錄</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
-    <value>僅顯示與所選項目由相同網格建構的記錄；以 Ctrl+A 全選</value>
+    <value>僅顯示與所選內容使用相同網格的記錄；Ctrl+A 可全部選取</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>旗標</value>
@@ -1783,19 +1783,19 @@
     <value>未安裝任何規則</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>移除所選記錄上所有手動做的編輯，保留其 Traits 與 patcher 賦予的內容</value>
+    <value>移除所選記錄上手動做的 Edits；來自 Traits 與 patcher 的變更保留</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
-    <value>接受所選記錄的所有建議及由其衍生的項目，但有衝突者除外</value>
+    <value>接受所選記錄中不衝突的建議，以及由此引出的建議</value>
   </data>
   <data name="EditPropertyAddTip" xml:space="preserve">
     <value>將此屬性加入所選的 object mod</value>
   </data>
   <data name="EditPropertyReplaceTip" xml:space="preserve">
-    <value>以此屬性取代所選 object mod 上正在編輯的屬性</value>
+    <value>在所選物件模組上用此屬性取代正在編輯的屬性</value>
   </data>
   <data name="EditPropertyCancelTip" xml:space="preserve">
-    <value>停止編輯該屬性，保持原樣</value>
+    <value>保留屬性原樣</value>
   </data>
   <data name="TraitsViewTip" xml:space="preserve">
     <value>顯示所選記錄的 Traits</value>
@@ -1870,7 +1870,7 @@
     <value>移除</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>顯示所選記錄上的 Edits：您自己的、來自 Traits 的，以及 framework 在遊戲中所做的</value>
+    <value>所選記錄上的 Edits：您自己的、來自 Traits 的，以及 framework 在遊戲中所做的</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>套用</value>
@@ -2410,7 +2410,7 @@
     <value>條目</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>plugin、執行時框架和專案生效後 NPC 擁有的內容，以及每項的來源。在此所做的變更屬於專案本身</value>
+    <value>NPC 最終在遊戲中擁有的內容，以及是什麼給了他們。在此做的變更會進入專案。</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>物品欄</value>

@@ -343,7 +343,7 @@
     <value>Attribué en jeu par {0}, {1}</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>Les enregistrements l'ont déjà par l'ordre de chargement, donc le projet ne peut pas le retirer</value>
+    <value>Provient de l'ordre de chargement, le projet ne peut donc pas le retirer</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>Attribué en jeu par {0}, {1}, depuis {2}</value>
@@ -1111,13 +1111,13 @@
     <value>Regrouper les enregistrements partageant des maillages</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
-    <value>Affiche en une seule ligne les enregistrements bâtis sur les mêmes maillages, menée par celui dont le plugin se charge en premier ; la sélectionner les sélectionne tous</value>
+    <value>Afficher en une ligne les enregistrements faits des mêmes maillages ; sélectionner la ligne les sélectionne tous</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
     <value>Exiger les mêmes textures</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>Ne compte les enregistrements comme bâtis sur les mêmes maillages que si leurs remplacements de textures correspondent aussi</value>
+    <value>Considérer que des enregistrements ont les mêmes maillages seulement si leurs remplacements de textures correspondent aussi</value>
   </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>Dans les plugins : {0}</value>
@@ -1126,7 +1126,7 @@
     <value>Afficher seulement les enregistrements partageant ces maillages</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
-    <value>Uniquement les enregistrements bâtis sur les mêmes maillages que la sélection ; sélectionnez-les tous avec Ctrl+A</value>
+    <value>N'afficher que les enregistrements faits des mêmes maillages que la sélection ; Ctrl+A les sélectionne tous</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Indicateur</value>
@@ -1750,19 +1750,19 @@
     <value>Aucune règle n'est installée</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>Supprime toutes les modifications faites à la main sur les enregistrements sélectionnés, en laissant ce que leurs Traits et les patchers leur donnent</value>
+    <value>Retirer les modifications faites à la main des enregistrements sélectionnés ; celles des Traits et des patchers restent</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
-    <value>Accepte toutes les suggestions pour les enregistrements sélectionnés, et ce qui en découle, sauf celles qui entrent en conflit</value>
+    <value>Accepter les suggestions des enregistrements sélectionnés qui n'entrent pas en conflit, et celles qui en découlent</value>
   </data>
   <data name="EditPropertyAddTip" xml:space="preserve">
     <value>Ajoute cette propriété aux mods d'objet sélectionnés</value>
   </data>
   <data name="EditPropertyReplaceTip" xml:space="preserve">
-    <value>Remplace la propriété en cours de modification sur les mods d'objet sélectionnés par celle-ci</value>
+    <value>Utiliser cette propriété à la place de celle en cours de modification, sur les mods d'objet sélectionnés</value>
   </data>
   <data name="EditPropertyCancelTip" xml:space="preserve">
-    <value>Arrête la modification de la propriété en la laissant telle qu'elle était</value>
+    <value>Garder la propriété telle qu'elle était</value>
   </data>
   <data name="TraitsViewTip" xml:space="preserve">
     <value>Affiche les Traits des enregistrements sélectionnés</value>
@@ -1840,7 +1840,7 @@
     <value>Retirer</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>Affiche les modifications des enregistrements sélectionnés : les vôtres, celles des Traits et celles que les frameworks apportent en jeu</value>
+    <value>Modifications des enregistrements sélectionnés : les vôtres, celles des Traits et celles que les frameworks apportent en jeu</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>Appliquer</value>
@@ -2380,7 +2380,7 @@
     <value>Entrées</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>Ce que détiennent les PNJ une fois leurs plugins, les frameworks d'exécution et le projet appliqués, et ce qui a mis chaque élément là. Les changements faits ici appartiennent au projet</value>
+    <value>Ce que les PNJ ont finalement en jeu, et ce qui le leur a donné. Les modifications faites ici vont dans le projet.</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>Inventaire</value>

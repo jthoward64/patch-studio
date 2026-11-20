@@ -23,6 +23,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private readonly PlanOnStates _plan;
     private readonly IconFiles _files;
     private readonly IDisposable _search;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213", Justification = "Completed instead, so a view subscribing after disposal gets completion rather than a throw")]
     private readonly System.Reactive.Subjects.Subject<TraitLayoutViewModel> _revealing = new();
     private IDisposable? _unmarking;
     // rows, groups and layouts are reused across selections, so the panel only builds controls for what changes
@@ -228,7 +229,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     {
         _search.Dispose();
         _unmarking?.Dispose();
-        _revealing.Dispose();
+        _revealing.OnCompleted();
         foreach (var cache in _layouts.Values)
         {
             cache.Dispose();

@@ -13,21 +13,21 @@ SPDX-License-Identifier: GPL-3.0-only
   <ScrollViewer>
     <StackPanel Spacing="8">
       <c:WorkingBar IsVisible="{Binding Working}" />
-      <TextBlock Text="{Binding Message}" Opacity="0.6" TextWrapping="Wrap"
+      <TextBlock Classes="hint" Text="{Binding Message}" TextWrapping="Wrap"
                  IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ItemsControl ItemsSource="{Binding Meshes}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:MeshViewModel">
             <StackPanel Spacing="6" Margin="0,0,0,8">
               <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-              <SelectableTextBlock Text="{Binding Path}" Opacity="0.6" FontSize="11" TextWrapping="Wrap" />
+              <SelectableTextBlock Classes="hint" Text="{Binding Path}" FontSize="11" TextWrapping="Wrap" />
               <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <ItemsControl ItemsSource="{Binding Shapes}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ShapeViewModel">
                     <StackPanel Spacing="4" Margin="0,6,0,0">
                       <TextBlock Text="{Binding Name}" />
-                      <SelectableTextBlock Text="{Binding Material}" Opacity="0.6" FontSize="11"
+                      <SelectableTextBlock Classes="hint" Text="{Binding Material}" FontSize="11"
                                            IsVisible="{Binding Material, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       <ItemsControl ItemsSource="{Binding Textures}">
                         <ItemsControl.ItemsPanel>
@@ -39,11 +39,11 @@ SPDX-License-Identifier: GPL-3.0-only
                               <Button Theme="{DynamicResource BorderlessButton}" Padding="0" HorizontalAlignment="Left"
                                       Command="{Binding $parent[local:ModelView].((vm:ModelViewModel)DataContext).OpenTexture}" CommandParameter="{Binding Path}"
                                       ToolTip.Tip="{x:Static res:Strings.ModelOpenTexture}" AutomationProperties.Name="{x:Static res:Strings.ModelOpenTexture}">
-                                <Border Width="128" Height="128" Background="#22808080">
+                                <Border Width="128" Height="128" Background="{DynamicResource SemiColorFill1}">
                                   <Image Source="{Binding Image, Converter={x:Static local:DdsBitmapConverter.Instance}}" Stretch="Uniform" />
                                 </Border>
                               </Button>
-                              <TextBlock Text="{Binding Path}" FontSize="10" Opacity="0.6" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                              <TextBlock Classes="hint" Text="{Binding Path}" FontSize="10" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
                               <TextBlock Text="{Binding Error}" FontSize="10" TextWrapping="Wrap"
                                          IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </StackPanel>

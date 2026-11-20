@@ -14,8 +14,8 @@ SPDX-License-Identifier: GPL-3.0-only
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
       <ComboBox ItemsSource="{Binding Paths}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
                 AutomationProperties.Name="{x:Static res:Strings.TextureChoice}" />
-      <TextBlock Text="{Binding Size}" Opacity="0.6" FontSize="11" IsVisible="{Binding Size, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <TextBlock Text="{Binding Message}" Opacity="0.6" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Classes="hint" Text="{Binding Size}" FontSize="11" IsVisible="{Binding Size, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Classes="hint" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
     <uv:AdvancedImageBox x:Name="Image" ZoomWithMouseWheelBehaviour="ZoomLevels" Image="{Binding Image, Converter={x:Static local:DdsBitmapConverter.Instance}}"
                          AutoZoomToFit="True" MinZoom="1" BitmapSamplingMode="Auto" />

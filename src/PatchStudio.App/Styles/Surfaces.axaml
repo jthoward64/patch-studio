@@ -70,12 +70,12 @@ SPDX-License-Identifier: GPL-3.0-only
   </Style>
   <Style Selector="Path.star.starred">
     <Setter Property="Opacity" Value="1" />
-    <Setter Property="Fill" Value="{DynamicResource SemiColorWarning}" />
+    <Setter Property="Fill" Value="{DynamicResource TextWarning}" />
   </Style>
 
   <!-- a form field's label, beside its field -->
   <Style Selector="TextBlock.label">
-    <Setter Property="Opacity" Value="0.7" />
+    <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Margin" Value="0,0,8,0" />
   </Style>
@@ -83,14 +83,14 @@ SPDX-License-Identifier: GPL-3.0-only
   <!-- beside what needs a closer look: a change left out on some records, or a Trait for a mod that is not installed -->
   <Style Selector="TextBlock.caution">
     <Setter Property="Text" Value="⚠" />
-    <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextWarning}" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Margin" Value="4,0,0,0" />
   </Style>
 
   <!-- a text box drawn as plain text until edited -->
   <Style Selector="TextBlock.warning">
-    <Setter Property="Foreground" Value="{DynamicResource SemiColorWarning}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextWarning}" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
   <Style Selector="TextBox.plain">

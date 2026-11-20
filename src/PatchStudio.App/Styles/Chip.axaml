@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-only
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:c="using:PatchStudio.Views.Controls">
   <ControlTheme x:Key="{x:Type c:Chip}" TargetType="c:Chip">
-    <Setter Property="Background" Value="#22888888" />
+    <Setter Property="Background" Value="{DynamicResource SemiColorFill2}" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="8,1,2,1" />
     <Setter Property="Margin" Value="0,0,4,4" />

@@ -1,0 +1,37 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<!-- text below the body's weight, and text in a status colour; each at least 4.5:1 on every surface -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+          <!-- Semi's text colour; its own Text2 falls short on SurfaceGround -->
+          <SolidColorBrush x:Key="TextHint" Color="#1C1F23" Opacity="0.66" />
+          <StaticResource x:Key="TextDanger" ResourceKey="SemiColorDangerActive" />
+          <StaticResource x:Key="TextSuccess" ResourceKey="SemiColorSuccessActive" />
+          <StaticResource x:Key="TextWarning" ResourceKey="SemiColorWarningActive" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <StaticResource x:Key="TextHint" ResourceKey="SemiColorText2" />
+          <StaticResource x:Key="TextDanger" ResourceKey="SemiColorDanger" />
+          <StaticResource x:Key="TextSuccess" ResourceKey="SemiColorSuccess" />
+          <StaticResource x:Key="TextWarning" ResourceKey="SemiColorWarning" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- supporting text beside what it qualifies: a count, a place, a field's label -->
+  <Style Selector="TextBlock.secondary, SelectableTextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
+  </Style>
+
+  <!-- help, an empty view's message, or a detail line under an item -->
+  <Style Selector="TextBlock.hint, SelectableTextBlock.hint">
+    <Setter Property="Foreground" Value="{DynamicResource TextHint}" />
+  </Style>
+</Styles>

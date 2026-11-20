@@ -22,7 +22,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="export:ConflictRule">
                     <StackPanel Margin="0,0,0,6">
-                      <SelectableTextBlock Text="{Binding Header}" TextWrapping="Wrap" Opacity="0.7"
+                      <SelectableTextBlock Classes="secondary" Text="{Binding Header}" TextWrapping="Wrap"
                                            IsVisible="{Binding Header, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       <ItemsControl ItemsSource="{Binding Changes}" Margin="12,2,0,0">
                         <ItemsControl.ItemTemplate>

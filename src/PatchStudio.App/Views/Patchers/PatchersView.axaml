@@ -10,7 +10,7 @@ SPDX-License-Identifier: GPL-3.0-only
              x:DataType="vm:PatchersViewModel">
   <DockPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0" IsVisible="{Binding HasFailures}">
-      <TextBlock Text="{x:Static res:Strings.PatchersFailedHeader}" Opacity="0.7" />
+      <TextBlock Classes="secondary" Text="{x:Static res:Strings.PatchersFailedHeader}" />
       <ItemsControl ItemsSource="{Binding Failures}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="11" /></DataTemplate>
@@ -19,11 +19,11 @@ SPDX-License-Identifier: GPL-3.0-only
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
       <CheckBox IsChecked="{Binding Coverage}" Content="{x:Static res:Strings.PatchersCoverage}" />
-      <TextBlock Text="{x:Static res:Strings.PatchersCoverageHint}" Opacity="0.6" FontSize="11" TextWrapping="Wrap" />
+      <TextBlock Classes="hint" Text="{x:Static res:Strings.PatchersCoverageHint}" FontSize="11" TextWrapping="Wrap" />
       <CheckBox IsChecked="{Binding OffersMissing}" Content="{x:Static res:Strings.PatchersOffersMissing}" Margin="0,8,0,0" />
-      <TextBlock Text="{x:Static res:Strings.PatchersOffersMissingHint}" Opacity="0.6" FontSize="11" TextWrapping="Wrap" />
+      <TextBlock Classes="hint" Text="{x:Static res:Strings.PatchersOffersMissingHint}" FontSize="11" TextWrapping="Wrap" />
     </StackPanel>
-    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.PatchersHint}" Opacity="0.65" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
+    <TextBlock Classes="hint" DockPanel.Dock="Top" Text="{x:Static res:Strings.PatchersHint}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
     <Border Classes="card" Padding="8">
       <ScrollViewer>
         <ItemsControl ItemsSource="{Binding Patchers}">
@@ -36,8 +36,8 @@ SPDX-License-Identifier: GPL-3.0-only
                 <CheckBox IsChecked="{Binding Enabled}" AutomationProperties.Name="{Binding Name}">
                   <StackPanel>
                     <TextBlock Text="{Binding Name}" />
-                    <TextBlock Text="{Binding Details}" Opacity="0.6" FontSize="11" />
-                    <TextBlock Text="{Binding Inactive}" Opacity="0.6" FontSize="11" FontStyle="Italic" IsVisible="{Binding Inactive, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Classes="hint" Text="{Binding Details}" FontSize="11" />
+                    <TextBlock Classes="hint" Text="{Binding Inactive}" FontSize="11" FontStyle="Italic" IsVisible="{Binding Inactive, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>
                 </CheckBox>
                 <CheckBox Grid.Column="1" IsChecked="{Binding Suggests}" IsEnabled="{Binding Enabled}"

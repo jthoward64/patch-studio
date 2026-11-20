@@ -9,7 +9,7 @@ SPDX-License-Identifier: GPL-3.0-only
              x:Class="PatchStudio.Views.Projects.LoadChoiceView"
              x:DataType="vm:LoadChoiceViewModel">
   <StackPanel Spacing="2">
-    <TextBlock Text="{x:Static res:Strings.ProjectLoad}" Opacity="0.7" />
+    <TextBlock Classes="secondary" Text="{x:Static res:Strings.ProjectLoad}" />
     <RadioButton GroupName="Load" Content="{x:Static res:Strings.ProjectLoadConfigs}" IsChecked="{Binding LoadConfigs}" />
     <RadioButton GroupName="Load" Content="{x:Static res:Strings.ProjectLoadPluginsOnly}" IsChecked="{Binding PluginsOnly}" />
   </StackPanel>

@@ -35,7 +35,9 @@ public sealed class TraitHeadingsTests
         {
             (category.FontSize, category.FontWeight, category.Opacity, category.Margin.Top, category.Margin.Bottom).ShouldBe((13, FontWeight.SemiBold, 1, 8, 2));
         }
-        (harness.FontSize, harness.FontWeight, harness.Opacity).ShouldBe((11, FontWeight.SemiBold, 0.7));
+        (harness.FontSize, harness.FontWeight).ShouldBe((11, FontWeight.SemiBold));
+        panel.Window.TryFindResource("TextHint", panel.Window.ActualThemeVariant, out var hint).ShouldBeTrue();
+        harness.Foreground.ShouldBeSameAs(hint);
         errors.Logged.ShouldBeEmpty();
     });
 

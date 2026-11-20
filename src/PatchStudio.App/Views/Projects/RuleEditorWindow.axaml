@@ -29,7 +29,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
       </StackPanel>
     </StackPanel>
-    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.RuleEditorHint}" Opacity="0.65" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
+    <TextBlock Classes="hint" DockPanel.Dock="Top" Text="{x:Static res:Strings.RuleEditorHint}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
     <ScrollViewer>
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
         <ContentControl Content="{Binding All.Chips}" />

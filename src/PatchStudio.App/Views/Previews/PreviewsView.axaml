@@ -17,7 +17,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <DataTemplate x:DataType="vm:PreviewViewModel">
             <StackPanel Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource GroupMargin}">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-              <TextBlock Text="{Binding Description}" Opacity="0.55" FontSize="11" TextWrapping="Wrap"
+              <TextBlock Classes="hint" Text="{Binding Description}" FontSize="11" TextWrapping="Wrap"
                          IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <SelectableTextBlock Text="{Binding Error}" TextWrapping="Wrap"
                                    IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -25,14 +25,14 @@ SPDX-License-Identifier: GPL-3.0-only
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:PreviewRowViewModel">
                     <Grid ColumnDefinitions="160,Auto,*" Margin="0,2">
-                      <TextBlock Text="{Binding Row.Label}" Opacity="0.7" />
-                      <Border Grid.Column="1" Width="32" Height="32" Margin="0,0,8,0" VerticalAlignment="Top" Background="#33000000" CornerRadius="4"
+                      <TextBlock Classes="secondary" Text="{Binding Row.Label}" />
+                      <Border Grid.Column="1" Width="32" Height="32" Margin="0,0,8,0" VerticalAlignment="Top" Background="{DynamicResource SemiColorFill2}" CornerRadius="4"
                               IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <local:IconView DataContext="{Binding Icon}" />
                       </Border>
                       <StackPanel Grid.Column="2">
                         <SelectableTextBlock Text="{Binding Row.Value}" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Row.Source}" Opacity="0.55" FontSize="11" TextWrapping="Wrap"
+                        <TextBlock Classes="hint" Text="{Binding Row.Source}" FontSize="11" TextWrapping="Wrap"
                                    IsVisible="{Binding Row.Source, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <TextBlock Text="{Binding Icon.Error}" FontSize="11" TextWrapping="Wrap"
                                    IsVisible="{Binding Icon.Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -45,7 +45,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Text="{Binding Message}" Opacity="0.6" TextWrapping="Wrap"
+      <TextBlock Classes="hint" Text="{Binding Message}" TextWrapping="Wrap"
                  IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
   </ScrollViewer>

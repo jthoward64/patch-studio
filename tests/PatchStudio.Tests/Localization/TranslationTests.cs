@@ -15,17 +15,6 @@ public sealed partial class TranslationTests
 
     private static readonly string[] OtherScripts = ["ru", "ja", "zh-Hans", "zh-Hant"];
 
-    private static string Root()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PatchStudio.slnx")))
-        {
-            dir = dir.Parent;
-        }
-
-        return dir?.FullName ?? throw new InvalidOperationException("repo root not found");
-    }
-
     private static Dictionary<string, string> Read(string path) =>
         XDocument.Load(path).Root!.Elements("data")
             .ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "");
@@ -42,7 +31,7 @@ public sealed partial class TranslationTests
             return;
         }
 
-        var neutralPath = Path.Combine(Root(), neutralRelative);
+        var neutralPath = Path.Combine(Repo.Root(), neutralRelative);
         var neutral = Read(neutralPath);
         var translated = Read(Path.ChangeExtension(neutralPath, $"{culture}.resx"));
         foreach (var latin in LatinCultures)
@@ -54,15 +43,14 @@ public sealed partial class TranslationTests
     }
 
     public static IEnumerable<object[]> Pairs() =>
-        Directory.EnumerateFiles(Path.Combine(Root(), "src"), "Strings.resx", SearchOption.AllDirectories)
-            .Where(p => !p.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal) && !p.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .SelectMany(p => Cultures.Select(c => new object[] { Path.GetRelativePath(Root(), p), c }));
+        Repo.Sources("src", ".resx").Where(p => Path.GetFileName(p) == "Strings.resx")
+            .SelectMany(p => Cultures.Select(c => new object[] { Path.GetRelativePath(Repo.Root(), p), c }));
 
     [Theory]
     [MemberData(nameof(Pairs))]
     public void TranslationKeepsNeutralKeysAndPlaceholders(string neutralRelative, string culture)
     {
-        var neutralPath = Path.Combine(Root(), neutralRelative);
+        var neutralPath = Path.Combine(Repo.Root(), neutralRelative);
         var path = Path.ChangeExtension(neutralPath, $"{culture}.resx");
         File.Exists(path).ShouldBeTrue($"{path} is missing");
 
@@ -80,11 +68,8 @@ public sealed partial class TranslationTests
     [Fact]
     public void EveryStringOfTheAppIsUsedByIt()
     {
-        var app = Path.Combine(Root(), "src", "PatchStudio.App");
-        var used = Directory.EnumerateFiles(app, "*", SearchOption.AllDirectories)
-            .Where(p => Path.GetExtension(p) is ".cs" or ".axaml"
-                && !p.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                && !p.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+        var app = Path.Combine(Repo.Root(), "src", "PatchStudio.App");
+        var used = Repo.Sources(Path.Combine("src", "PatchStudio.App"), ".cs", ".axaml")
             .SelectMany(p => WordRegex().Matches(File.ReadAllText(p)).Select(m => m.Value))
             .ToHashSet(StringComparer.Ordinal);
 

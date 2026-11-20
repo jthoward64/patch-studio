@@ -16,7 +16,7 @@ public sealed class WarningStyleTests
         var window = new Window { Content = new StackPanel { Children = { warning, plain } } };
         window.Show();
 
-        window.TryFindResource("SemiColorWarning", window.ActualThemeVariant, out var caution).ShouldBeTrue();
+        window.TryFindResource("TextWarning", window.ActualThemeVariant, out var caution).ShouldBeTrue();
         warning.Foreground.ShouldBeSameAs(caution);
         warning.FontSize.ShouldBe(plain.FontSize);
         warning.TextWrapping.ShouldBe(Avalonia.Media.TextWrapping.Wrap);

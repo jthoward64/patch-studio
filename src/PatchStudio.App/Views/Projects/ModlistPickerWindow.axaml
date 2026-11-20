@@ -18,7 +18,7 @@ SPDX-License-Identifier: GPL-3.0-only
   <DockPanel Margin="{StaticResource DialogPadding}">
     <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
       <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="{StaticResource SectionMargin}">
-        <TextBlock Text="{x:Static res:Strings.NewProjectStart}" Opacity="0.7" />
+        <TextBlock Classes="secondary" Text="{x:Static res:Strings.NewProjectStart}" />
         <RadioButton GroupName="Start" Content="{x:Static res:Strings.NewProjectFromScratch}" IsChecked="{Binding FromScratch}" />
         <RadioButton GroupName="Start" Content="{x:Static res:Strings.NewProjectImport}" IsChecked="{Binding ImportFromGame}" />
       </StackPanel>
@@ -51,7 +51,7 @@ SPDX-License-Identifier: GPL-3.0-only
               <Viewbox DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,8,0">
                 <Path Classes="glyph" Data="{Binding Modlist.Source, Converter={x:Static mv:SourceIconConverter.Instance}}" />
               </Viewbox>
-              <TextBlock DockPanel.Dock="Right" Text="{Binding Game}" Opacity="0.55" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
+              <TextBlock Classes="hint" DockPanel.Dock="Right" Text="{Binding Game}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
               <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             </DockPanel>
           </DataTemplate>

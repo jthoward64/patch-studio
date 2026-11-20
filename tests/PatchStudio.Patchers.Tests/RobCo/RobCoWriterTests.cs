@@ -241,9 +241,9 @@ public sealed class RobCoWriterTests
         static PatchStudio.Contract.Edits.ObjectModProperty Empty(string name) => new(name, ObjectModValueType.FormInt, ObjectModFunction.Set);
         Edit[] edits =
         [
-            new Edit(conversion.FormKey, new RemoveObjectModProperty(Empty("Ammo"))),
+            new Edit(conversion.FormKey, new DropObjectModProperties("Ammo")),
             new Edit(conversion.FormKey, new AddObjectModProperty(Empty("Ammo") with { Form = shells.FormKey })),
-            new Edit(conversion.FormKey, new RemoveObjectModProperty(Empty("NPCAmmoList"))),
+            new Edit(conversion.FormKey, new DropObjectModProperties("NPCAmmoList")),
             new Edit(conversion.FormKey, new AddObjectModProperty(Empty("NPCAmmoList") with { Form = shellList.FormKey })),
         ];
         using var output = new TempTree();
@@ -261,7 +261,7 @@ public sealed class RobCoWriterTests
         ]);
         modlist.Files[File] = string.Join('\n', output.Lines(File));
         BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem().ExpandDeclared(records[conversion.FormKey]).Select(e => e.Change)
-            .ShouldBe(edits.Select(e => e.Change), ignoreOrder: true);
+            .ShouldBe([new RemoveObjectModProperty(Empty("Ammo")), new RemoveObjectModProperty(Empty("NPCAmmoList")), .. edits.Select(e => e.Change).OfType<AddObjectModProperty>()], ignoreOrder: true);
     }
 
     [Fact]

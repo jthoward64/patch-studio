@@ -49,9 +49,9 @@ public sealed class EcoAmmoConversionTests
         static ObjectModProperty Empty(string name) => new(name, ObjectModValueType.FormInt, ObjectModFunction.Set);
         trait.Expand(shot).ShouldBe(
         [
-            new Edit(empty.FormKey, new RemoveObjectModProperty(Empty("Ammo"))),
+            new Edit(empty.FormKey, new DropObjectModProperties("Ammo")),
             new Edit(empty.FormKey, new AddObjectModProperty(Empty("Ammo") with { Form = rounds.FormKey })),
-            new Edit(empty.FormKey, new RemoveObjectModProperty(Empty("NPCAmmoList"))),
+            new Edit(empty.FormKey, new DropObjectModProperties("NPCAmmoList")),
             new Edit(empty.FormKey, new AddObjectModProperty(Empty("NPCAmmoList") with { Form = npcRounds.FormKey })),
             new Edit(framework.FormKey, new SetField(RecordField.GlobalValue, 1)),
         ]);

@@ -52,7 +52,8 @@ internal sealed class EcoAmmoConversion(EcoAmmoFramework framework, IRecordConte
         }
     }
 
+    // whatever the project or another ammunition filled it with before
     private IEnumerable<Edit> Fill(ObjectModProperty property, Mutagen.Bethesda.Plugins.FormKey form) => property.Form == form
         ? []
-        : [new Edit(conversion.FormKey, new RemoveObjectModProperty(property)), new Edit(conversion.FormKey, new AddObjectModProperty(property with { Form = form }))];
+        : [new Edit(conversion.FormKey, new DropObjectModProperties(property.Name)), new Edit(conversion.FormKey, new AddObjectModProperty(property with { Form = form }))];
 }

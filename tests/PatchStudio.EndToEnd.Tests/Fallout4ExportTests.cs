@@ -78,55 +78,33 @@ public sealed class Fallout4ExportTests
     public void AnEcoAmmoConversionOnAnAmmunitionFillsEcosPremadeAndTurnsItsRecipeOnInThePlugin()
     {
         using var tree = new TempTree();
-        tree.Dir("game/Data");
-        new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4).WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
-        var eco = new Fallout4Mod(ModKey.FromFileName("Dank_ECO.esp"), Fallout4Release.Fallout4);
-        var framework = new GlobalFloat(eco) { EditorID = "ECO_AmmoFramework_455Caliber", Data = 0 };
-        eco.Globals.Add(framework);
-        var conversion = new WeaponModification(eco) { EditorID = "mod_ECO_W_AC_455Caliber", Name = "AC: .455 Conversion" };
-        foreach (var property in new[] { Weapon.Property.NPCAmmoList, Weapon.Property.Ammo })
-        {
-            conversion.Properties.Add(new ObjectModFormLinkIntProperty<Weapon.Property>
-            {
-                Property = property,
-                Record = new FormLink<IFallout4MajorRecordGetter>(FormKey.Null),
-                FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Set,
-            });
-        }
-        eco.ObjectModifications.Add(conversion);
-        var recipe = eco.ConstructibleObjects.AddNew("co_mod_ECO_W_AC_455Caliber");
-        recipe.CreatedObject.SetTo(conversion.FormKey);
-        recipe.Conditions.Add(new ConditionFloat
-        {
-            CompareOperator = CompareOperator.EqualTo,
-            ComparisonValue = 1,
-            Data = new FunctionConditionData { Function = Condition.Function.GetGlobalValue, ParameterOneRecord = new FormLink<IFallout4MajorRecordGetter>(framework.FormKey) },
-        });
-        eco.WriteToBinary(tree.Path("game/Data/Dank_ECO.esp"));
-        var calibers = new Fallout4Mod(ModKey.FromFileName("Calibers.esp"), Fallout4Release.Fallout4);
-        var rounds = calibers.Ammunitions.AddNew("Ammo455");
-        var npcRounds = calibers.LeveledItems.AddNew("LL_Ammo455");
-        var webley = calibers.Weapons.AddNew("Webley");
-        webley.Ammo.SetTo(rounds);
-        webley.NpcAddAmmoList.SetTo(npcRounds);
-        calibers.WriteToBinary(tree.Path("game/Data/Calibers.esp"));
-        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Dank_ECO.esp\n*Calibers.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
-        var ammunition = session.Records.Kind("Ammunition");
-        session.Contexts(ammunition, session.Records.Catalog(ammunition).Records);
+        var (session, rounds, npcRounds, _, _) = Eco(tree);
 
-        var replay = session.Do([new ApplyTrait("packs:ECO_AmmoConversion_mod_ECO_W_AC_455Caliber", [rounds.FormKey])]);
+        var replay = session.Do([new ApplyTrait(Conversion, [rounds])]);
         var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();
         using var written = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);
         written.Ammunitions.ShouldBeEmpty();
-        var filled = written.ObjectModifications.ShouldHaveSingleItem().ShouldBeAssignableTo<IWeaponModificationGetter>()!;
-        filled.Name!.String.ShouldBe("AC: .455 Conversion");
-        filled.Properties.OfType<IObjectModFormLinkIntPropertyGetter<Weapon.Property>>().Select(p => (p.Property, p.Record.FormKey))
-            .ShouldBe([(Weapon.Property.Ammo, rounds.FormKey), (Weapon.Property.NPCAmmoList, npcRounds.FormKey)], ignoreOrder: true);
+        written.ObjectModifications.ShouldHaveSingleItem().Name!.String.ShouldBe("AC: .455 Conversion");
+        FormProperties(written).ShouldBe([(Weapon.Property.Ammo, rounds), (Weapon.Property.NPCAmmoList, npcRounds)], ignoreOrder: true);
         written.Globals.ShouldHaveSingleItem().ShouldBeAssignableTo<IGlobalFloatGetter>()!.Data.ShouldBe(1f);
+    }
+
+    [Fact]
+    public void AnEcoAmmoConversionOnASecondAmmunitionPointsThePremadeAtItInsteadOfAddingASecondAmmo()
+    {
+        using var tree = new TempTree();
+        var (session, rounds, _, hollowPoints, npcHollowPoints) = Eco(tree);
+
+        session.Do([new ApplyTrait(Conversion, [rounds])]).Problems.ShouldBeEmpty();
+        session.Do([new ApplyTrait(Conversion, [hollowPoints])]).Problems.ShouldBeEmpty();
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+
+        result.Problems.ShouldBeEmpty();
+        using var written = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);
+        FormProperties(written).ShouldBe([(Weapon.Property.Ammo, hollowPoints), (Weapon.Property.NPCAmmoList, npcHollowPoints)], ignoreOrder: true);
     }
 
     [Fact]
@@ -224,4 +202,59 @@ public sealed class Fallout4ExportTests
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;
     }
+
+    private const string Conversion = "packs:ECO_AmmoConversion_mod_ECO_W_AC_455Caliber";
+
+    private sealed record EcoGame(ProjectSession Session, FormKey Rounds, FormKey NpcRounds, FormKey HollowPoints, FormKey NpcHollowPoints);
+
+    // ECO's empty .455 conversion, whose recipe waits on its global, and two .455 ammunitions each with a weapon giving NPCs a list of it
+    private static EcoGame Eco(TempTree tree)
+    {
+        tree.Dir("game/Data");
+        new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4).WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        var eco = new Fallout4Mod(ModKey.FromFileName("Dank_ECO.esp"), Fallout4Release.Fallout4);
+        var framework = new GlobalFloat(eco) { EditorID = "ECO_AmmoFramework_455Caliber", Data = 0 };
+        eco.Globals.Add(framework);
+        var conversion = new WeaponModification(eco) { EditorID = "mod_ECO_W_AC_455Caliber", Name = "AC: .455 Conversion" };
+        foreach (var property in new[] { Weapon.Property.NPCAmmoList, Weapon.Property.Ammo })
+        {
+            conversion.Properties.Add(new ObjectModFormLinkIntProperty<Weapon.Property>
+            {
+                Property = property,
+                Record = new FormLink<IFallout4MajorRecordGetter>(FormKey.Null),
+                FunctionType = Mutagen.Bethesda.Fallout4.ObjectModProperty.FormLinkFunctionType.Set,
+            });
+        }
+        eco.ObjectModifications.Add(conversion);
+        var recipe = eco.ConstructibleObjects.AddNew("co_mod_ECO_W_AC_455Caliber");
+        recipe.CreatedObject.SetTo(conversion.FormKey);
+        recipe.Conditions.Add(new ConditionFloat
+        {
+            CompareOperator = CompareOperator.EqualTo,
+            ComparisonValue = 1,
+            Data = new FunctionConditionData { Function = Condition.Function.GetGlobalValue, ParameterOneRecord = new FormLink<IFallout4MajorRecordGetter>(framework.FormKey) },
+        });
+        eco.WriteToBinary(tree.Path("game/Data/Dank_ECO.esp"));
+        var calibers = new Fallout4Mod(ModKey.FromFileName("Calibers.esp"), Fallout4Release.Fallout4);
+        var rounds = calibers.Ammunitions.AddNew("Ammo455");
+        var npcRounds = calibers.LeveledItems.AddNew("LL_Ammo455");
+        var webley = calibers.Weapons.AddNew("Webley");
+        webley.Ammo.SetTo(rounds);
+        webley.NpcAddAmmoList.SetTo(npcRounds);
+        var hollowPoints = calibers.Ammunitions.AddNew("Ammo455_HP");
+        var npcHollowPoints = calibers.LeveledItems.AddNew("LL_Ammo455_HP");
+        var bulldog = calibers.Weapons.AddNew("Bulldog");
+        bulldog.Ammo.SetTo(hollowPoints);
+        bulldog.NpcAddAmmoList.SetTo(npcHollowPoints);
+        calibers.WriteToBinary(tree.Path("game/Data/Calibers.esp"));
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Dank_ECO.esp\n*Calibers.esp\n")));
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+        var ammunition = session.Records.Kind("Ammunition");
+        session.Contexts(ammunition, session.Records.Catalog(ammunition).Records);
+        return new EcoGame(session, rounds.FormKey, npcRounds.FormKey, hollowPoints.FormKey, npcHollowPoints.FormKey);
+    }
+
+    private static IEnumerable<(Weapon.Property, FormKey)> FormProperties(IFallout4ModDisposableGetter written) =>
+        written.ObjectModifications.ShouldHaveSingleItem().ShouldBeAssignableTo<IWeaponModificationGetter>()
+            .Properties.OfType<IObjectModFormLinkIntPropertyGetter<Weapon.Property>>().Select(p => (p.Property, p.Record.FormKey));
 }

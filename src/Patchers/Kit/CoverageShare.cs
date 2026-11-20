@@ -13,7 +13,7 @@ public sealed record CoverageShare(string Name, CoverageCheck Check, ClothFilter
 {
     public override IReadOnlyList<CoverageCheck> Checks => [Check];
 
-    public override double? Value(CoverageReadings readings) => (Cloth ?? ClothFilter.Opaque).Share(readings.Result(Check));
+    public override double? Value(CoverageReadings readings) => readings.Share(Cloth ?? ClothFilter.Opaque, Check);
 
     public override string Describe(double? value) => Strings.FormatCoverageCovered(Name, Percent(value));
 }

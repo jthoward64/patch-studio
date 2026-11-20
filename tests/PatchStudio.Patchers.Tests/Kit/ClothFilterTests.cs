@@ -126,6 +126,26 @@ public sealed class ClothFilterTests
         new CoverageTransparency("thigh", Thigh).Value(readings)!.Value.ShouldBe(1, tolerance: 1e-9);
     }
 
+    [Fact]
+    public void MeasuresAskingTheSameClothOfTheSameCheckCountItsRaysOnce()
+    {
+        var result = new CoverageResult(Thigh, [Hit(5, 4.8f), Hit(5, 4.8f, opaque: false), Hit(null, 4.8f), Hit(5, 4.8f)]);
+        var asked = 0;
+        var readings = new CoverageReadings(_ =>
+        {
+            asked++;
+            return result;
+        });
+        var seeThrough = new ClothFilter(ClothOpacity.SeeThrough);
+
+        new CoverageShare("thigh", Thigh).Value(readings).ShouldBe(0.5);
+        new CoverageHem("leg", [(0.5, Thigh)], Covered: 0.5).Value(readings).ShouldBe(0.5);
+        new CoverageShare("thigh", Thigh, new ClothFilter()).Value(readings).ShouldBe(0.5);
+        new CoverageShare("thigh", Thigh, seeThrough).Value(readings).ShouldBe(seeThrough.Share(result));
+
+        asked.ShouldBe(2);
+    }
+
     private static RayHit Hit(float? distance, float? skin, bool opaque = true) =>
         new(new CoverageRay(Vector3.Zero, Vector3.UnitX, 0, 40), distance, distance is null ? null : "Cloth", distance is null ? null : new HitAlpha(!opaque, false, 0, null), skin);
 }

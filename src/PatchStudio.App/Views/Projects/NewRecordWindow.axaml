@@ -1,0 +1,53 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Projects"
+        xmlns:tvm="using:PatchStudio.ViewModels.Traits"
+        xmlns:c="using:PatchStudio.Views.Controls"
+        x:Class="PatchStudio.Views.Projects.NewRecordWindow"
+        x:DataType="vm:NewRecordViewModel"
+        Title="{Binding Title}"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="12" Spacing="{StaticResource FormRowSpacing}">
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.NewRecordEditorId}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+      <TextBox Name="EditorIdBox" Text="{Binding EditorId}" AutomationProperties.Name="{x:Static res:Strings.NewRecordEditorId}" />
+    </DockPanel>
+    <DockPanel IsVisible="{Binding Kind.Named}">
+      <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.NewRecordName}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+      <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.NewRecordName}" />
+    </DockPanel>
+    <ItemsControl ItemsSource="{Binding Links}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:NewRecordLink">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Label}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+            <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Picked}" HorizontalAlignment="Stretch" MaxDropDownHeight="400"
+                              TextSearch.TextBinding="{Binding Label, DataType=tvm:LinkChoice}" AutomationProperties.Name="{Binding Label}">
+              <c:SearchComboBox.ItemTemplate>
+                <DataTemplate x:DataType="tvm:LinkChoice">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </c:SearchComboBox.ItemTemplate>
+            </c:SearchComboBox>
+          </DockPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Text="{Binding Cells}" IsVisible="{Binding Cells, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+    <TextBlock Classes="warning" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.NewRecordCreate}" Click="Create" IsDefault="True"
+              IsEnabled="{Binding CanCreate}" MinWidth="88" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="88" />
+    </StackPanel>
+  </StackPanel>
+</Window>

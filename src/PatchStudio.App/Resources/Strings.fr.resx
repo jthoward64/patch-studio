@@ -1203,9 +1203,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>Échange la liste qui remplit le premier emplacement</value>
   </data>
-  <data name="MenuNewLocation" xml:space="preserve">
-    <value>Nouveau _lieu…</value>
-  </data>
   <data name="RecordsApplySuggestions" xml:space="preserve">
     <value>Appliquer toutes les suggestions</value>
   </data>
@@ -1239,23 +1236,14 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>Nouveau lieu pour ces cellules…</value>
   </data>
-  <data name="NewLocationTitle" xml:space="preserve">
-    <value>Nouveau lieu</value>
-  </data>
-  <data name="NewLocationName" xml:space="preserve">
+  <data name="NewRecordName" xml:space="preserve">
     <value>Nom</value>
   </data>
-  <data name="NewLocationCreate" xml:space="preserve">
+  <data name="NewRecordCreate" xml:space="preserve">
     <value>Créer</value>
   </data>
-  <data name="NewLocationEditorIdMissing" xml:space="preserve">
-    <value>Donnez un Editor ID au lieu</value>
-  </data>
-  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+  <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>Un Editor ID n'accepte que des lettres, des chiffres et des tirets bas</value>
-  </data>
-  <data name="NewLocationEditorIdTaken" xml:space="preserve">
-    <value>Un autre lieu a cet Editor ID</value>
   </data>
   <data name="NewLocationCells" xml:space="preserve">
     <value>Les {0} cellules sélectionnées y seront placées.</value>
@@ -2687,5 +2675,17 @@
   </data>
   <data name="AboutComponents" xml:space="preserve">
     <value>Composants tiers</value>
+  </data>
+  <data name="NewRecordTitle" xml:space="preserve">
+    <value>Nouveau : {0}</value>
+  </data>
+  <data name="NewRecordEditorIdMissing" xml:space="preserve">
+    <value>Donnez un Editor ID</value>
+  </data>
+  <data name="NewRecordEditorIdTaken" xml:space="preserve">
+    <value>Un autre enregistrement de ce type a cet Editor ID</value>
+  </data>
+  <data name="RecordsNewRecord" xml:space="preserve">
+    <value>Nouveau : {0}…</value>
   </data>
 </root>

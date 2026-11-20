@@ -11,6 +11,7 @@ using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Core.Records;
 using Shouldly;
 
 namespace PatchStudio.EndToEnd.Tests;
@@ -401,7 +402,7 @@ public sealed class SkyrimExportTests
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
         var cells = session.Records.Kind("Cell");
         var innContext = session.Contexts(cells, session.Records.Catalog(cells).Records.Where(r => r.FormKey == inn.FormKey));
-        session.Do(NewLocations.Plan(session.Project.Actions, "PS_Hamlet", "Hamlet", hold.FormKey, innContext, session.Replay, session.Writers).Actions);
+        session.Do(NewLocations.Plan(session.Project.Actions, "PS_Hamlet", "Hamlet", new Dictionary<RecordLink, FormKey> { [RecordLink.ParentLocation] = hold.FormKey }, innContext, session.Replay, session.Writers).Actions);
         session.Do([new AddRule(new Edit(cellar.FormKey, new SetLink(RecordLink.Location, hold.FormKey)))]);
         session.ChooseFormat(new EditType(nameof(SetLink), "Cell"), "skypatcher");
         session.ChooseFormat(new EditType(nameof(SetName), "Location"), "skypatcher");
@@ -430,6 +431,49 @@ public sealed class SkyrimExportTests
         (location.EditorID, location.Name?.String, location.ParentLocation.FormKey, location.FormKey.ModKey).ShouldBe(("PS_Hamlet", "Hamlet", hold.FormKey, esp.ModKey));
         esp.EnumerateMajorRecords<ICellGetter>().ToDictionary(c => c.FormKey, c => c.Location.FormKey)
             .ShouldBe(new Dictionary<FormKey, FormKey> { [inn.FormKey] = location.FormKey, [cellar.FormKey] = hold.FormKey });
+    }
+
+    [Fact]
+    public void AnOutfitLeveledListAndFormListTheProjectCreatesComeOutInThePluginFilledAndAKeywordItCreatesOnTheArmorGivenIt()
+    {
+        using var game = new SkyrimMo2(Keywords);
+        var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass").FormKey;
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        string[] types = ["Outfit", "LeveledItem", "Keyword", "FormList"];
+        var created = types.ToDictionary(t => t, t =>
+        {
+            var (record, actions) = NewRecords.Plan(session.Project.Actions, t, "PS_" + t, null, new Dictionary<RecordLink, FormKey>());
+            session.Do(actions).Problems.ShouldBeEmpty();
+            return record;
+        });
+
+        types.ShouldAllBe(t => CreatableKinds.Names.Contains(t));
+        types.Select(t => session.Catalog(session.Records.Kind(t)).Find(created[t])?.EditorId).ShouldBe(types.Select(t => "PS_" + t));
+        session.Do(
+        [
+            new AddRule(new Edit(created["Outfit"], new DistributeItem(cuirass))),
+            new AddRule(new Edit(created["LeveledItem"], new DistributeItem(cuirass, Level: 5))),
+            new AddRule(new Edit(created["FormList"], new AddToFormList(cuirass))),
+            new AddRule(new Edit(cuirass, new AddKeyword(new KeywordForm(created["Keyword"])))),
+        ]).Problems.ShouldBeEmpty();
+        ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("plugin"), "Out", zip: false).Problems.ShouldBeEmpty();
+        using (var esp = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("plugin/Out.esp"), SkyrimRelease.SkyrimSE))
+        {
+            var outfit = esp.Outfits.ShouldHaveSingleItem();
+            (outfit.EditorID, outfit.FormKey.ModKey, outfit.Items!.Single().FormKey).ShouldBe(("PS_Outfit", esp.ModKey, cuirass));
+            var leveled = esp.LeveledItems.ShouldHaveSingleItem();
+            (leveled.EditorID, leveled.Entries!.Single().Data!.Reference.FormKey, leveled.Entries!.Single().Data!.Level).ShouldBe(("PS_LeveledItem", cuirass, (short)5));
+            var list = esp.FormLists.ShouldHaveSingleItem();
+            (list.EditorID, list.Items.Single().FormKey).ShouldBe(("PS_FormList", cuirass));
+            var keyword = esp.Keywords.Single(k => k.EditorID == "PS_Keyword");
+            esp.Armors.Single(a => a.FormKey == cuirass).Keywords!.Select(k => k.FormKey).ShouldContain(keyword.FormKey);
+        }
+        foreach (var _ in Enumerable.Range(0, types.Length + 1))
+        {
+            session.Undo();
+        }
+        types.ShouldAllBe(t => session.Catalog(session.Records.Kind(t)).Find(created[t]) == null);
     }
 
     private static void ChooseKidAndSkyPatcher(ProjectSession session)

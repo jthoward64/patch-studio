@@ -43,6 +43,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private IDisposable? _raceRead;
     // the rows selected in the list itself, before their stacks are added
     private IReadOnlyList<RecordRowViewModel> _picked = [];
+    // a record to select once listed
+    private (RecordKind Kind, FormKey Record)? _revealing;
 
     /// <param name="read">Reads, or returns the cached, records of a type.</param>
     /// <param name="listed">Records as runtime frameworks and the project leave their names and biped slots; only those something could change.</param>
@@ -63,6 +65,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _act = act;
         KeepTraits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         NewLocation = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
+        NewRecord = ReactiveCommand.Create(() => Kind!, this.WhenAnyValue(l => l.Kind).Select(k => k is not null && CreatableKinds.Names.Contains(k.Name)));
         ApplySuggestions = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
         _subscriptions.Add(Filters);
@@ -128,6 +131,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             this.RaisePropertyChanged(nameof(ShowsSlots));
             this.RaisePropertyChanged(nameof(ShowsTypes));
             this.RaisePropertyChanged(nameof(ShowsCells));
+            this.RaisePropertyChanged(nameof(NewRecordName));
         }
     }
 
@@ -240,6 +244,19 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>Asks for the Traits of the rows a row is acted on with, in a tab of their own.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> KeepTraits { get; }
+
+    /// <summary>Asks for a new record of the type shown, for a type a project can create.</summary>
+    public ReactiveCommand<Unit, RecordKind> NewRecord { get; }
+
+    /// <summary>What <see cref="NewRecord"/> makes, such as "New Outfit…"; null with no type shown.</summary>
+    public string? NewRecordName => Kind is { } kind ? Formats.Format(Formats.RecordsNewRecord, kind.Label) : null;
+
+    /// <summary>Selects the record once it is listed, if the list shows its type.</summary>
+    public void Reveal(RecordKind kind, FormKey record)
+    {
+        _revealing = Kind == kind ? (kind, record) : null;
+        RevealListed();
+    }
 
     /// <summary>Asks for a new location for the cells acted on.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> NewLocation { get; }
@@ -430,5 +447,16 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         ShowRaces(catalog);
         RefreshListed();
         _stackRequests.OnNext(Unit.Default);
+        RevealListed();
+    }
+
+    private void RevealListed()
+    {
+        if (_revealing is { } wanted && _listed?.Kind == wanted.Kind && _rows.Items.FirstOrDefault(r => r.Record.FormKey == wanted.Record) is { } row)
+        {
+            _revealing = null;
+            SelectedRows = [row];
+            Selected = row;
+        }
     }
 }

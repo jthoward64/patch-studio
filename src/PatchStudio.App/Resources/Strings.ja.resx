@@ -1245,9 +1245,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>最初のスロットを埋めるリストを入れ替えます</value>
   </data>
-  <data name="MenuNewLocation" xml:space="preserve">
-    <value>新しいロケーション(_L)…</value>
-  </data>
   <data name="RecordsApplySuggestions" xml:space="preserve">
     <value>すべての提案を適用</value>
   </data>
@@ -1281,26 +1278,17 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>これらのセル用の新しいロケーション…</value>
   </data>
-  <data name="NewLocationTitle" xml:space="preserve">
-    <value>新しいロケーション</value>
-  </data>
-  <data name="NewLocationEditorId" xml:space="preserve">
+  <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
-  <data name="NewLocationName" xml:space="preserve">
+  <data name="NewRecordName" xml:space="preserve">
     <value>名前</value>
   </data>
-  <data name="NewLocationCreate" xml:space="preserve">
+  <data name="NewRecordCreate" xml:space="preserve">
     <value>作成</value>
   </data>
-  <data name="NewLocationEditorIdMissing" xml:space="preserve">
-    <value>ロケーションのEditor IDを入力してください</value>
-  </data>
-  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+  <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>Editor IDには英字、数字、アンダースコアのみ使用できます</value>
-  </data>
-  <data name="NewLocationEditorIdTaken" xml:space="preserve">
-    <value>このEditor IDは別のロケーションで使用されています</value>
   </data>
   <data name="NewLocationCells" xml:space="preserve">
     <value>選択した{0}個のセルがこれに含まれます。</value>
@@ -2732,5 +2720,17 @@
   </data>
   <data name="PatcherPart" xml:space="preserve">
     <value>{0}：{1}</value>
+  </data>
+  <data name="NewRecordTitle" xml:space="preserve">
+    <value>新規作成：{0}</value>
+  </data>
+  <data name="NewRecordEditorIdMissing" xml:space="preserve">
+    <value>Editor IDを入力してください</value>
+  </data>
+  <data name="NewRecordEditorIdTaken" xml:space="preserve">
+    <value>このEditor IDは同じ種類の別のレコードで使用されています</value>
+  </data>
+  <data name="RecordsNewRecord" xml:space="preserve">
+    <value>新規作成：{0}…</value>
   </data>
 </root>

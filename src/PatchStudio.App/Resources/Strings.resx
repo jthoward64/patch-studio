@@ -1269,9 +1269,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>Swap which list fills the first slot</value>
   </data>
-  <data name="MenuNewLocation" xml:space="preserve">
-    <value>New _location…</value>
-  </data>
   <data name="RecordsApplySuggestions" xml:space="preserve">
     <value>Apply all suggestions</value>
   </data>
@@ -1314,26 +1311,17 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>New location for these cells…</value>
   </data>
-  <data name="NewLocationTitle" xml:space="preserve">
-    <value>New location</value>
-  </data>
-  <data name="NewLocationEditorId" xml:space="preserve">
+  <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
-  <data name="NewLocationName" xml:space="preserve">
+  <data name="NewRecordName" xml:space="preserve">
     <value>Name</value>
   </data>
-  <data name="NewLocationCreate" xml:space="preserve">
+  <data name="NewRecordCreate" xml:space="preserve">
     <value>Create</value>
   </data>
-  <data name="NewLocationEditorIdMissing" xml:space="preserve">
-    <value>Give the location an editor ID</value>
-  </data>
-  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+  <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>An editor ID takes letters, digits and underscores only</value>
-  </data>
-  <data name="NewLocationEditorIdTaken" xml:space="preserve">
-    <value>Another location has this editor ID</value>
   </data>
   <data name="NewLocationCells" xml:space="preserve">
     <value>The {0} selected cells will be in it.</value>
@@ -2891,5 +2879,17 @@
   </data>
   <data name="PatcherPart" xml:space="preserve">
     <value>{0}: {1}</value>
+  </data>
+  <data name="NewRecordTitle" xml:space="preserve">
+    <value>New {0}</value>
+  </data>
+  <data name="NewRecordEditorIdMissing" xml:space="preserve">
+    <value>Give it an editor ID</value>
+  </data>
+  <data name="NewRecordEditorIdTaken" xml:space="preserve">
+    <value>Another record of this type has this editor ID</value>
+  </data>
+  <data name="RecordsNewRecord" xml:space="preserve">
+    <value>New {0}…</value>
   </data>
 </root>

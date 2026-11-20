@@ -109,8 +109,8 @@ internal sealed partial class ProjectView : UserControl
             project.ShowPanel.Subscribe(id => factory.Show(layout, id)),
             project.References?.AskBase.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new PickRecordWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))) ?? Disposable.Empty,
-            project.AskNewLocation.RegisterHandler(async context =>
-                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new NewLocationWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskNewRecord.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new NewRecordWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskFlagClashes.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new SuggestionClashesWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.ShowSuggestionProblems.RegisterHandler(async context =>

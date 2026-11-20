@@ -1221,9 +1221,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>Intercambiar qué lista llena la primera ranura</value>
   </data>
-  <data name="MenuNewLocation" xml:space="preserve">
-    <value>Nueva _localización…</value>
-  </data>
   <data name="RecordsApplySuggestions" xml:space="preserve">
     <value>Aplicar todas las sugerencias</value>
   </data>
@@ -1257,26 +1254,17 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>Nueva localización para estas celdas…</value>
   </data>
-  <data name="NewLocationTitle" xml:space="preserve">
-    <value>Nueva localización</value>
-  </data>
-  <data name="NewLocationEditorId" xml:space="preserve">
+  <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
-  <data name="NewLocationName" xml:space="preserve">
+  <data name="NewRecordName" xml:space="preserve">
     <value>Nombre</value>
   </data>
-  <data name="NewLocationCreate" xml:space="preserve">
+  <data name="NewRecordCreate" xml:space="preserve">
     <value>Crear</value>
   </data>
-  <data name="NewLocationEditorIdMissing" xml:space="preserve">
-    <value>Indicar un Editor ID para la localización</value>
-  </data>
-  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+  <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>Un Editor ID solo admite letras, dígitos y guiones bajos</value>
-  </data>
-  <data name="NewLocationEditorIdTaken" xml:space="preserve">
-    <value>Otra localización tiene este Editor ID</value>
   </data>
   <data name="NewLocationCells" xml:space="preserve">
     <value>Las {0} celdas seleccionadas estarán en ella.</value>
@@ -2699,5 +2687,17 @@
   </data>
   <data name="AboutComponents" xml:space="preserve">
     <value>Componentes de terceros</value>
+  </data>
+  <data name="NewRecordTitle" xml:space="preserve">
+    <value>Nuevo: {0}</value>
+  </data>
+  <data name="NewRecordEditorIdMissing" xml:space="preserve">
+    <value>Indicar un Editor ID</value>
+  </data>
+  <data name="NewRecordEditorIdTaken" xml:space="preserve">
+    <value>Otro registro de este tipo tiene este Editor ID</value>
+  </data>
+  <data name="RecordsNewRecord" xml:space="preserve">
+    <value>Nuevo: {0}…</value>
   </data>
 </root>

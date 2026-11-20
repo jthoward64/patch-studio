@@ -1182,9 +1182,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>Tauschen, welche Liste den ersten Slot füllt</value>
   </data>
-  <data name="MenuNewLocation" xml:space="preserve">
-    <value>Neuer _Ort…</value>
-  </data>
   <data name="RecordsApplySuggestions" xml:space="preserve">
     <value>Alle Vorschläge anwenden</value>
   </data>
@@ -1218,26 +1215,17 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>Neuer Ort für diese Zellen…</value>
   </data>
-  <data name="NewLocationTitle" xml:space="preserve">
-    <value>Neuer Ort</value>
-  </data>
-  <data name="NewLocationEditorId" xml:space="preserve">
+  <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
-  <data name="NewLocationName" xml:space="preserve">
+  <data name="NewRecordName" xml:space="preserve">
     <value>Name</value>
   </data>
-  <data name="NewLocationCreate" xml:space="preserve">
+  <data name="NewRecordCreate" xml:space="preserve">
     <value>Erstellen</value>
   </data>
-  <data name="NewLocationEditorIdMissing" xml:space="preserve">
-    <value>Geben Sie dem Ort eine Editor ID</value>
-  </data>
-  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+  <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>Eine Editor ID darf nur Buchstaben, Ziffern und Unterstriche enthalten</value>
-  </data>
-  <data name="NewLocationEditorIdTaken" xml:space="preserve">
-    <value>Ein anderer Ort hat diese Editor ID</value>
   </data>
   <data name="NewLocationCells" xml:space="preserve">
     <value>Die {0} ausgewählten Zellen kommen hinein.</value>
@@ -2642,5 +2630,17 @@
   </data>
   <data name="AboutComponents" xml:space="preserve">
     <value>Komponenten von Drittanbietern</value>
+  </data>
+  <data name="NewRecordTitle" xml:space="preserve">
+    <value>Neu: {0}</value>
+  </data>
+  <data name="NewRecordEditorIdMissing" xml:space="preserve">
+    <value>Geben Sie eine Editor ID an</value>
+  </data>
+  <data name="NewRecordEditorIdTaken" xml:space="preserve">
+    <value>Ein anderer Record dieses Typs hat diese Editor ID</value>
+  </data>
+  <data name="RecordsNewRecord" xml:space="preserve">
+    <value>Neu: {0}…</value>
   </data>
 </root>

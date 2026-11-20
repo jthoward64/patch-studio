@@ -41,6 +41,8 @@ internal static class Formats
     public static readonly CompositeFormat EditPropertyFormValue = CompositeFormat.Parse(Strings.EditPropertyFormValue);
     public static readonly CompositeFormat EditPropertyMultAndAddValue = CompositeFormat.Parse(Strings.EditPropertyMultAndAddValue);
     public static readonly CompositeFormat NewLocationCells = CompositeFormat.Parse(Strings.NewLocationCells);
+    public static readonly CompositeFormat NewRecordTitle = CompositeFormat.Parse(Strings.NewRecordTitle);
+    public static readonly CompositeFormat RecordsNewRecord = CompositeFormat.Parse(Strings.RecordsNewRecord);
     public static readonly CompositeFormat BaselineProblems = CompositeFormat.Parse(Strings.BaselineProblems);
     public static readonly CompositeFormat UnsavedMessage = CompositeFormat.Parse(Strings.UnsavedMessage);
     public static readonly CompositeFormat WindowTitle = CompositeFormat.Parse(Strings.WindowTitle);

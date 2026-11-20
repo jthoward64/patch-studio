@@ -98,6 +98,10 @@ internal sealed partial class RecordListView : UserControl
         {
             ShowColumns();
         }
+        if (e.PropertyName is nameof(RecordListViewModel.Selected) && _list?.Selected is { } selected)
+        {
+            Records.ScrollIntoView(selected, null);
+        }
     }
 
     private void NarrowToSameMeshes(object? sender, RoutedEventArgs e) => _list?.NarrowToSameMeshes();

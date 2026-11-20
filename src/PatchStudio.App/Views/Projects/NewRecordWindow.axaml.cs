@@ -7,15 +7,15 @@ using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects;
 
-/// <summary>Asks for a new location's editor ID, name and parent: true to create it.</summary>
-internal sealed partial class NewLocationWindow : Window
+/// <summary>Asks for a new record's editor ID, name and links: true to create it.</summary>
+internal sealed partial class NewRecordWindow : Window
 {
-    public NewLocationWindow() => InitializeComponent();
+    public NewRecordWindow() => InitializeComponent();
 
-    public NewLocationWindow(NewLocationViewModel location)
+    public NewRecordWindow(NewRecordViewModel record)
         : this()
     {
-        DataContext = location;
+        DataContext = record;
         Opened += (_, _) => EditorIdBox.Focus();
     }
 

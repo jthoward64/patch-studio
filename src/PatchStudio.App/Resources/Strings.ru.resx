@@ -1209,9 +1209,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>Поменять, какой список занимает первый слот</value>
   </data>
-  <data name="MenuNewLocation" xml:space="preserve">
-    <value>Новая _локация…</value>
-  </data>
   <data name="RecordsApplySuggestions" xml:space="preserve">
     <value>Применить все предложения</value>
   </data>
@@ -1245,26 +1242,17 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>Новая локация для этих ячеек…</value>
   </data>
-  <data name="NewLocationTitle" xml:space="preserve">
-    <value>Новая локация</value>
-  </data>
-  <data name="NewLocationEditorId" xml:space="preserve">
+  <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
-  <data name="NewLocationName" xml:space="preserve">
+  <data name="NewRecordName" xml:space="preserve">
     <value>Название</value>
   </data>
-  <data name="NewLocationCreate" xml:space="preserve">
+  <data name="NewRecordCreate" xml:space="preserve">
     <value>Создать</value>
   </data>
-  <data name="NewLocationEditorIdMissing" xml:space="preserve">
-    <value>Укажите Editor ID локации</value>
-  </data>
-  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+  <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>Editor ID может содержать только буквы, цифры и знаки подчёркивания</value>
-  </data>
-  <data name="NewLocationEditorIdTaken" xml:space="preserve">
-    <value>Другая локация уже имеет этот Editor ID</value>
   </data>
   <data name="NewLocationCells" xml:space="preserve">
     <value>В неё войдут выбранные ячейки: {0}.</value>
@@ -2681,5 +2669,17 @@
   </data>
   <data name="AboutComponents" xml:space="preserve">
     <value>Сторонние компоненты</value>
+  </data>
+  <data name="NewRecordTitle" xml:space="preserve">
+    <value>Создать: {0}</value>
+  </data>
+  <data name="NewRecordEditorIdMissing" xml:space="preserve">
+    <value>Укажите Editor ID</value>
+  </data>
+  <data name="NewRecordEditorIdTaken" xml:space="preserve">
+    <value>Другая запись этого типа уже имеет этот Editor ID</value>
+  </data>
+  <data name="RecordsNewRecord" xml:space="preserve">
+    <value>Создать: {0}…</value>
   </data>
 </root>

@@ -63,6 +63,8 @@ SPDX-License-Identifier: GPL-3.0-only
             </DataTemplate>
           </c:SearchComboBox.ItemTemplate>
         </c:SearchComboBox>
+        <Button Name="NewRecord" DockPanel.Dock="Left" Content="+" Command="{Binding NewRecord}" MinWidth="32"
+                ToolTip.Tip="{Binding NewRecordName}" AutomationProperties.Name="{Binding NewRecordName}" />
         <c:SearchComboBox Name="AddFilter" DockPanel.Dock="Left" Width="160" MaxDropDownHeight="400" ItemsSource="{Binding Filters.Offers}" SelectedItem="{Binding Filters.Adding}"
                           PlaceholderText="{x:Static res:Strings.RecordsAddFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsAddFilter}"
                           TextSearch.TextBinding="{Binding Label, DataType=f:FilterOffer}">

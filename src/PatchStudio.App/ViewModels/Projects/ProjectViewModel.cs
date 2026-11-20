@@ -72,11 +72,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var canStart = canAct.CombineLatest(Idle, (a, i) => a && i);
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
-        NewLocation = ReactiveCommand.CreateFromTask(() => CreateLocationAsync([]), canStart);
-        NewLocationFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(CreateLocationAsync, canAct);
+        CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
         ApplySuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ApplySuggestionsAsync, canAct);
         SetPluginsOnly = ReactiveCommand.CreateFromTask<bool>(SetPluginsOnlyAsync, this.WhenAnyValue(p => p.Session).Select(s => s is not null));
-        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, NewLocation.ThrownExceptions, NewLocationFor.ThrownExceptions,
+        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
                 ApplySuggestionsFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
@@ -131,7 +130,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Records.KeepTraits.Subscribe(rows =>
                 Keep(new TraitsTarget(rows), rows is [var row] ? row.Name : Formats.Format(Formats.TraitsSelection, rows.Count))));
             _subscriptions.Add(_changed.Subscribe(Relist));
-            _subscriptions.Add(Records.NewLocation.Subscribe(rows => NewLocationFor.Run(rows)));
+            _subscriptions.Add(Records.NewRecord.Subscribe(kind => CreateRecord.Run(new NewRecordRequest(kind, []))));
+            _subscriptions.Add(Records.NewLocation.Subscribe(rows => CreateRecord.Run(new NewRecordRequest(Session!.Records.Kind(RecordLinks.Takes(RecordLink.Location)!), rows))));
             _subscriptions.Add(Records.ApplySuggestions.Subscribe(rows => ApplySuggestionsFor.Run(rows)));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
@@ -275,17 +275,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     public ReactiveCommand<Unit, Unit> Undo { get; }
 
-    /// <summary>Asks for a location of the project's own and creates it.</summary>
-    public ReactiveCommand<Unit, Unit> NewLocation { get; }
-
-    /// <summary>Asks for a location of the project's own and creates it with the cells in it.</summary>
-    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> NewLocationFor { get; }
+    /// <summary>Asks for a record of the project's own and creates it, with any cells given in it, then selects it where its type is listed.</summary>
+    public ReactiveCommand<NewRecordRequest, Unit> CreateRecord { get; }
 
     /// <summary>Applies every suggestion for the records, and what follows from them, as one undo step; clashing ones are left, with an offer to flag their records.</summary>
     public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> ApplySuggestionsFor { get; }
 
-    /// <summary>Asks the user what a new location is called and where it sits: true to create it.</summary>
-    public Interaction<NewLocationViewModel, bool> AskNewLocation { get; } = new();
+    /// <summary>Asks the user what a new record is called and links to: true to create it.</summary>
+    public Interaction<NewRecordViewModel, bool> AskNewRecord { get; } = new();
 
     /// <summary>Shows what the wand left out for clashing; true to flag those records Suspect.</summary>
     public Interaction<IReadOnlyList<string>, bool> AskFlagClashes { get; } = new();
@@ -565,24 +562,37 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private void Keep(TraitsTarget target, string title) =>
         _kept.Add(new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, _icons!, ShowProblems));
 
-    private async Task CreateLocationAsync(IReadOnlyList<RecordRowViewModel> cells)
+    private async Task CreateRecordAsync(NewRecordRequest request)
     {
         var session = Session!;
-        var locations = session.Records.Kind(RecordLinks.Takes(RecordLink.Location)!);
-        var asked = new NewLocationViewModel(await Task.Run(() => session.Catalog(locations).Records).ConfigureAwait(true), cells.Count);
-        if (!await AskNewLocation.Handle(asked).ConfigureAwait(true))
+        var kind = request.Kind;
+        var (existing, links) = await Task.Run(() => (
+            session.Catalog(kind).Records,
+            (IReadOnlyList<NewRecordLink>)[.. RecordHighlights.For(kind.Name).OfType<LinkHighlight>()
+                .Select(h => (h.Link, Holds: RecordLinks.Takes(h.Link) is { } type ? session.Records.FindKind(type) : null))
+                .Where(l => l.Holds is not null)
+                .Select(l => new NewRecordLink(l.Link, session.Catalog(l.Holds!).Records))])).ConfigureAwait(true);
+        var asked = new NewRecordViewModel(kind, existing, links, request.Cells.Count);
+        if (!await AskNewRecord.Handle(asked).ConfigureAwait(true))
         {
             return;
         }
         // planned within the change, so the overlay covers it too
         ManualEditStep? step = null;
-        await ChangeAsync((s, p) => s.Do((step = NewLocations.Plan(
-            s.Project.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenParent,
-            cells is [var cell, ..] ? s.Contexts(cell.Kind, cells.Select(r => r.Record)) : [], s.Replay, s.Writers)).Actions, p)).ConfigureAwait(true);
+        FormKey created = default;
+        await ChangeAsync((s, p) =>
+        {
+            created = ProjectRecords.Next(s.Project.Actions);
+            step = request.Cells is [var cell, ..]
+                ? NewLocations.Plan(s.Project.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks, s.Contexts(cell.Kind, request.Cells.Select(r => r.Record)), s.Replay, s.Writers)
+                : new ManualEditStep(NewRecords.Plan(s.Project.Actions, kind.Name, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks).Actions, []);
+            return s.Do(step.Actions, p);
+        }).ConfigureAwait(true);
         if (step?.Skipped.Count > 0)
         {
             ShowProblems([Formats.Format(Formats.EditSkipped, step.Skipped.Count)]);
         }
+        Records?.Reveal(kind, created);
     }
 
     private void Refresh(ReplayResult replay)

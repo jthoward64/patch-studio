@@ -554,7 +554,7 @@ public sealed class MainWindowViewModelTests
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         var project = main.Project!;
         await Ui.Until(() => project.Session is not null && main.ImportSources.Count > 1, "the project to open").ConfigureAwait(true);
-        ICommand[] gated = [main.SaveProject, main.SaveProjectAs, main.Export, main.Import, main.OpenSettings, project.NewLocation, .. main.ImportSources.Select(s => s.Open)];
+        ICommand[] gated = [main.SaveProject, main.SaveProjectAs, main.Export, main.Import, main.OpenSettings, project.CreateRecord, .. main.ImportSources.Select(s => s.Open)];
         ICommand[] escapes = [main.NewProject, main.OpenProject, main.CloseProject];
         var release = new TaskCompletionSource();
 

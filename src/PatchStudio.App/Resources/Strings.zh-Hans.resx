@@ -1209,9 +1209,6 @@
   <data name="TraitsSwapTip" xml:space="preserve">
     <value>交换由哪个列表填充第一个部位</value>
   </data>
-  <data name="MenuNewLocation" xml:space="preserve">
-    <value>新建地点(_L)…</value>
-  </data>
   <data name="RecordsApplySuggestions" xml:space="preserve">
     <value>应用所有建议</value>
   </data>
@@ -1245,26 +1242,17 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>为这些单元格新建地点…</value>
   </data>
-  <data name="NewLocationTitle" xml:space="preserve">
-    <value>新建地点</value>
-  </data>
-  <data name="NewLocationEditorId" xml:space="preserve">
+  <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
-  <data name="NewLocationName" xml:space="preserve">
+  <data name="NewRecordName" xml:space="preserve">
     <value>名称</value>
   </data>
-  <data name="NewLocationCreate" xml:space="preserve">
+  <data name="NewRecordCreate" xml:space="preserve">
     <value>创建</value>
   </data>
-  <data name="NewLocationEditorIdMissing" xml:space="preserve">
-    <value>请为地点指定 Editor ID</value>
-  </data>
-  <data name="NewLocationEditorIdInvalid" xml:space="preserve">
+  <data name="NewRecordEditorIdInvalid" xml:space="preserve">
     <value>Editor ID 只能包含字母、数字和下划线</value>
-  </data>
-  <data name="NewLocationEditorIdTaken" xml:space="preserve">
-    <value>另一个地点已使用此 Editor ID</value>
   </data>
   <data name="NewLocationCells" xml:space="preserve">
     <value>所选的 {0} 个单元格将归入其中。</value>
@@ -2690,5 +2678,17 @@
   </data>
   <data name="PatcherPart" xml:space="preserve">
     <value>{0}：{1}</value>
+  </data>
+  <data name="NewRecordTitle" xml:space="preserve">
+    <value>新建{0}</value>
+  </data>
+  <data name="NewRecordEditorIdMissing" xml:space="preserve">
+    <value>请指定 Editor ID</value>
+  </data>
+  <data name="NewRecordEditorIdTaken" xml:space="preserve">
+    <value>此类型的另一条记录已使用此 Editor ID</value>
+  </data>
+  <data name="RecordsNewRecord" xml:space="preserve">
+    <value>新建{0}…</value>
   </data>
 </root>

@@ -42,6 +42,8 @@ internal static partial class AndSections
         return new(DisplayNames.FromEditorId(name), noCover && !NoCoverInChoice.Contains(name) ? null : Exclusive(name, part.Groups["male"].Success));
     }
 
+    public static bool IsFlashRisk(string editorId) => FlashRisk().IsMatch(editorId);
+
     private static string Exclusive(string part, bool male) => male ? $"AND/{part}/Male" : $"AND/{part}";
 
     [GeneratedRegex("^AND_(?<area>Chest|Pelvic|Ass)FlashRisk(Low|High|Extreme|Ultra)?(?<male>_Male)?$")]

@@ -3,8 +3,10 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Coverage;
+using PatchStudio.Core.Patching;
 using PatchStudio.Patchers.Kit;
 using Shouldly;
 using static PatchStudio.Patchers.Kit.BodyChecks;
@@ -107,6 +109,24 @@ public sealed class AndCoverageRulesTests
         var under = new FakeCoverage { [Body] = 0.5, [FlashRing(PelvisUnder, StraightDown, 5)] = five, [FlashRing(PelvisUnder, StraightDown, 10)] = ten, [FlashRing(PelvisUnder, StraightDown, 20)] = twenty };
 
         Suggested(under, "AND_PelvicCurtain").Where(t => t.Contains("FlashRisk", StringComparison.Ordinal)).ShouldBe([risk]);
+    }
+
+    [Fact]
+    public void ACurtainsMeasuredFlashRiskTakesThePlaceOfTheOneEveryCurtainIsGiven()
+    {
+        var panel = _andd.Armors.AddNew("Panel");
+        var hanging = new FakeCoverage { [Body] = 0.5, [PelvisFrontOuter] = 1, [RightOuterThigh] = 1, [FlashRing(PelvisUnder, StraightDown, 5)] = 1, [FlashRing(PelvisUnder, StraightDown, 10)] = 1, [FlashRing(PelvisUnder, StraightDown, 20)] = 1 };
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _andd) { Coverage = hanging };
+        var sessions = PatcherSessions.Open(BuiltPatchers.All, modlist);
+        var context = modlist.Context(panel);
+
+        // both Recipes, as a run asks them
+        var states = SuggestionStates.For(sessions, GestureReplay.Replay([], sessions, _ => context), [context], modlist,
+            new SuggestionAsk([.. sessions.Recipes], Running: true, Sex: MaleFemaleGender.Female), TestContext.Current.CancellationToken);
+
+        states.Select(s => s.Trait.QualifiedName).ShouldContain("outfit:AND_PelvicCurtain");
+        states.Where(s => s.Trait.QualifiedName.Contains("FlashRisk", StringComparison.Ordinal)).Select(s => (s.Trait.QualifiedName, s.Clash))
+            .ShouldBe([("outfit:AND_PelvicFlashRiskLow", null)]);
     }
 
     [Fact]

@@ -82,6 +82,35 @@ public sealed class SuggestionStatesTests
         SuggestionStates.Accepting(states).Select(a => a.Trait).ShouldBe(["p:heavy"]);
     }
 
+    [Theory]
+    [InlineData("Short Curtain", "p:curtain,p:low")] // both follow from the curtain, in one pass
+    [InlineData("Short Tabard", "p:curtain,p:low")] // the fallback guessed with the curtain, the other a pass later
+    [InlineData("Long Curtain", "p:curtain,p:risk")] // nothing else of its group, and nothing following from it
+    public void AFallbackGivesWayToAnotherOfItsExclusiveGroupAndIsNotBuiltOn(string name, string suggested)
+    {
+        var record = FakeRecords.Armor("Fallback" + name.Replace(" ", "", StringComparison.Ordinal), name);
+        var (curtainKeyword, riskKeyword) = (FakeRecords.Keyword("FallbackCurtain"), FakeRecords.Keyword("FallbackRisk"));
+        ITrait[] traits =
+        [
+            new FakeKeywordTrait("curtain", curtainKeyword),
+            new FakeKeywordTrait("risk", riskKeyword, "risk"),
+            new FakeKeywordTrait("low", FakeRecords.Keyword("FallbackLow"), "risk"),
+            new FakeTrait("after", _ => []),
+        ];
+        var fallbacks = new HashSet<string> { "p:risk" };
+        var byName = new FakeRecipe("byName", r => r.Name!.Contains("Tabard", StringComparison.Ordinal) ? ["p:curtain", "p:risk"] : ["p:curtain"], fallbacks: fallbacks);
+        var byLink = new FakeRecipe("byLink", r => [.. r.Keywords.Contains(curtainKeyword) ? ["p:risk"] : Array.Empty<string>(),
+            .. r.Keywords.Contains(riskKeyword) ? ["p:after"] : Array.Empty<string>()], fallbacks: fallbacks);
+        var measured = new FakeRecipe("measured", r => r.Keywords.Contains(curtainKeyword) && r.Name!.Contains("Short", StringComparison.Ordinal) ? ["p:low"] : []);
+        var sessions = PatcherSessions.Open([new FakePatcher("p", traits, [byName, byLink, measured])], null!);
+        var replay = GestureReplay.Replay([], sessions, _ => record);
+
+        var states = SuggestionStates.For(sessions, replay, [record], Modlist, TestContext.Current.CancellationToken);
+
+        states.Select(s => (s.Trait.QualifiedName, s.Clash)).Order().ShouldBe(suggested.Split(',').Select(t => (t, (string?)null)));
+        SuggestionStates.Accepting(states).Select(a => a.Trait).Order().ShouldBe(suggested.Split(','));
+    }
+
     [Fact]
     public void AcceptingTakesEachTraitOnceForAllItsRecordsAndLeavesClashes()
     {

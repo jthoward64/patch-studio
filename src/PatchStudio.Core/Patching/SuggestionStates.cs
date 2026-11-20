@@ -41,7 +41,8 @@ public static class SuggestionStates
     /// <remarks>
     /// A Trait already on a record, or whose exclusive group already has another applied or present there, is not suggested for it; so a
     /// later pass does not contradict what an earlier one assumed. Two Traits of one exclusive group suggested in the same pass are both
-    /// flagged and neither is assumed.
+    /// flagged and neither is assumed. A fallback is never assumed, and is left out where another of its exclusive group that is not one
+    /// is suggested.
     /// </remarks>
     /// <param name="sessions">The installed patchers.</param>
     /// <param name="replay">The Traits applied and suggestions dismissed.</param>
@@ -128,14 +129,20 @@ public static class SuggestionStates
             {
                 break;
             }
-            found = [.. found.Select(f => f with { Clash = ClashOf(f, found) })];
+            var standing = found.Where(f => !Yields(f, found)).ToList();
+            found = [.. found.Select(f => f with { Clash = ClashOf(f, standing) })];
             if (pass + 1 < ask.Passes)
             {
-                context = Assuming(sessions, record, found.Where(f => f.Clash is null).Select(f => f.Trait).DistinctBy(t => t.QualifiedName), modlist);
+                context = Assuming(sessions, record, found.Where(f => f.Clash is null && !f.Suggestion.Fallback).Select(f => f.Trait).DistinctBy(t => t.QualifiedName), modlist);
             }
         }
-        return found;
+        return [.. found.Where(f => !Yields(f, found))];
     }
+
+    // a fallback gives way to a suggestion of its exclusive group that is not one
+    private static bool Yields(Found found, List<Found> all) =>
+        found.Suggestion.Fallback && found.Trait.Trait.Info.ExclusiveGroup is { } group
+        && all.Any(o => !o.Suggestion.Fallback && o.Trait.Trait.Info.ExclusiveGroup == group);
 
     // the Trait, or another of its exclusive group, is on the record
     private static bool Held(SessionTrait trait, ILookup<string, SessionTrait> groups, IRecordContext context) =>

@@ -3,7 +3,6 @@
 
 using System.Reactive;
 using System.Reactive.Threading.Tasks;
-using System.Text.Json;
 using System.Xml.Linq;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -28,42 +27,38 @@ public sealed class AboutTests
     [Fact]
     public void EveryPackageTheAppShipsIsCreditedAndEveryCreditIsShipped()
     {
-        var shipped = Repo.Sources("src", ".csproj")
-            .SelectMany(p => XDocument.Load(p).Descendants("PackageReference"))
-            .Where(r => (string?)r.Attribute("PrivateAssets") != "all")
-            .Select(r => (string)r.Attribute("Include")!)
-            .ToHashSet();
         var credited = Credits.All.SelectMany(c => c.Packages).ToList();
 
         credited.ShouldBeUnique();
-        credited.ShouldBe(shipped, ignoreOrder: true);
+        credited.ShouldBe(ShippedPackages.Versions().Keys, ignoreOrder: true);
     }
 
     [Fact]
     public void EveryPackageTheAppShipsIsUnderAnOpenSourceLicence()
     {
-        string[] osiApproved = ["MIT", "MIT OR Unlicense", "Apache-2.0", "MS-PL", "NCSA", "GPL-3.0", "GPL-3.0-only"];
-        // their nuspecs point at a licence file instead of an expression; each file was read
-        string[] licenceFileRead = ["ILGPU", "Nifly"];
-        using var assets = JsonDocument.Parse(File.ReadAllText(Path.Combine(Repo.Root(), "src", "PatchStudio.App", "obj", "project.assets.json")));
-        var packages = assets.RootElement.GetProperty("packageFolders").EnumerateObject().First().Name;
-        var libraries = assets.RootElement.GetProperty("libraries").EnumerateObject().ToList();
+        string[] openSource = ["MIT", "MIT OR Unlicense", "Apache-2.0", "MS-PL", "NCSA", "BSD-3-Clause", "GPL-3.0", "GPL-3.0-only", "GPL-3.0 AND MIT", "Public Domain"];
+        // their nuspecs give no licence expression; each one's licence file, or its upstream repository's at the shipped version, was read
+        string[] readByHand =
+        [
+            "Avalonia.Angle.Windows.Natives", "ILGPU", "Nifly", "Microsoft.DotNet.PlatformAbstractions", "Reloaded.Memory", "K4os.Compression.LZ4",
+            "K4os.Compression.LZ4.Streams", "K4os.Hash.xxHash", "Loqui", "Noggog.CSharpExt", "OneOf", "StbImageSharp", "TransparentValueObjects.Abstractions",
+        ];
+        var shipped = ShippedPackages.Versions();
+        shipped.Count.ShouldBeGreaterThan(50);
 
         foreach (var credit in Credits.All)
         {
-            osiApproved.ShouldContain(credit.Licence, credit.Name);
+            openSource.ShouldContain(credit.Licence, credit.Name);
             foreach (var package in credit.Packages)
             {
-                var library = libraries.Single(l => l.Name.StartsWith($"{package}/", StringComparison.OrdinalIgnoreCase));
-                var nuspec = XDocument.Load(Directory.GetFiles(Path.Combine(packages, library.Value.GetProperty("path").GetString()!), "*.nuspec").Single());
-                var licence = nuspec.Descendants().Single(e => e.Name.LocalName == "license");
-                if ((string?)licence.Attribute("type") == "expression")
+                var licence = XDocument.Load(Directory.GetFiles(ShippedPackages.Folder(package, shipped[package]), "*.nuspec").Single()).Descendants().SingleOrDefault(e => e.Name.LocalName == "license");
+                if ((string?)licence?.Attribute("type") == "expression")
                 {
-                    licence.Value.ShouldBe(credit.Licence, package);
+                    licence!.Value.ShouldBe(credit.Licence, package);
                 }
                 else
                 {
-                    licenceFileRead.ShouldContain(package);
+                    readByHand.ShouldContain(package);
                 }
             }
         }

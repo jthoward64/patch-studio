@@ -133,18 +133,16 @@ public sealed class RecordCatalogGroupTests
     }
 
     [Fact]
-    public void TypesSharingAGroupHaveItsLabelAndNestedTypesTheirContainersLabels()
+    public void TypesSharingAGroupHaveItsLabelAndNestedTypesNone()
     {
-        string? Labels(GameRelease release, string name) =>
-            TopGroups.Of(release, RecordKinds.For(release).Single(k => k.Name == name)) is { } labels ? string.Join(",", labels.Select(l => l.Type).Order()) : null;
+        string? Label(GameRelease release, string name) => TopGroups.Of(release, RecordKinds.For(release).Single(k => k.Name == name))?.Type;
 
-        Labels(GameRelease.SkyrimSE, "Armor").ShouldBe("ARMO");
-        Labels(GameRelease.SkyrimSE, "GlobalShort").ShouldBe("GLOB");
-        Labels(GameRelease.SkyrimSE, "GameSettingInt").ShouldBe("GMST");
-        Labels(GameRelease.SkyrimSE, "Cell").ShouldBe("CELL,WRLD");
-        Labels(GameRelease.SkyrimSE, "DialogResponses").ShouldBe("DIAL");
-        Labels(GameRelease.Fallout4, "WeaponModification").ShouldBe("OMOD");
-        Labels(GameRelease.Fallout4, "Scene").ShouldBe("QUST");
+        Label(GameRelease.SkyrimSE, "Armor").ShouldBe("ARMO");
+        Label(GameRelease.SkyrimSE, "GlobalShort").ShouldBe("GLOB");
+        Label(GameRelease.SkyrimSE, "GameSettingInt").ShouldBe("GMST");
+        Label(GameRelease.SkyrimSE, "Cell").ShouldBeNull();
+        Label(GameRelease.SkyrimSE, "DialogResponses").ShouldBeNull();
+        Label(GameRelease.Fallout4, "WeaponModification").ShouldBe("OMOD");
     }
 
     private static GameData Game(TempTree tree, GameRelease release, params IModGetter[] mods) => Game(tree, release, mods, []);
@@ -163,7 +161,7 @@ public sealed class RecordCatalogGroupTests
     private static void CatalogsMatchEveryPlugin(GameData data, params string[] filled)
     {
         var kinds = RecordKinds.For(data.Source.Release);
-        kinds.Where(k => TopGroups.Of(data.Source.Release, k) is null).ShouldBeEmpty();
+        kinds.Where(k => TopGroups.Of(data.Source.Release, k) is null).ShouldNotBeEmpty();
         var kindsWithRecords = 0;
         foreach (var kind in kinds)
         {

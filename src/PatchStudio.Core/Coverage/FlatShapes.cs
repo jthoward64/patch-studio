@@ -25,6 +25,12 @@ internal sealed class FlatShapes
     /// <summary>For each shape, the number of its first triangle.</summary>
     public int[] TriangleBase { get; }
 
+    /// <summary>The vertices, triangles and trees as the kernel reads them, made once so a device holding them need not be given them again.</summary>
+    public FlatMesh Mesh => field ??= new(OneAtLeast(Positions), OneAtLeast(Triangles), OneAtLeast(Nodes), OneAtLeast(Order));
+
+    /// <summary>No shapes.</summary>
+    public static FlatShapes None { get; } = Of([]);
+
     public static FlatShapes Of(IReadOnlyList<(MeshPart Part, TriangleTree Tree)> shapes)
     {
         var (vertices, triangles, nodes) = (0, 0, 0);
@@ -71,36 +77,9 @@ internal sealed class FlatShapes
         return flat;
     }
 
-    /// <summary>These shapes followed by another set's, the other's indices moved past these.</summary>
-    public FlatShapes Then(FlatShapes next)
-    {
-        var (vertices, triangles, nodes) = (Positions.Length, Order.Length, Nodes.Length);
-        var flat = new FlatShapes(
-            [.. Positions, .. next.Positions],
-            [.. Triangles, .. next.Triangles],
-            [.. Nodes, .. next.Nodes],
-            [.. Order, .. next.Order],
-            [.. Shapes, .. next.Shapes],
-            [.. TriangleBase, .. next.TriangleBase]);
-        for (var i = Triangles.Length; i < flat.Triangles.Length; i++)
-        {
-            flat.Triangles[i] += vertices;
-        }
-        for (var i = nodes; i < flat.Nodes.Length; i++)
-        {
-            ref var node = ref flat.Nodes[i];
-            node.Start = node.Count > 0 ? node.Start + triangles : 0;
-            node.Right = node.Count > 0 ? -1 : node.Right + nodes;
-        }
-        for (var i = triangles; i < flat.Order.Length; i++)
-        {
-            flat.Order[i] += triangles;
-        }
-        for (var i = Shapes.Length; i < flat.Shapes.Length; i++)
-        {
-            flat.Shapes[i].Root = flat.Shapes[i].Root >= 0 ? flat.Shapes[i].Root + nodes : -1;
-            flat.TriangleBase[i] += triangles;
-        }
-        return flat;
-    }
+    private static T[] OneAtLeast<T>(T[] items)
+        where T : struct => items.Length > 0 ? items : [default];
 }
+
+/// <summary>One mesh's arrays for the kernel; empty arrays hold one element, as a device buffer cannot be empty.</summary>
+internal sealed record FlatMesh(Float3[] Positions, int[] Triangles, TraceNode[] Nodes, int[] Order);

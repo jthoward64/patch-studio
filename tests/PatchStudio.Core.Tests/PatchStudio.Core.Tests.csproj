@@ -8,6 +8,9 @@
     <ProjectReference Include="..\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
     <ProjectReference Include="..\fixtures\PatchStudio.Tests.Patcher\PatchStudio.Tests.Patcher.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\assets\**\*.nif" LinkBase="assets" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
   <Target Name="CopyFixturePatcher" AfterTargets="Build">
     <MSBuild Projects="..\fixtures\PatchStudio.Tests.Patcher\PatchStudio.Tests.Patcher.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">

@@ -88,12 +88,15 @@ internal static class Tracer
             var worker = _workers.Value!;
             if (!ReferenceEquals(worker.Geometry, geometry))
             {
+                if (!ReferenceEquals(worker.BodyMesh, geometry.Body))
+                {
+                    (worker.Body, worker.BodyMesh) = (worker.BodyBuffers.Upload(worker.Stream, geometry.Body), geometry.Body);
+                }
                 worker.Scene = new TraceScene
                 {
-                    Positions = worker.Positions.Upload(worker.Stream, geometry.Positions),
-                    Triangles = worker.Triangles.Upload(worker.Stream, geometry.Triangles),
-                    Nodes = worker.Nodes.Upload(worker.Stream, geometry.Nodes),
-                    Order = worker.Order.Upload(worker.Stream, geometry.Order),
+                    Own = worker.OwnBuffers.Upload(worker.Stream, geometry.Own),
+                    Body = worker.Body,
+                    BodyBase = geometry.BodyBase,
                     Shapes = worker.Shapes.Upload(worker.Stream, geometry.Shapes),
                     Masks = worker.Masks.Upload(worker.Stream, geometry.Masks),
                 };
@@ -118,13 +121,14 @@ internal static class Tracer
 
         public TraceScene Scene { get; set; }
 
-        public Buffer<Float3> Positions { get; } = new(accelerator);
+        // the body last uploaded, kept on the device while armors worn over it are cast
+        public FlatMesh? BodyMesh { get; set; }
 
-        public Buffer<int> Triangles { get; } = new(accelerator);
+        public TraceMesh Body { get; set; }
 
-        public Buffer<TraceNode> Nodes { get; } = new(accelerator);
+        public MeshBuffers OwnBuffers { get; } = new(accelerator);
 
-        public Buffer<int> Order { get; } = new(accelerator);
+        public MeshBuffers BodyBuffers { get; } = new(accelerator);
 
         public Buffer<TraceShape> Shapes { get; } = new(accelerator);
 
@@ -133,6 +137,22 @@ internal static class Tracer
         public Buffer<TraceRay> Rays { get; } = new(accelerator);
 
         public Buffer<TraceHit> Hits { get; } = new(accelerator);
+
+        public sealed class MeshBuffers(Accelerator accelerator)
+        {
+            private readonly Buffer<Float3> _positions = new(accelerator);
+            private readonly Buffer<int> _triangles = new(accelerator);
+            private readonly Buffer<TraceNode> _nodes = new(accelerator);
+            private readonly Buffer<int> _order = new(accelerator);
+
+            public TraceMesh Upload(AcceleratorStream stream, FlatMesh mesh) => new()
+            {
+                Positions = _positions.Upload(stream, mesh.Positions),
+                Triangles = _triangles.Upload(stream, mesh.Triangles),
+                Nodes = _nodes.Upload(stream, mesh.Nodes),
+                Order = _order.Upload(stream, mesh.Order),
+            };
+        }
 
         public sealed class Buffer<T>(Accelerator accelerator)
             where T : unmanaged
@@ -160,5 +180,6 @@ internal static class Tracer
     }
 }
 
-/// <summary>A scene flattened into the arrays the kernel reads; empty arrays hold one element, as a device buffer cannot be empty.</summary>
-internal sealed record TraceGeometry(Float3[] Positions, int[] Triangles, TraceNode[] Nodes, int[] Order, TraceShape[] Shapes, byte[] Masks);
+/// <summary>A scene flattened into the arrays the kernel reads: the armor's mesh, the body's, where the body's triangles start, every shape and each triangle's sides.</summary>
+/// <remarks>Empty arrays hold one element, as a device buffer cannot be empty.</remarks>
+internal sealed record TraceGeometry(FlatMesh Own, FlatMesh Body, int BodyBase, TraceShape[] Shapes, byte[] Masks);

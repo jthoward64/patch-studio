@@ -16,7 +16,12 @@ public sealed class CoverageCaster
 
     private readonly IReadOnlyList<(MeshPart Part, TriangleTree Tree)> _shapes;
     private readonly Func<MeshPart, AlphaMap?> _diffuse;
-    private readonly FlatShapes _flat;
+    private readonly FlatShapes _own;
+    // the naked body's, shared by every armor worn over it
+    private readonly FlatShapes? _body;
+    private readonly TraceShape[] _flatShapes;
+    // where each shape's triangles start, the body's after the armor's
+    private readonly int[] _triangleBase;
     private readonly bool[][] _swinging;
 
     /// <param name="parts">The armor's shapes, and the wearer's body unless given apart, placed; skin shapes are the skin.</param>
@@ -28,7 +33,11 @@ public sealed class CoverageCaster
         var own = Trees(parts);
         _shapes = [.. own, .. body?.Trees ?? []];
         _diffuse = diffuse;
-        _flat = body is null ? FlatShapes.Of(own) : FlatShapes.Of(own).Then(body.Flat);
+        _own = FlatShapes.Of(own);
+        _body = body?.Flat;
+        var bodyShapes = _body?.Shapes ?? [];
+        _flatShapes = [.. _own.Shapes, .. bodyShapes.Select(s => s with { Body = 1 })];
+        _triangleBase = [.. _own.TriangleBase, .. (_body?.TriangleBase ?? []).Select(t => t + _own.Order.Length)];
         _swinging = [.. _shapes.Select(s => swings is null || s.Part.Shape.Skin ? [] : s.Part.Bones.Select(swings).ToArray())];
     }
 
@@ -65,7 +74,7 @@ public sealed class CoverageCaster
             at += set.Traced.Length;
         }
         var masks = Masks(sides);
-        var geometry = new TraceGeometry(OneAtLeast(_flat.Positions), OneAtLeast(_flat.Triangles), OneAtLeast(_flat.Nodes), OneAtLeast(_flat.Order), OneAtLeast(_flat.Shapes), masks);
+        var geometry = new TraceGeometry(_own.Mesh, (_body ?? FlatShapes.None).Mesh, _own.Order.Length, OneAtLeast(_flatShapes), masks);
         var hits = Tracer.Cast(geometry, traced);
         var (cutOut, sheer) = PassSeeThrough(geometry, traced, hits);
         var mapped = new RayHit[traced.Length];
@@ -122,7 +131,7 @@ public sealed class CoverageCaster
     private HitAlpha AlphaOf(TraceHit hit)
     {
         var part = _shapes[hit.Shape].Part;
-        return Alpha(part, (hit.Triangle - _flat.TriangleBase[hit.Shape]) * 3, hit.U, hit.V);
+        return Alpha(part, (hit.Triangle - _triangleBase[hit.Shape]) * 3, hit.U, hit.V);
     }
 
     private RayHit Hit(CoverageRay ray, TraceHit hit, float? cutOut, (TraceHit Hit, HitAlpha Alpha)? sheer)
@@ -140,7 +149,7 @@ public sealed class CoverageCaster
     private bool Swings(TraceHit hit)
     {
         var part = _shapes[hit.Shape].Part;
-        var triangle = (hit.Triangle - _flat.TriangleBase[hit.Shape]) * 3;
+        var triangle = (hit.Triangle - _triangleBase[hit.Shape]) * 3;
         var indices = part.Indices.Span;
         return _swinging[hit.Shape].Length > 0 && Marked(part.VertexBones.Span, _swinging[hit.Shape], indices[triangle], indices[triangle + 1], indices[triangle + 2]);
     }
@@ -148,7 +157,7 @@ public sealed class CoverageCaster
     // for each triangle, a bit for each other side whose cloth it is: two or more corners weighted most to its bones
     private byte[] Masks(List<OtherSide> sides)
     {
-        var masks = new byte[Math.Max(1, _flat.Order.Length)];
+        var masks = new byte[Math.Max(1, _own.Order.Length + (_body?.Order.Length ?? 0))];
         for (var k = 0; k < sides.Count; k++)
         {
             for (var s = 0; s < _shapes.Count; s++)
@@ -165,7 +174,7 @@ public sealed class CoverageCaster
                 {
                     if (Marked(vertexBones, marked, indices[t], indices[t + 1], indices[t + 2]))
                     {
-                        masks[_flat.TriangleBase[s] + (t / 3)] |= (byte)(1 << k);
+                        masks[_triangleBase[s] + (t / 3)] |= (byte)(1 << k);
                     }
                 }
             }

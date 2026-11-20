@@ -29,7 +29,7 @@ public sealed class ProblemTextTests
     private static readonly Problem[] Every =
     [
         new PatcherText("as the patcher says"), new NotWritable(Sword), new RecordNotFound(Sword), new CannotOverride(Sword, "Cell"), new LinkCleared(Sword),
-        new NotOurs("Out.esp"), new SpriggitMissing(), new SpriggitFailed("serialize", 3, "bad"), new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1))),
+        new NotOurs("Out.esp"), new SpriggitMissing(), new SpriggitFailed("serialize", 3, "bad"), .. Enum.GetValues<UnexpressedCause>().Select(c => new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)), c)),
         new NeedsPlugin(new Edit(Sword, new SetName("Blade"))), new FromWriter(Kid, new NotWritable(Sword)), new WriterFailed(Kid, new Failed("disk full")), new Failed("Access denied"), new NoSession(), new NotInDataFolder("meshes/a.nif"),
         new PatcherAssemblyMissing("patchers/Kid/Kid.dll"), new NoPatcherExported("Kid"), new SeveralPatchersExported("Kid"), new ContractMismatch("Kid", 5, 6),
         new NotWellFormed("a.xml", "bad"), new WrongRoot("a.xml", "project", "modlists"), new NoVersion("a.xml"), new FailsSchema("a.xml", "bad"), new WrittenByNewer("a.xml"),
@@ -63,11 +63,16 @@ public sealed class ProblemTextTests
     {
         static string Name(FormKey form) => form == Sword ? "Iron Sword" : "Thieves Guild";
 
-        ProblemText.Of(new FromWriter(Kid, new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)))), Name)
-            .ShouldBe($"KID: Iron Sword: {ChangeText.Of(new AddEntry(RecordList.Factions, Guild, 1), Name)}: the chosen format cannot write this; try another format for this kind of change");
+        ProblemText.Of(new FromWriter(Kid, new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)), UnexpressedCause.NotByFormat)), Name)
+            .ShouldBe($"KID: Iron Sword: {ChangeText.Of(new AddEntry(RecordList.Factions, Guild, 1), Name)}: the format for this kind of change cannot write this one; choose another format for the kind if one can");
         ProblemText.Of(new RecordGone(Sword)).ShouldBe($"Record {Sword}: no longer in the modlist, so the project's changes to it are skipped");
         ProblemText.Of(new CannotCreate(Sword, "PS_Den", "Location")).ShouldBe("PS_Den: Location records cannot be created in a plugin, so it is not created");
     }
+
+    [Fact]
+    public void AnEditLeftOutSaysWhyForEachCause() =>
+        Enum.GetValues<UnexpressedCause>().Select(c => ProblemText.Of(new Unexpressible(new Edit(Sword, new SetName("Blade")), c))).Distinct().Count()
+            .ShouldBe(Enum.GetValues<UnexpressedCause>().Length);
 
     [Fact]
     public void ARuleReadDifferentlyNamesTheTestsOnlyOneSideMakes() =>
@@ -87,6 +92,6 @@ public sealed class ProblemTextTests
 
     [Fact]
     public void FindsEveryFormTheProblemsName() =>
-        ProblemText.Forms([new FromWriter(Kid, new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)))), new NotOurs("Out.esp")])
+        ProblemText.Forms([new FromWriter(Kid, new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)), UnexpressedCause.NotByFormat)), new NotOurs("Out.esp")])
             .ShouldBe([Sword, Guild], ignoreOrder: true);
 }

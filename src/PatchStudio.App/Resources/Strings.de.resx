@@ -1891,7 +1891,7 @@
     <value>Spriggit {0} ist mit Exitcode {1} fehlgeschlagen: {2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}: {1}: Das gewählte Format kann dies nicht schreiben; versuchen Sie für diese Art von Änderung ein anderes Format</value>
+    <value>{0}: {1}: Das Format für diese Art von Änderung kann diese nicht schreiben; wählen Sie für die Art ein anderes Format, falls eines es kann</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
     <value>{0}: {1}: betrifft einen Record, den das Projekt erstellt; als Plugin exportieren, um es einzuschließen</value>
@@ -2705,5 +2705,11 @@
   </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>Vorgeschlagen: {0}</value>
+  </data>
+  <data name="ProblemNoFormat" xml:space="preserve">
+    <value>{0}: {1}: Kein installiertes Format kann diese Änderung schreiben, daher wird sie nicht exportiert</value>
+  </data>
+  <data name="ProblemEditRecordMissing" xml:space="preserve">
+    <value>{0}: {1}: Sein Record ist nicht in der Ladereihenfolge, daher wird sie nicht exportiert</value>
   </data>
 </root>

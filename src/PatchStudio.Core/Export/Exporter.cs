@@ -30,7 +30,7 @@ public static class Exporter
         Func<EditOrigin, string>? groupOf)
     {
         var files = new List<string>();
-        var problems = plan.Unexpressed.Select(e => ProjectRecords.Names(e.Edit) ? (Problem)new NeedsPlugin(e.Edit) : new Unexpressible(e.Edit)).Concat(plan.Notes).ToList();
+        var problems = plan.Unexpressed.Select(e => ProjectRecords.Names(e.Edit) ? (Problem)new NeedsPlugin(e.Edit) : new Unexpressible(e.Edit, plan.Causes[e])).Concat(plan.Notes).ToList();
         var complete = true;
         var log = Log.For("Export");
         var started = Since.Now();

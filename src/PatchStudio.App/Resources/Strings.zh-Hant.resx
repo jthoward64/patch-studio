@@ -1951,7 +1951,7 @@
     <value>Spriggit {0} 失敗，結束代碼 {1}：{2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}：{1}：所選格式無法寫出此項；請為這類變更嘗試其他格式</value>
+    <value>{0}：{1}：這類變更所用的格式無法寫出此項；如有可寫出的格式，請為該類變更選擇其他格式</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
     <value>{0}：{1}：涉及專案所建立的記錄；請匯出為 plugin 以納入</value>
@@ -2783,5 +2783,11 @@
   </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>建議：{0}</value>
+  </data>
+  <data name="ProblemNoFormat" xml:space="preserve">
+    <value>{0}：{1}：沒有已安裝的格式能寫出此變更，因此不會匯出</value>
+  </data>
+  <data name="ProblemEditRecordMissing" xml:space="preserve">
+    <value>{0}：{1}：其記錄不在載入順序中，因此不會匯出</value>
   </data>
 </root>

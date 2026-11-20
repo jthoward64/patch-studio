@@ -29,6 +29,7 @@ public sealed class ExportPlanTests
 
         Shape(plan).ShouldBe([$"kid: {keyword.Edit}", $"esp: {name.Edit}"]);
         plan.Unexpressed.ShouldBe([missing]);
+        plan.Causes[missing].ShouldBe(UnexpressedCause.RecordMissing);
         plan.NotExported.ShouldBeEmpty();
         plan.Choices.ShouldBeEmpty();
     }
@@ -59,11 +60,27 @@ public sealed class ExportPlanTests
             .ShouldBe(["AddKeyword/Armor: kid, skypatcher ->  x2", "RemoveKeyword/Armor: skypatcher ->  x1"]);
         Shape(toKid).ShouldBe([$"kid: {plain.Edit}", $"skypatcher: {removal.Edit}"]);
         toKid.Unexpressed.ShouldBe([odd]);
+        toKid.Causes[odd].ShouldBe(UnexpressedCause.NotByFormat);
         toKid.NotExported.ShouldBeEmpty();
         toKid.Choices.Select(c => c.Chosen).ShouldBe([kid, skypatcher]);
         Shape(toSkyPatcher).ShouldBe([$"skypatcher: {plain.Edit}, {odd.Edit}"]);
         toSkyPatcher.NotExported.ShouldBe([removal]);
         toGone.NotExported.ShouldBe(none.NotExported);
+    }
+
+    [Fact]
+    public void AnEditOfAKindNoFormatWritesIsLeftOutAsSuchWithOrWithoutChoices()
+    {
+        var armor = FakeRecords.Armor("Unwritable", "A");
+        var records = new Dictionary<FormKey, IRecordContext> { [armor.FormKey] = armor };
+        var name = AppliedEdit.Manual(new Edit(armor.FormKey, new SetName("B")));
+        var keywords = new FakeWriter("kid", e => e.Change is AddKeyword);
+
+        foreach (var plan in new[] { ExportPlan.Make([name], [keywords], records, chosen: null), ExportPlan.Make([name], [keywords], records, new Dictionary<EditType, string>()) })
+        {
+            plan.Unexpressed.ShouldBe([name]);
+            plan.Causes[name].ShouldBe(UnexpressedCause.NoFormat);
+        }
     }
 
     [Fact]
@@ -83,6 +100,7 @@ public sealed class ExportPlanTests
         Shape(plan).ShouldBe([$"skypatcher: {keyword.Edit}", $"esp: {tag.Edit}, {name.Edit}"]);
         plan.Unexpressed.ShouldBeEmpty();
         chosen.Unexpressed.ShouldBe([tag, name]);
+        chosen.Unexpressed.Select(e => chosen.Causes[e]).ShouldAllBe(c => c == UnexpressedCause.NotByFormat);
         chosen.NotExported.ShouldBe([keyword]);
     }
 

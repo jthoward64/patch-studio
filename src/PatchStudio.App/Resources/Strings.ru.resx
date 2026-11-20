@@ -1924,7 +1924,7 @@
     <value>Spriggit {0} завершился с ошибкой, код выхода {1}: {2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}: {1}: выбранный формат не может это записать; попробуйте другой формат для этого вида изменений</value>
+    <value>{0}: {1}: формат для этого вида изменений не может записать это изменение; выберите для вида другой формат, если какой-то может</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
     <value>{0}: {1}: затрагивает запись, которую создаёт проект; экспортируйте в plugin, чтобы включить это</value>
@@ -2744,5 +2744,11 @@
   </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>Предложено: {0}</value>
+  </data>
+  <data name="ProblemNoFormat" xml:space="preserve">
+    <value>{0}: {1}: ни один установленный формат не может записать это изменение, поэтому оно не экспортируется</value>
+  </data>
+  <data name="ProblemEditRecordMissing" xml:space="preserve">
+    <value>{0}: {1}: её записи нет в порядке загрузки, поэтому она не экспортируется</value>
   </data>
 </root>

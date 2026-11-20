@@ -2020,7 +2020,7 @@
     <value>Spriggit {0} failed with exit code {1}: {2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}: {1}: the chosen format cannot write this; try another format for this kind of change</value>
+    <value>{0}: {1}: the format for this kind of change cannot write this one; choose another format for the kind if one can</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
     <value>{0}: {1}: involves a record the project creates; export as a plugin to include it</value>
@@ -2957,5 +2957,11 @@
   </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>Suggested: {0}</value>
+  </data>
+  <data name="ProblemNoFormat" xml:space="preserve">
+    <value>{0}: {1}: no installed format can write this change, so it is not exported</value>
+  </data>
+  <data name="ProblemEditRecordMissing" xml:space="preserve">
+    <value>{0}: {1}: its record is not in the load order, so it is not exported</value>
   </data>
 </root>

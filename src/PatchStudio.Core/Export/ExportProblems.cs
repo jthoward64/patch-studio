@@ -30,8 +30,8 @@ public sealed record SpriggitMissing : Problem;
 /// <param name="Output">What it printed.</param>
 public sealed record SpriggitFailed(string Command, int ExitCode, string Output) : Problem;
 
-/// <summary>An Edit no format can express, or not the one chosen for its kind.</summary>
-public sealed record Unexpressible(Edit Edit) : Problem;
+/// <summary>An Edit the export leaves out, and why.</summary>
+public sealed record Unexpressible(Edit Edit, UnexpressedCause Cause) : Problem;
 
 /// <summary>An Edit on or naming a record the project creates, which only a plugin export writes.</summary>
 public sealed record NeedsPlugin(Edit Edit) : Problem;

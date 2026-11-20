@@ -68,7 +68,14 @@ internal static class ProblemText
             NotOurs p => Formats.Format(Formats.ProblemNotOurs, p.Path),
             SpriggitMissing => Strings.ProblemSpriggitMissing,
             SpriggitFailed p => Formats.Format(Formats.ProblemSpriggitFailed, p.Command, p.ExitCode, p.Output),
-            Unexpressible p => Formats.Format(Formats.ProblemUnexpressible, formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
+            Unexpressible p => Formats.Format(
+                p.Cause switch
+                {
+                    UnexpressedCause.NoFormat => Formats.ProblemNoFormat,
+                    UnexpressedCause.RecordMissing => Formats.ProblemEditRecordMissing,
+                    _ => Formats.ProblemUnexpressible,
+                },
+                formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
             NeedsPlugin p => Formats.Format(Formats.ProblemNeedsPlugin, formName(p.Edit.Target), ChangeText.Of(p.Edit.Change, formName)),
             FromWriter p => Formats.Format(Formats.ProblemFromWriter, WriterText.Name(p.Writer), Of(p.Problem, formName)),
             WriterFailed p => Formats.Format(Formats.ProblemWriterFailed, WriterText.Name(p.Writer), Of(p.Error, formName)),

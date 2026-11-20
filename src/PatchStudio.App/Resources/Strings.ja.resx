@@ -1966,7 +1966,7 @@
     <value>Spriggit {0}が終了コード{1}で失敗しました：{2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}：{1}：選択した形式ではこれを書き出せません。この種類の変更には別の形式を試してください</value>
+    <value>{0}：{1}：この種類の変更の形式ではこれを書き出せません。書き出せる形式があれば、この種類に別の形式を選択してください</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
     <value>{0}：{1}：プロジェクトが作成するレコードに関わります。含めるにはpluginとしてエクスポートしてください</value>
@@ -2795,5 +2795,11 @@
   </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>提案: {0}</value>
+  </data>
+  <data name="ProblemNoFormat" xml:space="preserve">
+    <value>{0}：{1}：この変更を書き出せる形式がインストールされていないため、エクスポートされません</value>
+  </data>
+  <data name="ProblemEditRecordMissing" xml:space="preserve">
+    <value>{0}：{1}：レコードがロード順にないため、エクスポートされません</value>
   </data>
 </root>

@@ -174,6 +174,8 @@ internal static class Formats
     public static readonly CompositeFormat ProblemNotOurs = CompositeFormat.Parse(Strings.ProblemNotOurs);
     public static readonly CompositeFormat ProblemSpriggitFailed = CompositeFormat.Parse(Strings.ProblemSpriggitFailed);
     public static readonly CompositeFormat ProblemUnexpressible = CompositeFormat.Parse(Strings.ProblemUnexpressible);
+    public static readonly CompositeFormat ProblemNoFormat = CompositeFormat.Parse(Strings.ProblemNoFormat);
+    public static readonly CompositeFormat ProblemEditRecordMissing = CompositeFormat.Parse(Strings.ProblemEditRecordMissing);
     public static readonly CompositeFormat ProblemNeedsPlugin = CompositeFormat.Parse(Strings.ProblemNeedsPlugin);
     public static readonly CompositeFormat ProblemFromWriter = CompositeFormat.Parse(Strings.ProblemFromWriter);
     public static readonly CompositeFormat ProblemWriterFailed = CompositeFormat.Parse(Strings.ProblemWriterFailed);

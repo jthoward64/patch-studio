@@ -30,6 +30,9 @@ public sealed record ExportPlan(
     /// <summary>The project's rules written as rules, their Edits no longer in <see cref="Assignments"/>.</summary>
     public IReadOnlyList<RuleAssignment> Rules { get; init; } = [];
 
+    /// <summary>Why each Edit in <see cref="Unexpressed"/> is left out.</summary>
+    public IReadOnlyDictionary<AppliedEdit, UnexpressedCause> Causes { get; init; } = new Dictionary<AppliedEdit, UnexpressedCause>();
+
     /// <summary>Why each of the project's filtered rules not in <see cref="Rules"/> is written record by record.</summary>
     public IReadOnlyList<Problem> Notes { get; init; } = [];
 
@@ -57,10 +60,15 @@ public sealed record ExportPlan(
         var writerOf = new Dictionary<AppliedEdit, IWriter?>(ReferenceEqualityComparer.Instance);
         var notExported = new HashSet<AppliedEdit>(ReferenceEqualityComparer.Instance);
         var choices = new List<FormatChoice>();
+        var unwritable = new HashSet<AppliedEdit>(ReferenceEqualityComparer.Instance);
         var typed = all.Where(e => records.ContainsKey(e.Edit.Target)).Select(e => (Edit: e, Record: records[e.Edit.Target]));
         foreach (var type in typed.GroupBy(m => EditType.Of(m.Edit.Edit, m.Record)))
         {
             var capable = writers.Where(w => type.Any(m => Can(w, m.Edit, m.Record))).ToList();
+            if (capable.Count == 0)
+            {
+                unwritable.UnionWith(type.Select(m => m.Edit));
+            }
             var picked = chosen is null ? null : capable.FirstOrDefault(w => w.Info.Id == chosen.GetValueOrDefault(type.Key));
             if (chosen is not null && capable.Count > 0)
             {
@@ -92,7 +100,13 @@ public sealed record ExportPlan(
             [.. writers.Where(w => assigned[w].Count > 0).Select(w => new WriterAssignment(w, assigned[w]))],
             unexpressed,
             [.. all.Where(notExported.Contains)],
-            [.. choices.OrderBy(c => c.Type.RecordType, StringComparer.Ordinal).ThenBy(c => c.Type.Kind, StringComparer.Ordinal)]);
+            [.. choices.OrderBy(c => c.Type.RecordType, StringComparer.Ordinal).ThenBy(c => c.Type.Kind, StringComparer.Ordinal)])
+        {
+            Causes = unexpressed.ToDictionary<AppliedEdit, AppliedEdit, UnexpressedCause>(
+                e => e,
+                e => !records.ContainsKey(e.Edit.Target) ? UnexpressedCause.RecordMissing : unwritable.Contains(e) ? UnexpressedCause.NoFormat : UnexpressedCause.NotByFormat,
+                ReferenceEqualityComparer.Instance),
+        };
     }
 
     // a record the project creates exists only in a plugin a writer creates it in

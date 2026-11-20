@@ -1939,7 +1939,7 @@
     <value>Spriggit {0} falló con el código de salida {1}: {2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}: {1}: el formato elegido no puede escribir esto; probar otro formato para este tipo de cambio</value>
+    <value>{0}: {1}: el formato para este tipo de cambio no puede escribir este; elegir otro formato para el tipo si alguno puede</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
     <value>{0}: {1}: afecta a un registro que crea el proyecto; exportar como plugin para incluirlo</value>
@@ -2762,5 +2762,11 @@
   </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>Sugerido: {0}</value>
+  </data>
+  <data name="ProblemNoFormat" xml:space="preserve">
+    <value>{0}: {1}: ningún formato instalado puede escribir este cambio, así que no se exporta</value>
+  </data>
+  <data name="ProblemEditRecordMissing" xml:space="preserve">
+    <value>{0}: {1}: su registro no está en el orden de carga, así que no se exporta</value>
   </data>
 </root>

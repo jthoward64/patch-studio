@@ -10,6 +10,8 @@ internal sealed class AmethystRules(AmethystProfileState state, AmethystRouting 
 {
     public IDataPathMap OverwriteMap { get; } = new AmethystModMap(AmethystModFiles.None, routing);
 
+    public (DataLayer Game, DataLayer? Written) GameLayers(string gameDirectory) => AmethystDeployment.Layers(gameDirectory);
+
     public bool IgnoresFolder(string folderName) => false;
 
     public ModMetadata Metadata(string modName, string modRoot)

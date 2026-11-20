@@ -7,11 +7,15 @@ namespace PatchStudio.Core.Modlists.ModManagers;
 
 internal static class ModManagerSource
 {
-    /// <summary>The game's data, then the profile's enabled mods lowest priority first, then overwrite; a mod PatchStudio exported into is left out.</summary>
+    /// <summary>
+    /// The game's data, then the profile's enabled mods lowest priority first, then overwrite, then any files written into a deployed data
+    /// folder; a mod PatchStudio exported into is left out.
+    /// </summary>
     public static DataSource Build(ModManagerProfile profile, IModManagerRules rules)
     {
         var folders = ModFolders(profile.ModsDirectory);
-        var layers = new List<DataLayer> { DataSource.GameLayer(profile.GameDirectory, IdentityMap.Instance) };
+        var (game, written) = rules.GameLayers(profile.GameDirectory);
+        var layers = new List<DataLayer> { game };
         foreach (var mod in ModList.Load(profile.ModListFile))
         {
             var exact = Path.Combine(profile.ModsDirectory, mod.Name);
@@ -22,6 +26,10 @@ internal static class ModManagerSource
             }
         }
         layers.Add(new DataLayer(DataLayerKind.Overwrite, profile.OverwriteDirectory, null, rules.OverwriteMap));
+        if (written is not null)
+        {
+            layers.Add(written);
+        }
 
         string[] managed =
         [

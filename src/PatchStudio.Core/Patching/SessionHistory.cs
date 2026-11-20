@@ -86,7 +86,7 @@ internal sealed class SessionHistory
         {
             log.Doing(ActionText.Of(step));
         }
-        return Change(() => _history.Do(TraitGestures.Resolve(step, _history.Actions, Trial, ChangeStages.Of(progress, ChangeStage.Resolving))), progress);
+        return Change(() => _history.Do(TraitGestures.Resolve(step, _history.Actions, State.Replay.Rules, Trial, ChangeStages.Of(progress, ChangeStage.Resolving))), progress);
     }
 
     public ReplayResult Undo(IProgress<ChangeProgress>? progress = null)

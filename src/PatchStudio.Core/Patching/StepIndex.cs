@@ -21,7 +21,9 @@ internal sealed class StepIndex
     /// <param name="compile">Compiles a rule.</param>
     /// <param name="records">Looks up a record as the load order leaves it; null when it no longer exists.</param>
     /// <param name="typed">Whether rules limited to record types reach those types' records; when not, they are left out as naming nothing.</param>
-    public StepIndex(IEnumerable<ProjectAction> actions, Func<Rule, CompiledRule> compile, Func<FormKey, IRecordContext?> records, bool typed)
+    /// <param name="only">The records the steps are found for, a step naming none of them found for none and its problems left out; every record when null.</param>
+    public StepIndex(
+        IEnumerable<ProjectAction> actions, Func<Rule, CompiledRule> compile, Func<FormKey, IRecordContext?> records, bool typed, IReadOnlySet<FormKey>? only = null)
     {
         Steps = [.. ProjectReplay.Steps(actions, _flags).Select(s => new ReplayStep(s.Rule, s.Place, compile(s.Rule)))];
         for (var position = 0; position < Steps.Count; position++)
@@ -30,6 +32,10 @@ internal sealed class StepIndex
             _positions[step] = position;
             if (step.Forms is { } forms)
             {
+                if (only is not null && !RuleForms.Of(step.Rule.Filter)!.Overlaps(only))
+                {
+                    continue;
+                }
                 foreach (var form in forms)
                 {
                     if (_byForm.TryGetValue(form, out var named))

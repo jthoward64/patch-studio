@@ -134,13 +134,13 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
         }
     }
 
-    /// <summary>What the actions would do to some records, leaving the replay as it is.</summary>
+    /// <summary>What the actions would do to some records, leaving the replay as it is; of the steps' own problems, only those of steps naming them.</summary>
     /// <param name="actions">Actions not yet recorded, oldest first, with no gestures.</param>
     /// <param name="sessions">The installed patchers, opened for the modlist.</param>
     /// <param name="only">The records to replay.</param>
     public ReplayResult Trial(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlySet<FormKey> only)
     {
-        var index = new StepIndex(actions, _compile, records, _types.Typed);
+        var index = new StepIndex(actions, _compile, records, _types.Typed, only);
         var (state, _) = ReplayState.None.With(only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions) : null));
         return new ReplayResult(state, index.Rules, Problems(index, state), index.Flags, null);
     }

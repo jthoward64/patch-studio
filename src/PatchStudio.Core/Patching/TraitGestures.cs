@@ -17,12 +17,13 @@ public static class TraitGestures
 {
     /// <param name="step">The actions one command records, gestures among them.</param>
     /// <param name="done">The project's actions before the step.</param>
+    /// <param name="rules">The rules <paramref name="done"/> leaves, in order, as its replay has them.</param>
     /// <param name="replay">Replays actions for the given records only.</param>
     /// <param name="progress">Told the share of the step's actions resolved.</param>
     /// <returns>The step with each gesture replaced by rule actions.</returns>
     public static IReadOnlyList<ProjectAction> Resolve(
-        IReadOnlyList<ProjectAction> step, IReadOnlyList<ProjectAction> done, Func<IReadOnlyList<ProjectAction>, IReadOnlySet<FormKey>, ReplayResult> replay,
-        IProgress<double>? progress = null)
+        IReadOnlyList<ProjectAction> step, IReadOnlyList<ProjectAction> done, IReadOnlyList<Rule> rules,
+        Func<IReadOnlyList<ProjectAction>, IReadOnlySet<FormKey>, ReplayResult> replay, IProgress<double>? progress = null)
     {
         var resolved = new List<ProjectAction>();
         // the project's actions and those resolved so far, handed to each replay without a copy
@@ -39,7 +40,7 @@ public static class TraitGestures
                     Set(remove.Trait, remove.Records, on: false, null);
                     break;
                 case RestoreKeyword restore:
-                    foreach (var taken in TakeBack(ProjectReplay.Rules(actions), restore.Records, c => c is RemoveKeyword removed && removed.Keyword == restore.Keyword).ToList())
+                    foreach (var taken in TakeBack(Live(), restore.Records, c => c is RemoveKeyword removed && removed.Keyword == restore.Keyword).ToList())
                     {
                         Resolved(taken);
                     }
@@ -60,7 +61,7 @@ public static class TraitGestures
             {
                 return;
             }
-            foreach (var taken in TakeBack(ProjectReplay.Rules(actions), records, c => on ? c is NotTrait not && not.Trait == trait : c is HasTrait has && has.Trait == trait).ToList())
+            foreach (var taken in TakeBack(Live(), records, c => on ? c is NotTrait not && not.Trait == trait : c is HasTrait has && has.Trait == trait).ToList())
             {
                 Resolved(taken);
             }
@@ -71,6 +72,9 @@ public static class TraitGestures
                 Resolved(new AddRule(new Rule(FormSets.Filter(left), [on ? new HasTrait(trait, recipe) : new NotTrait(trait)])));
             }
         }
+
+        // those rules with the actions resolved so far, which leave them in the same order as after the project's own
+        IReadOnlyList<Rule> Live() => resolved.Count == 0 ? rules : ProjectReplay.Rules([.. rules.Select(r => new AddRule(r)), .. resolved]);
 
         void Resolved(ProjectAction action)
         {
@@ -85,7 +89,7 @@ public static class TraitGestures
         var taking = records.ToHashSet();
         foreach (var rule in rules)
         {
-            if (FormSets.Of(rule.Filter) is not { } forms || !forms.Any(taking.Contains) || !rule.Changes.Any(change))
+            if (!rule.Changes.Any(change) || FormSets.Of(rule.Filter) is not { } forms || !forms.Any(taking.Contains))
             {
                 continue;
             }

@@ -24,7 +24,7 @@ public static class GestureReplay
         var done = new List<ProjectAction>();
         foreach (var action in actions)
         {
-            done.AddRange(TraitGestures.Resolve([action], done, (trial, only) => ProjectReplay.Replay(trial, sessions, records, modlist, ofType, only)));
+            done.AddRange(TraitGestures.Resolve([action], done, ProjectReplay.Rules(done), (trial, only) => ProjectReplay.Replay(trial, sessions, records, modlist, ofType, only)));
         }
         return done;
     }

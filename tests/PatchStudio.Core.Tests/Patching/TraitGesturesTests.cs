@@ -78,6 +78,24 @@ public sealed class TraitGesturesTests
             ignoreOrder: true);
     }
 
+    [Fact]
+    public void GesturesInOneStepEachSeeTheRulesTheOnesBeforeThemCameTo()
+    {
+        var plated = new AddRule(new Rule(new FormIs(_robe.FormKey), [new SetName("Plate")]));
+        ProjectAction[] gestures =
+        [
+            new ApplyTrait("vanilla:heavy", [_cuirass.FormKey, _robe.FormKey]),
+            new RemoveTrait("vanilla:heavy", [_robe.FormKey]),
+            new ApplyTrait("vanilla:heavy", [_robe.FormKey]),
+            new RemoveTrait("vanilla:heavy", [_cuirass.FormKey, _robe.FormKey]),
+        ];
+
+        var together = TraitGestures.Resolve(gestures, [plated], ProjectReplay.Rules([plated]), (trial, only) => ProjectReplay.Replay(trial, Sessions, Find, null, OfType, only));
+
+        together.ShouldBe(Record([plated, .. gestures]).Skip(1));
+        Replay([plated, .. together]).Traits.ShouldBeEmpty();
+    }
+
     private static AddRule Applied(FormKey record) => new(new Rule(new FormIs(record), [new HasTrait("vanilla:heavy")]));
 
     private IReadOnlyList<ProjectAction> Record(params ProjectAction[] actions) => GestureReplay.Record(actions, Sessions, Find, null, OfType);

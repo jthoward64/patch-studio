@@ -64,6 +64,15 @@ public sealed class TraitPairStateTests
         pair.Swap().Select(Describe).ShouldBe([("apply", "p:S1", "_a"), ("apply", "p:P1#2", "_a"), ("apply", "p:S2", "_b"), ("apply", "p:P2#2", "_b")]);
     }
 
+    [Fact]
+    public void SwappingPlansNothingWhereARecordHoldsATagInOneSlotOnly()
+    {
+        var pair = Pair(present: [("P1", _a), ("S1#2", _a), ("S2", _b)]);
+
+        pair.CanSwap.ShouldBeFalse();
+        pair.Swap().ShouldBeEmpty();
+    }
+
     private (string Kind, string Trait, string Records) Describe(ProjectAction action) => action switch
     {
         ApplyTrait apply => ("apply", apply.Trait, Names(apply.Records)),

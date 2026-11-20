@@ -20,6 +20,7 @@ namespace PatchStudio.ViewModels.Traits;
 internal sealed class TraitsViewModel : ReactiveObject, IDisposable
 {
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
+    private readonly Action<Func<IReadOnlyDictionary<string, TraitState>, IReadOnlyList<ProjectAction>>> _plan;
     private readonly IconFiles _files;
     private readonly IDisposable _search;
     private readonly System.Reactive.Subjects.Subject<TraitLayoutViewModel> _revealing = new();
@@ -39,13 +40,20 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private Dictionary<string, SuggestionViewModel> _held = [];
 
     /// <param name="act">Records project actions as one undo step.</param>
+    /// <param name="plan">Records as one undo step the actions worked out from the records' Trait states, by qualified name, as the change finds them.</param>
     /// <param name="files">Reads icons.</param>
     /// <param name="record">The fields set by hand, shown above the Traits.</param>
     /// <param name="entries">An NPC's entries, shown below the Traits.</param>
     /// <param name="distribute">Where the records are given, shown below their fields.</param>
-    public TraitsViewModel(Action<IReadOnlyList<ProjectAction>> act, IconFiles files, RecordFieldsViewModel record, NpcEntriesViewModel entries, DistributeViewModel distribute)
+    public TraitsViewModel(
+        Action<IReadOnlyList<ProjectAction>> act,
+        Action<Func<IReadOnlyDictionary<string, TraitState>, IReadOnlyList<ProjectAction>>> plan,
+        IconFiles files,
+        RecordFieldsViewModel record,
+        NpcEntriesViewModel entries,
+        DistributeViewModel distribute)
     {
-        (_act, _files, Record, Entries, Distribute) = (act, files, record, entries, distribute);
+        (_act, _plan, _files, Record, Entries, Distribute) = (act, plan, files, record, entries, distribute);
         _shownLayouts = new(Layouts);
         AcceptAll = ReactiveCommand.Create(
             () => act(Accepting(Suggested)),
@@ -146,7 +154,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             {
                 _layouts[patcher.Id] = cache = new TraitLayoutCache(patcher.Name);
             }
-            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _act, Row, TraitIcon, BranchIcon, _chosen, tips, Suggested).Build(layout);
+            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _act, _plan, Row, TraitIcon, BranchIcon, _chosen, tips, Suggested).Build(layout);
             if (cache.Layout.Root is not null)
             {
                 layouts.Add(cache.Layout);

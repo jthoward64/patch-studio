@@ -24,6 +24,8 @@ internal sealed class GatedTraitsTab : IDisposable
     private readonly SemaphoreSlim _returned = new(0);
     private readonly Subject<TraitsTarget> _targets = new();
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, System.Reactive.Unit> _act = ReactiveCommand.Create<IReadOnlyList<ProjectAction>>(_ => { });
+    private readonly ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, System.Reactive.Unit> _plan =
+        ReactiveCommand.Create<Func<ProjectSession, IReadOnlyList<ProjectAction>>>(_ => { });
     private RecordKind _armor = null!;
     private Dictionary<string, RecordRowViewModel> _rows = [];
 
@@ -78,7 +80,7 @@ internal sealed class GatedTraitsTab : IDisposable
         gated._rows = opened.Records.Catalog(gated._armor).Records.ToDictionary(r => r.EditorId!, r => new RecordRowViewModel(gated._armor, r, new Dictionary<int, string>()));
         var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<string?>(null));
         var targets = first.Count == 0 ? gated._targets : gated._targets.StartWith(gated.Target(first));
-        gated.Tab = new TraitsTab("Traits", session, targets, gated._act, icons, _ => { });
+        gated.Tab = new TraitsTab("Traits", session, targets, gated._act, gated._plan, icons, _ => { });
         return gated;
     }
 
@@ -98,6 +100,7 @@ internal sealed class GatedTraitsTab : IDisposable
         Tab.Dispose();
         _targets.Dispose();
         _act.Dispose();
+        _plan.Dispose();
         _release.Set();
         _release.Dispose();
         _held.Dispose();

@@ -23,6 +23,7 @@ internal sealed class TraitsTab : IDisposable
 {
     private readonly Task<ProjectSession> _session;
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
+    private readonly ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> _plan;
     private readonly CompositeDisposable _subscriptions = [];
     private readonly BehaviorSubject<TraitsTarget> _shownTargets = new(new TraitsTarget([]));
     private readonly RecordFieldsViewModel _record;
@@ -37,15 +38,16 @@ internal sealed class TraitsTab : IDisposable
     /// <param name="session">The project, once open.</param>
     /// <param name="targets">The records to show, each time they or the project change.</param>
     /// <param name="act">Records project actions as one undo step.</param>
+    /// <param name="plan">Records as one undo step the actions worked out from the project as the changes asked before leave it.</param>
     /// <param name="icons">Reads icons.</param>
     /// <param name="problems">Shows failures.</param>
     public TraitsTab(string title, Task<ProjectSession> session, IObservable<TraitsTarget> targets, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
-        IconFiles icons, Action<string[]> problems)
+        ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> plan, IconFiles icons, Action<string[]> problems)
     {
-        (Title, _session, _act) = (title, session, act);
+        (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute);
+        Traits = new TraitsViewModel(step => act.Run(step), PlanOnStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute);
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems));
         var shared = targets.Select((target, index) => (Target: target, Number: index + 1)).Publish();
@@ -135,6 +137,17 @@ internal sealed class TraitsTab : IDisposable
                 EntriesSelections.Of(session, records),
                 DistributeStates.Of(session, kind, records));
         }, cancel).ConfigureAwait(false);
+    }
+
+    // from the Traits of the records shown as the change finds them, which the Traits shown may not show yet
+    private void PlanOnStates(Func<IReadOnlyDictionary<string, TraitState>, IReadOnlyList<ProjectAction>> plan)
+    {
+        if (_shown is not { Kind: { } kind } shown)
+        {
+            return;
+        }
+        _plan.Run(session => plan(TraitStates.For(session.Patchers, session.Replay, session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Modlist, session.Baseline)
+            .ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal)));
     }
 
     private static Func<FormKey, string> PropertyForms(ProjectSession session, ManualState manual) =>

@@ -70,6 +70,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Error = modlist is null ? Strings.ModlistNotFound : null;
 
         var canAct = this.WhenAnyValue(p => p.Session).Select(s => s is not null && !readOnly);
+        Plan = ReactiveCommand.CreateFromTask<Func<ProjectSession, IReadOnlyList<ProjectAction>>>(plan => ChangeAsync((s, p) => plan(s) is { Count: > 0 } step ? s.Do(step, p) : s.Replay), canAct);
         Act = ReactiveCommand.CreateFromTask<IReadOnlyList<ProjectAction>>(step => ChangeAsync((s, p) => s.Do(step, p)), canAct);
         var canStart = canAct.CombineLatest(Idle, (a, i) => a && i);
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
@@ -78,7 +79,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         AcceptSuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(rows => RunAsync(rows, SuggestionAsk.Shown), canAct);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(RunRecipesAsync, canAct);
         SetPluginsOnly = ReactiveCommand.CreateFromTask<bool>(SetPluginsOnlyAsync, this.WhenAnyValue(p => p.Session).Select(s => s is not null));
-        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
+        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
                 AcceptSuggestionsFor.ThrownExceptions, RunRecipesFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
@@ -122,7 +123,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _traits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
-                .Select(rows => new TraitsTarget(rows)), Act, icons, ShowProblems);
+                .Select(rows => new TraitsTarget(rows)), Act, Plan, icons, ShowProblems);
             _icons = icons;
             CurrentTraits = _traits;
             References = new ReferencesViewModel(ReferenceRowsAsync, ChangeReferencesAsync, BasesAsync, KeepReferences);
@@ -276,6 +277,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Records actions as one undo step and replays the project.</summary>
     public ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> Act { get; }
+
+    /// <summary>Records as one undo step the actions a plan works out from the project as every change asked before it leaves it.</summary>
+    public ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> Plan { get; }
 
     public ReactiveCommand<Unit, Unit> Undo { get; }
 
@@ -592,7 +596,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     // a kept tab follows the project's changes to its records, never the selection
     private void Keep(TraitsTarget target, string title) =>
-        _kept.Add(new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, _icons!, ShowProblems));
+        _kept.Add(new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, Plan, _icons!, ShowProblems));
 
     private async Task CreateRecordAsync(NewRecordRequest request)
     {

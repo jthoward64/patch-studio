@@ -19,6 +19,7 @@ namespace PatchStudio.ViewModels.Traits.Layout;
 /// <param name="states">The selection's Trait states, by qualified name; a Trait without one applies to none of the records.</param>
 /// <param name="records">The selected records, for sidecars.</param>
 /// <param name="act">Records project actions as one undo step.</param>
+/// <param name="plan">Records as one undo step the actions worked out from the records' Trait states, by qualified name, as the change finds them.</param>
 /// <param name="row">A Trait's row, kept across selections.</param>
 /// <param name="traitIcon">A Trait's icon.</param>
 /// <param name="branchIcon">A choice branch's icon, by its path.</param>
@@ -31,6 +32,7 @@ internal sealed class TraitNodeBuilder(
     IReadOnlyDictionary<string, TraitState> states,
     IReadOnlyList<IRecordContext> records,
     Action<IReadOnlyList<ProjectAction>> act,
+    Action<Func<IReadOnlyDictionary<string, TraitState>, IReadOnlyList<ProjectAction>>> plan,
     Func<TraitState, TraitRowViewModel> row,
     Func<SessionTrait, IconViewModel?> traitIcon,
     Func<string, PreviewIcon, IconViewModel> branchIcon,
@@ -142,15 +144,16 @@ internal sealed class TraitNodeBuilder(
 
     private TraitPairViewModel? Pair(TraitPair pair, string path, bool enabled, TraitState? fallback)
     {
-        var first = pair.First.Where(o => State(o.FirstSlot) is not null).ToList();
-        var second = pair.Second.Where(o => State(o.FirstSlot) is not null).ToList();
-        if (first.Count + second.Count == 0)
+        var held = TraitPairState.Of(pair, State, fallback);
+        if (held.First.Count + held.Second.Count == 0)
         {
             return null;
         }
-        var held = new TraitPairState(first, second, State, fallback);
+        // a pick or swap can come before the pair shows the last one, so each plans from the slots the change finds
+        void Act(Func<TraitPairState, IReadOnlyList<ProjectAction>> change) => plan(now => change(TraitPairState.Of(
+            pair, name => now.GetValueOrDefault(QualifiedNames.Of(patcher.Id, name)), fallback is null ? null : now.GetValueOrDefault(fallback.Trait.QualifiedName))));
         // each list shows the tag every record holds from it, in whichever slot
-        void Fill(TraitDropdownViewModel dropdown, List<SlotOption> options, bool secondList)
+        void Fill(TraitDropdownViewModel dropdown, IReadOnlyList<SlotOption> options, bool secondList)
         {
             var entries = new List<TraitOptionViewModel> { None() };
             entries.AddRange(options.Select(o => Entry(State(o.FirstSlot)!)));
@@ -158,12 +161,16 @@ internal sealed class TraitNodeBuilder(
             var shown = mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false))
                 : value is null ? entries[0]
                 : entries.First(e => e.Key == State(value.FirstSlot)!.Trait.QualifiedName);
-            dropdown.Update(entries, shown, e => act(held.Pick(secondList, options.FirstOrDefault(o => State(o.FirstSlot)!.Trait.QualifiedName == e.Key))), enabled);
+            dropdown.Update(entries, shown, e =>
+            {
+                var option = options.FirstOrDefault(o => State(o.FirstSlot)!.Trait.QualifiedName == e.Key);
+                Act(now => now.Pick(secondList, option));
+            }, enabled);
         }
         var node = Node(path, () => new TraitPairViewModel(pair.Name));
-        Fill(node.First, first, false);
-        Fill(node.Second, second, true);
-        return node.Update(pair.FirstName, pair.SecondName, held.Swapped, enabled && held.CanSwap ? () => act(held.Swap()) : null);
+        Fill(node.First, held.First, false);
+        Fill(node.Second, held.Second, true);
+        return node.Update(pair.FirstName, pair.SecondName, held.Swapped, enabled && held.CanSwap ? () => Act(now => now.Swap()) : null);
     }
 
     private TraitChoiceViewModel? Choice(TraitChoice choice, string path, bool enabled, TraitState? fallback)

@@ -40,9 +40,10 @@ public sealed class TraitRowControlsTests
         var row = new RecordRowViewModel(armor, session.Records.Catalog(armor).Records.Single(), new Dictionary<int, string>());
         List<ProjectAction> acted = [];
         using var act = ReactiveCommand.Create<IReadOnlyList<ProjectAction>>(acted.AddRange);
+        using var plan = ReactiveCommand.Create<Func<ProjectSession, IReadOnlyList<ProjectAction>>>(p => acted.AddRange(p(session)));
         using var targets = new BehaviorSubject<TraitsTarget>(new([row]));
         var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<string?>(null));
-        using var tab = new TraitsTab("Traits", Task.FromResult(session), targets, act, icons, _ => { });
+        using var tab = new TraitsTab("Traits", Task.FromResult(session), targets, act, plan, icons, _ => { });
         var window = new Window { Width = 800, Height = 600, Content = new TraitsView { DataContext = tab.Traits } };
         window.Show();
 

@@ -21,12 +21,20 @@ internal sealed class TraitsWindow : IDisposable
 {
     private readonly SkyrimMo2 _game;
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, System.Reactive.Unit> _act;
+    private readonly ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, System.Reactive.Unit> _plan;
     private readonly BehaviorSubject<TraitsTarget> _targets;
     private readonly TraitsTab _tab;
 
     private TraitsWindow(
-        SkyrimMo2 game, ReactiveCommand<IReadOnlyList<ProjectAction>, System.Reactive.Unit> act, BehaviorSubject<TraitsTarget> targets, TraitsTab tab, Window window, List<ProjectAction> acted)
+        SkyrimMo2 game,
+        ReactiveCommand<IReadOnlyList<ProjectAction>, System.Reactive.Unit> act,
+        ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, System.Reactive.Unit> plan,
+        BehaviorSubject<TraitsTarget> targets,
+        TraitsTab tab,
+        Window window,
+        List<ProjectAction> acted)
     {
+        _plan = plan;
         _game = game;
         Acted = acted;
         _act = act;
@@ -54,12 +62,13 @@ internal sealed class TraitsWindow : IDisposable
         var row = new RecordRowViewModel(armor, session.Records.Catalog(armor).Records.Single(), new Dictionary<int, string>());
         List<ProjectAction> acted = [];
         var act = ReactiveCommand.Create<IReadOnlyList<ProjectAction>>(acted.AddRange);
+        var plan = ReactiveCommand.Create<Func<ProjectSession, IReadOnlyList<ProjectAction>>>(p => acted.AddRange(p(session)));
         var targets = new BehaviorSubject<TraitsTarget>(new([row]));
         var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<string?>(null));
-        var tab = new TraitsTab("Traits", Task.FromResult(session), targets, act, icons, _ => { });
+        var tab = new TraitsTab("Traits", Task.FromResult(session), targets, act, plan, icons, _ => { });
         var window = new Window { Width = width, Height = height, RequestedThemeVariant = theme, Content = new TraitsView { DataContext = tab.Traits } };
         window.Show();
-        return new TraitsWindow(game, act, targets, tab, window, acted);
+        return new TraitsWindow(game, act, plan, targets, tab, window, acted);
     }
 
     public void Dispose()
@@ -68,6 +77,7 @@ internal sealed class TraitsWindow : IDisposable
         _tab.Dispose();
         _targets.Dispose();
         _act.Dispose();
+        _plan.Dispose();
         _game.Dispose();
     }
 }

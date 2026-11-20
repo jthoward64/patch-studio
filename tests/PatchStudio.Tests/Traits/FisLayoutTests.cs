@@ -4,7 +4,10 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using System.ComponentModel;
 using System.Reactive.Threading.Tasks;
+using System.Windows.Input;
+using Avalonia.Threading;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
@@ -50,6 +53,49 @@ public sealed class FisLayoutTests
     {
         using var tree = new TempTree();
         using var project = ProjectSetup.Open(FisModlist(tree, "Field Coat"));
+        await HoldBothSlots(project).ConfigureAwait(true);
+
+        // FallUI reads only the first tag in a name, so the left list's tag leads
+        Tags(project).ShouldBe(["[LegL]", "[SetLeather]"]);
+        await Pair(project).Swap.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Pair(project).Left?.Name == "Sets" && Tags(project).SequenceEqual(["[SetLeather]", "[LegL]"]), "the slots to swap", () => string.Join(" ", Tags(project))).ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task SwapPressedAsAPickIsShownActsOnTheSlotsThePickLeft() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        using var project = ProjectSetup.Open(FisModlist(tree, "Field Coat"));
+        await HoldBothSlots(project).ConfigureAwait(true);
+        Tags(project).ShouldBe(["[LegL]", "[SetLeather]"]);
+        var pair = Pair(project);
+
+        // the moment the project is let go after the pick, the pair still shows both tags
+        var pressed = false;
+        void Released(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(project.Busy.Working) && !project.Busy!.Working && !pressed)
+            {
+                pressed = true;
+                if (((ICommand)pair.Swap).CanExecute(null))
+                {
+                    ((ICommand)pair.Swap).Execute(null);
+                }
+            }
+        }
+        project.Busy!.PropertyChanged += Released;
+        pair.Second.Selected = pair.Second.Options.Single(o => o.Label == "None");
+        await Ui.Until(() => pressed, "the project to be let go after the pick").ConfigureAwait(true);
+        project.Busy.PropertyChanged -= Released;
+        Dispatcher.UIThread.RunJobs();
+        await Ui.Until(() => !project.Busy.Working && !project.Traits!.Working && Pair(project).Second.Selected?.Label == "None", "the pick to show").ConfigureAwait(true);
+
+        Tags(project).ShouldBe(["[SetLeather]"]);
+    });
+
+    // the armor tagged from both lists, the second list's tag first
+    private static async Task HoldBothSlots(ProjectViewModel project)
+    {
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, project.Records!.Rows.Single());
         await Pick(project, "Tab", "Apparel").ConfigureAwait(true);
@@ -58,23 +104,14 @@ public sealed class FisLayoutTests
         await Pick(project, "Subgroup", "Sets & Parts").ConfigureAwait(true);
         await Ui.Until(() => TraitTree.FirstPair(project.Traits!) is not null, "the pair").ConfigureAwait(true);
         (Pair(project).Left?.Name, Pair(project).Right?.Name).ShouldBe(("Sets", "Parts"));
-
         Pair(project).Second.Selected = Pair(project).Second.Options.Single(o => o.Label == "[LegL]");
         await Ui.Until(() => Pair(project).Left?.Name == "Parts", "the list picked first to take the first slot").ConfigureAwait(true);
-        var first = Pair(project).First;
-        first.Selected = first.Options.Single(o => o.Label == "[SetLeather]");
-        // Swap acts on what the pair last showed, so wait for it to show this pick
-        var shown = 0;
-        void Shown(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => shown += e.PropertyName == nameof(first.Selected) ? 1 : 0;
-        first.PropertyChanged += Shown;
-        await Ui.Until(() => Tags(project).Count == 2 && shown > 0, "the pair to show both slots' tags", () => string.Join(" ", Tags(project))).ConfigureAwait(true);
-        first.PropertyChanged -= Shown;
-
-        // FallUI reads only the first tag in a name, so the left list's tag leads
-        Tags(project).ShouldBe(["[LegL]", "[SetLeather]"]);
-        await Pair(project).Swap.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => Pair(project).Left?.Name == "Sets" && Tags(project).SequenceEqual(["[SetLeather]", "[LegL]"]), "the slots to swap", () => string.Join(" ", Tags(project))).ConfigureAwait(true);
-    });
+        Pair(project).First.Selected = Pair(project).First.Options.Single(o => o.Label == "[SetLeather]");
+        await Ui.Until(
+            () => Tags(project).Count == 2 && !project.Busy!.Working && !project.Traits!.Working && ((ICommand)Pair(project).Swap).CanExecute(null),
+            "the pair to show both slots' tags",
+            () => string.Join(" ", Tags(project))).ConfigureAwait(true);
+    }
 
     private static ViewModels.Traits.Layout.TraitPairViewModel Pair(ProjectViewModel project) => TraitTree.FirstPair(project.Traits!)!;
 

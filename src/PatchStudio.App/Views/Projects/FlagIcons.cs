@@ -28,14 +28,17 @@ internal static class FlagIcons
         _ => null,
     });
 
-    public static IBrush? BrushOf(FlagKind flag) => Find<IBrush>(flag switch
+    public static IBrush? BrushOf(FlagKind flag) => Find<IBrush>(BrushKey(flag));
+
+    /// <returns>The key of the brush a flag's glyph is drawn in; null for no flag.</returns>
+    public static string? BrushKey(FlagKind flag) => flag switch
     {
-        FlagKind.Suspect => "SemiColorWarning",
-        FlagKind.Important => "SemiColorDanger",
-        FlagKind.Done => "SemiColorSuccess",
+        FlagKind.Suspect => "TextWarning",
+        FlagKind.Important => "TextDanger",
+        FlagKind.Done => "TextSuccess",
         FlagKind.Flagged => "SemiColorPrimary",
         _ => null,
-    });
+    };
 
     private static T? Find<T>(string? key)
         where T : class =>

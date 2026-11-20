@@ -5,6 +5,8 @@ using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
+using PatchStudio.Core.Projects;
+using PatchStudio.Views.Projects;
 using Shouldly;
 
 namespace PatchStudio.Tests.Views;
@@ -35,6 +37,27 @@ public sealed partial class TextHierarchyTests
                       let ratio = Contrast(Over(text.Item2, ground), ground)
                       where ratio < 4.5
                       select $"{text.Item1} on {surface}: {ratio:0.00}";
+        failing.ShouldBeEmpty();
+        window.Close();
+        return Task.CompletedTask;
+    });
+
+    [Theory]
+    [MemberData(nameof(Variants))]
+    public Task EveryFlagGlyphStandsOutAtTheContrastAGraphicNeedsOnEverySurface(string variant) => Headless.Run(() =>
+    {
+        var theme = variant == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
+        var window = new Window { RequestedThemeVariant = theme };
+        window.Show();
+        var flags = Enum.GetValues<FlagKind>().Select(FlagIcons.BrushKey).OfType<string>().ToList();
+
+        flags.Count.ShouldBe(Enum.GetValues<FlagKind>().Length - 1);
+        var failing = from surface in Surfaces
+                      let ground = Brush(window, surface, theme).Color
+                      from flag in flags
+                      let ratio = Contrast(Over(Brush(window, flag, theme), ground), ground)
+                      where ratio < 3
+                      select $"{flag} on {surface}: {ratio:0.00}";
         failing.ShouldBeEmpty();
         window.Close();
         return Task.CompletedTask;

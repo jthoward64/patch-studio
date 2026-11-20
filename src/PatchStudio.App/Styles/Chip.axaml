@@ -18,7 +18,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
           <StackPanel Orientation="Horizontal" Spacing="4">
             <Viewbox Name="PART_Negated" Width="12" Height="12" VerticalAlignment="Center" IsVisible="{TemplateBinding IsNegated}">
-              <Path Width="24" Height="24" Stretch="None" Data="{DynamicResource NegatedIcon}" Fill="{DynamicResource SemiColorDanger}" />
+              <Path Width="24" Height="24" Stretch="None" Data="{DynamicResource NegatedIcon}" Fill="{DynamicResource TextDanger}" />
             </Viewbox>
             <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
             <Button Name="PART_Remove" Content="×" Padding="4,0" MinHeight="0" Background="Transparent" Command="{TemplateBinding RemoveCommand}" CommandParameter="{TemplateBinding RemoveParameter}"

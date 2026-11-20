@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.IO.Compression;
+using System.Runtime.Versioning;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
@@ -82,7 +84,95 @@ public sealed class ExportRunTests
         File.ReadAllText(tree.Path("rooted.ini")).ShouldBe("outside");
     }
 
-    private static ProjectSession Session(TempTree tree)
+    [Fact]
+    public void WhatAWriterWroteBeforeItFailedIsNeitherPlacedNorZippedAndTheLastGoodCopyStays()
+    {
+        using var tree = new TempTree();
+        var writer = new Scripted("cfg", ["Partial.ini"], "good");
+        var session = Session(tree, writer);
+        var output = tree.Path("out");
+        ExportRun.Write(session, ExportFormat.PatcherConfig, output, "Out", zip: false).Problems.ShouldBeEmpty();
+        (writer.Contents, writer.Fails) = ("partial", true);
+        writer.Names = ["Partial.ini", "New.ini"];
+
+        var folder = ExportRun.Write(session, ExportFormat.PatcherConfig, output, "Out", zip: false);
+        var zipped = ExportRun.Write(session, ExportFormat.PatcherConfig, tree.Path("zip"), "Out", zip: true);
+
+        folder.Problems.ShouldHaveSingleItem().ShouldBeOfType<WriterFailed>();
+        folder.Complete.ShouldBeFalse();
+        File.ReadAllText(Path.Combine(output, "Partial.ini")).ShouldBe("good");
+        File.Exists(Path.Combine(output, "New.ini")).ShouldBeFalse();
+        ExportedMods.Listed(output).ShouldBe(["Partial.ini"]);
+        zipped.Problems.ShouldHaveSingleItem().ShouldBeOfType<WriterFailed>();
+        using var archive = ZipFile.OpenRead(tree.Path("zip/Out.zip"));
+        archive.Entries.ShouldBeEmpty();
+    }
+
+    // a folder made read-only fails placing on Linux, where the tests run
+    [Fact]
+    [SupportedOSPlatform("linux")]
+    public void PlacingThatFailsPartWayStillListsWhatItHadPlacedSoALaterExportCanReplaceIt()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "read-only folders are a Linux test here");
+        using var tree = new TempTree();
+        var writer = new Scripted("cfg", ["a.ini", "locked/b.ini"], "first");
+        var session = Session(tree, writer);
+        var output = tree.Path("out");
+        ExportRun.Write(session, ExportFormat.PatcherConfig, output, "Out", zip: false).Problems.ShouldBeEmpty();
+        writer.Names = ["a2.ini", "locked/b.ini"];
+        var locked = Path.Combine(output, "locked");
+        File.SetUnixFileMode(locked, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            Should.Throw<UnauthorizedAccessException>(() => ExportRun.Write(session, ExportFormat.PatcherConfig, output, "Out", zip: false));
+        }
+        finally
+        {
+            File.SetUnixFileMode(locked, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        File.ReadAllText(Path.Combine(output, "a2.ini")).ShouldBe("first");
+        ExportedMods.Listed(output).ShouldBe(["a.ini", "a2.ini", "locked/b.ini"], ignoreOrder: true);
+        writer.Names = ["a2.ini"];
+        ExportRun.Write(session, ExportFormat.PatcherConfig, output, "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportedMods.Listed(output).ShouldBe(["a2.ini"]);
+    }
+
+    // a config writer writing the named files with the given text, then failing when asked to
+    private sealed class Scripted(string id, string[] names, string contents) : IWriter
+    {
+        public string[] Names { get; set; } = names;
+
+        public string Contents { get; set; } = contents;
+
+        public bool Fails { get; set; }
+
+        public WriterInfo Info { get; } = new(id, id);
+
+        public bool CanExpress(Edit edit, IRecordContext target) => true;
+
+        public WriteResult Write(WriteRequest request)
+        {
+            foreach (var name in Names)
+            {
+                var path = Path.Combine(request.OutputDirectory, name);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, Contents);
+            }
+            return Fails ? throw new IOException("disk full") : new WriteResult([.. Names], []);
+        }
+    }
+
+    private static ProjectSession Session(TempTree tree, IWriter writer)
+    {
+        var session = Session(tree, [new FakePatcher("p", [], writers: [writer])]);
+        session.ChooseFormat(new EditType(EditType.Name, "Armor"), writer.Info.Id);
+        return session;
+    }
+
+    private static ProjectSession Session(TempTree tree) => Session(tree, []);
+
+    private static ProjectSession Session(TempTree tree, IReadOnlyList<Contract.IPatcher> patchers)
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
@@ -92,7 +182,7 @@ public sealed class ExportRunTests
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
-        var session = new ProjectSession(data, new Project(Guid.Empty, []), []);
+        var session = new ProjectSession(data, new Project(Guid.Empty, []), patchers);
         session.Do([new AddRule(new Edit(cuirass.FormKey, new SetName("Plate")))]);
         return session;
     }

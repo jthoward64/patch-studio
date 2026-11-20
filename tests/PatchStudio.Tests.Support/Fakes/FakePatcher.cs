@@ -14,7 +14,8 @@ public sealed class FakePatcher(
     IReadOnlyList<IRuntimeLayer>? layers = null,
     IReadOnlyList<IRecordPreview>? previews = null,
     Func<IRecordContext, IReadOnlyList<ITrait>, IEnumerable<TraitEdit>>? expand = null,
-    TraitNode? layout = null) : IPatcher, IPatcherSession
+    TraitNode? layout = null,
+    IReadOnlyList<IWriter>? writers = null) : IPatcher, IPatcherSession
 {
     public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
 
@@ -26,6 +27,8 @@ public sealed class FakePatcher(
     public TraitNode Layout => layout ?? TraitLayouts.ByCategory(traits);
 
     public IReadOnlyList<IRecipe> Recipes => recipes ?? [];
+
+    public IReadOnlyList<IWriter> Writers => writers ?? [];
 
     public IReadOnlyList<IRuntimeLayer> RuntimeLayers => layers ?? [];
 

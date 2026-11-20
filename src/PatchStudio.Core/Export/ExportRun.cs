@@ -45,31 +45,43 @@ public static class ExportRun
         }
     }
 
-    // the staged files over what earlier exports wrote, the rest refused
+    // the files the writers wrote over what earlier exports wrote, the rest refused; what is placed is listed even when placing fails
     private static ExportResult Placed(ExportResult result, string staging, string folder)
     {
         var refused = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var source in Directory.EnumerateFiles(staging, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        var placed = new List<string>();
+        try
         {
-            var relative = Slashed(Path.GetRelativePath(staging, source));
-            if (!Clear(folder, relative))
+            foreach (var file in Written(result))
             {
-                refused.Add(relative);
-                continue;
+                if (!Clear(folder, file))
+                {
+                    refused.Add(file);
+                    continue;
+                }
+                var target = Path.Combine(folder, file);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(Path.Combine(staging, file), target, overwrite: true);
+                placed.Add(file);
             }
-            var target = Path.Combine(folder, relative);
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(source, target, overwrite: true);
         }
-        var placed = result with
+        catch
         {
-            Files = [.. result.Files.Where(f => !refused.Contains(Slashed(f)))],
+            ExportedMods.Record(folder, placed, complete: false);
+            throw;
+        }
+        var outcome = result with
+        {
+            Files = placed,
             Problems = [.. result.Problems, .. refused.Order(StringComparer.OrdinalIgnoreCase).Select(f => new NotOurs(f))],
             Complete = result.Complete && refused.Count == 0,
         };
-        ExportedMods.Record(folder, placed.Files, placed.Complete);
-        return placed;
+        ExportedMods.Record(folder, outcome.Files, outcome.Complete);
+        return outcome;
     }
+
+    // what the writers say they wrote, never what a failed one left in staging
+    private static IEnumerable<string> Written(ExportResult result) => result.Files.Select(Slashed).Distinct(StringComparer.OrdinalIgnoreCase);
 
     // the path, and any file standing where a folder above it goes
     private static bool Clear(string folder, string relative)
@@ -95,8 +107,18 @@ public static class ExportRun
             return result with { Files = [], Problems = [.. result.Problems, new NotOurs(archive)], Complete = false };
         }
         Directory.CreateDirectory(folder);
-        ZipFile.CreateFromDirectory(staging, Path.Combine(folder, archive));
-        ExportedMods.Record(folder, [archive], complete: false);
+        try
+        {
+            using var zipped = ZipFile.Open(Path.Combine(folder, archive), ZipArchiveMode.Create);
+            foreach (var file in Written(result))
+            {
+                zipped.CreateEntryFromFile(Path.Combine(staging, file), file);
+            }
+        }
+        finally
+        {
+            ExportedMods.Record(folder, [archive], complete: false);
+        }
         return result with { Files = [archive] };
     }
 

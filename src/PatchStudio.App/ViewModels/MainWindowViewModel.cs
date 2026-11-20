@@ -51,6 +51,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var canWork = this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null).CombineLatest(idle, (s, i) => s && i);
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false }).CombineLatest(idle, (s, i) => s && i);
         OpenSettings = ReactiveCommand.CreateFromTask(ShowSettingsAsync, idle);
+        About = ReactiveCommand.CreateFromTask(async () => await ShowAbout.Handle(Unit.Default).ConfigureAwait(true));
         NewProject = ReactiveCommand.CreateFromTask(NewProjectAsync);
         OpenProject = ReactiveCommand.CreateFromTask(OpenProjectAsync);
         ReopenLast = ReactiveCommand.CreateFromTask(ReopenLastAsync);
@@ -70,7 +71,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         });
         Observable.Merge(
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions, About.ThrownExceptions)
             .Subscribe(e => Status = new(ProblemText.Of(e), StatusTone.Error));
         // a finished job's tone lasts until it reads as plain or another status replaces it
         Observable.Switch(this.WhenAnyValue(m => m.Status)
@@ -255,6 +256,11 @@ internal sealed class MainWindowViewModel : ReactiveObject
     public Interaction<SettingsViewModel, Unit> ShowSettings { get; } = new();
 
     public ReactiveCommand<Unit, Unit> OpenSettings { get; }
+
+    /// <summary>Asks the view to show the app's name, version, licence and components until closed.</summary>
+    public Interaction<Unit, Unit> ShowAbout { get; } = new();
+
+    public ReactiveCommand<Unit, Unit> About { get; }
 
     public ReactiveCommand<Unit, Unit> NewProject { get; }
 

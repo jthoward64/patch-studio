@@ -2670,4 +2670,25 @@
   <data name="Mesh3DRaysOpen" xml:space="preserve">
     <value>À découvert</value>
   </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>_Aide</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>À _propos de PatchStudio</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>À propos de PatchStudio</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="AboutSummary" xml:space="preserve">
+    <value>Créez à la main des patchs pour les armures et armes de Skyrim et Fallout 4.</value>
+  </data>
+  <data name="AboutLicence" xml:space="preserve">
+    <value>Sous licence GNU General Public License, version 3 uniquement.</value>
+  </data>
+  <data name="AboutComponents" xml:space="preserve">
+    <value>Composants tiers</value>
+  </data>
 </root>

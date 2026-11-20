@@ -61,6 +61,9 @@ SPDX-License-Identifier: GPL-3.0-only
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSettings}" Command="{Binding OpenSettings}" />
+      <MenuItem Header="{x:Static res:Strings.MenuHelp}">
+        <MenuItem Header="{x:Static res:Strings.MenuAbout}" Command="{Binding About}" />
+      </MenuItem>
     </Menu>
     <DockPanel DockPanel.Dock="Bottom" HorizontalSpacing="8" Margin="{StaticResource StatusBarMargin}">
       <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Padding="4,0" MinHeight="0" Height="20"

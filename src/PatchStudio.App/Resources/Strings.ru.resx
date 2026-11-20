@@ -2664,4 +2664,25 @@
   <data name="Mesh3DRaysOpen" xml:space="preserve">
     <value>Открыто</value>
   </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>_Справка</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>_О PatchStudio</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>О PatchStudio</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Версия {0}</value>
+  </data>
+  <data name="AboutSummary" xml:space="preserve">
+    <value>Ручное создание патчей для брони и оружия Skyrim и Fallout 4.</value>
+  </data>
+  <data name="AboutLicence" xml:space="preserve">
+    <value>Распространяется по лицензии GNU General Public License, только версии 3.</value>
+  </data>
+  <data name="AboutComponents" xml:space="preserve">
+    <value>Сторонние компоненты</value>
+  </data>
 </root>

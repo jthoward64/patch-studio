@@ -2670,4 +2670,25 @@
   <data name="Mesh3DRaysOpen" xml:space="preserve">
     <value>裸露</value>
   </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>帮助(_H)</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>关于 PatchStudio(_A)</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>关于 PatchStudio</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>版本 {0}</value>
+  </data>
+  <data name="AboutSummary" xml:space="preserve">
+    <value>为 Skyrim 和 Fallout 4 的护甲与武器手工制作补丁。</value>
+  </data>
+  <data name="AboutLicence" xml:space="preserve">
+    <value>依据 GNU General Public License 仅第 3 版授权。</value>
+  </data>
+  <data name="AboutComponents" xml:space="preserve">
+    <value>第三方组件</value>
+  </data>
 </root>

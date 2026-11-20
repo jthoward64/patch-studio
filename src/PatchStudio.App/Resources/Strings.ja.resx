@@ -2712,4 +2712,25 @@
   <data name="Mesh3DRaysOpen" xml:space="preserve">
     <value>露出</value>
   </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>ヘルプ(_H)</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>PatchStudioについて(_A)</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>PatchStudioについて</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>バージョン {0}</value>
+  </data>
+  <data name="AboutSummary" xml:space="preserve">
+    <value>SkyrimとFallout 4の防具と武器のパッチを手作業で作成します。</value>
+  </data>
+  <data name="AboutLicence" xml:space="preserve">
+    <value>GNU General Public License バージョン3のみの下でライセンスされています。</value>
+  </data>
+  <data name="AboutComponents" xml:space="preserve">
+    <value>サードパーティのコンポーネント</value>
+  </data>
 </root>

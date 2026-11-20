@@ -1,0 +1,41 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:about="using:PatchStudio.ViewModels.About"
+        x:Class="PatchStudio.Views.AboutWindow"
+        Title="{x:Static res:Strings.AboutTitle}"
+        Width="460" Height="520" MinWidth="360" MinHeight="320"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="{StaticResource DialogFooterMargin}" Content="{x:Static res:Strings.ExportClose}" Click="CloseClicked"
+            IsDefault="True" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    <StackPanel DockPanel.Dock="Top" Spacing="2">
+      <TextBlock Classes="title" Text="PatchStudio" />
+      <TextBlock Name="VersionLine" Classes="secondary" Text="{x:Static about:AppVersion.Line}" />
+      <TextBlock Text="{x:Static res:Strings.AboutSummary}" TextWrapping="Wrap" Margin="0,8,0,0" />
+      <TextBlock Classes="secondary" Text="© 2026 Tag Howard" Margin="0,8,0,0" />
+      <TextBlock Classes="secondary" Text="{x:Static res:Strings.AboutLicence}" TextWrapping="Wrap" />
+      <TextBlock Classes="heading" Text="{x:Static res:Strings.AboutComponents}" />
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl Name="Components" ItemsSource="{x:Static about:Credits.All}" Grid.IsSharedSizeScope="True">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="about:Credit">
+            <Grid Margin="0,0,0,2">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <SelectableTextBlock Text="{Binding Name}" TextWrapping="Wrap" Margin="0,0,16,0" />
+              <SelectableTextBlock Grid.Column="1" Classes="secondary" Text="{Binding Licence}" TextWrapping="Wrap" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

@@ -2625,4 +2625,25 @@
   <data name="Mesh3DRaysOpen" xml:space="preserve">
     <value>Offen</value>
   </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>_Hilfe</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>_Über PatchStudio</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>Über PatchStudio</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="AboutSummary" xml:space="preserve">
+    <value>Patches für Rüstungen und Waffen in Skyrim und Fallout 4 von Hand erstellen.</value>
+  </data>
+  <data name="AboutLicence" xml:space="preserve">
+    <value>Lizenziert unter der GNU General Public License, nur Version 3.</value>
+  </data>
+  <data name="AboutComponents" xml:space="preserve">
+    <value>Komponenten von Drittanbietern</value>
+  </data>
 </root>

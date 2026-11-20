@@ -116,6 +116,7 @@ public sealed class DialogScreenshots
         await Show(new SuggestionClashesWindow(["Steel Plate Fur Bikini: Warm and Cold clash, so neither was applied", "Noble Rags: Rich and Poor clash, so neither was applied"]),
             $"suggestion-clashes-{theme}", theme).ConfigureAwait(true);
         await Show(new SaveChangesWindow("Save the changes to Armory Patch before closing it?"), $"save-changes-{theme}", theme).ConfigureAwait(true);
+        await Show(new AboutWindow(), $"about-{theme}", theme).ConfigureAwait(true);
     });
 
     private static async Task Show(Window window, string name, string theme)

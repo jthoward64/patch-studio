@@ -21,6 +21,11 @@ public sealed record ApplyTrait(string Trait, IReadOnlyList<FormKey> Records, st
 /// <param name="Records">The records to take it off.</param>
 public sealed record RemoveTrait(string Trait, IReadOnlyList<FormKey> Records) : ProjectAction;
 
+/// <summary>A gesture taking records out of the project's rules naming them that take a keyword off, which <see cref="Patching.ProjectSession.Do"/> records as rules; never stored.</summary>
+/// <param name="Keyword">The keyword.</param>
+/// <param name="Records">The records.</param>
+public sealed record RestoreKeyword(Contract.Edits.KeywordRef Keyword, IReadOnlyList<FormKey> Records) : ProjectAction;
+
 /// <param name="Rule">A rule of the project's own, such as an Edit the user made directly on one record.</param>
 public sealed record AddRule(Rule Rule) : ProjectAction
 {

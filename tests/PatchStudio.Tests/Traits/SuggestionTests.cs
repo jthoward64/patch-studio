@@ -4,6 +4,7 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
@@ -155,6 +156,49 @@ public sealed class SuggestionTests
 
         await Ui.Until(() => row.Suggestion is null, "the mark to go once accepted").ConfigureAwait(true);
         project.Session!.Replay.Traits[top.Record.FormKey].ShouldBe(new Dictionary<string, string?> { ["p:tag"] = "p:suggest" });
+    });
+
+    [Fact]
+    public Task AcceptAllTakesWhatDoesNotClashOnSomeRecordsThoughEveryTraitClashesOnAnother() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Top").Name = "Top";
+        armory.Armors.AddNew("Plain").Name = "Plain";
+        var suggests = new FakeRecipe("suggest", r => r.Name == "Top" ? ["p:covered", "p:exposed"] : ["p:covered"]);
+        var patcher = new FakePatcher("p", [new FakeTrait("covered", _ => [], "chest"), new FakeTrait("exposed", _ => [], "chest")], [suggests]);
+        using var project = ProjectSetup.Open(game.Write(), patchers: [patcher]);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, [.. project.Records!.Rows]);
+        await Ui.Until(() => Suggested(project).Count == 2 && !project.Traits!.Working, "the suggestions").ConfigureAwait(true);
+        Row(project, "covered").Clashes.ShouldBeTrue();
+
+        await project.Traits!.AcceptAll.Execute().ToTask().ConfigureAwait(true);
+
+        var plain = project.Records.Rows.Single(r => r.Name == "Plain").Record.FormKey;
+        await Ui.Until(() => project.Session!.Replay.Traits.ContainsKey(plain), "covered accepted for the plain armor").ConfigureAwait(true);
+        project.Session!.Replay.Traits.Keys.ShouldBe([plain]);
+    });
+
+    [Fact]
+    public Task SuggestionsForAnotherSelectionWaitForItsTraitsRatherThanMarkTheRowsShown() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Top").Name = "Top";
+        armory.Armors.AddNew("Plain").Name = "Plain";
+        var patcher = new FakePatcher("p", [new FakeTrait("tag", _ => []), new FakeTrait("other", _ => [])], [new FakeRecipe("suggest", r => r.Name == "Top" ? ["p:tag"] : [])]);
+        using var project = ProjectSetup.Open(game.Write(), patchers: [patcher]);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single(r => r.Name == "Top"));
+        await Ui.Until(() => ShownByTrait(project).Count == 1 && !project.Traits!.Working, "the tag marked").ConfigureAwait(true);
+        var plain = project.Records.Rows.Single(r => r.Name == "Plain").Record.FormKey;
+        var patchers = project.Session!.Patchers;
+
+        project.Traits!.ShowSuggestions([plain], [new SuggestionState(patchers.FindRecipe("p:suggest")!, patchers.FindTrait("p:other")!, [plain], "why")]);
+
+        ShownByTrait(project).Select(s => s.DisplayName).ShouldBe(["tag"]);
+        project.Traits.Suggested.Keys.ShouldBe(["p:tag"]);
     });
 
     private static IEnumerable<TraitRowViewModel> Rows(TraitNodeViewModel node) => node switch

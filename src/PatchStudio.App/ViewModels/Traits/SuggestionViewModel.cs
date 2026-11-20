@@ -17,6 +17,9 @@ internal sealed class SuggestionViewModel(IReadOnlyList<SuggestionState> states,
 {
     private SuggestionState First => states[0];
 
+    /// <summary>What suggests it.</summary>
+    public IReadOnlyList<SuggestionState> States => states;
+
     public string DisplayName => First.Trait.Trait.Info.DisplayName;
 
     /// <summary>Says which Trait is suggested, for a line under a select or list.</summary>

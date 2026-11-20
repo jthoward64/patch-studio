@@ -20,6 +20,10 @@ public interface IRecipe
     /// <remarks>A run replacing what records have takes these off first.</remarks>
     IReadOnlySet<string> Traits { get; }
 
+    /// <summary>Whose meshes each of <see cref="Traits"/> is measured on, by qualified name; one left out does not depend on meshes.</summary>
+    /// <remarks>A run measuring one sex replaces only Traits measured on that sex alone, or on none.</remarks>
+    IReadOnlyDictionary<string, IReadOnlySet<MaleFemaleGender>> Measured => new Dictionary<string, IReadOnlySet<MaleFemaleGender>>();
+
     /// <summary>The Traits the Recipe suggests for the record, each with why.</summary>
     /// <param name="record">The record with the project's Edits applied.</param>
     /// <param name="ask">What is asked.</param>

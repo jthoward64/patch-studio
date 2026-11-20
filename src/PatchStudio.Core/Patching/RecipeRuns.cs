@@ -28,21 +28,27 @@ public static class RecipeRuns
         var stripped = records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => Strip(sessions, r, replaced, replay, modlist, baseline)).ToList();
         var suggestions = SuggestionStates.For(sessions, replay, [.. stripped.Select(s => s.Context)], modlist, ask, cancel);
         var again = suggestions.SelectMany(s => s.Records.Select(r => (s.Trait.QualifiedName, r))).ToHashSet();
-        var had = stripped.SelectMany(s => s.Applied.Concat(s.Given.Select(g => g.Trait)).Select(t => (t, s.Context.FormKey))).ToHashSet();
+        // a plugin's Trait counts as had where its keywords are on the record or only the project's own rules for records took them off
+        var had = stripped.SelectMany(s => s.Applied.Concat(s.Given.Where(g => g.Off is not null).Select(g => g.Trait)).Select(t => (t, s.Context.FormKey))).ToHashSet();
         return new RecipeRun(
             [.. suggestions.Select(s => s with { Records = [.. s.Records.Where(r => !had.Contains((s.Trait.QualifiedName, r)))] }).Where(s => s.Records.Count > 0)],
             [.. stripped.SelectMany(s => s.Applied.Where(t => !again.Contains((t, s.Context.FormKey))).Select(t => (t, s.Context.FormKey)))],
-            [.. stripped.SelectMany(s => s.Given.Where(g => !again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.Keywords).Distinct().Select(k => (k, s.Context.FormKey)))],
+            [.. stripped.SelectMany(s => s.Given.Where(g => !again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.On).Distinct().Select(k => (k, s.Context.FormKey)))],
+            [.. stripped.SelectMany(s => s.Given.Where(g => again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.Off ?? []).Distinct().Select(k => (k, s.Context.FormKey)))],
             [.. stripped.SelectMany(s => s.Kept)]);
     }
 
-    /// <summary>The actions applying runs: replaced Traits and plugin keywords taken off, then what was suggested but clashes applied.</summary>
+    /// <summary>
+    /// The actions applying runs: replaced Traits and plugin keywords taken off, plugin keywords the project took off put back for Traits picked again,
+    /// then what was suggested but clashes applied.
+    /// </summary>
     /// <param name="runs">Runs, such as those for several batches of records.</param>
     public static IReadOnlyList<ProjectAction> Actions(IReadOnlyList<RecipeRun> runs) =>
     [
         .. runs.SelectMany(r => r.Removed).GroupBy(r => r.Trait, StringComparer.Ordinal).Select(g => new RemoveTrait(g.Key, [.. g.Select(r => r.Record)])),
         .. runs.SelectMany(r => r.Unkeyworded).GroupBy(r => r.Keyword)
             .Select(g => new AddRule(new Rule(FormSets.Filter([.. g.Select(r => r.Record)]), [new RemoveKeyword(g.Key)]))),
+        .. runs.SelectMany(r => r.Restored).GroupBy(r => r.Keyword).Select(g => new RestoreKeyword(g.Key, [.. g.Select(r => r.Record)])),
         .. SuggestionStates.Accepting(runs.SelectMany(r => r.Suggestions)),
     ];
 
@@ -51,7 +57,7 @@ public static class RecipeRuns
         PatcherSessions sessions, IRecordContext record, List<SessionTrait> replaced, ReplayResult replay, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline)
     {
         var runtime = baseline(record).ToList();
-        var edits = replay.EditsOn[record.FormKey];
+        List<AppliedEdit> edits = [.. replay.EditsOn[record.FormKey]];
         var traits = replaced.Where(t => Untrusted.Holds(static (t, r) => t.AppliesTo(r), t.Trait, record)).ToList();
         if (traits.Count == 0)
         {
@@ -60,14 +66,18 @@ public static class RecipeRuns
         var on = replay.Traits.GetValueOrDefault(record.FormKey) ?? new Dictionary<string, string?>();
         List<string> applied = [.. traits.Select(t => t.QualifiedName).Where(on.ContainsKey)];
         var names = traits.Select(t => t.QualifiedName).ToHashSet(StringComparer.Ordinal);
-        List<(string Trait, IReadOnlyList<KeywordRef> Keywords)> given =
-        [
-            .. traits.Where(t => Present(t, record)).Select(t => (t.QualifiedName, Own(sessions, t, record, names))),
-        ];
+        var full = EffectiveContext.Of(record, runtime.Concat(edits).Select(e => e.Edit), modlist);
+        List<Given> given = [];
+        foreach (var trait in traits.Where(t => Present(t, record)))
+        {
+            var own = Own(sessions, trait, record, names);
+            List<KeywordRef> off = [.. own.Where(k => !Carries(full, k))];
+            given.Add(new Given(trait.QualifiedName, [.. own.Except(off)], off.All(k => Liftable(k, edits)) ? off : null));
+        }
         var context = EffectiveContext.Of(
             record,
             [
-                .. given.SelectMany(g => g.Keywords).Distinct().Select(k => new Edit(record.FormKey, new RemoveKeyword(k))),
+                .. given.SelectMany(g => g.On).Distinct().Select(k => new Edit(record.FormKey, new RemoveKeyword(k))),
                 .. runtime.Select(e => e.Edit),
                 .. edits.Where(e => e.Origin is not ProjectOrigin { Trait: { } t } || !names.Contains(t)).Select(e => e.Edit),
             ],
@@ -76,16 +86,28 @@ public static class RecipeRuns
         List<FrameworkTrait> kept =
         [
             .. traits.Where(t => !givenNames.Contains(t.QualifiedName) && Present(t, context))
-                .Select(t => new FrameworkTrait(record.FormKey, t, Frameworks(t, record, runtime))),
+                .Select(t => new FrameworkTrait(record.FormKey, t, Frameworks(t, record, runtime)))
+                .Where(k => k.Frameworks.Count > 0),
         ];
         return new Stripped(context, applied, given, kept);
     }
 
-    // a runtime rule gives it where its own Edits are among the frameworks'
+    // only rules of the project's own naming records take it off, so taking the records out of them puts it back
+    private static bool Liftable(KeywordRef keyword, List<AppliedEdit> edits) =>
+        edits.Where(e => e.Edit.Change is RemoveKeyword removed && removed.Keyword == keyword).ToList() is { Count: > 0 } removers
+        && removers.All(e => e.Origin is ProjectOrigin { ByHand: true } origin && FormSets.Of(origin.Rule.Filter) is not null);
+
+    private static bool Carries(EffectiveContext record, KeywordRef keyword) => keyword switch
+    {
+        KeywordForm form => record.Keywords.Contains(form.FormKey),
+        RuntimeKeyword runtime => record.HasKeyword(runtime.EditorId),
+    };
+
+    // the frameworks adding a keyword it adds
     private static List<string> Frameworks(SessionTrait trait, IRecordContext record, List<AppliedEdit> runtime)
     {
-        var edits = Expanded(trait, record).ToHashSet();
-        return [.. runtime.Where(e => edits.Contains(e.Edit)).Select(e => e.Origin).OfType<RuntimeOrigin>().Select(o => o.Framework).Distinct()];
+        var adds = Added(trait, record).ToHashSet();
+        return [.. runtime.Where(e => e.Edit.Change is AddKeyword added && adds.Contains(added.Keyword)).Select(e => e.Origin).OfType<RuntimeOrigin>().Select(o => o.Framework).Distinct()];
     }
 
     // the keywords it adds, less those another Trait the record has and keeps adds too, such as one several need
@@ -109,6 +131,8 @@ public static class RecipeRuns
 
     private static List<Edit> Expanded(SessionTrait trait, IRecordContext record) => Untrusted.Try(() => trait.Trait.Expand(record).ToList()) ?? [];
 
-    private sealed record Stripped(
-        EffectiveContext Context, IReadOnlyList<string> Applied, IReadOnlyList<(string Trait, IReadOnlyList<KeywordRef> Keywords)> Given, IReadOnlyList<FrameworkTrait> Kept);
+    private sealed record Stripped(EffectiveContext Context, IReadOnlyList<string> Applied, IReadOnlyList<Given> Given, IReadOnlyList<FrameworkTrait> Kept);
+
+    // a replaced Trait the plugin gives: its keywords still on the record, and those the project took off; null when not only its own rules for records did
+    private sealed record Given(string Trait, IReadOnlyList<KeywordRef> On, IReadOnlyList<KeywordRef>? Off);
 }

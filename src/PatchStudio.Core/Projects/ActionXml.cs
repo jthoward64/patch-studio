@@ -17,7 +17,7 @@ internal static class ActionXml
         CreateRecord a => new XElement(Name("createRecord"), new XAttribute("type", a.RecordType), new XAttribute("record", a.Record.ToString()), new XAttribute("editorId", a.EditorId)),
         SetFlag a => Targeted("setFlag", "flag", a.Flag.ToString(), a.Records),
         IgnoreRuleFiles a => new XElement(Name("ignoreRuleFiles"), a.Files.Select(f => new XElement(Name("file"), f))),
-        ApplyTrait or RemoveTrait or DismissSuggestion => throw new ArgumentException($"{action} is a gesture, recorded as rules", nameof(action)),
+        ApplyTrait or RemoveTrait or DismissSuggestion or RestoreKeyword => throw new ArgumentException($"{action} is a gesture, recorded as rules", nameof(action)),
     };
 
     /// <returns>Null when the element is no action this version knows, or is incomplete.</returns>

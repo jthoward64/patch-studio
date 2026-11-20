@@ -38,6 +38,12 @@ public static class TraitGestures
                 case RemoveTrait remove:
                     Set(remove.Trait, remove.Records, on: false, null);
                     break;
+                case RestoreKeyword restore:
+                    foreach (var taken in TakeBack(ProjectReplay.Rules(actions), restore.Records, c => c is RemoveKeyword removed && removed.Keyword == restore.Keyword).ToList())
+                    {
+                        Resolved(taken);
+                    }
+                    break;
                 case DismissSuggestion dismiss:
                     Resolved(new AddRule(new Rule(FormSets.Filter(dismiss.Records), [new SuppressSuggestion(dismiss.Trait)])));
                     break;

@@ -17,6 +17,10 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
 
     public IReadOnlySet<string> Traits { get; } = rules.Select(r => trait(r.Keyword)).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
+    public IReadOnlyDictionary<string, IReadOnlySet<Mutagen.Bethesda.Plugins.Records.MaleFemaleGender>> Measured { get; } =
+        rules.Select(r => (Trait: trait(r.Keyword), r.Sex)).Where(r => r.Trait is not null).GroupBy(r => r.Trait!, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => (IReadOnlySet<Mutagen.Bethesda.Plugins.Records.MaleFemaleGender>)g.Select(r => r.Sex).ToHashSet(), StringComparer.Ordinal);
+
     public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask)
     {
         if (!ask.Running)

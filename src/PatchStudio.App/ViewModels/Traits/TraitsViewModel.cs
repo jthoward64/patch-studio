@@ -34,8 +34,9 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private readonly StagedSync<TraitLayoutViewModel> _shownLayouts;
     private IReadOnlyList<TraitRowViewModel> _rows = [];
     private List<FormKey> _records = [];
+    // the latest suggestions and the records they are for, shown once those records' Traits are
     private IReadOnlyList<FormKey> _suggested = [];
-    private IReadOnlyList<SuggestionState> _suggestionStates = [];
+    private Dictionary<string, SuggestionViewModel> _held = [];
 
     /// <param name="act">Records project actions as one undo step.</param>
     /// <param name="files">Reads icons.</param>
@@ -47,8 +48,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         (_act, _files, Record, Entries, Distribute) = (act, files, record, entries, distribute);
         _shownLayouts = new(Layouts);
         AcceptAll = ReactiveCommand.Create(
-            () => act(SuggestionStates.Accepting(_suggestionStates)),
-            this.WhenAnyValue(t => t.Suggested, suggested => suggested.Values.Any(s => !s.Clashes)));
+            () => act(Accepting(Suggested)),
+            this.WhenAnyValue(t => t.Suggested, suggested => Accepting(suggested).Count > 0));
         _search = this.WhenAnyValue(t => t.Search).Throttle(TimeSpan.FromMilliseconds(200))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ => Rebuild());
@@ -134,11 +135,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             Entries.ClearMessage();
         }
         _records = records;
-        if (!_records.SequenceEqual(_suggested))
-        {
-            _suggestionStates = [];
-            Mark([]);
-        }
+        Mark(_records.SequenceEqual(_suggested) ? _held : []);
         _rows = [.. selection.Traits.Select(Row)];
         var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
         var layouts = new List<TraitLayoutViewModel>();
@@ -163,12 +160,19 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="suggestions">What Recipes suggest for them.</param>
     public void ShowSuggestions(IReadOnlyList<FormKey> records, IReadOnlyList<SuggestionState> suggestions)
     {
-        (_suggested, _suggestionStates) = (records, suggestions);
         var names = suggestions.DistinctBy(s => s.Trait.QualifiedName).ToDictionary(s => s.Trait.QualifiedName, s => s.Trait.Trait.Info.DisplayName);
-        Mark(suggestions.GroupBy(s => s.Trait.QualifiedName).ToDictionary(
+        (_suggested, _held) = (records, suggestions.GroupBy(s => s.Trait.QualifiedName).ToDictionary(
             g => g.Key,
             g => new SuggestionViewModel([.. g], g.Select(s => s.Clash).OfType<string>().Select(c => names.GetValueOrDefault(c, c)).FirstOrDefault(), _act)));
+        // the rows shown may still be the last selection's, which these must not mark
+        if (records.SequenceEqual(_records))
+        {
+            Mark(_held);
+        }
     }
+
+    private static IReadOnlyList<ApplyTrait> Accepting(IReadOnlyDictionary<string, SuggestionViewModel> suggested) =>
+        SuggestionStates.Accepting(suggested.Values.SelectMany(s => s.States));
 
     // on every row, select and list kept, as the next selection may reuse them
     private void Mark(Dictionary<string, SuggestionViewModel> suggested)

@@ -270,28 +270,27 @@ public sealed class ProjectSession
     /// <summary>The record after the plugins: with each runtime framework that changes it in turn, then with the project's Edits.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
     /// <param name="editsName">The name of the Edits layer.</param>
-    /// <returns>Each framework's layer named for it; a layer only where something changes.</returns>
-    public IReadOnlyList<(string Name, IMajorRecordGetter Record)> Layers(FormKey record, string editsName)
+    public RecordLayers Layers(FormKey record, string editsName)
     {
-        if (_records.Known(record) is not { } context)
-        {
-            return [];
-        }
-        var state = _history.State;
-        var applied = new List<Edit>();
+        var keywords = new PreviewKeywords(Modlist);
         var layers = new List<(string, IMajorRecordGetter)>();
-        // the chain runs frameworks in order, so grouping keeps it
-        foreach (var stage in RuntimeEffects(state, context).GroupBy(e => e.Origin is RuntimeOrigin runtime ? runtime.Framework : ""))
+        if (_records.Known(record) is { } context)
         {
-            applied.AddRange(stage.Select(e => e.Edit));
-            layers.Add((stage.Key, EditPreview.Of(context, [.. applied], Modlist)));
+            var state = _history.State;
+            var applied = new List<Edit>();
+            // the chain runs frameworks in order, so grouping keeps it
+            foreach (var stage in RuntimeEffects(state, context).GroupBy(e => e.Origin is RuntimeOrigin runtime ? runtime.Framework : ""))
+            {
+                applied.AddRange(stage.Select(e => e.Edit));
+                layers.Add((stage.Key, EditPreview.Of(context, [.. applied], Modlist, keywords)));
+            }
+            var edits = state.Replay.EditsOn[record].Select(e => e.Edit).ToList();
+            if (edits.Count > 0)
+            {
+                layers.Add((editsName, EditPreview.Of(context, [.. applied, .. edits], Modlist, keywords)));
+            }
         }
-        var edits = state.Replay.EditsOn[record].Select(e => e.Edit).ToList();
-        if (edits.Count > 0)
-        {
-            layers.Add((editsName, EditPreview.Of(context, [.. applied, .. edits], Modlist)));
-        }
-        return layers;
+        return new RecordLayers(layers, form => Modlist.KeywordEditorId(form) ?? keywords.EditorId(form));
     }
 
     /// <summary>How mods show the record once runtime frameworks and the project's Edits apply; previews that show nothing are left out.</summary>

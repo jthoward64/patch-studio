@@ -90,7 +90,7 @@ public sealed class ProjectSessionTests
 
         session.Do([new ApplyTrait("t:tag", [cuirass.FormKey])]).Edits.Count.ShouldBe(2);
 
-        var layers = session.Layers(cuirass.FormKey, "Edits");
+        var layers = session.Layers(cuirass.FormKey, "Edits").Layers;
         var edited = layers.ShouldHaveSingleItem().Record.ShouldBeOfType<Armor>();
         edited.Name!.String.ShouldBe("Iron Cuirass [X]");
         var inspected = RecordInspector.Read(data, armor, summary, layers);
@@ -105,7 +105,7 @@ public sealed class ProjectSessionTests
 
         session.Undo().Edits.ShouldBeEmpty();
         session.CanRedo.ShouldBeTrue();
-        session.Layers(cuirass.FormKey, "Edits").ShouldBeEmpty();
+        session.Layers(cuirass.FormKey, "Edits").Layers.ShouldBeEmpty();
         session.Redo().Edits.Count.ShouldBe(2);
         session.Project.Actions.ShouldHaveSingleItem();
     }
@@ -197,6 +197,33 @@ public sealed class ProjectSessionTests
             null => null,
             _ => origin.ToString(),
         };
+    }
+
+    [Fact]
+    public void LayersNameTheKeywordsRuntimeFrameworksCreateTheSameInEveryLayer()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var kid = new FakeLayer(r => [new Edit(r.FormKey, new AddKeyword(new RuntimeKeyword("Unlisted")))], typeof(AddKeyword)) { Dll = "po3_KeywordItemDistributor.dll" };
+        var skyPatcher = new FakeLayer(r => [new Edit(r.FormKey, new AddKeyword(new RuntimeKeyword("Second")))], typeof(AddKeyword)) { Dll = "SkyPatcher.dll" };
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [kid, skyPatcher]));
+        session.Do([new AddRule(new Edit(hood.FormKey, new AddKeyword(new RuntimeKeyword("Third"))))]);
+        var armor = session.Records.Kind("Armor");
+
+        var layers = session.Layers(hood.FormKey, "Edits");
+        var keywords = RecordInspector.Read(session.Records.Data, armor, session.Records.Catalog(armor).Records.Single(), layers.Layers, layers.KeywordName)
+            .Fields.Single(f => f.Name == "Keywords").Children;
+
+        layers.Layers.Count.ShouldBe(3);
+        keywords.Select(k => k.Values.Skip(1).Select(v => v?.Split(' ')[0]).ToList()).ShouldBe(
+        [
+            ["Unlisted", "Unlisted", "Unlisted"],
+            [null, "Second", "Second"],
+            [null, null, "Third"],
+        ]);
+        keywords.Select(k => k.Values[^1]).Distinct().Count().ShouldBe(3);
+        keywords[0].Values.Skip(1).Distinct().Count().ShouldBe(1);
     }
 
     [Fact]
@@ -343,7 +370,7 @@ public sealed class ProjectSessionTests
 
         saved.RecordTypes.ShouldBe(new Dictionary<FormKey, string> { [scroll.FormKey] = "Scroll" });
         session.Replay.Edits.Select(e => e.Edit.Target).ShouldBe([scroll.FormKey]);
-        session.Layers(scroll.FormKey, "Edits").Select(l => l.Name).ShouldBe(["Edits"]);
+        session.Layers(scroll.FormKey, "Edits").Layers.Select(l => l.Name).ShouldBe(["Edits"]);
         // the session reads keywords and, ahead of time, armor and weapons
         session.Records.Catalogued.Select(k => k.Name).ShouldBeSubsetOf(["Armor", "Keyword", "Scroll", "Weapon"]);
     }

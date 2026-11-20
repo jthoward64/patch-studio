@@ -39,7 +39,7 @@ public sealed class RuntimeOrderTests
         Slots().ShouldBe([32, 52]);
         var heavyTrait = TraitStates.For(session.Patchers, session.Replay, [context], session.Modlist, session.Baseline, TestContext.Current.CancellationToken).Single(s => s.Trait.QualifiedName == "vanilla:ArmorHeavy");
         heavyTrait.GivenBy.ShouldBe([new RuntimeOrigin("Keyword Item Distributor (KID)", new RuleSource("Armory_KID.ini", 1), "Kid")]);
-        var layers = session.Layers(plate.FormKey, "Edits");
+        var layers = session.Layers(plate.FormKey, "Edits").Layers;
         layers.Select(l => l.Name).ShouldBe(["Keyword Item Distributor (KID)", "SkyPatcher"]);
         var kid = layers[0].Record.ShouldBeAssignableTo<IArmorGetter>()!;
         kid.Keywords!.Select(k => k.FormKey).ShouldContain(game.Keyword("ArmorHeavy"));

@@ -56,6 +56,17 @@ public sealed class FieldFiltersTests
             .ShouldBe(["WaterHeight"]);
     }
 
+    [Fact]
+    public void AnOverrideThatOnlyRestampsAWorldspacesSubCellsShowsNoChangeOnceHousekeepingIsHidden()
+    {
+        var key = new FormKey(ModKey.FromFileName("Base.esm"), 0x800);
+        var origin = new Worldspace(key, SkyrimRelease.SkyrimSE) { EditorID = "Tamriel" };
+        var restamped = new Worldspace(key, SkyrimRelease.SkyrimSE) { EditorID = "Tamriel", SubCellsTimestamp = 11550, SubCellsUnknown = 1 };
+        var shown = new AllFilter([new NotFilter(new HousekeepingFilter()), new ChangedFilter()]);
+
+        FieldFilters.Apply(RecordInspection.Compare([RecordFields.Read(origin), RecordFields.Read(restamped)]), shown).ShouldBeEmpty();
+    }
+
     private static InspectedField Field(string name, int setBy, params InspectedField[] children) => Field(name, setBy, null, children);
 
     private static InspectedField Field(string name, int setBy, string? value, params InspectedField[] children) =>

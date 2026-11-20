@@ -10,7 +10,7 @@ public sealed class HousekeepingFilter : IFieldFilter
     [
         "MajorRecordFlagsRaw", "VersionControl", "FormVersion", "Version2",
         "Timestamp", "UnknownGroupData", "PersistentTimestamp", "PersistentUnknownGroupData", "TemporaryTimestamp", "TemporaryUnknownGroupData",
-        "SubCellsTimestamp",
+        "SubCellsTimestamp", "SubCellsUnknown",
     ];
 
     public bool Matches(InspectedField field) => Names.Contains(field.Name);

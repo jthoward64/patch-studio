@@ -29,6 +29,7 @@ public static class ExportRun
         {
             return new ExportResult([], [new ForeignFolder(folder)], Complete: false);
         }
+        ExportedMods.Sweep(folder);
         var staging = Directory.CreateTempSubdirectory("patchstudio-export-").FullName;
         try
         {
@@ -98,22 +99,25 @@ public static class ExportRun
         return File.Exists(Path.Combine(folder, relative)) ? ExportedMods.Wrote(folder, relative) : ExportedMods.ClearWay(folder, relative);
     }
 
-    // listed beside what earlier exports to the folder wrote, which stays
+    // listed beside what earlier exports to the folder wrote, which stays; the last archive stays until the new one is whole
     private static ExportResult Zipped(ExportResult result, string staging, string folder, string name)
     {
         var archive = name + ".zip";
-        if (!ExportedMods.ClearWay(folder, archive))
+        if (!Clear(folder, archive))
         {
             return result with { Files = [], Problems = [.. result.Problems, new NotOurs(archive)], Complete = false };
         }
         Directory.CreateDirectory(folder);
         try
         {
-            using var zipped = ZipFile.Open(Path.Combine(folder, archive), ZipArchiveMode.Create);
-            foreach (var file in Written(result))
+            ReplacedFile.Write(Path.Combine(folder, archive), stream =>
             {
-                zipped.CreateEntryFromFile(Path.Combine(staging, file), file);
-            }
+                using var zipped = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);
+                foreach (var file in Written(result))
+                {
+                    zipped.CreateEntryFromFile(Path.Combine(staging, file), file);
+                }
+            });
         }
         finally
         {

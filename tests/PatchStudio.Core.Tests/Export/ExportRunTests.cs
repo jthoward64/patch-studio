@@ -138,6 +138,52 @@ public sealed class ExportRunTests
         ExportedMods.Listed(output).ShouldBe(["a2.ini"]);
     }
 
+    [Fact]
+    public void AZipThatFailsPartWayLeavesTheLastGoodArchiveAndNoTemporaryOne()
+    {
+        using var tree = new TempTree();
+        var writer = new Scripted("cfg", ["a.ini"], "good");
+        var session = Session(tree, writer);
+        var folder = tree.Path("zip");
+        ExportRun.Write(session, ExportFormat.PatcherConfig, folder, "Out", zip: true).Problems.ShouldBeEmpty();
+        (writer.Contents, writer.Unwritten) = ("new", ["missing.ini"]);
+
+        Should.Throw<FileNotFoundException>(() => ExportRun.Write(session, ExportFormat.PatcherConfig, folder, "Out", zip: true));
+
+        using (var archive = ZipFile.OpenRead(Path.Combine(folder, "Out.zip")))
+        {
+            var entry = archive.Entries.ShouldHaveSingleItem();
+            entry.FullName.ShouldBe("a.ini");
+            using var text = new StreamReader(entry.Open());
+            text.ReadToEnd().ShouldBe("good");
+        }
+        Directory.GetFiles(folder).Select(Path.GetFileName).ShouldBe(["Out.zip", ExportRun.Manifest], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void WhatAStoppedExportLeftHalfWrittenIsRemovedAndNeverMakesAFolderSomeoneElses()
+    {
+        using var tree = new TempTree();
+        var session = Session(tree);
+        var leftover = $".Out.esp.{Guid.NewGuid():N}.partial";
+        var first = tree.Path("first");
+        tree.File($"first/SKSE/Plugins/.x.ini.{Guid.NewGuid():N}.partial", "half");
+        var marked = tree.Path("marked");
+        ExportRun.Write(session, ExportFormat.Plugin, marked, "Out", zip: false).Problems.ShouldBeEmpty();
+        tree.File($"marked/{leftover}", "half");
+        tree.File("marked/.notes.partial", "mine");
+
+        ExportedMods.Foreign(first).ShouldBeFalse();
+        ExportRun.Write(session, ExportFormat.Plugin, first, "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportRun.Write(session, ExportFormat.Plugin, marked, "Out", zip: false).Problems.ShouldBeEmpty();
+
+        Directory.EnumerateFiles(first, "*.partial", SearchOption.AllDirectories).ShouldBeEmpty();
+        File.Exists(Path.Combine(marked, leftover)).ShouldBeFalse();
+        File.ReadAllText(Path.Combine(marked, ".notes.partial")).ShouldBe("mine");
+        tree.File("theirs/.notes.partial", "theirs");
+        ExportedMods.Foreign(tree.Path("theirs")).ShouldBeTrue();
+    }
+
     // a config writer writing the named files with the given text, then failing when asked to
     private sealed class Scripted(string id, string[] names, string contents) : IWriter
     {
@@ -146,6 +192,9 @@ public sealed class ExportRunTests
         public string Contents { get; set; } = contents;
 
         public bool Fails { get; set; }
+
+        // reported as written but never written
+        public string[] Unwritten { get; set; } = [];
 
         public WriterInfo Info { get; } = new(id, id);
 
@@ -159,7 +208,7 @@ public sealed class ExportRunTests
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 File.WriteAllText(path, Contents);
             }
-            return Fails ? throw new IOException("disk full") : new WriteResult([.. Names], []);
+            return Fails ? throw new IOException("disk full") : new WriteResult([.. Names, .. Unwritten], []);
         }
     }
 

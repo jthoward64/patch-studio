@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Modlists;
+
 namespace PatchStudio.Core.Export;
 
 /// <summary>A file written under a temporary name beside its target, then renamed over it, so the target never holds part of it.</summary>
@@ -16,14 +18,18 @@ internal static class ReplacedFile
 
     /// <param name="source">What the file holds.</param>
     /// <param name="target">The file; its folder must exist.</param>
-    public static void Write(Stream source, string target)
+    public static void Write(Stream source, string target) => Write(target, source.CopyTo);
+
+    /// <param name="target">The file; its folder must exist.</param>
+    /// <param name="write">Writes what the file holds.</param>
+    public static void Write(string target, Action<Stream> write)
     {
-        var temporary = Path.Combine(Path.GetDirectoryName(target)!, $".{Path.GetFileName(target)}.{Guid.NewGuid():N}.partial");
+        var temporary = ExportedMods.Partial(target);
         try
         {
             using (var written = File.Create(temporary))
             {
-                source.CopyTo(written);
+                write(written);
             }
             File.Move(temporary, target, overwrite: true);
         }

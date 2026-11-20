@@ -1,18 +1,42 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Text.RegularExpressions;
+
 namespace PatchStudio.Core.Modlists;
 
 /// <summary>Folders PatchStudio exports into carry a marker listing what it wrote; a mod folder with one is never read as part of a modlist.</summary>
 /// <remarks>Only listed files are ever removed, and paths compare without case, so a file just written is never taken for a stale one.</remarks>
-public static class ExportedMods
+public static partial class ExportedMods
 {
     public const string Marker = ".patchstudio-export";
 
     public static bool IsExport(string folder) => File.Exists(Path.Combine(folder, Marker));
 
     /// <summary>Whether the folder holds anything and no export marker, so its files are someone else's.</summary>
-    public static bool Foreign(string folder) => Directory.Exists(folder) && !IsExport(folder) && Directory.EnumerateFileSystemEntries(folder).Any();
+    public static bool Foreign(string folder) =>
+        Directory.Exists(folder) && !IsExport(folder) && Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Any(f => !Leftover(f));
+
+    /// <summary>Where a file is written before it is renamed over its target: beside it, hidden, and named so <see cref="Leftover"/> knows it.</summary>
+    public static string Partial(string target) => Path.Combine(Path.GetDirectoryName(target)!, $".{Path.GetFileName(target)}.{Guid.NewGuid():N}.partial");
+
+    /// <summary>Whether a file is one <see cref="Partial"/> named that a stopped export left, which no export lists and the next removes.</summary>
+    public static bool Leftover(string path) => PartialName().IsMatch(Path.GetFileName(path));
+
+    /// <summary>Removes what stopped exports left in the folder.</summary>
+    public static void Sweep(string folder)
+    {
+        if (Directory.Exists(folder))
+        {
+            foreach (var leftover in Directory.EnumerateFiles(folder, "*.partial", SearchOption.AllDirectories).Where(Leftover).ToList())
+            {
+                File.Delete(leftover);
+            }
+        }
+    }
+
+    [GeneratedRegex("^\\..+\\.[0-9a-f]{32}\\.partial$")]
+    private static partial Regex PartialName();
 
     /// <summary>The files the last export to the folder wrote, relative to it.</summary>
     public static IReadOnlySet<string> Listed(string folder)

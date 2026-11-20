@@ -132,6 +132,23 @@ public sealed class ReplayEngineTests
         result.Changed.ShouldBe([_armors[0].FormKey, _armors[4].FormKey], ignoreOrder: true);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ARecordFailingToReplayFailsTheChangeWithItsOwnException(bool problem)
+    {
+        Exception thrown = problem ? new ProblemException(new Failed("the name cannot be read")) : new InvalidOperationException("the name cannot be read");
+        var broken = Throwing.Wrap(_armors[0], "get_Name", thrown);
+        List<IRecordContext> listed = [broken, .. _armors.Skip(1)];
+        var engine = new ReplayEngine(k => listed.FirstOrDefault(r => r.FormKey == k), null, t => t == "Armor" ? listed : []);
+        var named = new Rule(new AllOf([new RecordTypeIs("Armor"), new TextMatches(TextSource.Name, TextMatch.Contains, "Iron", TextCase.Exact)]), [new HasTrait("p:tag")]);
+
+        var failed = Should.Throw<Exception>(() => engine.Apply([new AddRule(named)], Sessions(), []));
+
+        failed.ShouldBeSameAs(thrown);
+        Failures.Of(failed).ShouldBe(problem ? ((ProblemException)thrown).Problem : new Failed("the name cannot be read"));
+    }
+
     private ProjectAction Action(Lcg random, IReadOnlyList<ProjectAction> done)
     {
         var live = ProjectReplay.Rules(done);
@@ -276,5 +293,27 @@ public sealed class ReplayEngineTests
             seed = (seed * 1664525) + 1013904223;
             return (int)((seed >> 8) % (uint)below);
         }
+    }
+
+    // a record whose one member throws, the rest answered by the record it wraps
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Made by DispatchProxy.Create")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1852", Justification = "DispatchProxy.Create derives from it")]
+    internal class Throwing : System.Reflection.DispatchProxy
+    {
+        private IRecordContext _record = null!;
+        private string _member = "";
+        private Exception _thrown = null!;
+
+        public static IRecordContext Wrap(IRecordContext record, string member, Exception thrown)
+        {
+            var proxy = Create<IRecordContext, Throwing>();
+            ((Throwing)(object)proxy)._record = record;
+            ((Throwing)(object)proxy)._member = member;
+            ((Throwing)(object)proxy)._thrown = thrown;
+            return proxy;
+        }
+
+        protected override object? Invoke(System.Reflection.MethodInfo? targetMethod, object?[]? args) =>
+            targetMethod!.Name == _member ? throw _thrown : targetMethod.Invoke(_record, args);
     }
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Runtime.ExceptionServices;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core.Projects;
@@ -83,14 +84,14 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
         }
         var found = new (bool Changed, RecordOutcome? Outcome)[keys.Count];
         var done = 0;
-        Parallel.For(0, keys.Count, i =>
+        Replayed(() => Parallel.For(0, keys.Count, i =>
         {
             if (Interlocked.Increment(ref done) is var replayed && replayed % ReportEvery == 1)
             {
                 progress?.Report((double)(replayed - 1) / keys.Count);
             }
             found[i] = i < probed.Count ? Probed(keys[i]) : (true, Context(index, keys[i]) is { } record ? Run(index, record, sessions) : null);
-        });
+        }));
         var changes = new Dictionary<FormKey, RecordOutcome?>();
         for (var i = 0; i < keys.Count; i++)
         {
@@ -143,6 +144,19 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
         var index = new StepIndex(actions, _compile, records, _types.Typed, only);
         var (state, _) = ReplayState.None.With(only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions) : null));
         return new ReplayResult(state, index.Rules, Problems(index, state), index.Flags, null);
+    }
+
+    // a record that fails fails the change as it would replayed alone, not wrapped with the others' failures
+    private static void Replayed(Action replay)
+    {
+        try
+        {
+            replay();
+        }
+        catch (AggregateException e)
+        {
+            ExceptionDispatchInfo.Throw(e.InnerExceptions[0]);
+        }
     }
 
     // walks the steps that applied before and those added, until an added one matches; from there every step that may apply runs

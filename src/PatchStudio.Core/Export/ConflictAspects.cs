@@ -101,7 +101,21 @@ public sealed record AttachParentSlotAspect(FormKey Slot) : ConflictAspect
 public sealed record ObjectModPropertyAspect(string Name) : ConflictAspect
 {
     internal override object? In(EffectiveContext record) =>
-        record.ObjectModProperties is { } properties ? string.Join(';', properties.Where(p => p.Name == Name)) : null;
+        record.ObjectModProperties is { } properties ? string.Join(';', Applying(properties.Where(p => p.Name == Name))) : null;
+
+    // a set repeating the one before it changes nothing
+    private static IEnumerable<ObjectModProperty> Applying(IEnumerable<ObjectModProperty> properties)
+    {
+        ObjectModProperty? before = null;
+        foreach (var property in properties)
+        {
+            if (property.Function != ObjectModFunction.Set || property != before)
+            {
+                yield return property;
+            }
+            before = property;
+        }
+    }
 
     internal override bool Touches(Edit edit) =>
         (edit.Change is AddObjectModProperty add && add.Property.Name == Name) || (edit.Change is RemoveObjectModProperty remove && remove.Property.Name == Name);

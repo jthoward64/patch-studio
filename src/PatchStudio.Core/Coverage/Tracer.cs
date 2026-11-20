@@ -25,33 +25,42 @@ internal static class Tracer
 
     /// <summary>Opens a device by name, or the best there is when none is named.</summary>
     /// <param name="kind"><c>cuda</c>, <c>opencl</c>, <c>cpu</c>, or null.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "The device owns the context for the process's life")]
     internal static Device Open(string? kind)
     {
-        var context = Context.Create(b => b.Cuda().OpenCL().CPU());
+        AcceleratorType[] wanted = kind?.ToUpperInvariant() switch
+        {
+            "CUDA" => [AcceleratorType.Cuda],
+            "OPENCL" => [AcceleratorType.OpenCL],
+            "CPU" => [AcceleratorType.CPU],
+            _ => [AcceleratorType.Cuda, AcceleratorType.OpenCL, AcceleratorType.CPU],
+        };
+        // each kind probed only when those before it have no device: Mesa's rusticl OpenCL, finding no driver for a GPU, closes its file descriptor twice
+        return wanted.Select(Open).FirstOrDefault(d => d is not null) ?? throw new InvalidOperationException($"No {kind} device to cast rays on");
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "The device owns the context for the process's life")]
+    private static Device? Open(AcceleratorType type)
+    {
+        var context = Context.Create(b => _ = type switch
+        {
+            AcceleratorType.Cuda => b.Cuda(),
+            AcceleratorType.OpenCL => b.OpenCL(),
+            _ => b.CPU(),
+        });
         try
         {
-            return Open(context, kind);
+            if (context.Devices.FirstOrDefault(d => d.AcceleratorType == type) is { } device)
+            {
+                return new Device(context, device.CreateAccelerator(context));
+            }
         }
         catch
         {
             context.Dispose();
             throw;
         }
-    }
-
-    private static Device Open(Context context, string? kind)
-    {
-        var wanted = kind?.ToUpperInvariant() switch
-        {
-            "CUDA" => [AcceleratorType.Cuda],
-            "OPENCL" => [AcceleratorType.OpenCL],
-            "CPU" => [AcceleratorType.CPU],
-            _ => new[] { AcceleratorType.Cuda, AcceleratorType.OpenCL, AcceleratorType.CPU },
-        };
-        var device = wanted.Select(type => context.Devices.FirstOrDefault(d => d.AcceleratorType == type)).FirstOrDefault(d => d is not null)
-            ?? throw new InvalidOperationException($"No {kind} device to cast rays on");
-        return new Device(context, device.CreateAccelerator(context));
+        context.Dispose();
+        return null;
     }
 
     /// <summary>An accelerator and the kernel loaded on it, with a stream and buffers for each thread that casts.</summary>

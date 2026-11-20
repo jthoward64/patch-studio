@@ -3,7 +3,6 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
-using System.Reactive.Subjects;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
@@ -18,8 +17,7 @@ internal sealed class ReferencesViewModel : ReactiveObject, IDisposable
 {
     private readonly Func<IReadOnlyList<IndexedReference>, ManualChange, Task<int>> _change;
     private readonly Func<IReadOnlyList<IndexedReference>, Task<IReadOnlyList<LinkChoice>>> _bases;
-    private readonly Subject<TraitsTarget> _requests = new();
-    private TraitsTarget? _target;
+    private readonly ShownRequests<TraitsTarget> _requests = new();
 
     /// <param name="read">The references of a tab's records; none for records that are not base objects.</param>
     /// <param name="change">Makes a change to references as one undo step; returns how many Edits no writer could express.</param>
@@ -36,22 +34,15 @@ internal sealed class ReferencesViewModel : ReactiveObject, IDisposable
         Swap = ReactiveCommand.CreateFromTask(SwapAsync, picked);
         Open = ReactiveCommand.Create(() => keep([.. ActedOn.Select(r => r.Reference)]), picked);
         Observable.Merge(Disable.ThrownExceptions, Enable.ThrownExceptions, Swap.ThrownExceptions, Open.ThrownExceptions).Subscribe(e => Message = ProblemText.Of(e));
-        _requests.Latest((target, _) => read(target)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _requests.Requests.Do(_ => Status = Strings.ReferencesReading).Latest((target, _) => read(target)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
             (Rows, SelectedRows, MenuRow, Status) = (a.Result ?? [], [], null, ProblemText.Optional(a.Error) ?? (a.Result!.Count == 0 ? Strings.ReferencesNone : null)));
     }
 
     /// <summary>Whether the panel is in view; references are read only then.</summary>
     public bool IsShown
     {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            if (value && _target is { } target)
-            {
-                Read(target);
-            }
-        }
+        get => _requests.IsShown;
+        set => _requests.IsShown = value;
     }
 
     public IReadOnlyList<ReferenceRowViewModel> Rows
@@ -103,22 +94,9 @@ internal sealed class ReferencesViewModel : ReactiveObject, IDisposable
     public Interaction<PickRecordViewModel, bool> AskBase { get; } = new();
 
     /// <summary>Follows the records the current Traits tab shows.</summary>
-    public void Show(TraitsTarget target)
-    {
-        _target = target;
-        if (IsShown)
-        {
-            Read(target);
-        }
-    }
+    public void Show(TraitsTarget target) => _requests.Request(target);
 
     public void Dispose() => _requests.Dispose();
-
-    private void Read(TraitsTarget target)
-    {
-        Status = Strings.ReferencesReading;
-        _requests.OnNext(target);
-    }
 
     private async Task SetDisabledAsync(bool disabled) =>
         Report(await _change([.. ActedOn.Select(r => r.Reference)], (r, p, m, w) => ManualEdits.SetRecordFlag(r, p, RecordFlagKind.InitiallyDisabled, disabled, m, w)).ConfigureAwait(true));

@@ -226,6 +226,12 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
                 case ReferencesPanel when project.References is { } references:
                     references.IsShown = shown;
                     break;
+                case TraitsPanel when project.SelectionTraits is { } selection:
+                    selection.IsShown = shown;
+                    break;
+                case KeptTraitsPanel kept:
+                    kept.Tab.IsShown = shown;
+                    break;
                 default:
                     break;
             }

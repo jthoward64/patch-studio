@@ -25,6 +25,7 @@ internal sealed class TraitsTab : IDisposable
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
     private readonly ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> _plan;
     private readonly CompositeDisposable _subscriptions = [];
+    private readonly ShownRequests<TraitsTarget> _requests = new() { IsShown = true };
     private readonly BehaviorSubject<TraitsTarget> _shownTargets = new(new TraitsTarget([]));
     private readonly RecordFieldsViewModel _record;
     private readonly DistributeViewModel _distribute;
@@ -50,7 +51,7 @@ internal sealed class TraitsTab : IDisposable
         Traits = new TraitsViewModel(step => act.Run(step), PlanOnStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute);
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems));
-        var shared = targets.Select((target, index) => (Target: target, Number: index + 1)).Publish();
+        var shared = _requests.Requests.Select((target, index) => (Target: target, Number: index + 1)).Publish();
         _subscriptions.Add(shared.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(t =>
         {
             _asked = t.Number;
@@ -91,9 +92,17 @@ internal sealed class TraitsTab : IDisposable
             }));
         // connected once every subscriber is on, so a target sent on subscribing reaches them all
         _subscriptions.Add(shared.Connect());
+        _subscriptions.Add(targets.Subscribe(_requests.Request));
     }
 
     public string Title { get; }
+
+    /// <summary>Whether the tab is in view; out of view it holds the latest records back until it is. In view until the dock says otherwise.</summary>
+    public bool IsShown
+    {
+        get => _requests.IsShown;
+        set => _requests.IsShown = value;
+    }
 
     public TraitsViewModel Traits { get; }
 
@@ -106,6 +115,7 @@ internal sealed class TraitsTab : IDisposable
     public void Dispose()
     {
         _subscriptions.Dispose();
+        _requests.Dispose();
         Document.Edits.Dispose();
         Document.Rules.Dispose();
         _shownTargets.Dispose();

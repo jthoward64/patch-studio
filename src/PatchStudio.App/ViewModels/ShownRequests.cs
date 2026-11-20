@@ -7,10 +7,9 @@ namespace PatchStudio.ViewModels;
 
 /// <summary>A panel's requests, passed on only while it is in view; the latest held back is passed on once it is.</summary>
 internal sealed class ShownRequests<T> : IDisposable
-    where T : struct
 {
     private readonly Subject<T> _requests = new();
-    private T? _held;
+    private (bool Holding, T Request) _held;
 
     public IObservable<T> Requests => _requests;
 
@@ -20,9 +19,10 @@ internal sealed class ShownRequests<T> : IDisposable
         set
         {
             field = value;
-            if (value && _held is { } held)
+            if (value && _held.Holding)
             {
-                _held = null;
+                var held = _held.Request;
+                _held = default;
                 _requests.OnNext(held);
             }
         }
@@ -36,7 +36,7 @@ internal sealed class ShownRequests<T> : IDisposable
         }
         else
         {
-            _held = request;
+            _held = (true, request);
         }
     }
 

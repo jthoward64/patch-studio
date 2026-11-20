@@ -45,7 +45,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private Task _lastChange = Task.CompletedTask;
     private int _changesAsked;
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
-    private readonly TraitsTab? _traits;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
 
@@ -120,12 +119,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             });
             Mesh3D = new Mesh3DViewModel(queries.MeshFilesAsync, queries.DrawAsync, queries.BodyFilesAsync, options.Coverage ? queries.RaysAsync : null, previewSex);
             Texture = new TextureViewerViewModel(queries.ModelsAsync, queries.FullTextureAsync);
-            _traits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
+            SelectionTraits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
                 .Select(rows => new TraitsTarget(rows)), Act, Plan, icons, ShowProblems);
             _icons = icons;
-            CurrentTraits = _traits;
+            CurrentTraits = SelectionTraits;
             References = new ReferencesViewModel(ReferenceRowsAsync, ChangeReferencesAsync, BasesAsync, KeepReferences);
             _subscriptions.Add(References);
             _subscriptions.Add(Observable.Switch(this.WhenAnyValue(p => p.CurrentTraits).Select(tab => tab?.ShownTargets ?? Observable.Return(new TraitsTarget([]))))
@@ -335,10 +334,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     public TextureViewerViewModel? Texture { get; }
 
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
-    public TraitsViewModel? Traits => _traits?.Traits;
+    public TraitsViewModel? Traits => SelectionTraits?.Traits;
+
+    /// <summary>The tab of Traits that follows the selection; null when the modlist cannot be read.</summary>
+    public TraitsTab? SelectionTraits { get; }
 
     /// <summary>The live Traits tab's records, as Traits or as rules.</summary>
-    public TraitsDocumentViewModel? Document => _traits?.Document;
+    public TraitsDocumentViewModel? Document => SelectionTraits?.Document;
 
     /// <summary>The placed references of the base objects the current Traits tab shows; null when the modlist cannot be read.</summary>
     public ReferencesViewModel? References { get; }
@@ -347,7 +349,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     public TraitsTab? CurrentTraits
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value ?? _traits);
+        set => this.RaiseAndSetIfChanged(ref field, value ?? SelectionTraits);
     }
 
     /// <summary>Traits kept for the records they were opened on, in the order opened.</summary>
@@ -374,7 +376,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _runtimeWork.Dispose();
         _changing.Dispose();
         _working.Dispose();
-        _traits?.Dispose();
+        SelectionTraits?.Dispose();
         foreach (var tab in _kept)
         {
             tab.Dispose();

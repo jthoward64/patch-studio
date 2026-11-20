@@ -195,6 +195,12 @@ public sealed class ReplayEngineTests
     private static void Same(ReplayResult kept, ReplayResult fresh, string at)
     {
         kept.Edits.ShouldBe(fresh.Edits, at);
+        var flat = kept.Edits.ToLookup(e => e.Edit.Target);
+        kept.EditsOn.Select(g => g.Key).ShouldBe(flat.Select(g => g.Key), ignoreOrder: true, at);
+        foreach (var on in flat)
+        {
+            kept.EditsOn[on.Key].ShouldBe(on, at);
+        }
         kept.EditsOn.Select(g => g.Key).ShouldBe(fresh.EditsOn.Select(g => g.Key), ignoreOrder: true, at);
         foreach (var on in fresh.EditsOn)
         {

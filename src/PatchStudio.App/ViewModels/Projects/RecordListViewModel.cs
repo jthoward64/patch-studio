@@ -24,11 +24,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly SourceList<RecordRowViewModel> _rows = new();
     // refilters after changes are marked; refreshing the rows instead would replace them, losing the grid's selection
     private readonly BehaviorSubject<int> _marks = new(0);
-    private readonly Subject<Unit> _listRequests = new();
+    private readonly Subject<ListRequest> _listRequests = new();
     private readonly Subject<Unit> _stackRequests = new();
     private readonly Subject<Unit> _reloads = new();
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, bool> _edited = _ => false;
+    private int _lastList;
+    // the records to list again since the answer to the last request showed; null for every one
+    private HashSet<FormKey>? _relisting;
     // the catalog the rows were listed from; null before any is
     private RecordCatalog? _listed;
     private TraitsTarget _sameMeshesOf = new([]);
@@ -126,9 +129,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                 Error = ProblemText.Optional(a.Error) ?? Error;
                 Stack(a.Result ?? []);
             }));
-        _subscriptions.Add(_listRequests.Latest((_, _) => ListedOf(listed))
+        _subscriptions.Add(_listRequests.Latest((request, _) => ListedOf(listed, request.Records))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(a => ShowListed(a.Result, ProblemText.Optional(a.Error))));
+            .Subscribe(a => ShowListed(a.Request, a.Result, ProblemText.Optional(a.Error))));
     }
 
     /// <summary>The types to choose from; none until <see cref="Offer"/>.</summary>
@@ -446,11 +449,27 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _marks.OnNext(_marks.Value + 1);
     }
 
-    /// <summary>Reads the listed records' names and biped slots again, after the project or the runtime frameworks' part in it changes.</summary>
-    public void RefreshListed()
+    /// <summary>Reads listed records' names and biped slots again, after the project or the runtime frameworks' part in it changes.</summary>
+    /// <param name="records">The records that may show otherwise; every one when null.</param>
+    /// <param name="outfits">Whether the outfits may be otherwise too.</param>
+    public void RefreshListed(IReadOnlySet<FormKey>? records = null, bool outfits = true)
     {
-        _listRequests.OnNext(Unit.Default);
-        ReadOutfits();
+        if (records is null)
+        {
+            _relisting = null;
+        }
+        else
+        {
+            _relisting?.UnionWith(records);
+        }
+        if (_relisting is not { Count: 0 })
+        {
+            _listRequests.OnNext(new ListRequest(++_lastList, _relisting?.ToHashSet()));
+        }
+        if (outfits)
+        {
+            ReadOutfits();
+        }
     }
 
     /// <summary>Flags the rows as one undo step; <see cref="FlagKind.None"/> clears their flags.</summary>
@@ -543,22 +562,30 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     }
 
     // null with nothing listed
-    private async Task<IReadOnlyList<IRecordContext>?> ListedOf(Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed) =>
-        _listed is not { Records.Count: > 0 } shown ? null : await listed(shown.Kind, shown.Records).ConfigureAwait(false);
+    private async Task<IReadOnlyList<IRecordContext>?> ListedOf(
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed, IReadOnlySet<FormKey>? only) =>
+        _listed is not { Records.Count: > 0 } shown
+            ? null
+            : await listed(shown.Kind, only is null ? shown.Records : [.. shown.Records.Where(r => only.Contains(r.FormKey))]).ConfigureAwait(false);
 
-    private void ShowListed(IReadOnlyList<IRecordContext>? found, string? error)
+    private void ShowListed(ListRequest request, IReadOnlyList<IRecordContext>? found, string? error)
     {
         if (error is not null)
         {
             Error = error;
             return;
         }
+        // the last request asked for every record still to list again
+        if (request.Number == _lastList)
+        {
+            _relisting = [];
+        }
         if (found is null)
         {
             return;
         }
         var byKey = found.ToDictionary(r => r.FormKey);
-        foreach (var row in _rows.Items)
+        foreach (var row in _rows.Items.Where(r => request.Records?.Contains(r.Record.FormKey) ?? true))
         {
             // a record left out is as the plugins have it
             var effective = byKey.GetValueOrDefault(row.Record.FormKey);
@@ -570,6 +597,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         }
         _marks.OnNext(_marks.Value + 1);
     }
+
+    // the records to list again, every one when null
+    private sealed record ListRequest(int Number, IReadOnlySet<FormKey>? Records);
 
     private void ShowRaces(RecordCatalog? catalog)
     {

@@ -39,7 +39,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly CompositeDisposable _subscriptions = [];
     private Project _saved;
     private bool _disposed;
-    private readonly Subject<Unit> _changed = new();
+    private readonly Subject<ReplayResult> _changed = new();
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly BehaviorSubject<BusyWork?> _changing = new(null);
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
@@ -130,7 +130,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 .Subscribe(References.Show));
             _subscriptions.Add(Records.KeepTraits.Subscribe(rows =>
                 Keep(new TraitsTarget(rows), rows is [var row] ? row.Name : Formats.Format(Formats.TraitsSelection, rows.Count))));
-            _subscriptions.Add(_changed.Subscribe(_ => Records.RefreshListed()));
+            _subscriptions.Add(_changed.Subscribe(Relist));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => NewLocationFor.Run(rows)));
             _subscriptions.Add(Records.ApplySuggestions.Subscribe(rows => ApplySuggestionsFor.Run(rows)));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
@@ -442,7 +442,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     // runs a change off the UI thread under the overlay, then shows what it left; applied runs before the panels hear of it
     private async Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null)
     {
-        var created = Created(session);
+        var created = session.Created;
         ReplayResult replay;
         var running = true;
         var progress = new Progress<ChangeProgress>(p =>
@@ -470,12 +470,23 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             return;
         }
         Refresh(replay);
-        if (!created.SetEquals(Created(session)))
+        if (!created.SetEquals(session.Created))
         {
             Records?.Reload();
         }
         applied?.Invoke();
-        _changed.OnNext(Unit.Default);
+        _changed.OnNext(replay);
+    }
+
+    // a change reads again only the listed records it may show otherwise, and the outfits only when it may have changed one
+    private void Relist(ReplayResult replay)
+    {
+        if (Records is not { } records || Session is not { } session)
+        {
+            return;
+        }
+        var changed = records.Kind is { } kind ? session.Relisted(kind, replay) : null;
+        records.RefreshListed(changed, changed is null || changed.Any(k => session.Modlist.IsRecordType(k, "Outfit") == true));
     }
 
     private static BusyWork ChangeWork(ChangeProgress progress) => new(
@@ -554,8 +565,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private void Keep(TraitsTarget target, string title) =>
         _kept.Add(new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, _icons!, ShowProblems));
 
-    private static HashSet<FormKey> Created(ProjectSession session) => [.. ProjectRecords.Created(session.Project.Actions).Select(c => c.Record)];
-
     private async Task CreateLocationAsync(IReadOnlyList<RecordRowViewModel> cells)
     {
         var session = Session!;
@@ -589,8 +598,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             .. session.BaselineProblems.SelectMany(p => p.Problems.Select(line => new ProblemRowViewModel(Formats.Format(Formats.BaselineProblems, p.Layer, line)))),
             .. replay.Problems.Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
         ]);
-        var manual = replay.Edits.Where(e => e.Origin is ProjectOrigin { ByHand: true }).Select(e => e.Edit.Target).ToHashSet();
-        Records?.Mark(record => manual.Contains(record) || (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0), record => replay.Flags.GetValueOrDefault(record));
+        Records?.Mark(
+            record => (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0) || replay.EditsOn[record].Any(e => e.Origin is ProjectOrigin { ByHand: true }),
+            record => replay.Flags.GetValueOrDefault(record));
     }
 
     /// <summary>Does work with the project shaded until it ends, saying what it does and how much of it is done.</summary>

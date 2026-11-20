@@ -142,6 +142,18 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
         }
     }
 
+    /// <summary>The records the actions create, as last made.</summary>
+    public IReadOnlySet<FormKey> Created
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _created.Keys.ToHashSet();
+            }
+        }
+    }
+
     /// <summary>The type each of the records was found as; those not found, and those the project creates, whose actions give their type, are left out.</summary>
     public Dictionary<FormKey, string> TypesOf(IEnumerable<FormKey> records)
     {

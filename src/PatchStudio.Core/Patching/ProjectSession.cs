@@ -215,6 +215,9 @@ public sealed class ProjectSession
     /// <summary>Counts each change to <see cref="Replay"/>, for what is worked out from the project's Edits to know it is out of date.</summary>
     public long EditVersion => _history.State.EditVersion;
 
+    /// <summary>The records the project creates, as its actions last made them.</summary>
+    public IReadOnlySet<FormKey> Created => _records.Created;
+
     public Project Project
     {
         get
@@ -266,6 +269,13 @@ public sealed class ProjectSession
         List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || layers > 0 || state.Replay.EditsOn.Contains(r.FormKey))];
         return wanted.Count == 0 ? [] : TraitStates.Effective(state.Replay, Contexts(kind, wanted), Modlist, r => state.Frameworks.Runtime.Effects(r, layers, state.Replay.EditsOn));
     }
+
+    /// <summary>The records whose name or slots <see cref="Listed"/> gives may differ after a change.</summary>
+    /// <param name="kind">The records' type.</param>
+    /// <param name="replay">What the change replayed to.</param>
+    /// <returns>Those the change touched; null when any may differ.</returns>
+    public IReadOnlySet<FormKey>? Relisted(RecordKind kind, ReplayResult replay) =>
+        replay.Changed is { } changed && !_history.State.Frameworks.ListedLayersRead(kind.Slotted) ? changed : null;
 
     /// <summary>The record after the plugins: with each runtime framework that changes it in turn, then with the project's Edits.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>

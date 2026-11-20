@@ -215,7 +215,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         return await Task.Run(() =>
         {
             var replay = session.Replay;
-            var made = replay.Edits.ToLookup(e => e.Edit.Target);
+            var made = replay.EditsOn;
             List<(RecordSummary, string, IReadOnlyList<AppliedEdit>)> edits = [];
             foreach (var (row, record) in target.Rows.Zip(session.Contexts(kind, target.Rows.Select(r => r.Record))))
             {

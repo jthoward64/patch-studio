@@ -71,7 +71,7 @@ internal sealed class SessionHistory
         Log.For("Project").ReadingPluginsOnly(value);
         lock (_lock)
         {
-            State = Refresh(State with { Frameworks = State.Frameworks.WithPluginsOnly(value) }, null);
+            State = Refresh(State, null, State.Frameworks.WithPluginsOnly(value));
         }
     }
 
@@ -111,14 +111,19 @@ internal sealed class SessionHistory
         }
     }
 
-    // takes in the files the actions take in, creates the records they create, resolves every record they and their Edits name, then replays
-    private SessionState Refresh(SessionState before, IProgress<double>? progress)
+    // takes in the files the actions take in, creates the records they create, resolves every record they and their Edits name, then replays;
+    // other frameworks may make any record differ
+    private SessionState Refresh(SessionState before, IProgress<double>? progress, SessionFrameworks? next = null)
     {
         var started = Since.Now();
-        var frameworks = before.Frameworks.WithIgnored(_history.Actions.OfType<IgnoreRuleFiles>().SelectMany(i => i.Files).ToHashSet(StringComparer.OrdinalIgnoreCase));
+        var frameworks = (next ?? before.Frameworks).WithIgnored(_history.Actions.OfType<IgnoreRuleFiles>().SelectMany(i => i.Files).ToHashSet(StringComparer.OrdinalIgnoreCase));
         var (createProblems, recreated) = _records.Create(_history.Actions);
         _records.Resolve(_history.Actions.SelectMany(ActionTargets.Of));
         var replay = _replay.Apply(_history.Actions, frameworks.Patchers, recreated, progress).With(createProblems);
+        if (!ReferenceEquals(frameworks, before.Frameworks))
+        {
+            replay = replay.Everywhere();
+        }
         _records.Resolve(replay.Changed ?? replay.EditsOn.Select(e => e.Key));
         Log.For("Replay").Replayed(_history.Actions.Count, replay.EditsOn.Count, replay.Changed?.Count ?? replay.EditsOn.Count, replay.Problems.Count, started);
         return new SessionState(replay, before.EditVersion + 1, frameworks);

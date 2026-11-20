@@ -26,7 +26,7 @@ public static class ManualEdits
     public static ManualState State(IReadOnlyList<IRecordContext> records, ReplayResult replay, IModlistContext modlist, IReadOnlyList<IWriter> writers)
     {
         var reader = RecordReaders.For(modlist.Release);
-        var edits = replay.Edits.ToLookup(e => e.Edit.Target);
+        var edits = replay.EditsOn;
         var effective = records.Select(r => EffectiveContext.Of(r, edits[r.FormKey].Select(e => e.Edit), modlist)).ToList();
         string? Tag(FormKey record, NameTagPosition position) =>
             edits[record].Where(e => e.Origin is ProjectOrigin { ByHand: true }).Select(e => e.Edit.Change).OfType<AddNameTag>().LastOrDefault(t => t.Position == position)?.Text;
@@ -85,7 +85,7 @@ public static class ManualEdits
     public static ManualEditStep ChangeObjectModProperty(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, ObjectModProperty? old, ObjectModProperty? added, IModlistContext modlist, IReadOnlyList<IWriter> writers)
     {
-        var edits = replay.Edits.ToLookup(e => e.Edit.Target);
+        var edits = replay.EditsOn;
         static bool Touches(Edit e, ObjectModProperty? property) =>
             property is not null && ChangeParts.Decides(e.Change, new(ChangePartKind.ObjectModProperty, property));
         var actions = new List<ProjectAction>();
@@ -234,7 +234,6 @@ public static class ManualEdits
     private static ManualEditStep Replace(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, Func<Edit, bool> same, Func<IRecordContext, Edit?> make, IReadOnlyList<IWriter> writers)
     {
-        var manual = replay.Edits.Where(e => same(e.Edit)).ToLookup(e => e.Edit.Target);
         var actions = new List<ProjectAction>();
         List<FormKey> skipped = [];
         foreach (var record in records)
@@ -245,7 +244,7 @@ public static class ManualEdits
                 skipped.Add(record.FormKey);
                 continue;
             }
-            actions.AddRange(TakeBack(manual[record.FormKey]));
+            actions.AddRange(TakeBack(replay.EditsOn[record.FormKey].Where(e => same(e.Edit))));
             if (edit is not null)
             {
                 actions.Add(new AddRule(edit));

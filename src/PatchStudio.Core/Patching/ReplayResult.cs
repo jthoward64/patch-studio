@@ -45,13 +45,17 @@ public sealed class ReplayResult
     /// <summary>The records each of the project's rules that tests more than which record it is matched; one naming records is left out.</summary>
     public IReadOnlyDictionary<Rule, IReadOnlyList<FormKey>> Matched => _matched.Value;
 
-    /// <summary>The records whose Edits, Traits or dismissed suggestions may differ from the result before; null when any may.</summary>
+    /// <summary>The records whose Edits, Traits or dismissed suggestions, or what runtime frameworks make of them, may differ from the result before; null when
+    /// any may.</summary>
     public IReadOnlySet<FormKey>? Changed { get; }
 
     internal ReplayState State { get; }
 
     /// <summary>The Traits dismissed for a record.</summary>
     public IReadOnlySet<string> DismissedFor(FormKey record) => Dismissed.GetValueOrDefault(record) ?? new HashSet<string>();
+
+    /// <summary>This result with any record possibly changed.</summary>
+    internal ReplayResult Everywhere() => Changed is null ? this : new(State, Problems, Flags, null);
 
     /// <summary>This result with more problems after its own.</summary>
     internal ReplayResult With(IReadOnlyList<Problem> problems) => problems.Count == 0 ? this : new(State, [.. Problems, .. problems], Flags, Changed);

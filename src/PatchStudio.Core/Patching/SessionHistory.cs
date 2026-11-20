@@ -38,10 +38,7 @@ internal sealed class SessionHistory
     public void PluginsOnly(bool value)
     {
         Log.For("Project").ReadingPluginsOnly(value);
-        lock (_lock)
-        {
-            State = Refresh(State, null, State.Frameworks.WithPluginsOnly(value));
-        }
+        Change(() => { }, null, () => State.Frameworks.WithPluginsOnly(value));
     }
 
     /// <summary>Replays the actions as loaded.</summary>
@@ -70,8 +67,8 @@ internal sealed class SessionHistory
         return Change(_history.Redo, progress);
     }
 
-    // a change that fails leaves the history, and the records the project creates, as they were
-    private ReplayResult Change(Action change, IProgress<ChangeProgress>? progress = null)
+    // a change that fails anywhere leaves the history and the records the project creates as they were, and the replay to start again from nothing
+    private ReplayResult Change(Action change, IProgress<ChangeProgress>? progress = null, Func<SessionFrameworks>? frameworks = null)
     {
         lock (_lock)
         {
@@ -80,15 +77,16 @@ internal sealed class SessionHistory
             try
             {
                 change();
-                state = Refresh(State, ChangeStages.Of(progress, ChangeStage.Replaying));
+                state = Refresh(State, ChangeStages.Of(progress, ChangeStage.Replaying), frameworks?.Invoke());
+                Publishing?.Invoke();
             }
             catch
             {
                 _history.Restore(mark);
                 _records.Create(_history.Actions);
+                _replay.Forget();
                 throw;
             }
-            Publishing?.Invoke();
             State = state;
             return state.Replay;
         }

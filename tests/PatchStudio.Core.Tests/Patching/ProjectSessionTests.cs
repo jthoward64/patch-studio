@@ -967,6 +967,35 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void AChangeFailingAfterItsReplayLeavesARecordTheProjectCreatesToRulesForItsType()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Hood");
+        var tagged = new AddRule(new Rule(new RecordTypeIs("Armor"), [new AddNameTag(NameTagPosition.Suffix, "[T]")]));
+        var created = new CreateRecord("Armor", ProjectRecords.Next([tagged]), "MadeHood");
+        var session = Open(tree, master, new Project(Guid.Empty, [tagged, created]), new FakePatcher("p", []));
+        var failing = true;
+        session.Publishing = () =>
+        {
+            if (failing)
+            {
+                failing = false;
+                throw new IOException("a plugin could not be read");
+            }
+        };
+
+        Should.Throw<IOException>(() => session.Undo());
+        var named = new AddRule(new Rule(new RecordTypeIs("Armor"), [new SetName("Named")]));
+        session.Do([named]);
+
+        session.Actions.ShouldBe([tagged, created, named]);
+        var reopened = Open(tree, master, new Project(Guid.Empty, [tagged, created, named]), new FakePatcher("p", []));
+        session.Replay.Edits.Select(e => e.Edit).ShouldBe(reopened.Replay.Edits.Select(e => e.Edit), ignoreOrder: true);
+        session.Replay.EditsOn[created.Record].Select(e => e.Edit.Change).ShouldBe([new AddNameTag(NameTagPosition.Suffix, "[T]"), new SetName("Named")]);
+    }
+
+    [Fact]
     public void TheSessionIsTheProjectItOpenedUntilAChangeAndAgainOnceItIsUndone()
     {
         using var tree = new TempTree();

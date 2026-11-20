@@ -69,7 +69,7 @@ public sealed class ReplayEngineTests
         for (var n = 0; n < 400; n++)
         {
             IReadOnlyCollection<FormKey> recreated = [];
-            // a change that fails is taken back as a session takes it back, with the records the project creates as they were
+            // a change that fails is taken back as a session takes it back: the history and the records the project creates as they were, the replay forgotten
             var (mark, made, late) = (history.Marked(), _madeExists, _lateFound);
             _failing = random.Next(8) == 0;
             switch (random.Next(10))
@@ -103,6 +103,7 @@ public sealed class ReplayEngineTests
             catch (InvalidOperationException e) when (e.Message == "unreadable keywords")
             {
                 history.Restore(mark);
+                engine.Forget();
                 (_madeExists, _lateFound, _failing, afterFailure) = (made, late, false, true);
                 failures++;
                 continue;

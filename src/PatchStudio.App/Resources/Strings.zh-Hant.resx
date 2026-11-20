@@ -15,6 +15,9 @@
   <data name="ChangeAddNamingEntry" xml:space="preserve">
     <value>新增命名條目</value>
   </data>
+  <data name="ChangeObjectTemplates" xml:space="preserve">
+    <value>名為 {0} 的物件範本</value>
+  </data>
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>帶有 {1} 的物品為 {0}，位於新增的規則集 {2}</value>
   </data>

@@ -247,6 +247,12 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:choice>
       <xs:element name="addKeyword" type="p:Keyword"/>
       <xs:element name="removeKeyword" type="p:Keyword"/>
+      <xs:element name="renameObjectTemplates">
+        <xs:complexType>
+          <xs:attribute name="from" type="xs:string" use="required"/>
+          <xs:attribute name="to" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="addNamingRuleEntry">
         <xs:complexType>
           <xs:complexContent>

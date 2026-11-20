@@ -15,6 +15,9 @@
     <data name="ChangeAddNamingEntry" xml:space="preserve">
     <value>名前エントリーを追加</value>
   </data>
+  <data name="ChangeObjectTemplates" xml:space="preserve">
+    <value>名前が{0}のオブジェクトテンプレート</value>
+  </data>
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{1}を持つアイテムに{0}（追加ルールセット{2}）</value>
   </data>

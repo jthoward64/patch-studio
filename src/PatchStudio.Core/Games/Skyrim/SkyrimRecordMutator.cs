@@ -28,6 +28,11 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
 
     public bool HasNamingRules(IMajorRecordGetter record) => false;
 
+    public bool HasObjectTemplates(IMajorRecordGetter record) => false;
+
+    public void RenameObjectTemplates(IMajorRecord record, string from, string to) =>
+        throw new ArgumentException($"{record.GetType().Name} has no object templates", nameof(record));
+
     public void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, string Text, FormKey Keyword)> entries) =>
         throw new ArgumentException($"{record.GetType().Name} has no naming rules", nameof(record));
 

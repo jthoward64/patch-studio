@@ -15,6 +15,9 @@
     <data name="ChangeAddNamingEntry" xml:space="preserve">
     <value>Añadir entrada de nombre</value>
   </data>
+  <data name="ChangeObjectTemplates" xml:space="preserve">
+    <value>Plantillas de objeto llamadas {0}</value>
+  </data>
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} para objetos con {1}, en el conjunto de reglas añadido {2}</value>
   </data>

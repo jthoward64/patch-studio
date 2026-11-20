@@ -140,7 +140,7 @@ internal sealed class RecordEdits(IRecordContext record)
         SetEffectValues set when set.Effect is null => ChangeEffects(e => e.Count > 0 && e[0].Effect is not null && Replace(e, 0, set.Apply(e[0]))),
         SetEffectValues set => ChangeEffects(e => ReplaceAll(e, x => x.Effect == set.Effect, set.Apply)),
         AddToEffectValues add => ChangeEffects(e => ReplaceAll(e, x => x.Effect == add.Effect, add.Apply)),
-        DistributeItem or RemoveItem or ClearItems or AddToFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or AddNamingRuleEntry => RecordPart.None,
+        DistributeItem or RemoveItem or ClearItems or AddToFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or AddNamingRuleEntry or RenameObjectTemplates => RecordPart.None,
     };
 
     // an NPC keeps one number for a fixed level and thousandths of the player's; which of the two is set tells the flag

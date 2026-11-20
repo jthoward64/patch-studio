@@ -41,4 +41,7 @@ public enum ChangePartKind
 
     /// <summary>Whether a trait's suggestion is shown for it.</summary>
     Suggestion,
+
+    /// <summary>The name of a record's object templates of one name.</summary>
+    ObjectTemplateName,
 }

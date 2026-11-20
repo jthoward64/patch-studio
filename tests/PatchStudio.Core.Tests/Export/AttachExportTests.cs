@@ -95,6 +95,28 @@ public sealed class AttachExportTests
     }
 
     [Fact]
+    public void RenamesTheObjectTemplatesOfOneNameAndLeavesTheRest()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4.Fallout4Release.Fallout4);
+        var pistol = master.Weapons.AddNew("Pistol");
+        pistol.ObjectTemplates =
+        [
+            new Fallout4.ObjectTemplate<Fallout4.Weapon.Property> { Name = "Unique" },
+            new Fallout4.ObjectTemplate<Fallout4.Weapon.Property> { Name = "Default" },
+            new Fallout4.ObjectTemplate<Fallout4.Weapon.Property> { Name = "Unique" },
+        ];
+        tree.Dir("game/Data");
+        Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
+        Edit[] edits = [new Edit(pistol.FormKey, new RenameObjectTemplates("Unique", "[Old] Unique")), new Edit(pistol.FormKey, new RenameObjectTemplates("Unique", "[Pistol] Unique"))];
+
+        var (_, path) = Export(tree, GameRelease.Fallout4, edits);
+
+        using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(path, Fallout4.Fallout4Release.Fallout4);
+        patch.Weapons.ShouldHaveSingleItem().ObjectTemplates.ShouldNotBeNull().Select(t => t.Name?.String).ShouldBe(["[Pistol] Unique", "Default", "[Pistol] Unique"]);
+    }
+
+    [Fact]
     public void ReadsAnObjectModsKeywordsFromItsAddPropertiesAndWritesThemThere()
     {
         using var tree = new TempTree();

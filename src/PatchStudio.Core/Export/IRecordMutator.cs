@@ -46,6 +46,12 @@ internal interface IRecordMutator
     /// <summary>Puts forms in a list of the record, with the ranks given where the list has ranks, and takes others out.</summary>
     void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed);
 
+    /// <summary>Whether the record has object templates.</summary>
+    bool HasObjectTemplates(IMajorRecordGetter record);
+
+    /// <summary>Renames the record's object templates of one name.</summary>
+    void RenameObjectTemplates(IMajorRecord record, string from, string to);
+
     /// <summary>Whether the record is an instance naming rule.</summary>
     bool HasNamingRules(IMajorRecordGetter record);
 

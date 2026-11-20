@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Fallout4;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
@@ -33,6 +34,13 @@ internal static class FisNaming
         yield return new TraitEdit(owner, new Edit(record.FormKey, new SetName(parsed.Rest)));
         var firstTag = first?.Keyword ?? parsed.First;
         var secondTag = second?.Keyword ?? (first is null ? parsed.Second : null);
+        if (string.Join(' ', new[] { firstTag, secondTag }.OfType<string>().Select(t => $"[{t}]")) is { Length: > 0 } tags)
+        {
+            foreach (var template in Templates(record).Where(t => t == name || t == parsed.Rest).Distinct())
+            {
+                yield return new TraitEdit(owner, new Edit(record.FormKey, new RenameObjectTemplates(template, $"{tags} {parsed.Rest}")));
+            }
+        }
         if (record.Link(RecordLink.InstanceNamingRule) is { } rule)
         {
             foreach (var edit in Rule(record, rule, names, firstTag, false, (ITrait?)first ?? owner).Concat(Rule(record, rule, names, secondTag, true, (ITrait?)second ?? owner)))
@@ -50,6 +58,14 @@ internal static class FisNaming
             yield return new TraitEdit((ITrait?)second ?? owner, new Edit(record.FormKey, new AddNameTag(NameTagPosition.Prefix, $"[{secondTag}]")));
         }
     }
+
+    // a template named like the item names the instances made from it, unique weapons among them
+    private static IEnumerable<string> Templates(IRecordContext record) => (record.Record switch
+    {
+        IWeaponGetter weapon => weapon.ObjectTemplates?.Select(t => t.Name?.String),
+        IArmorGetter armor => armor.ObjectTemplates?.Select(t => t.Name?.String),
+        _ => null,
+    } ?? []).OfType<string>();
 
     // the slot's keyword on the item in place of another tag's, and the rule's entry for it; a slot given no tag is left as it is
     private static IEnumerable<TraitEdit> Rule(IRecordContext record, Mutagen.Bethesda.Plugins.FormKey rule, FisInstanceNames names, string? tag, bool second, ITrait owner)

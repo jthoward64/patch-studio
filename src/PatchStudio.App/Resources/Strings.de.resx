@@ -15,6 +15,9 @@
   <data name="ChangeAddNamingEntry" xml:space="preserve">
     <value>Namenseintrag hinzufügen</value>
   </data>
+  <data name="ChangeObjectTemplates" xml:space="preserve">
+    <value>Objektvorlagen namens {0}</value>
+  </data>
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} für Gegenstände mit {1}, im hinzugefügten Regelsatz {2}</value>
   </data>

@@ -18,6 +18,7 @@ internal static class ChangeXml
         AddKeyword c => Keyword("addKeyword", c.Keyword),
         RemoveKeyword c => Keyword("removeKeyword", c.Keyword),
         AddNamingRuleEntry c => NamingRuleEntry(c),
+        RenameObjectTemplates c => Element("renameObjectTemplates", ("from", c.From), ("to", c.To)),
         SetName c => Element("setName", ("name", c.Name)),
         SetDescription c => Element("setDescription", ("text", c.Text)),
         AddNameTag c => Element("addNameTag", ("position", c.Position.ToString()), ("text", c.Text)),
@@ -73,6 +74,7 @@ internal static class ChangeXml
     {
         "addKeyword" when KeywordOf(e) is { } keyword => new AddKeyword(keyword),
         "removeKeyword" when KeywordOf(e) is { } keyword => new RemoveKeyword(keyword),
+        "renameObjectTemplates" when Text(e, "from") is { } from && Text(e, "to") is { } to => new RenameObjectTemplates(from, to),
         "addNamingRuleEntry" when KeywordOf(e) is { } keyword && int.TryParse(Text(e, "set"), NumberStyles.None, CultureInfo.InvariantCulture, out var set)
             && Text(e, "text") is { } text => new AddNamingRuleEntry(set, text, keyword),
         "setName" when Text(e, "name") is { } name => new SetName(name),

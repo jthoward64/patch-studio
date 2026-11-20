@@ -89,6 +89,22 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
 
     public bool HasNamingRules(IMajorRecordGetter record) => record is IInstanceNamingRulesGetter;
 
+    public bool HasObjectTemplates(IMajorRecordGetter record) => record is IWeaponGetter or IArmorGetter;
+
+    public void RenameObjectTemplates(IMajorRecord record, string from, string to)
+    {
+        var names = record switch
+        {
+            IWeapon weapon => (weapon.ObjectTemplates ?? []).Select(t => t.Name),
+            IArmor armor => (armor.ObjectTemplates ?? []).Select(t => t.Name),
+            _ => throw new ArgumentException($"{record.GetType().Name} has no object templates", nameof(record)),
+        };
+        foreach (var name in names.OfType<Mutagen.Bethesda.Strings.TranslatedString>().Where(n => n.String == from))
+        {
+            name.String = to;
+        }
+    }
+
     public void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, string Text, FormKey Keyword)> entries) =>
         Fallout4NamingRules.Prepend((IInstanceNamingRules)record, entries);
 

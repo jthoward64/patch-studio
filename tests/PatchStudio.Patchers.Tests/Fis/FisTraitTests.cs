@@ -40,6 +40,28 @@ public sealed class FisTraitTests
     private readonly Fallout4Mod _mod = new(ModKey.FromFileName("Guns.esp"), Fallout4Release.Fallout4);
 
     [Fact]
+    public void ObjectTemplatesNamedLikeTheItemTakeItsTagsAndOthersKeepTheirNames()
+    {
+        var unique = _mod.Weapons.AddNew("Unique");
+        unique.Name = "[Rifle] Kellogg's Pistol";
+        unique.ObjectTemplates =
+        [
+            new ObjectTemplate<Weapon.Property> { Name = "Kellogg's Pistol" },
+            new ObjectTemplate<Weapon.Property> { Name = "[Rifle] Kellogg's Pistol" },
+            new ObjectTemplate<Weapon.Property> { Name = "Default" },
+        ];
+        var modlist = Modlist(Config);
+
+        var edits = BuiltPatchers.Open("fis", modlist).Traits.Single(t => t.Info.Name == "Pistol").Expand(modlist.Context(unique)).ToList();
+
+        edits.Select(e => e.Change).OfType<RenameObjectTemplates>().ShouldBe(
+        [
+            new RenameObjectTemplates("Kellogg's Pistol", "[Pistol] Kellogg's Pistol"),
+            new RenameObjectTemplates("[Rifle] Kellogg's Pistol", "[Pistol] Kellogg's Pistol"),
+        ]);
+    }
+
+    [Fact]
     public void TagsBecomeTraitsThatReplaceTheFisTagANameStartsWith()
     {
         var rifle = _mod.Weapons.AddNew("Rifle");

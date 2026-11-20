@@ -53,7 +53,7 @@ public sealed class FilterExampleTests
         foreach (var typed in Typed)
         {
             records.Search = typed;
-            records.SubmitSearch();
+            await records.SubmitSearch().ConfigureAwait(true);
             records.Search.ShouldBeEmpty();
         }
         records.Filters.Chips.Select(c => c.Text).ShouldBe(["Lacks Traits from: SAKR", "Fits Race: Human (HumanRace)", $"Also Uses Other Slots: {Strings.SlotGroupAccessories}", "Has Traits from: FIS"]);

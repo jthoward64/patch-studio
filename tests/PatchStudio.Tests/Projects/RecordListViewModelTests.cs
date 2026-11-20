@@ -276,13 +276,13 @@ public sealed class RecordListViewModelTests
         await Ui.Until(() => project.Session is not null && records.Rows.Count == 4 && records.Filters.OffersOf(FilterKinds.Race).Count == 3, "the armors and their races").ConfigureAwait(true);
 
         records.Search = "race:nord";
-        records.SubmitSearch();
+        await records.SubmitSearch().ConfigureAwait(true);
         records.Search.ShouldBeEmpty();
         records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Fits Race: Nord (NordRace) or Nord (NordRaceVampire)");
         await Chips.Shows(project, "the armors for either Nord", "Plate Cuirass", "Fur Boots", "Vampire Cape").ConfigureAwait(true);
         records.Filters.Remove(records.Filters.Chips.Single());
         records.Search = "race:NordRaceVampire";
-        records.SubmitSearch();
+        await records.SubmitSearch().ConfigureAwait(true);
         records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Fits Race: Nord (NordRaceVampire)");
         await Chips.Shows(project, "the vampire's armor", "Vampire Cape").ConfigureAwait(true);
 
@@ -294,7 +294,7 @@ public sealed class RecordListViewModelTests
         })
         {
             records.Search = typed;
-            records.SubmitSearch();
+            await records.SubmitSearch().ConfigureAwait(true);
             (records.Search, records.TypedProblem).ShouldBe((typed, problem));
         }
         records.Filters.Chips.Count.ShouldBe(1);
@@ -316,7 +316,7 @@ public sealed class RecordListViewModelTests
         await project.Act.Execute([new AddRule(new Contract.Edits.Edit(helmet, new Contract.Edits.AddKeyword(new Contract.Edits.RuntimeKeyword("PS_Tagged"))))]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => Chips.Offer(records, FilterKinds.Keyword, "PS_Tagged") is not null, "the keyword the project gives offered").ConfigureAwait(true);
         records.Search = "kw:ps_tagged";
-        records.SubmitSearch();
+        await records.SubmitSearch().ConfigureAwait(true);
         await Chips.Shows(project, "the helmet the project tagged", "Iron Helmet").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => Chips.Offer(records, FilterKinds.Keyword, "PS_Tagged") is null, "the undone keyword no longer offered").ConfigureAwait(true);
@@ -337,7 +337,7 @@ public sealed class RecordListViewModelTests
             Ui.Until(() => records.Rows.Select(r => r.EditorId).Order().SequenceEqual(editorIds), what, () => string.Join(", ", records.Rows.Select(r => r.EditorId)));
 
         records.Search = "-named:";
-        records.SubmitSearch();
+        await records.SubmitSearch().ConfigureAwait(true);
         records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Has No Name");
         await Shows("the armor without a name", "Plain").ConfigureAwait(true);
         await Ui.Until(() => records.Filters.CountOf(named) == 1, "one armor counted with a name").ConfigureAwait(true);
@@ -429,6 +429,59 @@ public sealed class RecordListViewModelTests
         records.StackSameMeshes = false;
         await Ui.Until(() => records.Rows.Count == 3, "the cuirasses unstacked").ConfigureAwait(true);
         records.SelectedRows.ShouldBe([lead]);
+    });
+
+    [Fact]
+    public Task AFilterTypedBeforeItsKindsValuesAreReadWaitsForThemUnlessTheSearchChangesFirst() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var data = GameData.Load(game.Write().Open().Source);
+        var armor = RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == "Armor");
+        var read = new TaskCompletionSource();
+        IReadOnlySet<string> gated = new HashSet<string> { "Gated" };
+        static IReadOnlyDictionary<FormKey, IReadOnlySet<string>> None(IReadOnlyList<RecordSummary> listed) => listed.ToDictionary(r => r.FormKey, _ => (IReadOnlySet<string>)new HashSet<string>());
+        using var records = new RecordListViewModel(
+            kind => Task.FromResult(RecordCatalog.Read(data, kind)),
+            (_, _) => Task.FromResult<IReadOnlyList<IRecordContext>>([]),
+            new Dictionary<int, string>(), [],
+            (_, _, _) => Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([]),
+            _ => { },
+            StubLookups.With(facts: async (_, listed) =>
+            {
+                await read.Task.ConfigureAwait(false);
+                return new RecordFacts(listed.ToDictionary(r => r.FormKey, _ => gated), None(listed), None(listed), []);
+            }),
+            System.Reactive.Linq.Observable.Return(true));
+        records.Offer([armor]);
+        records.Kind = armor;
+        await Ui.Until(() => records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        var problems = new List<string>();
+        records.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(RecordListViewModel.TypedProblem) && records.TypedProblem is { } problem)
+            {
+                problems.Add(problem);
+            }
+        };
+
+        records.Search = "kw:gated";
+        var stopped = records.SubmitSearch();
+        await Ui.Until(() => records.Resolving, "the typed filter waiting for the keywords").ConfigureAwait(true);
+        records.Search = "kw:gate";
+        await stopped.ConfigureAwait(true);
+        (records.Search, records.Resolving, records.Filters.Chips.Count).ShouldBe(("kw:gate", false, 0));
+
+        var submitting = records.SubmitSearch();
+        await Task.Delay(200, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        Dispatcher.UIThread.RunJobs();
+        (submitting.IsCompleted, records.Resolving, records.Filters.Chips.Count).ShouldBe((false, true, 0));
+        read.SetResult();
+        await submitting.ConfigureAwait(true);
+        records.Filters.Chips.ShouldHaveSingleItem().Kind.ShouldBe(FilterKinds.Keyword);
+        (records.Search, records.Resolving).ShouldBe(("", false));
+        await Ui.Until(() => records.Rows.Count == 1, "the gated armor kept").ConfigureAwait(true);
+        problems.ShouldBeEmpty();
     });
 
     // a cuirass and a helmet, and a later plugin's cuirass built from the same addon

@@ -40,6 +40,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly IReadOnlyDictionary<int, string> _slotNames;
+    // a filter typed into the search waiting for its kind's values, while one is
+    private CancellationTokenSource? _submitting;
     // the rows selected in the list itself, before their stacks are added
     private IReadOnlyList<RecordRowViewModel> _picked = [];
     // a record to select once listed
@@ -212,8 +214,17 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         {
             this.RaiseAndSetIfChanged(ref field, value);
             TypedProblem = null;
+            // a newer keystroke stops a filter typed before waiting for its values
+            _submitting?.Cancel();
         }
     } = "";
+
+    /// <summary>Whether a filter typed into the search waits for the values of its kind to be read.</summary>
+    public bool Resolving
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Whether the Filters flyout is open.</summary>
     public bool FiltersOpen
@@ -230,16 +241,38 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     }
 
     /// <summary>Turns a search typed as <c>kind:value</c> into a chip, clearing the search, or says why it cannot; any other search is left as it is.</summary>
-    public void SubmitSearch()
+    /// <remarks>A filter whose kind's values are still being read waits for them, unless the search changes first.</remarks>
+    public async Task SubmitSearch()
     {
-        var typed = Filters.AddTyped(Search);
-        if (typed?.Problem is { } problem)
+        if (_submitting is { } older)
         {
-            TypedProblem = problem;
+            await older.CancelAsync().ConfigureAwait(true);
         }
-        else if (typed is not null)
+        var submitting = _submitting = new CancellationTokenSource();
+        try
         {
-            Search = "";
+            var adding = Filters.AddTypedAsync(Search, submitting.Token);
+            Resolving = !adding.IsCompleted;
+            var typed = await adding.ConfigureAwait(true);
+            if (typed?.Problem is { } problem)
+            {
+                TypedProblem = problem;
+            }
+            else if (typed is not null)
+            {
+                Search = "";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        finally
+        {
+            if (_submitting == submitting)
+            {
+                (_submitting, Resolving) = (null, false);
+            }
+            submitting.Dispose();
         }
     }
 
@@ -356,6 +389,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     }
     public void Dispose()
     {
+        _submitting?.Cancel();
+        _submitting?.Dispose();
         _subscriptions.Dispose();
         _rows.Dispose();
         _marks.Dispose();

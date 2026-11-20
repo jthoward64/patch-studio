@@ -151,7 +151,11 @@ SPDX-License-Identifier: GPL-3.0-only
           </DropDownButton.Flyout>
         </DropDownButton>
         <TextBox Name="Search" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}"
-                 ToolTip.Tip="{x:Static res:Strings.RecordsSearchTip}" KeyDown="SearchKeyDown" />
+                 ToolTip.Tip="{x:Static res:Strings.RecordsSearchTip}" KeyDown="SearchKeyDown">
+          <TextBox.InnerRightContent>
+            <ProgressBar Name="Resolving" IsIndeterminate="True" MinWidth="0" Width="48" Margin="4,0" VerticalAlignment="Center" IsVisible="{Binding Resolving}" />
+          </TextBox.InnerRightContent>
+        </TextBox>
       </DockPanel>
       <TextBlock Name="TypedProblem" Classes="warning" Text="{Binding TypedProblem}" IsVisible="{Binding TypedProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <!-- every row shown passes every chip -->

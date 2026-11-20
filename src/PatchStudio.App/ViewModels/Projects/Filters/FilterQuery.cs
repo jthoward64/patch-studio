@@ -44,6 +44,9 @@ internal static class FilterQuery
         };
     }
 
+    /// <returns>The kind the text names by its prefix; null for text that is no filter.</returns>
+    public static FilterKind? KindOf(string text) => Split(text)?.Kind;
+
     private static (FilterKind Kind, string Value, bool Negated)? Split(string text)
     {
         var trimmed = text.Trim();

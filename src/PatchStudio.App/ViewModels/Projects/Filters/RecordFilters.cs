@@ -7,6 +7,7 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Reactive.Threading.Tasks;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
@@ -80,6 +81,13 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>The kinds whose values have been read, or failed to be, for the records listed.</summary>
+    public IReadOnlySet<FilterKind> ReadKinds
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = new HashSet<FilterKind>();
+
     /// <summary>The filter being worked out, while one is.</summary>
     public string? Finding
     {
@@ -95,6 +103,19 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         _chips.Add(chip);
         ChipsChanged();
         return chip;
+    }
+
+    /// <summary>Adds a chip for the values the text names as <c>kind:value</c>, once the values of its kind are read.</summary>
+    /// <returns>What the text names, or why it names nothing; null for text that is no filter.</returns>
+    /// <param name="text">What was typed.</param>
+    /// <param name="cancel">Stops waiting, adding nothing.</param>
+    public async Task<TypedFilter?> AddTypedAsync(string text, CancellationToken cancel)
+    {
+        if (FilterQuery.KindOf(text) is { } kind && _listed is { } listed && kind.AppliesTo(listed.Kind) && !ReadKinds.Contains(kind))
+        {
+            await this.WhenAnyValue(f => f.ReadKinds).Where(k => k.Contains(kind)).FirstAsync().ToTask(cancel).ConfigureAwait(true);
+        }
+        return AddTyped(text);
     }
 
     /// <summary>Adds a chip for the values the text names as <c>kind:value</c>.</summary>
@@ -170,6 +191,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     public void Show(RecordCatalog? catalog)
     {
         _listed = catalog;
+        ReadKinds = new HashSet<FilterKind>();
         foreach (var chip in _chips.Where(c => c.Kind == FilterKinds.SameMeshes || (catalog is not null && !c.Kind.AppliesTo(catalog.Kind))).ToList())
         {
             Remove(chip);
@@ -265,6 +287,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
         Offers = counted.Offers;
         _counts = counted.Counts;
+        ReadKinds = counted.Read;
         ShowSections();
     }
 
@@ -335,7 +358,8 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
         List<(FilterKind, Func<RecordRowViewModel, bool>)> tests = [.. ask.Chips.Zip(chips).Where(c => c.Second.Test is not null).Select(c => (c.First.Kind, c.Second.Test!))];
         var counts = await Task.Run(() => FacetCounts.Of(scope.Rows, facets, tests), cancel).ConfigureAwait(false);
-        return new Counted(scope.Listed, [.. kinds.Where(facets.ContainsKey).SelectMany(k => facets[k].Offers)], counts, [.. read.Select(r => r.Error).OfType<string>()]);
+        return new Counted(
+            scope.Listed, kinds.ToHashSet(), [.. kinds.Where(facets.ContainsKey).SelectMany(k => facets[k].Offers)], counts, [.. read.Select(r => r.Error).OfType<string>()]);
     }
 
     // a facet that cannot be read offers nothing and says why
@@ -362,5 +386,5 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
 
     private sealed record Prepared(Func<RecordRowViewModel, bool> Test, IReadOnlyList<string> Errors);
 
-    private sealed record Counted(RecordCatalog Listed, IReadOnlyList<FilterOffer> Offers, IReadOnlyDictionary<(FilterKind Kind, object Key), int> Counts, IReadOnlyList<string> Errors);
+    private sealed record Counted(RecordCatalog Listed, IReadOnlySet<FilterKind> Read, IReadOnlyList<FilterOffer> Offers, IReadOnlyDictionary<(FilterKind Kind, object Key), int> Counts, IReadOnlyList<string> Errors);
 }

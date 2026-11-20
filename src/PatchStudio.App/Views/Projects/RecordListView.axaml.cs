@@ -114,7 +114,7 @@ internal sealed partial class RecordListView : UserControl
     {
         if (e.Key == Key.Enter)
         {
-            _list?.SubmitSearch();
+            _ = _list?.SubmitSearch();
             e.Handled = true;
         }
     }

@@ -38,7 +38,7 @@ internal static class SlaRules
         .. EitherLeg("SLA_MicroHotpants", (sex, leg) => [.. Pants(sex, leg, Any), Within(leg.Hem(Any), 0, 0.1)]),
         .. Skirts.Lengths([new("SLA_MicroSkirt", 0, 0.05), new("SLA_MiniSkirt", 0.1, 0.4), new("SLA_FullSkirt", 0.75, 1)], Any)
             .SelectMany(length => LegPair(length.Keyword, length.Terms)),
-        .. Both("SLA_ShowgirlSkirt", sex => [Covered(Regions.PelvisBack, Seat, 0.8, Any), Open(Regions.Genitals, Genitals(sex), 0.25, Any), Open(Regions.UpperBackHanging, ChestBack, 0.5, HangingCloth)]),
+        .. Both("SLA_ShowgirlSkirt", sex => [Covered(Regions.PelvisBack, Seat, 0.8, Any), Open(Regions.PelvisFront, PelvisFront, 0.7, Any), Open(Regions.Genitals, Genitals(sex), 0.25, Any), Open(Regions.UpperBackHanging, ChestBack, 0.5, HangingCloth)]),
         .. Both("SLA_PelvicCurtain", sex => [.. Hangs(Regions.Genitals, Genitals(sex)), Open(Regions.BetweenThighs, BetweenThighs, 0.3, Any)]),
         .. EitherLeg("SLA_PantiesNormal", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any)]),
         .. Thong(Any).SelectMany(back => EitherLeg("SLA_ThongT", (sex, leg) => [.. Panty(sex, leg, Any), .. back])),

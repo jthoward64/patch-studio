@@ -30,7 +30,7 @@ internal static class AndRules
         // thong-like pants: the front and the tops of the thighs, not the rear
         .. Layer("AND_Hotpants", "AND_Hotpants_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), Open(Regions.Buttocks, Buttocks, 0.35, c), Covered(Regions.LeftHighThigh, Leg.Left.AroundThigh(0.1f), 0.5, c), Covered(Regions.RightHighThigh, Leg.Right.AroundThigh(0.1f), 0.5, c)], Genitals),
         // cloth behind, none in front
-        .. Layer("AND_ShowgirlSkirt", "AND_HimboSkirt", (sex, c) => [Covered(Regions.PelvisBack, Rear, 0.8, c), Open(Regions.Genitals, Genitals(sex), 0.25, c), Open(Regions.UpperBackHanging, ChestBack, 0.5, HangingCloth)], _ => Rear),
+        .. Layer("AND_ShowgirlSkirt", "AND_HimboSkirt", (sex, c) => [Covered(Regions.PelvisBack, Rear, 0.8, c), Open(Regions.PelvisFront, PelvisFront, 0.7, c), Open(Regions.Genitals, Genitals(sex), 0.25, c), Open(Regions.UpperBackHanging, ChestBack, 0.5, HangingCloth)], _ => Rear),
         // the crotch, then how much of the buttocks, a strip across them, or nothing behind or at the hips
         .. Layer("AND_Underwear", "AND_Underwear_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), FullBack(c), .. HighThighsBare(c), Open(Regions.Body, Body, UnderwearBody, c)], Genitals, noCover: true),
         .. Enumerable.Range(0, Thong().Count).SelectMany(form => Layer("AND_Thong", "AND_Thong_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), .. Thong(c)[form], Open(Regions.Body, Body, UnderwearBody, c)], Genitals, noCover: true)),

@@ -287,6 +287,13 @@ public sealed class ProjectSession
     /// <param name="progress">Told how far the change has got.</param>
     public ReplayResult Do(IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null) => _history.Do(step, progress);
 
+    /// <summary>Called by each change once its state is worked out, before it is published; for tests to hold a change there.</summary>
+    internal Action? Publishing
+    {
+        get => _history.Publishing;
+        set => _history.Publishing = value;
+    }
+
     public ReplayResult Undo(IProgress<ChangeProgress>? progress = null) => _history.Undo(progress);
 
     public ReplayResult Redo(IProgress<ChangeProgress>? progress = null) => _history.Redo(progress);

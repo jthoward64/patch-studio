@@ -31,6 +31,9 @@ internal sealed class SessionHistory
     /// <summary>The replay and frameworks now; take it once and read only it.</summary>
     public SessionState State { get => Volatile.Read(ref field); private set => Volatile.Write(ref field, value); }
 
+    /// <summary>Called by each change once its state is worked out, before it is published; for tests to hold a change there.</summary>
+    internal Action? Publishing { get; set; }
+
     /// <summary>The actions in effect, oldest first, with the plugins-only setting.</summary>
     public (IReadOnlyList<ProjectAction> Actions, bool PluginsOnly) Saved
     {
@@ -106,8 +109,10 @@ internal sealed class SessionHistory
         lock (_lock)
         {
             change();
-            State = Refresh(State, ChangeStages.Of(progress, ChangeStage.Replaying));
-            return State.Replay;
+            var state = Refresh(State, ChangeStages.Of(progress, ChangeStage.Replaying));
+            Publishing?.Invoke();
+            State = state;
+            return state.Replay;
         }
     }
 

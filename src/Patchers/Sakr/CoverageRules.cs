@@ -28,6 +28,9 @@ internal static class CoverageRules
     // pants legs this close above the knee are fitted there, flaring below it or not; legs ending above it go by the seat
     private const double TightLeg = 1.25;
 
+    // this much of each nipple covered, it is not bare
+    private const double NipplesCoveredShare = 0.25;
+
     // this much of a top's cloth sheer, the sheer cloth is the top
     private const double MostlySheer = 0.8;
 
@@ -154,14 +157,18 @@ internal static class CoverageRules
 
     // SAKR's tops are its clothing layer, worn under armor: a piece shaped as armor is not one
     private static IEnumerable<CoverageRule> Clothing(params IEnumerable<CoverageRule> rules) =>
-        from rule in rules
+        from rule in Covering(rules)
         from clothing in NotArmor
         select rule with { Terms = [.. rule.Terms, .. clothing] };
+
+    // a woman's top or armor top covers the nipples
+    private static IEnumerable<CoverageRule> Covering(IEnumerable<CoverageRule> rules) =>
+        rules.Select(r => r.Sex == MaleFemaleGender.Female ? r with { Terms = [.. r.Terms, .. NipplesCovered(NipplesCoveredShare, Worn)] } : r);
 
     private static CoverageTerm Short(CoverageTerm term) => term with { AtLeast = 0, AtMost = Math.BitDecrement(term.AtLeast), HoldsUnknown = true };
 
     private static IEnumerable<CoverageRule> ArmorTop(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms) =>
-        [.. Both(keyword, terms, ArmorRecord), .. NotClothes.SelectMany(plain => Both(keyword, sex => [.. terms(sex), .. ArmorShape, .. plain]))];
+        Covering([.. Both(keyword, terms, ArmorRecord), .. NotClothes.SelectMany(plain => Both(keyword, sex => [.. terms(sex), .. ArmorShape, .. plain]))]);
 
     private static IEnumerable<CoverageRule> ArmorBottom(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms) => EitherLeg(keyword, terms, ArmorRecord);
 

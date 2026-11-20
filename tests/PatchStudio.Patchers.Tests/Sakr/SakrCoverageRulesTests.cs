@@ -54,24 +54,24 @@ public sealed class SakrCoverageRulesTests
 
     [Fact]
     public void ATopHuggingTheChestIsTightThoughItBaresTheBackAndStandsOffTheBreasts() =>
-        Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Breasts] = 1.5f, [Chest] = 0.5f } }).ShouldContain("sakr:sakr_kwd_topTagTight");
+        Suggested(new() { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Breasts] = 1.5f, [Chest] = 0.5f } }).ShouldContain("sakr:sakr_kwd_topTagTight");
 
     [Fact]
     public void ATopStandingOffTheChestIsNotTightThoughItHugsTheBreasts() =>
-        Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, [ChestBack] = 1, Gaps = { [Breasts] = 0.5f, [Chest] = 1.2f } }).ShouldNotContain("sakr:sakr_kwd_topTagTight");
+        Suggested(new() { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [Chest] = 1, [Belly] = 1, [ChestBack] = 1, Gaps = { [Breasts] = 0.5f, [Chest] = 1.2f } }).ShouldNotContain("sakr:sakr_kwd_topTagTight");
 
     [Fact]
     public void ASleevelessTopIsATankTop() =>
-        Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 } }).ShouldContain("sakr:sakr_kwd_topTagTankTop");
+        Suggested(new() { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 } }).ShouldContain("sakr:sakr_kwd_topTagTankTop");
 
     [Fact]
     public void ASleevelessPlateCarrierIsArmorNotATankTop() =>
-        Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } }).ShouldNotContain("sakr:sakr_kwd_topTagTankTop");
+        Suggested(new() { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } }).ShouldNotContain("sakr:sakr_kwd_topTagTankTop");
 
     [Fact]
     public void ASleevedCoatStandingSolidOffTheChestIsATopNotArmor()
     {
-        var coat = new FakeCoverage { [Breasts] = 1, [Chest] = 1, [ChestBack] = 1, [Belly] = 1, [BellyFrontWhole] = 1, [LeftUpperArm] = 1, [RightUpperArm] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } };
+        var coat = new FakeCoverage { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [Chest] = 1, [ChestBack] = 1, [Belly] = 1, [BellyFrontWhole] = 1, [LeftUpperArm] = 1, [RightUpperArm] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } };
         foreach (var neckline in Garments.Cleavage.Checks)
         {
             coat[neckline] = 1;
@@ -86,7 +86,7 @@ public sealed class SakrCoverageRulesTests
     [Fact]
     public void ASleevelessOutfitDownOverThePelvisStandingSolidOffTheChestIsATopNotArmor()
     {
-        var outfit = new FakeCoverage { [Breasts] = 1, [Chest] = 1, [ChestBack] = 1, [Belly] = 1, [BellyFrontWhole] = 1, [Pelvis] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } };
+        var outfit = new FakeCoverage { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [Chest] = 1, [ChestBack] = 1, [Belly] = 1, [BellyFrontWhole] = 1, [Pelvis] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } };
         foreach (var neckline in Garments.Cleavage.Checks)
         {
             outfit[neckline] = 1;
@@ -103,11 +103,13 @@ public sealed class SakrCoverageRulesTests
     [InlineData(0, false)]
     public void ATopAllSheerIsShapedByItsSheerCloth(double sheer, bool full)
     {
-        var top = new FakeCoverage { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Sheer = { [Breasts] = 0.4, [Chest] = 0.4, [Belly] = 0.4 } };
+        var top = new FakeCoverage { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [Chest] = 1, [Belly] = 1, Sheer = { [Breasts] = 0.4, [LeftNipple] = 0.4, [RightNipple] = 0.4, [Chest] = 0.4, [Belly] = 0.4 } };
         if (sheer == 0)
         {
             top.Sheer.Clear();
             top[Breasts] = 0;
+            top[LeftNipple] = 0;
+            top[RightNipple] = 0;
         }
         foreach (var neckline in Garments.Cleavage.Checks)
         {
@@ -119,16 +121,28 @@ public sealed class SakrCoverageRulesTests
 
     [Fact]
     public void ASheerTopStandingSolidOffTheChestIsSheerClothesNotArmor() =>
-        Suggested(new() { [Breasts] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest }, Sheer = { [Chest] = 0.4, [Breasts] = 0.4 } }).ShouldContain("sakr:sakr_kwd_topTagSheer");
+        Suggested(new() { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest }, Sheer = { [Chest] = 0.4, [Breasts] = 0.4 } }).ShouldContain("sakr:sakr_kwd_topTagSheer");
 
     [Theory]
     [InlineData(0.3, "sakr:sakr_kwd_armorTopBreast")]
     [InlineData(1, "sakr:sakr_kwd_armorTopFull")]
     public void AnArmorTopIsFullOnlyWhereItCoversTheBellyBelowItsTop(double belly, string armor)
     {
-        var suggested = Suggested(new() { [Breasts] = 1, [Chest] = 1, [ChestBack] = 1, [BellyFront] = 1, [BellyFrontWhole] = belly, Gaps = { [Chest] = 2 }, Solid = { Chest } });
+        var suggested = Suggested(new() { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [Chest] = 1, [ChestBack] = 1, [BellyFront] = 1, [BellyFrontWhole] = belly, Gaps = { [Chest] = 2 }, Solid = { Chest } });
 
         suggested.Where(t => t.StartsWith("sakr:sakr_kwd_armorTop", StringComparison.Ordinal)).ShouldBe([armor]);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    public void ATopOrArmorTopCoversTheNipples(double nipples, bool top)
+    {
+        var vest = Suggested(new() { [Breasts] = 1, [LeftNipple] = nipples, [RightNipple] = nipples, [Chest] = 1, [Belly] = 1, Gaps = { [Chest] = 2 } });
+        var plate = Suggested(new() { [Breasts] = 1, [LeftNipple] = nipples, [RightNipple] = nipples, [Chest] = 1, [ChestBack] = 1, [BellyFront] = 1, [BellyFrontWhole] = 1, Gaps = { [Chest] = 2 }, Solid = { Chest } });
+
+        vest.Contains("sakr:sakr_kwd_topTagTankTop").ShouldBe(top);
+        plate.Contains("sakr:sakr_kwd_armorTopFull").ShouldBe(top);
     }
 
     [Fact]
@@ -206,7 +220,7 @@ public sealed class SakrCoverageRulesTests
     public void TheArmorKeywordMakesAnArmorTopOnlyInAnArmorSlot(BipedObjectFlag slot, bool armor)
     {
         var keyword = _sakr.Keywords.AddNew("ObjectTypeArmor");
-        var suggested = Suggested(new() { [Breasts] = 1, [ChestBack] = 1, [BellyFrontWhole] = 1 }, piece =>
+        var suggested = Suggested(new() { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [ChestBack] = 1, [BellyFrontWhole] = 1 }, piece =>
         {
             piece.Keywords = [keyword.ToLink()];
             piece.BipedBodyTemplate = new BipedBodyTemplate { FirstPersonFlags = slot };

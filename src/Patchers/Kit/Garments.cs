@@ -35,6 +35,10 @@ public static class Garments
     /// <summary><see cref="BodyChecks.BreastsOrChest"/> at least this covered.</summary>
     public static CoverageTerm BreastsCovered(MaleFemaleGender sex, double atLeast, ClothFilter? cloth = null) => Covered(BreastsName(sex), BreastsOrChest(sex), atLeast, cloth);
 
+    /// <summary>Each nipple and its areola at least this covered.</summary>
+    public static CoverageTerm[] NipplesCovered(double atLeast, ClothFilter? cloth = null) =>
+        [Covered(Regions.LeftNipple, LeftNipple, atLeast, cloth), Covered(Regions.RightNipple, RightNipple, atLeast, cloth)];
+
     /// <summary><see cref="BodyChecks.BreastsOrChest"/> at most this covered.</summary>
     public static CoverageTerm BreastsBare(MaleFemaleGender sex, double atMost, ClothFilter? cloth = null) => Open(BreastsName(sex), BreastsOrChest(sex), atMost, cloth);
 

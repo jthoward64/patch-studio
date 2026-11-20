@@ -116,7 +116,7 @@ internal static class AndRules
         from sex in Sexes
         let male = sex == MaleFemaleGender.Male ? "_Male" : ""
         let requires = RecordTest.AnyKeyword([.. curtains.Select(c => c + male)])
-        let ring = (Func<float, CoverageShare>)(degrees => new CoverageShare(Regions.Degrees(degrees), FlashRing(origin, aim, degrees)))
+        let ring = (Func<int, CoverageShare>)(degrees => new CoverageShare(Regions.Degrees(degrees), FlashRing(origin, aim, degrees)))
         from rule in new (string Level, CoverageTerm[] Terms)[]
         {
             ("Ultra", new[] { Under(ring(5), 0.2) }),

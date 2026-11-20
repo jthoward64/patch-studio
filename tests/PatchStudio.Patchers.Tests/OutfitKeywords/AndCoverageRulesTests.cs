@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Coverage;
 using PatchStudio.Patchers.Kit;
 using Shouldly;
 using static PatchStudio.Patchers.Kit.BodyChecks;
@@ -16,7 +17,7 @@ public sealed class AndCoverageRulesTests
 
     public AndCoverageRulesTests()
     {
-        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt"), (0x806u, "AND_ChestCurtain"), (0x83Bu, "AND_ArmorTop_NoCover"), (0x817u, "AND_ShowgirlSkirt") })
+        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt"), (0x806u, "AND_ChestCurtain"), (0x83Bu, "AND_ArmorTop_NoCover"), (0x817u, "AND_ShowgirlSkirt"), (0x810u, "AND_PelvicFlashRiskLow"), (0x80Du, "AND_PelvicFlashRisk"), (0x80Fu, "AND_PelvicFlashRiskHigh"), (0x80Eu, "AND_PelvicFlashRiskExtreme"), (0x81Au, "AND_PelvicFlashRiskUltra"), (0x82Cu, "AND_ArmorBottom"), (0x83Fu, "AND_ArmorBottomT_Low") })
         {
             _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -97,9 +98,37 @@ public sealed class AndCoverageRulesTests
     public void AShowgirlSkirtHangsFromTheWaistWhereACapeHangsFromTheShoulders(float gap, bool skirt) =>
         Suggested(new() { [Rear] = 1, [ChestBack] = 1, Gaps = { [ChestBack] = gap } }).Contains("outfit:AND_ShowgirlSkirt").ShouldBe(skirt);
 
-    private List<string> Suggested(FakeCoverage coverage)
+    [Theory]
+    [InlineData(1, 1, 0.5, "outfit:AND_PelvicFlashRiskLow")]
+    [InlineData(1, 0.5, 0, "outfit:AND_PelvicFlashRisk")]
+    [InlineData(0, 1, 1, "outfit:AND_PelvicFlashRiskUltra")] // skin straight under, whatever covers further out
+    public void ACurtainTakesOneFlashRiskByTheNarrowestRingShowingSkin(double five, double ten, double twenty, string risk)
+    {
+        var under = new FakeCoverage { [Body] = 0.5, [FlashRing(PelvisUnder, StraightDown, 5)] = five, [FlashRing(PelvisUnder, StraightDown, 10)] = ten, [FlashRing(PelvisUnder, StraightDown, 20)] = twenty };
+
+        Suggested(under, "AND_PelvicCurtain").Where(t => t.Contains("FlashRisk", StringComparison.Ordinal)).ShouldBe([risk]);
+    }
+
+    [Fact]
+    public void OpaqueClothBehindASheerLayerIsOnlyItsSeeThroughGrade()
+    {
+        CoverageCheck[] bottom = [PelvisFront, Rear, PelvisBelow, BetweenThighs, LeftHip, RightHip];
+        var robe = new FakeCoverage { Solid = [.. bottom], Sheer = { [PelvisFront] = 0.3 } };
+        foreach (var check in bottom)
+        {
+            robe[check] = 1;
+        }
+
+        Suggested(robe).Where(t => t.StartsWith("outfit:AND_ArmorBottom", StringComparison.Ordinal)).ShouldBe(["outfit:AND_ArmorBottomT_Low"]);
+    }
+
+    private static readonly BodyPoint PelvisUnder = new(BodyRegion.Pelvis, 0);
+    private static readonly Aim StraightDown = new(0, -90);
+
+    private List<string> Suggested(FakeCoverage coverage, params string[] keywords)
     {
         var skirt = _andd.Armors.AddNew("Skirt");
+        skirt.Keywords = [.. keywords.Select(k => _andd.Keywords.Single(w => w.EditorID == k).ToLink())];
         var modlist = new TestModlist(GameRelease.SkyrimSE, _andd) { Coverage = coverage };
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage");
         return [.. recipe.Suggest(modlist.Context(skirt), RecipeAsks.Run()).Select(s => s.Trait)];

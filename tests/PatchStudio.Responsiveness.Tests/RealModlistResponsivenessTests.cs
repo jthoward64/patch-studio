@@ -3,6 +3,7 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Modlists;
@@ -26,7 +27,8 @@ namespace PatchStudio.Responsiveness.Tests;
 /// long each step takes to show its result and every time the UI thread stops answering for longer than
 /// <see cref="Threshold"/>. Runs only when <c>PATCHSTUDIO_RESPONSIVENESS_MODLIST</c> names the modlist and
 /// <c>PATCHSTUDIO_RESPONSIVENESS</c> a folder for its report; <c>PATCHSTUDIO_RESPONSIVENESS_PROJECT</c> names a project
-/// file to open, a copy of it, instead of a new project. Reads, never writes the modlist or the project.
+/// file to open, a copy of it, instead of a new project; <c>PATCHSTUDIO_RESPONSIVENESS_COVERAGE</c> set to 1 measures armor coverage, as the
+/// setting does. Reads, never writes the modlist or the project.
 /// </summary>
 public sealed class RealModlistResponsivenessTests
 {
@@ -37,6 +39,8 @@ public sealed class RealModlistResponsivenessTests
     // a Trait ticked or unticked on one record, until the project is changed and the window takes input again
     private static readonly TimeSpan Toggle = TimeSpan.FromMilliseconds(100);
     private const int ToggleTries = 3;
+
+    private const int RecipeRows = 500;
 
     [Fact]
     public Task AModlistIsWorkedThroughWithTheUiThreadWatched() => Headless.Run(async () =>
@@ -77,6 +81,13 @@ public sealed class RealModlistResponsivenessTests
             {
                 copy = Path.Combine(config, Path.GetFileName(projectFile));
                 File.Copy(projectFile, copy);
+            }
+            if (Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS_COVERAGE") == "1")
+            {
+                await File.WriteAllTextAsync(
+                    Path.Combine(config, "settings.xml"),
+                    """<settings version="0" xmlns="urn:patchstudio:settings"><patchers /><coverage enabled="true" /></settings>""",
+                    CancellationToken.None).ConfigureAwait(true);
             }
             var modlists = Path.Combine(config, "modlists.xml");
             ModlistStore.Save(modlists, new StoredModlists([], [], ReadOnly: false));
@@ -152,6 +163,8 @@ public sealed class RealModlistResponsivenessTests
                 () => steps.Run("undo to try again", () => project.Undo.Execute().Subscribe(), () => untouched.Edited && !project.Busy!.Working),
                 Toggle, ToggleTries).ConfigureAwait(true);
 
+            await Recipes(project, records, steps).ConfigureAwait(true);
+
             var weapon = records.Kinds.Single(k => k.Name == "Weapon");
             await steps.Run("switch to weapons", () => records.Kind = weapon, () => records is { Status: null, Rows.Count: > 0 } && records.Rows[0].Record.FormKey != hundred[0]).ConfigureAwait(true);
             await steps.Run("back to armor", () => records.Kind = armor, () => records is { Status: null } && records.Rows.Count == all).ConfigureAwait(true);
@@ -162,6 +175,37 @@ public sealed class RealModlistResponsivenessTests
         finally
         {
             Directory.Delete(config, recursive: true);
+        }
+    }
+
+    // Accept Suggestions, then every Recipe run with the dialog's defaults, on armors spread over the list, each undone after
+    private static async Task Recipes(ProjectViewModel project, RecordListViewModel records, Steps steps)
+    {
+        using var asking = project.AskRunRecipes.RegisterHandler(context =>
+        {
+            foreach (var recipe in context.Input.Recipes)
+            {
+                recipe.IsChecked = true;
+            }
+            context.SetOutput(true);
+        });
+        using var clashes = project.AskFlagClashes.RegisterHandler(context => context.SetOutput(false));
+        using var notices = project.ShowNotice.RegisterHandler(context => context.SetOutput(Unit.Default));
+        var count = Math.Min(RecipeRows, records.Rows.Count);
+        List<RecordRowViewModel> spread = [.. Enumerable.Range(0, count).Select(i => records.Rows[i * records.Rows.Count / count])];
+        foreach (var (name, command) in new[] { ($"accept suggestions on {count}", project.AcceptSuggestionsFor), ($"run every Recipe on {count}", project.RunRecipesFor) })
+        {
+            var before = project.Session!.Actions.Count;
+            Task? running = null;
+            await steps.Run(
+                name, () => running = command.Execute(spread).ToTask(),
+                () => running is { IsCompleted: true } && !project.Busy!.Working, () => project.Busy!.Shown?.Text ?? "not done").ConfigureAwait(true);
+            await running!.ConfigureAwait(true);
+            while (project.Session!.Actions.Count > before)
+            {
+                var left = project.Session.Actions.Count;
+                await steps.Run("  undo them", () => project.Undo.Execute().Subscribe(), () => project.Session.Actions.Count < left && !project.Busy!.Working).ConfigureAwait(true);
+            }
         }
     }
 

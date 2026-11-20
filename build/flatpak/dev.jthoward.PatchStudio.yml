@@ -35,6 +35,7 @@ modules:
       - install -Dm644 -t /app/share/applications ${FLATPAK_ID}.desktop
       - install -Dm644 -t /app/share/icons/hicolor/scalable/apps ${FLATPAK_ID}.svg
       - install -Dm644 -t /app/share/metainfo ${FLATPAK_ID}.metainfo.xml
+      - install -Dm644 -t /app/share/licenses/${FLATPAK_ID} /app/lib/patchstudio/THIRD-PARTY-NOTICES.txt
     sources:
       - type: git
         path: ../..

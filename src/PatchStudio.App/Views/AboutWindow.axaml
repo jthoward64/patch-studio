@@ -11,8 +11,11 @@ SPDX-License-Identifier: GPL-3.0-only
         Width="460" Height="520" MinWidth="360" MinHeight="320"
         WindowStartupLocation="CenterOwner">
   <DockPanel Margin="{StaticResource DialogPadding}">
-    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="{StaticResource DialogFooterMargin}" Content="{x:Static res:Strings.ExportClose}" Click="CloseClicked"
-            IsDefault="True" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportClose}" Click="CloseClicked"
+              IsDefault="True" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Name="Notices" HorizontalAlignment="Left" Content="{x:Static res:Strings.AboutNotices}" Click="NoticesClicked" />
+    </DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="2">
       <TextBlock Classes="title" Text="PatchStudio" />
       <TextBlock Name="VersionLine" Classes="secondary" Text="{x:Static about:AppVersion.Line}" />

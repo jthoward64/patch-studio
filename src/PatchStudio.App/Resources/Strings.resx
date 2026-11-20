@@ -2991,4 +2991,7 @@
   <data name="RecordsNewRecordReadOnly" xml:space="preserve">
     <value>This project is open read-only, so no record can be created in it</value>
   </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>Show Third-Party Notices</value>
+  </data>
 </root>

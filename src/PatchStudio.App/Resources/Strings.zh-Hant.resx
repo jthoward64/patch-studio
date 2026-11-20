@@ -2817,4 +2817,7 @@
   <data name="RecordsNewRecordReadOnly" xml:space="preserve">
     <value>此專案以唯讀方式開啟，因此無法在其中建立記錄</value>
   </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>顯示第三方聲明</value>
+  </data>
 </root>

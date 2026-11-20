@@ -2739,4 +2739,7 @@
   <data name="RecordsNewRecordReadOnly" xml:space="preserve">
     <value>Dieses Projekt ist schreibgeschützt geöffnet, daher lassen sich darin keine Records erstellen</value>
   </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>Hinweise von Drittanbietern anzeigen</value>
+  </data>
 </root>

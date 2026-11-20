@@ -2796,4 +2796,7 @@
   <data name="RecordsNewRecordReadOnly" xml:space="preserve">
     <value>Este proyecto está abierto en solo lectura, así que no se pueden crear registros en él</value>
   </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>Mostrar avisos de terceros</value>
+  </data>
 </root>

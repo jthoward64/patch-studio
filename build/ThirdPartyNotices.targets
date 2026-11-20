@@ -1,0 +1,102 @@
+<Project>
+  <!-- SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev> -->
+  <!-- SPDX-License-Identifier: GPL-3.0-only -->
+  <!--
+    writes THIRD-PARTY-NOTICES.txt beside the app: the licence and notice files of every package whose files run with it or its patchers,
+    each taken from the package itself, else from notices/<package or its leading name>.txt; a package with neither fails the build
+  -->
+  <UsingTask TaskName="WriteThirdPartyNotices" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Folder ParameterType="System.String" Required="true" />
+      <PackageRoot ParameterType="System.String" Required="true" />
+      <Notices ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Runtime.Serialization.Json" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Using Namespace="System.Xml" />
+      <Using Namespace="System.Xml.Linq" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        // the JSON reader presents an object's member as an element named for it, or as an item element carrying a name XML cannot take
+        Func<XElement, string> key = e => e.Attribute("item") != null ? e.Attribute("item").Value : e.Name.LocalName;
+        var lists = Directory.GetFiles(Path.Combine(Folder, "patchers"), "*.deps.json", SearchOption.AllDirectories)
+            .Concat(new[] { Path.Combine(Folder, "PatchStudio.deps.json") }).Where(File.Exists);
+        var shipped = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var list in lists)
+        {
+            XElement deps;
+            using (var reader = JsonReaderWriterFactory.CreateJsonReader(File.ReadAllBytes(list), XmlDictionaryReaderQuotas.Max))
+            {
+                deps = XElement.Load(reader);
+            }
+            var types = deps.Elements().Single(e => key(e) == "libraries").Elements()
+                .ToDictionary(key, l => l.Elements().Where(e => key(e) == "type").Select(e => e.Value).FirstOrDefault());
+            foreach (var library in deps.Elements().Single(e => key(e) == "targets").Elements().SelectMany(t => t.Elements()))
+            {
+                var runs = library.Elements().Any(e => key(e) == "runtime" || key(e) == "native" || key(e) == "runtimeTargets");
+                string type;
+                if (runs && types.TryGetValue(key(library), out type) && (type == "package" || type == "runtimepack"))
+                {
+                    var parts = key(library).Split('/');
+                    shipped[Regex.Replace(parts[0], "^runtimepack\\.", "")] = parts[1];
+                }
+            }
+        }
+
+        // the same text for several packages is written once, naming them all
+        var texts = new Dictionary<string, List<string>>();
+        var missing = new List<string>();
+        foreach (var package in shipped)
+        {
+            var folder = Path.Combine(PackageRoot, package.Key.ToLowerInvariant(), package.Value.ToLowerInvariant());
+            var own = Directory.Exists(folder)
+                // some packages carry the file inside a folder of the same name
+                ? Directory.GetFileSystemEntries(folder).Where(f => Regex.IsMatch(Path.GetFileName(f), "licen[cs]e|notice|copying", RegexOptions.IgnoreCase))
+                    .SelectMany(f => Directory.Exists(f) ? Directory.GetFiles(f) : new[] { f }).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList()
+                : new List<string>();
+            var name = package.Key;
+            string upstream = null;
+            while (upstream == null && name.Length > 0)
+            {
+                var candidate = Path.Combine(Notices, name + ".txt");
+                upstream = File.Exists(candidate) ? candidate : null;
+                name = name.Contains('.') ? name.Substring(0, name.LastIndexOf('.')) : "";
+            }
+            var files = own.Count > 0 ? own : upstream == null ? new List<string>() : new List<string> { upstream };
+            if (files.Count == 0)
+            {
+                missing.Add(package.Key);
+                continue;
+            }
+            var text = string.Join("\n\n", files.Select(f => File.ReadAllText(f).Trim()));
+            if (!texts.ContainsKey(text))
+            {
+                texts[text] = new List<string>();
+            }
+            texts[text].Add(package.Key + " " + package.Value);
+        }
+        if (missing.Count > 0)
+        {
+            Log.LogError("No licence text for " + string.Join(", ", missing) + "; add it to " + Notices);
+            return false;
+        }
+
+        var notices = new StringBuilder("PatchStudio ships these third-party components, each under the licence and notices that follow it.\n");
+        foreach (var text in texts.OrderBy(t => t.Value[0], StringComparer.OrdinalIgnoreCase))
+        {
+            notices.Append("\n").Append(new string('=', 80)).Append("\n").Append(string.Join("\n", text.Value)).Append("\n").Append(new string('=', 80)).Append("\n\n").Append(text.Key).Append("\n");
+        }
+        File.WriteAllText(Path.Combine(Folder, "THIRD-PARTY-NOTICES.txt"), notices.ToString());
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="WriteBuildNotices" AfterTargets="CopyPatchers">
+    <WriteThirdPartyNotices Folder="$(OutDir)" PackageRoot="$(NuGetPackageRoot)" Notices="$(MSBuildThisFileDirectory)notices" />
+  </Target>
+  <Target Name="WritePublishNotices" AfterTargets="PublishPatchers">
+    <WriteThirdPartyNotices Folder="$(PublishDir)" PackageRoot="$(NuGetPackageRoot)" Notices="$(MSBuildThisFileDirectory)notices" />
+  </Target>
+</Project>

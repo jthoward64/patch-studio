@@ -2784,4 +2784,7 @@
   <data name="RecordsNewRecordReadOnly" xml:space="preserve">
     <value>Ce projet est ouvert en lecture seule, aucun enregistrement ne peut donc y être créé</value>
   </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>Afficher les mentions tierces</value>
+  </data>
 </root>

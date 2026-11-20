@@ -2778,4 +2778,7 @@
   <data name="RecordsNewRecordReadOnly" xml:space="preserve">
     <value>Этот проект открыт только для чтения, поэтому в нём нельзя создавать записи</value>
   </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>Показать сторонние уведомления</value>
+  </data>
 </root>

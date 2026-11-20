@@ -2787,4 +2787,7 @@
   <data name="RecordsNewRecordReadOnly" xml:space="preserve">
     <value>此项目以只读方式打开，因此无法在其中创建记录</value>
   </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>显示第三方声明</value>
+  </data>
 </root>

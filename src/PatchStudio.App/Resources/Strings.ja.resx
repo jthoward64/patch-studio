@@ -2829,4 +2829,7 @@
   <data name="RecordsNewRecordReadOnly" xml:space="preserve">
     <value>このプロジェクトは読み取り専用で開かれているため、レコードを作成できません</value>
   </data>
+  <data name="AboutNotices" xml:space="preserve">
+    <value>サードパーティの通知を表示</value>
+  </data>
 </root>

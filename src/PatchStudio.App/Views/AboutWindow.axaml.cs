@@ -3,6 +3,8 @@
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using PatchStudio.ViewModels.About;
 
 namespace PatchStudio.Views;
 
@@ -10,6 +12,9 @@ namespace PatchStudio.Views;
 internal sealed partial class AboutWindow : Window
 {
     public AboutWindow() => InitializeComponent();
+
+    private async void NoticesClicked(object? sender, RoutedEventArgs e) =>
+        await Launcher.LaunchFileInfoAsync(new FileInfo(Credits.NoticesPath)).ConfigureAwait(true);
 
     private void CloseClicked(object? sender, RoutedEventArgs e) => Close();
 }

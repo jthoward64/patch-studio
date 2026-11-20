@@ -6,6 +6,9 @@ namespace PatchStudio.ViewModels.About;
 /// <summary>The third-party components the app and its patchers ship, as their packages' licences give them.</summary>
 internal static class Credits
 {
+    /// <summary>Their licence and notice texts, which the build writes beside the app.</summary>
+    public static string NoticesPath { get; } = Path.Combine(AppContext.BaseDirectory, "THIRD-PARTY-NOTICES.txt");
+
     public static IReadOnlyList<Credit> All { get; } =
     [
         new("Avalonia", "MIT",

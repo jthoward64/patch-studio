@@ -38,4 +38,5 @@
     <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
+  <Import Project="..\..\build\ThirdPartyNotices.targets" />
 </Project>

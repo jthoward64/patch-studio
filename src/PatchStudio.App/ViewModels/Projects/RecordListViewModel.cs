@@ -76,8 +76,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ => this.RaisePropertyChanged(nameof(Status))));
         // the rows are filtered again whenever something a filter reads of them is marked
         var scopes = _marks.CombineLatest(this.WhenAnyValue(l => l.MatchTextures), (_, textures) => _listed is { } shown ? new FilterScope(shown, _changes, _outfitChanges, textures, [.. _rows.Items]) : null);
-        // a filter being typed is no search
-        var filters = this.WhenAnyValue(l => l.Search).Select(s => FilterQuery.Prefixed(s) ? "" : s).Throttle(TimeSpan.FromMilliseconds(250))
+        // a filter being typed is no search; only typing waits for a pause
+        var searches = this.WhenAnyValue(l => l.Search).Select(s => FilterQuery.Prefixed(s) ? "" : s);
+        var filters = searches.Take(1).Concat(searches.Skip(1).Throttle(TimeSpan.FromMilliseconds(250)))
             .CombineLatest(Filters.Tests(scopes), (search, chips) => (Func<RecordRowViewModel, bool>)new RecordFilter(search, chips).Shows);
         _subscriptions.Add(_rows.Connect()
             .Filter(filters)

@@ -34,12 +34,9 @@ public sealed class FieldRowLayoutTests
         var mod = game.Mod("Hamlet");
         var inn = new Cell(mod) { EditorID = "Inn", Flags = Cell.Flag.IsInteriorCell };
         mod.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [inn] }] });
-        mod.Armors.AddNew("Filler");
-        using var project = ProjectSetup.Open(game.Write());
-        await Ui.Until(() => project.Session is not null && project.Records!.Kinds.Count > 0, "the project to open").ConfigureAwait(true);
-        project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "Cell");
-        await Ui.Until(() => project.Records.Rows.Count == 1, "the cell to be listed").ConfigureAwait(true);
-        ProjectSetup.Select(project, project.Records.Rows.Single());
+        using var project = ProjectSetup.Open(game.Write(), kind: "Cell");
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the cell to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
         var window = Show(project);
         int Applying() => project.Traits!.Record.Links.Count(l => l.Applies);
         await Ui.Until(() => Applying() >= 3 && Links(window).Count == Applying(), "the cell's links on screen", () => $"{Links(window).Count} of {Applying()} shown").ConfigureAwait(true);

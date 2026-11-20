@@ -63,6 +63,17 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task TheSettingsOpenFromTheMenuWithNoProjectOpen() => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+
+        main.Project.ShouldBeNull();
+        ((ICommand)main.OpenSettings).CanExecute(null).ShouldBeTrue();
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task ThePatchersPageSaysWhyAPatcherIsNotActiveForTheOpenProjectsModlist() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

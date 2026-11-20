@@ -47,7 +47,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
         });
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         // work shading the project leaves only starting, opening or closing a project
-        var idle = this.WhenAnyValue(m => m.Project!.Busy!.Shown).Select(b => b is null);
+        var busy = Observable.Switch(this.WhenAnyValue(m => m.Project).Select(p => p is null ? Observable.Return<BusyOverlay?>(null) : p.WhenAnyValue(x => x.Busy)));
+        var idle = Observable.Switch(busy.Select(b => b is null ? Observable.Return(true) : b.WhenAnyValue(o => o.Shown).Select(s => s is null)));
         var canWork = this.WhenAnyValue(m => m.Project!.Session).Select(s => s is not null).CombineLatest(idle, (s, i) => s && i);
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false }).CombineLatest(idle, (s, i) => s && i);
         OpenSettings = ReactiveCommand.CreateFromTask(ShowSettingsAsync, idle);

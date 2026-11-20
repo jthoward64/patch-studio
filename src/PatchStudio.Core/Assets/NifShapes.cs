@@ -27,8 +27,8 @@ public static class NifShapes
         var alpha = shape.HasAlphaProperty && file.GetBlock<NiAlphaProperty>(shape.AlphaPropertyRef) is { } a
             ? new ShapeAlpha(a.Flags.AlphaBlend, a.Flags.AlphaTest, a.Threshold)
             : null;
-        // bit 0 of an object's flags hides it; newer files keep the flags in 32 bits, older in 16
+        // bit 0 of an object's flags hides it; newer files keep the flags in 32 bits, older in 16; a lighting shader's alpha of 0 hides it too
         var hidden = ((shape.Flags_ui | shape.Flags_us) & 1) != 0;
-        return new NifShape(shape.Name?.String ?? "", textures, material, alpha, shader?.ShaderType_SK_FO4 == BSLightingShaderType.SkinTint, Drawn: shader is not null && !hidden, Hair: shader?.ShaderType_SK_FO4 == BSLightingShaderType.HairTint);
+        return new NifShape(shape.Name?.String ?? "", textures, material, alpha, shader?.ShaderType_SK_FO4 == BSLightingShaderType.SkinTint, Drawn: shader is not null && !hidden && shader is not BSLightingShaderProperty { Alpha: <= 0 }, Hair: shader?.ShaderType_SK_FO4 == BSLightingShaderType.HairTint);
     }
 }

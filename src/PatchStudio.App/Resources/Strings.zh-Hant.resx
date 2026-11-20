@@ -2721,4 +2721,10 @@
   <data name="RecordsNewRecord" xml:space="preserve">
     <value>新增{0}…</value>
   </data>
+  <data name="DistributeFormLists" xml:space="preserve">
+    <value>表單列表</value>
+  </data>
+  <data name="DistributeFormList" xml:space="preserve">
+    <value>表單列表</value>
+  </data>
 </root>

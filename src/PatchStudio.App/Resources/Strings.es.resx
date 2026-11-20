@@ -2700,4 +2700,10 @@
   <data name="RecordsNewRecord" xml:space="preserve">
     <value>Nuevo: {0}…</value>
   </data>
+  <data name="DistributeFormLists" xml:space="preserve">
+    <value>Listas de formularios</value>
+  </data>
+  <data name="DistributeFormList" xml:space="preserve">
+    <value>lista de formularios</value>
+  </data>
 </root>

@@ -11,17 +11,17 @@ namespace PatchStudio.Core.Tests.Records;
 public sealed class DistributablesTests
 {
     [Theory]
-    [InlineData("Armor", "Npcs,Worn,LeveledList,Container")]
-    [InlineData("LeveledItem", "Npcs,Worn,LeveledList,Container")]
-    [InlineData("Weapon", "Npcs,LeveledList,Container")]
-    [InlineData("Faction", "Npcs")]
-    [InlineData("Perk", "Npcs")]
-    [InlineData("Spell", "Npcs,LeveledList")]
-    [InlineData("Shout", "Npcs,LeveledList")]
-    [InlineData("Npc", "LeveledList")]
-    [InlineData("LeveledNpc", "LeveledList")]
-    [InlineData("Keyword", "")]
-    public void ASkyrimRecordGoesWhereTheGamesRecordsHoldIt(string recordType, string places)
+    [InlineData("Armor", "Npcs,Worn,LeveledList,Container,FormList")]
+    [InlineData("LeveledItem", "Npcs,Worn,LeveledList,Container,FormList")]
+    [InlineData("Weapon", "Npcs,LeveledList,Container,FormList")]
+    [InlineData("Faction", "Npcs,FormList")]
+    [InlineData("Perk", "Npcs,FormList")]
+    [InlineData("Spell", "Npcs,LeveledList,FormList")]
+    [InlineData("Shout", "Npcs,LeveledList,FormList")]
+    [InlineData("Npc", "LeveledList,FormList")]
+    [InlineData("LeveledNpc", "LeveledList,FormList")]
+    [InlineData("Keyword", "FormList")]
+    public void ASkyrimRecordGoesWhereTheGamesRecordsHoldItAndAnyIntoAFormList(string recordType, string places)
     {
         var kind = RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == recordType);
 
@@ -40,6 +40,7 @@ public sealed class DistributablesTests
         Distributables.Targets(GameRelease.SkyrimSE, Kind("Npc"), DistributionPlace.LeveledList).ShouldBe(["LeveledNpc"]);
         Distributables.Targets(GameRelease.SkyrimSE, Kind("Armor"), DistributionPlace.Container).ShouldBe(["Container"]);
         Distributables.Targets(GameRelease.SkyrimSE, Kind("Armor"), DistributionPlace.Npcs).ShouldBeEmpty();
+        Distributables.Targets(GameRelease.SkyrimSE, Kind("Keyword"), DistributionPlace.FormList).ShouldBe(["FormList"]);
     }
 
     [Fact]
@@ -47,8 +48,8 @@ public sealed class DistributablesTests
     {
         var kinds = RecordKinds.For(GameRelease.Fallout4);
 
-        Distributables.Places(GameRelease.Fallout4, kinds.Single(k => k.Name == "Spell")).ShouldBe([DistributionPlace.Npcs]);
-        Distributables.Places(GameRelease.Fallout4, kinds.Single(k => k.Name == "Armor")).ShouldBe([DistributionPlace.Npcs, DistributionPlace.Worn, DistributionPlace.LeveledList, DistributionPlace.Container]);
+        Distributables.Places(GameRelease.Fallout4, kinds.Single(k => k.Name == "Spell")).ShouldBe([DistributionPlace.Npcs, DistributionPlace.FormList]);
+        Distributables.Places(GameRelease.Fallout4, kinds.Single(k => k.Name == "Armor")).ShouldBe([DistributionPlace.Npcs, DistributionPlace.Worn, DistributionPlace.LeveledList, DistributionPlace.Container, DistributionPlace.FormList]);
     }
 
     [Fact]
@@ -58,6 +59,7 @@ public sealed class DistributablesTests
         Distributables.PlaceOf("LeveledSpell").ShouldBe(DistributionPlace.LeveledList);
         Distributables.PlaceOf("Container").ShouldBe(DistributionPlace.Container);
         Distributables.PlaceOf("Npc").ShouldBe(DistributionPlace.Npcs);
+        Distributables.PlaceOf("FormList").ShouldBe(DistributionPlace.FormList);
         Distributables.PlaceOf("Armor").ShouldBeNull();
     }
 

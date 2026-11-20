@@ -63,7 +63,7 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
             this.RaiseAndSetIfChanged(ref field, value);
             _wanted.OnNext((_state.RecordType, value?.Place));
             TakesLevel = value?.Place is DistributionPlace.LeveledList or DistributionPlace.Worn;
-            TakesCount = value is not null && !(value.Place == DistributionPlace.Npcs && _state.Joins);
+            TakesCount = value is not null && value.Place != DistributionPlace.FormList && !(value.Place == DistributionPlace.Npcs && _state.Joins);
         }
     }
 

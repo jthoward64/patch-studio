@@ -29,7 +29,7 @@ public sealed class DistributeTests
         var distribute = project.Traits!.Distribute;
         await Ui.Until(() => distribute.Given.Choices.Count > 0, "the NPC groups to pick from").ConfigureAwait(true);
 
-        distribute.Places.Select(p => p.Place).ShouldBe([DistributionPlace.Npcs, DistributionPlace.Worn, DistributionPlace.LeveledList, DistributionPlace.Container]);
+        distribute.Places.Select(p => p.Place).ShouldBe([DistributionPlace.Npcs, DistributionPlace.Worn, DistributionPlace.LeveledList, DistributionPlace.Container, DistributionPlace.FormList]);
         (distribute.TakesLevel, distribute.TakesCount).ShouldBe((false, true));
         distribute.Count = "2";
         distribute.Given.Adding = distribute.Given.Choices.First(c => c.Label == Formats.Format(Formats.DistributeKindLabel, "BanditFaction", Strings.DistributeFaction));
@@ -128,7 +128,7 @@ public sealed class DistributeTests
         ProjectSetup.Select(project, rows.Single(r => r.Record.FormKey == armsman.FormKey));
         var distribute = project.Traits!.Distribute;
         await Ui.Until(() => distribute.Given.Choices.Count > 0, "the NPC groups to pick from").ConfigureAwait(true);
-        distribute.Places.Select(p => p.Place).ShouldBe([DistributionPlace.Npcs]);
+        distribute.Places.Select(p => p.Place).ShouldBe([DistributionPlace.Npcs, DistributionPlace.FormList]);
         (distribute.TakesLevel, distribute.TakesCount).ShouldBe((false, false));
         distribute.Count = "nonsense";
         distribute.Given.Adding = distribute.Given.Choices.First(c => c.Label == Formats.Format(Formats.DistributeKindLabel, "BanditFaction", Strings.DistributeFaction));
@@ -156,7 +156,7 @@ public sealed class DistributeTests
         using var project = await Opened(game, "Spell", 1).ConfigureAwait(true);
         ProjectSetup.Select(project, project.Records!.Rows[0]);
         var distribute = project.Traits!.Distribute;
-        await Ui.Until(() => distribute.Places.Count == 2, "the places to give the spell").ConfigureAwait(true);
+        await Ui.Until(() => distribute.Places.Count == 3, "the places to give the spell").ConfigureAwait(true);
         distribute.Place = distribute.Places.Single(p => p.Place == DistributionPlace.LeveledList);
         await Ui.Until(() => distribute.Given.Choices.Select(c => c.Label).SequenceEqual(["LSpellFire"]), "the leveled spell lists").ConfigureAwait(true);
 
@@ -169,7 +169,7 @@ public sealed class DistributeTests
     });
 
     [Fact]
-    public Task AKeywordHasNowhereToGoSoTheSectionStaysHidden() => Headless.Run(async () =>
+    public Task AKeywordGoesOnlyIntoAFormList() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ActorTypeNPC");
         game.Mod("Goods").Armors.AddNew("Helmet");
@@ -177,7 +177,47 @@ public sealed class DistributeTests
         ProjectSetup.Select(project, project.Records!.Rows[0]);
         await Ui.Until(() => project.Traits!.Record.HasSelection, "the keyword selected").ConfigureAwait(true);
 
-        project.Traits!.Distribute.Applies.ShouldBeFalse();
+        await Ui.Until(() => project.Traits!.Distribute.Applies, "the keyword's place").ConfigureAwait(true);
+        project.Traits!.Distribute.Places.Select(p => p.Place).ShouldBe([DistributionPlace.FormList]);
+    });
+
+    [Fact]
+    public Task AFormListTheProjectCreatesIsFilledFromTheFormListsPlaceAndComesOutInThePluginHoldingTheArmor() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var (helmet, _, _) = Goods(game);
+        using var project = await Opened(game, "Armor", 1).ConfigureAwait(true);
+        var records = project.Records!;
+        using var handler = project.AskNewRecord.RegisterHandler(context =>
+        {
+            context.Input.EditorId = "PS_Helmets";
+            context.SetOutput(true);
+        });
+        records.Kind = records.Kinds.Single(k => k.Name == "FormList");
+        await Ui.Until(() => records.Kind?.Name == "FormList" && records.Status is null, "the form lists listed").ConfigureAwait(true);
+        await records.NewRecord.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => records.Selected?.Record.EditorId == "PS_Helmets", "the new form list selected").ConfigureAwait(true);
+        records.Kind = records.Kinds.Single(k => k.Name == "Armor");
+        await Ui.Until(() => records.Rows.Count == 1 && records.Rows[0].Record.FormKey == helmet.FormKey, "the helmet listed again").ConfigureAwait(true);
+        ProjectSetup.Select(project, records.Rows[0]);
+        var distribute = project.Traits!.Distribute;
+        await Ui.Until(() => distribute.Places.Any(p => p.Place == DistributionPlace.FormList), "the places to give the helmet").ConfigureAwait(true);
+
+        distribute.Place = distribute.Places.Single(p => p.Place == DistributionPlace.FormList);
+        distribute.Place.Label.ShouldBe(Strings.DistributeFormLists);
+        await Ui.Until(() => distribute.Given.Choices.Any(c => c.Label == "PS_Helmets"), "the new form list to pick", () => string.Join(", ", distribute.Given.Choices.Select(c => c.Label))).ConfigureAwait(true);
+        (distribute.TakesLevel, distribute.TakesCount).ShouldBe((false, false));
+        distribute.Given.Adding = distribute.Given.Choices.Single(c => c.Label == "PS_Helmets");
+        await Ui.Until(() => distribute.Given.Chips.Count == 1, "the form list given the helmet").ConfigureAwait(true);
+
+        var list = ProjectRecords.Next([]);
+        ProjectReplay.Rules(project.Session!.Project.Actions).ShouldBe([new Rule(new FormIs(list), [new AddToFormList(helmet.FormKey)])]);
+        distribute.Given.Chips.Single().Label.ShouldBe(Formats.Format(Formats.DistributeKindLabel, "PS_Helmets", Strings.DistributeFormList));
+        var output = Path.Combine(game.Tree.Root, "out");
+        Core.Export.ExportRun.Write(project.Session, Core.Export.ExportFormat.Plugin, output, "Out", zip: false).Problems.ShouldBeEmpty();
+        using var esp = SkyrimMod.CreateFromBinaryOverlay(Path.Combine(output, "Out.esp"), SkyrimRelease.SkyrimSE);
+        var written = esp.FormLists.ShouldHaveSingleItem();
+        (written.EditorID, written.Items.Single().FormKey).ShouldBe(("PS_Helmets", helmet.FormKey));
     });
 
     private static (Armor Helmet, LeveledItem List, Faction Bandits) Goods(SkyrimMo2 game)

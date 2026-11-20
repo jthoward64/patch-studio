@@ -17,6 +17,7 @@ internal static class DistributeText
         DistributionPlace.Npcs => Strings.DistributeNpcs,
         DistributionPlace.Worn => Strings.DistributeWorn,
         DistributionPlace.LeveledList => Strings.DistributeLeveledLists,
+        DistributionPlace.FormList => Strings.DistributeFormLists,
         _ => Strings.DistributeContainers,
     };
 
@@ -42,6 +43,7 @@ internal static class DistributeText
         "Outfit" => Strings.DistributeOutfit,
         "LeveledItem" or "LeveledNpc" or "LeveledSpell" => Strings.DistributeLeveledList,
         "Container" => Strings.DistributeContainer,
+        "FormList" => Strings.DistributeFormList,
         "Npc" => Strings.DistributeNpc,
         null => "",
         _ => recordType,

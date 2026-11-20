@@ -8,12 +8,13 @@ using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Core.Projects;
 
-/// <summary>Where a record is given: to a group of NPCs, or into one leveled list, outfit or container.</summary>
+/// <summary>Where a record is given: to a group of NPCs, or into one leveled list, outfit, container or form list.</summary>
 /// <param name="Group">The NPCs given it; null when it goes into <paramref name="Into"/>.</param>
-/// <param name="Into">The leveled list, outfit or container it goes into; null when a group is given it.</param>
+/// <param name="Into">The leveled list, outfit, container or form list it goes into; null when a group is given it.</param>
 /// <param name="Level">The level a leveled list offers it at; 1 elsewhere.</param>
 /// <param name="Count">How many; 1 for a faction, perk or spell.</param>
-public sealed record DistributionTarget(NpcGroup? Group, FormKey? Into, short Level = 1, short Count = 1);
+/// <param name="Listed">Whether <paramref name="Into"/> is a form list, which takes the record as a form once.</param>
+public sealed record DistributionTarget(NpcGroup? Group, FormKey? Into, short Level = 1, short Count = 1, bool Listed = false);
 
 /// <summary>A rule as the Distribute section shows it: one record given to one target.</summary>
 /// <param name="Record">What is given.</param>
@@ -37,6 +38,7 @@ public sealed record Distribution(FormKey Record, DistributionTarget Target)
         { Group: { } group, Into: null } => new Rule(new AllOf([new RecordTypeIs("Npc"), group.Filter]), [NpcList(recordType) is { } list
             ? new AddEntry(list, Record, Rank(list))
             : new DistributeItem(Record, Count: Target.Count)]),
+        { Group: null, Into: { } into, Listed: true } => new Rule(new FormIs(into), [new AddToFormList(Record)]),
         { Group: null, Into: { } into } => new Rule(new FormIs(into), [new DistributeItem(Record, Target.Level, Target.Count)]),
         _ => throw new InvalidOperationException("A distribution goes to a group or into a record"),
     };
@@ -46,6 +48,7 @@ public sealed record Distribution(FormKey Record, DistributionTarget Target)
     {
         { Source: not null } => null,
         { Filter: FormIs form, Changes: [DistributeItem { Once: false, ChanceNone: 0 } item] } => new(item.Item, new(null, form.Form, item.Level, item.Count)),
+        { Filter: FormIs form, Changes: [AddToFormList { Pair: null } add] } => new(add.Item, new(null, form.Form, Listed: true)),
         { Filter: AllOf { Filters: [RecordTypeIs { RecordType: "Npc" }, var leaf] }, Changes: [var change] } when NpcGroup.Of(leaf) is { } group => change switch
         {
             DistributeItem { Level: 1, Once: false, ChanceNone: 0 } item => new(item.Item, new(group, null, Count: item.Count)),

@@ -17,4 +17,7 @@ public enum DistributionPlace
 
     /// <summary>A container.</summary>
     Container,
+
+    /// <summary>A form list, as a form rather than an item.</summary>
+    FormList,
 }

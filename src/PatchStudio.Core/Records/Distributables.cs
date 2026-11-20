@@ -39,6 +39,7 @@ public static class Distributables
         "Outfit" => DistributionPlace.Worn,
         "LeveledItem" or "LeveledNpc" or "LeveledSpell" => DistributionPlace.LeveledList,
         "Container" => DistributionPlace.Container,
+        "FormList" => DistributionPlace.FormList,
         _ => null,
     };
 

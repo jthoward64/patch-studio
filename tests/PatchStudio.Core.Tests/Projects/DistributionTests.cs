@@ -88,6 +88,19 @@ public sealed class DistributionTests
     }
 
     [Fact]
+    public void ARecordGoesIntoAFormListAsAFormOnceAndTheRuleReadsBackAsThatTarget()
+    {
+        var target = Distributions.Into(_list, "FormList", 5, 2);
+        var rule = new Distribution(_sword, target).Rule("Weapon");
+
+        target.ShouldBe(new DistributionTarget(null, _list, Listed: true));
+        rule.ShouldBe(new Rule(new FormIs(_list), [new AddToFormList(_sword)]));
+        Distribution.Of(rule).ShouldBe(new Distribution(_sword, target));
+        Distribution.Of(new Rule(new FormIs(_list), [new AddToFormList(_sword, new FormListEntry(_list, _sword))])).ShouldBeNull();
+        Distributions.Give(target, [_sword], "Weapon", [rule]).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void GivingAddsARuleForEachRecordNotGivenThereAlreadyKeepingTheTargetAsTheRuleSaysIt()
     {
         var axe = FakeRecords.Keyword("Axe");

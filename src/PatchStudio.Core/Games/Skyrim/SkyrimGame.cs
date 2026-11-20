@@ -35,6 +35,7 @@ internal sealed class SkyrimGame : IGame
         ["LeveledSpell"] = typeof(ISpellRecordGetter),
         ["Outfit"] = typeof(IOutfitTargetGetter),
         ["Container"] = typeof(IItemGetter),
+        ["FormList"] = typeof(ISkyrimMajorRecordGetter),
     };
 
     public IReadOnlyList<Type> PlacedRoots { get; } = [typeof(IPlacedGetter), typeof(IPlacedSimpleGetter)];

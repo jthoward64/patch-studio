@@ -24,7 +24,7 @@ internal static class DistributeStates
         var given = Distributions.Of(ProjectReplay.Rules(session.Project.Actions), keys.ToHashSet());
         var forms = given.Select(g => g.Target.Group?.Form ?? g.Target.Into!.Value).Distinct().ToList();
         var names = FormNames.Of(session, forms);
-        var types = session.Records.ResolveAmong(forms, session.Records.Kinds).ToDictionary(r => r.Key, r => r.Value.Kind.Name);
+        var types = FormKinds.Of(session, forms).ToDictionary(r => r.Key, r => r.Value.Name);
         var game = session.Modlist.Release.ToCategory();
         return new DistributeState(kind.Name, keys, places, given, t => DistributeText.Target(t, names, f => types.GetValueOrDefault(f), game));
     }

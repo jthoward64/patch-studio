@@ -32,7 +32,7 @@ public static class Distributions
     /// <summary>A group of NPCs given a count of a record.</summary>
     public static DistributionTarget To(NpcGroup group, short count) => new(group, null, Count: count);
 
-    /// <summary>A record given into another: a leveled list takes a level and count, a container a count, an outfit neither.</summary>
+    /// <summary>A record given into another: a leveled list takes a level and count, a container a count, an outfit and a form list neither.</summary>
     /// <param name="into">The record given into.</param>
     /// <param name="recordType">Its type.</param>
     /// <param name="level">The level a leveled list offers it at.</param>
@@ -41,6 +41,7 @@ public static class Distributions
     {
         DistributionPlace.LeveledList => new(null, into, level, count),
         DistributionPlace.Worn => new(null, into),
+        DistributionPlace.FormList => new(null, into, Listed: true),
         _ => new(null, into, Count: count),
     };
 

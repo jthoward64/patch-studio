@@ -9,11 +9,11 @@ namespace PatchStudio.ViewModels;
 
 internal static class FormNames
 {
-    /// <returns>Each form's name as the record panel shows it; its FormKey when the modlist has no such record.</returns>
+    /// <returns>Each form's name as the record panel shows it; its FormKey when neither the modlist nor the project has such a record.</returns>
     public static Func<FormKey, string> Of(ProjectSession session, IEnumerable<FormKey> forms)
     {
-        var names = session.Records.ResolveAmong(forms, session.Records.Kinds)
-            .ToDictionary(r => r.Key, r => session.Catalog(r.Value.Kind).Find(r.Key) is { } summary ? LinkChoice.Of(summary) : r.Key.ToString());
+        var names = FormKinds.Of(session, [.. forms])
+            .ToDictionary(r => r.Key, r => session.Catalog(r.Value).Find(r.Key) is { } summary ? LinkChoice.Of(summary) : r.Key.ToString());
         return form => names.GetValueOrDefault(form) ?? form.ToString();
     }
 }

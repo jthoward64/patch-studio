@@ -34,6 +34,7 @@ internal sealed class Fallout4Game : IGame
         ["LeveledNpc"] = typeof(INpcSpawnGetter),
         ["Outfit"] = typeof(IOutfitTargetGetter),
         ["Container"] = typeof(IItemGetter),
+        ["FormList"] = typeof(IFallout4MajorRecordGetter),
     };
 
     public IReadOnlyList<Type> PlacedRoots { get; } = [typeof(IPlacedGetter), typeof(IPlacedSimpleGetter)];

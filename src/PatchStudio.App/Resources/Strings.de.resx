@@ -2643,4 +2643,10 @@
   <data name="RecordsNewRecord" xml:space="preserve">
     <value>Neu: {0}…</value>
   </data>
+  <data name="DistributeFormLists" xml:space="preserve">
+    <value>Formlisten</value>
+  </data>
+  <data name="DistributeFormList" xml:space="preserve">
+    <value>Formliste</value>
+  </data>
 </root>

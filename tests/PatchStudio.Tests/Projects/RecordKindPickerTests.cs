@@ -94,7 +94,7 @@ public sealed class RecordKindPickerTests
             var label = item.GetVisualDescendants().OfType<TextBlock>().Single(t => !t.Classes.Contains("secondary"));
             label.TextLayout.TextLines.ShouldAllBe(l => !l.HasCollapsed, ((RecordKind)item.DataContext!).Label);
             var signature = item.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("secondary"));
-            signature.TranslatePoint(new Point(signature.Bounds.Width, 0), list)!.Value.X.ShouldBeLessThanOrEqualTo(barLeft);
+            signature.TranslatePoint(new Point(signature.Bounds.Width, 0), list)!.Value.X.ShouldBeLessThanOrEqualTo(barLeft - 4);
         }
         picker.IsDropDownOpen = false;
         window.Close();

@@ -46,6 +46,24 @@ public sealed partial class TranslationTests
         Repo.Sources("src", ".resx").Where(p => Path.GetFileName(p) == "Strings.resx")
             .SelectMany(p => Cultures.Select(c => new object[] { Path.GetRelativePath(Repo.Root(), p), c }));
 
+    public static TheoryData<string> Neutrals() =>
+        [.. Repo.Sources("src", ".resx").Where(p => Path.GetFileName(p) == "Strings.resx").Select(p => Path.GetRelativePath(Repo.Root(), p))];
+
+    // a key is left out only where its text is the same in every language, so it is left out of all of them or of none
+    [Theory]
+    [MemberData(nameof(Neutrals))]
+    public void AKeyIsInEveryLanguageOrInNone(string neutralRelative)
+    {
+        var neutralPath = Path.Combine(Repo.Root(), neutralRelative);
+        var cultures = Cultures.ToDictionary(c => c, c => Read(Path.ChangeExtension(neutralPath, $"{c}.resx")).Keys.ToHashSet());
+
+        Read(neutralPath).Keys
+            .Select(k => (Key: k, Missing: Cultures.Where(c => !cultures[c].Contains(k)).ToList()))
+            .Where(k => k.Missing.Count is > 0 and < 7)
+            .Select(k => $"{k.Key}: missing from {string.Join(' ', k.Missing)}")
+            .ShouldBeEmpty();
+    }
+
     [Theory]
     [MemberData(nameof(Pairs))]
     public void TranslationKeepsNeutralKeysAndPlaceholders(string neutralRelative, string culture)

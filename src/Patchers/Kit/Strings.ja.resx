@@ -342,4 +342,7 @@
   <data name="Qualified" xml:space="preserve">
     <value>{0}（{1}）</value>
   </data>
+  <data name="GameSkyrim" xml:space="preserve">
+    <value>Skyrim</value>
+  </data>
 </root>

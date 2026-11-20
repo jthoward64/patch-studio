@@ -90,4 +90,7 @@
   <data name="WeddingWreath" xml:space="preserve">
     <value>ID de formulario base {0} (corona de boda)</value>
   </data>
+  <data name="IconSource" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
 </root>

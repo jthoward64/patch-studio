@@ -2910,4 +2910,31 @@
   <data name="Labeled" xml:space="preserve">
     <value>{0}：{1}</value>
   </data>
+  <data name="WriterPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ExportChoice" xml:space="preserve">
+    <value>{0}，位于 {1}（{2}）</value>
+  </data>
+  <data name="PanelMesh3D" xml:space="preserve">
+    <value>3D</value>
+  </data>
+  <data name="PatcherDetails" xml:space="preserve">
+    <value>{0} {1}，{2}</value>
+  </data>
+  <data name="RecordsStackCount" xml:space="preserve">
+    <value>（+{0}）</value>
+  </data>
+  <data name="ChangeItemCount" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="ConflictEntry" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ModlistVortex" xml:space="preserve">
+    <value>{0}（Vortex）</value>
+  </data>
+  <data name="DistributeNpc" xml:space="preserve">
+    <value>NPC</value>
+  </data>
 </root>

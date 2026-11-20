@@ -90,4 +90,7 @@
   <data name="WeddingWreath" xml:space="preserve">
     <value>Identifiant de forme de base {0} (couronne de mariage)</value>
   </data>
+  <data name="IconSource" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
 </root>

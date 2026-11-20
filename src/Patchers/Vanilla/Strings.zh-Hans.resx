@@ -165,4 +165,7 @@
   <data name="RecipeSkyrimDescription" xml:space="preserve">
     <value>根据物品数据和名称得出的重量等级、部位、材质、武器类型和商人 keyword</value>
   </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>原版</value>
+  </data>
 </root>

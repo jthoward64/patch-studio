@@ -165,4 +165,7 @@
   <data name="RecipeSkyrimDescription" xml:space="preserve">
     <value>Keywords de clase de peso, ranura, material, tipo de arma y vendedor a partir de los datos y el nombre del objeto</value>
   </data>
+  <data name="PatcherName" xml:space="preserve">
+    <value>Vanilla</value>
+  </data>
 </root>

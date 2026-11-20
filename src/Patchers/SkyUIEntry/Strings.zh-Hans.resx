@@ -90,4 +90,7 @@
   <data name="WeddingWreath" xml:space="preserve">
     <value>基础 FormID {0}（婚礼花环）</value>
   </data>
+  <data name="IconSource" xml:space="preserve">
+    <value>{0}，{1}</value>
+  </data>
 </root>

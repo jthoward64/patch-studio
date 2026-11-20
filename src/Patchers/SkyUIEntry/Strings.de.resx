@@ -84,4 +84,13 @@
   <data name="WeddingWreath" xml:space="preserve">
     <value>Basis-Form ID {0} (Hochzeitskranz)</value>
   </data>
+  <data name="ColumnMaterial" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="SlotNumber" xml:space="preserve">
+    <value>Slot {0}</value>
+  </data>
+  <data name="IconSource" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
 </root>

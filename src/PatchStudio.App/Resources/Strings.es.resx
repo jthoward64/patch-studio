@@ -2922,4 +2922,19 @@
   <data name="Labeled" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
+  <data name="RecordsStackCount" xml:space="preserve">
+    <value>(+{0})</value>
+  </data>
+  <data name="ChangeItemCount" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="SlotFallout4_61" xml:space="preserve">
+    <value>FX</value>
+  </data>
+  <data name="ConflictEntry" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ModlistVortex" xml:space="preserve">
+    <value>{0} (Vortex)</value>
+  </data>
 </root>

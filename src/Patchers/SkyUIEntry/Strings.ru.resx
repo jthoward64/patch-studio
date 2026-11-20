@@ -22,7 +22,7 @@
     <value>Тип брони {0}</value>
   </data>
   <data name="BaseFormId" xml:space="preserve">
-    <value>Base form ID {0}</value>
+    <value>Базовый FormID {0}</value>
   </data>
   <data name="ColumnIcon" xml:space="preserve">
     <value>Значок</value>
@@ -89,5 +89,8 @@
   </data>
   <data name="WeddingWreath" xml:space="preserve">
     <value>Base form ID {0} (свадебный венок)</value>
+  </data>
+  <data name="IconSource" xml:space="preserve">
+    <value>{0}, {1}</value>
   </data>
 </root>

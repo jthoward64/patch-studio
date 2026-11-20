@@ -2928,4 +2928,13 @@
   <data name="Labeled" xml:space="preserve">
     <value>{0}：{1}</value>
   </data>
+  <data name="WriterPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ModlistVortex" xml:space="preserve">
+    <value>{0}（Vortex）</value>
+  </data>
+  <data name="DistributeNpc" xml:space="preserve">
+    <value>NPC</value>
+  </data>
 </root>

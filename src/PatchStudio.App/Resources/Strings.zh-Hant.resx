@@ -409,7 +409,7 @@
     <value>已清空的等級列表</value>
   </data>
   <data name="ExportKindAddToFormList" xml:space="preserve">
-    <value>Form list 項目</value>
+    <value>表單清單項目</value>
   </data>
   <data name="ExportKindAddBipedSlot" xml:space="preserve">
     <value>新增的欄位</value>
@@ -529,7 +529,7 @@
     <value>旗標</value>
   </data>
   <data name="EditAttachPoint" xml:space="preserve">
-    <value>Attach point</value>
+    <value>附加點</value>
   </data>
   <data name="EditInstanceNamingRule" xml:space="preserve">
     <value>實例命名規則</value>
@@ -1300,7 +1300,7 @@
     <value>遊戲中的基底</value>
   </data>
   <data name="ReferencesColumnCell" xml:space="preserve">
-    <value>Cell</value>
+    <value>儲存格</value>
   </data>
   <data name="ReferencesColumnPlugin" xml:space="preserve">
     <value>Plugin</value>
@@ -2356,7 +2356,7 @@
     <value>名稱</value>
   </data>
   <data name="ConflictAttachSlot" xml:space="preserve">
-    <value>attach parent slot {0}</value>
+    <value>附加父欄位 {0}</value>
   </data>
   <data name="ConflictProperty" xml:space="preserve">
     <value>object mod 屬性 {0}</value>
@@ -2680,7 +2680,7 @@
     <value>Form list</value>
   </data>
   <data name="DistributeFormList" xml:space="preserve">
-    <value>form list</value>
+    <value>表單清單</value>
   </data>
   <data name="RecordsAcceptSuggestions" xml:space="preserve">
     <value>接受建議</value>
@@ -2924,5 +2924,17 @@
   </data>
   <data name="Labeled" xml:space="preserve">
     <value>{0}：{1}</value>
+  </data>
+  <data name="RecordsStackCount" xml:space="preserve">
+    <value>（+{0}）</value>
+  </data>
+  <data name="ChangeItemCount" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="ConflictEntry" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="DistributeNpc" xml:space="preserve">
+    <value>NPC</value>
   </data>
 </root>

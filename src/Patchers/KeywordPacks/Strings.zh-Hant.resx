@@ -28,7 +28,7 @@
     <value>Equipment and Crafting Overhaul 的 {0} 會將武器轉換為此彈藥</value>
   </data>
   <data name="EcoEntryPoint" xml:space="preserve">
-    <value>ECO entry point</value>
+    <value>ECO 進入點</value>
   </data>
   <data name="EcoEntryPointDescription" xml:space="preserve">
     <value>Equipment and Crafting Overhaul 在此物品上的裝備強化欄位</value>

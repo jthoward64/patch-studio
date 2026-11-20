@@ -96,4 +96,7 @@
   <data name="WordTreat" xml:space="preserve">
     <value>Cuenta como material</value>
   </data>
+  <data name="CategoryHeels" xml:space="preserve">
+    <value>Tacones</value>
+  </data>
 </root>

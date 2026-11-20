@@ -78,4 +78,7 @@
   <data name="SectionCombat" xml:space="preserve">
     <value>Im Kampf</value>
   </data>
+  <data name="SectionNpc" xml:space="preserve">
+    <value>NPC</value>
+  </data>
 </root>

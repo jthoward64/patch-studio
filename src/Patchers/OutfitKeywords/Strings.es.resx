@@ -93,4 +93,13 @@
   <data name="SectionStyle" xml:space="preserve">
     <value>Estilo</value>
   </data>
+  <data name="GroupAndFemale" xml:space="preserve">
+    <value>Advanced Nudity Detection, femenino</value>
+  </data>
+  <data name="GroupAndMale" xml:space="preserve">
+    <value>Advanced Nudity Detection, masculino</value>
+  </data>
+  <data name="SectionColor" xml:space="preserve">
+    <value>Color</value>
+  </data>
 </root>

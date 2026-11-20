@@ -57,4 +57,13 @@
   <data name="SecondName" xml:space="preserve">
     <value>{0} zweites</value>
   </data>
+  <data name="NodeTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="NodeTag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="OverlayRadio" xml:space="preserve">
+    <value>Radio</value>
+  </data>
 </root>

@@ -93,4 +93,13 @@
   <data name="SectionExposure" xml:space="preserve">
     <value>Exposition</value>
   </data>
+  <data name="GroupAndFemale" xml:space="preserve">
+    <value>Advanced Nudity Detection, féminin</value>
+  </data>
+  <data name="GroupAndMale" xml:space="preserve">
+    <value>Advanced Nudity Detection, masculin</value>
+  </data>
+  <data name="SectionStyle" xml:space="preserve">
+    <value>Style</value>
+  </data>
 </root>

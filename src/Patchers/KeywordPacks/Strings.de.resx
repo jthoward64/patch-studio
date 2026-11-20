@@ -96,4 +96,7 @@
   <data name="WordTreat" xml:space="preserve">
     <value>Gilt als Material</value>
   </data>
+  <data name="WordPerk" xml:space="preserve">
+    <value>Perks</value>
+  </data>
 </root>

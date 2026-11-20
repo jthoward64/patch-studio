@@ -2319,9 +2319,6 @@
   <data name="ConflictSlot" xml:space="preserve">
     <value>Slot {0}</value>
   </data>
-  <data name="WriterSpriggit" xml:space="preserve">
-    <value>Spriggit</value>
-  </data>
   <data name="ProblemUnknownKeywords" xml:space="preserve">
     <value>Kein geladenes Plugin definiert {0}</value>
   </data>
@@ -2867,5 +2864,77 @@
   </data>
   <data name="Labeled" xml:space="preserve">
     <value>{0}: {1}</value>
+  </data>
+  <data name="ModlistsOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ModlistName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="RuleImportMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="RulesColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="EditsColumnMod" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="ColumnEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="ColumnFormId" xml:space="preserve">
+    <value>Form ID</value>
+  </data>
+  <data name="ColumnPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="ReferencesColumnPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="WriterPlugin" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="TraitsTitle" xml:space="preserve">
+    <value>Traits</value>
+  </data>
+  <data name="EditsLayer" xml:space="preserve">
+    <value>Edits</value>
+  </data>
+  <data name="RuleImportEdits" xml:space="preserve">
+    <value>Edits</value>
+  </data>
+  <data name="ColumnSlots" xml:space="preserve">
+    <value>Slots</value>
+  </data>
+  <data name="PreviewRecordSlots" xml:space="preserve">
+    <value>Slots</value>
+  </data>
+  <data name="PreviewRecord" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="PreviewRecordName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="PanelMesh3D" xml:space="preserve">
+    <value>3D</value>
+  </data>
+  <data name="RecordsStackCount" xml:space="preserve">
+    <value>(+{0})</value>
+  </data>
+  <data name="ChangeItemCount" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="ConflictEntry" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ModlistVortex" xml:space="preserve">
+    <value>{0} (Vortex)</value>
+  </data>
+  <data name="DistributeNpc" xml:space="preserve">
+    <value>NPC</value>
   </data>
 </root>

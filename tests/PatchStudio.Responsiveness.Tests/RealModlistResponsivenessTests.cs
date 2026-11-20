@@ -15,6 +15,7 @@ using PatchStudio.Tests;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Projects.Filters;
 using PatchStudio.Views;
 using PatchStudio.Views.Export;
 
@@ -105,8 +106,8 @@ public sealed class RealModlistResponsivenessTests
             await steps.Run("select 1 again", () => Select(records, records.Rows.Skip(all / 2).Take(1)), () => Shows(traits.Summary, 1)).ConfigureAwait(true);
 
             var biggest = records.Rows.GroupBy(r => r.Record.Origin).MaxBy(g => g.Count())!.Key;
-            await steps.Run("filter to one plugin", () => records.Plugin = records.Plugins.Single(p => p.Plugin == biggest), () => records.Rows.Count < all).ConfigureAwait(true);
-            await steps.Run("every plugin again", () => records.Plugin = records.Plugins[0], () => records.Rows.Count == all).ConfigureAwait(true);
+            await steps.Run("filter to one plugin", () => records.Filters.Adding = records.Filters.OffersOf(FilterKinds.Plugin).Single(p => Equals(p.Key, biggest)), () => records.Rows.Count < all).ConfigureAwait(true);
+            await steps.Run("every plugin again", () => records.Filters.Remove(records.Filters.Chips.Single()), () => records.Rows.Count == all).ConfigureAwait(true);
             await steps.Run("search", () => records.Search = "iron", () => records.Rows.Count < all).ConfigureAwait(true);
             await steps.Run("clear search", () => records.Search = "", () => records.Rows.Count == all).ConfigureAwait(true);
             await steps.Run("stack same meshes", () => records.StackSameMeshes = true, () => records.Rows.Count < all).ConfigureAwait(true);

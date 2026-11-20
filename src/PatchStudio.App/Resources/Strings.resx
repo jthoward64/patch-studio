@@ -1171,13 +1171,13 @@
     <value>Measures what armor covers from its meshes. Needs 5-10 GB of RAM and some video memory on large modlists.</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
-    <value>Stack by mesh</value>
+    <value>Stack by Mesh</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
     <value>Show records built from the same meshes as one row, led by the one whose plugin loads first; selecting it selects them all</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
-    <value>Match textures</value>
+    <value>Match Textures</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>Count records as built from the same meshes only when their texture overrides match too</value>
@@ -1188,53 +1188,11 @@
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>In the plugins: {0}</value>
   </data>
-  <data name="RecordsAnyRace" xml:space="preserve">
-    <value>Any race</value>
-  </data>
-  <data name="RecordsRacesFailed" xml:space="preserve">
-    <value>Races could not be read: {0}</value>
-  </data>
-  <data name="RecordsRace" xml:space="preserve">
-    <value>Race</value>
-  </data>
-  <data name="RecordsLackingRace" xml:space="preserve">
-    <value>Lacking</value>
-  </data>
-  <data name="RecordsLackingRaceTip" xml:space="preserve">
-    <value>Show the records not built for the race instead</value>
-  </data>
-  <data name="RecordsAllOutfits" xml:space="preserve">
-    <value>Any outfit</value>
-  </data>
-  <data name="RecordsOutfitsFailed" xml:space="preserve">
-    <value>Outfits could not be read: {0}</value>
-  </data>
-  <data name="RecordsOutfit" xml:space="preserve">
-    <value>Outfit</value>
-  </data>
-  <data name="RecordsFramework" xml:space="preserve">
-    <value>Changed by</value>
-  </data>
-  <data name="RecordsAnyFramework" xml:space="preserve">
-    <value>Changed by any or none</value>
-  </data>
-  <data name="RecordsFindingChanges" xml:space="preserve">
-    <value>Finding what {0} changes…</value>
-  </data>
-  <data name="RecordsAllPlugins" xml:space="preserve">
-    <value>Any base plugin</value>
-  </data>
   <data name="RecordsPluginChoice" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>
-  <data name="RecordsChangedOnly" xml:space="preserve">
-    <value>Changed only</value>
-  </data>
-  <data name="RecordsPlugin" xml:space="preserve">
-    <value>Base plugin</value>
-  </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>Same meshes</value>
+    <value>Narrow to Same Meshes</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Only records built from the same meshes as the selection; select them all with Ctrl+A</value>
@@ -1244,18 +1202,6 @@
   </data>
   <data name="RecordsFlag" xml:space="preserve">
     <value>F_lag</value>
-  </data>
-  <data name="RecordsFlags" xml:space="preserve">
-    <value>Flags</value>
-  </data>
-  <data name="RecordsAnyFlag" xml:space="preserve">
-    <value>Any flag</value>
-  </data>
-  <data name="RecordsSlots" xml:space="preserve">
-    <value>Slots</value>
-  </data>
-  <data name="RecordsAnySlot" xml:space="preserve">
-    <value>Any slot</value>
   </data>
   <data name="FlagNone" xml:space="preserve">
     <value>No flag</value>
@@ -2036,15 +1982,6 @@
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>Same meshes as {0} and {1} more</value>
-  </data>
-  <data name="RecordsSameMeshesClear" xml:space="preserve">
-    <value>Stop narrowing to these meshes</value>
-  </data>
-  <data name="RecordsFilters" xml:space="preserve">
-    <value>Filters</value>
-  </data>
-  <data name="RecordsFiltersActive" xml:space="preserve">
-    <value>Filters ({0})</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>Remove {0}</value>
@@ -2828,5 +2765,98 @@
   </data>
   <data name="InspectorRemoved" xml:space="preserve">
     <value>{0} (removed)</value>
+  </data>
+  <data name="ChipPlugin" xml:space="preserve">
+    <value>Base Plugin</value>
+  </data>
+  <data name="ChipNotPlugin" xml:space="preserve">
+    <value>Not Base Plugin</value>
+  </data>
+  <data name="ChipFramework" xml:space="preserve">
+    <value>Changed By</value>
+  </data>
+  <data name="ChipNotFramework" xml:space="preserve">
+    <value>Not Changed By</value>
+  </data>
+  <data name="ChipOutfit" xml:space="preserve">
+    <value>In Outfit</value>
+  </data>
+  <data name="ChipNotOutfit" xml:space="preserve">
+    <value>Not in Outfit</value>
+  </data>
+  <data name="ChipRace" xml:space="preserve">
+    <value>Race</value>
+  </data>
+  <data name="ChipNotRace" xml:space="preserve">
+    <value>Not Race</value>
+  </data>
+  <data name="ChipUses" xml:space="preserve">
+    <value>Uses</value>
+  </data>
+  <data name="ChipNotUses" xml:space="preserve">
+    <value>Doesn't Use</value>
+  </data>
+  <data name="ChipUsesOnly" xml:space="preserve">
+    <value>Uses Only</value>
+  </data>
+  <data name="ChipNotUsesOnly" xml:space="preserve">
+    <value>Not Only</value>
+  </data>
+  <data name="ChipKeyword" xml:space="preserve">
+    <value>Keyword</value>
+  </data>
+  <data name="ChipNotKeyword" xml:space="preserve">
+    <value>Missing Keyword</value>
+  </data>
+  <data name="ChipTraits" xml:space="preserve">
+    <value>Traits</value>
+  </data>
+  <data name="ChipNotTraits" xml:space="preserve">
+    <value>Missing Traits</value>
+  </data>
+  <data name="ChipFlag" xml:space="preserve">
+    <value>Flag</value>
+  </data>
+  <data name="ChipChanged" xml:space="preserve">
+    <value>Changed in Project</value>
+  </data>
+  <data name="ChipFlipToWith" xml:space="preserve">
+    <value>Show the records with it instead</value>
+  </data>
+  <data name="ChipFlipToWithout" xml:space="preserve">
+    <value>Show the records without it instead</value>
+  </data>
+  <data name="ChipFinding" xml:space="preserve">
+    <value>Filtering by {0}…</value>
+  </data>
+  <data name="ChipFailed" xml:space="preserve">
+    <value>The filter {0} could not be worked out: {1}</value>
+  </data>
+  <data name="ChipOffersFailed" xml:space="preserve">
+    <value>The {0} filters could not be read: {1}</value>
+  </data>
+  <data name="ChipValuesOr" xml:space="preserve">
+    <value>{0} or {1}</value>
+  </data>
+  <data name="ChipKindValues" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ChipRemove" xml:space="preserve">
+    <value>Remove this filter</value>
+  </data>
+  <data name="ChipValues" xml:space="preserve">
+    <value>Add or remove values</value>
+  </data>
+  <data name="ChipAddValue" xml:space="preserve">
+    <value>Or also…</value>
+  </data>
+  <data name="ChipRemoveValue" xml:space="preserve">
+    <value>Remove this value</value>
+  </data>
+  <data name="RecordsAddFilter" xml:space="preserve">
+    <value>Add Filter</value>
+  </data>
+  <data name="RecordsViewOptions" xml:space="preserve">
+    <value>View Options</value>
   </data>
 </root>

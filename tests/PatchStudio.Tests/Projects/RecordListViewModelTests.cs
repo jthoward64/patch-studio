@@ -13,6 +13,7 @@ using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Projects.Filters;
 using Shouldly;
 
 namespace PatchStudio.Tests.Projects;
@@ -20,7 +21,7 @@ namespace PatchStudio.Tests.Projects;
 public sealed class RecordListViewModelTests
 {
     [Fact]
-    public Task SearchPluginAndChangedOnlyEachNarrowTheList() => Headless.Run(async () =>
+    public Task SearchPluginAndChangedChipsEachNarrowTheListAndAPluginChipTurnedAroundShowsTheRest() => Headless.Run(async () =>
     {
         using var game = Armory(out var plate);
         using var project = ProjectSetup.Open(game.Write());
@@ -28,21 +29,28 @@ public sealed class RecordListViewModelTests
         await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors to be listed").ConfigureAwait(true);
 
         records.Search = "helmet";
-        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Iron Helmet"]), "the search to match", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+        await Chips.Shows(project, "the search to match", "Iron Helmet").ConfigureAwait(true);
         records.Search = "";
-        records.Plugin = records.Plugins.Single(p => p.Plugin?.FileName == "Wardrobe.esp");
-        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Fur Boots"]), "the plugin filter", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
-        records.Plugin = records.Plugins[0];
+        var wardrobe = await Chips.Add(records, FilterKinds.Plugin, "Wardrobe.esp").ConfigureAwait(true);
+        wardrobe.Values.Single().Label.ShouldBe("Base Plugin: Wardrobe.esp (1)");
+        await Chips.Shows(project, "the plugin chip", "Fur Boots").ConfigureAwait(true);
+        await wardrobe.Flip.Execute().ToTask().ConfigureAwait(true);
+        wardrobe.Text.ShouldBe("Not Base Plugin: Wardrobe.esp");
+        await Chips.Shows(project, "the plugin chip turned around", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
+        await wardrobe.Remove.Execute().ToTask().ConfigureAwait(true);
+        records.Filters.Chips.ShouldBeEmpty();
         await project.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate])]).ToTask().ConfigureAwait(true);
-        records.ChangedOnly = true;
+        var changed = await Chips.Add(records, FilterKinds.Changed, "").ConfigureAwait(true);
 
-        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Plate Cuirass"]), "only the changed armor", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+        await Chips.Shows(project, "only the changed armor", "Plate Cuirass").ConfigureAwait(true);
+        changed.Text.ShouldBe("Changed in Project");
+        changed.FlipName.ShouldBeNull();
         records.Rows.Single().Edited.ShouldBeTrue();
         records.Rows.Single().Shade.ShouldBe(RowShade.Edited);
     });
 
     [Fact]
-    public Task TheListNarrowsToTheRecordsAFrameworkChangesAndOffersNoFrameworkWithPluginsOnly() => Headless.Run(async () =>
+    public Task AFrameworkChipNarrowsToTheRecordsItChangesOrTurnedAroundTheRestAndGoesWithPluginsOnly() => Headless.Run(async () =>
     {
         using var game = Armory(out var plate);
         game.Files("Rules", "Plate_KID.ini", $"Keyword = ArmorHeavy|Armor|0x{plate.ID:X}~Armory.esp\n");
@@ -51,20 +59,19 @@ public sealed class RecordListViewModelTests
         await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors to be listed").ConfigureAwait(true);
         const string Kid = "Keyword Item Distributor (KID)";
 
-        records.HasFrameworks.ShouldBeTrue();
-        records.Framework.ShouldBe(records.Frameworks[0]);
-        records.Framework = records.Frameworks.Single(f => f.Framework == Kid);
-        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Plate Cuirass"]), "only what KID changes", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
-        records.ActiveFilters.ShouldBe(1);
-        records.Framework = records.Frameworks[0];
-        await Ui.Until(() => ProjectSetup.Listed(project).Count == 3, "every armor again").ConfigureAwait(true);
+        var kid = await Chips.Add(records, FilterKinds.Framework, Kid).ConfigureAwait(true);
+        await Chips.Shows(project, "only what KID changes", "Plate Cuirass").ConfigureAwait(true);
+        await kid.Flip.Execute().ToTask().ConfigureAwait(true);
+        await Chips.Shows(project, "what KID leaves alone", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
 
         await project.SetPluginsOnly.Execute(true).ToTask().ConfigureAwait(true);
-        (records.HasFrameworks, records.Framework).ShouldBe((false, null));
+        records.Filters.OffersOf(FilterKinds.Framework).ShouldBeEmpty();
+        records.Filters.Chips.ShouldBeEmpty();
+        await Chips.Shows(project, "every armor once the chip is gone", "Plate Cuirass", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
     });
 
     [Fact]
-    public Task FlaggingRowsIsOneUndoStepAndTheFlagFilterShowsThem() => Headless.Run(async () =>
+    public Task FlaggingRowsIsOneUndoStepAndAFlagChipShowsThem() => Headless.Run(async () =>
     {
         using var game = Armory(out _);
         using var project = ProjectSetup.Open(game.Write());
@@ -77,12 +84,14 @@ public sealed class RecordListViewModelTests
         await Ui.Until(() => done.All(r => r.Flag == FlagKind.Done), "the rows to show their flag").ConfigureAwait(true);
 
         project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<SetFlag>().Records.ShouldBe([.. done.Select(r => r.Record.FormKey)], ignoreOrder: true);
-        records.FlagChoices.Single(c => c.Flag == FlagKind.Done).IsChecked = true;
-        await Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(["Iron Helmet", "Plate Cuirass"]), "the flag filter", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
-        records.FlagSummary.ShouldNotBe(Resources.Strings.RecordsAnyFlag);
+        var flag = await Chips.Add(records, FilterKinds.Flag, FlagNames.Of(FlagKind.Done)).ConfigureAwait(true);
+        await Chips.Shows(project, "the flag chip", "Iron Helmet", "Plate Cuirass").ConfigureAwait(true);
+        await Chips.Or(flag, Resources.Strings.FlagUnflagged).ConfigureAwait(true);
+        await Chips.Shows(project, "done or unflagged", "Iron Helmet", "Plate Cuirass", "Fur Boots").ConfigureAwait(true);
+        await flag.RemoveValue.Execute(flag.Values[1]).ToTask().ConfigureAwait(true);
 
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => records.Rows.Count == 0, "undone flags to fall out of the flag filter").ConfigureAwait(true);
+        await Ui.Until(() => records.Rows.Count == 0, "undone flags to fall out of the flag chip").ConfigureAwait(true);
         project.Project.Actions.ShouldBeEmpty();
     });
 
@@ -109,7 +118,7 @@ public sealed class RecordListViewModelTests
     });
 
     [Fact]
-    public Task TheOutfitFilterFollowsItemsTheProjectGivesTheOutfitAndKeepsItsPick() => Headless.Run(async () =>
+    public Task AnOutfitChipFollowsItemsTheProjectGivesTheOutfit() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var armory = game.Mod("Armory");
@@ -121,16 +130,19 @@ public sealed class RecordListViewModelTests
         outfit.Items = [cuirass.ToLink<Mutagen.Bethesda.Skyrim.IOutfitTargetGetter>()];
         using var project = ProjectSetup.Open(game.Write());
         var records = project.Records!;
-        await Ui.Until(() => project.Session is not null && records.Rows.Count == 2 && records.Outfits.Count == 2, "the armors and the outfit").ConfigureAwait(true);
-        records.Outfit = records.Outfits[1];
-        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Plate Cuirass"]), "the outfit filter", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 2, "the armors").ConfigureAwait(true);
+        var chip = await Chips.Add(records, FilterKinds.Outfit, "GuardOutfit").ConfigureAwait(true);
+        await Chips.Shows(project, "the outfit chip", "Plate Cuirass").ConfigureAwait(true);
 
         await project.Act.Execute([new AddRule(new Contract.Edits.Edit(outfit.FormKey, new Contract.Edits.DistributeItem(helmet.FormKey)))]).ToTask().ConfigureAwait(true);
 
-        await Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(["Iron Helmet", "Plate Cuirass"]), "the given helmet in the outfit", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
-        records.Outfit!.Outfit!.Outfit.ShouldBe(outfit.FormKey);
+        await Chips.Shows(project, "the given helmet in the outfit", "Iron Helmet", "Plate Cuirass").ConfigureAwait(true);
+        chip.Values.Single().Key.ShouldBe(outfit.FormKey);
+        await Ui.Until(() => Chips.Offer(records, FilterKinds.Outfit, "GuardOutfit")?.Label.EndsWith("(2)", StringComparison.Ordinal) ?? false, "the outfit offered with both").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Plate Cuirass"]), "the helmet gone again", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+        await Chips.Shows(project, "the helmet gone again", "Plate Cuirass").ConfigureAwait(true);
+        await chip.Flip.Execute().ToTask().ConfigureAwait(true);
+        await Chips.Shows(project, "what the outfit lacks", "Iron Helmet").ConfigureAwait(true);
     });
 
     [Fact]
@@ -157,81 +169,94 @@ public sealed class RecordListViewModelTests
     });
 
     [Fact]
-    public Task SlotsIncludedShowRecordsWithAnyOfThemAndSlotsExcludedHideThem() => Headless.Run(async () =>
+    public Task AUsesChipShowsRecordsWithAnyOfItsSlotsAndTurnedAroundHidesThemAndGoesForATypeWithoutSlots() => Headless.Run(async () =>
     {
         using var game = Armory(out var plate);
         using var project = ProjectSetup.Open(game.Write());
         var records = project.Records!;
         await Ui.Until(() => project.Session is not null && records.Rows.Count == 3 && records.Rows.Count(r => r.BipedSlots is not null) == 3, "the armors and their slots").ConfigureAwait(true);
-        SlotChoice Slot(int slot) => records.SlotChoices.Single(c => c.Slot == slot);
-        Task Shows(string what, params string[] names) =>
-            Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(names.Order()), what, () => string.Join(", ", ProjectSetup.Listed(project)));
 
-        Slot(32).Cycle();
-        await Shows("slot 32 included", "Plate Cuirass").ConfigureAwait(true);
-        Slot(37).Cycle();
-        await Shows("slot 32 or 37", "Plate Cuirass", "Fur Boots").ConfigureAwait(true);
-        records.SlotSummary.ShouldBe("+32 +37");
-        records.ClearSlots();
-        Slot(37).Use = SlotUse.Exclude;
-        await Shows("slot 37 excluded", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
-        records.SlotSummary.ShouldBe("-37");
+        var uses = await Chips.Add(records, FilterKinds.Uses, "32 Body").ConfigureAwait(true);
+        await Chips.Shows(project, "slot 32", "Plate Cuirass").ConfigureAwait(true);
+        await Chips.Or(uses, "37 Feet").ConfigureAwait(true);
+        await Chips.Shows(project, "slot 32 or 37", "Plate Cuirass", "Fur Boots").ConfigureAwait(true);
+        uses.Text.ShouldBe("Uses: 32 Body or 37 Feet");
+        await uses.RemoveValue.Execute(uses.Values[0]).ToTask().ConfigureAwait(true);
+        await uses.Flip.Execute().ToTask().ConfigureAwait(true);
+        uses.Text.ShouldBe("Doesn't Use: 37 Feet");
+        await Chips.Shows(project, "slot 37 unused", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
 
         await project.Act.Execute([new AddRule(new Contract.Edits.Edit(plate, new Contract.Edits.AddBipedSlot(37)))]).ToTask().ConfigureAwait(true);
-        await Shows("the cuirass, now in slot 37, excluded", "Iron Helmet").ConfigureAwait(true);
+        await Chips.Shows(project, "the cuirass, now in slot 37, hidden", "Iron Helmet").ConfigureAwait(true);
         records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
-        await Shows("weapons, which slots never narrow", "Iron Sword").ConfigureAwait(true);
+        await Ui.Until(() => records.Filters.Chips.Count == 0, "the slot chip gone with the weapons").ConfigureAwait(true);
+        await Chips.Shows(project, "the sword", "Iron Sword").ConfigureAwait(true);
+        records.Filters.OffersOf(FilterKinds.Uses).ShouldBeEmpty();
         records.Kind = records.Kinds.Single(k => k.Name == "Armor");
-        records.ClearSlots();
-        await Shows("every armor once cleared", "Plate Cuirass", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
-        records.SlotSummary.ShouldBe(Resources.Strings.RecordsAnySlot);
+        await Chips.Shows(project, "every armor again", "Plate Cuirass", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
     });
 
     [Fact]
-    public Task AGroupIncludesItsSlotsTogetherAndShowsWhenTheyAgree() => Headless.Run(async () =>
+    public Task SlotGroupChipsPickRecordsUsingAnyOfTheirSlotsOrOnlyThem() => Headless.Run(async () =>
     {
-        using var game = Armory(out _);
+        using var game = Armory(out var plate);
         using var project = ProjectSetup.Open(game.Write());
         var records = project.Records!;
         await Ui.Until(() => project.Session is not null && records.Rows.Count(r => r.BipedSlots is not null) == 3, "the armors and their slots").ConfigureAwait(true);
-        var limbs = records.SlotGroups.Single(g => g.Label == "Limbs");
+        await project.Act.Execute([new AddRule(new Contract.Edits.Edit(plate, new Contract.Edits.AddBipedSlot(37)))]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => records.Rows.Single(r => r.Record.FormKey == plate).BipedSlots!.Contains(37), "the cuirass in slot 37 too").ConfigureAwait(true);
 
-        limbs.Cycle();
-        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Fur Boots"]), "the limbs included", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
-        limbs.Mark.ShouldBe("+");
-        records.SlotChoices.Single(c => c.Slot == 33).Use.ShouldBe(SlotUse.Include);
-        records.SlotChoices.Single(c => c.Slot == 37).Use = SlotUse.Exclude;
-        limbs.Mark.ShouldBe("");
-        limbs.Cycle();
-        limbs.Mark.ShouldBe("+");
-        limbs.Cycle();
-        limbs.Mark.ShouldBe("-");
-        await Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(["Iron Helmet", "Plate Cuirass"]), "the limbs excluded", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+        var limbs = await Chips.Add(records, FilterKinds.Uses, "Limbs").ConfigureAwait(true);
+        await Chips.Shows(project, "the limbs used", "Plate Cuirass", "Fur Boots").ConfigureAwait(true);
+        await limbs.Remove.Execute().ToTask().ConfigureAwait(true);
+        var only = await Chips.Add(records, FilterKinds.UsesOnly, "Limbs").ConfigureAwait(true);
+        await Chips.Shows(project, "only the limbs used", "Fur Boots").ConfigureAwait(true);
+        await only.Flip.Execute().ToTask().ConfigureAwait(true);
+        only.Text.ShouldBe("Not Only: Limbs");
+        await Chips.Shows(project, "more than the limbs, or nothing", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
     });
 
     [Fact]
-    public Task TheRaceFilterShowsArmorsBuiltForTheRaceOrLackingIt() => Headless.Run(async () =>
+    public Task ARaceChipShowsArmorsBuiltForAnyOfItsRacesOrTurnedAroundThoseBuiltForNone() => Headless.Run(async () =>
     {
         using var game = Armory(out _);
         using var project = ProjectSetup.Open(game.Write());
         var records = project.Records!;
-        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3 && records.Races.Count == 3, "the armors and their races").ConfigureAwait(true);
-        Task Shows(string what, params string[] names) =>
-            Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(names.Order()), what, () => string.Join(", ", ProjectSetup.Listed(project)));
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3 && records.Filters.OffersOf(FilterKinds.Race).Count == 2, "the armors and their races").ConfigureAwait(true);
 
-        records.ShowsRaces.ShouldBeTrue();
-        records.Races.Select(r => r.Label).ShouldBe([Resources.Strings.RecordsAnyRace, "Nord (NordRace) (2)", "Khajiit (KhajiitRace) (1)"]);
-        records.Race = records.Races.Single(r => r.Label.StartsWith("Khajiit", StringComparison.Ordinal));
-        await Shows("armors for Khajiit", "Plate Cuirass").ConfigureAwait(true);
-        records.LackingRace = true;
-        await Shows("armors lacking Khajiit", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
-        records.Race = records.Races[0];
-        await Shows("every armor with any race", "Plate Cuirass", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
+        records.Filters.OffersOf(FilterKinds.Race).Select(r => r.Label).ShouldBe(["Race: Nord (NordRace) (2)", "Race: Khajiit (KhajiitRace) (1)"]);
+        var race = await Chips.Add(records, FilterKinds.Race, "Khajiit (KhajiitRace)").ConfigureAwait(true);
+        await Chips.Shows(project, "armors for Khajiit", "Plate Cuirass").ConfigureAwait(true);
+        await race.Flip.Execute().ToTask().ConfigureAwait(true);
+        race.Text.ShouldBe("Not Race: Khajiit (KhajiitRace)");
+        await Chips.Shows(project, "armors not for Khajiit", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
+        await Chips.Or(race, "Nord (NordRace)").ConfigureAwait(true);
+        await Chips.Shows(project, "armors for neither", "Iron Helmet").ConfigureAwait(true);
 
         records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
-        await Ui.Until(() => records.Rows.Count == 1, "the sword").ConfigureAwait(true);
-        records.ShowsRaces.ShouldBeFalse();
-        records.Races.ShouldHaveSingleItem();
+        await Chips.Shows(project, "the sword, the race chip gone", "Iron Sword").ConfigureAwait(true);
+        records.Filters.Chips.ShouldBeEmpty();
+        records.Filters.OffersOf(FilterKinds.Race).ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task AKeywordChipShowsRecordsWithTheKeywordAsTheProjectLeavesThemOrTurnedAroundThoseMissingIt() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _, heavy: true);
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors").ConfigureAwait(true);
+        var helmet = records.Rows.Single(r => r.Name == "Iron Helmet").Record.FormKey;
+
+        var heavy = await Chips.Add(records, FilterKinds.Keyword, "ArmorHeavy").ConfigureAwait(true);
+        await Chips.Shows(project, "the heavy armor", "Plate Cuirass").ConfigureAwait(true);
+        await project.Act.Execute([new AddRule(new Contract.Edits.Edit(helmet, new Contract.Edits.AddKeyword(new Contract.Edits.KeywordForm(game.Keyword("ArmorHeavy")))))]).ToTask().ConfigureAwait(true);
+        await Chips.Shows(project, "the helmet given the keyword", "Plate Cuirass", "Iron Helmet").ConfigureAwait(true);
+        await heavy.Flip.Execute().ToTask().ConfigureAwait(true);
+        heavy.Text.ShouldBe("Missing Keyword: ArmorHeavy");
+        await Chips.Shows(project, "the armor missing it", "Fur Boots").ConfigureAwait(true);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Chips.Shows(project, "the helmet missing it again", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
     });
 
     [Fact]
@@ -324,21 +349,18 @@ public sealed class RecordListViewModelTests
         IReadOnlySet<FormKey> same = new HashSet<FormKey>(lookups) { plate };
         using var records = new RecordListViewModel(
             kind => Task.FromResult(RecordCatalog.Read(data, kind)),
-            (_, _, _) => Task.FromResult(same),
-            () => Task.FromResult<IReadOnlyList<OutfitGroup>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<IRecordContext>>([]),
             new Dictionary<int, string>(), [],
-            (_, _) => Task.FromResult(new RaceSupport(new Dictionary<FormKey, IReadOnlySet<FormKey>>(), new Dictionary<FormKey, RecordSummary>())),
             (_, _, _) => Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([]),
             _ => { },
-            (_, _, _) => Task.FromResult<IReadOnlySet<FormKey>>(new HashSet<FormKey>()));
+            StubLookups.With(sameMeshes: (_, _, _) => Task.FromResult(same)));
         records.Offer([armor]);
         records.Kind = armor;
         await Ui.Until(() => records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         records.SelectedRows = [.. records.Rows];
-        records.SameMeshesOnly = true;
+        records.NarrowToSameMeshes();
         await Settled(() => lookups.Hashed > 1).ConfigureAwait(true);
-        records.Framework.ShouldBeNull();
+        records.Filters.Chips.ShouldHaveSingleItem().Kind.ShouldBe(FilterKinds.SameMeshes);
         var before = lookups.Hashed;
 
         records.Mark(_ => true, _ => FlagKind.None);
@@ -427,14 +449,15 @@ public sealed class RecordListViewModelTests
         var queries = new ProjectQueries(Task.FromResult(session));
         var weapon = session.Records.Kind("Weapon");
         var weapons = new TaskCompletionSource();
+        var sword = session.Catalog(weapon).Records.Single().FormKey;
         using var records = HeldList(session, weapon, weapons.Task, queries.ListedAsync,
-            (_, _, _) => Task.FromResult<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>(new HashSet<Mutagen.Bethesda.Plugins.FormKey> { plate }));
+            (_, _, _) => Task.FromResult<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>(new HashSet<Mutagen.Bethesda.Plugins.FormKey> { plate, sword }));
         records.OfferFrameworks(["Gated"]);
         records.Kind = session.Records.Kind("Armor");
         await Ui.Until(() => records.Rows.Count == 3, "the armors to be listed").ConfigureAwait(true);
 
         records.Kind = weapon;
-        records.Framework = records.Frameworks.Single(f => f.Framework == "Gated");
+        records.Filters.Add(records.Filters.OffersOf(FilterKinds.Framework).Single(f => f.Name == "Gated"));
         await Ui.Until(() => records.Rows.Count == 1, "the framework's changes to narrow the list").ConfigureAwait(true);
 
         records.Status.ShouldBe(Formats.Format(Formats.Reading, "Weapon"));
@@ -458,10 +481,10 @@ public sealed class RecordListViewModelTests
                 }
                 return session.Catalog(kind);
             },
-            queries.SameMeshesAsync, queries.OutfitsAsync, listed, new Dictionary<int, string>(), [], queries.RacesAsync, queries.StacksAsync, _ => { }, changedBy);
+            listed, new Dictionary<int, string>(), [], queries.StacksAsync, _ => { }, queries.Filters with { ChangedBy = changedBy });
     }
 
-    private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate)
+    private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate, bool heavy = false)
     {
         var game = new SkyrimMo2("ArmorHeavy");
         var nord = game.Master.Races.AddNew("NordRace");
@@ -475,6 +498,10 @@ public sealed class RecordListViewModelTests
         plateAddon.AdditionalRaces.Add(khajiit);
         cuirass.Armature.Add(plateAddon);
         cuirass.Name = "Plate Cuirass";
+        if (heavy)
+        {
+            cuirass.Keywords = [game.Master.Keywords.Single().ToLink<Mutagen.Bethesda.Skyrim.IKeywordGetter>()];
+        }
         cuirass.BodyTemplate = new Mutagen.Bethesda.Skyrim.BodyTemplate { FirstPersonFlags = (Mutagen.Bethesda.Skyrim.BipedObjectFlag)Contract.BipedSlotFlags.Of([32]) };
         armory.Armors.AddNew("IronHelmet").Name = "Iron Helmet";
         armory.Weapons.AddNew("IronSword").Name = "Iron Sword";

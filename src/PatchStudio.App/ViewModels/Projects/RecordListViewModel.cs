@@ -12,7 +12,7 @@ using PatchStudio.Contract;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
-using PatchStudio.ViewModels.Traits;
+using PatchStudio.ViewModels.Projects.Filters;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -27,6 +27,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly Subject<ListRequest> _listRequests = new();
     private readonly Subject<Unit> _stackRequests = new();
     private readonly Subject<Unit> _reloads = new();
+    // counts the project's changes, which filters turn on
+    private long _changes;
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, bool> _edited = _ => false;
     private int _lastList;
@@ -34,80 +36,41 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private HashSet<FormKey>? _relisting;
     // the catalog the rows were listed from; null before any is
     private RecordCatalog? _listed;
-    private TraitsTarget _sameMeshesOf = new([]);
     private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
-    private readonly Func<Task<IReadOnlyList<OutfitGroup>>> _readOutfits;
     private readonly IReadOnlyDictionary<int, string> _slotNames;
-    private static readonly OutfitChoice AnyOutfit = new(null, Strings.RecordsAllOutfits);
-    private IDisposable? _outfitChoices;
-    private IDisposable? _raceChoices;
+    private readonly FilterLookups _lookups;
+    private IDisposable? _raceRead;
     // the rows selected in the list itself, before their stacks are added
     private IReadOnlyList<RecordRowViewModel> _picked = [];
-    private readonly Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> _races;
 
     /// <param name="read">Reads, or returns the cached, records of a type.</param>
-    /// <param name="sameMeshes">The records of a type built from the same meshes as some of them, texture overrides too when asked.</param>
-    /// <param name="outfits">The outfits and what they list, read once.</param>
     /// <param name="listed">Records as runtime frameworks and the project leave their names and biped slots; only those something could change.</param>
     /// <param name="slotNames">What the game's biped slots are for.</param>
     /// <param name="slotGroups">The game's slots grouped by the part of the body they cover.</param>
-    /// <param name="races">The races records are built for.</param>
     /// <param name="stacks">The records built from the same meshes as another, texture overrides too when asked, a group each, led by the one to show.</param>
     /// <param name="act">Records actions as one undo step.</param>
-    /// <param name="changedBy">Those of the records of a type a runtime framework changes.</param>
+    /// <param name="lookups">What the filters ask of the session.</param>
     public RecordListViewModel(
         Func<RecordKind, Task<RecordCatalog>> read,
-        Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlySet<FormKey>>> sameMeshes,
-        Func<Task<IReadOnlyList<OutfitGroup>>> outfits,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed,
         IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups,
-        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> races,
         Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks, Action<IReadOnlyList<ProjectAction>> act,
-        Func<RecordKind, IReadOnlyList<RecordSummary>, string, Task<IReadOnlySet<FormKey>>> changedBy)
+        FilterLookups lookups)
     {
-        _races = races;
+        _lookups = lookups;
         _slotNames = slotNames;
         _act = act;
         KeepTraits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         NewLocation = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         ApplySuggestions = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
-        _readOutfits = outfits;
-        FlagChoices = [.. Enum.GetValues<FlagKind>().Where(f => f != FlagKind.None).Append(FlagKind.None).Select(f => new FlagChoice(f))];
-        var flags = FlagChoices.Select(c => c.WhenAnyValue(x => x.IsChecked)).CombineLatest()
-            .Select(_ => (IReadOnlySet<FlagKind>)FlagChoices.Where(c => c.IsChecked).Select(c => c.Flag).ToHashSet());
-        _subscriptions.Add(flags.Subscribe(f => FlagSummary = f.Count == 0 ? Strings.RecordsAnyFlag : string.Join(", ", FlagChoices.Where(c => c.IsChecked).Select(c => c.Label))));
-        // a failed lookup filters nothing and says why
-        var meshes = this.WhenAnyValue(l => l.SameMeshesOnly, l => l.MatchTextures, (on, textures) => (On: on, Textures: textures))
-            .Latest(async (m, _) => m.On && _sameMeshesOf.Kind is { } kind ? await sameMeshes(kind, [.. _sameMeshesOf.Rows.Select(r => r.Record)], m.Textures).ConfigureAwait(false) : null)
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Do(a => Error = ProblemText.Optional(a.Error) ?? Error)
-            .Select(a => a.Result);
-        // what a framework changes turns on the project's own changes, so it is looked up again once they are marked
-        var changed = Observable.Switch(this.WhenAnyValue(l => l.Framework).Select(f => f?.Framework)
-                .Select(f => f is null ? Observable.Return(f) : _marks.Select(_ => f)))
-            .Do(f => Finding = f is null ? null : Formats.Format(Formats.RecordsFindingChanges, f))
-            .Latest(async (f, _) => f is not null && _listed is { Records.Count: > 0 } listed ? await changedBy(listed.Kind, listed.Records, f).ConfigureAwait(false) : null)
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Do(a => (Error, Finding) = (ProblemText.Optional(a.Error) ?? Error, null))
-            .Select(a => a.Result);
-        SlotChoices = [.. slotNames.OrderBy(n => n.Key).Select(n => new SlotChoice(n.Key, n.Value))];
-        SlotGroups = [.. slotGroups.Select(g => new SlotGroupChoice(SlotNames.Group(g.Kind), [.. SlotChoices.Where(c => g.Slots.Contains(c.Slot))]))];
-        var uses = SlotChoices.Count == 0
-            ? Observable.Return<IList<SlotUse>>([])
-            : SlotChoices.Select(c => c.WhenAnyValue(x => x.Use)).CombineLatest();
-        _subscriptions.Add(uses.Subscribe(_ => SlotSummary = SlotChoices.All(c => c.Use == SlotUse.Any)
-            ? Strings.RecordsAnySlot
-            : string.Join(" ", SlotChoices.Where(c => c.Use != SlotUse.Any).Select(c => c.Mark + c.Slot))));
-        _subscriptions.Add(this.WhenAnyValue(l => l.Kind, l => l.Plugin, l => l.Outfit, l => l.Race, l => l.FlagSummary, l => l.SlotSummary, l => l.ChangedOnly, l => l.Framework)
-            .Subscribe(_ => ActiveFilters = CountFilters()));
-        var slotFilter = uses.CombineLatest(this.WhenAnyValue(l => l.Kind),
-            (_, kind) => (Include: Used(SlotUse.Include, kind), Exclude: Used(SlotUse.Exclude, kind)));
+        Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
+        _subscriptions.Add(Filters);
+        _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ => this.RaisePropertyChanged(nameof(Status))));
+        // the rows are filtered again whenever something a filter reads of them is marked
+        var scopes = _marks.CombineLatest(this.WhenAnyValue(l => l.MatchTextures), (_, textures) => _listed is { } shown ? new FilterScope(shown, _changes, textures) : null);
         var filters = this.WhenAnyValue(l => l.Search).Throttle(TimeSpan.FromMilliseconds(250))
-            .CombineLatest(this.WhenAnyValue(l => l.ChangedOnly), this.WhenAnyValue(l => l.Plugin), this.WhenAnyValue(l => l.Outfit), meshes, flags, slotFilter,
-                this.WhenAnyValue(l => l.Race), this.WhenAnyValue(l => l.LackingRace), _marks, changed,
-                (search, changedOnly, plugin, outfit, meshes, flags, slots, race, lacking, _, changedBy) =>
-                    (Func<RecordRowViewModel, bool>)new RecordFilter(search, changedOnly, plugin?.Plugin, outfit?.Outfit, meshes, flags, slots.Include, slots.Exclude, race?.Race, lacking, changedBy).Shows);
+            .CombineLatest(Filters.Tests(scopes), (search, chips) => (Func<RecordRowViewModel, bool>)new RecordFilter(search, chips).Shows);
         _subscriptions.Add(_rows.Connect()
             .Filter(filters)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -161,10 +124,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(ShowsOutfits));
             this.RaisePropertyChanged(nameof(ShowsSlots));
             this.RaisePropertyChanged(nameof(ShowsTypes));
-            this.RaisePropertyChanged(nameof(ShowsRaces));
             this.RaisePropertyChanged(nameof(ShowsCells));
         }
     }
@@ -176,29 +137,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <remarks>The rows are replaced, so the selection is lost.</remarks>
     public void Reload() => _reloads.OnNext(Unit.Default);
 
-    /// <summary>Whether the type's records are built for races.</summary>
-    public bool ShowsRaces => Kind?.Raced ?? false;
-
-    /// <summary>Every race some listed record is built for, after a choice of every record.</summary>
-    public IReadOnlyList<RaceChoice> Races
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = [];
-
-    /// <summary>The race narrowed to; every record when null or its choice has none.</summary>
-    public RaceChoice? Race
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>Show the records not built for <see cref="Race"/> instead.</summary>
-    public bool LackingRace
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    /// <summary>The filter chips every row shown passes, and the values on offer to add.</summary>
+    public RecordFilters Filters { get; }
 
     /// <summary>Whether the type's records have a type of their own, such as heavy armor or a bow.</summary>
     public bool ShowsTypes => Kind?.Typed ?? false;
@@ -206,25 +146,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Whether the type's records carry biped slots.</summary>
     public bool ShowsSlots => Kind?.Slotted ?? false;
 
-    /// <summary>Whether the outfit filter applies: outfits list armor.</summary>
-    public bool ShowsOutfits => Kind?.Name == "Armor";
-
     /// <summary>What is being read, while it is.</summary>
-    public string? Status => Reading ?? Finding;
+    public string? Status => Reading ?? Filters.Finding;
 
     // the records being read, while they are
     private string? Reading
-    {
-        get;
-        set
-        {
-            field = value;
-            this.RaisePropertyChanged(nameof(Status));
-        }
-    }
-
-    // the framework whose changes are being looked up, while they are
-    private string? Finding
     {
         get;
         set
@@ -263,39 +189,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         }
     } = [];
 
-    /// <summary>Only records built from the same meshes as the selection when this was turned on.</summary>
-    public bool SameMeshesOnly
-    {
-        get;
-        set
-        {
-            if (value != field)
-            {
-                _sameMeshesOf = new(value ? SelectedRows : []);
-                SameMeshesAs = !value ? null : SelectedRows switch
-                {
-                    [] => null,
-                    [var one] => Formats.Format(Formats.RecordsSameMeshesAs, one.Name.Length > 0 ? one.Name : one.EditorId),
-                    [var first, ..] => Formats.Format(Formats.RecordsSameMeshesAsMany, first.Name.Length > 0 ? first.Name : first.EditorId, SelectedRows.Count - 1),
-                };
-            }
-            this.RaiseAndSetIfChanged(ref field, value);
-        }
-    }
-
-    /// <summary>What <see cref="SameMeshesOnly"/> narrows to, such as "Same meshes as Steel Cuirass"; null while off.</summary>
-    public string? SameMeshesAs
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>How many of the list's filters narrow it, besides the search and <see cref="SameMeshesOnly"/>.</summary>
-    public int ActiveFilters
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    /// <summary>Narrows the list to the records built from the same meshes as the selection, as it is now.</summary>
+    public void NarrowToSameMeshes() => Filters.NarrowToSameMeshes(SelectedRows);
 
     /// <summary>Records built from the same meshes show as one row, led by the one whose plugin loads first.</summary>
     public bool StackSameMeshes
@@ -311,99 +206,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
 
-    /// <summary>Only records the project changes.</summary>
-    public bool ChangedOnly
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>The plugins whose records are listed, each with its count, and every plugin.</summary>
-    public IReadOnlyList<PluginChoice> Plugins
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = [];
-
-    /// <summary>Every outfit that holds some of the listed records, after a choice of every record.</summary>
-    public IReadOnlyList<OutfitChoice> Outfits
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = [];
-
-    /// <summary>The outfit narrowed to; every record when null or its choice has none.</summary>
-    public OutfitChoice? Outfit
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>The runtime frameworks to narrow to the records of that each changes, after a choice of no narrowing; none to offer when empty.</summary>
-    public IReadOnlyList<FrameworkChoice> Frameworks
-    {
-        get;
-        private set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(HasFrameworks));
-        }
-    } = [];
-
-    public bool HasFrameworks => Frameworks.Count > 0;
-
-    /// <summary>The framework narrowed to; every record when null or its choice has none.</summary>
-    public FrameworkChoice? Framework
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
     /// <param name="frameworks">The runtime frameworks the editor runs; none when it reads plugins only.</param>
-    public void OfferFrameworks(IReadOnlyList<string> frameworks)
-    {
-        Frameworks = frameworks.Count == 0 ? [] : [new FrameworkChoice(null, Strings.RecordsAnyFramework), .. frameworks.Select(f => new FrameworkChoice(f, f))];
-        Framework = Frameworks.Count > 0 ? Frameworks[0] : null;
-    }
-
-    /// <summary>The plugin narrowed to; every plugin when null or its choice has none.</summary>
-    public PluginChoice? Plugin
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>The biped slots the list is narrowed by: a record shows with any slot included and none excluded.</summary>
-    public IReadOnlyList<SlotChoice> SlotChoices { get; }
-
-    /// <summary>Groups of <see cref="SlotChoices"/> to include or exclude together.</summary>
-    public IReadOnlyList<SlotGroupChoice> SlotGroups { get; }
-
-    /// <summary>The slots included and excluded, or that any will do.</summary>
-    public string SlotSummary
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = Strings.RecordsAnySlot;
-
-    /// <summary>Stops narrowing the list by slots.</summary>
-    public void ClearSlots()
-    {
-        foreach (var choice in SlotChoices)
-        {
-            choice.Use = SlotUse.Any;
-        }
-    }
-
-    /// <summary>The flags the list is narrowed to; every record when none is checked.</summary>
-    public IReadOnlyList<FlagChoice> FlagChoices { get; }
-
-    /// <summary>The checked flags, or that any will do.</summary>
-    public string FlagSummary
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    } = Strings.RecordsAnyFlag;
+    public void OfferFrameworks(IReadOnlyList<string> frameworks) => Filters.OfferFrameworks(frameworks);
 
     public string Search
     {
@@ -452,6 +256,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public void Mark(Func<FormKey, bool> edited, Func<FormKey, FlagKind> flags)
     {
         (_edited, _flags) = (edited, flags);
+        _changes++;
         foreach (var row in _rows.Items)
         {
             row.Edited = edited(row.Record.FormKey);
@@ -479,7 +284,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         }
         if (outfits)
         {
-            ReadOutfits();
+            Filters.ReadOutfits();
         }
     }
 
@@ -494,28 +299,13 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public void Dispose()
     {
         _subscriptions.Dispose();
-        _outfitChoices?.Dispose();
-        _raceChoices?.Dispose();
+        _raceRead?.Dispose();
         _rows.Dispose();
         _marks.Dispose();
         _listRequests.Dispose();
         _stackRequests.Dispose();
         _reloads.Dispose();
     }
-
-    private int CountFilters() => new[]
-    {
-        Plugin?.Plugin is not null,
-        ShowsOutfits && Outfit?.Outfit is not null,
-        ShowsRaces && Race?.Race is not null,
-        FlagChoices.Any(c => c.IsChecked),
-        ShowsSlots && SlotChoices.Any(c => c.Use != SlotUse.Any),
-        ChangedOnly,
-        Framework?.Framework is not null,
-    }.Count(on => on);
-
-    // a type without slots is never narrowed by them
-    private HashSet<int> Used(SlotUse use, RecordKind? kind) => kind?.Slotted ?? false ? [.. SlotChoices.Where(c => c.Use == use).Select(c => c.Slot)] : [];
 
     // stacking off folds nothing
     private Task<IReadOnlyList<IReadOnlyList<FormKey>>> StacksOf(
@@ -548,28 +338,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         }
         SelectedRows = [.. _picked.Where(r => r.StackedUnder is null)];
         _marks.OnNext(_marks.Value + 1);
-    }
-
-    // the outfits as the project now leaves them, for armor, keeping the one picked
-    private void ReadOutfits()
-    {
-        _outfitChoices?.Dispose();
-        if (!ShowsOutfits)
-        {
-            return;
-        }
-        var listed = _rows.Items.Select(r => r.Record.FormKey).ToHashSet();
-        var picked = Outfit?.Outfit?.Outfit;
-        _outfitChoices = Observable.FromAsync(_readOutfits)
-            .Select(groups => groups.Select(g => (Group: g, Count: g.Items.Count(listed.Contains))).Where(g => g.Count > 0).ToList())
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(
-                groups =>
-                {
-                    Outfits = [AnyOutfit, .. groups.Select(g => new OutfitChoice(g.Group, Formats.Format(Formats.RecordsPluginChoice, g.Group.Label, g.Count)))];
-                    Outfit = Outfits.FirstOrDefault(c => c.Outfit is { } group && group.Outfit == picked) ?? AnyOutfit;
-                },
-                e => Outfits = [AnyOutfit, new OutfitChoice(null, Formats.Format(Formats.RecordsOutfitsFailed, ProblemText.Of(e)))]);
     }
 
     // null with nothing listed
@@ -612,23 +380,15 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     // the records to list again, every one when null
     private sealed record ListRequest(int Number, IReadOnlySet<FormKey>? Records);
 
+    // the races each record is built for, which the race filter reads
     private void ShowRaces(RecordCatalog? catalog)
     {
-        var anyRace = new RaceChoice(null, Strings.RecordsAnyRace);
-        Races = [anyRace];
-        Race = anyRace;
-        _raceChoices?.Dispose();
+        _raceRead?.Dispose();
         if (catalog is not { Kind.Raced: true })
         {
             return;
         }
-        _raceChoices = Observable.FromAsync(() => _races(catalog.Kind, catalog.Records))
-            .Select(support => (support.ByRecord, Choices: support.ByRecord.Values.SelectMany(r => r).GroupBy(r => r)
-                .Select(g => (Name: support.Races.GetValueOrDefault(g.Key) is { } race ? LinkChoice.Of(race) : g.Key.ToString(), g.Key, Count: g.Count()))
-                .OrderByDescending(r => r.Count)
-                .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(r => new RaceChoice(r.Key, Formats.Format(Formats.RecordsPluginChoice, r.Name, r.Count)))
-                .ToList()))
+        _raceRead = Observable.FromAsync(() => _lookups.Races(catalog.Kind, catalog.Records))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(
                 races =>
@@ -637,10 +397,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
                     {
                         row.Races = races.ByRecord.GetValueOrDefault(row.Record.FormKey);
                     }
-                    Races = [anyRace, .. races.Choices];
+                    Filters.Offer(FilterKinds.Race, FilterOffers.Races(races));
                     _marks.OnNext(_marks.Value + 1);
                 },
-                e => Races = [anyRace, new RaceChoice(null, Formats.Format(Formats.RecordsRacesFailed, ProblemText.Of(e)))]);
+                e => Error = Formats.Format(Formats.ChipOffersFailed, FilterKinds.Race.Name, ProblemText.Of(e)));
     }
 
     private void Show(RecordCatalog? catalog, string? error)
@@ -650,24 +410,13 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         SelectedRows = [];
         _listed = catalog;
         Unreadable = catalog is { Unreadable.Count: > 0 } ? Formats.Format(Formats.UnreadablePlugins, catalog.Unreadable.Count) : null;
-        var all = new PluginChoice(null, Strings.RecordsAllPlugins);
-        Plugins =
-        [
-            all,
-            .. (catalog?.Records ?? []).GroupBy(r => r.Origin).OrderBy(g => g.Key.FileName.String, StringComparer.OrdinalIgnoreCase)
-                .Select(g => new PluginChoice(g.Key, Formats.Format(Formats.RecordsPluginChoice, g.Key.FileName.String, g.Count()))),
-        ];
-        Plugin = all;
-        Framework = Frameworks.Count > 0 ? Frameworks[0] : null;
-        Outfits = [AnyOutfit];
-        Outfit = AnyOutfit;
-        ShowRaces(catalog);
-        SameMeshesOnly = false;
+        Filters.Show(catalog);
         _rows.Edit(rows =>
         {
             rows.Clear();
             rows.AddRange(catalog?.Records.Select(r => new RecordRowViewModel(catalog.Kind, r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
+        ShowRaces(catalog);
         RefreshListed();
         _stackRequests.OnNext(Unit.Default);
     }

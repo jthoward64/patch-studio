@@ -56,12 +56,6 @@ public sealed class RelistTests
         var outfits = 0;
         using var records = new RecordListViewModel(
             kind => Task.FromResult(RecordCatalog.Read(data, kind)),
-            (_, _, _) => Task.FromResult<IReadOnlySet<FormKey>>(new HashSet<FormKey>()),
-            () =>
-            {
-                outfits++;
-                return Task.FromResult<IReadOnlyList<OutfitGroup>>([]);
-            },
             async (_, wanted) =>
             {
                 asked.Add([.. wanted.Select(w => w.FormKey)]);
@@ -72,10 +66,13 @@ public sealed class RelistTests
                 return [];
             },
             new Dictionary<int, string>(), [],
-            (_, _) => Task.FromResult(new RaceSupport(new Dictionary<FormKey, IReadOnlySet<FormKey>>(), new Dictionary<FormKey, RecordSummary>())),
             (_, _, _) => Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([]),
             _ => { },
-            (_, _, _) => Task.FromResult<IReadOnlySet<FormKey>>(new HashSet<FormKey>()));
+            StubLookups.With(outfits: () =>
+            {
+                outfits++;
+                return Task.FromResult<IReadOnlyList<OutfitGroup>>([]);
+            }));
         records.Offer([armor]);
         records.Kind = armor;
         await Ui.Until(() => records.Rows.Count == 3 && asked.Count == 1, "the armors to be listed", () => $"rows {records.Rows.Count} asked {asked.Count} status {records.Status} error {records.Error}").ConfigureAwait(true);

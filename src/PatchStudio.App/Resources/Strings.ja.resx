@@ -1164,53 +1164,11 @@
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>pluginでの名前：{0}</value>
   </data>
-  <data name="RecordsAnyRace" xml:space="preserve">
-    <value>すべての種族</value>
-  </data>
-  <data name="RecordsRacesFailed" xml:space="preserve">
-    <value>種族を読み込めませんでした：{0}</value>
-  </data>
-  <data name="RecordsRace" xml:space="preserve">
-    <value>種族</value>
-  </data>
-  <data name="RecordsLackingRace" xml:space="preserve">
-    <value>非対応</value>
-  </data>
-  <data name="RecordsLackingRaceTip" xml:space="preserve">
-    <value>代わりに、その種族向けに作られていないレコードを表示します</value>
-  </data>
-  <data name="RecordsAllOutfits" xml:space="preserve">
-    <value>すべての衣装</value>
-  </data>
-  <data name="RecordsOutfitsFailed" xml:space="preserve">
-    <value>衣装を読み込めませんでした：{0}</value>
-  </data>
-  <data name="RecordsOutfit" xml:space="preserve">
-    <value>衣装</value>
-  </data>
-  <data name="RecordsFramework" xml:space="preserve">
-    <value>変更元</value>
-  </data>
-  <data name="RecordsAnyFramework" xml:space="preserve">
-    <value>変更元は問わない</value>
-  </data>
-  <data name="RecordsFindingChanges" xml:space="preserve">
-    <value>{0}による変更を検索しています…</value>
-  </data>
-  <data name="RecordsAllPlugins" xml:space="preserve">
-    <value>すべてのベースplugin</value>
-  </data>
   <data name="RecordsPluginChoice" xml:space="preserve">
     <value>{0}（{1}）</value>
   </data>
-  <data name="RecordsChangedOnly" xml:space="preserve">
-    <value>変更のみ</value>
-  </data>
-  <data name="RecordsPlugin" xml:space="preserve">
-    <value>ベースplugin</value>
-  </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>同じメッシュ</value>
+    <value>同じメッシュに絞り込む</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>選択中のレコードと同じメッシュから作られたレコードのみ。Ctrl+Aですべて選択できます</value>
@@ -1220,18 +1178,6 @@
   </data>
   <data name="RecordsFlag" xml:space="preserve">
     <value>フラグ(_L)</value>
-  </data>
-  <data name="RecordsFlags" xml:space="preserve">
-    <value>フラグ</value>
-  </data>
-  <data name="RecordsAnyFlag" xml:space="preserve">
-    <value>すべてのフラグ</value>
-  </data>
-  <data name="RecordsSlots" xml:space="preserve">
-    <value>スロット</value>
-  </data>
-  <data name="RecordsAnySlot" xml:space="preserve">
-    <value>すべてのスロット</value>
   </data>
   <data name="FlagNone" xml:space="preserve">
     <value>フラグなし</value>
@@ -1983,15 +1929,6 @@
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>{0}ほか{1}件と同じメッシュ</value>
   </data>
-  <data name="RecordsSameMeshesClear" xml:space="preserve">
-    <value>これらのメッシュでの絞り込みを解除</value>
-  </data>
-  <data name="RecordsFilters" xml:space="preserve">
-    <value>フィルター</value>
-  </data>
-  <data name="RecordsFiltersActive" xml:space="preserve">
-    <value>フィルター（{0}）</value>
-  </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>{0}を削除</value>
   </data>
@@ -2669,5 +2606,98 @@
   </data>
   <data name="RuleImportNone" xml:space="preserve">
     <value>{0}にはインポートしていないインストール済みのルールファイルがありません。</value>
+  </data>
+  <data name="ChipPlugin" xml:space="preserve">
+    <value>ベースplugin</value>
+  </data>
+  <data name="ChipNotPlugin" xml:space="preserve">
+    <value>ベースplugin以外</value>
+  </data>
+  <data name="ChipFramework" xml:space="preserve">
+    <value>変更元</value>
+  </data>
+  <data name="ChipNotFramework" xml:space="preserve">
+    <value>変更元でない</value>
+  </data>
+  <data name="ChipOutfit" xml:space="preserve">
+    <value>衣装に含まれる</value>
+  </data>
+  <data name="ChipNotOutfit" xml:space="preserve">
+    <value>衣装に含まれない</value>
+  </data>
+  <data name="ChipRace" xml:space="preserve">
+    <value>種族</value>
+  </data>
+  <data name="ChipNotRace" xml:space="preserve">
+    <value>種族に非対応</value>
+  </data>
+  <data name="ChipUses" xml:space="preserve">
+    <value>使用</value>
+  </data>
+  <data name="ChipNotUses" xml:space="preserve">
+    <value>使用しない</value>
+  </data>
+  <data name="ChipUsesOnly" xml:space="preserve">
+    <value>のみ使用</value>
+  </data>
+  <data name="ChipNotUsesOnly" xml:space="preserve">
+    <value>以外も使用</value>
+  </data>
+  <data name="ChipKeyword" xml:space="preserve">
+    <value>Keyword</value>
+  </data>
+  <data name="ChipNotKeyword" xml:space="preserve">
+    <value>keywordなし</value>
+  </data>
+  <data name="ChipTraits" xml:space="preserve">
+    <value>特性</value>
+  </data>
+  <data name="ChipNotTraits" xml:space="preserve">
+    <value>特性なし</value>
+  </data>
+  <data name="ChipFlag" xml:space="preserve">
+    <value>フラグ</value>
+  </data>
+  <data name="ChipChanged" xml:space="preserve">
+    <value>プロジェクトで変更</value>
+  </data>
+  <data name="ChipFlipToWith" xml:space="preserve">
+    <value>代わりにこれを持つレコードを表示</value>
+  </data>
+  <data name="ChipFlipToWithout" xml:space="preserve">
+    <value>代わりにこれを持たないレコードを表示</value>
+  </data>
+  <data name="ChipFinding" xml:space="preserve">
+    <value>{0}で絞り込んでいます…</value>
+  </data>
+  <data name="ChipFailed" xml:space="preserve">
+    <value>フィルター{0}を求められませんでした：{1}</value>
+  </data>
+  <data name="ChipOffersFailed" xml:space="preserve">
+    <value>{0}のフィルターを読み込めませんでした：{1}</value>
+  </data>
+  <data name="ChipValuesOr" xml:space="preserve">
+    <value>{0}または{1}</value>
+  </data>
+  <data name="ChipKindValues" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="ChipRemove" xml:space="preserve">
+    <value>このフィルターを削除</value>
+  </data>
+  <data name="ChipValues" xml:space="preserve">
+    <value>値を追加または削除</value>
+  </data>
+  <data name="ChipAddValue" xml:space="preserve">
+    <value>または…</value>
+  </data>
+  <data name="ChipRemoveValue" xml:space="preserve">
+    <value>この値を削除</value>
+  </data>
+  <data name="RecordsAddFilter" xml:space="preserve">
+    <value>フィルターを追加</value>
+  </data>
+  <data name="RecordsViewOptions" xml:space="preserve">
+    <value>表示オプション</value>
   </data>
 </root>

@@ -1143,50 +1143,8 @@
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>En los plugins: {0}</value>
   </data>
-  <data name="RecordsAnyRace" xml:space="preserve">
-    <value>Cualquier raza</value>
-  </data>
-  <data name="RecordsRacesFailed" xml:space="preserve">
-    <value>No se pudieron leer las razas: {0}</value>
-  </data>
-  <data name="RecordsRace" xml:space="preserve">
-    <value>Raza</value>
-  </data>
-  <data name="RecordsLackingRace" xml:space="preserve">
-    <value>Sin</value>
-  </data>
-  <data name="RecordsLackingRaceTip" xml:space="preserve">
-    <value>Mostrar en su lugar los registros no construidos para la raza</value>
-  </data>
-  <data name="RecordsAllOutfits" xml:space="preserve">
-    <value>Cualquier atuendo</value>
-  </data>
-  <data name="RecordsOutfitsFailed" xml:space="preserve">
-    <value>No se pudieron leer los atuendos: {0}</value>
-  </data>
-  <data name="RecordsOutfit" xml:space="preserve">
-    <value>Atuendo</value>
-  </data>
-  <data name="RecordsFramework" xml:space="preserve">
-    <value>Cambiado por</value>
-  </data>
-  <data name="RecordsAnyFramework" xml:space="preserve">
-    <value>Cambiado por cualquiera o ninguno</value>
-  </data>
-  <data name="RecordsFindingChanges" xml:space="preserve">
-    <value>Buscando lo que cambia {0}…</value>
-  </data>
-  <data name="RecordsAllPlugins" xml:space="preserve">
-    <value>Cualquier plugin base</value>
-  </data>
-  <data name="RecordsChangedOnly" xml:space="preserve">
-    <value>Solo cambiados</value>
-  </data>
-  <data name="RecordsPlugin" xml:space="preserve">
-    <value>Plugin base</value>
-  </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>Mismas mallas</value>
+    <value>Limitar a las mismas mallas</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Solo registros construidos con las mismas mallas que la selección; seleccionarlos todos con Ctrl+A</value>
@@ -1196,18 +1154,6 @@
   </data>
   <data name="RecordsFlag" xml:space="preserve">
     <value>_Marca</value>
-  </data>
-  <data name="RecordsFlags" xml:space="preserve">
-    <value>Marcas</value>
-  </data>
-  <data name="RecordsAnyFlag" xml:space="preserve">
-    <value>Cualquier marca</value>
-  </data>
-  <data name="RecordsSlots" xml:space="preserve">
-    <value>Ranuras</value>
-  </data>
-  <data name="RecordsAnySlot" xml:space="preserve">
-    <value>Cualquier ranura</value>
   </data>
   <data name="FlagNone" xml:space="preserve">
     <value>Sin marca</value>
@@ -1956,15 +1902,6 @@
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>Mismas mallas que {0} y {1} más</value>
   </data>
-  <data name="RecordsSameMeshesClear" xml:space="preserve">
-    <value>Dejar de limitar a estas mallas</value>
-  </data>
-  <data name="RecordsFilters" xml:space="preserve">
-    <value>Filtros</value>
-  </data>
-  <data name="RecordsFiltersActive" xml:space="preserve">
-    <value>Filtros ({0})</value>
-  </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>Quitar {0}</value>
   </data>
@@ -2639,5 +2576,98 @@
   </data>
   <data name="RuleImportNone" xml:space="preserve">
     <value>{0} no tiene archivos de reglas instalados pendientes de importar.</value>
+  </data>
+  <data name="ChipPlugin" xml:space="preserve">
+    <value>Plugin base</value>
+  </data>
+  <data name="ChipNotPlugin" xml:space="preserve">
+    <value>Plugin base distinto de</value>
+  </data>
+  <data name="ChipFramework" xml:space="preserve">
+    <value>Cambiado por</value>
+  </data>
+  <data name="ChipNotFramework" xml:space="preserve">
+    <value>No cambiado por</value>
+  </data>
+  <data name="ChipOutfit" xml:space="preserve">
+    <value>En el atuendo</value>
+  </data>
+  <data name="ChipNotOutfit" xml:space="preserve">
+    <value>No en el atuendo</value>
+  </data>
+  <data name="ChipRace" xml:space="preserve">
+    <value>Raza</value>
+  </data>
+  <data name="ChipNotRace" xml:space="preserve">
+    <value>No para la raza</value>
+  </data>
+  <data name="ChipUses" xml:space="preserve">
+    <value>Usa</value>
+  </data>
+  <data name="ChipNotUses" xml:space="preserve">
+    <value>No usa</value>
+  </data>
+  <data name="ChipUsesOnly" xml:space="preserve">
+    <value>Usa solo</value>
+  </data>
+  <data name="ChipNotUsesOnly" xml:space="preserve">
+    <value>No solo</value>
+  </data>
+  <data name="ChipKeyword" xml:space="preserve">
+    <value>Keyword</value>
+  </data>
+  <data name="ChipNotKeyword" xml:space="preserve">
+    <value>Sin keyword</value>
+  </data>
+  <data name="ChipTraits" xml:space="preserve">
+    <value>Rasgos</value>
+  </data>
+  <data name="ChipNotTraits" xml:space="preserve">
+    <value>Sin rasgos</value>
+  </data>
+  <data name="ChipFlag" xml:space="preserve">
+    <value>Marca</value>
+  </data>
+  <data name="ChipChanged" xml:space="preserve">
+    <value>Cambiado en el proyecto</value>
+  </data>
+  <data name="ChipFlipToWith" xml:space="preserve">
+    <value>Mostrar en su lugar los registros que lo tienen</value>
+  </data>
+  <data name="ChipFlipToWithout" xml:space="preserve">
+    <value>Mostrar en su lugar los registros que no lo tienen</value>
+  </data>
+  <data name="ChipFinding" xml:space="preserve">
+    <value>Filtrando por {0}…</value>
+  </data>
+  <data name="ChipFailed" xml:space="preserve">
+    <value>No se pudo calcular el filtro {0}: {1}</value>
+  </data>
+  <data name="ChipOffersFailed" xml:space="preserve">
+    <value>No se pudieron leer los filtros de {0}: {1}</value>
+  </data>
+  <data name="ChipValuesOr" xml:space="preserve">
+    <value>{0} o {1}</value>
+  </data>
+  <data name="ChipKindValues" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ChipRemove" xml:space="preserve">
+    <value>Quitar este filtro</value>
+  </data>
+  <data name="ChipValues" xml:space="preserve">
+    <value>Añadir o quitar valores</value>
+  </data>
+  <data name="ChipAddValue" xml:space="preserve">
+    <value>O también…</value>
+  </data>
+  <data name="ChipRemoveValue" xml:space="preserve">
+    <value>Quitar este valor</value>
+  </data>
+  <data name="RecordsAddFilter" xml:space="preserve">
+    <value>Añadir filtro</value>
+  </data>
+  <data name="RecordsViewOptions" xml:space="preserve">
+    <value>Opciones de vista</value>
   </data>
 </root>

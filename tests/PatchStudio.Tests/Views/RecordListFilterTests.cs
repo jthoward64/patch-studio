@@ -7,6 +7,8 @@ using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.Projects.Filters;
+using PatchStudio.Views.Controls;
 using PatchStudio.Views.Projects;
 using Shouldly;
 
@@ -14,39 +16,57 @@ namespace PatchStudio.Tests.Views;
 
 public sealed class RecordListFilterTests
 {
+    private static readonly string[] SlotNames = ["32 Body", "33 Hands", "37 Feet", "Head"];
+
     [Fact]
-    public Task TheFiltersCollapseIntoAPopupWhenEitherOfTheirLinesWrapsAndCountThoseInUse() => Headless.Run(async () =>
+    public Task PickingAnOfferAddsAChipThatClickingTurnsAroundAndTheCrossTakesOffAndChipsWrapWhenNarrow() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
+        game.Mod("Wardrobe").Armors.AddNew("Boots").Name = "Boots";
         using var project = ProjectSetup.Open(game.Write());
-        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
         var records = project.Records!;
         var view = new RecordListView { DataContext = records };
         var window = new Window { Width = 1400, Height = 600, Content = view };
-        var filters = view.FindControl<Button>("FiltersButton")!;
-        var panel = view.FindControl<StackPanel>("FilterPanel")!;
-        var inline = view.FindControl<ContentControl>("InlineFilters")!;
+        var add = view.FindControl<SearchComboBox>("AddFilter")!;
+        var chips = view.FindControl<ItemsControl>("FilterChips")!;
         window.Show();
+        await Ui.Until(() => view.Bounds.Width > 0 && Chips.Offer(records, FilterKinds.Plugin, "Wardrobe.esp") is not null, "the list laid out with its offers").ConfigureAwait(true);
+        chips.IsVisible.ShouldBeFalse();
 
-        await Ui.Until(() => view.Bounds.Width > 0, "the list laid out").ConfigureAwait(true);
-        filters.IsVisible.ShouldBeFalse();
-        inline.Content.ShouldBe(panel);
+        add.SelectedItem = Chips.Offer(records, FilterKinds.Plugin, "Wardrobe.esp");
+        await Ui.Until(() => Chip(view) is not null, "the plugin chip shown").ConfigureAwait(true);
+        await Ui.Until(() => add.SelectedItem is null, "Add Filter cleared for the next pick").ConfigureAwait(true);
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Boots"]), "the chip to narrow the list").ConfigureAwait(true);
+        var chip = Chip(view)!;
+        var flip = chip.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Flip");
+        flip.Content.ShouldBe("Base Plugin: Wardrobe.esp");
+        chip.IsNegated.ShouldBeFalse();
+
+        Press(flip);
+        await Ui.Until(() => chip.IsNegated && Equals(flip.Content, "Not Base Plugin: Wardrobe.esp"), "the chip turned around").ConfigureAwait(true);
+        chip.Classes.Contains(":negated").ShouldBeTrue();
+        chip.GetVisualDescendants().OfType<Viewbox>().Single(v => v.Name == "PART_Negated").IsVisible.ShouldBeTrue();
+        ToolTip.GetTip(flip).ShouldBe(Strings.ChipFlipToWith);
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Cuirass"]), "the rest shown").ConfigureAwait(true);
+
+        foreach (var name in SlotNames)
+        {
+            add.SelectedItem = Chips.Offer(records, FilterKinds.Uses, name);
+        }
         window.Width = 480;
-        await Ui.Until(() => filters.IsVisible, "the filters collapsed").ConfigureAwait(true);
-        inline.Content.ShouldBeNull();
-        ((Flyout)filters.Flyout!).Content.ShouldBe(panel);
-        filters.Content.ShouldBe(Strings.RecordsFilters);
-        records.Plugin = records.Plugins.Single(p => p.Plugin is not null);
-        await Ui.Until(() => Equals(filters.Content, Formats.Format(Formats.RecordsFiltersActive, 1)), "one filter counted", () => $"{filters.Content}").ConfigureAwait(true);
-        window.Width = 1400;
-        await Ui.Until(() => !filters.IsVisible, "the filters back inline").ConfigureAwait(true);
-        inline.Content.ShouldBe(panel);
+        await Ui.Until(() => chips.Bounds.Height > chip.Bounds.Height * 1.5, "the chips to wrap onto another line", () => $"{chips.Bounds.Height}").ConfigureAwait(true);
+        chips.Bounds.Width.ShouldBeLessThanOrEqualTo(480);
+
+        Press(chip.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "PART_Remove"));
+        records.Filters.Chips.Count.ShouldBe(4);
+        records.Filters.Chips.ShouldAllBe(c => c.Kind == FilterKinds.Uses);
         window.Close();
     });
 
     [Fact]
-    public Task NarrowingToTheSelectionsMeshesShowsAChipNamingItThatClearsIt() => Headless.Run(async () =>
+    public Task NarrowingToTheSelectionsMeshesFromTheViewOptionsAddsAChipNamingItThatTheCrossTakesOff() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
@@ -56,19 +76,24 @@ public sealed class RecordListFilterTests
         ProjectSetup.Select(project, records.Rows.Single());
         var view = new RecordListView { DataContext = records };
         var window = new Window { Width = 1400, Height = 600, Content = view };
-        var chip = view.FindControl<Border>("SameMeshesChip")!;
         window.Show();
-        var narrow = view.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Strings.RecordsSameMeshes));
-        await Ui.Until(() => narrow.IsEffectivelyEnabled, "a selection to narrow to").ConfigureAwait(true);
+        var options = (MenuFlyout)view.FindControl<DropDownButton>("ViewOptions")!.Flyout!;
+        var narrow = options.Items.OfType<MenuItem>().Single(i => Equals(i.Header, Strings.RecordsSameMeshes));
 
-        narrow.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        records.SameMeshesAs.ShouldBe(Formats.Format(Formats.RecordsSameMeshesAs, "Cuirass"));
-        chip.IsVisible.ShouldBeTrue();
-        narrow.IsVisible.ShouldBeFalse();
-        chip.GetVisualDescendants().OfType<Button>().Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        records.SameMeshesOnly.ShouldBeFalse();
-        chip.IsVisible.ShouldBeFalse();
-        narrow.IsVisible.ShouldBeTrue();
+        narrow.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        await Ui.Until(() => Chip(view) is not null, "the same meshes chip shown").ConfigureAwait(true);
+        var flip = Chip(view)!.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Flip");
+        flip.Content.ShouldBe(Formats.Format(Formats.RecordsSameMeshesAs, "Cuirass"));
+        flip.IsHitTestVisible.ShouldBeFalse();
+        Chip(view)!.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Values").IsVisible.ShouldBeFalse();
+        Press(Chip(view)!.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "PART_Remove"));
+        records.Filters.Chips.ShouldBeEmpty();
+        await Ui.Until(() => Chip(view) is null, "the chip gone").ConfigureAwait(true);
         window.Close();
     });
+
+    // what a click runs
+    private static void Press(Button button) => button.Command!.Execute(button.CommandParameter);
+
+    private static Chip? Chip(RecordListView view) => view.FindControl<ItemsControl>("FilterChips")!.GetVisualDescendants().OfType<Chip>().FirstOrDefault();
 }

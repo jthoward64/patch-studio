@@ -1,10 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Subjects;
+using System.Reactive.Threading.Tasks;
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
-using PatchStudio.Core.Projects;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Records;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Projects.Filters;
 using Shouldly;
 
 namespace PatchStudio.Tests.Projects;
@@ -13,6 +17,8 @@ public sealed class RecordFilterTests
 {
     private static readonly ModKey Armory = ModKey.FromFileName("Armory.esp");
     private static readonly RecordKind Armor = new(typeof(Mutagen.Bethesda.Skyrim.IArmorGetter), "Armor", "ARMO");
+    private static readonly FormKey Nord = new(ModKey.FromFileName("Skyrim.esm"), 0x13746);
+    private static readonly FormKey Khajiit = new(ModKey.FromFileName("Skyrim.esm"), 0x13745);
 
     [Fact]
     public void AStackShowsAsItsLeadWhenAnyOfItsRecordsMatchesAndItsMembersNeverAlone()
@@ -20,45 +26,59 @@ public sealed class RecordFilterTests
         var lead = Row("PlateCuirass", "Plate Cuirass", 1);
         var member = Row("ToughCuirass", "Tough Cuirass", 2);
         (lead.Stacked, member.StackedUnder) = ([member], lead);
-        var filter = Filter() with { Search = "tough" };
+        var filter = new RecordFilter("tough", _ => true);
 
         filter.Shows(lead).ShouldBeTrue();
         filter.Shows(member).ShouldBeFalse();
         (filter with { Search = "boots" }).Shows(lead).ShouldBeFalse();
+        new RecordFilter("", r => r == member).Shows(lead).ShouldBeTrue();
     }
 
     [Fact]
-    public void ARacePicksTheRowsItCanWearOrWithLackingThoseItCannot()
+    public Task AChipPassesRowsWithAnyOfItsValuesOrTurnedAroundThoseWithNoneAndEveryChipMustPass() => Headless.Run(async () =>
     {
-        var nord = new FormKey(ModKey.FromFileName("Skyrim.esm"), 0x13746);
-        var worn = Row("Worn", "Worn", 1);
-        worn.Races = new HashSet<FormKey> { nord };
-        var other = Row("Other", "Other", 2);
-        other.Races = new HashSet<FormKey>();
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        var catalog = RecordCatalog.Read(GameData.Load(game.Write().Open().Source), Armor);
+        var nordBody = Row("NordBody", "Nord Body", 1, [Nord], [32]);
+        var catBody = Row("CatBody", "Cat Body", 2, [Khajiit], [32, 50]);
+        var ring = Row("Ring", "Ring", 3, [], [50]);
+        RecordRowViewModel[] rows = [nordBody, catBody, ring];
+        using var filters = new RecordFilters(StubLookups.With(),
+            new Dictionary<int, string> { [32] = "Body", [50] = "Neck" }, [], _ => { });
+        filters.Show(catalog);
+        filters.Offer(FilterKinds.Race, FilterOffers.Races(new RaceSupport(rows.ToDictionary(r => r.Record.FormKey, r => r.Races!), new Dictionary<FormKey, RecordSummary>())));
+        using var scopes = new BehaviorSubject<FilterScope?>(new FilterScope(catalog, 0, true));
+        Func<RecordRowViewModel, bool>? test = null;
+        using var tests = filters.Tests(scopes).Subscribe(t => test = t);
+        async Task Passes(string what, params RecordRowViewModel[] wanted)
+        {
+            test = null;
+            scopes.OnNext(scopes.Value);
+            await Ui.Until(() => test is not null && rows.Where(test).SequenceEqual(wanted), what, () => string.Join(", ", rows.Where(test ?? (_ => false)).Select(r => r.Name))).ConfigureAwait(true);
+        }
+        FilterOffer Offer(FilterKind kind, string name) => filters.OffersOf(kind).Single(o => o.Name == name);
 
-        (Filter() with { Race = nord }).Shows(worn).ShouldBeTrue();
-        (Filter() with { Race = nord }).Shows(other).ShouldBeFalse();
-        (Filter() with { Race = nord, Lacking = true }).Shows(other).ShouldBeTrue();
-        (Filter() with { Race = nord, Lacking = true }).Shows(worn).ShouldBeFalse();
-    }
+        await Passes("every row with no chips", nordBody, catBody, ring).ConfigureAwait(true);
+        var race = filters.Add(Offer(FilterKinds.Race, Nord.ToString()));
+        await Passes("the Nord's", nordBody).ConfigureAwait(true);
+        race.Adding = Offer(FilterKinds.Race, Khajiit.ToString());
+        await Passes("the Nord's or the Khajiit's", nordBody, catBody).ConfigureAwait(true);
+        var neck = filters.Add(Offer(FilterKinds.Uses, "50 Neck"), negated: true);
+        neck.Text.ShouldBe("Doesn't Use: 50 Neck");
+        await Passes("a race's and not on the neck", nordBody).ConfigureAwait(true);
+        await race.Flip.Execute().ToTask().ConfigureAwait(true);
+        await Passes("neither race's and not on the neck").ConfigureAwait(true);
+        filters.Remove(neck);
+        await Passes("neither race's", ring).ConfigureAwait(true);
+        filters.Add(Offer(FilterKinds.UsesOnly, "50 Neck"), negated: true).Text.ShouldBe("Not Only: 50 Neck");
+        await Passes("neither race's and more than the neck").ConfigureAwait(true);
+    });
 
-    [Fact]
-    public void AFrameworksChangesPickTheRecordsItChangesAndAStackByAnyOfThem()
-    {
-        var lead = Row("PlateCuirass", "Plate Cuirass", 1);
-        var member = Row("ToughCuirass", "Tough Cuirass", 2);
-        (lead.Stacked, member.StackedUnder) = ([member], lead);
-        var plain = Row("Plain", "Plain", 3);
-        var filter = Filter() with { ChangedBy = new HashSet<FormKey> { member.Record.FormKey } };
-
-        filter.Shows(lead).ShouldBeTrue();
-        filter.Shows(plain).ShouldBeFalse();
-        (filter with { ChangedBy = null }).Shows(plain).ShouldBeTrue();
-    }
-
-    private static RecordFilter Filter() =>
-        new("", false, null, null, null, new HashSet<FlagKind>(), new HashSet<int>(), new HashSet<int>(), null, false, null);
-
-    private static RecordRowViewModel Row(string editorId, string name, uint id) =>
-        new(Armor, new RecordSummary(new FormKey(Armory, id), editorId, name, [Armory]), new Dictionary<int, string>());
+    private static RecordRowViewModel Row(string editorId, string name, uint id, FormKey[]? races = null, int[]? slots = null) =>
+        new(Armor, new RecordSummary(new FormKey(Armory, id), editorId, name, [Armory]), new Dictionary<int, string>())
+        {
+            Races = races?.ToHashSet(),
+            BipedSlots = slots?.ToHashSet(),
+        };
 }

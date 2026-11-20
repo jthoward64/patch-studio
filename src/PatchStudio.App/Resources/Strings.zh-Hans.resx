@@ -1131,50 +1131,8 @@
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>在 plugin 中：{0}</value>
   </data>
-  <data name="RecordsAnyRace" xml:space="preserve">
-    <value>任意种族</value>
-  </data>
-  <data name="RecordsRacesFailed" xml:space="preserve">
-    <value>无法读取种族：{0}</value>
-  </data>
-  <data name="RecordsRace" xml:space="preserve">
-    <value>种族</value>
-  </data>
-  <data name="RecordsLackingRace" xml:space="preserve">
-    <value>缺少</value>
-  </data>
-  <data name="RecordsLackingRaceTip" xml:space="preserve">
-    <value>改为显示不是为该种族构建的记录</value>
-  </data>
-  <data name="RecordsAllOutfits" xml:space="preserve">
-    <value>任意服装</value>
-  </data>
-  <data name="RecordsOutfitsFailed" xml:space="preserve">
-    <value>无法读取服装：{0}</value>
-  </data>
-  <data name="RecordsOutfit" xml:space="preserve">
-    <value>服装</value>
-  </data>
-  <data name="RecordsFramework" xml:space="preserve">
-    <value>更改者</value>
-  </data>
-  <data name="RecordsAnyFramework" xml:space="preserve">
-    <value>任意或无更改者</value>
-  </data>
-  <data name="RecordsFindingChanges" xml:space="preserve">
-    <value>正在查找 {0} 的更改…</value>
-  </data>
-  <data name="RecordsAllPlugins" xml:space="preserve">
-    <value>任意基础 plugin</value>
-  </data>
-  <data name="RecordsChangedOnly" xml:space="preserve">
-    <value>仅已更改</value>
-  </data>
-  <data name="RecordsPlugin" xml:space="preserve">
-    <value>基础 plugin</value>
-  </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>相同网格</value>
+    <value>限定为相同网格</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>仅显示与所选内容由相同网格构建的记录；按 Ctrl+A 全选它们</value>
@@ -1184,18 +1142,6 @@
   </data>
   <data name="RecordsFlag" xml:space="preserve">
     <value>标志(_L)</value>
-  </data>
-  <data name="RecordsFlags" xml:space="preserve">
-    <value>标志</value>
-  </data>
-  <data name="RecordsAnyFlag" xml:space="preserve">
-    <value>任意标志</value>
-  </data>
-  <data name="RecordsSlots" xml:space="preserve">
-    <value>部位</value>
-  </data>
-  <data name="RecordsAnySlot" xml:space="preserve">
-    <value>任意部位</value>
   </data>
   <data name="FlagNone" xml:space="preserve">
     <value>无标志</value>
@@ -1944,15 +1890,6 @@
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>与 {0} 及另外 {1} 项相同的网格</value>
   </data>
-  <data name="RecordsSameMeshesClear" xml:space="preserve">
-    <value>停止限定为这些网格</value>
-  </data>
-  <data name="RecordsFilters" xml:space="preserve">
-    <value>筛选</value>
-  </data>
-  <data name="RecordsFiltersActive" xml:space="preserve">
-    <value>筛选（{0}）</value>
-  </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>移除 {0}</value>
   </data>
@@ -2627,5 +2564,98 @@
   </data>
   <data name="RuleImportNone" xml:space="preserve">
     <value>{0} 没有剩余可导入的已安装规则文件。</value>
+  </data>
+  <data name="ChipPlugin" xml:space="preserve">
+    <value>基础 plugin</value>
+  </data>
+  <data name="ChipNotPlugin" xml:space="preserve">
+    <value>基础 plugin 不是</value>
+  </data>
+  <data name="ChipFramework" xml:space="preserve">
+    <value>更改者</value>
+  </data>
+  <data name="ChipNotFramework" xml:space="preserve">
+    <value>未被更改</value>
+  </data>
+  <data name="ChipOutfit" xml:space="preserve">
+    <value>在服装中</value>
+  </data>
+  <data name="ChipNotOutfit" xml:space="preserve">
+    <value>不在服装中</value>
+  </data>
+  <data name="ChipRace" xml:space="preserve">
+    <value>种族</value>
+  </data>
+  <data name="ChipNotRace" xml:space="preserve">
+    <value>不适用种族</value>
+  </data>
+  <data name="ChipUses" xml:space="preserve">
+    <value>使用</value>
+  </data>
+  <data name="ChipNotUses" xml:space="preserve">
+    <value>不使用</value>
+  </data>
+  <data name="ChipUsesOnly" xml:space="preserve">
+    <value>仅使用</value>
+  </data>
+  <data name="ChipNotUsesOnly" xml:space="preserve">
+    <value>不仅使用</value>
+  </data>
+  <data name="ChipKeyword" xml:space="preserve">
+    <value>Keyword</value>
+  </data>
+  <data name="ChipNotKeyword" xml:space="preserve">
+    <value>缺少 keyword</value>
+  </data>
+  <data name="ChipTraits" xml:space="preserve">
+    <value>特性</value>
+  </data>
+  <data name="ChipNotTraits" xml:space="preserve">
+    <value>缺少特性</value>
+  </data>
+  <data name="ChipFlag" xml:space="preserve">
+    <value>标志</value>
+  </data>
+  <data name="ChipChanged" xml:space="preserve">
+    <value>在项目中更改</value>
+  </data>
+  <data name="ChipFlipToWith" xml:space="preserve">
+    <value>改为显示具有它的记录</value>
+  </data>
+  <data name="ChipFlipToWithout" xml:space="preserve">
+    <value>改为显示不具有它的记录</value>
+  </data>
+  <data name="ChipFinding" xml:space="preserve">
+    <value>正在按 {0} 筛选…</value>
+  </data>
+  <data name="ChipFailed" xml:space="preserve">
+    <value>无法计算筛选条件 {0}：{1}</value>
+  </data>
+  <data name="ChipOffersFailed" xml:space="preserve">
+    <value>无法读取{0}筛选条件：{1}</value>
+  </data>
+  <data name="ChipValuesOr" xml:space="preserve">
+    <value>{0} 或 {1}</value>
+  </data>
+  <data name="ChipKindValues" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="ChipRemove" xml:space="preserve">
+    <value>移除此筛选条件</value>
+  </data>
+  <data name="ChipValues" xml:space="preserve">
+    <value>添加或移除值</value>
+  </data>
+  <data name="ChipAddValue" xml:space="preserve">
+    <value>或者…</value>
+  </data>
+  <data name="ChipRemoveValue" xml:space="preserve">
+    <value>移除此值</value>
+  </data>
+  <data name="RecordsAddFilter" xml:space="preserve">
+    <value>添加筛选条件</value>
+  </data>
+  <data name="RecordsViewOptions" xml:space="preserve">
+    <value>视图选项</value>
   </data>
 </root>

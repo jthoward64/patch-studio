@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-only
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Projects"
+             xmlns:f="using:PatchStudio.ViewModels.Projects.Filters"
              xmlns:rec="using:PatchStudio.Core.Records"
              xmlns:res="using:PatchStudio.Resources"
              xmlns:pv="using:PatchStudio.Views.Projects"
@@ -62,114 +63,73 @@ SPDX-License-Identifier: GPL-3.0-only
             </DataTemplate>
           </c:SearchComboBox.ItemTemplate>
         </c:SearchComboBox>
+        <c:SearchComboBox Name="AddFilter" DockPanel.Dock="Left" Width="160" MaxDropDownHeight="400" ItemsSource="{Binding Filters.Offers}" SelectedItem="{Binding Filters.Adding}"
+                          PlaceholderText="{x:Static res:Strings.RecordsAddFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsAddFilter}"
+                          TextSearch.TextBinding="{Binding Label, DataType=f:FilterOffer}">
+          <c:SearchComboBox.ItemTemplate>
+            <DataTemplate x:DataType="f:FilterOffer"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Tip}" /></DataTemplate>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Opacity="0.65" VerticalAlignment="Center" />
-        <Button Name="FiltersButton" DockPanel.Dock="Right" IsVisible="False" AutomationProperties.Name="{x:Static res:Strings.RecordsFilters}" />
-        <!-- a one-off filter, so it shows what it was taken from and stays in view when the other filters collapse -->
-        <Border Name="SameMeshesChip" DockPanel.Dock="Right" Classes="card" Padding="8,0,2,0" MaxWidth="260"
-                IsVisible="{Binding SameMeshesAs, Converter={x:Static ObjectConverters.IsNotNull}}">
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Content="×" Click="ClearSameMeshes"
-                    ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesClear}" AutomationProperties.Name="{x:Static res:Strings.RecordsSameMeshesClear}" />
-            <TextBlock Text="{Binding SameMeshesAs}" ToolTip.Tip="{Binding SameMeshesAs}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-          </DockPanel>
-        </Border>
-        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}" />
-      </DockPanel>
-      <ContentControl Name="InlineFilters">
-      <!-- choices, then switches; each a line of its own -->
-      <StackPanel Name="FilterPanel" Spacing="{StaticResource ToolbarSpacing}">
-        <!-- the switches look like the choices beside them; one turned on is tinted -->
-        <StackPanel.Styles>
-          <Style Selector="Button, ToggleButton, DropDownButton">
-            <Setter Property="FontWeight" Value="Normal" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
-          </Style>
-          <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter, ToggleButton /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorBackground}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-          </Style>
-          <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorPointeroverBackground}" />
-          </Style>
-          <Style Selector="DropDownButton /template/ Border#PART_Background">
-            <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorBackground}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-          </Style>
-          <Style Selector="DropDownButton:pointerover /template/ Border#PART_Background">
-            <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorPointeroverBackground}" />
-          </Style>
-          <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
-          </Style>
-          <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLightPointerover}" />
-          </Style>
-        </StackPanel.Styles>
-      <WrapPanel Name="FilterDropdowns" ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
-        <c:SearchComboBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Plugin}" Width="140" PlaceholderText="{x:Static res:Strings.RecordsPlugin}"
-                          TextSearch.TextBinding="{Binding Label, DataType=vm:PluginChoice}"
-                          AutomationProperties.Name="{x:Static res:Strings.RecordsPlugin}">
-          <c:SearchComboBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:PluginChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-          </c:SearchComboBox.ItemTemplate>
-        </c:SearchComboBox>
-        <c:SearchComboBox ItemsSource="{Binding Frameworks}" SelectedItem="{Binding Framework}" Width="140" PlaceholderText="{x:Static res:Strings.RecordsFramework}" IsVisible="{Binding HasFrameworks}"
-                          TextSearch.TextBinding="{Binding Label, DataType=vm:FrameworkChoice}"
-                          AutomationProperties.Name="{x:Static res:Strings.RecordsFramework}">
-          <c:SearchComboBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:FrameworkChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-          </c:SearchComboBox.ItemTemplate>
-        </c:SearchComboBox>
-        <c:SearchComboBox ItemsSource="{Binding Outfits}" SelectedItem="{Binding Outfit}" Width="140" PlaceholderText="{x:Static res:Strings.RecordsOutfit}" IsVisible="{Binding ShowsOutfits}"
-                          TextSearch.TextBinding="{Binding Label, DataType=vm:OutfitChoice}"
-                          AutomationProperties.Name="{x:Static res:Strings.RecordsOutfit}">
-          <c:SearchComboBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:OutfitChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-          </c:SearchComboBox.ItemTemplate>
-        </c:SearchComboBox>
-        <c:SearchComboBox ItemsSource="{Binding Races}" SelectedItem="{Binding Race}" Width="140" PlaceholderText="{x:Static res:Strings.RecordsRace}" IsVisible="{Binding ShowsRaces}"
-                          TextSearch.TextBinding="{Binding Label, DataType=vm:RaceChoice}"
-                          AutomationProperties.Name="{x:Static res:Strings.RecordsRace}">
-          <c:SearchComboBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:RaceChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-          </c:SearchComboBox.ItemTemplate>
-        </c:SearchComboBox>
-        <DropDownButton Content="{Binding FlagSummary}" AutomationProperties.Name="{x:Static res:Strings.RecordsFlags}">
+        <!-- what changes how rows show rather than which -->
+        <DropDownButton Name="ViewOptions" DockPanel.Dock="Right" Content="⋯" ToolTip.Tip="{x:Static res:Strings.RecordsViewOptions}" AutomationProperties.Name="{x:Static res:Strings.RecordsViewOptions}">
           <DropDownButton.Flyout>
-            <MenuFlyout ItemsSource="{Binding FlagChoices}">
-              <MenuFlyout.ItemContainerTheme>
-                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:FlagChoice">
-                  <Setter Property="Header" Value="{Binding Label}" />
-                  <Setter Property="ToggleType" Value="CheckBox" />
-                  <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=TwoWay}" />
-                  <Setter Property="StaysOpenOnClick" Value="True" />
-                </ControlTheme>
-              </MenuFlyout.ItemContainerTheme>
+            <MenuFlyout>
+              <MenuItem Header="{x:Static res:Strings.RecordsSameMeshes}" Click="NarrowToSameMeshes" ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}"
+                        IsEnabled="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <Separator />
+              <MenuItem Header="{x:Static res:Strings.RecordsStackSameMeshes}" ToggleType="CheckBox" IsChecked="{Binding StackSameMeshes, Mode=TwoWay}" ToolTip.Tip="{x:Static res:Strings.RecordsStackSameMeshesTip}" />
+              <MenuItem Header="{x:Static res:Strings.RecordsMatchTextures}" ToggleType="CheckBox" IsChecked="{Binding MatchTextures, Mode=TwoWay}" ToolTip.Tip="{x:Static res:Strings.RecordsMatchTexturesTip}" />
             </MenuFlyout>
           </DropDownButton.Flyout>
         </DropDownButton>
-        <DropDownButton Name="SlotButton" Content="{Binding SlotSummary}" IsVisible="{Binding ShowsSlots}"
-                        AutomationProperties.Name="{x:Static res:Strings.RecordsSlots}">
-          <DropDownButton.Flyout>
-            <MenuFlyout />
-          </DropDownButton.Flyout>
-        </DropDownButton>
-      </WrapPanel>
-      <WrapPanel Name="FilterButtons" ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
-        <Button Content="{x:Static res:Strings.RecordsSameMeshes}" Click="NarrowToSameMeshes" IsVisible="{Binding !SameMeshesOnly}"
-                IsEnabled="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}" />
-        <ToggleButton Content="{x:Static res:Strings.RecordsStackSameMeshes}" IsChecked="{Binding StackSameMeshes}"
-                      ToolTip.Tip="{x:Static res:Strings.RecordsStackSameMeshesTip}" />
-        <ToggleButton Content="{x:Static res:Strings.RecordsMatchTextures}" IsChecked="{Binding MatchTextures}"
-                      ToolTip.Tip="{x:Static res:Strings.RecordsMatchTexturesTip}" />
-        <ToggleButton Content="{x:Static res:Strings.RecordsLackingRace}" IsChecked="{Binding LackingRace}" IsVisible="{Binding ShowsRaces}"
-                      ToolTip.Tip="{x:Static res:Strings.RecordsLackingRaceTip}" />
-        <CheckBox Content="{x:Static res:Strings.RecordsChangedOnly}" IsChecked="{Binding ChangedOnly}" VerticalAlignment="Center" />
-      </WrapPanel>
-      </StackPanel>
-      </ContentControl>
+        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}" />
+      </DockPanel>
+      <!-- every row shown passes every chip -->
+      <ItemsControl Name="FilterChips" ItemsSource="{Binding Filters.Chips}" IsVisible="{Binding Filters.HasChips}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="f:FilterChip">
+            <c:Chip Classes="filter" IsNegated="{Binding IsNegated}" RemoveCommand="{Binding Remove}" RemoveName="{x:Static res:Strings.ChipRemove}">
+              <StackPanel Orientation="Horizontal">
+                <!-- clicking turns a chip that can be around -->
+                <Button Name="Flip" Theme="{DynamicResource BorderlessButton}" Padding="2,0" MinHeight="0" Content="{Binding Text}" Command="{Binding Flip}"
+                        IsHitTestVisible="{Binding Kind.Negatable}" ToolTip.Tip="{Binding FlipName}" AutomationProperties.Name="{Binding Text}" />
+                <Button Name="Values" Theme="{DynamicResource BorderlessButton}" Padding="4,0" MinHeight="0" Content="▾" IsVisible="{Binding CanVary}"
+                        ToolTip.Tip="{x:Static res:Strings.ChipValues}" AutomationProperties.Name="{x:Static res:Strings.ChipValues}">
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                      <StackPanel Spacing="{StaticResource ToolbarSpacing}" MinWidth="240">
+                        <ItemsControl ItemsSource="{Binding Values}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="f:FilterOffer">
+                              <DockPanel>
+                                <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Padding="4,0" MinHeight="0" Content="×" CommandParameter="{Binding}"
+                                        Command="{Binding $parent[ItemsControl].((f:FilterChip)DataContext).RemoveValue}"
+                                        ToolTip.Tip="{x:Static res:Strings.ChipRemoveValue}" AutomationProperties.Name="{x:Static res:Strings.ChipRemoveValue}" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                              </DockPanel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" MaxDropDownHeight="400" HorizontalAlignment="Stretch"
+                                          PlaceholderText="{x:Static res:Strings.ChipAddValue}" AutomationProperties.Name="{x:Static res:Strings.ChipAddValue}"
+                                          TextSearch.TextBinding="{Binding ValueLabel, DataType=f:FilterOffer}">
+                          <c:SearchComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="f:FilterOffer"><TextBlock Text="{Binding ValueLabel}" ToolTip.Tip="{Binding Tip}" /></DataTemplate>
+                          </c:SearchComboBox.ItemTemplate>
+                        </c:SearchComboBox>
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </StackPanel>
+            </c:Chip>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
       <TextBlock Text="{x:Static res:Strings.RecordsPickType}" Opacity="0.6"
                  IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.IsNull}}" />
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />

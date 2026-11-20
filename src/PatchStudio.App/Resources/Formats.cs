@@ -51,7 +51,6 @@ internal static class Formats
     public static readonly CompositeFormat RuleEditorNew = CompositeFormat.Parse(Strings.RuleEditorNew);
     public static readonly CompositeFormat RuleEditorEdit = CompositeFormat.Parse(Strings.RuleEditorEdit);
     public static readonly CompositeFormat ExportSwitchOffHint = CompositeFormat.Parse(Strings.ExportSwitchOffHint);
-    public static readonly CompositeFormat RecordsFindingChanges = CompositeFormat.Parse(Strings.RecordsFindingChanges);
     public static readonly CompositeFormat RuleImportNone = CompositeFormat.Parse(Strings.RuleImportNone);
     public static readonly CompositeFormat RuleEditorMatches = CompositeFormat.Parse(Strings.RuleEditorMatches);
     public static readonly CompositeFormat RuleEditorTraitChoice = CompositeFormat.Parse(Strings.RuleEditorTraitChoice);
@@ -100,14 +99,16 @@ internal static class Formats
     public static readonly CompositeFormat RulesPartlyOverridden = CompositeFormat.Parse(Strings.RulesPartlyOverridden);
     public static readonly CompositeFormat RulesRecords = CompositeFormat.Parse(Strings.RulesRecords);
     public static readonly CompositeFormat RecordsPluginChoice = CompositeFormat.Parse(Strings.RecordsPluginChoice);
-    public static readonly CompositeFormat RecordsOutfitsFailed = CompositeFormat.Parse(Strings.RecordsOutfitsFailed);
     public static readonly CompositeFormat RecordsStackCount = CompositeFormat.Parse(Strings.RecordsStackCount);
 
     public static readonly CompositeFormat RecordsNameBefore = CompositeFormat.Parse(Strings.RecordsNameBefore);
     public static readonly CompositeFormat RecordsSameMeshesAs = CompositeFormat.Parse(Strings.RecordsSameMeshesAs);
     public static readonly CompositeFormat RecordsSameMeshesAsMany = CompositeFormat.Parse(Strings.RecordsSameMeshesAsMany);
-    public static readonly CompositeFormat RecordsFiltersActive = CompositeFormat.Parse(Strings.RecordsFiltersActive);
-    public static readonly CompositeFormat RecordsRacesFailed = CompositeFormat.Parse(Strings.RecordsRacesFailed);
+    public static readonly CompositeFormat ChipFinding = CompositeFormat.Parse(Strings.ChipFinding);
+    public static readonly CompositeFormat ChipFailed = CompositeFormat.Parse(Strings.ChipFailed);
+    public static readonly CompositeFormat ChipOffersFailed = CompositeFormat.Parse(Strings.ChipOffersFailed);
+    public static readonly CompositeFormat ChipValuesOr = CompositeFormat.Parse(Strings.ChipValuesOr);
+    public static readonly CompositeFormat ChipKindValues = CompositeFormat.Parse(Strings.ChipKindValues);
     public static readonly CompositeFormat ExportPreviewBinary = CompositeFormat.Parse(Strings.ExportPreviewBinary);
     public static readonly CompositeFormat TextureSize = CompositeFormat.Parse(Strings.TextureSize);
     public static readonly CompositeFormat IconNoFrame = CompositeFormat.Parse(Strings.IconNoFrame);

@@ -14,6 +14,9 @@ SPDX-License-Identifier: GPL-3.0-only
       <ControlTemplate TargetType="c:Chip">
         <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
           <StackPanel Orientation="Horizontal" Spacing="4">
+            <Viewbox Name="PART_Negated" Width="12" Height="12" VerticalAlignment="Center" IsVisible="{TemplateBinding IsNegated}">
+              <Path Width="24" Height="24" Stretch="None" Data="{DynamicResource NegatedIcon}" Fill="{DynamicResource SemiColorDanger}" />
+            </Viewbox>
             <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
             <Button Name="PART_Remove" Content="×" Padding="4,0" MinHeight="0" Background="Transparent" Command="{TemplateBinding RemoveCommand}" CommandParameter="{TemplateBinding RemoveParameter}"
                     IsVisible="{Binding !IsPartial, RelativeSource={RelativeSource TemplatedParent}}"
@@ -25,5 +28,12 @@ SPDX-License-Identifier: GPL-3.0-only
         </Border>
       </ControlTemplate>
     </Setter>
+    <!-- a record list filter: tinted, and turned around in the danger tint -->
+    <Style Selector="^.filter">
+      <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+    </Style>
+    <Style Selector="^.filter:negated">
+      <Setter Property="Background" Value="{DynamicResource SemiColorDangerLight}" />
+    </Style>
   </ControlTheme>
 </ResourceDictionary>

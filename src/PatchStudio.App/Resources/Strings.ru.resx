@@ -1131,50 +1131,8 @@
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>В plugin: {0}</value>
   </data>
-  <data name="RecordsAnyRace" xml:space="preserve">
-    <value>Любая раса</value>
-  </data>
-  <data name="RecordsRacesFailed" xml:space="preserve">
-    <value>Не удалось прочитать расы: {0}</value>
-  </data>
-  <data name="RecordsRace" xml:space="preserve">
-    <value>Раса</value>
-  </data>
-  <data name="RecordsLackingRace" xml:space="preserve">
-    <value>Без</value>
-  </data>
-  <data name="RecordsLackingRaceTip" xml:space="preserve">
-    <value>Показать записи, не созданные для этой расы</value>
-  </data>
-  <data name="RecordsAllOutfits" xml:space="preserve">
-    <value>Любой наряд</value>
-  </data>
-  <data name="RecordsOutfitsFailed" xml:space="preserve">
-    <value>Не удалось прочитать наряды: {0}</value>
-  </data>
-  <data name="RecordsOutfit" xml:space="preserve">
-    <value>Наряд</value>
-  </data>
-  <data name="RecordsFramework" xml:space="preserve">
-    <value>Изменено</value>
-  </data>
-  <data name="RecordsAnyFramework" xml:space="preserve">
-    <value>Изменено чем угодно или ничем</value>
-  </data>
-  <data name="RecordsFindingChanges" xml:space="preserve">
-    <value>Поиск изменений {0}…</value>
-  </data>
-  <data name="RecordsAllPlugins" xml:space="preserve">
-    <value>Любой базовый plugin</value>
-  </data>
-  <data name="RecordsChangedOnly" xml:space="preserve">
-    <value>Только изменённые</value>
-  </data>
-  <data name="RecordsPlugin" xml:space="preserve">
-    <value>Базовый plugin</value>
-  </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
-    <value>Те же меши</value>
+    <value>Сузить до тех же мешей</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Только записи из тех же мешей, что и выбранная; выберите их все с помощью Ctrl+A</value>
@@ -1184,18 +1142,6 @@
   </data>
   <data name="RecordsFlag" xml:space="preserve">
     <value>_Флаг</value>
-  </data>
-  <data name="RecordsFlags" xml:space="preserve">
-    <value>Флаги</value>
-  </data>
-  <data name="RecordsAnyFlag" xml:space="preserve">
-    <value>Любой флаг</value>
-  </data>
-  <data name="RecordsSlots" xml:space="preserve">
-    <value>Слоты</value>
-  </data>
-  <data name="RecordsAnySlot" xml:space="preserve">
-    <value>Любой слот</value>
   </data>
   <data name="FlagNone" xml:space="preserve">
     <value>Без флага</value>
@@ -1941,15 +1887,6 @@
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>Те же меши, что у {0} и ещё {1}</value>
   </data>
-  <data name="RecordsSameMeshesClear" xml:space="preserve">
-    <value>Больше не сужать по этим мешам</value>
-  </data>
-  <data name="RecordsFilters" xml:space="preserve">
-    <value>Фильтры</value>
-  </data>
-  <data name="RecordsFiltersActive" xml:space="preserve">
-    <value>Фильтры ({0})</value>
-  </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>Убрать {0}</value>
   </data>
@@ -2621,5 +2558,98 @@
   </data>
   <data name="RuleImportNone" xml:space="preserve">
     <value>У {0} не осталось установленных файлов правил для импорта.</value>
+  </data>
+  <data name="ChipPlugin" xml:space="preserve">
+    <value>Базовый plugin</value>
+  </data>
+  <data name="ChipNotPlugin" xml:space="preserve">
+    <value>Базовый plugin не</value>
+  </data>
+  <data name="ChipFramework" xml:space="preserve">
+    <value>Изменено</value>
+  </data>
+  <data name="ChipNotFramework" xml:space="preserve">
+    <value>Не изменено</value>
+  </data>
+  <data name="ChipOutfit" xml:space="preserve">
+    <value>В наряде</value>
+  </data>
+  <data name="ChipNotOutfit" xml:space="preserve">
+    <value>Не в наряде</value>
+  </data>
+  <data name="ChipRace" xml:space="preserve">
+    <value>Раса</value>
+  </data>
+  <data name="ChipNotRace" xml:space="preserve">
+    <value>Не для расы</value>
+  </data>
+  <data name="ChipUses" xml:space="preserve">
+    <value>Занимает</value>
+  </data>
+  <data name="ChipNotUses" xml:space="preserve">
+    <value>Не занимает</value>
+  </data>
+  <data name="ChipUsesOnly" xml:space="preserve">
+    <value>Занимает только</value>
+  </data>
+  <data name="ChipNotUsesOnly" xml:space="preserve">
+    <value>Не только</value>
+  </data>
+  <data name="ChipKeyword" xml:space="preserve">
+    <value>Keyword</value>
+  </data>
+  <data name="ChipNotKeyword" xml:space="preserve">
+    <value>Без keyword</value>
+  </data>
+  <data name="ChipTraits" xml:space="preserve">
+    <value>Особенности</value>
+  </data>
+  <data name="ChipNotTraits" xml:space="preserve">
+    <value>Без особенностей</value>
+  </data>
+  <data name="ChipFlag" xml:space="preserve">
+    <value>Флаг</value>
+  </data>
+  <data name="ChipChanged" xml:space="preserve">
+    <value>Изменено в проекте</value>
+  </data>
+  <data name="ChipFlipToWith" xml:space="preserve">
+    <value>Показать вместо этого записи с ним</value>
+  </data>
+  <data name="ChipFlipToWithout" xml:space="preserve">
+    <value>Показать вместо этого записи без него</value>
+  </data>
+  <data name="ChipFinding" xml:space="preserve">
+    <value>Фильтрация по {0}…</value>
+  </data>
+  <data name="ChipFailed" xml:space="preserve">
+    <value>Не удалось вычислить фильтр {0}: {1}</value>
+  </data>
+  <data name="ChipOffersFailed" xml:space="preserve">
+    <value>Не удалось прочитать фильтры «{0}»: {1}</value>
+  </data>
+  <data name="ChipValuesOr" xml:space="preserve">
+    <value>{0} или {1}</value>
+  </data>
+  <data name="ChipKindValues" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ChipRemove" xml:space="preserve">
+    <value>Убрать этот фильтр</value>
+  </data>
+  <data name="ChipValues" xml:space="preserve">
+    <value>Добавить или убрать значения</value>
+  </data>
+  <data name="ChipAddValue" xml:space="preserve">
+    <value>Или также…</value>
+  </data>
+  <data name="ChipRemoveValue" xml:space="preserve">
+    <value>Убрать это значение</value>
+  </data>
+  <data name="RecordsAddFilter" xml:space="preserve">
+    <value>Добавить фильтр</value>
+  </data>
+  <data name="RecordsViewOptions" xml:space="preserve">
+    <value>Параметры вида</value>
   </data>
 </root>

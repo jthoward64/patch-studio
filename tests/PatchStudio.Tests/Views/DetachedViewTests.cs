@@ -41,40 +41,6 @@ public sealed class DetachedViewTests
     });
 
     [Fact]
-    public Task TheRecordListOutOfItsWindowMeasuresItsFiltersAgainWhenPutBackShowingAnotherType() => Headless.Run(async () =>
-    {
-        using var game = new SkyrimMo2("ArmorHeavy");
-        game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
-        using var project = ProjectSetup.Open(game.Write());
-        var records = project.Records!;
-        await Ui.Until(() => project.Session is not null && records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
-        var armor = records.Kind!;
-        var other = records.Kinds.First(k => !k.Slotted);
-        var view = new RecordListView { DataContext = records };
-        var window = new Window { Width = 2400, Height = 600, Content = view };
-        var filters = view.FindControl<Button>("FiltersButton")!;
-        WrapPanel[] lines = [view.FindControl<WrapPanel>("FilterDropdowns")!, view.FindControl<WrapPanel>("FilterButtons")!];
-        double Line() => lines.Max(l => l.Children.Where(c => c.IsVisible).Sum(c => c.Bounds.Width + l.ItemSpacing));
-        window.Show();
-        await Ui.Until(() => view.Bounds.Width > 0 && Line() > 0, "the list laid out").ConfigureAwait(true);
-        var armorLine = Line();
-        records.Kind = other;
-        await Ui.Until(() => Line() < armorLine, "the other type's shorter filter line", () => $"{Line()} of {armorLine}").ConfigureAwait(true);
-        var between = (Line() + armorLine) / 2;
-        records.Kind = armor;
-        await Ui.Until(() => Line() == armorLine, "the armor's filter line again").ConfigureAwait(true);
-        window.Width = between;
-        await Ui.Until(() => filters.IsVisible, "the armor's filters collapsed").ConfigureAwait(true);
-
-        window.Content = null;
-        records.Kind = other;
-        window.Content = view;
-
-        await Ui.Until(() => !filters.IsVisible, "the other type's filters back inline").ConfigureAwait(true);
-        window.Close();
-    });
-
-    [Fact]
     public Task TheEditsViewAnswersItsListsQuestionsOnlyWhileInAWindow() => Headless.Run(async () =>
     {
         using var act = ReactiveCommand.Create<IReadOnlyList<ProjectAction>>(_ => { });

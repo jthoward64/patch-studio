@@ -34,6 +34,9 @@ internal static class CoverageRules
     // the buttocks' top this covered, pants are hot pants; less, a thong's strip
     private const double ThongTop = 0.5;
 
+    private static readonly CoverageTerm SkirtButtocksCovered = Covered(Regions.Buttocks, Buttocks, ButtocksCovered, Worn);
+    private static readonly CoverageTerm SkirtButtocksBare = Open(Regions.Buttocks, Buttocks, ButtocksCovered, Worn);
+
     // this much of a top's cloth sheer, the sheer cloth is the top
     private const double MostlySheer = 0.8;
 
@@ -110,10 +113,14 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin(Regions.Cleft, ButtCleftLow, 0, 1), OffSkin(Regions.LowThigh(leg), leg.AroundThigh(0.85f), 0, TightLeg) with { HoldsUnknown = true }]),
         .. EitherLeg("sakr_kwd_pantsTagSheer", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), SeeThrough(Regions.MidThigh(leg), leg.AroundThigh(0.5f), Sheer, 1)]),
         // long to the knee or below; short well below the buttocks; mini barely covering them; micro showing their bottom
-        .. EitherLeg("sakr_kwd_skirtLong", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.4, 1)]),
-        .. EitherLeg("sakr_kwd_skirtShort", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 0.35)]),
-        .. EitherLeg("sakr_kwd_skirtMini", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), Covered(Regions.Buttocks, Buttocks, ButtocksCovered, Worn)]),
-        .. EitherLeg("sakr_kwd_skirtMicro", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), Open(Regions.Buttocks, Buttocks, ButtocksCovered, Worn)]),
+        // the legs a length apart by more than a step, one length longer than the shorter side
+        .. LegPair("sakr_kwd_skirtLong", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0.4, 1), Within(other.Hem(), 0.4, 1)]),
+        .. LegPair("sakr_kwd_skirtLong", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 0.35), Within(other.Hem(), 0.5, 1)]),
+        .. LegPair("sakr_kwd_skirtShort", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 0.35), Within(other.Hem(), 0.15, 0.45)]),
+        .. LegPair("sakr_kwd_skirtShort", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), SkirtButtocksCovered, Within(other.Hem(), 0.25, 1)]),
+        .. LegPair("sakr_kwd_skirtMini", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), SkirtButtocksCovered, Within(other.Hem(), 0, 0.2)]),
+        .. LegPair("sakr_kwd_skirtMini", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), SkirtButtocksBare, Within(other.Hem(), 0.25, 1)]),
+        .. LegPair("sakr_kwd_skirtMicro", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), SkirtButtocksBare, Within(other.Hem(), 0, 0.2)]),
         .. EitherLeg("sakr_kwd_skirtTagTight", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 1), OffSkin(Regions.HighThigh(leg), leg.AroundThigh(0.1f), 0, Tight)]),
         .. EitherLeg("sakr_kwd_skirtTagSheer", (_, leg) => [.. Skirt(leg, Worn), Within(leg.Hem(Worn), 0.15, 1), SeeThrough(Regions.HighThigh(leg), leg.AroundThigh(0.1f), Sheer, 1)]),
         // how much of the breasts' skin is covered, and not the belly as a top would
@@ -144,6 +151,13 @@ internal static class CoverageRules
         from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
         where Catalogued.Contains(Sexed(keyword, sex))
         select new CoverageRule(Sexed(keyword, sex), sex, terms(sex, pair.Measured), requires, terms(sex, pair.Other));
+
+    // both legs at once, each in turn the one named first
+    private static IEnumerable<CoverageRule> LegPair(string keyword, Func<Leg, Leg, CoverageTerm[]> terms) =>
+        from pair in Leg.Both
+        from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
+        where Catalogued.Contains(Sexed(keyword, sex))
+        select new CoverageRule(Sexed(keyword, sex), sex, terms(pair.Measured, pair.Other));
 
     private static IEnumerable<CoverageRule> Both(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms, RecordTest? requires = null) =>
         from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }

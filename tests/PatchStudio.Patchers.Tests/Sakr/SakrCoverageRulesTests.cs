@@ -16,7 +16,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight", "sakr_kwd_pantsHotPants" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight", "sakr_kwd_pantsHotPants", "sakr_kwd_skirtLong", "sakr_kwd_skirtShort", "sakr_kwd_skirtMini", "sakr_kwd_skirtMicro" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -208,6 +208,26 @@ public sealed class SakrCoverageRulesTests
         var suggested = Suggested(new() { [Vulva] = 1, [Seat] = 1, [Rear] = 1, [BellyFront] = 1, [LeftHip] = 1, [RightHip] = 1, [Buttocks] = 0.4, [ButtUpperHalf] = top });
 
         suggested.Where(t => t is "sakr:sakr_kwd_pantsHotPants" or "sakr:sakr_kwd_pantsThong").ShouldBe([pants]);
+    }
+
+    [Theory]
+    [InlineData(0.95, 0.25, 0, "sakr:sakr_kwd_skirtLong")]
+    [InlineData(0.95, 0.05, 1, "sakr:sakr_kwd_skirtShort")]
+    [InlineData(0.25, 0.05, 0, "sakr:sakr_kwd_skirtMini")]
+    [InlineData(0.05, 0.05, 0, "sakr:sakr_kwd_skirtMicro")]
+    [InlineData(0.15, 0.1, 1, "sakr:sakr_kwd_skirtMini")] // a step apart, so not disagreeing
+    public void ASkirtWhoseLegsDisagreeIsOneLengthLongerThanItsShorterSide(double left, double right, double buttocks, string skirt)
+    {
+        var worn = new FakeCoverage { [LeftHip] = 1, [RightHip] = 1, [PelvisFrontLow] = 1, [Buttocks] = buttocks };
+        foreach (var (leg, length) in new[] { (Leg.Left, left), (Leg.Right, right) })
+        {
+            foreach (var (_, step) in leg.Hem().Steps.Where(s => s.At <= length))
+            {
+                worn[step] = 1;
+            }
+        }
+
+        Suggested(worn).Where(t => t.StartsWith("sakr:sakr_kwd_skirt", StringComparison.Ordinal)).ShouldBe([skirt]);
     }
 
     // the heel lifted, falling to the toes on the ground

@@ -25,7 +25,7 @@ internal sealed class SessionHistory
         IEnumerable<ProjectAction> actions, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks)
     {
         (_history, _records, _replay) = (new ActionHistory(actions), records, new ReplayEngine(records.Known, modlist, records.Of));
-        State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn));
+        State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), []);
     }
 
     /// <summary>The replay and frameworks now; take it once and read only it.</summary>
@@ -111,22 +111,34 @@ internal sealed class SessionHistory
         }
     }
 
-    // takes in the files the actions take in, creates the records they create, resolves every record they and their Edits name, then replays;
+    // takes in the files the actions take in, creates the records they create, resolves the records the actions since the last replay and the Edits name, then replays;
     // other frameworks may make any record differ
     private SessionState Refresh(SessionState before, IProgress<double>? progress, SessionFrameworks? next = null)
     {
         var started = Since.Now();
-        var frameworks = (next ?? before.Frameworks).WithIgnored(_history.Actions.OfType<IgnoreRuleFiles>().SelectMany(i => i.Files).ToHashSet(StringComparer.OrdinalIgnoreCase));
-        var (createProblems, recreated) = _records.Create(_history.Actions);
-        _records.Resolve(_history.Actions.SelectMany(ActionTargets.Of));
-        var replay = _replay.Apply(_history.Actions, frameworks.Patchers, recreated, progress).With(createProblems);
+        var actions = _history.Actions;
+        var frameworks = (next ?? before.Frameworks).WithIgnored(actions.OfType<IgnoreRuleFiles>().SelectMany(i => i.Files).ToHashSet(StringComparer.OrdinalIgnoreCase));
+        var (createProblems, recreated) = _records.Create(actions);
+        _records.Resolve(actions.Skip(Shared(before.Actions, actions)).SelectMany(ActionTargets.Of));
+        var replay = _replay.Apply(actions, frameworks.Patchers, recreated, progress).With(createProblems);
         if (!ReferenceEquals(frameworks, before.Frameworks))
         {
             replay = replay.Everywhere();
         }
         _records.Resolve(replay.Changed ?? replay.EditsOn.Select(e => e.Key));
-        Log.For("Replay").Replayed(_history.Actions.Count, replay.EditsOn.Count, replay.Changed?.Count ?? replay.EditsOn.Count, replay.Problems.Count, started);
-        return new SessionState(replay, before.EditVersion + 1, frameworks);
+        Log.For("Replay").Replayed(actions.Count, replay.EditsOn.Count, replay.Changed?.Count ?? replay.EditsOn.Count, replay.Problems.Count, started);
+        return new SessionState(replay, before.EditVersion + 1, frameworks, actions);
+    }
+
+    // how many actions lead both lists; the records those name were resolved for the first, as resolved records stay resolved
+    private static int Shared(IReadOnlyList<ProjectAction> first, IReadOnlyList<ProjectAction> second)
+    {
+        var shared = 0;
+        while (shared < first.Count && shared < second.Count && ReferenceEquals(first[shared], second[shared]))
+        {
+            shared++;
+        }
+        return shared;
     }
 
     // replays actions not yet recorded, for some records only

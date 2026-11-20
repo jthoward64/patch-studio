@@ -921,6 +921,24 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void ARecordNoActionNamedUntilAChangeIsFoundForThatChangeAndAgainOnRedo()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var list = master.LeveledItems.AddNew("Loot");
+        var session = Open(tree, master, new Project(Guid.Empty, []), new FakePatcher("p", []));
+        var named = new AddRule(new Rule(new FormIs(list.FormKey), [new SetName("Loot")]));
+
+        session.Do([named]);
+        session.Undo();
+        session.Redo();
+
+        session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(list.FormKey, new SetName("Loot"))]);
+        session.Replay.Problems.ShouldBeEmpty();
+        session.Actions.ShouldBe([named]);
+    }
+
+    [Fact]
     public void TheSessionIsTheProjectItOpenedUntilAChangeAndAgainOnceItIsUndone()
     {
         using var tree = new TempTree();

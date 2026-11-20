@@ -272,8 +272,8 @@ public sealed class ProjectSession
         }
     }
 
-    /// <summary>The actions in effect, oldest first.</summary>
-    public IReadOnlyList<ProjectAction> Actions => _history.Saved.Actions;
+    /// <summary>The actions <see cref="Replay"/> replays, oldest first.</summary>
+    public IReadOnlyList<ProjectAction> Actions => _history.State.Actions;
 
     /// <summary>Whether the project as it stands is the project given, as <see cref="Projects.Project.SameAs"/> tells.</summary>
     public bool SameAs(Project other) => Stored().SameAs(other);

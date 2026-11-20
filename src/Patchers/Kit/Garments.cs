@@ -101,6 +101,16 @@ public static class Garments
         Open(Regions.InnerThigh(leg), leg.InnerThigh, 0.3, cloth), Under(Regions.InnerThighsTop, InnerThighsTop, ShortsLegWalls),
     ];
 
+    /// <summary>
+    /// Panels hanging in front of the crotch and behind over the buttocks, clear of the inner thigh as <see cref="Skirt"/> is,
+    /// the hips left to the caller, as slits up the sides may bare them; the length is the caller's, by <see cref="Leg.PanelHem"/>.
+    /// </summary>
+    public static CoverageTerm[] PanelSkirt(Leg leg, ClothFilter? cloth = null) =>
+    [
+        Covered(Regions.CrotchFront, PelvisFrontLow, 0.5, cloth), Covered(Regions.Rear, ButtLowerHalf, 0.5, cloth),
+        Open(Regions.InnerThigh(leg), leg.InnerThigh, 0.3, cloth), Under(Regions.InnerThighsTop, InnerThighsTop, ShortsLegWalls),
+    ];
+
     // this much of the thighs' top inside covered by opaque cloth, the legs are shorts' or pants'
     private const double ShortsLegWalls = 0.6;
 

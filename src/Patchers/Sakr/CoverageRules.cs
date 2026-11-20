@@ -113,15 +113,13 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin(Regions.Cleft, ButtCleftLow, 0, 1), OffSkin(Regions.LowThigh(leg), leg.AroundThigh(0.85f), 0, TightLeg) with { HoldsUnknown = true }]),
         .. EitherLeg("sakr_kwd_pantsTagSheer", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), SeeThrough(Regions.MidThigh(leg), leg.AroundThigh(0.5f), Sheer, 1)]),
         // long to the knee or below; short well below the buttocks; mini barely covering them; micro showing their bottom
-        // the legs a length apart by more than a step, one length longer than the shorter side
-        .. LegPair("sakr_kwd_skirtLong", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0.4, 1), Within(other.Hem(), 0.4, 1)]),
-        .. LegPair("sakr_kwd_skirtLong", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 0.35), Within(other.Hem(), 0.5, 1)]),
-        .. LegPair("sakr_kwd_skirtShort", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 0.35), Within(other.Hem(), 0.15, 0.45)]),
-        .. LegPair("sakr_kwd_skirtShort", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), SkirtButtocksCovered, Within(other.Hem(), 0.25, 1)]),
-        .. LegPair("sakr_kwd_skirtMini", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), SkirtButtocksCovered, Within(other.Hem(), 0, 0.2)]),
-        .. LegPair("sakr_kwd_skirtMini", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), SkirtButtocksBare, Within(other.Hem(), 0.25, 1)]),
-        .. LegPair("sakr_kwd_skirtMicro", (leg, other) => [.. Skirt(leg), Within(leg.Hem(), 0, 0.1), SkirtButtocksBare, Within(other.Hem(), 0, 0.2)]),
+        // a skirt round the hips, or panels before and behind with a hip bared by a slit
+        .. SkirtLengths(leg => Skirt(leg), leg => leg.Hem()),
+        .. SkirtLengths(leg => [.. PanelSkirt(leg), Under(Regions.LeftHip, LeftHip, 0.4)], leg => leg.PanelHem()),
+        .. SkirtLengths(leg => [.. PanelSkirt(leg), Under(Regions.RightHip, RightHip, 0.4)], leg => leg.PanelHem()),
         .. EitherLeg("sakr_kwd_skirtTagTight", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 1), OffSkin(Regions.HighThigh(leg), leg.AroundThigh(0.1f), 0, Tight)]),
+        // a slit up to a bared hip rated as a tight skirt is
+        .. EitherLeg("sakr_kwd_skirtTagTight", (_, leg) => [.. PanelSkirt(leg), Under(Regions.Hip(leg), leg.Hip, 0.4)]),
         .. EitherLeg("sakr_kwd_skirtTagSheer", (_, leg) => [.. Skirt(leg, Worn), Within(leg.Hem(Worn), 0.15, 1), SeeThrough(Regions.HighThigh(leg), leg.AroundThigh(0.1f), Sheer, 1)]),
         // how much of the breasts' skin is covered, and not the belly as a top would
         Female("sakr_kwd_braNormal", [.. Bra(0.6, 1, Worn)]),
@@ -151,6 +149,18 @@ internal static class CoverageRules
         from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
         where Catalogued.Contains(Sexed(keyword, sex))
         select new CoverageRule(Sexed(keyword, sex), sex, terms(sex, pair.Measured), requires, terms(sex, pair.Other));
+
+    // the legs a length apart by more than a step, one length longer than the shorter side
+    private static IEnumerable<CoverageRule> SkirtLengths(Func<Leg, CoverageTerm[]> shape, Func<Leg, CoverageHem> hem) =>
+    [
+        .. LegPair("sakr_kwd_skirtLong", (leg, other) => [.. shape(leg), Within(hem(leg), 0.4, 1), Within(hem(other), 0.4, 1)]),
+        .. LegPair("sakr_kwd_skirtLong", (leg, other) => [.. shape(leg), Within(hem(leg), 0.15, 0.35), Within(hem(other), 0.5, 1)]),
+        .. LegPair("sakr_kwd_skirtShort", (leg, other) => [.. shape(leg), Within(hem(leg), 0.15, 0.35), Within(hem(other), 0.15, 0.45)]),
+        .. LegPair("sakr_kwd_skirtShort", (leg, other) => [.. shape(leg), Within(hem(leg), 0, 0.1), SkirtButtocksCovered, Within(hem(other), 0.25, 1)]),
+        .. LegPair("sakr_kwd_skirtMini", (leg, other) => [.. shape(leg), Within(hem(leg), 0, 0.1), SkirtButtocksCovered, Within(hem(other), 0, 0.2)]),
+        .. LegPair("sakr_kwd_skirtMini", (leg, other) => [.. shape(leg), Within(hem(leg), 0, 0.1), SkirtButtocksBare, Within(hem(other), 0.25, 1)]),
+        .. LegPair("sakr_kwd_skirtMicro", (leg, other) => [.. shape(leg), Within(hem(leg), 0, 0.1), SkirtButtocksBare, Within(hem(other), 0, 0.2)]),
+    ];
 
     // both legs at once, each in turn the one named first
     private static IEnumerable<CoverageRule> LegPair(string keyword, Func<Leg, Leg, CoverageTerm[]> terms) =>

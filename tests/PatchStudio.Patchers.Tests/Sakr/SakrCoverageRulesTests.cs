@@ -16,7 +16,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight", "sakr_kwd_pantsHotPants", "sakr_kwd_skirtLong", "sakr_kwd_skirtShort", "sakr_kwd_skirtMini", "sakr_kwd_skirtMicro", "sakr_kwd_topCleavage" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight", "sakr_kwd_pantsHotPants", "sakr_kwd_skirtLong", "sakr_kwd_skirtShort", "sakr_kwd_skirtMini", "sakr_kwd_skirtMicro", "sakr_kwd_topCleavage", "sakr_kwd_skirtTagTight" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -260,6 +260,27 @@ public sealed class SakrCoverageRulesTests
         }
 
         Suggested(worn).Contains("sakr:sakr_kwd_skirtMini").ShouldBe(skirt);
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public void PanelsSlitUpToABaredHipAreALongTightSkirt(double leftHip, bool slit)
+    {
+        var dress = new FakeCoverage { [LeftHip] = leftHip, [RightHip] = 1, [PelvisFrontLow] = 1, [ButtLowerHalf] = 1, [Buttocks] = 1 };
+        foreach (var leg in new[] { Leg.Left, Leg.Right })
+        {
+            foreach (var (_, step) in leg.PanelHem().Steps)
+            {
+                dress[step] = 0.35;
+            }
+        }
+
+        var suggested = Suggested(dress);
+
+        suggested.Contains("sakr:sakr_kwd_skirtLong").ShouldBe(slit);
+        suggested.Contains("sakr:sakr_kwd_skirtTagTight").ShouldBe(slit);
+        suggested.Count(t => t is "sakr:sakr_kwd_skirtLong" or "sakr:sakr_kwd_skirtShort" or "sakr:sakr_kwd_skirtMini" or "sakr:sakr_kwd_skirtMicro").ShouldBe(1);
     }
 
     // the heel lifted, falling to the toes on the ground

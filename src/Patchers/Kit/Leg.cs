@@ -26,10 +26,10 @@ public sealed record Leg(BodySide Side)
     private const SkinFacing Round = SkinFacing.Front | SkinFacing.Back | SkinFacing.Out;
 
     /// <summary>Round the thigh at a point down it: 0 at the hip, 1 at the knee.</summary>
-    public CoverageCheck AroundThigh(float along) => BodyChecks.Skin(new SkinArea(BodyPart.Thigh, Round, Side, along - Band, along + Band));
+    public CoverageCheck AroundThigh(float along) => Around(BodyPart.Thigh, Round, along);
 
     /// <summary>Round the calf at a point down it: 0 at the knee, 1 at the ankle.</summary>
-    public CoverageCheck AroundCalf(float along) => BodyChecks.Skin(new SkinArea(BodyPart.Calf, Round, Side, along - Band, along + Band));
+    public CoverageCheck AroundCalf(float along) => Around(BodyPart.Calf, Round, along);
 
     /// <summary>The thigh's skin facing the other leg: a trouser leg's inner wall is near it, a skirt hangs beyond.</summary>
     public CoverageCheck InnerThigh => BodyChecks.Skin(new SkinArea(BodyPart.Thigh, SkinFacing.In, Side, 0.2f, 0.6f)) with { MaxDistance = 9 };
@@ -39,10 +39,21 @@ public sealed record Leg(BodySide Side)
 
     /// <summary>Nine steps down each of thigh and calf: 0 is the hip, 0.5 the knee, 1 the ankle.</summary>
     /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
-    public CoverageHem Hem(ClothFilter? cloth = null) => new(
+    public CoverageHem Hem(ClothFilter? cloth = null) => HemFacing(Round, 0.5, cloth);
+
+    /// <summary>As <see cref="Hem"/> by the leg's front and back only: how far panels hang, a slit at the side leaving them whole.</summary>
+    /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
+    public CoverageHem PanelHem(ClothFilter? cloth = null) => HemFacing(SkinFacing.Front | SkinFacing.Back, PanelCovered, cloth);
+
+    // a panel narrower than the leg meets only part of its front and back
+    private const double PanelCovered = 0.3;
+
+    private CoverageHem HemFacing(SkinFacing facing, double covered, ClothFilter? cloth) => new(
         Regions.WholeLeg(this),
         // rounded, as the steps are floats and the bounds rules set on the hem fall on them
-        [.. Steps.Select(a => (Math.Round(a / 2d, 2), AroundThigh(a))), .. Steps.Select(a => (Math.Round(0.5 + (a / 2d), 2), AroundCalf(a)))],
-        Covered: 0.5,
+        [.. Steps.Select(a => (Math.Round(a / 2d, 2), Around(BodyPart.Thigh, facing, a))), .. Steps.Select(a => (Math.Round(0.5 + (a / 2d), 2), Around(BodyPart.Calf, facing, a)))],
+        covered,
         cloth);
+
+    private CoverageCheck Around(BodyPart part, SkinFacing facing, float along) => BodyChecks.Skin(new SkinArea(part, facing, Side, along - Band, along + Band));
 }

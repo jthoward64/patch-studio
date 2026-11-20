@@ -64,6 +64,31 @@ public sealed class RecipesInParallelTests
         asked.Count.ShouldBeLessThanOrEqualTo(Environment.ProcessorCount + 1);
     }
 
+    [Fact]
+    public void WorksOnNoMoreRecordsAtOnceThanThereArePhysicalCores()
+    {
+        var (busy, most) = (0, 0);
+        var (sessions, records) = Open("Cores", _ =>
+        {
+            var now = Interlocked.Increment(ref busy);
+            InterlockedMax(ref most, now);
+            Thread.Sleep(5);
+            Interlocked.Decrement(ref busy);
+        });
+        var replay = GestureReplay.Replay([], sessions, f => records.Single(r => r.FormKey == f));
+
+        RecipeRuns.Run(sessions, replay, records, Modlist, _ => [], new SuggestionAsk([.. sessions.Recipes], Running: true), TestContext.Current.CancellationToken);
+
+        most.ShouldBeInRange(1, PhysicalCores.Count);
+    }
+
+    private static void InterlockedMax(ref int most, int value)
+    {
+        for (var seen = Volatile.Read(ref most); value > seen && Interlocked.CompareExchange(ref most, value, seen) != seen; seen = Volatile.Read(ref most))
+        {
+        }
+    }
+
     // three hundred armors and a Recipe that takes far longer on some, suggesting by their place and making a clash on every fifth
     private static (PatcherSessions Sessions, List<IRecordContext> Records) Open(string name, Action<IRecordContext> asked)
     {

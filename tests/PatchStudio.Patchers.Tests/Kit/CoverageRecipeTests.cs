@@ -121,6 +121,14 @@ public sealed class CoverageRecipeTests
     public void NothingAtTheTopIsAHemOfNothing() =>
         new CoverageHem("leg", [(0.25, Front), (0.5, Back)], Covered: 0.75).Value(new CoverageReadings(c => FakeCoverage.Result(c, 0))).ShouldBe(0);
 
+    [Theory]
+    [InlineData(1, 0, 0, 0.75)] // a keyhole under a collar
+    [InlineData(1, 1, 0, 0)] // a collar deeper than the lead
+    [InlineData(0, 0, 1, 0.5)] // open from the top
+    public void AnOpeningUnderALeadOfCoverIsMeasuredFromTheTop(double front, double back, double low, double reach) =>
+        new CoverageHem("neckline", [(0.25, Front), (0.5, Back), (0.75, Low)], Covered: 0.5, Bare: true, Lead: 1)
+            .Value(new CoverageReadings(c => FakeCoverage.Result(c, c == Front ? front : c == Back ? back : low))).ShouldBe(reach);
+
     [Fact]
     public void ARecordWithNoMeshForTheSexSuggestsNothing() =>
         Recipe(new FakeCoverage(), [Top]).Suggest(Armor(), RecipeAsks.Run()).ShouldBeEmpty();

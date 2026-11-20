@@ -19,14 +19,16 @@ public static class Garments
 
     /// <summary>
     /// How far down the chest's front a neckline stays open, along the middle, in sixths of the chest from the top: up to a
-    /// sixth for the neck's base, a third or a half between the breasts, two thirds and more past them.
+    /// sixth for the neck's base, a third or a half between the breasts, two thirds and more past them. A keyhole opening
+    /// under a collar a sixth deep counts as open from the top.
     /// </summary>
     public static CoverageHem Cleavage { get; } = new(
         "breastbone",
         [.. Enumerable.Range(0, NecklineBands).Select(b => (Math.Round((b + 1) / (double)NecklineBands, 2), Skin(new SkinArea(BodyPart.Chest, SkinFacing.Front, BodySide.Middle, b / (float)NecklineBands, (b + 1) / (float)NecklineBands))))],
         Covered: 0.5,
         new ClothFilter(ClothOpacity.Any),
-        Bare: true);
+        Bare: true,
+        Lead: 1);
 
     /// <summary>The breasts' skin, or a man's chest.</summary>
     public static CoverageTerm[] Front(MaleFemaleGender sex, ClothFilter? cloth = null) =>

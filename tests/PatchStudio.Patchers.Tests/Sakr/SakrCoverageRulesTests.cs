@@ -16,7 +16,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight", "sakr_kwd_pantsHotPants", "sakr_kwd_skirtLong", "sakr_kwd_skirtShort", "sakr_kwd_skirtMini", "sakr_kwd_skirtMicro" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight", "sakr_kwd_pantsHotPants", "sakr_kwd_skirtLong", "sakr_kwd_skirtShort", "sakr_kwd_skirtMini", "sakr_kwd_skirtMicro", "sakr_kwd_topCleavage" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -81,6 +81,21 @@ public sealed class SakrCoverageRulesTests
 
         suggested.ShouldContain("sakr:sakr_kwd_topFull");
         suggested.ShouldNotContain("sakr:sakr_kwd_armorTopFull");
+    }
+
+    [Fact]
+    public void AKeyholeUnderACollarIsCleavage()
+    {
+        var top = new FakeCoverage { [Breasts] = 1, [LeftNipple] = 1, [RightNipple] = 1, [Chest] = 1, [Belly] = 1, [LeftUpperArm] = 1, [RightUpperArm] = 1 };
+        foreach (var (i, neckline) in Garments.Cleavage.Checks.Index())
+        {
+            top[neckline] = i is 1 or 2 ? 0 : 1;
+        }
+
+        var suggested = Suggested(top);
+
+        suggested.ShouldContain("sakr:sakr_kwd_topCleavage");
+        suggested.ShouldNotContain("sakr:sakr_kwd_topFull");
     }
 
     [Fact]

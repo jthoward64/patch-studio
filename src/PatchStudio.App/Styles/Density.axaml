@@ -63,8 +63,8 @@ SPDX-License-Identifier: GPL-3.0-only
   <x:Double x:Key="SubheaderFontSize">11</x:Double>
   <x:Double x:Key="FieldLabelWidth">100</x:Double>
   <!-- a label beside a field taller than one line, at the top or the bottom of it -->
-  <Thickness x:Key="FieldLabelTopMargin">0 4 8 0</Thickness>
-  <Thickness x:Key="FieldLabelBottomMargin">0 0 8 6</Thickness>
+  <Thickness x:Key="FieldLabelTopMargin">0 4 0 0</Thickness>
+  <Thickness x:Key="FieldLabelBottomMargin">0 0 0 6</Thickness>
   <!-- a field label's width and the gap after it -->
   <Thickness x:Key="FieldIndent">108 0 0 0</Thickness>
   <x:Double x:Key="ListAddWidth">140</x:Double>

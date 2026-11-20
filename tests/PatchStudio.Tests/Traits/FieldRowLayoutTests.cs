@@ -53,7 +53,8 @@ public sealed class FieldRowLayoutTests
         var longest = window.GetVisualDescendants().OfType<FieldRow>().Where(r => r.IsEffectivelyVisible && r.Label is not null)
             .Select(r => r.GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "PART_Label")).MaxBy(t => t.DesiredSize.Width)!;
         longest.DesiredSize.Width.ShouldBeGreaterThan(108);
-        Left(window, links[0]).ShouldBeGreaterThanOrEqualTo(Left(window, longest) + longest.DesiredSize.Width - 0.5);
+        // the column is the longest label and the 8 pixels after it, no more
+        (Left(window, links[0]) - (Left(window, longest) + longest.Bounds.Width)).ShouldBe(8, 0.5);
         window.Close();
         errors.Logged.ShouldBeEmpty();
     });
@@ -112,8 +113,15 @@ public sealed class FieldRowLayoutTests
         Marker(Row("Hem")!).Foreground.ShouldBe(Row("Hem")!.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PART_Label").Foreground);
         Avalonia.Automation.AutomationProperties.GetAccessibilityView(Marker(Row("Hem")!)).ShouldBe(Avalonia.Automation.AccessibilityView.Raw);
         Left(panel.Window, Field(Row("Hem")!)).ShouldBe(Left(panel.Window, Field(Row("Length")!)), 0.5);
+        var (marker, label) = (Marker(Row("Hem")!), Label(Row("Hem")!));
+        (Left(panel.Window, label) - (Left(panel.Window, marker) + marker.Bounds.Width)).ShouldBe(4, 0.5);
+        // the marker widens the column by itself and its gap, and the field still follows 8 pixels after the label
+        (Left(panel.Window, Field(Row("Hem")!)) - (Left(panel.Window, label) + label.Bounds.Width)).ShouldBe(8, 0.5);
+        Left(panel.Window, Label(Row("Length")!)).ShouldBe(Left(panel.Window, marker), 0.5);
         errors.Logged.ShouldBeEmpty();
     });
+
+    private static TextBlock Label(FieldRow row) => row.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PART_Label");
 
     private static ContentPresenter Field(FieldRow row) => row.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == "PART_ContentPresenter");
 

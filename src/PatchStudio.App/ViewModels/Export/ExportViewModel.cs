@@ -56,10 +56,11 @@ internal sealed class ExportViewModel : ReactiveObject
                     Choices = [.. p.Choices.Select(c => new FormatChoiceViewModel(c, (type, writer) => Choose.Run((type, writer))))];
                 }
             });
-        var names = this.WhenAnyValue(e => e.Name).Throttle(TimeSpan.FromMilliseconds(250));
-        // the name decides which files the export writes, and so where its rules fall among the installed ones
-        var checks = format.CombineLatest(Choose.StartWith(Unit.Default), names, (f, _, n) => (Format: f, Name: n))
-            .Select(c => Observable.FromAsync(() => Task.Run(() => Check(session, c.Format, c.Name)))
+        var names = this.WhenAnyValue(e => e.Name).Throttle(TimeSpan.FromMilliseconds(250))
+            .CombineLatest(this.WhenAnyValue(e => e.LoadLast), (n, last) => (Name: n, Last: last));
+        // the names decide which files the export writes, and so where its rules fall among the installed ones
+        var checks = format.CombineLatest(Choose.StartWith(Unit.Default), names, (f, _, n) => (Format: f, n.Name, n.Last))
+            .Select(c => Observable.FromAsync(() => Task.Run(() => Check(session, c.Format, c.Name, c.Last)))
                 .Catch((Exception e) => Observable.Return(new ConflictCheck([], Formats.Format(Formats.ExportConflictsFailed, ProblemText.Of(e)))))
                 .Select(c => (ConflictCheck?)c)
                 .StartWith((ConflictCheck?)null));
@@ -74,9 +75,9 @@ internal sealed class ExportViewModel : ReactiveObject
                 }
             });
         var previews = this.WhenAnyValue(e => e.ShowPreview, e => e.SwitchOff, (show, off) => (Show: show, Off: off))
-            .CombineLatest(format, Choose.StartWith(Unit.Default), names, (s, f, _, n) => (s.Show, s.Off, Format: f, Name: n))
+            .CombineLatest(format, Choose.StartWith(Unit.Default), names, (s, f, _, n) => (s.Show, s.Off, Format: f, n.Name, n.Last))
             .Select(p => p.Show
-                ? Observable.FromAsync(() => Task.Run(() => PreviewOf(session, p.Format, p.Name, p.Off)))
+                ? Observable.FromAsync(() => Task.Run(() => PreviewOf(session, p.Format, p.Name, p.Off, p.Last)))
                     .Catch((Exception e) => Observable.Return(new PreviewResult([], [], Formats.Format(Formats.ExportFailed, ProblemText.Of(e)))))
                     .Select(r => (PreviewResult?)r)
                     .StartWith((PreviewResult?)null)
@@ -192,6 +193,15 @@ internal sealed class ExportViewModel : ReactiveObject
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    /// <summary>Starts config file names with <see cref="Exporter.LoadLastPrefix"/>; patcher config only.</summary>
+    public bool LoadLast
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public static string LoadLastHint { get; } = Formats.Format(Formats.ExportLoadLastHint, Exporter.LoadLastPrefix);
 
     public string Folder
     {
@@ -329,13 +339,13 @@ internal sealed class ExportViewModel : ReactiveObject
             missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, Punctuation.List(missing.Select(m => m.FileName.String))) : null);
     }
 
-    private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, string name, bool switchOff)
+    private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, string name, bool switchOff, bool loadLast)
     {
         if (name.Trim().Length == 0)
         {
             return PreviewResult.None;
         }
-        var (files, result) = ExportPreview.Of(session, format, name, switchOff);
+        var (files, result) = ExportPreview.Of(session, format, name, switchOff, loadLast);
         return new PreviewResult(files, Words(session, result.Problems), null);
     }
 
@@ -352,22 +362,22 @@ internal sealed class ExportViewModel : ReactiveObject
         }
     }
 
-    private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name)
+    private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name, bool loadLast)
     {
         if (name.Trim().Length == 0)
         {
             return new ConflictCheck([], null);
         }
-        var found = session.RuntimeConflicts(format, name);
+        var found = session.RuntimeConflicts(format, name, loadLast);
         return new ConflictCheck(found, null, FormNames.Of(session, ConflictText.Forms(found.Select(c => c.Change))));
     }
 
     private async Task ExportAsync()
     {
-        var (format, folder, name, zip, switchOff) = (Format, Folder, Name, Zip, SwitchOff);
+        var (format, folder, name, zip, switchOff, loadLast) = (Format, Folder, Name, Zip, SwitchOff, LoadLast);
         var (result, problems) = await Task.Run(() =>
         {
-            var result = ExportRun.Write(_session, format, folder, name, zip, switchOff);
+            var result = ExportRun.Write(_session, format, folder, name, zip, switchOff, loadLast);
             return (result, Words(_session, result.Problems));
         }).ConfigureAwait(true);
         Result = Formats.Format(Formats.ExportDone, Punctuation.List(result.Files.Select(f => Path.Combine(folder, f))));

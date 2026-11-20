@@ -1020,6 +1020,12 @@
   <data name="ExportZip" xml:space="preserve">
     <value>单个 .zip 压缩包(_Z)</value>
   </data>
+  <data name="ExportLoadLast" xml:space="preserve">
+    <value>将配置文件命名为最后读取(_L)</value>
+  </data>
+  <data name="ExportLoadLastHint" xml:space="preserve">
+    <value>在文件名前加上 {0}，使按名称顺序读取文件的框架（如 KID 和 SPID）在其他文件之后读取它们。SkyPatcher 和 RobCo 的文件保留原名，因为文件名标明了它们修补的 plugin。</value>
+  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>预览输出(_R)</value>
   </data>

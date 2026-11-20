@@ -105,21 +105,23 @@ internal sealed class SessionExport
     /// <summary>What an export would change that runtime frameworks change back in game.</summary>
     /// <param name="format">What to write.</param>
     /// <param name="name">Base name for the plugin, as the export will use it.</param>
-    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name)
+    /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
+    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name, bool loadLast = false)
     {
         var state = _state();
         return Core.Export.RuntimeConflicts.Find(
-            Plan(format, state), folder => Export(format, folder, name, state), _records.KnownRecords(), _modlist, _modlist.ModOf, _installed, _records.Of);
+            Plan(format, state), folder => Export(format, folder, name, loadLast, state), _records.KnownRecords(), _modlist, _modlist.ModOf, _installed, _records.Of);
     }
 
     /// <param name="format">What to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="name">Base name for the plugin.</param>
-    public ExportResult Export(ExportFormat format, string outputDirectory, string name) => Export(format, outputDirectory, name, _state());
+    /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
+    public ExportResult Export(ExportFormat format, string outputDirectory, string name, bool loadLast = false) => Export(format, outputDirectory, name, loadLast, _state());
 
-    private ExportResult Export(ExportFormat format, string outputDirectory, string name, SessionState state) =>
+    private ExportResult Export(ExportFormat format, string outputDirectory, string name, bool loadLast, SessionState state) =>
         Exporter.Export(
-            Plan(format, state), _records.KnownRecords(), _modlist, outputDirectory, name, format == ExportFormat.PatcherConfig ? state.Frameworks.Patchers.GroupOf : null);
+            Plan(format, state), _records.KnownRecords(), _modlist, outputDirectory, name, format == ExportFormat.PatcherConfig ? state.Frameworks.Patchers.GroupOf : null, loadLast);
 
     private ExportPlan Plan(ExportFormat format, SessionState state) =>
         RuleExports.Lift(

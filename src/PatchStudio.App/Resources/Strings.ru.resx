@@ -1020,6 +1020,12 @@
   <data name="ExportZip" xml:space="preserve">
     <value>Одним _архивом .zip</value>
   </data>
+  <data name="ExportLoadLast" xml:space="preserve">
+    <value>Назвать файлы конфигурации так, чтобы они _читались последними</value>
+  </data>
+  <data name="ExportLoadLastHint" xml:space="preserve">
+    <value>Добавляет {0} в начало их имён, чтобы framework, читающие свои файлы в порядке имён, например KID и SPID, читали их после остальных. Файлы SkyPatcher и RobCo сохраняют свои имена, которые называют изменяемый ими plugin.</value>
+  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>Предпросмотр _вывода</value>
   </data>

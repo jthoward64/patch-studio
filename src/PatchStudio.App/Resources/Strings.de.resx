@@ -990,6 +990,12 @@
   <data name="ExportZip" xml:space="preserve">
     <value>Als ein ._zip-Archiv</value>
   </data>
+  <data name="ExportLoadLast" xml:space="preserve">
+    <value>Konfigurationsdateien so benennen, dass sie zuletzt _gelesen werden</value>
+  </data>
+  <data name="ExportLoadLastHint" xml:space="preserve">
+    <value>Stellt ihren Namen {0} voran, damit Frameworks, die ihre Dateien in Namensreihenfolge lesen, wie KID und SPID, sie nach den anderen lesen. SkyPatcher- und RobCo-Dateien behalten ihren Namen, der das Plugin nennt, das sie patchen.</value>
+  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>Ausgabe-_Vorschau</value>
   </data>

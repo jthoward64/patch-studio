@@ -199,6 +199,39 @@ public sealed class ExportViewModelTests
     });
 
     [Fact]
+    public Task LoadingLastStartsTheNamesOfConfigFilesNamedForTheExportWithZzAndLeavesOtherNamesAlone() => Headless.Run(async () =>
+    {
+        const string Kid = "Vanilla - Armory.esp_KID.ini";
+        const string SkyPatcher = "SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini";
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ToPatcherConfig = true, ShowPreview = true };
+        await Ui.Until(() => export.HasChoices, "the format choices").ConfigureAwait(true);
+        var choice = export.Choices.ShouldHaveSingleItem();
+        choice.Selected = choice.Options.Single(o => o.Writer == "kid");
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+
+        export.LoadLast.ShouldBeFalse();
+        ExportViewModel.LoadLastHint.ShouldBe(Formats.Format(Formats.ExportLoadLastHint, "zz_"));
+        await Previewed(export, [Kid]).ConfigureAwait(true);
+        export.LoadLast = true;
+        await Previewed(export, ["zz_" + Kid]).ConfigureAwait(true);
+        await Ui.Until(() => canExport && !export.Working, "export to be ready").ConfigureAwait(true);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+        export.Problems.ShouldBeEmpty();
+        (await File.ReadAllLinesAsync(game.Tree.Path("out/zz_" + Kid)).ConfigureAwait(true)).ShouldContain(l => l.StartsWith("Keyword = ArmorHeavy", StringComparison.Ordinal));
+        File.Exists(game.Tree.Path("out/" + Kid)).ShouldBeFalse();
+
+        export.Choices.ShouldHaveSingleItem().Selected = export.Choices[0].Options.Single(o => o.Writer == "skypatcher");
+        await Previewed(export, [SkyPatcher]).ConfigureAwait(true);
+        export.ToPatcherConfig = false;
+        await Previewed(export, ["Out.esp"]).ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task WhatAFrameworkChangesBackInGameIsSummedUpAndListedOnRequest() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

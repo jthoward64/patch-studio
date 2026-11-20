@@ -53,6 +53,7 @@ internal static class Formats
     public static readonly CompositeFormat RuleEditorNew = CompositeFormat.Parse(Strings.RuleEditorNew);
     public static readonly CompositeFormat RuleEditorEdit = CompositeFormat.Parse(Strings.RuleEditorEdit);
     public static readonly CompositeFormat ExportSwitchOffHint = CompositeFormat.Parse(Strings.ExportSwitchOffHint);
+    public static readonly CompositeFormat ExportLoadLastHint = CompositeFormat.Parse(Strings.ExportLoadLastHint);
     public static readonly CompositeFormat RuleImportNone = CompositeFormat.Parse(Strings.RuleImportNone);
     public static readonly CompositeFormat RuleEditorMatches = CompositeFormat.Parse(Strings.RuleEditorMatches);
     public static readonly CompositeFormat GroupStandsFor = CompositeFormat.Parse(Strings.GroupStandsFor);

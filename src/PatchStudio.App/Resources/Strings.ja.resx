@@ -1026,6 +1026,12 @@
   <data name="ExportZip" xml:space="preserve">
     <value>1つの.zipアーカイブ(_Z)</value>
   </data>
+  <data name="ExportLoadLast" xml:space="preserve">
+    <value>設定ファイルを最後に読まれる名前にする(_L)</value>
+  </data>
+  <data name="ExportLoadLastHint" xml:space="preserve">
+    <value>名前の先頭に {0} を付け、KID や SPID のようにファイルを名前順に読むフレームワークが、他のファイルの後にこれらを読むようにします。SkyPatcher と RobCo のファイルは、パッチ対象の plugin を表す名前のまま変わりません。</value>
+  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>出力のプレビュー(_R)</value>
   </data>

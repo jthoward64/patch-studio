@@ -1026,6 +1026,12 @@
   <data name="ExportZip" xml:space="preserve">
     <value>單一 .zip 封存檔(_Z)</value>
   </data>
+  <data name="ExportLoadLast" xml:space="preserve">
+    <value>將設定檔命名為最後讀取(_L)</value>
+  </data>
+  <data name="ExportLoadLastHint" xml:space="preserve">
+    <value>在檔名前加上 {0}，讓依名稱順序讀取檔案的 framework（如 KID 和 SPID）在其他檔案之後讀取它們。SkyPatcher 和 RobCo 的檔案保留原名，因為檔名標明了它們修補的 plugin。</value>
+  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>預覽輸出(_R)</value>
   </data>

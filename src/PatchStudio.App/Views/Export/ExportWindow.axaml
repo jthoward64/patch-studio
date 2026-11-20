@@ -69,6 +69,10 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ExportName}" />
       </DockPanel>
       <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" IsVisible="{Binding ToPatcherConfig}" Margin="{StaticResource FieldIndent}" />
+      <StackPanel IsVisible="{Binding ToPatcherConfig}" Margin="{StaticResource FieldIndent}">
+        <CheckBox Content="{x:Static res:Strings.ExportLoadLast}" IsChecked="{Binding LoadLast}" />
+        <TextBlock Classes="hint" Text="{x:Static vm:ExportViewModel.LoadLastHint}" TextWrapping="Wrap" Margin="24,0,0,0" />
+      </StackPanel>
       <StackPanel IsVisible="{Binding HasTakenIn}" Margin="{StaticResource FieldIndent}">
         <CheckBox Content="{x:Static res:Strings.ExportSwitchOff}" IsChecked="{Binding SwitchOff}" />
         <TextBlock Classes="hint" Text="{Binding SwitchOffHint}" TextWrapping="Wrap" Margin="24,0,0,0" />

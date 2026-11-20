@@ -1050,6 +1050,12 @@
   <data name="ExportZip" xml:space="preserve">
     <value>As one ._zip archive</value>
   </data>
+  <data name="ExportLoadLast" xml:space="preserve">
+    <value>Name config files to _load last</value>
+  </data>
+  <data name="ExportLoadLastHint" xml:space="preserve">
+    <value>Starts their names with {0}, so frameworks that read their files in name order, such as KID and SPID, read these after the others. SkyPatcher and RobCo files keep their names, which name the plugin they patch.</value>
+  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>P_review Output</value>
   </data>

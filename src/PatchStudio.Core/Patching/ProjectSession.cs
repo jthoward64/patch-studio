@@ -388,12 +388,14 @@ public sealed class ProjectSession
     /// <summary>What an export would change that runtime frameworks change back in game.</summary>
     /// <param name="format">What to write.</param>
     /// <param name="name">Base name for the plugin, as the export will use it.</param>
-    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name) => _export.RuntimeConflicts(format, name);
+    /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
+    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name, bool loadLast = false) => _export.RuntimeConflicts(format, name, loadLast);
 
     /// <param name="format">What to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="name">Base name for the plugin.</param>
-    public ExportResult Export(ExportFormat format, string outputDirectory, string name) => _export.Export(format, outputDirectory, name);
+    /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
+    public ExportResult Export(ExportFormat format, string outputDirectory, string name, bool loadLast = false) => _export.Export(format, outputDirectory, name, loadLast);
 
     private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
         state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);

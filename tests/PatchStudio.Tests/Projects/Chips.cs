@@ -10,12 +10,11 @@ namespace PatchStudio.Tests.Projects;
 /// <summary>Adds record list filter chips as the user does, from the values on offer.</summary>
 internal static class Chips
 {
-    /// <summary>Picks the value from Add Filter once it is offered, turning the new chip around when asked.</summary>
+    /// <summary>Adds a chip of its own for the value once it is offered, turning it around when asked.</summary>
     public static async Task<FilterChip> Add(RecordListViewModel records, FilterKind kind, string name, bool negated = false)
     {
-        await Ui.Until(() => Offer(records, kind, name) is not null, $"{kind.Name} {name} to be offered", () => string.Join(", ", records.Filters.Offers.Select(o => o.Text))).ConfigureAwait(true);
-        records.Filters.Adding = Offer(records, kind, name);
-        var chip = records.Filters.Chips[^1];
+        var offer = await Offered(records, kind, name).ConfigureAwait(true);
+        var chip = records.Filters.Add(offer);
         if (negated)
         {
             await chip.Flip.Execute().ToTask().ConfigureAwait(true);
@@ -23,14 +22,23 @@ internal static class Chips
         return chip;
     }
 
-    /// <summary>Picks another value from the chip's own list once it is offered.</summary>
-    public static async Task Or(FilterChip chip, string name)
+    /// <summary>Has the chip take another value of its kind once it is offered.</summary>
+    public static async Task Or(RecordListViewModel records, FilterChip chip, string name) => chip.Include(await Offered(records, chip.Kind, name).ConfigureAwait(true));
+
+    /// <returns>The value, once it is offered.</returns>
+    public static async Task<FilterOffer> Offered(RecordListViewModel records, FilterKind kind, string name)
     {
-        await Ui.Until(() => chip.Choices.Any(o => o.Name == name), $"{name} to be offered on {chip.Text}", () => string.Join(", ", chip.Choices.Select(o => o.Name))).ConfigureAwait(true);
-        chip.Adding = chip.Choices.First(o => o.Name == name);
+        records.FiltersOpen = true;
+        await Ui.Until(() => Offer(records, kind, name) is not null, $"{kind.Name} {name} to be offered", () => string.Join(", ", records.Filters.Offers.Select(o => o.Text))).ConfigureAwait(true);
+        return Offer(records, kind, name)!;
     }
 
-    public static FilterOffer? Offer(RecordListViewModel records, FilterKind kind, string name) => records.Filters.Offers.FirstOrDefault(o => o.Kind == kind && o.Name == name);
+    /// <returns>The value on offer, the Filters flyout opened so every kind is offered.</returns>
+    public static FilterOffer? Offer(RecordListViewModel records, FilterKind kind, string name)
+    {
+        records.FiltersOpen = true;
+        return records.Filters.Offers.FirstOrDefault(o => o.Kind == kind && o.Name == name);
+    }
 
     /// <summary>Waits for the list to show just these names, in any order.</summary>
     public static Task Shows(ProjectViewModel project, string what, params string[] names) =>

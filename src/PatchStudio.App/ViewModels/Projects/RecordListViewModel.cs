@@ -27,8 +27,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly Subject<ListRequest> _listRequests = new();
     private readonly Subject<Unit> _stackRequests = new();
     private readonly Subject<Unit> _reloads = new();
-    // counts the project's changes, which filters turn on
+    // counts the project's changes, and those that may change outfits, which filters turn on
     private long _changes;
+    private long _outfitChanges;
     private readonly ReadOnlyObservableCollection<RecordRowViewModel> _visibleRows;
     private Func<FormKey, bool> _edited = _ => false;
     private int _lastList;
@@ -39,8 +40,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private Func<FormKey, FlagKind> _flags = _ => FlagKind.None;
     private readonly Action<IReadOnlyList<ProjectAction>> _act;
     private readonly IReadOnlyDictionary<int, string> _slotNames;
-    private readonly FilterLookups _lookups;
-    private IDisposable? _raceRead;
     // the rows selected in the list itself, before their stacks are added
     private IReadOnlyList<RecordRowViewModel> _picked = [];
     // a record to select once listed
@@ -61,7 +60,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks, Action<IReadOnlyList<ProjectAction>> act,
         FilterLookups lookups, IObservable<bool> changeable)
     {
-        _lookups = lookups;
         _slotNames = slotNames;
         _act = act;
         KeepTraits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
@@ -72,9 +70,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         RunRecipes = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
         _subscriptions.Add(Filters);
+        _subscriptions.Add(this.WhenAnyValue(l => l.FiltersOpen, l => l.Search, (open, search) => open || FilterQuery.Prefixed(search)).Subscribe(w => Filters.Wanted = w));
         _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ => this.RaisePropertyChanged(nameof(Status))));
         // the rows are filtered again whenever something a filter reads of them is marked
-        var scopes = _marks.CombineLatest(this.WhenAnyValue(l => l.MatchTextures), (_, textures) => _listed is { } shown ? new FilterScope(shown, _changes, textures) : null);
+        var scopes = _marks.CombineLatest(this.WhenAnyValue(l => l.MatchTextures), (_, textures) => _listed is { } shown ? new FilterScope(shown, _changes, _outfitChanges, textures, [.. _rows.Items]) : null);
         // a filter being typed is no search
         var filters = this.WhenAnyValue(l => l.Search).Select(s => FilterQuery.Prefixed(s) ? "" : s).Throttle(TimeSpan.FromMilliseconds(250))
             .CombineLatest(Filters.Tests(scopes), (search, chips) => (Func<RecordRowViewModel, bool>)new RecordFilter(search, chips).Shows);
@@ -204,7 +203,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     } = true;
 
     /// <param name="frameworks">The runtime frameworks the editor runs; none when it reads plugins only.</param>
-    public void OfferFrameworks(IReadOnlyList<string> frameworks) => Filters.OfferFrameworks(frameworks);
+    public void OfferFrameworks(IReadOnlyList<string> frameworks) => Filters.FrameworksRun(frameworks.Count > 0);
 
     public string Search
     {
@@ -215,6 +214,13 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             TypedProblem = null;
         }
     } = "";
+
+    /// <summary>Whether the Filters flyout is open.</summary>
+    public bool FiltersOpen
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Why the filter typed into the search adds no chip; null when there is none.</summary>
     public string? TypedProblem
@@ -309,7 +315,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     {
         (_edited, _flags) = (edited, flags);
         _changes++;
-        Filters.ProjectChanged();
         foreach (var row in _rows.Items.Where(r => records?.Contains(r.Record.FormKey) ?? true))
         {
             row.Edited = edited(row.Record.FormKey);
@@ -337,7 +342,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         }
         if (outfits)
         {
-            Filters.ReadOutfits();
+            _outfitChanges++;
         }
     }
 
@@ -352,7 +357,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public void Dispose()
     {
         _subscriptions.Dispose();
-        _raceRead?.Dispose();
         _rows.Dispose();
         _marks.Dispose();
         _listRequests.Dispose();
@@ -433,29 +437,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     // the records to list again, every one when null
     private sealed record ListRequest(int Number, IReadOnlySet<FormKey>? Records);
 
-    // the races each record is built for, which the race filter reads
-    private void ShowRaces(RecordCatalog? catalog)
-    {
-        _raceRead?.Dispose();
-        if (catalog is not { Kind.Raced: true })
-        {
-            return;
-        }
-        _raceRead = Observable.FromAsync(() => _lookups.Races(catalog.Kind, catalog.Records))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(
-                races =>
-                {
-                    foreach (var row in _rows.Items)
-                    {
-                        row.Races = races.ByRecord.GetValueOrDefault(row.Record.FormKey);
-                    }
-                    Filters.Offer(FilterKinds.Race, FilterOffers.Races(races));
-                    _marks.OnNext(_marks.Value + 1);
-                },
-                e => Error = Formats.Format(Formats.ChipOffersFailed, FilterKinds.Race.Name, ProblemText.Of(e)));
-    }
-
     private void Show(RecordCatalog? catalog, string? error)
     {
         Reading = null;
@@ -469,7 +450,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             rows.Clear();
             rows.AddRange(catalog?.Records.Select(r => new RecordRowViewModel(catalog.Kind, r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
-        ShowRaces(catalog);
         RefreshListed();
         _stackRequests.OnNext(Unit.Default);
         RevealListed();

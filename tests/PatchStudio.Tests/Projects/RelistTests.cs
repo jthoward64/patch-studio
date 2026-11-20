@@ -96,6 +96,7 @@ public sealed class RelistTests
         await Pump().ConfigureAwait(true);
         records.RefreshListed(null);
         await Ui.Until(() => asked.Count == 5, "every record to be asked for").ConfigureAwait(true);
+        await Pump().ConfigureAwait(true);
 
         asked[1].ShouldBe([armors[0]]);
         asked[2].ShouldBe([armors[0], armors[1]], ignoreOrder: true);

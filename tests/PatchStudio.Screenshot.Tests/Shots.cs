@@ -22,6 +22,6 @@ internal static class Shots
 
     public static ThemeVariant Theme(string theme) => theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
 
-    public static void Save(Window window, string name) =>
-        window.CaptureRenderedFrame()!.Save(Path.Combine(Folder(), $"{name}.png"), PngBitmapEncoderOptions.Default);
+    public static void Save(TopLevel top, string name) =>
+        top.CaptureRenderedFrame()!.Save(Path.Combine(Folder(), $"{name}.png"), PngBitmapEncoderOptions.Default);
 }

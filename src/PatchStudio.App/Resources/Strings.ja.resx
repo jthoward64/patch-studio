@@ -2667,23 +2667,11 @@
   <data name="ChipRemove" xml:space="preserve">
     <value>このフィルターを削除</value>
   </data>
-  <data name="ChipValues" xml:space="preserve">
-    <value>値を追加または削除</value>
-  </data>
-  <data name="ChipAddValue" xml:space="preserve">
-    <value>値を追加…</value>
-  </data>
-  <data name="ChipRemoveValue" xml:space="preserve">
-    <value>この値を削除</value>
-  </data>
-  <data name="RecordsAddFilter" xml:space="preserve">
-    <value>フィルターを追加</value>
-  </data>
   <data name="RecordsViewOptions" xml:space="preserve">
     <value>表示オプション</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>フィルターを入力してEnterを押すと追加します：in:Skyrim.esm（定義元）、game:KID（ゲーム内の変更元）、outfit:、race:nord（対応種族）、slot:32やslot:limbs（使用スロット）、only:body（これらのスロットのみ使用）、kw:ArmorHeavy（keywordあり）、trait:SAKR（特性あり）、flag:done、edited:。先頭に-を付けるとそれを持たないレコードになります（例：-kw:ArmorHeavy）</value>
+    <value>フィルターを入力してEnterを押すと追加します。例：in:Skyrim.esm、game:KID、outfit:GuardOutfit、race:nord、slot:32、slot:limbs、only:body、kw:ArmorHeavy、trait:SAKR、flag:done、named:、edited:。先頭に-を付けるとそれを持たないレコードになります（例：-kw:ArmorHeavy、-named:）</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>覆われている</value>
@@ -2918,5 +2906,59 @@
   </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
     <value>{0}：PatchStudioが書き込んでいないファイルがフォルダーにあるため、何もエクスポートしませんでした。空のフォルダー、またはPatchStudioが以前エクスポートしたフォルダーを選択してください</value>
+  </data>
+  <data name="RecordsFilters" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="RecordsFiltersActive" xml:space="preserve">
+    <value>フィルター（{0}）</value>
+  </data>
+  <data name="RecordsFiltersActiveIn" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="RecordsFiltersTip" xml:space="preserve">
+    <value>レコードの内容でリストを絞り込みます</value>
+  </data>
+  <data name="RecordsClearFilters" xml:space="preserve">
+    <value>すべて解除</value>
+  </data>
+  <data name="FacetShowMore" xml:space="preserve">
+    <value>さらに{0}件表示</value>
+  </data>
+  <data name="FacetShowFewer" xml:space="preserve">
+    <value>表示を減らす</value>
+  </data>
+  <data name="FacetSearch" xml:space="preserve">
+    <value>値を検索</value>
+  </data>
+  <data name="FacetIncluded" xml:space="preserve">
+    <value>{0}、含める</value>
+  </data>
+  <data name="FacetExcluded" xml:space="preserve">
+    <value>{0}、除外</value>
+  </data>
+  <data name="FacetCycleTip" xml:space="preserve">
+    <value>クリックでこれを持つレコードのみ、もう一度で持たないレコードのみ、さらにもう一度で解除</value>
+  </data>
+  <data name="FacetToggleTip" xml:space="preserve">
+    <value>クリックでこれを持つレコードのみ、もう一度で解除</value>
+  </data>
+  <data name="FacetTraitsOf" xml:space="preserve">
+    <value>{0}の特性</value>
+  </data>
+  <data name="ChipTrait" xml:space="preserve">
+    <value>特性あり</value>
+  </data>
+  <data name="ChipNotTrait" xml:space="preserve">
+    <value>特性なし</value>
+  </data>
+  <data name="FacetName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="ChipNamed" xml:space="preserve">
+    <value>名前あり</value>
+  </data>
+  <data name="ChipNotNamed" xml:space="preserve">
+    <value>名前なし</value>
   </data>
 </root>

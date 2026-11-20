@@ -37,82 +37,129 @@ public sealed class RecordFilterTests
     [Fact]
     public Task AChipPassesRowsWithAnyOfItsValuesOrTurnedAroundThoseWithNoneAndEveryChipMustPass() => Headless.Run(async () =>
     {
-        using var game = new SkyrimMo2();
-        game.Mod("Armory").Armors.AddNew("Cuirass");
-        var catalog = RecordCatalog.Read(GameData.Load(game.Write().Open().Source), Armor);
-        var nordBody = Row("NordBody", "Nord Body", 1, [Nord], [32]);
-        var catBody = Row("CatBody", "Cat Body", 2, [Khajiit], [32, 50]);
-        var ring = Row("Ring", "Ring", 3, [], [50]);
-        RecordRowViewModel[] rows = [nordBody, catBody, ring];
-        using var filters = new RecordFilters(StubLookups.With(),
-            new Dictionary<int, string> { [32] = "Body", [50] = "Neck" }, [], _ => { });
-        filters.Show(catalog);
-        filters.Offer(FilterKinds.Race, FilterOffers.Races(new RaceSupport(rows.ToDictionary(r => r.Record.FormKey, r => r.Races!), new Dictionary<FormKey, RecordSummary>())));
-        using var scopes = new BehaviorSubject<FilterScope?>(new FilterScope(catalog, 0, true));
-        Func<RecordRowViewModel, bool>? test = null;
-        using var tests = filters.Tests(scopes).Subscribe(t => test = t);
-        async Task Passes(string what, params RecordRowViewModel[] wanted)
-        {
-            test = null;
-            scopes.OnNext(scopes.Value);
-            await Ui.Until(() => test is not null && rows.Where(test).SequenceEqual(wanted), what, () => string.Join(", ", rows.Where(test ?? (_ => false)).Select(r => r.Name))).ConfigureAwait(true);
-        }
-        FilterOffer Offer(FilterKind kind, string name) => filters.OffersOf(kind).Single(o => o.Name == name);
-
-        await Passes("every row with no chips", nordBody, catBody, ring).ConfigureAwait(true);
-        var race = filters.Add(Offer(FilterKinds.Race, Nord.ToString()));
-        await Passes("the Nord's", nordBody).ConfigureAwait(true);
-        race.Adding = Offer(FilterKinds.Race, Khajiit.ToString());
-        await Passes("the Nord's or the Khajiit's", nordBody, catBody).ConfigureAwait(true);
-        var neck = filters.Add(Offer(FilterKinds.Uses, "50 Neck"), negated: true);
+        using var bench = new Bench();
+        await bench.Passes("every row with no chips", bench.NordBody, bench.CatBody, bench.Ring, bench.Hood).ConfigureAwait(true);
+        var race = bench.Filters.Add(await bench.Offer(FilterKinds.Race, "NordRace").ConfigureAwait(true));
+        await bench.Passes("the Nord's", bench.NordBody).ConfigureAwait(true);
+        race.Include(await bench.Offer(FilterKinds.Race, "KhajiitRace").ConfigureAwait(true));
+        await bench.Passes("the Nord's or the Khajiit's", bench.NordBody, bench.CatBody, bench.Ring).ConfigureAwait(true);
+        var neck = bench.Filters.Add(await bench.Offer(FilterKinds.Uses, "50 Neck").ConfigureAwait(true), negated: true);
         neck.Text.ShouldBe("Doesn't Use Slot: 50 Neck");
-        await Passes("a race's and not on the neck", nordBody).ConfigureAwait(true);
+        await bench.Passes("a race's and not on the neck", bench.NordBody).ConfigureAwait(true);
         await race.Flip.Execute().ToTask().ConfigureAwait(true);
-        await Passes("neither race's and not on the neck").ConfigureAwait(true);
-        filters.Remove(neck);
-        await Passes("neither race's", ring).ConfigureAwait(true);
-        filters.Add(Offer(FilterKinds.UsesOnly, "50 Neck"), negated: true).Text.ShouldBe("Also Uses Other Slots: 50 Neck");
-        await Passes("neither race's and more than the neck").ConfigureAwait(true);
+        await bench.Passes("neither race's and not on the neck", bench.Hood).ConfigureAwait(true);
+        bench.Filters.Remove(neck);
+        await bench.Passes("neither race's", bench.Hood).ConfigureAwait(true);
+        bench.Filters.Add(await bench.Offer(FilterKinds.UsesOnly, "50 Neck").ConfigureAwait(true), negated: true).Text.ShouldBe("Also Uses Other Slots: 50 Neck");
+        await bench.Passes("neither race's and more than the neck", bench.Hood).ConfigureAwait(true);
     });
 
     [Fact]
     public Task AUsesOnlyChipTakesItsSlotsTogetherSoARecordPassesWhenEverySlotItUsesIsAmongThem() => Headless.Run(async () =>
     {
-        using var game = new SkyrimMo2();
-        game.Mod("Armory").Armors.AddNew("Cuirass");
-        var catalog = RecordCatalog.Read(GameData.Load(game.Write().Open().Source), Armor);
-        var cuirass = Row("Cuirass", "Cuirass", 1, slots: [32]);
-        var gloves = Row("Gloves", "Gloves", 2, slots: [33]);
-        var gauntleted = Row("Gauntleted", "Gauntleted Cuirass", 3, slots: [32, 33]);
-        var hooded = Row("Hooded", "Hooded Cuirass", 4, slots: [30, 32]);
-        var ring = Row("Ring", "Ring", 5, slots: []);
-        RecordRowViewModel[] rows = [cuirass, gloves, gauntleted, hooded, ring];
-        using var filters = new RecordFilters(StubLookups.With(), new Dictionary<int, string> { [30] = "Head", [32] = "Body", [33] = "Hands" }, [], _ => { });
-        filters.Show(catalog);
-        using var scopes = new BehaviorSubject<FilterScope?>(new FilterScope(catalog, 0, true));
-        Func<RecordRowViewModel, bool>? test = null;
-        using var tests = filters.Tests(scopes).Subscribe(t => test = t);
-        async Task Passes(string what, params RecordRowViewModel[] wanted)
-        {
-            test = null;
-            scopes.OnNext(scopes.Value);
-            await Ui.Until(() => test is not null && rows.Where(test).SequenceEqual(wanted), what, () => string.Join(", ", rows.Where(test ?? (_ => false)).Select(r => r.Name))).ConfigureAwait(true);
-        }
-
-        var only = filters.Add(filters.OffersOf(FilterKinds.UsesOnly).Single(o => o.Name == "32 Body"));
-        await Passes("only the body", cuirass).ConfigureAwait(true);
-        only.Adding = filters.OffersOf(FilterKinds.UsesOnly).Single(o => o.Name == "33 Hands");
-        only.Text.ShouldBe("Uses Only Slots: 32 Body, 33 Hands");
-        await Passes("body and hands together", cuirass, gloves, gauntleted).ConfigureAwait(true);
+        using var bench = new Bench();
+        var only = bench.Filters.Add(await bench.Offer(FilterKinds.UsesOnly, "32 Body").ConfigureAwait(true));
+        await bench.Passes("only the body", bench.NordBody).ConfigureAwait(true);
+        only.Include(await bench.Offer(FilterKinds.UsesOnly, "50 Neck").ConfigureAwait(true));
+        only.Text.ShouldBe("Uses Only Slots: 32 Body, 50 Neck");
+        await bench.Passes("body and neck together", bench.NordBody, bench.CatBody, bench.Ring).ConfigureAwait(true);
         await only.Flip.Execute().ToTask().ConfigureAwait(true);
-        only.Text.ShouldBe("Also Uses Other Slots: 32 Body, 33 Hands");
-        await Passes("a slot outside them, or none", hooded, ring).ConfigureAwait(true);
+        only.Text.ShouldBe("Also Uses Other Slots: 32 Body, 50 Neck");
+        await bench.Passes("a slot outside them, or none", bench.Hood).ConfigureAwait(true);
     });
 
-    private static RecordRowViewModel Row(string editorId, string name, uint id, FormKey[]? races = null, int[]? slots = null) =>
-        new(Armor, new RecordSummary(new FormKey(Armory, id), editorId, name, [Armory]), new Dictionary<int, string>())
+    [Fact]
+    public Task EachValueIsCountedWithEveryOtherKindsChipsAppliedButNotItsOwn() => Headless.Run(async () =>
+    {
+        using var bench = new Bench();
+        var nord = await bench.Offer(FilterKinds.Race, "NordRace").ConfigureAwait(true);
+        var khajiit = await bench.Offer(FilterKinds.Race, "KhajiitRace").ConfigureAwait(true);
+        var neck = await bench.Offer(FilterKinds.Uses, "50 Neck").ConfigureAwait(true);
+        var body = await bench.Offer(FilterKinds.Uses, "32 Body").ConfigureAwait(true);
+        await Ui.Until(() => (bench.Filters.CountOf(nord), bench.Filters.CountOf(khajiit), bench.Filters.CountOf(neck), bench.Filters.CountOf(body)) == (1, 2, 2, 3), "every record counted")
+            .ConfigureAwait(true);
+
+        bench.Filters.Set(neck, FacetState.Include);
+        bench.Filters.StateOf(neck).ShouldBe(FacetState.Include);
+        // the slot chip narrows the races' counts but not the slots' own
+        await Ui.Until(() => (bench.Filters.CountOf(nord), bench.Filters.CountOf(khajiit), bench.Filters.CountOf(body)) == (0, 2, 3), "races counted among the neck's records")
+            .ConfigureAwait(true);
+        bench.Filters.Set(khajiit, FacetState.Exclude);
+        bench.Filters.Chips.Select(c => c.Text).ShouldBe(["Uses Slot: 50 Neck", "Doesn't Fit Race: Khajiit (KhajiitRace)"]);
+        await Ui.Until(() => (bench.Filters.CountOf(neck), bench.Filters.CountOf(body)) == (0, 2), "slots counted among the records not for Khajiit").ConfigureAwait(true);
+        bench.Filters.Cycle(khajiit);
+        bench.Filters.StateOf(khajiit).ShouldBe(FacetState.Off);
+        bench.Filters.Chips.ShouldHaveSingleItem();
+        await bench.Filters.ClearAll.Execute().ToTask().ConfigureAwait(true);
+        bench.Filters.Chips.ShouldBeEmpty();
+    });
+
+    private static RecordRowViewModel Row(string editorId, string name, uint id, int[]? slots = null) =>
+        new(Armor, new RecordSummary(new FormKey(Armory, id), editorId, name, [Armory]), new Dictionary<int, string>()) { BipedSlots = slots?.ToHashSet() };
+
+    // filters over four armors: a Nord's body, a Khajiit's body and neck, a ring on the neck for Khajiit, and a hood and body for no race
+    private sealed class Bench : IDisposable
+    {
+        private readonly SkyrimMo2 _game = new();
+        private readonly BehaviorSubject<FilterScope?> _scopes;
+        private readonly IDisposable _tests;
+        private Func<RecordRowViewModel, bool>? _test;
+
+        public Bench()
         {
-            Races = races?.ToHashSet(),
-            BipedSlots = slots?.ToHashSet(),
-        };
+            _game.Mod("Armory").Armors.AddNew("Cuirass");
+            var catalog = RecordCatalog.Read(GameData.Load(_game.Write().Open().Source), Armor);
+            Rows = [NordBody, CatBody, Ring, Hood];
+            var races = new Dictionary<FormKey, IReadOnlySet<FormKey>>
+            {
+                [NordBody.Record.FormKey] = new HashSet<FormKey> { Nord },
+                [CatBody.Record.FormKey] = new HashSet<FormKey> { Khajiit },
+                [Ring.Record.FormKey] = new HashSet<FormKey> { Khajiit },
+            };
+            var named = new Dictionary<FormKey, RecordSummary>
+            {
+                [Nord] = new(Nord, "NordRace", "Nord", [Nord.ModKey]),
+                [Khajiit] = new(Khajiit, "KhajiitRace", "Khajiit", [Khajiit.ModKey]),
+            };
+            Filters = new RecordFilters(StubLookups.With(races: (_, _) => Task.FromResult(new RaceSupport(races, named))),
+                new Dictionary<int, string> { [30] = "Head", [32] = "Body", [50] = "Neck" }, [], _ => { });
+            Filters.Show(catalog);
+            _scopes = new(new FilterScope(catalog, 0, 0, true, Rows));
+            _tests = Filters.Tests(_scopes).Subscribe(t => _test = t);
+        }
+
+        public RecordRowViewModel NordBody { get; } = Row("NordBody", "Nord Body", 1, [32]);
+
+        public RecordRowViewModel CatBody { get; } = Row("CatBody", "Cat Body", 2, [32, 50]);
+
+        public RecordRowViewModel Ring { get; } = Row("Ring", "Ring", 3, [50]);
+
+        public RecordRowViewModel Hood { get; } = Row("Hood", "Hood", 4, [30, 32]);
+
+        public IReadOnlyList<RecordRowViewModel> Rows { get; }
+
+        public RecordFilters Filters { get; }
+
+        public async Task<FilterOffer> Offer(FilterKind kind, string term)
+        {
+            await Ui.Until(() => Filters.OffersOf(kind).Any(o => o.Terms.Contains(term)), $"{term} offered").ConfigureAwait(true);
+            return Filters.OffersOf(kind).Single(o => o.Terms.Contains(term));
+        }
+
+        public async Task Passes(string what, params RecordRowViewModel[] wanted)
+        {
+            _test = null;
+            _scopes.OnNext(_scopes.Value! with { Rows = [.. Rows] });
+            await Ui.Until(() => _test is not null && Rows.Where(_test).SequenceEqual(wanted), what, () => string.Join(", ", Rows.Where(_test ?? (_ => false)).Select(r => r.Name)))
+                .ConfigureAwait(true);
+        }
+
+        public void Dispose()
+        {
+            _tests.Dispose();
+            Filters.Dispose();
+            _scopes.Dispose();
+            _game.Dispose();
+        }
+    }
 }

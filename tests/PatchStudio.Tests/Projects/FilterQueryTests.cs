@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Projects.Filters;
 using Shouldly;
 
@@ -70,7 +71,14 @@ public sealed class FilterQueryTests
     }
 
     private static FilterOffer Race(string name, string editorId) =>
-        new(FilterKinds.Race, $"{name} ({editorId})", editorId, new RowTest(_ => true), terms: [$"{name} ({editorId})", name, editorId]);
+        new(FilterKinds.Race, $"{name} ({editorId})", editorId, new Anything(), terms: [$"{name} ({editorId})", name, editorId]);
 
-    private static FilterOffer Offer(FilterKind kind, string name) => new(kind, name, name, new RowTest(_ => true));
+    private static FilterOffer Offer(FilterKind kind, string name) => new(kind, name, name, new Anything());
+
+    private sealed class Anything : IRowTest
+    {
+        public bool Ready(FilterScope scope) => true;
+
+        public Task<Func<RecordRowViewModel, bool>> Prepare(FilterScope scope, CancellationToken cancel) => Task.FromResult<Func<RecordRowViewModel, bool>>(_ => true);
+    }
 }

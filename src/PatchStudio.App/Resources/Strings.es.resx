@@ -2637,23 +2637,11 @@
   <data name="ChipRemove" xml:space="preserve">
     <value>Quitar este filtro</value>
   </data>
-  <data name="ChipValues" xml:space="preserve">
-    <value>Añadir o quitar valores</value>
-  </data>
-  <data name="ChipAddValue" xml:space="preserve">
-    <value>Añadir un valor…</value>
-  </data>
-  <data name="ChipRemoveValue" xml:space="preserve">
-    <value>Quitar este valor</value>
-  </data>
-  <data name="RecordsAddFilter" xml:space="preserve">
-    <value>Añadir filtro</value>
-  </data>
   <data name="RecordsViewOptions" xml:space="preserve">
     <value>Opciones de vista</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Escribe un filtro y pulsa Intro para añadirlo: in:Skyrim.esm (definido en), game:KID (cambiado en el juego por), outfit:, race:nord (sirve a la raza), slot:32 o slot:limbs (usa la ranura), only:body (solo usa esas ranuras), kw:ArmorHeavy (tiene la keyword), trait:SAKR (tiene rasgos de), flag:done o edited:. Empieza con - para los registros sin ello, como -kw:ArmorHeavy</value>
+    <value>Escribe un filtro y pulsa Intro para añadirlo, como in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:extremidades, only:cuerpo, kw:ArmorHeavy, trait:SAKR, flag:hecho, named: o edited:. Empieza con - para los registros sin ello, como -kw:ArmorHeavy o -named:</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Cubierto</value>
@@ -2885,5 +2873,59 @@
   </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
     <value>{0}: no se exportó nada porque la carpeta contiene archivos que no escribió PatchStudio; elegir una carpeta vacía o una a la que PatchStudio ya exportó</value>
+  </data>
+  <data name="RecordsFilters" xml:space="preserve">
+    <value>Filtros</value>
+  </data>
+  <data name="RecordsFiltersActive" xml:space="preserve">
+    <value>Filtros ({0})</value>
+  </data>
+  <data name="RecordsFiltersActiveIn" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="RecordsFiltersTip" xml:space="preserve">
+    <value>Filtrar la lista por lo que son y tienen sus registros</value>
+  </data>
+  <data name="RecordsClearFilters" xml:space="preserve">
+    <value>Quitar todos</value>
+  </data>
+  <data name="FacetShowMore" xml:space="preserve">
+    <value>Mostrar {0} más</value>
+  </data>
+  <data name="FacetShowFewer" xml:space="preserve">
+    <value>Mostrar menos</value>
+  </data>
+  <data name="FacetSearch" xml:space="preserve">
+    <value>Buscar valores</value>
+  </data>
+  <data name="FacetIncluded" xml:space="preserve">
+    <value>{0}, incluido</value>
+  </data>
+  <data name="FacetExcluded" xml:space="preserve">
+    <value>{0}, excluido</value>
+  </data>
+  <data name="FacetCycleTip" xml:space="preserve">
+    <value>Haz clic para quedarte con los registros que lo tienen, otra vez para los que no, y otra vez para dejar de filtrar</value>
+  </data>
+  <data name="FacetToggleTip" xml:space="preserve">
+    <value>Haz clic para quedarte con los registros que lo tienen, y otra vez para dejar de filtrar</value>
+  </data>
+  <data name="FacetTraitsOf" xml:space="preserve">
+    <value>Rasgos de {0}</value>
+  </data>
+  <data name="ChipTrait" xml:space="preserve">
+    <value>Tiene el rasgo</value>
+  </data>
+  <data name="ChipNotTrait" xml:space="preserve">
+    <value>Sin el rasgo</value>
+  </data>
+  <data name="FacetName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="ChipNamed" xml:space="preserve">
+    <value>Tiene nombre</value>
+  </data>
+  <data name="ChipNotNamed" xml:space="preserve">
+    <value>Sin nombre</value>
   </data>
 </root>

@@ -20,7 +20,7 @@ public sealed class RecordListFilterTests
     private static readonly string[] SlotNames = ["32 Body", "33 Hands", "37 Feet", "Head"];
 
     [Fact]
-    public Task PickingAnOfferAddsAChipThatClickingTurnsAroundAndTheCrossTakesOffAndChipsWrapWhenNarrow() => Headless.Run(async () =>
+    public Task ClickingAValueInTheFiltersFlyoutIncludesThenExcludesThenClearsItAndTheChipsAndTheFlyoutStayInStep() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
@@ -30,39 +30,88 @@ public sealed class RecordListFilterTests
         var records = project.Records!;
         var view = new RecordListView { DataContext = records };
         var window = new Window { Width = 1400, Height = 600, Content = view };
-        var add = view.FindControl<SearchComboBox>("AddFilter")!;
+        var button = view.FindControl<Button>("FiltersButton")!;
         var chips = view.FindControl<ItemsControl>("FilterChips")!;
         window.Show();
-        await Ui.Until(() => view.Bounds.Width > 0 && Chips.Offer(records, FilterKinds.Plugin, "Wardrobe.esp") is not null, "the list laid out with its offers").ConfigureAwait(true);
-        chips.IsVisible.ShouldBeFalse();
+        await Ui.Until(() => Chips.Offer(records, FilterKinds.Plugin, "Wardrobe.esp") is not null, "the plugins offered").ConfigureAwait(true);
+        button.Content.ShouldBe(Strings.RecordsFilters);
+        var flyout = Open(button);
+        var plugins = await Section(flyout, Strings.ChipPlugin).ConfigureAwait(true);
 
-        add.SelectedItem = Chips.Offer(records, FilterKinds.Plugin, "Wardrobe.esp");
-        await Ui.Until(() => Chip(view) is not null, "the plugin chip shown").ConfigureAwait(true);
-        await Ui.Until(() => add.SelectedItem is null, "Add Filter cleared for the next pick").ConfigureAwait(true);
-        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Boots"]), "the chip to narrow the list").ConfigureAwait(true);
+        Press(await Value(plugins, "Wardrobe.esp").ConfigureAwait(true));
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Boots"]), "the plugin included").ConfigureAwait(true);
+        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Defined in: Wardrobe.esp");
+        await Ui.Until(() => Equals(button.Content, Formats.Format(Formats.RecordsFiltersActive, 1)), "the button counting the filter").ConfigureAwait(true);
+        var included = await Value(plugins, "Wardrobe.esp").ConfigureAwait(true);
+        Avalonia.Automation.AutomationProperties.GetName(included).ShouldBe(Formats.Format(Formats.FacetIncluded, "Wardrobe.esp"));
+        included.Classes.ShouldContain("included");
+
+        Press(included);
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Cuirass"]), "the plugin excluded").ConfigureAwait(true);
+        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Not Defined in: Wardrobe.esp");
+        await Ui.Until(() => Chip(view) is { IsNegated: true }, "the chip turned around").ConfigureAwait(true);
         var chip = Chip(view)!;
-        var flip = chip.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Flip");
-        flip.Content.ShouldBe("Defined in: Wardrobe.esp");
-        chip.IsNegated.ShouldBeFalse();
+        (await Value(plugins, "Wardrobe.esp").ConfigureAwait(true)).Classes.ShouldContain("excluded");
 
-        Press(flip);
-        await Ui.Until(() => chip.IsNegated && Equals(flip.Content, "Not Defined in: Wardrobe.esp"), "the chip turned around").ConfigureAwait(true);
-        chip.Classes.Contains(":negated").ShouldBeTrue();
-        chip.GetVisualDescendants().OfType<Viewbox>().Single(v => v.Name == "PART_Negated").IsVisible.ShouldBeTrue();
-        ToolTip.GetTip(flip).ShouldBe(Strings.ChipFlipToWith);
-        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Cuirass"]), "the rest shown").ConfigureAwait(true);
+        Press(chip.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Flip"));
+        await Ui.Until(() => records.Filters.StateOf(Chips.Offer(records, FilterKinds.Plugin, "Wardrobe.esp")!) == FacetState.Include, "the chip flipped back").ConfigureAwait(true);
+        (await Value(plugins, "Wardrobe.esp").ConfigureAwait(true)).Classes.ShouldContain("included");
+        Press(await Value(plugins, "Wardrobe.esp").ConfigureAwait(true));
+        Press(await Value(plugins, "Wardrobe.esp").ConfigureAwait(true));
+        await Ui.Until(() => records.Filters.Chips.Count == 0 && ProjectSetup.Listed(project).Count == 2, "the plugin cleared").ConfigureAwait(true);
+        chips.IsEffectivelyVisible.ShouldBeFalse();
 
         foreach (var name in SlotNames)
         {
-            add.SelectedItem = Chips.Offer(records, FilterKinds.Uses, name);
+            records.Filters.Set(Chips.Offer(records, FilterKinds.Uses, name)!, FacetState.Include);
         }
-        window.Width = 480;
-        await Ui.Until(() => chips.Bounds.Height > chip.Bounds.Height * 1.5, "the chips to wrap onto another line", () => $"{chips.Bounds.Height}").ConfigureAwait(true);
-        chips.Bounds.Width.ShouldBeLessThanOrEqualTo(480);
+        records.Filters.Chips.ShouldHaveSingleItem().Values.Count.ShouldBe(4);
+        records.Filters.Set(Chips.Offer(records, FilterKinds.Plugin, "Armory.esp")!, FacetState.Exclude);
+        Press(view.FindControl<Button>("ClearFilters")!);
+        records.Filters.Chips.ShouldBeEmpty();
+        window.Close();
+    });
 
-        Press(chip.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "PART_Remove"));
-        records.Filters.Chips.Count.ShouldBe(4);
-        records.Filters.Chips.ShouldAllBe(c => c.Kind == FilterKinds.Uses);
+    [Fact]
+    public Task AFacetWithManyValuesShowsTheMostHeldFirstFindsOthersBySearchAndShowsTheRestOnAsk() => Headless.Run(async () =>
+    {
+        string[] names = [.. Enumerable.Range(1, 12).Select(i => $"Mark{i:00}")];
+        using var game = new SkyrimMo2(names);
+        var armory = game.Mod("Armory");
+        // Mark01 on twelve armors, Mark02 on eleven and so on, so the most held come first
+        for (var i = 0; i < 12; i++)
+        {
+            var armor = armory.Armors.AddNew($"Armor{i:00}");
+            armor.Name = $"Armor {i:00}";
+            armor.Keywords = [.. names.Take(12 - i).Select(n => game.Keyword(n).ToLink<Mutagen.Bethesda.Skyrim.IKeywordGetter>())];
+        }
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 12, "the armors").ConfigureAwait(true);
+        var view = new RecordListView { DataContext = records };
+        var window = new Window { Width = 1400, Height = 900, Content = view };
+        window.Show();
+        var flyout = Open(view.FindControl<Button>("FiltersButton")!);
+        var keywords = await Section(flyout, Strings.ChipKeyword).ConfigureAwait(true);
+        var section = (FacetSection)keywords.DataContext!;
+        await Ui.Until(() => section.Values.Count == FacetSection.Shown, "the first values").ConfigureAwait(true);
+
+        section.Values.Select(v => (v.Label, v.Count)).ShouldBe([.. names.Take(8).Select((n, i) => (n, 12 - i))]);
+        section.Searchable.ShouldBeTrue();
+        Button? More() => keywords.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => Equals(b.Content, Formats.Format(Formats.FacetShowMore, 4)));
+        await Ui.Until(() => More() is not null, "Show 4 More").ConfigureAwait(true);
+        var more = More()!;
+        Press(more);
+        await Ui.Until(() => section.Values.Count == 12, "every value").ConfigureAwait(true);
+        more.Content.ShouldBe(Strings.FacetShowFewer);
+        keywords.GetVisualDescendants().OfType<TextBox>().Single().Text = "mark1";
+        await Ui.Until(() => section.Values.Select(v => v.Label).SequenceEqual(["Mark10", "Mark11", "Mark12"]), "the values found by search").ConfigureAwait(true);
+
+        Press(await Value(keywords, "Mark12").ConfigureAwait(true));
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Armor 00"]), "the one armor with the keyword").ConfigureAwait(true);
+        // a race's or plugin's count follows the keyword's filter, the keywords' own do not
+        await Ui.Until(() => records.Filters.CountOf(Chips.Offer(records, FilterKinds.Plugin, "Armory.esp")!) == 1, "the plugin counted with the keyword applied").ConfigureAwait(true);
+        records.Filters.CountOf(Chips.Offer(records, FilterKinds.Keyword, "Mark01")!).ShouldBe(12);
         window.Close();
     });
 
@@ -86,7 +135,6 @@ public sealed class RecordListFilterTests
         var flip = Chip(view)!.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Flip");
         flip.Content.ShouldBe(Formats.Format(Formats.RecordsSameMeshesAs, "Cuirass"));
         flip.IsHitTestVisible.ShouldBeFalse();
-        Chip(view)!.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Values").IsVisible.ShouldBeFalse();
         Press(Chip(view)!.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "PART_Remove"));
         records.Filters.Chips.ShouldBeEmpty();
         await Ui.Until(() => Chip(view) is null, "the chip gone").ConfigureAwait(true);
@@ -120,6 +168,33 @@ public sealed class RecordListFilterTests
         records.Filters.Chips.Count.ShouldBe(1);
         window.Close();
     });
+
+    // the flyout's sections, laid out
+    private static ItemsControl Open(Button button)
+    {
+        var flyout = (Flyout)button.Flyout!;
+        flyout.ShowAt(button);
+        return ((ScrollViewer)flyout.Content!).GetVisualDescendants().OfType<ItemsControl>().First(i => i.Name == "Facets");
+    }
+
+    // a section, opened
+    private static async Task<Expander> Section(ItemsControl facets, string title)
+    {
+        await Ui.Until(() => Find(facets, title) is not null, $"the {title} section").ConfigureAwait(true);
+        var section = Find(facets, title)!;
+        section.IsExpanded = true;
+        return section;
+
+        static Expander? Find(ItemsControl facets, string title) =>
+            facets.GetVisualDescendants().OfType<Expander>().FirstOrDefault(e => e.DataContext is FacetSection { Title: var t } && t == title);
+    }
+
+    private static async Task<Button> Value(Expander section, string label)
+    {
+        Button? Find() => section.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.DataContext is FacetValue { Label: var l } && l == label);
+        await Ui.Until(() => Find() is not null, $"{label} shown").ConfigureAwait(true);
+        return Find()!;
+    }
 
     // what a click runs
     private static void Press(Button button) => button.Command!.Execute(button.CommandParameter);

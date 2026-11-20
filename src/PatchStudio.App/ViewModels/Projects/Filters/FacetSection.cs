@@ -1,0 +1,124 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive;
+using PatchStudio.Resources;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Projects.Filters;
+
+/// <summary>A section of the Filters flyout: the values of one kind of filter, or of a section of one, the most held first.</summary>
+internal sealed class FacetSection : ReactiveObject
+{
+    /// <summary>How many values show before Show More.</summary>
+    public const int Shown = 8;
+
+    private readonly RecordFilters _filters;
+    private IReadOnlyList<FilterOffer> _offers = [];
+    // how many of its values filtered when last shown
+    private int _active;
+
+    /// <param name="kind">Its kind.</param>
+    /// <param name="section">The section of its kind, such as a Trait group; null for the whole kind.</param>
+    /// <param name="filters">The filters it shows and changes.</param>
+    public FacetSection(FilterKind kind, string? section, RecordFilters filters)
+    {
+        (Kind, Section, _filters) = (kind, section, filters);
+        ToggleMore = ReactiveCommand.Create(() => { ShowAll = !ShowAll; });
+    }
+
+    public FilterKind Kind { get; }
+
+    public string? Section { get; }
+
+    public string Title => Kind.TitleOf(Section);
+
+    public bool IsExpanded
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Text the values shown hold; empty for every value.</summary>
+    public string Search
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            Refresh();
+        }
+    } = "";
+
+    /// <summary>Whether every value matching <see cref="Search"/> shows, not only the first few.</summary>
+    public bool ShowAll
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            Refresh();
+        }
+    }
+
+    /// <summary>The values shown: those matching the search that some record left has or that filter, the most held first.</summary>
+    public IReadOnlyList<FacetValue> Values
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>Whether it has values enough to search.</summary>
+    public bool Searchable
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>How many active values it has, for its header.</summary>
+    public string Header
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = "";
+
+    /// <summary>What the button under the values says: Show N More, or Show Fewer; null with nothing more to show.</summary>
+    public string? MoreText
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public ReactiveCommand<Unit, Unit> ToggleMore { get; }
+
+    /// <param name="offers">Its values on offer.</param>
+    public void Show(IReadOnlyList<FilterOffer> offers)
+    {
+        _offers = offers;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        List<FacetValue> values =
+        [
+            .. _offers.Select(o => new FacetValue(o, _filters.CountOf(o), _filters.StateOf(o), _filters.Cycle))
+                .Where(v => v.Count > 0 || v.State != FacetState.Off)
+                .OrderByDescending(v => v.State != FacetState.Off)
+                .ThenByDescending(v => v.Count)
+                .ThenBy(v => v.Label, StringComparer.CurrentCultureIgnoreCase),
+        ];
+        var active = values.Count(v => v.State != FacetState.Off);
+        Header = active > 0 ? Formats.Format(Formats.RecordsFiltersActiveIn, Title, active) : Title;
+        Searchable = values.Count > Shown;
+        List<FacetValue> matching = [.. values.Where(v => Search.Length == 0 || v.Offer.Terms.Any(t => t.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase)))];
+        Values = ShowAll ? matching : [.. matching.Take(Shown)];
+        MoreText = matching.Count <= Shown ? null : ShowAll ? Strings.FacetShowFewer : Formats.Format(Formats.FacetShowMore, matching.Count - Shown);
+        // a section opens when one of its values starts to filter, as from a typed filter or a chip
+        if (active > 0 && _active == 0)
+        {
+            IsExpanded = true;
+        }
+        _active = active;
+    }
+}

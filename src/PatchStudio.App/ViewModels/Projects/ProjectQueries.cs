@@ -6,7 +6,6 @@ using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
-using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Core.Caching;
@@ -186,38 +185,14 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
         return await Task.Run(() => SameMeshes.As(session.Records, kind, records, textures)).ConfigureAwait(false);
     }
 
-    public async Task<IReadOnlySet<FormKey>> ChangedByAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, string framework)
+    public async Task<RecordFacts> FactsAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
         var session = await opening.ConfigureAwait(false);
-        return await Task.Run(() => session.ChangedBy(kind, records, framework)).ConfigureAwait(false);
-    }
-
-    public async Task<IReadOnlyList<string>> KeywordsAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
-    {
-        var session = await opening.ConfigureAwait(false);
-        return await Task.Run(() => session.KeywordsOn(kind, records)).ConfigureAwait(false);
-    }
-
-    public async Task<IReadOnlySet<FormKey>> PassingAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, RuleFilter filter)
-    {
-        var session = await opening.ConfigureAwait(false);
-        return await Task.Run(() => session.Passing(kind, records, filter)).ConfigureAwait(false);
-    }
-
-    public async Task<IReadOnlyList<TraitGroup>> TraitGroupsAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
-    {
-        var session = await opening.ConfigureAwait(false);
-        return await Task.Run(() => session.TraitGroupsOn(kind, records)).ConfigureAwait(false);
-    }
-
-    public async Task<IReadOnlySet<FormKey>> WithTraitOfAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, string group)
-    {
-        var session = await opening.ConfigureAwait(false);
-        return await Task.Run(() => session.WithTraitOf(kind, records, group)).ConfigureAwait(false);
+        return await Task.Run(() => session.FactsOn(kind, records)).ConfigureAwait(false);
     }
 
     /// <summary>What the record list's filters ask of the session.</summary>
-    public FilterLookups Filters => new(SameMeshesAsync, OutfitsAsync, RacesAsync, ChangedByAsync, KeywordsAsync, PassingAsync, TraitGroupsAsync, WithTraitOfAsync);
+    public FilterLookups Filters => new(SameMeshesAsync, OutfitsAsync, RacesAsync, FactsAsync);
 
     public async Task<IReadOnlyList<IRecordContext>> ListedAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {

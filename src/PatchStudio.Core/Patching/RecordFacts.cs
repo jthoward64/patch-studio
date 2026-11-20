@@ -1,0 +1,74 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+
+namespace PatchStudio.Core.Patching;
+
+/// <param name="QualifiedName">The Trait's name, qualified by its patcher.</param>
+/// <param name="Name">What the user sees.</param>
+/// <param name="Group">Its group, such as SAKR.</param>
+/// <param name="GroupName">The group's full name.</param>
+public sealed record FactTrait(string QualifiedName, string Name, string Group, string GroupName);
+
+/// <summary>What each record carries once runtime frameworks and then the project's Edits apply, for the record list to filter and count by.</summary>
+/// <param name="Keywords">Each record's keywords by editor ID, those the load order lacks included.</param>
+/// <param name="Traits">Each record's Traits, by qualified name, that apply to it and that it has applied or has what they give.</param>
+/// <param name="Frameworks">The runtime frameworks that change each record.</param>
+/// <param name="Applying">The Traits that apply to any of the records, in the order the patchers offer them.</param>
+public sealed record RecordFacts(
+    IReadOnlyDictionary<FormKey, IReadOnlySet<string>> Keywords,
+    IReadOnlyDictionary<FormKey, IReadOnlySet<string>> Traits,
+    IReadOnlyDictionary<FormKey, IReadOnlySet<string>> Frameworks,
+    IReadOnlyList<FactTrait> Applying)
+{
+    /// <param name="sessions">The installed patchers.</param>
+    /// <param name="replay">The project's Edits and applied Traits.</param>
+    /// <param name="records">The records as the load order leaves them.</param>
+    /// <param name="modlist">Names keywords.</param>
+    /// <param name="runtime">What runtime frameworks do to a record.</param>
+    /// <remarks>A Trait that throws counts as neither applying nor present.</remarks>
+    public static RecordFacts Of(
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IReadOnlyList<AppliedEdit>> runtime)
+    {
+        List<SessionTrait> traits = [.. sessions.Traits];
+        var found = records.AsParallel().AsOrdered().Select(record =>
+        {
+            var effects = runtime(record);
+            var effective = EffectiveContext.Of(record, effects.Concat(replay.EditsOn[record.FormKey]).Select(e => e.Edit), modlist);
+            replay.Traits.TryGetValue(record.FormKey, out var applied);
+            var applies = new List<int>();
+            var present = new HashSet<string>(StringComparer.Ordinal);
+            for (var i = 0; i < traits.Count; i++)
+            {
+                var trait = traits[i];
+                if (!Untrusted.Holds(static (t, r) => t.AppliesTo(r), trait.Trait, (IRecordContext)effective))
+                {
+                    continue;
+                }
+                applies.Add(i);
+                if ((applied?.ContainsKey(trait.QualifiedName) ?? false) || Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, (IRecordContext)effective))
+                {
+                    present.Add(trait.QualifiedName);
+                }
+            }
+            IReadOnlySet<string> keywords = effective.KeywordRefs.Select(k => k switch
+            {
+                KeywordForm form => modlist.KeywordEditorId(form.FormKey),
+                RuntimeKeyword named => named.EditorId,
+                _ => null,
+            }).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+            IReadOnlySet<string> frameworks = effects.Select(e => e.Origin).OfType<RuntimeOrigin>().Select(o => o.Framework).ToHashSet(StringComparer.Ordinal);
+            return (record.FormKey, Keywords: keywords, Present: (IReadOnlySet<string>)present, Frameworks: frameworks, Applies: applies);
+        }).ToList();
+        var applying = found.SelectMany(f => f.Applies).ToHashSet();
+        return new RecordFacts(
+            found.ToDictionary(f => f.FormKey, f => f.Keywords),
+            found.ToDictionary(f => f.FormKey, f => f.Present),
+            found.ToDictionary(f => f.FormKey, f => f.Frameworks),
+            [.. Enumerable.Range(0, traits.Count).Where(applying.Contains).Select(i => traits[i])
+                .Select(t => new FactTrait(t.QualifiedName, t.Trait.Info.DisplayName, t.Group, t.GroupName))]);
+    }
+}

@@ -106,6 +106,10 @@ internal sealed partial class RecordListView : UserControl
 
     private void NarrowToSameMeshes(object? sender, RoutedEventArgs e) => _list?.NarrowToSameMeshes();
 
+    private void FiltersOpened(object? sender, EventArgs e) => _list?.FiltersOpen = true;
+
+    private void FiltersClosed(object? sender, EventArgs e) => _list?.FiltersOpen = false;
+
     private void SearchKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)

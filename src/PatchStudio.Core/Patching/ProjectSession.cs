@@ -134,49 +134,11 @@ public sealed class ProjectSession
     /// <summary>The runtime frameworks the editor runs, by name, in the order they patch; none with <see cref="PluginsOnly"/>.</summary>
     public IReadOnlyList<string> Frameworks => _history.State.Frameworks.Names;
 
-    /// <summary>Those of the records a runtime framework changes; none with <see cref="PluginsOnly"/>.</summary>
-    /// <param name="kind">The records' type.</param>
-    /// <param name="records">The records to look through.</param>
-    /// <param name="framework">The framework, as <see cref="Frameworks"/> names it.</param>
-    public IReadOnlySet<FormKey> ChangedBy(RecordKind kind, IReadOnlyList<RecordSummary> records, string framework)
+    /// <summary>What each of the records carries once runtime frameworks and then the project's Edits apply: keywords, Traits and the frameworks changing it.</summary>
+    public RecordFacts FactsOn(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
         var state = _history.State;
-        HashSet<FormKey> changed = [.. Contexts(kind, records).Where(r => RuntimeEffects(state, r).Any(e => e.Origin is RuntimeOrigin { } origin && origin.Framework == framework)).Select(r => r.FormKey)];
-        return changed;
-    }
-
-    /// <summary>Those of the records that pass the filter once runtime frameworks and then the project's Edits apply.</summary>
-    public IReadOnlySet<FormKey> Passing(RecordKind kind, IReadOnlyList<RecordSummary> records, Contract.Rules.RuleFilter filter)
-    {
-        var match = filter.Compile(Modlist);
-        return Effective(_history.State, kind, records).AsParallel().Where(r => match(EffectiveContext.From(r, Modlist)) == true).Select(r => r.FormKey).ToHashSet();
-    }
-
-    /// <summary>The editor IDs of the keywords the records carry once runtime frameworks and then the project's Edits apply, those the load order lacks included, in order.</summary>
-    public IReadOnlyList<string> KeywordsOn(RecordKind kind, IReadOnlyList<RecordSummary> records) =>
-    [
-        .. Effective(_history.State, kind, records)
-            .SelectMany(r => EffectiveContext.From(r, Modlist).KeywordRefs)
-            .Distinct()
-            .Select(k => k switch
-            {
-                KeywordForm form => Modlist.KeywordEditorId(form.FormKey),
-                RuntimeKeyword runtime => runtime.EditorId,
-                _ => null,
-            })
-            .OfType<string>()
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Order(StringComparer.OrdinalIgnoreCase),
-    ];
-
-    /// <summary>The groups of the Traits that apply to any of the records.</summary>
-    public IReadOnlyList<TraitGroup> TraitGroupsOn(RecordKind kind, IReadOnlyList<RecordSummary> records) => TraitGroups.On(Patchers, Contexts(kind, records));
-
-    /// <summary>Those of the records with a Trait of the group, applied or present once runtime frameworks and then the project's Edits apply.</summary>
-    public IReadOnlySet<FormKey> WithTraitOf(RecordKind kind, IReadOnlyList<RecordSummary> records, string group)
-    {
-        var state = _history.State;
-        return TraitGroups.Having(state.Frameworks.Patchers, state.Replay, Effective(state, kind, records), group);
+        return RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, records), Modlist, r => RuntimeEffects(state, r));
     }
 
     /// <summary>What runtime frameworks do to the record; nothing with <see cref="PluginsOnly"/>.</summary>
@@ -423,9 +385,6 @@ public sealed class ProjectSession
 
     private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
         state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);
-
-    private IReadOnlyList<IRecordContext> Effective(SessionState state, RecordKind kind, IReadOnlyList<RecordSummary> records) =>
-        TraitStates.Effective(state.Replay, Contexts(kind, records), Modlist, r => RuntimeEffects(state, r));
 
     // what the game does to the record, whether or not the panels show the baseline
     private static List<AppliedEdit> Applied(SessionState state, IRecordContext record) => [.. RuntimeEffects(state, record), .. state.Replay.EditsOn[record.FormKey]];

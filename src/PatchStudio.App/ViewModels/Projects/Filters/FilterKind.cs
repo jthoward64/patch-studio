@@ -11,7 +11,10 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 /// <param name="negatedName">What its chip says turned around, such as "Not Race"; null when it cannot be.</param>
 /// <param name="appliesTo">Whether a type's records can be narrowed by it.</param>
 /// <param name="together">Makes one test of a chip's values taken together; null for a chip taking any of its values.</param>
-internal sealed class FilterKind(IReadOnlyList<string> prefixes, string name, string? negatedName, Func<RecordKind, bool> appliesTo, Func<IReadOnlyList<IRowTest>, IRowTest>? together = null)
+/// <param name="title">What its section of the Filters flyout is called, a section's name in place of <c>{0}</c> where values come in sections; its name when null.</param>
+internal sealed class FilterKind(
+    IReadOnlyList<string> prefixes, string name, string? negatedName, Func<RecordKind, bool> appliesTo, Func<IReadOnlyList<IRowTest>, IRowTest>? together = null,
+    string? title = null)
 {
     public IReadOnlyList<string> Prefixes => prefixes;
 
@@ -20,6 +23,9 @@ internal sealed class FilterKind(IReadOnlyList<string> prefixes, string name, st
     public string? NegatedName => negatedName;
 
     public bool Negatable => negatedName is not null;
+
+    /// <returns>What its section of the Filters flyout is called, for values of the named section or of none.</returns>
+    public string TitleOf(string? section) => section is null ? title ?? name : string.Format(System.Globalization.CultureInfo.CurrentCulture, title ?? name, section);
 
     public bool AppliesTo(RecordKind kind) => appliesTo(kind);
 

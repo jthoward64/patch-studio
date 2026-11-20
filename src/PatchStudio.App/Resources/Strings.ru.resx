@@ -2619,23 +2619,11 @@
   <data name="ChipRemove" xml:space="preserve">
     <value>Убрать этот фильтр</value>
   </data>
-  <data name="ChipValues" xml:space="preserve">
-    <value>Добавить или убрать значения</value>
-  </data>
-  <data name="ChipAddValue" xml:space="preserve">
-    <value>Добавить значение…</value>
-  </data>
-  <data name="ChipRemoveValue" xml:space="preserve">
-    <value>Убрать это значение</value>
-  </data>
-  <data name="RecordsAddFilter" xml:space="preserve">
-    <value>Добавить фильтр</value>
-  </data>
   <data name="RecordsViewOptions" xml:space="preserve">
     <value>Параметры вида</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Введите фильтр и нажмите Enter, чтобы добавить его: in:Skyrim.esm (определено в), game:KID (изменено в игре через), outfit:, race:nord (подходит расе), slot:32 или slot:limbs (занимает слот), only:body (занимает только эти слоты), kw:ArmorHeavy (есть keyword), trait:SAKR (есть особенности из), flag:done или edited:. Начните с -, чтобы показать записи без него, например -kw:ArmorHeavy</value>
+    <value>Введите фильтр и нажмите Enter, например in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:конечности, only:тело, kw:ArmorHeavy, trait:SAKR, flag:готово, named: или edited:. Начните с -, чтобы показать записи без него, например -kw:ArmorHeavy или -named:</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Закрыто</value>
@@ -2867,5 +2855,59 @@
   </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
     <value>{0}: ничего не экспортировано, так как в папке есть файлы, записанные не PatchStudio; выберите пустую папку или папку, в которую PatchStudio уже экспортировал</value>
+  </data>
+  <data name="RecordsFilters" xml:space="preserve">
+    <value>Фильтры</value>
+  </data>
+  <data name="RecordsFiltersActive" xml:space="preserve">
+    <value>Фильтры ({0})</value>
+  </data>
+  <data name="RecordsFiltersActiveIn" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="RecordsFiltersTip" xml:space="preserve">
+    <value>Фильтровать список по тому, что представляют собой и что имеют его записи</value>
+  </data>
+  <data name="RecordsClearFilters" xml:space="preserve">
+    <value>Убрать все</value>
+  </data>
+  <data name="FacetShowMore" xml:space="preserve">
+    <value>Показать ещё {0}</value>
+  </data>
+  <data name="FacetShowFewer" xml:space="preserve">
+    <value>Показать меньше</value>
+  </data>
+  <data name="FacetSearch" xml:space="preserve">
+    <value>Поиск значений</value>
+  </data>
+  <data name="FacetIncluded" xml:space="preserve">
+    <value>{0}, включено</value>
+  </data>
+  <data name="FacetExcluded" xml:space="preserve">
+    <value>{0}, исключено</value>
+  </data>
+  <data name="FacetCycleTip" xml:space="preserve">
+    <value>Щёлкните, чтобы оставить записи с ним; ещё раз, чтобы оставить записи без него; и ещё раз, чтобы перестать</value>
+  </data>
+  <data name="FacetToggleTip" xml:space="preserve">
+    <value>Щёлкните, чтобы оставить записи с ним, и ещё раз, чтобы перестать</value>
+  </data>
+  <data name="FacetTraitsOf" xml:space="preserve">
+    <value>Особенности {0}</value>
+  </data>
+  <data name="ChipTrait" xml:space="preserve">
+    <value>Есть особенность</value>
+  </data>
+  <data name="ChipNotTrait" xml:space="preserve">
+    <value>Нет особенности</value>
+  </data>
+  <data name="FacetName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="ChipNamed" xml:space="preserve">
+    <value>Есть название</value>
+  </data>
+  <data name="ChipNotNamed" xml:space="preserve">
+    <value>Без названия</value>
   </data>
 </root>

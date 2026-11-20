@@ -12,6 +12,31 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:c="using:PatchStudio.Views.Controls"
              x:Class="PatchStudio.Views.Projects.RecordListView"
              x:DataType="vm:RecordListViewModel">
+  <UserControl.Styles>
+    <!-- a filter value's mark: + where it keeps the records with it, − where it keeps those without -->
+    <!-- a filter value reads as text, not a link -->
+    <Style Selector="Button.facet">
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+    </Style>
+    <Style Selector="Button.facet TextBlock.secondary">
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
+    </Style>
+    <Style Selector="Button.facet TextBlock.mark">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.facet.included TextBlock.mark">
+      <Setter Property="Foreground" Value="{DynamicResource TextSuccess}" />
+    </Style>
+    <Style Selector="Button.facet.excluded TextBlock.mark">
+      <Setter Property="Foreground" Value="{DynamicResource TextDanger}" />
+    </Style>
+    <Style Selector="Button.facet.excluded TextBlock.value">
+      <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
+    <Style Selector="Button.facet.empty TextBlock.value">
+      <Setter Property="Foreground" Value="{DynamicResource TextHint}" />
+    </Style>
+  </UserControl.Styles>
   <UserControl.Resources>
     <MenuFlyout x:Key="ColumnMenu" />
     <MenuFlyout x:Key="RowMenu">
@@ -73,13 +98,45 @@ SPDX-License-Identifier: GPL-3.0-only
         </c:SearchComboBox>
         <Button Name="NewRecord" DockPanel.Dock="Left" Content="+" Command="{Binding NewRecord}" MinWidth="32"
                 ToolTip.Tip="{Binding NewRecordName}" AutomationProperties.Name="{Binding NewRecordName}" />
-        <c:SearchComboBox Name="AddFilter" DockPanel.Dock="Left" Width="160" MaxDropDownHeight="400" ItemsSource="{Binding Filters.Offers}" SelectedItem="{Binding Filters.Adding}"
-                          PlaceholderText="{x:Static res:Strings.RecordsAddFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsAddFilter}"
-                          TextSearch.TextBinding="{Binding Label, DataType=f:FilterOffer}">
-          <c:SearchComboBox.ItemTemplate>
-            <DataTemplate x:DataType="f:FilterOffer"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Tip}" /></DataTemplate>
-          </c:SearchComboBox.ItemTemplate>
-        </c:SearchComboBox>
+        <!-- one section a kind, each value counted with the other kinds' filters applied -->
+        <Button Name="FiltersButton" DockPanel.Dock="Left" Content="{Binding Filters.ButtonText}" ToolTip.Tip="{x:Static res:Strings.RecordsFiltersTip}"
+                AutomationProperties.Name="{Binding Filters.ButtonText}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft" Opened="FiltersOpened" Closed="FiltersClosed">
+              <ScrollViewer Name="FacetScroll" MaxHeight="560" Width="340" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl Name="Facets" ItemsSource="{Binding Filters.Sections}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="f:FacetSection">
+                      <Expander Header="{Binding Header}" IsExpanded="{Binding IsExpanded}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,4">
+                        <StackPanel Spacing="2">
+                          <TextBox Text="{Binding Search}" IsVisible="{Binding Searchable}" PlaceholderText="{x:Static res:Strings.FacetSearch}"
+                                   AutomationProperties.Name="{x:Static res:Strings.FacetSearch}" />
+                          <ItemsControl ItemsSource="{Binding Values}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="f:FacetValue">
+                                <Button Theme="{DynamicResource BorderlessButton}" Classes="facet" Classes.included="{Binding IsIncluded}" Classes.excluded="{Binding IsExcluded}"
+                                        Classes.empty="{Binding IsEmpty}" Command="{Binding Toggle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                        Padding="4,2" MinHeight="0" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleName}">
+                                  <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Classes="mark" Width="16" Text="{Binding Mark}" />
+                                    <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding Count}" Margin="8,0,0,0" />
+                                    <TextBlock Classes="value" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                  </DockPanel>
+                                </Button>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <Button Theme="{DynamicResource BorderlessButton}" Content="{Binding MoreText}" Command="{Binding ToggleMore}" HorizontalAlignment="Left"
+                                  IsVisible="{Binding MoreText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                      </Expander>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" />
         <!-- what changes how rows show rather than which -->
         <DropDownButton Name="ViewOptions" DockPanel.Dock="Right" Content="⋯" ToolTip.Tip="{x:Static res:Strings.RecordsViewOptions}" AutomationProperties.Name="{x:Static res:Strings.RecordsViewOptions}">
@@ -98,7 +155,10 @@ SPDX-License-Identifier: GPL-3.0-only
       </DockPanel>
       <TextBlock Name="TypedProblem" Classes="warning" Text="{Binding TypedProblem}" IsVisible="{Binding TypedProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <!-- every row shown passes every chip -->
-      <ItemsControl Name="FilterChips" ItemsSource="{Binding Filters.Chips}" IsVisible="{Binding Filters.HasChips}">
+      <DockPanel IsVisible="{Binding Filters.HasChips}">
+      <Button Name="ClearFilters" DockPanel.Dock="Right" VerticalAlignment="Top" Theme="{DynamicResource BorderlessButton}" Content="{x:Static res:Strings.RecordsClearFilters}"
+              Command="{Binding Filters.ClearAll}" />
+      <ItemsControl Name="FilterChips" ItemsSource="{Binding Filters.Chips}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
@@ -109,39 +169,12 @@ SPDX-License-Identifier: GPL-3.0-only
                 <!-- clicking turns a chip that can be around -->
                 <Button Name="Flip" Theme="{DynamicResource BorderlessButton}" Padding="2,0" MinHeight="0" Content="{Binding Text}" Command="{Binding Flip}"
                         IsHitTestVisible="{Binding Kind.Negatable}" ToolTip.Tip="{Binding FlipName}" AutomationProperties.Name="{Binding Text}" />
-                <Button Name="Values" Theme="{DynamicResource BorderlessButton}" Padding="4,0" MinHeight="0" Content="▾" IsVisible="{Binding CanVary}"
-                        ToolTip.Tip="{x:Static res:Strings.ChipValues}" AutomationProperties.Name="{x:Static res:Strings.ChipValues}">
-                  <Button.Flyout>
-                    <Flyout Placement="BottomEdgeAlignedLeft">
-                      <StackPanel Spacing="{StaticResource ToolbarSpacing}" MinWidth="240">
-                        <ItemsControl ItemsSource="{Binding Values}">
-                          <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="f:FilterOffer">
-                              <DockPanel>
-                                <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Padding="4,0" MinHeight="0" Content="×" CommandParameter="{Binding}"
-                                        Command="{Binding $parent[ItemsControl].((f:FilterChip)DataContext).RemoveValue}"
-                                        ToolTip.Tip="{x:Static res:Strings.ChipRemoveValue}" AutomationProperties.Name="{x:Static res:Strings.ChipRemoveValue}" />
-                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                              </DockPanel>
-                            </DataTemplate>
-                          </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" MaxDropDownHeight="400" HorizontalAlignment="Stretch"
-                                          PlaceholderText="{x:Static res:Strings.ChipAddValue}" AutomationProperties.Name="{x:Static res:Strings.ChipAddValue}"
-                                          TextSearch.TextBinding="{Binding ValueLabel, DataType=f:FilterOffer}">
-                          <c:SearchComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="f:FilterOffer"><TextBlock Text="{Binding ValueLabel}" ToolTip.Tip="{Binding Tip}" /></DataTemplate>
-                          </c:SearchComboBox.ItemTemplate>
-                        </c:SearchComboBox>
-                      </StackPanel>
-                    </Flyout>
-                  </Button.Flyout>
-                </Button>
               </StackPanel>
             </c:Chip>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+      </DockPanel>
       <TextBlock Text="{x:Static res:Strings.RecordsPickType}" Classes="hint"
                  IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.IsNull}}" />
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />

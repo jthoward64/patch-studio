@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Globalization;
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -103,8 +102,6 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
     /// <summary>The records folded into it, a line each.</summary>
     public string? StackNames => Stacked.Count > 0 ? string.Join(Environment.NewLine, Stacked.Select(r => r.Name.Length > 0 ? r.Name : r.EditorId)) : null;
 
-    /// <summary>The races it is built for; null until read, or for a record not built for races.</summary>
-    public IReadOnlySet<FormKey>? Races { get; set; }
 
     /// <summary>Its slot numbers in order; every slot has two digits, so these sort as text.</summary>
     public string? Slots => BipedSlots is { Count: > 0 } slots ? string.Join(", ", slots.Order()) : null;

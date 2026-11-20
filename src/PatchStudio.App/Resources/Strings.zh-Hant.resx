@@ -2655,23 +2655,11 @@
   <data name="ChipRemove" xml:space="preserve">
     <value>移除此篩選條件</value>
   </data>
-  <data name="ChipValues" xml:space="preserve">
-    <value>新增或移除值</value>
-  </data>
-  <data name="ChipAddValue" xml:space="preserve">
-    <value>新增值…</value>
-  </data>
-  <data name="ChipRemoveValue" xml:space="preserve">
-    <value>移除此值</value>
-  </data>
-  <data name="RecordsAddFilter" xml:space="preserve">
-    <value>新增篩選條件</value>
-  </data>
   <data name="RecordsViewOptions" xml:space="preserve">
     <value>檢視選項</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>輸入篩選條件並按 Enter 新增：in:Skyrim.esm（定義於）、game:KID（遊戲中變更者）、outfit:、race:nord（適合種族）、slot:32 或 slot:limbs（佔用欄位）、only:body（僅佔用這些欄位）、kw:ArmorHeavy（有 keyword）、trait:SAKR（有 Traits）、flag:done 或 edited:。以 - 開頭則顯示不具有它的記錄，例如 -kw:ArmorHeavy</value>
+    <value>輸入篩選條件並按 Enter 新增，例如 in:Skyrim.esm、game:KID、outfit:GuardOutfit、race:nord、slot:32、slot:limbs、only:body、kw:ArmorHeavy、trait:SAKR、flag:done、named: 或 edited:。以 - 開頭則顯示不具有它的記錄，例如 -kw:ArmorHeavy 或 -named:</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>已覆蓋</value>
@@ -2906,5 +2894,59 @@
   </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
     <value>{0}：未匯出任何內容，因為該資料夾中有並非 PatchStudio 寫出的檔案；請選擇一個空資料夾，或 PatchStudio 先前匯出過的資料夾</value>
+  </data>
+  <data name="RecordsFilters" xml:space="preserve">
+    <value>篩選</value>
+  </data>
+  <data name="RecordsFiltersActive" xml:space="preserve">
+    <value>篩選（{0}）</value>
+  </data>
+  <data name="RecordsFiltersActiveIn" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="RecordsFiltersTip" xml:space="preserve">
+    <value>依記錄的屬性篩選清單</value>
+  </data>
+  <data name="RecordsClearFilters" xml:space="preserve">
+    <value>全部清除</value>
+  </data>
+  <data name="FacetShowMore" xml:space="preserve">
+    <value>再顯示 {0} 項</value>
+  </data>
+  <data name="FacetShowFewer" xml:space="preserve">
+    <value>顯示較少</value>
+  </data>
+  <data name="FacetSearch" xml:space="preserve">
+    <value>搜尋值</value>
+  </data>
+  <data name="FacetIncluded" xml:space="preserve">
+    <value>{0}，包含</value>
+  </data>
+  <data name="FacetExcluded" xml:space="preserve">
+    <value>{0}，排除</value>
+  </data>
+  <data name="FacetCycleTip" xml:space="preserve">
+    <value>按一下保留具有它的記錄，再按一下保留不具有它的記錄，第三次停止</value>
+  </data>
+  <data name="FacetToggleTip" xml:space="preserve">
+    <value>按一下保留具有它的記錄，再按一下停止</value>
+  </data>
+  <data name="FacetTraitsOf" xml:space="preserve">
+    <value>{0} Traits</value>
+  </data>
+  <data name="ChipTrait" xml:space="preserve">
+    <value>有 Trait</value>
+  </data>
+  <data name="ChipNotTrait" xml:space="preserve">
+    <value>缺少 Trait</value>
+  </data>
+  <data name="FacetName" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="ChipNamed" xml:space="preserve">
+    <value>有名稱</value>
+  </data>
+  <data name="ChipNotNamed" xml:space="preserve">
+    <value>無名稱</value>
   </data>
 </root>

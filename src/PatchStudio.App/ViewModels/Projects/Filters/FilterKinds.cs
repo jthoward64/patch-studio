@@ -5,7 +5,7 @@ using PatchStudio.Resources;
 
 namespace PatchStudio.ViewModels.Projects.Filters;
 
-/// <summary>Every kind of filter chip, in the order the Add Filter list offers them.</summary>
+/// <summary>Every kind of filter, in the order the Filters flyout shows them.</summary>
 internal static class FilterKinds
 {
     public static readonly FilterKind Plugin = new(["in", "plugin"], Strings.ChipPlugin, Strings.ChipNotPlugin, _ => true);
@@ -24,11 +24,15 @@ internal static class FilterKinds
 
     public static readonly FilterKind Traits = new(["trait", "traits"], Strings.ChipTraits, Strings.ChipNotTraits, _ => true);
 
+    public static readonly FilterKind Trait = new([], Strings.ChipTrait, Strings.ChipNotTrait, _ => true, title: Strings.FacetTraitsOf);
+
+    public static readonly FilterKind Named = new(["named"], Strings.ChipNamed, Strings.ChipNotNamed, k => k.Named, title: Strings.FacetName);
+
     public static readonly FilterKind Flag = new(["flag"], Strings.ChipFlag, null, _ => true);
 
     public static readonly FilterKind Changed = new(["edited", "changed"], Strings.ChipChanged, null, _ => true);
 
     public static readonly FilterKind SameMeshes = new([], "", null, _ => true);
 
-    public static IReadOnlyList<FilterKind> All { get; } = [Plugin, Framework, Outfit, Race, Uses, UsesOnly, Keyword, Traits, Flag, Changed, SameMeshes];
+    public static IReadOnlyList<FilterKind> All { get; } = [Plugin, Framework, Outfit, Race, Uses, UsesOnly, Keyword, Traits, Trait, Named, Flag, Changed, SameMeshes];
 }

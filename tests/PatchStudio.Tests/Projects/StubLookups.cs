@@ -14,14 +14,12 @@ internal static class StubLookups
     private static readonly IReadOnlySet<FormKey> None = new HashSet<FormKey>();
 
     public static FilterLookups With(
-        Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlySet<FormKey>>>? sameMeshes = null, Func<Task<IReadOnlyList<OutfitGroup>>>? outfits = null) =>
+        Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlySet<FormKey>>>? sameMeshes = null, Func<Task<IReadOnlyList<OutfitGroup>>>? outfits = null,
+        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>>? races = null, Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RecordFacts>>? facts = null) =>
         new(
             sameMeshes ?? ((_, _, _) => Task.FromResult(None)),
             outfits ?? (() => Task.FromResult<IReadOnlyList<OutfitGroup>>([])),
-            (_, _) => Task.FromResult(new RaceSupport(new Dictionary<FormKey, IReadOnlySet<FormKey>>(), new Dictionary<FormKey, RecordSummary>())),
-            (_, _, _) => Task.FromResult(None),
-            (_, _) => Task.FromResult<IReadOnlyList<string>>([]),
-            (_, _, _) => Task.FromResult(None),
-            (_, _) => Task.FromResult<IReadOnlyList<TraitGroup>>([]),
-            (_, _, _) => Task.FromResult(None));
+            races ?? ((_, _) => Task.FromResult(new RaceSupport(new Dictionary<FormKey, IReadOnlySet<FormKey>>(), new Dictionary<FormKey, RecordSummary>()))),
+            facts ?? ((_, _) => Task.FromResult(new RecordFacts(
+                new Dictionary<FormKey, IReadOnlySet<string>>(), new Dictionary<FormKey, IReadOnlySet<string>>(), new Dictionary<FormKey, IReadOnlySet<string>>(), []))));
 }

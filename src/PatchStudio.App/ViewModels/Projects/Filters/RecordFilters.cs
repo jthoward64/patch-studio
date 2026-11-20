@@ -3,6 +3,7 @@
 
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
@@ -12,18 +13,23 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects.Filters;
 
-/// <summary>The record list's filter chips, which every row shown passes, and the values on offer to add.</summary>
+/// <summary>
+/// The record list's filters: the chips every row shown passes, which are the one record of what filters, and the Filters flyout's sections, each value
+/// counted with every other kind's chips applied.
+/// </summary>
 internal sealed class RecordFilters : ReactiveObject, IDisposable
 {
+    private readonly IReadOnlyDictionary<FilterKind, IFacet> _facets;
     private readonly FilterLookups _lookups;
     private readonly Action<string> _fail;
     private readonly ObservableCollection<FilterChip> _chips = [];
+    private readonly ObservableCollection<FacetSection> _sections = [];
     private readonly Dictionary<FilterChip, IDisposable> _following = [];
-    private readonly Dictionary<FilterKind, IReadOnlyList<FilterOffer>> _offers = [];
-    private readonly Dictionary<FilterKind, SerialDisposable> _reads = [];
+    private readonly CompositeDisposable _subscriptions = [];
     // counts the chips' changes
     private readonly BehaviorSubject<int> _changes = new(0);
-    private readonly Pick _adding;
+    private IReadOnlyDictionary<(FilterKind Kind, object Key), int> _counts = new Dictionary<(FilterKind, object), int>();
+    // the records listed, whose counts alone are shown
     private RecordCatalog? _listed;
 
     /// <param name="lookups">What the filters ask of the session.</param>
@@ -32,18 +38,30 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     /// <param name="fail">Says why values could not be read or a filter could not be worked out.</param>
     public RecordFilters(FilterLookups lookups, IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups, Action<string> fail)
     {
-        (_lookups, _fail) = (lookups, fail);
+        (_facets, _lookups, _fail) = (FilterFacets.For(lookups, slotNames, slotGroups), lookups, fail);
         Chips = new(_chips);
-        _adding = new(() => this.RaisePropertyChanged(nameof(Adding)));
-        _offers[FilterKinds.Uses] = FilterOffers.Uses(slotNames, slotGroups);
-        _offers[FilterKinds.UsesOnly] = FilterOffers.UsesOnly(slotNames, slotGroups);
-        _offers[FilterKinds.Flag] = FilterOffers.Flags();
-        _offers[FilterKinds.Changed] = FilterOffers.Changed();
+        Sections = new(_sections);
+        ClearAll = ReactiveCommand.Create(() =>
+        {
+            foreach (var chip in _chips.ToList())
+            {
+                Remove(chip);
+            }
+        });
     }
 
     public ReadOnlyObservableCollection<FilterChip> Chips { get; }
 
     public bool HasChips => _chips.Count > 0;
+
+    /// <summary>The Filters flyout's sections, a kind each, or a section of one such as a Trait group, for the type listed.</summary>
+    public ReadOnlyObservableCollection<FacetSection> Sections { get; }
+
+    /// <summary>What the Filters button says: how many values filter, when any do.</summary>
+    public string ButtonText => _chips.Sum(c => c.Values.Count) is > 0 and var active ? Formats.Format(Formats.RecordsFiltersActive, active) : Strings.RecordsFilters;
+
+    /// <summary>Takes every chip off.</summary>
+    public ReactiveCommand<Unit, Unit> ClearAll { get; }
 
     /// <summary>Every value on offer for the type listed, in order of kind.</summary>
     public IReadOnlyList<FilterOffer> Offers
@@ -52,18 +70,14 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
-    /// <summary>None once a pick is added as a chip, so the picker shows none again.</summary>
-    public FilterOffer? Adding
+    /// <summary>
+    /// Whether every kind's values are wanted now, as while the Filters flyout is open or a filter is typed; until they are, the kinds costly to read offer
+    /// none, unless a chip filters by them.
+    /// </summary>
+    public bool Wanted
     {
-        get => _adding.Value;
-        set
-        {
-            if (value is not null)
-            {
-                Add(value);
-            }
-            _adding.Picked(value);
-        }
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
     /// <summary>The filter being worked out, while one is.</summary>
@@ -76,7 +90,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     /// <returns>A new chip for the value, which every row shown then passes too.</returns>
     public FilterChip Add(FilterOffer value, bool negated = false)
     {
-        var chip = new FilterChip(value, negated, OffersOf, Remove);
+        var chip = new FilterChip(value, negated, Remove);
         _following[chip] = chip.WhenAnyValue(c => c.Values, c => c.IsNegated).Skip(1).Subscribe(_ => ChipsChanged());
         _chips.Add(chip);
         ChipsChanged();
@@ -109,13 +123,50 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
     }
 
-    /// <returns>The values on offer for a kind.</returns>
-    public IReadOnlyList<FilterOffer> OffersOf(FilterKind kind) => _listed is { } listed && kind.AppliesTo(listed.Kind) ? _offers.GetValueOrDefault(kind) ?? [] : [];
+    /// <returns>Whether the chips take the records with the value, those without it, or neither.</returns>
+    public FacetState StateOf(FilterOffer value) =>
+        _chips.Where(c => c.Values.Contains(value)).Select(c => c.IsNegated ? FacetState.Exclude : FacetState.Include).DefaultIfEmpty(FacetState.Off).First();
+
+    /// <summary>Steps the value from off to taking the records with it, then, for a kind that can be turned around, those without it, then off again.</summary>
+    public void Cycle(FilterOffer value) => Set(value, StateOf(value) switch
+    {
+        FacetState.Off => FacetState.Include,
+        FacetState.Include when value.Kind.Negatable => FacetState.Exclude,
+        _ => FacetState.Off,
+    });
 
     /// <summary>
-    /// Offers the values for the records listed, reading those the session finds but the outfits, which <see cref="ReadOutfits"/> reads; chips of kinds that no
-    /// longer apply, and one for the same meshes, go.
+    /// Takes the value off every chip, then onto its kind's chip of records with any such value, or of those with none; a kind taking its values together
+    /// gets a chip of its own for each value turned around.
     /// </summary>
+    public void Set(FilterOffer value, FacetState state)
+    {
+        foreach (var chip in _chips.Where(c => c.Values.Contains(value)).ToList())
+        {
+            chip.Drop(value);
+        }
+        if (state == FacetState.Off)
+        {
+            return;
+        }
+        var negated = state == FacetState.Exclude;
+        if (_chips.FirstOrDefault(c => c.Kind == value.Kind && c.IsNegated == negated && !(negated && c.Kind.TakesAll)) is { } joined)
+        {
+            joined.Include(value);
+        }
+        else
+        {
+            Add(value, negated);
+        }
+    }
+
+    /// <returns>The values on offer for a kind.</returns>
+    public IReadOnlyList<FilterOffer> OffersOf(FilterKind kind) => [.. Offers.Where(o => o.Kind == kind)];
+
+    /// <returns>How many listed records have the value, with every other kind's chips applied; 0 for one not on offer.</returns>
+    public int CountOf(FilterOffer value) => _counts.GetValueOrDefault((value.Kind, value.Key));
+
+    /// <summary>Takes in the records listed; chips and values of kinds that no longer apply, and a chip for the same meshes, go.</summary>
     public void Show(RecordCatalog? catalog)
     {
         _listed = catalog;
@@ -123,50 +174,18 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         {
             Remove(chip);
         }
-        if (catalog is null)
-        {
-            ShowOffers();
-            return;
-        }
-        _offers[FilterKinds.Plugin] = FilterOffers.Plugins(catalog);
-        _offers[FilterKinds.Race] = [];
-        _offers[FilterKinds.Outfit] = [];
-        _offers[FilterKinds.Keyword] = [];
-        _offers[FilterKinds.Traits] = [];
-        ShowOffers();
-        ReadKeywords();
-        Read(FilterKinds.Traits, async () => FilterOffers.Traits(await _lookups.TraitGroups(catalog.Kind, catalog.Records).ConfigureAwait(false), _lookups));
+        // values of a kind the type does not have go at once; the rest stay until counted again
+        Offers = [.. Offers.Where(o => catalog is not null && o.Kind.AppliesTo(catalog.Kind))];
+        ShowSections();
     }
 
-    /// <summary>Reads again what the project's changes can change of the values on offer: the keywords on the records listed.</summary>
-    public void ProjectChanged() => ReadKeywords();
-
-    /// <summary>Reads the outfits again as the project now leaves them.</summary>
-    public void ReadOutfits()
+    /// <param name="any">Whether the editor runs any runtime framework; their chips go when it runs none.</param>
+    public void FrameworksRun(bool any)
     {
-        if (_listed is { } listed && FilterKinds.Outfit.AppliesTo(listed.Kind))
+        foreach (var chip in _chips.Where(c => c.Kind == FilterKinds.Framework && !any).ToList())
         {
-            Read(FilterKinds.Outfit, async () => FilterOffers.Outfits(await _lookups.Outfits().ConfigureAwait(false), listed, _lookups));
+            Remove(chip);
         }
-    }
-
-    /// <param name="frameworks">The runtime frameworks the editor runs; none when it reads plugins only, which takes their chips off.</param>
-    public void OfferFrameworks(IReadOnlyList<string> frameworks)
-    {
-        Offer(FilterKinds.Framework, FilterOffers.Frameworks(frameworks, _lookups));
-        if (frameworks.Count == 0)
-        {
-            foreach (var chip in _chips.Where(c => c.Kind == FilterKinds.Framework).ToList())
-            {
-                Remove(chip);
-            }
-        }
-    }
-
-    public void Offer(FilterKind kind, IReadOnlyList<FilterOffer> offers)
-    {
-        _offers[kind] = offers;
-        ShowOffers();
     }
 
     /// <summary>Narrows the list to the records built from the same meshes as the rows, in place of any such chip before.</summary>
@@ -182,11 +201,23 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
     }
 
-    /// <returns>Whether a row passes every chip, worked out again for each scope and each change to the chips; every row passes with no scope.</returns>
-    public IObservable<Func<RecordRowViewModel, bool>> Tests(IObservable<FilterScope?> scopes) =>
-        scopes.CombineLatest(_changes, (scope, _) => (Scope: scope, Chips: (IReadOnlyList<ChipState>)[.. _chips.Select(c => new ChipState(c.Kind, c.Values, c.IsNegated, c.Text))]))
-            .Do(r => Finding = Unready(r.Scope, r.Chips) is { } chip ? Formats.Format(Formats.ChipFinding, chip.Text) : null)
-            .Latest((r, cancel) => Prepare(r.Scope, r.Chips, cancel))
+    /// <returns>
+    /// Whether a row passes every chip, worked out again for each scope and each change to the chips; every row passes with no scope. The values on offer and
+    /// their counts are worked out apart, so a slow count never holds the list back.
+    /// </returns>
+    public IObservable<Func<RecordRowViewModel, bool>> Tests(IObservable<FilterScope?> scopes)
+    {
+        var asked = scopes.CombineLatest(_changes, this.WhenAnyValue(f => f.Wanted),
+                (scope, _, wanted) => new Ask(scope, [.. _chips.Select(c => new ChipState(c.Kind, c.Values, c.IsNegated, c.Text))], wanted))
+            .Replay(1)
+            .RefCount();
+        _subscriptions.Add(asked
+            .Latest(Count)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(a => ShowCounts(a.Result, ProblemText.Optional(a.Error))));
+        return asked
+            .Do(a => Finding = Unready(a) is { } chip ? Formats.Format(Formats.ChipFinding, chip.Text) : null)
+            .Latest<Ask, Prepared>(Prepare)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(a =>
             {
@@ -197,6 +228,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
                 }
                 return a.Result?.Test ?? (_ => true);
             });
+    }
 
     public void Dispose()
     {
@@ -204,58 +236,67 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         {
             following.Dispose();
         }
-        foreach (var read in _reads.Values)
-        {
-            read.Dispose();
-        }
+        _subscriptions.Dispose();
         _changes.Dispose();
     }
 
     private void ChipsChanged()
     {
         this.RaisePropertyChanged(nameof(HasChips));
+        this.RaisePropertyChanged(nameof(ButtonText));
+        ShowSections();
         _changes.OnNext(_changes.Value + 1);
     }
 
-    private void ShowOffers()
+    private void ShowCounts(Counted? counted, string? error)
     {
-        Offers = [.. FilterKinds.All.SelectMany(OffersOf)];
-        foreach (var chip in _chips)
+        if (error is not null)
         {
-            chip.OffersChanged();
+            _fail(error);
+        }
+        // a count of records listed before is late
+        if (counted is null || counted.Listed != _listed)
+        {
+            return;
+        }
+        foreach (var failed in counted.Errors)
+        {
+            _fail(failed);
+        }
+        Offers = counted.Offers;
+        _counts = counted.Counts;
+        ShowSections();
+    }
+
+    // a section is kept while its values are offered, so what is typed into it and whether it is open stay
+    private void ShowSections()
+    {
+        var kept = _sections.ToDictionary(s => (s.Kind, s.Section));
+        List<FacetSection> shown = [.. Offers.Select(o => (o.Kind, o.Section)).Distinct().Select(k => kept.GetValueOrDefault(k) ?? new FacetSection(k.Kind, k.Section, this))];
+        if (!shown.SequenceEqual(_sections))
+        {
+            _sections.Clear();
+            foreach (var section in shown)
+            {
+                _sections.Add(section);
+            }
+        }
+        foreach (var section in shown)
+        {
+            section.Show([.. Offers.Where(o => o.Kind == section.Kind && o.Section == section.Section)]);
         }
     }
 
-    private void ReadKeywords()
-    {
-        if (_listed is { } listed)
-        {
-            Read(FilterKinds.Keyword, async () => FilterOffers.Keywords(await _lookups.Keywords(listed.Kind, listed.Records).ConfigureAwait(false), _lookups));
-        }
-    }
+    private static ChipState? Unready(Ask ask) =>
+        ask.Scope is not { } scope ? null : ask.Chips.FirstOrDefault(c => c.Tests.Any(t => !t.Ready(scope)));
 
-    // a read for the type listed before is dropped
-    private void Read(FilterKind kind, Func<Task<IReadOnlyList<FilterOffer>>> read)
+    private static async Task<Prepared> Prepare(Ask ask, CancellationToken cancel)
     {
-        if (!_reads.TryGetValue(kind, out var reading))
-        {
-            _reads[kind] = reading = new SerialDisposable();
-        }
-        reading.Disposable = Observable.FromAsync(read)
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(offers => Offer(kind, offers), e => _fail(Formats.Format(Formats.ChipOffersFailed, kind.Name, ProblemText.Of(e))));
-    }
-
-    private static ChipState? Unready(FilterScope? scope, IReadOnlyList<ChipState> chips) =>
-        scope is null ? null : chips.FirstOrDefault(c => c.Tests.Any(t => !t.Ready(scope)));
-
-    private static async Task<Prepared> Prepare(FilterScope? scope, IReadOnlyList<ChipState> chips, CancellationToken cancel)
-    {
-        if (scope is null || chips.Count == 0)
+        if (ask.Scope is not { } scope || ask.Chips.Count == 0)
         {
             return new Prepared(_ => true, []);
         }
-        var prepared = await Task.WhenAll(chips.Select(c => Prepare(scope, c, cancel))).ConfigureAwait(false);
+        var prepared = await Task.WhenAll(ask.Chips.Select(c => Prepare(scope, c, cancel))).ConfigureAwait(false);
         List<Func<RecordRowViewModel, bool>> tests = [.. prepared.Select(p => p.Test).OfType<Func<RecordRowViewModel, bool>>()];
         return new Prepared(row => tests.All(t => t(row)), [.. prepared.Select(p => p.Error).OfType<string>()]);
     }
@@ -275,6 +316,44 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
     }
 
+    private async Task<Counted?> Count(Ask ask, CancellationToken cancel)
+    {
+        if (ask.Scope is not { } scope)
+        {
+            return null;
+        }
+        List<FilterKind> kinds =
+        [
+            .. FilterKinds.All.Where(k => _facets.TryGetValue(k, out var facet) && k.AppliesTo(scope.Listed.Kind) && (ask.Wanted || !facet.Costly || ask.Chips.Any(c => c.Kind == k))),
+        ];
+        var read = await Task.WhenAll(kinds.Select(k => Read(k, scope))).ConfigureAwait(false);
+        var chips = await Task.WhenAll(ask.Chips.Select(c => Prepare(scope, c, cancel))).ConfigureAwait(false);
+        Dictionary<FilterKind, Facet> facets = [];
+        foreach (var (kind, facet) in kinds.Zip(read).Where(r => r.Second.Facet is not null).Select(r => (r.First, r.Second.Facet!)))
+        {
+            facets[kind] = facet;
+        }
+        List<(FilterKind, Func<RecordRowViewModel, bool>)> tests = [.. ask.Chips.Zip(chips).Where(c => c.Second.Test is not null).Select(c => (c.First.Kind, c.Second.Test!))];
+        var counts = await Task.Run(() => FacetCounts.Of(scope.Rows, facets, tests), cancel).ConfigureAwait(false);
+        return new Counted(scope.Listed, [.. kinds.Where(facets.ContainsKey).SelectMany(k => facets[k].Offers)], counts, [.. read.Select(r => r.Error).OfType<string>()]);
+    }
+
+    // a facet that cannot be read offers nothing and says why
+    [SuppressMessage("Design", "CA1031", Justification = "A lookup can fail in any way; the other kinds are still offered")]
+    private async Task<(Facet? Facet, string? Error)> Read(FilterKind kind, FilterScope scope)
+    {
+        try
+        {
+            return (await _facets[kind].Read(scope).ConfigureAwait(false), null);
+        }
+        catch (Exception e)
+        {
+            return (null, Formats.Format(Formats.ChipOffersFailed, kind.Name, ProblemText.Of(e)));
+        }
+    }
+
+    private sealed record Ask(FilterScope? Scope, IReadOnlyList<ChipState> Chips, bool Wanted);
+
     private sealed record ChipState(FilterKind Kind, IReadOnlyList<FilterOffer> Values, bool Negated, string Text)
     {
         // a kind taking its values together makes one test of them
@@ -282,4 +361,6 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     }
 
     private sealed record Prepared(Func<RecordRowViewModel, bool> Test, IReadOnlyList<string> Errors);
+
+    private sealed record Counted(RecordCatalog Listed, IReadOnlyList<FilterOffer> Offers, IReadOnlyDictionary<(FilterKind Kind, object Key), int> Counts, IReadOnlyList<string> Errors);
 }

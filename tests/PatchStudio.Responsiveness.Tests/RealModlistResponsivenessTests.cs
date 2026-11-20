@@ -135,8 +135,29 @@ public sealed class RealModlistResponsivenessTests
             await steps.Run("select 1 again", () => Select(records, records.Rows.Skip(all / 2).Take(1)), () => Shows(traits.Summary, 1)).ConfigureAwait(true);
 
             var biggest = records.Rows.GroupBy(r => r.Record.Origin).MaxBy(g => g.Count())!.Key;
-            await steps.Run("filter to one plugin", () => records.Filters.Adding = records.Filters.OffersOf(FilterKinds.Plugin).Single(p => Equals(p.Key, biggest)), () => records.Rows.Count < all).ConfigureAwait(true);
-            await steps.Run("every plugin again", () => records.Filters.Remove(records.Filters.Chips.Single()), () => records.Rows.Count == all).ConfigureAwait(true);
+            var session = project.Session!;
+            var catalog = session.Catalog(armor);
+            Task<Core.Patching.RecordFacts>? facts = null;
+            await steps.Run("read every record's keywords, Traits and frameworks", () => facts = Task.Run(() => session.FactsOn(armor, catalog.Records)), () => facts!.IsCompleted)
+                .ConfigureAwait(true);
+            var facets = FilterFacets.For(new ProjectQueries(Task.FromResult(session)).Filters, SlotNames.For(session.Modlist.Release), Core.Records.BipedSlotGroups.For(session.Modlist.Release));
+            var scope = new FilterScope(catalog, 1, 1, true, [.. records.Rows]);
+            Task<Facet[]>? read = null;
+            await steps.Run("read every filter's facets", () => read = Task.WhenAll(facets.Where(f => f.Key.AppliesTo(armor)).Select(f => f.Value.Read(scope))), () => read!.IsCompleted)
+                .ConfigureAwait(true);
+            var kinds = facets.Keys.Where(k => k.AppliesTo(armor)).ToList();
+            Task<IReadOnlyDictionary<(FilterKind Kind, object Key), int>>? counting = null;
+            await steps.Run("count every filter value", () => counting = Task.Run(() => FacetCounts.Of(scope.Rows, kinds.Zip(read!.Result).ToDictionary(p => p.First, p => p.Second), [])),
+                () => counting!.IsCompleted).ConfigureAwait(true);
+            await steps.Run("show the Filters flyout's sections", () => records.FiltersOpen = true, () => records.Filters.Sections.Any(s => s.Kind == FilterKinds.Keyword) && records.Filters.Sections.Any(s => s.Kind == FilterKinds.Trait))
+                .ConfigureAwait(true);
+            var plugin = records.Filters.OffersOf(FilterKinds.Plugin).Single(p => Equals(p.Key, biggest));
+            var keyword = records.Filters.OffersOf(FilterKinds.Keyword).MaxBy(records.Filters.CountOf)!;
+            await steps.Run("include one plugin from Filters", () => records.Filters.Set(plugin, FacetState.Include), () => records.Rows.Count < all).ConfigureAwait(true);
+            await steps.Run("exclude the most held keyword from Filters", () => records.Filters.Set(keyword, FacetState.Exclude), () => records.Filters.Chips.Count == 2 && records.Rows.Count < all)
+                .ConfigureAwait(true);
+            await steps.Run("clear every filter", () => records.Filters.ClearAll.Execute().Subscribe(), () => records.Rows.Count == all).ConfigureAwait(true);
+            records.FiltersOpen = false;
             await steps.Run("search", () => records.Search = "iron", () => records.Rows.Count < all).ConfigureAwait(true);
             await steps.Run("clear search", () => records.Search = "", () => records.Rows.Count == all).ConfigureAwait(true);
             await steps.Run("stack same meshes", () => records.StackSameMeshes = true, () => records.Rows.Count < all).ConfigureAwait(true);

@@ -10,4 +10,6 @@ namespace PatchStudio.Core.Patching;
 /// <param name="EditVersion">Counts each change to <paramref name="Replay"/>.</param>
 /// <param name="Frameworks">The patchers and runtime frameworks.</param>
 /// <param name="Actions">The actions <paramref name="Replay"/> replays, oldest first.</param>
-internal sealed record SessionState(ReplayResult Replay, long EditVersion, SessionFrameworks Frameworks, IReadOnlyList<ProjectAction> Actions);
+/// <param name="CanUndo">Whether a step can be undone.</param>
+/// <param name="CanRedo">Whether an undone step can be done again.</param>
+internal sealed record SessionState(ReplayResult Replay, long EditVersion, SessionFrameworks Frameworks, IReadOnlyList<ProjectAction> Actions, bool CanUndo, bool CanRedo);

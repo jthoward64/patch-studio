@@ -134,6 +134,7 @@ public sealed class ProjectViewModelTests
         project.PluginsOnly.ShouldBeFalse();
         project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<SetFlag>();
         project.Session!.Replay.Flags.Keys.ShouldBe([plate.FormKey]);
+        project.Problems.ShouldHaveSingleItem().Text.ShouldContain(GatedLayersPatcher.Problem);
         lifted.ShouldBe(1);
     });
 

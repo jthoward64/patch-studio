@@ -25,7 +25,7 @@ internal sealed class SessionHistory
         IEnumerable<ProjectAction> actions, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks)
     {
         (_history, _records, _replay) = (new ActionHistory(actions), records, new ReplayEngine(records.Known, modlist, records.Of));
-        State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), []);
+        State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), [], CanUndo: false, CanRedo: false);
     }
 
     /// <summary>The replay and frameworks now; take it once and read only it.</summary>
@@ -33,40 +33,6 @@ internal sealed class SessionHistory
 
     /// <summary>Called by each change once its state is worked out, before it is published; for tests to hold a change there.</summary>
     internal Action? Publishing { get; set; }
-
-    /// <summary>The actions in effect, oldest first, with the plugins-only setting.</summary>
-    public (IReadOnlyList<ProjectAction> Actions, bool PluginsOnly) Saved
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return ([.. _history.Actions], State.Frameworks.PluginsOnly);
-            }
-        }
-    }
-
-    public bool CanUndo
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return _history.CanUndo;
-            }
-        }
-    }
-
-    public bool CanRedo
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return _history.CanRedo;
-            }
-        }
-    }
 
     /// <summary>Changes whether the editor reads only plugins, replaying with the patchers that leaves.</summary>
     public void PluginsOnly(bool value)
@@ -132,7 +98,7 @@ internal sealed class SessionHistory
         }
         _records.Resolve(replay.Changed ?? replay.EditsOn.Select(e => e.Key));
         Log.For("Replay").Replayed(actions.Count, replay.EditsOn.Count, replay.Changed?.Count ?? replay.EditsOn.Count, replay.Problems.Count, started);
-        return new SessionState(replay, before.EditVersion + 1, frameworks, actions);
+        return new SessionState(replay, before.EditVersion + 1, frameworks, actions, _history.CanUndo, _history.CanRedo);
     }
 
     // how many actions lead both lists; the records those name were resolved for the first, as resolved records stay resolved

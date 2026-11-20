@@ -244,9 +244,9 @@ public sealed class ProjectSession
     /// <summary>Whether the project as it stands is the project given, as <see cref="Projects.Project.SameAs"/> tells.</summary>
     public bool SameAs(Project other) => Stored().SameAs(other);
 
-    public bool CanUndo => _history.CanUndo;
+    public bool CanUndo => _history.State.CanUndo;
 
-    public bool CanRedo => _history.CanRedo;
+    public bool CanRedo => _history.State.CanRedo;
 
     /// <summary>Records actions as one undo step, the Traits panel's gestures as the rules they come to.</summary>
     /// <param name="step">The actions, gestures among them.</param>
@@ -400,7 +400,7 @@ public sealed class ProjectSession
     // the project without where its records were found, which only opening it again uses
     private Project Stored()
     {
-        var (actions, pluginsOnly) = _history.Saved;
-        return new Project(_modlistId, actions) { Formats = _export.Formats, KeywordIds = _export.KeywordIds, PluginsOnly = pluginsOnly };
+        var state = _history.State;
+        return new Project(_modlistId, state.Actions) { Formats = _export.Formats, KeywordIds = _export.KeywordIds, PluginsOnly = state.Frameworks.PluginsOnly };
     }
 }

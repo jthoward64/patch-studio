@@ -141,6 +141,9 @@
   <data name="RegionButtocksBottom" xml:space="preserve">
     <value>臀部下缘</value>
   </data>
+  <data name="RegionButtocksTop" xml:space="preserve">
+    <value>臀部上缘</value>
+  </data>
   <data name="RegionBySwingingCloth" xml:space="preserve">
     <value>{0}，由摆动的布料</value>
   </data>

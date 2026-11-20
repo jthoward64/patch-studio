@@ -147,6 +147,9 @@
   <data name="RegionButtocksBottom" xml:space="preserve">
     <value>buttocks' bottom</value>
   </data>
+  <data name="RegionButtocksTop" xml:space="preserve">
+    <value>buttocks' top</value>
+  </data>
   <data name="RegionBySwingingCloth" xml:space="preserve">
     <value>{0} by swinging cloth</value>
   </data>

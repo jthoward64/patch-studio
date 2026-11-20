@@ -16,7 +16,7 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight", "sakr_kwd_pantsHotPants" })
         {
             _sakr.Keywords.AddNew(id);
         }
@@ -198,6 +198,16 @@ public sealed class SakrCoverageRulesTests
         }
 
         Suggested(pants).Contains("sakr:sakr_kwd_pantsTagTight").ShouldBe(tight);
+    }
+
+    [Theory]
+    [InlineData(0.8, "sakr:sakr_kwd_pantsHotPants")]
+    [InlineData(0.2, "sakr:sakr_kwd_pantsThong")]
+    public void HotPantsCoverTheButtocksTopAndThongPantsOnlyStripIt(double top, string pants)
+    {
+        var suggested = Suggested(new() { [Vulva] = 1, [Seat] = 1, [Rear] = 1, [BellyFront] = 1, [LeftHip] = 1, [RightHip] = 1, [Buttocks] = 0.4, [ButtUpperHalf] = top });
+
+        suggested.Where(t => t is "sakr:sakr_kwd_pantsHotPants" or "sakr:sakr_kwd_pantsThong").ShouldBe([pants]);
     }
 
     // the heel lifted, falling to the toes on the ground

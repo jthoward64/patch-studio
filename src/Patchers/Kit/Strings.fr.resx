@@ -135,6 +135,9 @@
   <data name="RegionButtocksBottom" xml:space="preserve">
     <value>bas des fesses</value>
   </data>
+  <data name="RegionButtocksTop" xml:space="preserve">
+    <value>haut des fesses</value>
+  </data>
   <data name="RegionBySwingingCloth" xml:space="preserve">
     <value>{0} par tissu qui balance</value>
   </data>

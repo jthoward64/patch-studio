@@ -135,6 +135,9 @@
   <data name="RegionButtocksBottom" xml:space="preserve">
     <value>низ ягодиц</value>
   </data>
+  <data name="RegionButtocksTop" xml:space="preserve">
+    <value>верх ягодиц</value>
+  </data>
   <data name="RegionBySwingingCloth" xml:space="preserve">
     <value>{0} качающейся тканью</value>
   </data>

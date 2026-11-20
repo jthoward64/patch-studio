@@ -135,6 +135,9 @@
   <data name="RegionButtocksBottom" xml:space="preserve">
     <value>parte inferior de las nalgas</value>
   </data>
+  <data name="RegionButtocksTop" xml:space="preserve">
+    <value>parte superior de las nalgas</value>
+  </data>
   <data name="RegionBySwingingCloth" xml:space="preserve">
     <value>{0} por tela oscilante</value>
   </data>

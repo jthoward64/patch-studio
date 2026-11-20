@@ -141,6 +141,9 @@
   <data name="RegionButtocksBottom" xml:space="preserve">
     <value>Unterseite des Gesäßes</value>
   </data>
+  <data name="RegionButtocksTop" xml:space="preserve">
+    <value>Oberseite des Gesäßes</value>
+  </data>
   <data name="RegionBySwingingCloth" xml:space="preserve">
     <value>{0} durch schwingenden Stoff</value>
   </data>

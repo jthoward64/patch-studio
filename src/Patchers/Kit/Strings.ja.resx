@@ -138,6 +138,9 @@
   <data name="RegionButtocksBottom" xml:space="preserve">
     <value>お尻の下側</value>
   </data>
+  <data name="RegionButtocksTop" xml:space="preserve">
+    <value>お尻の上側</value>
+  </data>
   <data name="RegionBySwingingCloth" xml:space="preserve">
     <value>揺れる布による{0}</value>
   </data>

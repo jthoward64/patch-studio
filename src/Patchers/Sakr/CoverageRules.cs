@@ -31,6 +31,9 @@ internal static class CoverageRules
     // this much of each nipple covered, it is not bare
     private const double NipplesCoveredShare = 0.25;
 
+    // the buttocks' top this covered, pants are hot pants; less, a thong's strip
+    private const double ThongTop = 0.5;
+
     // this much of a top's cloth sheer, the sheer cloth is the top
     private const double MostlySheer = 0.8;
 
@@ -101,9 +104,9 @@ internal static class CoverageRules
         // so short the bottom of the buttocks shows; the hem in steps of 0.1 from 0.05, the knee at 0.5
         .. EitherLeg("sakr_kwd_pantsLong", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.45, 1)]),
         .. EitherLeg("sakr_kwd_pantsShorts", (sex, leg) => [.. Shorts(sex, Worn), Within(leg.Hem(Worn), 0, 0.35), Covered(Regions.Buttocks, Buttocks, ButtocksCovered, Worn)]),
-        .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => HotPants(sex, leg, Worn)),
+        .. EitherLeg("sakr_kwd_pantsHotPants", (sex, leg) => [.. HotPants(sex, leg, Worn), Covered(Regions.ButtocksTop, ButtUpperHalf, ThongTop, Worn)]),
         // cover in front and none behind, with some of the belly as a panty has not
-        .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered(Regions.Crotch, Genitals(sex), 0.8, Worn), Open(Regions.Rear, ButtLowerHalf, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15), Covered(Regions.Belly, BellyFront, 0.2, Worn)]),
+        .. EitherLeg("sakr_kwd_pantsThong", (sex, leg) => [Covered(Regions.Crotch, Genitals(sex), 0.8, Worn), Open(Regions.Rear, ButtLowerHalf, 0.35, Worn), Within(leg.Hem(Worn), 0, 0.15), Covered(Regions.Belly, BellyFront, 0.2, Worn), Under(Regions.ButtocksTop, ButtUpperHalf, ThongTop, Worn)]),
         .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin(Regions.Cleft, ButtCleftLow, 0, 1), OffSkin(Regions.LowThigh(leg), leg.AroundThigh(0.85f), 0, TightLeg) with { HoldsUnknown = true }]),
         .. EitherLeg("sakr_kwd_pantsTagSheer", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), SeeThrough(Regions.MidThigh(leg), leg.AroundThigh(0.5f), Sheer, 1)]),
         // long to the knee or below; short well below the buttocks; mini barely covering them; micro showing their bottom

@@ -34,6 +34,8 @@ public static class Regions
 
     public static string ButtocksBottom => Strings.RegionButtocksBottom;
 
+    public static string ButtocksTop => Strings.RegionButtocksTop;
+
     public static string Chest => Strings.RegionChest;
 
     public static string ChestBack => Strings.RegionChestBack;

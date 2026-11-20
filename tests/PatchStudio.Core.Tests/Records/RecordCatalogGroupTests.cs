@@ -31,37 +31,36 @@ public sealed class RecordCatalogGroupTests
         master.Globals.Add(level);
         master.Globals.Add(new Sk.GlobalFloat(master) { EditorID = "Rate", Data = 0.5f });
         master.GameSettings.Add(new Sk.GameSettingInt(master) { EditorID = "iMax", Data = 9 });
-        var interior = new Sk.Cell(master) { EditorID = "Interior", Flags = Sk.Cell.Flag.IsInteriorCell };
-        master.Cells.Records.Add(new Sk.CellBlock
+        var inside = new Sk.SkyrimMod(ModKey.FromFileName("Inside.esp"), Sk.SkyrimRelease.SkyrimSE);
+        var interior = new Sk.Cell(inside) { EditorID = "Interior", Flags = Sk.Cell.Flag.IsInteriorCell };
+        interior.NavigationMeshes.Add(new Sk.NavigationMesh(inside) { EditorID = "InteriorNavmesh" });
+        inside.Cells.Records.Add(new Sk.CellBlock
         {
             BlockNumber = 0,
             GroupType = Sk.GroupTypeEnum.InteriorCellBlock,
             SubBlocks = [new Sk.CellSubBlock { BlockNumber = 0, GroupType = Sk.GroupTypeEnum.InteriorCellSubBlock, Cells = [interior] }],
         });
-        master.Worldspaces.AddNew("World").SubCells.Add(new Sk.WorldspaceBlock
+        var outside = new Sk.SkyrimMod(ModKey.FromFileName("Outside.esp"), Sk.SkyrimRelease.SkyrimSE);
+        var exterior = new Sk.Cell(outside) { EditorID = "Exterior", Grid = new Sk.CellGrid { Point = new P2Int(1, 1) }, Landscape = new Sk.Landscape(outside) };
+        exterior.NavigationMeshes.Add(new Sk.NavigationMesh(outside) { EditorID = "ExteriorNavmesh" });
+        outside.Worldspaces.AddNew("World").SubCells.Add(new Sk.WorldspaceBlock
         {
             GroupType = Sk.GroupTypeEnum.ExteriorCellBlock,
-            Items =
-            [
-                new Sk.WorldspaceSubBlock
-                {
-                    GroupType = Sk.GroupTypeEnum.ExteriorCellSubBlock,
-                    Items = [new Sk.Cell(master) { EditorID = "Exterior", Grid = new Sk.CellGrid { Point = new P2Int(1, 1) } }],
-                },
-            ],
+            Items = [new Sk.WorldspaceSubBlock { GroupType = Sk.GroupTypeEnum.ExteriorCellSubBlock, Items = [exterior] }],
         });
-        master.DialogTopics.AddNew("Topic").Responses.Add(new Sk.DialogResponses(master) { EditorID = "Response" });
+        var talk = new Sk.SkyrimMod(ModKey.FromFileName("Talk.esp"), Sk.SkyrimRelease.SkyrimSE);
+        talk.DialogTopics.AddNew("Topic").Responses.Add(new Sk.DialogResponses(talk) { EditorID = "Response" });
         var patch = new Sk.SkyrimMod(ModKey.FromFileName("Patch.esp"), Sk.SkyrimRelease.SkyrimSE);
         patch.Armors.GetOrAddAsOverride(cuirass).Name = "Rusty Cuirass";
         patch.Globals.GetOrAddAsOverride((Sk.IGlobalGetter)level);
-        var linker = master.ToImmutableLinkCache<Sk.ISkyrimMod, Sk.ISkyrimModGetter>();
+        var linker = inside.ToImmutableLinkCache<Sk.ISkyrimMod, Sk.ISkyrimModGetter>();
         linker.ResolveContext<Sk.ICell, Sk.ICellGetter>(interior.FormKey).GetOrAddAsOverride(patch).EditorID = "InteriorPatched";
         var keywords = new Sk.SkyrimMod(ModKey.FromFileName("Keywords.esp"), Sk.SkyrimRelease.SkyrimSE);
         keywords.Keywords.AddNew("Light");
 
-        var data = Game(tree, GameRelease.SkyrimSE, master, patch, keywords);
+        var data = Game(tree, GameRelease.SkyrimSE, master, inside, outside, talk, patch, keywords);
 
-        CatalogsMatchEveryPlugin(data);
+        CatalogsMatchEveryPlugin(data, "Cell", "Landscape", "NavigationMesh", "DialogResponses");
         data.PluginGroups.Of(keywords.ModKey)!.Select(l => l.Type).ShouldBe(["KYWD"]);
     }
 
@@ -77,8 +76,25 @@ public sealed class RecordCatalogGroupTests
         var patch = new Fo4.Fallout4Mod(ModKey.FromFileName("Patch.esp"), Fo4.Fallout4Release.Fallout4);
         patch.ObjectModifications.GetOrAddAsOverride((Fo4.IAObjectModificationGetter)suppressor);
         patch.Keywords.AddNew("Tag");
+        var quests = new Fo4.Fallout4Mod(ModKey.FromFileName("Quests.esp"), Fo4.Fallout4Release.Fallout4);
+        var quest = quests.Quests.AddNew("Quest");
+        var topic = new Fo4.DialogTopic(quests) { EditorID = "Topic" };
+        topic.Responses.Add(new Fo4.DialogResponses(quests) { EditorID = "Response" });
+        quest.DialogTopics.Add(topic);
+        quest.DialogBranches.Add(new Fo4.DialogBranch(quests) { EditorID = "Branch" });
+        quest.Scenes.Add(new Fo4.Scene(quests) { EditorID = "Scene" });
+        var outside = new Fo4.Fallout4Mod(ModKey.FromFileName("Outside.esp"), Fo4.Fallout4Release.Fallout4);
+        var exterior = new Fo4.Cell(outside) { EditorID = "Exterior", Grid = new Fo4.CellGrid { Point = new P2Int(1, 1) }, Landscape = new Fo4.Landscape(outside) };
+        exterior.NavigationMeshes.Add(new Fo4.NavigationMesh(outside) { EditorID = "ExteriorNavmesh" });
+        outside.Worldspaces.AddNew("World").SubCells.Add(new Fo4.WorldspaceBlock
+        {
+            GroupType = Fo4.GroupTypeEnum.ExteriorCellBlock,
+            Items = [new Fo4.WorldspaceSubBlock { GroupType = Fo4.GroupTypeEnum.ExteriorCellSubBlock, Items = [exterior] }],
+        });
 
-        CatalogsMatchEveryPlugin(Game(tree, GameRelease.Fallout4, master, patch));
+        CatalogsMatchEveryPlugin(
+            Game(tree, GameRelease.Fallout4, master, quests, outside, patch),
+            "Cell", "Landscape", "NavigationMesh", "DialogTopic", "DialogBranch", "DialogResponses", "Scene");
     }
 
     [Fact]
@@ -117,16 +133,18 @@ public sealed class RecordCatalogGroupTests
     }
 
     [Fact]
-    public void TypesSharingAGroupHaveItsLabelAndNestedTypesNone()
+    public void TypesSharingAGroupHaveItsLabelAndNestedTypesTheirContainersLabels()
     {
-        string? Label(GameRelease release, string name) => TopGroups.Of(release, RecordKinds.For(release).Single(k => k.Name == name))?.Type;
+        string? Labels(GameRelease release, string name) =>
+            TopGroups.Of(release, RecordKinds.For(release).Single(k => k.Name == name)) is { } labels ? string.Join(",", labels.Select(l => l.Type).Order()) : null;
 
-        Label(GameRelease.SkyrimSE, "Armor").ShouldBe("ARMO");
-        Label(GameRelease.SkyrimSE, "GlobalShort").ShouldBe("GLOB");
-        Label(GameRelease.SkyrimSE, "GameSettingInt").ShouldBe("GMST");
-        Label(GameRelease.SkyrimSE, "Cell").ShouldBeNull();
-        Label(GameRelease.SkyrimSE, "DialogResponses").ShouldBeNull();
-        Label(GameRelease.Fallout4, "WeaponModification").ShouldBe("OMOD");
+        Labels(GameRelease.SkyrimSE, "Armor").ShouldBe("ARMO");
+        Labels(GameRelease.SkyrimSE, "GlobalShort").ShouldBe("GLOB");
+        Labels(GameRelease.SkyrimSE, "GameSettingInt").ShouldBe("GMST");
+        Labels(GameRelease.SkyrimSE, "Cell").ShouldBe("CELL,WRLD");
+        Labels(GameRelease.SkyrimSE, "DialogResponses").ShouldBe("DIAL");
+        Labels(GameRelease.Fallout4, "WeaponModification").ShouldBe("OMOD");
+        Labels(GameRelease.Fallout4, "Scene").ShouldBe("QUST");
     }
 
     private static GameData Game(TempTree tree, GameRelease release, params IModGetter[] mods) => Game(tree, release, mods, []);
@@ -142,10 +160,10 @@ public sealed class RecordCatalogGroupTests
         return GameData.Load(DataSource.FromGameData(release, tree.Path("game"), tree.Path("plugins.txt")));
     }
 
-    private static void CatalogsMatchEveryPlugin(GameData data)
+    private static void CatalogsMatchEveryPlugin(GameData data, params string[] filled)
     {
         var kinds = RecordKinds.For(data.Source.Release);
-        kinds.Where(k => TopGroups.Of(data.Source.Release, k) is null).ShouldNotBeEmpty();
+        kinds.Where(k => TopGroups.Of(data.Source.Release, k) is null).ShouldBeEmpty();
         var kindsWithRecords = 0;
         foreach (var kind in kinds)
         {
@@ -154,6 +172,10 @@ public sealed class RecordCatalogGroupTests
             catalog.Unreadable.ShouldBeEmpty();
             Lines(catalog.Records).ShouldBe(Lines(expected), kind.Name);
             kindsWithRecords += expected.Count > 0 ? 1 : 0;
+            if (filled.Contains(kind.Name))
+            {
+                expected.ShouldNotBeEmpty(kind.Name);
+            }
         }
         kindsWithRecords.ShouldBeGreaterThan(2);
     }

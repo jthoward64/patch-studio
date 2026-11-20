@@ -10,13 +10,14 @@ using Mutagen.Bethesda.Plugins.Records;
 
 namespace PatchStudio.Core.Records;
 
-/// <summary>The label of the top-level group holding every record of a type, as Mutagen reads it.</summary>
+/// <summary>The labels of the top-level groups holding every record of a type, as Mutagen reads it.</summary>
 public static class TopGroups
 {
-    private static readonly ConcurrentDictionary<(GameRelease, Type), RecordType?> Known = new();
+    private static readonly ConcurrentDictionary<(GameRelease, Type), IReadOnlySet<RecordType>?> Known = new();
 
-    /// <returns>Null for a type whose records sit inside other records' groups, such as cells or dialogue responses.</returns>
-    public static RecordType? Of(GameRelease release, RecordKind kind) => Known.GetOrAdd((release, kind.Getter), key => Label(key.Item1, key.Item2));
+    /// <returns>Null when any group may hold them.</returns>
+    public static IReadOnlySet<RecordType>? Of(GameRelease release, RecordKind kind) =>
+        Known.GetOrAdd((release, kind.Getter), _ => Label(release, kind.Getter) is { } own ? new HashSet<RecordType> { own } : NestedGroups.Of(release, kind));
 
     private static RecordType? Label(GameRelease release, Type getter) =>
         ModFactory.Activator(ModKey.FromFileName("Empty.esp"), release).TryGetTopLevelGroup(getter) is { } group

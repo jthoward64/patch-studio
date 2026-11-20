@@ -61,7 +61,7 @@ public static class ExportRun
                 }
                 var target = Path.Combine(folder, file);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                File.Copy(Path.Combine(staging, file), target, overwrite: true);
+                ReplacedFile.Write(Path.Combine(staging, file), target);
                 placed.Add(file);
             }
         }
@@ -83,7 +83,7 @@ public static class ExportRun
     // what the writers say they wrote, never what a failed one left in staging
     private static IEnumerable<string> Written(ExportResult result) => result.Files.Select(Slashed).Distinct(StringComparer.OrdinalIgnoreCase);
 
-    // the path, and any file standing where a folder above it goes
+    // the path, and any file standing where a folder above it goes; a file an export wrote there is left for the copy to replace
     private static bool Clear(string folder, string relative)
     {
         var parts = relative.Split('/');
@@ -95,7 +95,7 @@ public static class ExportRun
                 return false;
             }
         }
-        return ExportedMods.ClearWay(folder, relative);
+        return File.Exists(Path.Combine(folder, relative)) ? ExportedMods.Wrote(folder, relative) : ExportedMods.ClearWay(folder, relative);
     }
 
     // listed beside what earlier exports to the folder wrote, which stays

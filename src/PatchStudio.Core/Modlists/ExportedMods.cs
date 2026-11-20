@@ -47,6 +47,9 @@ public static class ExportedMods
         File.WriteAllLines(Path.Combine(folder, Marker), kept.Order(StringComparer.OrdinalIgnoreCase));
     }
 
+    /// <summary>Whether the last export to the folder wrote the file at a path relative to it.</summary>
+    public static bool Wrote(string folder, string relative) => Listed(folder).Contains(Normal(relative));
+
     /// <summary>Removes a file or folder the last export wrote at the path, so a file can replace a folder or the reverse.</summary>
     /// <returns>False when something no export wrote is in the way.</returns>
     public static bool ClearWay(string folder, string relative)
@@ -55,7 +58,7 @@ public static class ExportedMods
         var listed = Listed(folder);
         if (File.Exists(path))
         {
-            if (!listed.Contains(Normal(relative)))
+            if (!Wrote(folder, relative))
             {
                 return false;
             }

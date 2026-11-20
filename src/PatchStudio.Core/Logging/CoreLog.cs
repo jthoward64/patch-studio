@@ -23,8 +23,8 @@ internal static partial class CoreLog
     [LoggerMessage(Level = LogLevel.Debug, Message = "{Layer}: {Problem}")]
     public static partial void LayerProblem(this ILogger logger, string layer, string problem);
 
-    [LoggerMessage(Level = LogLevel.Debug, Message = "Replayed {Actions} actions into {Edits} Edits with {Problems} problems in {Elapsed} ms")]
-    public static partial void Replayed(this ILogger logger, int actions, int edits, int problems, Since elapsed);
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Replayed {Actions} actions into Edits on {Records} records, {Changed} of them changed, with {Problems} problems in {Elapsed} ms")]
+    public static partial void Replayed(this ILogger logger, int actions, int records, int changed, int problems, Since elapsed);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Exporting {Edits} Edits through {Writers} writers as {Name} to {Folder}")]
     public static partial void Exporting(this ILogger logger, int edits, int writers, string name, string folder);

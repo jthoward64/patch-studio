@@ -1,0 +1,198 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Core.Projects;
+
+namespace PatchStudio.Core.Patching;
+
+/// <summary>A project's replay kept between changes: a change runs again only the records the steps it adds or takes out reach.</summary>
+/// <remarks>A record's outcome depends only on the record and the steps that may apply to it, so the others' outcomes are kept as they are.</remarks>
+/// <param name="records">Looks up a record as the load order leaves it; null when it no longer exists.</param>
+/// <param name="modlist">Resolves the keywords the project's rules name; null when no rule filters on more than forms and record types.</param>
+/// <param name="ofType">The records of a type, for a rule limited to types rather than forms; null when no rule needs it.</param>
+internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModlistContext? modlist, Func<string, IEnumerable<IRecordContext>>? ofType)
+{
+    // records replayed between progress reports
+    private const int ReportEvery = 64;
+
+    private readonly Func<Contract.Rules.Rule, CompiledRule> _compile = CompiledRule.Cache(modlist);
+    private readonly TypeRecords _types = new(ofType);
+    // the records each step applied to
+    private readonly Dictionary<ReplayStep, HashSet<FormKey>> _reached = [];
+    private PatcherSessions? _sessions;
+    private StepIndex? _index;
+    private ReplayState _state = ReplayState.None;
+
+    /// <summary>Brings the replay to the actions; with patchers other than the last ones, every record is replayed.</summary>
+    /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
+    /// <param name="sessions">The installed patchers, opened for the modlist.</param>
+    /// <param name="recreated">The records the project creates that were made again or are gone since the last change.</param>
+    /// <param name="progress">Told the share of records replayed.</param>
+    public ReplayResult Apply(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlyCollection<FormKey> recreated, IProgress<double>? progress = null)
+    {
+        if (!ReferenceEquals(sessions, _sessions))
+        {
+            (_sessions, _index, _state) = (sessions, null, ReplayState.None);
+            _reached.Clear();
+        }
+        if (recreated.Count > 0)
+        {
+            _types.Forget();
+        }
+        var old = _index ?? new StepIndex([], _compile, records, _types.Typed);
+        var index = new StepIndex(actions, _compile, records, _types.Typed);
+        var before = old.Steps.ToHashSet();
+        var after = index.Steps.ToHashSet();
+
+        // records a taken out step applied to, records named by steps added or found otherwise than before, and records the project made again
+        var affected = new HashSet<FormKey>(recreated);
+        foreach (var step in old.Steps.Where(s => !after.Contains(s)))
+        {
+            if (_reached.Remove(step, out var reached))
+            {
+                affected.UnionWith(reached);
+            }
+        }
+        foreach (var step in index.Steps.Where(s => !before.Contains(s) && s.Forms is not null))
+        {
+            affected.UnionWith(step.Forms!.Where(f => index.NamedRecord(f) is not null));
+        }
+        foreach (var (key, record) in index.Named)
+        {
+            if (!ReferenceEquals(old.NamedRecord(key), record))
+            {
+                affected.Add(key);
+            }
+        }
+        affected.UnionWith(old.Named.Select(n => n.Key).Where(k => index.NamedRecord(k) is null));
+
+        // a record of a type that steps were added for changes only from the first added step that matches it
+        var added = index.Types.ToDictionary(t => t, t => index.OfType(t).Where(p => !before.Contains(index.Steps[p])).ToList(), StringComparer.Ordinal);
+        var probed = added.Where(a => a.Value.Count > 0).SelectMany(a => _types.Of(a.Key).Keys).Where(k => !affected.Contains(k)).ToHashSet();
+
+        var changes = new Dictionary<FormKey, RecordOutcome?>();
+        var (total, done) = (probed.Count + affected.Count, 0);
+        foreach (var key in probed)
+        {
+            Report();
+            var listed = ListedUnder(index, key).ToList();
+            var (record, _) = _types.Of(listed[0])[key];
+            var positions = listed.Aggregate((IEnumerable<int>)[], (merged, type) => StepIndex.Merge(merged, added[type]));
+            if (Probe(index, record, sessions, positions, listed, before) is var (changed, outcome) && changed)
+            {
+                changes[key] = outcome;
+            }
+        }
+        foreach (var key in affected)
+        {
+            Report();
+            changes[key] = Context(index, key) is { } record ? Run(index, record, sessions) : null;
+        }
+
+        foreach (var (key, outcome) in changes)
+        {
+            foreach (var step in _state.Outcomes.GetValueOrDefault(key)?.Applied ?? [])
+            {
+                _reached.GetValueOrDefault(step)?.Remove(key);
+            }
+            foreach (var step in outcome?.Applied ?? [])
+            {
+                if (!_reached.TryGetValue(step, out var reached))
+                {
+                    _reached[step] = reached = [];
+                }
+                reached.Add(key);
+            }
+        }
+        var fresh = _index is null;
+        (_state, var touched) = _state.With(changes);
+        _index = index;
+        return new ReplayResult(_state, Problems(index, _state), index.Flags, fresh ? null : touched);
+
+        void Report()
+        {
+            if (done % ReportEvery == 0)
+            {
+                progress?.Report((double)done / total);
+            }
+            done++;
+        }
+    }
+
+    /// <summary>What the actions would do to some records, leaving the replay as it is.</summary>
+    /// <param name="actions">Actions not yet recorded, oldest first, with no gestures.</param>
+    /// <param name="sessions">The installed patchers, opened for the modlist.</param>
+    /// <param name="only">The records to replay.</param>
+    public ReplayResult Trial(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlySet<FormKey> only)
+    {
+        var index = new StepIndex(actions, _compile, records, _types.Typed);
+        var (state, _) = ReplayState.None.With(only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions) : null));
+        return new ReplayResult(state, Problems(index, state), index.Flags, null);
+    }
+
+    // walks the steps that applied before and those added, until an added one matches; from there every step that may apply runs
+    private (bool Changed, RecordOutcome? Outcome) Probe(
+        StepIndex index, IRecordContext record, PatcherSessions sessions, IEnumerable<int> added, IReadOnlyList<string> listed, HashSet<ReplayStep> before)
+    {
+        var replay = new RecordReplay(record, sessions, modlist!);
+        var applied = _state.Outcomes.GetValueOrDefault(record.FormKey)?.Applied.Select(index.PositionOf) ?? [];
+        foreach (var position in StepIndex.Merge(applied, added))
+        {
+            var step = index.Steps[position];
+            if (before.Contains(step))
+            {
+                replay.Run(step, position);
+            }
+            else if (replay.Matches(step))
+            {
+                foreach (var next in index.StepsFor(record.FormKey, listed).Where(p => p >= position))
+                {
+                    replay.Run(index.Steps[next], next);
+                }
+                return (true, replay.Outcome(s => Order(s, record.FormKey)));
+            }
+        }
+        return (false, null);
+    }
+
+    private RecordOutcome? Run(StepIndex index, IRecordContext record, PatcherSessions sessions)
+    {
+        var replay = new RecordReplay(record, sessions, modlist!);
+        foreach (var position in index.StepsFor(record.FormKey, ListedUnder(index, record.FormKey)))
+        {
+            replay.Run(index.Steps[position], position);
+        }
+        return replay.Outcome(s => Order(s, record.FormKey));
+    }
+
+    // the record as the steps name it, else as its type lists it
+    private IRecordContext? Context(StepIndex index, FormKey key) =>
+        index.NamedRecord(key) ?? index.Types.Select(t => _types.Of(t).GetValueOrDefault(key).Record).FirstOrDefault(r => r is not null);
+
+    private IEnumerable<string> ListedUnder(StepIndex index, FormKey key) => index.Types.Where(t => _types.Of(t).ContainsKey(key));
+
+    private RecordOrder Order(ReplayStep step, FormKey key)
+    {
+        if (step.Forms is { } forms)
+        {
+            return new RecordOrder(step.Place, forms.Index().First(f => f.Item == key).Index);
+        }
+        var offset = 0;
+        foreach (var type in step.Types!)
+        {
+            var listed = _types.Of(type);
+            if (listed.TryGetValue(key, out var found))
+            {
+                return new RecordOrder(step.Place, offset + found.Index);
+            }
+            offset += listed.Count;
+        }
+        throw new InvalidOperationException($"{key} is neither named by nor of a type of the step that applied to it");
+    }
+
+    // the steps' own problems, then the Traits missing on records in the records' order
+    private static List<Problem> Problems(StepIndex index, ReplayState state) =>
+        [.. index.Problems.Concat(state.Troubled.Select(k => state.Outcomes[k]).OrderBy(o => o.Order).SelectMany(o => o.Problems)).Distinct()];
+}

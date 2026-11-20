@@ -7,55 +7,44 @@ using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>One step of a project's ordered list.</summary>
-/// <param name="Rule">The rule.</param>
-/// <param name="Match">Its compiled filter; null when the filter only names forms, which every candidate matches.</param>
-internal sealed record ReplayStep(Rule Rule, RecordMatch? Match);
-
-/// <param name="Edits">The record's Edits in the order they apply.</param>
-/// <param name="Traits">The Traits in force on it, each with the Recipe that applied it.</param>
-/// <param name="Suppressed">The Traits Recipes no longer suggest for it.</param>
-/// <param name="Filtered">The positions of the steps with a filter that matched it.</param>
-internal sealed record RecordReplayResult(IReadOnlyList<AppliedEdit> Edits, IReadOnlyDictionary<string, string?> Traits, IReadOnlySet<string> Suppressed, IReadOnlyList<int> Filtered);
-
 /// <summary>Runs the steps that may apply to one record in order, each filter seeing the record as the steps before it leave it.</summary>
-internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessions, IModlistContext modlist, ICollection<Problem> problems)
+internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessions, IModlistContext modlist)
 {
     private readonly List<(int Position, AppliedEdit Edit)> _changes = [];
     // a Trait whose patcher is not installed stays in force by name, expanding to nothing
     private readonly List<(string Name, SessionTrait? Trait, string? Recipe, Rule Rule, int Position)> _traits = [];
     private readonly HashSet<string> _suppressed = [with(StringComparer.Ordinal)];
-    private readonly List<int> _filtered = [];
+    private readonly List<ReplayStep> _applied = [];
+    private readonly List<Problem> _problems = [];
 
     // the record as the steps so far leave it, built when a filter first needs it and again after the Traits in force change
     private EffectiveContext? _view;
 
-    /// <param name="steps">The project's steps.</param>
-    /// <param name="indices">The positions of those that may apply to the record, ascending.</param>
-    public RecordReplayResult Run(IReadOnlyList<ReplayStep> steps, IEnumerable<int> indices)
+    /// <summary>Whether the step's filter matches the record as the steps run so far leave it.</summary>
+    public bool Matches(ReplayStep step) => step.Match is not { } match || match(View()) == true;
+
+    /// <summary>Applies the step when it matches.</summary>
+    /// <param name="step">The step.</param>
+    /// <param name="position">Its position, after those of the steps run before it.</param>
+    public void Run(ReplayStep step, int position)
     {
-        foreach (var position in indices)
+        if (!Matches(step))
         {
-            var step = steps[position];
-            if (step.Match is { } match)
-            {
-                if (match(View()) != true)
-                {
-                    continue;
-                }
-                _filtered.Add(position);
-            }
-            foreach (var change in step.Rule.Changes)
-            {
-                Apply(change, step.Rule, position);
-            }
+            return;
         }
-        return new RecordReplayResult(
-            Edits(),
-            _traits.ToDictionary(t => t.Name, t => t.Recipe, StringComparer.Ordinal),
-            _suppressed,
-            _filtered);
+        _applied.Add(step);
+        foreach (var change in step.Rule.Changes)
+        {
+            Apply(change, step.Rule, position);
+        }
     }
+
+    /// <summary>What the steps run did; null when none applied.</summary>
+    /// <param name="order">Where the record sits among the others, given the first step that applied.</param>
+    public RecordOutcome? Outcome(Func<ReplayStep, RecordOrder> order) => _applied.Count == 0
+        ? null
+        : new RecordOutcome(
+            record, order(_applied[0]), Edits(), _traits.ToDictionary(t => t.Name, t => t.Recipe, StringComparer.Ordinal), _suppressed, _applied, _problems);
 
     private void Apply(Change change, Rule rule, int position)
     {
@@ -65,7 +54,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
                 var trait = sessions.FindTrait(has.Trait);
                 if (trait is null)
                 {
-                    problems.Add(new TraitMissing(has.Trait));
+                    _problems.Add(new TraitMissing(has.Trait));
                 }
                 Assert(has.Trait, trait, has.Recipe, rule, position);
                 break;

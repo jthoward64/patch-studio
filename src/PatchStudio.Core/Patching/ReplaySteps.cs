@@ -14,8 +14,8 @@ internal sealed class ReplaySteps
     private readonly Dictionary<Rule, SortedSet<LinkedListNode<Step>>> _byRule = [];
     private int _added;
 
-    /// <summary>The rules in order.</summary>
-    public IEnumerable<Rule> All => _steps.Select(s => s.Rule);
+    /// <summary>The rules in order, each with its place: a step keeps its place while it stays, and no two steps share one.</summary>
+    public IEnumerable<(Rule Rule, IReadOnlyList<int> Place)> All => _steps.Select(s => (s.Rule, (IReadOnlyList<int>)s.Place));
 
     public void Add(Rule rule) => Index(_steps.AddLast(new Step(rule, [_added++])));
 

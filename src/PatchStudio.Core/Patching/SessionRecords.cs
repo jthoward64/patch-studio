@@ -114,17 +114,18 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
     }
 
     /// <summary>Makes the records the actions create, when those differ from the ones made last.</summary>
-    /// <returns>The records that could not be made.</returns>
-    public IReadOnlyList<Problem> Create(IReadOnlyList<ProjectAction> actions)
+    /// <returns>The records that could not be made, and those made again or gone since the last call.</returns>
+    public (IReadOnlyList<Problem> Problems, IReadOnlyCollection<FormKey> Recreated) Create(IReadOnlyList<ProjectAction> actions)
     {
         var creates = ProjectRecords.Created(actions);
         lock (_lock)
         {
             if (creates.SequenceEqual(_creates))
             {
-                return _createProblems;
+                return (_createProblems, []);
             }
-            foreach (var gone in _created.Keys)
+            var recreated = _created.Keys.ToHashSet();
+            foreach (var gone in recreated)
             {
                 _contexts.Remove(gone);
             }
@@ -133,10 +134,11 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
             foreach (var (key, record) in _created)
             {
                 _contexts[key] = modlist.ContextOf(record.Record, record.Kind, record.Plugin);
+                recreated.Add(key);
             }
             _creates = creates;
             _createProblems = problems;
-            return problems;
+            return (problems, recreated);
         }
     }
 

@@ -15,7 +15,7 @@ internal sealed class SessionHistory
     private readonly Lock _lock = new();
     private readonly ActionHistory _history;
     private readonly SessionRecords _records;
-    private readonly ModlistContext _modlist;
+    private readonly ReplayEngine _replay;
 
     /// <param name="actions">The project's actions as saved.</param>
     /// <param name="records">The session's records.</param>
@@ -24,9 +24,8 @@ internal sealed class SessionHistory
     public SessionHistory(
         IEnumerable<ProjectAction> actions, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks)
     {
-        (_history, _records, _modlist) = (new ActionHistory(actions), records, modlist);
-        ReplayResult none = new([], new Dictionary<FormKey, IReadOnlyDictionary<string, string?>>(), [], new Dictionary<FormKey, IReadOnlySet<string>>(), new Dictionary<FormKey, FlagKind>());
-        State = new SessionState(none, 0, frameworks(() => State.Replay.EditsOn));
+        (_history, _records, _replay) = (new ActionHistory(actions), records, new ReplayEngine(records.Known, modlist, records.Of));
+        State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn));
     }
 
     /// <summary>The replay and frameworks now; take it once and read only it.</summary>
@@ -117,19 +116,18 @@ internal sealed class SessionHistory
     {
         var started = Since.Now();
         var frameworks = before.Frameworks.WithIgnored(_history.Actions.OfType<IgnoreRuleFiles>().SelectMany(i => i.Files).ToHashSet(StringComparer.OrdinalIgnoreCase));
-        var createProblems = _records.Create(_history.Actions);
+        var (createProblems, recreated) = _records.Create(_history.Actions);
         _records.Resolve(_history.Actions.SelectMany(ActionTargets.Of));
-        var replay = ProjectReplay.Replay(_history.Actions, frameworks.Patchers, _records.Known, _modlist, _records.Of, progress: progress);
-        _records.Resolve(replay.Edits.Select(e => e.Edit.Target));
-        var result = createProblems.Count == 0 ? replay : replay with { Problems = [.. replay.Problems, .. createProblems] };
-        Log.For("Replay").Replayed(_history.Actions.Count, result.Edits.Count, result.Problems.Count, started);
-        return new SessionState(result, before.EditVersion + 1, frameworks);
+        var replay = _replay.Apply(_history.Actions, frameworks.Patchers, recreated, progress).With(createProblems);
+        _records.Resolve(replay.Changed ?? replay.EditsOn.Select(e => e.Key));
+        Log.For("Replay").Replayed(_history.Actions.Count, replay.EditsOn.Count, replay.Changed?.Count ?? replay.EditsOn.Count, replay.Problems.Count, started);
+        return new SessionState(replay, before.EditVersion + 1, frameworks);
     }
 
     // replays actions not yet recorded, for some records only
     private ReplayResult Trial(IReadOnlyList<ProjectAction> actions, IReadOnlySet<FormKey> records)
     {
-        _records.Resolve([.. records, .. actions.SelectMany(ActionTargets.Of)]);
-        return ProjectReplay.Replay(actions, State.Frameworks.Patchers, _records.Known, _modlist, _records.Of, records);
+        _records.Resolve(records);
+        return _replay.Trial(actions, State.Frameworks.Patchers, records);
     }
 }

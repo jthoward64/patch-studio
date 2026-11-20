@@ -1,0 +1,240 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Patching;
+
+public sealed class ReplayEngineTests
+{
+    private static readonly FormKey Heavy = FakeRecords.Keyword("EngineHeavy");
+    private static readonly FormKey Light = FakeRecords.Keyword("EngineLight");
+    private static readonly FormKey Gone = new(FakeRecords.Mod.ModKey, 0xFFFFF0);
+
+    private readonly List<Core.Records.RecordContext> _armors =
+    [
+        FakeRecords.Armor("EngineIronCuirass", "Iron Cuirass"),
+        FakeRecords.Armor("EngineIronBoots", "Iron Boots", Heavy),
+        FakeRecords.Armor("EngineRobe", "Mage Robe"),
+        FakeRecords.Armor("EngineHood", "Leather Hood", Light),
+        FakeRecords.Armor("EngineSteelPlate", "Steel Plate", Heavy),
+        FakeRecords.Armor("EngineCirclet", "Iron Circlet"),
+    ];
+
+    // made or taken away as a record the project creates would be
+    private readonly Core.Records.RecordContext _made = FakeRecords.Armor("EngineMade", "Iron Made");
+    private readonly Core.Records.RecordContext _list = FakeRecords.Armor("EngineList", "List");
+    private bool _madeExists;
+
+    [Theory]
+    [InlineData(1u)]
+    [InlineData(2u)]
+    [InlineData(3u)]
+    [InlineData(4u)]
+    public void AnyChangeKeepsTheReplayAsReplayingEveryActionFromNothingWould(uint seed)
+    {
+        var random = new Lcg(seed);
+        var sessions = Sessions();
+        var history = new ActionHistory([]);
+        var engine = new ReplayEngine(Find, null, OfType);
+        var previous = engine.Apply([], sessions, []);
+        var (undos, redos, recreations, partial) = (0, 0, 0, 0);
+        for (var n = 0; n < 400; n++)
+        {
+            IReadOnlyCollection<FormKey> recreated = [];
+            switch (random.Next(10))
+            {
+                case 0 or 1 when history.CanUndo:
+                    history.Undo();
+                    undos++;
+                    break;
+                case 2 or 3 when history.CanRedo:
+                    history.Redo();
+                    redos++;
+                    break;
+                case 4:
+                    _madeExists = !_madeExists;
+                    recreated = [_made.FormKey];
+                    recreations++;
+                    break;
+                default:
+                    history.Do([.. Enumerable.Range(0, 1 + random.Next(2)).Select(_ => Action(random, history.Actions))]);
+                    break;
+            }
+
+            var result = engine.Apply(history.Actions, sessions, recreated);
+            var fresh = new ReplayEngine(Find, null, OfType).Apply(history.Actions, sessions, []);
+
+            Same(result, fresh, $"seed {seed} step {n}");
+            if (result.Changed is { } changed)
+            {
+                Differing(previous, result).ShouldBeSubsetOf(changed, $"seed {seed} step {n}");
+                partial++;
+            }
+            var some = _armors.Where(_ => random.Next(3) == 0).Select(a => a.FormKey).ToHashSet();
+            var trial = engine.Trial(history.Actions, sessions, some);
+            foreach (var record in some)
+            {
+                Pairs(trial.Traits.GetValueOrDefault(record)).ShouldBe(Pairs(fresh.Traits.GetValueOrDefault(record)), $"seed {seed} step {n} trial {record}");
+                (trial.Dismissed.GetValueOrDefault(record) ?? new HashSet<string>()).ShouldBe(fresh.DismissedFor(record), ignoreOrder: true);
+            }
+            previous = result;
+        }
+
+        (undos, redos, recreations).ShouldSatisfyAllConditions(() => undos.ShouldBeGreaterThan(40), () => redos.ShouldBeGreaterThan(10), () => recreations.ShouldBeGreaterThan(20));
+        partial.ShouldBe(400);
+    }
+
+    [Fact]
+    public void OtherPatchersReplayEveryRecord()
+    {
+        var engine = new ReplayEngine(Find, null, OfType);
+        var tagged = new Rule(new RecordTypeIs("Armor"), [new HasTrait("p:tag")]);
+        var before = engine.Apply([new AddRule(tagged)], Sessions(), []);
+
+        var after = engine.Apply([new AddRule(tagged)], PatcherSessions.Open([], null!), []);
+
+        before.Edits.Count.ShouldBe(_armors.Count);
+        after.Changed.ShouldBeNull();
+        after.Edits.ShouldBeEmpty();
+        after.Problems.ShouldBe([new TraitMissing("p:tag")]);
+    }
+
+    [Fact]
+    public void ARuleAddedForATypeRunsEachRecordOnlyFromTheFirstStepThatChangesIt()
+    {
+        var sessions = Sessions();
+        var engine = new ReplayEngine(Find, null, OfType);
+        var named = new Rule(new FormIs(_armors[0].FormKey), [new SetName("Plate")]);
+        var plated = new Rule(new AllOf([new RecordTypeIs("Armor"), new TextMatches(TextSource.Name, TextMatch.Contains, "Plate", TextCase.Exact)]), [new HasTrait("p:heavy")]);
+        engine.Apply([new AddRule(named)], sessions, []);
+
+        var result = engine.Apply([new AddRule(named), new AddRule(plated)], sessions, []);
+
+        result.Traits.Keys.ShouldBe([_armors[0].FormKey, _armors[4].FormKey], ignoreOrder: true);
+        result.Changed.ShouldBe([_armors[0].FormKey, _armors[4].FormKey], ignoreOrder: true);
+    }
+
+    private ProjectAction Action(Lcg random, IReadOnlyList<ProjectAction> done)
+    {
+        var live = ProjectReplay.Rules(done);
+        return random.Next(8) switch
+        {
+            0 when live.Count > 0 => new RemoveRule(random.Next(2) == 0 ? live[random.Next(live.Count)] : live[random.Next(live.Count)] with { }),
+            1 when live.Count > 0 => new ReplaceRule(live[random.Next(live.Count)], [.. Enumerable.Range(0, 1 + random.Next(3)).Select(_ => Rule(random))]),
+            2 => new SetFlag((FlagKind)random.Next(3), [Some(random)]),
+            3 when live.Count > 0 => new AddRule(live[random.Next(live.Count)]),
+            _ => new AddRule(Rule(random)),
+        };
+    }
+
+    private Rule Rule(Lcg random)
+    {
+        IReadOnlyList<Change> changes = [.. Enumerable.Range(0, 1 + random.Next(2)).Select(_ => Change(random))];
+        RuleFilter filter = random.Next(9) switch
+        {
+            0 or 1 => new FormIs(Some(random)),
+            2 => new AnyOf([new FormIs(Some(random)), new FormIs(Some(random)), new FormIs(Gone)]),
+            3 => new AllOf([new AnyOf([new FormIs(Some(random)), new FormIs(Some(random))]), Condition(random)]),
+            4 => new RecordTypeIs("Armor"),
+            5 => new HasKeyword(new KeywordForm(Heavy)),
+            _ => new AllOf([new RecordTypeIs("Armor"), Condition(random)]),
+        };
+        return new Rule(filter, changes);
+    }
+
+    // conditions an earlier step can make true or false
+    private static RuleFilter Condition(Lcg random) => random.Next(5) switch
+    {
+        0 => new HasKeyword(new KeywordForm(Heavy)),
+        1 => new HasKeyword(new KeywordForm(Light)),
+        2 => new Negated(new HasKeyword(new KeywordForm(Heavy))),
+        3 => new TextMatches(TextSource.Name, TextMatch.Contains, "Iron", TextCase.Exact),
+        _ => new TextMatches(TextSource.Name, TextMatch.Contains, "Plate", TextCase.Exact),
+    };
+
+    private static Change Change(Lcg random) => random.Next(10) switch
+    {
+        0 => new HasTrait("p:heavy"),
+        1 => new HasTrait("p:light", "p:recipe"),
+        2 => new HasTrait("p:tag"),
+        3 => new HasTrait("p:list"),
+        4 => new HasTrait("gone:trait"),
+        5 => new NotTrait(random.Next(2) == 0 ? "p:heavy" : "p:list"),
+        6 => new SuppressSuggestion("p:tag"),
+        7 => new SetName(random.Next(2) == 0 ? "Steel Plate" : "Cloth"),
+        8 => new AddKeyword(new KeywordForm(random.Next(2) == 0 ? Heavy : Light)),
+        _ => new RemoveKeyword(new KeywordForm(Heavy)),
+    };
+
+    private FormKey Some(Lcg random) => random.Next(8) == 0 ? _made.FormKey : _armors[random.Next(_armors.Count)].FormKey;
+
+    // the weight Traits share a group, and the list Trait puts each record it applies to on another record
+    private PatcherSessions Sessions() => PatcherSessions.Open(
+        [
+            new FakePatcher("p", [
+                new FakeTrait("heavy", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(Heavy)))], exclusiveGroup: "weight"),
+                new FakeTrait("light", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(Light)))], exclusiveGroup: "weight"),
+                new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Prefix, "[T]"))]),
+                new FakeTrait("list", r => [new Edit(_list.FormKey, new AddToFormList(r.FormKey)), new Edit(r.FormKey, new SetName("Listed"))]),
+            ]),
+        ],
+        null!);
+
+    private Core.Records.RecordContext? Find(FormKey key) =>
+        key == _made.FormKey ? (_madeExists ? _made : null) : key == _list.FormKey ? _list : _armors.FirstOrDefault(a => a.FormKey == key);
+
+    private IEnumerable<IRecordContext> OfType(string type) => type == "Armor" ? [.. _armors, .. _madeExists ? [_made] : Array.Empty<IRecordContext>()] : [];
+
+    private static void Same(ReplayResult kept, ReplayResult fresh, string at)
+    {
+        kept.Edits.ShouldBe(fresh.Edits, at);
+        kept.EditsOn.Select(g => g.Key).ShouldBe(fresh.EditsOn.Select(g => g.Key), ignoreOrder: true, at);
+        foreach (var on in fresh.EditsOn)
+        {
+            kept.EditsOn[on.Key].ShouldBe(on, at);
+        }
+        kept.Traits.Keys.ShouldBe(fresh.Traits.Keys, ignoreOrder: true, at);
+        foreach (var (record, traits) in fresh.Traits)
+        {
+            Pairs(kept.Traits[record]).ShouldBe(Pairs(traits), at);
+        }
+        kept.Dismissed.Keys.ShouldBe(fresh.Dismissed.Keys, ignoreOrder: true, at);
+        foreach (var (record, dismissed) in fresh.Dismissed)
+        {
+            kept.Dismissed[record].ShouldBe(dismissed, ignoreOrder: true, at);
+        }
+        kept.Matched.Keys.ShouldBe(fresh.Matched.Keys, ignoreOrder: true, at);
+        foreach (var (rule, records) in fresh.Matched)
+        {
+            kept.Matched[rule].ShouldBe(records, at);
+        }
+        kept.Problems.ShouldBe(fresh.Problems, at);
+        kept.Flags.ShouldBe(fresh.Flags, ignoreOrder: true, at);
+    }
+
+    // the records whose Edits, Traits or dismissed suggestions differ between two results
+    private static IEnumerable<FormKey> Differing(ReplayResult before, ReplayResult after) =>
+        before.EditsOn.Select(g => g.Key).Union(after.EditsOn.Select(g => g.Key))
+            .Where(k => !before.EditsOn[k].SequenceEqual(after.EditsOn[k]))
+            .Union(before.Traits.Keys.Union(after.Traits.Keys).Where(k => !Pairs(before.Traits.GetValueOrDefault(k)).SequenceEqual(Pairs(after.Traits.GetValueOrDefault(k)))))
+            .Union(before.Dismissed.Keys.Union(after.Dismissed.Keys).Where(k => !before.DismissedFor(k).SetEquals(after.DismissedFor(k))));
+
+    private static List<string> Pairs(IReadOnlyDictionary<string, string?>? traits) => [.. (traits ?? new Dictionary<string, string?>()).Select(t => $"{t.Key}={t.Value}")];
+
+    // the same sequence every run
+    private sealed class Lcg(uint seed)
+    {
+        public int Next(int below)
+        {
+            seed = (seed * 1664525) + 1013904223;
+            return (int)((seed >> 8) % (uint)below);
+        }
+    }
+}

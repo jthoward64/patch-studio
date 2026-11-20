@@ -12,86 +12,29 @@ namespace PatchStudio.Core.Patching;
 /// <summary>Derives a project's Edits from its actions with the patchers installed now.</summary>
 public static class ProjectReplay
 {
-    // records replayed between progress reports
-    private const int ReportEvery = 64;
-
+    /// <summary>Replays the actions from nothing, as a session opening does.</summary>
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
     /// <param name="sessions">The installed patchers, opened for the modlist.</param>
     /// <param name="records">Looks up a record as the load order leaves it; null when it no longer exists.</param>
     /// <param name="modlist">Resolves the keywords the project's rules name; null when no rule filters on more than forms and record types.</param>
     /// <param name="ofType">The records of a type, for a rule limited to types rather than forms; null when no rule needs it.</param>
     /// <param name="only">The records to replay; null for every record the actions reach.</param>
-    /// <param name="progress">Told the share of records replayed.</param>
     public static ReplayResult Replay(
         IEnumerable<ProjectAction> actions, PatcherSessions sessions, Func<FormKey, IRecordContext?> records, IModlistContext? modlist = null,
-        Func<string, IEnumerable<IRecordContext>>? ofType = null, IReadOnlySet<FormKey>? only = null, IProgress<double>? progress = null)
+        Func<string, IEnumerable<IRecordContext>>? ofType = null, IReadOnlySet<FormKey>? only = null)
     {
-        var problems = new List<Problem>();
-        var flags = new Dictionary<FormKey, FlagKind>();
-        var compiled = Steps(actions, flags).Select(rule => new ReplayStep(rule, FormSets.Of(rule.Filter) is not null ? null : rule.Filter.Compile(modlist!))).ToList();
-        // each type's records are listed once, however many rules are limited to it
-        var typed = new Dictionary<string, IReadOnlyList<IRecordContext>>(StringComparer.Ordinal);
-        Func<string, IEnumerable<IRecordContext>>? ofTypeOnce = ofType is null ? null : type => typed.TryGetValue(type, out var listed) ? listed : typed[type] = [.. ofType(type)];
-        var candidates = new Dictionary<FormKey, (IRecordContext Record, List<int> Steps)>();
-        for (var position = 0; position < compiled.Count; position++)
-        {
-            foreach (var record in Candidates(compiled[position], records, ofTypeOnce, problems))
-            {
-                if (only is not null && !only.Contains(record.FormKey))
-                {
-                    continue;
-                }
-                if (!candidates.TryGetValue(record.FormKey, out var entry))
-                {
-                    candidates[record.FormKey] = entry = (record, []);
-                }
-                entry.Steps.Add(position);
-            }
-        }
-
-        var edits = new List<AppliedEdit>();
-        var traits = new Dictionary<FormKey, IReadOnlyDictionary<string, string?>>();
-        var dismissed = new Dictionary<FormKey, IReadOnlySet<string>>();
-        var matched = new Dictionary<Rule, List<FormKey>>();
-        var replayed = 0;
-        foreach (var (key, (record, indices)) in candidates)
-        {
-            if (replayed % ReportEvery == 0)
-            {
-                progress?.Report((double)replayed / candidates.Count);
-            }
-            replayed++;
-            var result = new RecordReplay(record, sessions, modlist!, problems).Run(compiled, indices);
-            edits.AddRange(result.Edits);
-            if (result.Traits.Count > 0)
-            {
-                traits[key] = result.Traits;
-            }
-            foreach (var position in result.Filtered)
-            {
-                if (!matched.TryGetValue(compiled[position].Rule, out var those))
-                {
-                    matched[compiled[position].Rule] = those = [];
-                }
-                those.Add(key);
-            }
-            if (result.Suppressed.Count > 0)
-            {
-                dismissed[key] = result.Suppressed;
-            }
-        }
-        return new ReplayResult(edits, traits, [.. problems.Distinct()], dismissed, flags)
-        {
-            Matched = matched.ToDictionary(m => m.Key, m => (IReadOnlyList<FormKey>)m.Value),
-        };
+        var engine = new ReplayEngine(records, modlist, ofType);
+        return only is null ? engine.Apply([.. actions], sessions, []) : engine.Trial([.. actions], sessions, only);
     }
 
     /// <summary>The project's own rules in order, as its actions leave them.</summary>
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
-    public static IReadOnlyList<Rule> Rules(IEnumerable<ProjectAction> actions) => [.. Steps(actions, [])];
+    public static IReadOnlyList<Rule> Rules(IEnumerable<ProjectAction> actions) => [.. Steps(actions, []).Select(s => s.Rule)];
 
-    // the ordered rules the actions leave, and each record's last flag
-    private static IEnumerable<Rule> Steps(IEnumerable<ProjectAction> actions, Dictionary<FormKey, FlagKind> flags)
+    /// <summary>The ordered rules the actions leave, each with its place.</summary>
+    /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
+    /// <param name="flags">Given each record's last flag.</param>
+    internal static IEnumerable<(Rule Rule, IReadOnlyList<int> Place)> Steps(IEnumerable<ProjectAction> actions, Dictionary<FormKey, FlagKind> flags)
     {
         var steps = new ReplaySteps();
         foreach (var action in actions)
@@ -129,34 +72,5 @@ public static class ProjectReplay
             }
         }
         return steps.All;
-    }
-
-    // the records a step is limited to, by form, else by record type
-    private static IEnumerable<IRecordContext> Candidates(
-        ReplayStep step, Func<FormKey, IRecordContext?> records, Func<string, IEnumerable<IRecordContext>>? ofType, List<Problem> problems)
-    {
-        var rule = step.Rule;
-        if (RuleForms.Of(rule.Filter) is { } forms)
-        {
-            var found = new List<IRecordContext>();
-            foreach (var form in forms)
-            {
-                if (records(form) is { } context)
-                {
-                    found.Add(context);
-                }
-                else
-                {
-                    problems.Add(new RecordGone(form) { Rule = rule });
-                }
-            }
-            return found;
-        }
-        if (RuleScope.RecordTypes(rule.Filter) is { } types && ofType is not null)
-        {
-            return types.SelectMany(ofType);
-        }
-        problems.Add(new RuleWithoutTargets { Rule = rule });
-        return [];
     }
 }

@@ -414,7 +414,8 @@ public sealed class ProjectSessionTests
         session.Do([new AddRule(new Rule(new FormIs(armors[0]), [new NotTrait("t:tag")]))]);
         told.Told.Clear();
         session.Undo(told);
-        told.Told.ShouldBe([new ChangeProgress(ChangeStage.Replaying, 0), new ChangeProgress(ChangeStage.Replaying, 64.0 / 70)]);
+        // only the record the undone rule named is replayed again
+        told.Told.ShouldBe([new ChangeProgress(ChangeStage.Replaying, 0)]);
     }
 
     [Fact]

@@ -34,6 +34,12 @@ internal static class SkyrimPacks
         ["Weap"] = Strings.WordWeapon,
     };
 
+    private static KeywordFamily Waccf(IReadOnlySet<string>? only = null, string? exclusiveGroup = null) =>
+        new(WaccfName, "WAF_", ItemTypes.Inventory, exclusiveGroup, only, Plugins.Of("Update.esm"), Group: "WACCF", GroupName: WaccfName, SplitAfter: "WAF_", Words: WaccfWords);
+
+    // editor IDs ending in two-digit levels
+    private static HashSet<string> Levels(string prefix, int first, int last) => [.. Enumerable.Range(first, last - first + 1).Select(n => $"{prefix}{n:00}")];
+
     public static readonly IReadOnlyList<KeywordFamily> All =
     [
         // OCF and WACCF inject their keywords into Update.esm; OCF names each by the record type it is for
@@ -48,7 +54,10 @@ internal static class SkyrimPacks
         new(OcfName, "OCF_Flor", new HashSet<string> { "Flora" }, Plugins: Ocf, Group: "OCF", GroupName: OcfName, SplitAfter: "OCF_", Words: OcfWords),
         new(OcfName, "OCF_Alch", new HashSet<string> { "Ingestible", "Ingredient" }, Plugins: Ocf, Group: "OCF", GroupName: OcfName, SplitAfter: "OCF_", Words: OcfWords),
         new(OcfName, "OCF_", ItemTypes.InventoryAndFlora, Plugins: Ocf, Group: "OCF", GroupName: OcfName, SplitAfter: "OCF_", Words: OcfWords),
-        new(WaccfName, "WAF_", ItemTypes.Inventory, Plugins: Plugins.Of("Update.esm"), Group: "WACCF", GroupName: WaccfName, SplitAfter: "WAF_", Words: WaccfWords),
+        // WACCF's levels a record holds one of: fist damage and a clothing's armor rating
+        Waccf(Levels("WAF_PerkFists", 5, 12), "WACCF/PerkFists"),
+        Waccf(Levels("WAF_ProtectiveClothingCCF_", 1, 30), "WACCF/ProtectiveClothing"),
+        Waccf(),
         new("SexLab", "SexLab", ItemTypes.Armor, Only: new HashSet<string> { "SexLabNoStrip" }, Group: "SexLab"),
         new(Strings.CategoryHeels, "", ItemTypes.Armor, Only: new HashSet<string> { "ClothingHH", "HighHeel", "checkHeels", "SLA_KillerHeels", "ArmorTypeHeels", "HeelsFixKeyword" }, Group: "Heels"),
         .. Boobies.All,

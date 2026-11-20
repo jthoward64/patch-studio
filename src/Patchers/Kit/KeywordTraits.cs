@@ -57,7 +57,8 @@ public static class KeywordTraits
         var parts = members.Where(m => m.Family.SplitAfter is not null)
             .ToDictionary(m => m.EditorId, m => m.Family.WordOf(m.EditorId) is { } word ? (Split(m.Family), word) : ((string, string)?)null, StringComparer.Ordinal);
         var shared = parts.Values.OfType<(string, string)>().CountBy(p => p).Where(p => p.Value >= SplitAtLeast).Select(p => p.Key).ToHashSet();
-        bool Other(Member m) => m.Family.SplitAfter is not null && !(parts[m.EditorId] is { } part && shared.Contains(part));
+        // a family whose keywords exclude each other keeps its own section
+        bool Other(Member m) => m.Family.SplitAfter is not null && !(parts[m.EditorId] is { } part && (shared.Contains(part) || m.Family.ExclusiveGroup is not null));
         string? SectionOf(Member m) => m.Family.SplitAfter is null ? null : Other(m) ? Strings.SectionOther : parts[m.EditorId]!.Value.Item2;
         // a category's split keywords that fit no section go after those that do, whichever family they are in
         var categoryOrder = members.GroupBy(m => m.Family.Category).ToDictionary(g => g.Key, g => g.Min(m => m.Order), StringComparer.Ordinal);

@@ -28,6 +28,31 @@ public sealed class KeywordPacksPatcherTests
     }
 
     [Fact]
+    public void AWaccfFistDamageOrProtectiveClothingLevelReplacesTheOneTheItemHasWhileTemperAndMaterialKeywordsAddUp()
+    {
+        var update = new Skyrim.SkyrimMod(ModKey.FromFileName("Update.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        string[] ids = ["WAF_PerkFists05", "WAF_PerkFists06", "WAF_ProtectiveClothingCCF_01", "WAF_ProtectiveClothingCCF_13", "WAF_TemperBonusSteelPerk", "WAF_TemperBonusElvenPerk", "WAF_TreatAsMaterialIron", "WAF_TreatAsMaterialSteel"];
+        var keywords = ids.ToDictionary(id => id, id => update.Keywords.AddNew(id));
+        var gloves = update.Armors.AddNew("Gloves");
+        gloves.Keywords = [keywords["WAF_PerkFists05"].ToLink(), keywords["WAF_TemperBonusSteelPerk"].ToLink()];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, update);
+
+        var session = BuiltPatchers.Open("packs", modlist);
+        var traits = session.Traits.ToDictionary(t => t.Info.Name);
+
+        traits["WAF_PerkFists06"].Expand(modlist.Context(gloves)).Select(e => e.Change).ShouldBe(
+            [new RemoveKeyword(new KeywordForm(keywords["WAF_PerkFists05"].FormKey)), new AddKeyword(new KeywordForm(keywords["WAF_PerkFists06"].FormKey))]);
+        traits["WAF_TemperBonusElvenPerk"].Expand(modlist.Context(gloves)).Select(e => e.Change).ShouldBe([new AddKeyword(new KeywordForm(keywords["WAF_TemperBonusElvenPerk"].FormKey))]);
+        traits["WAF_ProtectiveClothingCCF_13"].Info.ExclusiveGroup.ShouldBe(traits["WAF_ProtectiveClothingCCF_01"].Info.ExclusiveGroup);
+        traits["WAF_ProtectiveClothingCCF_13"].Info.ExclusiveGroup.ShouldNotBe(traits["WAF_PerkFists05"].Info.ExclusiveGroup);
+        traits["WAF_TemperBonusSteelPerk"].Info.ExclusiveGroup.ShouldBeNull();
+        traits["WAF_TreatAsMaterialIron"].Info.ExclusiveGroup.ShouldBeNull();
+        var waccf = session.Layout.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSection>();
+        waccf.Children.OfType<TraitSelect>().Select(s => (s.Name, string.Join(",", s.Traits))).ShouldBe(
+            [("Perks", "WAF_PerkFists05,WAF_PerkFists06"), ("Protective clothing", "WAF_ProtectiveClothingCCF_01,WAF_ProtectiveClothingCCF_13")]);
+    }
+
+    [Fact]
     public void NamesKeywordsWhoseEditorIdsDoNotExplainThemAndLimitsThemToWhatTheyMark()
     {
         var ocf = new Skyrim.SkyrimMod(ModKey.FromFileName("OCF.esp"), Skyrim.SkyrimRelease.SkyrimSE);

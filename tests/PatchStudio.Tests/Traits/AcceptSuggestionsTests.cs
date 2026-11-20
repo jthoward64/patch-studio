@@ -152,6 +152,35 @@ public sealed class AcceptSuggestionsTests
     });
 
     [Fact]
+    public Task ShowsTheWorkFromTheStartAndEveryRecordDoneAtTheEndOfAManyRecordRun() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        for (var i = 0; i < 250; i++)
+        {
+            armory.Armors.AddNew($"Many{i:D3}").Name = $"Many {i:D3}";
+        }
+        using var release = new ManualResetEventSlim();
+        var patcher = new FakePatcher("p", [new FakeTrait("tag", _ => [])], [new FakeRecipe("suggest", _ =>
+        {
+            release.Wait(TimeSpan.FromSeconds(20));
+            return ["p:tag"];
+        })]);
+        using var project = await Opened(game, 250, patcher).ConfigureAwait(true);
+        List<string?> shown = [];
+        using var watching = project.Busy!.WhenAnyValue(b => b.Shown).Subscribe(w => shown.Add(w?.Text));
+
+        var applying = project.AcceptSuggestionsFor.Execute([.. project.Records!.Rows]).ToTask();
+        await Ui.Until(() => project.Busy!.Shown?.Text == Formats.Format(Formats.ApplyingSuggestions, 0, 250), "the work shown as started").ConfigureAwait(true);
+        release.Set();
+        await applying.ConfigureAwait(true);
+
+        shown.ShouldContain(Formats.Format(Formats.ApplyingSuggestions, 250, 250));
+        // every second record at most, a percent of 250 rounded down
+        shown.Count(t => Enumerable.Range(0, 251).Any(n => t == Formats.Format(Formats.ApplyingSuggestions, n, 250))).ShouldBeLessThanOrEqualTo(127);
+    });
+
+    [Fact]
     public Task AProjectClosedWhileSuggestionsAreWorkedOutAppliesNothingAndFailsNothing() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

@@ -700,10 +700,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         using var cancel = new CancellationTokenSource();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var (shown, finished) = (-1, false);
-        // records finish on many threads, so a count can arrive after a larger one or after the run
+        // shown about once a percent; records finish on many threads, so a count can arrive after a larger one or after the run
+        var step = Math.Max(1, rows.Count / 100);
         void Show(int done)
         {
-            if (!finished && !_disposed && done > shown)
+            if (!finished && !_disposed && (shown < 0 || done >= shown + step || (done == rows.Count && done > shown)))
             {
                 shown = done;
                 _working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));

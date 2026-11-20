@@ -71,10 +71,13 @@ public sealed class AttachExportTests
         Edit[] edits =
         [
             new Edit(pistol.FormKey, new AddKeyword(tag)),
-            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Pistol]", tag)),
-            new Edit(naming.FormKey, new AddNamingRuleEntry(1, "[Mod]", new KeywordForm(scope.FormKey))),
-            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Pistol]", tag)),
-            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Rifle]", new RuntimeKeyword("FIS_Tag_Rifle"))),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Pistol]", [tag])),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(1, "[Mod]", [new KeywordForm(scope.FormKey)])),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Pistol]", [tag])),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Rifle]", [new RuntimeKeyword("FIS_Tag_Rifle")])),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Ranged]", [], Order: 1)),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[Sniper]", [new KeywordForm(scope.FormKey), new RuntimeKeyword("FIS_Tag_Rifle")], Order: 1)),
+            new Edit(naming.FormKey, new AddNamingRuleEntry(0, "[First]", [new KeywordForm(scope.FormKey)], Order: -1)),
         ];
 
         var (_, path) = Export(tree, GameRelease.Fallout4, edits);
@@ -88,7 +91,13 @@ public sealed class AttachExportTests
             .ToList();
         sets.ShouldBe(
         [
-            [("[Pistol]", defined["FIS_Tag_Pistol"].ToString(), 10000), ("[Rifle]", defined["FIS_Tag_Rifle"].ToString(), 10000)],
+            [
+                ("[First]", scope.FormKey.ToString(), 10000),
+                ("[Pistol]", defined["FIS_Tag_Pistol"].ToString(), 10000),
+                ("[Rifle]", defined["FIS_Tag_Rifle"].ToString(), 10000),
+                ("[Ranged]", "", 10000),
+                ("[Sniper]", $"{scope.FormKey},{defined["FIS_Tag_Rifle"]}", 10000),
+            ],
             [("[Mod]", scope.FormKey.ToString(), 10000)],
             [("Scoped", scope.FormKey.ToString(), null)],
         ]);

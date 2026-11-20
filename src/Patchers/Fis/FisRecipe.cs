@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Microsoft.Extensions.Logging;
 using Mutagen.Bethesda.Fallout4;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -13,24 +12,29 @@ namespace PatchStudio.Patchers.Fis;
 /// Suggests a first-slot FIS tag for armor and weapons that have none: the Complex Sorter rules mods ship first, else the first
 /// candidate of PatchStudio's own rules that FIS defines.
 /// </summary>
-internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisInstanceNames names, ILogger log) : IRecipe
+internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisInstanceNames names, Lazy<CsRuleBook?> book, FisConfigurationTrait? configuration) : IRecipe
 {
     private const string Patcher = "fis";
 
     // how deep leveled lists inside leveled lists are followed
     private const int ListDepth = 6;
 
-    private readonly Lazy<CsRuleBook?> _book = new(() => Loaded(CsRuleBook.Load(modlist), log));
-
     public RecipeInfo Info { get; } = new("suggest", Strings.RecipeName, Strings.RecipeDescription);
 
-    public IReadOnlySet<string> Traits => field ??= FisArmorRules.Tags.Concat(FisWeaponRules.Tags).Concat(_book.Value?.Tags ?? [])
+    public IReadOnlySet<string> Traits => field ??= FisArmorRules.Tags.Concat(FisWeaponRules.Tags).Concat(book.Value?.Tags ?? [])
         .Where(t => config.Tags.Get(t) is not null)
+        .Concat(configuration is null ? [] : [FisConfigurationTrait.TraitName])
         .Select(Qualified)
         .ToHashSet(StringComparer.Ordinal);
 
     public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask)
     {
+        if (record.RecordType == "InstanceNamingRules")
+        {
+            return configuration is not null && configuration.AppliesTo(record) && !configuration.IsPresent(record) && !ask.Dismissed.Contains(Qualified(FisConfigurationTrait.TraitName))
+                ? [new Suggestion(Qualified(FisConfigurationTrait.TraitName), Strings.FormatReasonNamingRule(record.EditorId))]
+                : [];
+        }
         if (record.Name is not { } name || config.Parse(name).First is not null)
         {
             return [];
@@ -39,7 +43,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
     }
 
     private (string Tag, string Reason)? Packed(IRecordContext record) =>
-        _book.Value is { } book && CsItems.For(record, modlist) is { } item && book.Tag(item) is var (tag, file) && config.Tags.Get(tag) is not null
+        book.Value is { } rules && CsItems.For(record, modlist) is { } item && rules.Tag(item) is var (tag, file) && config.Tags.Get(tag) is not null
             ? (tag, Strings.FormatReasonComplexSorter(file))
             : null;
 
@@ -77,14 +81,6 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
         return null;
     }
 
-    private static CsRuleBook? Loaded(CsRuleBook? book, ILogger log)
-    {
-        if (book is { Skipped: > 0 and var skipped })
-        {
-            log.SkippedRules(skipped);
-        }
-        return book;
-    }
 
     private FisGuessHit? Guess(IRecordContext record) => record.Record switch
     {

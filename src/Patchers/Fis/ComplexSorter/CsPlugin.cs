@@ -8,6 +8,7 @@ internal sealed class CsPlugin
 {
     private readonly Dictionary<CsSectionKey, CsRuleSet> _sets = [];
     private readonly List<(string Set, IReadOnlyList<(string Key, string Value)> Lines)> _tagSets = [];
+    private readonly List<(string Rule, bool Replace, IReadOnlyList<(string Key, string Value)> Lines)> _namingRules = [];
 
     private CsPlugin(string file, CsIni ini)
     {
@@ -43,6 +44,9 @@ internal sealed class CsPlugin
     /// <summary>Rules left out because PatchStudio cannot apply them.</summary>
     public int Skipped { get; private set; }
 
+    /// <summary>Its sections for naming rules, by the rule's editor ID, in file order; a replacing one sets the rule's lines, an extending one goes before them.</summary>
+    public IEnumerable<(string Rule, bool Replace, IReadOnlyList<(string Key, string Value)> Lines)> NamingRules => _namingRules;
+
     public CsRuleSet? Set(CsSectionKey key) => _sets.GetValueOrDefault(key);
 
     /// <summary>Its sections for a tag set, by canonical name, in file order.</summary>
@@ -70,6 +74,14 @@ internal sealed class CsPlugin
             if (name.StartsWith("TagSet.", StringComparison.OrdinalIgnoreCase) || name.StartsWith("TagSet:", StringComparison.OrdinalIgnoreCase))
             {
                 plugin._tagSets.Add((CsNames.TagSet(name[7..]), lines));
+            }
+            else if (name.StartsWith("INNR.", StringComparison.OrdinalIgnoreCase))
+            {
+                // INNR.<rule>.replace replaces, INNR.<rule>.extend and INNR.<rule> extend
+                var rest = name[5..];
+                var replace = rest.EndsWith(".replace", StringComparison.Ordinal);
+                var rule = replace ? rest[..^8] : rest.EndsWith(".extend", StringComparison.Ordinal) ? rest[..^7] : rest;
+                plugin._namingRules.Add((rule, replace, lines));
             }
             else if (CsSectionKey.Of(name, task, priority) is { } key)
             {

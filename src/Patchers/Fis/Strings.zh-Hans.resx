@@ -87,4 +87,16 @@
   <data name="SecondName" xml:space="preserve">
     <value>{0} 第二个</value>
   </data>
+  <data name="ConfigurationName" xml:space="preserve">
+    <value>按配置添加标签</value>
+  </data>
+  <data name="ConfigurationDescription" xml:space="preserve">
+    <value>根据模组附带的 Complex Sorter 规则，按所装配件为此命名规则命名的每件物品加上 FIS 标签</value>
+  </data>
+  <data name="NodeNamingRule" xml:space="preserve">
+    <value>命名规则</value>
+  </data>
+  <data name="ReasonNamingRule" xml:space="preserve">
+    <value>{0} 的 Complex Sorter 规则</value>
+  </data>
 </root>

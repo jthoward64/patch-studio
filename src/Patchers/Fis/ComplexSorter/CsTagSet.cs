@@ -25,18 +25,21 @@ internal sealed class CsTagSet
     public bool Has(string ident) => _tags.TryGetValue(ident, out var tag) && tag.Length > 0;
 
     /// <summary>The ident's tag, without its brackets, following fallbacks; null when none resolves.</summary>
-    public string? Resolve(string ident)
+    public string? Resolve(string ident) => Text(ident) is { } text ? Keyword(text) : null;
+
+    /// <summary>The ident's final tag text as the set writes it, such as <c>[Pistol]</c>, following fallbacks; null when none resolves.</summary>
+    public string? Text(string ident)
     {
         if (Has(ident))
         {
-            return Keyword(_tags[ident]);
+            return _tags[ident];
         }
         var current = ident;
         for (var i = 0; i < MaxFallbacks && _fallbacks.TryGetValue(current, out var next) && next.Length > 0; i++)
         {
             if (Has(next))
             {
-                return Keyword(_tags[next]);
+                return _tags[next];
             }
             current = next;
         }

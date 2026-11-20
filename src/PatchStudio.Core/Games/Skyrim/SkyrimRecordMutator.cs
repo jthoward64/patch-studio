@@ -33,7 +33,7 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     public void RenameObjectTemplates(IMajorRecord record, string from, string to) =>
         throw new ArgumentException($"{record.GetType().Name} has no object templates", nameof(record));
 
-    public void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, string Text, FormKey Keyword)> entries) =>
+    public void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, int Order, string Text, IReadOnlyList<FormKey> Keywords)> entries) =>
         throw new ArgumentException($"{record.GetType().Name} has no naming rules", nameof(record));
 
     public bool CanCarry(IMajorRecordGetter record, ObjectModProperty property) => false;

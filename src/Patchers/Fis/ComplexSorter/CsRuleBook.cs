@@ -21,15 +21,90 @@ internal sealed class CsRuleBook
     private readonly IModlistContext _modlist;
     private readonly List<CsPlugin> _active;
     private readonly Dictionary<string, CsIni?> _modRules = [with(StringComparer.OrdinalIgnoreCase)];
-    private readonly CsTagSet _tags;
+    private const int UsedSections = 10;
 
-    private CsRuleBook(IModlistContext modlist, List<CsPlugin> active, CsTagSet tags) => (_modlist, _active, _tags) = (modlist, active, tags);
+    private readonly CsTagSet _tags;
+    private readonly Lazy<(Dictionary<string, List<(string Key, string Value)>> Rules, int Skipped)> _namingRules;
+
+    private CsRuleBook(IModlistContext modlist, List<CsPlugin> active, CsTagSet tags)
+    {
+        (_modlist, _active, _tags) = (modlist, active, tags);
+        _namingRules = new(NamingRegistry);
+    }
 
     /// <summary>Every tag its tag set can give, without brackets.</summary>
     public IEnumerable<string> Tags => _tags.Tags;
 
-    /// <summary>Rules left out of active plugins because PatchStudio cannot apply them.</summary>
-    public int Skipped => _active.Sum(p => p.Skipped);
+    /// <summary>Rules left out of active plugins, and naming rule lines, because PatchStudio cannot apply them.</summary>
+    public int Skipped => _active.Sum(p => p.Skipped) + _namingRules.Value.Skipped;
+
+    /// <summary>The entries Complex Sorter adds to a naming rule, by its editor ID or a section such as <c>_custom_INNR_guns</c>; null when none covers it.</summary>
+    public IReadOnlyList<CsNamingEntry>? NamingRule(string rule)
+    {
+        var lines = Section(rule);
+        if (lines is null)
+        {
+            return null;
+        }
+        var entries = new List<CsNamingEntry>();
+        foreach (var (key, value) in lines)
+        {
+            if (key is "ADD_EMPTY_RULESET" or "MOVE_ASTERIX_TO_TOP" or "MODIFICATION_INSTRUCTIONS" || value is "KEEP" or "IGNORE" || value.StartsWith("SPECIAL:", StringComparison.Ordinal))
+            {
+                continue;
+            }
+            if (_tags.Text(value) is { } text)
+            {
+                entries.Add(new CsNamingEntry(key == "*" ? [] : [.. key.Split(',').Select(k => k.Trim()).Where(k => k.Length > 0)], text));
+            }
+        }
+        return entries;
+    }
+
+    // a section that is only USE_SECTION=<other> reads the other's
+    private List<(string Key, string Value)>? Section(string rule)
+    {
+        for (var i = 0; i < UsedSections; i++)
+        {
+            if (!_namingRules.Value.Rules.TryGetValue(rule, out var lines))
+            {
+                return null;
+            }
+            if (lines is not [("USE_SECTION", var used), ..] || used.Equals(rule, StringComparison.OrdinalIgnoreCase))
+            {
+                return lines;
+            }
+            rule = used;
+        }
+        return null;
+    }
+
+    // plugins' replacing sections, then the mods' own INNR_RULES in load order, then plugins' extending sections, each extension going first
+    private (Dictionary<string, List<(string Key, string Value)>> Rules, int Skipped) NamingRegistry()
+    {
+        var rules = new Dictionary<string, List<(string Key, string Value)>>(StringComparer.OrdinalIgnoreCase);
+        void Extend(string rule, IEnumerable<(string Key, string Value)> lines) =>
+            rules[rule] = [.. lines, .. rules.GetValueOrDefault(rule) ?? []];
+        foreach (var (rule, _, lines) in _active.SelectMany(p => p.NamingRules).Where(n => n.Replace))
+        {
+            rules[rule] = [.. lines];
+        }
+        foreach (var mod in _modlist.LoadOrder)
+        {
+            foreach (var (name, lines) in ModFile(mod.Name)?.Sections ?? [])
+            {
+                if (name.StartsWith("INNR_RULES:", StringComparison.OrdinalIgnoreCase))
+                {
+                    Extend(name[11..].Trim(), lines);
+                }
+            }
+        }
+        foreach (var (rule, _, lines) in _active.SelectMany(p => p.NamingRules).Where(n => !n.Replace))
+        {
+            Extend(rule, lines);
+        }
+        return (rules, rules.Values.Sum(l => l.Count(x => x.Key is "MOVE_ASTERIX_TO_TOP" or "MODIFICATION_INSTRUCTIONS")));
+    }
 
     /// <returns>Null when the data folder has no Complex Sorter plugins or mod rules.</returns>
     public static CsRuleBook? Load(IModlistContext modlist)
@@ -96,14 +171,19 @@ internal sealed class CsRuleBook
     // later plugins first, so they override earlier ones of the same priority
     private IEnumerable<CsRuleSet> Plugins(CsSectionKey key) => Enumerable.Reverse(_active).Select(p => p.Set(key)).OfType<CsRuleSet>();
 
+    private CsIni? ModFile(string mod)
+    {
+        if (!_modRules.TryGetValue(mod, out var ini))
+        {
+            _modRules[mod] = ini = Read(_modlist, $"{Folder}Rules (Mods)/{mod}.ini");
+        }
+        return ini;
+    }
+
     private IEnumerable<CsRuleSet> ModRules(string mod, bool prefilter, string type)
     {
         var path = $"{Folder}Rules (Mods)/{mod}.ini";
-        if (!_modRules.TryGetValue(mod, out var ini))
-        {
-            _modRules[mod] = ini = Read(_modlist, path);
-        }
-        if (ini is null)
+        if (ModFile(mod) is not { } ini)
         {
             yield break;
         }

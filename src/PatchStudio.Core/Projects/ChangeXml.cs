@@ -75,8 +75,7 @@ internal static class ChangeXml
         "addKeyword" when KeywordOf(e) is { } keyword => new AddKeyword(keyword),
         "removeKeyword" when KeywordOf(e) is { } keyword => new RemoveKeyword(keyword),
         "renameObjectTemplates" when Text(e, "from") is { } from && Text(e, "to") is { } to => new RenameObjectTemplates(from, to),
-        "addNamingRuleEntry" when KeywordOf(e) is { } keyword && int.TryParse(Text(e, "set"), NumberStyles.None, CultureInfo.InvariantCulture, out var set)
-            && Text(e, "text") is { } text => new AddNamingRuleEntry(set, text, keyword),
+        "addNamingRuleEntry" => NamingRuleEntryOf(e),
         "setName" when Text(e, "name") is { } name => new SetName(name),
         "setDescription" when Text(e, "text") is { } description => new SetDescription(description),
         "addNameTag" when Enum.TryParse<NameTagPosition>(Text(e, "position"), out var position) && Text(e, "text") is { } text =>
@@ -137,9 +136,23 @@ internal static class ChangeXml
 
     private static XElement NamingRuleEntry(AddNamingRuleEntry entry)
     {
-        var element = Keyword("addNamingRuleEntry", entry.Keyword);
-        element.Add(new XAttribute("set", entry.Set.ToString(CultureInfo.InvariantCulture)), new XAttribute("text", entry.Text));
+        var element = Element(
+            "addNamingRuleEntry",
+            ("set", entry.Set.ToString(CultureInfo.InvariantCulture)),
+            ("text", entry.Text),
+            ("order", entry.Order.ToString(CultureInfo.InvariantCulture)));
+        element.Add(entry.Keywords.Select(k => Keyword("keyword", k)));
         return element;
+    }
+
+    private static AddNamingRuleEntry? NamingRuleEntryOf(XElement e)
+    {
+        var keywords = e.Elements(Name("keyword")).Select(KeywordOf).ToList();
+        return int.TryParse(Text(e, "set"), NumberStyles.None, CultureInfo.InvariantCulture, out var set)
+            && int.TryParse(Text(e, "order"), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var order)
+            && Text(e, "text") is { } text && !keywords.Contains(null)
+            ? new AddNamingRuleEntry(set, text, [.. keywords.OfType<KeywordRef>()], order)
+            : null;
     }
 
     internal static KeywordRef? KeywordOf(XElement e) =>

@@ -87,4 +87,16 @@
   <data name="SecondName" xml:space="preserve">
     <value>{0}（2番目）</value>
   </data>
+  <data name="ConfigurationName" xml:space="preserve">
+    <value>構成でタグ付け</value>
+  </data>
+  <data name="ConfigurationDescription" xml:space="preserve">
+    <value>この命名ルールが名付けるアイテムに、取り付けたModに応じたFISタグを、Modに含まれるComplex Sorterのルールから付けます</value>
+  </data>
+  <data name="NodeNamingRule" xml:space="preserve">
+    <value>命名ルール</value>
+  </data>
+  <data name="ReasonNamingRule" xml:space="preserve">
+    <value>{0}のComplex Sorterルール</value>
+  </data>
 </root>

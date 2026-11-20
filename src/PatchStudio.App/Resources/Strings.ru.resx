@@ -18,6 +18,9 @@
   <data name="ChangeObjectTemplates" xml:space="preserve">
     <value>Шаблоны объекта с именем {0}</value>
   </data>
+  <data name="ChangeNamingEntryAll" xml:space="preserve">
+    <value>{0} для всех предметов, в добавленном наборе правил {1}</value>
+  </data>
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} для предметов с {1}, в добавленном наборе правил {2}</value>
   </data>

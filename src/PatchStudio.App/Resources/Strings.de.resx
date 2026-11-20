@@ -18,6 +18,9 @@
   <data name="ChangeObjectTemplates" xml:space="preserve">
     <value>Objektvorlagen namens {0}</value>
   </data>
+  <data name="ChangeNamingEntryAll" xml:space="preserve">
+    <value>{0} für alle Gegenstände, im hinzugefügten Regelsatz {1}</value>
+  </data>
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} für Gegenstände mit {1}, im hinzugefügten Regelsatz {2}</value>
   </data>

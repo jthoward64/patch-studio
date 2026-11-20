@@ -87,4 +87,16 @@
   <data name="SecondName" xml:space="preserve">
     <value>{0} segundo</value>
   </data>
+  <data name="ConfigurationName" xml:space="preserve">
+    <value>Etiquetar por configuración</value>
+  </data>
+  <data name="ConfigurationDescription" xml:space="preserve">
+    <value>Da a cada objeto que nombra esta regla de nombres una etiqueta de FIS según los mods que lleva, a partir de las reglas de Complex Sorter que incluyen los mods</value>
+  </data>
+  <data name="NodeNamingRule" xml:space="preserve">
+    <value>Regla de nombres</value>
+  </data>
+  <data name="ReasonNamingRule" xml:space="preserve">
+    <value>Reglas de Complex Sorter para {0}</value>
+  </data>
 </root>

@@ -87,4 +87,16 @@
   <data name="SecondName" xml:space="preserve">
     <value>{0}, второй</value>
   </data>
+  <data name="ConfigurationName" xml:space="preserve">
+    <value>Тег по конфигурации</value>
+  </data>
+  <data name="ConfigurationDescription" xml:space="preserve">
+    <value>Даёт каждому предмету, которого называет это правило имён, тег FIS по установленным на него модам, по правилам Complex Sorter из модов</value>
+  </data>
+  <data name="NodeNamingRule" xml:space="preserve">
+    <value>Правило имён</value>
+  </data>
+  <data name="ReasonNamingRule" xml:space="preserve">
+    <value>Правила Complex Sorter для {0}</value>
+  </data>
 </root>

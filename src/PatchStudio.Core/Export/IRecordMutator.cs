@@ -62,8 +62,8 @@ internal interface IRecordMutator
     /// <summary>Whether the record is an instance naming rule.</summary>
     bool HasNamingRules(IMajorRecordGetter record);
 
-    /// <summary>Adds rule sets before the naming rule's own, one per set number in order, each holding its entries in order.</summary>
-    void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, string Text, FormKey Keyword)> entries);
+    /// <summary>Adds rule sets before the naming rule's own, one per set number in order, each holding its entries by order, then as given.</summary>
+    void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, int Order, string Text, IReadOnlyList<FormKey> Keywords)> entries);
 
     /// <summary>Adds slots after the record's own, in order, and takes others off.</summary>
     void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed);

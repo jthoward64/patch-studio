@@ -18,6 +18,9 @@
   <data name="ChangeObjectTemplates" xml:space="preserve">
     <value>Modèles d'objet nommés {0}</value>
   </data>
+  <data name="ChangeNamingEntryAll" xml:space="preserve">
+    <value>{0} pour tous les objets, dans le jeu de règles ajouté {1}</value>
+  </data>
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} pour les objets avec {1}, dans le jeu de règles ajouté {2}</value>
   </data>

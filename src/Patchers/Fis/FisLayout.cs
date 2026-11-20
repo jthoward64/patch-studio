@@ -18,8 +18,11 @@ internal sealed partial class FisLayout
 
     private FisLayout(FisConfig config) => _config = config;
 
-    /// <summary>A choice of container tab, with a Guess button picking the tab from the record's type, then of taggroup.</summary>
-    public static TraitNode Build(FisConfig config) => new FisLayout(config).Root();
+    /// <summary>A choice of container tab, with a Guess button picking the tab from the record's type, then of taggroup; and for naming rules, tagging by configuration.</summary>
+    /// <param name="config">FIS as installed.</param>
+    /// <param name="packs">Whether mods ship Complex Sorter rules, which naming rules can be tagged by.</param>
+    public static TraitNode Build(FisConfig config, bool packs) =>
+        packs ? new TraitSection(null, [new FisLayout(config).Root(), new TraitCheckboxes(Strings.NodeNamingRule, [FisConfigurationTrait.TraitName])]) : new FisLayout(config).Root();
 
     private TraitChoice Root()
     {

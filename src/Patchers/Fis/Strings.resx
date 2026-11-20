@@ -90,4 +90,16 @@
   <data name="SecondName" xml:space="preserve">
     <value>{0} second</value>
   </data>
+  <data name="ConfigurationName" xml:space="preserve">
+    <value>Tag by configuration</value>
+  </data>
+  <data name="ConfigurationDescription" xml:space="preserve">
+    <value>Gives every item this naming rule names a FIS tag by the mods attached to it, from the Complex Sorter rules mods ship</value>
+  </data>
+  <data name="NodeNamingRule" xml:space="preserve">
+    <value>Naming rule</value>
+  </data>
+  <data name="ReasonNamingRule" xml:space="preserve">
+    <value>Complex Sorter rules for {0}</value>
+  </data>
 </root>

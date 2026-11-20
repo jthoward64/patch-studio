@@ -80,6 +80,6 @@ internal static class FisNaming
             yield return new TraitEdit(owner, new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(form))));
         }
         yield return new TraitEdit(owner, new Edit(record.FormKey, new AddKeyword(new RuntimeKeyword(keyword))));
-        yield return new TraitEdit(owner, new Edit(rule, new AddNamingRuleEntry(second ? 1 : 0, $"[{tag}]", new RuntimeKeyword(keyword))));
+        yield return new TraitEdit(owner, new Edit(rule, new AddNamingRuleEntry(second ? 1 : 0, $"[{tag}]", [new RuntimeKeyword(keyword)])));
     }
 }

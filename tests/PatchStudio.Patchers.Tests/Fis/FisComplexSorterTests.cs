@@ -179,6 +179,78 @@ public sealed class FisComplexSorterTests
         recipe.Suggest(modlist.Context(gun), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Hit");
     }
 
+    [Fact]
+    public void ANamingRuleTakesThePacksEntriesAfterHandPickedOnesWithModRulesAndExtensionsFirst()
+    {
+        var rule = _mod.InstanceNamingRules.AddNew("dn_CommonGun");
+        var grip = _mod.Keywords.AddNew("dn_HasGrip_Rifle");
+        var laser = _mod.Keywords.AddNew("ma_LaserGun");
+        var modlist = Modlist();
+        modlist.Files[PackFile] = Header
+            + "[INNR.dn_CommonGun.extend]\nma_LaserGun=first\n"
+            + "[INNR.dn_CommonGun.replace]\ndn_HasGrip_Rifle,ma_LaserGun=hit\nma_Missing=ring\nMODIFICATION_INSTRUCTIONS = check:1 neworder:0\n*=clothes\n"
+            + "[INNR.dn_Other.replace]\nUSE_SECTION=dn_CommonGun\n"
+            + TagSet;
+        modlist.Files["Complex Sorter/Rules (Mods)/Gear.ini"] = "[INNR_RULES:dn_CommonGun]\nma_LaserGun=mod\n";
+        var log = new FakeLogger();
+        var session = BuiltPatchers.Get("fis").Open(modlist, log).Session.ShouldNotBeNull();
+        var trait = session.Traits.Single(t => t.Info.Name == "configuration");
+        var context = modlist.Context(rule);
+
+        trait.AppliesTo(context).ShouldBeTrue();
+        var layout = session.Layout.ShouldBeOfType<PatchStudio.Contract.Layout.TraitSection>();
+        layout.Children[0].ShouldBeOfType<PatchStudio.Contract.Layout.TraitChoice>();
+        var checkboxes = layout.Children[1].ShouldBeOfType<PatchStudio.Contract.Layout.TraitCheckboxes>();
+        (checkboxes.Name, checkboxes.Traits.Single()).ShouldBe(("Naming rule", "configuration"));
+        trait.Expand(context).Select(e => e.Change).ShouldBe(
+        [
+            new AddNamingRuleEntry(0, "[TagA]", [new KeywordForm(laser.FormKey)], Order: 1),
+            new AddNamingRuleEntry(0, "[TagB]", [new KeywordForm(laser.FormKey)], Order: 1),
+            new AddNamingRuleEntry(0, "[Hit]", [new KeywordForm(grip.FormKey), new KeywordForm(laser.FormKey)], Order: 1),
+            new AddNamingRuleEntry(0, "[Clothes]", [], Order: 1),
+        ]);
+        session.Recipes.Single().Suggest(context, RecipeAsk.Shown).ShouldBe([new Suggestion("fis:configuration", "Complex Sorter rules for dn_CommonGun")]);
+        log.Lines.ShouldHaveSingleItem().ShouldContain("Left out 1 Complex Sorter rules", Case.Sensitive);
+    }
+
+    [Fact]
+    public void ARuleSectionUsedByAnotherAndARuleAlreadyHoldingItsEntriesAreTakenAsTheyAre()
+    {
+        var other = _mod.InstanceNamingRules.AddNew("dn_Other");
+        var held = _mod.InstanceNamingRules.AddNew("dn_Held");
+        held.RuleSets.Add(new InstanceNamingRuleSet { Names = [new InstanceNamingRule { Name = "[Picked]" }, new InstanceNamingRule { Name = "[Clothes]" }] });
+        var modlist = Modlist();
+        modlist.Files[PackFile] = Header + "[INNR.dn_Shared.replace]\n*=clothes\n[INNR.dn_Other.replace]\nUSE_SECTION=dn_Shared\n[INNR.dn_Held.replace]\n*=clothes\n" + TagSet;
+        var session = BuiltPatchers.Open("fis", modlist);
+        var trait = session.Traits.Single(t => t.Info.Name == "configuration");
+
+        trait.Expand(modlist.Context(other)).Select(e => e.Change).ShouldBe([new AddNamingRuleEntry(0, "[Clothes]", [], Order: 1)]);
+        trait.IsPresent(modlist.Context(held)).ShouldBeTrue();
+        trait.IsPresent(modlist.Context(other)).ShouldBeFalse();
+        session.Recipes.Single().Suggest(modlist.Context(held), RecipeAsk.Shown).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AModsOwnNamingRuleTakesTheGunOrMeleeSectionByTheWeaponsItNames()
+    {
+        var gunRule = _mod.InstanceNamingRules.AddNew("Mod_dn_Gun");
+        var bladeRule = _mod.InstanceNamingRules.AddNew("Mod_dn_Blade");
+        var unused = _mod.InstanceNamingRules.AddNew("Mod_dn_Unused");
+        var gun = _mod.Weapons.AddNew("Mod_Gun");
+        gun.AnimationType = Weapon.AnimationTypes.Gun;
+        gun.InstanceNaming.SetTo(gunRule);
+        var blade = _mod.Weapons.AddNew("Mod_Blade");
+        blade.AnimationType = Weapon.AnimationTypes.OneHandSword;
+        blade.InstanceNaming.SetTo(bladeRule);
+        var modlist = Modlist();
+        modlist.Files[PackFile] = Header + "[INNR._custom_INNR_guns.replace]\n*=hit\n[INNR._custom_INNR_melee.replace]\n*=ring\n" + TagSet;
+        var trait = BuiltPatchers.Open("fis", modlist).Traits.Single(t => t.Info.Name == "configuration");
+
+        trait.Expand(modlist.Context(gunRule)).Select(e => e.Change).ShouldBe([new AddNamingRuleEntry(0, "[Hit]", [], Order: 1)]);
+        trait.Expand(modlist.Context(bladeRule)).Select(e => e.Change).ShouldBe([new AddNamingRuleEntry(0, "[Ring]", [], Order: 1)]);
+        trait.AppliesTo(modlist.Context(unused)).ShouldBeFalse();
+    }
+
     private static string? Tag(TestModlist modlist, Armor item) =>
         BuiltPatchers.Open("fis", modlist).Recipes.Single().Suggest(modlist.Context(item), RecipeAsk.Shown).SingleOrDefault()?.Trait["fis:".Length..];
 

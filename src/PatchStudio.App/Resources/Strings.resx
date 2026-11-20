@@ -18,6 +18,9 @@
   <data name="ChangeObjectTemplates" xml:space="preserve">
     <value>Object templates named {0}</value>
   </data>
+  <data name="ChangeNamingEntryAll" xml:space="preserve">
+    <value>{0} for every item, in added rule set {1}</value>
+  </data>
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} for items with {1}, in added rule set {2}</value>
   </data>

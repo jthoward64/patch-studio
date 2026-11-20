@@ -118,7 +118,7 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         }
     }
 
-    public void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, string Text, FormKey Keyword)> entries) =>
+    public void AddNamingRuleEntries(IMajorRecord record, IReadOnlyList<(int Set, int Order, string Text, IReadOnlyList<FormKey> Keywords)> entries) =>
         Fallout4NamingRules.Prepend((IInstanceNamingRules)record, entries);
 
     public void ChangeAttachParentSlots(IMajorRecord record, IReadOnlyList<FormKey> added, IReadOnlyList<FormKey> removed)

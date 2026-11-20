@@ -144,9 +144,9 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         {
             mutator.RenameObjectTemplates(record, rename.From, rename.To);
         }
-        if (edits.Select(e => e.Change).OfType<AddNamingRuleEntry>().Select(a => (a.Set, a.Text, keywords.Resolve(a.Keyword))).Distinct().ToList() is { Count: > 0 } entries)
+        if (edits.Select(e => e.Change).OfType<AddNamingRuleEntry>().Distinct().ToList() is { Count: > 0 } entries)
         {
-            mutator.AddNamingRuleEntries(record, entries);
+            mutator.AddNamingRuleEntries(record, [.. entries.Select(a => (a.Set, a.Order, a.Text, (IReadOnlyList<Mutagen.Bethesda.Plugins.FormKey>)[.. a.Keywords.Select(keywords.Resolve)]))]);
         }
         foreach (var edit in edits)
         {

@@ -99,9 +99,9 @@ public sealed class FisSessionTests
             new Edit(leg.FormKey, new SetName("Leg")),
             new Edit(leg.FormKey, new RemoveKeyword(new KeywordForm(old.FormKey))),
             new Edit(leg.FormKey, new AddKeyword(new RuntimeKeyword("FIS_Tag_PowerLegL"))),
-            new Edit(rule.FormKey, new AddNamingRuleEntry(0, "[PowerLegL]", new RuntimeKeyword("FIS_Tag_PowerLegL"))),
+            new Edit(rule.FormKey, new AddNamingRuleEntry(0, "[PowerLegL]", [new RuntimeKeyword("FIS_Tag_PowerLegL")])),
             new Edit(leg.FormKey, new AddKeyword(new RuntimeKeyword("FIS_Tag2_T45"))),
-            new Edit(rule.FormKey, new AddNamingRuleEntry(1, "[T45]", new RuntimeKeyword("FIS_Tag2_T45"))),
+            new Edit(rule.FormKey, new AddNamingRuleEntry(1, "[T45]", [new RuntimeKeyword("FIS_Tag2_T45")])),
         ]);
         edits.Select(e => e.Trait.Info.Name).ShouldBe(["PowerLegL", "PowerLegL", "PowerLegL", "PowerLegL", "T45#2", "T45#2"]);
     }

@@ -255,12 +255,12 @@ SPDX-License-Identifier: GPL-3.0-only
       </xs:element>
       <xs:element name="addNamingRuleEntry">
         <xs:complexType>
-          <xs:complexContent>
-            <xs:extension base="p:Keyword">
-              <xs:attribute name="set" type="xs:nonNegativeInteger" use="required"/>
-              <xs:attribute name="text" type="xs:string" use="required"/>
-            </xs:extension>
-          </xs:complexContent>
+          <xs:sequence>
+            <xs:element name="keyword" type="p:Keyword" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+          <xs:attribute name="set" type="xs:nonNegativeInteger" use="required"/>
+          <xs:attribute name="text" type="xs:string" use="required"/>
+          <xs:attribute name="order" type="xs:integer" use="required"/>
         </xs:complexType>
       </xs:element>
       <xs:element name="addBipedSlot" type="p:BipedSlotChange"/>

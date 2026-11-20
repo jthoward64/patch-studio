@@ -87,4 +87,16 @@
   <data name="OverlayRadio" xml:space="preserve">
     <value>Radio</value>
   </data>
+  <data name="ConfigurationName" xml:space="preserve">
+    <value>Nach Konfiguration taggen</value>
+  </data>
+  <data name="ConfigurationDescription" xml:space="preserve">
+    <value>Gibt jedem Gegenstand, den diese Namensregel benennt, einen FIS-Tag nach den angebrachten Mods, aus den Complex-Sorter-Regeln der Mods</value>
+  </data>
+  <data name="NodeNamingRule" xml:space="preserve">
+    <value>Namensregel</value>
+  </data>
+  <data name="ReasonNamingRule" xml:space="preserve">
+    <value>Complex-Sorter-Regeln für {0}</value>
+  </data>
 </root>

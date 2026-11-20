@@ -92,6 +92,18 @@ public sealed class ProjectSession
             // read or built in the background, so placed references are ready before they are asked for
             _ = Records.ReferencesAsync();
         }
+        if (_coverage is { } measuring)
+        {
+            // what the first armor measured waits on, each side by side: every race's skeleton, read from every plugin with races, the ray tracer's
+            // device and the player race's bodies
+            _ = Task.Run(() => Skeletons.Races.Count());
+            _ = Task.Run(() => Untrusted.Try(() => Tracer.Name));
+            _ = Task.Run(() => Untrusted.Run(() =>
+            {
+                measuring.Value.Prepare();
+                return true;
+            }));
+        }
     }
 
     public RecordResolver Records { get; }

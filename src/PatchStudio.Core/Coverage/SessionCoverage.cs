@@ -170,6 +170,20 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
         return kept.Value;
     }
 
+    /// <summary>Builds the naked bodies of the game's default player race, which most armors are measured over, and their skin's samples, ahead of the first armor.</summary>
+    public void Prepare()
+    {
+        var naked = ModelAssets.PlayerNaked(session);
+        foreach (var sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male })
+        {
+            List<ModelFile> files = [.. naked.Where(f => f.Sex == sex)];
+            if (files.Count > 0)
+            {
+                _ = Body(ModelFile.Key(files), files).Samples;
+            }
+        }
+    }
+
     public float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => _heels.Of(ModelAssets.Worn(session, record).Where(f => f.Sex == sex));
 
     /// <summary>Every result for a record and wearer, whichever checks asked since the project's Edits last changed, cast again where let go.</summary>

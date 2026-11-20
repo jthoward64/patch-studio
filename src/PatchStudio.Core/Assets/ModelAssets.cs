@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Runtime.CompilerServices;
+using Mutagen.Bethesda;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
@@ -101,23 +102,33 @@ public static class ModelAssets
     /// <returns>Empty for a record that is not an armor, or whose race has no skin.</returns>
     public static IReadOnlyList<ModelFile> Naked(ProjectSession session, Contract.IRecordContext record) => RaceSkin(session, record, whole: true);
 
+    /// <summary>The whole naked body of the game's default player race, which most armors are worn over.</summary>
+    /// <param name="session">The project.</param>
+    /// <returns>Empty when the race or its skin is missing.</returns>
+    public static IReadOnlyList<ModelFile> PlayerNaked(ProjectSession session) =>
+        RaceSkin(session, session.Records.Data.Source.Release.ToCategory() == GameCategory.Fallout4 ? Fallout4Wearer : SkyrimWearer, 0);
+
     private static IReadOnlyList<ModelFile> RaceSkin(ProjectSession session, Contract.IRecordContext record, bool whole)
     {
-        IMajorRecordGetter? Resolve(FormKey key) => Find(session, key);
-        var race = Wearer(session, record) ?? FormKey.Null;
         var slots = record.Record switch
         {
             Skyrim.IArmorGetter armor => (uint)(armor.BodyTemplate?.FirstPersonFlags ?? 0),
             Fallout4.IArmorGetter armor => (uint)(armor.BipedBodyTemplate?.FirstPersonFlags ?? 0),
             _ => 0u,
         };
+        return RaceSkin(session, Wearer(session, record) ?? FormKey.Null, whole ? 0 : slots);
+    }
+
+    private static IReadOnlyList<ModelFile> RaceSkin(ProjectSession session, FormKey race, uint slots)
+    {
+        IMajorRecordGetter? Resolve(FormKey key) => Find(session, key);
         var skin = Resolve(race) switch
         {
             Skyrim.IRaceGetter r => r.Skin.FormKey,
             Fallout4.IRaceGetter r => r.Skin.FormKey,
             _ => FormKey.Null,
         };
-        return race.IsNull || skin.IsNull || Resolve(skin) is not { } armorSkin ? [] : ModelFiles.Of(armorSkin, Resolve, race, whole ? 0 : slots);
+        return race.IsNull || skin.IsNull || Resolve(skin) is not { } armorSkin ? [] : ModelFiles.Of(armorSkin, Resolve, race, slots);
     }
 
     /// <summary>A texture's dimensions, from its header alone; null when the data folder lacks it.</summary>

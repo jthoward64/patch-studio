@@ -16,31 +16,56 @@ internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<Ke
     private readonly IReadOnlyList<(KeywordTrait Trait, Regex Named)> _armorMaterials = Materials(traits, "ArmorMaterial");
     private readonly IReadOnlyList<(KeywordTrait Trait, Regex Named)> _weaponMaterials = Materials(traits, "WeapMaterial");
 
-    protected override IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record) => record.Record switch
+    private static readonly (BipedObjectFlag Slot, string Armor, string Clothing)[] BySlot =
+    [
+        (BipedObjectFlag.Shield, "ArmorShield", "ArmorShield"),
+        (BipedObjectFlag.Body, "ArmorCuirass", "ClothingBody"),
+        (BipedObjectFlag.Head, "ArmorHelmet", "ClothingHead"),
+        (BipedObjectFlag.Hair, "ArmorHelmet", "ClothingHead"),
+        (BipedObjectFlag.Hands, "ArmorGauntlets", "ClothingHands"),
+        (BipedObjectFlag.Feet, "ArmorBoots", "ClothingFeet"),
+    ];
+
+    private static readonly (BipedObjectFlag Slot, string Keyword)[] Jewelry =
+        [(BipedObjectFlag.Amulet, "ClothingNecklace"), (BipedObjectFlag.Ring, "ClothingRing"), (BipedObjectFlag.Circlet, "ClothingCirclet")];
+
+    private static readonly string[] Weights = ["ArmorHeavy", "ArmorLight", "ArmorClothing", "ArmorJewelry"];
+
+    private static readonly string[] Vendors = ["VendorItemJewelry", "VendorItemClothing", "VendorItemArmor", "VendorItemStaff", "VendorItemWeapon"];
+
+    private static readonly (WeaponAnimationType Animation, string Keyword)[] Kinds =
+    [
+        (WeaponAnimationType.OneHandSword, "WeapTypeSword"),
+        (WeaponAnimationType.OneHandDagger, "WeapTypeDagger"),
+        (WeaponAnimationType.OneHandAxe, "WeapTypeWarAxe"),
+        (WeaponAnimationType.OneHandMace, "WeapTypeMace"),
+        (WeaponAnimationType.TwoHandSword, "WeapTypeGreatsword"),
+        (WeaponAnimationType.TwoHandAxe, "WeapTypeBattleaxe"),
+        (WeaponAnimationType.Bow, "WeapTypeBow"),
+        (WeaponAnimationType.Staff, "WeapTypeStaff"),
+    ];
+
+    protected override IEnumerable<string> EditorIds =>
+    [
+        .. Weights, .. BySlot.SelectMany(s => new[] { s.Armor, s.Clothing }), .. Jewelry.Select(j => j.Keyword), .. Vendors,
+        .. Kinds.Select(k => k.Keyword), "WeapTypeWarhammer", .. _armorMaterials.Concat(_weaponMaterials).Select(m => m.Trait.Info.Name),
+    ];
+
+    protected override IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record, bool running) => record.Record switch
     {
-        IArmorGetter armor => Armor(armor, record.Name, (BipedObjectFlag)BipedSlotFlags.Of(record.BipedSlots ?? new HashSet<int>())),
-        IWeaponGetter weapon => Weapon(weapon, record.Name),
+        IArmorGetter armor => Armor(armor, running ? record.Name : null, (BipedObjectFlag)BipedSlotFlags.Of(record.BipedSlots ?? new HashSet<int>())),
+        IWeaponGetter weapon => Weapon(weapon, record.Name, running),
         _ => [],
     };
 
+    // with a name, the material it names too
     private IEnumerable<(string EditorId, string Reason)> Armor(IArmorGetter armor, string? name, BipedObjectFlag slots)
     {
         var type = armor.BodyTemplate?.ArmorType;
         var clothing = type == ArmorType.Clothing;
-        (BipedObjectFlag Slot, string Armor, string Clothing)[] bySlot =
-        [
-            (BipedObjectFlag.Shield, "ArmorShield", "ArmorShield"),
-            (BipedObjectFlag.Body, "ArmorCuirass", "ClothingBody"),
-            (BipedObjectFlag.Head, "ArmorHelmet", "ClothingHead"),
-            (BipedObjectFlag.Hair, "ArmorHelmet", "ClothingHead"),
-            (BipedObjectFlag.Hands, "ArmorGauntlets", "ClothingHands"),
-            (BipedObjectFlag.Feet, "ArmorBoots", "ClothingFeet"),
-        ];
-        var slot = bySlot.FirstOrDefault(s => slots.HasFlag(s.Slot));
-        (BipedObjectFlag Slot, string Keyword)[] jewelry =
-            [(BipedObjectFlag.Amulet, "ClothingNecklace"), (BipedObjectFlag.Ring, "ClothingRing"), (BipedObjectFlag.Circlet, "ClothingCirclet")];
+        var slot = BySlot.FirstOrDefault(s => slots.HasFlag(s.Slot));
         // a jewelry slot beside an armor piece's is part of that piece
-        var piece = slot.Armor is null ? jewelry.FirstOrDefault(j => slots.HasFlag(j.Slot)) : default;
+        var piece = slot.Armor is null ? Jewelry.FirstOrDefault(j => slots.HasFlag(j.Slot)) : default;
         if (clothing && piece.Keyword is not null)
         {
             yield return ("ArmorJewelry", Strings.FormatReasonCoversSlot(piece.Slot));
@@ -64,26 +89,17 @@ internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<Ke
         yield return piece.Keyword is not null ? ("VendorItemJewelry", Strings.ReasonJewelry) : clothing ? ("VendorItemClothing", Strings.ReasonClothing) : ("VendorItemArmor", Strings.ReasonArmor);
     }
 
-    private IEnumerable<(string EditorId, string Reason)> Weapon(IWeaponGetter weapon, string? name)
+    private IEnumerable<(string EditorId, string Reason)> Weapon(IWeaponGetter weapon, string? name, bool running)
     {
         var animation = weapon.Data?.AnimationType;
-        var kind = animation switch
-        {
-            WeaponAnimationType.OneHandSword => "WeapTypeSword",
-            WeaponAnimationType.OneHandDagger => "WeapTypeDagger",
-            WeaponAnimationType.OneHandAxe => "WeapTypeWarAxe",
-            WeaponAnimationType.OneHandMace => "WeapTypeMace",
-            WeaponAnimationType.TwoHandSword => "WeapTypeGreatsword",
-            WeaponAnimationType.TwoHandAxe => name is not null && HammerWords().IsMatch(name) ? "WeapTypeWarhammer" : "WeapTypeBattleaxe",
-            WeaponAnimationType.Bow => "WeapTypeBow",
-            WeaponAnimationType.Staff => "WeapTypeStaff",
-            _ => null,
-        };
+        var kind = animation == WeaponAnimationType.TwoHandAxe && name is not null && HammerWords().IsMatch(name)
+            ? "WeapTypeWarhammer"
+            : Kinds.FirstOrDefault(k => k.Animation == animation).Keyword;
         if (kind is not null)
         {
             yield return (kind, Strings.FormatReasonAnimationType(animation));
         }
-        if (Material(_weaponMaterials, name, null) is { } material)
+        if (running && Material(_weaponMaterials, name, null) is { } material)
         {
             yield return material;
         }

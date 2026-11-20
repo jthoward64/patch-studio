@@ -50,6 +50,6 @@ public sealed class CaekdCoverageRulesTests
         }
         var modlist = new TestModlist(GameRelease.SkyrimSE, _skyrim, _caekd) { Coverage = coverage };
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage");
-        return [.. recipe.TraitsFor(modlist.Context(item))];
+        return [.. recipe.Suggest(modlist.Context(item), RecipeAsks.Run()).Select(s => s.Trait)];
     }
 }

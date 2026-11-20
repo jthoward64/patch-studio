@@ -102,6 +102,6 @@ public sealed class AndCoverageRulesTests
         var skirt = _andd.Armors.AddNew("Skirt");
         var modlist = new TestModlist(GameRelease.SkyrimSE, _andd) { Coverage = coverage };
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage");
-        return [.. recipe.TraitsFor(modlist.Context(skirt))];
+        return [.. recipe.Suggest(modlist.Context(skirt), RecipeAsks.Run()).Select(s => s.Trait)];
     }
 }

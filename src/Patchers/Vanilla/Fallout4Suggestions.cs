@@ -11,7 +11,9 @@ namespace PatchStudio.Patchers.Vanilla;
 internal sealed class Fallout4Suggestions(string patcher, IReadOnlyList<KeywordTrait> traits)
     : KeywordSuggestions(patcher, new RecipeInfo("suggest", Strings.RecipeName, Strings.RecipeFallout4Description), traits)
 {
-    protected override IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record)
+    protected override IEnumerable<string> EditorIds => ["ObjectTypeWeapon", "ObjectTypeAmmo"];
+
+    protected override IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record, bool running)
     {
         switch (record.Record)
         {

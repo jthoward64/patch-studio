@@ -641,7 +641,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var session = Session!;
         using var cancel = new CancellationTokenSource();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
-        List<SuggestionState> states = [];
+        List<RecipeRun> runs = [];
         List<(FormKey Record, Problem Problem)> problems = [];
         var done = 0;
         try
@@ -653,16 +653,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     return;
                 }
                 _working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
-                var (suggested, found) = await Task.Run(() =>
+                var (run, found) = await Task.Run(() =>
                 {
-                    var replay = session.Replay;
                     var records = session.Contexts(kind, batch.Select(r => r.Record));
-                    var suggested = SuggestionStates.For(session.Patchers, replay, TraitStates.Effective(replay, records, session.Modlist, session.Baseline, cancel.Token), session.Modlist, cancel.Token);
+                    var run = session.RunRecipes(records, SuggestionAsk.Shown(session.Patchers), cancel.Token);
                     // asked before the change, as coverage keeps its problems for the project as it stands
                     List<(FormKey, Problem)> found = [.. records.SelectMany(r => (session.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
-                    return (suggested, found);
+                    return (run, found);
                 }, cancel.Token).ConfigureAwait(true);
-                states.AddRange(suggested);
+                runs.Add(run);
                 problems.AddRange(found);
                 done += batch.Length;
             }
@@ -682,12 +681,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         {
             return;
         }
-        if (SuggestionStates.Accepting(states) is { Count: > 0 } accepting)
+        if (RecipeRuns.Actions(runs) is { Count: > 0 } accepting)
         {
             await ChangeAsync((s, p) => s.Do(accepting, p)).ConfigureAwait(true);
         }
         var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
-        var clashing = states.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
+        var clashing = runs.SelectMany(r => r.Suggestions).Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
             .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, names[r], s.Trait.Trait.Info.DisplayName,
                 session.Patchers.FindTrait(s.Clash!)?.Trait.Info.DisplayName ?? s.Clash))))
             .ToArray();

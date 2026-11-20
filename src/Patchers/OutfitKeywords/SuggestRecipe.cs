@@ -7,15 +7,13 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 
 internal sealed class SuggestRecipe(Suggestions suggestions) : IRecipe
 {
-    private static readonly IReadOnlySet<string> NoneDismissed = new HashSet<string>();
-
     public RecipeInfo Info { get; } = new(
         "suggest",
         Strings.SuggestName,
         Strings.SuggestDescription);
 
-    public IEnumerable<string> TraitsFor(IRecordContext record) => Suggest(record, NoneDismissed).Select(s => s.Trait);
+    public IReadOnlySet<string> Traits => suggestions.Traits;
 
-    public IEnumerable<Suggestion> Suggest(IRecordContext record, IReadOnlySet<string> dismissed) =>
-        record.RecordType == "Armor" ? suggestions.For(record, dismissed).Select(s => new Suggestion(s.Keyword.Trait, s.Reason)) : [];
+    public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) =>
+        record.RecordType == "Armor" ? suggestions.For(record, ask.Dismissed).Select(s => new Suggestion(s.Keyword.Trait, s.Reason)) : [];
 }

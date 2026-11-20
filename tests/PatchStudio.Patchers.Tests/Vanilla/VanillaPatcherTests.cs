@@ -423,33 +423,35 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
-    public void SuggestsFromTheItemsDataAndNameButNotAgainstItsKeywords()
+    public void SuggestsFromTheItemsDataAlwaysAndFromItsNameOnlyWhenRun()
     {
         var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
-        foreach (var id in new[] { "ArmorHeavy", "ArmorClothing", "ArmorCuirass", "ClothingBody", "ArmorMaterialIron", "ArmorMaterialIronBanded", "VendorItemArmor",
-            "WeapTypeWarhammer", "WeapTypeBattleaxe", "WeapMaterialSteel", "VendorItemWeapon" })
+        string[] ids = ["ArmorHeavy", "ArmorClothing", "ArmorCuirass", "ClothingBody", "ArmorMaterialIron", "ArmorMaterialIronBanded", "VendorItemArmor",
+            "WeapTypeWarhammer", "WeapTypeBattleaxe", "WeapMaterialSteel", "VendorItemWeapon"];
+        foreach (var id in ids)
         {
             master.Keywords.AddNew(id);
         }
-        var light = master.Keywords.AddNew("ArmorLight");
         var cuirass = master.Armors.AddNew("Cuirass");
         cuirass.Name = "Iron Banded Cuirass";
         cuirass.BodyTemplate = new Skyrim.BodyTemplate { ArmorType = Skyrim.ArmorType.HeavyArmor, FirstPersonFlags = Skyrim.BipedObjectFlag.Body };
-        cuirass.Keywords = [light.ToLink()];
         var hammer = master.Weapons.AddNew("Hammer");
         hammer.Name = "Steel Warhammer";
         hammer.Data = new Skyrim.WeaponData { AnimationType = Skyrim.WeaponAnimationType.TwoHandAxe };
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
         var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
 
-        recipe.Suggest(modlist.Context(cuirass), new HashSet<string>()).Select(s => (s.Trait, s.Reason)).ShouldBe(
+        recipe.Suggest(modlist.Context(cuirass), RecipeAsks.Shown()).Select(s => (s.Trait, s.Reason)).ShouldBe(
         [
+            ("vanilla:ArmorHeavy", "Armor type is HeavyArmor"),
             ("vanilla:ArmorCuirass", "Covers the Body slot"),
-            ("vanilla:ArmorMaterialIronBanded", "Name contains \"Iron Banded\""),
             ("vanilla:VendorItemArmor", "Armor"),
         ]);
-        recipe.Suggest(modlist.Context(hammer), new HashSet<string> { "vanilla:VendorItemWeapon" }).Select(s => s.Trait).ShouldBe(
+        recipe.Suggest(modlist.Context(cuirass), RecipeAsks.Run()).Select(s => s.Trait).ShouldContain("vanilla:ArmorMaterialIronBanded");
+        recipe.Suggest(modlist.Context(hammer), RecipeAsks.Shown("vanilla:VendorItemWeapon")).Select(s => s.Trait).ShouldBe(["vanilla:WeapTypeWarhammer"]);
+        recipe.Suggest(modlist.Context(hammer), RecipeAsks.Run("vanilla:VendorItemWeapon")).Select(s => s.Trait).ShouldBe(
             ["vanilla:WeapTypeWarhammer", "vanilla:WeapMaterialSteel"]);
+        recipe.Traits.ShouldBe(ids.Select(id => $"vanilla:{id}"), ignoreOrder: true);
     }
 
     [Fact]
@@ -473,7 +475,7 @@ public sealed class VanillaPatcherTests
         var circlet = Armor("Circlet", Skyrim.ArmorType.Clothing, Skyrim.BipedObjectFlag.Circlet);
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
         var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
-        IEnumerable<string> Suggested(Skyrim.Armor armor) => recipe.Suggest(modlist.Context(armor), new HashSet<string>()).Select(s => s.Trait);
+        IEnumerable<string> Suggested(Skyrim.Armor armor) => recipe.Suggest(modlist.Context(armor), RecipeAsks.Shown()).Select(s => s.Trait);
 
         Suggested(helmet).ShouldBe(["vanilla:ArmorHeavy", "vanilla:ArmorHelmet", "vanilla:VendorItemArmor"]);
         Suggested(gloves).ShouldBe(["vanilla:ArmorLight", "vanilla:ArmorGauntlets", "vanilla:VendorItemArmor"]);
@@ -496,8 +498,8 @@ public sealed class VanillaPatcherTests
         var context = modlist.Context(ring);
         var moved = Contract.Edits.EffectiveContext.Of(context, [new Edit(ring.FormKey, new AddBipedSlot(32)), new Edit(ring.FormKey, new RemoveBipedSlot(36))], modlist);
 
-        recipe.Suggest(context, new HashSet<string>()).Select(s => s.Trait).ShouldContain("vanilla:ClothingRing");
-        recipe.Suggest(moved, new HashSet<string>()).Select(s => s.Trait).ShouldBe(["vanilla:ClothingBody", "vanilla:VendorItemClothing"]);
+        recipe.Suggest(context, RecipeAsks.Shown()).Select(s => s.Trait).ShouldContain("vanilla:ClothingRing");
+        recipe.Suggest(moved, RecipeAsks.Shown()).Select(s => s.Trait).ShouldBe(["vanilla:ClothingBody", "vanilla:VendorItemClothing"]);
     }
 
     [Fact]
@@ -515,9 +517,9 @@ public sealed class VanillaPatcherTests
         var modlist = new TestModlist(GameRelease.Fallout4, master);
         var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
 
-        recipe.TraitsFor(modlist.Context(ring)).ShouldBeEmpty();
-        recipe.TraitsFor(modlist.Context(pistol)).ShouldBe(["vanilla:ObjectTypeWeapon"]);
-        recipe.TraitsFor(modlist.Context(hidden)).ShouldBeEmpty();
+        recipe.Suggest(modlist.Context(ring), RecipeAsks.Shown()).Select(s => s.Trait).ShouldBeEmpty();
+        recipe.Suggest(modlist.Context(pistol), RecipeAsks.Shown()).Select(s => s.Trait).ShouldBe(["vanilla:ObjectTypeWeapon"]);
+        recipe.Suggest(modlist.Context(hidden), RecipeAsks.Shown()).Select(s => s.Trait).ShouldBeEmpty();
     }
 
     // the type every Fallout 4 mod association keyword carries

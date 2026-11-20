@@ -79,8 +79,9 @@ public sealed class OutfitKeywordsPatcherTests
         var modlist = Modlist();
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.ShouldHaveSingleItem();
 
-        recipe.Suggest(modlist.Context(bikini), new HashSet<string>()).Single(s => s.Trait == "outfit:AND_Bra").Reason.ShouldBe("Name contains \"bikini\"");
-        recipe.TraitsFor(modlist.Context(plural)).ShouldBeEmpty();
+        recipe.Suggest(modlist.Context(bikini), RecipeAsks.Shown()).Single(s => s.Trait == "outfit:AND_Bra").Reason.ShouldBe("Name contains \"bikini\"");
+        recipe.Suggest(modlist.Context(plural), RecipeAsks.Shown()).ShouldBeEmpty();
+        recipe.Traits.ShouldContain("outfit:AND_Bra");
     }
 
     [Fact]
@@ -118,7 +119,7 @@ public sealed class OutfitKeywordsPatcherTests
         var modlist = new TestModlist(GameRelease.SkyrimSE, skyrim, _update, _andd, _caekd, _armors) { Coverage = new FakeCoverage { [BodyChecks.Body] = body } };
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "suggest");
 
-        recipe.TraitsFor(modlist.Context(item)).Contains("outfit:AND_Ignore").ShouldBe(ignored);
+        recipe.Suggest(modlist.Context(item), RecipeAsks.Shown()).Select(s => s.Trait).Contains("outfit:AND_Ignore").ShouldBe(ignored);
     }
 
     private TestModlist Modlist() => new(GameRelease.SkyrimSE, _update, _andd, _caekd, _armors);

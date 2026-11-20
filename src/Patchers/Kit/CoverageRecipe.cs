@@ -6,26 +6,28 @@ using PatchStudio.Contract.Coverage;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>Suggests keywords from what of the body an armor's meshes cover.</summary>
+/// <summary>Suggests keywords from what of the body an armor's meshes cover, only when the user runs it.</summary>
 /// <param name="info">Identity and description.</param>
 /// <param name="coverage">The host's coverage.</param>
 /// <param name="rules">The keywords and what implies them.</param>
 /// <param name="trait">The qualified name of the Trait adding a keyword, by editor ID; null when none is loaded.</param>
 public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnlyList<CoverageRule> rules, Func<string, string?> trait) : IRecipe
 {
-    private static readonly IReadOnlySet<string> NoneDismissed = new HashSet<string>();
-
     public RecipeInfo Info => info;
 
-    public IEnumerable<string> TraitsFor(IRecordContext record) => Suggest(record, NoneDismissed).Select(s => s.Trait);
+    public IReadOnlySet<string> Traits { get; } = rules.Select(r => trait(r.Keyword)).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
-    public IEnumerable<Suggestion> Suggest(IRecordContext record, IReadOnlySet<string> dismissed)
+    public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask)
     {
+        if (!ask.Running)
+        {
+            yield break;
+        }
         var suggested = new HashSet<(string, Mutagen.Bethesda.Plugins.Records.MaleFemaleGender)>();
-        foreach (var outcome in Outcomes(record))
+        foreach (var outcome in Outcomes(record, ask.Sex))
         {
             var rule = outcome.Rule;
-            if (!outcome.Holds || trait(rule.Keyword) is not { } name || dismissed.Contains(name) || record.HasKeyword(rule.Keyword) || !suggested.Add((name, rule.Sex)))
+            if (!outcome.Holds || trait(rule.Keyword) is not { } name || ask.Dismissed.Contains(name) || !suggested.Add((name, rule.Sex)))
             {
                 continue;
             }
@@ -38,24 +40,25 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
 
     /// <summary>Every rule weighed for a record, wearer by wearer: none for a record that is not an armor, or a wearer it has no mesh for.</summary>
     /// <param name="record">The record.</param>
+    /// <param name="sex">Whose meshes only; null for both.</param>
     /// <remarks>A measure several rules share is worked out once.</remarks>
-    public IEnumerable<RuleOutcome> Outcomes(IRecordContext record)
+    public IEnumerable<RuleOutcome> Outcomes(IRecordContext record, Mutagen.Bethesda.Plugins.Records.MaleFemaleGender? sex = null)
     {
         if (record.RecordType != "Armor")
         {
             yield break;
         }
-        foreach (var sexRules in rules.GroupBy(r => r.Sex))
+        foreach (var sexRules in rules.Where(r => sex is null || r.Sex == sex).GroupBy(r => r.Sex))
         {
             var gated = sexRules.Where(r => r.Requires?.Holds(record) == false).ToHashSet();
             // measures are records, so the same measure in different rules is one
             List<CoverageMeasure> measures = [.. sexRules.Where(r => !gated.Contains(r)).SelectMany(r => r.Terms.Concat(r.Reported ?? [])).Select(t => t.Measure).Distinct()];
             var checks = measures.SelectMany(m => m.Checks).Distinct().ToList();
-            var sex = sexRules.Key;
-            if (coverage.Measure(record, sex, checks, measures, results =>
+            var wearer = sexRules.Key;
+            if (coverage.Measure(record, wearer, checks, measures, results =>
             {
                 var byCheck = checks.Zip(results).ToDictionary(p => p.First, p => p.Second);
-                var heel = new Lazy<float?>(() => coverage.HeelHeight(record, sex));
+                var heel = new Lazy<float?>(() => coverage.HeelHeight(record, wearer));
                 var readings = new CoverageReadings(check => byCheck[check], () => heel.Value);
                 return [.. measures.Select(m => m.Value(readings))];
             }) is not { } measured)

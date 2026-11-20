@@ -58,7 +58,7 @@ public sealed class CoverageProblemsTests
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
         var record = ListedRecord.Of(session, armor);
 
-        SuggestionStates.For(session.Patchers, session.Replay, [record], session.Modlist, TestContext.Current.CancellationToken);
+        session.RunRecipes([record], new SuggestionAsk([.. session.Patchers.Recipes], Running: true), TestContext.Current.CancellationToken);
 
         session.Modlist.Coverage!.Problems(record).ShouldBe([new UnreadableFile("Meshes/test/guard/cuirassf_1.nif", FileKind.Nif, FileFault.DoesNotParse)]);
     }

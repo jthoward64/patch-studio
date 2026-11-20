@@ -26,10 +26,21 @@ public sealed class FakeCoverage : Dictionary<CoverageCheck, double>, ICoverage
     /// <summary>How far a heels framework raises the wearer; none by default.</summary>
     public float? Heel { get; init; }
 
+    /// <summary>Whose meshes each check was asked of, in order.</summary>
+    public IReadOnlyList<MaleFemaleGender> Measured => _measured;
+
+    private readonly List<MaleFemaleGender> _measured = [];
+
     public float? HeelHeight(IRecordContext record, MaleFemaleGender sex) => Count == 0 ? null : Heel;
 
-    public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks) =>
-        Count == 0 ? null : [.. checks.Select(c => Result(c, this.GetValueOrDefault(c), Gaps.TryGetValue(c, out var gap) ? gap : null, Solid.Contains(c), Sheer.GetValueOrDefault(c)))];
+    public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks)
+    {
+        lock (_measured)
+        {
+            _measured.Add(sex);
+        }
+        return Count == 0 ? null : [.. checks.Select(c => Result(c, this.GetValueOrDefault(c), Gaps.TryGetValue(c, out var gap) ? gap : null, Solid.Contains(c), Sheer.GetValueOrDefault(c)))];
+    }
 
     /// <summary>
     /// A check's result with that share of its rays meeting cloth half a unit out, or that gap beyond the skin: opaque, leaving it

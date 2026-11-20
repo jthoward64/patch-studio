@@ -3,6 +3,7 @@
 
 using System.Collections.Concurrent;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
@@ -67,8 +68,8 @@ public sealed class SuggestionStatesTests
     {
         var cuirass = FakeRecords.Armor("LaterPassCuirass", "Heavy Cuirass");
         var heavyKeyword = FakeRecords.Keyword("LaterPassHeavy");
-        var heavy = new KeywordTrait("heavy", heavyKeyword, "weight");
-        var light = new KeywordTrait("light", FakeRecords.Keyword("LaterPassLight"), "weight");
+        var heavy = new FakeKeywordTrait("heavy", heavyKeyword, "weight");
+        var light = new FakeKeywordTrait("light", FakeRecords.Keyword("LaterPassLight"), "weight");
         var byName = new FakeRecipe("byName", r => r.Name!.Contains("Heavy", StringComparison.Ordinal) ? ["p:heavy"] : []);
         // as outfit:suggest adds a vendor keyword from the weight class without asking whether another vendor keyword is there
         var byKeyword = new FakeRecipe("byKeyword", r => r.Keywords.Contains(heavyKeyword) ? ["p:light"] : []);
@@ -151,6 +152,70 @@ public sealed class SuggestionStatesTests
     }
 
     [Fact]
+    public void AsksOnlyTheRecipesAskedAndWithoutFollowOnsOnlyOnce()
+    {
+        var chain = Chain.Open();
+        var cuirass = FakeRecords.Armor("OnlyAskedCuirass", "Heavy Cuirass");
+        var replay = GestureReplay.Replay([], chain.Sessions, _ => cuirass);
+        var byName = chain.Sessions.FindRecipe("p:byName")!;
+
+        SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, new SuggestionAsk([byName]), TestContext.Current.CancellationToken)
+            .Select(s => s.Trait.QualifiedName).ShouldBe(["p:heavy"]);
+        SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, new SuggestionAsk([.. chain.Sessions.Recipes], Passes: 1), TestContext.Current.CancellationToken)
+            .Select(s => s.Trait.QualifiedName).ShouldBe(["p:heavy"]);
+    }
+
+    [Fact]
+    public void ARunOnlyRecipeIsNotShownButSuggestsWhenRunEvenForAQuietPatcher()
+    {
+        var record = FakeRecords.Armor("RunOnly", "Iron Helmet");
+        var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("tag", _ => [])], [new FakeRecipe("run", _ => ["p:tag"], runOnly: true)])], null!, new HashSet<string> { "p" });
+        var replay = GestureReplay.Replay([], sessions, _ => record);
+
+        SuggestionStates.For(sessions, replay, [record], Modlist, TestContext.Current.CancellationToken).ShouldBeEmpty();
+        SuggestionStates.For(sessions, replay, [record], Modlist, new SuggestionAsk([.. sessions.Recipes], Running: true), TestContext.Current.CancellationToken)
+            .Select(s => s.Trait.QualifiedName).ShouldBe(["p:tag"]);
+    }
+
+    [Fact]
+    public void ASexKeepsWhatDoesNotDependOnMeshesAndDropsTheOtherSexes()
+    {
+        var record = FakeRecords.Armor("BySex", "Iron Helmet");
+        var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("women", _ => []), new FakeTrait("men", _ => []), new FakeTrait("any", _ => [])], [new BySex()])], null!);
+        var replay = GestureReplay.Replay([], sessions, _ => record);
+
+        SuggestionStates.For(sessions, replay, [record], Modlist, new SuggestionAsk([.. sessions.Recipes], Running: true, Sex: MaleFemaleGender.Male), TestContext.Current.CancellationToken)
+            .Select(s => s.Trait.QualifiedName).ShouldBe(["p:men", "p:any"]);
+    }
+
+    [Fact]
+    public void ASkippedGroupIsNotSuggestedForARecordAlreadyHavingAnyOfItAsItStands()
+    {
+        var (plainKeyword, taggedKeyword) = (FakeRecords.Keyword("SkipFirst"), FakeRecords.Keyword("SkipTagged"));
+        var tagged = FakeRecords.Armor("SkipTaggedArmor", "Iron Helmet", taggedKeyword);
+        var plain = FakeRecords.Armor("SkipPlainArmor", "Iron Helmet");
+        ITrait[] traits =
+        [
+            new FakeKeywordTrait("first", plainKeyword, group: "G"), new FakeKeywordTrait("tagged", taggedKeyword, group: "G"), new FakeTrait("second", _ => [], group: "G"),
+            new FakeTrait("other", _ => []),
+        ];
+        // one Recipe suggests the first of the group, another the second, so skipping judged on assumed Traits would drop the second
+        IRecipe[] recipes = [new FakeRecipe("one", _ => ["p:first", "p:other"]), new FakeRecipe("two", _ => ["p:second"])];
+        var sessions = PatcherSessions.Open([new FakePatcher("p", traits, recipes)], null!);
+        var replay = GestureReplay.Replay([], sessions, f => f == tagged.FormKey ? tagged : plain);
+        var ask = new SuggestionAsk([.. sessions.Recipes], Running: true, Skip: new HashSet<string> { "G" });
+
+        var states = SuggestionStates.For(sessions, replay, [tagged, plain], Modlist, ask, TestContext.Current.CancellationToken);
+
+        states.Select(s => (s.Trait.QualifiedName, string.Join(',', s.Records))).ShouldBe(
+        [
+            ("p:other", $"{tagged.FormKey},{plain.FormKey}"),
+            ("p:first", plain.FormKey.ToString()),
+            ("p:second", plain.FormKey.ToString()),
+        ]);
+    }
+
+    [Fact]
     public void AsksNoFurtherRecipeOnceCancelled()
     {
         List<IRecordContext> records = [.. Enumerable.Range(0, 50).Select(i => FakeRecords.Armor($"Cancel{i}", "Iron Helmet"))];
@@ -198,16 +263,15 @@ public sealed class SuggestionStatesTests
         asked.ShouldBeEmpty();
     }
 
-    // adds its keyword and is present wherever the keyword is
-    private sealed class KeywordTrait(string name, Mutagen.Bethesda.Plugins.FormKey keyword, string? exclusiveGroup) : ITrait
+    // p:women from the women's meshes, p:men from the men's, and p:any from neither
+    private sealed class BySex : IRecipe
     {
-        public TraitInfo Info { get; } = new(name, name, ExclusiveGroup: exclusiveGroup);
+        public RecipeInfo Info { get; } = new("bySex", "By sex");
 
-        public bool AppliesTo(IRecordContext record) => true;
+        public IReadOnlySet<string> Traits { get; } = new HashSet<string> { "p:women", "p:men", "p:any" };
 
-        public IEnumerable<Edit> Expand(IRecordContext record) => [new Edit(record.FormKey, new AddKeyword(new KeywordForm(keyword)))];
-
-        public bool IsPresent(IRecordContext record) => record.Keywords.Contains(keyword);
+        public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) =>
+            [new("p:women", "", MaleFemaleGender.Female), new("p:men", "", MaleFemaleGender.Male), new("p:any", "")];
     }
 
     // suggests p:any for every record and p:iron for iron ones, giving the record's editor ID as the reason
@@ -215,9 +279,9 @@ public sealed class SuggestionStatesTests
     {
         public RecipeInfo Info { get; } = new("byEditorId", "By editor ID");
 
-        public IEnumerable<string> TraitsFor(IRecordContext record) => Suggest(record, new HashSet<string>()).Select(s => s.Trait);
+        public IReadOnlySet<string> Traits { get; } = new HashSet<string> { "p:iron", "p:any" };
 
-        public IEnumerable<Suggestion> Suggest(IRecordContext record, IReadOnlySet<string> dismissed) =>
+        public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) =>
             new[] { record.Name == "Iron Helmet" ? "p:iron" : null, "p:any" }.OfType<string>().Select(t => new Suggestion(t, record.EditorId!));
     }
 

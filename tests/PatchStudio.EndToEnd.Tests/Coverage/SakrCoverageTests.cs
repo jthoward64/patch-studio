@@ -97,7 +97,8 @@ public sealed class SakrCoverageTests
         var leggings = armors[2];
         ListedRecord.Of(session, leggings);
 
-        var replay = session.Do(SuggestionStates.Accepting(Coverage(session, leggings)));
+        var replay = session.Do(RecipeRuns.Actions([session.RunRecipes(
+            [ListedRecord.Of(session, leggings)], new SuggestionAsk([session.Patchers.FindRecipe("sakr:coverage")!], Running: true), TestContext.Current.CancellationToken)]));
         var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
@@ -109,8 +110,36 @@ public sealed class SakrCoverageTests
         keywords.ShouldContain(master.Keywords.Single(k => k.EditorID == "sakr_kwd_pantsLong").FormKey);
     }
 
+    [Fact]
+    public void ReplacingSakrTagsTheLeggingsShipTakesTheWrongOnesOffTheExportedPlugin()
+    {
+        using var tree = new TempTree();
+        var options = new Fallout4WearerOptions(Alter: (armor, keyword) =>
+            armor.Keywords = [.. armor.Keywords ?? [], new FormLink<IKeywordGetter>(keyword("sakr_kwd_braTagSheer")), new FormLink<IKeywordGetter>(keyword("sakr_kwd_skirtLong"))]);
+        var (session, armors) = Fallout4Wearers.Open(tree, "cbbe", "zex", options, Keywords);
+        var leggings = armors[2];
+        var recipes = new[] { session.Patchers.FindRecipe("sakr:coverage")! };
+        var ask = RecipeGroups.Run(session.Patchers, recipes, new Dictionary<string, GroupChoice> { ["SAKR"] = GroupChoice.Replace }, null, followOns: true);
+
+        var run = session.RunRecipes([ListedRecord.Of(session, leggings)], ask, TestContext.Current.CancellationToken);
+        var replay = session.Do(RecipeRuns.Actions([run]));
+        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+
+        run.Kept.ShouldBeEmpty();
+        replay.Problems.ShouldBeEmpty();
+        replay.Traits[leggings].Keys.ShouldContain("sakr:sakr_kwd_pantsLong");
+        result.Problems.ShouldBeEmpty();
+        using var written = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);
+        using var master = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("game/Data/Fallout4.esm"), Fallout4Release.Fallout4);
+        var names = written.Armors.Single(a => a.FormKey == leggings).Keywords!.Select(k => master.Keywords.Single(m => m.FormKey == k.FormKey).EditorID).ToList();
+        names.ShouldContain("sakr_kwd_pantsLong");
+        names.ShouldNotContain("sakr_kwd_braTagSheer");
+        names.ShouldNotContain("sakr_kwd_skirtLong");
+    }
+
     private static List<SuggestionState> Coverage(ProjectSession session, FormKey armor) =>
-        [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armor)], session.Modlist, TestContext.Current.CancellationToken).Where(s => s.Recipe.QualifiedName == "sakr:coverage")];
+        [.. session.RunRecipes([ListedRecord.Of(session, armor)], new SuggestionAsk([session.Patchers.FindRecipe("sakr:coverage")!], Running: true), TestContext.Current.CancellationToken)
+            .Suggestions];
 
     private static List<string> Suggested(ProjectSession session, FormKey armor) => [.. Coverage(session, armor).Select(s => s.Trait.QualifiedName)];
 }

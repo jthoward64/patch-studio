@@ -10,20 +10,29 @@ namespace PatchStudio.Contract;
 /// <param name="Description">What the Recipe selects.</param>
 public sealed record RecipeInfo(string Name, string DisplayName, string? Description = null);
 
-/// <summary>Picks Traits for records automatically, as a preset or a rule.</summary>
+/// <summary>Picks Traits for records: always-on suggestions, and more when the user runs it.</summary>
 public interface IRecipe
 {
     /// <summary>Identity and description.</summary>
     RecipeInfo Info { get; }
 
-    /// <returns>Qualified names (<c>patcherId:name</c>) of the Traits to apply to the record; any patcher's.</returns>
-    IEnumerable<string> TraitsFor(IRecordContext record);
+    /// <summary>Qualified names (<c>patcherId:name</c>) of every Trait it can suggest; any patcher's.</summary>
+    /// <remarks>A run replacing what records have takes these off first.</remarks>
+    IReadOnlySet<string> Traits { get; }
 
     /// <summary>The Traits the Recipe suggests for the record, each with why.</summary>
     /// <param name="record">The record with the project's Edits applied.</param>
-    /// <param name="dismissed">Qualified names the user dismissed for this record; not offered, and suggesting nothing in turn.</param>
-    IEnumerable<Suggestion> Suggest(IRecordContext record, IReadOnlySet<string> dismissed) =>
-        TraitsFor(record).Where(t => !dismissed.Contains(t)).Select(t => new Suggestion(t, Info.DisplayName));
+    /// <param name="ask">What is asked.</param>
+    IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask);
+}
+
+/// <param name="Dismissed">Qualified names the user dismissed for the record; not offered, and suggesting nothing in turn.</param>
+/// <param name="Running">Whether the user runs the Recipe, so it also suggests what it is less sure of; otherwise only what is shown always.</param>
+/// <param name="Sex">Whose meshes to measure; null for both.</param>
+public sealed record RecipeAsk(IReadOnlySet<string> Dismissed, bool Running = false, MaleFemaleGender? Sex = null)
+{
+    /// <summary>Always-on suggestions with nothing dismissed.</summary>
+    public static RecipeAsk Shown { get; } = new(new HashSet<string>());
 }
 
 /// <param name="Trait">The suggested Trait's qualified name.</param>

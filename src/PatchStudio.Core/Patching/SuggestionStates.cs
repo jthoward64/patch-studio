@@ -24,8 +24,13 @@ public static class SuggestionStates
     /// <summary>How many times Recipes are asked again with what they suggested assumed applied.</summary>
     public const int Passes = 8;
 
+    /// <summary>What each always-on Recipe suggests for the records, as <see cref="For(PatcherSessions, ReplayResult, IReadOnlyList{IRecordContext}, IModlistContext, SuggestionAsk, CancellationToken)"/>.</summary>
+    public static IReadOnlyList<SuggestionState> For(
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, CancellationToken cancel = default) =>
+        For(sessions, replay, records, modlist, SuggestionAsk.Shown(sessions), cancel);
+
     /// <summary>
-    /// What each suggesting Recipe suggests for the records and the user has neither accepted nor dismissed, together with what follows
+    /// What each Recipe asked suggests for the records and the user has neither accepted nor dismissed, together with what follows
     /// from accepting all of it.
     /// </summary>
     /// <remarks>
@@ -35,17 +40,20 @@ public static class SuggestionStates
     /// </remarks>
     /// <param name="sessions">The installed patchers.</param>
     /// <param name="replay">The Traits applied and suggestions dismissed.</param>
-    /// <param name="records">The selected records, with runtime frameworks and the project's Edits applied.</param>
+    /// <param name="records">The selected records, with runtime frameworks and the project's Edits applied, less any replaced.</param>
     /// <param name="modlist">Resolves the keywords suggested Traits add.</param>
+    /// <param name="ask">Which Recipes, and how.</param>
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static IReadOnlyList<SuggestionState> For(
-        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, CancellationToken cancel = default)
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, CancellationToken cancel = default)
     {
-        List<SessionRecipe> recipes = [.. sessions.SuggestingRecipes];
+        ArgumentNullException.ThrowIfNull(ask);
+        var recipes = ask.Recipes;
         var groups = sessions.Traits.Where(t => t.Trait.Info.ExclusiveGroup is not null).ToLookup(t => t.Trait.Info.ExclusiveGroup!, StringComparer.Ordinal);
+        var skipped = sessions.Traits.Where(t => ask.Skipped.Contains(t.Group)).ToLookup(t => t.Group, StringComparer.Ordinal);
         // a suggestion from the women's meshes and one from the men's are separate rows
         var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, bool Guess, string? Clash), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
-        foreach (var (record, found) in records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => (r, Suggest(sessions, groups, replay, recipes, r, modlist, cancel))))
+        foreach (var (record, found) in records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => (r, Suggest(sessions, groups, skipped, replay, ask, r, modlist, cancel))))
         {
             foreach (var f in found)
             {
@@ -71,24 +79,29 @@ public static class SuggestionStates
 
     // record by record, so the coverage one record's Recipes share is still cached when the next Recipe asks
     private static List<Found> Suggest(
-        PatcherSessions sessions, ILookup<string, SessionTrait> groups, ReplayResult replay, List<SessionRecipe> recipes, IRecordContext record,
-        IModlistContext modlist, CancellationToken cancel)
+        PatcherSessions sessions, ILookup<string, SessionTrait> groups, ILookup<string, SessionTrait> skipped, ReplayResult replay, SuggestionAsk ask,
+        IRecordContext record, IModlistContext modlist, CancellationToken cancel)
     {
-        var applied = replay.Traits.GetValueOrDefault(record.FormKey) ?? new Dictionary<string, string?>();
-        var appliedGroups = applied.Keys.Select(a => sessions.FindTrait(a)?.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var dismissed = replay.DismissedFor(record.FormKey);
+        var recipes = ask.Recipes;
+        var applied = (replay.Traits.GetValueOrDefault(record.FormKey)?.Keys ?? []).Where(t => !ask.Replaced.Contains(t)).ToHashSet(StringComparer.Ordinal);
+        var appliedGroups = applied.Select(a => sessions.FindTrait(a)?.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        // judged on the record as it stands, so one Recipe's suggestions do not skip another's
+        var had = skipped.Where(g => g.Any(t => applied.Contains(t.QualifiedName) || Present(t, record))).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
+        var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), ask.Running, ask.Sex);
         List<Found> found = [];
         var context = record;
-        for (var pass = 0; pass < Passes; pass++)
+        for (var pass = 0; pass < ask.Passes; pass++)
         {
             var before = found.Count;
             for (var i = 0; i < recipes.Count; i++)
             {
                 cancel.ThrowIfCancellationRequested();
-                var suggested = Untrusted.Try(() => recipes[i].Recipe.Suggest(context, dismissed).ToList()) ?? [];
+                var suggested = Untrusted.Try(() => recipes[i].Recipe.Suggest(context, recipeAsk).ToList()) ?? [];
                 foreach (var suggestion in suggested)
                 {
-                    if (sessions.FindTrait(suggestion.Trait) is { } trait && !applied.ContainsKey(suggestion.Trait)
+                    if (sessions.FindTrait(suggestion.Trait) is { } trait && !applied.Contains(suggestion.Trait)
+                        && (ask.Sex is null || suggestion.Sex is null || suggestion.Sex == ask.Sex)
+                        && !had.Contains(trait.Group)
                         && !(trait.Trait.Info.ExclusiveGroup is { } group && appliedGroups.Contains(group))
                         && !found.Any(f => f.Suggestion.Trait == suggestion.Trait && (f.Pass < pass || (f.Recipe == i && f.Suggestion.Sex == suggestion.Sex)))
                         && !Held(trait, groups, context))
@@ -102,7 +115,7 @@ public static class SuggestionStates
                 break;
             }
             found = [.. found.Select(f => f with { Clash = ClashOf(f, found) })];
-            if (pass + 1 < Passes)
+            if (pass + 1 < ask.Passes)
             {
                 context = Assuming(sessions, record, found.Where(f => f.Clash is null).Select(f => f.Trait).DistinctBy(t => t.QualifiedName), modlist);
             }
@@ -112,7 +125,9 @@ public static class SuggestionStates
 
     // the Trait, or another of its exclusive group, is on the record
     private static bool Held(SessionTrait trait, ILookup<string, SessionTrait> groups, IRecordContext context) =>
-        (trait.Trait.Info.ExclusiveGroup is { } group ? groups[group] : [trait]).Any(t => Untrusted.Holds(static (t, r) => t.IsPresent(r), t.Trait, context));
+        (trait.Trait.Info.ExclusiveGroup is { } group ? groups[group] : [trait]).Any(t => Present(t, context));
+
+    private static bool Present(SessionTrait trait, IRecordContext context) => Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, context);
 
     private static string? ClashOf(Found found, List<Found> all) =>
         found.Trait.Trait.Info.ExclusiveGroup is { } group

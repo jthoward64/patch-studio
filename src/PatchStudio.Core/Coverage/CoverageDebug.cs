@@ -11,8 +11,6 @@ namespace PatchStudio.Core.Coverage;
 /// <summary>The coverage patchers measure for a record, to see what their checks met.</summary>
 public static class CoverageDebug
 {
-    private static readonly IReadOnlySet<string> NoneDismissed = new HashSet<string>();
-
     /// <summary>Runs the patchers' Recipes on the record as suggestions see it, then gives every coverage result cast for it.</summary>
     /// <param name="session">The project.</param>
     /// <param name="record">The record, read through <see cref="ProjectSession.Contexts"/>.</param>
@@ -24,9 +22,10 @@ public static class CoverageDebug
             return [];
         }
         var effective = TraitStates.Effective(session.Replay, [record], session.Modlist, session.Baseline).Single();
+        var ask = RecipeAsk.Shown with { Running = true, Sex = sex };
         foreach (var recipe in session.Patchers.Recipes)
         {
-            _ = Untrusted.Try(() => recipe.Recipe.Suggest(effective, NoneDismissed).ToList());
+            _ = Untrusted.Try(() => recipe.Recipe.Suggest(effective, ask).ToList());
         }
         return coverage.Results(record, sex);
     }

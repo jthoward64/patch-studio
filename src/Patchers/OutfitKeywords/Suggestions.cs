@@ -27,6 +27,16 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
 
     private readonly HashSet<FormKey> _jewellery = [.. Forms(["Skyrim.esm|0x10CD08", "Skyrim.esm|0x10CD09", "Skyrim.esm|0x10CD0A"], modlist)];
 
+    /// <summary>Qualified names of the Traits of every loaded keyword a rule or link can add.</summary>
+    public IReadOnlySet<string> Traits { get; } =
+        catalog.NameRules.SelectMany(r => r.Add)
+            .Concat(catalog.Links.SelectMany(l => l.Set ?? l.Add ?? []))
+            .Concat(catalog.TypeRules.SelectMany(r => r.Add))
+            .Select(id => keywords.GetValueOrDefault(id))
+            .Where(k => k?.Form is not null)
+            .Select(k => k!.Trait)
+            .ToHashSet(StringComparer.Ordinal);
+
     /// <param name="record">The armor.</param>
     /// <param name="declined">Qualified Trait names the user dismissed; not offered.</param>
     public IReadOnlyList<(OutfitKeyword Keyword, string Reason)> For(IRecordContext record, IReadOnlySet<string> declined)

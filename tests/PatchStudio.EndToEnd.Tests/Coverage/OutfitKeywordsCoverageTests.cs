@@ -51,7 +51,8 @@ public sealed class OutfitKeywordsCoverageTests
         var outfits = Outfits(game, "3ba");
         var session = Open(game);
 
-        var replay = session.Do(SuggestionStates.Accepting(Suggestions(session, outfits.Guard)));
+        var replay = session.Do(RecipeRuns.Actions([session.RunRecipes(
+            [ListedRecord.Of(session, outfits.Guard)], new SuggestionAsk([session.Patchers.FindRecipe(Recipe)!], Running: true), TestContext.Current.CancellationToken)]));
         var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
@@ -77,14 +78,17 @@ public sealed class OutfitKeywordsCoverageTests
     }
 
     [Fact]
-    public void AQuietPatcherSuggestsNothingButItsAcceptedTraitsStillApply()
+    public void AQuietPatcherShowsNoSuggestionsButRunsAndItsAcceptedTraitsStillApply()
     {
         using var game = new SkyrimMo2();
         var outfits = Outfits(game, "3ba");
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []), new SessionOptions(true, new HashSet<string> { "outfit" }));
+        var guard = ListedRecord.Of(session, outfits.Guard);
 
-        Suggested(session, outfits.Guard).ShouldBeEmpty();
+        SuggestionStates.For(session.Patchers, session.Replay, [guard], session.Modlist, TestContext.Current.CancellationToken)
+            .ShouldNotContain(s => s.Recipe.Patcher.Id == "outfit");
+        Suggested(session, outfits.Guard).ShouldContain("outfit:AND_ArmorBottom");
         var replay = session.Do([new ApplyTrait("outfit:AND_ArmorBottom", [outfits.Guard], Recipe)]);
 
         replay.Problems.ShouldBeEmpty();
@@ -112,8 +116,11 @@ public sealed class OutfitKeywordsCoverageTests
         return SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
     }
 
+    // a run of the coverage Recipe alone, as the Run Recipes dialog starts one
     private static List<SuggestionState> Suggestions(ProjectSession session, FormKey armor) =>
-        [.. SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, armor)], session.Modlist, TestContext.Current.CancellationToken).Where(s => s.Recipe.QualifiedName == Recipe)];
+        session.Patchers.FindRecipe(Recipe) is { } recipe
+            ? [.. session.RunRecipes([ListedRecord.Of(session, armor)], new SuggestionAsk([recipe], Running: true), TestContext.Current.CancellationToken).Suggestions]
+            : [];
 
     private static List<string> Suggested(ProjectSession session, FormKey armor) => [.. Suggestions(session, armor).Select(s => s.Trait.QualifiedName)];
 

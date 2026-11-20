@@ -23,7 +23,7 @@ public sealed class SuggestionTests
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, project.Records!.Rows.Single());
-        await Ui.Until(() => Suggested(project).Order().SequenceEqual(["Armor", "Armor Cuirass", "Heavy", "Iron Banded"]), "vanilla's suggestions", () => string.Join(", ", Suggested(project))).ConfigureAwait(true);
+        await Ui.Until(() => Suggested(project).Order().SequenceEqual(["Armor", "Armor Cuirass", "Heavy"]), "vanilla's always-on suggestions, not the material its name guesses", () => string.Join(", ", Suggested(project))).ConfigureAwait(true);
 
         await Row(project, "Armor Cuirass").Accept.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !Suggested(project).Contains("Armor Cuirass"), "the accepted suggestion to leave").ConfigureAwait(true);
@@ -37,9 +37,8 @@ public sealed class SuggestionTests
             Actions.Applied("vanilla:ArmorCuirass", cuirass.FormKey, "vanilla:suggest"),
             Actions.Dismissed("vanilla:VendorItemArmor", cuirass.FormKey),
             Actions.Applied("vanilla:ArmorHeavy", cuirass.FormKey, "vanilla:suggest"),
-            Actions.Applied("vanilla:ArmorMaterialIronBanded", cuirass.FormKey, "vanilla:suggest"),
         ], Actions.Comparer);
-        project.Session!.Replay.Traits[cuirass.FormKey].Keys.Order().ShouldBe(["vanilla:ArmorCuirass", "vanilla:ArmorHeavy", "vanilla:ArmorMaterialIronBanded"]);
+        project.Session!.Replay.Traits[cuirass.FormKey].Keys.Order().ShouldBe(["vanilla:ArmorCuirass", "vanilla:ArmorHeavy"]);
     });
 
     [Fact]

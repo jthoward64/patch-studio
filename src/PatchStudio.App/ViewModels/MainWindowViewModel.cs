@@ -71,7 +71,11 @@ internal sealed class MainWindowViewModel : ReactiveObject
         Observable.Merge(
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
                 SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ManageLayouts.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions)
-            .Subscribe(e => Status = ProblemText.Of(e));
+            .Subscribe(e => Status = new(ProblemText.Of(e), StatusTone.Error));
+        // a finished job's tone lasts until it reads as plain or another status replaces it
+        Observable.Switch(this.WhenAnyValue(m => m.Status)
+                .Select(s => s is { IsDone: true } done ? Observable.Timer(DoneShown, RxSchedulers.MainThreadScheduler).Select(_ => done) : Observable.Empty<StatusMessage>()))
+            .Subscribe(done => Status = done with { Tone = StatusTone.Plain });
         // the frameworks with rule files are listed off the UI thread once a project opens
         this.WhenAnyValue(m => m.Project!.Session)
             .Latest((s, cancel) => s is null
@@ -82,7 +86,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             {
                 if (found.Error is { } error)
                 {
-                    Status = ProblemText.Of(error);
+                    Status = new(ProblemText.Of(error), StatusTone.Error);
                 }
                 var (rules, importers) = found.Error is null ? found.Result : ([], []);
                 ImportSources =
@@ -132,15 +136,19 @@ internal sealed class MainWindowViewModel : ReactiveObject
     /// <summary>Asks the user whether to save a project's changes; null to cancel, true to save, false to discard.</summary>
     public Interaction<string, bool?> AskToSave { get; } = new();
 
-    public string? Status
+    /// <summary>How long a finished job keeps its tone before reading as plain.</summary>
+    public static readonly TimeSpan DoneShown = TimeSpan.FromSeconds(4);
+
+    public StatusMessage? Status
     {
         get;
         private set
         {
+            var previous = field;
             this.RaiseAndSetIfChanged(ref field, value);
-            if (value is not null)
+            if (value is not null && value.Text != previous?.Text)
             {
-                Log.For(ProjectLog.Category).Status(value);
+                Log.For(ProjectLog.Category).Status(value.Text);
             }
         }
     }
@@ -199,7 +207,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
-                    Status = ProblemText.Of(e);
+                    Status = new(ProblemText.Of(e), StatusTone.Error);
                     return false;
                 }
                 return !project.IsDirty;
@@ -407,8 +415,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
         bool Keep(Contract.Edits.Change change) => chosen.Contains(ImportGroups.Of(change, session.Patchers));
         await project.Act.Execute(RuleImport.Actions(promoted, Keep, running));
         var whole = promoted.Where(f => f.Rules.All(r => r.Changes.All(Keep))).ToList();
-        Status = said(new TakenIn(
-            promoted.Sum(f => f.Rules.Count(r => r.Changes.Any(Keep))), promoted.Count(f => f.Rules.Any(r => r.Changes.Any(Keep))), whole, files.Count - whole.Count));
+        Status = new(said(new TakenIn(
+            promoted.Sum(f => f.Rules.Count(r => r.Changes.Any(Keep))), promoted.Count(f => f.Rules.Any(r => r.Changes.Any(Keep))), whole, files.Count - whole.Count)), StatusTone.Done);
     }
 
     private async Task ImportFromAsync(IImporter importer)

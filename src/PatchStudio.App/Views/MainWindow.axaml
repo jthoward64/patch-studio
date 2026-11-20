@@ -67,7 +67,10 @@ SPDX-License-Identifier: GPL-3.0-only
               Foreground="{DynamicResource TextWarning}" Content="{Binding Project.ProblemSummary, FallbackValue={x:Null}}" Command="{Binding ReviewProblems}"
               IsVisible="{Binding Project.ProblemSummary, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
       <TextBlock Classes="hint" Text="{Binding PatcherSummary}" VerticalAlignment="Center" />
-      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <TextBlock Classes="danger" Text="⚠" VerticalAlignment="Center" IsVisible="{Binding Status.IsError, FallbackValue=False}" />
+      <TextBlock Classes="success" Text="✓" VerticalAlignment="Center" IsVisible="{Binding Status.IsDone, FallbackValue=False}" />
+      <TextBlock Name="StatusText" Text="{Binding Status.Text, FallbackValue={x:Null}}" TextWrapping="Wrap" VerticalAlignment="Center"
+                 Classes.danger="{Binding Status.IsError, FallbackValue=False}" Classes.success="{Binding Status.IsDone, FallbackValue=False}" />
     </DockPanel>
     <Panel Margin="{StaticResource WindowPadding}">
       <TextBlock Classes="hint" Text="{x:Static res:Strings.NoProject}" HorizontalAlignment="Center" VerticalAlignment="Center"

@@ -34,4 +34,12 @@ SPDX-License-Identifier: GPL-3.0-only
   <Style Selector="TextBlock.hint, SelectableTextBlock.hint">
     <Setter Property="Foreground" Value="{DynamicResource TextHint}" />
   </Style>
+
+  <!-- a failure, or a long job just finished -->
+  <Style Selector="TextBlock.danger">
+    <Setter Property="Foreground" Value="{DynamicResource TextDanger}" />
+  </Style>
+  <Style Selector="TextBlock.success">
+    <Setter Property="Foreground" Value="{DynamicResource TextSuccess}" />
+  </Style>
 </Styles>

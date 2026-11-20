@@ -201,7 +201,8 @@ public sealed class MainWindowViewModelTests
         await Ui.Until(() => main.Status is not null, "the failure to show").ConfigureAwait(true);
 
         main.Project.ShouldBeNull();
-        main.Status!.ShouldContain(file);
+        main.Status!.Text.ShouldContain(file);
+        main.Status.Tone.ShouldBe(StatusTone.Error);
     });
 
     [Fact]
@@ -336,7 +337,8 @@ public sealed class MainWindowViewModelTests
         await Ui.Until(() => main.Status is not null, "the failure to show").ConfigureAwait(true);
 
         main.Project.ShouldBeNull();
-        main.Status!.ShouldContain(gui.LastProject);
+        main.Status!.Text.ShouldContain(gui.LastProject);
+        main.Status.Tone.ShouldBe(StatusTone.Error);
     });
 
     [Fact]
@@ -406,7 +408,7 @@ public sealed class MainWindowViewModelTests
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => main.Status == FailingOncePatcher.Failure, "the failure to be said", () => $"{main.Status}; asked {patcher.Asked}").ConfigureAwait(true);
+        await Ui.Until(() => main.Status == new StatusMessage(FailingOncePatcher.Failure, StatusTone.Error), "the failure to be said", () => $"{main.Status}; asked {patcher.Asked}").ConfigureAwait(true);
         main.ImportSources.Select(s => s.Label).ShouldBe([Strings.ImportPlugin]);
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
 
@@ -438,7 +440,7 @@ public sealed class MainWindowViewModelTests
         var actions = main.Project.Project.Actions;
         actions.OfType<AddRule>().ShouldHaveSingleItem().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
         actions.OfType<IgnoreRuleFiles>().ShouldHaveSingleItem().Files.ShouldHaveSingleItem().ShouldEndWith("vendor.ini");
-        main.Status.ShouldBe(Formats.Format(Formats.NewProjectTookIn, 1, 1, "Tweaks", 1));
+        main.Status.ShouldBe(new StatusMessage(Formats.Format(Formats.NewProjectTookIn, 1, 1, "Tweaks", 1), StatusTone.Done));
         main.Project.Session!.RuleFiles().ShouldHaveSingleItem().Path.ShouldEndWith("Chance_KID.ini");
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
         main.Project.Project.Actions.ShouldBeEmpty();
@@ -464,7 +466,7 @@ public sealed class MainWindowViewModelTests
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
 
         main.Project!.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<AddRule>().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
-        main.Status.ShouldBe(Formats.Format(Formats.NewProjectTookIn, 1, 1, "", 1));
+        main.Status.ShouldBe(new StatusMessage(Formats.Format(Formats.NewProjectTookIn, 1, 1, "", 1), StatusTone.Done));
         main.Project.Session!.RuleFiles().ShouldHaveSingleItem().Path.ShouldEndWith("vendor.ini");
     });
 
@@ -505,9 +507,11 @@ public sealed class MainWindowViewModelTests
         await main.ImportSources.Single(s => s.Label == Strings.ImportRuleFolder).Open.Execute().ToTask().ConfigureAwait(true);
 
         main.Project!.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<AddRule>().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
-        main.Status.ShouldBe(Formats.Format(Formats.FolderTookIn, 1, 1, "Armor Patch", 0));
+        var done = new StatusMessage(Formats.Format(Formats.FolderTookIn, 1, 1, "Armor Patch", 0), StatusTone.Done);
+        main.Status.ShouldBe(done);
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
         main.Project.Project.Actions.ShouldBeEmpty();
+        await Ui.Until(() => main.Status == done with { Tone = StatusTone.Plain }, "the finished import to read as plain", limit: MainWindowViewModel.DoneShown * 3).ConfigureAwait(true);
     });
 
     [Fact]

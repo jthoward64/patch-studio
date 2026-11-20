@@ -13,9 +13,7 @@ public sealed partial class TextHierarchyTests
 {
     private static readonly string[] Surfaces = ["SurfaceGround", "SurfaceRaised", "SurfaceHeader"];
 
-    private static readonly string[] TextClasses = ["secondary", "hint", "label", "subheader", "warning", "caution"];
-
-    private static readonly string[] ToneBrushes = ["TextDanger", "TextSuccess", "TextWarning"];
+    private static readonly string[] TextClasses = ["secondary", "hint", "label", "subheader", "warning", "caution", "danger", "success"];
 
     // views not yet moved onto the text tiers
     private static readonly string[] Unstyled =
@@ -40,8 +38,7 @@ public sealed partial class TextHierarchyTests
         panel.Children.AddRange(blocks);
         var window = new Window { RequestedThemeVariant = theme, Content = panel };
         window.Show();
-        var colours = blocks.Select(b => (b.Classes[0], (ISolidColorBrush)b.Foreground!))
-            .Concat(ToneBrushes.Select(k => (k, Brush(window, k, theme))));
+        var colours = blocks.Select(b => (b.Classes[0], (ISolidColorBrush)b.Foreground!));
 
         var failing = from surface in Surfaces
                       let ground = Brush(window, surface, theme).Color

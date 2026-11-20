@@ -1185,6 +1185,9 @@
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>Vorschläge werden ermittelt: {0} von {1} Records</value>
   </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>Noch {0}</value>
+  </data>
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} und {2} widersprechen sich, daher wurde keiner angewendet</value>
   </data>

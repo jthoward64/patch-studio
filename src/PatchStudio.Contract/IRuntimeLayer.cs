@@ -16,7 +16,8 @@ public sealed record RuntimeLayerInfo(string Name, IReadOnlySet<Type> Changes, R
 /// <summary>Work a runtime layer is doing that the user may wait on.</summary>
 /// <param name="What">What it works out, such as <c>FormList Manipulator collections</c>.</param>
 /// <param name="Done">How much is done, from 0 to 1.</param>
-public sealed record RuntimeWork(string What, double Done);
+/// <param name="Timed">Whether it can run long enough that the user is told how long it has left, read from how fast <paramref name="Done"/> rises.</param>
+public sealed record RuntimeWork(string What, double Done, bool Timed = false);
 
 /// <summary>Every record of a type as the project's Edits and the layers before one leave it.</summary>
 public interface IRuntimeRecords

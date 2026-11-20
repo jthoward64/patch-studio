@@ -1221,6 +1221,9 @@
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>Calculando sugerencias: {0} de {1} registros</value>
   </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>Tiempo restante: {0}</value>
+  </data>
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} y {2} entran en conflicto, por lo que no se aplicó ninguna</value>
   </data>

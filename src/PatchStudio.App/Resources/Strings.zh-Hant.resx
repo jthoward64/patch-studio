@@ -1221,6 +1221,9 @@
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>正在計算建議：{1} 筆記錄中的 {0} 筆</value>
   </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>剩餘 {0}</value>
+  </data>
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}：{1} 與 {2} 衝突，因此兩者皆未套用</value>
   </data>

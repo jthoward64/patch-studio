@@ -1212,6 +1212,9 @@
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>Подбор предложений: записей {0} из {1}</value>
   </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>Осталось {0}</value>
+  </data>
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} и {2} конфликтуют, поэтому ни одно не применено</value>
   </data>

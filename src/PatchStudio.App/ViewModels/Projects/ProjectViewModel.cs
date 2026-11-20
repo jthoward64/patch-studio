@@ -92,7 +92,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             {
                 if (!_disposed)
                 {
-                    _runtimeWork.OnNext(w is null ? null : new BusyWork(w.What, w.Done));
+                    _runtimeWork.OnNext(w is null ? null : new BusyWork(w.What, w.Done, Timed: w.Timed));
                 }
             });
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options, working));
@@ -555,7 +555,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             replay.Changed);
     }
 
-    /// <summary>Does work with the project shaded until it ends, saying what it does and how much of it is done.</summary>
+    /// <summary>Does work with the project shaded until it ends, saying what it does, how much of it is done and how long it has left.</summary>
     /// <param name="text">What the work does.</param>
     /// <param name="work">The work, given where to report the share of it done.</param>
     public async Task WorkAsync(string text, Func<IProgress<double>, Task> work)
@@ -565,10 +565,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         {
             if (running && !_disposed)
             {
-                _working.OnNext(new BusyWork(text, done));
+                _working.OnNext(new BusyWork(text, done, Timed: true));
             }
         });
-        _working.OnNext(new BusyWork(text, null));
+        _working.OnNext(new BusyWork(text, null, Timed: true));
         try
         {
             await work(progress).ConfigureAwait(true);

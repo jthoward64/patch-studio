@@ -112,6 +112,47 @@ public sealed class ProjectHoldingTests
         window.Close();
     });
 
+    [Fact]
+    public Task TheShownWorkSaysHowLongTimedWorkHasLeftOnceItHasReportedThreeTimes() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
+        using var project = ProjectSetup.Open(game.Write(), pluginsOnly: true);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        var view = new ProjectView { DataContext = project };
+        var window = new Window { Width = 1400, Height = 900, Content = view };
+        window.Show();
+        var busy = project.Busy!;
+        await Ui.Until(() => !busy.Working, "the project to settle").ConfigureAwait(true);
+        var card = view.FindControl<ContentControl>("ShownWork")!;
+        TextBlock? Left() => card.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "TimeLeft");
+        var reported = new TaskCompletionSource<IProgress<double>>();
+        var finish = new TaskCompletionSource();
+
+        var working = project.WorkAsync("Working", async progress =>
+        {
+            reported.SetResult(progress);
+            await finish.Task.ConfigureAwait(true);
+        });
+        var progress = await reported.Task.ConfigureAwait(true);
+        progress.Report(0.1);
+        await Ui.Until(() => busy.Shown is { Done: 0.1 } && Left() is not null, "the work to be shown").ConfigureAwait(true);
+        Left()!.IsVisible.ShouldBeFalse();
+        await Task.Delay(50).ConfigureAwait(true);
+        progress.Report(0.2);
+        await Task.Delay(50).ConfigureAwait(true);
+        progress.Report(0.3);
+        await Ui.Until(() => busy.Left is not null && Left() is { IsVisible: true } shown && shown.Text == busy.Left, "the time left to be shown").ConfigureAwait(true);
+        finish.SetResult();
+        await working.ConfigureAwait(true);
+        await Ui.Until(() => !busy.Working, "the work to end").ConfigureAwait(true);
+
+        busy.Left.ShouldBeNull();
+        errors.Logged.ShouldNotContain(e => e.Contains("Busy", StringComparison.Ordinal) || e.Contains("Left", StringComparison.Ordinal));
+        window.Close();
+    });
+
     private static void Type(Window window, TextBox box)
     {
         box.Focus();

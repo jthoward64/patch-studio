@@ -32,7 +32,7 @@ internal sealed class FlmMembership(FlmCollections collections)
             {
                 if (read++ % ReportEvery == 0)
                 {
-                    records.Progress.Report(new RuntimeWork(Work, (double)read / total));
+                    records.Progress.Report(new RuntimeWork(Work, (double)read / total, Timed: true));
                 }
                 if (!matched.TryGetValue(record, out var hits) && !_matched.TryGetValue(record, out hits))
                 {

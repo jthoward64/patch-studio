@@ -1200,6 +1200,9 @@
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>Calcul des suggestions : {0} enregistrements sur {1}</value>
   </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>Temps restant : {0}</value>
+  </data>
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0} : {1} et {2} entrent en conflit, donc aucune n'a été appliquée</value>
   </data>

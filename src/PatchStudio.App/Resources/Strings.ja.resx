@@ -1224,6 +1224,9 @@
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>提案を算出しています：{1}件中{0}件のレコード</value>
   </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>残り {0}</value>
+  </data>
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}：{1}と{2}が競合するため、どちらも適用しませんでした</value>
   </data>

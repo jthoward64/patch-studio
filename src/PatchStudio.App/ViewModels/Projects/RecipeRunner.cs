@@ -65,7 +65,7 @@ internal sealed class RecipeRunner(
             if (!finished && !disposed() && (shown < 0 || done >= shown + step || (done == rows.Count && done > shown)))
             {
                 shown = done;
-                working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop));
+                working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop, Timed: true));
             }
         }
         Show(0);

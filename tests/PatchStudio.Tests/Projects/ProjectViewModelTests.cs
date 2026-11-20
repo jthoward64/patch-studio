@@ -169,7 +169,7 @@ public sealed class ProjectViewModelTests
 
         await Ui.Until(() => busy.Shown is null && canUndo, "the shade to lift and undo to come back").ConfigureAwait(true);
         shown.ShouldNotBeEmpty();
-        shown.ShouldAllBe(w => w.Text == "Working");
+        shown.ShouldAllBe(w => w.Text == "Working" && w.Timed);
     });
 
     // as a user checks it, by searching the Traits panel for its name

@@ -1248,6 +1248,9 @@
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>Working out suggestions: {0} of {1} records</value>
   </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>{0} left</value>
+  </data>
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} and {2} clash, so neither was applied</value>
   </data>

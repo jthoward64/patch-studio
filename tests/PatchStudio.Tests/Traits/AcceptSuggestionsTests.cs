@@ -172,6 +172,7 @@ public sealed class AcceptSuggestionsTests
 
         var applying = project.AcceptSuggestionsFor.Execute([.. project.Records!.Rows]).ToTask();
         await Ui.Until(() => project.Busy!.Shown?.Text == Formats.Format(Formats.ApplyingSuggestions, 0, 250), "the work shown as started").ConfigureAwait(true);
+        project.Busy!.Shown!.Timed.ShouldBeTrue();
         release.Set();
         await applying.ConfigureAwait(true);
 

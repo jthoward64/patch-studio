@@ -9,31 +9,32 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Controls.ChipSection"
              x:DataType="vm:RecordChips">
-  <DockPanel IsVisible="{Binding Applies}">
-    <TextBlock DockPanel.Dock="Left" Classes="label" Text="{Binding Name}" MinWidth="{DynamicResource FieldLabelWidth}" VerticalAlignment="Top" Margin="0,4,8,0" />
-    <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
+  <c:FieldRow Classes="top" Label="{Binding Name}" IsVisible="{Binding Applies}">
     <DockPanel>
-      <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4"
-                        MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
-                        TextSearch.TextBinding="{Binding Label, DataType=vm:ChipOption}" AutomationProperties.Name="{Binding Name}">
-        <c:SearchComboBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:ChipOption">
-            <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Tip}" />
-          </DataTemplate>
-        </c:SearchComboBox.ItemTemplate>
-      </c:SearchComboBox>
-      <ItemsControl ItemsSource="{Binding Chips}" Margin="0,3,0,0">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:RecordChip">
-            <c:Chip Content="{Binding Label}" IsPartial="{Binding IsPartial}" ToolTip.Tip="{Binding Tip}"
-                    RemoveCommand="{Binding $parent[ItemsControl].((vm:RecordChips)DataContext).ChangeCommand}" RemoveParameter="{Binding Remove}" RemoveName="{Binding RemoveName}"
-                    GiveCommand="{Binding $parent[ItemsControl].((vm:RecordChips)DataContext).ChangeCommand}" GiveParameter="{Binding Fill}" GiveName="{Binding GiveName}" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <DockPanel>
+        <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4"
+                          MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
+                          TextSearch.TextBinding="{Binding Label, DataType=vm:ChipOption}" AutomationProperties.Name="{Binding Name}">
+          <c:SearchComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ChipOption">
+              <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Tip}" />
+            </DataTemplate>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
+        <ItemsControl ItemsSource="{Binding Chips}" Margin="0,3,0,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RecordChip">
+              <c:Chip Content="{Binding Label}" IsPartial="{Binding IsPartial}" ToolTip.Tip="{Binding Tip}"
+                      RemoveCommand="{Binding $parent[ItemsControl].((vm:RecordChips)DataContext).ChangeCommand}" RemoveParameter="{Binding Remove}" RemoveName="{Binding RemoveName}"
+                      GiveCommand="{Binding $parent[ItemsControl].((vm:RecordChips)DataContext).ChangeCommand}" GiveParameter="{Binding Fill}" GiveName="{Binding GiveName}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
     </DockPanel>
-  </DockPanel>
+  </c:FieldRow>
 </UserControl>

@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <ResourceInclude Source="/Styles/SearchComboBox.axaml" />
         <ResourceInclude Source="/Styles/Chip.axaml" />
         <ResourceInclude Source="/Styles/Density.axaml" />
+        <ResourceInclude Source="/Styles/FieldRow.axaml" />
         <ResourceInclude Source="avares://UVtools.AvaloniaControls/Styles/AdvancedImageBox.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>

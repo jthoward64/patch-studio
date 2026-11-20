@@ -1,0 +1,32 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="using:PatchStudio.Views.Controls">
+  <ControlTheme x:Key="{x:Type c:FieldRow}" TargetType="c:FieldRow">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="Auto,Auto">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" SharedSizeGroup="FieldLabel" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Name="PART_Label" Classes="label" Text="{TemplateBinding Label}" ToolTip.Tip="{TemplateBinding LabelTip}" MinWidth="{DynamicResource FieldLabelWidth}" />
+          <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          <ContentPresenter Grid.Row="1" Grid.Column="1" Content="{TemplateBinding Note}" IsVisible="{TemplateBinding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+    <!-- beside a field taller than one line, such as chips that wrap -->
+    <Style Selector="^.top /template/ TextBlock#PART_Label">
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="{StaticResource FieldLabelTopMargin}" />
+    </Style>
+    <Style Selector="^.bottom /template/ TextBlock#PART_Label">
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+      <Setter Property="Margin" Value="{StaticResource FieldLabelBottomMargin}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

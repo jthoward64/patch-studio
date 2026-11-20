@@ -91,13 +91,16 @@ public static class Garments
         Within(new CoverageShare(Regions.Buttocks, Buttocks, cloth), 0.2, 0.8), Under(Regions.ButtocksBottom, ButtLow, 0.5, cloth), Covered(Regions.Hip(leg), leg.Hip, 0.2, cloth),
     ];
 
+    /// <summary>How much of each hip a skirt round them covers.</summary>
+    public const double SkirtHips = 0.4;
+
     /// <summary>
     /// At the hips, in front of the crotch and hanging clear of the inner thigh, without the opaque leg walls shorts have at the
     /// thighs' top; the length is the caller's. A low-slung skirt leaves much of the hips bare.
     /// </summary>
     public static CoverageTerm[] Skirt(Leg leg, ClothFilter? cloth = null) =>
     [
-        Covered(Regions.LeftHip, LeftHip, 0.4, cloth), Covered(Regions.RightHip, RightHip, 0.4, cloth), Covered(Regions.CrotchFront, PelvisFrontLow, 0.15, cloth),
+        Covered(Regions.LeftHip, LeftHip, SkirtHips, cloth), Covered(Regions.RightHip, RightHip, SkirtHips, cloth), Covered(Regions.CrotchFront, PelvisFrontLow, 0.15, cloth),
         Open(Regions.InnerThigh(leg), leg.InnerThigh, 0.3, cloth), Under(new CoverageShare(Regions.InnerThighsTop, InnerThighsTop, LegWalls), ShortsLegWalls),
     ];
 

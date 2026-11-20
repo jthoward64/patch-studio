@@ -113,10 +113,11 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_pantsTagTight", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), OffSkin(Regions.Cleft, ButtCleftLow, 0, 1), OffSkin(Regions.LowThigh(leg), leg.AroundThigh(0.85f), 0, TightLeg) with { HoldsUnknown = true }]),
         .. EitherLeg("sakr_kwd_pantsTagSheer", (sex, leg) => [.. Pants(sex, leg, Worn), Within(leg.Hem(Worn), 0.25, 1), SeeThrough(Regions.MidThigh(leg), leg.AroundThigh(0.5f), Sheer, 1)]),
         // long to the knee or below; short well below the buttocks; mini barely covering them; micro showing their bottom
-        // a skirt round the hips, or panels before and behind with a hip bared by a slit
-        .. SkirtLengths(leg => Skirt(leg), leg => leg.Hem()),
-        .. SkirtLengths(leg => [.. PanelSkirt(leg), Under(Regions.LeftHip, LeftHip, 0.4)], leg => leg.PanelHem()),
-        .. SkirtLengths(leg => [.. PanelSkirt(leg), Under(Regions.RightHip, RightHip, 0.4)], leg => leg.PanelHem()),
+        .. Skirts.Lengths(
+            [
+                new("sakr_kwd_skirtMicro", 0, 0.1, SkirtButtocksBare), new("sakr_kwd_skirtMini", 0, 0.1, SkirtButtocksCovered),
+                new("sakr_kwd_skirtShort", 0.15, 0.35), new("sakr_kwd_skirtLong", 0.4, 1),
+            ]).SelectMany(length => LegPair(length.Keyword, length.Terms)),
         .. EitherLeg("sakr_kwd_skirtTagTight", (_, leg) => [.. Skirt(leg), Within(leg.Hem(), 0.15, 1), OffSkin(Regions.HighThigh(leg), leg.AroundThigh(0.1f), 0, Tight)]),
         // a slit up to a bared hip rated as a tight skirt is
         .. EitherLeg("sakr_kwd_skirtTagTight", (_, leg) => [.. PanelSkirt(leg), Under(Regions.Hip(leg), leg.Hip, 0.4)]),
@@ -135,8 +136,8 @@ internal static class CoverageRules
         .. EitherLeg("sakr_kwd_stockingsLong", (_, leg) => KneeHigh(leg)),
         .. EitherLeg("sakr_kwd_stockingsTagSheer", (_, leg) => [.. KneeHigh(leg), SeeThrough(Regions.Calf(leg), leg.AroundCalf(0.5f), Sheer, 1)]),
         // by the shoe's shape and by what a heels framework records, each given beside the other so a mismatch shows
-        .. Heels("sakr_kwd_shoesHighHeels", (HighHeel, 7.9), (HighHeel, 7.9)),
-        .. Heels("sakr_kwd_shoesKillerHeels", (8, double.PositiveInfinity), (8, double.PositiveInfinity)),
+        .. Heels("sakr_kwd_shoesHighHeels", HighHeel, 7.9),
+        .. Heels("sakr_kwd_shoesKillerHeels", 8, double.PositiveInfinity),
     ];
 
     private static CoverageRule Female(string keyword, CoverageTerm[] terms) => new(keyword, MaleFemaleGender.Female, terms);
@@ -149,18 +150,6 @@ internal static class CoverageRules
         from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
         where Catalogued.Contains(Sexed(keyword, sex))
         select new CoverageRule(Sexed(keyword, sex), sex, terms(sex, pair.Measured), requires, terms(sex, pair.Other));
-
-    // the legs a length apart by more than a step, one length longer than the shorter side
-    private static IEnumerable<CoverageRule> SkirtLengths(Func<Leg, CoverageTerm[]> shape, Func<Leg, CoverageHem> hem) =>
-    [
-        .. LegPair("sakr_kwd_skirtLong", (leg, other) => [.. shape(leg), Within(hem(leg), 0.4, 1), Within(hem(other), 0.4, 1)]),
-        .. LegPair("sakr_kwd_skirtLong", (leg, other) => [.. shape(leg), Within(hem(leg), 0.15, 0.35), Within(hem(other), 0.5, 1)]),
-        .. LegPair("sakr_kwd_skirtShort", (leg, other) => [.. shape(leg), Within(hem(leg), 0.15, 0.35), Within(hem(other), 0.15, 0.45)]),
-        .. LegPair("sakr_kwd_skirtShort", (leg, other) => [.. shape(leg), Within(hem(leg), 0, 0.1), SkirtButtocksCovered, Within(hem(other), 0.25, 1)]),
-        .. LegPair("sakr_kwd_skirtMini", (leg, other) => [.. shape(leg), Within(hem(leg), 0, 0.1), SkirtButtocksCovered, Within(hem(other), 0, 0.2)]),
-        .. LegPair("sakr_kwd_skirtMini", (leg, other) => [.. shape(leg), Within(hem(leg), 0, 0.1), SkirtButtocksBare, Within(hem(other), 0.25, 1)]),
-        .. LegPair("sakr_kwd_skirtMicro", (leg, other) => [.. shape(leg), Within(hem(leg), 0, 0.1), SkirtButtocksBare, Within(hem(other), 0, 0.2)]),
-    ];
 
     // both legs at once, each in turn the one named first
     private static IEnumerable<CoverageRule> LegPair(string keyword, Func<Leg, Leg, CoverageTerm[]> terms) =>
@@ -202,21 +191,11 @@ internal static class CoverageRules
     private static CoverageTerm[] KneeHigh(Leg leg) =>
         [Covered(Regions.Calf(leg), leg.AroundCalf(0.5f), 0.6, Stocking), Open(Regions.InnerThighsTop, InnerThighsTop, 0.3, Worn)];
 
-    // how far a framework raises the wearer unless the shoe is measured flat; with no framework, how high a heel is by its shape
-    private static IEnumerable<CoverageRule> Heels(string keyword, (double From, double To) lift, (double From, double To) raised)
-    {
-        CoverageTerm[] shape = [.. HeelsByShape(lift.From, lift.To), NoFrameworkHeel()];
-        CoverageTerm[] framework = [HeelsByFramework(raised.From, raised.To), .. HeelsNotFlat(HighHeel)];
-        return
-            from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
-            where Catalogued.Contains(Sexed(keyword, sex))
-            from rule in new[]
-            {
-                new CoverageRule(Sexed(keyword, sex), sex, shape, Reported: framework[..1]),
-                new CoverageRule(Sexed(keyword, sex), sex, framework),
-            }
-            select rule;
-    }
+    private static IEnumerable<CoverageRule> Heels(string keyword, double low, double high) =>
+        from sex in new[] { MaleFemaleGender.Female, MaleFemaleGender.Male }
+        where Catalogued.Contains(Sexed(keyword, sex))
+        from heel in ShoeHeels.Between(low, high, HighHeel)
+        select new CoverageRule(Sexed(keyword, sex), sex, heel.Terms, Reported: heel.Reported);
 
     // SAKR's male keywords end in _MALE
     private static string Sexed(string keyword, MaleFemaleGender sex) => sex == MaleFemaleGender.Male ? keyword + "_MALE" : keyword;

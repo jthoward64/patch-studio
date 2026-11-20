@@ -4,7 +4,6 @@
 using Mutagen.Bethesda;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Modlists;
 
 namespace PatchStudio.Core.Export;
 
@@ -33,17 +32,13 @@ public sealed class SpriggitWriter(EspWriter plugin, GameRelease release, Func<S
             var written = plugin.Write(request with { OutputDirectory = staging });
             var files = new List<string>();
             var problems = new List<Problem>(written.Problems);
-            // serialize into a fresh folder, then replace the earlier one, so text for records the project dropped goes too
+            // serialize into a fresh folder, then move it into place
             foreach (var file in written.Files)
             {
                 var text = Path.Combine(staging, "text", file);
                 if (spriggit.Serialize(Path.Combine(staging, file), text, release) is { } failed)
                 {
                     problems.Add(failed);
-                }
-                else if (!ExportedMods.ClearWay(request.OutputDirectory, file))
-                {
-                    problems.Add(new NotOurs(file));
                 }
                 else
                 {

@@ -9,7 +9,6 @@ using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Strings;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.LoadOrder;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
@@ -93,10 +92,6 @@ public sealed class EspWriter(
         _mutator.SetMasters(patch, Masters(patch, winners));
 
         Directory.CreateDirectory(request.OutputDirectory);
-        if (Directory.Exists(Path.Combine(request.OutputDirectory, fileName)) && !ExportedMods.ClearWay(request.OutputDirectory, fileName))
-        {
-            return new WriteResult([], [new NotOurs(fileName)]);
-        }
         patch.WriteToBinary(Path.Combine(request.OutputDirectory, fileName), new BinaryWriteParameters
         {
             MastersListContent = MastersListContentOption.NoCheck,

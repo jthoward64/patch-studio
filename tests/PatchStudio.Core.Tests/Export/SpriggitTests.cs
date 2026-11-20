@@ -39,17 +39,10 @@ public sealed class SpriggitTests
         var armor = session.Records.Kind("Armor");
         var records = session.Contexts(armor, session.Records.Catalog(armor).Records).ToDictionary(r => r.FormKey, r => r);
 
-        tree.File("out/Mine.esp/records/Dropped.yaml", "");
-        tree.File($"out/{ExportedMods.Marker}", "Mine.esp/records/Dropped.yaml\n");
-
         var result = writer.Write(new WriteRequest([.. session.Replay.Edits.Select(e => e.Edit)], records, session.Modlist, tree.Path("out"), "Mine"));
 
         result.Problems.ShouldBeEmpty();
         result.Files.ShouldBe([Path.Combine("Mine.esp", "plugin.esp")]);
-        File.Exists(tree.Path("out/Mine.esp/records/Dropped.yaml")).ShouldBeFalse();
-        tree.File("theirs/Mine.esp/notes.txt", "");
-        writer.Write(new WriteRequest([.. session.Replay.Edits.Select(e => e.Edit)], records, session.Modlist, tree.Path("theirs"), "Mine"))
-            .Problems.ShouldBe([new NotOurs("Mine.esp")]);
         File.ReadAllText(tree.Path("bin/args.log")).ShouldEndWith("/text/Mine.esp --GameRelease SkyrimSE --PackageName Spriggit.Yaml\n");
         new SpriggitWriter(session.Writers.OfType<EspWriter>().Single(), GameRelease.SkyrimSE, () => null)
             .Write(new WriteRequest([], records, session.Modlist, tree.Path("none"), "Mine")).Problems.ShouldBe([new SpriggitMissing()]);

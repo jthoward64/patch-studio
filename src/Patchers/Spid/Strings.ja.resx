@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ActorValueFilters" xml:space="preserve">
-    <value>アクターバリューフィルター。ゲーム内でNPCから読み取られるため、シミュレートしません</value>
+    <value>ゲーム内でNPCから読み取るアクター値フィルター。そのためシミュレートしません</value>
   </data>
     <data name="ChanceRoll" xml:space="preserve">
     <value>確率判定のため。ゲーム内でアクターごとに行われるので、シミュレートしません</value>
@@ -28,7 +28,7 @@
     <value>レベルまたは死亡の条件。アクターに属するため、シミュレートしません</value>
   </data>
   <data name="LinkedOrDeath" xml:space="preserve">
-    <value>リンクまたは死亡時の配布。記述のまま保持し、シミュレートしません</value>
+    <value>リンクまたは死亡時の配布。記述どおりに保持し、シミュレートしません</value>
   </data>
   <data name="SkillFilters" xml:space="preserve">
     <value>スキルフィルター。ゲーム内ではクラスとレベルから決まるため、シミュレートしません</value>

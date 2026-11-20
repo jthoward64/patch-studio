@@ -22,7 +22,7 @@
     <value>Keywords from installed _KID.ini files</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>a keyword by runtime form ID, which depends on load order indexes, so the line is not reproduced</value>
+    <value>a keyword by runtime form ID; it depends on load order, so the line is not simulated</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
     <value>a keyword KID cannot find or create, so it skips the line</value>

@@ -42,8 +42,8 @@ public sealed class SkyPatcherProjectileTests
         Of(bundle).ShouldBeEmpty();
         layer.Problems.ShouldBe(
         [
-            $"actions this reproduction does not apply (sound): 1 lines, such as {Root}/projectile/a.ini:1",
-            $"actions this reproduction does not apply (speed): 1 lines, such as {Root}/ammo/a.ini:1",
+            $"actions PatchStudio does not apply (sound): 1 lines, such as {Root}/projectile/a.ini:1",
+            $"actions PatchStudio does not apply (speed): 1 lines, such as {Root}/ammo/a.ini:1",
         ], ignoreOrder: true);
     }
 

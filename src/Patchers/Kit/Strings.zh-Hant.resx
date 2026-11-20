@@ -43,13 +43,13 @@
     <value>{0}:{1} 行,例如 {2}</value>
   </data>
   <data name="RuleChance" xml:space="preserve">
-    <value>此重現無法進行的機率判定,因此該行不會套用於任何比對取決於此判定的紀錄</value>
+    <value>PatchStudio 無法進行的機率判定，因此該行不符合任何依賴它的記錄</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>此重現無法判定的篩選條件,因此該行不會套用於任何比對取決於這些條件的紀錄({0})</value>
+    <value>PatchStudio 不評估的篩選條件（{0}），因此該行不符合任何依賴它們的記錄</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
-    <value>此重現不會套用的動作({0})</value>
+    <value>PatchStudio 不套用的動作（{0}）</value>
   </data>
   <data name="WriterPerGroup" xml:space="preserve">
     <value>{0} 會為每個群組和每個已修補的 plugin 寫入一個檔案</value>

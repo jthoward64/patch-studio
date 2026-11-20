@@ -31,7 +31,7 @@
     <value>un choix parmi plusieurs formes, effectué pour chaque référence ou session en jeu, donc non simulé</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
-    <value>une valeur que BOS ne peut pas lire, ce qui provoque une exception dans BOS, et le comportement du jeu est alors inconnu, donc la ligne est écartée</value>
+    <value>une valeur que BOS ne peut pas lire ; BOS échoue dessus, la ligne est donc ignorée</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Un _SWAP.ini qui échange la base des références placées et les déplace en jeu</value>

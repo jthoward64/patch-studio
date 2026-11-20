@@ -22,7 +22,7 @@
     <value>Keywords aus installierten _KID.ini-Dateien</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>ein keyword über eine Laufzeit-FormID, die von Ladereihenfolge-Indizes abhängt, daher wird die Zeile nicht nachgebildet</value>
+    <value>ein Keyword per Laufzeit-Formular-ID; es hängt von der Ladereihenfolge ab, daher wird die Zeile nicht simuliert</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
     <value>ein keyword, das KID weder finden noch erstellen kann, daher überspringt es die Zeile</value>

@@ -49,13 +49,13 @@
     <value>{0}: {1} lines, such as {2}</value>
   </data>
   <data name="RuleChance" xml:space="preserve">
-    <value>a chance roll this reproduction cannot make, so the line applies to no record whose match turns on it</value>
+    <value>a chance roll PatchStudio cannot make, so the line matches no record that depends on it</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>filters this reproduction does not decide, so the line applies to no record whose match turns on them ({0})</value>
+    <value>filters PatchStudio does not evaluate ({0}), so the line matches no record that depends on them</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
-    <value>actions this reproduction does not apply ({0})</value>
+    <value>actions PatchStudio does not apply ({0})</value>
   </data>
   <data name="WriterPerGroup" xml:space="preserve">
     <value>{0} writes a file per group and patched plugin</value>

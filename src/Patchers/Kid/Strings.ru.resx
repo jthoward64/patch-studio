@@ -22,7 +22,7 @@
     <value>Keyword из установленных файлов _KID.ini</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>keyword по runtime form ID, что зависит от индексов порядка загрузки, поэтому строка не воспроизводится</value>
+    <value>keyword по runtime form ID; зависит от порядка загрузки, поэтому строка не симулируется</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
     <value>keyword, который KID не может найти или создать, поэтому строка пропускается</value>

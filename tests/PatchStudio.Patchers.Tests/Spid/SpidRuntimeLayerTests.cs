@@ -64,7 +64,7 @@ public sealed class SpidRuntimeLayerTests
         [
             "a chance roll, made per actor in game, so not simulated",
             "a count range, rolled per actor in game, so not simulated",
-            "a linked or death distribution, carried as written and not simulated",
+            "a linked or death distribution, kept as written and not simulated",
         ], ignoreOrder: true);
         h.EditorID.ShouldBe("SPID_H");
     }

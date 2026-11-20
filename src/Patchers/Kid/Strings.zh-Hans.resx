@@ -22,7 +22,7 @@
     <value>来自已安装 _KID.ini 文件的关键字</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>通过运行时 FormID 指定的 keyword，取决于加载顺序索引，因此该行不复现</value>
+    <value>按运行时表单 ID 指定的关键字；它取决于加载顺序，因此该行不模拟</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
     <value>KID 找不到也无法创建的 keyword，因此它会跳过该行</value>

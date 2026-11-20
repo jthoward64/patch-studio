@@ -16,16 +16,16 @@
     <value>來自已安裝 _FLM.ini 檔的表單清單新增項</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
-    <value>僅在其他 mod 傳送 mod event 時才進行的加入，依原文保留，不模擬</value>
+    <value>僅在其他 mod 發送該事件時才進行的新增；按原樣保留，不模擬</value>
   </data>
   <data name="RuntimeForm" xml:space="preserve">
-    <value>以超出遊戲本體 master 的執行階段 form ID 指定的 form，取決於載入順序，依原文保留，不模擬</value>
+    <value>超出遊戲 master 範圍的執行時表單 ID 所指表單；它取決於載入順序，因此按原樣保留，不模擬</value>
   </data>
   <data name="RuntimeMember" xml:space="preserve">
-    <value>以超出遊戲本體 master 的執行階段 form ID 指定的 form list 或配對成員，取決於載入順序，予以排除</value>
+    <value>超出遊戲 master 範圍的執行時表單 ID 所指的表單清單或成對成員；它取決於載入順序，因此被略過</value>
   </data>
   <data name="UnreadableId" xml:space="preserve">
-    <value>FLM 無法讀取的 ID，會使 FLM 擲出例外，遊戲之後的行為不明，因此予以排除</value>
+    <value>FLM 無法讀取的 ID；FLM 會因此出錯，所以該行被略過</value>
   </data>
   <data name="WorkingOutCollections" xml:space="preserve">
     <value>正在整理 FormList Manipulator 集合</value>

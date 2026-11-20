@@ -31,7 +31,7 @@
     <value>a pick among several forms, made per reference or session in game, so not simulated</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
-    <value>a value BOS cannot read, which throws out of BOS, and what the game does then is unknown, so the line is left out</value>
+    <value>a value BOS cannot read; BOS fails on it, so the line is left out</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>A _SWAP.ini that swaps placed references' bases and moves them in game</value>

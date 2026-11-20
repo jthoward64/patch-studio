@@ -22,7 +22,7 @@
     <value>Palabras clave de los archivos _KID.ini instalados</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>un keyword por ID de formulario en tiempo de ejecución, que depende de los índices del orden de carga, por lo que la línea no se reproduce</value>
+    <value>una palabra clave por ID de formulario en tiempo de ejecución; depende del orden de carga, así que la línea no se simula</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
     <value>un keyword que KID no puede encontrar ni crear, por lo que omite la línea</value>

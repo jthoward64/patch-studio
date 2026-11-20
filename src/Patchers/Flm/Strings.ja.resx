@@ -16,16 +16,16 @@
     <value>インストール済みの_FLM.iniファイルによるフォームリストへの追加</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
-    <value>別のmodがmodイベントを送ったときにのみ行われる追加。記述のまま保持し、シミュレートしません</value>
+    <value>別のmodがイベントを送ったときだけ行われる追加。記述どおりに保持し、シミュレートしません</value>
   </data>
   <data name="RuntimeForm" xml:space="preserve">
-    <value>ゲーム本体のmasterを超えるランタイムFormIDによるフォーム。ロード順に依存するため、記述のまま保持し、シミュレートしません</value>
+    <value>ゲームのmasterを超える実行時フォームIDによるフォーム。ロード順に依存するため、記述どおりに保持し、シミュレートしません</value>
   </data>
   <data name="RuntimeMember" xml:space="preserve">
-    <value>ゲーム本体のmasterを超えるランタイムFormIDによるフォームリストまたはペアのメンバー。ロード順に依存するため、除外します</value>
+    <value>ゲームのmasterを超える実行時フォームIDによるフォームリストまたはペアの要素。ロード順に依存するため除外されます</value>
   </data>
   <data name="UnreadableId" xml:space="preserve">
-    <value>FLMが読み取れないID。FLMで例外が発生し、その後のゲームの挙動は不明なため、その行は除外します</value>
+    <value>FLMが読み取れないID。FLMが失敗するため、この行は除外されます</value>
   </data>
   <data name="WorkingOutCollections" xml:space="preserve">
     <value>FormList Manipulatorのコレクションを算出しています</value>

@@ -22,7 +22,7 @@
     <value>インストール済みの_KID.iniファイルによるキーワード</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>ランタイムフォームIDによるkeyword。ロード順のインデックスに依存するため、その行は再現されません</value>
+    <value>実行時フォームIDによるキーワード。ロード順に依存するため、この行はシミュレートされません</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
     <value>KIDが見つけることも作成することもできないkeywordのため、その行はスキップされます</value>

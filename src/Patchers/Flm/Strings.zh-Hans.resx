@@ -16,16 +16,16 @@
     <value>来自已安装 _FLM.ini 文件的表单列表新增项</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
-    <value>仅在另一个模组发送模组事件时才进行的添加，按原样保留，不模拟</value>
+    <value>仅在其他模组发送该事件时才进行的添加；按原样保留，不模拟</value>
   </data>
   <data name="RuntimeForm" xml:space="preserve">
-    <value>通过游戏自带 master 之外的运行时 FormID 指定的表单，取决于加载顺序，按原样保留，不模拟</value>
+    <value>超出游戏 master 范围的运行时表单 ID 所指表单；它取决于加载顺序，因此按原样保留，不模拟</value>
   </data>
   <data name="RuntimeMember" xml:space="preserve">
-    <value>通过游戏自带 master 之外的运行时 FormID 指定的表单列表或配对成员，取决于加载顺序，已略过</value>
+    <value>超出游戏 master 范围的运行时表单 ID 所指的表单列表或成对成员；它取决于加载顺序，因此被略过</value>
   </data>
   <data name="UnreadableId" xml:space="preserve">
-    <value>FLM 无法读取的 ID，会使 FLM 抛出异常，而游戏此时的行为未知，因此将该行略过</value>
+    <value>FLM 无法读取的 ID；FLM 会因此出错，所以该行被略过</value>
   </data>
   <data name="WorkingOutCollections" xml:space="preserve">
     <value>正在整理 FormList Manipulator 集合</value>

@@ -16,16 +16,16 @@
     <value>Entradas añadidas a listas de formularios, de los archivos _FLM.ini instalados</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
-    <value>adiciones hechas solo cuando otro mod envía el evento de mod, conservadas tal como están y no simuladas</value>
+    <value>adiciones hechas solo cuando otro mod envía el evento; se conservan tal cual, sin simular</value>
   </data>
   <data name="RuntimeForm" xml:space="preserve">
-    <value>un formulario con un ID de formulario en tiempo de ejecución más allá de los masters propios del juego, que depende del orden de carga, conservado tal como está y no simulado</value>
+    <value>un formulario por ID de formulario en tiempo de ejecución más allá de los másteres del juego; depende del orden de carga, así que se conserva tal cual, sin simular</value>
   </data>
   <data name="RuntimeMember" xml:space="preserve">
-    <value>un miembro de lista de formularios o de par con un ID de formulario en tiempo de ejecución más allá de los masters propios del juego, que depende del orden de carga, omitido</value>
+    <value>un miembro de lista de formularios o de par por ID de formulario en tiempo de ejecución más allá de los másteres del juego; depende del orden de carga, así que se omite</value>
   </data>
   <data name="UnreadableId" xml:space="preserve">
-    <value>un ID que FLM no puede leer, lo que provoca un error en FLM, y se desconoce qué hace el juego entonces, por lo que se omite la línea</value>
+    <value>un ID que FLM no puede leer; FLM falla con él, así que la línea se omite</value>
   </data>
   <data name="WorkingOutCollections" xml:space="preserve">
     <value>Calculando las colecciones de FormList Manipulator</value>

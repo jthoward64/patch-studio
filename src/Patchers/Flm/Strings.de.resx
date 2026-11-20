@@ -16,16 +16,16 @@
     <value>Ergänzungen von Formularlisten aus installierten _FLM.ini-Dateien</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
-    <value>Ergänzungen, die nur erfolgen, wenn eine andere Mod das Mod-Event sendet; unverändert übernommen und nicht simuliert</value>
+    <value>Ergänzungen nur, wenn eine andere Mod das Ereignis sendet; unverändert übernommen, nicht simuliert</value>
   </data>
   <data name="RuntimeForm" xml:space="preserve">
-    <value>eine Form über eine Laufzeit-FormID jenseits der Spiel-Master, die von der Ladereihenfolge abhängt; unverändert übernommen und nicht simuliert</value>
+    <value>ein Formular per Laufzeit-Formular-ID jenseits der Master des Spiels; es hängt von der Ladereihenfolge ab, daher unverändert übernommen, nicht simuliert</value>
   </data>
   <data name="RuntimeMember" xml:space="preserve">
-    <value>ein Formlisten- oder Paar-Mitglied über eine Laufzeit-FormID jenseits der Spiel-Master, die von der Ladereihenfolge abhängt; ausgelassen</value>
+    <value>ein Formularlisten- oder Paarelement per Laufzeit-Formular-ID jenseits der Master des Spiels; es hängt von der Ladereihenfolge ab, daher ausgelassen</value>
   </data>
   <data name="UnreadableId" xml:space="preserve">
-    <value>eine ID, die FLM nicht lesen kann, was in FLM einen Fehler auslöst; was das Spiel dann tut, ist unbekannt, daher wird die Zeile ausgelassen</value>
+    <value>eine ID, die FLM nicht lesen kann; FLM scheitert daran, daher wird die Zeile ausgelassen</value>
   </data>
   <data name="WorkingOutCollections" xml:space="preserve">
     <value>FormList-Manipulator-Sammlungen werden ermittelt</value>

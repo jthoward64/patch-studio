@@ -31,7 +31,7 @@
     <value>在多个表单中的选择，在游戏中按每个引用或每个会话进行，因此不模拟</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
-    <value>BOS 无法读取的值，会使 BOS 抛出异常，而游戏此时的行为未知，因此将该行略过</value>
+    <value>BOS 无法读取的值；BOS 会因此出错，所以该行被略过</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>在游戏中替换放置引用的基础并移动它们的 _SWAP.ini</value>

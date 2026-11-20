@@ -43,13 +43,13 @@
     <value>{0} : {1} lignes, par exemple {2}</value>
   </data>
   <data name="RuleChance" xml:space="preserve">
-    <value>un tirage aléatoire que cette reproduction ne peut pas effectuer, donc la ligne ne s'applique à aucun enregistrement dont la correspondance en dépend</value>
+    <value>un tirage aléatoire que PatchStudio ne peut pas faire, la ligne ne cible donc aucun enregistrement qui en dépend</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>des filtres que cette reproduction ne tranche pas, donc la ligne ne s'applique à aucun enregistrement dont la correspondance en dépend ({0})</value>
+    <value>des filtres que PatchStudio n'évalue pas ({0}), la ligne ne cible donc aucun enregistrement qui en dépend</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
-    <value>des actions que cette reproduction n'applique pas ({0})</value>
+    <value>des actions que PatchStudio n'applique pas ({0})</value>
   </data>
   <data name="WriterPerGroup" xml:space="preserve">
     <value>{0} écrit un fichier par groupe et par plugin modifié</value>

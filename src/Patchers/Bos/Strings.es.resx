@@ -31,7 +31,7 @@
     <value>una elección entre varios formularios, hecha por referencia o por sesión en el juego, por lo que no se simula</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
-    <value>un valor que BOS no puede leer, lo que provoca un error en BOS, y se desconoce qué hace el juego entonces, por lo que se omite la línea</value>
+    <value>un valor que BOS no puede leer; BOS falla con él, así que la línea se omite</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Un _SWAP.ini que cambia la base de las referencias colocadas y las mueve en el juego</value>

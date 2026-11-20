@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ActorValueFilters" xml:space="preserve">
-    <value>des filtres de valeurs d'acteur, que le jeu lit sur le PNJ en jeu, donc non simulés</value>
+    <value>des filtres de valeurs d'acteur, lus sur le PNJ en jeu, donc non simulés</value>
   </data>
   <data name="ChanceRoll" xml:space="preserve">
     <value>un tirage aléatoire, effectué pour chaque acteur en jeu, donc non simulé</value>
@@ -28,7 +28,7 @@
     <value>un trait de niveau ou de mort, propre à l'acteur, donc non simulé</value>
   </data>
   <data name="LinkedOrDeath" xml:space="preserve">
-    <value>une distribution liée ou à la mort, reprise telle qu'écrite et non simulée</value>
+    <value>une distribution liée ou à la mort, conservée telle quelle et non simulée</value>
   </data>
   <data name="SkillFilters" xml:space="preserve">
     <value>des filtres de compétence, qui proviennent de la classe et du niveau en jeu, donc non simulés</value>

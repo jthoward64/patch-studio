@@ -31,7 +31,7 @@
     <value>於遊戲中依每個參照或每次遊戲階段從多個 form 中擇一，因此不模擬</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
-    <value>BOS 無法讀取的值，會使 BOS 擲出例外，遊戲之後的行為不明，因此予以排除</value>
+    <value>BOS 無法讀取的值；BOS 會因此出錯，所以該行被略過</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>在遊戲中替換放置參照的基礎並移動它們的 _SWAP.ini</value>

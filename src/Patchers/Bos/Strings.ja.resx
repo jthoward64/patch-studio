@@ -31,7 +31,7 @@
     <value>複数のフォームからの選択。ゲーム内でリファレンスまたはセッションごとに行われるため、シミュレートしません</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
-    <value>BOSが読み取れない値。BOSで例外が発生し、その後のゲームの挙動は不明なため、その行は除外します</value>
+    <value>BOSが読み取れない値。BOSが失敗するため、この行は除外されます</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>配置参照のベースを置換し、ゲーム内で移動する_SWAP.ini</value>

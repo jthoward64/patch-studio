@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ActorValueFilters" xml:space="preserve">
-    <value>Aktorwertfilter, die das Spiel im Spiel am NPC ausliest und daher nicht simuliert werden</value>
+    <value>Akteurwert-Filter, die im Spiel vom NPC gelesen werden, daher nicht simuliert</value>
   </data>
   <data name="ChanceRoll" xml:space="preserve">
     <value>ein Zufallswurf, der im Spiel pro Akteur erfolgt und daher nicht simuliert wird</value>

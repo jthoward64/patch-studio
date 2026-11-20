@@ -16,16 +16,16 @@
     <value>Добавления в списки форм из установленных файлов _FLM.ini</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
-    <value>добавления, делаемые только когда другой mod посылает событие mod, переносятся как написано и не имитируются</value>
+    <value>добавления, делаемые только когда другой mod посылает событие; сохраняются как есть, без симуляции</value>
   </data>
   <data name="RuntimeForm" xml:space="preserve">
-    <value>форма по runtime form ID за пределами собственных master игры, что зависит от порядка загрузки, переносится как написано и не имитируется</value>
+    <value>форма по runtime form ID за пределами master игры; зависит от порядка загрузки, поэтому сохраняется как есть, без симуляции</value>
   </data>
   <data name="RuntimeMember" xml:space="preserve">
-    <value>элемент списка форм или пары по runtime form ID за пределами собственных master игры, что зависит от порядка загрузки, не учитывается</value>
+    <value>элемент списка форм или пары по runtime form ID за пределами master игры; зависит от порядка загрузки, поэтому пропускается</value>
   </data>
   <data name="UnreadableId" xml:space="preserve">
-    <value>ID, который FLM не может прочитать, что вызывает исключение в FLM, а что тогда делает игра, неизвестно, поэтому строка не учитывается</value>
+    <value>ID, который FLM не может прочитать; FLM на нём падает, поэтому строка пропускается</value>
   </data>
   <data name="WorkingOutCollections" xml:space="preserve">
     <value>Подбор коллекций FormList Manipulator</value>

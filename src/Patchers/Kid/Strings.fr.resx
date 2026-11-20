@@ -22,7 +22,7 @@
     <value>Mots-clés depuis les fichiers _KID.ini installés</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>un keyword désigné par un identifiant de forme d'exécution, qui dépend des index de l'ordre de chargement, donc la ligne n'est pas reproduite</value>
+    <value>un mot-clé par ID de formulaire d'exécution ; il dépend de l'ordre de chargement, la ligne n'est donc pas simulée</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
     <value>un keyword que KID ne peut ni trouver ni créer, donc il ignore la ligne</value>

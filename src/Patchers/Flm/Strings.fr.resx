@@ -16,16 +16,16 @@
     <value>Ajouts aux listes de formulaires, depuis les fichiers _FLM.ini installés</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
-    <value>des ajouts effectués uniquement lorsqu'un autre mod envoie l'événement de mod, repris tels qu'écrits et non simulés</value>
+    <value>ajouts faits uniquement quand un autre mod envoie l'événement ; conservés tels quels, non simulés</value>
   </data>
   <data name="RuntimeForm" xml:space="preserve">
-    <value>une forme désignée par un identifiant de forme d'exécution au-delà des masters du jeu, qui dépend de l'ordre de chargement, reprise telle qu'écrite et non simulée</value>
+    <value>un formulaire par ID de formulaire d'exécution au-delà des maîtres du jeu ; il dépend de l'ordre de chargement, il est donc conservé tel quel, non simulé</value>
   </data>
   <data name="RuntimeMember" xml:space="preserve">
-    <value>un membre de liste de formes ou de paire désigné par un identifiant de forme d'exécution au-delà des masters du jeu, qui dépend de l'ordre de chargement, écarté</value>
+    <value>un membre de liste de formulaires ou de paire par ID de formulaire d'exécution au-delà des maîtres du jeu ; il dépend de l'ordre de chargement, il est donc ignoré</value>
   </data>
   <data name="UnreadableId" xml:space="preserve">
-    <value>un identifiant que FLM ne peut pas lire, ce qui provoque une exception dans FLM, et le comportement du jeu est alors inconnu, donc la ligne est écartée</value>
+    <value>un ID que FLM ne peut pas lire ; FLM échoue dessus, la ligne est donc ignorée</value>
   </data>
   <data name="WorkingOutCollections" xml:space="preserve">
     <value>Calcul des collections de FormList Manipulator</value>

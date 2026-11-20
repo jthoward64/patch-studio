@@ -22,7 +22,7 @@
     <value>來自已安裝 _KID.ini 檔的 keyword</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>以執行階段 form ID 指定的 keyword，取決於載入順序索引，因此該行不予重現</value>
+    <value>按執行時表單 ID 指定的 keyword；它取決於載入順序，因此該行不模擬</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
     <value>KID 找不到也無法建立的 keyword，因此會略過該行</value>

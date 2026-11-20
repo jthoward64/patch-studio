@@ -43,13 +43,13 @@
     <value>{0}: {1} líneas, como {2}</value>
   </data>
   <data name="RuleChance" xml:space="preserve">
-    <value>una tirada de probabilidad que esta reproducción no puede hacer, por lo que la línea no se aplica a ningún registro cuya coincidencia dependa de ella</value>
+    <value>una tirada de probabilidad que PatchStudio no puede hacer, así que la línea no coincide con ningún registro que dependa de ella</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>filtros que esta reproducción no decide, por lo que la línea no se aplica a ningún registro cuya coincidencia dependa de ellos ({0})</value>
+    <value>filtros que PatchStudio no evalúa ({0}), así que la línea no coincide con ningún registro que dependa de ellos</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
-    <value>acciones que esta reproducción no aplica ({0})</value>
+    <value>acciones que PatchStudio no aplica ({0})</value>
   </data>
   <data name="WriterPerGroup" xml:space="preserve">
     <value>{0} escribe un archivo por grupo y plugin parcheado</value>

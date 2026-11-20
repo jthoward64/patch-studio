@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ActorValueFilters" xml:space="preserve">
-    <value>actor value filters, which the game reads from the NPC as it stands in game, so not simulated</value>
+    <value>actor value filters, read from the NPC in game, so not simulated</value>
   </data>
   <data name="ChanceRoll" xml:space="preserve">
     <value>a chance roll, made per actor in game, so not simulated</value>
@@ -28,7 +28,7 @@
     <value>a leveled or dead trait, which is the actor's, so not simulated</value>
   </data>
   <data name="LinkedOrDeath" xml:space="preserve">
-    <value>a linked or death distribution, carried as written and not simulated</value>
+    <value>a linked or death distribution, kept as written and not simulated</value>
   </data>
   <data name="SkillFilters" xml:space="preserve">
     <value>skill filters, which come from class and level in game, so not simulated</value>

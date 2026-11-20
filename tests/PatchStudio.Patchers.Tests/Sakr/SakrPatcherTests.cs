@@ -25,12 +25,13 @@ public sealed class SakrPatcherTests
 
         var traits = BuiltPatchers.Open("sakr", modlist).Traits;
 
-        traits.Select(t => (t.Info.DisplayName, t.Info.Category, t.Info.ExclusiveGroup, t.Info.Group)).ShouldBe(
+        traits.Select(t => (t.Info.DisplayName, t.Info.Category, t.Info.Section, t.Info.ExclusiveGroup, t.Info.Group)).ShouldBe(
         [
-            ("Normal", "Female: Bra", "Female/bra", "SAKR"),
-            ("Bikini", "Female: Bra", "Female/bra", "SAKR"),
-            ("Sheer", "Female: Bra", null, "SAKR"),
+            ("Normal", "Female", "Bra", "Female/bra", "SAKR"),
+            ("Bikini", "Female", "Bra", "Female/bra", "SAKR"),
+            ("Sheer", "Female", "Bra", null, "SAKR"),
         ]);
+        LayoutText.Of(BuiltPatchers.Open("sakr", modlist).Layout).ShouldBe("Section()[Section(Female)[Select(Bra:sakr_kwd_braNormal,sakr_kwd_braBikini) Checks(:sakr_kwd_braTagSheer)]]");
         traits.Single(t => t.Info.Name == "sakr_kwd_braBikini").Expand(modlist.Context(top)).ShouldBe(
         [
             new Edit(top.FormKey, new RemoveKeyword(new KeywordForm(normal.FormKey))),

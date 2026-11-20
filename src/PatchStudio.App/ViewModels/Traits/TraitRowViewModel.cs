@@ -66,10 +66,11 @@ internal sealed class TraitRowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Toggle { get; }
 
-    /// <summary>Whether the search matches its name, description, or the patcher and category it is grouped under.</summary>
+    /// <summary>Whether the search matches its name, description, or the patcher, category and section it is grouped under.</summary>
     public bool Matches(string search) =>
         DisplayName.Contains(search, StringComparison.CurrentCultureIgnoreCase)
         || State.Trait.Patcher.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase)
         || (Description?.Contains(search, StringComparison.CurrentCultureIgnoreCase) ?? false)
-        || (State.Trait.Trait.Info.Category?.Contains(search, StringComparison.CurrentCultureIgnoreCase) ?? false);
+        || (State.Trait.Trait.Info.Category?.Contains(search, StringComparison.CurrentCultureIgnoreCase) ?? false)
+        || (State.Trait.Trait.Info.Section?.Contains(search, StringComparison.CurrentCultureIgnoreCase) ?? false);
 }

@@ -25,6 +25,16 @@ internal sealed record IerKeyword(IerKind Kind, IReadOnlyList<IReadOnlyList<stri
             parts.Length > 2 && parts[2].Length > 0 ? parts[2] : null);
     }
 
+    /// <summary>A flag's own name, heading the choice of allowing or refusing it.</summary>
+    public static string SectionOf(string flag) => flag switch
+    {
+        "Female" => Strings.SectionFemale,
+        "Male" => Strings.SectionMale,
+        "Player" => Strings.SectionPlayer,
+        "NPC" => Strings.SectionNpc,
+        _ => Strings.SectionCombat,
+    };
+
     /// <summary>The one flag it allows or refuses, and no debuff; null for another.</summary>
     public string? OnlyFlag => Any is [[var only]] && Debuff is null && Flags.Contains(only.TrimStart('!')) ? only.TrimStart('!') : null;
 

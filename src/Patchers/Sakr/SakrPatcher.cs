@@ -25,8 +25,8 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
         return offered.Count == 0 ? Openings.Needs(Manifest.Name) : PatcherOpening.Opened(new PatcherSession(
         [
             .. offered.Select(k => new KeywordTrait(
-                new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, k.Keyword.EditorId, Strings.FormatCategory(k.Keyword.Sex == "Female" ? Strings.Female : Strings.Male, k.Keyword.GroupLabel), k.Keyword.Radio ? Group(k.Keyword) : null,
-                    Group: "SAKR", Missing: k.Form is null ? Manifest.Name : null, GroupName: Manifest.Name),
+                new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, k.Keyword.EditorId, k.Keyword.Sex == "Female" ? Strings.Female : Strings.Male, k.Keyword.Radio ? Group(k.Keyword) : null,
+                    Group: "SAKR", Missing: k.Form is null ? Manifest.Name : null, GroupName: Manifest.Name, Section: k.Keyword.GroupLabel),
                 k.Offered!,
                 ItemTypes.Armor,
                 k.Keyword.Radio ? [.. groups[Group(k.Keyword)].Where(f => f != k.Offered)] : Array.Empty<KeywordRef>())),

@@ -24,6 +24,16 @@ internal static class SkyrimPacks
         ["var"] = Strings.WordExclusions,
     };
 
+    // WACCF's parts named by a word that does not say what they are
+    private static readonly IReadOnlyDictionary<string, string> WaccfWords = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["Perk"] = Strings.WordPerk,
+        ["Protective"] = Strings.WordProtective,
+        ["Temper"] = Strings.WordTemper,
+        ["Treat"] = Strings.WordTreat,
+        ["Weap"] = Strings.WordWeapon,
+    };
+
     public static readonly IReadOnlyList<KeywordFamily> All =
     [
         // OCF and WACCF inject their keywords into Update.esm; OCF names each by the record type it is for
@@ -38,7 +48,7 @@ internal static class SkyrimPacks
         new(OcfName, "OCF_Flor", new HashSet<string> { "Flora" }, Plugins: Ocf, Group: "OCF", GroupName: OcfName, SplitAfter: "OCF_", Words: OcfWords),
         new(OcfName, "OCF_Alch", new HashSet<string> { "Ingestible", "Ingredient" }, Plugins: Ocf, Group: "OCF", GroupName: OcfName, SplitAfter: "OCF_", Words: OcfWords),
         new(OcfName, "OCF_", ItemTypes.InventoryAndFlora, Plugins: Ocf, Group: "OCF", GroupName: OcfName, SplitAfter: "OCF_", Words: OcfWords),
-        new(WaccfName, "WAF_", ItemTypes.Inventory, Plugins: Plugins.Of("Update.esm"), Group: "WACCF", GroupName: WaccfName, SplitAfter: "WAF_"),
+        new(WaccfName, "WAF_", ItemTypes.Inventory, Plugins: Plugins.Of("Update.esm"), Group: "WACCF", GroupName: WaccfName, SplitAfter: "WAF_", Words: WaccfWords),
         new("SexLab", "SexLab", ItemTypes.Armor, Only: new HashSet<string> { "SexLabNoStrip" }, Group: "SexLab"),
         new(Strings.CategoryHeels, "", ItemTypes.Armor, Only: new HashSet<string> { "ClothingHH", "HighHeel", "checkHeels", "SLA_KillerHeels", "ArmorTypeHeels", "HeelsFixKeyword" }, Group: "Heels"),
         .. Boobies.All,

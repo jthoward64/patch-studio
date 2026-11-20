@@ -330,8 +330,8 @@
   <data name="RegionWaist" xml:space="preserve">
     <value>Taille</value>
   </data>
-  <data name="CategoryOther" xml:space="preserve">
-    <value>{0}: Sonstiges</value>
+  <data name="SectionOther" xml:space="preserve">
+    <value>Sonstiges</value>
   </data>
   <data name="SectionAdvanced" xml:space="preserve">
     <value>Erweitert</value>

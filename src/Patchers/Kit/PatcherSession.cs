@@ -17,7 +17,7 @@ public sealed class PatcherSession(
 {
     public IReadOnlyList<ITrait> Traits => traits;
 
-    public Contract.Layout.TraitNode Layout => layout ?? Contract.Layout.TraitLayouts.ByCategory(traits);
+    public Contract.Layout.TraitNode Layout => layout ?? KeywordLayout.Build(traits);
 
     public IReadOnlyList<IRecipe> Recipes => recipes ?? [];
 

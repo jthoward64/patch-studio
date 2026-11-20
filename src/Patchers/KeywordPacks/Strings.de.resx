@@ -87,4 +87,13 @@
   <data name="WordWeapon" xml:space="preserve">
     <value>Waffe</value>
   </data>
+  <data name="WordProtective" xml:space="preserve">
+    <value>Schutzkleidung</value>
+  </data>
+  <data name="WordTemper" xml:space="preserve">
+    <value>Verbesserungsbonus</value>
+  </data>
+  <data name="WordTreat" xml:space="preserve">
+    <value>Gilt als Material</value>
+  </data>
 </root>

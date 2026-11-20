@@ -66,4 +66,16 @@
   <data name="FilterHas" xml:space="preserve">
     <value>{0} を持つ</value>
   </data>
+  <data name="SectionFemale" xml:space="preserve">
+    <value>女性</value>
+  </data>
+  <data name="SectionMale" xml:space="preserve">
+    <value>男性</value>
+  </data>
+  <data name="SectionPlayer" xml:space="preserve">
+    <value>プレイヤー</value>
+  </data>
+  <data name="SectionCombat" xml:space="preserve">
+    <value>戦闘中</value>
+  </data>
 </root>

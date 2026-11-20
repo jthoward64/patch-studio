@@ -6,9 +6,7 @@ using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
-using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
-using PatchStudio.Views.Traits;
 using Shouldly;
 using BindingErrors = PatchStudio.Tests.Views.BindingErrors;
 
@@ -22,23 +20,18 @@ public sealed class GroupTipsTests
     public Task TraitsPanelHeadersNamingAGroupByAcronymSpellItOutInTheirTips() => Headless.Run(async () =>
     {
         using var errors = BindingErrors.Capture();
-        using var game = Game();
-        using var project = ProjectSetup.Open(game.Write());
-        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
-        ProjectSetup.Select(project, project.Records!.Rows.Single());
-        await Ui.Until(() => TraitTree.Named(project.Traits!, "OCF").Any(), "the OCF Traits to show").ConfigureAwait(true);
+        var patcher = new FakePatcher(
+            "Packs",
+            [new FakeTrait("Enchanted", _ => [], category: "XYZ parts", group: "XYZ", groupName: "Ex Why Zed"), new FakeTrait("Plain", _ => [], category: "Other parts")]);
+        var xyz = Formats.Format(Formats.GroupStandsFor, "XYZ", "Ex Why Zed");
+        using var panel = await FakeTraitsPanel.Show(patcher).ConfigureAwait(true);
+        await Ui.Until(() => Header(panel.Window, "XYZ parts") is not null && Header(panel.Window, "Other parts") is not null, "both headers on screen").ConfigureAwait(true);
 
-        TraitTree.Named(project.Traits!, "OCF").ShouldAllBe(n => n.Tip == Ocf);
-        TraitTree.Named(project.Traits!, "").Where(n => !n.Name!.Contains("OCF", StringComparison.Ordinal)).ShouldAllBe(n => n.Tip == null);
-        var window = new Window { Width = 800, Height = 900, Content = new TraitsView { DataContext = project.Traits } };
-        window.Show();
-        await Ui.Until(() => Header(window, "OCF") is not null, "an OCF header on screen").ConfigureAwait(true);
-        ToolTip.GetTip(Header(window, "OCF")!).ShouldBe(Ocf);
-
-        project.Traits!.Search = "Enchanted";
-        await Ui.Until(() => project.Traits.Groups.Any(g => g.Title.Contains("OCF", StringComparison.Ordinal)), "the search to list the OCF Trait").ConfigureAwait(true);
-        project.Traits.Groups.Single(g => g.Title.Contains("OCF", StringComparison.Ordinal)).Tip.ShouldBe(Ocf);
-        window.Close();
+        ToolTip.GetTip(Header(panel.Window, "XYZ parts")!).ShouldBe(xyz);
+        ToolTip.GetTip(Header(panel.Window, "Other parts")!).ShouldBeNull();
+        panel.Traits.Search = "Enchanted";
+        await Ui.Until(() => panel.Traits.Groups.Count == 1, "the search to list the Trait").ConfigureAwait(true);
+        panel.Traits.Groups.Single().Tip.ShouldBe(xyz);
         errors.Logged.ShouldBeEmpty();
     });
 

@@ -324,8 +324,8 @@
   <data name="RegionWaist" xml:space="preserve">
     <value>талия</value>
   </data>
-  <data name="CategoryOther" xml:space="preserve">
-    <value>{0}: прочее</value>
+  <data name="SectionOther" xml:space="preserve">
+    <value>Прочее</value>
   </data>
   <data name="SectionAdvanced" xml:space="preserve">
     <value>Дополнительно</value>

@@ -23,8 +23,8 @@ public sealed class KeywordPacksPatcherTests
 
         var traits = BuiltPatchers.Open("packs", new TestModlist(GameRelease.SkyrimSE, update, other)).Traits;
 
-        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category, t.Info.Group))
-            .ShouldBe([("WAF_ClothingCloak", "Clothing Cloak", "WACCF: Other", "WACCF")]);
+        traits.Select(t => (t.Info.Name, t.Info.DisplayName, t.Info.Category, t.Info.Section, t.Info.Group))
+            .ShouldBe([("WAF_ClothingCloak", "Clothing Cloak", "Weapons Armor Clothing & Clutter Fixes", "Other", "WACCF")]);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class KeywordPacksPatcherTests
 
         var trait = BuiltPatchers.Open("packs", modlist).Traits.ShouldHaveSingleItem();
 
-        (trait.Info.DisplayName, trait.Info.Category).ShouldBe(("Enchanted", "OCF: Other"));
+        (trait.Info.DisplayName, trait.Info.Category, trait.Info.Section).ShouldBe(("Enchanted", "Object Categorization Framework", "Other"));
         trait.Info.Description.ShouldBe("Armor or a weapon that carries an enchantment; OCF gives it to every enchanted one (OCF_HasEnchantmentT)");
         trait.AppliesTo(modlist.Context(potion)).ShouldBeFalse();
     }
@@ -56,10 +56,14 @@ public sealed class KeywordPacksPatcherTests
 
         var session = BuiltPatchers.Open("packs", new TestModlist(GameRelease.SkyrimSE, ocf));
 
-        session.Traits.Select(t => (t.Info.Name, t.Info.Category)).OrderBy(t => t.Name, StringComparer.Ordinal).ShouldBe(
-            [.. body.Select(id => (id, (string?)"OCF: Body")).Concat(material.Select(id => (id, (string?)"OCF: Material"))).Concat(other.Select(id => (id, (string?)"OCF: Other")))
+        session.Traits.ShouldAllBe(t => t.Info.Category == "Object Categorization Framework");
+        session.Traits.Select(t => (t.Info.Name, t.Info.Section)).OrderBy(t => t.Name, StringComparer.Ordinal).ShouldBe(
+            [.. body.Select(id => (id, (string?)"Body")).Concat(material.Select(id => (id, (string?)"Material"))).Concat(other.Select(id => (id, (string?)"Other")))
                 .OrderBy(t => t.id, StringComparer.Ordinal)]);
-        session.Layout.ShouldBeOfType<TraitSection>().Children.Select(c => c.Name).ShouldBe(["OCF: Body", "OCF: Material", "OCF: Other"]);
+        var ocfSection = session.Layout.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSection>();
+        ocfSection.Name.ShouldBe("Object Categorization Framework");
+        ocfSection.Children.Select(c => (c.Name, string.Join(",", c.ShouldBeOfType<TraitCheckboxes>().Traits))).ShouldBe(
+            [("Body", string.Join(",", body)), ("Material", string.Join(",", material)), ("Other", string.Join(",", other))]);
     }
 
     [Fact]
@@ -92,11 +96,13 @@ public sealed class KeywordPacksPatcherTests
         session.Traits.Count(t => t.Info.Name.StartsWith("BoobiesWeapType", StringComparison.Ordinal)).ShouldBe(23);
         session.Traits.Count(t => t.Info.Name.StartsWith("BoobiesBookType", StringComparison.Ordinal)).ShouldBe(11);
         var trait = session.Traits.Single(t => t.Info.Name == "BoobiesWeapTypeSpear");
-        (trait.Info.DisplayName, trait.Info.Category, trait.Info.Group, trait.Info.GroupName, trait.Info.Missing).ShouldBe(("Spear", "BOOBIES: Weapon", "BOOBIES", "B.O.O.B.I.E.S", null));
+        (trait.Info.DisplayName, trait.Info.Category, trait.Info.Section, trait.Info.Group, trait.Info.GroupName, trait.Info.Missing).ShouldBe(("Spear", "B.O.O.B.I.E.S", "Weapon", "BOOBIES", "B.O.O.B.I.E.S", null));
         session.Traits.Single(t => t.Info.Name == "BoobiesArmorBraLight").Info.DisplayName.ShouldBe("Bra Light");
         trait.AppliesTo(modlist.Context(cuirass)).ShouldBeFalse();
         trait.Expand(modlist.Context(spear)).ShouldHaveSingleItem().Change.ShouldBe(new AddKeyword(new RuntimeKeyword("BoobiesWeapTypeSpear")));
-        session.Layout.ShouldBeOfType<TraitSection>().Children.Select(c => c.Name).ShouldBe(["BOOBIES: Armor", "BOOBIES: Weapon", "BOOBIES: Book"]);
+        var boobiesSection = session.Layout.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSection>();
+        boobiesSection.Name.ShouldBe("B.O.O.B.I.E.S");
+        boobiesSection.Children.Select(c => (c.GetType().Name, c.Name)).ShouldBe([(nameof(TraitList), "Armor"), (nameof(TraitList), "Weapon"), (nameof(TraitList), "Book")]);
     }
 
     [Fact]

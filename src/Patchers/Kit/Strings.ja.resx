@@ -327,8 +327,8 @@
   <data name="RegionWaist" xml:space="preserve">
     <value>ウエスト</value>
   </data>
-  <data name="CategoryOther" xml:space="preserve">
-    <value>{0}：その他</value>
+  <data name="SectionOther" xml:space="preserve">
+    <value>その他</value>
   </data>
   <data name="SectionAdvanced" xml:space="preserve">
     <value>詳細設定</value>

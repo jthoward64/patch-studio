@@ -15,9 +15,6 @@
   <data name="ArmorInArmorSlot" xml:space="preserve">
     <value>ObjectTypeArmor in an armor slot</value>
   </data>
-  <data name="Category" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
   <data name="Female" xml:space="preserve">
     <value>Female</value>
   </data>

@@ -53,19 +53,20 @@ public static class KeywordTraits
         IReadOnlyList<KeywordRef> Needed(Member m) => [.. (m.Family.Needs?.GetValueOrDefault(m.EditorId) ?? []).Select(Named)];
         var groups = members.Where(m => m.Family.ExclusiveGroup is not null)
             .ToLookup(m => m.Family.ExclusiveGroup, m => (IReadOnlyList<KeywordRef>)[m.Keyword, .. Needed(m)]);
-        // the part of its family each keyword of a split family would be listed under, kept where enough keywords share it
+        // the section of its family each keyword of a split family would be listed under, kept where enough keywords share it
         var parts = members.Where(m => m.Family.SplitAfter is not null)
-            .ToDictionary(m => m.EditorId, m => m.Family.WordOf(m.EditorId) is { } word ? $"{Split(m.Family)}: {word}" : null, StringComparer.Ordinal);
-        var shared = parts.Values.OfType<string>().CountBy(p => p).Where(p => p.Value >= SplitAtLeast).Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
+            .ToDictionary(m => m.EditorId, m => m.Family.WordOf(m.EditorId) is { } word ? (Split(m.Family), word) : ((string, string)?)null, StringComparer.Ordinal);
+        var shared = parts.Values.OfType<(string, string)>().CountBy(p => p).Where(p => p.Value >= SplitAtLeast).Select(p => p.Key).ToHashSet();
         bool Other(Member m) => m.Family.SplitAfter is not null && !(parts[m.EditorId] is { } part && shared.Contains(part));
-        string CategoryOf(Member m) =>
-            m.Family.SplitAfter is null ? m.Family.Category : Other(m) ? Strings.FormatCategoryOther(Split(m.Family)) : parts[m.EditorId]!;
+        string? SectionOf(Member m) => m.Family.SplitAfter is null ? null : Other(m) ? Strings.SectionOther : parts[m.EditorId]!.Value.Item2;
+        // a category's split keywords that fit no section go after those that do, whichever family they are in
+        var categoryOrder = members.GroupBy(m => m.Family.Category).ToDictionary(g => g.Key, g => g.Min(m => m.Order), StringComparer.Ordinal);
         return
         [
-            .. members.OrderBy(m => m.Order).ThenBy(Other).ThenBy(m => m.EditorId, StringComparer.Ordinal).Select(m => new KeywordTrait(
+            .. members.OrderBy(m => categoryOrder[m.Family.Category]).ThenBy(Other).ThenBy(m => m.Order).ThenBy(m => m.EditorId, StringComparer.Ordinal).Select(m => new KeywordTrait(
                 m.Family.Notes?.GetValueOrDefault(m.EditorId) is { } note
-                    ? new TraitInfo(m.EditorId, note.Name, $"{note.Description} ({m.EditorId})", CategoryOf(m), m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName)
-                    : new TraitInfo(m.EditorId, m.Family.NameOf(m.EditorId), m.EditorId, CategoryOf(m), m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName),
+                    ? new TraitInfo(m.EditorId, note.Name, $"{note.Description} ({m.EditorId})", m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName, Section: SectionOf(m))
+                    : new TraitInfo(m.EditorId, m.Family.NameOf(m.EditorId), m.EditorId, m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName, Section: SectionOf(m)),
                 m.Keyword,
                 m.Family.RecordTypes,
                 m.Family.ExclusiveGroup is { } group ? [.. groups[group].SelectMany(k => k).Distinct().Except([m.Keyword, .. Needed(m)])] : [],

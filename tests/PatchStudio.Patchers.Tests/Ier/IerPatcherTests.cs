@@ -6,6 +6,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Layout;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Ier;
@@ -29,9 +30,15 @@ public sealed class IerPatcherTests
         var modlist = new TestModlist(GameRelease.SkyrimSE, _mod);
         modlist.Binary[Dll] = [];
 
-        var traits = BuiltPatchers.Open("ier", modlist).Traits;
+        var session = BuiltPatchers.Open("ier", modlist);
+        var traits = session.Traits;
 
         traits.Count.ShouldBe(31);
+        string[] sections = ["Female", "Male", "Player", "NPC", "In combat"];
+        string[] flags = ["Female", "Male", "Player", "NPC", "Combat"];
+        LayoutText.Of(session.Layout.ShouldBeOfType<TraitSection>().Children[0]).ShouldBe(
+            $"Section(Who can equip it)[{string.Join(" ", sections.Zip(flags, (s, f) => $"Select({s}:RestrictEquip:{f},RestrictEquip:!{f})"))} "
+            + "Checks(:RestrictEquip:Level(10)+Player,!ActorTypeVampire,Smithing(50):DebuffPerk)]");
         var notFemale = traits.Single(t => t.Info.Name == "RestrictEquip:!Female");
         notFemale.Info.DisplayName.ShouldBe("not female");
         notFemale.Info.Description.ShouldBe("Item Equip Restrictor lets only an actor that is not female equip it (RestrictEquip:!Female)");

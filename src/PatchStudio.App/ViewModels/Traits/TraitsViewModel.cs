@@ -256,5 +256,5 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     }
 
     private static string Title(SessionTrait trait) =>
-        trait.Trait.Info.Category is { } category ? $"{trait.Patcher.Name}: {category}" : trait.Patcher.Name;
+        string.Join(": ", new[] { trait.Patcher.Name, trait.Trait.Info.Category, trait.Trait.Info.Section }.OfType<string>());
 }

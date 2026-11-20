@@ -66,4 +66,16 @@
   <data name="FilterHas" xml:space="preserve">
     <value>mit {0}</value>
   </data>
+  <data name="SectionFemale" xml:space="preserve">
+    <value>Weiblich</value>
+  </data>
+  <data name="SectionMale" xml:space="preserve">
+    <value>Männlich</value>
+  </data>
+  <data name="SectionPlayer" xml:space="preserve">
+    <value>Spieler</value>
+  </data>
+  <data name="SectionCombat" xml:space="preserve">
+    <value>Im Kampf</value>
+  </data>
 </root>

@@ -35,6 +35,8 @@ internal sealed class FakeTraitsPanel : IDisposable
 
     public Window Window { get; }
 
+    public ViewModels.Traits.TraitsViewModel Traits => _tab.Traits;
+
     /// <summary>What the panel acted, in order.</summary>
     public List<ProjectAction> Acted { get; }
 

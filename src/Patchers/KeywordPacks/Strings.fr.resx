@@ -87,4 +87,16 @@
   <data name="WordWeapon" xml:space="preserve">
     <value>Arme</value>
   </data>
+  <data name="WordPerk" xml:space="preserve">
+    <value>Atouts</value>
+  </data>
+  <data name="WordProtective" xml:space="preserve">
+    <value>Vêtements protecteurs</value>
+  </data>
+  <data name="WordTemper" xml:space="preserve">
+    <value>Bonus d'amélioration</value>
+  </data>
+  <data name="WordTreat" xml:space="preserve">
+    <value>Compte comme matériau</value>
+  </data>
 </root>

@@ -6,15 +6,15 @@ using PatchStudio.Contract.Layout;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>Keyword Traits laid out by category, in the order categories first appear.</summary>
+/// <summary>Keyword Traits laid out by category, then by section within one, in the order each first appears.</summary>
 public static class KeywordLayout
 {
     /// <summary>Above this many, keywords a record can take any number of are a list rather than checkboxes.</summary>
     public const int ListAbove = 8;
 
     /// <summary>
-    /// A select for each exclusive group, then a list or checkboxes for the category's other keywords; categories in
-    /// <paramref name="advanced"/> go last, folded away.
+    /// A select for each exclusive group, then a list or checkboxes for the other keywords, per section of a category under the
+    /// category's heading, or per category without sections; categories in <paramref name="advanced"/> go last, folded away.
     /// </summary>
     /// <param name="traits">The Traits, in the order their categories should show.</param>
     /// <param name="warn">Categories that warn when the project takes away a keyword the records' plugins gave.</param>
@@ -33,20 +33,31 @@ public static class KeywordLayout
 
     private static TraitNode Category(string name, List<ITrait> traits, bool warns)
     {
+        if (traits.Any(t => t.Info.Section is not null))
+        {
+            return new TraitSection(name, [.. traits.GroupBy(t => t.Info.Section).SelectMany(s => Nodes(s.Key, [.. s], warns))]);
+        }
+        var nodes = Nodes(name, traits, warns);
+        return nodes is [var only] ? only : new TraitSection(null, nodes);
+    }
+
+    // the first node takes the label
+    private static List<TraitNode> Nodes(string? label, List<ITrait> traits, bool warns)
+    {
         var nodes = new List<TraitNode>();
         foreach (var group in traits.Where(t => t.Info.ExclusiveGroup is not null).GroupBy(t => t.Info.ExclusiveGroup))
         {
-            nodes.Add(new TraitSelect(nodes.Count == 0 ? name : null, [.. group.Select(t => t.Info.Name)], WarnOnReplace: warns));
+            nodes.Add(new TraitSelect(nodes.Count == 0 ? label : null, [.. group.Select(t => t.Info.Name)], WarnOnReplace: warns));
         }
         var rest = traits.Where(t => t.Info.ExclusiveGroup is null).Select(t => t.Info.Name).ToList();
         if (rest.Count > ListAbove)
         {
-            nodes.Add(new TraitList(nodes.Count == 0 ? name : null, rest, warns));
+            nodes.Add(new TraitList(nodes.Count == 0 ? label : null, rest, warns));
         }
         else if (rest.Count > 0)
         {
-            nodes.Add(new TraitCheckboxes(nodes.Count == 0 ? name : null, rest));
+            nodes.Add(new TraitCheckboxes(nodes.Count == 0 ? label : null, rest));
         }
-        return nodes is [var only] ? only : new TraitSection(null, nodes);
+        return nodes;
     }
 }

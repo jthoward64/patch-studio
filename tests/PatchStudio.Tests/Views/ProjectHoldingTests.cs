@@ -67,6 +67,51 @@ public sealed class ProjectHoldingTests
         window.Close();
     });
 
+    [Fact]
+    public Task TabFromTheHeldPanelsReachesTheShownWorksCancelAndEnterPressesIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
+        using var armed = new ManualResetEventSlim();
+        using var gate = new ManualResetEventSlim();
+        var slow = new FakeRecipe("slow", _ =>
+        {
+            if (armed.IsSet)
+            {
+                gate.Wait(TimeSpan.FromSeconds(20));
+            }
+            return ["p:tag"];
+        });
+        using var project = ProjectSetup.Open(game.Write(), patchers: [new FakePatcher("p", [new FakeTrait("tag", _ => [])], [slow])], pluginsOnly: true);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        var view = new ProjectView { DataContext = project };
+        var window = new Window { Width = 1400, Height = 900, Content = view };
+        window.Show();
+        var busy = project.Busy!;
+        await Ui.Until(() => !busy.Working, "the project to settle").ConfigureAwait(true);
+        TextBox? box = null;
+        await Ui.Until(() => (box = view.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled)) is not null, "a panel's text box").ConfigureAwait(true);
+        var typed = box!.Text ?? "";
+        var shown = view.FindControl<ContentControl>("ShownWork")!;
+        Button? cancel = null;
+
+        armed.Set();
+        var accepting = project.AcceptSuggestionsFor.Execute([.. project.Records!.Rows]).ToTask();
+        await Ui.Until(() => (cancel = shown.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible)) is not null, "the work to offer Cancel").ConfigureAwait(true);
+        Type(window, box);
+        (box.Text ?? "").ShouldBe(typed);
+        window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+        cancel!.IsFocused.ShouldBeTrue();
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        busy.Working.ShouldBeTrue();
+        gate.Set();
+        await accepting.ConfigureAwait(true);
+        await Ui.Until(() => !busy.Working, "the work to end").ConfigureAwait(true);
+
+        project.Project.Actions.ShouldBeEmpty();
+        window.Close();
+    });
+
     private static void Type(Window window, TextBox box)
     {
         box.Focus();

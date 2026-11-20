@@ -6,9 +6,11 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using PatchStudio.Views.Projects.Panels;
@@ -31,7 +33,7 @@ internal sealed partial class ProjectView : UserControl
     {
         InitializeComponent();
         // the hold takes keys too, before any panel sees them
-        AddHandler(KeyDownEvent, Held, RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, HeldKey, RoutingStrategies.Tunnel);
         AddHandler(TextInputEvent, Held, RoutingStrategies.Tunnel);
         DataContextChanged += (_, _) =>
         {
@@ -80,7 +82,19 @@ internal sealed partial class ProjectView : UserControl
         base.OnKeyDown(e);
     }
 
-    private void Held(object? sender, RoutedEventArgs e) => e.Handled |= HeldForWork.IsVisible;
+    // keys for the panels are held, those for the work shown go through, and Tab goes from the panels to it
+    private void HeldKey(object? sender, KeyEventArgs e)
+    {
+        if (Holds(e) && e.Key == Key.Tab)
+        {
+            ShownWork.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible)?.Focus(NavigationMethod.Tab);
+        }
+        Held(sender, e);
+    }
+
+    private void Held(object? sender, RoutedEventArgs e) => e.Handled |= Holds(e);
+
+    private bool Holds(RoutedEventArgs e) => HeldForWork.IsVisible && !(e.Source is Visual source && ShownWork.IsVisualAncestorOf(source));
 
     private void RestoreClicked(object? sender, RoutedEventArgs e) => Restore();
 

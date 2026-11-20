@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Patchers.Kit;
 using Shouldly;
 using static PatchStudio.Patchers.Kit.BodyChecks;
 
@@ -17,7 +18,7 @@ public sealed class SlaCoverageRulesTests
     public SlaCoverageRulesTests()
     {
         _skyrim.Keywords.Add(new Keyword(new FormKey(_skyrim.ModKey, 0x6C0EC), SkyrimRelease.SkyrimSE) { EditorID = "ArmorCuirass" });
-        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini") })
+        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini"), (0x8F40Du, "SLA_FullSkirt"), (0x8F40Eu, "SLA_MiniSkirt"), (0x8F326u, "SLA_KillerHeels") })
         {
             _sla.Keywords.Add(new Keyword(new FormKey(_sla.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -46,6 +47,36 @@ public sealed class SlaCoverageRulesTests
     [InlineData(0, false)]
     public void ACapeHangsFromTheShouldersWhereABackpackSitsOnTheBack(double shoulders, bool cape) =>
         Suggested(new() { [ChestBack] = 1, [Shoulders] = shoulders, Gaps = { [ChestBack] = 3 } }).Contains("outfit:SLA_ArmorCapeMini").ShouldBe(cape);
+
+    [Theory]
+    [InlineData(0.85, 0.25, "outfit:SLA_FullSkirt")]
+    [InlineData(0.3, 0.25, "outfit:SLA_MiniSkirt")]
+    [InlineData(0.05, 0.05, "outfit:SLA_MicroSkirt")]
+    public void ASkirtTakesOneLengthFromBothLegs(double left, double right, string skirt)
+    {
+        var worn = new FakeCoverage { [LeftHip] = 1, [RightHip] = 1, [PelvisFrontLow] = 1 };
+        foreach (var (leg, length) in new[] { (Leg.Left, left), (Leg.Right, right) })
+        {
+            foreach (var (_, step) in leg.Hem().Steps.Where(s => s.At <= length))
+            {
+                worn[step] = 1;
+            }
+        }
+
+        Suggested(worn).Where(t => t.EndsWith("Skirt", StringComparison.Ordinal)).ShouldBe([skirt]);
+    }
+
+    [Fact]
+    public void AFrameworkHeightGivesNoHeelsToShoesMeasuredFlat()
+    {
+        var flat = new FakeCoverage { [Body] = 0.05, Heel = 5 };
+        foreach (var step in LeftUnderFoot.Concat(RightUnderFoot))
+        {
+            flat.Soles[step] = 0;
+        }
+
+        Suggested(flat).ShouldNotContain("outfit:SLA_KillerHeels");
+    }
 
     private List<string> Suggested(FakeCoverage coverage)
     {

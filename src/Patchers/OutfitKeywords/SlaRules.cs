@@ -36,9 +36,8 @@ internal static class SlaRules
         .. Both("SLA_PastiesNipple", _ => [Within(new CoverageShare(Regions.Breasts, Breasts, Any), 0.02, 0.22), Open(Regions.Body, Body, 0.05, Any)]),
         .. EitherLeg("SLA_PantsNormal", (sex, leg) => [.. Pants(sex, leg, Any), Within(leg.Hem(Any), 0.85, 1)]),
         .. EitherLeg("SLA_MicroHotpants", (sex, leg) => [.. Pants(sex, leg, Any), Within(leg.Hem(Any), 0, 0.1)]),
-        .. EitherLeg("SLA_FullSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0.75, 1)]),
-        .. EitherLeg("SLA_MiniSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0.1, 0.4)]),
-        .. EitherLeg("SLA_MicroSkirt", (_, leg) => [.. Skirt(leg, Any), Within(leg.Hem(Any), 0, 0.05)]),
+        .. Skirts.Lengths([new("SLA_MicroSkirt", 0, 0.05), new("SLA_MiniSkirt", 0.1, 0.4), new("SLA_FullSkirt", 0.75, 1)], Any)
+            .SelectMany(length => LegPair(length.Keyword, length.Terms)),
         .. Both("SLA_ShowgirlSkirt", sex => [Covered(Regions.PelvisBack, Seat, 0.8, Any), Open(Regions.Genitals, Genitals(sex), 0.25, Any), Open(Regions.UpperBackHanging, ChestBack, 0.5, HangingCloth)]),
         .. Both("SLA_PelvicCurtain", sex => [.. Hangs(Regions.Genitals, Genitals(sex)), Open(Regions.BetweenThighs, BetweenThighs, 0.3, Any)]),
         .. EitherLeg("SLA_PantiesNormal", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any)]),
@@ -53,12 +52,9 @@ internal static class SlaRules
         // nothing under the foot, as a boot has
         .. EitherLeg("SLA_HasLeggings", (_, leg) => [Covered(Regions.Calf(leg), leg.AroundCalf(0.5f), 0.6), OffSkin(Regions.Calf(leg), leg.AroundCalf(0.5f), 0, 1), Covered(Regions.LowThigh(leg), leg.AroundThigh(0.9f), 0.6), Open(Regions.UnderTheLeftFoot, LeftUnderFoot[2], 0.2, UnderFootCloth), Open(Regions.UnderTheRightFoot, RightUnderFoot[2], 0.2, UnderFootCloth)]),
         .. EitherLeg("SLA_HasStockings", (_, leg) => Stockings(leg)),
-        // by the shoe's shape and by what a heels framework records, each given beside the other so a mismatch shows
-        // heeled boots, which cover the ankle, and heeled shoes, which do not; any heel, by shape or by a heels framework
-        Female("SLA_BootsHeels", [.. HeelsByShape(Heeled, double.PositiveInfinity), Covered(Regions.Ankle, Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = [HeelsByFramework(Heeled, double.PositiveInfinity)] },
-        Female("SLA_BootsHeels", [HeelsByFramework(Heeled, double.PositiveInfinity), Covered(Regions.Ankle, Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = HeelsByShape(Heeled, double.PositiveInfinity) },
-        Female("SLA_KillerHeels", [.. HeelsByShape(Heeled, double.PositiveInfinity), Under(Regions.Ankle, Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = [HeelsByFramework(Heeled, double.PositiveInfinity)] },
-        Female("SLA_KillerHeels", [HeelsByFramework(Heeled, double.PositiveInfinity), Under(Regions.Ankle, Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = HeelsByShape(Heeled, double.PositiveInfinity) },
+        // heeled boots, which cover the ankle, and heeled shoes, which do not
+        .. ShoeHeels.Between(Heeled, double.PositiveInfinity, Heeled).Select(heel => Female("SLA_BootsHeels", [.. heel.Terms, Covered(Regions.Ankle, Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = heel.Reported }),
+        .. ShoeHeels.Between(Heeled, double.PositiveInfinity, Heeled).Select(heel => Female("SLA_KillerHeels", [.. heel.Terms, Under(Regions.Ankle, Leg.Left.AroundCalf(0.9f), 0.5, Any)]) with { Reported = heel.Reported }),
         // capes hang off the back, past the calves or only to the waist
         // a cape hangs down the back and leaves the front open, as a robe does not
         .. Both("SLA_ArmorCapeFull", _ => [.. Cape, Covered(Regions.BehindTheCalf, BehindCalf, 0.6, Any)]),

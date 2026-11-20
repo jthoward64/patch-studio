@@ -46,6 +46,11 @@ internal static class Rules
     public static IEnumerable<CoverageRule> Both(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms, RecordTest? requires = null) =>
         [new CoverageRule(keyword, MaleFemaleGender.Female, terms(MaleFemaleGender.Female), requires)];
 
+    /// <summary>As <see cref="Both"/>, decided by both legs at once, each in turn the one named first.</summary>
+    public static IEnumerable<CoverageRule> LegPair(string keyword, Func<Leg, Leg, CoverageTerm[]> terms) =>
+        from pair in Leg.Both
+        select new CoverageRule(keyword, MaleFemaleGender.Female, terms(pair.Measured, pair.Other));
+
     /// <summary>As <see cref="Both"/>, decided by either leg; the other's measurements are given beside it, so a mismatch shows.</summary>
     public static IEnumerable<CoverageRule> EitherLeg(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms, RecordTest? requires = null) =>
         from pair in Leg.Both

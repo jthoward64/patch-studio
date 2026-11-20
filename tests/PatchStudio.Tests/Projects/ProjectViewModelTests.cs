@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -107,6 +108,33 @@ public sealed class ProjectViewModelTests
         await Ui.Until(() => project.Busy!.Shown is null, "the shade to lift").ConfigureAwait(true);
         project.Problems.ShouldHaveSingleItem().Text.ShouldContain(GatedLayersPatcher.Problem);
         project.IsDirty.ShouldBeTrue();
+    });
+
+    [Fact]
+    public Task AChangeAskedWhileAnotherRunsWaitsItsTurnWithTheProjectHeldUntilTheLastIsShown() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        using var gated = new GatedLayersPatcher();
+        using var project = ProjectSetup.Open(game.Write(), patchers: [gated], pluginsOnly: true);
+        await Ui.Until(() => project.Session is not null && !project.Busy!.Working, "the project to open").ConfigureAwait(true);
+        var busy = project.Busy!;
+        var lifted = 0;
+        using var watching = busy.WhenAnyValue(b => b.Working).Skip(1).Where(w => !w).Subscribe(_ => lifted++);
+
+        var reading = project.SetPluginsOnly.Execute(false).ToTask();
+        var flagging = project.Act.Execute([new SetFlag(FlagKind.Suspect, [plate.FormKey])]).ToTask();
+        await Ui.Until(() => busy.Shown is not null, "the window to be shaded").ConfigureAwait(true);
+        project.Project.Actions.ShouldBeEmpty();
+        flagging.IsCompleted.ShouldBeFalse();
+        gated.Release();
+        await Task.WhenAll(reading, flagging).ConfigureAwait(true);
+        await Ui.Until(() => !busy.Working, "the hold to lift").ConfigureAwait(true);
+
+        project.PluginsOnly.ShouldBeFalse();
+        project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<SetFlag>();
+        project.Session!.Replay.Flags.Keys.ShouldBe([plate.FormKey]);
+        lifted.ShouldBe(1);
     });
 
     [Fact]

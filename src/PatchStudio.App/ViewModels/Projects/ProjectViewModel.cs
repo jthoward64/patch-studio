@@ -42,6 +42,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly Subject<ReplayResult> _changed = new();
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly BehaviorSubject<BusyWork?> _changing = new(null);
+    private Task _lastChange = Task.CompletedTask;
+    private int _changesAsked;
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
     private readonly TraitsTab? _traits;
     private readonly IconFiles? _icons;
@@ -444,8 +446,35 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             }).ConfigureAwait(true);
     }
 
-    // runs a change off the UI thread under the overlay, then shows what it left; applied runs before the panels hear of it
-    private async Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null)
+    // changes run one at a time in the order asked, the project held from the first asked until the last is shown
+    private Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null)
+    {
+        _changesAsked++;
+        _changing.OnNext(new BusyWork(Strings.UpdatingProject, null));
+        return _lastChange = AfterAsync(_lastChange);
+
+        async Task AfterAsync(Task previous)
+        {
+            try
+            {
+                await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+                if (!_disposed)
+                {
+                    await RunChangeAsync(session, change, applied).ConfigureAwait(true);
+                }
+            }
+            finally
+            {
+                if (--_changesAsked == 0 && !_disposed)
+                {
+                    _changing.OnNext(null);
+                }
+            }
+        }
+    }
+
+    // runs a change off the UI thread, then shows what it left; applied runs before the panels hear of it
+    private async Task RunChangeAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied)
     {
         var created = session.Created;
         ReplayResult replay;
@@ -457,7 +486,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 _changing.OnNext(ChangeWork(p));
             }
         });
-        _changing.OnNext(new BusyWork(Strings.UpdatingProject, null));
         try
         {
             replay = await Task.Run(() => change(session, progress)).ConfigureAwait(true);
@@ -465,10 +493,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         finally
         {
             running = false;
-            if (!_disposed)
-            {
-                _changing.OnNext(null);
-            }
         }
         if (_disposed)
         {

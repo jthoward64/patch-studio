@@ -4,6 +4,8 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using PatchStudio.Tests.Projects;
 using PatchStudio.Views.Projects;
@@ -34,9 +36,18 @@ public sealed class ProjectHoldingTests
         void Look() => seen.Add((busy.Working, holding.IsVisible, busy.Shown is not null, shades.All(s => s.IsVisible)));
         using var watching = busy.Changed.Subscribe(_ => Avalonia.Threading.Dispatcher.UIThread.Post(Look));
 
+        TextBox? box = null;
+        await Ui.Until(() => (box = view.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(b => b.IsEffectivelyVisible && b.IsEffectivelyEnabled)) is not null, "a panel's text box").ConfigureAwait(true);
+        var typed = box!.Text ?? "";
+        var keys = 0;
+        box.KeyDown += (_, _) => keys++;
+
         var reading = project.SetPluginsOnly.Execute(false).ToTask();
+        await Ui.Until(() => busy.Working, "the work to hold the panels").ConfigureAwait(true);
+        Type(window, box);
         await Ui.Until(() => busy.Shown is not null, "the work to be shown").ConfigureAwait(true);
         Look();
+        (box.Text ?? "", keys).ShouldBe((typed, 0));
         gated.Release();
         await reading.ConfigureAwait(true);
         await Ui.Until(() => !busy.Working, "the work to end").ConfigureAwait(true);
@@ -45,6 +56,15 @@ public sealed class ProjectHoldingTests
         seen.ShouldContain(s => s.Working && !s.Shown);
         seen.ShouldAllBe(s => s.Held == s.Working && s.Shaded == s.Shown);
         holding.Background.ShouldNotBeNull();
+        Type(window, box);
+        (box.Text, keys).ShouldBe((typed + "z", 1));
         window.Close();
     });
+
+    private static void Type(Window window, TextBox box)
+    {
+        box.Focus();
+        window.KeyPress(Key.Z, RawInputModifiers.None, PhysicalKey.Z, "z");
+        window.KeyTextInput("z");
+    }
 }

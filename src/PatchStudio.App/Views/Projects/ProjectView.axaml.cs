@@ -30,6 +30,9 @@ internal sealed partial class ProjectView : UserControl
     public ProjectView()
     {
         InitializeComponent();
+        // the hold takes keys too, before any panel sees them
+        AddHandler(KeyDownEvent, Held, RoutingStrategies.Tunnel);
+        AddHandler(TextInputEvent, Held, RoutingStrategies.Tunnel);
         DataContextChanged += (_, _) =>
         {
             Save();
@@ -76,6 +79,8 @@ internal sealed partial class ProjectView : UserControl
         }
         base.OnKeyDown(e);
     }
+
+    private void Held(object? sender, RoutedEventArgs e) => e.Handled |= HeldForWork.IsVisible;
 
     private void RestoreClicked(object? sender, RoutedEventArgs e) => Restore();
 

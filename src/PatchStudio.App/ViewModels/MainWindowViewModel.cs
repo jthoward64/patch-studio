@@ -90,6 +90,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
                     Status = new(ProblemText.Of(error), StatusTone.Error);
                 }
                 var (rules, importers) = found.Error is null ? found.Result : ([], []);
+                var previous = ImportSources;
                 ImportSources =
                 [
                     new(Strings.ImportPlugin, Import),
@@ -97,6 +98,11 @@ internal sealed class MainWindowViewModel : ReactiveObject
                     .. rules.Count == 0 ? Array.Empty<ImportSource>() : [new ImportSource(Strings.ImportRuleFolder, ImportRuleFolder)],
                     .. importers.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(() => ImportFromAsync(i), canWork))),
                 ];
+                // a project's own entries listen to this window until disposed
+                foreach (var own in previous.Select(s => s.Open).Where(c => c != Import && c != ImportRuleFolder))
+                {
+                    own.Dispose();
+                }
             });
     }
 

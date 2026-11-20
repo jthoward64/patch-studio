@@ -123,6 +123,43 @@ public sealed class TngPatcherTests
     }
 
     [Fact]
+    public void GivesBodyArmorsCarryingSosRevealingThatNoLineNamesRevealingAndAlwaysCoversDragonbornsHardCodedArmor()
+    {
+        var sos = _master.Keywords.AddNew("sos_revealing").FormKey;
+        var body = Armor(_mod, "SosBody", BipedObjectFlag.Body, keywords: sos);
+        var hands = Armor(_mod, "SosHands", Hands, keywords: sos);
+        var lined = Armor(_mod, "SosLined", BipedObjectFlag.Body, keywords: sos);
+        var otherRace = Armor(_mod, "SosOtherRace", BipedObjectFlag.Body, _otherRace, keywords: sos);
+        var bare = Armor(_mod, "Bare", BipedObjectFlag.Body);
+        var dragonborn = new SkyrimMod(ModKey.FromFileName("Dragonborn.esm"), SkyrimRelease.SkyrimSE);
+        var hardCoded = new Armor(new FormKey(dragonborn.ModKey, 0x3D306), SkyrimRelease.SkyrimSE)
+        {
+            EditorID = "HardCoded",
+            Keywords = [new FormLink<IKeywordGetter>(Status(0xFFF)), new FormLink<IKeywordGetter>(Status(0xFF3))],
+        };
+        dragonborn.Armors.Add(hardCoded);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master, dragonborn, _tng, _mod);
+        modlist.Files["SKSE/Plugins/TNG/Mod_TNG.ini"] = $"[Armor]\nCoveringRecord = 0x{lined.FormKey.ID:x}~Mod.esp";
+        var layer = BuiltPatchers.Open("tng", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, _addon, _genitalAddon));
+
+        IEnumerable<Change> Added(IRecordContext armor) => layer.ExpandDeclared(armor).Select(e => e.Change);
+        AddKeyword Adds(uint id) => new(new KeywordForm(Status(id)));
+
+        Added(modlist.Context(body)).ShouldBe([Adds(0xFFF)]);
+        layer.Expand(modlist.Context(body)).ShouldHaveSingleItem().Source.ShouldBe(new RuleSource("SOS_Revealing", 0));
+        Added(modlist.Context(hands)).ShouldBeEmpty();
+        Added(modlist.Context(lined)).ShouldBe([Adds(0xFFD)]);
+        layer.Matches(modlist.Context(otherRace)).ShouldHaveSingleItem().Decided.ShouldBeFalse();
+        // a framework giving the keyword may run after TNG has looked
+        var given = EffectiveContext.Of(modlist.Context(bare), [new Edit(bare.FormKey, new AddKeyword(new RuntimeKeyword("SOS_Revealing")))], modlist);
+        Added(given).ShouldBeEmpty();
+        layer.Matches(given).ShouldHaveSingleItem().Decided.ShouldBeFalse();
+        Added(modlist.Context(hardCoded)).ShouldBe(
+            [new RemoveKeyword(new KeywordForm(Status(0xFFF))), new RemoveKeyword(new KeywordForm(Status(0xFF3))), Adds(0xFFD)], ignoreOrder: true);
+    }
+
+    [Fact]
     public void AnAddonsSlotsUnreadLeaveTheStatusUndecided()
     {
         var revealing = Armor(_mod, "Revealing", BipedObjectFlag.Body);

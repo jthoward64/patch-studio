@@ -148,13 +148,13 @@ public sealed class ExportPlanTests
 
         batches.ShouldBe(
         [
-            ("Manual - A", "Manual", a.ModKey, 1),
-            ("Manual - B", "Manual", b.ModKey, 1),
-            ("S_LA - A", "S_LA", a.ModKey, 1),
-            ("S_LA - B", "S_LA", b.ModKey, 1),
+            ("Manual - A.esp", "Manual", a.ModKey, 1),
+            ("Manual - B.esm", "Manual", b.ModKey, 1),
+            ("S_LA - A.esp", "S_LA", a.ModKey, 1),
+            ("S_LA - B.esm", "S_LA", b.ModKey, 1),
             ("Mine", null, null, 4),
         ]);
-        result.Files.ShouldBe(["Manual - A.txt", "Manual - B.txt", "S_LA - A.txt", "S_LA - B.txt", "Mine.txt"]);
+        result.Files.ShouldBe(["Manual - A.esp.txt", "Manual - B.esm.txt", "S_LA - A.esp.txt", "S_LA - B.esm.txt", "Mine.txt"]);
     }
 
     private static IEnumerable<string> Shape(ExportPlan plan) =>

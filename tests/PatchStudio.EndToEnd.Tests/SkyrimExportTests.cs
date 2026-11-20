@@ -80,8 +80,8 @@ public sealed class SkyrimExportTests
         var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
-        result.Files.ShouldBe(["Vanilla - Armory_KID.ini", "SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini"]);
-        game.Tree.Lines("out/Vanilla - Armory_KID.ini").ShouldContain($"Keyword = ArmorHeavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp|NONE|100");
+        result.Files.ShouldBe(["Vanilla - Armory.esp_KID.ini", "SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini"]);
+        game.Tree.Lines("out/Vanilla - Armory.esp_KID.ini").ShouldContain($"Keyword = ArmorHeavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp|NONE|100");
         game.Tree.Lines("out/SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini").ShouldContain(
             $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToRemove=Skyrim.esm|{game.Keyword("ArmorLight").ID:X}");
     }
@@ -109,9 +109,9 @@ public sealed class SkyrimExportTests
         unchosen.Files.ShouldBeEmpty();
         unchosen.Problems.ShouldBeEmpty();
         kid.Problems.ShouldBeEmpty();
-        kid.Files.ShouldBe(["Manual - Armory_KID.ini", "Vanilla - Armory_KID.ini", "SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini"]);
-        game.Tree.Lines("kid/Manual - Armory_KID.ini").ShouldContain($"Keyword = VendorItemArmor|Armor|0x{plate.FormKey.ID:X}~Armory.esp|NONE|100");
-        game.Tree.Lines("kid/Vanilla - Armory_KID.ini").ShouldContain($"Keyword = ArmorHeavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp|NONE|100");
+        kid.Files.ShouldBe(["Manual - Armory.esp_KID.ini", "Vanilla - Armory.esp_KID.ini", "SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini"]);
+        game.Tree.Lines("kid/Manual - Armory.esp_KID.ini").ShouldContain($"Keyword = VendorItemArmor|Armor|0x{plate.FormKey.ID:X}~Armory.esp|NONE|100");
+        game.Tree.Lines("kid/Vanilla - Armory.esp_KID.ini").ShouldContain($"Keyword = ArmorHeavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp|NONE|100");
         okt.Problems.ShouldBeEmpty();
         okt.Files.ShouldBe(["SKSE/Plugins/OutfitKeywordTagger/Edits.json"]);
         var entry = JsonNode.Parse(File.ReadAllText(game.Tree.Path("okt/SKSE/Plugins/OutfitKeywordTagger/Edits.json")))!["armors"]![Key(plate.FormKey)]!;
@@ -496,6 +496,26 @@ public sealed class SkyrimExportTests
         esp.EnumerateMajorRecords().Select(r => r.EditorID).Where(e => e?.StartsWith("PS_Empty", StringComparison.Ordinal) ?? false).Order()
             .ShouldBe(CreatableKinds.Names.Select(t => "PS_Empty" + t).Order());
         esp.EnumerateMajorRecords().ShouldAllBe(r => r.FormKey.ModKey == esp.ModKey);
+    }
+
+    [Fact]
+    public void PatcherConfigWritesAFileForEachOfTwoPluginsSharingABaseName()
+    {
+        using var game = new SkyrimMo2(Keywords);
+        var master = game.Plugin(ModKey.FromFileName("Foo.esm")).Armors.AddNew("MasterBoots");
+        var plugin = game.Plugin(ModKey.FromFileName("Foo.esp")).Armors.AddNew("PluginBoots");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var vendor = game.Keyword("VendorItemArmor");
+
+        session.Do([new AddRule(new Edit(master.FormKey, new AddKeyword(new KeywordForm(vendor)))), new AddRule(new Edit(plugin.FormKey, new AddKeyword(new KeywordForm(vendor))))]);
+        ChooseKidAndSkyPatcher(session);
+        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
+
+        result.Problems.ShouldBeEmpty();
+        result.Files.ShouldBe(["Manual - Foo.esm_KID.ini", "Manual - Foo.esp_KID.ini"]);
+        game.Tree.Lines("out/Manual - Foo.esm_KID.ini").ShouldContain($"Keyword = VendorItemArmor|Armor|0x{master.FormKey.ID:X}~Foo.esm|NONE|100");
+        game.Tree.Lines("out/Manual - Foo.esp_KID.ini").ShouldContain($"Keyword = VendorItemArmor|Armor|0x{plugin.FormKey.ID:X}~Foo.esp|NONE|100");
     }
 
     private static void ChooseKidAndSkyPatcher(ProjectSession session)

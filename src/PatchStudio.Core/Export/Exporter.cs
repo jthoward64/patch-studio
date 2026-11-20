@@ -74,7 +74,7 @@ public static class Exporter
                     .GroupBy(e => (Group: FileNames.Safe(groupOf(e.Origin)), e.Edit.Target.ModKey))
                     .OrderBy(g => g.Key.Group, StringComparer.OrdinalIgnoreCase)
                     .ThenBy(g => g.Key.ModKey.FileName.String, StringComparer.OrdinalIgnoreCase)
-                    .Select(g => new Batch($"{g.Key.Group} - {g.Key.ModKey.Name}", g.Key.Group, g.Key.ModKey, [.. g.Select(e => e.Edit)])),
+                    .Select(g => new Batch($"{g.Key.Group} - {g.Key.ModKey.FileName}", g.Key.Group, g.Key.ModKey, [.. g.Select(e => e.Edit)])),
                 .. rules.GroupBy(r => FileNames.Safe(groupOf(r.Origin)))
                     .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
                     .Select(g => new Batch(g.Key, g.Key, null, [], [.. g.Select(r => r.Rule)])),

@@ -89,7 +89,7 @@ public sealed class DistributionEndToEndTests
         var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldHaveSingleItem().ShouldBeOfType<RuleRecordByRecord>().Reason.ShouldBe(RuleSplitReason.WriterCannotWrite);
-        const string Path = "Manual - Goods_DISTR.ini";
+        const string Path = "Manual - Goods.esp_DISTR.ini";
         result.Files.ShouldBe([Path]);
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
         var given = Given(SkyrimMo2.Open(game.Write(), new Project(modlist.Id, [])));
